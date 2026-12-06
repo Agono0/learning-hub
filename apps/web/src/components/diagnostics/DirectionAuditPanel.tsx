@@ -13,6 +13,10 @@
  *
  * Copy is in both interface languages here because the shared diagnostics catalogs belong to
  * another lane.
+ *
+ * The examples above and in the two input hints are physical utilities on purpose, since they are
+ * the text the panel audits, so `tests/rtl/physical-direction-baseline.json` records this file at
+ * its current measured count. Change the examples and that number moves with them.
  */
 import { useState } from 'react'
 import { ArrowLeftRight } from 'lucide-react'

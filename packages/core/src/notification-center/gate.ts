@@ -97,6 +97,8 @@ export const CHANNEL_DEEP_LINK: Readonly<Record<NotificationChannelId, string>> 
   capture_waiting: '/inbox',
   // A subscription date opens the billing screen, which is where the period end and the renewal live.
   billing_renewal: '/billing',
+  // A course announcement opens the courses page, where the announcement itself stays listed.
+  course_announcement: '/courses',
   // Collaboration channels (spec 09 COL-021) all open the comment inbox, which groups them.
   collab_mention: '/comments',
   collab_reply: '/comments',

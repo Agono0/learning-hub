@@ -26,7 +26,7 @@ const schema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   requirePrincipal(req, { workspaceId })
   return Response.json({
     statuses: listStatuses(workspaceId),
@@ -35,7 +35,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'settings.workspace')
   requirePrincipal(req, { workspaceId })
   const body = await readJson(req, schema)
   const result = saveStatuses(workspaceId, body.statuses)

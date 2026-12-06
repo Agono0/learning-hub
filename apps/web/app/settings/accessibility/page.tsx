@@ -25,14 +25,23 @@ export default function AccessibilitySettingsPage() {
   const { t } = useAppTranslator()
   const sections = useMemo(() => buildA11yHome(SETTINGS_REGISTRY), [])
   const [status, setStatus] = useState('')
+  // Which sentence the live region is currently carrying. A region announces a change, and the same
+  // sentence written twice is not one: the second reset of an unchanged group produces the same
+  // text, the DOM does not change, and the reader hears nothing. Bumping this remounts the region,
+  // so a repeat is a new node with the sentence in it - the same reason react-aria's announcer
+  // appends a node per message instead of rewriting one.
+  const [statusGeneration, setStatusGeneration] = useState(0)
 
   const reset = (group: A11yGroup) => {
     let changed = 0
     for (const [id, value] of Object.entries(resetGroup(SETTINGS_REGISTRY, group))) {
       if (sameValue(readStoredSetting(id), value)) continue
-      if (writeStoredSetting(id, value)) changed += 1
+      // The status line below says how many settings this reset changed, so the writes do not ask
+      // the shell to announce each row as well: one action, one sentence.
+      if (writeStoredSetting(id, value, { announce: false })) changed += 1
     }
     setStatus(t('s6a.home.groupResetDone', { count: changed, group: t(`a11y.group.${group}`) }))
+    setStatusGeneration((generation) => generation + 1)
   }
 
   return (
@@ -63,7 +72,7 @@ export default function AccessibilitySettingsPage() {
           )}
         </section>
       ))}
-      <p role="status" data-a11y-home-status className="sr-only">
+      <p key={statusGeneration} role="status" data-a11y-home-status className="sr-only">
         {status}
       </p>
     </div>

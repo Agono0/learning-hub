@@ -13,6 +13,7 @@ import type {
 import type { Issue, LhcfStats, LhcfSourceFormat, Fix } from '@learning-hub/core/curriculum'
 import type { Exercise, GradeResult } from '@learning-hub/core/practice'
 import { curriculumKeys } from '@learning-hub/core/platform-curriculum-api/index'
+import { promptQuery } from '@learning-hub/core/course-new-page'
 import { apiGet, apiSend } from './transport'
 
 export type { CatalogCourse, CourseOverview, LessonView, CurriculumImportReport }
@@ -46,7 +47,8 @@ export type ImportResponse =
 
 export interface ExamResponse {
   exercises: Exercise[]
-  passScore: number
+  /** Null when the course states no pass mark: the page then shows a score only. */
+  passScore: number | null
   minutes: number | null
   bestScore: number | null
   attempts: number
@@ -58,8 +60,9 @@ export interface ExamResponse {
 
 export interface ExamResult {
   score: number
-  passed: boolean
-  passScore: number
+  /** Null when the course states no pass mark (LMS-225 rule 7): never a pass or a fail. */
+  passed: boolean | null
+  passScore: number | null
   results: (Pick<GradeResult, 'score' | 'correct' | 'feedback'> & {
     pending: boolean
     /** Sent with the graded result, not with the questions. */
@@ -179,10 +182,7 @@ export const curriculumApi = {
       body,
     ),
   prompt: (req: PromptRequest) =>
-    apiGet<{ prompt: string }>('/api/curriculum/prompt', {
-      ...req,
-      projects: req.projects === false ? '0' : '1',
-    } as Record<string, string | number | undefined>).then((r) => r.prompt),
+    apiGet<{ prompt: string }>('/api/curriculum/prompt', promptQuery(req)).then((r) => r.prompt),
   improvePrompt: (courseId: number, request: string) =>
     apiSend<{ prompt: string }>('/api/curriculum/prompt', 'POST', { courseId, request }).then(
       (r) => r.prompt,

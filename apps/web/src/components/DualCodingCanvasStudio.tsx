@@ -9,7 +9,7 @@
  * Provides a responsive vector/sketch canvas, automatic Paivio retention boost
  * calculation (P = 1 - (1 - Rv)(1 - Rimg)), diagram presets, and 1-click card export.
  */
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useId, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
   Circle,
@@ -37,6 +37,11 @@ export interface DualCodingCanvasStudioProps {
   onCardSaved?: () => void
   onClose?: () => void
   isOpen?: boolean
+  /**
+   * Id for the studio's own heading, so an overlay that shows the studio can name itself with
+   * `aria-labelledby` instead of inventing a second title. Defaults to a generated id.
+   */
+  headingId?: string
 }
 
 type ToolType = 'pen' | 'rect' | 'circle' | 'arrow' | 'text'
@@ -72,8 +77,11 @@ export function DualCodingCanvasStudio({
   onCardSaved,
   onClose,
   isOpen = true,
+  headingId,
 }: DualCodingCanvasStudioProps) {
   const { t } = useAppTranslator()
+  const generatedHeadingId = useId()
+  const titleId = headingId ?? generatedHeadingId
   const [concept, setConcept] = useState(initialConcept)
   const [verbalText, setVerbalText] = useState(initialVerbalText)
   const [activeTool, setActiveTool] = useState<ToolType>('pen')
@@ -520,7 +528,11 @@ export function DualCodingCanvasStudio({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 dir="auto" className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+              <h3
+                id={titleId}
+                dir="auto"
+                className="text-base font-bold text-neutral-900 dark:text-neutral-100"
+              >
                 {t('s4m.dualcodingcanvas.14')}
               </h3>
               <Badge tone="accent">
@@ -662,7 +674,7 @@ export function DualCodingCanvasStudio({
                 onClick={() => handleApplyPreset('matrix')}
                 className="px-2.5 py-1 text-xs font-medium rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-secondary transition"
               >
-                {t('s4m.dualcodingcanvas.27')}
+                {t('s4m.dualcodingcanvas.27', { size: 2 })}
               </button>
               <button
                 type="button"
@@ -838,7 +850,7 @@ export function DualCodingCanvasStudio({
           </div>
 
           <div className="flex items-center justify-between text-11 text-faint px-1">
-            <span dir="auto">{t('s4m.dualcodingcanvas.32')}</span>
+            <span dir="auto">{t('s4m.dualcodingcanvas.32', { width: 600, height: 400 })}</span>
             <span dir="auto">{elements.length} visual entities</span>
           </div>
         </div>

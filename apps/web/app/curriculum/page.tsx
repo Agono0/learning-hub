@@ -26,6 +26,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import Link from 'next/link'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppFormatters } from '@/lib/format'
 import { skillGraphLocale, skillGraphText } from '@/lib/skill-graph-copy'
 import { Badge, PageHeader, Skeleton, useToast } from '@/ui'
 import { MotionSurface } from '@/motion'
@@ -117,6 +118,17 @@ interface BuilderUnit {
   lessons: BuilderLesson[]
 }
 
+/**
+ * A plan day is a calendar day ("YYYY-MM-DD"), not an instant: parse it at local midnight so the
+ * app's formatter prints that same day in every timezone. Anything that is not that shape comes
+ * back as null, so a malformed value is printed as it arrived instead of throwing inside Intl.
+ */
+function parseIsoDay(iso: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  if (!match) return null
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+}
+
 export default function CurriculumPage() {
   const qc = useQueryClient()
   const { toast } = useToast()
@@ -153,6 +165,13 @@ export default function CurriculumPage() {
   const [courseId, setCourseId] = useState<number | null>(null)
   const { t: tFail } = useAppTranslator()
   const storedLocale = useStoredSetting<string>('language.locale')
+  const fmt = useAppFormatters()
+  // One date formatter for the two places this page shows a day: the exam date the person picked
+  // and the plan rows below it.
+  const formatDay = (iso: string): string => {
+    const parsed = parseIsoDay(iso)
+    return parsed ? fmt.date(parsed) : iso
+  }
   const [genOpen, setGenOpen] = useState(false)
   // A refused AI request (plan limit) is its own named state in the generator, not a toast.
   const [genLimit, setGenLimit] = useState<unknown>(null)
@@ -820,7 +839,7 @@ export default function CurriculumPage() {
                 <div className="mt-2 space-y-1">
                   {plan.days.slice(0, 7).map((d) => (
                     <div key={d.date} className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="w-24 text-tertiary">{d.date}</span>
+                      <span className="w-24 text-tertiary">{formatDay(d.date)}</span>
                       {d.mockExam && (
                         <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-status-warning-text">
                           {t.t('cls.mock.chipMock')}
@@ -856,13 +875,24 @@ export default function CurriculumPage() {
                   value={examTitle}
                   onChange={(e) => setExamTitle(e.target.value)}
                 />
-                <input
-                  className="input w-40"
-                  type="date"
-                  aria-label={t.t('cls.mock.examDate')}
-                  value={examDate}
-                  onChange={(e) => setExamDate(e.target.value)}
-                />
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs text-tertiary">{t.t('cls.mock.examDate')}</span>
+                  <input
+                    className="input w-40"
+                    type="date"
+                    aria-label={t.t('cls.mock.examDate')}
+                    value={examDate}
+                    onChange={(e) => setExamDate(e.target.value)}
+                  />
+                </label>
+                {examDate && (
+                  // A native date input takes its placeholder and its digit order from the browser
+                  // locale, never from the page, so on an Arabic page an English browser paints
+                  // mm/dd/yyyy. This is the same day in the app's own language and numerals.
+                  <span dir="auto" className="pb-2 text-xs text-tertiary">
+                    {formatDay(examDate)}
+                  </span>
+                )}
                 <button
                   className="btn"
                   onClick={() => setExam.mutate()}

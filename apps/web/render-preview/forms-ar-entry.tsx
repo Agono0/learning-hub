@@ -5,21 +5,26 @@
  * has no `LocaleBootstrap`, so a page mounted here shows English copy in an RTL frame - which is
  * what the `lang=ar` shots showed before this entry existed. Registering the `ar` lanes for the
  * surface's own three lanes puts the Arabic words on the first paint, which is what the shot is for.
+ *
+ * The maps go into the Arabic catalog, the way the sibling harness entries do it. They are Arabic
+ * words, and `registerLaneCatalogs` fills the *English* catalog: registering them there put Arabic
+ * under English lane tags, which is what `check:lane-registrations` reported as a tag registered
+ * from two sources.
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ToastProvider } from '@/ui/Toast'
-import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
 import { ar as ar_fpf_forms_prefill } from '@learning-hub/core/i18n/catalogs/lanes/fpf-forms-prefill.ar'
 import { ar as ar_l7_forms_export } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export.ar'
 import { ar as ar_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers.ar'
 import FormsPage from '../app/forms/page'
 
-registerLaneCatalogs({
-  'fpf-forms-prefill': ar_fpf_forms_prefill,
-  'l7-forms-export': ar_l7_forms_export,
-  's4-english-leftovers': ar_s4_english_leftovers,
+registerCatalog('ar', {
+  ...ar_fpf_forms_prefill,
+  ...ar_l7_forms_export,
+  ...ar_s4_english_leftovers,
 })
 
 try {

@@ -33,7 +33,7 @@ function currentLink(pageId: string): LinkAccess {
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
     const settings = getPagePermissionSettings(pageId)
@@ -54,7 +54,7 @@ const bodySchema = z
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)

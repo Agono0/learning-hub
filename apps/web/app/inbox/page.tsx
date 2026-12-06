@@ -279,7 +279,7 @@ function CaptureRow({
           <TextField
             type="date"
             label={t('s6m.inbox.bringBackOn')}
-            hint={t('s6m.inbox.bringBackHint')}
+            hint={t('s6m.inbox.bringBackHint', { days: 30 })}
             min={localDate(1)}
             max={localDate(30)}
             value={date}
@@ -342,13 +342,15 @@ export default function InboxPage() {
         `/api/capture/items?state=deferred&today=${localDate()}&tz=${encodeURIComponent(readerZone())}`,
       ),
   })
-  const nextDeferred = (() => {
+  // ITG-007 rule 2's answer, worked out once per deferred payload: the sort used to run on every
+  // render - every filter keystroke, every selection, every poll of the items query - to read one row.
+  const nextDeferred = useMemo(() => {
     const rows = [...(deferredQ.data?.items ?? [])].sort((a, b) =>
       (a.deferredUntil ?? '').localeCompare(b.deferredUntil ?? ''),
     )
     const next = rows[0]
     return next ? { title: next.text, date: next.deferredUntil ?? '' } : null
-  })()
+  }, [deferredQ.data?.items])
 
   const decks = useQuery<{ decks: DeckOption[] }>({
     queryKey: ['decks'],
@@ -356,8 +358,13 @@ export default function InboxPage() {
   })
   const refresh = () => qc.invalidateQueries({ queryKey: ['capture-items'] })
   // The filter narrows what the tab already holds (QRY-002); it never asks the server for less.
-  const rows = (items.data?.items ?? []).filter(
-    (item) => filter === null || matchesCaptureItem(item, filter),
+  // Both inputs are stable between renders unless the query returned or the bar changed.
+  const rows = useMemo(
+    () =>
+      (items.data?.items ?? []).filter(
+        (item) => filter === null || matchesCaptureItem(item, filter),
+      ),
+    [items.data?.items, filter],
   )
   const filterActive =
     filter !== null &&

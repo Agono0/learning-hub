@@ -31,7 +31,7 @@ export const en: Record<string, string> = {
   'l9.cap.saved': 'Limit saved.',
   'l9.cap.none': 'No limit is set.',
   'l9.cap.current': 'Limit: {cap} a week. Slots left this week: {left}.',
-  'l9.cap.err.bad': 'Use a whole number from 1 to 50, or leave it empty.',
+  'l9.cap.err.bad': 'Use a whole number from {min} to {max}, or leave it empty.',
   'l9.cap.err.generic': 'The limit did not save. Try again in a moment.',
   // Room host tools (spec SOC-1301 to SOC-1304, SOC-1306). They sit in this lane file because
   // every other file that already carries a rooms key is being edited by an open PR tonight;

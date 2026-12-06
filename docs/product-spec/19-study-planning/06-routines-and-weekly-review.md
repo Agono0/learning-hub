@@ -57,7 +57,18 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] An unknown import field is refused.
 - **Test plan:** unit tests for placeholders and import validation; handler test for subtask creation; UI test for the picker.
 - **Sources:** our design; template sharing ideas are compared at idea level with `../research/notion-inventory-03-templates.md` (official docs, nothing tested).
-- **Baseline:** `[ ]` no task templates.
+- **Baseline:** `[~]` Landed: the model and its rules in `packages/core/src/planner/templates.ts`
+  (placeholders, the three-placeholder and twenty-line caps, the fill that names a missing
+  placeholder, the export file and its strict reader, the picker order); the `task_templates` table
+  (migration 717) and its repo `packages/db/src/repos/task-templates.ts` with the one transactional
+  apply; the routes `GET/POST /api/task-templates`, `PATCH/DELETE /api/task-templates/:id`,
+  `POST /api/task-templates/:id/use`, `GET /api/task-templates/:id/export` and
+  `POST /api/task-templates/import`; the picker sheet `apps/web/src/components/tasks/TaskTemplatePicker.tsx`
+  wired into the task add bar, with its lane in English and Arabic. Not done: a separate template
+  list in settings (the sheet holds create, edit-by-replace, delete, export and import), the
+  `template.used` / `template.imported` webhook events (no event type is registered for them), and
+  a course link: the task model has no course column, so a template names a task project and the PR
+  says so rather than inventing a column.
 - **Arabic and RTL:** Placeholders are plain tokens that survive translation; the picker shows titles with `dir=auto`.
 
 ### PLN-152 The weekly review, with numbers it can defend

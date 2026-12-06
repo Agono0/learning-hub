@@ -43,6 +43,8 @@ import { en as en_l2_pages_graph } from '@learning-hub/core/i18n/catalogs/lanes/
 import { en as en_l20_billing } from '@learning-hub/core/i18n/catalogs/lanes/l20-billing'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { en as en_l4_sync_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4-sync-collab'
+import { en as en_l47_debate_page } from '@learning-hub/core/i18n/catalogs/lanes/l47-debate-page'
+import { en as en_l48_practice_studios } from '@learning-hub/core/i18n/catalogs/lanes/l48-practice-studios'
 import { en as en_l4c_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab'
 import { en as en_l5_access_overview } from '@learning-hub/core/i18n/catalogs/lanes/l5-access-overview'
 import { en as en_l5_security_vault } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
@@ -58,6 +60,7 @@ import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_l9b_tutor_attendance } from '@learning-hub/core/i18n/catalogs/lanes/l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from '@learning-hub/core/i18n/catalogs/lanes/l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from '@learning-hub/core/i18n/catalogs/lanes/l9d-tutor-lifecycle'
+import { en as en_lms_feedback } from '@learning-hub/core/i18n/catalogs/lanes/lms-feedback'
 import { en as en_remedial_panel } from '@learning-hub/core/i18n/catalogs/lanes/remedial-panel'
 import { en as en_s4_ar_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-leftovers'
 import { en as en_s61_coherence_studio } from '@learning-hub/core/i18n/catalogs/lanes/s61-coherence-studio'
@@ -101,7 +104,7 @@ import { en as en_l5c_permissions_audit } from '@learning-hub/core/i18n/catalogs
 import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 
 import { en as en_s6an_placement } from '@learning-hub/core/i18n/catalogs/lanes/s6an-placement'
-
+import { en as en_audio_packs_s6_ac } from '@learning-hub/core/i18n/catalogs/lanes/audio-packs-S6-AC'
 import { en as en_pln_page } from '@learning-hub/core/i18n/catalogs/lanes/pln-page'
 import { en as en_a11_weakness_radar } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-radar'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
@@ -116,8 +119,10 @@ registerLaneCatalogs({
   'a16-shared-device': en_a16_shared_device,
   'a16-support-surface': en_a16_support_surface,
   'a17-shell-mobile': en_a17_shell_mobile,
+  'audio-packs-S6-AC': en_audio_packs_s6_ac,
+  's6ad-library-copy': en_s6ad_library_copy,
+  's61-coherence-studio': en_s61_coherence_studio,
   'a8-vault-keys': en_a8_vault_keys,
-  'audio-packs-S6-AC': en_audio_packs_S6_AC,
   'c1-capture-intake': en_c1_capture_intake,
   'c6-platform-server': en_c6_platform_server,
   'cognitive-prefs-S6-U': en_cognitive_prefs_S6_U,
@@ -142,6 +147,8 @@ registerLaneCatalogs({
   'l20-billing': en_l20_billing,
   'l3-designer-settings': en_l3_designer_settings,
   'l4-sync-collab': en_l4_sync_collab,
+  'l47-debate-page': en_l47_debate_page,
+  'l48-practice-studios': en_l48_practice_studios,
   'l4c-collab': en_l4c_collab,
   'l5-access-overview': en_l5_access_overview,
   'l5-owner-auth': en_l5_owner_auth,
@@ -160,10 +167,9 @@ registerLaneCatalogs({
   'l9b-tutor-attendance': en_l9b_tutor_attendance,
   'l9c-tutor-counter': en_l9c_tutor_counter,
   'l9d-tutor-lifecycle': en_l9d_tutor_lifecycle,
+  'lms-feedback': en_lms_feedback,
   'remedial-panel': en_remedial_panel,
   's4-ar-leftovers': en_s4_ar_leftovers,
-  's61-coherence-studio': en_s61_coherence_studio,
-  's6ad-library-copy': en_s6ad_library_copy,
   't7-ambient-resurface': en_t7_ambient_resurface,
   'transport-panel': en_transport_panel,
   'm1-state-messages': en_m1_state_messages,
@@ -190,7 +196,6 @@ registerLaneCatalogs({
   'vault-archive-S27': en_vault_archive_S27,
   'vault-items': en_vault_items,
   'wgt-home-widgets': en_wgt_home_widgets,
-
   'a11-weakness-radar': en_a11_weakness_radar,
   't2-plan-sharing': en_t2_plan_sharing,
 })

@@ -1,0 +1,89 @@
+# The /boards interaction, in a real browser, on the pull requests and pushes that can change it.
+#
+# Why it exists: the driver at apps/web/tests/browser/boards-shell.mjs was written on the branch that
+# rebuilt the boards page, and nothing in the pipeline ran it. `git grep -ln 'boards-shell'` matched
+# the driver itself and nothing else, so a green pull request proved the page compiled and its unit
+# tests passed, and said nothing about whether a person could add a task or move one. This job is the
+# missing runner, not a new test.
+#
+# The pull_request trigger is path filtered on purpose: a browser job on every PR in the repo would
+# cost minutes on work that cannot touch this page. It fires when the page, the form it renders, the
+# board engine, the driver, the entry that stubs the API for it, or the harness itself changes. A push
+# to the fix branch, and a manual dispatch, fire it without waiting for an event to line up.
+#
+# Not part of the merge gate in ci.yml. It produces the observation; whether a green run is required
+# to merge is a separate decision.
+name: Boards shell (browser driver)
+
+on:
+  pull_request:
+    paths:
+      - 'apps/web/app/boards/**'
+      - 'apps/web/src/components/tasks/AddTaskBar.tsx'
+      - 'packages/core/src/boards.ts'
+      - 'apps/web/tests/browser/boards-shell.mjs'
+      - 'apps/web/tests/browser/entries/boards-shell.tsx'
+      - 'apps/web/tests/browser/entries/browser-env.ts'
+      - 'scripts/browser-render.mjs'
+      - '.github/workflows/boards-shell.yml'
+  # Deliberate firing routes, added after the pull_request trigger produced no run on this branch:
+  # the job has to be startable on purpose, not only when an event happens to line up. The push
+  # trigger is limited to the one branch this page is being fixed on and carries no path filter,
+  # because a push to that branch is always about this work - a path filter there would be another
+  # way for a deliberate run to be skipped. workflow_dispatch is the manual route.
+  push:
+    branches:
+      - fix/boards-shell-board-only
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: boards-shell-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  boards-shell:
+    name: Add a task and move it, in Chromium at 390
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout the pull request head
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The sha this run describes, not the merge commit and not a moving ref, so the artifact
+          # belongs to a commit somebody can name.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # The runner's apt mirrors throttle now and then; the repo's own wrapper retries.
+      - name: Install Chromium
+        run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
+
+      # Exits non-zero on a failed check, a thrown step, or any page error the page logs. The steps
+      # assert the state after the interaction - the task present once added, the card in its new
+      # column once moved - so a run that never reached the page fails rather than passes quietly.
+      - name: Drive the boards page
+        run: node scripts/browser-render.mjs apps/web/tests/browser/boards-shell.mjs --out .artifacts/boards-shell
+
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: boards-shell-${{ github.event.pull_request.head.sha || github.sha }}
+          path: .artifacts/boards-shell/
+          if-no-files-found: error
+          retention-days: 14

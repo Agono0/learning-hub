@@ -54,11 +54,20 @@ import { chromium } from '@playwright/test'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const args = process.argv.slice(2)
-const specs = args.filter((a) => !a.startsWith('--'))
+// `--out` takes a value, and the spec filter below drops flags but keeps whatever follows one. So the
+// output directory was landing in the spec list and being imported as a module: the boards run died
+// with ERR_UNSUPPORTED_DIR_IMPORT on `.artifacts/boards-shell` before a page ever loaded. Keep the
+// flag's value out of the spec list, and refuse a flag with nothing after it.
 const outFlag = args.indexOf('--out')
+const outValueIndex = outFlag >= 0 ? outFlag + 1 : -1
+if (outFlag >= 0 && (args[outValueIndex] === undefined || args[outValueIndex].startsWith('--'))) {
+  console.error('--out needs a directory')
+  process.exit(2)
+}
+const specs = args.filter((a, i) => !a.startsWith('--') && i !== outValueIndex)
 const outRoot =
   outFlag >= 0
-    ? path.resolve(args[outFlag + 1])
+    ? path.resolve(args[outValueIndex])
     : path.join(repoRoot, '.artifacts', 'browser-render')
 const headed = args.includes('--headed')
 

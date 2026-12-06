@@ -65,3 +65,13 @@ Coverage was compared by mechanic, not by path. For each target file, this is wh
 - Links and the link panel: `../70-obsidian-links-as-built/01-obsidian-links-as-built.md` (OLG-001 to OLG-006).
 - Block registry, block kinds, tree and Markdown round trip: `../60-core-modules-as-built/01-block-model-as-built.md` (CBA-101 to CBA-106) and `02-block-markdown-as-built.md` (CBA-201 to CBA-203).
 - Product targets for the notes screen and the editor: `02-editor-blocks/17-editor-core-details.md`; for tabs and reading modes: `04-pages-workspace/14-page-reading-modes-and-display.md`.
+
+## Status of the gaps (follow-up PR `feat/spec-72-editor-session-tabs-and-block-details`)
+
+| Gap | Result |
+| --- | --- |
+| EDX-102 hook had no test; dialog was English only | Tested in `apps/web/tests/dom/note-editor-session-hook.test.tsx`; dialog translated (en, ar) |
+| EDX-103 rule 15, English literals on `/notes` | Page already translated; the one remaining untranslated part was the unsaved dialog, now fixed |
+| EDX-104 rule 13, tabs not shared between windows | `adoptRemoteTabs` plus a `storage` listener; this window's page is never moved |
+| EDX-106 rules 7 to 9, reader disagreement and dropped fold | One shared reader, fold marker parsed, stored and rendered |
+| Not done here | Server revision check on note save (EDX-103 rule 16), offline queue (rule 17), drag-to-split and a second editor (EDX-104 rule 15): each needs an API or product decision, not a client change |

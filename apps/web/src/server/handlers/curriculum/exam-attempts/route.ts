@@ -1,22 +1,42 @@
 /**
  * Exam attempts of one course (LMS-224 to LMS-226). GET lists the attempts with the best and latest
  * labels, the retake decision and the limit notice; with `attemptId` it returns that attempt's
- * question-by-question review. POST sets the retake rules and is course staff only.
- *
- * An attempt row does not name the learner who sat it, so these reads cannot be scoped to the
- * caller. Until it does, both reads are for course staff only. Do not loosen the identity gate
- * (`courseActor` admits only the owner today) without giving the attempt its learner first.
+ * question-by-question review, and with `deletePreview` the cost of a delete before it happens. POST
+ * sets the retake rules (course staff only) or takes a delete back inside its window. DELETE removes
+ * one attempt, or all of them, as a mark the learner can undo for ten seconds (LMS-228). Every read
+ * and every write is scoped to the signed-in learner: another learner's attempt answers not_found,
+ * never forbidden, so an attempt id cannot be used to learn that someone else sat the exam.
  */
 import { z } from 'zod'
-import { getExamAttempts, reviewExamAttempt, setRetakeRules } from '@learning-hub/db'
+import {
+  deleteExamAttempts,
+  getExamAttempts,
+  previewExamAttemptDeletion,
+  reviewExamAttempt,
+  setRetakeRules,
+  undoDeleteExamAttempts,
+} from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
-const bodySchema = z.object({
-  action: z.literal('setRules'),
+const bodySchema = z.discriminatedUnion('action', [
+  z.object({
+    action: z.literal('setRules'),
+    courseId: z.number().int().positive(),
+    cooldownMinutes: z.number().int().nullable(),
+    maxAttempts: z.number().int().nullable(),
+  }),
+  z.object({
+    action: z.literal('undoDelete'),
+    courseId: z.number().int().positive(),
+    ids: z.array(z.number().int().positive()).max(1000),
+  }),
+])
+
+const deleteSchema = z.object({
   courseId: z.number().int().positive(),
-  cooldownMinutes: z.number().int().nullable(),
-  maxAttempts: z.number().int().nullable(),
+  /** Null or absent deletes every attempt of the course. */
+  attemptId: z.number().int().positive().nullable().optional(),
 })
 
 export const GET = withRoute(async (req: Request) => {
@@ -35,15 +55,32 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
   const attemptRaw = url.searchParams.get('attemptId')
+  // What a delete would cost, before anything is removed (LMS-228).
+  if (url.searchParams.get('deletePreview') !== null) {
+    const found = previewExamAttemptDeletion(
+      courseId,
+      attemptRaw === null ? null : Number(attemptRaw),
+      undefined,
+      actor.actorId,
+    )
+    if (found.ok) return Response.json({ ok: true, preview: found.preview })
+    return Response.json({ ok: false, error: found.error }, { status: 404 })
+  }
   if (attemptRaw !== null) {
-    const res = reviewExamAttempt(courseId, Number(attemptRaw))
+    const res = reviewExamAttempt(
+      courseId,
+      Number(attemptRaw),
+      Date.now(),
+      undefined,
+      actor.actorId,
+    )
     if (res.ok) return Response.json({ ok: true, lines: res.lines })
     return Response.json(
       { ok: false, error: res.error },
       { status: res.error === 'not_found' ? 404 : 410 },
     )
   }
-  const view = getExamAttempts(courseId)
+  const view = getExamAttempts(courseId, Date.now(), undefined, actor.actorId)
   if (!view) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
   return Response.json({ ok: true, staff: actor.role === 'publisher', ...view })
 })
@@ -51,6 +88,11 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const actor = await courseActor(req)
   const body = await readJson(req, bodySchema)
+  if (body.action === 'undoDelete') {
+    const undone = undoDeleteExamAttempts(body.courseId, body.ids, actor.actorId, Date.now())
+    if (undone.ok) return Response.json({ ok: true, restored: undone.restored })
+    return Response.json({ ok: false, error: undone.error }, { status: 409 })
+  }
   if (actor.role !== 'publisher') {
     throw new ApiError(403, 'Only course staff may set the retake rules', undefined, 'staff_only')
   }
@@ -64,4 +106,19 @@ export const POST = withRoute(async (req: Request) => {
     { ok: false, error: res.error.code, detail: res.error },
     { status: res.error.code === 'unknown_course' ? 404 : 400 },
   )
+})
+
+/** Delete one attempt, or every attempt of the course when no `attemptId` is sent (LMS-228). */
+export const DELETE = withRoute(async (req: Request) => {
+  const actor = await courseActor(req)
+  const body = await readJson(req, deleteSchema)
+  const res = deleteExamAttempts(body.courseId, body.attemptId ?? null, actor.actorId, Date.now())
+  if (!res.ok) return Response.json({ ok: false, error: res.error }, { status: 404 })
+  return Response.json({
+    ok: true,
+    ids: res.ids,
+    bestBefore: res.bestBefore,
+    bestAfter: res.bestAfter,
+    undoUntil: res.undoUntil,
+  })
 })

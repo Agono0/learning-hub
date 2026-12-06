@@ -25,8 +25,10 @@ import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '@/components/lane-catalogs/s61-coherence-studio'
-import { BREATHING_PROTOCOLS, evaluateBreathCycle } from '@learning-hub/core/coherence/coherence.schema'
-
+import {
+  BREATHING_PROTOCOLS,
+  evaluateBreathCycle,
+} from '@learning-hub/core/coherence/coherence.schema'
 
 export interface BreathingCoherenceStudioProps {
   onNavigateToReview?: () => void
@@ -275,7 +277,12 @@ export function BreathingCoherenceStudio({
         // `relative` lives in the branch, not here: it and `fixed` both set
         // position and the stylesheet order decides, so the overlay has to be the
         // only one of the two in the class list.
-        'flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 p-6 text-white shadow-2xl backdrop-blur-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+        //
+        // `dark` is not a theme switch: this panel is a near-black surface in both themes, so the
+        // status tokens inside it must be the dark ones. Without it the light theme's tokens are
+        // used on a black panel - emerald-800 on #090601 measured 2.63:1, and the guidance line
+        // under the orb 3.41:1 - which is the light-mode "secondary text vanishes" report.
+        'dark flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 p-6 text-white shadow-2xl backdrop-blur-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         isFullScreen
           ? 'fixed inset-0 z-50 h-[100dvh] w-full rounded-none bg-[#0a0a0b] p-10 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]'
           : 'relative min-h-[640px] bg-slate-950',
@@ -428,11 +435,11 @@ export function BreathingCoherenceStudio({
             </span>
             <p className="text-lg font-bold text-white">
               {completedCycles}{' '}
-              <span className="text-xs font-normal text-slate-400">
+              <span className="text-xs font-normal text-slate-300">
                 {t('s61.coherence.stat.cycles.hint')}
               </span>
             </p>
-            <p className="text-10 text-slate-400">
+            <p className="text-10 text-slate-300">
               {t('s61.coherence.stat.cycles.rate', {
                 n: protocolConfig.breathsPerMinute,
               })}
@@ -448,7 +455,7 @@ export function BreathingCoherenceStudio({
               {Math.floor(elapsedMs / 60000)}:
               {String(Math.floor((elapsedMs % 60000) / 1000)).padStart(2, '0')}
             </p>
-            <p className="text-10 text-slate-400">
+            <p className="text-10 text-slate-300">
               {t('s61.coherence.stat.time.hint', { n: Math.round(targetDurationSeconds / 60) })}
             </p>
           </div>
@@ -461,7 +468,7 @@ export function BreathingCoherenceStudio({
             <p className="text-lg font-bold text-status-success-text">
               {Math.round(totalProgress * 100)}%
             </p>
-            <p className="text-10 text-slate-400">
+            <p className="text-10 text-slate-300">
               {isCompleted
                 ? t('s61.coherence.stat.elapsed.finished')
                 : isRunning
@@ -495,7 +502,7 @@ export function BreathingCoherenceStudio({
                   <h3 className="text-sm font-bold text-white">
                     {t('s61.coherence.complete.title')}
                   </h3>
-                  <p className="text-xs text-emerald-200/90 leading-relaxed">
+                  <p className="text-xs text-status-success-text/90 leading-relaxed">
                     {t('s61.coherence.complete.body', {
                       min: Math.round(targetDurationSeconds / 60),
                       rate: BREATHING_PROTOCOLS[protocol].breathsPerMinute.toFixed(1),

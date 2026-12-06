@@ -34,6 +34,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { readerTodayKey } from '@/lib/reader-day'
 
 const STALE_KEY = {
   intact: 'l6x.excerpts.moved',
@@ -42,7 +43,7 @@ const STALE_KEY = {
   orphan: 'l6x.excerpts.orphan',
 } as const
 
-const day = () => new Date().toISOString().slice(0, 10)
+const day = () => readerTodayKey()
 const uid = (p: string) =>
   `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 

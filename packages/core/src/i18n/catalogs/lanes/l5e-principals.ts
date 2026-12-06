@@ -20,12 +20,15 @@ export const en: Record<string, string> = {
   'principal.handle.checking': 'Checking availability…',
   'principal.handle.available': 'Available',
   'principal.handle.taken': 'That handle is taken',
+  'principal.handle.invalid': 'That handle is not valid. 3 to 32 letters, digits or underscore.',
   'principal.handle.save': 'Save handle',
   'principal.handle.saved': 'Handle saved',
   'principal.email.label': 'Email address',
   'principal.email.help': 'Changing it keeps your history. The new address starts unverified.',
   'principal.email.save': 'Save email',
   'principal.save.failed': "Couldn't save that. Try again.",
+  'principal.workspace.failed':
+    "We couldn't find your workspace, so changes can't be saved yet. Reload the page to try again.",
   'principal.email.unverified': 'Unverified',
   // States (PRM-108).
   'principal.state.pending': 'Pending',

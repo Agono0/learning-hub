@@ -1,0 +1,7085 @@
+{
+  "generatedBy": "scripts/route-smoke/manifest.mjs",
+  "appDir": "apps/web/app",
+  "counts": {
+    "page": 289,
+    "api": 1058,
+    "total": 1347,
+    "dynamicPages": 6
+  },
+  "routes": [
+    {
+      "path": "/",
+      "file": "apps/web/app/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/access",
+      "file": "apps/web/app/access/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/access/grants",
+      "file": "apps/web/app/access/grants/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/analogy",
+      "file": "apps/web/app/analogy/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/analytics",
+      "file": "apps/web/app/analytics/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/anchored",
+      "file": "apps/web/app/anchored/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/api/academic-calendars",
+      "file": "apps/web/app/api/academic-calendars/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/academic-calendars/[id]",
+      "file": "apps/web/app/api/academic-calendars/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/academic-calendars/1"
+    },
+    {
+      "path": "/api/access/links",
+      "file": "apps/web/app/api/access/links/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/access/overview",
+      "file": "apps/web/app/api/access/overview/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/access/workspace-grants",
+      "file": "apps/web/app/api/access/workspace-grants/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/achievements",
+      "file": "apps/web/app/api/achievements/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/agreements",
+      "file": "apps/web/app/api/admin/agreements/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/audit",
+      "file": "apps/web/app/api/admin/audit/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/audit-export",
+      "file": "apps/web/app/api/admin/audit-export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/audit/export",
+      "file": "apps/web/app/api/admin/audit/export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/audit/filters",
+      "file": "apps/web/app/api/admin/audit/filters/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/audit/retention",
+      "file": "apps/web/app/api/admin/audit/retention/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/audit/summary",
+      "file": "apps/web/app/api/admin/audit/summary/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/audit/verify",
+      "file": "apps/web/app/api/admin/audit/verify/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/compliance",
+      "file": "apps/web/app/api/admin/compliance/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/export-bundles",
+      "file": "apps/web/app/api/admin/export-bundles/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/export-bundles/[id]",
+      "file": "apps/web/app/api/admin/export-bundles/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/admin/export-bundles/1"
+    },
+    {
+      "path": "/api/admin/export-bundles/[id]/download",
+      "file": "apps/web/app/api/admin/export-bundles/[id]/download/route.ts",
+      "kind": "api",
+      "probe": "/api/admin/export-bundles/1/download"
+    },
+    {
+      "path": "/api/admin/export-context",
+      "file": "apps/web/app/api/admin/export-context/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/export-schedule",
+      "file": "apps/web/app/api/admin/export-schedule/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/flags",
+      "file": "apps/web/app/api/admin/flags/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/health",
+      "file": "apps/web/app/api/admin/health/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/invite-mail",
+      "file": "apps/web/app/api/admin/invite-mail/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/invite-mail/events",
+      "file": "apps/web/app/api/admin/invite-mail/events/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/limit-warnings",
+      "file": "apps/web/app/api/admin/limit-warnings/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/members",
+      "file": "apps/web/app/api/admin/members/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/members-export",
+      "file": "apps/web/app/api/admin/members-export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/members/deactivate",
+      "file": "apps/web/app/api/admin/members/deactivate/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/members/import",
+      "file": "apps/web/app/api/admin/members/import/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/members/import/commit",
+      "file": "apps/web/app/api/admin/members/import/commit/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/members/reactivate",
+      "file": "apps/web/app/api/admin/members/reactivate/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/members/remove",
+      "file": "apps/web/app/api/admin/members/remove/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/members/role",
+      "file": "apps/web/app/api/admin/members/role/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/ownership/transfer",
+      "file": "apps/web/app/api/admin/ownership/transfer/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/restore-points",
+      "file": "apps/web/app/api/admin/restore-points/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/roles",
+      "file": "apps/web/app/api/admin/roles/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/runtime",
+      "file": "apps/web/app/api/admin/runtime/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/settings",
+      "file": "apps/web/app/api/admin/settings/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/storage",
+      "file": "apps/web/app/api/admin/storage/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/workspace-rules",
+      "file": "apps/web/app/api/admin/workspace-rules/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/workspace/delete",
+      "file": "apps/web/app/api/admin/workspace/delete/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/workspace/delete/cancel",
+      "file": "apps/web/app/api/admin/workspace/delete/cancel/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/workspace/delete/confirm",
+      "file": "apps/web/app/api/admin/workspace/delete/confirm/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/workspace/identity",
+      "file": "apps/web/app/api/admin/workspace/identity/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/admin/workspaces",
+      "file": "apps/web/app/api/admin/workspaces/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ai/ask",
+      "file": "apps/web/app/api/ai/ask/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ai/chat",
+      "file": "apps/web/app/api/ai/chat/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ai/chat/sessions",
+      "file": "apps/web/app/api/ai/chat/sessions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ai/chat/summary",
+      "file": "apps/web/app/api/ai/chat/summary/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ai/feynman/grade",
+      "file": "apps/web/app/api/ai/feynman/grade/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ai/generate",
+      "file": "apps/web/app/api/ai/generate/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ai/rubric",
+      "file": "apps/web/app/api/ai/rubric/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ai/transport",
+      "file": "apps/web/app/api/ai/transport/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ambient/presets",
+      "file": "apps/web/app/api/ambient/presets/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ambient/presets/[id]",
+      "file": "apps/web/app/api/ambient/presets/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/ambient/presets/1"
+    },
+    {
+      "path": "/api/analogy-progress",
+      "file": "apps/web/app/api/analogy-progress/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/analytics",
+      "file": "apps/web/app/api/analytics/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/analytics/consistency",
+      "file": "apps/web/app/api/analytics/consistency/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/anchored",
+      "file": "apps/web/app/api/anchored/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/anki/connect",
+      "file": "apps/web/app/api/anki/connect/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/api-keys",
+      "file": "apps/web/app/api/api-keys/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/api-keys/[id]",
+      "file": "apps/web/app/api/api-keys/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/api-keys/1"
+    },
+    {
+      "path": "/api/api-keys/scopes",
+      "file": "apps/web/app/api/api-keys/scopes/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/apprenticeship",
+      "file": "apps/web/app/api/apprenticeship/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/arena",
+      "file": "apps/web/app/api/arena/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/arena/card/[id]",
+      "file": "apps/web/app/api/arena/card/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/arena/card/1"
+    },
+    {
+      "path": "/api/arena/export",
+      "file": "apps/web/app/api/arena/export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/arena/history",
+      "file": "apps/web/app/api/arena/history/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/arena/history/[id]",
+      "file": "apps/web/app/api/arena/history/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/arena/history/1"
+    },
+    {
+      "path": "/api/arena/nemesis",
+      "file": "apps/web/app/api/arena/nemesis/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/arena/progress",
+      "file": "apps/web/app/api/arena/progress/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/argumentation",
+      "file": "apps/web/app/api/argumentation/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/assignments/[id]/submissions",
+      "file": "apps/web/app/api/assignments/[id]/submissions/route.ts",
+      "kind": "api",
+      "probe": "/api/assignments/1/submissions"
+    },
+    {
+      "path": "/api/audio/circadian/commute",
+      "file": "apps/web/app/api/audio/circadian/commute/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/audio/digest",
+      "file": "apps/web/app/api/audio/digest/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/audio/grade",
+      "file": "apps/web/app/api/audio/grade/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/audio/tmr/cues",
+      "file": "apps/web/app/api/audio/tmr/cues/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/audit",
+      "file": "apps/web/app/api/audit/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/auth/pair",
+      "file": "apps/web/app/api/auth/pair/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/auth/pair-device",
+      "file": "apps/web/app/api/auth/pair-device/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/auth/session-region",
+      "file": "apps/web/app/api/auth/session-region/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/auth/session-region/confirm",
+      "file": "apps/web/app/api/auth/session-region/confirm/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/auth/sessions",
+      "file": "apps/web/app/api/auth/sessions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/auth/sessions/persistent",
+      "file": "apps/web/app/api/auth/sessions/persistent/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/auth/sessions/revoke",
+      "file": "apps/web/app/api/auth/sessions/revoke/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/auth/sessions/revoke-others",
+      "file": "apps/web/app/api/auth/sessions/revoke-others/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/auth/sessions/touch",
+      "file": "apps/web/app/api/auth/sessions/touch/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/auth/setup",
+      "file": "apps/web/app/api/auth/setup/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/auth/step-up",
+      "file": "apps/web/app/api/auth/step-up/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/automation-index",
+      "file": "apps/web/app/api/automation-index/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/automation-messages",
+      "file": "apps/web/app/api/automation-messages/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/automation-notices",
+      "file": "apps/web/app/api/automation-notices/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/automations",
+      "file": "apps/web/app/api/automations/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/automations/[id]",
+      "file": "apps/web/app/api/automations/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/automations/1"
+    },
+    {
+      "path": "/api/automations/[id]/backfill",
+      "file": "apps/web/app/api/automations/[id]/backfill/route.ts",
+      "kind": "api",
+      "probe": "/api/automations/1/backfill"
+    },
+    {
+      "path": "/api/automations/[id]/enable",
+      "file": "apps/web/app/api/automations/[id]/enable/route.ts",
+      "kind": "api",
+      "probe": "/api/automations/1/enable"
+    },
+    {
+      "path": "/api/automations/[id]/runs",
+      "file": "apps/web/app/api/automations/[id]/runs/route.ts",
+      "kind": "api",
+      "probe": "/api/automations/1/runs"
+    },
+    {
+      "path": "/api/automations/[id]/upcoming",
+      "file": "apps/web/app/api/automations/[id]/upcoming/route.ts",
+      "kind": "api",
+      "probe": "/api/automations/1/upcoming"
+    },
+    {
+      "path": "/api/automations/date-sources",
+      "file": "apps/web/app/api/automations/date-sources/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/automations/dry-run",
+      "file": "apps/web/app/api/automations/dry-run/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/automations/from-template",
+      "file": "apps/web/app/api/automations/from-template/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/automations/templates",
+      "file": "apps/web/app/api/automations/templates/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/automations/usage",
+      "file": "apps/web/app/api/automations/usage/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/backup",
+      "file": "apps/web/app/api/backup/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/backup/due",
+      "file": "apps/web/app/api/backup/due/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/backup/health",
+      "file": "apps/web/app/api/backup/health/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/backup/legacy-scan",
+      "file": "apps/web/app/api/backup/legacy-scan/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/backup/restore-plan",
+      "file": "apps/web/app/api/backup/restore-plan/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/backup/run",
+      "file": "apps/web/app/api/backup/run/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/backup/safety",
+      "file": "apps/web/app/api/backup/safety/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/backup/schedule",
+      "file": "apps/web/app/api/backup/schedule/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/backup/workspace",
+      "file": "apps/web/app/api/backup/workspace/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/billing/invoices",
+      "file": "apps/web/app/api/billing/invoices/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/billing/invoices/[id]/document",
+      "file": "apps/web/app/api/billing/invoices/[id]/document/route.ts",
+      "kind": "api",
+      "probe": "/api/billing/invoices/1/document"
+    },
+    {
+      "path": "/api/billing/invoices/archive",
+      "file": "apps/web/app/api/billing/invoices/archive/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/billing/records",
+      "file": "apps/web/app/api/billing/records/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/billing/settings",
+      "file": "apps/web/app/api/billing/settings/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/billing/settlements",
+      "file": "apps/web/app/api/billing/settlements/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/billing/subscription",
+      "file": "apps/web/app/api/billing/subscription/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/billing/summary",
+      "file": "apps/web/app/api/billing/summary/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/billing/tax-exemption",
+      "file": "apps/web/app/api/billing/tax-exemption/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/blocks/[id]",
+      "file": "apps/web/app/api/blocks/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/blocks/1"
+    },
+    {
+      "path": "/api/bookmarks",
+      "file": "apps/web/app/api/bookmarks/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/bookmarks/[id]",
+      "file": "apps/web/app/api/bookmarks/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/bookmarks/1"
+    },
+    {
+      "path": "/api/bookmarks/groups",
+      "file": "apps/web/app/api/bookmarks/groups/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/bookmarks/groups/[id]",
+      "file": "apps/web/app/api/bookmarks/groups/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/bookmarks/groups/1"
+    },
+    {
+      "path": "/api/calendar-feed-tokens",
+      "file": "apps/web/app/api/calendar-feed-tokens/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/calendar-feed-tokens/[id]",
+      "file": "apps/web/app/api/calendar-feed-tokens/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/calendar-feed-tokens/1"
+    },
+    {
+      "path": "/api/calendar-feed-tokens/[id]/rotate",
+      "file": "apps/web/app/api/calendar-feed-tokens/[id]/rotate/route.ts",
+      "kind": "api",
+      "probe": "/api/calendar-feed-tokens/1/rotate"
+    },
+    {
+      "path": "/api/calendar-feeds",
+      "file": "apps/web/app/api/calendar-feeds/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/calendar-feeds/refresh",
+      "file": "apps/web/app/api/calendar-feeds/refresh/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/calendar.ics",
+      "file": "apps/web/app/api/calendar.ics/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/calendar.ics/[token]",
+      "file": "apps/web/app/api/calendar.ics/[token]/route.ts",
+      "kind": "api",
+      "probe": "/api/calendar.ics/1"
+    },
+    {
+      "path": "/api/calendar/import",
+      "file": "apps/web/app/api/calendar/import/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/canvas",
+      "file": "apps/web/app/api/canvas/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/canvas/[id]",
+      "file": "apps/web/app/api/canvas/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/canvas/1"
+    },
+    {
+      "path": "/api/canvas/[id]/views",
+      "file": "apps/web/app/api/canvas/[id]/views/route.ts",
+      "kind": "api",
+      "probe": "/api/canvas/1/views"
+    },
+    {
+      "path": "/api/canvas/[id]/views/[viewId]",
+      "file": "apps/web/app/api/canvas/[id]/views/[viewId]/route.ts",
+      "kind": "api",
+      "probe": "/api/canvas/1/views/1"
+    },
+    {
+      "path": "/api/capture/attachments",
+      "file": "apps/web/app/api/capture/attachments/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/auto-tags",
+      "file": "apps/web/app/api/capture/auto-tags/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/items",
+      "file": "apps/web/app/api/capture/items/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/items/[id]/accept",
+      "file": "apps/web/app/api/capture/items/[id]/accept/route.ts",
+      "kind": "api",
+      "probe": "/api/capture/items/1/accept"
+    },
+    {
+      "path": "/api/capture/items/[id]/defer",
+      "file": "apps/web/app/api/capture/items/[id]/defer/route.ts",
+      "kind": "api",
+      "probe": "/api/capture/items/1/defer"
+    },
+    {
+      "path": "/api/capture/items/[id]/discard",
+      "file": "apps/web/app/api/capture/items/[id]/discard/route.ts",
+      "kind": "api",
+      "probe": "/api/capture/items/1/discard"
+    },
+    {
+      "path": "/api/capture/items/[id]/restore",
+      "file": "apps/web/app/api/capture/items/[id]/restore/route.ts",
+      "kind": "api",
+      "probe": "/api/capture/items/1/restore"
+    },
+    {
+      "path": "/api/capture/items/bulk",
+      "file": "apps/web/app/api/capture/items/bulk/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/items/export",
+      "file": "apps/web/app/api/capture/items/export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/link",
+      "file": "apps/web/app/api/capture/link/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/mail/inbound",
+      "file": "apps/web/app/api/capture/mail/inbound/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/mail/settings",
+      "file": "apps/web/app/api/capture/mail/settings/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/merge-log/undo",
+      "file": "apps/web/app/api/capture/merge-log/undo/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/archive",
+      "file": "apps/web/app/api/capture/organize/archive/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/bulk",
+      "file": "apps/web/app/api/capture/organize/bulk/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/bulk/undo",
+      "file": "apps/web/app/api/capture/organize/bulk/undo/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/digest",
+      "file": "apps/web/app/api/capture/organize/digest/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/folders",
+      "file": "apps/web/app/api/capture/organize/folders/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/items",
+      "file": "apps/web/app/api/capture/organize/items/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/links",
+      "file": "apps/web/app/api/capture/organize/links/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/merge",
+      "file": "apps/web/app/api/capture/organize/merge/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/merge/preview",
+      "file": "apps/web/app/api/capture/organize/merge/preview/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/merges",
+      "file": "apps/web/app/api/capture/organize/merges/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/split",
+      "file": "apps/web/app/api/capture/organize/split/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/split/preview",
+      "file": "apps/web/app/api/capture/organize/split/preview/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/stale",
+      "file": "apps/web/app/api/capture/organize/stale/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/tags",
+      "file": "apps/web/app/api/capture/organize/tags/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/organize/tags/undo",
+      "file": "apps/web/app/api/capture/organize/tags/undo/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/queue",
+      "file": "apps/web/app/api/capture/queue/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/queue/retry",
+      "file": "apps/web/app/api/capture/queue/retry/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/remove-tag",
+      "file": "apps/web/app/api/capture/remove-tag/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/review",
+      "file": "apps/web/app/api/capture/review/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/rules",
+      "file": "apps/web/app/api/capture/rules/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/rules/preview",
+      "file": "apps/web/app/api/capture/rules/preview/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/rules/undo",
+      "file": "apps/web/app/api/capture/rules/undo/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/settings/export",
+      "file": "apps/web/app/api/capture/settings/export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/settings/import",
+      "file": "apps/web/app/api/capture/settings/import/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/sources",
+      "file": "apps/web/app/api/capture/sources/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/sources/[id]",
+      "file": "apps/web/app/api/capture/sources/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/capture/sources/1"
+    },
+    {
+      "path": "/api/capture/sources/[id]/attach",
+      "file": "apps/web/app/api/capture/sources/[id]/attach/route.ts",
+      "kind": "api",
+      "probe": "/api/capture/sources/1/attach"
+    },
+    {
+      "path": "/api/capture/sources/bibliography",
+      "file": "apps/web/app/api/capture/sources/bibliography/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/capture/usage",
+      "file": "apps/web/app/api/capture/usage/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cards",
+      "file": "apps/web/app/api/cards/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cards/[id]",
+      "file": "apps/web/app/api/cards/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/cards/1"
+    },
+    {
+      "path": "/api/cards/[id]/explanation",
+      "file": "apps/web/app/api/cards/[id]/explanation/route.ts",
+      "kind": "api",
+      "probe": "/api/cards/1/explanation"
+    },
+    {
+      "path": "/api/cards/[id]/forget",
+      "file": "apps/web/app/api/cards/[id]/forget/route.ts",
+      "kind": "api",
+      "probe": "/api/cards/1/forget"
+    },
+    {
+      "path": "/api/cards/[id]/history",
+      "file": "apps/web/app/api/cards/[id]/history/route.ts",
+      "kind": "api",
+      "probe": "/api/cards/1/history"
+    },
+    {
+      "path": "/api/cards/[id]/note",
+      "file": "apps/web/app/api/cards/[id]/note/route.ts",
+      "kind": "api",
+      "probe": "/api/cards/1/note"
+    },
+    {
+      "path": "/api/cards/[id]/restore-version",
+      "file": "apps/web/app/api/cards/[id]/restore-version/route.ts",
+      "kind": "api",
+      "probe": "/api/cards/1/restore-version"
+    },
+    {
+      "path": "/api/cards/[id]/schedule-undo",
+      "file": "apps/web/app/api/cards/[id]/schedule-undo/route.ts",
+      "kind": "api",
+      "probe": "/api/cards/1/schedule-undo"
+    },
+    {
+      "path": "/api/cards/[id]/set-due",
+      "file": "apps/web/app/api/cards/[id]/set-due/route.ts",
+      "kind": "api",
+      "probe": "/api/cards/1/set-due"
+    },
+    {
+      "path": "/api/cards/[id]/versions",
+      "file": "apps/web/app/api/cards/[id]/versions/route.ts",
+      "kind": "api",
+      "probe": "/api/cards/1/versions"
+    },
+    {
+      "path": "/api/cards/browser",
+      "file": "apps/web/app/api/cards/browser/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cards/bulk",
+      "file": "apps/web/app/api/cards/bulk/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cards/bulk-replace",
+      "file": "apps/web/app/api/cards/bulk-replace/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cards/bulk-replace/undo",
+      "file": "apps/web/app/api/cards/bulk-replace/undo/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cards/bullet",
+      "file": "apps/web/app/api/cards/bullet/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cards/from-text",
+      "file": "apps/web/app/api/cards/from-text/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cards/occlusion",
+      "file": "apps/web/app/api/cards/occlusion/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/categorization",
+      "file": "apps/web/app/api/categorization/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/causal",
+      "file": "apps/web/app/api/causal/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/channels/[id]/reports",
+      "file": "apps/web/app/api/channels/[id]/reports/route.ts",
+      "kind": "api",
+      "probe": "/api/channels/1/reports"
+    },
+    {
+      "path": "/api/chunks",
+      "file": "apps/web/app/api/chunks/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cognitive-load",
+      "file": "apps/web/app/api/cognitive-load/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cognitive/difficulty-audit",
+      "file": "apps/web/app/api/cognitive/difficulty-audit/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cognitive/dual-coding",
+      "file": "apps/web/app/api/cognitive/dual-coding/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cognitive/feynman-eval",
+      "file": "apps/web/app/api/cognitive/feynman-eval/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cognitive/flow-state",
+      "file": "apps/web/app/api/cognitive/flow-state/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cognitive/generation",
+      "file": "apps/web/app/api/cognitive/generation/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cognitive/gkt",
+      "file": "apps/web/app/api/cognitive/gkt/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cognitive/hypercorrection",
+      "file": "apps/web/app/api/cognitive/hypercorrection/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cognitive/interleaving",
+      "file": "apps/web/app/api/cognitive/interleaving/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cognitive/load",
+      "file": "apps/web/app/api/cognitive/load/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cognitive/metacognition",
+      "file": "apps/web/app/api/cognitive/metacognition/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cognitive/pretesting",
+      "file": "apps/web/app/api/cognitive/pretesting/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cognitive/structural-invariance",
+      "file": "apps/web/app/api/cognitive/structural-invariance/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/cognitive/tmr",
+      "file": "apps/web/app/api/cognitive/tmr/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/collab/live",
+      "file": "apps/web/app/api/collab/live/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/collab/ops",
+      "file": "apps/web/app/api/collab/ops/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/collab/presence",
+      "file": "apps/web/app/api/collab/presence/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/collab/seed",
+      "file": "apps/web/app/api/collab/seed/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/collaborative",
+      "file": "apps/web/app/api/collaborative/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/collections",
+      "file": "apps/web/app/api/collections/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/collections/[id]",
+      "file": "apps/web/app/api/collections/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/collections/1"
+    },
+    {
+      "path": "/api/collections/[id]/cleanup",
+      "file": "apps/web/app/api/collections/[id]/cleanup/route.ts",
+      "kind": "api",
+      "probe": "/api/collections/1/cleanup"
+    },
+    {
+      "path": "/api/collections/[id]/items",
+      "file": "apps/web/app/api/collections/[id]/items/route.ts",
+      "kind": "api",
+      "probe": "/api/collections/1/items"
+    },
+    {
+      "path": "/api/collections/[id]/share",
+      "file": "apps/web/app/api/collections/[id]/share/route.ts",
+      "kind": "api",
+      "probe": "/api/collections/1/share"
+    },
+    {
+      "path": "/api/comments/[id]",
+      "file": "apps/web/app/api/comments/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/comments/1"
+    },
+    {
+      "path": "/api/comments/[id]/hide",
+      "file": "apps/web/app/api/comments/[id]/hide/route.ts",
+      "kind": "api",
+      "probe": "/api/comments/1/hide"
+    },
+    {
+      "path": "/api/comments/[id]/reactions",
+      "file": "apps/web/app/api/comments/[id]/reactions/route.ts",
+      "kind": "api",
+      "probe": "/api/comments/1/reactions"
+    },
+    {
+      "path": "/api/comments/[id]/report",
+      "file": "apps/web/app/api/comments/[id]/report/route.ts",
+      "kind": "api",
+      "probe": "/api/comments/1/report"
+    },
+    {
+      "path": "/api/comments/inbox",
+      "file": "apps/web/app/api/comments/inbox/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/comments/inbox/read",
+      "file": "apps/web/app/api/comments/inbox/read/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/comments/orphans",
+      "file": "apps/web/app/api/comments/orphans/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/comments/orphans/candidates",
+      "file": "apps/web/app/api/comments/orphans/candidates/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/commitments",
+      "file": "apps/web/app/api/commitments/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/commitments/adjudicate",
+      "file": "apps/web/app/api/commitments/adjudicate/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/complex-problem-solving",
+      "file": "apps/web/app/api/complex-problem-solving/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/conceptual-change",
+      "file": "apps/web/app/api/conceptual-change/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/context-variability",
+      "file": "apps/web/app/api/context-variability/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/contrasting",
+      "file": "apps/web/app/api/contrasting/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/course-authoring",
+      "file": "apps/web/app/api/course-authoring/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/courses/[id]",
+      "file": "apps/web/app/api/courses/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/courses/1"
+    },
+    {
+      "path": "/api/courses/[id]/preview",
+      "file": "apps/web/app/api/courses/[id]/preview/route.ts",
+      "kind": "api",
+      "probe": "/api/courses/1/preview"
+    },
+    {
+      "path": "/api/courses/shared/[token]",
+      "file": "apps/web/app/api/courses/shared/[token]/route.ts",
+      "kind": "api",
+      "probe": "/api/courses/shared/1"
+    },
+    {
+      "path": "/api/courses/shared/[token]/enrol",
+      "file": "apps/web/app/api/courses/shared/[token]/enrol/route.ts",
+      "kind": "api",
+      "probe": "/api/courses/shared/1/enrol"
+    },
+    {
+      "path": "/api/courses/shared/[token]/withdraw",
+      "file": "apps/web/app/api/courses/shared/[token]/withdraw/route.ts",
+      "kind": "api",
+      "probe": "/api/courses/shared/1/withdraw"
+    },
+    {
+      "path": "/api/courses/teaching",
+      "file": "apps/web/app/api/courses/teaching/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curiosity",
+      "file": "apps/web/app/api/curiosity/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum",
+      "file": "apps/web/app/api/curriculum/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/accommodations",
+      "file": "apps/web/app/api/curriculum/accommodations/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/announcements",
+      "file": "apps/web/app/api/curriculum/announcements/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/assignments",
+      "file": "apps/web/app/api/curriculum/assignments/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/banks",
+      "file": "apps/web/app/api/curriculum/banks/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/banks/[id]",
+      "file": "apps/web/app/api/curriculum/banks/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/curriculum/banks/1"
+    },
+    {
+      "path": "/api/curriculum/certificate-check",
+      "file": "apps/web/app/api/curriculum/certificate-check/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/certificate-lifecycle",
+      "file": "apps/web/app/api/curriculum/certificate-lifecycle/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/classroom/gradebook-csv",
+      "file": "apps/web/app/api/curriculum/classroom/gradebook-csv/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/classroom/guardian-preview",
+      "file": "apps/web/app/api/curriculum/classroom/guardian-preview/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/classroom/learner",
+      "file": "apps/web/app/api/curriculum/classroom/learner/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/classroom/overview",
+      "file": "apps/web/app/api/curriculum/classroom/overview/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/classroom/queue",
+      "file": "apps/web/app/api/curriculum/classroom/queue/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/completion-audits",
+      "file": "apps/web/app/api/curriculum/completion-audits/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/course-lifecycle",
+      "file": "apps/web/app/api/curriculum/course-lifecycle/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/courses",
+      "file": "apps/web/app/api/curriculum/courses/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/courses/[id]",
+      "file": "apps/web/app/api/curriculum/courses/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/curriculum/courses/1"
+    },
+    {
+      "path": "/api/curriculum/courses/[id]/bank",
+      "file": "apps/web/app/api/curriculum/courses/[id]/bank/route.ts",
+      "kind": "api",
+      "probe": "/api/curriculum/courses/1/bank"
+    },
+    {
+      "path": "/api/curriculum/courses/[id]/certificate",
+      "file": "apps/web/app/api/curriculum/courses/[id]/certificate/route.ts",
+      "kind": "api",
+      "probe": "/api/curriculum/courses/1/certificate"
+    },
+    {
+      "path": "/api/curriculum/courses/[id]/exam",
+      "file": "apps/web/app/api/curriculum/courses/[id]/exam/route.ts",
+      "kind": "api",
+      "probe": "/api/curriculum/courses/1/exam"
+    },
+    {
+      "path": "/api/curriculum/courses/[id]/export",
+      "file": "apps/web/app/api/curriculum/courses/[id]/export/route.ts",
+      "kind": "api",
+      "probe": "/api/curriculum/courses/1/export"
+    },
+    {
+      "path": "/api/curriculum/courses/[id]/log",
+      "file": "apps/web/app/api/curriculum/courses/[id]/log/route.ts",
+      "kind": "api",
+      "probe": "/api/curriculum/courses/1/log"
+    },
+    {
+      "path": "/api/curriculum/courses/[id]/outline",
+      "file": "apps/web/app/api/curriculum/courses/[id]/outline/route.ts",
+      "kind": "api",
+      "probe": "/api/curriculum/courses/1/outline"
+    },
+    {
+      "path": "/api/curriculum/courses/[id]/outline/plan",
+      "file": "apps/web/app/api/curriculum/courses/[id]/outline/plan/route.ts",
+      "kind": "api",
+      "probe": "/api/curriculum/courses/1/outline/plan"
+    },
+    {
+      "path": "/api/curriculum/courses/[id]/outline/preview",
+      "file": "apps/web/app/api/curriculum/courses/[id]/outline/preview/route.ts",
+      "kind": "api",
+      "probe": "/api/curriculum/courses/1/outline/preview"
+    },
+    {
+      "path": "/api/curriculum/courses/[id]/slug",
+      "file": "apps/web/app/api/curriculum/courses/[id]/slug/route.ts",
+      "kind": "api",
+      "probe": "/api/curriculum/courses/1/slug"
+    },
+    {
+      "path": "/api/curriculum/courses/catalogue",
+      "file": "apps/web/app/api/curriculum/courses/catalogue/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/discussion",
+      "file": "apps/web/app/api/curriculum/discussion/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/discussion/moderate",
+      "file": "apps/web/app/api/curriculum/discussion/moderate/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/discussion/search",
+      "file": "apps/web/app/api/curriculum/discussion/search/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/enrolments",
+      "file": "apps/web/app/api/curriculum/enrolments/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/exam",
+      "file": "apps/web/app/api/curriculum/exam/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/exam-attempts",
+      "file": "apps/web/app/api/curriculum/exam-attempts/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/exam/simulator",
+      "file": "apps/web/app/api/curriculum/exam/simulator/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/extensions",
+      "file": "apps/web/app/api/curriculum/extensions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/glossary",
+      "file": "apps/web/app/api/curriculum/glossary/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/gradebook",
+      "file": "apps/web/app/api/curriculum/gradebook/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/grading",
+      "file": "apps/web/app/api/curriculum/grading/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/graph/dependencies",
+      "file": "apps/web/app/api/curriculum/graph/dependencies/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/graph/remedial",
+      "file": "apps/web/app/api/curriculum/graph/remedial/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/import",
+      "file": "apps/web/app/api/curriculum/import/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/import/bundle",
+      "file": "apps/web/app/api/curriculum/import/bundle/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/learner-export",
+      "file": "apps/web/app/api/curriculum/learner-export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/learner-record",
+      "file": "apps/web/app/api/curriculum/learner-record/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/lessons/[id]",
+      "file": "apps/web/app/api/curriculum/lessons/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/curriculum/lessons/1"
+    },
+    {
+      "path": "/api/curriculum/marks",
+      "file": "apps/web/app/api/curriculum/marks/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/moderation",
+      "file": "apps/web/app/api/curriculum/moderation/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/my-certificates",
+      "file": "apps/web/app/api/curriculum/my-certificates/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/outlines/health",
+      "file": "apps/web/app/api/curriculum/outlines/health/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/pace",
+      "file": "apps/web/app/api/curriculum/pace/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/pass-mark",
+      "file": "apps/web/app/api/curriculum/pass-mark/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/practice",
+      "file": "apps/web/app/api/curriculum/practice/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/prompt",
+      "file": "apps/web/app/api/curriculum/prompt/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/recertification",
+      "file": "apps/web/app/api/curriculum/recertification/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/result",
+      "file": "apps/web/app/api/curriculum/result/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/skills",
+      "file": "apps/web/app/api/curriculum/skills/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/skills/weakness-history",
+      "file": "apps/web/app/api/curriculum/skills/weakness-history/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/skills/weakness-v2",
+      "file": "apps/web/app/api/curriculum/skills/weakness-v2/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/stages/[id]",
+      "file": "apps/web/app/api/curriculum/stages/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/curriculum/stages/1"
+    },
+    {
+      "path": "/api/curriculum/submissions",
+      "file": "apps/web/app/api/curriculum/submissions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/teaching",
+      "file": "apps/web/app/api/curriculum/teaching/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/curriculum/tracks/[id]/order",
+      "file": "apps/web/app/api/curriculum/tracks/[id]/order/route.ts",
+      "kind": "api",
+      "probe": "/api/curriculum/tracks/1/order"
+    },
+    {
+      "path": "/api/dashboard",
+      "file": "apps/web/app/api/dashboard/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/dashboard/agenda-skip",
+      "file": "apps/web/app/api/dashboard/agenda-skip/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/databases",
+      "file": "apps/web/app/api/databases/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/databases/[id]",
+      "file": "apps/web/app/api/databases/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1"
+    },
+    {
+      "path": "/api/databases/[id]/bulk",
+      "file": "apps/web/app/api/databases/[id]/bulk/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/bulk"
+    },
+    {
+      "path": "/api/databases/[id]/calendar",
+      "file": "apps/web/app/api/databases/[id]/calendar/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/calendar"
+    },
+    {
+      "path": "/api/databases/[id]/cells",
+      "file": "apps/web/app/api/databases/[id]/cells/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/cells"
+    },
+    {
+      "path": "/api/databases/[id]/chart",
+      "file": "apps/web/app/api/databases/[id]/chart/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/chart"
+    },
+    {
+      "path": "/api/databases/[id]/export",
+      "file": "apps/web/app/api/databases/[id]/export/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/export"
+    },
+    {
+      "path": "/api/databases/[id]/export-audit",
+      "file": "apps/web/app/api/databases/[id]/export-audit/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/export-audit"
+    },
+    {
+      "path": "/api/databases/[id]/import",
+      "file": "apps/web/app/api/databases/[id]/import/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/import"
+    },
+    {
+      "path": "/api/databases/[id]/import/mappings",
+      "file": "apps/web/app/api/databases/[id]/import/mappings/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/import/mappings"
+    },
+    {
+      "path": "/api/databases/[id]/import/markdown",
+      "file": "apps/web/app/api/databases/[id]/import/markdown/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/import/markdown"
+    },
+    {
+      "path": "/api/databases/[id]/import/rollback",
+      "file": "apps/web/app/api/databases/[id]/import/rollback/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/import/rollback"
+    },
+    {
+      "path": "/api/databases/[id]/lock",
+      "file": "apps/web/app/api/databases/[id]/lock/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/lock"
+    },
+    {
+      "path": "/api/databases/[id]/merge",
+      "file": "apps/web/app/api/databases/[id]/merge/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/merge"
+    },
+    {
+      "path": "/api/databases/[id]/properties",
+      "file": "apps/web/app/api/databases/[id]/properties/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/properties"
+    },
+    {
+      "path": "/api/databases/[id]/properties/convert",
+      "file": "apps/web/app/api/databases/[id]/properties/convert/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/properties/convert"
+    },
+    {
+      "path": "/api/databases/[id]/query",
+      "file": "apps/web/app/api/databases/[id]/query/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/query"
+    },
+    {
+      "path": "/api/databases/[id]/relations",
+      "file": "apps/web/app/api/databases/[id]/relations/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/relations"
+    },
+    {
+      "path": "/api/databases/[id]/rows",
+      "file": "apps/web/app/api/databases/[id]/rows/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/rows"
+    },
+    {
+      "path": "/api/databases/[id]/rows/[rowId]",
+      "file": "apps/web/app/api/databases/[id]/rows/[rowId]/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/rows/1"
+    },
+    {
+      "path": "/api/databases/[id]/timeline",
+      "file": "apps/web/app/api/databases/[id]/timeline/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/timeline"
+    },
+    {
+      "path": "/api/databases/[id]/views",
+      "file": "apps/web/app/api/databases/[id]/views/route.ts",
+      "kind": "api",
+      "probe": "/api/databases/1/views"
+    },
+    {
+      "path": "/api/databases/import",
+      "file": "apps/web/app/api/databases/import/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/deck-presets",
+      "file": "apps/web/app/api/deck-presets/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/decks",
+      "file": "apps/web/app/api/decks/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/decks/[id]",
+      "file": "apps/web/app/api/decks/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/decks/1"
+    },
+    {
+      "path": "/api/decks/[id]/daily-goal",
+      "file": "apps/web/app/api/decks/[id]/daily-goal/route.ts",
+      "kind": "api",
+      "probe": "/api/decks/1/daily-goal"
+    },
+    {
+      "path": "/api/decks/[id]/history",
+      "file": "apps/web/app/api/decks/[id]/history/route.ts",
+      "kind": "api",
+      "probe": "/api/decks/1/history"
+    },
+    {
+      "path": "/api/decks/[id]/pause",
+      "file": "apps/web/app/api/decks/[id]/pause/route.ts",
+      "kind": "api",
+      "probe": "/api/decks/1/pause"
+    },
+    {
+      "path": "/api/decks/[id]/reach",
+      "file": "apps/web/app/api/decks/[id]/reach/route.ts",
+      "kind": "api",
+      "probe": "/api/decks/1/reach"
+    },
+    {
+      "path": "/api/decks/[id]/reset-settings",
+      "file": "apps/web/app/api/decks/[id]/reset-settings/route.ts",
+      "kind": "api",
+      "probe": "/api/decks/1/reset-settings"
+    },
+    {
+      "path": "/api/decks/[id]/reset-settings/undo",
+      "file": "apps/web/app/api/decks/[id]/reset-settings/undo/route.ts",
+      "kind": "api",
+      "probe": "/api/decks/1/reset-settings/undo"
+    },
+    {
+      "path": "/api/decks/[id]/weekly-pattern",
+      "file": "apps/web/app/api/decks/[id]/weekly-pattern/route.ts",
+      "kind": "api",
+      "probe": "/api/decks/1/weekly-pattern"
+    },
+    {
+      "path": "/api/decks/[id]/weekly-pattern/preview",
+      "file": "apps/web/app/api/decks/[id]/weekly-pattern/preview/route.ts",
+      "kind": "api",
+      "probe": "/api/decks/1/weekly-pattern/preview"
+    },
+    {
+      "path": "/api/decks/doctor",
+      "file": "apps/web/app/api/decks/doctor/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/deliberate",
+      "file": "apps/web/app/api/deliberate/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/designs",
+      "file": "apps/web/app/api/designs/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/devices/pairing",
+      "file": "apps/web/app/api/devices/pairing/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/devices/pairing/relay",
+      "file": "apps/web/app/api/devices/pairing/relay/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/diagnostics/capacity",
+      "file": "apps/web/app/api/diagnostics/capacity/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/diagnostics/data-integrity",
+      "file": "apps/web/app/api/diagnostics/data-integrity/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/diagnostics/duplicates",
+      "file": "apps/web/app/api/diagnostics/duplicates/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/diagnostics/note-card-links",
+      "file": "apps/web/app/api/diagnostics/note-card-links/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/diagnostics/outbound",
+      "file": "apps/web/app/api/diagnostics/outbound/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/diagnostics/platform-edges",
+      "file": "apps/web/app/api/diagnostics/platform-edges/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/diagnostics/platform-server",
+      "file": "apps/web/app/api/diagnostics/platform-server/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/diagnostics/spec-honesty",
+      "file": "apps/web/app/api/diagnostics/spec-honesty/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/diagnostics/verify",
+      "file": "apps/web/app/api/diagnostics/verify/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/dialectic/arena",
+      "file": "apps/web/app/api/dialectic/arena/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/dialectic/arena/export",
+      "file": "apps/web/app/api/dialectic/arena/export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/distractions",
+      "file": "apps/web/app/api/distractions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/dual-coding/cards",
+      "file": "apps/web/app/api/dual-coding/cards/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/dual-coding/sketches",
+      "file": "apps/web/app/api/dual-coding/sketches/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/dual-process",
+      "file": "apps/web/app/api/dual-process/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/elaborative-interrogation",
+      "file": "apps/web/app/api/elaborative-interrogation/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/elaborative-interrogation/bank",
+      "file": "apps/web/app/api/elaborative-interrogation/bank/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/embed/client.js",
+      "file": "apps/web/app/api/embed/client.js/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/embeddings/index",
+      "file": "apps/web/app/api/embeddings/index/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/embeddings/search",
+      "file": "apps/web/app/api/embeddings/search/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/embodied-learning",
+      "file": "apps/web/app/api/embodied-learning/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/epistemic",
+      "file": "apps/web/app/api/epistemic/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-attempts",
+      "file": "apps/web/app/api/exam-attempts/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-attempts/[id]/integrity",
+      "file": "apps/web/app/api/exam-attempts/[id]/integrity/route.ts",
+      "kind": "api",
+      "probe": "/api/exam-attempts/1/integrity"
+    },
+    {
+      "path": "/api/exam-attempts/[id]/oral",
+      "file": "apps/web/app/api/exam-attempts/[id]/oral/route.ts",
+      "kind": "api",
+      "probe": "/api/exam-attempts/1/oral"
+    },
+    {
+      "path": "/api/exam-attempts/certificates",
+      "file": "apps/web/app/api/exam-attempts/certificates/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-attempts/disputes",
+      "file": "apps/web/app/api/exam-attempts/disputes/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-attempts/disputes/[id]",
+      "file": "apps/web/app/api/exam-attempts/disputes/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/exam-attempts/disputes/1"
+    },
+    {
+      "path": "/api/exam-attempts/drill",
+      "file": "apps/web/app/api/exam-attempts/drill/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-attempts/question-analysis",
+      "file": "apps/web/app/api/exam-attempts/question-analysis/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-attempts/statistics",
+      "file": "apps/web/app/api/exam-attempts/statistics/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-dates",
+      "file": "apps/web/app/api/exam-dates/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-dates/[id]",
+      "file": "apps/web/app/api/exam-dates/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/exam-dates/1"
+    },
+    {
+      "path": "/api/exam-dates/[id]/reminders",
+      "file": "apps/web/app/api/exam-dates/[id]/reminders/route.ts",
+      "kind": "api",
+      "probe": "/api/exam-dates/1/reminders"
+    },
+    {
+      "path": "/api/exam-dates/reminders/dispatch",
+      "file": "apps/web/app/api/exam-dates/reminders/dispatch/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-packs",
+      "file": "apps/web/app/api/exam-packs/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-packs/[id]",
+      "file": "apps/web/app/api/exam-packs/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/exam-packs/1"
+    },
+    {
+      "path": "/api/exam-prep",
+      "file": "apps/web/app/api/exam-prep/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-prep/accept",
+      "file": "apps/web/app/api/exam-prep/accept/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-prep/plan",
+      "file": "apps/web/app/api/exam-prep/plan/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-prep/plan/drift",
+      "file": "apps/web/app/api/exam-prep/plan/drift/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-prep/plan/regenerate",
+      "file": "apps/web/app/api/exam-prep/plan/regenerate/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-profiles",
+      "file": "apps/web/app/api/exam-profiles/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-profiles/[id]",
+      "file": "apps/web/app/api/exam-profiles/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/exam-profiles/1"
+    },
+    {
+      "path": "/api/exam-profiles/[id]/attempts",
+      "file": "apps/web/app/api/exam-profiles/[id]/attempts/route.ts",
+      "kind": "api",
+      "probe": "/api/exam-profiles/1/attempts"
+    },
+    {
+      "path": "/api/exam-profiles/[id]/delete",
+      "file": "apps/web/app/api/exam-profiles/[id]/delete/route.ts",
+      "kind": "api",
+      "probe": "/api/exam-profiles/1/delete"
+    },
+    {
+      "path": "/api/exam-profiles/[id]/export",
+      "file": "apps/web/app/api/exam-profiles/[id]/export/route.ts",
+      "kind": "api",
+      "probe": "/api/exam-profiles/1/export"
+    },
+    {
+      "path": "/api/exam-profiles/[id]/restore",
+      "file": "apps/web/app/api/exam-profiles/[id]/restore/route.ts",
+      "kind": "api",
+      "probe": "/api/exam-profiles/1/restore"
+    },
+    {
+      "path": "/api/exam-profiles/from-attempt",
+      "file": "apps/web/app/api/exam-profiles/from-attempt/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-profiles/import",
+      "file": "apps/web/app/api/exam-profiles/import/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-profiles/templates",
+      "file": "apps/web/app/api/exam-profiles/templates/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/exam-profiles/templates/[id]/start",
+      "file": "apps/web/app/api/exam-profiles/templates/[id]/start/route.ts",
+      "kind": "api",
+      "probe": "/api/exam-profiles/templates/1/start"
+    },
+    {
+      "path": "/api/exams/board",
+      "file": "apps/web/app/api/exams/board/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/export",
+      "file": "apps/web/app/api/export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/f/[publicId]",
+      "file": "apps/web/app/api/f/[publicId]/route.ts",
+      "kind": "api",
+      "probe": "/api/f/1"
+    },
+    {
+      "path": "/api/f/[publicId]/embed",
+      "file": "apps/web/app/api/f/[publicId]/embed/route.ts",
+      "kind": "api",
+      "probe": "/api/f/1/embed"
+    },
+    {
+      "path": "/api/f/[publicId]/plain",
+      "file": "apps/web/app/api/f/[publicId]/plain/route.ts",
+      "kind": "api",
+      "probe": "/api/f/1/plain"
+    },
+    {
+      "path": "/api/f/[publicId]/q/[fieldId]",
+      "file": "apps/web/app/api/f/[publicId]/q/[fieldId]/route.ts",
+      "kind": "api",
+      "probe": "/api/f/1/q/1"
+    },
+    {
+      "path": "/api/f/[publicId]/start",
+      "file": "apps/web/app/api/f/[publicId]/start/route.ts",
+      "kind": "api",
+      "probe": "/api/f/1/start"
+    },
+    {
+      "path": "/api/f/[publicId]/submit",
+      "file": "apps/web/app/api/f/[publicId]/submit/route.ts",
+      "kind": "api",
+      "probe": "/api/f/1/submit"
+    },
+    {
+      "path": "/api/f/[publicId]/submit-plain",
+      "file": "apps/web/app/api/f/[publicId]/submit-plain/route.ts",
+      "kind": "api",
+      "probe": "/api/f/1/submit-plain"
+    },
+    {
+      "path": "/api/f/[publicId]/upload",
+      "file": "apps/web/app/api/f/[publicId]/upload/route.ts",
+      "kind": "api",
+      "probe": "/api/f/1/upload"
+    },
+    {
+      "path": "/api/first-run",
+      "file": "apps/web/app/api/first-run/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/focus",
+      "file": "apps/web/app/api/focus/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/focus/[id]",
+      "file": "apps/web/app/api/focus/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/focus/1"
+    },
+    {
+      "path": "/api/focus/allowlists",
+      "file": "apps/web/app/api/focus/allowlists/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/focus/allowlists/[id]",
+      "file": "apps/web/app/api/focus/allowlists/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/focus/allowlists/1"
+    },
+    {
+      "path": "/api/focus/blocklist",
+      "file": "apps/web/app/api/focus/blocklist/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/focus/blocklist/[id]",
+      "file": "apps/web/app/api/focus/blocklist/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/focus/blocklist/1"
+    },
+    {
+      "path": "/api/focus/blocklist/check",
+      "file": "apps/web/app/api/focus/blocklist/check/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/focus/bridge",
+      "file": "apps/web/app/api/focus/bridge/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/focus/goal",
+      "file": "apps/web/app/api/focus/goal/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/focus/max",
+      "file": "apps/web/app/api/focus/max/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/focus/max/exit",
+      "file": "apps/web/app/api/focus/max/exit/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/focus/max/extend",
+      "file": "apps/web/app/api/focus/max/extend/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/focus/max/history",
+      "file": "apps/web/app/api/focus/max/history/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/forms",
+      "file": "apps/web/app/api/forms/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/forms/[id]",
+      "file": "apps/web/app/api/forms/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1"
+    },
+    {
+      "path": "/api/forms/[id]/abuse",
+      "file": "apps/web/app/api/forms/[id]/abuse/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/abuse"
+    },
+    {
+      "path": "/api/forms/[id]/copy",
+      "file": "apps/web/app/api/forms/[id]/copy/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/copy"
+    },
+    {
+      "path": "/api/forms/[id]/deletion-requests",
+      "file": "apps/web/app/api/forms/[id]/deletion-requests/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/deletion-requests"
+    },
+    {
+      "path": "/api/forms/[id]/deletion-requests/[requestId]",
+      "file": "apps/web/app/api/forms/[id]/deletion-requests/[requestId]/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/deletion-requests/1"
+    },
+    {
+      "path": "/api/forms/[id]/draft",
+      "file": "apps/web/app/api/forms/[id]/draft/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/draft"
+    },
+    {
+      "path": "/api/forms/[id]/embed",
+      "file": "apps/web/app/api/forms/[id]/embed/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/embed"
+    },
+    {
+      "path": "/api/forms/[id]/export.csv",
+      "file": "apps/web/app/api/forms/[id]/export.csv/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/export.csv"
+    },
+    {
+      "path": "/api/forms/[id]/fields",
+      "file": "apps/web/app/api/forms/[id]/fields/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/fields"
+    },
+    {
+      "path": "/api/forms/[id]/fields/[fieldId]",
+      "file": "apps/web/app/api/forms/[id]/fields/[fieldId]/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/fields/1"
+    },
+    {
+      "path": "/api/forms/[id]/fields/order",
+      "file": "apps/web/app/api/forms/[id]/fields/order/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/fields/order"
+    },
+    {
+      "path": "/api/forms/[id]/publish",
+      "file": "apps/web/app/api/forms/[id]/publish/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/publish"
+    },
+    {
+      "path": "/api/forms/[id]/purge-burst",
+      "file": "apps/web/app/api/forms/[id]/purge-burst/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/purge-burst"
+    },
+    {
+      "path": "/api/forms/[id]/responses",
+      "file": "apps/web/app/api/forms/[id]/responses/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/responses"
+    },
+    {
+      "path": "/api/forms/[id]/responses/[rowId]",
+      "file": "apps/web/app/api/forms/[id]/responses/[rowId]/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/responses/1"
+    },
+    {
+      "path": "/api/forms/[id]/rotate-link",
+      "file": "apps/web/app/api/forms/[id]/rotate-link/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/rotate-link"
+    },
+    {
+      "path": "/api/forms/[id]/versions",
+      "file": "apps/web/app/api/forms/[id]/versions/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/versions"
+    },
+    {
+      "path": "/api/forms/[id]/versions/[versionId]/restore",
+      "file": "apps/web/app/api/forms/[id]/versions/[versionId]/restore/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/1/versions/1/restore"
+    },
+    {
+      "path": "/api/forms/draft/[token]",
+      "file": "apps/web/app/api/forms/draft/[token]/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/draft/1"
+    },
+    {
+      "path": "/api/forms/notices",
+      "file": "apps/web/app/api/forms/notices/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/forms/submission/[token]",
+      "file": "apps/web/app/api/forms/submission/[token]/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/submission/1"
+    },
+    {
+      "path": "/api/forms/submission/[token]/deletion-request",
+      "file": "apps/web/app/api/forms/submission/[token]/deletion-request/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/submission/1/deletion-request"
+    },
+    {
+      "path": "/api/forms/uploads/[hash]",
+      "file": "apps/web/app/api/forms/uploads/[hash]/route.ts",
+      "kind": "api",
+      "probe": "/api/forms/uploads/1"
+    },
+    {
+      "path": "/api/free-recall",
+      "file": "apps/web/app/api/free-recall/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/friction",
+      "file": "apps/web/app/api/friction/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/fsrs/optimize",
+      "file": "apps/web/app/api/fsrs/optimize/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/games",
+      "file": "apps/web/app/api/games/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/games/boss",
+      "file": "apps/web/app/api/games/boss/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/goals",
+      "file": "apps/web/app/api/goals/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/goals/[id]",
+      "file": "apps/web/app/api/goals/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/goals/1"
+    },
+    {
+      "path": "/api/goals/[id]/quotes",
+      "file": "apps/web/app/api/goals/[id]/quotes/route.ts",
+      "kind": "api",
+      "probe": "/api/goals/1/quotes"
+    },
+    {
+      "path": "/api/graph",
+      "file": "apps/web/app/api/graph/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/graph/filters",
+      "file": "apps/web/app/api/graph/filters/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/graph/filters/[id]",
+      "file": "apps/web/app/api/graph/filters/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/graph/filters/1"
+    },
+    {
+      "path": "/api/graph/history/at",
+      "file": "apps/web/app/api/graph/history/at/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/graph/history/clusters",
+      "file": "apps/web/app/api/graph/history/clusters/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/graph/history/stats",
+      "file": "apps/web/app/api/graph/history/stats/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/graph/local",
+      "file": "apps/web/app/api/graph/local/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/graph/presets",
+      "file": "apps/web/app/api/graph/presets/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/graph/presets/[id]",
+      "file": "apps/web/app/api/graph/presets/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/graph/presets/1"
+    },
+    {
+      "path": "/api/graph/presets/[id]/copy",
+      "file": "apps/web/app/api/graph/presets/[id]/copy/route.ts",
+      "kind": "api",
+      "probe": "/api/graph/presets/1/copy"
+    },
+    {
+      "path": "/api/graph/presets/[id]/default",
+      "file": "apps/web/app/api/graph/presets/[id]/default/route.ts",
+      "kind": "api",
+      "probe": "/api/graph/presets/1/default"
+    },
+    {
+      "path": "/api/graph/presets/[id]/scope",
+      "file": "apps/web/app/api/graph/presets/[id]/scope/route.ts",
+      "kind": "api",
+      "probe": "/api/graph/presets/1/scope"
+    },
+    {
+      "path": "/api/graph/query",
+      "file": "apps/web/app/api/graph/query/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/habits",
+      "file": "apps/web/app/api/habits/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/habits/[id]",
+      "file": "apps/web/app/api/habits/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/habits/1"
+    },
+    {
+      "path": "/api/habits/[id]/entries",
+      "file": "apps/web/app/api/habits/[id]/entries/route.ts",
+      "kind": "api",
+      "probe": "/api/habits/1/entries"
+    },
+    {
+      "path": "/api/habits/[id]/insights",
+      "file": "apps/web/app/api/habits/[id]/insights/route.ts",
+      "kind": "api",
+      "probe": "/api/habits/1/insights"
+    },
+    {
+      "path": "/api/habits/[id]/plan",
+      "file": "apps/web/app/api/habits/[id]/plan/route.ts",
+      "kind": "api",
+      "probe": "/api/habits/1/plan"
+    },
+    {
+      "path": "/api/habits/checkin",
+      "file": "apps/web/app/api/habits/checkin/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/habits/practice-off",
+      "file": "apps/web/app/api/habits/practice-off/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/habits/reminders",
+      "file": "apps/web/app/api/habits/reminders/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/habits/session-time",
+      "file": "apps/web/app/api/habits/session-time/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/highlights",
+      "file": "apps/web/app/api/highlights/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/highlights/bulk",
+      "file": "apps/web/app/api/highlights/bulk/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/highlights/cards",
+      "file": "apps/web/app/api/highlights/cards/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/highlights/export",
+      "file": "apps/web/app/api/highlights/export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/highlights/search",
+      "file": "apps/web/app/api/highlights/search/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/home",
+      "file": "apps/web/app/api/home/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/home/landing",
+      "file": "apps/web/app/api/home/landing/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/home/layout",
+      "file": "apps/web/app/api/home/layout/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/home/note",
+      "file": "apps/web/app/api/home/note/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/hooks/[pathToken]",
+      "file": "apps/web/app/api/hooks/[pathToken]/route.ts",
+      "kind": "api",
+      "probe": "/api/hooks/1"
+    },
+    {
+      "path": "/api/hud/capture",
+      "file": "apps/web/app/api/hud/capture/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/hud/quick-review",
+      "file": "apps/web/app/api/hud/quick-review/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ideas",
+      "file": "apps/web/app/api/ideas/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ideas/[id]",
+      "file": "apps/web/app/api/ideas/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/ideas/1"
+    },
+    {
+      "path": "/api/ideas/brainwrite",
+      "file": "apps/web/app/api/ideas/brainwrite/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ideas/council",
+      "file": "apps/web/app/api/ideas/council/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ideas/evolve",
+      "file": "apps/web/app/api/ideas/evolve/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ideas/links",
+      "file": "apps/web/app/api/ideas/links/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ideas/projects",
+      "file": "apps/web/app/api/ideas/projects/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ideas/resurface",
+      "file": "apps/web/app/api/ideas/resurface/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/images",
+      "file": "apps/web/app/api/images/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/images/[id]",
+      "file": "apps/web/app/api/images/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/images/1"
+    },
+    {
+      "path": "/api/implementation-intentions",
+      "file": "apps/web/app/api/implementation-intentions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/import",
+      "file": "apps/web/app/api/import/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/import/undo",
+      "file": "apps/web/app/api/import/undo/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ingest/multimodal",
+      "file": "apps/web/app/api/ingest/multimodal/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/ink/[ownerType]/[ownerId]/regions",
+      "file": "apps/web/app/api/ink/[ownerType]/[ownerId]/regions/route.ts",
+      "kind": "api",
+      "probe": "/api/ink/1/1/regions"
+    },
+    {
+      "path": "/api/ink/[ownerType]/[ownerId]/strokes",
+      "file": "apps/web/app/api/ink/[ownerType]/[ownerId]/strokes/route.ts",
+      "kind": "api",
+      "probe": "/api/ink/1/1/strokes"
+    },
+    {
+      "path": "/api/ink/presets",
+      "file": "apps/web/app/api/ink/presets/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/insights",
+      "file": "apps/web/app/api/insights/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/insights/untested",
+      "file": "apps/web/app/api/insights/untested/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/interference",
+      "file": "apps/web/app/api/interference/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/invites/[token]",
+      "file": "apps/web/app/api/invites/[token]/route.ts",
+      "kind": "api",
+      "probe": "/api/invites/1"
+    },
+    {
+      "path": "/api/invites/accept",
+      "file": "apps/web/app/api/invites/accept/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/journal",
+      "file": "apps/web/app/api/journal/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/journal/ai",
+      "file": "apps/web/app/api/journal/ai/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/journal/privacy",
+      "file": "apps/web/app/api/journal/privacy/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/journal/reflections",
+      "file": "apps/web/app/api/journal/reflections/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/journal/weekly",
+      "file": "apps/web/app/api/journal/weekly/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/knowledge-space",
+      "file": "apps/web/app/api/knowledge-space/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/layouts",
+      "file": "apps/web/app/api/layouts/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/leagues",
+      "file": "apps/web/app/api/leagues/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/leagues/remote",
+      "file": "apps/web/app/api/leagues/remote/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/legal/sub-processors",
+      "file": "apps/web/app/api/legal/sub-processors/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/link-index/diagnostics",
+      "file": "apps/web/app/api/link-index/diagnostics/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/links/ambiguous",
+      "file": "apps/web/app/api/links/ambiguous/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/links/ambiguous/resolve",
+      "file": "apps/web/app/api/links/ambiguous/resolve/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/links/backlinks",
+      "file": "apps/web/app/api/links/backlinks/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/links/common",
+      "file": "apps/web/app/api/links/common/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/links/counts",
+      "file": "apps/web/app/api/links/counts/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/links/health",
+      "file": "apps/web/app/api/links/health/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/links/query",
+      "file": "apps/web/app/api/links/query/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/links/stats",
+      "file": "apps/web/app/api/links/stats/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/links/stats/vault",
+      "file": "apps/web/app/api/links/stats/vault/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/marketplace",
+      "file": "apps/web/app/api/marketplace/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/marketplace/moderate",
+      "file": "apps/web/app/api/marketplace/moderate/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/marketplace/moderators",
+      "file": "apps/web/app/api/marketplace/moderators/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/marketplace/reports",
+      "file": "apps/web/app/api/marketplace/reports/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/marketplace/sound-packs",
+      "file": "apps/web/app/api/marketplace/sound-packs/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/marketplace/sound-packs/updates",
+      "file": "apps/web/app/api/marketplace/sound-packs/updates/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/marketplace/sound-packs/withdraw",
+      "file": "apps/web/app/api/marketplace/sound-packs/withdraw/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/me",
+      "file": "apps/web/app/api/me/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/me/access",
+      "file": "apps/web/app/api/me/access/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/me/audit",
+      "file": "apps/web/app/api/me/audit/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/me/handle-available",
+      "file": "apps/web/app/api/me/handle-available/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/me/reads",
+      "file": "apps/web/app/api/me/reads/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/mentions/ignore",
+      "file": "apps/web/app/api/mentions/ignore/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/metrics/focus",
+      "file": "apps/web/app/api/metrics/focus/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/metrics/streak",
+      "file": "apps/web/app/api/metrics/streak/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/mindmaps",
+      "file": "apps/web/app/api/mindmaps/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/mindmaps/[id]",
+      "file": "apps/web/app/api/mindmaps/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/mindmaps/1"
+    },
+    {
+      "path": "/api/mindmaps/[id]/cards",
+      "file": "apps/web/app/api/mindmaps/[id]/cards/route.ts",
+      "kind": "api",
+      "probe": "/api/mindmaps/1/cards"
+    },
+    {
+      "path": "/api/model-inquiry",
+      "file": "apps/web/app/api/model-inquiry/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/nav/pins",
+      "file": "apps/web/app/api/nav/pins/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/nearby/conflicts",
+      "file": "apps/web/app/api/nearby/conflicts/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/nearby/discovery",
+      "file": "apps/web/app/api/nearby/discovery/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/nearby/events",
+      "file": "apps/web/app/api/nearby/events/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/nearby/history",
+      "file": "apps/web/app/api/nearby/history/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/nearby/history/search",
+      "file": "apps/web/app/api/nearby/history/search/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/nearby/pairing",
+      "file": "apps/web/app/api/nearby/pairing/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/nearby/peers",
+      "file": "apps/web/app/api/nearby/peers/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/nearby/preview",
+      "file": "apps/web/app/api/nearby/preview/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/nearby/session",
+      "file": "apps/web/app/api/nearby/session/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/note-properties",
+      "file": "apps/web/app/api/note-properties/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/note-properties/[id]",
+      "file": "apps/web/app/api/note-properties/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/note-properties/1"
+    },
+    {
+      "path": "/api/note-search",
+      "file": "apps/web/app/api/note-search/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/note-tags",
+      "file": "apps/web/app/api/note-tags/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/note-templates",
+      "file": "apps/web/app/api/note-templates/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/note-templates/[id]",
+      "file": "apps/web/app/api/note-templates/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/note-templates/1"
+    },
+    {
+      "path": "/api/notes",
+      "file": "apps/web/app/api/notes/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/notes/[id]",
+      "file": "apps/web/app/api/notes/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/notes/1"
+    },
+    {
+      "path": "/api/notes/export",
+      "file": "apps/web/app/api/notes/export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/notes/import",
+      "file": "apps/web/app/api/notes/import/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/notes/import/[id]",
+      "file": "apps/web/app/api/notes/import/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/notes/import/1"
+    },
+    {
+      "path": "/api/notes/import/[id]/confirm",
+      "file": "apps/web/app/api/notes/import/[id]/confirm/route.ts",
+      "kind": "api",
+      "probe": "/api/notes/import/1/confirm"
+    },
+    {
+      "path": "/api/notes/import/[id]/rollback",
+      "file": "apps/web/app/api/notes/import/[id]/rollback/route.ts",
+      "kind": "api",
+      "probe": "/api/notes/import/1/rollback"
+    },
+    {
+      "path": "/api/notes/import/mappings",
+      "file": "apps/web/app/api/notes/import/mappings/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/notifications/digest",
+      "file": "apps/web/app/api/notifications/digest/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/notifications/digest/due",
+      "file": "apps/web/app/api/notifications/digest/due/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/notifications/digest/settings",
+      "file": "apps/web/app/api/notifications/digest/settings/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/notifications/log",
+      "file": "apps/web/app/api/notifications/log/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/notifications/prefs",
+      "file": "apps/web/app/api/notifications/prefs/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/notifications/routes",
+      "file": "apps/web/app/api/notifications/routes/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/notifications/snooze",
+      "file": "apps/web/app/api/notifications/snooze/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/onboarding/detox",
+      "file": "apps/web/app/api/onboarding/detox/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/onboarding/placement",
+      "file": "apps/web/app/api/onboarding/placement/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/onboarding/placement/result",
+      "file": "apps/web/app/api/onboarding/placement/result/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/onboarding/tips",
+      "file": "apps/web/app/api/onboarding/tips/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/one-time",
+      "file": "apps/web/app/api/one-time/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/one-time/[id]",
+      "file": "apps/web/app/api/one-time/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/one-time/1"
+    },
+    {
+      "path": "/api/one-time/[id]/open",
+      "file": "apps/web/app/api/one-time/[id]/open/route.ts",
+      "kind": "api",
+      "probe": "/api/one-time/1/open"
+    },
+    {
+      "path": "/api/online/buddies",
+      "file": "apps/web/app/api/online/buddies/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/online/identity",
+      "file": "apps/web/app/api/online/identity/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/online/insights",
+      "file": "apps/web/app/api/online/insights/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/online/library",
+      "file": "apps/web/app/api/online/library/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/online/library/bundle",
+      "file": "apps/web/app/api/online/library/bundle/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/online/library/governance",
+      "file": "apps/web/app/api/online/library/governance/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/online/library/manage",
+      "file": "apps/web/app/api/online/library/manage/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/online/library/ratings",
+      "file": "apps/web/app/api/online/library/ratings/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/online/raids",
+      "file": "apps/web/app/api/online/raids/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/online/rooms",
+      "file": "apps/web/app/api/online/rooms/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/online/status",
+      "file": "apps/web/app/api/online/status/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/online/themes",
+      "file": "apps/web/app/api/online/themes/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/online/usage",
+      "file": "apps/web/app/api/online/usage/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/operator/actions",
+      "file": "apps/web/app/api/operator/actions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/operator/areas",
+      "file": "apps/web/app/api/operator/areas/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/operator/audit",
+      "file": "apps/web/app/api/operator/audit/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/operator/grants",
+      "file": "apps/web/app/api/operator/grants/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/operator/grants/reads",
+      "file": "apps/web/app/api/operator/grants/reads/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages",
+      "file": "apps/web/app/api/pages/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/[id]",
+      "file": "apps/web/app/api/pages/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1"
+    },
+    {
+      "path": "/api/pages/[id]/access-requests",
+      "file": "apps/web/app/api/pages/[id]/access-requests/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/access-requests"
+    },
+    {
+      "path": "/api/pages/[id]/access-requests/[requestId]/decide",
+      "file": "apps/web/app/api/pages/[id]/access-requests/[requestId]/decide/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/access-requests/1/decide"
+    },
+    {
+      "path": "/api/pages/[id]/aliases",
+      "file": "apps/web/app/api/pages/[id]/aliases/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/aliases"
+    },
+    {
+      "path": "/api/pages/[id]/anchors",
+      "file": "apps/web/app/api/pages/[id]/anchors/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/anchors"
+    },
+    {
+      "path": "/api/pages/[id]/apply-template",
+      "file": "apps/web/app/api/pages/[id]/apply-template/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/apply-template"
+    },
+    {
+      "path": "/api/pages/[id]/archive",
+      "file": "apps/web/app/api/pages/[id]/archive/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/archive"
+    },
+    {
+      "path": "/api/pages/[id]/audit",
+      "file": "apps/web/app/api/pages/[id]/audit/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/audit"
+    },
+    {
+      "path": "/api/pages/[id]/blocks",
+      "file": "apps/web/app/api/pages/[id]/blocks/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/blocks"
+    },
+    {
+      "path": "/api/pages/[id]/changes",
+      "file": "apps/web/app/api/pages/[id]/changes/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/changes"
+    },
+    {
+      "path": "/api/pages/[id]/comments",
+      "file": "apps/web/app/api/pages/[id]/comments/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/comments"
+    },
+    {
+      "path": "/api/pages/[id]/copy",
+      "file": "apps/web/app/api/pages/[id]/copy/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/copy"
+    },
+    {
+      "path": "/api/pages/[id]/duplicate",
+      "file": "apps/web/app/api/pages/[id]/duplicate/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/duplicate"
+    },
+    {
+      "path": "/api/pages/[id]/external-links",
+      "file": "apps/web/app/api/pages/[id]/external-links/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/external-links"
+    },
+    {
+      "path": "/api/pages/[id]/freshness",
+      "file": "apps/web/app/api/pages/[id]/freshness/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/freshness"
+    },
+    {
+      "path": "/api/pages/[id]/grants",
+      "file": "apps/web/app/api/pages/[id]/grants/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/grants"
+    },
+    {
+      "path": "/api/pages/[id]/graph",
+      "file": "apps/web/app/api/pages/[id]/graph/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/graph"
+    },
+    {
+      "path": "/api/pages/[id]/guests",
+      "file": "apps/web/app/api/pages/[id]/guests/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/guests"
+    },
+    {
+      "path": "/api/pages/[id]/guests/[guestId]",
+      "file": "apps/web/app/api/pages/[id]/guests/[guestId]/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/guests/1"
+    },
+    {
+      "path": "/api/pages/[id]/guests/[guestId]/resend",
+      "file": "apps/web/app/api/pages/[id]/guests/[guestId]/resend/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/guests/1/resend"
+    },
+    {
+      "path": "/api/pages/[id]/heading-anchors",
+      "file": "apps/web/app/api/pages/[id]/heading-anchors/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/heading-anchors"
+    },
+    {
+      "path": "/api/pages/[id]/history",
+      "file": "apps/web/app/api/pages/[id]/history/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/history"
+    },
+    {
+      "path": "/api/pages/[id]/history/[version]",
+      "file": "apps/web/app/api/pages/[id]/history/[version]/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/history/1"
+    },
+    {
+      "path": "/api/pages/[id]/history/[version]/export",
+      "file": "apps/web/app/api/pages/[id]/history/[version]/export/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/history/1/export"
+    },
+    {
+      "path": "/api/pages/[id]/history/[version]/pin",
+      "file": "apps/web/app/api/pages/[id]/history/[version]/pin/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/history/1/pin"
+    },
+    {
+      "path": "/api/pages/[id]/history/[version]/restore",
+      "file": "apps/web/app/api/pages/[id]/history/[version]/restore/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/history/1/restore"
+    },
+    {
+      "path": "/api/pages/[id]/history/company",
+      "file": "apps/web/app/api/pages/[id]/history/company/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/history/company"
+    },
+    {
+      "path": "/api/pages/[id]/history/diff",
+      "file": "apps/web/app/api/pages/[id]/history/diff/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/history/diff"
+    },
+    {
+      "path": "/api/pages/[id]/history/repair",
+      "file": "apps/web/app/api/pages/[id]/history/repair/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/history/repair"
+    },
+    {
+      "path": "/api/pages/[id]/history/retention",
+      "file": "apps/web/app/api/pages/[id]/history/retention/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/history/retention"
+    },
+    {
+      "path": "/api/pages/[id]/link-access",
+      "file": "apps/web/app/api/pages/[id]/link-access/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/link-access"
+    },
+    {
+      "path": "/api/pages/[id]/link-access/revoke",
+      "file": "apps/web/app/api/pages/[id]/link-access/revoke/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/link-access/revoke"
+    },
+    {
+      "path": "/api/pages/[id]/link-annotations",
+      "file": "apps/web/app/api/pages/[id]/link-annotations/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/link-annotations"
+    },
+    {
+      "path": "/api/pages/[id]/links",
+      "file": "apps/web/app/api/pages/[id]/links/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/links"
+    },
+    {
+      "path": "/api/pages/[id]/mentions",
+      "file": "apps/web/app/api/pages/[id]/mentions/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/mentions"
+    },
+    {
+      "path": "/api/pages/[id]/mentions/link-all",
+      "file": "apps/web/app/api/pages/[id]/mentions/link-all/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/mentions/link-all"
+    },
+    {
+      "path": "/api/pages/[id]/mentions/scan",
+      "file": "apps/web/app/api/pages/[id]/mentions/scan/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/mentions/scan"
+    },
+    {
+      "path": "/api/pages/[id]/move",
+      "file": "apps/web/app/api/pages/[id]/move/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/move"
+    },
+    {
+      "path": "/api/pages/[id]/peer-reviews",
+      "file": "apps/web/app/api/pages/[id]/peer-reviews/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/peer-reviews"
+    },
+    {
+      "path": "/api/pages/[id]/permissions",
+      "file": "apps/web/app/api/pages/[id]/permissions/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/permissions"
+    },
+    {
+      "path": "/api/pages/[id]/preview",
+      "file": "apps/web/app/api/pages/[id]/preview/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/preview"
+    },
+    {
+      "path": "/api/pages/[id]/publish",
+      "file": "apps/web/app/api/pages/[id]/publish/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/publish"
+    },
+    {
+      "path": "/api/pages/[id]/related",
+      "file": "apps/web/app/api/pages/[id]/related/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/related"
+    },
+    {
+      "path": "/api/pages/[id]/related/hidden",
+      "file": "apps/web/app/api/pages/[id]/related/hidden/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/related/hidden"
+    },
+    {
+      "path": "/api/pages/[id]/relations",
+      "file": "apps/web/app/api/pages/[id]/relations/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/relations"
+    },
+    {
+      "path": "/api/pages/[id]/relations-view",
+      "file": "apps/web/app/api/pages/[id]/relations-view/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/relations-view"
+    },
+    {
+      "path": "/api/pages/[id]/renew",
+      "file": "apps/web/app/api/pages/[id]/renew/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/renew"
+    },
+    {
+      "path": "/api/pages/[id]/restore",
+      "file": "apps/web/app/api/pages/[id]/restore/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/restore"
+    },
+    {
+      "path": "/api/pages/[id]/reviews",
+      "file": "apps/web/app/api/pages/[id]/reviews/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/reviews"
+    },
+    {
+      "path": "/api/pages/[id]/reviews/[reviewId]",
+      "file": "apps/web/app/api/pages/[id]/reviews/[reviewId]/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/reviews/1"
+    },
+    {
+      "path": "/api/pages/[id]/seen",
+      "file": "apps/web/app/api/pages/[id]/seen/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/seen"
+    },
+    {
+      "path": "/api/pages/[id]/slug",
+      "file": "apps/web/app/api/pages/[id]/slug/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/slug"
+    },
+    {
+      "path": "/api/pages/[id]/status",
+      "file": "apps/web/app/api/pages/[id]/status/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/status"
+    },
+    {
+      "path": "/api/pages/[id]/suggestions",
+      "file": "apps/web/app/api/pages/[id]/suggestions/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/suggestions"
+    },
+    {
+      "path": "/api/pages/[id]/suggestions/[suggestionId]/accept",
+      "file": "apps/web/app/api/pages/[id]/suggestions/[suggestionId]/accept/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/suggestions/1/accept"
+    },
+    {
+      "path": "/api/pages/[id]/suggestions/[suggestionId]/reject",
+      "file": "apps/web/app/api/pages/[id]/suggestions/[suggestionId]/reject/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/suggestions/1/reject"
+    },
+    {
+      "path": "/api/pages/[id]/surgery",
+      "file": "apps/web/app/api/pages/[id]/surgery/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/surgery"
+    },
+    {
+      "path": "/api/pages/[id]/threads",
+      "file": "apps/web/app/api/pages/[id]/threads/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/threads"
+    },
+    {
+      "path": "/api/pages/[id]/threads/[threadId]/reopen",
+      "file": "apps/web/app/api/pages/[id]/threads/[threadId]/reopen/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/threads/1/reopen"
+    },
+    {
+      "path": "/api/pages/[id]/threads/[threadId]/resolve",
+      "file": "apps/web/app/api/pages/[id]/threads/[threadId]/resolve/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/threads/1/resolve"
+    },
+    {
+      "path": "/api/pages/[id]/unread",
+      "file": "apps/web/app/api/pages/[id]/unread/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/unread"
+    },
+    {
+      "path": "/api/pages/[id]/verify",
+      "file": "apps/web/app/api/pages/[id]/verify/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/verify"
+    },
+    {
+      "path": "/api/pages/[id]/workflow",
+      "file": "apps/web/app/api/pages/[id]/workflow/route.ts",
+      "kind": "api",
+      "probe": "/api/pages/1/workflow"
+    },
+    {
+      "path": "/api/pages/bulk",
+      "file": "apps/web/app/api/pages/bulk/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/daily",
+      "file": "apps/web/app/api/pages/daily/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/daily/template",
+      "file": "apps/web/app/api/pages/daily/template/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/dead-ends",
+      "file": "apps/web/app/api/pages/dead-ends/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/graph",
+      "file": "apps/web/app/api/pages/graph/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/graph/bridges",
+      "file": "apps/web/app/api/pages/graph/bridges/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/graph/broken-links",
+      "file": "apps/web/app/api/pages/graph/broken-links/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/graph/common",
+      "file": "apps/web/app/api/pages/graph/common/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/graph/export",
+      "file": "apps/web/app/api/pages/graph/export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/graph/insights",
+      "file": "apps/web/app/api/pages/graph/insights/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/graph/metrics",
+      "file": "apps/web/app/api/pages/graph/metrics/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/graph/orphans",
+      "file": "apps/web/app/api/pages/graph/orphans/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/graph/pairs",
+      "file": "apps/web/app/api/pages/graph/pairs/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/graph/path",
+      "file": "apps/web/app/api/pages/graph/path/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/graph/syntheses",
+      "file": "apps/web/app/api/pages/graph/syntheses/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/human-id",
+      "file": "apps/web/app/api/pages/human-id/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/learning-path",
+      "file": "apps/web/app/api/pages/learning-path/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/learning-path/bottlenecks",
+      "file": "apps/web/app/api/pages/learning-path/bottlenecks/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/new-settings",
+      "file": "apps/web/app/api/pages/new-settings/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/outdated",
+      "file": "apps/web/app/api/pages/outdated/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/reviews",
+      "file": "apps/web/app/api/pages/reviews/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/slugs",
+      "file": "apps/web/app/api/pages/slugs/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/statuses",
+      "file": "apps/web/app/api/pages/statuses/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/pages/trash",
+      "file": "apps/web/app/api/pages/trash/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/palace",
+      "file": "apps/web/app/api/palace/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/palace/[id]",
+      "file": "apps/web/app/api/palace/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/palace/1"
+    },
+    {
+      "path": "/api/peer-instruction",
+      "file": "apps/web/app/api/peer-instruction/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/periodic-notes",
+      "file": "apps/web/app/api/periodic-notes/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/periodic-notes/template",
+      "file": "apps/web/app/api/periodic-notes/template/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/physio",
+      "file": "apps/web/app/api/physio/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/planner/blocks",
+      "file": "apps/web/app/api/planner/blocks/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/planner/blocks/[id]",
+      "file": "apps/web/app/api/planner/blocks/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/planner/blocks/1"
+    },
+    {
+      "path": "/api/planner/busy",
+      "file": "apps/web/app/api/planner/busy/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/planner/day-store",
+      "file": "apps/web/app/api/planner/day-store/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/planner/deadlines",
+      "file": "apps/web/app/api/planner/deadlines/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/planner/history",
+      "file": "apps/web/app/api/planner/history/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/planner/month",
+      "file": "apps/web/app/api/planner/month/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/planner/rebalance",
+      "file": "apps/web/app/api/planner/rebalance/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/planner/reminders",
+      "file": "apps/web/app/api/planner/reminders/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/planner/reschedule",
+      "file": "apps/web/app/api/planner/reschedule/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/planner/week-suggestions",
+      "file": "apps/web/app/api/planner/week-suggestions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/planner/workload",
+      "file": "apps/web/app/api/planner/workload/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/plans/current",
+      "file": "apps/web/app/api/plans/current/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/plans/downgrade-preview",
+      "file": "apps/web/app/api/plans/downgrade-preview/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/plans/limits",
+      "file": "apps/web/app/api/plans/limits/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/plans/limits/history",
+      "file": "apps/web/app/api/plans/limits/history/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/plans/over-limit",
+      "file": "apps/web/app/api/plans/over-limit/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/plans/seats",
+      "file": "apps/web/app/api/plans/seats/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/plans/trial",
+      "file": "apps/web/app/api/plans/trial/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/platform/capabilities",
+      "file": "apps/web/app/api/platform/capabilities/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/platform/deliveries",
+      "file": "apps/web/app/api/platform/deliveries/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/platform/digest",
+      "file": "apps/web/app/api/platform/digest/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/platform/intake",
+      "file": "apps/web/app/api/platform/intake/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/platform/manifest",
+      "file": "apps/web/app/api/platform/manifest/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/platform/runtime",
+      "file": "apps/web/app/api/platform/runtime/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/platform/server-surface",
+      "file": "apps/web/app/api/platform/server-surface/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/plugins/contributions",
+      "file": "apps/web/app/api/plugins/contributions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/practice-studio/sessions",
+      "file": "apps/web/app/api/practice-studio/sessions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/practice/successive-relearning",
+      "file": "apps/web/app/api/practice/successive-relearning/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/productive-failure",
+      "file": "apps/web/app/api/productive-failure/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/prototype-exemplar",
+      "file": "apps/web/app/api/prototype-exemplar/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/public/pages/[token]",
+      "file": "apps/web/app/api/public/pages/[token]/route.ts",
+      "kind": "api",
+      "probe": "/api/public/pages/1"
+    },
+    {
+      "path": "/api/public/pages/[token]/report",
+      "file": "apps/web/app/api/public/pages/[token]/report/route.ts",
+      "kind": "api",
+      "probe": "/api/public/pages/1/report"
+    },
+    {
+      "path": "/api/push",
+      "file": "apps/web/app/api/push/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/quests",
+      "file": "apps/web/app/api/quests/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/quotes",
+      "file": "apps/web/app/api/quotes/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/quotes/[id]",
+      "file": "apps/web/app/api/quotes/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/quotes/1"
+    },
+    {
+      "path": "/api/quotes/milestone",
+      "file": "apps/web/app/api/quotes/milestone/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/raids",
+      "file": "apps/web/app/api/raids/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/raids/[id]",
+      "file": "apps/web/app/api/raids/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/raids/1"
+    },
+    {
+      "path": "/api/raids/[id]/end",
+      "file": "apps/web/app/api/raids/[id]/end/route.ts",
+      "kind": "api",
+      "probe": "/api/raids/1/end"
+    },
+    {
+      "path": "/api/raids/[id]/join",
+      "file": "apps/web/app/api/raids/[id]/join/route.ts",
+      "kind": "api",
+      "probe": "/api/raids/1/join"
+    },
+    {
+      "path": "/api/raids/[id]/leave",
+      "file": "apps/web/app/api/raids/[id]/leave/route.ts",
+      "kind": "api",
+      "probe": "/api/raids/1/leave"
+    },
+    {
+      "path": "/api/raids/[id]/result",
+      "file": "apps/web/app/api/raids/[id]/result/route.ts",
+      "kind": "api",
+      "probe": "/api/raids/1/result"
+    },
+    {
+      "path": "/api/reader/documents/[id]/bookmarks",
+      "file": "apps/web/app/api/reader/documents/[id]/bookmarks/route.ts",
+      "kind": "api",
+      "probe": "/api/reader/documents/1/bookmarks"
+    },
+    {
+      "path": "/api/reader/documents/[id]/export",
+      "file": "apps/web/app/api/reader/documents/[id]/export/route.ts",
+      "kind": "api",
+      "probe": "/api/reader/documents/1/export"
+    },
+    {
+      "path": "/api/reader/documents/[id]/outline",
+      "file": "apps/web/app/api/reader/documents/[id]/outline/route.ts",
+      "kind": "api",
+      "probe": "/api/reader/documents/1/outline"
+    },
+    {
+      "path": "/api/reader/documents/[id]/pages",
+      "file": "apps/web/app/api/reader/documents/[id]/pages/route.ts",
+      "kind": "api",
+      "probe": "/api/reader/documents/1/pages"
+    },
+    {
+      "path": "/api/reader/documents/[id]/pages/[page]/order",
+      "file": "apps/web/app/api/reader/documents/[id]/pages/[page]/order/route.ts",
+      "kind": "api",
+      "probe": "/api/reader/documents/1/pages/1/order"
+    },
+    {
+      "path": "/api/reader/documents/[id]/position",
+      "file": "apps/web/app/api/reader/documents/[id]/position/route.ts",
+      "kind": "api",
+      "probe": "/api/reader/documents/1/position"
+    },
+    {
+      "path": "/api/reader/documents/[id]/search",
+      "file": "apps/web/app/api/reader/documents/[id]/search/route.ts",
+      "kind": "api",
+      "probe": "/api/reader/documents/1/search"
+    },
+    {
+      "path": "/api/reader/documents/[id]/text-layers",
+      "file": "apps/web/app/api/reader/documents/[id]/text-layers/route.ts",
+      "kind": "api",
+      "probe": "/api/reader/documents/1/text-layers"
+    },
+    {
+      "path": "/api/reader/highlights",
+      "file": "apps/web/app/api/reader/highlights/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/readiness",
+      "file": "apps/web/app/api/readiness/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reading",
+      "file": "apps/web/app/api/reading/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reading/[id]",
+      "file": "apps/web/app/api/reading/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/reading/1"
+    },
+    {
+      "path": "/api/reading/[id]/book",
+      "file": "apps/web/app/api/reading/[id]/book/route.ts",
+      "kind": "api",
+      "probe": "/api/reading/1/book"
+    },
+    {
+      "path": "/api/reading/[id]/page/[ordinal]",
+      "file": "apps/web/app/api/reading/[id]/page/[ordinal]/route.ts",
+      "kind": "api",
+      "probe": "/api/reading/1/page/1"
+    },
+    {
+      "path": "/api/reading/[id]/position",
+      "file": "apps/web/app/api/reading/[id]/position/route.ts",
+      "kind": "api",
+      "probe": "/api/reading/1/position"
+    },
+    {
+      "path": "/api/reading/[id]/search",
+      "file": "apps/web/app/api/reading/[id]/search/route.ts",
+      "kind": "api",
+      "probe": "/api/reading/1/search"
+    },
+    {
+      "path": "/api/reading/exposure",
+      "file": "apps/web/app/api/reading/exposure/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reading/highlights",
+      "file": "apps/web/app/api/reading/highlights/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reading/ingest",
+      "file": "apps/web/app/api/reading/ingest/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reading/prefs",
+      "file": "apps/web/app/api/reading/prefs/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reading/sq3r",
+      "file": "apps/web/app/api/reading/sq3r/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reading/trash",
+      "file": "apps/web/app/api/reading/trash/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reciprocal-teaching",
+      "file": "apps/web/app/api/reciprocal-teaching/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/recovery/deletions",
+      "file": "apps/web/app/api/recovery/deletions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reminders/catchup",
+      "file": "apps/web/app/api/reminders/catchup/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reminders/click",
+      "file": "apps/web/app/api/reminders/click/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reminders/log",
+      "file": "apps/web/app/api/reminders/log/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reminders/plan",
+      "file": "apps/web/app/api/reminders/plan/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reports/[id]/dismiss",
+      "file": "apps/web/app/api/reports/[id]/dismiss/route.ts",
+      "kind": "api",
+      "probe": "/api/reports/1/dismiss"
+    },
+    {
+      "path": "/api/representations/translation-deck",
+      "file": "apps/web/app/api/representations/translation-deck/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/resurface",
+      "file": "apps/web/app/api/resurface/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/resurface/notes",
+      "file": "apps/web/app/api/resurface/notes/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/retention-planner",
+      "file": "apps/web/app/api/retention-planner/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/retrieval-forgetting",
+      "file": "apps/web/app/api/retrieval-forgetting/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/review",
+      "file": "apps/web/app/api/review/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/review/ahead",
+      "file": "apps/web/app/api/review/ahead/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/review/attempt-image",
+      "file": "apps/web/app/api/review/attempt-image/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/review/heatmap",
+      "file": "apps/web/app/api/review/heatmap/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/review/practice",
+      "file": "apps/web/app/api/review/practice/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/review/search-session",
+      "file": "apps/web/app/api/review/search-session/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/review/stats",
+      "file": "apps/web/app/api/review/stats/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/review/undo",
+      "file": "apps/web/app/api/review/undo/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reviews",
+      "file": "apps/web/app/api/reviews/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reviews/[id]",
+      "file": "apps/web/app/api/reviews/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/reviews/1"
+    },
+    {
+      "path": "/api/reviews/approvals",
+      "file": "apps/web/app/api/reviews/approvals/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/reviews/rules",
+      "file": "apps/web/app/api/reviews/rules/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/s/[publicId]",
+      "file": "apps/web/app/api/s/[publicId]/route.ts",
+      "kind": "api",
+      "probe": "/api/s/1"
+    },
+    {
+      "path": "/api/s/[publicId]/assets/[path]",
+      "file": "apps/web/app/api/s/[publicId]/assets/[path]/route.ts",
+      "kind": "api",
+      "probe": "/api/s/1/assets/1"
+    },
+    {
+      "path": "/api/s/[publicId]/databases/[databaseId]",
+      "file": "apps/web/app/api/s/[publicId]/databases/[databaseId]/route.ts",
+      "kind": "api",
+      "probe": "/api/s/1/databases/1"
+    },
+    {
+      "path": "/api/s/[publicId]/plain",
+      "file": "apps/web/app/api/s/[publicId]/plain/route.ts",
+      "kind": "api",
+      "probe": "/api/s/1/plain"
+    },
+    {
+      "path": "/api/s/[publicId]/plain/search",
+      "file": "apps/web/app/api/s/[publicId]/plain/search/route.ts",
+      "kind": "api",
+      "probe": "/api/s/1/plain/search"
+    },
+    {
+      "path": "/api/s/[publicId]/robots.txt",
+      "file": "apps/web/app/api/s/[publicId]/robots.txt/route.ts",
+      "kind": "api",
+      "probe": "/api/s/1/robots.txt"
+    },
+    {
+      "path": "/api/s/[publicId]/search",
+      "file": "apps/web/app/api/s/[publicId]/search/route.ts",
+      "kind": "api",
+      "probe": "/api/s/1/search"
+    },
+    {
+      "path": "/api/s/[publicId]/sitemap.xml",
+      "file": "apps/web/app/api/s/[publicId]/sitemap.xml/route.ts",
+      "kind": "api",
+      "probe": "/api/s/1/sitemap.xml"
+    },
+    {
+      "path": "/api/saved-searches",
+      "file": "apps/web/app/api/saved-searches/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/saved-searches/[name]",
+      "file": "apps/web/app/api/saved-searches/[name]/route.ts",
+      "kind": "api",
+      "probe": "/api/saved-searches/1"
+    },
+    {
+      "path": "/api/scaffolding",
+      "file": "apps/web/app/api/scaffolding/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/scenes",
+      "file": "apps/web/app/api/scenes/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/scenes/[id]",
+      "file": "apps/web/app/api/scenes/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/scenes/1"
+    },
+    {
+      "path": "/api/scenes/order",
+      "file": "apps/web/app/api/scenes/order/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/scenes/slots",
+      "file": "apps/web/app/api/scenes/slots/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/schedule/next-session",
+      "file": "apps/web/app/api/schedule/next-session/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/search",
+      "file": "apps/web/app/api/search/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/search/export",
+      "file": "apps/web/app/api/search/export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/search/index",
+      "file": "apps/web/app/api/search/index/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/search/ink",
+      "file": "apps/web/app/api/search/ink/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/search/library",
+      "file": "apps/web/app/api/search/library/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/search/nl",
+      "file": "apps/web/app/api/search/nl/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/search/result-link",
+      "file": "apps/web/app/api/search/result-link/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/search/saved",
+      "file": "apps/web/app/api/search/saved/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/search/shared",
+      "file": "apps/web/app/api/search/shared/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/security/quarantine",
+      "file": "apps/web/app/api/security/quarantine/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/security/quarantine/queue",
+      "file": "apps/web/app/api/security/quarantine/queue/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/selections",
+      "file": "apps/web/app/api/selections/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/selections/[id]",
+      "file": "apps/web/app/api/selections/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/selections/1"
+    },
+    {
+      "path": "/api/selections/[id]/run",
+      "file": "apps/web/app/api/selections/[id]/run/route.ts",
+      "kind": "api",
+      "probe": "/api/selections/1/run"
+    },
+    {
+      "path": "/api/session-notes",
+      "file": "apps/web/app/api/session-notes/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/session-notes/[id]",
+      "file": "apps/web/app/api/session-notes/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/session-notes/1"
+    },
+    {
+      "path": "/api/sessions",
+      "file": "apps/web/app/api/sessions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/sessions/[id]",
+      "file": "apps/web/app/api/sessions/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/sessions/1"
+    },
+    {
+      "path": "/api/sessions/custom",
+      "file": "apps/web/app/api/sessions/custom/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/settings",
+      "file": "apps/web/app/api/settings/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/settings/at-rest",
+      "file": "apps/web/app/api/settings/at-rest/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/settings/capacity",
+      "file": "apps/web/app/api/settings/capacity/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/settings/history",
+      "file": "apps/web/app/api/settings/history/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/settings/storage-size",
+      "file": "apps/web/app/api/settings/storage-size/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/settings/sync",
+      "file": "apps/web/app/api/settings/sync/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/share-channels",
+      "file": "apps/web/app/api/share-channels/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/share/[token]",
+      "file": "apps/web/app/api/share/[token]/route.ts",
+      "kind": "api",
+      "probe": "/api/share/1"
+    },
+    {
+      "path": "/api/share/bulk",
+      "file": "apps/web/app/api/share/bulk/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/share/export",
+      "file": "apps/web/app/api/share/export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/share/import",
+      "file": "apps/web/app/api/share/import/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/share/plan",
+      "file": "apps/web/app/api/share/plan/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/share/plan/copy",
+      "file": "apps/web/app/api/share/plan/copy/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/share/plan/invite",
+      "file": "apps/web/app/api/share/plan/invite/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/share/plan/invite/accept",
+      "file": "apps/web/app/api/share/plan/invite/accept/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/share/plan/view",
+      "file": "apps/web/app/api/share/plan/view/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/share/plan/withdraw",
+      "file": "apps/web/app/api/share/plan/withdraw/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/sites",
+      "file": "apps/web/app/api/sites/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/sites/[id]",
+      "file": "apps/web/app/api/sites/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1"
+    },
+    {
+      "path": "/api/sites/[id]/assets",
+      "file": "apps/web/app/api/sites/[id]/assets/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1/assets"
+    },
+    {
+      "path": "/api/sites/[id]/assets/[assetId]",
+      "file": "apps/web/app/api/sites/[id]/assets/[assetId]/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1/assets/1"
+    },
+    {
+      "path": "/api/sites/[id]/databases/[databaseId]",
+      "file": "apps/web/app/api/sites/[id]/databases/[databaseId]/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1/databases/1"
+    },
+    {
+      "path": "/api/sites/[id]/languages",
+      "file": "apps/web/app/api/sites/[id]/languages/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1/languages"
+    },
+    {
+      "path": "/api/sites/[id]/mode",
+      "file": "apps/web/app/api/sites/[id]/mode/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1/mode"
+    },
+    {
+      "path": "/api/sites/[id]/nav",
+      "file": "apps/web/app/api/sites/[id]/nav/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1/nav"
+    },
+    {
+      "path": "/api/sites/[id]/not-found",
+      "file": "apps/web/app/api/sites/[id]/not-found/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1/not-found"
+    },
+    {
+      "path": "/api/sites/[id]/pages",
+      "file": "apps/web/app/api/sites/[id]/pages/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1/pages"
+    },
+    {
+      "path": "/api/sites/[id]/pages/[pageId]/verify",
+      "file": "apps/web/app/api/sites/[id]/pages/[pageId]/verify/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1/pages/1/verify"
+    },
+    {
+      "path": "/api/sites/[id]/publish",
+      "file": "apps/web/app/api/sites/[id]/publish/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1/publish"
+    },
+    {
+      "path": "/api/sites/[id]/redirects",
+      "file": "apps/web/app/api/sites/[id]/redirects/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1/redirects"
+    },
+    {
+      "path": "/api/sites/[id]/rotate",
+      "file": "apps/web/app/api/sites/[id]/rotate/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1/rotate"
+    },
+    {
+      "path": "/api/sites/[id]/search",
+      "file": "apps/web/app/api/sites/[id]/search/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1/search"
+    },
+    {
+      "path": "/api/sites/[id]/unpublish",
+      "file": "apps/web/app/api/sites/[id]/unpublish/route.ts",
+      "kind": "api",
+      "probe": "/api/sites/1/unpublish"
+    },
+    {
+      "path": "/api/skill-graph",
+      "file": "apps/web/app/api/skill-graph/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/skills",
+      "file": "apps/web/app/api/skills/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/snapshots",
+      "file": "apps/web/app/api/snapshots/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/buddies",
+      "file": "apps/web/app/api/social/buddies/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/community-items",
+      "file": "apps/web/app/api/social/community-items/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/copyright",
+      "file": "apps/web/app/api/social/copyright/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/duels",
+      "file": "apps/web/app/api/social/duels/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/enforcement",
+      "file": "apps/web/app/api/social/enforcement/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/group-messages",
+      "file": "apps/web/app/api/social/group-messages/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/guild-invites",
+      "file": "apps/web/app/api/social/guild-invites/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/guild-leaving",
+      "file": "apps/web/app/api/social/guild-leaving/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/guild-reports",
+      "file": "apps/web/app/api/social/guild-reports/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/guild-requests",
+      "file": "apps/web/app/api/social/guild-requests/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/guild-roles",
+      "file": "apps/web/app/api/social/guild-roles/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/guild-waitlist",
+      "file": "apps/web/app/api/social/guild-waitlist/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/guilds",
+      "file": "apps/web/app/api/social/guilds/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/leaderboard",
+      "file": "apps/web/app/api/social/leaderboard/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/leaderboard/sync",
+      "file": "apps/web/app/api/social/leaderboard/sync/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/limits",
+      "file": "apps/web/app/api/social/limits/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/moderation-log",
+      "file": "apps/web/app/api/social/moderation-log/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/presence",
+      "file": "apps/web/app/api/social/presence/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/reports",
+      "file": "apps/web/app/api/social/reports/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/room-codes",
+      "file": "apps/web/app/api/social/room-codes/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/safeguarding",
+      "file": "apps/web/app/api/social/safeguarding/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/seasons",
+      "file": "apps/web/app/api/social/seasons/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/shared-decks",
+      "file": "apps/web/app/api/social/shared-decks/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/tutor-attendance",
+      "file": "apps/web/app/api/social/tutor-attendance/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/tutor-negotiation",
+      "file": "apps/web/app/api/social/tutor-negotiation/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/tutor-requests",
+      "file": "apps/web/app/api/social/tutor-requests/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/tutor-sessions",
+      "file": "apps/web/app/api/social/tutor-sessions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/social/tutors",
+      "file": "apps/web/app/api/social/tutors/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/spatial/attempts",
+      "file": "apps/web/app/api/spatial/attempts/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/spatial/palace-3d",
+      "file": "apps/web/app/api/spatial/palace-3d/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/srl/sessions",
+      "file": "apps/web/app/api/srl/sessions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/starter",
+      "file": "apps/web/app/api/starter/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/streak-pauses",
+      "file": "apps/web/app/api/streak-pauses/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/streaks",
+      "file": "apps/web/app/api/streaks/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/study-days",
+      "file": "apps/web/app/api/study-days/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/study-plan",
+      "file": "apps/web/app/api/study-plan/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/study-session/preview",
+      "file": "apps/web/app/api/study-session/preview/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/study-sessions",
+      "file": "apps/web/app/api/study-sessions/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/study-sessions/[id]",
+      "file": "apps/web/app/api/study-sessions/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/study-sessions/1"
+    },
+    {
+      "path": "/api/study-sessions/[id]/end",
+      "file": "apps/web/app/api/study-sessions/[id]/end/route.ts",
+      "kind": "api",
+      "probe": "/api/study-sessions/1/end"
+    },
+    {
+      "path": "/api/submissions/[id]/withdraw",
+      "file": "apps/web/app/api/submissions/[id]/withdraw/route.ts",
+      "kind": "api",
+      "probe": "/api/submissions/1/withdraw"
+    },
+    {
+      "path": "/api/support/bundle",
+      "file": "apps/web/app/api/support/bundle/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/support/crash-report",
+      "file": "apps/web/app/api/support/crash-report/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/support/log-export",
+      "file": "apps/web/app/api/support/log-export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/sync",
+      "file": "apps/web/app/api/sync/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/system-dynamics",
+      "file": "apps/web/app/api/system-dynamics/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tags",
+      "file": "apps/web/app/api/tags/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tags/[id]",
+      "file": "apps/web/app/api/tags/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/tags/1"
+    },
+    {
+      "path": "/api/tasks",
+      "file": "apps/web/app/api/tasks/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-attachments/[id]",
+      "file": "apps/web/app/api/tasks-attachments/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks-attachments/1"
+    },
+    {
+      "path": "/api/tasks-counters",
+      "file": "apps/web/app/api/tasks-counters/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-counters/[id]",
+      "file": "apps/web/app/api/tasks-counters/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks-counters/1"
+    },
+    {
+      "path": "/api/tasks-counters/[id]/increment",
+      "file": "apps/web/app/api/tasks-counters/[id]/increment/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks-counters/1/increment"
+    },
+    {
+      "path": "/api/tasks-finish-day",
+      "file": "apps/web/app/api/tasks-finish-day/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-metrics",
+      "file": "apps/web/app/api/tasks-metrics/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-planner",
+      "file": "apps/web/app/api/tasks-planner/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-projects",
+      "file": "apps/web/app/api/tasks-projects/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-projects/[id]",
+      "file": "apps/web/app/api/tasks-projects/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks-projects/1"
+    },
+    {
+      "path": "/api/tasks-projects/[id]/archive",
+      "file": "apps/web/app/api/tasks-projects/[id]/archive/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks-projects/1/archive"
+    },
+    {
+      "path": "/api/tasks-projects/[id]/duplicate",
+      "file": "apps/web/app/api/tasks-projects/[id]/duplicate/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks-projects/1/duplicate"
+    },
+    {
+      "path": "/api/tasks-projects/[id]/restore",
+      "file": "apps/web/app/api/tasks-projects/[id]/restore/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks-projects/1/restore"
+    },
+    {
+      "path": "/api/tasks-reminders",
+      "file": "apps/web/app/api/tasks-reminders/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-reminders/[id]",
+      "file": "apps/web/app/api/tasks-reminders/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks-reminders/1"
+    },
+    {
+      "path": "/api/tasks-repeat-cfgs",
+      "file": "apps/web/app/api/tasks-repeat-cfgs/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-repeat-cfgs/[id]",
+      "file": "apps/web/app/api/tasks-repeat-cfgs/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks-repeat-cfgs/1"
+    },
+    {
+      "path": "/api/tasks-schedule",
+      "file": "apps/web/app/api/tasks-schedule/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-sections",
+      "file": "apps/web/app/api/tasks-sections/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-sections/[id]",
+      "file": "apps/web/app/api/tasks-sections/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks-sections/1"
+    },
+    {
+      "path": "/api/tasks-sections/assignments",
+      "file": "apps/web/app/api/tasks-sections/assignments/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-tags",
+      "file": "apps/web/app/api/tasks-tags/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-tags/[id]",
+      "file": "apps/web/app/api/tasks-tags/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks-tags/1"
+    },
+    {
+      "path": "/api/tasks-time",
+      "file": "apps/web/app/api/tasks-time/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-time/[id]",
+      "file": "apps/web/app/api/tasks-time/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks-time/1"
+    },
+    {
+      "path": "/api/tasks-time/stop",
+      "file": "apps/web/app/api/tasks-time/stop/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-time/tick",
+      "file": "apps/web/app/api/tasks-time/tick/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-views",
+      "file": "apps/web/app/api/tasks-views/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-views/[id]",
+      "file": "apps/web/app/api/tasks-views/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks-views/1"
+    },
+    {
+      "path": "/api/tasks-worklog",
+      "file": "apps/web/app/api/tasks-worklog/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks-worklog/export",
+      "file": "apps/web/app/api/tasks-worklog/export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks/[id]",
+      "file": "apps/web/app/api/tasks/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks/1"
+    },
+    {
+      "path": "/api/tasks/[id]/archive",
+      "file": "apps/web/app/api/tasks/[id]/archive/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks/1/archive"
+    },
+    {
+      "path": "/api/tasks/[id]/attachments",
+      "file": "apps/web/app/api/tasks/[id]/attachments/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks/1/attachments"
+    },
+    {
+      "path": "/api/tasks/[id]/complete",
+      "file": "apps/web/app/api/tasks/[id]/complete/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks/1/complete"
+    },
+    {
+      "path": "/api/tasks/[id]/duplicate",
+      "file": "apps/web/app/api/tasks/[id]/duplicate/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks/1/duplicate"
+    },
+    {
+      "path": "/api/tasks/[id]/reopen",
+      "file": "apps/web/app/api/tasks/[id]/reopen/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks/1/reopen"
+    },
+    {
+      "path": "/api/tasks/[id]/restore",
+      "file": "apps/web/app/api/tasks/[id]/restore/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks/1/restore"
+    },
+    {
+      "path": "/api/tasks/[id]/section",
+      "file": "apps/web/app/api/tasks/[id]/section/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks/1/section"
+    },
+    {
+      "path": "/api/tasks/[id]/tags",
+      "file": "apps/web/app/api/tasks/[id]/tags/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks/1/tags"
+    },
+    {
+      "path": "/api/tasks/archive",
+      "file": "apps/web/app/api/tasks/archive/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks/bulk",
+      "file": "apps/web/app/api/tasks/bulk/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks/import",
+      "file": "apps/web/app/api/tasks/import/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks/import/[batchId]/undo",
+      "file": "apps/web/app/api/tasks/import/[batchId]/undo/route.ts",
+      "kind": "api",
+      "probe": "/api/tasks/import/1/undo"
+    },
+    {
+      "path": "/api/tasks/import/commit",
+      "file": "apps/web/app/api/tasks/import/commit/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks/order",
+      "file": "apps/web/app/api/tasks/order/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks/paste",
+      "file": "apps/web/app/api/tasks/paste/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tasks/trash/restore",
+      "file": "apps/web/app/api/tasks/trash/restore/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/telemetry/policy",
+      "file": "apps/web/app/api/telemetry/policy/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/templates",
+      "file": "apps/web/app/api/templates/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/templates/drafts",
+      "file": "apps/web/app/api/templates/drafts/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/templates/installs",
+      "file": "apps/web/app/api/templates/installs/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/templates/installs/apply",
+      "file": "apps/web/app/api/templates/installs/apply/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/templates/installs/updates",
+      "file": "apps/web/app/api/templates/installs/updates/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/templates/pack/export",
+      "file": "apps/web/app/api/templates/pack/export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/templates/pack/import",
+      "file": "apps/web/app/api/templates/pack/import/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/templates/releases",
+      "file": "apps/web/app/api/templates/releases/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/terms",
+      "file": "apps/web/app/api/terms/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/themes/collections",
+      "file": "apps/web/app/api/themes/collections/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/themes/collections/[id]/install",
+      "file": "apps/web/app/api/themes/collections/[id]/install/route.ts",
+      "kind": "api",
+      "probe": "/api/themes/collections/1/install"
+    },
+    {
+      "path": "/api/themes/harness/run",
+      "file": "apps/web/app/api/themes/harness/run/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/threads/[id]/reopen",
+      "file": "apps/web/app/api/threads/[id]/reopen/route.ts",
+      "kind": "api",
+      "probe": "/api/threads/1/reopen"
+    },
+    {
+      "path": "/api/threads/[id]/resolve",
+      "file": "apps/web/app/api/threads/[id]/resolve/route.ts",
+      "kind": "api",
+      "probe": "/api/threads/1/resolve"
+    },
+    {
+      "path": "/api/timeline",
+      "file": "apps/web/app/api/timeline/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/tutor/voice-session",
+      "file": "apps/web/app/api/tutor/voice-session/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/update/notes",
+      "file": "apps/web/app/api/update/notes/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/usage",
+      "file": "apps/web/app/api/usage/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/usage/warnings",
+      "file": "apps/web/app/api/usage/warnings/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/usage/warnings/dismiss",
+      "file": "apps/web/app/api/usage/warnings/dismiss/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/vacation",
+      "file": "apps/web/app/api/vacation/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/vault/canvases",
+      "file": "apps/web/app/api/vault/canvases/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/vault/canvases/[id]",
+      "file": "apps/web/app/api/vault/canvases/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/vault/canvases/1"
+    },
+    {
+      "path": "/api/vault/canvases/[id]/export",
+      "file": "apps/web/app/api/vault/canvases/[id]/export/route.ts",
+      "kind": "api",
+      "probe": "/api/vault/canvases/1/export"
+    },
+    {
+      "path": "/api/vault/canvases/import",
+      "file": "apps/web/app/api/vault/canvases/import/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/vault/epoch",
+      "file": "apps/web/app/api/vault/epoch/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/vault/export",
+      "file": "apps/web/app/api/vault/export/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/vault/files",
+      "file": "apps/web/app/api/vault/files/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/vault/files/[id]",
+      "file": "apps/web/app/api/vault/files/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/vault/files/1"
+    },
+    {
+      "path": "/api/vault/health/marks",
+      "file": "apps/web/app/api/vault/health/marks/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/vault/import",
+      "file": "apps/web/app/api/vault/import/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/vault/log-policy",
+      "file": "apps/web/app/api/vault/log-policy/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/vault/metadata-policy",
+      "file": "apps/web/app/api/vault/metadata-policy/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/vault/runs",
+      "file": "apps/web/app/api/vault/runs/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/vault/runs/[id]",
+      "file": "apps/web/app/api/vault/runs/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/vault/runs/1"
+    },
+    {
+      "path": "/api/vault/shred",
+      "file": "apps/web/app/api/vault/shred/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/verify/certificate",
+      "file": "apps/web/app/api/verify/certificate/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/verify/exam-certificate",
+      "file": "apps/web/app/api/verify/exam-certificate/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/webhooks",
+      "file": "apps/web/app/api/webhooks/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/webhooks/[id]",
+      "file": "apps/web/app/api/webhooks/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/webhooks/1"
+    },
+    {
+      "path": "/api/webhooks/[id]/deliveries",
+      "file": "apps/web/app/api/webhooks/[id]/deliveries/route.ts",
+      "kind": "api",
+      "probe": "/api/webhooks/1/deliveries"
+    },
+    {
+      "path": "/api/webhooks/[id]/deliveries/[deliveryId]/replay",
+      "file": "apps/web/app/api/webhooks/[id]/deliveries/[deliveryId]/replay/route.ts",
+      "kind": "api",
+      "probe": "/api/webhooks/1/deliveries/1/replay"
+    },
+    {
+      "path": "/api/webhooks/[id]/disable",
+      "file": "apps/web/app/api/webhooks/[id]/disable/route.ts",
+      "kind": "api",
+      "probe": "/api/webhooks/1/disable"
+    },
+    {
+      "path": "/api/webhooks/[id]/enable",
+      "file": "apps/web/app/api/webhooks/[id]/enable/route.ts",
+      "kind": "api",
+      "probe": "/api/webhooks/1/enable"
+    },
+    {
+      "path": "/api/webhooks/[id]/rotate",
+      "file": "apps/web/app/api/webhooks/[id]/rotate/route.ts",
+      "kind": "api",
+      "probe": "/api/webhooks/1/rotate"
+    },
+    {
+      "path": "/api/webhooks/catalog",
+      "file": "apps/web/app/api/webhooks/catalog/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/webhooks/events",
+      "file": "apps/web/app/api/webhooks/events/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/webhooks/inbound",
+      "file": "apps/web/app/api/webhooks/inbound/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/webhooks/inbound/[id]",
+      "file": "apps/web/app/api/webhooks/inbound/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/webhooks/inbound/1"
+    },
+    {
+      "path": "/api/webhooks/inbound/[id]/rotate",
+      "file": "apps/web/app/api/webhooks/inbound/[id]/rotate/route.ts",
+      "kind": "api",
+      "probe": "/api/webhooks/inbound/1/rotate"
+    },
+    {
+      "path": "/api/webhooks/inbound/[id]/test",
+      "file": "apps/web/app/api/webhooks/inbound/[id]/test/route.ts",
+      "kind": "api",
+      "probe": "/api/webhooks/inbound/1/test"
+    },
+    {
+      "path": "/api/weekly",
+      "file": "apps/web/app/api/weekly/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/widget-presets",
+      "file": "apps/web/app/api/widget-presets/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/widget-presets/archive",
+      "file": "apps/web/app/api/widget-presets/archive/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/widgets/snapshot",
+      "file": "apps/web/app/api/widgets/snapshot/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workload",
+      "file": "apps/web/app/api/workload/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspace-welcome",
+      "file": "apps/web/app/api/workspace-welcome/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspace/principals",
+      "file": "apps/web/app/api/workspace/principals/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspace/principals/merge",
+      "file": "apps/web/app/api/workspace/principals/merge/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspace/principals/restore",
+      "file": "apps/web/app/api/workspace/principals/restore/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspace/principals/suspend",
+      "file": "apps/web/app/api/workspace/principals/suspend/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspace/region",
+      "file": "apps/web/app/api/workspace/region/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces",
+      "file": "apps/web/app/api/workspaces/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/[id]",
+      "file": "apps/web/app/api/workspaces/[id]/route.ts",
+      "kind": "api",
+      "probe": "/api/workspaces/1"
+    },
+    {
+      "path": "/api/workspaces/[id]/me",
+      "file": "apps/web/app/api/workspaces/[id]/me/route.ts",
+      "kind": "api",
+      "probe": "/api/workspaces/1/me"
+    },
+    {
+      "path": "/api/workspaces/delete-empty",
+      "file": "apps/web/app/api/workspaces/delete-empty/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/domains",
+      "file": "apps/web/app/api/workspaces/domains/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/domains/join",
+      "file": "apps/web/app/api/workspaces/domains/join/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/domains/join-switch",
+      "file": "apps/web/app/api/workspaces/domains/join-switch/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/domains/verify",
+      "file": "apps/web/app/api/workspaces/domains/verify/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/identity",
+      "file": "apps/web/app/api/workspaces/identity/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/invites",
+      "file": "apps/web/app/api/workspaces/invites/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/invites/extend",
+      "file": "apps/web/app/api/workspaces/invites/extend/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/invites/resend",
+      "file": "apps/web/app/api/workspaces/invites/resend/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/invites/revoke",
+      "file": "apps/web/app/api/workspaces/invites/revoke/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/plan-requests",
+      "file": "apps/web/app/api/workspaces/plan-requests/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/plan-requests/approve",
+      "file": "apps/web/app/api/workspaces/plan-requests/approve/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/plan-requests/decline",
+      "file": "apps/web/app/api/workspaces/plan-requests/decline/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/session-summary",
+      "file": "apps/web/app/api/workspaces/session-summary/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/session-summary/end",
+      "file": "apps/web/app/api/workspaces/session-summary/end/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/slug",
+      "file": "apps/web/app/api/workspaces/slug/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/slug-available",
+      "file": "apps/web/app/api/workspaces/slug-available/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/workspaces/usage-members",
+      "file": "apps/web/app/api/workspaces/usage-members/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/world/avatar",
+      "file": "apps/web/app/api/world/avatar/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/world/daily-goal",
+      "file": "apps/web/app/api/world/daily-goal/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/world/ledger",
+      "file": "apps/web/app/api/world/ledger/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/world/market",
+      "file": "apps/web/app/api/world/market/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/world/market/refund",
+      "file": "apps/web/app/api/world/market/refund/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/world/plots",
+      "file": "apps/web/app/api/world/plots/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/world/settings",
+      "file": "apps/web/app/api/world/settings/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/world/state",
+      "file": "apps/web/app/api/world/state/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/world/verify/focus",
+      "file": "apps/web/app/api/world/verify/focus/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/world/verify/review",
+      "file": "apps/web/app/api/world/verify/review/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/zpd",
+      "file": "apps/web/app/api/zpd/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/apprenticeship",
+      "file": "apps/web/app/apprenticeship/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/arena-3d",
+      "file": "apps/web/app/arena-3d/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/argumentation",
+      "file": "apps/web/app/argumentation/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/audio-commute",
+      "file": "apps/web/app/audio-commute/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/audio-packs",
+      "file": "apps/web/app/audio-packs/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/automations",
+      "file": "apps/web/app/automations/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/backup",
+      "file": "apps/web/app/backup/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/backup/legacy-scan",
+      "file": "apps/web/app/backup/legacy-scan/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/backup/safety",
+      "file": "apps/web/app/backup/safety/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/billing",
+      "file": "apps/web/app/billing/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/blueprints",
+      "file": "apps/web/app/blueprints/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/boards",
+      "file": "apps/web/app/boards/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/bookmarks",
+      "file": "apps/web/app/bookmarks/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/canvas",
+      "file": "apps/web/app/canvas/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/capture/share",
+      "file": "apps/web/app/capture/share/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/capture/share-target",
+      "file": "apps/web/app/capture/share-target/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/card-schedule",
+      "file": "apps/web/app/card-schedule/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/cards",
+      "file": "apps/web/app/cards/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/categorization",
+      "file": "apps/web/app/categorization/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/causal",
+      "file": "apps/web/app/causal/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/chunks",
+      "file": "apps/web/app/chunks/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/cognitive-load",
+      "file": "apps/web/app/cognitive-load/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/collaborative",
+      "file": "apps/web/app/collaborative/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/collections",
+      "file": "apps/web/app/collections/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/comments",
+      "file": "apps/web/app/comments/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/community/raid/detail",
+      "file": "apps/web/app/community/raid/detail/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/complex-problem-solving",
+      "file": "apps/web/app/complex-problem-solving/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/conceptual-change",
+      "file": "apps/web/app/conceptual-change/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/consistency",
+      "file": "apps/web/app/consistency/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/constellation",
+      "file": "apps/web/app/constellation/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/context-variability",
+      "file": "apps/web/app/context-variability/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/contrasting",
+      "file": "apps/web/app/contrasting/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/course-authoring",
+      "file": "apps/web/app/course-authoring/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/course-authoring/changelog",
+      "file": "apps/web/app/course-authoring/changelog/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/course-authoring/hand-marks",
+      "file": "apps/web/app/course-authoring/hand-marks/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/course-authoring/report",
+      "file": "apps/web/app/course-authoring/report/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/course-path",
+      "file": "apps/web/app/course-path/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses",
+      "file": "apps/web/app/courses/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/assignments",
+      "file": "apps/web/app/courses/assignments/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/authoring/import",
+      "file": "apps/web/app/courses/authoring/import/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/authoring/outlines",
+      "file": "apps/web/app/courses/authoring/outlines/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/bank",
+      "file": "apps/web/app/courses/bank/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/banks",
+      "file": "apps/web/app/courses/banks/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/catalogue",
+      "file": "apps/web/app/courses/catalogue/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/certificate",
+      "file": "apps/web/app/courses/certificate/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/certificates",
+      "file": "apps/web/app/courses/certificates/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/course",
+      "file": "apps/web/app/courses/course/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/course/progress",
+      "file": "apps/web/app/courses/course/progress/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/course/syllabus",
+      "file": "apps/web/app/courses/course/syllabus/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/dependencies",
+      "file": "apps/web/app/courses/dependencies/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/exam",
+      "file": "apps/web/app/courses/exam/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/gradebook",
+      "file": "apps/web/app/courses/gradebook/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/lesson",
+      "file": "apps/web/app/courses/lesson/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/moderation",
+      "file": "apps/web/app/courses/moderation/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/new",
+      "file": "apps/web/app/courses/new/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/placement",
+      "file": "apps/web/app/courses/placement/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/preview",
+      "file": "apps/web/app/courses/preview/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/courses/shared/detail",
+      "file": "apps/web/app/courses/shared/detail/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/curiosity",
+      "file": "apps/web/app/curiosity/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/curriculum",
+      "file": "apps/web/app/curriculum/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/databases",
+      "file": "apps/web/app/databases/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/debate",
+      "file": "apps/web/app/debate/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/decks",
+      "file": "apps/web/app/decks/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/deliberate",
+      "file": "apps/web/app/deliberate/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/design",
+      "file": "apps/web/app/design/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/design/layouts",
+      "file": "apps/web/app/design/layouts/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/dev/accessibility-controls",
+      "file": "apps/web/app/dev/accessibility-controls/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/dev/accessibility-overlays",
+      "file": "apps/web/app/dev/accessibility-overlays/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics",
+      "file": "apps/web/app/diagnostics/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics/capacity",
+      "file": "apps/web/app/diagnostics/capacity/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics/data-integrity",
+      "file": "apps/web/app/diagnostics/data-integrity/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics/direction",
+      "file": "apps/web/app/diagnostics/direction/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics/duplicates",
+      "file": "apps/web/app/diagnostics/duplicates/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics/flags",
+      "file": "apps/web/app/diagnostics/flags/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics/note-card-links",
+      "file": "apps/web/app/diagnostics/note-card-links/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics/outbound",
+      "file": "apps/web/app/diagnostics/outbound/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics/platform-edges",
+      "file": "apps/web/app/diagnostics/platform-edges/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics/platform-server",
+      "file": "apps/web/app/diagnostics/platform-server/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics/quality",
+      "file": "apps/web/app/diagnostics/quality/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics/reliability",
+      "file": "apps/web/app/diagnostics/reliability/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics/spec-honesty",
+      "file": "apps/web/app/diagnostics/spec-honesty/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics/translations",
+      "file": "apps/web/app/diagnostics/translations/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/diagnostics/verify",
+      "file": "apps/web/app/diagnostics/verify/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/difficulty",
+      "file": "apps/web/app/difficulty/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/dual-coding",
+      "file": "apps/web/app/dual-coding/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/dual-process",
+      "file": "apps/web/app/dual-process/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/elaborative-interrogation",
+      "file": "apps/web/app/elaborative-interrogation/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/embodied-learning",
+      "file": "apps/web/app/embodied-learning/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/epistemic",
+      "file": "apps/web/app/epistemic/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/equilibrium",
+      "file": "apps/web/app/equilibrium/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/exam-prep",
+      "file": "apps/web/app/exam-prep/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/exam-profiles",
+      "file": "apps/web/app/exam-profiles/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/exam-sim",
+      "file": "apps/web/app/exam-sim/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/exam-sim/board",
+      "file": "apps/web/app/exam-sim/board/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/exam-sim/dates",
+      "file": "apps/web/app/exam-sim/dates/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/exam-sim/disputes",
+      "file": "apps/web/app/exam-sim/disputes/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/exam-sim/history",
+      "file": "apps/web/app/exam-sim/history/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/exam-sim/packs",
+      "file": "apps/web/app/exam-sim/packs/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/exam-sim/profiles",
+      "file": "apps/web/app/exam-sim/profiles/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/exam-sim/result",
+      "file": "apps/web/app/exam-sim/result/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/exam-sim/sitting",
+      "file": "apps/web/app/exam-sim/sitting/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/exam-sim/statistics",
+      "file": "apps/web/app/exam-sim/statistics/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/exports",
+      "file": "apps/web/app/exports/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/f",
+      "file": "apps/web/app/f/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/feedback-studio",
+      "file": "apps/web/app/feedback-studio/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/feynman",
+      "file": "apps/web/app/feynman/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/file-quarantine",
+      "file": "apps/web/app/file-quarantine/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/flexibility",
+      "file": "apps/web/app/flexibility/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/focus",
+      "file": "apps/web/app/focus/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/focus/goals",
+      "file": "apps/web/app/focus/goals/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/focus/review",
+      "file": "apps/web/app/focus/review/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/forms",
+      "file": "apps/web/app/forms/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/free-recall",
+      "file": "apps/web/app/free-recall/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/games",
+      "file": "apps/web/app/games/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/generation",
+      "file": "apps/web/app/generation/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/graph",
+      "file": "apps/web/app/graph/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/habits",
+      "file": "apps/web/app/habits/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/ideas",
+      "file": "apps/web/app/ideas/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/implementation-intentions",
+      "file": "apps/web/app/implementation-intentions/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/inbox",
+      "file": "apps/web/app/inbox/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/inbox/automation",
+      "file": "apps/web/app/inbox/automation/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/inbox/digest",
+      "file": "apps/web/app/inbox/digest/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/inbox/organize",
+      "file": "apps/web/app/inbox/organize/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/inbox/rules",
+      "file": "apps/web/app/inbox/rules/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/ingest",
+      "file": "apps/web/app/ingest/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/ink",
+      "file": "apps/web/app/ink/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/inquiry",
+      "file": "apps/web/app/inquiry/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/interactivity",
+      "file": "apps/web/app/interactivity/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/interference",
+      "file": "apps/web/app/interference/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/interleaving",
+      "file": "apps/web/app/interleaving/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/invite/detail",
+      "file": "apps/web/app/invite/detail/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/journal",
+      "file": "apps/web/app/journal/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/knowledge-space",
+      "file": "apps/web/app/knowledge-space/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/leagues",
+      "file": "apps/web/app/leagues/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/marketplace",
+      "file": "apps/web/app/marketplace/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/metacognition",
+      "file": "apps/web/app/metacognition/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/metrics",
+      "file": "apps/web/app/metrics/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/mindmap",
+      "file": "apps/web/app/mindmap/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/model-inquiry",
+      "file": "apps/web/app/model-inquiry/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/motivation",
+      "file": "apps/web/app/motivation/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/nearby",
+      "file": "apps/web/app/nearby/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/notes",
+      "file": "apps/web/app/notes/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/notes/graph",
+      "file": "apps/web/app/notes/graph/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/notes/graph/history",
+      "file": "apps/web/app/notes/graph/history/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/notes/paths",
+      "file": "apps/web/app/notes/paths/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/notes/transfer",
+      "file": "apps/web/app/notes/transfer/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/notifications",
+      "file": "apps/web/app/notifications/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/offline",
+      "file": "apps/web/app/offline/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/online",
+      "file": "apps/web/app/online/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/p",
+      "file": "apps/web/app/p/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/p/[token]",
+      "file": "apps/web/app/p/[token]/page.tsx",
+      "kind": "page",
+      "probe": "/p/1"
+    },
+    {
+      "path": "/pages/aliases",
+      "file": "apps/web/app/pages/aliases/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/pages/canvas",
+      "file": "apps/web/app/pages/canvas/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/pages/designer",
+      "file": "apps/web/app/pages/designer/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/pages/print",
+      "file": "apps/web/app/pages/print/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/pages/trash",
+      "file": "apps/web/app/pages/trash/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/pair",
+      "file": "apps/web/app/pair/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/palace",
+      "file": "apps/web/app/palace/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/palace-3d",
+      "file": "apps/web/app/palace-3d/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/peer-instruction",
+      "file": "apps/web/app/peer-instruction/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/permissions",
+      "file": "apps/web/app/permissions/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/physiology",
+      "file": "apps/web/app/physiology/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/planner",
+      "file": "apps/web/app/planner/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/practice",
+      "file": "apps/web/app/practice/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/practice-studio",
+      "file": "apps/web/app/practice-studio/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/pretest",
+      "file": "apps/web/app/pretest/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/print",
+      "file": "apps/web/app/print/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/private-vault",
+      "file": "apps/web/app/private-vault/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/productive-failure",
+      "file": "apps/web/app/productive-failure/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/prototype-exemplar",
+      "file": "apps/web/app/prototype-exemplar/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/quotes",
+      "file": "apps/web/app/quotes/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/readiness",
+      "file": "apps/web/app/readiness/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/reading",
+      "file": "apps/web/app/reading/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/reading/[id]",
+      "file": "apps/web/app/reading/[id]/page.tsx",
+      "kind": "page",
+      "probe": "/reading/1"
+    },
+    {
+      "path": "/reading/book/[id]",
+      "file": "apps/web/app/reading/book/[id]/page.tsx",
+      "kind": "page",
+      "probe": "/reading/book/1"
+    },
+    {
+      "path": "/reading/highlights",
+      "file": "apps/web/app/reading/highlights/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/reading/lists",
+      "file": "apps/web/app/reading/lists/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/reading/pen",
+      "file": "apps/web/app/reading/pen/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/reading/split",
+      "file": "apps/web/app/reading/split/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/reading/studio",
+      "file": "apps/web/app/reading/studio/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/reading/tools",
+      "file": "apps/web/app/reading/tools/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/reading/welcome",
+      "file": "apps/web/app/reading/welcome/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/reciprocal-teaching",
+      "file": "apps/web/app/reciprocal-teaching/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/representations",
+      "file": "apps/web/app/representations/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/resurface",
+      "file": "apps/web/app/resurface/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/retention-planner",
+      "file": "apps/web/app/retention-planner/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/retrieval-forgetting",
+      "file": "apps/web/app/retrieval-forgetting/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/review",
+      "file": "apps/web/app/review/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/review-ahead",
+      "file": "apps/web/app/review-ahead/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/s/[publicId]/[[...path]]",
+      "file": "apps/web/app/s/[publicId]/[[...path]]/page.tsx",
+      "kind": "page",
+      "probe": "/s/1/1"
+    },
+    {
+      "path": "/scaffolding",
+      "file": "apps/web/app/scaffolding/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/scene",
+      "file": "apps/web/app/scene/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/schedule",
+      "file": "apps/web/app/schedule/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/search",
+      "file": "apps/web/app/search/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/search/result",
+      "file": "apps/web/app/search/result/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/self-explanation",
+      "file": "apps/web/app/self-explanation/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/session-regions",
+      "file": "apps/web/app/session-regions/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/sessions",
+      "file": "apps/web/app/sessions/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings",
+      "file": "apps/web/app/settings/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/about",
+      "file": "apps/web/app/settings/about/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/accessibility",
+      "file": "apps/web/app/settings/accessibility/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/account",
+      "file": "apps/web/app/settings/account/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/admin",
+      "file": "apps/web/app/settings/admin/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/billing",
+      "file": "apps/web/app/settings/billing/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/browser",
+      "file": "apps/web/app/settings/browser/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/capture",
+      "file": "apps/web/app/settings/capture/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/compliance",
+      "file": "apps/web/app/settings/compliance/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/deletions",
+      "file": "apps/web/app/settings/deletions/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/developer",
+      "file": "apps/web/app/settings/developer/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/device",
+      "file": "apps/web/app/settings/device/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/devices",
+      "file": "apps/web/app/settings/devices/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/direction",
+      "file": "apps/web/app/settings/direction/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/embeds",
+      "file": "apps/web/app/settings/embeds/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/log-redaction",
+      "file": "apps/web/app/settings/log-redaction/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/operator",
+      "file": "apps/web/app/settings/operator/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/performance",
+      "file": "apps/web/app/settings/performance/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/platform-failures",
+      "file": "apps/web/app/settings/platform-failures/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/platform-intake",
+      "file": "apps/web/app/settings/platform-intake/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/platform-runtime",
+      "file": "apps/web/app/settings/platform-runtime/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/policy",
+      "file": "apps/web/app/settings/policy/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/privacy",
+      "file": "apps/web/app/settings/privacy/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/residency",
+      "file": "apps/web/app/settings/residency/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/security",
+      "file": "apps/web/app/settings/security/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/shortcuts",
+      "file": "apps/web/app/settings/shortcuts/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/storage",
+      "file": "apps/web/app/settings/storage/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/sub-processors",
+      "file": "apps/web/app/settings/sub-processors/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/support",
+      "file": "apps/web/app/settings/support/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/telemetry",
+      "file": "apps/web/app/settings/telemetry/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/updates",
+      "file": "apps/web/app/settings/updates/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/vault-erasure",
+      "file": "apps/web/app/settings/vault-erasure/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/vault-metadata",
+      "file": "apps/web/app/settings/vault-metadata/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/widgets",
+      "file": "apps/web/app/settings/widgets/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/settings/windows",
+      "file": "apps/web/app/settings/windows/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/share/[token]",
+      "file": "apps/web/app/share/[token]/page.tsx",
+      "kind": "page",
+      "probe": "/share/1"
+    },
+    {
+      "path": "/share/bulk",
+      "file": "apps/web/app/share/bulk/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/share/channels/[channelId]/manifest",
+      "file": "apps/web/app/share/channels/[channelId]/manifest/route.ts",
+      "kind": "api",
+      "probe": "/share/channels/1/manifest"
+    },
+    {
+      "path": "/share/plan",
+      "file": "apps/web/app/share/plan/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/share/plan/[token]",
+      "file": "apps/web/app/share/plan/[token]/page.tsx",
+      "kind": "page",
+      "probe": "/share/plan/1"
+    },
+    {
+      "path": "/share/plan/accept",
+      "file": "apps/web/app/share/plan/accept/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/shared",
+      "file": "apps/web/app/shared/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/shared/detail",
+      "file": "apps/web/app/shared/detail/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/shared/join",
+      "file": "apps/web/app/shared/join/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/shared/welcome",
+      "file": "apps/web/app/shared/welcome/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/sites",
+      "file": "apps/web/app/sites/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/skill-graph",
+      "file": "apps/web/app/skill-graph/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/skills",
+      "file": "apps/web/app/skills/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/sleep-tmr",
+      "file": "apps/web/app/sleep-tmr/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/sources",
+      "file": "apps/web/app/sources/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/spatial",
+      "file": "apps/web/app/spatial/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/srl",
+      "file": "apps/web/app/srl/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/step-up",
+      "file": "apps/web/app/step-up/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/study-session",
+      "file": "apps/web/app/study-session/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/study-session/timer",
+      "file": "apps/web/app/study-session/timer/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/successive-relearning",
+      "file": "apps/web/app/successive-relearning/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/system-dynamics",
+      "file": "apps/web/app/system-dynamics/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/tags",
+      "file": "apps/web/app/tags/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/tasks",
+      "file": "apps/web/app/tasks/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/tasks/finish-day",
+      "file": "apps/web/app/tasks/finish-day/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/tasks/import",
+      "file": "apps/web/app/tasks/import/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/tasks/projects",
+      "file": "apps/web/app/tasks/projects/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/tasks/projects/detail",
+      "file": "apps/web/app/tasks/projects/detail/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/tasks/tags",
+      "file": "apps/web/app/tasks/tags/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/tasks/tags/detail",
+      "file": "apps/web/app/tasks/tags/detail/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/templates",
+      "file": "apps/web/app/templates/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/templates/learn",
+      "file": "apps/web/app/templates/learn/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/terms",
+      "file": "apps/web/app/terms/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/themes/collections",
+      "file": "apps/web/app/themes/collections/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/themes/harness",
+      "file": "apps/web/app/themes/harness/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/threshold",
+      "file": "apps/web/app/threshold/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/triage",
+      "file": "apps/web/app/triage/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/tutor",
+      "file": "apps/web/app/tutor/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/vault-health",
+      "file": "apps/web/app/vault-health/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/verify",
+      "file": "apps/web/app/verify/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/verify/exam-certificate",
+      "file": "apps/web/app/verify/exam-certificate/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/voice-tutor",
+      "file": "apps/web/app/voice-tutor/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/weakness",
+      "file": "apps/web/app/weakness/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/weekly",
+      "file": "apps/web/app/weekly/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/workload",
+      "file": "apps/web/app/workload/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/worklog",
+      "file": "apps/web/app/worklog/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/workspace-admin",
+      "file": "apps/web/app/workspace-admin/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/workspace-audit",
+      "file": "apps/web/app/workspace-audit/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/workspace-members",
+      "file": "apps/web/app/workspace-members/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/workspace-roles",
+      "file": "apps/web/app/workspace-roles/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/world",
+      "file": "apps/web/app/world/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/world/coins",
+      "file": "apps/web/app/world/coins/page.tsx",
+      "kind": "page"
+    },
+    {
+      "path": "/zpd",
+      "file": "apps/web/app/zpd/page.tsx",
+      "kind": "page"
+    }
+  ]
+}

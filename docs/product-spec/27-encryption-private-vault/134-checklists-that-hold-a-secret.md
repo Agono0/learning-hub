@@ -1,5 +1,7 @@
 # 27.134 Checklists that hold a secret
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 3 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/reminders/schedule.ts` exists and the import graph reaches it; `packages/core/tests/reminder-schedule.test.ts` imports it; not driven in a browser.
 
 A checklist such as steps with codes holds secrets in rows. These entries say how rows are protected and checked off.
@@ -87,7 +89,7 @@ A checklist such as steps with codes holds secrets in rows. These entries say ho
   - [ ] The owner limit is stated.
 - **Test plan:** a name test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no shared checklist and no shared vault to hold one.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/checklist.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no shared checklist and no shared vault to hold one.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1271 Templates for steps
@@ -115,7 +117,7 @@ A checklist such as steps with codes holds secrets in rows. These entries say ho
   - [ ] The purpose limit is stated.
 - **Test plan:** a template test, a use test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no checklist template, and nothing fills a secret field at use.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/checklist.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no checklist template, and nothing fills a secret field at use.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1272 Due dates
@@ -199,7 +201,7 @@ A checklist such as steps with codes holds secrets in rows. These entries say ho
   - [ ] The key limit is stated.
 - **Test plan:** an export test, a confirm test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no checklist export. Vault export exists (`packages/core/src/vault/export.ts:130`) and has no rows to leave empty.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/checklist.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no checklist export. Vault export exists (`packages/core/src/vault/export.ts:130`) and has no rows to leave empty.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1275 What this cannot promise

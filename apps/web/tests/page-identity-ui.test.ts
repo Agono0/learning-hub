@@ -11,6 +11,7 @@ const render = (page: { id: string; icon: string | null; cover: Record<string, u
       page,
       onPickIcon: () => {},
       onPickCover: () => {},
+      locale: 'en',
     }),
   )
 

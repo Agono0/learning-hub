@@ -43,7 +43,7 @@ function pageTitles(workspaceId: string, at: number): Map<string, string> {
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   const at = parseDate(query.date)
   if (at === null) return Response.json({ error: 'Invalid date' }, { status: 400 })

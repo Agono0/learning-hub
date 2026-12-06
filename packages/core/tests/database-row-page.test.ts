@@ -33,7 +33,7 @@ const properties: DatabaseProperty[] = [
     id: 'p-notes',
     name: 'Notes',
     type: 'text',
-    config: { description: 'Free text' },
+    config: { description: 'Free text' } as DatabaseProperty['config'],
     position: 'c',
     deletedAt: null,
   },

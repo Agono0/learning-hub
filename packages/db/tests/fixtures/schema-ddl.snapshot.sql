@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 607 CREATE TABLE, 615 CREATE INDEX
+-- schema-ddl snapshot: 619 CREATE TABLE, 634 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -1080,6 +1080,18 @@ CREATE TABLE IF NOT EXISTS `course_access_notices` (
   `created_at` integer NOT NULL,
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
+CREATE TABLE IF NOT EXISTS `course_announcement_deliveries` (
+  `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `announcement_id` integer NOT NULL,
+  `user_id` text NOT NULL,
+  `send_no` integer NOT NULL DEFAULT 1,
+  `decision` text NOT NULL,
+  `reason` text NOT NULL,
+  `push` integer NOT NULL,
+  `deliver_at` integer,
+  `decided_at` integer NOT NULL,
+  FOREIGN KEY (`announcement_id`) REFERENCES `course_announcements`(`id`) ON DELETE cascade
+);
 CREATE TABLE IF NOT EXISTS `course_announcements` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `course_id` integer NOT NULL,
@@ -1089,6 +1101,8 @@ CREATE TABLE IF NOT EXISTS `course_announcements` (
   `posted_at` integer NOT NULL,
   `recipients` integer NOT NULL,
   `withdrawn_at` integer,
+  `kind` text NOT NULL DEFAULT 'routine',
+  `corrects_id` integer,
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `course_answers` (
@@ -1142,9 +1156,12 @@ CREATE TABLE IF NOT EXISTS `course_exam_attempts` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `course_id` integer NOT NULL,
   `score` real NOT NULL,
-  `passed` integer NOT NULL,
+  `passed` integer,
   `results` text NOT NULL DEFAULT '[]',
   `taken_at` text NOT NULL,
+  `learner_id` text,
+  `deleted_at` text,
+  `answers` text,
   `bank_id` integer,
   `bank_version` integer,
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
@@ -1212,6 +1229,14 @@ CREATE TABLE IF NOT EXISTS `course_notices_sent` (
   `kind` text NOT NULL,
   `sent_at` integer NOT NULL,
   PRIMARY KEY (`course_id`, `user_id`, `kind`),
+  FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
+);
+CREATE TABLE IF NOT EXISTS `course_notification_levels` (
+  `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `course_id` integer NOT NULL,
+  `user_id` text NOT NULL,
+  `level` text NOT NULL,
+  `updated_at` integer NOT NULL,
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `course_pass_mark_audit` (
@@ -1369,6 +1394,7 @@ CREATE TABLE IF NOT EXISTS `courses` (
   `retired_at` integer,
   `retired_reason` text,
   `retired_by` text,
+  `owner_actor_id` text,
   `copied_from_id` integer,
   `published_at` integer,
   `archived_at` integer,
@@ -1410,6 +1436,18 @@ CREATE TABLE IF NOT EXISTS `database_import_runs` (
   `stamp` integer NOT NULL,
   `created_at` integer NOT NULL,
   `rolled_back_at` integer
+);
+CREATE TABLE IF NOT EXISTS `database_templates` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `name` text NOT NULL,
+  `description` text,
+  `icon` text,
+  `payload_json` text NOT NULL,
+  `schema_version` integer NOT NULL,
+  `created_by` text NOT NULL,
+  `created_at` integer NOT NULL,
+  `updated_at` integer NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `databases` (
   `id` text PRIMARY KEY NOT NULL,
@@ -1525,6 +1563,13 @@ CREATE TABLE IF NOT EXISTS `decks` (
   `color` text,
   `created_at` text NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `deletion_audit` (
+  `id` text PRIMARY KEY NOT NULL,
+  `account_ref` text NOT NULL,
+  `at` text NOT NULL,
+  `counts_json` text NOT NULL DEFAULT '{}',
+  `backup_generation` text NOT NULL DEFAULT 'none'
+);
 CREATE TABLE IF NOT EXISTS `deletion_log` (
   `id` text PRIMARY KEY NOT NULL,
   `item_type` text NOT NULL,
@@ -1533,6 +1578,39 @@ CREATE TABLE IF NOT EXISTS `deletion_log` (
   `deleted_at` integer NOT NULL,
   `trash_entry_id` text,
   `permanent` integer NOT NULL DEFAULT false
+);
+CREATE TABLE IF NOT EXISTS `deletion_pauses` (
+  `id` text PRIMARY KEY NOT NULL,
+  `request_id` text NOT NULL,
+  `reason` text NOT NULL,
+  `raised_at` text NOT NULL,
+  `resolve_after` text NOT NULL,
+  `resolved_at` text,
+  `resolution` text,
+  FOREIGN KEY (`request_id`) REFERENCES `deletion_requests`(`id`) ON DELETE cascade
+);
+CREATE TABLE IF NOT EXISTS `deletion_requests` (
+  `id` text PRIMARY KEY NOT NULL,
+  `account_id` text NOT NULL,
+  `scope` text NOT NULL,
+  `counts_json` text NOT NULL DEFAULT '{}',
+  `requested_at` text NOT NULL,
+  `scheduled_for` text NOT NULL,
+  `state` text NOT NULL DEFAULT 'scheduled',
+  `attempts` integer NOT NULL DEFAULT 0,
+  `reminders_sent` integer NOT NULL DEFAULT 0,
+  `last_error` text,
+  `cancelled_at` text,
+  `completed_at` text
+);
+CREATE TABLE IF NOT EXISTS `deletion_runs` (
+  `id` text PRIMARY KEY NOT NULL,
+  `started_at` text NOT NULL,
+  `finished_at` text NOT NULL,
+  `accounts_completed` integer NOT NULL DEFAULT 0,
+  `accounts_failed` integer NOT NULL DEFAULT 0,
+  `counts_json` text NOT NULL DEFAULT '{}',
+  `backup_generation` text NOT NULL DEFAULT 'none'
 );
 CREATE TABLE IF NOT EXISTS `design_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -4571,6 +4649,18 @@ CREATE TABLE IF NOT EXISTS `reading_prefs` (
   `settings` text NOT NULL DEFAULT '{}',
   `updated_at` text NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `reading_queue` (
+  `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `title` text NOT NULL,
+  `url` text,
+  `url_key` text,
+  `source_id` integer,
+  `reason` text,
+  `folder` text,
+  `added_at` text NOT NULL,
+  `read_at` text,
+  `workspace_id` text NOT NULL DEFAULT 'local'
+);
 CREATE TABLE IF NOT EXISTS `recertification_runs` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `course_id` integer,
@@ -4737,6 +4827,18 @@ CREATE TABLE IF NOT EXISTS `routines` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `name` text NOT NULL,
   `created_at` text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS `row_templates` (
+  `id` text PRIMARY KEY NOT NULL,
+  `database_id` text NOT NULL,
+  `name` text NOT NULL,
+  `values_json` text NOT NULL,
+  `body_json` text NOT NULL,
+  `is_default` integer NOT NULL DEFAULT false,
+  `position` text NOT NULL,
+  `created_at` integer NOT NULL,
+  `updated_at` integer NOT NULL,
+  FOREIGN KEY (`database_id`) REFERENCES `databases`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `rubrics` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -5584,6 +5686,17 @@ CREATE TABLE IF NOT EXISTS `task_tags` (
   `color` text,
   `created_at` text NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `task_templates` (
+  `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `title_pattern` text NOT NULL,
+  `estimate_ms` integer,
+  `checklist` text NOT NULL DEFAULT '[]',
+  `project_title` text,
+  `tags` text NOT NULL DEFAULT '[]',
+  `last_used_at` text,
+  `created_at` text NOT NULL,
+  `updated_at` text NOT NULL
+);
 CREATE TABLE IF NOT EXISTS `task_time_logs` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `task_id` integer NOT NULL,
@@ -5621,13 +5734,25 @@ CREATE TABLE IF NOT EXISTS `template_drafts` (
   `updated_at` integer NOT NULL,
   `deleted_at` integer
 );
+CREATE TABLE IF NOT EXISTS `template_install_snapshots` (
+  `id` text PRIMARY KEY NOT NULL,
+  `install_id` text NOT NULL,
+  `version` text NOT NULL,
+  `install_json` text NOT NULL,
+  `reason` text NOT NULL,
+  `created_at` integer NOT NULL
+);
 CREATE TABLE IF NOT EXISTS `template_install_updates` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `install_id` text NOT NULL,
   `from_version` text NOT NULL,
   `to_version` text NOT NULL,
   `applied_at` integer NOT NULL,
-  `conflicts_json` text NOT NULL
+  `conflicts_json` text NOT NULL,
+  `status` text NOT NULL DEFAULT 'applied',
+  `level` text NOT NULL DEFAULT 'patch',
+  `note` text,
+  `rolled_back_at` integer
 );
 CREATE TABLE IF NOT EXISTS `template_installs` (
   `id` text PRIMARY KEY NOT NULL,
@@ -5635,7 +5760,13 @@ CREATE TABLE IF NOT EXISTS `template_installs` (
   `version` text NOT NULL,
   `install_json` text NOT NULL,
   `installed_at` integer NOT NULL,
-  `updated_at` integer NOT NULL
+  `updated_at` integer NOT NULL,
+  `last_checked_at` integer,
+  `last_success_at` integer,
+  `check_failure_count` integer NOT NULL DEFAULT 0,
+  `stale_notified_at` integer,
+  `auto_apply_small` integer NOT NULL DEFAULT false,
+  `pinned_version` text
 );
 CREATE TABLE IF NOT EXISTS `template_pack_items` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -5660,7 +5791,14 @@ CREATE TABLE IF NOT EXISTS `template_releases` (
   `version` text NOT NULL,
   `hash` text NOT NULL,
   `doc_json` text NOT NULL,
-  `created_at` integer NOT NULL
+  `created_at` integer NOT NULL,
+  `release_level` text NOT NULL DEFAULT 'patch',
+  `change_note` text NOT NULL DEFAULT '',
+  `changes_json` text NOT NULL DEFAULT '[]',
+  `summary_json` text,
+  `status` text NOT NULL DEFAULT 'published',
+  `yank_reason` text,
+  `rights_confirmed_at` integer
 );
 CREATE TABLE IF NOT EXISTS `terms` (
   `workspace_id` text NOT NULL,
@@ -5989,6 +6127,24 @@ CREATE TABLE IF NOT EXISTS `vault_import_runs` (
   `created_at` integer NOT NULL,
   `undone_at` integer,
   FOREIGN KEY (`workspace_id`) REFERENCES `page_workspaces`(`id`)
+);
+CREATE TABLE IF NOT EXISTS `vault_item_versions` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `vault_id` text NOT NULL,
+  `item_id` text NOT NULL,
+  `version` integer NOT NULL,
+  `saved_at` integer NOT NULL,
+  `author_name` text,
+  `author_unverified` integer NOT NULL DEFAULT 0,
+  `pinned` integer NOT NULL DEFAULT 0,
+  `restored_from` integer,
+  `fingerprint` text NOT NULL,
+  `bytes` integer NOT NULL,
+  `iv` text NOT NULL,
+  `ciphertext` text NOT NULL,
+  `wrapped_key_iv` text NOT NULL,
+  `wrapped_key` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `vault_key_records` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -6553,6 +6709,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS `context_goals_label_place_idx` ON `context_go
 CREATE UNIQUE INDEX IF NOT EXISTS `context_sessions_start_place_idx` ON `context_sessions` (`started_at`, `place`);
 CREATE INDEX IF NOT EXISTS `context_sessions_started_idx` ON `context_sessions` (`started_at`);
 CREATE INDEX IF NOT EXISTS `course_access_notices_course_idx` ON `course_access_notices` (`course_id`, `user_id`);
+CREATE UNIQUE INDEX IF NOT EXISTS `course_announcement_deliveries_uq` ON `course_announcement_deliveries` (`announcement_id`, `user_id`, `send_no`);
+CREATE INDEX IF NOT EXISTS `course_announcement_deliveries_decided_idx` ON `course_announcement_deliveries` (`decided_at`);
 CREATE INDEX IF NOT EXISTS `course_announcements_course_idx` ON `course_announcements` (`course_id`, `posted_at`);
 CREATE INDEX IF NOT EXISTS `course_answers_question_idx` ON `course_answers` (`question_id`, `created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `course_answers_one_accepted_uq` ON `course_answers` (`question_id`) WHERE "accepted" = 1;
@@ -6563,6 +6721,7 @@ CREATE INDEX IF NOT EXISTS `course_feedback_course_idx` ON `course_feedback_note
 CREATE INDEX IF NOT EXISTS `course_feedback_learner_idx` ON `course_feedback_notes` (`workspace_id`, `learner_id`, `at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `course_feedback_replies_note_uq` ON `course_feedback_replies` (`workspace_id`, `note_id`);
 CREATE INDEX IF NOT EXISTS `course_imports_created_idx` ON `course_imports` (`created_at`);
+CREATE UNIQUE INDEX IF NOT EXISTS `course_notification_levels_uq` ON `course_notification_levels` (`course_id`, `user_id`);
 CREATE INDEX IF NOT EXISTS `course_pass_mark_audit_course_idx` ON `course_pass_mark_audit` (`course_id`, `at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `course_prerequisites_pair_idx` ON `course_prerequisites` (`course_id`, `requires_course_id`);
 CREATE INDEX IF NOT EXISTS `course_prerequisites_requires_idx` ON `course_prerequisites` (`requires_course_id`);
@@ -6580,11 +6739,18 @@ CREATE INDEX IF NOT EXISTS `course_teachers_teacher_idx` ON `course_teachers` (`
 CREATE UNIQUE INDEX IF NOT EXISTS `course_teaching_adaptations_user_idx` ON `course_teaching_adaptations` (`course_id`, `user_id`);
 CREATE INDEX IF NOT EXISTS `courses_track_idx` ON `courses` (`track_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `courses_slug_idx` ON `courses` (`slug`);
+CREATE INDEX IF NOT EXISTS `courses_owner_idx` ON `courses` (`owner_actor_id`);
+CREATE INDEX IF NOT EXISTS `database_templates_workspace_idx` ON `database_templates` (`workspace_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `db_properties_collection_idx` ON `db_properties` (`database_id`, `position`);
 CREATE INDEX IF NOT EXISTS `db_rows_collection_idx` ON `db_rows` (`database_id`, `position`);
 CREATE INDEX IF NOT EXISTS `db_views_collection_idx` ON `db_views` (`database_id`, `position`);
 CREATE INDEX IF NOT EXISTS `deck_change_log_deck_idx` ON `deck_change_log` (`deck_id`, `created_at`);
+CREATE INDEX IF NOT EXISTS `deck_settings_undos_deck_idx` ON `deck_settings_undos` (`deck_id`, `created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `decks_name_idx` ON `decks` (`name`);
+CREATE INDEX IF NOT EXISTS `deletion_audit_ref_idx` ON `deletion_audit` (`account_ref`);
+CREATE INDEX IF NOT EXISTS `deletion_pauses_request_idx` ON `deletion_pauses` (`request_id`);
+CREATE INDEX IF NOT EXISTS `deletion_requests_account_idx` ON `deletion_requests` (`account_id`);
+CREATE INDEX IF NOT EXISTS `deletion_requests_state_idx` ON `deletion_requests` (`state`);
 CREATE UNIQUE INDEX IF NOT EXISTS `design_versions_design_version_uq` ON `design_versions` (`design_id`, `version`);
 CREATE UNIQUE INDEX IF NOT EXISTS `designer_layouts_layout_id_uq` ON `designer_layouts` (`layout_id`);
 CREATE INDEX IF NOT EXISTS `designer_layouts_surface_idx` ON `designer_layouts` (`surface`, `position`);
@@ -6891,6 +7057,8 @@ CREATE INDEX IF NOT EXISTS `reading_books_updated_idx` ON `reading_books` (`upda
 CREATE UNIQUE INDEX IF NOT EXISTS `reading_doc_positions_doc_actor_uq` ON `reading_doc_positions` (`document_id`, `actor_id`);
 CREATE INDEX IF NOT EXISTS `reading_doc_positions_actor_updated_idx` ON `reading_doc_positions` (`actor_id`, `updated_at`);
 CREATE INDEX IF NOT EXISTS `reading_positions_source_updated_idx` ON `reading_positions` (`updated_at`);
+CREATE INDEX IF NOT EXISTS `reading_queue_reason_idx` ON `reading_queue` (`reason`);
+CREATE UNIQUE INDEX IF NOT EXISTS `reading_queue_url_key_idx` ON `reading_queue` (`url_key`);
 CREATE INDEX IF NOT EXISTS `recertification_runs_state_idx` ON `recertification_runs` (`state`, `started_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `regrade_requests_submission_idx` ON `regrade_requests` (`submission_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `reminder_catchup_acks_key_idx` ON `reminder_catchup_acks` (`reminder_key`, `due_at`);
@@ -6912,6 +7080,8 @@ CREATE INDEX IF NOT EXISTS `rif_audits_created_idx` ON `rif_audits` (`created_at
 CREATE UNIQUE INDEX IF NOT EXISTS `rif_dismissals_card_idx` ON `rif_dismissals` (`card_id`);
 CREATE INDEX IF NOT EXISTS `room_code_attempts_actor_idx` ON `room_code_attempts` (`actor`, `at`);
 CREATE INDEX IF NOT EXISTS `routine_steps_routine_idx` ON `routine_steps` (`routine_id`);
+CREATE INDEX IF NOT EXISTS `row_templates_database_idx` ON `row_templates` (`database_id`, `position`);
+CREATE UNIQUE INDEX IF NOT EXISTS `row_templates_default_idx` ON `row_templates` (`database_id`) WHERE is_default = 1;
 CREATE UNIQUE INDEX IF NOT EXISTS `rubrics_assignment_idx` ON `rubrics` (`assignment_id`);
 CREATE INDEX IF NOT EXISTS `safeguarding_reports_open_idx` ON `safeguarding_reports` (`resolved_at`, `filed_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `saved_exam_plans_exam_uq` ON `saved_exam_plans` (`exam_id`);
@@ -6979,8 +7149,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS `tag_links_natural_uq` ON `tag_links` (`tag_id
 CREATE INDEX IF NOT EXISTS `tag_links_target_idx` ON `tag_links` (`target_kind`, `target_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `tags_name_normalized_uq` ON `tags` (`name_normalized`);
 CREATE INDEX IF NOT EXISTS `tags_parent_idx` ON `tags` (`parent_id`);
+CREATE INDEX IF NOT EXISTS `task_templates_last_used_idx` ON `task_templates` (`last_used_at`);
 CREATE INDEX IF NOT EXISTS `tax_exemption_claims_workspace_idx` ON `tax_exemption_claims` (`workspace_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `template_drafts_updated_idx` ON `template_drafts` (`deleted_at`, `updated_at`);
+CREATE INDEX IF NOT EXISTS `template_install_snapshots_install_idx` ON `template_install_snapshots` (`install_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `template_install_updates_install_idx` ON `template_install_updates` (`install_id`, `applied_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `template_pack_items_pack_item_uq` ON `template_pack_items` (`pack_id`, `item_id`);
 CREATE INDEX IF NOT EXISTS `template_pack_items_local_idx` ON `template_pack_items` (`local_id`);
@@ -7014,6 +7186,8 @@ CREATE INDEX IF NOT EXISTS `user_sessions_actor_idx` ON `user_sessions` (`actor_
 CREATE UNIQUE INDEX IF NOT EXISTS `user_sessions_token_hash_uq` ON `user_sessions` (`token_hash`);
 CREATE INDEX IF NOT EXISTS `vault_at_rest_log_started_idx` ON `vault_at_rest_log` (`started_at`);
 CREATE INDEX IF NOT EXISTS `vault_health_marks_ws_idx` ON `vault_health_marks` (`workspace_id`, `group_key`);
+CREATE UNIQUE INDEX IF NOT EXISTS `vault_item_versions_item_version_uq` ON `vault_item_versions` (`item_id`, `version`);
+CREATE INDEX IF NOT EXISTS `vault_item_versions_ws_item_idx` ON `vault_item_versions` (`workspace_id`, `item_id`, `saved_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `vault_key_records_vault_method_uq` ON `vault_key_records` (`vault_id`, `method`);
 CREATE INDEX IF NOT EXISTS `vault_shred_log_at_idx` ON `vault_shred_log` (`at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `warning_dismissals_unique_idx` ON `warning_dismissals` (`workspace_id`, `member_id`, `limit_key`, `share`, `cycle`);
@@ -7044,6 +7218,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `workspace_page_legacy_note_idx` ON `workspace
 CREATE INDEX IF NOT EXISTS `workspace_page_aliases_page_idx` ON `workspace_page_aliases` (`workspace_id`, `page_id`);
 CREATE INDEX IF NOT EXISTS `workspace_page_aliases_normalized_idx` ON `workspace_page_aliases` (`workspace_id`, `normalized`);
 CREATE INDEX IF NOT EXISTS `workspace_page_links_target_idx` ON `workspace_page_links` (`target_page_id`);
+CREATE INDEX IF NOT EXISTS `workspace_page_links_source_idx` ON `workspace_page_links` (`source_page_id`);
 CREATE INDEX IF NOT EXISTS `workspace_pages_tree_idx` ON `workspace_pages` (`workspace_id`, `parent_id`, `position`);
 CREATE UNIQUE INDEX IF NOT EXISTS `workspace_roles_ws_name_idx` ON `workspace_roles` (`workspace_id`, `name`);
 CREATE INDEX IF NOT EXISTS `workspace_slug_redirects_ws_idx` ON `workspace_slug_redirects` (`workspace_id`);

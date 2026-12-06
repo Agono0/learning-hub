@@ -46,15 +46,27 @@ const properties: DatabaseProperty[] = [
     id: 'p-course',
     name: 'Course',
     type: 'relation',
-    config: { relationId: 'db-courses', twoWay: true },
+    config: { relationId: 'db-courses', twoWay: true } as DatabaseProperty['config'],
     position: 'c',
     deletedAt: null,
   },
 ]
 
 const views: DatabaseView[] = [
-  { id: 'v-table', name: 'All', layout: 'table', position: 'a', config: {} },
-  { id: 'v-board', name: 'Board', layout: 'board', position: 'b', config: {} },
+  {
+    id: 'v-table',
+    name: 'All',
+    layout: 'table',
+    position: 'a',
+    config: {} as DatabaseView['config'],
+  },
+  {
+    id: 'v-board',
+    name: 'Board',
+    layout: 'board',
+    position: 'b',
+    config: {} as DatabaseView['config'],
+  },
 ]
 
 const rows: DatabaseRow[] = [
@@ -385,7 +397,7 @@ describe('DBS-080 duplicating a database', () => {
           id: 'p-parent',
           name: 'Parent',
           type: 'relation',
-          config: { relationId: 'db-1', twoWay: true },
+          config: { relationId: 'db-1', twoWay: true } as DatabaseProperty['config'],
           position: 'd',
           deletedAt: null,
         },

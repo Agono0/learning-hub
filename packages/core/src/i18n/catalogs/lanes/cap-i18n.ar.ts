@@ -38,7 +38,8 @@ export const ar: Record<string, string> = {
   'capture.i18n.share.whatSavedHint': 'يُحفظ كما وصل: لا يتغير سوى نهايات الأسطر.',
   'capture.i18n.share.mixesDirection':
     'يجمع هذا النص بين حروف عربية ولاتينية، فيحتفظ كل مقطع باتجاهه.',
-  'capture.i18n.share.titleCut': 'قُصّ العنوان عند 300 حرف، والقصّ لا يشطر أي حرف.',
+  'capture.i18n.share.titleCut':
+    'قُصّ العنوان عند {characters, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}، والقصّ لا يشطر أي حرف.',
   'capture.i18n.share.lastDecks':
     'آخر المجموعات التي استخدمتها. تحصل المجموعة على ملاحظة إلا إذا طلبت بطاقة.',
   'capture.i18n.share.readOnlyChip': '(للقراءة فقط)',
@@ -77,13 +78,13 @@ export const ar: Record<string, string> = {
   'capture.i18n.share.recoveredDropped':
     '{count, plural, zero {لم تُرفض أي مشاركة أخرى بسبب حدّ الحاوية.} one {رُفضت مشاركة أخرى بسبب حدّ الحاوية.} two {رُفضت مشاركتان أخريان بسبب حدّ الحاوية.} few {رُفضت # مشاركات أخرى بسبب حدّ الحاوية.} many {رُفضت # مشاركة أخرى بسبب حدّ الحاوية.} other {رُفضت # مشاركة أخرى بسبب حدّ الحاوية.}}',
   'capture.i18n.share.handoff':
-    'لا ينتظر التسليم التطبيق الرئيسي: تتسع الحاوية لعشر مشاركات و20 ميغابايت، وتُرفض أي مشاركة تتجاوز أيًّا من الحدّين مع عرض العدد هنا. الحاوية الآن: {used} من {max}.',
+    'لا ينتظر التسليم التطبيق الرئيسي: تتسع الحاوية لعشر مشاركات و{mb} ميغابايت، وتُرفض أي مشاركة تتجاوز أيًّا من الحدّين مع عرض العدد هنا. الحاوية الآن: {used} من {max}.',
   'capture.i18n.share.refuseUnsupported': 'شارك هذا التطبيق نوع ملف لا تقبله وجهة الالتقاط.',
   'capture.i18n.share.refuseEmpty': 'لم تحمل المشاركة شيئًا ليُحفظ.',
   'capture.i18n.share.refusalFull':
     'حاوية التسليم ممتلئة ({limit})، فرُفضت هذه المشاركة. عدد المرفوض حتى الآن: {dropped}.',
   'capture.i18n.share.limitItems': 'عشر مشاركات',
-  'capture.i18n.share.limitBytes': '20 ميغابايت',
+  'capture.i18n.share.limitBytes': '{mb} ميغابايت',
   'capture.i18n.share.fileGone': 'الملف المشارَك لم يعد موجودًا. شاركه مرة أخرى من التطبيق الآخر.',
   'capture.i18n.share.emptyTrimmed': 'لا شيء لحفظه: كانت المشاركة فارغة بعد إزالة الفراغات.',
   'capture.i18n.share.badAddress': 'هذا العنوان لا يستطيع التطبيق فتحه، لذلك لم يُحفظ.',

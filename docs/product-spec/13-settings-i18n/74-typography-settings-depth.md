@@ -1,6 +1,7 @@
 # 13.74 Typography settings depth (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: design tokens (verified `design-tokens.ts`), ACC block, RDS block, Arabic research (cldr-arabic-numbers-dates-bidi-04, diacritics-keyboard-inventory-09).
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: TYP-001, TYP-002, TYP-003, TYP-004, TYP-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### TYP-001 Arabic font choice
 

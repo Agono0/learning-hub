@@ -29,7 +29,7 @@ Baseline at commit 37105ab: `notes` and `noteBullets` carry `updated_at` and not
   - [ ] A corrupt snapshot falls back with a notice instead of failing the view.
 - **Test plan:** unit tests for delta encoding and reconstruction; fake-clock cadence test; corruption injection test; reconstruction fixture test.
 - **Sources:** `../research/gap2b-obsidian-anki-recovery.md` (device-local snapshots and recovery described, untested), `../research/gap2a-notion-airtable-recovery-conflict-offline.md` (snapshot and restore scope).
-- **Baseline:** [ ] No snapshot table or cadence.
+- **Baseline:** [~] Partly built. The `page_snapshots` table is in `packages/db/src/schema.ts`, `packages/core/src/history/snapshots.ts` stores version 1 and every 50th version in full and rebuilds deltas, and `packages/db/src/repos/page-history.ts` writes them (`packages/core/tests/history-snapshots.test.ts`, `snapshots.test.ts`). Not shown: the corrupt-snapshot fallback with a notice, and the handler at the path this entry names. Checked at commit 02520e00.
 - **Arabic and RTL:** Snapshots store text as UTF-8 JSON with no direction data beyond the block's own attributes, so restore is direction-neutral. Titles in the list use `dir="auto"`.
 
 ### HIS-021 View, compare and restore a version
@@ -58,7 +58,7 @@ Baseline at commit 37105ab: `notes` and `noteBullets` carry `updated_at` and not
   - [ ] Restoring while others edit goes through the merge model and notifies them.
 - **Test plan:** diff fixture tests; restore integration test with history assertions; two-client restore test.
 - **Sources:** `../research/gap2a-notion-airtable-recovery-conflict-offline.md` (version compare and restore described, dated).
-- **Baseline:** [ ] No history view, no compare, no restore.
+- **Baseline:** [~] Partly built. `packages/core/src/history/diff.ts` reports added, removed, moved, changed and unchanged blocks (`packages/core/tests/history-diff.test.ts`), `apps/web/src/components/history/VersionList.tsx` and `CompareView.tsx` exist, and block-scoped restore and the restore-with-others-present prompt are in `packages/core/src/history/block-restore.ts` and `restore-company.ts` (`packages/core/tests/history-block-restore.test.ts`, `history-restore-company.test.ts`). Not shown: a two-client restore test. Checked at commit 02520e00.
 - **Arabic and RTL:** Word-level diff must not split Arabic grapheme clusters; the compare view shows each block in its own direction and mirrors the two panes under RTL.
 
 ### HIS-022 History retention

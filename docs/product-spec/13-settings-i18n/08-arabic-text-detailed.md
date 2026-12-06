@@ -4,6 +4,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upgrades the short ARB entries from `01-settings-rtl-arabic-calendars.md`. Anchors: `packages/core/src/tasks/search.ts` (verified, task-local Arabic folding), `apps/web/src/lib/speech-text.ts` (verified to exist). Research: `../research/diacritics-keyboard-inventory-09.md` (per-deck diacritics policy), `../research/cldr-arabic-numbers-dates-bidi-04.md` (numeral families, bidi), `../research/gap3-rtl-arabic-locale.md` (corpus behavior, docs only).
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### ARB-001 Shared Arabic normalizer
 
 - **Parent / sub-features:** ARB (Arabic text). Children: ARB-002 highlighting, ARB-003 answer checking.
@@ -26,7 +28,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Task search uses the shared module (code check).
 - **Test plan:** Unit table; integration on task search; manual mixed-script queries.
 - **Sources:** Research `diacritics-keyboard-inventory-09.md` (policy), `cldr-arabic-numbers-dates-bidi-04.md` (digit families, W3C ranges).
-- **Baseline:** `[~]` `packages/core/src/i18n/arabic-text.ts` has `normalizeArabic` and `arabicEquals` with every fold as an option and a 40-pair table test; task search still folds on its own and is not moved to it.
+- **Baseline:** [~] at 68a0b66a `packages/core` exists; `packages/core/src/i18n/arabic-normalize.ts`, `packages/i18n`, `packages/core/tests/arabic-normalize.test.ts` missing. (kept from the 37105ab pass)
 - **Arabic and RTL:** This entry is the core Arabic requirement.
 
 ### ARB-002 Highlight mapping after folding
@@ -46,7 +48,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Highlight offsets match the original string in a 20-case test including tatweel and shadda.
 - **Test plan:** Unit; visual test on a fully vowelled fixture.
 - **Sources:** Our design.
-- **Baseline:** `[x]` `foldArabicWithMap` and `findArabic` return original-text ranges, tested on tatweel, shadda and extra spaces; no search UI uses them yet.
+- **Baseline:** [x] at 68a0b66a no path is cited exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core Arabic requirement.
 
 ### ARB-003 Typed-answer checking strictness
@@ -69,7 +71,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] A vocalization deck grades a missing shadda as wrong (test).
 - **Test plan:** Unit per level; handler.
 - **Sources:** Research `diacritics-keyboard-inventory-09.md` (per-deck policy, design-only from the problem space).
-- **Baseline:** `[~]` `checkTypedAnswer` grades the three levels with a 10-pair test each and forces strict for mark and spelling decks; the deck setting, its route and the grader that calls it are not built.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core Arabic requirement; level descriptions are catalog entries.
 
 ### ARB-004 Arabic font stack and rendering checks
@@ -91,7 +93,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] English page loads do not fetch the Arabic font (network check).
 - **Test plan:** Visual; network waterfall check.
 - **Sources:** Repo code (fonts verified); typography rules per I18N-003.
-- **Baseline:** [ ] Latin-only fonts today.
+- **Baseline:** [~] at 68a0b66a `apps/web/app/layout.tsx`, `apps/web/app/globals.css` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core Arabic requirement.
 
 ### ARB-005 Language-aware spell check
@@ -112,7 +114,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Toggling off stops suggestions for that block (UI test).
 - **Test plan:** UI; manual on one desktop and one mobile platform.
 - **Sources:** Our design; platform support unverified.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Core Arabic requirement.
 
 ### ARB-006 Bidi caret and selection behavior
@@ -134,5 +136,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] `dir='auto'` on blocks is covered by a test like the review-bidi one.
 - **Test plan:** Manual script; unit for the dir attribute.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (W3C bidi basics); repo test verified.
-- **Baseline:** [~] review cards set dir=auto; editor blocks unverified.
+- **Baseline:** [~] at 68a0b66a `apps/web/tests` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core Arabic requirement.

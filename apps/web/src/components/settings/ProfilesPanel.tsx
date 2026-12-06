@@ -94,7 +94,8 @@ export function ProfilesPanel() {
     let changed = 0
     for (const [id, value] of Object.entries(next)) {
       if (!SETTINGS_REGISTRY.has(id) || sameValue(current[id] as SettingValue, value)) continue
-      if (writeStoredSetting(id, value)) changed += 1
+      // The status line below names the profile and the count, so the shell stays quiet here.
+      if (writeStoredSetting(id, value, { announce: false })) changed += 1
     }
     setError('')
     setStatus(t('s6a.profiles.applied', { name: profile.name, count: changed }))

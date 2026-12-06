@@ -14,6 +14,7 @@ import {
 } from '@/lib/link-index-diagnostics'
 import { useConfirm } from '@/components/ui/use-confirm'
 import type { DiagnosticsAction } from '@learning-hub/core/link-index/diagnostics'
+import { QUARANTINE_DAYS } from '@learning-hub/core/link-index/recovery'
 import type { Translate } from './SuggestionPanel'
 import './pages-lane-catalogs'
 
@@ -77,7 +78,7 @@ const FALLBACK: Record<string, string> = {
     'This index was built by another app version ({from} against {to}). Rebuild it to match.',
   'diagnostics.version-current': 'The index version matches the app.',
   'diagnostics.quarantine':
-    '{count} damaged rows set aside, kept 30 days and never shown as results.',
+    '{count} damaged rows set aside, kept {days} days and never shown as results.',
   'diagnostics.quarantine-none': 'No damaged rows are set aside.',
   'diagnostics.table.caption': 'Index values, {count} measured',
   'diagnostics.column.label': 'Value',
@@ -282,7 +283,7 @@ export function LinkIndexPanelView({
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
             {(corruption.quarantined ?? 0) === 0
               ? t('diagnostics.quarantine-none')
-              : t('diagnostics.quarantine', { count: corruption.quarantined ?? 0 })}
+              : t('diagnostics.quarantine', { count: corruption.quarantined ?? 0, days: QUARANTINE_DAYS })}
           </p>
         </div>
       ) : null}

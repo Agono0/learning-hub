@@ -1,5 +1,7 @@
 # 27.75 Sending an encrypted item in a message
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 5 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/access/ceiling.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
 
 Putting a vault item into a message is the moment it can leave the vault. These entries say what a recipient gets and what the sender gives up.
@@ -61,7 +63,7 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] The device decryption limit is stated.
 - **Test plan:** a message test, an access test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no composer path and no recipient view for a vault item, so nothing states what the recipient sees.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/share-link.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no composer path and no recipient view for a vault item, so nothing states what the recipient sees.
 - **Arabic and RTL:** The prompt is Arabic and the item name keeps its direction.
 
 ### ENC-742 An item sent to someone outside the workspace
@@ -121,7 +123,7 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] The forward count limit is stated.
 - **Test plan:** a forward test, an ask test, a notice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no message record holds a vault link, so nothing can be shared onward and nothing states what happens if it is.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/share-link.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no message record holds a vault link, so nothing can be shared onward and nothing states what happens if it is.
 - **Arabic and RTL:** The ask action is Arabic.
 
 ### ENC-744 An item deleted while a message points at it
@@ -211,7 +213,7 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] The wider reach limit is stated.
 - **Test plan:** a group share test, a later member test, a removal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no group share exists to send to. The nearest grant machinery is `checkGrantCeiling` at `packages/core/src/access/ceiling.ts:27`, which grants roles and shares no key.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/share-link.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no group share exists to send to. The nearest grant machinery is `checkGrantCeiling` at `packages/core/src/access/ceiling.ts:27`, which grants roles and shares no key.
 - **Arabic and RTL:** The group name keeps its direction and the line is Arabic.
 
 ### ENC-747 An item sent with a note about its contents
@@ -241,7 +243,7 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] The indirect reveal limit is stated.
 - **Test plan:** a check test, a once test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no composer and no warning, so a note naming what an item holds is not caught anywhere.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/share-link.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no composer and no warning, so a note naming what an item holds is not caught anywhere.
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-748 An item sent from a vault the recipient cannot open
@@ -271,7 +273,7 @@ Putting a vault item into a message is the moment it can leave the vault. These 
   - [ ] The lost access limit is stated.
 - **Test plan:** a refusal test, a double check test, a draft test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: nothing refuses at compose time. The nearest refusal is `checkGrantCeiling` at `packages/core/src/access/ceiling.ts:27`, which refuses a grant above the granter's own role and knows nothing about keys.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/share-link.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: nothing refuses at compose time. The nearest refusal is `checkGrantCeiling` at `packages/core/src/access/ceiling.ts:27`, which refuses a grant above the granter's own role and knows nothing about keys.
 - **Arabic and RTL:** The error is Arabic and the vault name keeps its direction.
 
 ### ENC-749 What sending an item cannot promise

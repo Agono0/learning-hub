@@ -16,8 +16,8 @@ const FALLBACK: Record<string, string> = {
   'backup.health.verify-unverified': 'not checked',
   'backup.health.banner-never': 'This workspace has never been backed up.',
   'backup.health.banner-days': 'The last backup was {days} days ago.',
-  'backup.health.dismiss': 'Hide for 7 days',
-  'backup.health.dismissed': 'Hidden for 7 days.',
+  'backup.health.dismiss': 'Hide for {days} days',
+  'backup.health.dismissed': 'Hidden for {days} days.',
   'backup.health.failed-load': 'The backup health could not be loaded.',
 }
 
@@ -128,13 +128,13 @@ export function BackupHealthView({
             className="mt-1 min-h-11 rounded border px-3 text-sm"
             onClick={() => onDismiss?.()}
           >
-            {t('backup.health.dismiss')}
+            {t('backup.health.dismiss', { days: 7 })}
           </button>
         </div>
       ) : null}
       {dismissed ? (
         <p role="status" className="text-xs opacity-70">
-          {t('backup.health.dismissed')}
+          {t('backup.health.dismissed', { days: 7 })}
         </p>
       ) : null}
     </div>
