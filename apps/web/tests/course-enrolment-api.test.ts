@@ -18,10 +18,10 @@ const req = (body: unknown) =>
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(body),
   })
-const view = async (id: number) =>
-  (await (await R.GET(new Request(`http://x/api?courseId=${id}`))).json()) as {
+const view = async (id: number, extra = '') =>
+  (await (await R.GET(new Request(`http://x/api?courseId=${id}${extra}`))).json()) as {
     view: { availability: { kind: string }; record: { state: string } | null }
-    learners: unknown[]
+    learners?: unknown[]
   }
 
 let trackId = 0
@@ -101,7 +101,9 @@ describe('a course by approval', () => {
         .state,
     ).toBe('requested')
     expect((await view(id)).view.availability).toEqual({ kind: 'pending' })
-    expect((await view(id)).learners).toHaveLength(1)
+    // The roster is the staff branch's answer; a learner's own view no longer carries it.
+    expect((await view(id)).learners).toBeUndefined()
+    expect((await view(id, '&roster=1')).learners).toHaveLength(1)
     expect((await R.POST(req({ action: 'approve', courseId: id, userId: OWNER }))).status).toBe(200)
     expect((await view(id)).view.record!.state).toBe('active')
   })
