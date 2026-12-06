@@ -1651,15 +1651,6 @@ export function NearbyPanel({ locale }: { locale?: string }) {
             <Button onClick={() => void startShowing()} disabled={busy}>
               {t('nearby.pair.show')}
             </Button>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                setPairError(null)
-                setSheet('enter')
-              }}
-            >
-              {t('nearby.pair.enter')}
-            </Button>
           </div>
         ) : null}
 
@@ -1679,6 +1670,18 @@ export function NearbyPanel({ locale }: { locale?: string }) {
                 : t('nearby.pair.expiresIn', { seconds: secondsLeft })}
             </p>
             <p className="text-xs text-tertiary">{t('nearby.pair.show.hint')}</p>
+            {/* The confirm step lives here, behind a code this device is already hosting, so the
+                sheet it opens always has a session to confirm against. Entering a peer's code to
+                join their session is a different feature and has no route yet. */}
+            <Button
+              onClick={() => {
+                setPairError(null)
+                setSheet('enter')
+              }}
+              disabled={busy}
+            >
+              {t('nearby.pair.enter')}
+            </Button>
             <Button variant="ghost" onClick={() => void cancelSession()}>
               {t('nearby.pair.cancel')}
             </Button>

@@ -78,6 +78,9 @@ const helpLine = () => screen.queryAllByText((content) => content.includes(t('pa
 
 async function openEnterSheet(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: new RegExp(t('nearby.pair.open'), 'i') }))
+  // The confirm sheet is reached from the code this device is hosting, so it always has a session.
+  await user.click(screen.getByRole('button', { name: new RegExp(t('nearby.pair.show'), 'i') }))
+  await waitFor(() => expect(screen.getByText(t('nearby.pair.show.title'))).toBeTruthy())
   await user.click(screen.getByRole('button', { name: new RegExp(t('nearby.pair.enter'), 'i') }))
   // The fields keep what was typed, so a second attempt fills only what is empty.
   const fill = async (label: string, value: string) => {
