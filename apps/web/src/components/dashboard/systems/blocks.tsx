@@ -188,7 +188,10 @@ export function ActionSurface({
       </div>
       {lit && (
         <div className="mt-3 ps-11">
-          <Link href={facts.href} className="btn h-10 w-full text-sm [@media(pointer:coarse)]:min-h-11">
+          <Link
+            href={facts.href}
+            className="btn h-10 w-full text-sm [@media(pointer:coarse)]:min-h-11"
+          >
             {facts.cta}
             <ArrowRight className="ms-1 h-4 w-4 rtl:-scale-x-100" aria-hidden />
           </Link>
@@ -229,7 +232,7 @@ export function ActionSurface({
         'panel cursor-pointer p-3.5 transition-[transform,box-shadow,background-color] duration-200 ease-out',
         lit
           ? 'bg-[color-mix(in_oklab,var(--ac-mid)_11%,transparent)] ring-1 ring-[var(--ac-mid)]'
-          : 'hover:-translate-y-0.5 hover:border-[var(--hub-border-strong)]',
+          : 'hover:-translate-y-0.5 hover:border-neutral-300 dark:hover:border-[var(--hub-border-strong)]',
       )}
     >
       {body}
@@ -357,7 +360,11 @@ export function EditBanner({ system, onDone }: { system: DashboardSystem; onDone
       <p className="min-w-0 flex-1 text-[12px] leading-relaxed text-secondary">
         {system.edit.rule}
       </p>
-      <button type="button" onClick={onDone} className="btn h-8 shrink-0 px-3 text-[12px] [@media(pointer:coarse)]:min-h-11">
+      <button
+        type="button"
+        onClick={onDone}
+        className="btn h-8 shrink-0 px-3 text-[12px] [@media(pointer:coarse)]:min-h-11"
+      >
         {c('dash.edit.done', 'Done')}
       </button>
     </div>
@@ -396,7 +403,7 @@ export function BlockEditRow({
         type="button"
         onClick={onUp}
         disabled={!canUp}
-        className="rounded-md px-1.5 py-1 text-[11px] text-secondary hover:bg-(--hub-panel) disabled:opacity-40"
+        className="rounded-md px-1.5 py-1 text-[11px] text-secondary hover:bg-neutral-100 dark:hover:bg-(--hub-panel) disabled:opacity-40"
       >
         {c('dash.edit.moveUp', 'Move up')}
       </button>
@@ -404,7 +411,7 @@ export function BlockEditRow({
         type="button"
         onClick={onDown}
         disabled={!canDown}
-        className="rounded-md px-1.5 py-1 text-[11px] text-secondary hover:bg-(--hub-panel) disabled:opacity-40"
+        className="rounded-md px-1.5 py-1 text-[11px] text-secondary hover:bg-neutral-100 dark:hover:bg-(--hub-panel) disabled:opacity-40"
       >
         {c('dash.edit.moveDown', 'Move down')}
       </button>
@@ -412,7 +419,7 @@ export function BlockEditRow({
         <button
           type="button"
           onClick={onHide}
-          className="flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] text-secondary hover:bg-(--hub-panel)"
+          className="flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] text-secondary hover:bg-neutral-100 dark:hover:bg-(--hub-panel)"
         >
           {hidden ? (
             <Eye className="h-3 w-3" aria-hidden />
@@ -455,7 +462,9 @@ export function Editable({
     <div
       className={cx(
         'rounded-xl p-1.5 ring-1 ring-dashed',
-        hidden ? 'opacity-60 ring-(--hub-border-strong)' : 'ring-[var(--ac-mid)]',
+        hidden
+          ? 'opacity-60 ring-neutral-300 dark:ring-(--hub-border-strong)'
+          : 'ring-[var(--ac-mid)]',
       )}
     >
       <BlockEditRow

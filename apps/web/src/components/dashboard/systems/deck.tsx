@@ -64,7 +64,7 @@ function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
               <button
                 type="button"
                 onClick={() => setIndex((index + 1) % actions.length)}
-                className="btn-ghost h-11 rounded-xl border border-(--hub-border) px-3 text-sm"
+                className="btn-ghost h-11 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 text-sm"
               >
                 {c('dash.deck.notNow', 'Not now')}
               </button>
