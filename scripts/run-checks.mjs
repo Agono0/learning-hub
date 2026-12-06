@@ -85,6 +85,11 @@ export const MEMBERS = [
   'check:shim-exports',
   'check:touch-targets',
   'check:route-bytes',
+  // The gate's own unit cases. They sat in NOT_IN_RUNNER under "covered by check:tooling
+  // (route-bytes-domains) and check:route-bytes", and neither covered them: check:tooling runs
+  // route-bytes-domains.test.mjs, which tests a different module, and check:route-bytes runs the
+  // gate rather than its cases. One case was red on main behind that sentence.
+  'test:route-bytes',
   'check:workflow-routing',
   'check:callers',
   'check:spec',
@@ -175,7 +180,6 @@ export const NOT_IN_RUNNER = {
   'test:ux-shots': 'screenshot tooling test, run with the shots workflows',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
-  'test:route-bytes': 'covered by check:tooling (route-bytes-domains) and check:route-bytes',
 }
 
 const NO_TOOL_OUTPUT = /command not found|: not found|spawn \S+ ENOENT/
