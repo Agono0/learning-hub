@@ -25,6 +25,16 @@ describe('numeral preference (LAN-006)', () => {
     expect(isNumeralPreference('x')).toBe(false)
   })
 
+  it('never builds a tag out of a missing locale', () => {
+    // A stored setting that has not resolved yet hands the formatters `undefined`. Interpolating it
+    // produced "undefined-u-nu-latn", which Intl rejects with RangeError: Invalid language tag.
+    const tag = withNumberingSystem(undefined as unknown as string, 'arab')
+    expect(tag).not.toContain('undefined')
+    expect(() => new Intl.DateTimeFormat(tag)).not.toThrow()
+    expect(new Intl.DateTimeFormat(tag).resolvedOptions().numberingSystem).toBe('arab')
+    expect(withNumberingSystem('', 'latn')).not.toContain('undefined')
+  })
+
   it('keeps the output recorded from the previous formatters when no preference is given', () => {
     const num = { maximumFractionDigits: 1 }
     expect(formatNumber(12345.6, 'en', num)).toBe('12,345.6')
