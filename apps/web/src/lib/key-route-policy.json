@@ -3,9 +3,9 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 451,
+    "refuse": 440,
     "scopes": 392,
-    "seat": 90,
+    "seat": 101,
     "capability": 673,
     "none": 127
   },
@@ -290,35 +290,35 @@
       "POST": "none"
     },
     "/api/auth/session-region/confirm": {
-      "POST": "refuse"
+      "POST": "seat:key-pin-check"
     },
     "/api/auth/session-region": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "seat:key-pin-check",
+      "POST": "seat:key-pin-check"
     },
     "/api/auth/sessions/persistent": {
-      "POST": "refuse"
+      "POST": "seat:key-pin-check"
     },
     "/api/auth/sessions/revoke-others": {
-      "POST": "refuse"
+      "POST": "seat:key-pin-check"
     },
     "/api/auth/sessions/revoke": {
-      "POST": "refuse"
+      "POST": "seat:key-pin-check"
     },
     "/api/auth/sessions": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "seat:key-pin-check",
+      "POST": "seat:key-pin-check"
     },
     "/api/auth/sessions/touch": {
-      "POST": "refuse"
+      "POST": "seat:key-pin-check"
     },
     "/api/auth/setup": {
       "GET": "none",
       "POST": "none"
     },
     "/api/auth/step-up": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "seat:key-pin-check",
+      "POST": "seat:key-pin-check"
     },
     "/api/automation-index": {
       "GET": "seat:requireSeat"
