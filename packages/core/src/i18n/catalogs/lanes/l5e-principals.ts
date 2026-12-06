@@ -23,7 +23,6 @@ export const en: Record<string, string> = {
   'principal.email.label': 'Email address',
   'principal.email.help': 'Changing it keeps your history. The new address starts unverified.',
   'principal.email.save': 'Save email',
-  'principal.save.failed': 'Couldn\'t save that. Try again.',
   'principal.email.unverified': 'Unverified',
   // States (PRM-108).
   'principal.save.failed': 'That change was not saved. The server refused it and nothing changed.',
