@@ -15,6 +15,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '../src/i18n/index'
+import { ar as L3_AR } from '../src/i18n/catalogs/lanes/l3-designer-settings.ar'
 
 /** Arabic isolates every interpolated value by default (LAN-003 rule 2), so numbers sit in FSI/PDI. */
 const iso = (text: string) => `\u2068${text}\u2069`
@@ -77,5 +78,50 @@ describe('an ICU number argument renders as a number, not as the placeholder', (
     expect(() => t.t('k.plain', { used: '3.5' as unknown as number, total: 64 })).toThrow(
       /in key k\.plain/,
     )
+  })
+})
+
+/**
+ * The same path, on the two quantity messages `l3-designer-settings` paints on the settings
+ * surface. Both used to reach the translator as a pre-formatted string (`toFixed(2)`), which the
+ * formatter never touches, so an Arabic reader who chose Arabic-Indic digits saw the one Latin
+ * number on the panel. The catalog now carries the decimals and the call site passes the number.
+ */
+describe('a lane quantity follows the stored numerals preference', () => {
+  const arabic = createTranslator('ar', { ar: L3_AR }, { numerals: 'arab' })
+  const latin = createTranslator('ar', { ar: L3_AR }, { numerals: 'latn' })
+
+  it('writes an accent contrast ratio to two places, in the reader digits', () => {
+    const passed = arabic.t('settings.appearance.accent.passes', { ratio: 4.51 })
+    expect(passed).toContain('٤٫٥١')
+    expect(passed).not.toContain('4.51')
+
+    const failed = arabic.t('settings.appearance.accent.fails', {
+      surface: arabic.t('settings.appearance.accent.surface.light'),
+      ratio: 3.1,
+      required: 4.5,
+    })
+    expect(failed).toContain('٣٫١')
+    expect(failed).toContain('٤٫٥')
+    expect(failed).not.toContain('3.1')
+    expect(failed).not.toContain('4.5')
+  })
+
+  it('writes the same ratio in Latin digits when the reader chose latn', () => {
+    const passed = latin.t('settings.appearance.accent.passes', { ratio: 4.51 })
+    expect(passed).toContain('4.51')
+    expect(passed).not.toContain('٤')
+  })
+
+  it('writes a diagnostics size to one place', () => {
+    const kb = arabic.t('settings.diagnostics.sizeKb', { size: 1.5 })
+    expect(kb).toContain('١٫٥')
+    expect(kb).not.toContain('1.5')
+  })
+
+  it('refuses a pre-formatted string instead of printing a Latin number', () => {
+    expect(() =>
+      arabic.t('settings.appearance.accent.passes', { ratio: '4.51' as unknown as number }),
+    ).toThrow(/settings\.appearance\.accent\.passes/)
   })
 })

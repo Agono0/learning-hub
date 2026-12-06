@@ -977,9 +977,9 @@ export const en: Record<string, string> = {
   'settings.appearance.accent.custom': 'Custom colour',
   'settings.appearance.accent.customHint': 'Six-digit hex, such as #4f46e5.',
   'settings.appearance.accent.use': 'Use this colour',
-  'settings.appearance.accent.passes': 'Readable on both themes ({ratio}:1).',
+  'settings.appearance.accent.passes': 'Readable on both themes ({ratio, number, 2}:1).',
   'settings.appearance.accent.fails':
-    'Too faint on the {surface} theme: {ratio}:1, needs {required}:1.',
+    'Too faint on the {surface} theme: {ratio, number, 2}:1, needs {required, number, 1}:1.',
   'settings.appearance.accent.surface.light': 'light',
   'settings.appearance.accent.surface.dark': 'dark',
   'settings.appearance.accent.notColour': 'That is not a colour value.',
@@ -1807,7 +1807,7 @@ export const en: Record<string, string> = {
   'settings.diagnostics.level.warn': 'Warning',
   'settings.diagnostics.level.error': 'Error',
   'settings.diagnostics.sizeBytes': '{size} bytes',
-  'settings.diagnostics.sizeKb': '{size} KB',
+  'settings.diagnostics.sizeKb': '{size, number, 1} KB',
   'settings.shortcuts.singleKey.title': 'Single key shortcuts',
   'settings.shortcuts.singleKey.hint':
     'A bare letter acts only with a selection or a list focused, never while typing.',
