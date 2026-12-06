@@ -13,6 +13,7 @@ import type { ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { formatIntervalParts, mergeGradedCard } from '@/lib/interval-label'
 import { useStoredSetting } from '@/lib/settings-store'
 import { ReviewHeatmap } from '@/components/analytics/ReviewHeatmap'
 import {
@@ -35,6 +36,7 @@ import {
   Zap,
   Volume2,
 } from 'lucide-react'
+import type { IntervalParts } from '@learning-hub/core'
 import type { CardContent, CardFormat, Confidence, Grade } from '@learning-hub/core/types'
 import {
   clozeSegments,
@@ -173,6 +175,8 @@ interface CardRow {
   stability: number
   due: string
   previews?: Record<Grade, string>
+  /** The same intervals as data, so the badge follows the reader's locale (#3222). */
+  intervals?: Partial<Record<Grade, IntervalParts>>
   /** Deck runs delayed feedback (Butler & Roediger 2008): grade blind, no reveal. */
   blind?: boolean
 }
@@ -210,6 +214,8 @@ interface ReviewResponse {
   preReview: PreReview
   revlogId: number
   nextPreviews?: Record<Grade, string>
+  /** The next intervals as data, so a requeued card's badge follows the reader's locale (#3222). */
+  nextIntervals?: Partial<Record<Grade, IntervalParts>>
   intervalDays: number
   xp: number
   streak: { current: number; best: number }
@@ -644,11 +650,7 @@ function ReviewPageInner() {
       // successive relearning: a correct recall still re-queues (without
       // draining energy) while the criterion is unmet
       const requeue = wasMistake || needsAnotherRecall(sr, srCriterion)
-      const updatedCard: CardRow = {
-        ...current,
-        ...data.card,
-        previews: data.nextPreviews ?? current.previews,
-      }
+      const updatedCard: CardRow = mergeGradedCard(current, data)
       const requeuedAt = requeue ? requeueSpaced(updatedCard) : null
       setUndoStack((s) => [
         ...s,
@@ -1934,7 +1936,10 @@ function ReviewPageInner() {
                    the cascade plays once per reveal; commit logic untouched. */
                     <MotionSurface id="review.grades" className="flex flex-wrap items-center gap-2">
                       {GRADES.map((g, gradeIdx) => {
-                        const nextLabel = current.previews?.[g.grade]
+                        const nextInterval = current.intervals?.[g.grade]
+                        const nextLabel = nextInterval
+                          ? formatIntervalParts(nextInterval, t)
+                          : current.previews?.[g.grade]
                         const isSuggested = suggestedOralGrade?.grade === g.grade
                         return (
                           <MotionItem key={g.grade} index={gradeIdx}>

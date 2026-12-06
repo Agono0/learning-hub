@@ -249,7 +249,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
             ) : null}
             <p className="text-xs text-tertiary" data-testid="outline-progress-remaining">
               {t.t('l9.outline.progress.remaining', {
-                minutes: String(data.progress.remainingMinutes),
+                minutes: data.progress.remainingMinutes,
               })}
             </p>
             <p className="text-xs text-tertiary" data-testid="outline-stats">
@@ -323,7 +323,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
                   </p>
                   {plan.shortfallMinutes > 0 ? (
                     <p className="text-sm text-warning" data-testid="outline-plan-short">
-                      {t.t('l9.outline.plan.short', { minutes: String(plan.shortfallMinutes) })}
+                      {t.t('l9.outline.plan.short', { minutes: plan.shortfallMinutes })}
                     </p>
                   ) : null}
                   <ol className="space-y-1">

@@ -146,6 +146,7 @@ export const PAGES_LITERAL_SEGMENTS: ReadonlySet<string> = new Set([
   'reviews',
   'slugs',
   'statuses',
+  'trash',
 ])
 
 /**

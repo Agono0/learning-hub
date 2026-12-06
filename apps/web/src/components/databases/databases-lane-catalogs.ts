@@ -28,5 +28,4 @@ registerLaneCatalogs({
   'l1-editor-databases': en_l1_editor_databases,
   'l13-a2-databases': en_l13_a2_databases,
   's4-english-leftovers': en_s4_english_leftovers,
-  'failure-what': en_failure_what,
 })

@@ -62,6 +62,8 @@ export function ReaderSearchSheet({
   const latest = useRef(0)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     const trimmed = query.trim()
     if (!open || trimmed === '') {
       latest.current += 1

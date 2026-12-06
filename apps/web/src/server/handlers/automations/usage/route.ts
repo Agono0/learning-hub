@@ -27,15 +27,16 @@ import {
   workspaceRunQuota,
 } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 export const access = { public: false, scope: 'workspace-member' } as const
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
+  requireSeat(principal, workspaceId)
   const now = Date.now()
   const quota = workspaceRunQuota(workspaceId, now)
   const since = Date.parse(quota.periodStart)

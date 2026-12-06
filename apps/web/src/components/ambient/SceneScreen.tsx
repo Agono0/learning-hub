@@ -247,7 +247,7 @@ export function SceneScreen({
     if (!result) return
     if (result.ok) {
       setRefusal(null)
-      announce(t('ambient.screen.session.extended', { minutes: formatAppNumber(minutes) }))
+      announce(t('ambient.screen.session.extended', { minutes }))
       return
     }
     setRefusal(result.refused ?? null)

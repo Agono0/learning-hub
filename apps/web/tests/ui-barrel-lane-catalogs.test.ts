@@ -9,8 +9,12 @@
  * (e.g. /graph 1,934,848 -> 1,326,024 B) and grew none.
  *
  * A component that registers a lane is imported by its own path: `@/ui/<Component>`, which is the
- * only place its catalog is paid for. `Toggle` is the one allowed exception (65 importers, a lane of about
- * 80 B in the bundle); a new entry here is a decision to ship that lane to every route.
+ * only place its catalog is paid for. Two exceptions are allowed. `Toggle` is one (65 importers, a
+ * lane of about 80 B in the bundle). `MetacognitiveCalibrationCard` is the other: it renders its
+ * guidance sentence from `mtc.calib.*` in the `a11-metacognition` lane, and the review route that
+ * shows it (`app/review/page.tsx`, whose manifest is `COMPONENT_REVIEW_LANES`) does not carry that
+ * lane, so the card has to register the lane in its own module graph or the sentence paints as its
+ * key. A new entry here is a decision to ship that lane to every route.
  */
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -18,16 +22,6 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const UI = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'ui')
-/**
- * Barrel modules that do carry a lane catalog, each with the reason it must.
- *
- * The barrel is imported by routes that paint nothing from a lane, so a catalog behind it is paid
- * for everywhere. `Toggle` carries `a15-settings-a11y` because the control renders its own labels.
- * `MetacognitiveCalibrationCard` carries `a11-metacognition` for the same reason: it calls
- * `mtc.calib.*` and the review route does not `ensureLanes` that lane, so without the import the
- * card prints raw keys. Moving it to the route's lane manifest is the better shape, and not a
- * change to make without the route-level test that would catch a key going missing.
- */
 const ALLOWED: Record<string, string[]> = {
   Toggle: ['a15-settings-a11y'],
   MetacognitiveCalibrationCard: ['a11-metacognition'],

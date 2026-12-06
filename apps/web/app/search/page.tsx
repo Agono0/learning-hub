@@ -642,6 +642,8 @@ function useSearch(q: string, kind: string) {
     }
   }
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void retry
     if (!q.trim()) {
       sequence.current++
       setState({ key, loading: false, error: null, offset: 0 })

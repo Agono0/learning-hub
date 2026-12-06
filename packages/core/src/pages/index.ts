@@ -64,3 +64,4 @@ export * from './switch-rank'
 // `change-count` (spec 04.39, the change-count edit record). The barrel names the one it had first;
 // the other stays reachable through its own module path.
 export { type BlockEdit } from './unread'
+export * from './trash'

@@ -176,3 +176,25 @@ test('a plural branch is text, not a placeholder', () => {
   // And a real missing placeholder is still found.
   assert.equal(scanValue('k', 'Held for {days} days', 'محفوظ لمدة أيام')[0].rule, 'literal-digit')
 })
+
+test('a word in another script is untranslated prose, not only English', () => {
+  for (const [name, value] of [
+    ['Cyrillic', 'Сохранить колоду'],
+    ['Greek', 'Αποθήκευση τράπουλας'],
+    ['French', 'Enregistrer le paquet'],
+    ['Hebrew', 'שמור חפיסה'],
+  ]) {
+    const found = scanValue('k', 'Save the deck', value)
+    assert.equal(found[0]?.rule, 'untranslated', name)
+  }
+})
+
+test('digits, a count and Arabic copy are not reported as another script', () => {
+  assert.deepEqual(scanValue('k', '{count}', '{count}'), [])
+  // A bare number is the quantity rule's business, never the untranslated rule's.
+  assert.equal(
+    scanValue('k', '1234', '1234').some((f) => f.rule === 'untranslated'),
+    false,
+  )
+  assert.deepEqual(scanValue('k', 'Save the deck', 'احفظ المجموعة'), [])
+})

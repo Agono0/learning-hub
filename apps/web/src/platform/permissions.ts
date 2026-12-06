@@ -178,7 +178,7 @@ export async function deliverLocalNotification(
     try {
       new Notification(title, {
         body,
-        icon: '/icons/icon-192.png',
+        icon: '/icon-192.png',
         tag: opts?.tag,
         requireInteraction: opts?.requireInteraction,
       })
@@ -217,7 +217,7 @@ export async function sendTestNotification(): Promise<boolean> {
     try {
       const notif = new Notification('Learning HUB — notifications work', {
         body: 'This is how review reminders and timer alerts will reach you.',
-        icon: '/icons/icon-192.png',
+        icon: '/icon-192.png',
       })
       notif.onclick = () => window.focus()
       return true

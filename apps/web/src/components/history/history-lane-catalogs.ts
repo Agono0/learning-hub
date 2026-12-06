@@ -22,6 +22,6 @@ import { en as en_l2_pages_collab } from '@learning-hub/core/i18n/catalogs/lanes
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
-  'l2-pages-collab': en_l2_pages_collab,
   'failure-what': en_failure_what,
+  'l2-pages-collab': en_l2_pages_collab,
 })

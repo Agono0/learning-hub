@@ -133,25 +133,62 @@ async function getScheduler(desiredRetention: number, weights?: readonly number[
   return cached
 }
 
+/** The unit a due interval is expressed in. */
+export type IntervalUnit = 'minute' | 'hour' | 'day' | 'month' | 'year'
+
+/**
+ * A due interval as data: the number and the unit, rather than a string with
+ * the unit letter baked in.
+ *
+ * `formatInterval` builds `<1m`, `10m`, `4h`, `1d`, `1.5mo`, `1.2y` from this,
+ * which is right for a log line and wrong for a grade button: the letter is
+ * English, no locale can reach it, and the number never goes through the
+ * translator's numeral path, so an Arabic reader sees Latin digits beside a
+ * Latin unit inside an Arabic sentence (#3222).
+ */
+export interface IntervalParts {
+  /** The number to show. Null when the interval is under one minute. */
+  count: number | null
+  unit: IntervalUnit
+  /** True for the `<1m` case, where the badge reads "less than one minute". */
+  lessThanOne: boolean
+}
+
+/** Break a future due timestamp into the number and unit a badge shows. */
+export function intervalParts(dueAtIso: string, now: Date = new Date()): IntervalParts {
+  const diffMs = Math.max(0, Date.parse(dueAtIso) - now.getTime())
+  if (diffMs < 60_000) return { count: null, unit: 'minute', lessThanOne: true }
+  const mins = Math.round(diffMs / 60_000)
+  if (mins < 60) return { count: mins, unit: 'minute', lessThanOne: false }
+  const hours = Math.round(diffMs / 3_600_000)
+  if (hours < 24) return { count: hours, unit: 'hour', lessThanOne: false }
+  const days = Math.round(diffMs / DAY_MS)
+  if (days < 30) return { count: days, unit: 'day', lessThanOne: false }
+  if (days < 365)
+    return { count: Math.round((days / 30) * 10) / 10, unit: 'month', lessThanOne: false }
+  return { count: Math.round((days / 365) * 10) / 10, unit: 'year', lessThanOne: false }
+}
+
+const INTERVAL_SUFFIX: Record<IntervalUnit, string> = {
+  minute: 'm',
+  hour: 'h',
+  day: 'd',
+  month: 'mo',
+  year: 'y',
+}
+
 /**
  * Format a future due timestamp relative to `now` as a compact Anki-style
  * interval badge (`<1m`, `10m`, `4h`, `1d`, `6d`, `1.5mo`, `1.2y`).
+ *
+ * English by construction: it is a log and test format, not UI copy. A surface
+ * that shows an interval to a reader formats `intervalParts` through the
+ * translator instead.
  */
 export function formatInterval(dueAtIso: string, now: Date = new Date()): string {
-  const diffMs = Math.max(0, Date.parse(dueAtIso) - now.getTime())
-  if (diffMs < 60_000) return '<1m'
-  const mins = Math.round(diffMs / 60_000)
-  if (mins < 60) return `${mins}m`
-  const hours = Math.round(diffMs / 3_600_000)
-  if (hours < 24) return `${hours}h`
-  const days = Math.round(diffMs / DAY_MS)
-  if (days < 30) return `${days}d`
-  if (days < 365) {
-    const months = Math.round((days / 30) * 10) / 10
-    return `${months}mo`
-  }
-  const years = Math.round((days / 365) * 10) / 10
-  return `${years}y`
+  const parts = intervalParts(dueAtIso, now)
+  if (parts.lessThanOne) return '<1m'
+  return `${parts.count}${INTERVAL_SUFFIX[parts.unit]}`
 }
 
 function scheduleStatusForState(state: number): 'new' | 'learning' | 'review' {
@@ -254,11 +291,26 @@ export async function previewGrades(
   cardRow: FsrsCardRow,
   desiredRetention = 0.9,
   opts: { now?: Date; weights?: readonly number[] | null } = {},
-): Promise<{ grade: Grade; dueAt: string; scheduledDays: number; label: string }[]> {
+): Promise<
+  {
+    grade: Grade
+    dueAt: string
+    scheduledDays: number
+    label: string
+    /** The same interval as data, so a surface can format it in the reader's locale. */
+    interval: IntervalParts
+  }[]
+> {
   const now = opts.now ?? new Date()
   const sched = await getScheduler(desiredRetention, opts.weights)
   const input = cardRowToFsrs(cardRow)
-  const out: { grade: Grade; dueAt: string; scheduledDays: number; label: string }[] = []
+  const out: {
+    grade: Grade
+    dueAt: string
+    scheduledDays: number
+    label: string
+    interval: IntervalParts
+  }[] = []
   for (const preview of sched.preview({ card: input as never, now })) {
     const dueAt = preview.card.dueAt.toISOString()
     out.push({
@@ -266,6 +318,7 @@ export async function previewGrades(
       dueAt,
       scheduledDays: preview.card.scheduledDays,
       label: formatInterval(dueAt, now),
+      interval: intervalParts(dueAt, now),
     })
   }
   return out
