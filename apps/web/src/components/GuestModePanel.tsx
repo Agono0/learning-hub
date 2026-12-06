@@ -33,7 +33,10 @@ export function GuestModePanel({ locale }: { locale?: string }) {
     queryKey: GUEST_MODE_KEYS.workspaces,
     queryFn: () => apiGet<WorkspaceList>('/api/workspaces'),
   })
-  const workspaceId = workspaces.data?.workspaces[0]?.id ?? null
+  // Optional chaining is the guard here: a body without `workspaces` (a 200 carrying `{}` from a
+  // proxy or a partial deploy) reads as no workspace, which is the unavailable state below, instead
+  // of throwing on `[0]`.
+  const workspaceId = workspaces.data?.workspaces?.[0]?.id ?? null
   const save = useMutation({
     onError: (err) => reportWriteFailure(err, 'that guest-mode change'),
     mutationFn: (value: boolean) =>
@@ -42,7 +45,7 @@ export function GuestModePanel({ locale }: { locale?: string }) {
       void client.invalidateQueries({ queryKey: GUEST_MODE_KEYS.workspaces })
     },
   })
-  const on = workspaces.data?.workspaces[0]?.guestSessionsEnabled === true
+  const on = workspaces.data?.workspaces?.[0]?.guestSessionsEnabled === true
   const hours = GUEST_SESSION_MS / 3_600_000
 
   return (

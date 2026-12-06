@@ -110,10 +110,35 @@ function freshReason(label: string): 'new-year' | 'new-month' | 'new-week' {
   return 'new-week'
 }
 
+/**
+ * Is this the dashboard payload, or only a 200 that carried something else?
+ *
+ * A read that fails outright already lands in the error branch below. The case that killed the
+ * first screen is the other one: the request succeeds and the body is not the shape the page
+ * renders from - a proxy, a partial deploy, a handler answering `{}` - and the page then formats
+ * `undefined` as a date (`formatDate` throws `Invalid time value`) and takes the whole route down.
+ * `/world` answers this by checking the payload's own `ok` before trusting it; `/api/dashboard`
+ * carries no flag, so the guard is the fields this page reads. Anything else is a failed read, and
+ * the error branch offers the retry.
+ */
+function isDashboardData(value: unknown): value is DashboardData {
+  const v = value as Partial<DashboardData> | null | undefined
+  if (!v || typeof v !== 'object') return false
+  return (
+    typeof v.dateKey === 'string' &&
+    typeof v.xpTotal === 'number' &&
+    typeof v.xpToday === 'number' &&
+    typeof v.freshStart === 'boolean' &&
+    Boolean(v.streak) &&
+    typeof v.streak === 'object' &&
+    Array.isArray(v.openLoops)
+  )
+}
+
 export default function DashboardPage() {
   const {
-    data: d,
-    isError,
+    data: payload,
+    isError: requestFailed,
     refetch,
     error: queryError,
     dataUpdatedAt,
@@ -127,6 +152,12 @@ export default function DashboardPage() {
       typeof document !== 'undefined' && document.visibilityState === 'visible' ? 30_000 : false,
     refetchOnWindowFocus: true,
   })
+
+  // The read's own guard: a resolved query is only data when it has the shape this page renders.
+  // A resolved-but-wrong payload is treated as a failed read, so the error branch shows instead of
+  // the date formatter throwing on `undefined`.
+  const d = isDashboardData(payload) ? payload : undefined
+  const isError = requestFailed || (payload !== undefined && d === undefined)
 
   const { widgets, order, setOrder } = useDashboardWidgets()
   const locale = useStoredSetting<string>('language.locale')
