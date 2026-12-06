@@ -50,7 +50,7 @@ export function formatAppNumber(value: number, options?: Intl.NumberFormatOption
  * A percentage printed as `Math.round(x * 100)%` is Latin digits and a bare percent sign in every
  * locale: an Arabic reader who turned Arabic-Indic digits on sees the one number on the page in
  * another script, and the sign is the wrong one. `formatPercent` is the app's rule (whole numbers
- * unless the caller asks for digits, a dash for a non-finite value); this wrapper is how a call site
+ * unless the caller asks for digits, zero for a non-finite value); this wrapper is how a call site
  * reaches it without threading the locale through the tree.
  */
 export function formatAppPercent(fraction: number, options?: { fractionDigits?: number }): string {

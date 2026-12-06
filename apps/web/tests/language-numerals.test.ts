@@ -8,7 +8,13 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { formatAppDateTime, formatAppMinutes, formatAppNumber } from '@/lib/format'
+import {
+  formatAppDateTime,
+  formatAppMinutes,
+  formatAppNumber,
+  formatAppPercent,
+  formatAppSize,
+} from '@/lib/format'
 
 const store = new Map<string, string>()
 
@@ -45,6 +51,18 @@ describe('app formatters honor language.numerals', () => {
     stored('language.calendar', 'hijri')
     stored('language.numerals', 'arab')
     expect(formatAppDateTime(d)).toBe('٢٦ رجب ١٤٤٧ هـ')
+  })
+
+  it('formats visible percentages and sizes without changing machine values', () => {
+    expect(formatAppPercent(0.625)).toBe('63%')
+    expect(formatAppPercent(0.625, { fractionDigits: 1 })).toBe('62.5%')
+    expect(formatAppPercent(Number.NaN)).toBe('0%')
+    expect(formatAppSize(1536)).toBe('1.5 KB')
+    expect(formatAppSize(-1)).toBe('0 B')
+    stored('language.locale', 'ar')
+    stored('language.numerals', 'arab')
+    expect(formatAppPercent(0.625)).toContain('٦٣')
+    expect(formatAppSize(1536)).toBe('١٫٥ KB')
   })
 
   it('a corrupt stored value falls back to the default', () => {
