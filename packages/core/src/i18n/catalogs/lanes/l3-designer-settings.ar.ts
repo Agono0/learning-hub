@@ -2246,4 +2246,23 @@ export const ar: Record<string, string> = {
   'dash.mark.suggested': 'مقترح',
   'dash.systems.openNow': 'مفتوح الآن',
   'dash.systems.hiddenOnThisPage': 'مخفي في هذه الصفحة.',
+  'diagnostics.hub.group.interface': 'الواجهة',
+  'diagnostics.hub.group.service': 'الخدمة والنشر',
+  'diagnostics.hub.direction.title': 'فحص الاتجاه',
+  'diagnostics.hub.direction.body':
+    'ألصق قائمة الفئات أو مصدر المكوّن، لترى أي جانب فيزيائي يحتاج إلى مقابله المنطقي في العربية.',
+  'diagnostics.hub.quality.title': 'فحوص الجودة',
+  'diagnostics.hub.quality.body': 'فحوص إمكانية الوصول والترجمة، تُجرى على ما يراه القارئ.',
+  'diagnostics.hub.translations.title': 'فحوص الترجمة',
+  'diagnostics.hub.translations.body':
+    'فحص الرسائل على كل رسالة إنجليزية، والمسارات التي ينقص نصها العربي مفاتيح يملكها النص الإنجليزي.',
+  'diagnostics.hub.flags.title': 'مفاتيح الميزات',
+  'diagnostics.hub.flags.body':
+    'مفاتيح الميزات التي يعلنها هذا الإصدار، وما تُفضي إليه هنا، ومفاتيح الإيقاف التي يمكن سحبها أثناء الحوادث.',
+  'diagnostics.hub.reliability.title': 'الموثوقية',
+  'diagnostics.hub.reliability.body':
+    'ميزانيات الأخطاء، وقواعد الانقطاع، والتشغيلات الليلية، والأهداف.',
+  'diagnostics.hub.platformServer.title': 'خادم المنصة',
+  'diagnostics.hub.platformServer.body':
+    'هل هذا النشر مكشوف: كيف يرتبط الخادم، وما الذي يحميه، ومساراته وسياسته.',
 }
