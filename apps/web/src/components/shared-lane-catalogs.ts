@@ -90,6 +90,7 @@ import { en as en_release_readiness } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_reliability_panel } from '@learning-hub/core/i18n/catalogs/lanes/reliability-panel'
 import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
 import { en as en_tch_teaching } from '@learning-hub/core/i18n/catalogs/lanes/tch-teaching'
+import { en as en_vault_archive_S27 } from '@learning-hub/core/i18n/catalogs/lanes/vault-archive-S27'
 import { en as en_vault_items } from '@learning-hub/core/i18n/catalogs/lanes/vault-items'
 import { en as en_a11_metacognition } from '@learning-hub/core/i18n/catalogs/lanes/a11-metacognition'
 import { en as en_a11_weakness_history } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-history'
@@ -186,9 +187,9 @@ registerLaneCatalogs({
   's6l-billing-snapshot': en_s6l_billing_snapshot,
   'wiring-S6-AE': en_wiring_S6_AE,
   'tch-teaching': en_tch_teaching,
+  'vault-archive-S27': en_vault_archive_S27,
   'vault-items': en_vault_items,
   'wgt-home-widgets': en_wgt_home_widgets,
-
 
   'a11-weakness-radar': en_a11_weakness_radar,
   't2-plan-sharing': en_t2_plan_sharing,
