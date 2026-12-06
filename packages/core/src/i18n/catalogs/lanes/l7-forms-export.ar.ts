@@ -688,6 +688,7 @@ export const ar: Record<string, string> = {
   'l7.admin.common.workspace': 'مساحة العمل',
   'l7.admin.common.loading': 'جارٍ التحميل...',
   'l7.admin.common.error': 'لم يتم التحميل. جرّب مرة أخرى.',
+  'l7.admin.common.retry': 'أعد المحاولة',
   'l7.admin.common.cancel': 'إلغاء',
   'l7.admin.common.actingAs': 'تعمل باسم {name}',
   'l7.admin.common.noSeat': 'حسابك ليس له مقعد في مساحة العمل هذه، لذلك لا يمكن تغيير أي شيء هنا.',
