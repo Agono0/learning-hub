@@ -18,7 +18,6 @@ import { schemaIndexSql, schemaTableSql } from '../src/schema-ddl'
 
 const TABLE_COUNT = 610
 const INDEX_COUNT = 622
-const INDEX_COUNT = 619
 
 function render(): string {
   const tables = schemaTableSql()
