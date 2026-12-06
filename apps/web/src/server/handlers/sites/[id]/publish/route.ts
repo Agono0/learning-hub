@@ -29,24 +29,40 @@ export const POST = withRoute(async (req: Request) => {
   const detail = guardSiteError(() => sitesRepo.getSiteDetail(id))
   const blocked = detail.pages
     .map((page) => {
-      let hash = ''
       try {
-        hash = hashText(getStoredPage(page.pageId, site.workspaceId).markdown)
+        const hash = hashText(getStoredPage(page.pageId, site.workspaceId).markdown)
+        const status = reviewApprovalStatus({ pageId: page.pageId, currentHash: hash })
+        if (!status.blocksPublish) return null
+        return {
+          pageId: page.pageId,
+          title: page.title,
+          required: status.required,
+          approved: status.approved.length,
+          unread: false as const,
+        }
       } catch {
-        return null
-      }
-      const status = reviewApprovalStatus({ pageId: page.pageId, currentHash: hash })
-      if (!status.blocksPublish) return null
-      return {
-        pageId: page.pageId,
-        title: page.title,
-        required: status.required,
-        approved: status.approved.length,
+        // A page whose stored version cannot be read cannot be shown to satisfy its rule. Answering
+        // `null` here read as "this page does not block" and published the site without evaluating
+        // it, so an unread page blocks and says so.
+        return {
+          pageId: page.pageId,
+          title: page.title,
+          required: 0,
+          approved: 0,
+          unread: true as const,
+        }
       }
     })
     .filter(
-      (page): page is { pageId: string; title: string; required: number; approved: number } =>
-        page !== null,
+      (
+        page,
+      ): page is {
+        pageId: string
+        title: string
+        required: number
+        approved: number
+        unread: boolean
+      } => page !== null,
     )
   if (blocked.length > 0)
     throw new ApiError(409, 'Publishing waits for approval', {
