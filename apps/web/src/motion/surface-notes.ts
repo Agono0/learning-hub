@@ -206,6 +206,12 @@ export const SURFACE_NOTES = {
     purpose: 'static',
     note: 'A form must not move while it is being filled.',
   },
+  'settings.readingTypography': {
+    purpose: 'confirm interaction',
+    cue: 'pressed-state',
+    note: 'ReadingTypographyStudio.tsx: the selected pill morphs between the choices of one control (layoutId, duration.micro), the shared hint line crossfades, and the sample settles once per change rather than on every render.',
+    implementedIn: 'src/components/settings/ReadingTypographyStudio.tsx',
+  },
   'settings.shortcuts': {
     purpose: 'static',
     note: 'A key table is read row by row; a reveal would move the combo the user is comparing.',
