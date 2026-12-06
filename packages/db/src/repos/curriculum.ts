@@ -172,7 +172,7 @@ export function importCurriculum(
     } else {
       const [row] = tx
         .insert(courses)
-        .values({ ...courseValues, order: 0 })
+        .values({ ...courseValues, order: 0, ownerActorId: actorId ?? null })
         .returning()
         .all()
       courseId = row!.id

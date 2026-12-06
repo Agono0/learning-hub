@@ -15,9 +15,8 @@
 import { sendNotification, setVapidDetails } from 'web-push'
 import { deletePushSubscription, listPushSubscriptions } from '@learning-hub/db'
 import {
-  ENDPOINT_LOG_PREFIX,
+  deliverPush,
   isPushConfigured as pushConfigured,
-  shouldPruneSubscription,
   vapidSubject,
 } from '@learning-hub/core/platform-server/push'
 
@@ -54,31 +53,20 @@ export async function sendPushToAll(
   payload: PushPayload,
 ): Promise<{ sent: number; pruned: number }> {
   if (!ensureConfigured()) return { sent: 0, pruned: 0 }
-  const subs = listPushSubscriptions()
-  let sent = 0
-  let pruned = 0
-  for (const sub of subs) {
-    try {
-      await sendNotification(
+  // The loop and the rules are core's; this host supplies the library call and the storage writes.
+  return deliverPush({
+    subscriptions: listPushSubscriptions(),
+    payload,
+    send: (subscription, body) =>
+      sendNotification(
         {
-          endpoint: sub.endpoint,
-          keys: sub.keys as { p256dh: string; auth: string },
+          endpoint: subscription.endpoint,
+          keys: subscription.keys as { p256dh: string; auth: string },
         },
-        JSON.stringify(payload),
-      )
-      sent++
-    } catch (err) {
-      const status = (err as { statusCode?: number }).statusCode
-      if (shouldPruneSubscription(status)) {
-        deletePushSubscription(sub.endpoint)
-        pruned++
-      } else {
-        console.warn(
-          `[push] delivery to ${sub.endpoint.slice(0, ENDPOINT_LOG_PREFIX)}… failed:`,
-          (err as Error).message,
-        )
-      }
-    }
-  }
-  return { sent, pruned }
+        body,
+      ),
+    prune: (endpoint) => {
+      deletePushSubscription(endpoint)
+    },
+  })
 }

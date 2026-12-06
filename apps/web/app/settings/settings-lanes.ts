@@ -26,6 +26,7 @@ export const APP_SETTINGS_LANES = [
   'l12-device-discovery',
   'l15-security-settings',
   'l15b-admin-console',
+  'l22-account-deletion',
   'l3-designer-settings',
   'l4-sync-collab',
   'l5-security-vault',

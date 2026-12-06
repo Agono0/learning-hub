@@ -166,6 +166,7 @@ import { ar as ar_l1c_editor_ui } from './l1c-editor-ui.ar'
 import { ar as ar_l2_pages_collab } from './l2-pages-collab.ar'
 import { ar as ar_l2_pages_graph } from './l2-pages-graph.ar'
 import { ar as ar_l20_billing } from './l20-billing.ar'
+import { ar as ar_l22_account_deletion } from './l22-account-deletion.ar'
 import { ar as ar_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I.ar'
 import { ar as ar_l26_timezone } from './l26-timezone.ar'
 import { ar as ar_l3_design_marketplace } from './l3-design-marketplace.ar'
@@ -469,6 +470,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l2_pages_collab,
   ar_l2_pages_graph,
   ar_l20_billing,
+  ar_l22_account_deletion,
   ar_l24_exam_profiles_S6_I,
   ar_l26_timezone,
   ar_l3_design_marketplace,

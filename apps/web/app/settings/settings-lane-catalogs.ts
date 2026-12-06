@@ -26,6 +26,7 @@ import { en as en_l15_security_settings } from '@learning-hub/core/i18n/catalogs
 import { en as en_l15b_admin_console } from '@learning-hub/core/i18n/catalogs/lanes/l15b-admin-console'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { en as en_l4_sync_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4-sync-collab'
+import { en as en_l22_account_deletion } from '@learning-hub/core/i18n/catalogs/lanes/l22-account-deletion'
 import { en as en_l5_security_vault } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
 import { en as en_l8_platform_a11y } from '@learning-hub/core/i18n/catalogs/lanes/l8-platform-a11y'
 import { en as en_l8d_platform } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
@@ -63,6 +64,7 @@ registerLaneCatalogs({
   'l15b-admin-console': en_l15b_admin_console,
   'l3-designer-settings': en_l3_designer_settings,
   'l4-sync-collab': en_l4_sync_collab,
+  'l22-account-deletion': en_l22_account_deletion,
   'l5-security-vault': en_l5_security_vault,
   'l8-platform-a11y': en_l8_platform_a11y,
   'l8d-platform': en_l8d_platform,

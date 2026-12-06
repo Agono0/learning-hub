@@ -9,9 +9,11 @@
  * (REL-1903 rule 4); cancelling is one action with no reason and loses nothing (rule 3). One reminder
  * goes out three days before the date and nothing else does (rule 6). The period is the same for
  * every account and no branch shortens it (rule 7).
+ *
+ * The registry is the caller's (see ./registry): this module decides the request, never the tables.
  */
 
-import { DELETION_REGISTRY, deletionPlan, type DeletionPlan } from './registry'
+import { deletionPlan, type DeletionPlan, type RegistryEntry } from './registry'
 
 export const GRACE_PERIOD_DAYS = 30
 export const REMINDER_DAYS_BEFORE = 3
@@ -24,7 +26,18 @@ export const DELETION_SCOPES = [
 ] as const
 export type DeletionScope = (typeof DELETION_SCOPES)[number]
 
-export type RequestState = 'scheduled' | 'cancelled' | 'completed'
+/**
+ * REL-1901 rule 4: a partial request names one record group. The group is a rule over table names
+ * in the registry the caller passed, so a scope that matches nothing in this tree is refused
+ * (`scope-not-deletable`) instead of filing a request that would delete nothing.
+ */
+const SCOPE_TABLE_PATTERN: Record<Exclude<DeletionScope, 'account'>, RegExp> = {
+  'reflection-text': /reflect/i,
+  journal: /journal/i,
+  'learning-history': /revlog|review|attempt|session|progress|enrol/i,
+}
+
+export type RequestState = 'scheduled' | 'cancelled' | 'completed' | 'paused' | 'failed'
 
 export interface DeletionRequest {
   readonly id: string
@@ -61,26 +74,21 @@ export function openRequest(input: {
   readonly scope: DeletionScope
   readonly counts: Readonly<Record<string, number>>
   readonly requestedAt: string
+  readonly registry: readonly RegistryEntry[]
   readonly openRequests?: readonly DeletionRequest[]
 }): RequestResult {
   if (!input.authenticated) return { ok: false, reason: 'not-authenticated' }
   if (!(DELETION_SCOPES as readonly string[]).includes(input.scope)) {
     return { ok: false, reason: 'unknown-scope' }
   }
-  const open = (input.openRequests ?? []).find((request) => request.state === 'scheduled')
+  const open = (input.openRequests ?? []).find(
+    (request) => request.state === 'scheduled' || request.state === 'paused',
+  )
   if (open) return { ok: false, reason: 'request-already-open', openRequest: open }
 
-  const plan = deletionPlan(input.counts, DELETION_REGISTRY)
-  const scope: DeletionScope = input.scope
-  const scoped =
-    scope === 'account'
-      ? plan
-      : {
-          deletes: plan.deletes.filter((line) => line.table.startsWith(scopePrefix(scope))),
-          anonymises: plan.anonymises,
-          keeps: plan.keeps,
-        }
-  if (scoped.deletes.every((line) => line.count === 0)) {
+  const plan = deletionPlan(input.counts, input.registry)
+  const scoped = input.scope === 'account' ? plan : narrowToScope(plan, input.scope)
+  if (scoped.deletes.length === 0 || scoped.deletes.every((line) => line.count === 0)) {
     return { ok: false, reason: 'scope-not-deletable' }
   }
 
@@ -99,21 +107,32 @@ export function openRequest(input: {
   }
 }
 
-function scopePrefix(scope: Exclude<DeletionScope, 'account'>): string {
-  if (scope === 'reflection-text') return 'reflection'
-  if (scope === 'journal') return 'journal'
-  return 'review'
+/** Rule 4: a partial request keeps its group's delete lines and every line that is kept anyway. */
+function narrowToScope(plan: DeletionPlan, scope: DeletionScope): DeletionPlan {
+  if (scope === 'account') return plan
+  const pattern = SCOPE_TABLE_PATTERN[scope]
+  return {
+    deletes: plan.deletes.filter((line) => pattern.test(line.table)),
+    anonymises: plan.anonymises,
+    keeps: plan.keeps,
+  }
 }
 
 /** REL-1903 rules 3 and 4: one action, no reason, nothing lost, nothing partially executed. */
 export function cancelRequest(
   request: DeletionRequest,
-  _input: { readonly cancelledAt: string },
-): { readonly request: DeletionRequest; readonly lostNothing: true; readonly deletedSoFar: 0 } {
+  input: { readonly cancelledAt: string },
+): {
+  readonly request: DeletionRequest
+  readonly lostNothing: true
+  readonly deletedSoFar: 0
+  readonly cancelledAt: string
+} {
   return {
     request: { ...request, state: 'cancelled' },
     lostNothing: true,
     deletedSoFar: 0,
+    cancelledAt: input.cancelledAt,
   }
 }
 
@@ -134,4 +153,9 @@ export function remindersDue(
 /** Rule 3 of REL-1903: the line in settings states the date, not a countdown. */
 export function scheduledLine(request: DeletionRequest): string {
   return `Deletion is scheduled for ${request.scheduledFor}. You can cancel until then.`
+}
+
+/** Rule 5 of REL-1903: a second request after a cancel starts a new period and a new date. */
+export function isDue(request: DeletionRequest, now: string): boolean {
+  return request.state === 'scheduled' && Date.parse(request.scheduledFor) <= Date.parse(now)
 }
