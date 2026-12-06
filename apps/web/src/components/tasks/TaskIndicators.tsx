@@ -13,18 +13,19 @@
 import React from 'react'
 import { CalendarClock, Clock, Flag } from 'lucide-react'
 import { Badge } from '@/ui'
+import { createAppTranslator } from '@/lib/app-translator'
+import { formatDurationMs } from '@/lib/interval-label'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './tasks-lane-catalogs'
 
 /** Total tracked ms across a task's per-day map. */
 export function spentTotal(timeSpentOnDay: Record<string, number>): number {
   return Object.values(timeSpentOnDay).reduce((a, b) => a + b, 0)
 }
 
-/** Human duration: `45m`, `1h 30m` (sub-minute rounds to 0m). */
-export function humanMs(ms: number): string {
-  const m = Math.round(ms / 60_000)
-  const h = Math.floor(m / 60)
-  if (h === 0) return `${m}m`
-  return m % 60 === 0 ? `${h}h` : `${h}h ${m % 60}m`
+/** Backward-compatible pure entry point; UI callers pass their reactive translator. */
+export function humanMs(ms: number, t = createAppTranslator('en', 'latn').t): string {
+  return formatDurationMs(ms, t)
 }
 
 /** Share of the estimate already spent (null without an estimate). */
@@ -75,10 +76,11 @@ export function EstimateSpentBadge({
   estimateMs: number | null
   spentMs: number
 }) {
+  const { t } = useAppTranslator()
   if (estimateMs === null && spentMs <= 0) return null
   const parts: string[] = []
-  if (spentMs > 0 || estimateMs === null) parts.push(humanMs(spentMs))
-  if (estimateMs !== null) parts.push(`of ${humanMs(estimateMs)}`)
+  if (spentMs > 0 || estimateMs === null) parts.push(humanMs(spentMs, t))
+  if (estimateMs !== null) parts.push(`of ${humanMs(estimateMs, t)}`)
   return (
     <Badge tone={estimateBudgetTone(estimateMs, spentMs)}>
       <Clock className="size-3" aria-hidden />

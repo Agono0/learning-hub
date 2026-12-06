@@ -11,6 +11,9 @@
  * The component owns only the create/move calls; the parent owns the task
  * list (it already fetches /api/tasks) and refetches on change.
  */
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatDurationMs } from '@/lib/interval-label'
+import './tasks-lane-catalogs'
 import React, { useMemo, useState } from 'react'
 import { CalendarPlus, ChevronLeft } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
@@ -44,6 +47,7 @@ interface CreateTaskBody {
 }
 
 export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowProps) {
+  const { t } = useAppTranslator()
   const [input, setInput] = useState('')
   const tomorrow =
     today !== null
@@ -135,7 +139,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
       {parsed !== null && parsed.title.trim().length > 0 && (
         <p className="text-xs text-tertiary" aria-live="polite">
           {parsed.title.trim()}
-          {parsed.estimateMs !== null ? ` · ${Math.round(parsed.estimateMs / 60_000)}m` : ''}
+          {parsed.estimateMs !== null ? ` · ${formatDurationMs(parsed.estimateMs, t)}` : ''}
           {parsed.priority !== null && parsed.priority !== 'none' ? ` · ${parsed.priority}` : ''}
         </p>
       )}

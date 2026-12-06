@@ -24,7 +24,11 @@ import { en as en_pln_page } from '@learning-hub/core/i18n/catalogs/lanes/pln-pa
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
 
+import { en as en_u1_duration_units } from '@learning-hub/core/i18n/catalogs/lanes/u1-duration-units'
+
+// interval-label owns the unit keys; these callers must also have them before first paint.
 registerLaneCatalogs({
+  'u1-duration-units': en_u1_duration_units,
   'axs-planner-keyboard': en_axs_planner_keyboard,
   'failure-what': en_failure_what,
   'l8-platform-a11y': en_l8_platform_a11y,

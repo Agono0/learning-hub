@@ -11,6 +11,9 @@
  * capture never blocks on setup. Parsed fields render as preview chips +
  * warnings — the user always sees what the input meant before it lands.
  */
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatDurationMs } from '@/lib/interval-label'
+import './tasks-lane-catalogs'
 import React, { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Plus } from 'lucide-react'
 import { describePasteResult, isMarkdownPaste, parseMarkdownPaste } from '@learning-hub/core/tasks/markdown'
@@ -91,6 +94,7 @@ function optionsFor(
 }
 
 export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarProps) {
+  const { t } = useAppTranslator()
   const [input, setInput] = useState('')
   const [caret, setCaret] = useState(0)
   const [busy, setBusy] = useState(false)
@@ -352,7 +356,7 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
             {parsed.due && <Badge tone="neutral">@{parsed.due.day}</Badge>}
             {parsed.deadline && <Badge tone="neutral">!{parsed.deadline.day}</Badge>}
             {parsed.estimateMs !== null && (
-              <Badge tone="neutral">{Math.round(parsed.estimateMs / 60_000)}m</Badge>
+              <Badge tone="neutral">{formatDurationMs(parsed.estimateMs, t)}</Badge>
             )}
             {parsed.priority && parsed.priority !== 'none' && (
               <Badge tone="neutral">{parsed.priority}</Badge>

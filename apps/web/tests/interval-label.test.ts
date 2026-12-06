@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CATALOGS, createTranslator } from '@learning-hub/core/i18n/index'
 import { intervalParts } from '@learning-hub/core'
-import { formatIntervalParts, mergeGradedCard } from '../src/lib/interval-label'
+import { formatDurationMs, formatIntervalParts, mergeGradedCard } from '../src/lib/interval-label'
 
 const NOW = new Date('2026-12-06T00:00:00.000Z')
 const MIN = 60_000
@@ -122,5 +122,24 @@ describe('mergeGradedCard', () => {
   it('lets the response card row win over the card it replaces', () => {
     const merged = mergeGradedCard(before, { card: { id: 9 } as never })
     expect(merged.id).toBe(9)
+  })
+})
+
+describe('tracked and estimated durations', () => {
+  it('keeps English hour/minute precision, including zero', () => {
+    expect(formatDurationMs(0, en.t)).toBe('0m')
+    expect(formatDurationMs(45 * MIN, en.t)).toBe('45m')
+    expect(formatDurationMs(90 * MIN, en.t)).toBe('1h 30m')
+    expect(formatDurationMs(120 * MIN, en.t)).toBe('2h')
+  })
+
+  it('uses Arabic units and the chosen numerals for task durations', () => {
+    const arab = createTranslator('ar', CATALOGS, { numerals: 'arab' }).t
+    const latn = createTranslator('ar', CATALOGS, { numerals: 'latn' }).t
+    expect(formatDurationMs(90 * MIN, arab)).toContain('ساعة')
+    expect(formatDurationMs(90 * MIN, arab)).toContain('٣٠')
+    expect(formatDurationMs(90 * MIN, latn)).toContain('30')
+    expect(formatDurationMs(90 * MIN, arab)).not.toMatch(/[mh]/)
+    expect(formatDurationMs(3 * MIN, arab)).toContain('دقائق')
   })
 })
