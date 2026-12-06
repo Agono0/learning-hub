@@ -173,6 +173,7 @@ export const MEMBERS = [
   'check:motion',
   'check:motion-map',
   'check:perf',
+  'test:perf-budget',
   'check:plural',
   'check:plural:test',
   // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and
