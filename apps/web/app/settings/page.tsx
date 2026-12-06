@@ -19,7 +19,13 @@
  *       onto the kit: TextField/TextArea, Toggle, Slider.
  * - C6  The five hand-rolled choose-one patterns use ChipPicker (palette
  *       swatches survive as the chip's icon slot).
- * - M3  Sub-44px chips carry a `[@media(pointer:coarse)]:min-h-11` guard.
+ * - M3  Sub-44px chips carry a `[@media(pointer:coarse)]:min-h-11` guard. Measured in a
+ *       real coarse-pointer context (Playwright Pixel 7), the guard covers the chips this
+ *       page draws itself plus ChipPicker, the motion-style chips (MotionSection), the
+ *       accent swatches and their save button (AccentPicker), the sync-queue filters
+ *       (SyncQueue), the microphone consent buttons (PrivacySection) and the detox
+ *       disclosure. It does NOT cover native checkboxes, range inputs, selects, text
+ *       inputs or inline text links; those are not chips and keep their own sizes.
  * - Motion: the framer `Reveal` pass stays the owner of every top-level
  *   mount; `useGsapReveal` complements it ONLY on inner plain-DOM grids the
  *   framer pass never covered (jump chips, preset row, reminder grids) —

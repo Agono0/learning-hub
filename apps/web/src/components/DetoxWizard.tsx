@@ -106,7 +106,7 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between gap-2 text-start"
+        className="flex min-h-11 w-full items-center justify-between gap-2 text-start"
         aria-expanded={open}
       >
         <span className="flex items-center gap-2 text-sm font-semibold text-neutral-800 dark:text-neutral-100">

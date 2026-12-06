@@ -10,6 +10,8 @@
  *        apps/web/tests/browser/settings-render.mjs
  */
 
+import { devices } from '@playwright/test'
+
 const LOOKS = [
   { name: 'light-1280', theme: 'light', width: 1280 },
   { name: 'dark-1280', theme: 'dark', width: 1280 },
@@ -30,13 +32,110 @@ async function revealAll(page) {
   })
 }
 
+/**
+ * The one measurement a fine-pointer run cannot make.
+ *
+ * CDP touch emulation flips `matchMedia('(pointer: coarse)')` but not the CSS media condition, so a
+ * `[@media(pointer:coarse)]:min-h-11` guard only takes effect in a real touch context. This step
+ * opens a second context with Playwright's Pixel 7 device and asserts the guard actually lands: every
+ * button, radio, switch and tab is at least 44x44, including the chips that were 22-38px tall before.
+ */
+const coarsePointerStep = {
+  name: 'settings, coarse-pointer targets',
+  run: async ({ page, check, outDir }) => {
+    const browser = page.context().browser()
+    const context = await browser.newContext({
+      ...devices['Pixel 7'],
+      viewport: { width: 360, height: 900 },
+    })
+    const coarse = await context.newPage()
+    try {
+      await coarse.goto(page.url(), { waitUntil: 'load' })
+      await coarse.waitForSelector('#root > *')
+      await coarse.waitForTimeout(1500)
+
+      const pointer = await coarse.evaluate(() => ({
+        coarse: matchMedia('(pointer: coarse)').matches,
+        any: matchMedia('(any-pointer: coarse)').matches,
+      }))
+      check(pointer.coarse, 'the touch context does not report (pointer: coarse)')
+      check(pointer.any, 'the touch context does not report (any-pointer: coarse)')
+
+      const targets = await coarse.evaluate(() =>
+        [...document.querySelectorAll('button, [role="radio"], [role="switch"], [role="tab"]')]
+          .map((el) => {
+            const r = el.getBoundingClientRect()
+            return {
+              text: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 28),
+              w: Math.round(r.width),
+              h: Math.round(r.height),
+            }
+          })
+          .filter((x) => x.h > 0 && x.h < 44),
+      )
+      check(
+        targets.length === 0,
+        `${targets.length} control(s) are under 44px tall on a coarse pointer: ${JSON.stringify(targets.slice(0, 6))}`,
+      )
+
+      // Width is measured and reported, not asserted: the guard this page documents is a height
+      // guard (`min-h-11`), and the controls that miss 44 wide are the short-label ones - the hotkey
+      // chips at 42 and the jump chips at 37-38. Asserting width here would fail on a bar the app has
+      // not adopted; the number is logged so the gap stays visible instead of being forgotten.
+      const narrow = await coarse.evaluate(() =>
+        [...document.querySelectorAll('button, [role="radio"], [role="switch"], [role="tab"]')]
+          .map((el) => {
+            const r = el.getBoundingClientRect()
+            return { w: Math.round(r.width), h: Math.round(r.height) }
+          })
+          .filter((x) => x.h > 0 && x.w < 44).length,
+      )
+      console.log(`          ${narrow} control(s) are under 44px wide (short-label chips, logged)`)
+
+      // The named chips must clear 44 in both axes: they are the ones the audit called out, and
+      // each of them carries a label wide enough to get there.
+      for (const label of ['Fade', 'Slide', 'None', 'Indigo', 'Teal']) {
+        const box = await coarse.evaluate((name) => {
+          const el = [...document.querySelectorAll('button')].find(
+            (b) => (b.textContent || '').trim() === name,
+          )
+          if (!el) return null
+          const r = el.getBoundingClientRect()
+          return { w: Math.round(r.width), h: Math.round(r.height) }
+        }, label)
+        check(Boolean(box), `the ${label} chip is not on the page`)
+        if (box) {
+          check(box.h >= 44, `the ${label} chip is ${box.h}px tall on a coarse pointer`)
+          check(box.w >= 44, `the ${label} chip is ${box.w}px wide on a coarse pointer`)
+        }
+      }
+
+      const disclosure = await coarse.evaluate(() => {
+        const el = [...document.querySelectorAll('button')].find((b) =>
+          /^Focus onboarding:/.test((b.textContent || '').trim()),
+        )
+        return el ? Math.round(el.getBoundingClientRect().height) : -1
+      })
+      check(
+        disclosure >= 44,
+        `the Focus onboarding disclosure is ${disclosure}px tall on a coarse pointer`,
+      )
+
+      await coarse.screenshot({ path: `${outDir}/settings-coarse-360.png` })
+    } finally {
+      await context.close()
+    }
+  },
+}
+
 export default {
   entry: 'apps/web/tests/browser/entries/settings-page.tsx',
   css: ['.artifacts/render-css/globals.css'],
   // `@/lib/...` reaches @learning-hub/db through a barrel; the entry never calls into it.
   external: ['better-sqlite3'],
   viewport: { width: 1280, height: 900 },
-  steps: LOOKS.map((look) => ({
+  steps: [
+    ...LOOKS.map((look) => ({
     name: `settings, ${look.name}`,
     run: async ({ page, check }) => {
       await page.setViewportSize({ width: look.width, height: 900 })
@@ -78,4 +177,6 @@ export default {
       console.log(`          ${sub44} button(s) under 44px on a fine pointer (chips, by design)`)
     },
   })),
+    coarsePointerStep,
+  ],
 }
