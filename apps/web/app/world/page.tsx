@@ -190,6 +190,8 @@ export default function WorldPage() {
 
   // Fetch world state & catalog
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void reloadKey
     let mounted = true
     async function loadData() {
       setLoadError(false)

@@ -322,6 +322,8 @@ export function LinksPanel({
   }
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void reload
     let live = true
     setFailed(false)
     Promise.all([
@@ -340,6 +342,8 @@ export function LinksPanel({
   }, [workspaceId, pageId, reload])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void reload
     let live = true
     pagesRequest<LocalGraph>(`pages/${pageId}/graph?depth=${depth}`, workspaceId)
       .then((g) => live && setGraph(g))
