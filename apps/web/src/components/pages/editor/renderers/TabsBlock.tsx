@@ -24,6 +24,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { Markdown } from '@/ui/Markdown'
+import { Scroller } from '@/ui/Scroller'
 import type { BlockRenderProps } from '../contract'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../pages-lane-catalogs'
@@ -70,11 +71,11 @@ export function TabsBlock({ dir, meta, source, readOnly, setSource }: BlockRende
   }
   return (
     <div dir={dir} onMouseDown={(e) => e.stopPropagation()}>
-      <div
+      <Scroller
         role="tablist"
         aria-label={t('editor.render.tabs.group', { count: tabs.length })}
         data-refused={refused ? 'true' : undefined}
-        className="flex gap-1 overflow-x-auto border-b border-neutral-300 data-[refused=true]:animate-pulse dark:border-(--hub-border)"
+        className="flex gap-1 border-b border-neutral-300 data-[refused=true]:animate-pulse dark:border-(--hub-border)"
       >
         {tabs.map((tab, i) => {
           const ids = tabIds(blockId, i)
@@ -164,7 +165,7 @@ export function TabsBlock({ dir, meta, source, readOnly, setSource }: BlockRende
             </button>
           </>
         )}
-      </div>
+      </Scroller>
       {refused && (
         <p role="alert" className="mt-1 text-xs text-danger-text">
           {t('editor.render.tabs.labelRequired')}
