@@ -9,6 +9,7 @@
 
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { formatDate, formatMinutes, formatTime } from '@learning-hub/core/i18n/format-dates'
+import { formatPercent } from '@learning-hub/core/i18n/index'
 import { readStoredSetting, useStoredSetting } from '@/lib/settings-store'
 
 /**
@@ -41,6 +42,19 @@ function currentCalendar(): string {
 
 export function formatAppNumber(value: number, options?: Intl.NumberFormatOptions): string {
   return formatNumber(value, currentLocale(), options, currentNumerals())
+}
+
+/**
+ * A fraction as a percentage, in the active locale and numeral preference.
+ *
+ * A percentage printed as `Math.round(x * 100)%` is Latin digits and a bare percent sign in every
+ * locale: an Arabic reader who turned Arabic-Indic digits on sees the one number on the page in
+ * another script, and the sign is the wrong one. `formatPercent` is the app's rule (whole numbers
+ * unless the caller asks for digits, a dash for a non-finite value); this wrapper is how a call site
+ * reaches it without threading the locale through the tree.
+ */
+export function formatAppPercent(fraction: number, options?: { fractionDigits?: number }): string {
+  return formatPercent(fraction, currentLocale(), options, currentNumerals())
 }
 
 export function formatAppMinutes(totalMinutes: number): string {

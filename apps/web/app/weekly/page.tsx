@@ -7,6 +7,7 @@
  * summary otherwise, plus the prompt-transport envelope (copy into any
  * chatbot → paste the reply → validated via /api/ai/transport).
  */
+import { formatAppPercent } from '@/lib/format'
 import { useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -76,7 +77,7 @@ interface WeeklyResponse {
 }
 
 function pct(x: number | null): string {
-  return x == null ? '—' : `${Math.round(x * 100)}%`
+  return x == null ? '—' : `${formatAppPercent(x)}`
 }
 
 function dayLabel(date: string): string {

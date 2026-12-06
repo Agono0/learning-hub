@@ -17,6 +17,7 @@
  * stored number, so a throttled or sleeping tab cannot make the sitting run
  * long (ARE-024), and the countdown is compared against the server's `endsAt`.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
@@ -870,7 +871,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
                   </Link>
                   <span className="tabular-nums text-tertiary">
                     {sitting.day}
-                    {sitting.fraction === null ? '' : ` · ${Math.round(sitting.fraction * 100)}%`}
+                    {sitting.fraction === null ? '' : ` · ${formatAppPercent(sitting.fraction)}`}
                   </span>
                 </li>
               ))}
@@ -992,7 +993,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
                       points: Math.round(line.score * 100) / 100,
                       max: Math.round(line.max * 100) / 100,
                     })}{' '}
-                    · {Math.round(line.fraction * 100)}%
+                    · {formatAppPercent(line.fraction)}
                   </span>
                 </li>
               ))}
