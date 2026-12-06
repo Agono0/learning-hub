@@ -1016,7 +1016,7 @@
       "POST": "capability:exam.sit"
     },
     "/api/curriculum/extensions": {
-      "GET": "capability:content.read",
+      "GET": "capability:courses.staff",
       "POST": "capability:courses.staff"
     },
     "/api/curriculum/glossary": {
