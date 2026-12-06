@@ -46,6 +46,7 @@ export function submissionErrorKey(code: unknown): string {
   if (code === 'empty') return 'l9.sub.err.empty'
   if (code === 'too_long') return 'l9.sub.err.long'
   if (code === 'too_many_files' || code === 'too_large') return 'l9.sub.err.files'
+  if (code === 'not_enrolled') return 'l9.sub.err.notEnrolled'
   return 'l9.sub.err.generic'
 }
 

@@ -39,6 +39,9 @@ const bodySchema = z.object({
 
 const STATUS: Record<string, number> = {
   not_found: 404,
+  // A published assignment of a course this learner is not enrolled in. The refusal is stated
+  // rather than dressed as a missing page: the composer was open on work they may not hand in.
+  not_enrolled: 403,
   unknown_reference: 404,
   empty: 400,
   too_long: 400,

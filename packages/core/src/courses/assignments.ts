@@ -64,6 +64,24 @@ export function learnerVisible(assignment: { state: AssignmentState }): boolean 
   return assignment.state === 'published'
 }
 
+export type AssignmentAccess = { open: true } | { open: false; reason: 'draft' | 'not_enrolled' }
+
+/**
+ * Whether a learner may read an assignment and hand work in for it. Two things are needed and
+ * neither is enough alone: the assignment is published, and the learner is enrolled in the course
+ * that set it. A course id is public (the catalogue lists it) and so is an assignment id in a link,
+ * so publication alone answers "is this finished" while enrolment answers "is this yours". A list
+ * that skips the second puts a hand-in button on somebody else's course.
+ */
+export function assignmentAccess(input: {
+  state: AssignmentState
+  enrolled: boolean
+}): AssignmentAccess {
+  if (!learnerVisible(input)) return { open: false, reason: 'draft' }
+  if (!input.enrolled) return { open: false, reason: 'not_enrolled' }
+  return { open: true }
+}
+
 export type EditDecision =
   { ok: true } | { ok: false; error: { code: 'points_locked'; pointsMax: number } }
 
