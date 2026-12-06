@@ -200,9 +200,6 @@ export const ar: Record<string, string> = {
 
   // Ambient + audio settings labels
   'settings.ambient.onlineScenes.label': 'مشاهد عبر الإنترنت',
-  'settings.dashboard.system.label': 'طريقة عرض اليوم',
-  'settings.dashboard.system.description':
-    'إزاي الصفحة الرئيسية بتعرض يومك. كل طريقة بتحتفظ بترتيبها الخاص.',
   'settings.ambient.onlineScenes.description':
     'السماح بخلفيات الفيديو. يستلم مضيف الفيديو عنوان IP الخاص بك أثناء التشغيل.',
   'settings.ambient.backgroundAudio.label': 'استمرار الصوت في الخلفية',
