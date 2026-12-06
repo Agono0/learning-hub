@@ -104,6 +104,13 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
         savedReflections = sent.reflections
         return asJson({ ok: true, status: 'saved' }, 200, method, path, sent)
       }
+      // The reader also posts `start` on mount and `complete` from its last section
+      // (app/courses/lesson/page.tsx:53, :207). Neither carries a reflection, so neither may touch
+      // the store, but both are real actions the page sends and a 400 for them logged a console
+      // error on every run of the reflection spec.
+      if (sent?.action === 'start' || sent?.action === 'complete') {
+        return asJson({ ok: true }, 200, method, path, sent)
+      }
       return asJson({ error: 'unsupported lesson action' }, 400, method, path, sent)
     }
     // The next read returns what was saved, the way the route does.

@@ -1,5 +1,7 @@
 # 27.104 A vault item on the lock screen, a widget, or a notification
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 2 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 Surfaces outside the app can show text without the vault open. These entries say what they may show.
 
 ### ENC-1028 Outside surfaces show nothing from the vault
@@ -57,7 +59,7 @@ Surfaces outside the app can show text without the vault open. These entries say
   - [ ] The nearby limit is stated.
 - **Test plan:** a cache test, a refresh test, a copy review.
 - **Sources:** our design, marked proposal.
-- **Baseline:** `[ ]` nothing; no widget reads a vault item.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/vault/surfaces.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; no widget reads a vault item.
 - **Arabic and RTL:** The widget text is Arabic.
 
 ### ENC-1030 Share sheet and suggestions
@@ -197,7 +199,7 @@ Surfaces outside the app can show text without the vault open. These entries say
   - [ ] The room limit is stated.
 - **Test plan:** a tree test, a voice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; no reader or voice path is gated.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/vault/surfaces.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; no reader or voice path is gated.
 - **Arabic and RTL:** The label is Arabic and reads in order.
 
 ### ENC-1035 What this cannot promise

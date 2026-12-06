@@ -7,10 +7,12 @@
       "route": "/",
       "name": "dashboard",
       "sha": "2275085a4ac680f46d321eb414afa009a7e56292",
-      "widths": [360, 1280],
-      "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "widths": [390, 1280],
+      "themes": ["dark"],
+      "verdict": "rendered",
+      "states": [
+        "390/1280 dark AppShell frames visually inspected with synthetic dashboard fixture; 0px document overflow. CTA and layout name no longer clip in shell frames. Remaining frame findings: raw ISO date, stacked controls, decorative orb crosses content. Localization lane owns ISO date; other presentation findings remain. Synthetic API fixture only; no live data proof."
+      ]
     },
     {
       "route": "access",
@@ -61,10 +63,12 @@
       "route": "arena-3d",
       "name": "arena-3d",
       "sha": "a64ec2a206cecf6f38c30213370a546ef23cef98",
-      "widths": [360, 1280],
-      "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "widths": [390, 1280],
+      "themes": ["dark"],
+      "verdict": "rendered",
+      "states": [
+        "390px dark AppShell setup frame visually inspected; document overflow 0px. Page container x=16..374 (358px) and content x=48..342 (294px), aligned with other page content. Deck fixture's 🧬 glyph displays tofu in this render environment. Synthetic fixture; no live API behavior claim."
+      ]
     },
     {
       "route": "argumentation",
@@ -142,10 +146,12 @@
       "route": "boards",
       "name": "boards",
       "sha": "7060103d18ae53bab848d324b94b5eacefdebd08",
-      "widths": [360, 1280],
-      "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "widths": [390, 1280],
+      "themes": ["dark"],
+      "verdict": "rendered",
+      "states": [
+        "Synthetic 3-task fixture; 390/1280 dark, real AppShell included. 0px document horizontal overflow at both widths. Visually inspected 390 frame: Kanban columns extend horizontally; task board uses a horizontal board layout, so inner column extent is not document overflow. Bottom nav visible. No actual live task data or mutation verified."
+      ]
     },
     {
       "route": "bookmarks",
@@ -351,8 +357,10 @@
       "sha": "e0545a5c6f622dc208955c2072796a4ddeb1a5a1",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "verdict": "rendered",
+      "states": [
+        "Synthetic mixed-language course catalog; 360/1280 light/dark; AppShell included in inspected shell frames. Existing bare frames omit shell and do not prove shell geometry. Fixture course API data synthetic. At 360 document overflow 0px. App-shell/header icons and emoji glyph slots unproven: render environment shows tofu for valid fixture emoji. Existing content-direction inconsistency in Arabic card text remains routed to localization lane. Other starter-library card metadata surface not visually tested. Synthetic route only; API data not live."
+      ]
     },
     {
       "route": "courses/assignments",
@@ -403,10 +411,12 @@
       "route": "courses/catalogue",
       "name": "courses-catalogue",
       "sha": "5288e58ec6f59eb400f9222fbe38f5d44dde27da",
-      "widths": [360, 1280],
-      "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "widths": [390],
+      "themes": ["dark"],
+      "verdict": "rendered",
+      "states": [
+        "Synthetic catalogue fixture now uses product COURSE_LEVELS/HOURS_BANDS and filterCatalogue/languagesIn; 390px dark AppShell frame visually inspected. Catalogue lists 3 rows and correct missing-language/no-estimate labels. Full-page PNG puts fixed nav over content due to full-page screenshot semantics; verified at actual viewport scroll bottom: scrollY=76/76, last card bounds y=661.6..731.6, fixed nav top y=787, 55.4px clearance. Last card fully visible above nav in /downloads/catalogue-fixed/catalogue-bottom-viewport.png. Document overflow=0px. Synthetic course rows; no live data claim."
+      ]
     },
     {
       "route": "courses/certificate",
@@ -489,7 +499,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "No lesson-taking capture. Fixture renders 'No lesson selected'; do not count as course-taking coverage."
+      ]
     },
     {
       "route": "courses/moderation",
@@ -939,7 +951,7 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": ["FocusPlanStrip-only harness; not the /focus route. No route-level capture."]
     },
     {
       "route": "focus/goals",
@@ -1395,10 +1407,12 @@
       "route": "planner",
       "name": "planner",
       "sha": "369921b7a29457fd20e142ae11014d787a7d1ef2",
-      "widths": [360, 1280],
-      "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "widths": [390, 1280],
+      "themes": ["dark"],
+      "verdict": "captured",
+      "states": [
+        "390/1280 dark AppShell frames captured. File-origin CORS errors for /api/settings and /api/focus/max block data loads; frames do not prove successful planner data behavior. Harness condition, not app defect evidence."
+      ]
     },
     {
       "route": "practice",
@@ -1719,10 +1733,12 @@
       "route": "settings",
       "name": "settings",
       "sha": "bbbc84b832e5f80f0f6440bcc18979dd3f15f429",
-      "widths": [360, 1280],
-      "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "widths": [390, 1280],
+      "themes": ["dark"],
+      "verdict": "captured",
+      "states": [
+        "390/1280 dark AppShell settings-main frames captured. File-origin ServiceWorker SecurityError blocks successful settings page-data proof. Harness condition, not app defect evidence."
+      ]
     },
     {
       "route": "settings/about",
@@ -1746,10 +1762,12 @@
       "route": "settings/admin",
       "name": "settings-admin",
       "sha": "5c6564b4e6da30ac372ceeac4d0827c6e62d2664",
-      "widths": [360, 1280],
-      "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "widths": [390],
+      "themes": ["dark"],
+      "verdict": "captured",
+      "states": [
+        "390px standalone admin settings frame, no AppShell. Health rows now come from core healthSummary/HEALTH_ROWS; visually inspected after fixture correction. This verifies the standalone fixture projection, not shell or live API behavior."
+      ]
     },
     {
       "route": "settings/billing",
@@ -2043,10 +2061,12 @@
       "route": "sites",
       "name": "sites",
       "sha": "c52d6376521abe8c61a1c97ad4f257a567fafbb5",
-      "widths": [360, 1280],
-      "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "widths": [390, 1280],
+      "themes": ["dark"],
+      "verdict": "rendered",
+      "states": [
+        "Synthetic empty-site fixture; 390/1280 dark, real AppShell included. 0px document horizontal overflow at both widths. Visually inspected 390 frame: page header, New site action, empty state and bottom nav. A React Query error for unrelated notifications digest-tick occurs because the harness leaves that endpoint undefined; site API data itself is synthetic. No AppShell error-free claim or live-site data claim."
+      ]
     },
     {
       "route": "skills",
@@ -2162,8 +2182,10 @@
       "sha": "948d119d0e8be47a639156ef9a6e975e4273c5fc",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "verdict": "captured",
+      "states": [
+        "Captured 360/1280 light/dark with three synthetic Today/Inbox tasks, local fixture only; app shell/navigation omitted. At 360 the bare route document scrolls horizontally by 434px. DOM measurement: Finish the day link ends at x=794; header control group ends at x=638 on a 360px viewport. At 1280 there is no overflow in the bare route. Cause is the route's header action row, not the fixture width. Fixture responses are synthetic; no live task data. Emoji icon slots unproven because render environment displays tofu glyphs."
+      ]
     },
     {
       "route": "tasks/finish-day",
@@ -2331,10 +2353,12 @@
       "route": "weakness",
       "name": "weakness",
       "sha": "8edd814e556e02492f31de400203799f2722ebc2",
-      "widths": [360, 1280],
-      "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "widths": [390, 1280],
+      "themes": ["dark"],
+      "verdict": "rendered",
+      "states": [
+        "390px dark AppShell weakness frame visually inspected; document overflow 0px, no raw translation keys. Synthetic fixture data; no live API behavior claim."
+      ]
     },
     {
       "route": "weekly",

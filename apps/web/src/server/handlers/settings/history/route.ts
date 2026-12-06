@@ -46,7 +46,7 @@ const queryWorkspace = (req: Request) =>
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { workspaceId: queryWorkspace(req) })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   try {
     return Response.json(getHistorySettings(workspaceId), { headers: noStore })
   } catch (error) {
@@ -56,7 +56,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const PUT = withRoute(async (req: Request) => {
   requirePrincipal(req, { workspaceId: queryWorkspace(req) })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'settings.workspace')
   const { confirm, ...patch } = await readJson(req, putSchema)
   try {
     const result = setHistorySettings(workspaceId, patch, { confirm: confirm === true })

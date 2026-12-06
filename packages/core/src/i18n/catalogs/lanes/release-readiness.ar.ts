@@ -24,7 +24,7 @@ export const ar: Record<ReleaseReadinessKey, string> = {
   'release.rolloutHeading': 'الطرح التدريجي',
   'release.installId': 'معرّف التثبيت',
   'release.stages': 'مراحل الطرح (نسب مئوية مفصولة بفواصل)',
-  'release.stagesHint': 'كل مرحلة أكبر من التي قبلها، والأخيرة 100.',
+  'release.stagesHint': 'كل مرحلة أكبر من التي قبلها، والأخيرة {max}.',
   'release.bucket': 'هذا التثبيت يقع في الشريحة {bucket}.',
   'release.inRollout': 'هذا التثبيت داخل المرحلة الأولى.',
   'release.outOfRollout': 'هذا التثبيت ليس داخل المرحلة الأولى بعد.',

@@ -85,7 +85,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
   - [ ] No student name appears in the response.
 - **Test plan:** unit tests at both thresholds; handler test for the small sample; UI test for the flagged line.
 - **Sources:** our design; quiz behaviour ideas are compared with `../research/moodle-inventory-01-assessment-release.md` (GPL, ideas only, docs only, nothing executed).
-- **Baseline:** `[ ]` no analysis view.
+- **Baseline:** `[~]` the part the stored attempts can answer is built in `packages/core/src/courses/item-analysis.ts`: attempts per item and the share that did not earn full marks (a part mark counts as not full), with an attempt counted only against the bank version the course pins now and an older-version attempt reported separately rather than mixed in. It feeds the author's unit view (LMS-222). Not built: the count and share per option, the 30 percent distractor flag and the 20 percent review flag (rules 1 to 3), because an attempt row keeps one score per question and not the answers chosen; the `GET /api/assessments/:id/analysis` route; and the analysis page. `[ ]` no analysis view.
 - **Arabic and RTL:** Bars mirror; percentages use locale digits; the flag line is a translated sentence with the share inline.
 
 ### LMS-053 What a teacher may and may not see about a learner

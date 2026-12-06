@@ -1,8 +1,9 @@
 # 13.282 Accent color choice (detailed entries)
 
-Header: repo checked at commit cb770ae. Template: `../00-entry-template.md`. Entry ids: NPD-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: NPD-001, NPD-002, NPD-003, NPD-004, NPD-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the NPD block: the color used for buttons and highlights. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### NPD-001 Accent palette
 

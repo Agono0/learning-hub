@@ -10,7 +10,7 @@ import {
   BIRD_TYPICALITY_SET,
   evaluateCategorizationSession,
   type CategorizationSubmission,
-} from '@learning-hub/core'
+} from '@learning-hub/core/prototype-exemplar'
 import {
   countSessions,
   getLastSession,

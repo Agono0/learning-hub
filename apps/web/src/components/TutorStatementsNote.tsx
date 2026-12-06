@@ -44,7 +44,7 @@ export function TutorStatements({ locale, pause }: { locale: string; pause?: Pau
       <h2 className="text-base font-semibold">{t.t('l9.statement.title')}</h2>
       {pause?.paused && pause.until ? (
         <p role="status" className="text-sm" data-testid="request-pause">
-          {t.t('l9.statement.paused', {
+          {t.t('l9.statement.paused', { window: 90, pause: 14,
             until: new Date(pause.until).toLocaleDateString(locale === 'ar' ? 'ar' : 'en'),
             count: pause.count ?? 0,
           })}

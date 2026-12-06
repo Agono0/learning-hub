@@ -42,6 +42,7 @@ import { useConsoleWorkspace } from '@/lib/console-workspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
+import { readerTodayKey } from '@/lib/reader-day'
 
 interface RegistryEntry {
   key: string
@@ -80,7 +81,7 @@ interface MemberRow {
 }
 
 const SETTINGS_KEY = ['security', 'settings'] as const
-const today = () => new Date().toISOString().slice(0, 10)
+const today = () => readerTodayKey()
 
 /** A stored entry may be a bare CIDR from before labels existed; the rule wants both. */
 function asEntry(entry: string | AllowListEntry): AllowListEntry {

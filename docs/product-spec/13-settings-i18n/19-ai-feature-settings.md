@@ -4,6 +4,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (AIF block). Anchors: `packages/core/src/ai/transport.ts` (verified: `AI_FEATURES` registry with tutor-session-summary, nl-search, tutor-grade, feynman-student, feynman-grader, course-generator, cloze-generator, coach, four council roles, brainwrite, freetext-rubric; `AIEnvelope` at ENVELOPE_VERSION 1; per-feature result schemas), `packages/core/src/ai/settings.ts` (verified: settings from the single user_settings row; provider none default; corrupt stored header JSON treated as unset, not a crash), `packages/db/src/backup.ts` (verified: AI key, headers, provider, model and base URL are device-local and never come from backups or sync).
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### AIF-001 Master AI toggle
 
 - **Parent / sub-features:** 13/01 general area.
@@ -22,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] With the toggle off, no envelope builds (unit test).
 - **Test plan:** Unit; manual.
 - **Sources:** Repo code (verified modules).
-- **Baseline:** [x] provider-none default; [ ] toggle surface.
+- **Baseline:** [x] at 68a0b66a `packages/core/src/ai/settings.ts` exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Strings are catalog entries.
 
 ### AIF-002 Provider and endpoint configuration
@@ -43,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Corrupt header JSON opens the re-enter notice, not a crash (unit test, verified behavior).
 - **Test plan:** Unit; UI.
 - **Sources:** Repo code (verified).
-- **Baseline:** [x] storage exists; [ ] form surface.
+- **Baseline:** [x] at 68a0b66a no path is cited exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Labels are catalog entries; URLs stay LTR (ARB-004).
 
 ### AIF-003 API key handling
@@ -64,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Export and restore leave the key unset (unit test, verified rule).
 - **Test plan:** Unit; handler.
 - **Sources:** Repo code (verified).
-- **Baseline:** [x] storage exists; [ ] test action.
+- **Baseline:** [x] at 68a0b66a no path is cited exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Strings are catalog entries.
 
 ### AIF-004 Per-feature AI switches
@@ -85,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A disabled feature's envelope call refuses before any network (unit test).
 - **Test plan:** Unit; UI.
 - **Sources:** Repo code (verified registry).
-- **Baseline:** [x] registry exists; [ ] per-feature gates.
+- **Baseline:** [x] at 68a0b66a no path is cited exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Feature display names are catalog entries keyed to registry names.
 
 ### AIF-005 What gets sent preview
@@ -106,7 +108,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Every registry feature has a description entry (CI check).
 - **Test plan:** CI; unit.
 - **Sources:** Repo code (verified registry and envelope).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Descriptions are catalog entries.
 
 ### AIF-006 Offline and failure behavior
@@ -127,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A simulated network failure renders the retry state (unit test).
 - **Test plan:** Unit; manual.
 - **Sources:** Repo code (transport verified).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Error strings are catalog entries.
 
 ### AIF-007 AI usage log
@@ -148,5 +150,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A failed call logs its failure class without content (unit test).
 - **Test plan:** Unit.
 - **Sources:** Repo code (transport verified).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Strings are catalog entries; timestamps per CAL-024.

@@ -1,8 +1,9 @@
 # 13.205 Link open-in choice display (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: VBN-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: VBN-001, VBN-002, VBN-003, VBN-004, VBN-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the VBN block: what happens when the learner taps an external link (in-app view or the system browser), the per-domain memory and the safety display. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### VBN-001 Open-in choices
 

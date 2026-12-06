@@ -28,6 +28,12 @@ export default function DeveloperSettingsPage() {
         <span className="font-medium">{t('s39.dev.perf.title')}</span>
         <span className="ms-2 text-tertiary">{t('s39.dev.perf.body')}</span>
       </Link>
+      <Link
+        href="/settings/platform-intake"
+        className="block rounded-xl border border-neutral-200 bg-white p-4 text-sm hover:bg-neutral-50 dark:border-hub-border dark:bg-hub-panel dark:hover:bg-hub-panel-2"
+      >
+        <span className="font-medium">{t('route.title.settings.platform-intake')}</span>
+      </Link>
       <p className="text-sm text-secondary" data-testid="developer-keys-note">
         {t('s56.dev.keys.note')}{' '}
         <Link className="underline decoration-dotted underline-offset-2" href="/automations">

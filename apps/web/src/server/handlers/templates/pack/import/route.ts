@@ -76,7 +76,7 @@ function previewOf(plan: PackPlan, rows: ReturnType<typeof packImportRows>) {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, body, { maxBytes: MAX_PACK_BODY_BYTES })
   const bytes = decodeBase64(input.packBase64)
   if (!bytes) throw new ApiError(400, 'The pack is not valid base64')
@@ -126,7 +126,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const query = readQuery(req, undoQuery)
   const deleted = deletePageTemplatesWithPrefix(`tpl-${query.importId}-`, workspaceId)
   if (deleted === 0) throw new ApiError(404, 'That import created no templates in this workspace')
