@@ -7,7 +7,8 @@
  */
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
@@ -66,5 +67,41 @@ test('a planted type error in a worker file turns it red, through the worker con
     assert.match(result.stdout + result.stderr, /planted-closure-probe\.ts/)
   } finally {
     rmSync(workerProbe, { force: true })
+  }
+})
+
+/**
+ * The refusal is per program, because whether it matters depends on the config the program extends:
+ * apps/web maps `@learning-hub/*` to paths and is pinned to this tree whatever node_modules holds,
+ * while packages/db's config has no such map and falls through to node_modules. This builds a
+ * throwaway tree shaped like a worktree - node_modules symlinked to a checkout elsewhere - and
+ * demands the refusal, naming the config whose lack of a paths map let it happen.
+ */
+test('a program with no workspace paths map refuses to run against links outside the tree', () => {
+  const tree = mkdtempSync(join(tmpdir(), 'closure-guard-'))
+  const elsewhere = mkdtempSync(join(tmpdir(), 'closure-elsewhere-'))
+  try {
+    mkdirSync(join(tree, 'scripts'), { recursive: true })
+    mkdirSync(join(tree, 'packages', 'db', 'src'), { recursive: true })
+    mkdirSync(join(tree, 'node_modules', '@learning-hub'), { recursive: true })
+    cpSync(script, join(tree, 'scripts', 'typecheck-closure.mjs'))
+    // Comments and a trailing comma, as a real tsconfig has: the reader has to survive both.
+    writeFileSync(
+      join(tree, 'packages', 'db', 'tsconfig.json'),
+      '{\n  // no paths map for @learning-hub/* here\n  "compilerOptions": { "strict": true, }\n}\n',
+    )
+    writeFileSync(join(tree, 'packages', 'db', 'src', 'probe.ts'), 'export const fine = 1\n')
+    symlinkSync(elsewhere, join(tree, 'node_modules', '@learning-hub', 'core'), 'dir')
+
+    const result = spawnSync(process.execPath, [join(tree, 'scripts', 'typecheck-closure.mjs'), 'packages/db/src/probe.ts'], {
+      cwd: tree,
+      encoding: 'utf8',
+    })
+    assert.equal(result.status, 2, result.stdout + result.stderr)
+    assert.match(result.stderr, /packages\/db\/tsconfig\.json extends no paths map/)
+    assert.match(result.stderr, /@learning-hub\/core -> /)
+  } finally {
+    rmSync(elsewhere, { recursive: true, force: true })
+    rmSync(tree, { recursive: true, force: true })
   }
 })

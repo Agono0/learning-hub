@@ -27,7 +27,7 @@
  * touched", not "is the tree type-clean".
  */
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -133,7 +133,114 @@ function ambientDeclarations(projectDir) {
   return found
 }
 
-/** One program per group, and every group extends the config of the package its files live in. */
+/**
+ * tsconfig JSON with comments and trailing commas removed, or null when it cannot be read.
+ *
+ * Not a regex: the paths map here has a key that begins with a slash-star and a value that ends
+ * with one, so a comment-stripping pattern pairs them up and eats the whole map - which is exactly
+ * what this function is read for.
+ */
+function readConfig(config) {
+  if (!existsSync(config)) return null
+  const text = readFileSync(config, 'utf8')
+  let out = ''
+  let inString = false
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (inString) {
+      out += ch
+      if (ch === '\\') out += text[++i] ?? ''
+      else if (ch === '"') inString = false
+      continue
+    }
+    if (ch === '"') {
+      inString = true
+      out += ch
+      continue
+    }
+    if (ch === '/' && text[i + 1] === '/') {
+      while (i < text.length && text[i] !== '\n') i++
+      out += '\n'
+      continue
+    }
+    if (ch === '/' && text[i + 1] === '*') {
+      i += 2
+      while (i < text.length && !(text[i] === '*' && text[i + 1] === '/')) i++
+      i++
+      continue
+    }
+    out += ch
+  }
+  try {
+    return JSON.parse(out.replace(/,(\s*[}\]])/g, '$1'))
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Does this project pin `@learning-hub/*` to paths of its own?
+ *
+ * `apps/web/tsconfig.json` maps every workspace package to `../../packages/<name>/src/...`, and a
+ * paths entry beats node_modules, so a program extending it always reads this tree no matter where
+ * the symlinks point. A program extending `packages/db/tsconfig.json` has no such map and falls
+ * through to node_modules.
+ */
+function pinsWorkspacePaths(config, seen = new Set()) {
+  const json = readConfig(config, seen)
+  if (!json) return false
+  const paths = json.compilerOptions?.paths
+  if (paths && Object.keys(paths).some((key) => key === '@learning-hub/*' || key.startsWith('@learning-hub/'))) {
+    return true
+  }
+  const ext = json.extends
+  if (typeof ext === 'string' && ext.startsWith('.')) return pinsWorkspacePaths(resolve(dirname(config), ext), seen)
+  return false
+}
+
+/** Workspace links in node_modules that land outside this tree, with both paths. */
+function workspaceLinksOutsideTree() {
+  const scope = join(root, 'node_modules', '@learning-hub')
+  if (!existsSync(scope)) return []
+  const outside = []
+  for (const name of readdirSync(scope)) {
+    const link = join(scope, name)
+    let real
+    try {
+      real = realpathSync(link)
+    } catch {
+      continue
+    }
+    if (relative(root, real).startsWith('..')) outside.push(`${link} -> ${real}`)
+  }
+  return outside
+}
+
+/**
+ * A program that would resolve `@learning-hub/*` through node_modules must be pointed at this tree.
+ *
+ * A worktree's node_modules is usually a symlink to the clone's, and the workspace links inside it
+ * are relative, so `node_modules/@learning-hub/core` lands in the clone - a different checkout at a
+ * different commit. The closure then typechecks against that tree and reports its errors as the
+ * author's: on 2026-12-06 `packages/db` "failed to typecheck" with two TS2307s for modules that
+ * exist in the worktree, because the core it resolved was the clone's, older, and did not have them.
+ * The exports map was honoured the whole time; it was pointed somewhere else.
+ *
+ * Checked per program, because whether it matters depends on the config the program extends: a
+ * project with `paths` for the workspace is pinned to this tree and is fine either way. Failing
+ * here, naming the config and both paths, is the difference between "your change broke this" and
+ * "your instrument is looking at the wrong tree".
+ */
+function assertProgramResolvesThisTree(project, groupFiles) {
+  if (pinsWorkspacePaths(project.config)) return
+  const outside = workspaceLinksOutsideTree()
+  if (!outside.length) return
+  console.error(
+    `typecheck-closure: ${relative(root, project.config)} extends no paths map for @learning-hub/*, so ${groupFiles.map((file) => relative(root, file)).join(', ')} would resolve the workspace through node_modules - and ${outside.length} link(s) there land outside ${root}:\n  ${outside.join('\n  ')}\nPoint node_modules at this tree, or run the program under a config that maps the workspace, and run again.`,
+  )
+  process.exit(2)
+}
+
 const programs = []
 if (group) {
   for (const file of files) programs.push({ project: projectFor(file), files: [file] })
@@ -150,6 +257,7 @@ let failed = 0
 let killed = false
 
 for (const { project, files: groupFiles } of programs) {
+  assertProgramResolvesThisTree(project, groupFiles)
   const declarations = ambientDeclarations(project.dir).filter((file) => !groupFiles.includes(file))
   const dir = mkdtempSync(join(tmpdir(), 'lh-closure-'))
   const config = join(dir, 'tsconfig.json')
