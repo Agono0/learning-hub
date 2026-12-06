@@ -95,8 +95,8 @@ import {
   TextField,
   Toggle,
   useToast,
-  LoadFailure,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { PermissionGate } from '@/ui/PermissionGate'
 import { motionOK } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
