@@ -30,7 +30,9 @@ const SYNC = {
   devices: [],
 }
 
-const DECKS = { decks: [{ id: 1, name: 'Deck', emoji: null, total: 12, due: 3, newCards: 1 }] }
+const DECKS = {
+  decks: [{ id: 1, name: 'Biology 101', emoji: null, total: 12, due: 3, newCards: 1 }],
+}
 
 vi.mock('@/lib/use-app-translator', () => ({
   useAppTranslator: () => createTranslator('en', { en: laneEn, ar: laneAr }),
