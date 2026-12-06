@@ -29,7 +29,7 @@
         "next.config.ts!"
       ],
       "project": ["src/**!", "app/**!", "proxy.ts!"],
-      "ignore": ["**/*-lanes.ts"]
+      "ignore": ["**/*-lanes.ts", "src/ui/lane-catalogs/subsets/**"]
     },
     "apps/server": { "entry": ["src/index.ts!", "src/digest.ts!"], "project": ["src/**!"] },
     "apps/mcp": { "entry": ["src/index.ts!"], "project": ["src/**!"] },
