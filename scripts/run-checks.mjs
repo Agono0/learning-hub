@@ -49,6 +49,7 @@ export const MEMBERS = [
   'check:gate-map',
   'check:gate-map:test',
   'check:parses',
+  'check:schema-ddl',
   'check:dupe-keys',
   'check:dupbind',
   'check:stray-python',
