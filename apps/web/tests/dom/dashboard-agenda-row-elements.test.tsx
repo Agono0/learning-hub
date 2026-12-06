@@ -73,26 +73,20 @@ describe('the agenda row keeps its two sentences in separate elements', () => {
     expect(detail.textContent).toBe(ROW.detail)
   })
 
-  it('renders the title before the detail', () => {
+  it('renders the title and then the detail as consecutive text nodes', () => {
     const { row } = renderRow()
-    const order = elementRendering(row, ROW.title).compareDocumentPosition(
-      elementRendering(row, ROW.detail),
-    )
-    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  })
-
-  it('leaves nothing between them but whitespace', () => {
-    const { row } = renderRow()
-    const nodes = textNodes(row)
-    const titleAt = nodes.findIndex((n) => n.data.includes(ROW.title))
-    const detailAt = nodes.findIndex((n) => n.data.includes(ROW.detail))
+    // Every text node the row renders, trimmed, in document order. A separator would show up as
+    // an extra entry between the two, and a separator character inside one of them.
+    const sequence = textNodes(row)
+      .map((n) => n.data.trim())
+      .filter(Boolean)
+    const titleAt = sequence.indexOf(ROW.title)
     expect(titleAt).toBeGreaterThanOrEqual(0)
-    expect(detailAt).toBeGreaterThan(titleAt)
-    const between = nodes
-      .slice(titleAt + 1, detailAt)
-      .map((n) => n.data)
-      .join('')
-    expect(between.trim()).toBe('')
-    expect(between).not.toContain('·')
+    // Before the title: the row's ordinal and nothing else.
+    expect(sequence.slice(0, titleAt).join(' ')).toBe('1 ·')
+    // From the title on: the title, then the detail, and nothing else after it.
+    expect(sequence.slice(titleAt)).toEqual([ROW.title, ROW.detail])
+    // No neutral separator anywhere in the two sentences.
+    expect(sequence.slice(titleAt).join('')).not.toContain('·')
   })
 })
