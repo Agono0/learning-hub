@@ -109,13 +109,18 @@ const SplitText = ({
   const ref = useRef<HTMLParagraphElement>(null)
   const completedTextRef = useRef<string | null>(null)
   const onCompleteRef = useRef(onLetterAnimationComplete)
-  const liveRef = useRef({ trigger, hoverEffect, accentColor })
+  // A caller's fresh object with the same content is the same animation, so the list re-runs on the
+  // serialized value, not on identity; the vars themselves are read through `liveRef`, like
+  // `trigger` and `hoverEffect`, which the animation also reads without re-running for them.
+  const fromKey = JSON.stringify(from)
+  const toKey = JSON.stringify(to)
+  const liveRef = useRef({ trigger, hoverEffect, accentColor, from, to })
   const [fontsLoaded, setFontsLoaded] = useState(fontsAreLoaded)
   const [ready, setReady] = useState(false)
 
   useIsoLayoutEffect(() => {
     onCompleteRef.current = onLetterAnimationComplete
-    liveRef.current = { trigger, hoverEffect, accentColor }
+    liveRef.current = { trigger, hoverEffect, accentColor, from, to }
   })
 
   useEffect(() => {
@@ -130,6 +135,9 @@ const SplitText = ({
   }, [fontsLoaded])
 
   useEffect(() => {
+    // The vars are read through `liveRef`; these two keys are what the list re-runs on.
+    void fromKey
+    void toKey
     const el = ref.current
     if (!el || !text || !fontsLoaded) return undefined
 
@@ -178,10 +186,11 @@ const SplitText = ({
           : 'lines'
 
       const em = parseFloat(getComputedStyle(el).fontSize) || 16
-      const custom = from !== undefined || to !== undefined
+      const { from: fromVarsIn, to: toVarsIn } = liveRef.current
+      const custom = fromVarsIn !== undefined || toVarsIn !== undefined
       const look = getEffect(effect, em)
-      const fromVars: gsap.TweenVars = custom ? { ...(from || DEFAULT_FROM) } : look.from
-      const toVars: gsap.TweenVars = custom ? { ...(to || DEFAULT_TO) } : look.to
+      const fromVars: gsap.TweenVars = custom ? { ...(fromVarsIn || DEFAULT_FROM) } : look.from
+      const toVars: gsap.TweenVars = custom ? { ...(toVarsIn || DEFAULT_TO) } : look.to
       const easing = ease || (custom ? 'power3.out' : look.ease)
       const settle = custom ? 'willChange' : 'transform,filter,willChange'
       const exit = Math.max(0.35, duration * 0.55)
@@ -444,8 +453,8 @@ const SplitText = ({
     duration,
     ease,
     splitType,
-    JSON.stringify(from),
-    JSON.stringify(to),
+    fromKey,
+    toKey,
     threshold,
     rootMargin,
     staggerFrom,

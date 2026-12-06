@@ -59,6 +59,8 @@ export function ComplianceChecklistPanel({ locale }: { locale?: string }) {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     setWorkspaceChecked(false)
     apiGet<{ workspaces?: { id: string }[] }>('/api/workspaces')
       .then((res) => setWorkspaceId(res.workspaces?.[0]?.id ?? null))
@@ -67,6 +69,8 @@ export function ComplianceChecklistPanel({ locale }: { locale?: string }) {
   }, [attempt])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     if (!workspaceId) return
     apiGet<ComplianceBody>(`/api/admin/compliance?workspaceId=${encodeURIComponent(workspaceId)}`)
       .then(setBody)

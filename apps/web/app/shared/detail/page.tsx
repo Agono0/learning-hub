@@ -76,6 +76,8 @@ function ChannelDetail() {
   const [expandedVersion, setExpandedVersion] = useState<number | null>(null)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     let cancelled = false
     async function load() {
       setError(null)

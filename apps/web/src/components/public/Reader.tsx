@@ -635,6 +635,8 @@ export function PublicReader({
   }, [theme])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     let cancelled = false
     void (async () => {
       try {

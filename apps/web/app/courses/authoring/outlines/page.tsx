@@ -33,6 +33,8 @@ function AuthoringOutlines() {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     let alive = true
     setStatus('loading')
     apiGet<HealthResponse>('/api/curriculum/outlines/health')
