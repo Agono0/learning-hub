@@ -92,6 +92,7 @@ import {
   Target,
   Telescope,
   Timer,
+  Trash2,
   Trophy,
   UserCog,
   Upload,
@@ -509,6 +510,8 @@ export const NAV: NavGroup[] = [
       { href: '/collections', label: 'Collections', icon: ListOrdered },
       { href: '/notes', label: 'Notes', icon: PenTool },
       { href: '/notes/paths', label: 'Note paths', icon: ListOrdered },
+      // #3848: the trash screen existed with no entry anywhere in the app.
+      { href: '/pages/trash', label: 'Trash', icon: Trash2 },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
       // Audit #3099: the comment inbox was a page with no entry anywhere in the app.
       { href: '/comments', label: 'Comments', icon: MessageSquare },
