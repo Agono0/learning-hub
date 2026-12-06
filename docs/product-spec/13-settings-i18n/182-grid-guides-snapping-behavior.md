@@ -1,8 +1,9 @@
 # 13.182 Grid guides and snapping behavior (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: GGE-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: GGE-001, GGE-002, GGE-003, GGE-004, GGE-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the GGE block: grid overlays, guides, snapping and measurement readouts on canvas-style surfaces, and their accessibility alternatives. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### GGE-001 Grid overlay display choices
 

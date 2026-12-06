@@ -5,7 +5,7 @@
  * conflicts surface in the UI via core `detectConflicts`.
  */
 import { shortcutOverridesSchema } from '@learning-hub/core/tasks/shortcuts'
-import { type ShortcutOverrides } from '@learning-hub/core'
+import { type ShortcutOverrides } from '@learning-hub/core/tasks'
 
 const KEY = 'lh:shortcut-overrides'
 

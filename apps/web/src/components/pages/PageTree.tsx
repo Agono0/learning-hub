@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   dropZoneAt,
+  MAX_PAGE_DEPTH,
   planTreeDrop,
   type DropRefusal,
   type DropZone,
@@ -62,6 +63,13 @@ export function PageTree({
     [active, setActive] = useState<string | undefined>(selectedId),
     [scrollTop, setScrollTop] = useState(0)
   const viewport = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  // The menu is opened from the tree's own keyboard handler, so nothing inside it has focus yet.
+  // Focus the first item on open, and put focus back on the tree when it closes.
+  useEffect(() => {
+    if (!menu) return
+    menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]:not([disabled])')?.focus()
+  }, [menu])
   useEffect(() => {
     setExpanded(new Set())
     setActive(undefined)
@@ -158,6 +166,8 @@ export function PageTree({
             setMenu(null)
             return
           }
+          // While the row menu is open over the tree, its own handler owns the arrows.
+          if (menu) return
           if (e.key === 'Escape' && onSelect && (selectedIds?.size ?? 0) > 0) {
             e.preventDefault()
             onSelect(current.page.id, 'clear')
@@ -296,6 +306,7 @@ export function PageTree({
               </button>
               {menu === row.page.id && (
                 <div
+                  ref={menuRef}
                   role="menu"
                   aria-label={t('pagesWs.tree.menu')}
                   className="absolute end-2 top-10 z-20 min-w-40 rounded-lg border bg-white p-1 text-sm shadow dark:bg-neutral-900"
@@ -304,15 +315,43 @@ export function PageTree({
                       e.stopPropagation()
                       setMenu(null)
                       viewport.current?.focus()
+                      return
                     }
+                    if (
+                      e.key !== 'ArrowDown' &&
+                      e.key !== 'ArrowUp' &&
+                      e.key !== 'Home' &&
+                      e.key !== 'End'
+                    )
+                      return
+                    const items = Array.from(
+                      e.currentTarget.querySelectorAll<HTMLButtonElement>(
+                        '[role="menuitem"]:not([disabled])',
+                      ),
+                    )
+                    if (items.length === 0) return
+                    e.preventDefault()
+                    e.stopPropagation()
+                    const at = items.indexOf(document.activeElement as HTMLButtonElement)
+                    const next =
+                      e.key === 'Home'
+                        ? 0
+                        : e.key === 'End'
+                          ? items.length - 1
+                          : e.key === 'ArrowDown'
+                            ? (at + 1 + items.length) % items.length
+                            : (at - 1 + items.length) % items.length
+                    items[next]?.focus()
                   }}
                 >
                   {onTogglePin && (
                     <button
                       role="menuitem"
+                      tabIndex={-1}
                       className="block min-h-11 w-full px-3 text-start"
                       onClick={() => {
                         setMenu(null)
+                        viewport.current?.focus()
                         onTogglePin(row.page.id, pinnedIds?.has(row.page.id) ?? false)
                       }}
                     >
@@ -322,9 +361,11 @@ export function PageTree({
                   {onRename && (
                     <button
                       role="menuitem"
+                      tabIndex={-1}
                       className="block min-h-11 w-full px-3 text-start"
                       onClick={() => {
                         setMenu(null)
+                        viewport.current?.focus()
                         onRename(row.page.id)
                       }}
                     >
@@ -334,9 +375,11 @@ export function PageTree({
                   {onCopyLink && (
                     <button
                       role="menuitem"
+                      tabIndex={-1}
                       className="block min-h-11 w-full px-3 text-start"
                       onClick={() => {
                         setMenu(null)
+                        viewport.current?.focus()
                         onCopyLink(row.page.id)
                       }}
                     >
@@ -346,10 +389,12 @@ export function PageTree({
                   {onTrash && (
                     <button
                       role="menuitem"
+                      tabIndex={-1}
                       className="block min-h-11 w-full px-3 text-start"
                       disabled={row.page.locked}
                       onClick={() => {
                         setMenu(null)
+                        viewport.current?.focus()
                         onTrash(row.page.id)
                       }}
                     >
@@ -363,7 +408,7 @@ export function PageTree({
         </div>
       </div>
       <p role="status" aria-live="polite" className="px-3 text-xs text-rose-700 dark:text-rose-400">
-        {drop?.refusal ? t(`pagesWs.tree.refuse.${drop.refusal}`) : ''}
+        {drop?.refusal ? t(`pagesWs.tree.refuse.${drop.refusal}`, { max: MAX_PAGE_DEPTH }) : ''}
       </p>
       {rows.length === 0 && (
         <p className="px-3 py-5 text-sm opacity-70">

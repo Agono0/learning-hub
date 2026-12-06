@@ -1,5 +1,7 @@
 # 27.93 Destroying a secret for good
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 7 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/private-vault/clipboard.ts` exists and the import graph reaches it; `apps/web/tests/vault-shred-api.test.ts` imports it; not driven in a browser.
 
 A person deletes a secret and expects it gone. These entries say what the product can erase and what it cannot.
@@ -91,7 +93,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The window limit is stated.
 - **Test plan:** a trash test, a restore test, an encryption scan test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no undo window. `runShred` (`packages/core/src/private-vault/shred.ts:59`) destroys and returns a `ShredResult` (42); nothing offers a reversal.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/secure-delete.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no undo window. `runShred` (`packages/core/src/private-vault/shred.ts:59`) destroys and returns a `ShredResult` (42); nothing offers a reversal.
 - **Arabic and RTL:** The trash view is Arabic.
 
 ### ENC-923 A delete of a single field
@@ -121,7 +123,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The no undo limit is stated.
 - **Test plan:** a field delete test, a stale write test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no proof that a remote copy is gone. The nearest piece is `ShredResult` (42), which reports what the local steps did.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/secure-delete.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no proof that a remote copy is gone. The nearest piece is `ShredResult` (42), which reports what the local steps did.
 - **Arabic and RTL:** The action is Arabic.
 
 ### ENC-924 A delete that another device undoes by writing
@@ -151,7 +153,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The long offline limit is stated.
 - **Test plan:** a refusal test, a copy path test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no case of a backup that outlives the delete.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/secure-delete.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no case of a backup that outlives the delete.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-925 The copies a delete cannot reach
@@ -181,7 +183,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The world limit is stated.
 - **Test plan:** a list test, a copy review, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no per-item destroy distinct from a scope. `ShredScope` (`packages/core/src/private-vault/shred.ts:13`) names three whole-vault acts.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/secure-delete.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no per-item destroy distinct from a scope. `ShredScope` (`packages/core/src/private-vault/shred.ts:13`) names three whole-vault acts.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-926 A delete of a whole vault
@@ -211,7 +213,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The kept key limit is stated.
 - **Test plan:** a vault delete test, a key record test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no destroy that waits for a sync to confirm.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/secure-delete.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no destroy that waits for a sync to confirm.
 - **Arabic and RTL:** The confirmation is Arabic.
 
 ### ENC-927 A delete that a person asks for by support
@@ -241,7 +243,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The support limit is stated.
 - **Test plan:** a role test, an action scan test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no destroy under a hold.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/secure-delete.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no destroy under a hold.
 - **Arabic and RTL:** The help is Arabic.
 
 ### ENC-928 A delete in an archived workspace
@@ -271,7 +273,7 @@ A person deletes a secret and expects it gone. These entries say what the produc
   - [ ] The ownership limit is stated.
 - **Test plan:** an archive test, a bulk test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no record of a destroy beyond the local result. `ACCESS_LOG_KEY` (`packages/core/src/private-vault/clipboard.ts:19`) is the log constant and `packages/core/src/private-vault/shred.ts` does not write to it.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/secure-delete.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no record of a destroy beyond the local result. `ACCESS_LOG_KEY` (`packages/core/src/private-vault/clipboard.ts:19`) is the log constant and `packages/core/src/private-vault/shred.ts` does not write to it.
 - **Arabic and RTL:** The state is Arabic.
 
 ### ENC-929 What a delete cannot promise

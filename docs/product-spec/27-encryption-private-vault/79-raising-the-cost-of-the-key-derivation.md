@@ -1,5 +1,7 @@
 # 27.79 Raising the cost of the key derivation
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 5 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/private-vault/key-ring.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
 
 The cost of deriving a key has to rise over time. These entries say how the vault changes it without breaking what is already stored.
@@ -121,7 +123,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The cost limit is stated.
 - **Test plan:** a bulk test, a stop test, a hold test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no bulk rewrite and no admin request path exists; `upgradeOffer` at `packages/core/src/private-vault/key-ring.ts:377` offers a per-slot upgrade and nothing else.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/derivation-cost.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no bulk rewrite and no admin request path exists; `upgradeOffer` at `packages/core/src/private-vault/key-ring.ts:377` offers a per-slot upgrade and nothing else.
 - **Arabic and RTL:** The estimate uses Arabic digits.
 
 ### ENC-784 An old item that a new build cannot read
@@ -151,7 +153,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The no older build limit is stated.
 - **Test plan:** a refusal test, a matrix review, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: there is no algorithm registry. The accepted values are schema literals (`kdf: 'PBKDF2-SHA256'` at `packages/core/src/private-vault/key-ring.ts:27`, `cipher: 'AES-256-GCM'` at `:29`), so a dropped algorithm fails parsing rather than refusing with a named reason.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/derivation-cost.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: there is no algorithm registry. The accepted values are schema literals (`kdf: 'PBKDF2-SHA256'` at `packages/core/src/private-vault/key-ring.ts:27`, `cipher: 'AES-256-GCM'` at `:29`), so a dropped algorithm fails parsing rather than refusing with a named reason.
 - **Arabic and RTL:** The reason is Arabic and the algorithm name stays Latin.
 
 ### ENC-785 A key derivation on a device with a hardware accelerator
@@ -181,7 +183,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The record limit is stated.
 - **Test plan:** an equivalence test, a fallback test, a build test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: nothing selects an accelerator: `deriveAesKey` in `packages/core/src/sync-crypto.ts` calls `subtle.deriveKey` directly, and no record says which backend ran.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/derivation-cost.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: nothing selects an accelerator: `deriveAesKey` in `packages/core/src/sync-crypto.ts` calls `subtle.deriveKey` directly, and no record says which backend ran.
 - **Arabic and RTL:** No user facing text beyond the help, which is Arabic.
 
 ### ENC-786 A salt that is reused
@@ -241,7 +243,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The unusable device limit is stated.
 - **Test plan:** a setting scan test, a slow device test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no supported device class is stated anywhere, in code or in the lane catalog.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/derivation-cost.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no supported device class is stated anywhere, in code or in the lane catalog.
 - **Arabic and RTL:** The range uses Arabic digits.
 
 ### ENC-788 A change of parameters that a person must approve
@@ -271,7 +273,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The request only limit is stated.
 - **Test plan:** a policy test, a prompt test, a report test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no workspace-wide cost requirement exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/derivation-cost.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no workspace-wide cost requirement exists.
 - **Arabic and RTL:** The prompt is Arabic with Arabic digits.
 
 ### ENC-789 What a raised cost cannot promise

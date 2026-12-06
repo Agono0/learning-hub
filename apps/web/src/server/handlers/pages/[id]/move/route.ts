@@ -13,6 +13,6 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
       .strict(),
   )
   return pageAction(() =>
-    Response.json(changeStoredPageTree(id, pageScope(req), { kind: 'move', ...body })),
+    Response.json(changeStoredPageTree(id, pageScope(req, 'content.edit'), { kind: 'move', ...body })),
   )
 })

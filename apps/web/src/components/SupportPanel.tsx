@@ -347,7 +347,7 @@ export function SupportPanel({ locale }: { locale?: string }) {
         <ul className="list-disc space-y-1 ps-5 text-sm text-secondary">
           <li>{t('support.crash.carries')}</li>
           <li>{t('support.crash.never')}</li>
-          <li>{t('support.crash.cap')}</li>
+          <li>{t('support.crash.cap', { kb: 256 })}</li>
         </ul>
         <p className="text-xs text-tertiary">{t('support.crash.settingsLine')}</p>
         <p className="text-xs text-tertiary">{t('support.crash.notSent')}</p>

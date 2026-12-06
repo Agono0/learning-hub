@@ -22,7 +22,7 @@ export const en: Record<string, string> = {
   's6m.inbox.front': 'Front',
   's6m.inbox.back': 'Back',
   's6m.inbox.bringBackOn': 'Bring it back on',
-  's6m.inbox.bringBackHint': 'Tomorrow up to 30 days from today.',
+  's6m.inbox.bringBackHint': 'Tomorrow up to {days} days from today.',
   's6m.inbox.title': 'Inbox',
   's6m.inbox.subtitle':
     'Captures waiting for a decision: make a note or a card, bring them back later, or let them go.',

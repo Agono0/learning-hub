@@ -1,5 +1,7 @@
 # 18.16 Reading shelf and collections
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 5 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/server/handlers/reading/route.ts` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the library side of reading: what the shelf shows, how documents are grouped, how reading state is expressed and filtered, and how a shelf survives a lot of documents. Reading inside a document is folder 18.4, and the plan side is 18.13. Verified anchors: `packages/core/src/reading.ts` (reading positions and highlight rows), `packages/core/src/anchored/` (annotation counts). Research: `research/obsidian-inventory-17-mobile.md` (verified).
@@ -28,7 +30,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A row announces its state to a screen reader.
 - **Test plan:** UI test with five row states, manual keyboard walk, visual check at 320 px and 1280 px.
 - **Sources:** `packages/core/src/reading.ts` (verified), our design.
-- **Baseline:** `[ ]` no shelf exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/studio/use-studio-sources.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no shelf exists.
 - **Arabic and RTL:** the shelf mirrors in RTL, titles show as given, and relative times use the locale wording.
 
 ### SHE-002 Collections, and one document in several
@@ -55,7 +57,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Duplicate names are refused with the existing collection named.
 - **Test plan:** unit on membership and name uniqueness, manual create, add, remove and delete.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no collections exist.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/collections.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no collections exist.
 - **Arabic and RTL:** Arabic collection names are compared after the shared Arabic fold so two spellings of the same name collide.
 
 ### SHE-003 Reading state: unread, reading, finished, paused
@@ -82,7 +84,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The state is not color only.
 - **Test plan:** unit on the transitions, manual state changes, check of the pace view after pausing.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no reading state exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/studio/use-studio-sources.ts`, `packages/core/src/reading/state.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no reading state exists.
 - **Arabic and RTL:** state words are localized; the chip follows interface direction.
 
 ### SHE-004 Filters and saved views
@@ -109,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A vanished tag is dropped with a line.
 - **Test plan:** unit on filter combination and url encoding, manual save and reload of a view.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no filters exist.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/studio/ShelfPanel.tsx`, `packages/core/src/reading/filters.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no filters exist.
 - **Arabic and RTL:** tag chips follow interface direction and Arabic tags match through the shared fold.
 
 ### SHE-005 Sorting that stays put
@@ -141,7 +143,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Sorting a 500 source shelf by title returns the first page in title order, not the first 200 by priority sorted again.
 - **Test plan:** Tests (db and web, new): `list_priority_desc_only_today` (documents), `equal_priority_order_not_guaranteed_today` (documents), `sort_last_read_nulls_last_both_directions`, `sort_added_then_id`, `sort_title_arabic_order` (fails today), `sort_title_accented_latin`, `sort_progress_done_last_descending`, `sort_size_needs_word_count`, `tie_break_id_stable_across_reads`, `sort_applies_before_the_cut_at_200` (fails today with 500 rows), `sort_stored_per_device_and_view`, `sort_in_address_restores`, `cursor_includes_sort_key_and_id`, `title_key_folded_on_create_and_edit`.
 - **Sources:** `packages/db/src/repos/reading.ts` (`listSources`, lines 74 to 88), `packages/db/src/limits.ts` (`rowLimit`, `MAX_ROW_LIMIT` 10000), `packages/db/src/schema.ts` (`sources`, lines 258 to 275, index `sources_priority_idx` on priority only) and `apps/web/src/server/handlers/reading/route.ts` (`GET` calls `listSources` with limit 200 and returns whole rows); all by reading, none run.
-- **Baseline:** `[ ]` no sort choice exists; the library read orders by priority only, with no tie break, and cuts at 200 in the query (read); sorts, the tie break, the title key, word count and per device storage are `[ ]`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/sort.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no sort choice exists; the library read orders by priority only, with no tie break, and cuts at 200 in the query (read); sorts, the tie break, the title key, word count and per device storage are `[ ]`.
 - **Arabic and RTL:** Arabic titles need a folded sort key and the interface language's collation; SQLite's default order is by code point and would put them in the wrong order.
 
 ### SHE-006 Bulk actions with an honest preview

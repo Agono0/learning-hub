@@ -4,6 +4,7 @@
  * `copied_from_id`, and `track_course_skips`. Retiring never deletes a row.
  */
 import { and, asc, eq, isNull } from 'drizzle-orm'
+import { withTransaction } from '../transaction'
 import {
   actionsForState,
   languageChangeNotice,
@@ -199,87 +200,92 @@ export function copyCourse(
     },
     existingSlugs,
   )
-  const deck = db
-    .insert(decks)
-    .values({ name: `${source.title} (copy)` })
-    .returning({ id: decks.id })
-    .all()[0]!
-  const created = db
-    .insert(courses)
-    .values({
-      trackId: source.trackId,
-      title: plan.title,
-      slug: plan.slug,
-      description: source.description,
-      order: source.order,
-      deckId: deck.id,
-      copiedFromId: sourceId,
-      // A copy is the same text, so it starts in the source's language; a translation changes
-      // that one field afterwards (LMS-187).
-      language: source.language,
-    })
-    .returning({ id: courses.id })
-    .all()[0]!
-  let cardCount = 0
-  if (source.deckId !== null) {
-    const sourceCards = db.select().from(cards).where(eq(cards.deckId, source.deckId)).all()
-    for (const card of sourceCards) {
-      db.insert(cards)
-        .values({
-          deckId: deck.id,
-          type: card.type,
-          content: card.content,
-          tags: card.tags,
-          source: card.source,
-          skillId: card.skillId,
-          sourceKey: card.sourceKey,
-          due: new Date().toISOString(),
-        })
-        .run()
-      cardCount += 1
-    }
-  }
-  let lessonCount = 0
-  for (const unit of sourceUnits) {
-    const newUnit = db
-      .insert(units)
-      .values({
-        courseId: created.id,
-        title: unit.title,
-        order: unit.order,
-        slug: unit.slug,
-        description: unit.description,
-      })
-      .returning({ id: units.id })
+  // LMS-176: the copy is one unit. A throw between the deck insert and the last lesson used to
+  // leave an orphan deck and a half-filled draft course, and the client retry then made a second
+  // copy under a new slug.
+  return withTransaction((tx) => {
+    const deck = tx
+      .insert(decks)
+      .values({ name: `${source.title} (copy)` })
+      .returning({ id: decks.id })
       .all()[0]!
-    const rows = db.select().from(lessons).where(eq(lessons.unitId, unit.id)).all()
-    for (const lesson of rows) {
-      db.insert(lessons)
-        .values({
-          unitId: newUnit.id,
-          title: lesson.title,
-          type: lesson.type,
-          objective: lesson.objective,
-          bloomVerb: lesson.bloomVerb,
-          content: lesson.content,
-          skillId: lesson.skillId,
-          order: lesson.order,
-          slug: lesson.slug,
-          estMinutes: lesson.estMinutes,
-        })
-        .run()
-      lessonCount += 1
+    const created = tx
+      .insert(courses)
+      .values({
+        trackId: source.trackId,
+        title: plan.title,
+        slug: plan.slug,
+        description: source.description,
+        order: source.order,
+        deckId: deck.id,
+        copiedFromId: sourceId,
+        // A copy is the same text, so it starts in the source's language; a translation changes
+        // that one field afterwards (LMS-187).
+        language: source.language,
+      })
+      .returning({ id: courses.id })
+      .all()[0]!
+    let cardCount = 0
+    if (source.deckId !== null) {
+      const sourceCards = tx.select().from(cards).where(eq(cards.deckId, source.deckId)).all()
+      for (const card of sourceCards) {
+        tx.insert(cards)
+          .values({
+            deckId: deck.id,
+            type: card.type,
+            content: card.content,
+            tags: card.tags,
+            source: card.source,
+            skillId: card.skillId,
+            sourceKey: card.sourceKey,
+            due: new Date().toISOString(),
+          })
+          .run()
+        cardCount += 1
+      }
     }
-  }
-  return {
-    ok: true,
-    courseId: created.id,
-    deckId: deck.id,
-    plan,
-    units: sourceUnits.length,
-    lessons: lessonCount,
-    cards: cardCount,
-  }
+    let lessonCount = 0
+    for (const unit of sourceUnits) {
+      const newUnit = tx
+        .insert(units)
+        .values({
+          courseId: created.id,
+          title: unit.title,
+          order: unit.order,
+          slug: unit.slug,
+          description: unit.description,
+        })
+        .returning({ id: units.id })
+        .all()[0]!
+      const rows = tx.select().from(lessons).where(eq(lessons.unitId, unit.id)).all()
+      for (const lesson of rows) {
+        tx.insert(lessons)
+          .values({
+            unitId: newUnit.id,
+            title: lesson.title,
+            type: lesson.type,
+            objective: lesson.objective,
+            bloomVerb: lesson.bloomVerb,
+            content: lesson.content,
+            skillId: lesson.skillId,
+            order: lesson.order,
+            slug: lesson.slug,
+            estMinutes: lesson.estMinutes,
+          })
+          .run()
+        lessonCount += 1
+      }
+    }
+    return {
+      ok: true,
+      courseId: created.id,
+      deckId: deck.id,
+      plan,
+      units: sourceUnits.length,
+      lessons: lessonCount,
+      cards: cardCount,
+    }
+  }, db)
 }
 
 /** The track keeps every course in position with a retired marker, plus the learner's own skips. */
@@ -554,7 +560,11 @@ export function courseRecords(
         .all(),
     ),
     examAttempts: count(
-      db.select().from(courseExamAttempts).where(eq(courseExamAttempts.courseId, courseId)).all(),
+      db
+        .select()
+        .from(courseExamAttempts)
+        .where(and(eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)))
+        .all(),
     ),
     learners: count(db.select().from(enrollments).where(eq(enrollments.courseId, courseId)).all()),
   }

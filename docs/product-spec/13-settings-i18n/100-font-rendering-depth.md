@@ -1,6 +1,7 @@
 # 13.100 Font rendering depth (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: design tokens (verified `design-tokens.ts`), THM block, ACC block, ARB block.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: FNT-001, FNT-002, FNT-003, FNT-004, FNT-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### FNT-001 Bundled font policy
 
