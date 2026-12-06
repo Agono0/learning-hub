@@ -133,8 +133,9 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         )
           .then((body) =>
             setHandleState(
-              // The route answers `reason: 'invalid'` for a handle that breaks the rules, which is
-              // not the same answer as "someone else has it".
+              // The route answers `reason: 'invalid'` for a handle that breaks the rules
+              // (`me/handle-available/route.ts:24`). That is not the same answer as "someone
+              // else has it": one asks for a different name, the other says the name is gone.
               body.reason === 'invalid'
                 ? 'invalid'
                 : body.available === false
@@ -204,9 +205,11 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
       ? t('principal.handle.checking')
       : handleState === 'taken'
         ? t('principal.handle.taken')
-        : handleState === 'available'
-          ? t('principal.handle.available')
-          : t('principal.handle.help')
+        : handleState === 'invalid'
+          ? t('principal.handle.invalid')
+          : handleState === 'available'
+            ? t('principal.handle.available')
+            : t('principal.handle.help')
 
   return (
     <MotionSurface id="account.principal" as="section" className="grid gap-6">
