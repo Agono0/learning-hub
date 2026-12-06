@@ -415,6 +415,8 @@ export const en: Record<string, string> = {
   's4n.workload.reschedGo': 'Reschedule Backlog Gently',
   's4n.workload.smoothing': 'Smoothing Spikes...',
   's4n.workload.smooth': 'Smooth Review Spikes',
+  's4n.workload.bar.over': '{day} ({weekday}): {count} cards, over the daily target',
+  's4n.workload.bar.under': '{day} ({weekday}): {count} cards, under the daily target',
   's4n.commute.digest': 'Hands-free digest',
   's4n.commute.digestErr': 'Could not generate the digest.',
   's4n.commute.digestEmpty': 'Nothing due to narrate — the digest fills from your due queue.',
