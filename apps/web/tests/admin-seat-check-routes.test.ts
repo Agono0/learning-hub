@@ -12,52 +12,28 @@
  * for the workspace it names reads it. Delete the `requireWorkspaceMember` line and the first case
  * answers 200, because nothing else in the handler compares the pin with the query.
  *
+ * Both keys are minted for real, one per workspace, and sent as bearers. They used to be a single
+ * constant with a mocked `authenticateKey` and a `pin` variable; #4814 moved `lib/auth.ts` onto
+ * `@learning-hub/db/repos/owner-auth`, the package-index mock stopped intercepting, and all four
+ * cases answered 401. Two keys in the database need no mock to move.
+ *
  * Refs #3196 (row 2).
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
-import { RESTRICTED_BEARER, restrictedBearerHeaders } from './helpers/restricted-principal'
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-admin-seat-')), 'api.db')
 
 const WS = 'ws-seat'
 const OTHER = 'ws-other'
-/** The workspace the key is pinned to. Read at request time, so one file can show both answers. */
-const pin = vi.hoisted(() => ({ value: 'ws-seat' }))
-
-// The lookup is mocked where `apps/web/src/lib/auth.ts` imports it from. #4814 moved that import
-// off the `@learning-hub/db` index and onto this deep module, so a mock on the index no longer
-// reaches the resolver: the real key authentication ran and refused the test bearer as
-// `key_refused`, which is why every case here answered 401 on main.
-vi.mock('@learning-hub/db/repos/owner-auth', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db/repos/owner-auth')>()
-  return {
-    ...real,
-    principalLookup: () => {
-      const lookup = real.principalLookup()
-      return {
-        ...lookup,
-        authenticateKey: (presented: string) =>
-          presented === RESTRICTED_BEARER
-            ? {
-                ok: true as const,
-                actorId: lookup.ownerActorId() ?? 'actor-test',
-                workspaceId: pin.value,
-                scopes: ['page:write'],
-                keyId: 'key-seat',
-              }
-            : { ok: false as const, reason: 'unknown_key' as const },
-      }
-    },
-  }
-})
 
 const ORIGIN = 'http://localhost:3000'
-const keyed = (path: string) =>
-  new Request(new URL(path, ORIGIN), { headers: restrictedBearerHeaders(ORIGIN) })
+const keyed = (key: RestrictedKey, path: string) =>
+  new Request(new URL(path, ORIGIN), { headers: key.headers })
 
 type Settings = typeof import('@/server/handlers/admin/settings/route')
 type Roles = typeof import('@/server/handlers/admin/roles/route')
@@ -65,6 +41,10 @@ type Roles = typeof import('@/server/handlers/admin/roles/route')
 let settings: Settings
 let roles: Roles
 let owner: TestOwner
+/** Pinned to OTHER: it names a workspace it does not hold. */
+let otherKey: RestrictedKey
+/** Pinned to WS: it names its own workspace. */
+let seatKey: RestrictedKey
 
 beforeAll(async () => {
   const db = await import('@learning-hub/db')
@@ -88,6 +68,8 @@ beforeAll(async () => {
       })
       .run()
   }
+  otherKey = mintRestrictedKey(owner, { workspaceId: OTHER, label: 'pinned elsewhere' })
+  seatKey = mintRestrictedKey(owner, { workspaceId: WS, label: 'pinned here' })
   settings = await import('@/server/handlers/admin/settings/route')
   roles = await import('@/server/handlers/admin/roles/route')
 })
@@ -95,36 +77,28 @@ beforeAll(async () => {
 const ctx = { params: Promise.resolve({}) }
 
 describe('a key pinned to another workspace', () => {
-  beforeAll(() => {
-    pin.value = OTHER
-  })
-
   it('cannot read the settings registry', async () => {
-    const res = await settings.GET(keyed(`/api/admin/settings?workspaceId=${WS}`), ctx)
+    const res = await settings.GET(keyed(otherKey, `/api/admin/settings?workspaceId=${WS}`), ctx)
     expect(res.status).toBe(403)
     expect(await res.json()).toMatchObject({ code: 'wrong_workspace' })
   })
 
   it('cannot read the custom roles', async () => {
-    const res = await roles.GET(keyed(`/api/admin/roles?workspaceId=${WS}`), ctx)
+    const res = await roles.GET(keyed(otherKey, `/api/admin/roles?workspaceId=${WS}`), ctx)
     expect(res.status).toBe(403)
     expect(await res.json()).toMatchObject({ code: 'wrong_workspace' })
   })
 })
 
 describe('a key pinned to the workspace it names', () => {
-  beforeAll(() => {
-    pin.value = WS
-  })
-
   it('reads the settings registry', async () => {
-    const res = await settings.GET(keyed(`/api/admin/settings?workspaceId=${WS}`), ctx)
+    const res = await settings.GET(keyed(seatKey, `/api/admin/settings?workspaceId=${WS}`), ctx)
     expect(res.status).toBe(200)
     expect(await res.json()).toMatchObject({ registry: expect.anything() })
   })
 
   it('reads the custom roles', async () => {
-    const res = await roles.GET(keyed(`/api/admin/roles?workspaceId=${WS}`), ctx)
+    const res = await roles.GET(keyed(seatKey, `/api/admin/roles?workspaceId=${WS}`), ctx)
     expect(res.status).toBe(200)
     expect(await res.json()).toMatchObject({ customRoles: expect.any(Array) })
   })
