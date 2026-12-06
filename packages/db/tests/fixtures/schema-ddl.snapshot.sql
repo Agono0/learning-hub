@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 611 CREATE TABLE, 623 CREATE INDEX
+-- schema-ddl snapshot: 613 CREATE TABLE, 626 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -1080,6 +1080,18 @@ CREATE TABLE IF NOT EXISTS `course_access_notices` (
   `created_at` integer NOT NULL,
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
+CREATE TABLE IF NOT EXISTS `course_announcement_deliveries` (
+  `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `announcement_id` integer NOT NULL,
+  `user_id` text NOT NULL,
+  `send_no` integer NOT NULL DEFAULT 1,
+  `decision` text NOT NULL,
+  `reason` text NOT NULL,
+  `push` integer NOT NULL,
+  `deliver_at` integer,
+  `decided_at` integer NOT NULL,
+  FOREIGN KEY (`announcement_id`) REFERENCES `course_announcements`(`id`) ON DELETE cascade
+);
 CREATE TABLE IF NOT EXISTS `course_announcements` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `course_id` integer NOT NULL,
@@ -1089,6 +1101,8 @@ CREATE TABLE IF NOT EXISTS `course_announcements` (
   `posted_at` integer NOT NULL,
   `recipients` integer NOT NULL,
   `withdrawn_at` integer,
+  `kind` text NOT NULL DEFAULT 'routine',
+  `corrects_id` integer,
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `course_answers` (
@@ -1215,6 +1229,14 @@ CREATE TABLE IF NOT EXISTS `course_notices_sent` (
   `kind` text NOT NULL,
   `sent_at` integer NOT NULL,
   PRIMARY KEY (`course_id`, `user_id`, `kind`),
+  FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
+);
+CREATE TABLE IF NOT EXISTS `course_notification_levels` (
+  `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `course_id` integer NOT NULL,
+  `user_id` text NOT NULL,
+  `level` text NOT NULL,
+  `updated_at` integer NOT NULL,
   FOREIGN KEY (`course_id`) REFERENCES `courses`(`id`) ON DELETE cascade
 );
 CREATE TABLE IF NOT EXISTS `course_pass_mark_audit` (
@@ -6622,6 +6644,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS `context_goals_label_place_idx` ON `context_go
 CREATE UNIQUE INDEX IF NOT EXISTS `context_sessions_start_place_idx` ON `context_sessions` (`started_at`, `place`);
 CREATE INDEX IF NOT EXISTS `context_sessions_started_idx` ON `context_sessions` (`started_at`);
 CREATE INDEX IF NOT EXISTS `course_access_notices_course_idx` ON `course_access_notices` (`course_id`, `user_id`);
+CREATE UNIQUE INDEX IF NOT EXISTS `course_announcement_deliveries_uq` ON `course_announcement_deliveries` (`announcement_id`, `user_id`, `send_no`);
+CREATE INDEX IF NOT EXISTS `course_announcement_deliveries_decided_idx` ON `course_announcement_deliveries` (`decided_at`);
 CREATE INDEX IF NOT EXISTS `course_announcements_course_idx` ON `course_announcements` (`course_id`, `posted_at`);
 CREATE INDEX IF NOT EXISTS `course_answers_question_idx` ON `course_answers` (`question_id`, `created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `course_answers_one_accepted_uq` ON `course_answers` (`question_id`) WHERE "accepted" = 1;
@@ -6632,6 +6656,7 @@ CREATE INDEX IF NOT EXISTS `course_feedback_course_idx` ON `course_feedback_note
 CREATE INDEX IF NOT EXISTS `course_feedback_learner_idx` ON `course_feedback_notes` (`workspace_id`, `learner_id`, `at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `course_feedback_replies_note_uq` ON `course_feedback_replies` (`workspace_id`, `note_id`);
 CREATE INDEX IF NOT EXISTS `course_imports_created_idx` ON `course_imports` (`created_at`);
+CREATE UNIQUE INDEX IF NOT EXISTS `course_notification_levels_uq` ON `course_notification_levels` (`course_id`, `user_id`);
 CREATE INDEX IF NOT EXISTS `course_pass_mark_audit_course_idx` ON `course_pass_mark_audit` (`course_id`, `at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `course_prerequisites_pair_idx` ON `course_prerequisites` (`course_id`, `requires_course_id`);
 CREATE INDEX IF NOT EXISTS `course_prerequisites_requires_idx` ON `course_prerequisites` (`requires_course_id`);
