@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 745,
+    "refuse": 737,
     "scopes": 356,
     "seat": 94,
-    "capability": 411,
+    "capability": 419,
     "none": 127
   },
   "routes": {
@@ -2642,15 +2642,15 @@
       "POST": "refuse"
     },
     "/api/platform/capabilities": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:settings.workspace",
+      "POST": "capability:settings.workspace"
     },
     "/api/platform/deliveries": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/platform/digest": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:settings.workspace",
+      "POST": "capability:settings.workspace"
     },
     "/api/platform/intake": {
       "GET": "capability",
@@ -2660,11 +2660,11 @@
       "GET": "none"
     },
     "/api/platform/runtime": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:settings.workspace",
+      "POST": "capability:settings.workspace"
     },
     "/api/platform/server-surface": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/plugins/contributions": {
       "GET": "refuse"
