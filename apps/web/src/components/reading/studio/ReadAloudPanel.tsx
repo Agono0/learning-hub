@@ -214,7 +214,7 @@ export function ReadAloudPanel({ className }: { className?: string }) {
       ) : null}
       {supported && !hasVoice ? (
         <p className="text-sm text-status-danger-text" role="alert">
-          {t('l6z.speak.noVoice')}
+          {t('l6z.speak.noVoice', { lang: language })}
         </p>
       ) : null}
 
