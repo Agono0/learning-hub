@@ -5,8 +5,8 @@
  * page never creates an owner by itself. The code comes from `learning-hub auth init` (first
  * time) or `auth pair-device` / the owner's signed-in session (more devices).
  */
-import React, { useState } from 'react'
-import { apiSend } from '@/lib/transport'
+import React, { useEffect, useState } from 'react'
+import { apiGet, apiSend } from '@/lib/transport'
 import { pairFailureMessage } from '@/lib/pair-failure'
 import { Button, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -30,6 +30,29 @@ export default function PairPage() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [done, setDone] = useState(false)
+  /**
+   * Whether this install already has an owner, from `GET /api/auth/pair` (#2936). It decides which
+   * instruction the code field carries: on an install with an owner only a device pairing can open
+   * a session (`redeemPairing` filters to `ownerMode: 'device'`), so telling the reader to run
+   * `auth init` there is advice that cannot work, and they find out on submit with a 409. Null
+   * while the answer is unknown, and after a failed read, so the default hint is the one that
+   * always applies.
+   */
+  const [ownerExists, setOwnerExists] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    let live = true
+    apiGet<{ ownerInitialized?: boolean }>('/api/auth/pair')
+      .then((answer) => {
+        if (live) setOwnerExists(answer?.ownerInitialized === true)
+      })
+      .catch(() => {
+        if (live) setOwnerExists(null)
+      })
+    return () => {
+      live = false
+    }
+  }, [])
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -70,9 +93,14 @@ export default function PairPage() {
           onChange={(e) => setSecret(e.target.value)}
           autoComplete="off"
           spellCheck={false}
+          // A pairing secret is case-sensitive and the phone was not told so: iOS capitalises the
+          // first character of a typed or pasted code, and the refusal then says the code is wrong
+          // (#2936).
+          autoCapitalize="none"
+          autoCorrect="off"
           dir="ltr"
           required
-          hint={t('l5auth.help.first')}
+          hint={ownerExists ? t('l5auth.error.owner') : t('l5auth.help.first')}
           error={message ?? undefined}
         />
         <TextField
