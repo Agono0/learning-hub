@@ -18,7 +18,7 @@
  * Usage: node scripts/check-i18n-keys-used.mjs [--list] [--max=50]
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { basename, dirname, join, relative } from 'node:path'
+import { basename, dirname, join, relative, sep } from 'node:path'
 import { en as wholeEnglish } from '../packages/core/src/i18n/catalogs/en.ts'
 
 const ROOTS = ['apps', 'packages']
@@ -32,6 +32,12 @@ const SKIP = new Set([
   '.turbo',
 ])
 const EXT = /\.(ts|tsx|js|jsx|mjs)$/
+/**
+ * Files whose keys are deliberately not catalog values, by exact path. A fixture that asserts an
+ * isolation boundary has to name a key that does not exist; counting that as debt would teach the
+ * next person to delete the assertion. The list is paths, never a pattern, so it cannot widen.
+ */
+const FIXTURE_FILES = new Set(['apps/web/tests/rtl/i18n-isolation-boundaries.test.ts'])
 const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
 const CALL = /\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g
 const CALL_DQ = /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g
@@ -58,7 +64,7 @@ function* walk(dir) {
     const stat = statSync(path, { throwIfNoEntry: false })
     if (!stat) continue
     if (stat.isDirectory()) yield* walk(path)
-    else if (EXT.test(name)) yield path
+    else if (EXT.test(name) && !FIXTURE_FILES.has(path.split(sep).join('/'))) yield path
   }
 }
 

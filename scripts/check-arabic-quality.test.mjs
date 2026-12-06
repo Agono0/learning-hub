@@ -44,6 +44,14 @@ test('identifiers, versions and citations are not quantities', () => {
   assert.deepEqual(quantityDigits('نموذج بايفيو (1971) ثنائي القناة'), [])
   assert.deepEqual(quantityDigits('تنفّس 0.1 هرتز'), [])
   assert.deepEqual(quantityDigits('المفاتيح: 1-4 تقييم'), [])
+  // A product or version name is not a quantity: the digit run follows a Latin-script word.
+  assert.deepEqual(quantityDigits('ودجات Windows 11 تحتاج تطبيقًا محزمًا'), [])
+  assert.deepEqual(quantityDigits('HTTP 404 يعني أن الصفحة غير موجودة'), [])
+  // The exemption is the name, not the number: a digit beside an Arabic noun still reads as one.
+  assert.deepEqual(quantityDigits('3 عناصر في القائمة'), ['3'])
+  assert.deepEqual(quantityDigits('11'), ['11'])
+  // The status class the server answers with: the run is "3" and the class is "3xx".
+  assert.deepEqual(quantityDigits('تُعاد استجابة 3xx ويعيد المستدعي التحقق'), [])
   assert.deepEqual(quantityDigits('الساعة {hour}:00 بتوقيتك'), [])
   assert.deepEqual(quantityDigits('الرمز c1::answer'), [])
 })

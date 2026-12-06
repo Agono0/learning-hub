@@ -15,7 +15,14 @@
  * caller's workspace yet. On a single-workspace install every source is `'local'` and every caller
  * is the owner's session, so nothing legitimate is refused there.
  */
-import { getSource, LOCAL_WORKSPACE_ID, type SourceRow } from '@learning-hub/db'
+import {
+  getSource,
+  loadMemberCapabilities,
+  LOCAL_WORKSPACE_ID,
+  memberIdForActor,
+  type SourceRow,
+} from '@learning-hub/db'
+import { hasCapability } from '@learning-hub/core/auth/index'
 import { ApiError } from '@/lib/api'
 import { requireWorkspaceMember } from '@/lib/auth'
 
@@ -36,10 +43,49 @@ function mayActIn(principal: ActingPrincipal, workspaceId: string): boolean {
   }
 }
 
-/** The row the id names, or the same 404 a missing row gets. */
-export function sourceFor(principal: ActingPrincipal, sourceId: number): SourceRow {
+/** What a reading route asks for. The names are the capability names the routes already used. */
+export type ReadingNeed = 'content.read' | 'content.edit' | 'content.delete'
+
+/**
+ * Whether the caller may DO this in the row's workspace.
+ *
+ * A seat is not a role: a member's seat says they belong to the workspace, and their role says
+ * what they may do there. A member session carries no capabilities of its own - the resolver gives
+ * the owner `*` and everyone else none, on purpose, so nothing can widen a member's reach at the
+ * identity seam - which is why the capability has to be read from their member row here, in the
+ * workspace the row belongs to. A key was already translated from its scopes into capabilities
+ * when the principal was resolved, so it is asked the same question about itself.
+ */
+function mayDo(principal: ActingPrincipal, workspaceId: string, need: ReadingNeed): boolean {
+  if (principal.isOwner) return true
+  if (principal.via === 'session') {
+    const seat = loadMemberCapabilities(
+      workspaceId,
+      memberIdForActor(workspaceId, principal.actorId),
+    )
+    return seat.active && hasCapability({ capabilities: seat.capabilities }, need)
+  }
+  return hasCapability(principal, need)
+}
+
+/**
+ * The row the id names, or the same 404 a missing row gets.
+ *
+ * A member session is admitted here and decided by its seat and role in the row's workspace: the
+ * routes cannot ask for the capability up front, because the workspace is the row's, not the
+ * request's, and a capability check before the row is read refuses every member before their seat
+ * is ever consulted (a member of a workspace could not read its own sources). Crossing into a workspace the caller has no seat in stays the 404 a
+ * missing row gets, so the answer cannot be used to learn which ids exist.
+ */
+export function sourceFor(
+  principal: ActingPrincipal,
+  sourceId: number,
+  need: ReadingNeed = 'content.read',
+): SourceRow {
   const source = getSource(sourceId)
   if (!source) throw notFound()
   if (!mayActIn(principal, source.workspaceId)) throw notFound()
+  if (!mayDo(principal, source.workspaceId, need))
+    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   return source
 }

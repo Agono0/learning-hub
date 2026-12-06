@@ -67,13 +67,13 @@ for (const groupFiles of groups) {
     encoding: 'utf8',
     stdio: 'inherit',
   })
-  if (run.status === 137) {
+  if (run.status === 137 || run.signal === 'SIGKILL') {
     console.error(
       'closure: killed for memory. Split this group with --group, or one file per program: a route\n' +
         'handler or anything importing @learning-hub/db is its own program.',
     )
   }
-  if (run.status !== 0) failed = run.status ?? 1
+  if (run.status !== 0) failed = run.status ?? 137
 }
 
 process.exit(failed)

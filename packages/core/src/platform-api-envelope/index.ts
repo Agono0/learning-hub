@@ -63,8 +63,15 @@ export function unknownErrorDetail(): undefined {
   return undefined
 }
 
-export const TZ_OFFSET_MIN = -720
-export const TZ_OFFSET_MAX = 840
+/**
+ * The accepted `tzOffset` window, in the sign the clients send: minutes to ADD to local time to get
+ * UTC, so it is negative east of UTC (`-120` for UTC+2). The widest real zone is UTC+14, which is
+ * `-840`, and the narrowest is UTC-12, which is `720`. Written the other way round - -720..840 -
+ * the window admits a UTC-14 that does not exist and silently rejects Kiribati at UTC+14 and
+ * anywhere at UTC+13, both of which then fall back to 0, i.e. UTC (#3142).
+ */
+export const TZ_OFFSET_MIN = -840
+export const TZ_OFFSET_MAX = 720
 
 /** A missing or invalid offset behaves as UTC. */
 export const TZ_OFFSET_DEFAULT = 0
