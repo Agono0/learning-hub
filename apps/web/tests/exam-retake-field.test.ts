@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { isolate, stripIsolates } from '@learning-hub/core/i18n/isolate'
 import {
-import { stripIsolates } from '@learning-hub/core/i18n/isolate'
   ExamRetakeField,
   retakeWaitMinutes,
   retakeWaitText,
