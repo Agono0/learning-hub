@@ -245,6 +245,40 @@ const DRIVEN: Row[] = [
       )
     },
   },
+  {
+    id: 'admin/audit/summary',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/summary/route')
+      return m.GET(
+        req(
+          c,
+          `/api/admin/audit/summary?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`,
+        ),
+      )
+    },
+  },
+  {
+    id: 'admin/audit/verify',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/verify/route')
+      return m.POST(
+        req(c, '/api/admin/audit/verify', 'POST', {
+          workspaceId: c.workspaceId,
+          viewerMemberId: ownerMemberId,
+        }),
+      )
+    },
+  },
+  {
+    id: 'admin/flags',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/flags/route')
+      return m.GET(req(c, `/api/admin/flags?workspaceId=${c.workspaceId}`))
+    },
+  },
 ]
 
 /**
@@ -259,11 +293,8 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/audit/export': 'gate in review: #4941 / PR #4943 — add the row when it lands',
   'admin/audit/filters': 'gate in review: #4944 / PR #4945 — add the row when it lands',
   'admin/audit/retention': 'not yet driven: no fixture written',
-  'admin/audit/summary': 'not yet driven: no fixture written',
-  'admin/audit/verify': 'not yet driven: no fixture written',
   'admin/compliance': 'not yet driven: no fixture written',
   'admin/export-context': 'not yet driven: no fixture written',
-  'admin/flags': 'not yet driven: no fixture written',
   'admin/health': 'not yet driven: no fixture written',
   'admin/invite-mail': 'covered by admin-member-invite-capability.test.ts',
   'admin/invite-mail/events':
