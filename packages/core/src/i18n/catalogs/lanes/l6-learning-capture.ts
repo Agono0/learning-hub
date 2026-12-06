@@ -437,7 +437,7 @@ export const en: Record<string, string> = {
   'l6.studyTimer.workField': 'Work minutes',
   'l6.studyTimer.breakField': 'Break minutes',
   'l6.studyTimer.breakHelp':
-    'Sets the length of every break this session runs. It is not saved with the session.',
+    'Sets the length of every break this session runs. It is saved with the session.',
   'l6.studyTimer.start': 'Start session',
   'l6.studyTimer.end': 'End session',
   'l6.studyTimer.skipBreak': 'Skip break',

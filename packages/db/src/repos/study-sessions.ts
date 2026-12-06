@@ -56,6 +56,7 @@ export function startSession(plan: StartPlan, opts: Opts = {}): StudySessionRow 
     deckId: plan.deckId,
     startedAt: now,
     plannedMinutes: plan.minutes,
+    breakMinutes: plan.breakMinutes ?? null,
     createdAt: now,
   }
   db.insert(studySessions).values(row).run()
