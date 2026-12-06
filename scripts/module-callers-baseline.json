@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-06",
-  "unreachable": 474,
+  "unreachable": 473,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/access/expiry-notice.ts",
@@ -153,7 +153,6 @@
     "packages/core/src/history-rules/index.ts",
     "packages/core/src/history/undo.ts",
     "packages/core/src/i18n/collation.ts",
-    "packages/core/src/i18n/compact.ts",
     "packages/core/src/i18n/dates.ts",
     "packages/core/src/i18n/pseudo.ts",
     "packages/core/src/i18n/transliterate.ts",
