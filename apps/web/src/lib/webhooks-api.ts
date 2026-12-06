@@ -50,7 +50,9 @@ export const inboundWebhooksApi = {
     apiSend<{ ok: true }>(`${base}/${encodeURIComponent(id)}`, 'DELETE', { workspaceId }),
 
   test: (id: string, workspaceId: string) =>
-    apiSend<{ ok: boolean; eventId: string }>(`${base}/${encodeURIComponent(id)}/test`, 'POST', {
-      workspaceId,
-    }),
+    apiSend<{ ok: boolean; eventId: string; delivered: number; failed: number; disabled: string[] }>(
+      `${base}/${encodeURIComponent(id)}/test`,
+      'POST',
+      { workspaceId },
+    ),
 }

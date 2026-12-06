@@ -266,6 +266,21 @@ describe('the test call button', () => {
       }),
     )
     expect(res.status).toBe(200)
+    // The answer says what the delivery did, not only that an event exists: an endpoint that was
+    // reached and one that was not are different answers, and this body is the only place a caller
+    // can tell them apart.
+    const answer = (await res.json()) as {
+      ok: boolean
+      eventId: string
+      delivered: number
+      failed: number
+      disabled: string[]
+    }
+    expect(answer.ok).toBe(true)
+    expect(typeof answer.eventId).toBe('string')
+    expect(typeof answer.delivered).toBe('number')
+    expect(typeof answer.failed).toBe('number')
+    expect(Array.isArray(answer.disabled)).toBe(true)
     const stream = store.webhooksRepo.readEvents(WS, { types: ['webhook.received'], limit: 100 })
     if ('error' in stream) throw new Error('bad cursor')
     const marked = stream.events.filter(
