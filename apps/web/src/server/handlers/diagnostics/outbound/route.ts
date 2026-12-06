@@ -63,6 +63,6 @@ export function outboundPolicy() {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   return Response.json(outboundPolicy())
 })
