@@ -1662,8 +1662,10 @@
       "sha": "ef9c34ae7b3bedc7d29e60ac25d974579a0609d4",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "verdict": "rendered",
+      "states": [
+        "Rendered offline from apps/web/render-preview/public-site-entry.tsx, which mounts the real route apps/web/app/s/[publicId]/[[...path]]/page.tsx (PublicSitePage) at this page blob; 360/1280 dark+light, four frames, of which 1280 light and 360 dark were inspected and the other two are the same layout in the other palette; no horizontal overflow at either width. The frame shows the published page as a visitor gets it: the site nav (Welcome, Field notes), Print and Save for offline reading, the page title and its markdown (list, blockquote), the \"Read only\" access-mode footer and the print note. Data is a fixture shaped by PublicSiteView in apps/web/src/lib/sites-api.ts, with the segment supplied through the harness params shim. This is the public view route: the other share-shaped routes in the tree are /p/[token], /share/[token], /p and /shared/*, and none of them serves a published site page. GUEST 404 IS NOT PROVED HERE and cannot be: the page is read by public id, so whether a guest gets a 404 is the server's decision, and a 404 this fixture invented would only prove the fixture can draw one. It needs a live route. Backend not exercised."
+      ]
     },
     {
       "route": "scaffolding",
