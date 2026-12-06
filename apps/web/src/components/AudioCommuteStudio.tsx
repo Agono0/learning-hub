@@ -121,6 +121,37 @@ export function AudioCommuteStudio({
     [speechRate],
   )
 
+  // A card that becomes the one on screen while no session is running reads itself aloud, which is
+  // what `audio.autoplay-cards` has always promised (#3871). Opening the studio, or advancing with
+  // the session stopped, used to be silent whatever the setting said. While a session runs the play
+  // and next-card paths speak, and this stays out of their way (requirement 3); the id of the last
+  // card whose front was spoken is remembered so neither path speaks the same card twice.
+  const spokenFrontRef = useRef<number | null>(null)
+  const speakFrontOnce = useCallback(
+    (card: CommuteCard) => {
+      if (spokenFrontRef.current === card.id) return
+      spokenFrontRef.current = card.id
+      if (!shouldSpeak('front', cardAudio)) return
+      // With `both`, the back follows the front and the card is revealed at the moment it is heard
+      // (requirement 2), so what is on screen matches what is being read out.
+      speakText(
+        card.front,
+        shouldSpeak('back', cardAudio)
+          ? () => {
+              setIsRevealed(true)
+              speakText(card.back)
+            }
+          : undefined,
+      )
+    },
+    [cardAudio, speakText],
+  )
+
+  useEffect(() => {
+    if (!currentCard || isPlaying) return
+    speakFrontOnce(currentCard)
+  }, [currentCard, isPlaying, speakFrontOnce])
+
   // Web Speech API Voice Recognition for Hands-Free Answering & Commands
   const startListening = useCallback(() => {
     if (typeof window === 'undefined') return
@@ -250,7 +281,7 @@ export function AudioCommuteStudio({
       const nextCard = cards[currentIndex + 1]
       if (nextCard && isPlaying && shouldSpeak('front', cardAudio)) {
         if (nextCueTimer.current) clearTimeout(nextCueTimer.current)
-        nextCueTimer.current = setTimeout(() => speakText(nextCard.front), 300)
+        nextCueTimer.current = setTimeout(() => speakFrontOnce(nextCard), 300)
       }
     } else {
       setIsPlaying(false)
@@ -268,9 +299,7 @@ export function AudioCommuteStudio({
     } else {
       setIsPlaying(true)
       startListening()
-      if (currentCard && shouldSpeak('front', cardAudio)) {
-        speakText(currentCard.front)
-      }
+      if (currentCard) speakFrontOnce(currentCard)
     }
   }
 
