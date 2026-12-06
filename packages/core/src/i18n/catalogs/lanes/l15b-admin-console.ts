@@ -10,8 +10,8 @@ export const en: Record<string, string> = {
     'What this workspace is doing right now: its health, where its content lives, the agreement it accepted, a member import, and the security policies that apply to everyone in it.',
 
   'admin.health.title': 'Workspace health',
-  'admin.health.refused':
-    'This summary is for workspace admins. Your own usage is on the usage screen.',
+  'admin.health.unreadable': 'The workspace health summary could not be read.',
+  'admin.health.retry': 'Try again',
   'admin.health.computedAt': 'Computed at',
   'admin.health.unread':
     'Not read by this screen yet, so shown as unavailable rather than healthy:',
@@ -137,5 +137,15 @@ export const en: Record<string, string> = {
   'admin.runtime.none': 'None',
   'admin.runtime.seed.allowed': 'A seed would run on this target.',
   'admin.runtime.seed.refused': 'A seed would be refused on this target.',
+  'admin.runtime.seed.refusedEnvironment':
+    'The server is running in production mode, so a seed is refused here.',
+  'admin.runtime.seed.refusedDatabase':
+    'The database path names a production target, so a seed is refused here.',
+  'admin.runtime.seed.override': 'To allow a seed on this target, set this variable:',
   'admin.runtime.unavailable': 'Not read: the database state could not be loaded.',
+  'admin.import.failedRefused': 'could not be invited',
+  'admin.import.failed.noSeat': 'no free seat: ask an owner to raise the limit',
+  'admin.import.failed.rateLimited': 'too many invites just now: try again later',
+  'admin.import.failed.invalid':
+    'the invite was refused (already a member, already pending or not allowed)',
 }

@@ -10,7 +10,7 @@
  * Days are the reader's days: `?tzOffset=` is the same client offset every other handler takes
  * (`tzOffsetFromQuery`), so an exam today and a review due tonight land on the reader's date.
  */
-import { toICS } from '@learning-hub/core'
+import { toICS } from '@learning-hub/core/ics'
 import { FEED_SCOPES } from '@learning-hub/core/calendar-feed'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

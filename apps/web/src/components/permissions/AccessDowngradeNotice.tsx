@@ -49,7 +49,7 @@ export interface DowngradeCopy {
  */
 export function downgradeCopy(
   change: { kind: string; role: string | null },
-  t: (key: string, vars?: Record<string, string>) => string,
+  t: (key: string, vars?: Record<string, string | number>) => string,
 ): DowngradeCopy | null {
   if (change.kind !== 'downgrade' && change.kind !== 'removed') return null
   const roleKey = change.role ? roleLabelKey(change.role) : null

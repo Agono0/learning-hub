@@ -143,7 +143,7 @@ export function ReleasePanel({
       setPublishNotice({
         tone: 'danger',
         text: t('template.publish.failed', {
-          reason: writeFailureText(err, 'that change'),
+          reason: writeFailureText(err, 'failure.what.change'),
         }),
       })
     } finally {

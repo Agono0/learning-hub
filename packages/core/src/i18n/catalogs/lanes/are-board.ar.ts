@@ -32,6 +32,7 @@ export const ar: Record<string, string> = {
   'exam.board.title': 'لوحة الاختبارات',
   'exam.board.subtitle': 'كل اختبار في مساحة العمل هذه، مع جلساته وطابور التصحيح',
   'exam.board.failed': 'لم نستطع قراءة اللوحة. حاول مرة أخرى.',
+  'exam.items.failed': 'لم نستطع قراءة أسئلة هذا الاختبار. حاول مرة أخرى.',
   'exam.board.refused.title': 'للمعلمين فقط',
   'exam.board.refused.body': 'اللوحة واجهة للمعلمين. اطلب من معلم أو من مالك مساحة العمل فتحها.',
   'exam.board.empty.title': 'لا اختبارات هنا بعد',
@@ -64,6 +65,8 @@ export const ar: Record<string, string> = {
   'exam.items.key': 'المفتاح',
   'exam.items.dead': 'لم يختره أحد',
   'exam.items.none': 'لا سؤال مصحح في أي جلسة مغلقة بعد.',
+  'exam.common.retry': 'حاول مرة أخرى',
+  'exam.history.profilesFailed': 'لم نستطع تحميل ملفاتك، لذلك لا يظهر مرشح الملفات.',
   'exam.items.sittings':
     '{count, plural, zero {لا جلسات مغلقة.} one {مقروءة من جلسة مغلقة واحدة.} two {مقروءة من جلستين مغلقتين.} few {مقروءة من # جلسات مغلقة.} many {مقروءة من # جلسة مغلقة.} other {مقروءة من # جلسة مغلقة.}}',
 }

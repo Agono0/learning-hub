@@ -6,7 +6,7 @@
  * routes resolve the owner from the session.
  */
 import { z } from 'zod'
-import { SCENE_LIMITS, canAddScene, orderScenes } from '@learning-hub/core'
+import { SCENE_LIMITS, canAddScene, orderScenes } from '@learning-hub/core/ambient/scene-catalog'
 import { listScenes, moveSceneTo, setSceneOrder } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -23,7 +23,7 @@ const orderSchema = z.object({
 
 /** GET /api/scenes/order — scene ids in catalog order, plus whether a new one fits. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const rows = orderScenes(
     listScenes().map((row) => ({
       id: row.id,
@@ -42,7 +42,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/scenes/order — move one scene to a new position. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, moveSchema)
   const order = moveSceneTo(body.id, body.toIndex)
   return Response.json({ ok: true, order })
@@ -50,7 +50,7 @@ export const POST = withRoute(async (req: Request) => {
 
 /** PUT /api/scenes/order — write the full order in one transaction. */
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, orderSchema)
   const installed = listScenes().map((row) => row.id)
   // Refuse an order that invents ids or drops scenes: a stale client must not

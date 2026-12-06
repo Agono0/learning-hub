@@ -47,13 +47,17 @@ test('daily hero shows an error callout, not the empty-library text', async ({ p
   await expect(page.getByText('No quotes yet')).toHaveCount(0)
 })
 
-test('a failed save shows the server message and keeps the form', async ({ page }) => {
+test('a failed save shows the shared words, not the server message, and keeps the form', async ({
+  page,
+}) => {
   await open(page, { post: 400 })
   await page.getByPlaceholder('The quote').fill('A quote that will fail')
   await page.getByPlaceholder('Author').fill('Some Author')
   await page.getByRole('button', { name: 'Save quote' }).click()
   await expect(page.getByText("Couldn't save the quote")).toBeVisible()
-  await expect(page.getByText('Fixture save failed')).toBeVisible()
+  // The server's own words never reach the page; the helper's sentence does.
+  await expect(page.getByText('Fixture save failed')).toHaveCount(0)
+  await expect(page.getByText('Check the highlighted fields and try again.').first()).toBeVisible()
   await expect(page.getByPlaceholder('The quote')).toHaveValue('A quote that will fail')
   await page.screenshot({ path: 'test-results/quotes-save-error.png', fullPage: true })
 })
@@ -62,5 +66,5 @@ test('a failed star toggle shows a callout', async ({ page }) => {
   await open(page, { patch: 404 })
   await page.getByRole('button', { name: 'favorite', exact: true }).first().click()
   await expect(page.getByText("Couldn't update the favourite")).toBeVisible()
-  await expect(page.getByText('Fixture star failed')).toBeVisible()
+  await expect(page.getByText('Fixture star failed')).toHaveCount(0)
 })

@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import type { IdleClassification } from '@learning-hub/core'
+import { type IdleClassification } from '@learning-hub/core/tasks/idle'
 import {
   IdleClassifyDialog,
   gapMinutes,

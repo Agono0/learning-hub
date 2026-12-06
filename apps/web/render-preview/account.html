@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>account settings harness</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // ?lang=ar seeds the stored locale the way the app does (JSON in 'language.locale').
+      const q = new URLSearchParams(location.search)
+      if (q.get('lang') === 'ar') localStorage.setItem('language.locale', JSON.stringify('ar'))
+      else localStorage.removeItem('language.locale')
+      // ?theme=dark seeds the stored theme so a dark shot is the app's own dark, not a CSS override.
+      if (q.get('theme') === 'dark') localStorage.setItem('theme.mode', JSON.stringify('dark'))
+      else localStorage.removeItem('theme.mode')
+
+      // The hub a member actually has: /api/me/workspaces names their seats; the owner-only admin
+      // list is what the old code asked for and is refused, which is the case #3323 fixes.
+      const state = q.get('state') || 'seats'
+      const SEATS = {
+        memberships: [
+          { workspaceId: 'ws-reading-room', name: 'Reading Room', role: 'editor' },
+          { workspaceId: 'ws-family-library', name: 'Family Library', role: 'viewer' },
+        ],
+      }
+      function reply(status, body) {
+        return {
+          ok: status < 400,
+          status,
+          headers: { get: () => 'application/json' },
+          json: async () => body,
+          text: async () => JSON.stringify(body),
+        }
+      }
+      window.__fetchLog = []
+      window.fetch = async function (url) {
+        const path = String(url)
+        window.__fetchLog.push(path)
+        if (path.includes('/api/me/workspaces')) {
+          if (state === 'noseat') return reply(403, { error: 'no_seat', code: 'no_seat' })
+          if (state === 'error') return reply(500, { error: 'unavailable' })
+          if (state === 'single') return reply(200, { memberships: [SEATS.memberships[0]] })
+          return reply(200, SEATS)
+        }
+        if (path.includes('/api/admin/workspaces')) return reply(403, { error: 'forbidden' })
+        if (path.includes('/api/me/handle-available')) return reply(200, { available: true })
+        return reply(503, { error: 'unavailable' })
+      }
+    </script>
+    <script src="account-bundle.js"></script>
+  </body>
+</html>

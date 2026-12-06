@@ -23,7 +23,7 @@ import { ProgressBar } from './Progress'
 import { Activity, Award, Flame, Layers, Sparkles, Zap } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s4-ar-studios'
+import './lane-catalogs/subsets/src-ui--s4-ar-studios'
 
 export interface DesirableDifficultyHUDProps {
   memoryState: BjorkMemoryState

@@ -5,11 +5,8 @@
  * editor. Works with no provider (manual mode = the raw transcript excerpt).
  */
 import { z } from 'zod'
-import {
-  TUTOR_SUMMARY_SYSTEM,
-  tutorSessionSummarySchema,
-  tutorSummaryPrompt,
-} from '@learning-hub/core'
+import { TUTOR_SUMMARY_SYSTEM, tutorSummaryPrompt } from '@learning-hub/core/ai/prompts'
+import { tutorSessionSummarySchema } from '@learning-hub/core/ai/transport'
 import { getChatSession } from '@learning-hub/db'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'

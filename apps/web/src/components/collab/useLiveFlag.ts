@@ -8,11 +8,13 @@ const EVENT = 'lh:collab-live'
  * The live editing switch of a page workspace. Every user of the hook on the page hears a change, so
  * the switch and the editor never disagree. Off until the server says on; a failed read stays off.
  */
-export function useLiveFlag(workspaceId: string) {
+export function useLiveFlag(workspaceId: string, enabled = true) {
   const [live, setLive] = useState(false)
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
+    // Off means no read and no listener: the hook is still called, it just does nothing.
+    if (!enabled) return
     let stopped = false
     fetchLive(workspaceId)
       .then((r) => {
@@ -31,7 +33,7 @@ export function useLiveFlag(workspaceId: string) {
       stopped = true
       window.removeEventListener(EVENT, onChange)
     }
-  }, [workspaceId])
+  }, [workspaceId, enabled])
 
   const set = useCallback(
     async (next: boolean) => {

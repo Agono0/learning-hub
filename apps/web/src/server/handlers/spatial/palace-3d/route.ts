@@ -10,7 +10,8 @@
  * POST → save a scene (404 when the palace does not exist).
  */
 import { z } from 'zod'
-import { generateArchetypeLoci, palace3dSceneSchema } from '@learning-hub/core'
+import { generateArchetypeLoci } from '@learning-hub/core/spatial'
+import { palace3dSceneSchema } from '@learning-hub/core/spatial/types'
 import {
   getPalace3dScene,
   getPalaceForScene,

@@ -20,7 +20,7 @@
  * `useAppTranslator`'s memo on it holds.
  */
 import { useEffect } from 'react'
-import { type Translator } from '@learning-hub/core'
+import { type Translator } from '@learning-hub/core/i18n'
 import { ensureLanes, layerCatalogs } from '@learning-hub/core/i18n'
 import { useStoredSetting } from '@/lib/settings-store'
 import { announceLanesLoaded, useAppTranslator } from '@/lib/use-app-translator'

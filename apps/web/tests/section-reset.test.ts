@@ -2,7 +2,7 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { SectionResetView } from '../src/components/settings/SectionResetButton'
 import type { ResetPlan } from '@learning-hub/core'
 
