@@ -12,6 +12,11 @@ import {
   type PlanImportState,
 } from '../src/components/planner/PlanImportCard'
 
+// The copy these assertions look for comes from the catalog, so a copy change fails the test
+// here instead of leaving it green about a sentence the card no longer says.
+const { t: enCopy } = createTranslator('en')
+const { t: arCopy } = createTranslator('ar')
+
 const html = (el: React.ReactElement) =>
   renderToString(el)
     .replace(/<!-- -->/g, '')
@@ -58,8 +63,8 @@ const view = (state: PlanImportState, locale = 'en', dir: 'ltr' | 'rtl' = 'ltr')
 describe('PlanImportCard', () => {
   it('offers the picker and discloses the server preview before saving', () => {
     const out = view({ kind: 'idle' })
-    expect(out).toContain('Import a calendar file into the plan')
-    expect(out).toContain('Choose a calendar file')
+    expect(out).toContain(enCopy('pln.import.title'))
+    expect(out).toContain(enCopy('pln.import.choose'))
     expect(out).toContain(
       'The file is sent to this app’s server to be read and is not kept. Import these saves the accepted blocks',
     )
@@ -78,10 +83,10 @@ describe('PlanImportCard', () => {
       }),
     })
     expect(out).toContain('2 new blocks')
-    expect(out).toContain('1 block updated')
-    expect(out).toContain('3 blocks already match')
-    expect(out).toContain('1 item cannot land')
-    expect(out).toContain('Import these')
+    expect(out).toContain(enCopy('pln.import.update', { count: 1 }))
+    expect(out).toContain(enCopy('pln.import.skip', { count: 3 }))
+    expect(out).toContain(enCopy('pln.import.refuse', { count: 1 }))
+    expect(out).toContain(enCopy('pln.import.apply'))
   })
 
   it('names each refused item and why it cannot land', () => {
@@ -102,13 +107,13 @@ describe('PlanImportCard', () => {
         ],
       }),
     })
-    expect(out).toContain('Not imported')
+    expect(out).toContain(enCopy('pln.import.refusedTitle'))
     expect(out).toContain('From the file')
-    expect(out).toContain('the slot is already taken by another block')
+    expect(out).toContain(enCopy('pln.import.reason.overlap'))
     expect(out).toContain('Holiday')
-    expect(out).toContain('it has no time of day')
+    expect(out).toContain(enCopy('pln.import.reason.noTime'))
     // Nothing can land, so the confirm button is disabled and the card says so.
-    expect(out).toContain('Nothing in this file can land as a study block.')
+    expect(out).toContain(enCopy('pln.import.empty'))
     expect(out).toContain('disabled')
   })
 
@@ -140,8 +145,8 @@ describe('PlanImportCard', () => {
     )
     expect(out).toContain('dir="rtl"')
     expect(out).toContain('عنصران متعذّران')
-    expect(out).toContain('الوقت نفسه مشغول بحصة أخرى')
-    expect(out).toContain('لا وقت له في اليوم')
+    expect(out).toContain(arCopy('pln.import.reason.overlap'))
+    expect(out).toContain(arCopy('pln.import.reason.noTime'))
   })
 
   it('reports what landed after the import', () => {
