@@ -1,5 +1,7 @@
 # 27.8 Vault extras: codes, files, import
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 4 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/app/settings/storage/page.tsx` exists and the import graph reaches it; `apps/web/tests/storage.test.ts` imports it; not driven in a browser.
 
 These entries extend the vault from 27.4 with the item types a learner actually needs, and with the import path that most people use first, which is a CSV from a password manager.
@@ -27,7 +29,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] The code never reaches a log.
 - **Test plan:** unit (known vectors for SHA-1 and SHA-256, boundary timing), UI (masked and open states), manual script (compare a code with the issuer's own app).
 - **Sources:** our design; `hmacSha256` exists in `packages/core/src/crypto-sync.ts` and the HMAC-SHA1 variant is added beside it in the same module.
-- **Baseline:** `[ ]` NOT BUILT: no TOTP module. `\btotp\b|TOTP` over `packages/core/src` and `apps/web/src`: 0 files. Nearest are `decodeShareString` (`packages/core/src/share/index.ts:68`) and the base64url codecs beside it.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/VaultTotpCode.tsx`, `packages/core/src/vault-items/totp.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no TOTP module. `\btotp\b|TOTP` over `packages/core/src` and `apps/web/src`: 0 files. Nearest are `decodeShareString` (`packages/core/src/share/index.ts:68`) and the base64url codecs beside it.
 - **Arabic and RTL:** The six digits are LTR and grouped as three and three; the countdown ring is direction neutral and the label is translated.
 
 ### ENC-071 Encrypted file attachments in the vault
@@ -131,7 +133,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] The import is one transaction.
 - **Test plan:** unit (mapping, row validation, transaction), UI (three steps), manual script (import a 50 row fixture).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no password-manager CSV import; `bitwarden|lastpass|1password|csvImport` over both trees: 0. Control: `planVaultImport` fires in `packages/core/src/vault/import.ts:204`, which imports vault documents.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/VaultCsvImport.tsx`, `packages/core/src/vault-items/csv-import.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no password-manager CSV import; `bitwarden|lastpass|1password|csvImport` over both trees: 0. Control: `planVaultImport` fires in `packages/core/src/vault/import.ts:204`, which imports vault documents.
 - **Arabic and RTL:** Arabic titles and notes import as UTF-8 and keep their direction; the preview table mirrors and the line numbers stay LTR.
 
 ### ENC-075 A self-expiring note
@@ -157,7 +159,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] No trash copy remains.
 - **Test plan:** unit (expiry evaluation), UI (two modes), manual script (create a read-once note and close it).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: nearest are `runShred` (`packages/core/src/private-vault/shred.ts:59`) and the vault file `DELETE` (`apps/web/src/server/handlers/vault/files/[id]/route.ts:45`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/PrivateVaultStudio.tsx`, `apps/web/src/components/VaultExpiryField.tsx`, `apps/web/src/lib/private-vault-controller.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: nearest are `runShred` (`packages/core/src/private-vault/shred.ts:59`) and the vault file `DELETE` (`apps/web/src/server/handlers/vault/files/[id]/route.ts:45`).
 - **Arabic and RTL:** The date uses the locale calendar and the limit sentence is authored in Arabic.
 
 ### ENC-076 Quick lock
@@ -261,5 +263,5 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] The extension limit is stated.
 - **Test plan:** unit (storage spy), lint dry run, UI (reload), manual script (inspect storage in devtools while unlocked).
 - **Sources:** our design; research `../research/encryption-local-first-E1.md` section 7 records that WebCrypto places no requirement on how key material is stored, which is why this is a rule we enforce rather than a property we assume.
-- **Baseline:** `[ ]` NOT BUILT: no statement about key material in the browser build. Nearest is `deriveKek` (`packages/core/src/private-vault/key-ring.ts:93`): the PBKDF2 material is imported non-extractable and the KEK derived non-extractable.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/session.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no statement about key material in the browser build. Nearest is `deriveKek` (`packages/core/src/private-vault/key-ring.ts:93`): the PBKDF2 material is imported non-extractable and the KEK derived non-extractable.
 - **Arabic and RTL:** The security sentence is translated and the lock screen after reload is the same component as ENC-031.

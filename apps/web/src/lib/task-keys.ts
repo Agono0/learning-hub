@@ -5,7 +5,7 @@
  * layouts (letters match by physical key).
  */
 import { resolveShortcut } from '@learning-hub/core/tasks/shortcuts'
-import { type ShortcutOverrides } from '@learning-hub/core'
+import { type ShortcutOverrides } from '@learning-hub/core/tasks'
 
 export type TaskKeyAction =
   'cursor-down' | 'cursor-up' | 'select' | 'open' | 'complete' | 'cheat-sheet' | 'cancel'

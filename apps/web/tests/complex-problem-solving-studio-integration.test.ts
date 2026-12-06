@@ -209,3 +209,37 @@ describe('Complex Problem Solving (CPS) & Micro-World Studio Integration', () =>
     expect(json.result.nextState.executedPolicyIds).toEqual([])
   })
 })
+
+describe('CPS route speaks the reader language', () => {
+  const state = {
+    currentCycle: 1,
+    variableValues: {},
+    activeDelays: [],
+    inspectedVariables: [],
+    executedPolicyIds: [],
+    systemCollapsed: false,
+  }
+  const call = (lang?: string) =>
+    POST(
+      new Request('http://localhost/api/complex-problem-solving', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          ...(lang ? { 'accept-language': lang } : {}),
+        },
+        body: JSON.stringify({
+          action: 'evaluate',
+          scenarioId: 'tanaland_desert_ecosystem',
+          finalState: state,
+        }),
+      }),
+    )
+
+  it('returns Arabic tier text for an Arabic Accept-Language and English otherwise', async () => {
+    const ar = await (await call('ar-EG,ar;q=0.9')).json()
+    const en = await (await call('en-US')).json()
+    expect(/[\u0600-\u06FF]/.test(ar.evaluation.tierDescription)).toBe(true)
+    expect(/[\u0600-\u06FF]/.test(en.evaluation.tierDescription)).toBe(false)
+    expect(ar.evaluation.tier).toBe(en.evaluation.tier)
+  })
+})

@@ -1,5 +1,7 @@
 # 27.94 A family member who may need the vault
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 9 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 A person names someone who may need access if they cannot act. These entries say what the product offers and what it refuses to pretend.
 
 ### ENC-930 An emergency contact is a name and a request path
@@ -29,7 +31,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The verification limit is stated.
 - **Test plan:** a request test, a cancel test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no emergency contact. `emergency|nextOfKin|inactivity|deadMan` appears in no file under `packages/core/src/private-vault/`; the nearest piece is `packages/core/src/workspace/ownership.ts`, which decides an owner transfer after the fact rather than on a request.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/emergency-contact.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no emergency contact. `emergency|nextOfKin|inactivity|deadMan` appears in no file under `packages/core/src/private-vault/`; the nearest piece is `packages/core/src/workspace/ownership.ts`, which decides an owner transfer after the fact rather than on a request.
 - **Arabic and RTL:** The form and the page are Arabic.
 
 ### ENC-931 What the contact can reach at the end
@@ -59,7 +61,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The access limit is stated.
 - **Test plan:** a release test, a timing test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: nothing reaches anything at the end, because no contact path exists. The nearest piece is `planOwnerlessHold` (`packages/core/src/workspace/ownership.ts:111`), which makes a workspace read-only rather than opening it.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/emergency-contact.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: nothing reaches anything at the end, because no contact path exists. The nearest piece is `planOwnerlessHold` (`packages/core/src/workspace/ownership.ts:111`), which makes a workspace read-only rather than opening it.
 - **Arabic and RTL:** The page is Arabic.
 
 ### ENC-932 A request that the person cancels
@@ -89,7 +91,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The reveals activity limit is stated.
 - **Test plan:** a cancel test, a repeat test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no request to cancel.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/emergency-contact.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no request to cancel.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-933 A contact who is also a member
@@ -119,7 +121,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The outside audience limit is stated.
 - **Test plan:** a refusal test, an allowed test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no waiting period. The nearest piece is the ownerless hold above, which has no timer.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/emergency-contact.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no waiting period. The nearest piece is the ownerless hold above, which has no timer.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-934 A person who names no contact
@@ -149,7 +151,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The loss limit is stated.
 - **Test plan:** an empty state test, a copy review, a setup test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no verification of who the contact is. `decideOwnershipTransfer` (`packages/core/src/workspace/ownership.ts:47`) decides a transfer between members.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/emergency-contact.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no verification of who the contact is. `decideOwnershipTransfer` (`packages/core/src/workspace/ownership.ts:47`) decides a transfer between members.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-935 The waiting period
@@ -179,7 +181,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The fixed guess limit is stated.
 - **Test plan:** a period test, a lengthen test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no case of a contact who is also a member.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/emergency-contact.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no case of a contact who is also a member.
 - **Arabic and RTL:** The date uses Arabic digits.
 
 ### ENC-936 A contact whose request is refused by a custodian
@@ -209,7 +211,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The custodian choice limit is stated.
 - **Test plan:** a share test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no notification to the person about a request.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/emergency-contact.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no notification to the person about a request.
 - **Arabic and RTL:** The notice is Arabic.
 
 ### ENC-937 A contact who has no account
@@ -239,7 +241,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The interception limit is stated.
 - **Test plan:** a token test, a page test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no multiple contacts.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/emergency-contact.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no multiple contacts.
 - **Arabic and RTL:** The page is Arabic.
 
 ### ENC-938 A person who changes their emergency contact
@@ -269,7 +271,7 @@ A person names someone who may need access if they cannot act. These entries say
   - [ ] The disclosure limit is stated.
 - **Test plan:** a change test, a link test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no record of an emergency request.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/emergency-contact.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no record of an emergency request.
 - **Arabic and RTL:** The action is Arabic.
 
 ### ENC-939 What an emergency contact cannot promise

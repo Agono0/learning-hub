@@ -32,6 +32,57 @@ function tagBlocks(source: string, tag: string): Array<{ text: string; index: nu
   return out
 }
 
+/** A reduced-motion check, in any of the forms this app asks for it. */
+const MOTION_GUARD =
+  /motionOK\(|prefersReducedMotion|useReducedMotion|prefersStillness|useStillness|matchMedia\(\s*['"]\(prefers-reduced-motion/
+
+/** The braces enclosing `index`, innermost first, up to `levels` of nesting. */
+function enclosingBlocks(source: string, index: number, levels = 3): Array<[number, number]> {
+  const out: Array<[number, number]> = []
+  let from = index
+  for (let level = 0; level < levels; level++) {
+    let depth = 0
+    let start = -1
+    for (let k = from - 1; k >= 0; k--) {
+      const c = source[k]
+      if (c === '}') depth++
+      else if (c === '{') {
+        if (depth === 0) {
+          start = k
+          break
+        }
+        depth--
+      }
+    }
+    if (start < 0) break
+    let d = 0
+    let end = source.length
+    for (let k = start; k < source.length; k++) {
+      const c = source[k]
+      if (c === '{') d++
+      else if (c === '}') {
+        d--
+        if (d === 0) {
+          end = k
+          break
+        }
+      }
+    }
+    out.push([start, end])
+    from = start
+  }
+  return out
+}
+
+/**
+ * Whether the code around `index` asks about reduced motion before it scrolls. Call-site level on
+ * purpose: a file that guards one scroll and not the next is the defect this rule exists for, and a
+ * whole-file check read as coverage while missing exactly that.
+ */
+function motionGuarded(source: string, index: number): boolean {
+  return enclosingBlocks(source, index).some(([a, b]) => MOTION_GUARD.test(source.slice(a, b)))
+}
+
 export const A11Y_RULES: readonly A11yRule[] = [
   {
     id: 'img-alt',
@@ -123,14 +174,26 @@ export const A11Y_RULES: readonly A11yRule[] = [
   {
     id: 'smooth-scroll-needs-guard',
     summary:
-      'A script-driven smooth scroll checks reduced motion first: the CSS reduced-motion rule does not override behavior: "smooth" passed from script. Use motionOK() from @/lib/motion.',
+      'A script-driven smooth scroll checks reduced motion at the call, not somewhere in the file: the CSS reduced-motion rule does not override a smooth behavior passed from script. Write behavior: motionOK() ? "smooth" : "auto", or return early when !motionOK().',
     check: (s) => {
-      if (/motionOK|prefersReducedMotion|useReducedMotion/.test(s)) return []
       const out: number[] = []
       const re = /behavior\s*:\s*['"]smooth['"]/g
       let m: RegExpExecArray | null
-      while ((m = re.exec(s))) out.push(lineOf(s, m.index))
+      while ((m = re.exec(s))) if (!motionGuarded(s, m.index)) out.push(lineOf(s, m.index))
       return out
+    },
+  },
+  {
+    id: 'modal-needs-trap',
+    summary:
+      'A file that claims aria-modal="true" also renders the kit FocusTrap or calls useModalOverlay: a modal promise without a trap leaves the page reachable by Tab, so the screen reader is told the page is gone while the keyboard can still walk it.',
+    check: (s) => {
+      const out: number[] = []
+      const re = /aria-modal\s*=\s*["']true["']/g
+      let m: RegExpExecArray | null
+      while ((m = re.exec(s))) out.push(lineOf(s, m.index))
+      if (out.length === 0) return []
+      return /FocusTrap|useModalOverlay/.test(s) ? [] : out
     },
   },
 ]
@@ -154,36 +217,8 @@ export const KNOWN_EXCEPTIONS: readonly KnownException[] = []
  * KNOWN_EXCEPTIONS, which is a short capped list of accepted cases.
  */
 export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  'app/canvas/page.tsx': { 'click-needs-keyboard': 1 },
-  'app/mindmap/page.tsx': { 'click-needs-keyboard': 1 },
-  'app/online/page.tsx': { 'click-needs-keyboard': 1 },
-  'app/schedule/page.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/AdaptiveExamStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/AnchoredInstructionStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ArgumentationStudio.tsx': { 'click-needs-keyboard': 3 },
-  'src/components/CollaborativeScriptsStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ComplexProblemSolvingStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ContrastingCasesStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/CounterfactualStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/DesirableDifficultyStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/DualCodingStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/DynamicAssessmentStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/InquiryStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ModelInquiryStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/OntologicalShiftStudio.tsx': { 'click-needs-keyboard': 4 },
-  'src/components/PeerInstructionStudio.tsx': { 'click-needs-keyboard': 4 },
-  'src/components/ProductiveFailureStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/SchemaDistillationStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/SelfExplanationStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/SocraticDialecticStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/SystemDynamicsStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ThresholdStudio.tsx': { 'click-needs-keyboard': 1 },
   'src/components/designer/EntityPicker.tsx': { 'click-needs-keyboard': 1 },
   'src/components/designer/SettingsSearch.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/pages/designer/ChecklistBlock.tsx': { 'smooth-scroll-needs-guard': 1 },
   'src/components/pages/designer/SelectableBlock.tsx': { 'click-needs-keyboard': 1 },
   'src/components/template-studio/TemplateEditor.tsx': { 'click-needs-keyboard': 1 },
-  'src/ui/DeliberatePracticeHUD.tsx': { 'error-text-needs-alert': 1 },
-  'src/ui/FeynmanExplanationCard.tsx': { 'click-needs-keyboard': 1 },
-  'src/ui/ToulminArgumentHUD.tsx': { 'click-needs-keyboard': 1 },
 }

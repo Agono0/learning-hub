@@ -903,6 +903,7 @@ export function TemplateEditor({
           data-preview={previewMode ? 'on' : 'off'}
           dir={previewDir === 'auto' ? undefined : previewDir}
           onClick={() => setSelected(null)}
+          data-a11y-pointer-shortcut="click the canvas background to clear the selection; the outline tree below is the keyboard path for selecting a node"
           style={{ width, maxWidth: '100%', zoom: `${zoom}%` }}
           className="panel-solid mx-auto min-h-48 rounded-2xl border border-neutral-200 p-4 transition-[width] duration-300 motion-reduce:transition-none dark:border-(--hub-border)"
         >

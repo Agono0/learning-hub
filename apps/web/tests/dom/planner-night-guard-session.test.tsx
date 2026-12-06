@@ -28,6 +28,18 @@ vi.mock('@/lib/use-global-timer', async (importOriginal) => ({
     task: null,
     leaks: 0,
   }),
+  // The page reads the timer through the optional hook, so it can render where nothing provides
+  // one. Both hooks answer from the same state here: this case is about the guard, not about
+  // whether a provider is mounted.
+  useOptionalGlobalTimer: () => ({
+    state: timer.state,
+    remaining: 0,
+    clock: '00:00',
+    phaseLabel: '',
+    plannedMinutes: 25,
+    task: null,
+    leaks: 0,
+  }),
 }))
 
 vi.mock('@/lib/transport', () => ({

@@ -17,7 +17,12 @@ const LEAGUE = 'spring-e2e'
 
 test.beforeEach(async ({ context }) => {
   await context.addInitScript(() => {
-    window.localStorage.setItem('lh-onboarding-dismissed', '1')
+    // Init scripts also run in opaque documents, where storage is unavailable.
+    try {
+      window.localStorage.setItem('lh-onboarding-dismissed', '1')
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'SecurityError')) throw error
+    }
   })
 })
 

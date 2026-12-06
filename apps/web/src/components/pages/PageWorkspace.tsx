@@ -89,6 +89,7 @@ import {
   closeTab,
   openSplit,
   openTab,
+  adoptRemoteTabs,
   parseTabs,
   pruneTabs,
   serializeTabs,
@@ -562,6 +563,17 @@ export function PageWorkspace() {
     if (tabsFor && tabsFor === workspaceId)
       writeDeviceStorage(tabsStorageKey(workspaceId), serializeTabs(tabsState))
   }, [tabsState, tabsFor, workspaceId])
+  // Another window on this workspace wrote its tabs: take its list, keep this window's page.
+  useEffect(() => {
+    if (!tabsFor || tabsFor !== workspaceId) return
+    const key = tabsStorageKey(workspaceId)
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== key) return
+      setTabsState((s) => adoptRemoteTabs(s, e.newValue))
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [tabsFor, workspaceId])
   useEffect(() => {
     if (pagesReady) setTabsState((s) => pruneTabs(s, (id) => pages.some((p) => p.id === id)))
   }, [pagesReady, pages])
@@ -1415,7 +1427,10 @@ export function PageWorkspace() {
                       disabled={busy || readOnly || !dirty}
                       onClick={() =>
                         void action(async () => {
-                          const seq = queueEdit(detail.page.id, markdown)
+                          const seq = queueEdit(detail.page.id, markdown, Date.now(), {
+                            kind: 'edit',
+                            label: title,
+                          })
                           // The page body is the one save that survives a dead connection: it is a
                           // whole-value PATCH, so a later retry writes the same body rather than
                           // replaying an effect. Creates and every other write still fail loudly.

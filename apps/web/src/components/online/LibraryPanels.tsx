@@ -236,7 +236,7 @@ export function LibraryRating({
         </span>
         <span>
           {data && data.count > 0
-            ? t('online.hub.library.panel.rating.summary', {
+            ? t('online.hub.library.panel.rating.summary', { max: 5,
                 score: data.score.toFixed(1),
                 count: data.count,
               })
@@ -251,10 +251,10 @@ export function LibraryRating({
           <button
             key={value}
             type="button"
-            aria-label={t('online.hub.library.panel.rating.rate', { value })}
+            aria-label={t('online.hub.library.panel.rating.rate', { max: 5, value })}
             title={
               installed
-                ? t('online.hub.library.panel.rating.rate', { value })
+                ? t('online.hub.library.panel.rating.rate', { max: 5, value })
                 : t('online.hub.library.panel.rating.importFirst')
             }
             disabled={rate.isPending || !installed}

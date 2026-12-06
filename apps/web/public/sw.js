@@ -37,6 +37,7 @@ const MAX_API_AGE_MS = 24 * 60 * 60 * 1000
 const NOTIFICATION_ROUTES = [
   '/billing',
   '/comments',
+  '/courses',
   '/curriculum',
   '/exam-prep',
   '/focus',

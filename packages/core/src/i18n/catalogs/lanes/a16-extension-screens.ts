@@ -48,8 +48,8 @@ export const en: Record<string, string> = {
   'capture.ext.popup.disconnect': 'Disconnect',
   'capture.ext.popup.checking': 'Saved. Checking the connection…',
   'capture.ext.popup.sendThem': 'Send them',
-  'capture.ext.popup.staleOne': '1 saved clip is over 90 days old and waiting. Send it?',
-  'capture.ext.popup.staleMany': '{count} saved clips are over 90 days old and waiting. Send them?',
+  'capture.ext.popup.staleOne': '1 saved clip is over {days} days old and waiting. Send it?',
+  'capture.ext.popup.staleMany': '{count} saved clips are over {days} days old and waiting. Send them?',
   'capture.ext.popup.staleQueued': 'They will go out on the next sync.',
   'capture.ext.popup.disconnected':
     'Disconnected. The pairing token was removed from this browser.',

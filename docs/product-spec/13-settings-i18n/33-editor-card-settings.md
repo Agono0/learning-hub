@@ -2,7 +2,8 @@
 
 **Status:** reachable - `packages/core/src/cards.ts` exists and the import graph reaches it; `packages/core/tests/cards.test.ts` imports it; not driven in a browser.
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (EDT block). Anchors: `packages/core/src/cards.ts` (verified: `validateCardContent`), `packages/core/src/html-scan.ts` (verified to exist), folder 02 owns the editor itself.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: EDT-001, EDT-002, EDT-003, EDT-004, EDT-005, EDT-006. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### EDT-001 Default card type
 

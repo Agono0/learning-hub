@@ -246,3 +246,67 @@ export const sitesApi: any = new Proxy(
   },
   { get: (target: any, key) => (key in target ? target[key] : async () => ({})) },
 )
+
+// A client API module imported by name has to exist as an export, or the render fails to build:
+// esbuild resolves named imports before anything runs, so a missing name is a build failure and not
+// an empty state. Every name here is one a page imports today; add the name when a page starts
+// importing a new one. The Proxy answers any method with an empty object, which is the same shape
+// the modules above give an unknown call.
+const moduleStub = (): any => new Proxy({}, { get: () => async () => ({}) })
+export const curriculumApi: any = moduleStub()
+export const pagesRequest: any = moduleStub()
+export const inboundWebhooksApi: any = moduleStub()
+export async function fetchAutomationUsage(): Promise<unknown> {
+  return {}
+}
+export async function loadAnalogyProgress(): Promise<unknown> {
+  return {}
+}
+// The print view maps over blocks, so this one has to be an array rather than an object.
+export async function fetchPageBlocks(): Promise<unknown[]> {
+  return []
+}
+// Pure helpers a page imports by name. They take a view and answer a display value, so returning
+// the neutral answer keeps the page on its own empty path instead of throwing.
+export function runsFor(): number | null {
+  return null
+}
+export function quotaBanner(): 'over' | 'unreadable' | null {
+  return null
+}
+export async function saveAnalogyProgress(): Promise<unknown> {
+  return {}
+}
+export async function createEndpoint(): Promise<unknown> {
+  return {}
+}
+export async function deleteEndpoint(): Promise<unknown> {
+  return {}
+}
+// Query keys are arrays: a cache key that is not an array is a different cache entry, not a crash,
+// but keeping the real shape means the render exercises the same invalidation path.
+const CURRICULUM_KEY_ROOT = ['curriculum'] as const
+export const curriculumKeys: any = {
+  all: CURRICULUM_KEY_ROOT,
+  courses: () => [...CURRICULUM_KEY_ROOT, 'courses'],
+  course: (id: number) => [...CURRICULUM_KEY_ROOT, 'course', id],
+  lesson: (id: number) => [...CURRICULUM_KEY_ROOT, 'lesson', id],
+  exam: (id: number) => [...CURRICULUM_KEY_ROOT, 'exam', id],
+  certificate: (id: number) => [...CURRICULUM_KEY_ROOT, 'certificate', id],
+}
+// Both list endpoints are mapped over by the panel, so an array, not an object.
+export async function listEndpoints(): Promise<unknown[]> {
+  return []
+}
+export async function listDeliveries(): Promise<unknown[]> {
+  return []
+}
+export async function rotateEndpoint(): Promise<unknown> {
+  return {}
+}
+export async function setEndpointEnabled(): Promise<unknown> {
+  return {}
+}
+export async function replayDelivery(): Promise<unknown> {
+  return {}
+}

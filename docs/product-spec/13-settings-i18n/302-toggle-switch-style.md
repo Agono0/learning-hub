@@ -1,31 +1,9 @@
 # 13.302 Toggle switch style (detailed entries)
 
-Header: repo checked at commit 98d53cc. Template: `../00-entry-template.md`. Entry ids: DJT-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: DJT-002, DJT-003, DJT-004, DJT-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the DJT block: how on and off switches look. Every entry follows the entry template.
-
-### DJT-001 Style choices
-
-- **Parent / sub-features:** Settings -> Interface -> Switches
-- **What it does:** switches show as a slider, a checkbox or a text button.
-- **Rules and edge cases:**
-  1. Slider is the default, tested.
-  2. Checkbox is always available, tested.
-  3. The choice persists per device, tested.
-  4. A preview switch shows each, tested.
-  5. Every style works by keyboard, tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Interface; forms.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Switch direction follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### DJT-002 State text
 
@@ -41,7 +19,7 @@ This file details the DJT block: how on and off switches look. Every entry follo
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; forms.
-- **Dependencies:** DJT-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] State text behavior (unit tests).
   - [ ] State text display (UI test).
@@ -64,7 +42,7 @@ This file details the DJT block: how on and off switches look. Every entry follo
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; forms.
-- **Dependencies:** DJT-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Switch keyboard use behavior (unit tests).
   - [ ] Switch keyboard use display (UI test).
@@ -87,7 +65,7 @@ This file details the DJT block: how on and off switches look. Every entry follo
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; forms.
-- **Dependencies:** DJT-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Switch touch use behavior (unit tests).
   - [ ] Switch touch use display (UI test).
@@ -110,7 +88,7 @@ This file details the DJT block: how on and off switches look. Every entry follo
 - **API and events:** Local persistence; no network calls.
 - **UI:** Button.
 - **Repo placement:** Settings -> Interface; forms.
-- **Dependencies:** DJT-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Switch style reset behavior (unit tests).
   - [ ] Switch style reset display (UI test).

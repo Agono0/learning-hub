@@ -19,7 +19,7 @@ const parseId = (raw: string) => {
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   // Access: the owner principal, first, before the deck is even looked up.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const { id } = await ctx.params
   const deckId = parseId(id)
   if (deckId === null) return Response.json({ error: 'bad id' }, { status: 400 })

@@ -118,6 +118,13 @@
       "reason": "reads one field out of a named zone with formatToParts; the value read is a number, not text on a screen"
     }
   ],
+  "packages/core/src/databases/group-date.ts": [
+    {
+      "rule": "hardcoded-format-locale",
+      "max": 1,
+      "reason": "builds a YYYY-MM-DD day key in a zone for grouping and comparison, not display text: the fixed en-US format is the canonical key, the reader's numerals are applied when it is shown"
+    }
+  ],
   "packages/core/src/databases/operators.ts": [
     {
       "rule": "hardcoded-format-locale",

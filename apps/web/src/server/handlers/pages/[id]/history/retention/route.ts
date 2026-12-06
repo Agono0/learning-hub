@@ -17,12 +17,12 @@ function identify(req: Request): void {
 export const GET = withRoute(async (req: Request, ctx: Context) => {
   identify(req)
   const { id } = await ctx.params
-  return historyAction(() => Response.json(planStoredPageRetention(id, pageScope(req))))
+  return historyAction(() => Response.json(planStoredPageRetention(id, pageScope(req, 'content.read'))))
 })
 
 /** Delete them. */
 export const POST = withRoute(async (req: Request, ctx: Context) => {
   identify(req)
   const { id } = await ctx.params
-  return historyAction(() => Response.json(applyStoredPageRetention(id, pageScope(req))))
+  return historyAction(() => Response.json(applyStoredPageRetention(id, pageScope(req, 'content.edit'))))
 })

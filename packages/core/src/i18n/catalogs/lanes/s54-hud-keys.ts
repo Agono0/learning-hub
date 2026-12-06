@@ -14,7 +14,7 @@ export const en: Record<string, string> = {
   's54.adaptive-exam.latent-ability': 'Latent Ability (θ)',
   's54.adaptive-exam.percentile': '{n}th %ile',
   's54.adaptive-exam.sem': 'Measurement Precision (SEM)',
-  's54.adaptive-exam.sem-target': '(target ≤ {n})',
+  's54.adaptive-exam.sem-target': '(target ≤ {n, number, 2})',
   's54.adaptive-exam.convergence': 'Confidence Convergence',
   's54.adaptive-exam.converged': '{n}% Converged',
   's54.adaptive-exam.item-difficulty': 'Item Difficulty (b)',

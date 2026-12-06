@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { eq } from 'drizzle-orm'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { DEFAULT_ARCHIVE_CONFIG } from '@learning-hub/core'
+import { DEFAULT_ARCHIVE_CONFIG } from '@learning-hub/core/tasks'
 import {
   archiveTaskItem,
   archiveTaskProjectRow,
@@ -156,7 +156,7 @@ describe('task items CRUD', () => {
   })
 
   it('enforces subtask integrity: one nesting level, parentable parents only', async () => {
-    const { canHaveSubtasks } = await import('@learning-hub/core')
+    const { canHaveSubtasks } = await import('@learning-hub/core/tasks')
     const parent = createTaskItem({ title: 'Parent' })
     const sub = createTaskItem({ title: 'Sub', parentId: parent.id })
     expect(sub.parentId).toBe(parent.id)

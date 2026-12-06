@@ -21,7 +21,23 @@ export interface EmbedProvider {
   template: string
   sandbox: readonly string[]
   termsUrl: string
-  kind: 'video' | 'audio' | 'map' | 'slide' | 'code'
+  kind: 'video' | 'audio' | 'map' | 'slide' | 'code' | 'file' | 'music'
+  /** Width over height of the frame when the block sets no height. */
+  aspect: number
+  /**
+   * The id that goes in `template`, read from the page address, or null when the path is not
+   * embeddable. Absent: the `v` parameter, else the last path segment, and it must look like an id.
+   */
+  idOf?: (u: URL) => string | null
+  /** Builds the whole frame address itself, for a provider whose address is not one `{id}`. */
+  build?: (u: URL) => string | null
+}
+
+const SAFE_ID = /^[A-Za-z0-9_-]{3,64}$/
+
+function defaultId(u: URL): string | null {
+  const id = u.searchParams.get('v') ?? u.pathname.split('/').filter(Boolean).pop() ?? ''
+  return SAFE_ID.test(id) ? id : null
 }
 
 /** Free to embed, each with its terms link. */
@@ -45,6 +61,14 @@ export const EMBED_PROVIDERS: readonly EmbedProvider[] = [
     sandbox: ['allow-scripts', 'allow-same-origin', 'allow-presentation'],
     termsUrl: 'https://www.youtube.com/t/terms',
     kind: 'video',
+    aspect: 16 / 9,
+    idOf: (u) => {
+      const id =
+        u.hostname === 'youtu.be'
+          ? (u.pathname.split('/')[1] ?? '')
+          : (u.searchParams.get('v') ?? '')
+      return SAFE_ID.test(id) ? id : null
+    },
   },
   {
     id: 'vimeo',
@@ -54,6 +78,11 @@ export const EMBED_PROVIDERS: readonly EmbedProvider[] = [
     sandbox: ['allow-scripts', 'allow-same-origin'],
     termsUrl: 'https://vimeo.com/terms',
     kind: 'video',
+    aspect: 16 / 9,
+    idOf: (u) => {
+      const id = u.pathname.split('/').filter(Boolean)[0] ?? ''
+      return /^\d{3,12}$/.test(id) ? id : null
+    },
   },
   {
     id: 'soundcloud',
@@ -63,6 +92,8 @@ export const EMBED_PROVIDERS: readonly EmbedProvider[] = [
     sandbox: ['allow-scripts'],
     termsUrl: 'https://soundcloud.com/terms-of-use',
     kind: 'audio',
+    aspect: 5 / 2,
+    idOf: (u) => (u.pathname.split('/').filter(Boolean).length >= 2 ? u.href : null),
   },
   {
     id: 'openstreetmap',
@@ -72,6 +103,7 @@ export const EMBED_PROVIDERS: readonly EmbedProvider[] = [
     sandbox: ['allow-scripts', 'allow-same-origin'],
     termsUrl: 'https://www.openstreetmap.org/copyright',
     kind: 'map',
+    aspect: 4 / 3,
   },
   {
     id: 'figma',
@@ -81,6 +113,8 @@ export const EMBED_PROVIDERS: readonly EmbedProvider[] = [
     sandbox: ['allow-scripts', 'allow-same-origin', 'allow-popups'],
     termsUrl: 'https://www.figma.com/legal/tos/',
     kind: 'slide',
+    aspect: 16 / 10,
+    idOf: (u) => (/^\/(file|design|proto|board)\//.test(u.pathname) ? u.href : null),
   },
   {
     id: 'codepen',
@@ -90,8 +124,39 @@ export const EMBED_PROVIDERS: readonly EmbedProvider[] = [
     sandbox: ['allow-scripts', 'allow-same-origin'],
     termsUrl: 'https://codepen.io/terms',
     kind: 'code',
+    aspect: 16 / 10,
+  },
+  {
+    id: 'google-drive',
+    name: 'Google Drive',
+    hosts: ['drive.google.com'],
+    template: 'https://drive.google.com/file/d/{id}/preview',
+    sandbox: ['allow-scripts', 'allow-same-origin'],
+    termsUrl: 'https://policies.google.com/terms',
+    kind: 'file',
+    aspect: 4 / 3,
+    idOf: (u) => /^\/file\/d\/([A-Za-z0-9_-]{10,80})(?:\/|$)/.exec(u.pathname)?.[1] ?? null,
+  },
+  {
+    id: 'spotify',
+    name: 'Spotify',
+    hosts: ['open.spotify.com'],
+    template: 'https://open.spotify.com/embed/{id}',
+    sandbox: ['allow-scripts', 'allow-same-origin'],
+    termsUrl: 'https://www.spotify.com/legal/end-user-agreement/',
+    kind: 'music',
+    aspect: 3 / 1,
+    build: (u) => {
+      const m = /^\/(track|album|playlist|episode|show)\/([A-Za-z0-9]{10,32})$/.exec(u.pathname)
+      return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}` : null
+    },
   },
 ]
+
+/** The origins a frame may load from, taken from the same list that decides what may be framed. */
+export function frameOrigins(providers: readonly EmbedProvider[] = EMBED_PROVIDERS): string[] {
+  return [...new Set(providers.map((p) => new URL(p.template.replace('{id}', 'x')).origin))].sort()
+}
 
 export type HostCheck =
   | { ok: true; host: string }
@@ -171,12 +236,13 @@ export function decideEmbed(input: {
       ? { kind: 'bookmark', reason: 'no-id' }
       : { kind: 'bookmark', reason: 'unlisted-host' }
   }
-  const id = u.searchParams.get('v') ?? u.pathname.split('/').filter(Boolean).pop()
-  if (!id) return { kind: 'bookmark', reason: 'no-id' }
+  const built = provider.build ? provider.build(u) : null
+  const id = provider.build ? null : (provider.idOf ?? defaultId)(u)
+  if (!built && !id) return { kind: 'bookmark', reason: 'no-id' }
   return {
     kind: 'frame',
     providerId: provider.id,
-    src: provider.template.replace('{id}', encodeURIComponent(id)),
+    src: built ?? provider.template.replace('{id}', encodeURIComponent(id!)),
     sandbox: [...provider.sandbox],
   }
 }

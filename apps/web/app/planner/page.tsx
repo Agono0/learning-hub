@@ -57,8 +57,9 @@ import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { CalendarFeedPanel } from '@/components/calendar-feed/CalendarFeedPanel'
 import { TaskPlannerBoard } from '@/components/tasks/TaskPlannerBoard'
 import { reportWriteFailure } from '@/lib/write-failure'
-import { useGlobalTimer } from '@/lib/use-global-timer'
+import { useOptionalGlobalTimer } from '@/lib/use-global-timer'
 import { focusBlockRunning } from '@/lib/focus-session-running'
+import { idleTimerState } from '@learning-hub/core/focus-timer'
 import { MotionSurface } from '@/motion'
 import './planner-lane-catalogs'
 
@@ -78,7 +79,12 @@ export default function PlannerPage() {
   // The night guard's rule 1 is "a running session is not interrupted", and the session runs on the
   // one global timer, not on this page. Reading it here is what makes that rule reachable: the
   // sheet used to be handed `false`, so the guard could pop up mid-session.
-  const { state: timerState } = useGlobalTimer()
+  //
+  // Read, not required: with no provider mounted there is no session running, which is a true
+  // answer this page can render. Throwing instead made the whole route blank whenever the planner
+  // was mounted outside `Providers` - a render harness, a story, a route added later.
+  const timer = useOptionalGlobalTimer()
+  const timerState = timer?.state ?? idleTimerState()
   // The day the planner surfaces act on, and the minutes since midnight for the night guard. Both are
   // read on the client so they follow the learner's own clock rather than the server's zone.
   const todayKey = useMemo(() => {

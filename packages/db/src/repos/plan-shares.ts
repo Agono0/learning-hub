@@ -605,6 +605,80 @@ export function ownerHandle(opts: { db?: LearningHubDB } = {}): string {
   return owner
 }
 
+/**
+ * PLN-236 rule 2: what a deleted account must lose from the sharing model.
+ *
+ * The deletion registry (`packages/db/src/deletion-inventory.ts`, on the deletion-run branch) can see
+ * `plan_shares`, because it has `owner_id`, and it deletes those rows. It cannot see
+ * `plan_share_invites`: that table names a share and a handle, never a person, so `registryGaps` has
+ * nothing to match and no line can count it. Two consequences, and this function is both:
+ *
+ * 1. The shares the account owns are withdrawn with the reason `owner_deleted` before the run
+ *    removes the rows, so a link is already answering not-found and the tombstone (the kept token
+ *    hash) stays until the row goes.
+ * 2. The invites the account accepted on someone else's share are voided, which the registry cannot
+ *    do. Without this, the account is deleted and the handle it accepted with still opens a friend's
+ *    plan, because the only thing that resolved it was a row on the friend's share.
+ *
+ * Idempotent: a second call finds nothing active and reports zero, so a retried run is harmless.
+ *
+ * NO CALL SITE YET. The caller is the account-deletion run, which is not on main; this ships as a
+ * tested function waiting for it rather than as a hook wired to nothing.
+ */
+export function revokePlanAccessForDeletedAccount(
+  input: { actorId: string; handle?: string | null; now?: number },
+  opts: { db?: LearningHubDB } = {},
+): { sharesWithdrawn: number; invitesVoided: number } {
+  const db = opts.db ?? getDb()
+  const now = input.now ?? Date.now()
+  const live = ['pending', 'accepted'] as const
+  let invitesVoided = 0
+
+  const owned = db
+    .select({ id: planShares.id })
+    .from(planShares)
+    .where(and(eq(planShares.ownerId, input.actorId), isNull(planShares.revokedAt)))
+    .all()
+    .map((r) => r.id)
+
+  if (owned.length > 0) {
+    const onOwned = db
+      .update(planShareInvites)
+      .set({ state: 'revoked' })
+      .where(and(inArray(planShareInvites.shareId, owned), inArray(planShareInvites.state, live)))
+      .run()
+    invitesVoided += Number(onOwned.changes ?? 0)
+    db.update(planShares)
+      .set({ revokedAt: now, revokedReason: 'owner_deleted' })
+      .where(and(eq(planShares.ownerId, input.actorId), isNull(planShares.revokedAt)))
+      .run()
+  }
+
+  // Invites this account accepted on someone else's share. `accepted_by` holds the handle the core
+  // wrote when it accepted, so the comparison goes through `normalizeHandle` and never through the
+  // raw string.
+  const handle = input.handle ? normalizeHandle(input.handle) : null
+  if (handle) {
+    const accepted = db
+      .select({ id: planShareInvites.id, acceptedBy: planShareInvites.acceptedBy })
+      .from(planShareInvites)
+      .where(inArray(planShareInvites.state, live))
+      .all()
+      .filter((row) => row.acceptedBy !== null && normalizeHandle(row.acceptedBy) === handle)
+      .map((row) => row.id)
+    if (accepted.length > 0) {
+      const voided = db
+        .update(planShareInvites)
+        .set({ state: 'revoked' })
+        .where(inArray(planShareInvites.id, accepted))
+        .run()
+      invitesVoided += Number(voided.changes ?? 0)
+    }
+  }
+
+  return { sharesWithdrawn: owned.length, invitesVoided }
+}
+
 /** The mode a share is live in, for the owner's own screen. */
 export function shareMode(share: PlanShare): PlanShareMode {
   return share.scope.mode

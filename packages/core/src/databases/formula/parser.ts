@@ -73,6 +73,7 @@ class Parser {
 
   parse(): FormulaNode {
     const node = this.parseOr()
+    if (this.atOperator('=>')) fail('A lambda is only valid as a function argument', this.peek().at)
     if (this.peek().kind !== 'eof') fail('Unexpected input after the expression', this.peek().at)
     return node
   }
@@ -195,47 +196,106 @@ class Parser {
   }
 
   private parseArgument(): FormulaNode {
+    const lambda = this.parseLambda()
+    return lambda ?? this.parseOr()
+  }
+
+  /** True when the tokens ahead are a parenthesised parameter list: `(a, b) =>`. */
+  private atParameterList(): boolean {
+    if (!this.atPunct('(')) return false
+    let offset = 1
+    for (;;) {
+      const token = this.peek(offset)
+      if (token.kind !== 'identifier') return false
+      offset += 1
+      const next = this.peek(offset)
+      if (next.kind === 'punct' && next.text === ',') {
+        offset += 1
+        continue
+      }
+      if (next.kind === 'punct' && next.text === ')') {
+        const after = this.peek(offset + 1)
+        return after.kind === 'operator' && after.text === '=>'
+      }
+      return false
+    }
+  }
+
+  /**
+   * Parses `x => expr` and `(a, b) => expr` (FN-066 to FN-079). A malformed
+   * lambda fails here with a message that names it, rather than as a stray
+   * token further along the expression.
+   */
+  private parseLambda(): FormulaNode | null {
     const token = this.peek()
+    const next = this.peek(1)
+    if (
+      token.kind === 'punct' &&
+      token.text === '(' &&
+      next.kind === 'punct' &&
+      next.text === ')' &&
+      this.peek(2).kind === 'operator' &&
+      this.peek(2).text === '=>'
+    ) {
+      fail('A lambda needs at least one parameter, for example x => x + 1', token.at)
+    }
+    if (token.kind === 'operator' && token.text === '=>') {
+      fail('A lambda needs a parameter before =>, for example x => x + 1', token.at)
+    }
     if (
       token.kind === 'identifier' &&
       this.peek(1).kind === 'operator' &&
       this.peek(1).text === '=>'
     ) {
-      const param = token.text
       this.next()
       this.next()
-      return { kind: 'lambda', params: [param], body: this.parseOr(), at: token.at }
+      return this.finishLambda([token.text], token.at)
     }
-    const paren = this.parenthesizedNameList()
-    if (paren) {
-      // Consume `(`, the names with their commas, `)` and `=>`: two tokens per name plus two.
-      for (let i = 0; i < paren.names.length * 2 + 2; i++) this.next()
-      return { kind: 'lambda', params: paren.names, body: this.parseOr(), at: paren.at }
+    if (this.atParameterList()) {
+      const open = this.next()
+      const params: string[] = []
+      for (;;) {
+        const param = this.peek()
+        if (param.kind !== 'identifier') {
+          fail('A lambda parameter is a name, for example (acc, x) => acc + x', param.at)
+        }
+        params.push(param.text)
+        this.next()
+        if (this.atPunct(',')) {
+          this.next()
+          continue
+        }
+        this.expectPunct(')')
+        break
+      }
+      if (!(this.peek().kind === 'operator' && this.peek().text === '=>')) {
+        fail('A lambda parameter list is followed by => and a body', this.peek().at)
+      }
+      this.next()
+      return this.finishLambda(params, open.at)
     }
-    return this.parseOr()
+    return null
   }
 
-  /**
-   * `(a, b) =>` is a lambda with two names, which is what a fold needs: an accumulator and the
-   * item. Read without consuming, so a parenthesised expression that is not followed by `=>` stays
-   * the ordinary parenthesised argument `parsePrimary` already handles.
-   */
-  private parenthesizedNameList(): { names: string[]; at: FormulaNode['at'] } | null {
-    if (!this.atPunct('(')) return null
-    const names: string[] = []
-    for (let offset = 1; ; offset += 2) {
-      const name = this.peek(offset)
-      if (name.kind !== 'identifier') return null
-      names.push(name.text)
-      const after = this.peek(offset + 1)
-      if (after.kind === 'punct' && after.text === ',') continue
-      if (after.kind === 'punct' && after.text === ')') {
-        const arrow = this.peek(offset + 2)
-        if (arrow.kind === 'operator' && arrow.text === '=>') return { names, at: name.at }
-        return null
-      }
-      return null
+  private finishLambda(params: string[], at: Position): FormulaNode {
+    const shown = `${params.join(', ')} => …`
+    if (params.length === 0)
+      fail('A lambda needs at least one parameter, for example x => x + 1', at)
+    if (params.length > 3) fail(`Lambda ${shown} has more than three parameters`, at)
+    const seen = new Set<string>()
+    for (const param of params) {
+      const key = param.toLowerCase()
+      if (seen.has(key)) fail(`Lambda ${shown} uses the parameter ${param} twice`, at)
+      seen.add(key)
     }
+    const body = this.peek()
+    if (
+      body.kind === 'eof' ||
+      (body.kind === 'punct' && (body.text === ')' || body.text === ',' || body.text === ']'))
+    ) {
+      fail(`Lambda ${shown} has no body`, body.at)
+    }
+    return { kind: 'lambda', params, body: this.parseOr(), at }
   }
 
   private parsePrimary(): FormulaNode {

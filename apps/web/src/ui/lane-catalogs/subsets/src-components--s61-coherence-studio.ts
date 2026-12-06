@@ -29,7 +29,7 @@ registerLaneCatalogs({
     "s61.coherence.sound.mute": "Mute chimes",
     "s61.coherence.stat.cycles": "Breath cycles",
     "s61.coherence.stat.cycles.hint": "at pace",
-    "s61.coherence.stat.cycles.rate": "{n} per min",
+    "s61.coherence.stat.cycles.rate": "{n, number, 1} per min",
     "s61.coherence.stat.elapsed": "Session elapsed",
     "s61.coherence.stat.elapsed.finished": "session finished",
     "s61.coherence.stat.elapsed.paused": "paused",
