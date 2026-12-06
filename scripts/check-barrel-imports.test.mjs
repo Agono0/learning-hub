@@ -94,7 +94,7 @@ test('a star source it cannot follow is counted, and its names are not called mi
   }
 })
 
-test('a subpath import is counted and not judged by the barrel', () => {
+test('a subpath the exports map does not reach is counted and not judged', () => {
   const w = workspace({
     'packages/core/src/reading/arabic-fonts.ts': 'export const ARABIC_FONTS = 1\n',
     'apps/web/src/a.ts': "import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'\n",
@@ -103,7 +103,52 @@ test('a subpath import is counted and not judged by the barrel', () => {
     const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
     assert.deepEqual(result.missing, [])
     assert.equal(result.subpaths, 1)
+    assert.equal(result.subpathsChecked, 0)
     assert.equal(result.names, 0)
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('a subpath the exports map reaches is checked, and a missing name is loud', () => {
+  const w = workspace({
+    'packages/core/package.json': JSON.stringify({
+      name: '@learning-hub/core',
+      exports: { './*': { types: './src/*.ts', default: './src/*.ts' } },
+    }),
+    'packages/core/src/reading/arabic-fonts.ts': 'export const ARABIC_FONTS = 1\n',
+    'apps/web/src/a.ts': "import { ARABIC_FONT } from '@learning-hub/core/reading/arabic-fonts'\n",
+  })
+  try {
+    const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+    assert.equal(result.subpaths, 1)
+    assert.equal(result.subpathsChecked, 1)
+    assert.deepEqual(
+      result.missing.map((m) => m.name),
+      ['ARABIC_FONT'],
+    )
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('a directory module reached through its index file is checked by name', () => {
+  const w = workspace({
+    'packages/core/package.json': JSON.stringify({
+      name: '@learning-hub/core',
+      exports: {
+        './*': { types: './src/*.ts', default: './src/*.ts' },
+        './reading': { types: './src/reading/index.ts', default: './src/reading/index.ts' },
+      },
+    }),
+    'packages/core/src/reading/index.ts': 'export const READING = 1\n',
+    'apps/web/src/a.ts': "import { READING } from '@learning-hub/core/reading'\n",
+  })
+  try {
+    const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+    assert.deepEqual(result.missing, [])
+    assert.equal(result.subpathsChecked, 1)
+    assert.equal(result.names, 1)
   } finally {
     w.cleanup()
   }
