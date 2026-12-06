@@ -255,6 +255,8 @@ import { en as en_p2_page_building } from './p2-page-building'
 import { en as en_p4_page_trash } from './p4-page-trash'
 import { en as en_pln_page } from './pln-page'
 import { en as en_pln_task_templates } from './pln-task-templates'
+import { en as en_pln_export } from './pln-export'
+import { en as en_pln_import } from './pln-import'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
@@ -573,6 +575,8 @@ import { ar as ar_p2_page_building } from './p2-page-building.ar'
 import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
 import { ar as ar_pln_page } from './pln-page.ar'
 import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
+import { ar as ar_pln_export } from './pln-export.ar'
+import { ar as ar_pln_import } from './pln-import.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
@@ -902,6 +906,8 @@ export const LANE_FILES: Record<
   'p4-page-trash': { en: en_p4_page_trash, ar: ar_p4_page_trash },
   'pln-page': { en: en_pln_page, ar: ar_pln_page },
   'pln-task-templates': { en: en_pln_task_templates, ar: ar_pln_task_templates },
+  'pln-export': { en: en_pln_export, ar: ar_pln_export },
+  'pln-import': { en: en_pln_import, ar: ar_pln_import },
   'pln-workload': { en: en_pln_workload, ar: ar_pln_workload },
   'pro-guest-reader': { en: en_pro_guest_reader, ar: ar_pro_guest_reader },
   'quotes-library': { en: en_quotes_library, ar: ar_quotes_library },

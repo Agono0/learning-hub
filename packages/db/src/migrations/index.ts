@@ -133,6 +133,7 @@ import { pageAliasesMigration } from './711-page-aliases'
 import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
+import { planImportSourceUidMigration } from './724-plan-import-source-uid'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { accountDeletionMigration } from './723-account-deletion'
 import { courseOwnerMigration } from './726-course-owner'
@@ -1041,6 +1042,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // Account deletion: requests, runs, pauses and the audit row (spec 22.17). Number 723,
   // provisional: the lanes in flight took 717 to 722.
   accountDeletionMigration,
+  // The UID an imported plan block came from, allocated to #3742. Number 724, from the ledger.
+  planImportSourceUidMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 730, provisional:
   // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
   inviteAcceptedIdentityMigration,

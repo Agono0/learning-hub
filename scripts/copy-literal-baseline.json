@@ -1080,5 +1080,10 @@
   "packages/core/src/i18n/catalogs/lanes/l11b-deck-history.ts:l11b.history.rename|packages/db/tests/deck-change-log.test.ts": "rendered:l11b.history.rename",
   "packages/core/src/i18n/catalogs/lanes/l11b-deck-history.ts:l11b.history.moveOut|packages/db/tests/deck-change-log.test.ts": "rendered:l11b.history.moveOut",
   "packages/core/src/i18n/catalogs/lanes/l11b-deck-history.ts:l11b.history.import|packages/db/tests/deck-change-log.test.ts": "rendered:l11b.history.import",
-  "packages/core/src/i18n/catalogs/lanes/are-analytics.ts:exam.profiles.fromAttempt.namePrefix|packages/db/tests/exam-profile-lifecycle.test.ts": "rendered:exam.profiles.fromAttempt.namePrefix"
+  "packages/core/src/i18n/catalogs/lanes/are-analytics.ts:exam.profiles.fromAttempt.namePrefix|packages/db/tests/exam-profile-lifecycle.test.ts": "rendered:exam.profiles.fromAttempt.namePrefix",
+  "packages/core/src/i18n/catalogs/lanes/l2-pages-collab.ts:threads.filter.mine|apps/web/tests/planner-import-route.test.ts": "fixture: a planned-block label the test invents and reads back, not card copy",
+  "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts:l6.data.category.statistics|packages/core/tests/planner-ics.test.ts": "fixture: a block title the test invents and reads back, not card copy",
+  "packages/core/src/i18n/catalogs/lanes/sync-queue.ts:syncQueue.kind.create|packages/core/tests/planner-ics.test.ts": "fixture: an ICS SUMMARY the test invents and reads back, not card copy",
+  "packages/core/src/i18n/catalogs/lanes/l6b-reading-panels.ts:l6b.tools.columns.one|packages/core/tests/planner-ics.test.ts": "fixture: an ICS SUMMARY the test invents and reads back, not card copy",
+  "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts:l6.data.category.statistics|packages/core/tests/planner-recurrence-exceptions.test.ts": "fixture: a series title the test invents and reads back, not card copy"
 }
