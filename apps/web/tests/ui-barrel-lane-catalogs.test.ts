@@ -18,7 +18,20 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const UI = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'ui')
-const ALLOWED: Record<string, string[]> = { Toggle: ['a15-settings-a11y'] }
+/**
+ * Barrel modules that do carry a lane catalog, each with the reason it must.
+ *
+ * The barrel is imported by routes that paint nothing from a lane, so a catalog behind it is paid
+ * for everywhere. `Toggle` carries `a15-settings-a11y` because the control renders its own labels.
+ * `MetacognitiveCalibrationCard` carries `a11-metacognition` for the same reason: it calls
+ * `mtc.calib.*` and the review route does not `ensureLanes` that lane, so without the import the
+ * card prints raw keys. Moving it to the route's lane manifest is the better shape, and not a
+ * change to make without the route-level test that would catch a key going missing.
+ */
+const ALLOWED: Record<string, string[]> = {
+  Toggle: ['a15-settings-a11y'],
+  MetacognitiveCalibrationCard: ['a11-metacognition'],
+}
 
 function barrelModules(): string[] {
   const source = readFileSync(join(UI, 'index.ts'), 'utf8')
