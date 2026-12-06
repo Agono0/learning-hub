@@ -82,7 +82,7 @@ export function DatabaseMappingList({
       await clearRememberedMappings(databaseId, scope, signature)
       onCleared()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     }
   }
   if (items.length === 0 && !error) return null

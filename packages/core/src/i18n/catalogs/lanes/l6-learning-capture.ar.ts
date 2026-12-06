@@ -137,7 +137,7 @@ export const ar: Record<string, string> = {
   'l6.deckOptions.errCap': 'أدخل عددًا صحيحًا من {min} إلى {max}، أو اتركه فارغًا.',
   'l6.deckOptions.errInterval':
     'أدخل {days, plural, zero {صفر يوم} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} على الأقل، أو اتركه فارغًا.',
-  'l6.deckOptions.errHold': 'أدخل عدداً صحيحاً من 0 إلى {max}.',
+  'l6.deckOptions.errHold': 'أدخل عدداً صحيحاً من {min} إلى {max}.',
   'l6.deckOptions.errEasy': 'أبقِ يوماً واحداً على الأقل في الأسبوع عادياً.',
   'l6.deckOptions.saveFailed': 'تعذّر حفظ الخيارات. حاول مرة أخرى.',
   'l6.explain.ratingAgain': 'قيّمت البطاقة بـ«أعد» في {reviewedAt}.',
@@ -260,6 +260,7 @@ export const ar: Record<string, string> = {
   'l6.ink.colourEarlier': 'تقديم هذا اللون',
   'l6.ink.colourLater': 'تأخير هذا اللون',
   'l6.ink.colorMoved': 'تم نقل اللون',
+  'l6.ink.selectionDeleted': 'تم حذف التحديد',
   'l6.ink.pattern': 'نمط الخط',
   'l6.ink.pattern.solid': 'متصل',
   'l6.ink.pattern.dashed': 'متقطع',
@@ -463,13 +464,16 @@ export const ar: Record<string, string> = {
   'l6.studyTimer.stillOpen.title': 'هناك جلسة ما زالت مفتوحة',
   'l6.studyTimer.stillOpen.body':
     'فُتحت في {when} وما زالت مفتوحة منذ {duration}. لا مؤقت يعمل، لذا لا يُحتسب أي من هذا الوقت.',
-  'l6.studyTimer.stillOpen.endNote':
-    'إنهاؤها يسجّل الجلسة بدون دقائق عمل، لأن المؤقت ضاع.',
+  'l6.studyTimer.stillOpen.endNote': 'إنهاؤها يسجّل الجلسة بدون دقائق عمل، لأن المؤقت ضاع.',
   'l6.studyTimer.stillOpen.end': 'أنهِها الآن',
   'l6.studyTimer.stillOpen.fresh': 'ابدأ من جديد من هنا',
-  'l6.studyTimer.openFor.minutes': '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
-  'l6.studyTimer.openFor.hours': '{n, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
-  'l6.studyTimer.openFor.days': '{n, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
+  'l6.studyTimer.stillOpen.row': 'ما زالت مفتوحة',
+  'l6.studyTimer.openFor.minutes':
+    '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'l6.studyTimer.openFor.hours':
+    '{n, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
+  'l6.studyTimer.openFor.days':
+    '{n, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   // أتمتة صندوق الوارد: الوسوم التلقائية والحدود والمراجعة الأسبوعية (المواصفة 17.25)
   'l6.automation.title': 'أتمتة صندوق الوارد',
   'l6.automation.subtitle': 'الوسوم التلقائية وحدود اللقطات ومراجعتك الأسبوعية.',

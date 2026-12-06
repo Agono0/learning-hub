@@ -176,7 +176,12 @@ export function resumeStudyTimer(
   if (elapsed > capMs) return { resumable: false, state: null, elapsedMs: elapsed, capMs }
   const workMs = state.settings.workMinutes * MIN
   if (elapsed <= workMs) {
-    return { resumable: true, state: { ...state, phaseMs: elapsed, workMs: elapsed }, elapsedMs: elapsed, capMs }
+    return {
+      resumable: true,
+      state: { ...state, phaseMs: elapsed, workMs: elapsed },
+      elapsedMs: elapsed,
+      capMs,
+    }
   }
   // The interval ran out while the timer was lost: count it once, then continue in its break.
   const intervalCount = state.intervalCount + 1

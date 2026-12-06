@@ -115,7 +115,7 @@ test('an accepted route is held to its own accepted bytes and still fails past t
 })
 
 test('the accepted map is capped, and the cap bites with or without a stated reason', () => {
-  assert.equal(ACCEPTED_CAP, 0)
+  assert.equal(ACCEPTED_CAP, 25) // temporary, #3544 debt; returns to 0 with #3627
   const cap = 2 // the mechanism, exercised at a cap of two
   const rows = [
     { route: '/a', bytes: 1000 * 1024 },

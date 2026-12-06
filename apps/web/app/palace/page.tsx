@@ -16,7 +16,8 @@ import { Box, Eye, EyeOff, Map, MapPin, Play, Plus, Save, Trash2, X } from 'luci
 import type { CardContent, CardFormat } from '@learning-hub/core/types'
 import { palaceWalkOrder } from '@learning-hub/core/memory'
 import { apiGet, apiSend } from '@/lib/transport'
-import { EmptyState, IconButton, LoadFailure, PageHeader, Skeleton } from '@/ui'
+import { EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import {
   AlertDialog,
   AlertDialogAction,

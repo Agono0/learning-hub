@@ -18,6 +18,7 @@ import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Copy, RefreshCw } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import { uncheckedReasonKey } from '@/lib/failure-reason-keys'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
@@ -128,7 +129,7 @@ export default function DuplicatesPage() {
                 return (
                   <li
                     key={`${finding.key}:${finding.groupValue}`}
-                    className="rounded-2xl border border-neutral-200 p-4 dark:border-(--hub-border)"
+                    className="rounded-2xl border border-(--hub-border) p-4"
                     data-testid={`duplicate-${finding.key}`}
                   >
                     <div className="flex flex-wrap items-center gap-2">
@@ -138,7 +139,7 @@ export default function DuplicatesPage() {
                           : t('diagnostics.duplicates.severity.ticket')}
                       </Badge>
                       <span className="text-sm font-semibold text-strong">
-                        {copy ? t(copy.title) : finding.key}
+                        {copy ? t(copy.title) : finding.key.replace(/[-_]+/g, ' ')}
                       </span>
                       <Badge tone={finding.constraintPresent ? 'success' : 'warning'}>
                         {finding.constraintPresent
@@ -176,7 +177,8 @@ export default function DuplicatesPage() {
             <ul className="flex flex-col gap-1 text-xs text-secondary">
               {report.data.unchecked.map((entry) => (
                 <li key={entry.key}>
-                  <span className="font-mono text-tertiary">{entry.key}</span> — {entry.reason}
+                  <span className="font-mono text-tertiary">{entry.key}</span> —{' '}
+                  {t(uncheckedReasonKey(entry.key))}
                 </li>
               ))}
               {report.data.uncheckedIndexes.map((index) => (

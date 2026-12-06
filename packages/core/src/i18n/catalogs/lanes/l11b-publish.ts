@@ -71,6 +71,13 @@ export const en: Record<string, string> = {
   'publish.reader.reportCancel': 'Cancel',
   'publish.reader.reportThanks': 'Thank you. The owners of this page will see your report.',
   'publish.reader.reportLimited': 'You have sent several reports already. Try again in an hour.',
+  'publish.reader.reportFailed':
+    'Your report did not go through. Check your connection and send it again.',
+  'publish.reader.leakAction': 'This page cannot be shown here',
+  'publish.reader.leakReason':
+    'The page sent something that must not reach a visitor, so it was held back.',
+  'publish.reader.leakNextStep':
+    'Try again later. If it keeps happening, tell the owner of this page.',
   'publish.reader.reason.spam': 'Spam',
   'publish.reader.reason.abuse': 'Abuse or harassment',
   'publish.reader.reason.private': 'It shows something private',

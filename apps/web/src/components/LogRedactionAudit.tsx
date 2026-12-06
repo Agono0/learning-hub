@@ -99,7 +99,7 @@ export function LogRedactionAudit({ locale }: { locale?: string }) {
               {t('logs.debug.fields')}: {body.debug.map((d) => d.field).join(', ')}
             </p>
             <p className="mt-1 text-sm text-tertiary">
-              {t('logs.debug.ttl').replace('{minutes}', String(body.debugTtlMinutes))}
+              {t('logs.debug.ttl', { minutes: body.debugTtlMinutes })}
             </p>
           </section>
 

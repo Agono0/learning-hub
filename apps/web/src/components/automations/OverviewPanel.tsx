@@ -51,6 +51,7 @@ export function OverviewPanel({
   const [usageError, setUsageError] = useState(false)
 
   const load = useCallback(() => {
+    setError(false)
     l7.automationIndex(workspaceId).then(setRules, () => setError(true))
     l7.notices(workspaceId).then(setNotices, () => setNotices([]))
     l7.messages(workspaceId).then(setMessages, () => setMessages([]))
@@ -143,8 +144,7 @@ export function OverviewPanel({
             <span data-testid="l7-notice">
               {t(n.kind === 'paused' ? 'l7.ov.notice.paused' : 'l7.ov.notice.failing', {
                 name: name(n.ruleId),
-                // The count is a number: the Arabic sentence is an ICU plural on it, and the
-                // plural formatter refuses a string (plural.ts, FMT-004 rule 3).
+                // A number, not `String(n.failures)`: the Arabic notice is an ICU plural.
                 n: n.failures,
                 reason: lookup(t, `l7.ov.class.${n.errorClass}`, t('l7.ov.class.unknown')),
                 action: n.actionType,
@@ -234,7 +234,7 @@ export function OverviewPanel({
             )}
             {r.consecutiveFailures > 0 && (
               <div className="text-sm text-tertiary">
-                {t('l7.ov.streak', { n: String(r.consecutiveFailures) })}
+                {t('l7.ov.streak', { n: r.consecutiveFailures })}
               </div>
             )}
             {r.pausedReason !== null && (
@@ -244,7 +244,7 @@ export function OverviewPanel({
                 </Callout>
                 {r.missedTriggers > 0 && (
                   <p className="text-sm text-tertiary">
-                    {t('l7.ov.missed', { n: String(r.missedTriggers) })}
+                    {t('l7.ov.missed', { n: r.missedTriggers })}
                   </p>
                 )}
               </div>

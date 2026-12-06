@@ -131,7 +131,7 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
     },
     onError: (error: unknown) => {
       setSaved(false)
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     },
   })
 
@@ -156,8 +156,20 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
 
   if (workspace.isError || settings.isError || members.isError) {
     return (
-      <div dir={dir}>
-        <Callout tone="warning">{t('security.adminOnly')}</Callout>
+      <div dir={dir} className="space-y-2">
+        {/* Not the owner-only line: a failed read is not a refusal, and telling an owner they are
+            not the owner is the one wrong answer here. */}
+        <Callout tone="warning">{t('security.policy.unreadable')}</Callout>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            void workspace.refetch()
+            void settings.refetch()
+            void members.refetch()
+          }}
+        >
+          {t('security.policy.retry')}
+        </Button>
       </div>
     )
   }

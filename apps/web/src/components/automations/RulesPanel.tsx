@@ -67,6 +67,7 @@ export function RulesPanel({
   const [enableRefusal, setEnableRefusal] = useState<string | null>(null)
 
   const load = useCallback(() => {
+    setError(false)
     l7.rules(workspaceId).then(setRules, () => setError(true))
     // The counts are an extra: a failed usage read leaves the list as it was, with no counts.
     fetchAutomationUsage(workspaceId).then(setUsage, () => setUsage(null))

@@ -471,7 +471,7 @@ export default function Arena3DPage() {
         : `limit=${challengeCount}`
       const payload = await apiGet<SessionPayload>(`/api/arena?${query}`)
       if (!payload.cards.length) {
-        setLoadError('No due cards found for that selection — try another deck or a longer run.')
+        setLoadError(tr('arena.setup.noDueCards'))
         setPhase('setup')
         return
       }
@@ -507,7 +507,7 @@ export default function Arena3DPage() {
         setGhostSeries(null)
       }
     } catch {
-      setLoadError('The arena could not be reached. Check the connection and try again.')
+      setLoadError(tr('arena.setup.unreachable'))
       setPhase('setup')
     }
   }
@@ -530,7 +530,7 @@ export default function Arena3DPage() {
       if (last.dodged) {
         setFloater({
           id: Date.now(),
-          text: 'Dodged — the strike lands half',
+          text: tr('arena.hud.dodged'),
           tone: 'counter',
         })
       } else if (last.counterTaken > 0) {
@@ -540,7 +540,7 @@ export default function Arena3DPage() {
           tone: 'counter',
         })
       } else if (last.counterShielded > 0) {
-        setFloater({ id: Date.now(), text: 'Shield held', tone: 'shield' })
+        setFloater({ id: Date.now(), text: tr('arena.hud.shieldHeld'), tone: 'shield' })
       } else if (lastGrade >= 3) {
         setFloater({
           id: Date.now(),
@@ -649,9 +649,7 @@ export default function Arena3DPage() {
       )
       if (payload.drillEmpty || !payload.cards.length || !payload.runId) {
         setLoadError(
-          source === 'nemesis'
-            ? 'No nemesis cards yet — finish a few runs first.'
-            : 'No weak cards left from that run — nothing to drill.',
+          tr(source === 'nemesis' ? 'arena.setup.nemesisEmpty' : 'arena.setup.drillEmpty'),
         )
         setPhase('setup')
         return
@@ -680,7 +678,7 @@ export default function Arena3DPage() {
       setShownAt(performance.now())
       arenaHandle.current?.reset()
     } catch {
-      setLoadError('The drill could not be started. Check the connection and try again.')
+      setLoadError(tr('arena.setup.drillUnreachable'))
       setPhase('setup')
     }
   }
@@ -1182,7 +1180,7 @@ export default function Arena3DPage() {
                   className="mt-1 text-sm font-semibold text-secondary"
                   data-testid="arena-combo"
                 >
-                  ×{arena.combo}
+                  <bdi dir="ltr">×{arena.combo}</bdi>
                 </div>
               </Panel>
               <Panel className="p-3">
@@ -1193,7 +1191,7 @@ export default function Arena3DPage() {
                   className="mt-1 text-sm font-semibold text-secondary"
                   data-testid="arena-score"
                 >
-                  {arena.score}
+                  <bdi dir="ltr">{arena.score}</bdi>
                 </div>
                 {ghostSeries && ghostSeries.length > 0 ? (
                   <p className="mt-1 text-xs text-faint" data-testid="arena-ghost">

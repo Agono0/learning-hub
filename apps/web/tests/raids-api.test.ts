@@ -140,3 +140,20 @@ describe('GET /api/raids/:id/result', () => {
     )
   })
 })
+
+describe('raid workspace scope', () => {
+  it('answers 404 for a raid id that does not exist, on read and on result', async () => {
+    const r1 = await read.GET(new Request('http://x/api/raids/x'), ctx('raid_nope'))
+    expect(r1.status).toBe(404)
+    const r2 = await resultRoute.GET(new Request('http://x/api/raids/x/result'), ctx('raid_nope'))
+    expect(r2.status).toBe(404)
+  })
+
+  it('opens a raid in the caller workspace and the owner still reads it', async () => {
+    const id = await openRaid()
+    const { getPartyRaidWorkspace } = await import('@learning-hub/db')
+    expect(getPartyRaidWorkspace(id)).toBe('local')
+    const res = await read.GET(new Request('http://x/api/raids/x'), ctx(id))
+    expect(res.status).toBe(200)
+  })
+})

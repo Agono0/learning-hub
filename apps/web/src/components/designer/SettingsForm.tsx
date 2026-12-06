@@ -80,7 +80,7 @@ export function SettingsForm({
           role="alert"
           className="mb-2 rounded-xl bg-danger-soft px-3 py-2 text-xs text-danger-text"
         >
-          {t(blocked.key, { count: String(blocked.count) })}
+          {t(blocked.key, { count: blocked.count })}
         </p>
       )}
       {groups.map((group, index) => {
@@ -143,7 +143,7 @@ export function SettingsForm({
           </button>
           {blocked && (
             <span id="settings-blocked-reason" className="sr-only">
-              {t(blocked.key, { count: String(blocked.count) })}
+              {t(blocked.key, { count: blocked.count })}
             </span>
           )}
         </div>
@@ -228,10 +228,13 @@ function SettingRow({
   )
 }
 
-function paramsFor(found: SettingError): Record<string, string> {
-  const out: Record<string, string> = {}
-  for (const [key, value] of Object.entries(found.params ?? {})) out[key] = String(value)
-  return out
+/**
+ * The message params as they are. A number stays a number: the translator prints it with the
+ * stored numerals preference, and a plural block can select on it. `String(value)` here printed
+ * Latin digits beside Arabic ones and would have thrown on any plural placeholder.
+ */
+function paramsFor(found: SettingError): Record<string, string | number> {
+  return { ...found.params }
 }
 
 function Control({

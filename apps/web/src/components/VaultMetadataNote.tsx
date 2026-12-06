@@ -112,10 +112,13 @@ export function VaultMetadataNote({ locale }: { locale?: string }) {
                 .replace('{last}', String(body.maxItemBytes))}
             </p>
             <p className="mt-1 text-sm text-white/60">
-              {t('metadata.timing.line')
-                .replace('{batch}', String(body.timing.batchIntervalMs / 1000))
-                .replace('{idle}', String(body.timing.idleFlushMs / 1000))
-                .replace('{jitter}', String(body.timing.maxJitterMs / 1000))}
+              {t('metadata.timing.line', {
+                // Numbers, not strings: the sentence picks its plural form from the value, and a
+                // pre-formatted string cannot select a plural category (the translator rejects it).
+                batch: body.timing.batchIntervalMs / 1000,
+                idle: body.timing.idleFlushMs / 1000,
+                jitter: body.timing.maxJitterMs / 1000,
+              })}
             </p>
           </section>
 

@@ -222,7 +222,11 @@ export function createSource(
       url: input.url ?? null,
       priority: input.priority ?? 50,
       position: input.position ?? 0,
-      status: input.status ?? 'queued',
+      // A source that arrives at the end is finished, whoever put it there: the position save in
+      // `updateSource` records the same state when a reader reaches 100, so an import and a
+      // finished read agree in the data instead of the import reading as progress nobody made
+      // (#3175). `lastReadAt` stays null, because nobody has opened it.
+      status: input.status ?? ((input.position ?? 0) >= 100 ? 'done' : 'queued'),
       addedAt: input.addedAt ?? new Date().toISOString(),
       lastReadAt: input.lastReadAt ?? null,
       workspaceId: input.workspaceId ?? LOCAL_WORKSPACE_ID,
