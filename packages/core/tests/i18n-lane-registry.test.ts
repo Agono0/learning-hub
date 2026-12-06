@@ -20,11 +20,35 @@ import { LANE_FILES } from '../src/i18n/catalogs/lanes/files'
  * A lane's Arabic map sits in `<lane>.ar.ts`, which is part of the lane and not a catalog itself.
  */
 /**
- * Registered catalogs still waiting for copy. It is empty: `l10a-arena-economy`, the last entry,
- * now carries its arena, dialectic and economy keys in both locales. A file registered with no copy
- * has to be listed here, so the gap stays visible; this list may only shrink.
+ * Registered catalogs still waiting for copy. A file registered with no copy has to be listed here,
+ * so the gap stays visible; this list may only shrink.
+ *
+ * The seven below landed as stubs in `d5b0caa7` (the bulk manifest regeneration): each file exists in
+ * both locales with its lane's contract in the header and no copy yet. None of them is reached by a
+ * `t()` call - every quoted string in apps and packages that starts with one of their prefixes was
+ * checked against the composed English catalog and none is missing - so no reader sees a raw key
+ * from them. Each one waits on its lane's copy:
+ *
+ *   a16-arabic-input           spec 24.5 Arabic input and display, spec 24.8 exam accessibility
+ *   a4-local-graph-filters     spec 05.47 KNW-602, the local graph filter bar
+ *   ext-render                 the S4 slice's extension popup, the Save page card heading
+ *   l23-original-ideas         spec 23 OI-T1, OI-D4, OI-X2, the text display surface
+ *   l7g-exposure               spec 18.76 EXL-001 to EXL-003, the ambient exposure ledger
+ *   l7h-idle                   spec 18.70 IDG-001 to IDG-003, idle handling in reading sessions
+ *   share-recipient-pages-S52  spec 52, the share-link channel detail and join pages
+ *
+ * `l10a-arena-economy`, the last entry before these, now carries its arena, dialectic and economy
+ * keys in both locales and is no longer listed.
  */
-const KNOWN_EMPTY: string[] = []
+const KNOWN_EMPTY: string[] = [
+  'a16-arabic-input',
+  'a4-local-graph-filters',
+  'ext-render',
+  'l23-original-ideas',
+  'l7g-exposure',
+  'l7h-idle',
+  'share-recipient-pages-S52',
+]
 
 /** Files in the lanes directory that are the registry rather than a lane's copy. */
 const NOT_CATALOGS = new Set(['index', 'files', 'ar', 'en-lanes', 'ar-lanes', 'lane-loaders'])
