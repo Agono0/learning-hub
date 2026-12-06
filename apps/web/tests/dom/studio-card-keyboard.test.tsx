@@ -6,6 +6,7 @@
  * does not scroll the page under the card.
  */
 import { fireEvent, render, waitFor } from '@testing-library/react'
+import type { ReactElement } from 'react'
 import { describe, expect, it } from 'vitest'
 import { ArgumentationStudio } from '@/components/ArgumentationStudio'
 import { PeerInstructionStudio } from '@/components/PeerInstructionStudio'
@@ -26,7 +27,7 @@ function firstCardThatAnswers(container: HTMLElement): number {
   throw new Error('no card changed the page on click')
 }
 
-async function assertKeyboardAnswers(Studio: () => JSX.Element): Promise<void> {
+async function assertKeyboardAnswers(Studio: () => ReactElement): Promise<void> {
   const probe = render(<Studio />)
   const index = firstCardThatAnswers(probe.container)
   probe.unmount()
