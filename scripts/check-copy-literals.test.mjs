@@ -12,6 +12,7 @@ import {
   literalsIn,
   motionCopyFindings,
   newFindings,
+  siteKey,
   staleEntries,
 } from './check-copy-literals.mjs'
 
@@ -133,4 +134,45 @@ test('a literal that moved down its file is not slack', () => {
   writeFileSync(join(dir, 'a.test.ts'), "\n\nexpect(text).toBe('Save the deck')\n")
   const catalogs = new Map([['Save the deck', 'deck.save']])
   assert.deepEqual(staleEntries({ 'a.test.ts:1|Save the deck': 'deck.save' }, catalogs, dir), [])
+})
+
+test('a reworded catalog value keeps the entry when the test follows it', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'copy-slack-'))
+  writeFileSync(join(dir, 'a.test.ts'), "expect(text).toBe('Save the deck now')\n")
+  const entries = new Map([['Save the deck now', { file: 'cat/deck.ts', key: 'deck.save' }]])
+  assert.deepEqual(
+    staleEntries({ 'cat/deck.ts:deck.save|a.test.ts': 'deck.save' }, entries, dir),
+    [],
+  )
+})
+
+test('a catalog key that is gone, or a test that stopped asserting it, is slack', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'copy-slack-'))
+  writeFileSync(join(dir, 'a.test.ts'), "expect(text).toBe('Save the deck')\n")
+  const entries = new Map([['Save the deck', { file: 'cat/deck.ts', key: 'deck.save' }]])
+  const baseline = {
+    'cat/deck.ts:deck.save|a.test.ts': 'deck.save',
+    'cat/deck.ts:deck.gone|a.test.ts': 'deck.gone',
+    'cat/deck.ts:deck.save|b.test.ts': 'deck.save',
+  }
+  assert.deepEqual(staleEntries(baseline, entries, dir), [
+    'cat/deck.ts:deck.gone|a.test.ts',
+    'cat/deck.ts:deck.save|b.test.ts',
+  ])
+})
+
+test('a finding is keyed on the catalog pair, not on the rendered text', () => {
+  const entries = new Map([['Save the deck', { file: 'cat/deck.ts', key: 'deck.save' }]])
+  const src = "expect(text).toBe('Save the deck')\n"
+  const found = newFindings('a.test.ts', src, entries, {})
+  assert.equal(found.length, 1)
+  assert.equal(found[0].key, 'deck.save')
+  assert.equal(
+    siteKey(entries.get('Save the deck'), 'a.test.ts'),
+    'cat/deck.ts:deck.save|a.test.ts',
+  )
+  assert.deepEqual(
+    newFindings('a.test.ts', src, entries, { 'cat/deck.ts:deck.save|a.test.ts': 'x' }),
+    [],
+  )
 })

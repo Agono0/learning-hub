@@ -35,7 +35,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { reportSlack } from './lib/baseline-slack.mjs'
 
@@ -67,6 +67,37 @@ export function catalogStrings(root = REPO) {
     }
   }
   return values
+}
+
+/**
+ * Every catalog value with the file and key it came from. A baseline entry is keyed on this pair
+ * rather than on the rendered text: a rewording the test follows then keeps the same entry instead
+ * of turning a live one into permanent slack (issue #3751).
+ */
+export function catalogEntries(root = REPO) {
+  const values = new Map()
+  const dir = join(root, 'packages/core/src/i18n/catalogs')
+  const walk = (d) => {
+    for (const name of readdirSync(d)) {
+      const p = join(d, name)
+      if (statSync(p).isDirectory()) walk(p)
+      else if (!/\.ts$/.test(name) || TEST_FILE.test(name)) continue
+      else {
+        const rel = relative(root, p)
+        for (const m of readFileSync(p, 'utf8').matchAll(
+          /['"]([\w.-]+)['"]\s*:\s*(['"])((?:\\.|(?!\2)[^\\])*)\2/g,
+        ))
+          values.set(unescape(m[3]), { file: rel, key: m[1] })
+      }
+    }
+  }
+  walk(dir)
+  return values
+}
+
+/** The site key a baseline entry uses for one test file and one catalog key. */
+export function siteKey(hit, testFile) {
+  return `${hit.file}:${hit.key}|${testFile}`
 }
 
 function unescape(s) {
@@ -209,9 +240,14 @@ export function newFindings(file, src, catalogs, baseline, lines) {
   for (const { line, text } of literalsIn(src)) {
     if (lines && !lines.has(line)) continue
     if (!isCopyShaped(text)) continue
-    const key = catalogs.get(text)
-    if (key === undefined) continue
-    if (`${file}:${line}|${text}` in baseline) continue
+    const hit = catalogs.get(text)
+    if (hit === undefined) continue
+    // A catalog-entry map keys the site on the catalog pair; a plain text->key map keeps the old
+    // site key, so callers that only have the strings still work.
+    const keyed = typeof hit === 'object' && hit !== null
+    const key = keyed ? hit.key : hit
+    const site = keyed ? siteKey(hit, file) : `${file}:${line}|${text}`
+    if (site in baseline) continue
     found.push({ file, line, text, key })
   }
   return found
@@ -226,8 +262,39 @@ export function newFindings(file, src, catalogs, baseline, lines) {
  */
 export function staleEntries(baseline, catalogs, root = REPO) {
   const byFile = new Map()
+  const byCatalogKey = new Map()
+  for (const [text, v] of catalogs)
+    if (typeof v === 'object' && v !== null) byCatalogKey.set(`${v.file}:${v.key}`, text)
+  const texts = (file) => {
+    if (!byFile.has(file)) {
+      const abs = join(root, file)
+      byFile.set(
+        file,
+        existsSync(abs)
+          ? new Set(literalsIn(readFileSync(abs, 'utf8')).map((literal) => literal.text))
+          : null,
+      )
+    }
+    return byFile.get(file)
+  }
   const out = []
   for (const entry of Object.keys(baseline)) {
+    const lastBar = entry.lastIndexOf('|')
+    if (lastBar !== -1 && TEST_FILE.test(entry.slice(lastBar + 1))) {
+      // `<catalog file>:<catalog key>|<test file>`: stale when the catalog key is gone, the test
+      // file is gone, or the test file no longer types the value that key holds today.
+      const left = entry.slice(0, lastBar)
+      const testFile = entry.slice(lastBar + 1)
+      const colon = left.indexOf(':')
+      const text = colon === -1 ? undefined : byCatalogKey.get(left)
+      if (text === undefined) {
+        out.push(entry)
+        continue
+      }
+      const typed = texts(testFile)
+      if (!typed || !typed.has(text)) out.push(entry)
+      continue
+    }
     const sep = entry.indexOf(':')
     const bar = entry.indexOf('|')
     if (sep === -1 || bar === -1 || bar < sep) {
@@ -241,17 +308,8 @@ export function staleEntries(baseline, catalogs, root = REPO) {
       out.push(entry)
       continue
     }
-    if (!byFile.has(file)) {
-      const abs = join(root, file)
-      byFile.set(
-        file,
-        existsSync(abs)
-          ? new Set(literalsIn(readFileSync(abs, 'utf8')).map((literal) => literal.text))
-          : null,
-      )
-    }
-    const texts = byFile.get(file)
-    if (!texts || !texts.has(text)) out.push(entry)
+    const typed = texts(file)
+    if (!typed || !typed.has(text)) out.push(entry)
   }
   return out.sort()
 }
@@ -286,6 +344,7 @@ async function main(argv) {
   const base = baseFlag === -1 ? 'origin/main' : argv[baseFlag + 1]
   const quiet = argv.includes('--quiet')
   const catalogs = catalogStrings()
+  const entries = catalogEntries()
   const baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
   const changed = changedTestLines(base)
   const files = [...changed.keys()]
@@ -297,15 +356,40 @@ async function main(argv) {
   }
 
   const findings = files.flatMap((f) =>
-    newFindings(f, readFileSync(join(REPO, f), 'utf8'), catalogs, baseline, changed.get(f)),
+    newFindings(f, readFileSync(join(REPO, f), 'utf8'), entries, baseline, changed.get(f)),
   )
   for (const f of findings) {
     console.log(`${f.file}:${f.line}: "${f.text}" is the catalog string for ${f.key} - import it`)
   }
   const motion = await motionCopyFindings(catalogs)
   for (const line of motion) console.log(line)
-  const stale = staleEntries(baseline, catalogs)
+  const stale = staleEntries(baseline, entries)
 
+  if (argv.includes('--migrate-keys')) {
+    const next = {}
+    const lost = []
+    let collapsed = 0
+    for (const [entry, value] of Object.entries(baseline)) {
+      const bar = entry.indexOf('|')
+      const sep = entry.indexOf(':')
+      const text = bar === -1 ? '' : entry.slice(bar + 1)
+      const testFile = sep === -1 ? '' : entry.slice(0, sep)
+      const hit = entries.get(text)
+      if (!hit || !testFile || !TEST_FILE.test(testFile)) {
+        lost.push(entry)
+        continue
+      }
+      const key = siteKey(hit, testFile)
+      if (key in next) collapsed += 1
+      next[key] = value
+    }
+    writeFileSync(BASELINE_PATH, `${JSON.stringify(next, null, 2)}\n`)
+    console.log(
+      `copy-literals: migrated ${Object.keys(next).length} entries to catalog keys, ${collapsed} collapsed onto an entry already there, ${lost.length} could not be mapped and were dropped`,
+    )
+    for (const entry of lost.slice(0, 20)) console.log(`  unmapped: ${entry}`)
+    return 0
+  }
   if (argv.includes('--prune')) {
     if (stale.length === 0) {
       console.log('copy-literals: no stale baseline entries')
