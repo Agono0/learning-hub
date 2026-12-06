@@ -37,6 +37,7 @@ let H: {
   formId: typeof import('@/server/handlers/forms/[id]/route')
   publish: typeof import('@/server/handlers/forms/[id]/publish/route')
   upload: typeof import('@/server/handlers/f/[publicId]/upload/route')
+  assets: typeof import('@/server/handlers/sites/[id]/assets/route')
   readings: typeof import('@/server/usage-readings')
 }
 
@@ -48,6 +49,7 @@ beforeAll(async () => {
     formId: await import('@/server/handlers/forms/[id]/route'),
     publish: await import('@/server/handlers/forms/[id]/publish/route'),
     upload: await import('@/server/handlers/f/[publicId]/upload/route'),
+    assets: await import('@/server/handlers/sites/[id]/assets/route'),
     readings: await import('@/server/usage-readings'),
   }
 })
@@ -178,4 +180,67 @@ it('accepts a file under the cap and counts the bytes it stored', async () => {
   const third = await upload(publicId, png(1000, 11), 'third.png')
   expect(third.status).toBe(429)
   expect(storageMeter(workspaceId)).toBe(1200)
+})
+
+/** A site in a workspace whose hosted-storage cap is `capBytes`, so an asset can be tried on it. */
+function siteWithCap(capBytes: number): { workspaceId: string; siteId: string } {
+  const workspace = store.createPageWorkspace(`Site storage ${capBytes}`)
+  store.saveEntitlementInputs({
+    workspaceId: workspace.id,
+    planId: 'free',
+    grants: [],
+    restrictions: [
+      { key: 'hosted_storage_bytes', value: capBytes, reason: 'test cap', author: 'test' },
+    ],
+    resolvedAt: null,
+    source: 'local-default',
+  })
+  const root = store.createStoredPage({
+    workspaceId: workspace.id,
+    title: 'Home',
+    markdown: 'Welcome.',
+  })
+  const site = store.sitesRepo.createSite({
+    workspaceId: workspace.id,
+    rootPageId: root.id,
+    title: 'Site',
+  })
+  return { workspaceId: workspace.id, siteId: site.id }
+}
+
+/** POST one site asset through the real route, the way the page does: a multipart upload. */
+function postSiteAsset(siteId: string, base64: string) {
+  const form = new FormData()
+  form.set('file', new File([Buffer.from(base64, 'base64')], 'cover.png', { type: 'image/png' }))
+  return H.assets.POST(owner(`/api/sites/${siteId}/assets`, { method: 'POST', body: form }))
+}
+
+it('refuses a site asset that would pass the storage cap and stores nothing', async () => {
+  const { workspaceId, siteId } = siteWithCap(500)
+
+  const refused = await postSiteAsset(siteId, png(600))
+  expect(refused.status).toBe(403)
+  const body = (await refused.json()) as Record<string, unknown>
+  expect(body.code).toBe('plan.limit.exceeded')
+  expect(typeof body.error).toBe('string')
+  // The site owner is the caller here, so the refusal names the limit it hit.
+  expect((body.detail as Record<string, unknown>).limitKey).toBe('hosted_storage_bytes')
+
+  // A refusal leaves nothing behind: no asset row, no level meter.
+  expect(store.sitesRepo.listSiteAssets(siteId)).toHaveLength(0)
+  expect(storageMeter(workspaceId)).toBeUndefined()
+})
+
+it('accepts a site asset under the cap and writes the storage level', async () => {
+  const { workspaceId, siteId } = siteWithCap(2000)
+
+  const first = await postSiteAsset(siteId, png(600))
+  expect(first.status).toBe(201)
+  expect(storageMeter(workspaceId)).toBe(600)
+
+  // 600 stored plus 1000 would pass 2000, so the second asset is refused and the level stays.
+  const second = await postSiteAsset(siteId, png(1500, 11))
+  expect(second.status).toBe(403)
+  expect(storageMeter(workspaceId)).toBe(600)
+  expect(store.sitesRepo.listSiteAssets(siteId)).toHaveLength(1)
 })
