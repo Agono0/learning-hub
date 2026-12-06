@@ -40,6 +40,7 @@ const KEY_AWARE_HELPERS = [
   'requireWorkspaceWriteSeat(',
   'requireWorkspaceMember(',
   'requireSessionPrincipal(',
+  'requireSessionOnly(',
   'principalRefusal(',
 ]
 
