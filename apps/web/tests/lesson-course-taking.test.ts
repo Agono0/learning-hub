@@ -20,7 +20,7 @@ let withoutExam = { lessonId: 0 }
 
 type LessonPayload = {
   position: { index: number; total: number }
-  courseProgress: { completed: number; total: number }
+  courseProgress: { completed: number; total: number; fraction: number }
   track: { id: number; title: string; status: string; current: boolean }[]
   neighbours: { prev: { id: number; title: string } | null; next: { id: number; title: string } | null }
   prevLessonId: number | null
@@ -119,7 +119,7 @@ describe('the lesson page knows where the learner is in the course', () => {
   it('gives the position, the course progress and the lesson track', async () => {
     const view = await get(withExam.middle)
     expect(view.position).toEqual({ index: 2, total: 3 })
-    expect(view.courseProgress).toEqual({ completed: 1, total: 3 })
+    expect(view.courseProgress).toEqual({ completed: 1, total: 3, fraction: 1 / 3 })
     expect(view.track.map((s) => s.title)).toEqual(['First', 'Second', 'Third'])
     expect(view.track.map((s) => s.status)).toEqual(['completed', 'not_started', 'not_started'])
     expect(view.track.map((s) => s.current)).toEqual([false, true, false])
@@ -140,7 +140,8 @@ describe('the lesson page knows where the learner is in the course', () => {
   it('keeps a lesson of the course that has no exam working without an exam block', async () => {
     const view = await get(withoutExam.lessonId)
     expect(view.exam).toBeNull()
-    expect(view.courseProgress.total).toBe(1)
+    // the plain course is cut with three lessons by the same helper, so its total is three
+    expect(view.courseProgress).toEqual({ completed: 0, total: 3, fraction: 0 })
   })
 })
 
