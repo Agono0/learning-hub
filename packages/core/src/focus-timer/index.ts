@@ -86,6 +86,12 @@ export const timerStartConfigSchema = z.object({
   autoBreak: z.boolean().default(true),
   type: z.enum(['pomodoro', 'deep', 'custom']).default('pomodoro'),
   task: z.string().max(200).nullable().default(null),
+  /**
+   * The pre-session phone-protocol ticks at the moment the block began (#2311): the five item ids
+   * and whether each was ticked. Recorded with the session; nothing gates on it, so a person can
+   * start with none ticked.
+   */
+  protocol: z.record(z.string(), z.boolean()).nullable().default(null),
   serverSessionId: z.number().int().nullable().default(null),
 })
 

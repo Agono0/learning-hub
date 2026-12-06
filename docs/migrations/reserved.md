@@ -122,6 +122,7 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 745 | #4419 `recut/3716-row-page-templates` | `database-templates` and `row-templates`, DBS-075..084 and DBS-344..353, moved 721 -> 745 because 720 and 722 landed on main while it was open, allocated 06 Dec |
 | 746 | sweep `recut/study-break-minutes-746` | `study-session-break-minutes`, one nullable integer `break_minutes` on `study_sessions`, allocated 06 Dec (revive of the 727 head, which collided with main's `xp-dedupe`) |
 | 747 | #4457 `feat/guild-members-unique-alias` | `guild-members-unique-alias`, one unique index on `guild_members.alias`, moved 729 -> 747 because main's ids run to 746; it refuses to run while two rows share an alias and names them rather than deleting, merging or renaming a row, allocated 06 Dec |
+| 748 | sweep `fix/focus-protocol-record` | `focus-session-protocol`, one nullable JSON column `protocol` on `focus_sessions`, allocated 06 Dec (#2311: the five pre-session toggles record what was true at the start) |
 
 | 724 | #3742 `feat/plan-calendar-export-dst` | `plan-import-source-uid`, allocated to this lane; nullable UID column and unique index on planned_blocks |
 
