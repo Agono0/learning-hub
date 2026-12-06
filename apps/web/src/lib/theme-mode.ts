@@ -46,7 +46,7 @@ export function paletteMode(id: string | null | undefined): PaletteMode {
  * chosen `light`, `dark`, `system`, `e-ink` or `schedule` passes through untouched and junk still
  * falls back to the shipped default (dark) exactly as it did before.
  */
-export function initialThemeChoice(
+function initialThemeChoice(
   storedTheme: string | null | undefined,
   storedPalette: string | null | undefined,
 ): ThemePreference {
