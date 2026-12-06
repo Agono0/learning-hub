@@ -59,6 +59,9 @@ let emailField = ''
 let conditionalField = ''
 
 beforeAll(async () => {
+  // The route checks the caller's seat in the form's workspace, and an id with no row behind it
+  // answers the same 404 a missing form gets, so the id this file names is seated first.
+  seatWorkspace('ws-eq')
   h = {
     forms: await import('@/server/handlers/forms/route'),
     form: await import('@/server/handlers/forms/[id]/route'),
