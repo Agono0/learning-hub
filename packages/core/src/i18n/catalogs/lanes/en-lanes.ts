@@ -299,6 +299,7 @@ import { en as en_ui_exercises } from './ui-exercises'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
 import { en as en_w2_diagnostics_space } from './w2-diagnostics-space'
+import { en as en_wgt_home_widgets } from './wgt-home-widgets'
 import { en as en_wiring_S6_AE } from './wiring-S6-AE'
 
 export const LANE_EN_MAPS: readonly Record<string, string>[] = [
@@ -597,5 +598,6 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_vault_items,
   en_vlt_epoch,
   en_w2_diagnostics_space,
+  en_wgt_home_widgets,
   en_wiring_S6_AE,
 ]

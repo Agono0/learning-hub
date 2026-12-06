@@ -94,5 +94,6 @@ export const SHARED_COMPONENT_LANES = [
   'tch-teaching',
   'transport-panel',
   'vault-items',
+  'wgt-home-widgets',
   'wiring-S6-AE',
 ] as const

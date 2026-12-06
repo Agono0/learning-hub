@@ -300,6 +300,7 @@ import { en as en_ui_exercises } from './ui-exercises'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
 import { en as en_w2_diagnostics_space } from './w2-diagnostics-space'
+import { en as en_wgt_home_widgets } from './wgt-home-widgets'
 import { en as en_wiring_S6_AE } from './wiring-S6-AE'
 import { ar as ar_a11_calibration_panel } from './a11-calibration-panel.ar'
 import { ar as ar_a11_metacognition } from './a11-metacognition.ar'
@@ -596,6 +597,7 @@ import { ar as ar_ui_exercises } from './ui-exercises.ar'
 import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
 import { ar as ar_w2_diagnostics_space } from './w2-diagnostics-space.ar'
+import { ar as ar_wgt_home_widgets } from './wgt-home-widgets.ar'
 import { ar as ar_wiring_S6_AE } from './wiring-S6-AE.ar'
 
 export const LANE_FILES: Record<
@@ -903,5 +905,6 @@ export const LANE_FILES: Record<
   'vault-items': { en: en_vault_items, ar: ar_vault_items },
   'vlt-epoch': { en: en_vlt_epoch, ar: ar_vlt_epoch },
   'w2-diagnostics-space': { en: en_w2_diagnostics_space, ar: ar_w2_diagnostics_space },
+  'wgt-home-widgets': { en: en_wgt_home_widgets, ar: ar_wgt_home_widgets },
   'wiring-S6-AE': { en: en_wiring_S6_AE, ar: ar_wiring_S6_AE },
 }

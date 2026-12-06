@@ -46,6 +46,7 @@ import {
   KeyRound,
   Layers,
   LayoutDashboard,
+  LayoutGrid,
   LayoutTemplate,
   LifeBuoy,
   Lightbulb,
@@ -651,6 +652,13 @@ export const NAV: NavGroup[] = [
       { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
       { href: '/settings/capture', label: 'Capture settings', icon: Inbox },
+      // The widget creator: where a home-screen widget's rows, accent, theme and cadence are chosen.
+      {
+        href: '/settings/widgets',
+        label: 'Home screen widgets',
+        icon: LayoutGrid,
+        shortLabel: 'Widgets',
+      },
       { href: '/settings/vault-erasure', label: 'Erase vault', icon: ShieldOff },
       { href: '/settings/deletions', label: 'Deletions', icon: ScrollText },
       { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },

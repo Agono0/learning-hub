@@ -298,6 +298,7 @@ import { ar as ar_ui_exercises } from './ui-exercises.ar'
 import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
 import { ar as ar_w2_diagnostics_space } from './w2-diagnostics-space.ar'
+import { ar as ar_wgt_home_widgets } from './wgt-home-widgets.ar'
 import { ar as ar_wiring_S6_AE } from './wiring-S6-AE.ar'
 
 export const LANE_AR_MAPS: readonly Record<string, string>[] = [
@@ -596,5 +597,6 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_vault_items,
   ar_vlt_epoch,
   ar_w2_diagnostics_space,
+  ar_wgt_home_widgets,
   ar_wiring_S6_AE,
 ]
