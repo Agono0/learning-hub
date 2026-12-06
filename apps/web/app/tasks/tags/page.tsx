@@ -27,6 +27,7 @@ import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { writeFailureText } from '@/lib/write-failure'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { PALETTE, colorDot, type PaletteKey } from '@/lib/palette'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 
@@ -95,6 +96,22 @@ export default function TagsPage() {
     onSuccess: invalidate,
     onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
+
+  // One click used to delete the tag and every link from a task to it. The question comes first,
+  // the same gate the tag detail page uses, so the two surfaces read the same.
+  const { ask, confirmDialog } = useConfirm()
+
+  async function confirmDelete(tag: TagRow) {
+    const ok = await ask({
+      title: `Delete the tag "${tag.name}"?`,
+      description:
+        'Tasks keep their work; the tag and the links from tasks to it are removed, and this cannot be undone.',
+      confirmLabel: 'Delete tag',
+      cancelLabel: 'Keep it',
+      destructive: true,
+    })
+    if (ok) deleteM.mutate(tag.id)
+  }
 
   const tags = tagsQ.data?.tags ?? []
   const tasks = tasksQ.data?.tasks ?? []
@@ -240,7 +257,7 @@ export default function TagsPage() {
                 <Button
                   variant="ghost"
                   className="min-h-[44px] px-2 py-1 text-xs text-danger-text"
-                  onClick={() => deleteM.mutate(tag.id)}
+                  onClick={() => void confirmDelete(tag)}
                   aria-label={`Delete tag ${tag.name}`}
                 >
                   <Trash2 className="size-3.5" aria-hidden />
@@ -306,6 +323,8 @@ export default function TagsPage() {
           </p>
         </div>
       )}
+
+      {confirmDialog}
     </div>
   )
 }
