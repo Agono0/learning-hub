@@ -4,7 +4,7 @@
  * them. The hash and the random numbers are passed in, so the caller picks the platform crypto and
  * tests stay deterministic. An invite code is returned once, at creation, and never read back.
  */
-import { and, eq } from 'drizzle-orm'
+import { and, eq, isNull } from 'drizzle-orm'
 import {
   codeFromRandom,
   decideJoin,
@@ -26,8 +26,17 @@ import {
   type WaitEntry,
 } from '@learning-hub/core/groups'
 import { getDb, type LearningHubDB } from '../client'
-import { guildInvites, guildJoinRequests, guildMembers, guildWaitlist, guilds } from '../schema'
+import {
+  guildInvites,
+  guildJoinRequests,
+  guildMembers,
+  guildWaitlist,
+  guilds,
+  planShares,
+} from '../schema'
 import type { GuildInviteRow, GuildJoinRequestRow } from '../schema'
+import { normalizeHandle } from '@learning-hub/core/share/plan-invite'
+import { ownerHandle } from './plan-shares'
 import { withTransaction } from '../transaction'
 
 /** Kept for readers of the repo: errors an invite call can return. */
@@ -168,7 +177,7 @@ function placeMember(
   tx: Parameters<Parameters<typeof withTransaction>[0]>[0],
   guildId: number,
   alias: string,
-  role: string,
+  role: GroupRole,
 ): void {
   const elsewhere = tx.select().from(guildMembers).where(eq(guildMembers.alias, alias)).get()
   if (elsewhere) {
@@ -329,7 +338,28 @@ export function decideGuildJoinRequest(
   }, db)
 }
 
-export type LeaveGuildResult = { ok: true } | { ok: false; error: LeaveError }
+/**
+ * A live plan share the leaver still owns, so the leaving screen can name it (PLN-233 rule 3).
+ * `shareId` is what the withdraw endpoint takes; `guildId` and `planId` are what the sentence
+ * says. The share is not revoked by leaving: rule 3 keeps it live and offers the withdrawal.
+ */
+export interface LiveGroupShare {
+  shareId: string
+  guildId: number
+  planId: string
+}
+
+export type LeaveGuildResult =
+  { ok: true; liveGroupShares: LiveGroupShare[] } | { ok: false; error: LeaveError }
+
+/** The account this install answers to, or null when there is none to compare against. */
+function ownerAliasOrNull(db: LearningHubDB): string | null {
+  try {
+    return ownerHandle({ db })
+  } catch {
+    return null
+  }
+}
 
 /** Leaves the guild. The sole leader must name a successor, who then becomes leader. */
 export function leaveGuildChecked(
@@ -338,6 +368,12 @@ export function leaveGuildChecked(
   database?: LearningHubDB,
 ): LeaveGuildResult {
   const db = database ?? getDb()
+  // PLN-233 rule 3: leaving does not delete the share, and it does not go quiet about it either.
+  // The owner is told which of their group shares are still live so the leaving screen can offer
+  // the withdrawal, which is the existing one (`withdrawPlanShare`). Only the account that owns a
+  // share is told about it: a member who owns nothing gets an empty list.
+  const ownerAlias = ownerAliasOrNull(db)
+  const isOwner = ownerAlias !== null && normalizeHandle(ownerAlias) === normalizeHandle(alias)
   return withTransaction((tx) => {
     const me = tx.select().from(guildMembers).where(eq(guildMembers.alias, alias)).get()
     if (!me) return { ok: false, error: { code: 'not_a_member' } } as const
@@ -353,7 +389,15 @@ export function leaveGuildChecked(
         return { ok: false, error: err } as const
       }
     }
+    const liveGroupShares: LiveGroupShare[] = isOwner
+      ? tx
+          .select({ id: planShares.id, planId: planShares.planId })
+          .from(planShares)
+          .where(and(eq(planShares.groupId, String(me.guildId)), isNull(planShares.revokedAt)))
+          .all()
+          .map((row) => ({ shareId: row.id, guildId: me.guildId, planId: String(row.planId) }))
+      : []
     tx.delete(guildMembers).where(eq(guildMembers.id, me.id)).run()
-    return { ok: true } as const
+    return { ok: true, liveGroupShares } as const
   }, db)
 }
