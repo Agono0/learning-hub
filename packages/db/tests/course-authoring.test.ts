@@ -32,6 +32,7 @@ import {
   saveCourseReleaseNote,
   withdrawCourseFeedbackNote,
 } from '../src/repos/course-authoring'
+import { ScopeConflictError } from '../src/repos/scope-guard'
 import { createNote } from '@learning-hub/core/courses/release-note'
 import { courseReleaseNotes } from '../src/schema/58-exam-disputes-question-flags-and-certificate'
 
@@ -334,7 +335,7 @@ describe('LMS-219 reporting a wrong marked answer', () => {
 })
 
 describe('a repeated client id is one note, and cannot move it (LMS-216)', () => {
-  it('keeps the stored course, unit and learner while still taking the edit', () => {
+  it('refuses a replay from another course, and leaves the stored note exactly as it was', () => {
     const first = {
       workspaceId: ws,
       courseId: course,
@@ -347,18 +348,47 @@ describe('a repeated client id is one note, and cannot move it (LMS-216)', () =>
       at: 1000,
     }
     addCourseFeedbackNote(first, db)
-    // The same client id arrives again from another course, unit and learner: it is the same note.
+    const before = listCourseFeedback(ws, { courseId: course }, db)
+    expect(before.map((n) => n.id)).toEqual(['n9'])
+
+    // The same client id arrives again from another course. The row under that key is not this
+    // caller's to rewrite, so the write is refused instead of re-pointing the note at course c2.
+    expect(() =>
+      addCourseFeedbackNote(
+        {
+          ...first,
+          courseId: 'c2',
+          unitId: 'unit-2',
+          edition: 'e2',
+          learnerId: 'learner-2',
+          kind: 'error',
+          body: 'Edited: the answer is wrong.',
+          at: 2000,
+        },
+        db,
+      ),
+    ).toThrowError(ScopeConflictError)
+
+    // Nothing moved, the fields an edit may change on its own note included.
+    expect(listCourseFeedback(ws, { courseId: course }, db)).toEqual(before)
+    expect(listCourseFeedback(ws, { courseId: 'c2' }, db)).toEqual([])
+  })
+
+  it('still takes the edit when the replay stays in the course the note was filed under', () => {
+    const first = {
+      workspaceId: ws,
+      courseId: course,
+      id: 'n9',
+      unitId: 'unit-1',
+      edition,
+      learnerId: 'learner-1',
+      kind: 'unclear' as const,
+      body: 'The second paragraph is unclear.',
+      at: 1000,
+    }
+    addCourseFeedbackNote(first, db)
     addCourseFeedbackNote(
-      {
-        ...first,
-        courseId: 'c2',
-        unitId: 'unit-2',
-        edition: 'e2',
-        learnerId: 'learner-2',
-        kind: 'error',
-        body: 'Edited: the answer is wrong.',
-        at: 2000,
-      },
+      { ...first, kind: 'error', body: 'Edited: the answer is wrong.', at: 2000 },
       db,
     )
     const mine = listCourseFeedback(ws, { courseId: course }, db)
@@ -367,17 +397,14 @@ describe('a repeated client id is one note, and cannot move it (LMS-216)', () =>
     expect(stored.unitId).toBe('unit-1')
     expect(stored.learnerId).toBe('learner-1')
     expect(stored.edition).toBe(edition)
-    // The words, the kind and the time of the note itself still move.
     expect(stored.body).toBe('Edited: the answer is wrong.')
     expect(stored.kind).toBe('error')
     expect(stored.at).toBe(2000)
-    // Nothing was filed under the course the retry named.
-    expect(listCourseFeedback(ws, { courseId: 'c2' }, db)).toEqual([])
   })
 })
 
 describe('an issue id is built from request fields, so it cannot be aimed at another course (LMS-218)', () => {
-  it('keeps the issue in the course it was opened on, and still takes the merge', () => {
+  it('refuses a merge that names another course, and leaves the stored issue exactly as it was', () => {
     const issue = {
       id: 'unit-1:unclear:e1',
       unitId: 'unit-1',
@@ -390,22 +417,49 @@ describe('an issue id is built from request fields, so it cannot be aimed at ano
       { workspaceId: ws, courseId: course, issue, noteIds: ['n6'], at: 3000 },
       db,
     )
-    // The issue id is `unitId:kind:edition`, every part of it supplied by the request, so the same id
-    // can arrive with another course id. It is the same issue: the merge lands, the move does not.
+    const before = listCourseFeedbackIssues(ws, course, db)
+    expect(before.map((i) => i.id)).toEqual(['unit-1:unclear:e1'])
+
+    // The issue id is `unitId:kind:edition`, every part supplied by the request, so the same id can
+    // arrive with another course id. The row it would reach belongs to the first course: refused.
+    expect(() =>
+      mergeCourseFeedbackIssue(
+        {
+          workspaceId: ws,
+          courseId: 'c2',
+          issue: { ...issue, unitId: 'unit-9', noteIds: ['n6'] },
+          noteIds: ['n7'],
+          at: 4000,
+        },
+        db,
+      ),
+    ).toThrowError(ScopeConflictError)
+
+    expect(listCourseFeedbackIssues(ws, course, db)).toEqual(before)
+    expect(listCourseFeedbackIssues(ws, 'c2', db)).toEqual([])
+  })
+
+  it('still takes the merge when the issue id arrives in the course it was opened on', () => {
+    const issue = {
+      id: 'unit-1:unclear:e1',
+      unitId: 'unit-1',
+      kind: 'unclear' as const,
+      edition,
+      noteIds: [] as string[],
+      state: 'open' as const,
+    }
     mergeCourseFeedbackIssue(
-      {
-        workspaceId: ws,
-        courseId: 'c2',
-        issue: { ...issue, unitId: 'unit-9', noteIds: ['n6'] },
-        noteIds: ['n7'],
-        at: 4000,
-      },
+      { workspaceId: ws, courseId: course, issue, noteIds: ['n6'], at: 3000 },
+      db,
+    )
+    const stored = listCourseFeedbackIssues(ws, course, db)[0]!
+    mergeCourseFeedbackIssue(
+      { workspaceId: ws, courseId: course, issue: stored, noteIds: ['n7'], at: 4000 },
       db,
     )
     const mine = listCourseFeedbackIssues(ws, course, db)
     expect(mine.map((i) => i.id)).toEqual(['unit-1:unclear:e1'])
     expect([...mine[0]!.noteIds].sort()).toEqual(['n6', 'n7'])
     expect(mine[0]!.unitId).toBe('unit-1')
-    expect(listCourseFeedbackIssues(ws, 'c2', db)).toEqual([])
   })
 })
