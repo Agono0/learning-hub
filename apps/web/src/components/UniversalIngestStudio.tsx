@@ -33,7 +33,8 @@ import {
 } from '@/ui'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--c1-capture-intake'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 
 export type IngestMediaType = 'youtube' | 'pdf' | 'code' | 'notes'
 

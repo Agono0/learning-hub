@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'fbStudio.methods.installed': 'طرق الدراسة المثبتة',
   // Feedback Studio
   'fbStudio.tabs.label': 'أقسام استوديو التغذية الراجعة',
   'fbStudio.tabs.practice': 'تدريب',

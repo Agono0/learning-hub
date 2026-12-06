@@ -175,7 +175,14 @@ export default function WeaknessRadarPage() {
     )
   }
 
-  const { confusionPairs, topicForecasts, leechDecompositions } = data
+  // Each tab reads one of these lists and the counts above read all three. A body that carries the
+  // key without a list passes the "loaded" check and throws on the first count, so each list is
+  // taken behind an array check.
+  const confusionPairs = Array.isArray(data.confusionPairs) ? data.confusionPairs : []
+  const topicForecasts = Array.isArray(data.topicForecasts) ? data.topicForecasts : []
+  const leechDecompositions = Array.isArray(data.leechDecompositions)
+    ? data.leechDecompositions
+    : []
 
   return (
     // Entrance choreography: header and section controls rise + fade in on the

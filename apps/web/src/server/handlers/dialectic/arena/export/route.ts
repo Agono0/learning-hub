@@ -14,7 +14,7 @@ const exportQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = readQuery(req, exportQuerySchema)
   const debate = getDialecticDebate(id)
   if (!debate) throw new ApiError(404, 'Debate not found')

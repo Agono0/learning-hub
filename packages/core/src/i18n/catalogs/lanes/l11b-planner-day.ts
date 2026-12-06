@@ -4,6 +4,8 @@
  * Add this lane's keys here, in both locales, and nowhere else.
  */
 export const en: Record<string, string> = {
+  'planner.day.coveragePace': 'Coverage pace',
+  'planner.day.target': 'Daily target',
   'planner.day.energyTitle': 'Energy fit',
   'planner.day.energyDefault': 'Default curve. It is a default, not a reading of you.',
   'planner.day.energyFitted': 'Fitted from your last {sessions} rated sessions.',

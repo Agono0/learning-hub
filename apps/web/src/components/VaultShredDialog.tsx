@@ -16,7 +16,7 @@ import { Callout, Button, Sheet, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { eraseLocalVault } from '@/lib/vault-shred'
 import type { PrivateVaultController } from '@/lib/private-vault-controller'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l19-vault-shred'
 
 interface ShredStepView {
   kind: 'key' | 'ciphertext'

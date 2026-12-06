@@ -8,6 +8,7 @@
  * dialog and the render.
  */
 export const en: Record<string, string> = {
+  'publish.privateCountNone': 'No blocks are marked private',
   'publish.open': 'Publish',
   'publish.title': 'Publish to the web',
   'publish.close': 'Close',

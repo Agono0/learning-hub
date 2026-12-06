@@ -13,13 +13,13 @@ const createMindmapSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const mindmaps = listMindmaps()
   return Response.json({ ok: true, mindmaps })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createMindmapSchema)
   const created = createMindmap({
     title: body.title,

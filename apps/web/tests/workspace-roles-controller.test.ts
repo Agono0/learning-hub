@@ -48,9 +48,13 @@ describe('draft', () => {
     const editor = initialDraft('editor')
     const viewer = withBaseRole(editor, 'viewer')
     expect(viewer.baseRole).toBe('viewer')
-    // The viewer base now holds two: `reading.read` joined `content.read` when the catalog learned
-    // the reader family's capability (see packages/core/src/workspace/capabilities.ts).
-    expect(viewer.capabilities).toEqual(['content.read', 'reading.read'])
+    // The viewer base holds three: `reading.read` joined `content.read` when the catalog learned the
+    // reader family's capability, and `vault.read` stays on the base because reading a vault the
+    // workspace shares is the same reach as reading its content. `vault.write` and `session.manage`
+    // do not: a reader who may not edit the workspace's content may not write its secrets, and the
+    // session routes gate every focus-session record in the workspace with no owner predicate
+    // (see packages/core/src/workspace/capabilities.ts).
+    expect(viewer.capabilities).toEqual(['content.read', 'reading.read', 'vault.read'])
   })
 })
 
@@ -116,9 +120,10 @@ describe('stored roles', () => {
   it('narrows a stored set by the current base, so a removed capability grants nothing', () => {
     const role = { baseRole: 'viewer', capabilities: ['content.read', 'content.edit'] }
     expect(effectiveCapabilities(role)).toEqual(['content.read'])
-    // One granted of two the viewer base now holds: `content.edit` is dropped because the base does
-    // not hold it, and `reading.read` is not in the stored list either, so it grants nothing.
-    expect(countCapabilities(role)).toEqual({ granted: 1, base: 2 })
+    // One granted of the three the viewer base holds: `content.edit` is dropped because the base
+    // does not hold it, and `reading.read` and `vault.read` are not in the stored list either, so
+    // they grant nothing.
+    expect(countCapabilities(role)).toEqual({ granted: 1, base: 3 })
   })
 
   it('ignores a role whose base is not a built-in any more', () => {
