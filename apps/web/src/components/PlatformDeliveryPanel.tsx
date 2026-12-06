@@ -68,13 +68,14 @@ export function PlatformDeliveryPanel({ locale }: { locale?: string } = {}) {
   })
 
   const data = deliveries.data
-  // A 200 is not a payload: the panel prints `push.devices`, `push.endpoints` and `records`, so a
-  // body without them is the same failure as a rejected request and says so, instead of throwing
-  // on the first field it reads.
+  // A 200 is not a payload, and naming three fields is not enough: the panel also renders
+  // `push.notifications` and each record's own fields, so the shape check has to cover what is
+  // printed, not just what was named when the guard was written.
   const shapeOk =
     data === undefined ||
     (typeof data?.push?.devices === 'number' &&
       Array.isArray(data?.push?.endpoints) &&
+      Array.isArray(data?.push?.notifications) &&
       Array.isArray(data?.records))
 
   return (

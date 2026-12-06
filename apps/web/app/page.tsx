@@ -125,7 +125,12 @@ function isDashboardData(value: unknown): value is DashboardData {
   const v = value as Partial<DashboardData> | null | undefined
   if (!v || typeof v !== 'object') return false
   return (
+    // A string is not a date: `formatDate` is Intl.DateTimeFormat().format(date), which throws
+    // RangeError on an Invalid Date, so the day has to parse before the header may format it. This
+    // is the check the guard was missing - `{dateKey: 'unknown'}` passed a typeof test and still
+    // killed the first screen.
     typeof v.dateKey === 'string' &&
+    !Number.isNaN(new Date(`${v.dateKey}T12:00:00`).getTime()) &&
     typeof v.xpTotal === 'number' &&
     typeof v.xpToday === 'number' &&
     typeof v.freshStart === 'boolean' &&
