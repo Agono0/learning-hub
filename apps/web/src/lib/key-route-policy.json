@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1085,
     "methods": 1735,
-    "refuse": 402,
-    "scopes": 276,
+    "refuse": 388,
+    "scopes": 277,
     "seat": 101,
-    "capability": 829,
+    "capability": 842,
     "none": 127
   },
   "routes": {
@@ -229,7 +229,7 @@
       "POST": "scopes:requireSessionPrincipal"
     },
     "/api/api-keys/scopes": {
-      "GET": "refuse"
+      "GET": "scopes:requireSessionPrincipal"
     },
     "/api/apprenticeship": {
       "GET": "refuse",
@@ -3017,7 +3017,7 @@
       "GET": "capability:content.read"
     },
     "/api/security/quarantine/queue": {
-      "POST": "refuse"
+      "POST": "capability:security.staff"
     },
     "/api/security/quarantine": {
       "GET": "seat:requireSeat",
@@ -3043,16 +3043,16 @@
       "POST": "refuse"
     },
     "/api/sessions/[id]": {
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "PATCH": "capability:session.manage",
+      "DELETE": "capability:session.manage"
     },
     "/api/sessions/custom": {
-      "POST": "refuse"
+      "POST": "capability:session.manage"
     },
     "/api/sessions": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:session.manage",
+      "POST": "capability:session.manage",
+      "DELETE": "capability:session.manage"
     },
     "/api/settings/at-rest": {
       "GET": "refuse",
@@ -3671,8 +3671,8 @@
       "POST": "scopes:pageScope"
     },
     "/api/vault/epoch": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:vault.read",
+      "POST": "capability:vault.write"
     },
     "/api/vault/export": {
       "GET": "scopes:pageScope"
@@ -3694,10 +3694,10 @@
       "POST": "scopes:pageScope"
     },
     "/api/vault/log-policy": {
-      "GET": "refuse"
+      "GET": "capability:vault.read"
     },
     "/api/vault/metadata-policy": {
-      "GET": "refuse"
+      "GET": "capability:vault.read"
     },
     "/api/vault/runs/[id]": {
       "DELETE": "scopes:pageScope"
@@ -3706,8 +3706,8 @@
       "GET": "scopes:pageScope"
     },
     "/api/vault/shred": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:vault.read",
+      "POST": "capability:vault.write"
     },
     "/api/verify/certificate": {
       "GET": "none"
