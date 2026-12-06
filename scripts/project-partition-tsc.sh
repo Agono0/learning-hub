@@ -105,6 +105,8 @@ heap=1536
 probe=0
 compiler=native
 buckets=0
+include_re=""
+exclude_re=""
 args=()
 for a in "$@"; do
   case "$a" in
@@ -112,6 +114,8 @@ for a in "$@"; do
     --probe) probe=1 ;;
     --compiler=*) compiler="${a#--compiler=}" ;;
     --buckets=*) buckets="${a#--buckets=}" ;;
+    --include=*) include_re="${a#--include=}" ;;
+    --exclude=*) exclude_re="${a#--exclude=}" ;;
     *) args+=("$a") ;;
   esac
 done
@@ -156,6 +160,12 @@ type_roots="$repo_root/node_modules/@types"
 showconfig=$(mktemp)
 "$tsc_bin" -p tsconfig.json --showConfig > "$showconfig" 2>/dev/null
 project_files=$(jq -r '.files[]' "$showconfig" | sed "s|^\./|$dir/|")
+# --include / --exclude: ERE filters over the project's resolved list (absolute paths), applied
+# before partitioning, so `total`, the coverage line and the buckets all describe the same subset.
+# A caller that runs two complementary filters (`--include=R` then `--exclude=R`) covers the project
+# exactly once between them. Unset, nothing changes.
+[ -n "$include_re" ] && project_files=$(printf '%s\n' "$project_files" | grep -E -- "$include_re" || true)
+[ -n "$exclude_re" ] && project_files=$(printf '%s\n' "$project_files" | grep -Ev -- "$exclude_re" || true)
 total=$(printf '%s\n' "$project_files" | grep -c . || true)
 if [ "$total" -eq 0 ]; then
   echo "no project file list from tsconfig.json --showConfig" >&2
