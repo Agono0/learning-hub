@@ -209,7 +209,7 @@ export function PlatformRuntimeSurfacePanel() {
       {battery.failed ? (
         <LocalizedLoadFailure
           error={battery.failed}
-          what="the battery reading"
+          what="failure.what.batteryReading"
           onRetry={battery.retry}
         />
       ) : null}

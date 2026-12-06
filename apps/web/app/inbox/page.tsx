@@ -479,7 +479,7 @@ export default function InboxPage() {
             // An inbox that failed to load is not an empty inbox.
             <LoadFailure
               error={items.error}
-              what="your inbox"
+              what="failure.what.inbox"
               onRetry={() => void items.refetch()}
             />
           ) : items.data && rows.length > 0 ? (
