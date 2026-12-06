@@ -70,11 +70,20 @@ export default {
             `the stored report carries ${JSON.stringify(sent)}, not the item and the answer that were sent`,
           )
         }
-        // The report the fixture already held did not move.
+        // The report the fixture already held did not move. "Unchanged" is measured against what it
+        // read before the send, not against the fixture's load state: the panel marks every outcome
+        // it has read as seen on mount (ReportWrongAnswer.tsx:79-86, "each outcome is told once"),
+        // so `seen` is already true by the time anything is typed, and asserting `seen === false`
+        // here failed on the panel doing the right thing.
+        const heldBefore = before.find((report) => report.id === 'report-1')
         const held = after.find((report) => report.id === 'report-1')
         check(
-          Boolean(held) && held.state === 'accepted' && held.seen === false,
-          `report-1 reads ${JSON.stringify(held)} after the send, expected it unchanged`,
+          Boolean(held) && held.state === 'accepted',
+          `report-1 reads ${JSON.stringify(held)} after the send, expected it still accepted`,
+        )
+        check(
+          JSON.stringify(held) === JSON.stringify(heldBefore),
+          `report-1 reads ${JSON.stringify(held)} after the send, expected it unchanged: ${JSON.stringify(heldBefore)}`,
         )
         // And the next read does not hand the new report back as an outcome.
         const read = await page.evaluate(async () => {

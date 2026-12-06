@@ -27,6 +27,12 @@ export default {
     {
       name: 'the reflection field starts empty and the fixture holds nothing',
       run: async ({ page, check }) => {
+        // The reader lives at `/courses/lesson?id=<lesson>` and `useIdParam` reads that query
+        // (apps/web/src/lib/use-id-param.ts). The harness serves every page at `/`, so without the
+        // query the page is the "No lesson selected" empty state and there is no field to type in:
+        // the first run of this spec failed on `locator('textarea')` timing out, not on a save.
+        await page.evaluate(() => window.history.replaceState(null, '', '/?id=1'))
+        await page.reload()
         const field = page.locator('textarea').first()
         await field.waitFor()
         const held = await page.evaluate(() => window.lessonHarness.reflections())
