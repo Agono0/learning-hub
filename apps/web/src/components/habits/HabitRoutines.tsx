@@ -27,7 +27,6 @@ import {
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { skipStep } from '@learning-hub/core'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '../shared-lane-catalogs'
 import { currentNumerals } from '@/lib/format'
 
 const ROUTINES_KEY = 'habit.routines.v1'
