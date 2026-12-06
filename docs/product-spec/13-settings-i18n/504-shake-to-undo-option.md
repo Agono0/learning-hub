@@ -1,31 +1,9 @@
 # 13.504 Shake to undo option (detailed entries)
 
-Header: repo checked at commit 160a661. Template: `../00-entry-template.md`. Entry ids: HPQ-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: HPQ-002, HPQ-003, HPQ-004. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the HPQ block: whether shaking the device offers undo. Every entry follows the entry template.
-
-### HPQ-001 Style choices
-
-- **Parent / sub-features:** Settings -> Accessibility -> Shake to undo option
-- **What it does:** shake is off or offers undo.
-- **Rules and edge cases:**
-  1. Off is the default, tested.
-  2. The choice persists per device, tested.
-  3. A preview shows each, tested.
-  4. Every choice works by keyboard, tested.
-  5. Values are proposals [unverified], tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Accessibility; gestures.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Layout follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### HPQ-002 Risk
 
@@ -41,7 +19,7 @@ This file details the HPQ block: whether shaking the device offers undo. Every e
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Accessibility; gestures.
-- **Dependencies:** HPQ-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Risk behavior (unit tests).
   - [ ] Risk display (UI test).
@@ -64,7 +42,7 @@ This file details the HPQ block: whether shaking the device offers undo. Every e
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Accessibility; gestures.
-- **Dependencies:** HPQ-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Alternatives behavior (unit tests).
   - [ ] Alternatives display (UI test).
@@ -87,7 +65,7 @@ This file details the HPQ block: whether shaking the device offers undo. Every e
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Accessibility; gestures.
-- **Dependencies:** HPQ-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Motion behavior (unit tests).
   - [ ] Motion display (UI test).
@@ -95,26 +73,3 @@ This file details the HPQ block: whether shaking the device offers undo. Every e
 - **Sources:** Platform and typography knowledge.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Direction independent.
-
-### HPQ-005 Reset
-
-- **Parent / sub-features:** Settings -> Accessibility -> Shake to undo option
-- **What it does:** one action restores defaults.
-- **Rules and edge cases:**
-  1. Reset is a labeled button, tested.
-  2. It needs no confirmation, tested.
-  3. Other options stay unchanged, tested.
-  4. Reset is local, tested.
-  5. The preview updates, tested.
-- **Data:** Defaults.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Button.
-- **Repo placement:** Settings -> Accessibility; gestures.
-- **Dependencies:** HPQ-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Label localizes.
