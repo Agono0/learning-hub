@@ -87,10 +87,26 @@ function asEntry(entry: string | AllowListEntry): AllowListEntry {
   return typeof entry === 'string' ? { cidr: entry, label: '' } : entry
 }
 
+/**
+ * A refusal is a catalog key with its numbers when the rule carries one, and the server's own
+ * sentence when it does not, so the panel refuses in the reader's language either way (#4229).
+ */
+type Refusal = { key?: string; params?: Record<string, number>; text: string }
+
 export function SecurityPolicyPanel({ locale }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const client = useQueryClient()
-  const [refusal, setRefusal] = useState<string | null>(null)
+  const [refusal, setRefusal] = useState<Refusal | null>(null)
+  // One place builds a refusal from a decision, so a rule that carries a key is shown through the
+  // catalog and a rule that carries only English still shows something.
+  const refuse = (decision: {
+    reason?: string
+    reasonKey?: string
+    params?: Record<string, number>
+  }) => {
+    setSaved(false)
+    setRefusal({ key: decision.reasonKey, params: decision.params, text: decision.reason ?? '' })
+  }
   const [saved, setSaved] = useState(false)
   const [newRange, setNewRange] = useState('')
   const [newLabel, setNewLabel] = useState('')
@@ -130,8 +146,7 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
       void client.invalidateQueries({ queryKey: SETTINGS_KEY })
     },
     onError: (error: unknown) => {
-      setSaved(false)
-      setRefusal(writeFailureText(error, 'failure.what.change'))
+      refuse({ reason: writeFailureText(error, 'failure.what.change') })
     },
   })
 
@@ -222,8 +237,7 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
     if (!required) {
       const off = decideTwoFactorOff({ actorIsOwner: isOwner, actorId })
       if (!off.ok) {
-        setSaved(false)
-        setRefusal(off.reason ?? '')
+        refuse({ reason: off.reason ?? '' })
         return
       }
       write('security.twoFactor', { required: false, graceDays: twoFactor.graceDays })
@@ -238,8 +252,7 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
       membersWithoutFactor,
     })
     if (!decision.ok) {
-      setSaved(false)
-      setRefusal(decision.reason)
+      refuse(decision)
       return
     }
     write('security.twoFactor', {
@@ -264,8 +277,7 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
       membersWithoutFactor,
     })
     if (!decision.ok) {
-      setSaved(false)
-      setRefusal(decision.reason)
+      refuse(decision)
       return
     }
     write('security.twoFactor', {
@@ -285,8 +297,7 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
       existing: entries,
     })
     if (!decision.ok) {
-      setSaved(false)
-      setRefusal(decision.reason)
+      refuse(decision)
       return
     }
     write('security.ipAllowlist', { entries: [...entries, decision.entry] })
@@ -310,8 +321,7 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
   const setPolicy = (next: PasswordPolicy) => {
     const decision = decidePasswordPolicy({ actorIsOwner: isOwner, actorId, next })
     if (!decision.ok) {
-      setSaved(false)
-      setRefusal(decision.reason)
+      refuse(decision)
       return
     }
     write('security.passwordPolicy', decision.policy)
@@ -328,7 +338,11 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
   return (
     <div className="space-y-4" dir={dir}>
       <p className="text-sm text-secondary">{t('security.intro')}</p>
-      {refusal ? <Callout tone="warning">{refusal}</Callout> : null}
+      {refusal ? (
+        <Callout tone="warning">
+          {refusal.key ? t(refusal.key, refusal.params) : refusal.text}
+        </Callout>
+      ) : null}
       {saved && !refusal ? <Callout tone="success">{t('security.saved')}</Callout> : null}
       {!isOwner ? <Callout tone="accent">{t('security.adminOnly')}</Callout> : null}
 

@@ -142,6 +142,48 @@ describe('a password policy per workspace (PWC-001 to PWC-003)', () => {
     ).toBe(false)
   })
 
+  it('carries the catalog key and the bounds with every refusal (#4229)', () => {
+    // The screen renders the key, so the refusal arrives in the reader's language; the English
+    // sentence stays on `reason` for the CLI, MCP and the headless server.
+    const nonOwner = decidePasswordPolicy({
+      actorIsOwner: false,
+      actorId: 'u2',
+      next: DEFAULT_PASSWORD_POLICY,
+    })
+    expect(nonOwner).toMatchObject({
+      ok: false,
+      reasonKey: 's39.pw.refusal.owner-only',
+      params: {},
+    })
+    const short = decidePasswordPolicy({
+      actorIsOwner: true,
+      actorId: 'u1',
+      next: { ...DEFAULT_PASSWORD_POLICY, minLength: 4 },
+    })
+    expect(short).toMatchObject({
+      ok: false,
+      reasonKey: 's39.pw.refusal.min-length',
+      params: {
+        min: PASSWORD_POLICY_RULES['min-length'].min,
+        max: PASSWORD_POLICY_RULES['min-length'].max,
+      },
+    })
+    const reuse = decidePasswordPolicy({
+      actorIsOwner: true,
+      actorId: 'u1',
+      next: { ...DEFAULT_PASSWORD_POLICY, reuseHorizon: 40 },
+    })
+    expect(reuse).toMatchObject({
+      ok: false,
+      reasonKey: 's39.pw.refusal.reuse-horizon',
+      params: {
+        min: PASSWORD_POLICY_RULES['reuse-horizon'].min,
+        max: PASSWORD_POLICY_RULES['reuse-horizon'].max,
+      },
+    })
+    expect(short.ok === false && short.reason).toBe('the minimum length is between 8 and 64')
+  })
+
   it('checks length, breaches and reuse with the member’s own history', () => {
     const policy = { minLength: 10, breachCheck: true, reuseHorizon: 2 }
     expect(

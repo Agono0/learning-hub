@@ -57,6 +57,9 @@ export const en: Record<string, string> = {
   's39.pw.fail.breach-check': 'That password appears in a known breach. Choose another.',
   's39.pw.fail.reuse-horizon':
     '{n, plural, one {Choose a password you have not used before.} other {Choose a password you have not used in your last # passwords.}}',
+  's39.pw.refusal.owner-only': 'Only the workspace owner sets the password policy.',
+  's39.pw.refusal.min-length': 'The minimum length is between {min} and {max}.',
+  's39.pw.refusal.reuse-horizon': 'The reuse horizon is between {min} and {max}.',
   's39.dfp.v.class.low': 'low-resource, under the {gb} GB floor',
   's39.dfp.v.class.withheld': 'standard (memory withheld; measured from {signals})',
   's39.dfp.v.class.standard': 'standard, {gb} GB reported',
