@@ -6,6 +6,8 @@
  * could copy the page's body into a template and read it back out of the template list, and a page
  * id that does not exist answered with a 500 instead of the page route's own 404.
  */
+import { LEGACY_EN as legacyEn } from '@learning-hub/core/i18n/catalogs/legacy-en'
+import { en as transportPanelEn } from '@learning-hub/core/i18n/catalogs/lanes/transport-panel'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -49,7 +51,9 @@ beforeAll(async () => {
 
 async function workspaceWithPages() {
   const { workspace } = await (
-    await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Templates' }))
+    await H.workspaces.POST(
+      req('workspaces', 'POST', { action: 'create', name: legacyEn['notes.templates.title'] }),
+    )
   ).json()
   const workspaceId = workspace.id as string
   const mk = async (title: string, markdown: string) =>
@@ -70,7 +74,7 @@ const saveFrom = (workspaceId: string, pageId: string, headers: Record<string, s
     req(
       `templates?workspaceId=${workspaceId}`,
       'POST',
-      { action: 'save-from-page', pageId, title: 'Copied' },
+      { action: 'save-from-page', pageId, title: transportPanelEn['transport.copied'] },
       headers,
     ),
   )
@@ -85,7 +89,9 @@ it('refuses a template copied from a page the caller cannot open', async () => {
       req(`templates?workspaceId=${workspaceId}`, 'GET', undefined, memberHeaders(VIEWER)),
     )
   ).json()
-  const stored = (list.templates as { title: string }[]).filter((t) => t.title === 'Copied')
+  const stored = (list.templates as { title: string }[]).filter(
+    (t) => t.title === transportPanelEn['transport.copied'],
+  )
   expect(stored).toHaveLength(0)
 })
 
