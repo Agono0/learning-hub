@@ -474,6 +474,11 @@
       ]
     },
     {
+      "path": "scripts/check-core-barrel-imports.mjs",
+      "sha256": "259cd5b5c5425db639366ae2405ef8cdd4a80be5e5ffaba755c9ed1c5b792165",
+      "directScriptReferences": []
+    },
+    {
       "path": "scripts/check-duplicate-bindings.mjs",
       "sha256": "444bd7df83087f3df01f19af1304e0e0e926d42714fbc9c7eee9dd7eb8061348",
       "directScriptReferences": [
