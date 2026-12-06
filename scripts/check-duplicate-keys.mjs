@@ -1,5 +1,5 @@
 import ts from 'typescript'
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
 const roots = ['apps', 'packages']
@@ -14,7 +14,7 @@ function walk(dir) {
     else if (/\.(ts|tsx|mts|cts)$/.test(name) && !/\.d\.ts$/.test(name)) files.push(p)
   }
 }
-for (const r of roots) if (existsSync(r)) walk(r)
+for (const r of roots) walk(r)
 
 const hits = []
 for (const file of files) {
@@ -60,9 +60,7 @@ for (const [file, list] of byFile) {
 console.log(
   `\nfiles scanned: ${files.length}, files with a duplicate key: ${byFile.size}, duplicates: ${hits.length}`,
 )
-// A checker that reports and exits 0 is not a gate: it sat in check:members printing findings and
-// failing nothing. A duplicate key is a TS1117, so anything found is a failure.
-if (hits.length > 0) {
-  console.error(`\ncheck-duplicate-keys: ${hits.length} duplicate key(s)`)
-  process.exitCode = 1
-}
+
+// A gate that prints findings and exits 0 is a report. Two keys with one name in one object literal
+// mean the first is silently dropped; that is a failure, whatever the count.
+if (hits.length > 0) process.exitCode = 1

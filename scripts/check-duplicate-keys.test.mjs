@@ -1,24 +1,31 @@
-import test from 'node:test'
+// Run: node --test scripts/check-duplicate-keys.test.mjs
+// The gate scans apps/ and packages/ under its working directory, so each case runs it in a scratch tree.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 
-const script = new URL('./check-duplicate-keys.mjs', import.meta.url).pathname
+const script = join(dirname(fileURLToPath(import.meta.url)), 'check-duplicate-keys.mjs')
 
-test('the duplicate-key check exits non-zero when it finds a duplicate', () => {
-  // The check walked apps/ and packages/ from the working directory, printed "duplicates: 1" and
-  // exited 0 for as long as it existed. This holds the exit code, not just the printout.
-  const dir = spawnSync('mktemp', ['-d'], { encoding: 'utf8' }).stdout.trim()
-  spawnSync('mkdir', ['-p', `${dir}/packages/x`])
-  spawnSync('sh', ['-c', `printf "export const a = { k: 1, k: 2 }\\n" > ${dir}/packages/x/dup.ts`])
-  const r = spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8' })
-  assert.equal(r.status, 1)
-  assert.match(r.stderr, /duplicate key/)
+function run(source) {
+  const cwd = mkdtempSync(join(tmpdir(), 'lh-dupe-'))
+  mkdirSync(join(cwd, 'apps/web/src'), { recursive: true })
+  mkdirSync(join(cwd, 'packages'), { recursive: true })
+  writeFileSync(join(cwd, 'apps/web/src/x.ts'), source)
+  const result = spawnSync(process.execPath, [script], { cwd, encoding: 'utf8' })
+  rmSync(cwd, { recursive: true })
+  return { status: result.status, out: result.stdout + result.stderr }
+}
+
+test('an object literal with unique keys passes (the control)', () => {
+  assert.equal(run('export const a = { x: 1, y: 2 }\n').status, 0)
 })
 
-test('the duplicate-key check exits zero on a clean tree', () => {
-  const dir = spawnSync('mktemp', ['-d'], { encoding: 'utf8' }).stdout.trim()
-  spawnSync('mkdir', ['-p', `${dir}/packages/x`])
-  spawnSync('sh', ['-c', `printf "export const a = { k: 1, j: 2 }\\n" > ${dir}/packages/x/ok.ts`])
-  const r = spawnSync(process.execPath, [script], { cwd: dir, encoding: 'utf8' })
-  assert.equal(r.status, 0)
+test('an object literal with a repeated key exits non-zero and names it', () => {
+  const { status, out } = run('export const a = { x: 1, x: 2 }\n')
+  assert.notEqual(status, 0, `printed a duplicate and exited 0:\n${out}`)
+  assert.match(out, /x: lines 1 and 1/)
 })

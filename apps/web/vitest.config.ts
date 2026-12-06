@@ -7,9 +7,9 @@ export default defineConfig({
   resolve: { alias },
   test: {
     setupFiles: ['./tests/setup/i18n-catalogs.ts'],
-    // A lane filtering to a node test path leaves the DOM project with nothing to run, and an empty
-    // run is not a failure. It is a run-level flag, so it sits here rather than on a project.
-    passWithNoTests: true,
+    // No passWithNoTests here. An empty run is a failure: a gate that runs one file by path, such as
+    // check:honest-refusal, must fail when that path stops matching. A call site that legitimately
+    // filters to nothing carries --passWithNoTests itself (ci.yml, the `test:dom --changed` step).
     // Two projects, one runner. The node suite keeps its glob and environment; the DOM suite runs
     // in happy-dom with the same aliases and JSX runtime. Before this the .tsx files were collected
     // only by vitest.dom.config.ts, which nothing in `check` and nothing in CI ever called, so 115
