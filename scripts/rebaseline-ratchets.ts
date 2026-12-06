@@ -4,10 +4,11 @@
  *   npx tsx scripts/rebaseline-ratchets.ts           write the measurement into the two baselines
  *   npx tsx scripts/rebaseline-ratchets.ts --check   report drift and write nothing (exit 1 on drift)
  *
- * REBASELINE_COMMIT (or GIT_COMMIT) must be set to the commit the measurement belongs to. There is
- * no default and no fallback: with neither set the script throws before it measures anything, because
- * a baseline recording a placeholder commit cannot be told from one recording a real one - the test
- * only checked that the string was at least seven characters, which `unrecorded` is.
+ * REBASELINE_COMMIT (or GIT_COMMIT) must be set to the commit the measurement belongs to when the
+ * script writes. There is no default and no fallback: with neither set the write path throws before
+ * it writes anything, because a baseline recording a placeholder commit cannot be told from one
+ * recording a real one - the test only checked that the string was at least seven characters, which
+ * `unrecorded` is. `--check` writes nothing, so it needs no commit and runs bare.
  *
  * Why this exists. Both ratchets compare with a ceiling (`measured <= recorded`), so a recorded
  * number above the measurement passes: the difference is allowance a real regression can spend
@@ -128,7 +129,10 @@ function main(): void {
   const check = process.argv.includes('--check')
   const measuredAt = new Date().toISOString()
   const commit = process.env.REBASELINE_COMMIT ?? process.env.GIT_COMMIT
-  if (commit === undefined || commit === '')
+  // The requirement belongs to the write path, not to the mode that writes nothing. A `--check`
+  // that refuses to run without a commit to record cannot be used as a gate: check mode has nothing
+  // to record, so the only thing an unset variable could do there is stop the report.
+  if (!check && (commit === undefined || commit === ''))
     throw new Error(
       'REBASELINE_COMMIT must be set to the commit this measurement belongs to; there is no default',
     )
@@ -152,7 +156,7 @@ function main(): void {
       process.stdout.write(`${target.name}: already current\n`)
       continue
     }
-    writeFileSync(target.path, rewritten(text, target.measured, measuredAt, commit))
+    writeFileSync(target.path, rewritten(text, target.measured, measuredAt, commit as string))
     process.stdout.write(`${target.name}: wrote ${changed.length} count(s)\n`)
   }
 
