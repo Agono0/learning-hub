@@ -3,7 +3,10 @@ import { test } from 'node:test'
 import { calledSurfaceKeys, deriveSurfaceLanes } from './lib/surface-lane-keys.mjs'
 
 const key = 's4.el.failure.loadTitle'
-const lanes = new Map([[key, ['s4-english-leftovers']], ['other.literal', ['literal-lane']]])
+const lanes = new Map([
+  [key, ['s4-english-leftovers']],
+  ['other.literal', ['literal-lane']],
+])
 
 test('a stale literal-only exclusion cannot strip a currently called lane', () => {
   const called = calledSurfaceKeys("opts.t('s4.el.failure.loadTitle', { what: noun })")
@@ -33,3 +36,9 @@ test('both quote styles, camelCase, and member calls use the gate call syntax', 
 
 // Deletable control: removing calledLanes.has(lane) from deriveSurfaceLanes makes the first
 // regression return [] again, recreating the src/lib lane removal without needing the full app.
+
+test('repeated calls stay countable and scans do not share regex state', () => {
+  const source = `t('${key}'); t('${key}');`
+  assert.deepEqual(calledSurfaceKeys(source), [key, key])
+  assert.deepEqual(calledSurfaceKeys(source), [key, key])
+})

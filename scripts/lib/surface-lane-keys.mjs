@@ -13,6 +13,8 @@ export function deriveSurfaceLanes(mentioned, called, lanesOfKey, eager, literal
     [...called].filter((key) => SURFACE_KEY.test(key)).flatMap((key) => lanesOfKey.get(key) ?? []),
   )
   return [...new Set([...mentioned, ...called].flatMap((key) => lanesOfKey.get(key) ?? []))]
-    .filter((lane) => !eager.includes(lane) && (calledLanes.has(lane) || !literalOnly.includes(lane)))
+    .filter(
+      (lane) => !eager.includes(lane) && (calledLanes.has(lane) || !literalOnly.includes(lane)),
+    )
     .sort()
 }
