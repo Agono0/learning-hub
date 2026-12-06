@@ -137,7 +137,7 @@ export const ar: Record<string, string> = {
   'l6.deckOptions.errCap': 'أدخل عددًا صحيحًا من {min} إلى {max}، أو اتركه فارغًا.',
   'l6.deckOptions.errInterval':
     'أدخل {days, plural, zero {صفر يوم} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} على الأقل، أو اتركه فارغًا.',
-  'l6.deckOptions.errHold': 'أدخل عدداً صحيحاً من 0 إلى {max}.',
+  'l6.deckOptions.errHold': 'أدخل عدداً صحيحاً من {min} إلى {max}.',
   'l6.deckOptions.errEasy': 'أبقِ يوماً واحداً على الأقل في الأسبوع عادياً.',
   'l6.deckOptions.saveFailed': 'تعذّر حفظ الخيارات. حاول مرة أخرى.',
   'l6.explain.ratingAgain': 'قيّمت البطاقة بـ«أعد» في {reviewedAt}.',
