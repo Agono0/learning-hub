@@ -313,7 +313,7 @@ export const POST = withRoute(async (req: Request) => {
       identityKey(oneResponsePer, respondentIdentity),
       outcome.submission.id,
     )
-  if (body.draftToken) deleteFormDraft(body.draftToken)
+  if (body.draftToken) deleteFormDraft(body.draftToken, form.id)
   if (outcome.kind === 'created' && uploadIds.length > 0)
     claimUploads(outcome.submission.id, uploadIds)
   // Second write: a real database row via the row store (best effort, the
