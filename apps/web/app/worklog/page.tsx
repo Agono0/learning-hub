@@ -100,8 +100,10 @@ export default function WorklogPage() {
     // which lands before midnight and starts the week seven calendar days back instead of six.
     const now = new Date()
     const zone = detectDeviceZone()
-    setTo(localDayKey(now, zone))
-    setFrom(localDayKey(now, zone, range === 'day' ? 0 : -6))
+    const toKey = localDayKey(now, zone)
+    const fromKey = localDayKey(now, zone, range === 'day' ? 0 : -6)
+    setTo(toKey)
+    setFrom(fromKey)
   }, [range])
 
   const rollup = useQuery<WorklogRollup>({
