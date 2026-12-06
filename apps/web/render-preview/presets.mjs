@@ -2503,4 +2503,45 @@ export const PRESETS = {
       return problems
     },
   },
+
+  /**
+   * `/forms` with a form open: the Embed and Abuse tabs, which are the two panels a forms PR keeps
+   * changing and no shot has ever shown.
+   *
+   * `forms-503.html` answers every read 503, so it can only show the page's failure state - no form
+   * exists to select and both panels take a `formId`. `forms-fixture.html` answers the four reads
+   * those panels make (workspaces, databases, the form list, and each panel's own payload), so these
+   * shots carry data rather than the empty state the 503 shell already proved.
+   *
+   * The tab comes from the page's own deep link (`?form=<id>&tab=<tab>`, read on mount by
+   * `FormsWorkspace`), which is the route a notice links to, so the shot lands on the panel under
+   * review without a click.
+   */
+  'forms-fixture': {
+    page: 'forms-fixture.html',
+    states: [
+      { label: 'embed', query: 'form=f1&tab=embed', vars: { tab: 'embed' } },
+      { label: 'embed-ar', query: 'form=f1&tab=embed&lang=ar', vars: { tab: 'embed' } },
+      { label: 'abuse', query: 'form=f1&tab=abuse', vars: { tab: 'abuse' } },
+      { label: 'abuse-ar', query: 'form=f1&tab=abuse&lang=ar', vars: { tab: 'abuse' } },
+    ],
+    widths: [
+      { width: 390, height: 844 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 1500,
+    name: 'forms/forms-{state}-{width}-{theme}.png',
+    // Which reads the page actually made, so a shot that shows a failure state says which call it
+    // failed on instead of leaving the reader to guess.
+    probe: (page) =>
+      page.evaluate(() => ({
+        fetches: window.__fetchLog || [],
+        alert: (document.querySelector('[role=alert]') || {}).textContent || '',
+        selects: [...document.querySelectorAll('select')].map((s) => s.value),
+        errors: window.__errors || [],
+        clicked: window.__clicked || null,
+      })),
+  },
 }
