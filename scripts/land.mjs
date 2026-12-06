@@ -20,6 +20,12 @@
  * 3. push it as a fast-forward to `main`, refusing if main moved while we worked;
  * 4. comment the landed sha on the pull request and close it.
  *
+ * A landed pull request therefore reads **closed**, not merged, and that is the shape to expect:
+ * `merged` is false on it for ever. Nothing in this repo keys on the difference - no workflow
+ * triggers on `closed`, none reads `merged_at`, and `main` carries no branch-protection rule - so
+ * the closed shape skips no check and hides no review. The proof that a landing happened is the
+ * comment's sha being an ancestor of `main`.
+ *
  * Usage:
  *   node scripts/land.mjs 4530 --token-file ~/.gh-token        # land
  *   node scripts/land.mjs 4530 --token-file ~/.gh-token --dry-run
@@ -57,18 +63,28 @@ export function stripCoAuthors(text) {
  * Compose the squash commit's title and body from a pull request's own commits.
  *
  * `stripped` counts the commits that carried at least one trailer, which is the number the run
- * prints: it says how much was removed, and a zero says nothing was there to remove.
+ * prints: it says how much was removed, and a zero says nothing was there to remove. `merges`
+ * counts the commits left out because they merge: their message is bookkeeping, and the commits
+ * they brought in are in the same list under their own messages.
  */
 export function composeSquashMessage({ number, title, commits }) {
   const parts = []
   let stripped = 0
+  let merges = 0
   for (const commit of commits) {
+    // A merge commit's message is bookkeeping: "Merge main into feat/x" plus a conflict list that
+    // describes a state that no longer exists once the squash is written. The commits it merged
+    // are in this same list under their own messages, so nothing is lost by leaving it out.
+    if ((commit?.parents?.length ?? 0) > 1) {
+      merges += 1
+      continue
+    }
     const raw = commit?.commit?.message ?? commit?.message ?? ''
     const clean = stripCoAuthors(raw)
     if (clean !== raw.trim()) stripped += 1
     if (clean) parts.push(clean)
   }
-  return { title: `${title} (${number})`, body: parts.join('\n\n'), stripped }
+  return { title: `${title} (${number})`, body: parts.join('\n\n'), stripped, merges }
 }
 
 /** Throws rather than letting a trailer reach main. */

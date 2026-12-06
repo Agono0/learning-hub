@@ -94,3 +94,30 @@ test('the landed commit is written as the repository owner', () => {
   assert.equal(OWNER_NAME, 'Abdelrhman Mohamed')
   assert.equal(OWNER_EMAIL, '100796146+Agono0@users.noreply.github.com')
 })
+
+test('a merge commit stays out of the body, and is counted', () => {
+  const message = composeSquashMessage({
+    number: 4888,
+    title: 'feat(cards): a sort control on the card browser, end to end',
+    commits: [
+      { commit: { message: 'feat(cards): a sort control on the card browser' }, parents: [{ sha: 'a' }] },
+      {
+        commit: { message: "Merge main into feat/cards-sort-control\n\n# Conflicts:\n#\tCardBrowser.tsx" },
+        parents: [{ sha: 'a' }, { sha: 'b' }],
+      },
+    ],
+  })
+  assert.equal(message.body, 'feat(cards): a sort control on the card browser')
+  assert.equal(message.merges, 1)
+  assert.doesNotMatch(message.body, /Merge main into/)
+})
+
+test('a single-parent commit is not treated as a merge', () => {
+  const message = composeSquashMessage({
+    number: 1,
+    title: 't',
+    commits: [{ commit: { message: 'only one' }, parents: [{ sha: 'a' }] }],
+  })
+  assert.equal(message.merges, 0)
+  assert.equal(message.body, 'only one')
+})
