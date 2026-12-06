@@ -253,3 +253,12 @@ test('--base HEAD sees the working tree, and an unreachable base fails loudly', 
   assert.deepEqual([...changed.get('packages/core/tests/a.test.ts')], [2])
   assert.throws(() => changedTestLines('no-such-ref', dir), GateError)
 })
+
+test('the rendered-copy seed can only shrink', async () => {
+  const { RENDERED_SEED_CEILING, BASELINE_PATH } = await import('./check-copy-literals.mjs')
+  const { readFileSync } = await import('node:fs')
+  const seeded = Object.values(JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))).filter((v) =>
+    String(v).startsWith('rendered:'),
+  )
+  assert.ok(seeded.length <= RENDERED_SEED_CEILING)
+})

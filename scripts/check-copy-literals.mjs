@@ -45,6 +45,13 @@ export const REPO = resolve(HERE, '..')
 /** A failure of the check itself, not a finding: reported plainly and exits 2. */
 export class GateError extends Error {}
 
+/**
+ * Entries seeded for assertions on rendered copy that were already in the tree when the gate
+ * learned to see them (#3941). Legacy debt: the count may only fall. A new entry needs this number
+ * raised in review, with a reason, and `--seed-rendered` refuses to run once any exist.
+ */
+export const RENDERED_SEED_CEILING = 274
+
 export const BASELINE_PATH = join(HERE, 'copy-literal-baseline.json')
 
 const TEST_FILE = /\.test\.(?:ts|tsx|mjs|js)$/
@@ -444,7 +451,21 @@ async function main(argv) {
   for (const line of motion) console.log(line)
   const stale = staleEntries(baseline, entries, REPO, rendered)
 
+  const seeded = Object.values(baseline).filter((v) => String(v).startsWith('rendered:')).length
+  if (seeded > RENDERED_SEED_CEILING) {
+    console.log(
+      `copy-literals: ${seeded} rendered-copy entries are baselined, above the ceiling of ${RENDERED_SEED_CEILING}. ` +
+        'Use the catalog string in the test (copy(key, params)) instead of adding an entry.',
+    )
+    return 1
+  }
   if (argv.includes('--seed-rendered')) {
+    if (seeded > 0) {
+      console.log(
+        'copy-literals: the rendered seed was taken once; remove entries, do not add them',
+      )
+      return 1
+    }
     // One-off: baseline every assertion on rendered copy already in the tree, so the gate starts
     // green and only new ones fail. Each entry is `<catalog file>:<key>|<test file>`.
     const next = { ...baseline }
@@ -464,7 +485,7 @@ async function main(argv) {
             if (!hit) continue
             const site = `${hit.pair}|${rel}`
             if (!(site in next)) {
-              next[site] = hit.pair.split(':').slice(1).join(':')
+              next[site] = `rendered:${hit.pair.split(':').slice(1).join(':')}`
               added += 1
             }
           }
