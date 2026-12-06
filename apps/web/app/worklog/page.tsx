@@ -21,7 +21,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Download, History, Trash2 } from 'lucide-react'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, EmptyState, PageHeader, Tabs } from '@/ui'
+import { Badge, Button, EmptyState, PageHeader, Panel, Skeleton, Tabs } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppFormatters } from '@/lib/format'
 import { addDaysToDayKey, dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
@@ -102,6 +102,8 @@ export default function WorklogPage() {
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [confirmingId, setConfirmingId] = useState<number | null>(null)
+  // The session whose delete failed, so the retry button has something to retry.
+  const [failedId, setFailedId] = useState<number | null>(null)
   const [exporting, setExporting] = useState(false)
 
   // Hydration-safe: ranges are computed after mount so server markup (the
@@ -126,19 +128,23 @@ export default function WorklogPage() {
   /** Task titles for the session rows (the /api/tasks-time rows carry ids). */
   const titleByTask = useMemo(() => {
     const map = new Map<number, string>()
-    for (const t of rollup.data?.perTask ?? []) {
-      if (t.title) map.set(t.taskId, t.title)
+    for (const task of rollup.data?.perTask ?? []) {
+      if (task.title) map.set(task.taskId, task.title)
     }
     return map
   }, [rollup.data])
 
   const deleteSession = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.workLog'),
+    onError: (err, id) => {
+      reportWriteFailure(err, 'failure.what.workLog')
+      setFailedId(id)
+    },
     mutationFn: async (id: number) => {
       await apiSend(`/api/tasks-time/${id}`, 'DELETE')
     },
     onSuccess: () => {
       setConfirmingId(null)
+      setFailedId(null)
       void qc.invalidateQueries({ queryKey: ['tasks-worklog'] })
       void qc.invalidateQueries({ queryKey: ['tasks-time'] })
     },
@@ -212,7 +218,11 @@ export default function WorklogPage() {
           }}
         />
       ) : rollup.isLoading || sessions.isLoading ? (
-        <p className="text-sm text-tertiary">{t('worklog.loading')}</p>
+        <div aria-busy="true" className="space-y-4">
+          <span className="sr-only">{t('worklog.loading')}</span>
+          <Skeleton className="h-36 w-full rounded-2xl" />
+          <Skeleton className="h-48 w-full rounded-2xl" />
+        </div>
       ) : !hasActivity ? (
         <EmptyState
           icon={<CalendarDays className="h-8 w-8" aria-hidden />}
@@ -222,7 +232,7 @@ export default function WorklogPage() {
         </EmptyState>
       ) : (
         <>
-          <section className="panel space-y-4" aria-label={t('worklog.rollups.label')}>
+          <Panel title={t('worklog.rollups.label')}>
             <div className="flex flex-wrap items-baseline gap-2">
               <p className="text-2xl font-semibold text-strong">
                 {durationText(data?.totalMs ?? 0, t)}
@@ -275,13 +285,12 @@ export default function WorklogPage() {
                 </ul>
               </div>
             ) : null}
-          </section>
+          </Panel>
 
-          <section className="panel space-y-3" aria-label={t('worklog.sessions.label')}>
-            <h2 className="text-sm font-semibold text-strong">
-              {t('worklog.sessions.count', { count: sessions.data?.logs.length ?? 0 })}
-            </h2>
-            <p className="text-xs text-tertiary">{t('worklog.sessions.help')}</p>
+          <Panel
+            title={t('worklog.sessions.count', { count: sessions.data?.logs.length ?? 0 })}
+            description={t('worklog.sessions.help')}
+          >
             <ul className="space-y-2">
               {sessions.data?.logs.map((log) => (
                 <li
@@ -331,9 +340,18 @@ export default function WorklogPage() {
             {deleteSession.isError ? (
               <p role="alert" className="text-sm text-secondary">
                 {t('worklog.delete.failed')}
+                {failedId !== null ? (
+                  <Button
+                    variant="ghost"
+                    onClick={() => deleteSession.mutate(failedId)}
+                    loading={deleteSession.isPending}
+                  >
+                    {t('worklog.delete.retry')}
+                  </Button>
+                ) : null}
               </p>
             ) : null}
-          </section>
+          </Panel>
         </>
       )}
     </div>

@@ -150,7 +150,7 @@ export const en: Record<string, string> = {
   'synthesis.context': 'Why they connect',
   'synthesis.accepted': 'Linked {a} and {b}.',
   'synthesis.dismiss': 'Not this pair',
-  'synthesis.dismissed': 'Left out for 90 days.',
+  'synthesis.dismissed': 'Left out for {days} days.',
   'synthesis.failed': 'The suggestions could not be read.',
   'synthesis.failed-write': 'That pair could not be changed.',
   'graph.insights.title': 'Graph insights',
@@ -450,8 +450,8 @@ export const en: Record<string, string> = {
   'backup.health.verify-unverified': 'not checked',
   'backup.health.banner-never': 'This workspace has never been backed up.',
   'backup.health.banner-days': 'The last backup was {days} days ago.',
-  'backup.health.dismiss': 'Hide for 7 days',
-  'backup.health.dismissed': 'Hidden for 7 days.',
+  'backup.health.dismiss': 'Hide for {days} days',
+  'backup.health.dismissed': 'Hidden for {days} days.',
   'backup.health.failed-load': 'The backup health could not be loaded.',
   'a11y.panel.title': 'Accessibility checks',
   'a11y.panel.hint': 'Advisory only. Nothing here blocks saving.',
@@ -494,7 +494,7 @@ export const en: Record<string, string> = {
     'This index was built by another app version ({from} against {to}). Rebuild it to match.',
   'diagnostics.version-current': 'The index version matches the app.',
   'diagnostics.quarantine':
-    '{count} damaged rows set aside, kept 30 days and never shown as results.',
+    '{count} damaged rows set aside, kept {days} days and never shown as results.',
   'diagnostics.quarantine-none': 'No damaged rows are set aside.',
 
   'pages.new.untitled': 'Untitled',

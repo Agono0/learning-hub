@@ -111,4 +111,6 @@ export const ar: Record<string, string> = {
   'failure.what.drillSource': 'تدريبك',
   'failure.what.copiedPlans': 'خططك المنسوخة',
   'failure.what.oralAnswers': 'إجاباتك الشفهية',
+  'failure.what.savedView': 'العرض المحفوظ',
+  'failure.what.planTomorrow': 'خطة الغد',
 }

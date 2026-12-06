@@ -479,6 +479,14 @@ export function AdaptiveExamStudio({
                   const isEliminated = eliminatedOptions.has(i)
                   return (
                     <div
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          e.currentTarget.click()
+                        }
+                      }}
                       key={i}
                       onClick={() => {
                         if (!isEliminated) {

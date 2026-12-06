@@ -11,7 +11,9 @@ import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RotateCcw, Search, Trash2 } from 'lucide-react'
 import type { PageTrashEntry } from '@learning-hub/core/pages/trash'
+import { TRASH_RETENTION_DAYS } from '@learning-hub/core/trash/retention'
 import { formatDate, formatTime } from '@learning-hub/core/i18n/index'
+import { TRASH_RETENTION_DAYS } from '@learning-hub/core/history-rules/trash'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton, TextField } from '@/ui'
@@ -108,7 +110,10 @@ export function PageTrash() {
 
   return (
     <div className="flex w-full flex-col gap-6">
-      <PageHeader title={t('ptrash.title')} subtitle={t('ptrash.subtitle')} />
+      <PageHeader
+        title={t('ptrash.title')}
+        subtitle={t('ptrash.subtitle', { days: TRASH_RETENTION_DAYS })}
+      />
       <Panel className="space-y-4">
         {workspaceId === '' ? (
           <Callout tone="info" title={t('ptrash.title')}>
