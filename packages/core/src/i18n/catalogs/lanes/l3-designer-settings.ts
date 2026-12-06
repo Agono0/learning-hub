@@ -1208,6 +1208,11 @@ export const en: Record<string, string> = {
   'notifications.channel.capture_waiting.maxFrequency': 'One notice that updates its count',
   'notifications.channel.capture_waiting.offConsequence':
     'You will not be told when a shared capture is waiting or fails to send',
+  'notifications.channel.course_announcement.description':
+    'Tells you when a teacher posts a message to a course you are enrolled in',
+  'notifications.channel.course_announcement.maxFrequency': 'Once per announcement',
+  'notifications.channel.course_announcement.offConsequence':
+    'Announcements still appear on the course page, but you will not be notified',
   'notifications.channel.league.description': 'Reports league results and rank changes',
   'notifications.channel.league.maxFrequency': 'At most once a week',
   'notifications.channel.league.offConsequence': 'League results show only inside the app',

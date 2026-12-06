@@ -1171,6 +1171,11 @@ export const ar: Record<string, string> = {
   'notifications.channel.capture_waiting.maxFrequency': 'إشعار واحد يتحدث عدده',
   'notifications.channel.capture_waiting.offConsequence':
     'لن يتم إبلاغك بوجود لقطة مشاركة منتظرة أو بتعذر إرسالها',
+  'notifications.channel.course_announcement.description':
+    'يخبرك عندما ينشر المعلم رسالة في دورة أنت مسجل فيها',
+  'notifications.channel.course_announcement.maxFrequency': 'مرة لكل إعلان',
+  'notifications.channel.course_announcement.offConsequence':
+    'تبقى الإعلانات ظاهرة في صفحة الدورة، لكن لن يصلك إشعار بها',
   'notifications.channel.league.description': 'يعرض نتائج الدوري وتغيّر الترتيب',
   'notifications.channel.league.maxFrequency': 'مرة أسبوعيًا كحد أقصى',
   'notifications.channel.league.offConsequence': 'تظهر نتائج الدوري داخل التطبيق فقط',

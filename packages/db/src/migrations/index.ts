@@ -133,6 +133,7 @@ import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
+import { announcementDeliveryMigration } from './735-announcement-delivery'
 import { xpDedupeMigration } from './727-xp-dedupe'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
@@ -1014,6 +1015,7 @@ export const MIGRATIONS: readonly Migration[] = [
   teachingSystemsMigration,
   // The workspace a reading source belongs to. Number 716: one defaulted column on `sources`.
   sourcesWorkspaceMigration,
+  // Delivery of a course announcement: per-course level, delivery decisions, correction link
   // The two form indexes become unique (FRS-004 rule 2, ORP-001). Number 717: de-duplicates
   // first, oldest row per key survives, then recreates both indexes as unique.
   formKeyUniqueMigration,
@@ -1031,6 +1033,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // `source_trash`, backfilled from the snapshot where the snapshot carries the value. It exists so
   // a trash listing filters on a column instead of reading `snapshot.source.workspace_id`.
   sourceTrashWorkspaceMigration,
+  // (spec 20.19, LMS-194, LMS-196, LMS-198, LMS-199). Number 735, provisional.
+  announcementDeliveryMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
