@@ -13,10 +13,11 @@
  * Why this exists. Both ratchets compare with a ceiling (`measured <= recorded`), so a recorded
  * number above the measurement passes: the difference is allowance a real regression can spend
  * without any gate failing. The comparison cannot be equality until the recorded numbers are
- * measurements of the tree they sit in, and the recorded numbers are older than the trees:
- * contributor-docs.baseline.ts was measured on main 13a7b0d84 and spec-honesty.baseline.ts on
- * 2026-12-02 at 1d2c16a03. This is the deliberate path that makes them current, in a diff someone
- * reads, rather than a quiet edit to a constant.
+ * measurements of the tree they sit in. A baseline drifts from its tree the moment either moves, so
+ * this script is the deliberate path that makes the recorded numbers current again, in a diff
+ * someone reads, rather than a quiet edit to a constant - and `--check` is how you see whether they
+ * are current without writing anything. This comment names no commit and no count on purpose: the
+ * numbers belong in the baseline, and a sentence that repeats them goes stale on the next landing.
  *
  * What it measures, and with what: the same functions the tests call. `analyseContributorDocs` over
  * AGENTS.md, CONTRIBUTING.md, README.md and every `docs/**` markdown file (the inputs
