@@ -8,11 +8,12 @@
 // number they have to take on trust.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { baselineGrowth, reasonGaps } from './check-key-route-ratchet.mjs'
 
 const scripts = dirname(fileURLToPath(import.meta.url))
 
@@ -39,14 +40,20 @@ function scratch(name, { shim, handler } = {}) {
 /** Write the baseline the gate will read and return its path. */
 function baselineAt(root, body) {
   const path = join(root, 'baseline.json')
-  writeFileSync(path, `${JSON.stringify(body, null, 2)}\n`)
+  // Every row a baseline holds says which issue accepted it, so a fixture that lists pairs and no
+  // reasons would be testing the reason rule rather than the case it names.
+  const withReasons =
+    body.reasons === undefined && Array.isArray(body.mutating)
+      ? { ...body, reasons: Object.fromEntries(body.mutating.map((key) => [key, '#4995'])) }
+      : body
+  writeFileSync(path, `${JSON.stringify(withReasons, null, 2)}\n`)
   return path
 }
 
-function run(root, baseline) {
+function run(root, baseline, extra = []) {
   const result = spawnSync(
     process.execPath,
-    [join(scripts, 'check-key-route-ratchet.mjs'), '--root', root],
+    [join(scripts, 'check-key-route-ratchet.mjs'), '--root', root, ...extra],
     { env: { ...process.env, KEY_ROUTE_BASELINE: baseline }, encoding: 'utf8' },
   )
   return { status: result.status, out: `${result.stdout}${result.stderr}` }
@@ -181,4 +188,55 @@ test('a baseline whose number and list disagree compares nothing', () => {
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('the baseline is written by the script, and every row it writes carries a reason', () => {
+  const root = scratch('written', { handler: IDENTITY_ONLY })
+  const path = baselineAt(root, { measuredAt: null, count: 0, mutating: [] })
+  const written = run(root, path, ['--write-baseline', '--reason', '#4995'])
+  assert.equal(written.status, 0, written.out)
+  assert.match(written.out, /wrote .*count=1/)
+  const body = JSON.parse(readFileSync(path, 'utf8'))
+  assert.equal(body.count, body.mutating.length)
+  assert.equal(Object.keys(body.reasons).length, body.mutating.length)
+  assert.equal(body.reasons['POST /api/written'], '#4995')
+})
+
+test('a pair that would arrive with no reason is refused, and named', () => {
+  const root = scratch('unstated', { handler: IDENTITY_ONLY })
+  const path = baselineAt(root, { measuredAt: null, count: 0, mutating: [] })
+  const written = run(root, path, ['--write-baseline'])
+  assert.equal(written.status, 2, written.out)
+  assert.match(written.out, /\+ POST \/api\/unstated/)
+  assert.match(written.out, /pass --reason '#issue'/)
+})
+
+test('a baseline row with no reason recorded is a finding, not a pass', () => {
+  const root = scratch('noreason', { handler: IDENTITY_ONLY })
+  const path = baselineAt(root, {
+    measuredAt: null,
+    count: 1,
+    mutating: ['POST /api/noreason'],
+    reasons: {},
+  })
+  const result = run(root, path)
+  assert.equal(result.status, 1, result.out)
+  assert.match(result.out, /no reason recorded/)
+})
+
+test('the file may only shrink: a pair it holds and the merge base did not is growth', () => {
+  const base = { count: 2, mutating: ['POST /api/a', 'POST /api/b'] }
+  const same = { count: 2, mutating: ['POST /api/a', 'POST /api/b'] }
+  const lowered = { count: 1, mutating: ['POST /api/a'] }
+  const raised = { count: 3, mutating: ['POST /api/a', 'POST /api/b', 'POST /api/c'] }
+  assert.deepEqual(baselineGrowth(same, base), { compared: true, grew: [] })
+  assert.deepEqual(baselineGrowth(lowered, base), { compared: true, grew: [] })
+  assert.deepEqual(baselineGrowth(raised, base), { compared: true, grew: ['POST /api/c'] })
+  // No file at the merge base is the first landing, not a clean comparison.
+  assert.deepEqual(baselineGrowth(raised, null), { compared: false, grew: [] })
+})
+
+test('a reason gap is every pair the file holds without one', () => {
+  const body = { mutating: ['POST /api/a', 'POST /api/b'], reasons: { 'POST /api/a': '#1' } }
+  assert.deepEqual(reasonGaps(body), ['POST /api/b'])
 })
