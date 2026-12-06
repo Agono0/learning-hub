@@ -4,7 +4,7 @@ The page audits filed during the 5 December sweep, moved out of the issue tracke
 
 This is not a defect list. A concrete defect that was still present at the tip was taken out of its audit and filed as its own item, so it can be fixed and verified on its own. What is left here is design: what a page is for, what is wrong with how it presents itself, and which direction it should take. Where a direction is waiting on a decision, the section names the issue holding it.
 
-Pages: 265. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 2026. The 88 sections from #2562 to #2924 were compiled by the 321-640 lane at 02:12 and appended here on 6 December. Three of that range do not archive: #2733 stays open because its findings are behaviour rather than design, and #2738 and #2893 are carried by #3103 and #2854. Six more were written here on 6 December from their own issue bodies (#3467, #3480, #3494, #3543, #3554, #2892). Headline findings are quoted from the audit, not rewritten.
+Pages: 266. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 2026. The 88 sections from #2562 to #2924 were compiled by the 321-640 lane at 02:12 and appended here on 6 December. Three of that range do not archive: #2733 stays open because its findings are behaviour rather than design, and #2738 and #2893 are carried by #3103 and #2854. Seven more were written here on 6 December from their own issue bodies (#3467, #3480, #3494, #3543, #3554, #2892, #2584). Headline findings are quoted from the audit, not rewritten.
 
 ## /courses/course (issue #2303)
 
@@ -2822,3 +2822,15 @@ Pages: 265. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 202
 - **Still open at the tip:** all three hold at `3241ab834`. The double list has an unmerged fix, branch `fix/lh-search-double-list` (`c4910ecd8`), which is not on main. Since the audit was written the chrome's literals were replaced with `t()` calls, which narrows the third finding to the lines named above; the remaining strings are catalog work.
 - **Redesign it feeds:** not stated in the audit
 - **Full text:** #2892
+
+## /templates (issue #2584)
+
+- **What the page is for:** The template studio. `apps/web/app/templates/page.tsx` (7 lines) opens `TemplateStudio.tsx`, whose editor alone is `TemplateEditor.tsx` (1,444 lines, one of the thirteen over 1,100 in #2513). This is the surface that defines how the whole workspace looks.
+- **Headline findings:**
+  - **The page does not say what scope a template has.** The subtitle now says drafts and installs "save to your workspace and are kept on this device too" (`template.studio.subtitle`), which reads as workspace-wide, while installs actually sync per reader through `/api/templates/installs` (`apps/web/src/lib/templates-api.ts:73-111`) and drafts stay on the device and are mirrored. A scope statement is still worth writing, and it should say drafts are device-local and mirrored and installs follow the reader.
+  - **No preview before applying.** The editor is the app's most powerful customisation surface and its least explained. A reader who can see a live preview of a template on a real page will use it; one who cannot will not.
+  - **The editor is a split candidate.** 1,444 lines is the largest surface in the family and one of the thirteen over 1,100 in #2513.
+- **Withdrawn by the audit's own comments:** "no header" (`TemplateStudio.tsx:391` renders a `PageHeader`) and "no API calls at the route or studio level" (the studio's transport is `@/lib/templates-api`, called on mount).
+- **Still open at the tip:** the design findings above were not re-checked after the last pass of 2026-12-05 and stand as the audit left them. The defect the audit found in its second pass, a release that fails to re-sync on load being lost with no message (the release re-save in the mount sync, whose `catch` was empty), is filed as its own item on #2584.
+- **Redesign it feeds:** none named in the audit
+- **Full text:** #2584

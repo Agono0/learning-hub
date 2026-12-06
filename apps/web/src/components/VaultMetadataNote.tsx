@@ -62,7 +62,7 @@ export function VaultMetadataNote({ locale }: { locale?: string }) {
             {t(body.paragraphKey)}
           </p>
 
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+          <section className="panel p-5">
             <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-900 dark:text-neutral-100">
               <Eye className="h-4 w-4 text-tertiary" aria-hidden />
               {t('metadata.learn.title')}
@@ -71,7 +71,7 @@ export function VaultMetadataNote({ locale }: { locale?: string }) {
               {body.learnable.map((row) => (
                 <li
                   key={row.field}
-                  className="flex flex-col gap-1 rounded-xl border border-white/10 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-1 rounded-xl border border-neutral-200 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between dark:border-(--hub-border)"
                 >
                   <span className="font-mono text-secondary">{row.field}</span>
                   <span className="text-tertiary">{t(row.key)}</span>
@@ -80,7 +80,7 @@ export function VaultMetadataNote({ locale }: { locale?: string }) {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+          <section className="panel p-5">
             <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-900 dark:text-neutral-100">
               <EyeOff className="h-4 w-4 text-tertiary" aria-hidden />
               {t('metadata.cannot.title')}
@@ -89,7 +89,7 @@ export function VaultMetadataNote({ locale }: { locale?: string }) {
               {body.notLearnable.map((row) => (
                 <li
                   key={row.field}
-                  className="flex flex-col gap-1 rounded-xl border border-white/10 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-1 rounded-xl border border-neutral-200 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between dark:border-(--hub-border)"
                 >
                   <span className="font-mono text-secondary">{row.field}</span>
                   <span className="flex items-center gap-2">
@@ -101,7 +101,7 @@ export function VaultMetadataNote({ locale }: { locale?: string }) {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+          <section className="panel p-5">
             <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-900 dark:text-neutral-100">
               <Timer className="h-4 w-4 text-tertiary" aria-hidden />
               {t('metadata.timing.title')}
