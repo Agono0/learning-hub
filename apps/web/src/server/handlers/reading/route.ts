@@ -220,7 +220,7 @@ export const DELETE = withRoute(async (req: Request) => {
   if (id === null)
     return Response.json({ error: 'id required', code: 'id_required' }, { status: 400 })
 
-  const source = sourceFor(principal, id, 'content.delete')
-  deleteSource(id, { workspaceId: source.workspaceId })
+  sourceFor(principal, id, 'content.delete')
+  deleteSource(id, { workspaceId: sourcesWorkspace(principal) })
   return Response.json({ ok: true })
 })
