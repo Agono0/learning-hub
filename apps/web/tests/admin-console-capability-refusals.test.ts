@@ -245,6 +245,46 @@ const DRIVEN: Row[] = [
       )
     },
   },
+  {
+    id: 'admin/audit/retention',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/retention/route')
+      return m.GET(
+        req(c, `/api/admin/audit/retention?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/export-context',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/export-context/route')
+      return m.GET(
+        req(c, `/api/admin/export-context?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/workspaces',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/workspaces/route')
+      return m.GET(
+        req(c, `/api/admin/workspaces?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/compliance',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/compliance/route')
+      return m.GET(
+        req(c, `/api/admin/compliance?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
 ]
 
 /**
@@ -258,11 +298,8 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/audit-export': 'not yet driven: no fixture written',
   'admin/audit/export': 'gate in review: #4941 / PR #4943 — add the row when it lands',
   'admin/audit/filters': 'gate in review: #4944 / PR #4945 — add the row when it lands',
-  'admin/audit/retention': 'not yet driven: no fixture written',
   'admin/audit/summary': 'not yet driven: no fixture written',
   'admin/audit/verify': 'not yet driven: no fixture written',
-  'admin/compliance': 'not yet driven: no fixture written',
-  'admin/export-context': 'not yet driven: no fixture written',
   'admin/flags': 'not yet driven: no fixture written',
   'admin/health': 'not yet driven: no fixture written',
   'admin/invite-mail': 'covered by admin-member-invite-capability.test.ts',
@@ -282,7 +319,6 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/workspace/delete/cancel': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/delete/confirm': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/identity': 'not yet driven: no fixture written',
-  'admin/workspaces': 'not yet driven: no fixture written',
 }
 
 const adminDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'server', 'handlers', 'admin')
