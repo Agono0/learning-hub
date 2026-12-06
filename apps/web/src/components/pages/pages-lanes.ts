@@ -37,11 +37,11 @@ export const COMPONENT_PAGES_LANES = [
   'l5-security-vault',
   'l7-forms-export',
   'm1-state-messages',
+  'p4-page-trash',
   'relation-edges-S6-X',
   'relations-S6-X',
   's4-english-leftovers',
   's6aj-home-links',
-  'p4-page-trash',
   's6am-surgery-prefs',
   's6d-page-shell',
 ] as const
