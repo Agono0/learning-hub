@@ -409,6 +409,14 @@ export default function MindmapPage() {
                 const isSelected = m.id === selectedId
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={m.id}
                     onClick={() => handleSelectMindmap(m)}
                     className={`group flex items-center justify-between rounded-lg px-3 py-2 text-xs cursor-pointer transition-colors ${
