@@ -320,7 +320,7 @@ export function NoteGraphView() {
         <ul className="mt-4 space-y-1 text-sm" data-testid="note-graph-list">
           {drawnNodes.map((n) => (
             <li key={n.id}>
-              <Link href={pageLink(n.id)} className="underline">
+              <Link prefetch={false} href={pageLink(n.id)} className="underline">
                 {n.title || 'Untitled'}
               </Link>{' '}
               <span className="opacity-70">{t('graph.local.degree', { count: n.degree })}</span>

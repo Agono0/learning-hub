@@ -186,6 +186,7 @@ export function ExamHistoryView({
                   className="flex items-center justify-between gap-3 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/exam-sim/sitting?attempt=${e.attemptId}`}
                     className="font-medium text-ac-text underline"
                   >
@@ -206,9 +207,7 @@ export function ExamHistoryView({
                     {actions && e.kind !== 'started' && (
                       <Button
                         variant="ghost"
-                        disabled={
-                          actions.makingId !== null && actions.makingId !== e.attemptId
-                        }
+                        disabled={actions.makingId !== null && actions.makingId !== e.attemptId}
                         onClick={() => actions.onMakePaper(e.attemptId)}
                         data-testid={`exam-history-paper-${e.attemptId}`}
                       >

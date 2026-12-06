@@ -116,7 +116,11 @@ function stripComments(source) {
 
 const SOURCE = new Map(FILES.map((file) => [file, stripComments(readFileSync(file, 'utf8'))]))
 
-const FROM_RE = /\b(import|export)\b([\s\S]{0,300}?)\bfrom\s*['"]([^'"]+)['"]/g
+// `import(` is a dynamic import and must not open a static clause: the lazy gap below would
+// then run on to a later `from` and charge that clause's specifier to this keyword. Measured on
+// src/lib/gsap.ts, whose cached `import('gsap')` was followed by `export type { gsap } from
+// 'gsap'` and so reported gsap as a static import of the file that exists to load it lazily.
+const FROM_RE = /\b(import|export)\b\s*(?!\()([\s\S]{0,300}?)\bfrom\s*['"]([^'"]+)['"]/g
 const BARE_RE = /\bimport\s*['"]([^'"]+)['"]/g
 const DYNAMIC_RE = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g
 
