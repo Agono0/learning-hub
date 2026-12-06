@@ -1,13 +1,9 @@
 import { dayKey } from '@learning-hub/core/streaks'
 import { planDueReminders } from '@learning-hub/core/habits/reminder-plan'
 import { type NotificationPermission } from '@learning-hub/core/habits/reminders'
-import {
-  getHabitPlan,
-  getNotificationPrefs,
-  habitContextFor,
-  listHabitEntries,
-  listHabits,
-} from '@learning-hub/db'
+import { getHabitPlan, habitContextFor, listHabitEntries } from '@learning-hub/db/repos/habit-plans'
+import { listHabits } from '@learning-hub/db/repos/habits'
+import { getNotificationPrefs } from '@learning-hub/db/repos/notification-center'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { readThroughGrant, type Grant } from '@learning-hub/core/operator/grants'
-import { listOperatorActions, recordOperatorAction } from '@learning-hub/db'
+import { listOperatorActions, recordOperatorAction } from '@learning-hub/db/repos/operator-actions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 

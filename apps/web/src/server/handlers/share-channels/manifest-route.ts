@@ -13,7 +13,7 @@
  * The token is read from the `x-lh-invite-token` header only, never from a
  * query string, and is never echoed back.
  */
-import { serveHostedChannelManifest } from '@learning-hub/db'
+import { serveHostedChannelManifest } from '@learning-hub/db/share-channel-serve'
 
 export function GET(req: Request, channelId: string): Response {
   const result = serveHostedChannelManifest({

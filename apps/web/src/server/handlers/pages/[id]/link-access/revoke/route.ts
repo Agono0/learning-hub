@@ -2,7 +2,7 @@
  * POST /api/pages/[id]/link-access/revoke?workspaceId= — revoke the link by giving it a new
  * address, so the old URL stops opening the page (PGS-322). The state and level stay.
  */
-import { getPagePermissionSettings, rotatePageLink } from '@learning-hub/db'
+import { getPagePermissionSettings, rotatePageLink } from '@learning-hub/db/repos/page-permissions'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {

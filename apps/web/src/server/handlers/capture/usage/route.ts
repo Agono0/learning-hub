@@ -5,7 +5,7 @@
  * with the 80 percent warning level. Read only.
  */
 import { z } from 'zod'
-import { captureUsageRepo } from '@learning-hub/db'
+import * as captureUsageRepo from '@learning-hub/db/repos/capture-usage'
 import { DEFAULT_CAPTURE_LIMITS, quotaStatus } from '@learning-hub/core/capture/quotas'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

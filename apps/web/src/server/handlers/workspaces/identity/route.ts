@@ -6,7 +6,7 @@
  * `workspace.identity.changed` audit entry is written.
  */
 import { z } from 'zod'
-import { workspaceIdentityRepo } from '@learning-hub/db'
+import * as workspaceIdentityRepo from '@learning-hub/db/repos/workspace-identity'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -11,7 +11,7 @@
  * that can name an unknown field or a version this build does not read.
  */
 import { z } from 'zod'
-import { createTaskTemplate } from '@learning-hub/db'
+import { createTaskTemplate } from '@learning-hub/db/repos/task-templates'
 import { parseTaskTemplateFile } from '@learning-hub/core/planner/templates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

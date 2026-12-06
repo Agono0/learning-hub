@@ -6,7 +6,11 @@
  * to download. `nosniff` and a sandboxing CSP keep a renamed file from running as a page.
  */
 import { z } from 'zod'
-import { deleteWorkspaceFile, readWorkspaceFile, renameWorkspaceFile } from '@learning-hub/db'
+import {
+  deleteWorkspaceFile,
+  readWorkspaceFile,
+  renameWorkspaceFile,
+} from '@learning-hub/db/repos/vault'
 import { contentDisposition } from '@learning-hub/core/export'
 import { isInlineSafe } from '@learning-hub/core/vault/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -46,7 +50,8 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
   return pageAction(() => {
-    if (!deleteWorkspaceFile(id, pageScope(req, 'content.edit'))) throw new ApiError(404, 'File not found')
+    if (!deleteWorkspaceFile(id, pageScope(req, 'content.edit')))
+      throw new ApiError(404, 'File not found')
     return Response.json({ deleted: true })
   })
 })

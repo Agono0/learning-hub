@@ -9,7 +9,7 @@
  * so the only subject is the local owner. The route says so in `scope`
  * instead of pretending a workspace roster exists.
  */
-import { snapshotSeats } from '@learning-hub/db'
+import { snapshotSeats } from '@learning-hub/db/repos/plans-usage'
 import { countSeats, type SeatSubject } from '@learning-hub/core/plans'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

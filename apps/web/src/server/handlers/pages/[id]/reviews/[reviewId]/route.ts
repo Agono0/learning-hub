@@ -9,7 +9,7 @@
  * The voter is the principal, never a body field.
  */
 import { z } from 'zod'
-import { cancelReview, snoozeReview, voteReview } from '@learning-hub/db'
+import { cancelReview, snoozeReview, voteReview } from '@learning-hub/db/repos/page-workflow'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../route'

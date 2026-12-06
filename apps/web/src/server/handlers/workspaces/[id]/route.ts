@@ -9,7 +9,11 @@
  * All three need the settings.workspace capability on that workspace.
  */
 import { z } from 'zod'
-import { deletePageWorkspace, restorePageWorkspace, updatePageWorkspace } from '@learning-hub/db'
+import {
+  deletePageWorkspace,
+  restorePageWorkspace,
+  updatePageWorkspace,
+} from '@learning-hub/db/repos/workspaces'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction } from '../../pages/route'

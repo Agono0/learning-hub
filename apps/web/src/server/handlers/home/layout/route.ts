@@ -9,7 +9,7 @@
  *      stored.
  */
 import { z } from 'zod'
-import { getHomePrefs, setHomePrefs } from '@learning-hub/db'
+import { getHomePrefs, setHomePrefs } from '@learning-hub/db/repos/home-prefs'
 import {
   defaultHomeLayout,
   moveHomeSection,

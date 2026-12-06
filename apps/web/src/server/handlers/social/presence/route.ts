@@ -5,7 +5,7 @@
  * this surface.
  */
 import { z } from 'zod'
-import { beat, leave, presenceFor, setHidden } from '@learning-hub/db'
+import { beat, leave, presenceFor, setHidden } from '@learning-hub/db/repos/presence'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 

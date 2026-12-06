@@ -8,7 +8,7 @@
  * state replaces it (LMT-002 rule 4).
  */
 import { warningSentence, warningVisibleFor } from '@learning-hub/core/usage'
-import { listWarningDismissals, listWarningFires } from '@learning-hub/db'
+import { listWarningDismissals, listWarningFires } from '@learning-hub/db/repos/plan-lifecycle'
 import { currentCycleByLimit } from '@/server/usage-readings'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

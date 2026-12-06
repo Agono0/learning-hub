@@ -3,7 +3,7 @@
  * Layout shape: { rooms: { name, emoji }[] } (per schema).
  */
 import { z } from 'zod'
-import { createPalace, listPalaces } from '@learning-hub/db'
+import { createPalace, listPalaces } from '@learning-hub/db/repos/memory'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

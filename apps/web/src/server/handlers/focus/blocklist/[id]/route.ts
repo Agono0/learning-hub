@@ -3,7 +3,7 @@
  */
 import { z } from 'zod'
 import { BLOCKLIST_LIMITS } from '@learning-hub/core/focus-lock'
-import { deleteBlockEntry, updateBlockEntry } from '@learning-hub/db'
+import { deleteBlockEntry, updateBlockEntry } from '@learning-hub/db/repos/focus-blocklist'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

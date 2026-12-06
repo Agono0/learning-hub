@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { createHabit, listHabits } from '@learning-hub/db'
+import { createHabit, listHabits } from '@learning-hub/db/repos/habits'
 import { validateHabit } from '@learning-hub/core/habits'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

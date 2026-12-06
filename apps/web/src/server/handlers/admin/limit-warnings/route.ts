@@ -8,7 +8,8 @@
  * lasts until the state clears (ALW-003 rule 4).
  */
 import { z } from 'zod'
-import { limitWarningsRepo, memberIdForActor } from '@learning-hub/db'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
+import * as limitWarningsRepo from '@learning-hub/db/repos/limit-warnings'
 import { APPROACHING_FRACTION, dismissWarning } from '@learning-hub/core/admin/limit-warnings'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

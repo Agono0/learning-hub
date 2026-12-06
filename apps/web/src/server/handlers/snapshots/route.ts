@@ -30,7 +30,7 @@ import {
   purgeExpiredCaptureSnapshots,
   readCaptureSnapshot,
   setCaptureSnapshotSetting,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/capture-snapshot'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 

@@ -6,7 +6,7 @@
  *      The app ships no national calendar data: everything stored here was
  *      entered by a person (ARE-081 rule 2).
  */
-import { examDatesRepo } from '@learning-hub/db'
+import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
 import { validateAcademicCalendar } from '@learning-hub/core/exam-dates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -2,7 +2,7 @@
  * /api/cards/occlusion — Batch generates individual review cards for each occlusion region.
  */
 import { z } from 'zod'
-import { batchCreateOcclusionCards } from '@learning-hub/db'
+import { batchCreateOcclusionCards } from '@learning-hub/db/repos/visual'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

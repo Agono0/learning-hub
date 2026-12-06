@@ -4,7 +4,7 @@
  * revoked and reissued (rule 4).
  */
 import { z } from 'zod'
-import { extendInvite } from '@learning-hub/db'
+import { extendInvite } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 

@@ -5,7 +5,7 @@
  * requests (rule 8). A site that is gone and a path that was never there answer identically.
  */
 import '../../public-site-lane-catalogs'
-import { sitesRepo } from '@learning-hub/db'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { parseByteRange, siteAssetCacheControl, siteCsp } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { notFound } from '../../../../sites/guard'

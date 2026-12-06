@@ -12,7 +12,11 @@
  * even if the body names this course id.
  */
 import { z } from 'zod'
-import { discussionDecideAppeal, discussionRemoveItem, resolveReport } from '@learning-hub/db'
+import {
+  discussionDecideAppeal,
+  discussionRemoveItem,
+  resolveReport,
+} from '@learning-hub/db/repos/discussion-moderation'
 import { REASONS } from '@learning-hub/core/discussion'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -4,7 +4,7 @@ import {
   listTagTree,
   rebuildWorkspaceTags,
   renameWorkspaceTag,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/note-system'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../pages/route'

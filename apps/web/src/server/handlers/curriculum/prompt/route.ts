@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { buildCurriculumPrompt, buildImproveCurriculumPrompt } from '@learning-hub/core/curriculum'
-import { exportCurriculum } from '@learning-hub/db'
+import { exportCurriculum } from '@learning-hub/db/repos/curriculum'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

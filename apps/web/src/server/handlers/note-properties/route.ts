@@ -4,7 +4,7 @@ import {
   listPropertyDefs,
   listPropertyUsage,
   setPropertyDef,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/note-system'
 import { PROPERTY_TYPES } from '@learning-hub/core/note-system/index'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

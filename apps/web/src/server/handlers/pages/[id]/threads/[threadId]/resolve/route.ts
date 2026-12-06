@@ -2,7 +2,7 @@
  * Resolve or reopen one inline thread (spec 09 COL-020/COL-024): the panel's resolve bar calls
  * these, and a thread outside the caller's workspace answers 404.
  */
-import { resolveCommentThread, listCommentThreads } from '@learning-hub/db'
+import { resolveCommentThread, listCommentThreads } from '@learning-hub/db/repos/comments'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageScope } from '../../../../_collab'

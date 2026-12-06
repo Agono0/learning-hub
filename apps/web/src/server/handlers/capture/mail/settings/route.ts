@@ -18,7 +18,8 @@
  * `reportAbuse` and `rotationNoticeParams`. This route reads and writes rows for those answers.
  */
 import { z } from 'zod'
-import { captureMailRepo, createQuickCaptureOnce } from '@learning-hub/db'
+import { createQuickCaptureOnce } from '@learning-hub/db/repos/power-tools'
+import * as captureMailRepo from '@learning-hub/db/repos/capture-mail'
 import { unblock, reportAbuse } from '@learning-hub/core/capture/abuse'
 import {
   canAddAlias,

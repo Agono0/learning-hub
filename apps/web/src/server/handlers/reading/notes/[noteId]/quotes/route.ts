@@ -7,7 +7,7 @@
  * instead of claiming success for a note that had nothing kept yet.
  */
 import { z } from 'zod'
-import { literatureNoteRepo } from '@learning-hub/db'
+import * as literatureNoteRepo from '@learning-hub/db/repos/literature-note'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
