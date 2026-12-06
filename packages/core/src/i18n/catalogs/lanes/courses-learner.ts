@@ -74,6 +74,18 @@ export const en: Record<string, string> = {
   'cls.lesson.markComplete': 'Mark lesson complete',
   'cls.lesson.previous': 'Previous',
   'cls.lesson.next': 'Next lesson',
+  'cls.lesson.courseProgress': '{done} of {total, plural, one {# lesson} other {# lessons}} done',
+  'cls.lesson.trackLabel': 'Lessons in this course',
+  'cls.lesson.nextStep': 'Next step',
+  'cls.lesson.nextMark': 'When you have read and practised this lesson, mark it complete.',
+  'cls.lesson.upNext': 'Up next: {title}',
+  'cls.lesson.nextLastLesson': 'That was the last lesson in this course.',
+  'cls.lesson.examTitle': 'Final exam',
+  'cls.lesson.examReady': 'All the lessons are done. The final exam is ready when you are.',
+  'cls.lesson.examLater':
+    'You can take the final exam at any time. Going over the lessons first gives you the best chance to pass.',
+  'cls.lesson.examBest': 'your best so far: {best}%',
+  'cls.lesson.examOpen': 'Open the final exam',
   'cls.courses.title': 'Courses',
   'cls.courses.subtitle':
     'Structured courses with theory, practice that sticks, projects and certificates.',
