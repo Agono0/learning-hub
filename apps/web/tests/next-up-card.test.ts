@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildAgenda, createTranslator } from '@learning-hub/core'
+import { buildAgenda } from '@learning-hub/core/agenda'
+import { createTranslator } from '@learning-hub/core/i18n'
 import {
   agendaMoreCount,
   greetingFor,

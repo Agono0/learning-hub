@@ -288,7 +288,7 @@ export function ReportQueuePanel({ t }: { t: T }) {
         setError(null)
         return
       }
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     }
   }, [])
 
@@ -316,7 +316,7 @@ export function ReportQueuePanel({ t }: { t: T }) {
       toast({
         tone: 'danger',
         title: t('marketplace.queue.failed'),
-        description: writeFailureText(e, 'that change'),
+        description: writeFailureText(e, 'failure.what.change'),
       })
     } finally {
       setBusy(false)

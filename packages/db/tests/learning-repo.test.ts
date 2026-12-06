@@ -113,10 +113,8 @@ describe('learner journey', () => {
     expect(setStageChecks(stage.id, [true, true, true], db)!.completedAt).not.toBeNull()
   })
 
-  it('issues the certificate only when lessons, exam and projects are all done', () => {
+  it('does not count an exam score as the learner own until the attempt names the learner', () => {
     const o = getCourseOverview(courseId, 'me', db)!
-    expect(issueCertificate(courseId, 'me', db).issued).toBeNull()
-
     for (const m of o.modules) for (const l of m.lessons) completeLesson(l.id, 'me', {}, db)
     for (const p of o.projects)
       for (const s of p.stages)
@@ -125,17 +123,14 @@ describe('learner journey', () => {
           s.checklist.map(() => true),
           db,
         )
-    expect(recordExamAttempt(courseId, [1, 0, 0], 0.75, db).passed).toBe(false)
-    expect(issueCertificate(courseId, 'me', db).missing).toEqual([
-      'Pass the final exam (75% needed)',
-    ])
+    // Lessons and projects are done and the course holds a passing attempt, yet nothing names a
+    // learner on it, so the exam leg stays unmet. A deliberate regression: delayed beats wrong.
     expect(recordExamAttempt(courseId, [1, 1, 1], 0.75, db).passed).toBe(true)
-
-    const { issued } = issueCertificate(courseId, 'me', db)
-    expect(issued?.code).toMatch(/^LH-/)
-    expect(issued?.snapshot).toMatchObject({ title: 'SQL Essentials', examScore: 1 })
-    // idempotent: same certificate on a second call
-    expect(issueCertificate(courseId, 'me', db).issued?.code).toBe(issued?.code)
-    expect(listCourses('me', db)[0]!.certified).toBe(true)
+    const result = issueCertificate(courseId, 'me', db)
+    expect(result.issued).toBeNull()
+    expect(result.missing).toEqual(['Take the final exam'])
+    // another learner who did none of the work gets nothing either
+    expect(issueCertificate(courseId, 'someone-else', db).issued).toBeNull()
+    expect(listCourses('me', db)[0]!.certified).toBe(false)
   })
 })

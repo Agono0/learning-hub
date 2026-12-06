@@ -12,13 +12,8 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import {
-  CANONICAL_CATEGORIZATION_SETS,
-  evaluateCategorizationSession,
-  findCategorySet,
-  generateCategorizationDeck,
-  planDiscriminatingBlock,
-} from '@learning-hub/core'
+import { CANONICAL_CATEGORIZATION_SETS } from '@learning-hub/core/prototype-exemplar/content'
+import { evaluateCategorizationSession, findCategorySet, generateCategorizationDeck, planDiscriminatingBlock } from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
 import { prototypeExemplarRouteJson } from '../../../apps/server/src/routes'
 import { prototypeExemplarTools } from '../../../apps/mcp/src/tools/prototype-exemplar'
 

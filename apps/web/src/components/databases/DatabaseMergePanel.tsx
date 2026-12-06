@@ -31,7 +31,15 @@ function text(value: CellValue | undefined): string {
  * DBS-469 compare screen: one survivor per group, a value per property that defaults to the
  * survivor's own, and multi-value properties shown as combined rather than pickable.
  */
-export function DatabaseMergePanel({ state, groups, busy, notApplied, t, onMerge, onClose }: Props) {
+export function DatabaseMergePanel({
+  state,
+  groups,
+  busy,
+  notApplied,
+  t,
+  onMerge,
+  onClose,
+}: Props) {
   const properties = state.properties.filter((p) => p.deletedAt === null)
   const [survivors, setSurvivors] = useState<Record<number, string>>({})
   const [picks, setPicks] = useState<Record<string, string>>({})
@@ -90,13 +98,15 @@ export function DatabaseMergePanel({ state, groups, busy, notApplied, t, onMerge
                 {rows.map((row) => (
                   <tr key={row.id} className="border-t border-neutral-200 dark:border-neutral-700">
                     <td className="p-1">
-                      <input
-                        type="radio"
-                        name={`survivor-${index}`}
-                        aria-label={`${t('database.merge.survivor')} ${row.title}`}
-                        checked={survivor === row.id}
-                        onChange={() => setSurvivors({ ...survivors, [index]: row.id })}
-                      />
+                      <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                        <input
+                          type="radio"
+                          name={`survivor-${index}`}
+                          aria-label={`${t('database.merge.survivor')} ${row.title}`}
+                          checked={survivor === row.id}
+                          onChange={() => setSurvivors({ ...survivors, [index]: row.id })}
+                        />
+                      </label>
                     </td>
                     {properties.map((property) => {
                       const value = property.type === 'title' ? row.title : row.values[property.id]

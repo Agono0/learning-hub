@@ -31,7 +31,8 @@ import {
   sessionStateLabel,
   type SessionState,
 } from '@learning-hub/core/study-calendar/index'
-import { Badge, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
+import { Badge, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { NextSessionCard } from '@/components/schedule/NextSessionCard'
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -367,7 +368,7 @@ export default function SchedulePage() {
         // tell someone their schedule is clear.
         <LoadFailure
           error={scheduleQ.error ?? tasksQ.error}
-          what="your schedule"
+          what="failure.what.schedule"
           onRetry={() => {
             void scheduleQ.refetch()
             void tasksQ.refetch()

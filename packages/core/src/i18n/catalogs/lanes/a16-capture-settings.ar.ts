@@ -6,7 +6,7 @@ export const ar: Record<string, string> = {
   'capture.settings.needs.screen': 'اسمح بلقطة الشاشة لاستخدام هذا كإعداد افتراضي.',
   'capture.settings.needs.page': 'اسمح بالوصول إلى الصفحة لاستخدام هذا كإعداد افتراضي.',
   'capture.settings.rotationWarning':
-    'يتغيّر عنوان الالتقاط الخاص بك ويتوقف العنوان القديم بعد {hours} ساعة. ما يُرسل إلى العنوان القديم في هذه المدة يبقى محفوظًا.',
+    'يتغيّر عنوان الالتقاط الخاص بك ويتوقف العنوان القديم بعد {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}. ما يُرسل إلى العنوان القديم في هذه المدة يبقى محفوظًا.',
   'capture.settings.handwritingLowerQuality':
     'تُقرأ الكتابة اليدوية بدقة أقل من النص المطبوع. تُحفظ الصورة دائمًا.',
   'capture.settings.installPack': 'نزّل حزمة اللغة للمسح بهذه اللغة.',

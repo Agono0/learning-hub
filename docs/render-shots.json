@@ -476,11 +476,11 @@
       "route": "courses/exam",
       "name": "courses-exam",
       "sha": "13ec346384511addc69d7adb681166cd9f3701de",
-      "widths": [390],
-      "themes": ["dark"],
+      "widths": [360, 1280],
+      "themes": ["dark", "light"],
       "verdict": "captured",
       "states": [
-        "Synthetic Arabic exam-sitting AppShell frame at 390px dark visually inspected. Synthetic fixture only; does not verify live exam data."
+        "Inspected fail result at 390px EN and 1280px EN, fail result at 390px AR, and unanswered state at 390px AR. Frames were captured on a tree that also carries later unmerged courses patches; the fail-state primary Practice this course's cards button belongs to a later patch, not #3211, while the Back to the course link is visible and not clipped. Arabic heading, pass threshold, result banner, action labels, question labels, and retake link are Arabic. Several exercise prompts/options and feedback strings (e.g. None, Expanding, Massed, Store, and fixture feedback) remain English in the AR frames; these appear to be fixture-authored exercise/server content, not translated UI, so no localization defect claimed from these frames. In the supplied fail frame, green marks on questions 1, 3, 4 despite blank answers are an acknowledged fixture/stub artifact, not a page/grader finding. Pass state was not provided, so pass layout and pass/missing feedback are unverified; do not infer them from fail/unanswered."
       ]
     },
     {

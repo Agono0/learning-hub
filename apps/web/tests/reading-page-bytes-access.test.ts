@@ -14,7 +14,9 @@ const SOURCE = readFileSync(
 
 describe('reading page bytes: the route declares the capability it needs', () => {
   it('requires the reader capability rather than a bare principal', () => {
-    expect(SOURCE).toMatch(/requirePrincipal\(\s*req\s*,\s*\{\s*capability:\s*'reading\.read'\s*\}\s*\)/)
+    expect(SOURCE).toMatch(
+      /requirePrincipal\(\s*req\s*,\s*\{\s*capability:\s*'reading\.read'\s*\}\s*\)/,
+    )
   })
 
   it('has no bare requirePrincipal left in the handler', () => {

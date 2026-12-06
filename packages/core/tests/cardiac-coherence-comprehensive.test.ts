@@ -1,13 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import {
-  BREATHING_PROTOCOLS,
-  calculateHrvMetrics,
-  evaluateBreathCycle,
-  type BreathingProtocol,
-  type HrvMetrics,
-  type MeasuredHrvMetrics,
-  type NoSignalHrvMetrics,
-} from '../src/coherence'
+import { calculateHrvMetrics, type BreathingProtocol, type HrvMetrics, type MeasuredHrvMetrics, type NoSignalHrvMetrics } from '../src/coherence'
+import { BREATHING_PROTOCOLS, evaluateBreathCycle } from '../src/coherence/coherence.schema'
+
+
 
 /** Narrow to a measurement, failing the test with the reason when there was no signal. */
 function measured(result: HrvMetrics): MeasuredHrvMetrics {
@@ -174,5 +169,23 @@ describe('Cardiac Coherence & Autonomic Resonance Engine', () => {
       expect(state.phase).toBe('inhale')
       expect(state.phaseProgress).toBeCloseTo(0.4, 2)
     })
+  })
+})
+
+describe('the recommendation carries a code a screen can translate (S54)', () => {
+  it('gives each of the five states its own code', () => {
+    // The five sentences the HUD can show: no signal, then the four autonomic tiers. Each case is
+    // real intervals rather than a hand-built result, so a tier whose branch stops setting its code
+    // fails here instead of printing whatever the previous branch left behind.
+    const cases: Array<[string, number[], string]> = [
+      ['no signal', [], 'no_signal'],
+      ['sympathetic stress', [600, 610, 605, 615, 600, 610], 'sympathetic_stress'],
+      ['deep parasympathetic', [860, 950, 870, 960, 865, 955], 'deep_parasympathetic'],
+      ['fatigued', [800, 805, 800, 805, 800, 805], 'fatigued'],
+      ['balanced readiness', [800, 840, 810, 850, 820, 860, 810, 840, 820], 'balanced_readiness'],
+    ]
+    for (const [name, ibis, code] of cases) {
+      expect(calculateHrvMetrics(ibis).recommendationCode, name).toBe(code)
+    }
   })
 })

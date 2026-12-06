@@ -6,6 +6,7 @@ All notable changes to Learning HUB are documented here. The format follows [Kee
 
 ### Fixes
 
+- **Removing the learner profile asks first.** The button wrote `learnerProfile: null` on one click, and the row keeps no copy, so the traits it cleared could not be brought back.
 - **Calendar feed days follow the reader's day.** `/api/calendar.ics` and the subscribed token address dated reviews, study-plan blocks and exam filtering by UTC, so a review due just after local midnight appeared on the previous day's event, a plan block could land on the wrong weekday on a server that is not UTC, and an exam already past for the reader still showed as upcoming. The owner's route now passes the same `tzOffset` the rest of the app uses; a subscribed calendar app has no reader clock to send, so its days stay UTC and the code says so.
 
 ### Security hardening
