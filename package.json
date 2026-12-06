@@ -155,7 +155,8 @@
     "bytes:domains": "node scripts/route-bytes-domains.mjs",
     "check:merge-reverts": "node scripts/check-merge-reverts.mjs",
     "check:merge-reverts:test": "node --test scripts/check-merge-reverts.test.mjs",
-    "check:migration-ids": "tsx scripts/check-migration-registry-ids.ts"
+    "check:migration-ids": "tsx scripts/check-migration-registry-ids.ts",
+    "check:extensionless-imports": "node scripts/check-extensionless-imports.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
