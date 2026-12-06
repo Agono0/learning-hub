@@ -442,50 +442,68 @@ export default function CanvasPage() {
               className="absolute inset-0 origin-top-left"
               style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
             >
-              {items.map((item) => (
-                <div
-                  key={item.id}
-                  className={`absolute cursor-grab touch-none rounded-lg border p-2 shadow-sm select-none active:cursor-grabbing ${
-                    item.kind === 'card'
-                      ? 'border-indigo-500/60 bg-indigo-600/5'
-                      : item.kind === 'excerpt'
-                        ? 'border-amber-500/50 bg-amber-500/5'
-                        : 'border-neutral-300 bg-white/90 dark:border-(--hub-border-strong) dark:bg-(--hub-panel)/95'
-                  } ${linkFrom === item.id ? 'ring-2 ring-indigo-500' : ''}`}
-                  style={{ left: item.x, top: item.y, width: item.w }}
-                  onPointerDown={(e) => onPointerDown(e, item)}
-                  onClick={() => clickItem(item.id)}
-                >
-                  <textarea
-                    className="w-full resize-none bg-transparent text-xs outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
-                    value={item.text}
-                    rows={3}
-                    placeholder="Write…"
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onChange={(e) =>
-                      setItems((xs) =>
-                        xs.map((it) => (it.id === item.id ? { ...it, text: e.target.value } : it)),
-                      )
+              {items.map((item) => {
+                // While a connection is being drawn, every other note is the target and
+                // becomes a real control: Enter or Space finishes the edge the click would.
+                const linkTarget = linkFrom !== null && linkFrom !== item.id
+                return (
+                  <div
+                    key={item.id}
+                    className={`absolute cursor-grab touch-none rounded-lg border p-2 shadow-sm select-none active:cursor-grabbing ${
+                      item.kind === 'card'
+                        ? 'border-indigo-500/60 bg-indigo-600/5'
+                        : item.kind === 'excerpt'
+                          ? 'border-amber-500/50 bg-amber-500/5'
+                          : 'border-neutral-300 bg-white/90 dark:border-(--hub-border-strong) dark:bg-(--hub-panel)/95'
+                    } ${linkFrom === item.id ? 'ring-2 ring-indigo-500' : ''}`}
+                    style={{ left: item.x, top: item.y, width: item.w }}
+                    onPointerDown={(e) => onPointerDown(e, item)}
+                    onClick={() => clickItem(item.id)}
+                    role={linkTarget ? 'button' : undefined}
+                    tabIndex={linkTarget ? 0 : undefined}
+                    aria-label={
+                      linkTarget ? `Connect to note ${item.text.slice(0, 24)}` : undefined
                     }
-                  />
-                  <div className="flex justify-between text-xs text-faint">
-                    <span>{item.kind}</span>
-                    <IconButton
-                      label={`Delete node ${item.text.slice(0, 24)}`}
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setItems((xs) => xs.filter((x) => x.id !== item.id))
-                        setEdges((es) =>
-                          es.filter((e2) => e2.from !== item.id && e2.to !== item.id),
+                    onKeyDown={(e) => {
+                      if (!linkTarget) return
+                      if (e.key !== 'Enter' && e.key !== ' ') return
+                      e.preventDefault()
+                      clickItem(item.id)
+                    }}
+                  >
+                    <textarea
+                      className="w-full resize-none bg-transparent text-xs outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
+                      value={item.text}
+                      rows={3}
+                      placeholder="Write…"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onChange={(e) =>
+                        setItems((xs) =>
+                          xs.map((it) =>
+                            it.id === item.id ? { ...it, text: e.target.value } : it,
+                          ),
                         )
-                      }}
-                      className="hover:text-danger-text"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </IconButton>
+                      }
+                    />
+                    <div className="flex justify-between text-xs text-faint">
+                      <span>{item.kind}</span>
+                      <IconButton
+                        label={`Delete node ${item.text.slice(0, 24)}`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setItems((xs) => xs.filter((x) => x.id !== item.id))
+                          setEdges((es) =>
+                            es.filter((e2) => e2.from !== item.id && e2.to !== item.id),
+                          )
+                        }}
+                        className="hover:text-danger-text"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </IconButton>
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
             <Minimap
               t={t}

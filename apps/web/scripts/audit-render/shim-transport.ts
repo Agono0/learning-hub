@@ -83,3 +83,15 @@ export async function apiSend<T>(): Promise<T> {
 export async function apiSendWithProgress<T>(): Promise<T> {
   return { ok: true } as T
 }
+// A download has to hand the page something it can put on an anchor, or the render proves nothing
+// about the button. A tiny data: URL is a real download the browser will fire an event for.
+export async function apiDownload(): Promise<string | null> {
+  return 'data:text/csv;charset=utf-8,column%0Avalue%0A'
+}
+export async function apiUpload<T>(): Promise<T> {
+  return { ok: true } as T
+}
+// `hubFetch` returns a Response, not a parsed body: the caller reads `.json()`/`.blob()` itself.
+export async function hubFetch(): Promise<Response> {
+  return new Response('{}', { status: 200, headers: { 'content-type': 'application/json' } })
+}

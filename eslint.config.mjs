@@ -16,6 +16,9 @@ export default tseslint.config(
       '**/.next/**',
       '**/.next-tauri/**',
       'apps/web/public/vendor/**',
+      // Deliberately broken fixtures: scripts/project-partition-tsc.test.mjs needs a file that does
+      // not parse and a file with a type error, so linting them reports the fixture, not a defect.
+      'scripts/fixtures/**',
       // The render harness bundles its entry files with esbuild (build-tax.sh and the
       // commands in render-preview/RUN.md, all writing <name>-bundle.js next to the
       // entry). A bundle is output, not source: it is regenerated from the entry, and
