@@ -27,6 +27,12 @@ describe('strayPython', () => {
     assert.equal(strayPython(['scripts/spec-status-census.pyc']).length, 1)
     assert.equal(strayPython(['scripts/spec-status-census-v2.py']).length, 1)
   })
+  it('allows the spec-13 manifest generator by exact path and nothing beside it', () => {
+    assert.deepEqual(strayPython(['scripts/spec-13-manifest.py']), [])
+    assert.equal(strayPython(['scripts/spec-13-manifest.pyc']).length, 1)
+    assert.equal(strayPython(['scripts/spec-13-manifest-v2.py']).length, 1)
+    assert.equal(strayPython(['docs/spec-13-manifest.py']).length, 1)
+  })
   it('does not treat a lookalike directory as the vendored tree', () => {
     assert.equal(strayPython(['.claude/skills/ui-ux-pro-max-evil/x.py']).length, 1)
   })
