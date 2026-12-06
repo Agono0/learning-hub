@@ -1,8 +1,9 @@
 # 13.191 Page transition motion settings (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: TRX-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: TRX-001, TRX-002, TRX-003, TRX-004, TRX-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the TRX block: the motion style of transitions between surfaces, the choices the learner gets, and how transition motion interacts with accessibility and power settings. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### TRX-001 Transition style choices
 

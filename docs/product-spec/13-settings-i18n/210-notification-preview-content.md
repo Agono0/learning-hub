@@ -1,8 +1,9 @@
 # 13.210 Notification preview content display (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: HZM-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: HZM-001, HZM-002, HZM-003, HZM-004, HZM-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the HZM block: how much content notifications show on the lock screen and banners (full, sender only, or hidden), per category overrides and sensitive-content rules. Delivery rules live in the NTF block; this file covers preview content. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### HZM-001 Preview level choices
 

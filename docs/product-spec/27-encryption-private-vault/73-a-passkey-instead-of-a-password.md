@@ -1,5 +1,7 @@
 # 27.73 A person who forgot the password but has a passkey
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/auth/step-up.ts` exists and the import graph reaches it; `packages/core/tests/auth-step-up.test.ts` imports it; not driven in a browser.
 
 A passkey can open a vault that a password no longer can. These entries say how that path works and what it does not restore.
@@ -61,7 +63,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The method strength limit is stated.
 - **Test plan:** a method test, a re-wrap test, a cost test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: nothing derives a wrapping secret from an authenticator and no record says which source a wrap used.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/passkey.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: nothing derives a wrapping secret from an authenticator and no record says which source a wrap used.
 - **Arabic and RTL:** The method line is Arabic.
 
 ### ENC-722 A passkey on a device that is not the one that made it
@@ -91,7 +93,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The platform claim limit is stated.
 - **Test plan:** a kind test, a removal test, a list test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: `passkeySyncExpectation` at `packages/core/src/platform-passkeys/index.ts:46` states what to expect, but nothing binds a credential to a device for a vault key.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/passkey.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: `passkeySyncExpectation` at `packages/core/src/platform-passkeys/index.ts:46` states what to expect, but nothing binds a credential to a device for a vault key.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-723 A passkey prompt that the person dismisses
@@ -151,7 +153,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The shared device limit is stated.
 - **Test plan:** an add test, a locked test, a policy test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: `securityKeyEnrollmentAllowed` at `packages/core/src/platform-passkeys/index.ts:65` takes whether a sign-in method already exists, and nothing requires an unlocked vault before a second credential is added.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/passkey.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: `securityKeyEnrollmentAllowed` at `packages/core/src/platform-passkeys/index.ts:65` takes whether a sign-in method already exists, and nothing requires an unlocked vault before a second credential is added.
 - **Arabic and RTL:** The one line is Arabic.
 
 ### ENC-725 A passkey on a lost device
@@ -181,7 +183,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The platform copy limit is stated.
 - **Test plan:** a removal test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: `keyRevocationNeedsSecondFactor` at `packages/core/src/platform-passkeys/index.ts:70` requires a second factor for revocation, but there is no vault passkey to remove and no wrapped key to delete for one.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/passkey.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: `keyRevocationNeedsSecondFactor` at `packages/core/src/platform-passkeys/index.ts:70` requires a second factor for revocation, but there is no vault passkey to remove and no wrapped key to delete for one.
 - **Arabic and RTL:** The confirmation line is Arabic.
 
 ### ENC-726 A passkey and a second factor at once
@@ -241,7 +243,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The best guess limit is stated.
 - **Test plan:** a mark test, a notice test, a removal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: nothing marks a credential the platform stopped supporting, and there is no offer of a replacement.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/passkey.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: nothing marks a credential the platform stopped supporting, and there is no offer of a replacement.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-728 A passkey created for the wrong vault
@@ -271,7 +273,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The picker limit is stated.
 - **Test plan:** a mismatch test, a text test, a picker test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no credential is bound to a vault, so there is nothing to refuse as belonging elsewhere.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/passkey.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no credential is bound to a vault, so there is nothing to refuse as belonging elsewhere.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-729 What a passkey cannot promise

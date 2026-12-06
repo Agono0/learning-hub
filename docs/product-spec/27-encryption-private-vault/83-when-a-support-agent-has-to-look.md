@@ -1,5 +1,7 @@
 # 27.83 When a support agent has to look
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 7 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/admin/member-usage.ts` exists and the import graph reaches it; `packages/core/tests/member-usage.test.ts` imports it; not driven in a browser.
 
 Support sometimes needs to see what a person sees. These entries say how that access is granted, bounded, and recorded.
@@ -61,7 +63,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The name limit is stated.
 - **Test plan:** a scope test, a level test, a write refusal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no support identity, so nothing scopes what it may see. The nearest piece is `decideAccess` (`packages/core/src/permissions/guard.ts:27`), which decides for a workspace member.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/support-access.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no support identity, so nothing scopes what it may see. The nearest piece is `decideAccess` (`packages/core/src/permissions/guard.ts:27`), which decides for a workspace member.
 - **Arabic and RTL:** The level labels are Arabic.
 
 ### ENC-822 A support window that ends
@@ -91,7 +93,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The rotation limit is stated.
 - **Test plan:** a window test, an early end test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no support window to end. `ACCESS_LOG_RETENTION_DAYS = 90` (`packages/core/src/private-vault/access-log.ts:29`) bounds the record rather than the access.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/support-access.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no support window to end. `ACCESS_LOG_RETENTION_DAYS = 90` (`packages/core/src/private-vault/access-log.ts:29`) bounds the record rather than the access.
 - **Arabic and RTL:** The lengths use Arabic digits.
 
 ### ENC-823 A support agent who asks for more
@@ -121,7 +123,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The reasonableness limit is stated.
 - **Test plan:** a repeat test, a scope test, a count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no escalation request. The nearest piece is `decideAccess` (`packages/core/src/permissions/guard.ts:27`), which answers a single question once.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/support-access.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no escalation request. The nearest piece is `decideAccess` (`packages/core/src/permissions/guard.ts:27`), which answers a single question once.
 - **Arabic and RTL:** The count uses Arabic digits.
 
 ### ENC-824 A support agent on a shared device
@@ -151,7 +153,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The screenshot limit is stated.
 - **Test plan:** a disk scan test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no shared-device rule for support. `FAILED_ROW_MIN_GAP_MS = 60_000` (`packages/core/src/private-vault/access-log.ts:32`) spaces failed rows and says nothing about a device.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/support-access.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no shared-device rule for support. `FAILED_ROW_MIN_GAP_MS = 60_000` (`packages/core/src/private-vault/access-log.ts:32`) spaces failed rows and says nothing about a device.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-825 The record of support access
@@ -211,7 +213,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The secrecy limit is stated.
 - **Test plan:** a hold test, a mark test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no support agreement to hold. The nearest piece is the access log, which records reads after they happen.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/support-access.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no support agreement to hold. The nearest piece is the access log, which records reads after they happen.
 - **Arabic and RTL:** The mark is Arabic.
 
 ### ENC-827 A support agent whose own account is compromised
@@ -241,7 +243,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The manual decision limit is stated.
 - **Test plan:** a disable test, a notice test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: a compromised support account is not a case, because no support identity exists. The nearest piece is `MEMBER_USAGE_VIEW_ALL_CAPABILITY = 'billing.manage'` (`packages/core/src/admin/member-usage.ts:35`), a capability bound to a role.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/support-access.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: a compromised support account is not a case, because no support identity exists. The nearest piece is `MEMBER_USAGE_VIEW_ALL_CAPABILITY = 'billing.manage'` (`packages/core/src/admin/member-usage.ts:35`), a capability bound to a role.
 - **Arabic and RTL:** The notice is Arabic.
 
 ### ENC-828 A support agreement the person cannot read
@@ -271,7 +273,7 @@ Support sometimes needs to see what a person sees. These entries say how that ac
   - [ ] The history limit is stated.
 - **Test plan:** a copy test, a prominence test, a wording review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no agreement text for a person to read. The nearest pieces are the access-log constants above, which describe what is recorded.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/support-access.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no agreement text for a person to read. The nearest pieces are the access-log constants above, which describe what is recorded.
 - **Arabic and RTL:** The sentences are Arabic.
 
 ### ENC-829 What support access cannot promise

@@ -29,7 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The learner is told once before the window ends.
 - **Test plan:** the withdraw-and-end test; a window-from-configuration test; a teacher-delete test.
 - **Sources:** LMS-136, LMS-144, REL-1902 (the registry).
-- **Baseline:** `[ ]` no record page and no stated window.
+- **Baseline:** `[~]` built: `packages/core/src/courses/learner-record.ts` (`retentionExpiry`, `retentionState`, `windowStatement` with a stated default of 365 days and a 30-day warning) with `apps/web/src/components/LearnerRecordPanel.tsx`, `learner-record-api.test.ts` and `learner-record-panel.test.ts`. The window is a default in code, not yet an author setting.
 - **Arabic and RTL:** The record page mirrors and the window is stated as a date with the zone named.
 
 ### LMS-201 A certificate that outlives the course
@@ -85,7 +85,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Media is referenced, not embedded.
 - **Test plan:** the excluded-lesson test; a no-access refusal test; a media-reference test.
 - **Sources:** `packages/db/src/schema.ts:355` (`spec`), LMS-071, LMS-072.
-- **Baseline:** `[ ]` no learner export.
+- **Baseline:** `[~]` built: `packages/core/src/courses/learner-export.ts` (`renderLearnerExport`, `EXPORT_EXCLUSIONS`, the format and copy notes) with `apps/web/src/server/handlers/curriculum/learner-export/route.ts`, `LearnerExportPanel.tsx`, `learner-export.test.ts`, `learner-export-api.test.ts` and `learner-export-panel.test.ts`.
 - **Arabic and RTL:** The document is produced in the course language and reads right to left when the course is Arabic.
 
 ### LMS-203 One export of everything you have
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Shared work survives an account deletion with a replaced identifier.
 - **Test plan:** the peer-name test; an id-parameter refusal test; a group-submission export test.
 - **Sources:** LMS-054, LMS-056, REL-1904.
-- **Baseline:** `[~]` the ownership rules hold in the schema; they are not stated for exports.
+- **Baseline:** `[~]` `EXPORT_EXCLUSIONS` in `learner-export.ts` now states what an export leaves out and why, which is the statement this entry asked for; whether every classmate-owned thing is covered by it was not verified.
 - **Arabic and RTL:** Not applicable to ownership; any name shown follows the script it was written in.
 
 ### LMS-205 A record that survives the teacher leaving
@@ -197,7 +197,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The list is short and on the course page.
 - **Test plan:** the no-timing-field test; a no-prediction-field test; a copy review.
 - **Sources:** LMS-053, LMS-116, LMS-112.
-- **Baseline:** `[ ]` no statement.
+- **Baseline:** `[~]` the statement exists as data and copy keys: `MINIMISATION_LINES` and `TRACKING_FIELD_NAMES` in `packages/core/src/courses/minimisation.ts`, with `carriesTracking` and `trackingFieldOf` enforcing it on a stored value, and `courses-minimisation.test.ts` behind it. What is still open is where the lines are shown to a learner, which this pass did not check.
 - **Arabic and RTL:** The section is written in both languages and reads as sentences rather than a table.
 
 ### LMS-207 The record a teacher keeps when they leave
@@ -225,5 +225,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The four points are stated before confirming.
 - **Test plan:** the leave-then-open tests; a download-after-leaving refusal test; a rejoin test.
 - **Sources:** LMS-117, LMS-177, SOC-1805.
-- **Baseline:** `[ ]` no leave screen.
+- **Baseline:** `[~]` the rules are built in `learner-record.ts` (`afterTeacherDelete`, `mayDeleteRecord`, `recordAfterTeacherLeave`) and `packages/core/src/courses/teaching-roster.ts` (`DepartedTeacher`, `teachingRoleKey`) with `courses-teaching-roster.test.ts`; a dedicated leave screen was not found, so the entry stays open.
 - **Arabic and RTL:** The screen mirrors and each point reads as one sentence.

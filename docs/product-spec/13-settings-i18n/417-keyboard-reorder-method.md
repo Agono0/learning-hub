@@ -1,31 +1,9 @@
 # 13.417 Keyboard reorder method (detailed entries)
 
-Header: repo checked at commit 3dd521d. Template: `../00-entry-template.md`. Entry ids: QYF-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: QYF-002, QYF-003, QYF-004. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the QYF block: how items are moved without dragging. Every entry follows the entry template.
-
-### QYF-001 Style choices
-
-- **Parent / sub-features:** Settings -> Accessibility -> Reordering
-- **What it does:** items move with keys, with buttons or with a move menu.
-- **Rules and edge cases:**
-  1. Move menu is the default, tested.
-  2. The choice persists per device, tested.
-  3. A preview shows each, tested.
-  4. Every choice works by keyboard, tested.
-  5. Values are proposals [unverified], tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Accessibility; lists.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Layout follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### QYF-002 Spoken position
 
@@ -41,7 +19,7 @@ This file details the QYF block: how items are moved without dragging. Every ent
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Accessibility; lists.
-- **Dependencies:** QYF-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Spoken position behavior (unit tests).
   - [ ] Spoken position display (UI test).
@@ -64,7 +42,7 @@ This file details the QYF block: how items are moved without dragging. Every ent
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Accessibility; lists.
-- **Dependencies:** QYF-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Direction behavior (unit tests).
   - [ ] Direction display (UI test).
@@ -87,7 +65,7 @@ This file details the QYF block: how items are moved without dragging. Every ent
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Accessibility; lists.
-- **Dependencies:** QYF-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Undo behavior (unit tests).
   - [ ] Undo display (UI test).
@@ -95,26 +73,3 @@ This file details the QYF block: how items are moved without dragging. Every ent
 - **Sources:** Platform and typography knowledge.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Direction independent.
-
-### QYF-005 Reset
-
-- **Parent / sub-features:** Settings -> Accessibility -> Reordering
-- **What it does:** one action restores defaults.
-- **Rules and edge cases:**
-  1. Reset is a labeled button, tested.
-  2. It needs no confirmation, tested.
-  3. Other options stay unchanged, tested.
-  4. Reset is local, tested.
-  5. The preview updates, tested.
-- **Data:** Defaults.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Button.
-- **Repo placement:** Settings -> Accessibility; lists.
-- **Dependencies:** QYF-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Label localizes.

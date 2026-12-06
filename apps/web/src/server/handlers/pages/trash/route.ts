@@ -35,7 +35,7 @@ const query = z
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const { q, pageId } = readQuery(req, query)
   const canRead = (id: string): boolean => {
     try {

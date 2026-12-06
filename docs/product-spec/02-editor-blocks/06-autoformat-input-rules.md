@@ -26,7 +26,7 @@ Auto-format turns typed Markdown shortcuts into blocks or marks as the user type
   - [ ] No-fire contexts (code block, inline code, composition) tested.
 - **Test plan:** unit; conformance test over the registry.
 - **Sources:** Obsidian Markdown flavor in `obsidian-inventory-11-editing-syntax.md` section 2 (verified syntax source for the triggers).
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/autoformat/index.ts` is the engine and `packages/core/tests/autoformat.test.ts` proves a default and a fixed order per family, one rule per keystroke, a disabled family respected, and no fire in code blocks, inline code or composition. Not shown: a settings key per family. Checked at commit 02520e00.
 - **Arabic and RTL:** triggers are typed exactly the same in RTL blocks; rule matching reads logical text order, never visual order.
 
 ### BLK-121 Heading input rule
@@ -50,7 +50,7 @@ Auto-format turns typed Markdown shortcuts into blocks or marks as the user type
   - [ ] Setext non-fire documented and tested.
 - **Test plan:** unit table of trigger strings and contexts.
 - **Sources:** heading syntax in `obsidian-inventory-11-editing-syntax.md` section 3 (verified); ATX-only decision is our proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. The heading rule is in `packages/core/src/blocks/autoformat/index.ts`; `packages/core/tests/autoformat.test.ts` covers one to six hashes, refusal of seven and text after the caret. Remaining acceptance cases of this entry are not individually tested. Checked at commit 02520e00.
 - **Arabic and RTL:** `#` is direction-neutral; Arabic headings work identically.
 
 ### BLK-122 List input rules
@@ -75,7 +75,7 @@ Auto-format turns typed Markdown shortcuts into blocks or marks as the user type
   - [ ] Second-marker conversion tested.
 - **Test plan:** unit table.
 - **Sources:** list syntax in `obsidian-inventory-11-editing-syntax.md` section 3 (verified); start-value and second-marker rules are proposals.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. Bullet, ordered and to-do creation and the no-fire mid-text case are in `packages/core/src/blocks/autoformat/index.ts` and tested in `packages/core/tests/autoformat.test.ts`. Not shown: non-1 ordered starts, `[x]` and second-marker conversion. Checked at commit 02520e00.
 - **Arabic and RTL:** Arabic list markers are separate (BLK-132); `-` works identically in RTL blocks.
 
 ### BLK-123 Quote and callout input rules
@@ -99,7 +99,7 @@ Auto-format turns typed Markdown shortcuts into blocks or marks as the user type
   - [ ] Double-marker non-fire tested.
 - **Test plan:** unit table over the type list.
 - **Sources:** Obsidian callout syntax in `obsidian-inventory-11-editing-syntax.md` section 5 (verified syntax; fallback behavior proposal).
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. Quote and callout creation with fallback to literal text for an unknown type is in `packages/core/src/blocks/autoformat/index.ts` and tested in `packages/core/tests/autoformat.test.ts`. Checked at commit 02520e00.
 - **Arabic and RTL:** callout types are English keywords for input; their display labels localize. Arabic callout aliases are a separate proposal in BLK-132.
 
 ### BLK-124 Code fence input rule
@@ -123,7 +123,7 @@ Auto-format turns typed Markdown shortcuts into blocks or marks as the user type
   - [ ] Consumed characters test (empty initial content).
 - **Test plan:** unit table.
 - **Sources:** fence syntax in `obsidian-inventory-11-editing-syntax.md` section 3 (verified); tilde exclusion proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. The code fence rule fires on Enter and keeps an unknown language as typed (`packages/core/src/blocks/autoformat/index.ts`, `packages/core/tests/autoformat.test.ts`). Checked at commit 02520e00.
 - **Arabic and RTL:** code content is always LTR; the block's own direction stays LTR even on an RTL page (BLK-108 exception, documented).
 
 ### BLK-125 Divider input rule
@@ -146,7 +146,7 @@ Auto-format turns typed Markdown shortcuts into blocks or marks as the user type
   - [ ] Exact-character reversal tested.
 - **Test plan:** unit table.
 - **Sources:** thematic break syntax in `obsidian-inventory-11-editing-syntax.md` section 3 (verified); fire-on-third-character proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. The divider rule fires on the third character and never on mixed characters (`packages/core/src/blocks/autoformat/index.ts`, `packages/core/tests/autoformat.test.ts`). Checked at commit 02520e00.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### BLK-126 Inline marks input rules
@@ -171,7 +171,7 @@ Auto-format turns typed Markdown shortcuts into blocks or marks as the user type
   - [ ] Cross-block non-fire tested.
 - **Test plan:** unit fixtures mirroring CommonMark emphasis cases, subset documented in the test file.
 - **Sources:** emphasis syntax in `obsidian-inventory-11-editing-syntax.md` section 3 (verified); flanking details follow CommonMark, general knowledge, pinned by fixtures.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. Bold, italic, strike and code wrapping, longest-delimiter and intra-word rules are in `packages/core/src/blocks/autoformat/index.ts` and tested in `packages/core/tests/autoformat.test.ts`. Checked at commit 02520e00.
 - **Arabic and RTL:** flanking logic uses Unicode letter classes, so Arabic letters count as letters for intra-word detection.
 
 ### BLK-127 Equation input rule
@@ -194,7 +194,7 @@ Auto-format turns typed Markdown shortcuts into blocks or marks as the user type
   - [ ] Unknown command keeps text (test).
 - **Test plan:** unit fixtures.
 - **Sources:** math syntax presence in `obsidian-inventory-11-editing-syntax.md` section 4 (verified); heuristics proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. The equation rule creates an equation block (`packages/core/src/blocks/autoformat/index.ts`, `packages/core/tests/autoformat.test.ts`). Checked at commit 02520e00.
 - **Arabic and RTL:** equations render LTR; Arabic-Indic digits inside equations follow the math setting, not the text numeral setting (proposal, documented with BLK-046).
 
 ### BLK-128 Link auto-format on paste and on space
@@ -242,7 +242,7 @@ Auto-format turns typed Markdown shortcuts into blocks or marks as the user type
   - [ ] Undo-of-reversal atomicity tested.
 - **Test plan:** unit with fake clock; UI key-sequence test.
 - **Sources:** proposal; reversal exists as a behavior in common editors, not in cited research.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. Reversal restores the exact typed characters (`packages/core/tests/autoformat.test.ts`); the undo interaction is not tested. Checked at commit 02520e00.
 - **Arabic and RTL:** reversal restores logical text; Backspace in RTL deletes the logically previous character (platform behavior, not reimplemented).
 
 ### BLK-130 Smart punctuation (opt-in)
@@ -266,7 +266,7 @@ Auto-format turns typed Markdown shortcuts into blocks or marks as the user type
   - [ ] Default-off asserted.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal; smart quotes listed as advanced formatting in `obsidian-inventory-11-editing-syntax.md` section 4 (Obsidian's setting verified to exist; our rules ours).
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. Smart punctuation is off by default and replaces quotes and ellipsis when enabled (`packages/core/tests/autoformat.test.ts`). Checked at commit 02520e00.
 - **Arabic and RTL:** Arabic quotes use the same corner shapes as European quotes by default; guillemets are not auto-inserted (proposal, because usage varies by country).
 
 ### BLK-131 Auto-numbered list renumbering

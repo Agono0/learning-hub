@@ -1,31 +1,9 @@
 # 13.451 Balanced heading wrap (detailed entries)
 
-Header: repo checked at commit 771e095. Template: `../00-entry-template.md`. Entry ids: MGY-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: MGY-002, MGY-003, MGY-004. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the MGY block: how long headings break across lines. Every entry follows the entry template.
-
-### MGY-001 Style choices
-
-- **Parent / sub-features:** Settings -> Reading -> Heading wrap
-- **What it does:** headings wrap normally or balance their lines.
-- **Rules and edge cases:**
-  1. Normal is the default, tested.
-  2. The choice persists per device, tested.
-  3. A preview shows each, tested.
-  4. Every choice works by keyboard, tested.
-  5. Values are proposals [unverified], tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Reading; headings.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Layout follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### MGY-002 Short lines
 
@@ -41,7 +19,7 @@ This file details the MGY block: how long headings break across lines. Every ent
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Reading; headings.
-- **Dependencies:** MGY-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Short lines behavior (unit tests).
   - [ ] Short lines display (UI test).
@@ -64,7 +42,7 @@ This file details the MGY block: how long headings break across lines. Every ent
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Reading; headings.
-- **Dependencies:** MGY-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Arabic text behavior (unit tests).
   - [ ] Arabic text display (UI test).
@@ -87,7 +65,7 @@ This file details the MGY block: how long headings break across lines. Every ent
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Reading; headings.
-- **Dependencies:** MGY-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Fallback behavior (unit tests).
   - [ ] Fallback display (UI test).
@@ -95,26 +73,3 @@ This file details the MGY block: how long headings break across lines. Every ent
 - **Sources:** Platform and typography knowledge.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Breaks follow the reading direction.
-
-### MGY-005 Reset
-
-- **Parent / sub-features:** Settings -> Reading -> Heading wrap
-- **What it does:** one action restores defaults.
-- **Rules and edge cases:**
-  1. Reset is a labeled button, tested.
-  2. It needs no confirmation, tested.
-  3. Other options stay unchanged, tested.
-  4. Reset is local, tested.
-  5. The preview updates, tested.
-- **Data:** Defaults.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Button.
-- **Repo placement:** Settings -> Reading; headings.
-- **Dependencies:** MGY-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Label localizes.

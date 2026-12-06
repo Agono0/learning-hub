@@ -1,5 +1,7 @@
 # 27.57 When the power goes out mid write
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/link-index/recovery.ts` exists and the import graph reaches it; `packages/core/tests/index-recovery.test.ts` imports it; not driven in a browser.
 
 A device can die between two writes. These entries say how the local store stays readable, what a torn write leaves behind, and how the vault repairs itself.
@@ -61,7 +63,7 @@ A device can die between two writes. These entries say how the local store stays
   - [ ] A hash mismatch routes to ENC-470.
 - **Test plan:** a stop point test matrix, an orphan sweep test, a mismatch test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built at the vault level: what exists is the store's write ahead log (`journal_mode = WAL` at `packages/db/src/index.ts:288`) and a `BEGIN IMMEDIATE` transaction per migration (`packages/db/src/migrations/runner.ts:111`), which make one transaction atomic. Nothing covers an item write that spans several statements, and nothing states which of the two versions a torn item write leaves.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/crash-journal.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built at the vault level: what exists is the store's write ahead log (`journal_mode = WAL` at `packages/db/src/index.ts:288`) and a `BEGIN IMMEDIATE` transaction per migration (`packages/db/src/migrations/runner.ts:111`), which make one transaction atomic. Nothing covers an item write that spans several statements, and nothing states which of the two versions a torn item write leaves.
 - **Arabic and RTL:** Not applicable.
 
 ### ENC-562 A write that was interrupted and then superseded
@@ -91,7 +93,7 @@ A device can die between two writes. These entries say how the local store stays
   - [ ] A version mismatch discards.
 - **Test plan:** a supersede test, a conflict copy test, a mismatch discard test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no journal exists to supersede. The nearest conflict handling is the LAN merge adapter (`packages/core/src/local-sync/merge-adapter.ts`) and the upload batching in `packages/core/src/vault/sync.ts` (`shouldSendBatch` at `:34`), and neither resolves an interrupted write against a newer one from another device.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/crash-journal.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no journal exists to supersede. The nearest conflict handling is the LAN merge adapter (`packages/core/src/local-sync/merge-adapter.ts`) and the upload batching in `packages/core/src/vault/sync.ts` (`shouldSendBatch` at `:34`), and neither resolves an interrupted write against a newer one from another device.
 - **Arabic and RTL:** The conflict copy label is Arabic.
 
 ### ENC-563 A crash during the key ceremony
@@ -121,7 +123,7 @@ A device can die between two writes. These entries say how the local store stays
   - [ ] The key is verified before writing.
 - **Test plan:** a crash point test matrix, a retry test, a verify test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: the key ceremony writes a ring through `createKeyRing` at `packages/core/src/private-vault/key-ring.ts:199` and nothing journals the steps, so a crash mid ceremony leaves whatever the caller had written and no record of where it stopped.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/crash-journal.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: the key ceremony writes a ring through `createKeyRing` at `packages/core/src/private-vault/key-ring.ts:199` and nothing journals the steps, so a crash mid ceremony leaves whatever the caller had written and no record of where it stopped.
 - **Arabic and RTL:** The retry message is one Arabic sentence.
 
 ### ENC-564 The repair sweep
@@ -151,7 +153,7 @@ A device can die between two writes. These entries say how the local store stays
   - [ ] The sweep is idempotent.
 - **Test plan:** a sweep test per case, an idempotence test, a budget test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built for the vault: there is no `packages/core/src/vault/repair.ts`. The nearest sweep is the page index recovery in `packages/core/src/link-index/recovery.ts` (`QUARANTINE_DAYS` 30 at `:65`, `planRepair` at `:130`), which repairs the index and not the vault.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/crash-journal.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built for the vault: there is no `packages/core/src/vault/repair.ts`. The nearest sweep is the page index recovery in `packages/core/src/link-index/recovery.ts` (`QUARANTINE_DAYS` 30 at `:65`, `planRepair` at `:130`), which repairs the index and not the vault.
 - **Arabic and RTL:** The summary line is Arabic with counts in Arabic digits.
 
 ### ENC-565 A write interrupted during a sync upload
@@ -181,7 +183,7 @@ A device can die between two writes. These entries say how the local store stays
   - [ ] The key is a hash.
 - **Test plan:** a retry test, a mismatched bytes test, an expiry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no idempotency key on an upload. `packages/core/src/vault/sync.ts` batches requests (`shouldSendBatch` at `:34`) and carries no key a service could use to drop a duplicate, so a retried partial upload has nothing to deduplicate it.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/crash-journal.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no idempotency key on an upload. `packages/core/src/vault/sync.ts` batches requests (`shouldSendBatch` at `:34`) and carries no key a service could use to drop a duplicate, so a retried partial upload has nothing to deduplicate it.
 - **Arabic and RTL:** Not applicable.
 
 ### ENC-566 What the person sees after a crash
@@ -211,7 +213,7 @@ A device can die between two writes. These entries say how the local store stays
   - [ ] Dismissing keeps the drafts.
 - **Test plan:** a message test, a clean start test, a dismiss test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: there is no `apps/web/src/components/vault/crash-recovery.tsx` and no crash message, so a crash produces whatever the platform shows.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/crash-journal.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: there is no `apps/web/src/components/vault/crash-recovery.tsx` and no crash message, so a crash produces whatever the platform shows.
 - **Arabic and RTL:** The message is Arabic with counts in Arabic digits.
 
 ### ENC-567 A crash while the vault is locked
@@ -241,7 +243,7 @@ A device can die between two writes. These entries say how the local store stays
   - [ ] A sweep crash resumes.
 - **Test plan:** a no key sweep test, a marker test, a resume test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: the vault can open locked (`packages/core/src/private-vault/relock.ts`, 87 lines, and the key ring), and nothing states what a crash while locked leaves or that no repair is needed beyond a sweep, because there is no sweep.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/crash-journal.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: the vault can open locked (`packages/core/src/private-vault/relock.ts`, 87 lines, and the key ring), and nothing states what a crash while locked leaves or that no repair is needed beyond a sweep, because there is no sweep.
 - **Arabic and RTL:** The message is Arabic.
 
 ### ENC-568 The same rule on every platform
@@ -271,7 +273,7 @@ A device can die between two writes. These entries say how the local store stays
   - [ ] The table is checked at release.
 - **Test plan:** a cross client scenario suite, a parity table check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no shared journal rules exist, because there is no journal. The nearest cross platform agreement is the LAN wire version in `packages/core/src/local-sync/protocol-version.ts` (154 lines), which is a protocol version and not a write rule.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/crash-journal.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no shared journal rules exist, because there is no journal. The nearest cross platform agreement is the LAN wire version in `packages/core/src/local-sync/protocol-version.ts` (154 lines), which is a protocol version and not a write rule.
 - **Arabic and RTL:** The parity gap line is Arabic.
 
 ### ENC-569 What crash safety cannot promise

@@ -143,7 +143,7 @@ export function TemplateStudio() {
         const merged = mergeSyncedDrafts(synced.drafts, r.drafts, latest.current)
         for (const d of merged.toUpload) {
           void saveServerDraft(d.doc).catch(() => setServerFailure('save'))
-          for (const rel of d.releases ?? []) void saveServerRelease(rel).catch(() => {})
+          for (const rel of d.releases ?? []) void saveServerRelease(rel).catch(() => setServerFailure('save'))
         }
         latest.current = merged.drafts
         setDrafts(merged.drafts)
