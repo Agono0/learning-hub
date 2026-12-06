@@ -17,4 +17,5 @@ export const COMPONENT_TASKS_LANES = [
   'axs-planner-keyboard',
   'l8-platform-a11y',
   'pln-page',
+  't2-plan-sharing',
 ] as const
