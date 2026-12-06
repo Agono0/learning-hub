@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 /**
  * Document titles per route (spec 16.82 PGT-001, WCAG 2.4.2). Most pages are client components and
  * cannot export Next.js `metadata`, so one client leaf (`RouteTitle`) reads this table. Titles are
@@ -14,6 +15,13 @@ export const MAX_TITLE_LENGTH = 60
 
 /** Route to catalog key. Existing `shell.nav.*` keys are reused so nav and tab title never drift. */
 export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
+  '/anchored': 'route.title.anchored',
+  '/argumentation': 'route.title.argumentation',
+  '/courses/dependencies': 'route.title.courses.dependencies',
+  '/inquiry': 'route.title.inquiry',
+  '/reciprocal-teaching': 'route.title.reciprocal-teaching',
+  '/review-ahead': 'route.title.review-ahead',
+  '/settings/account': 'route.title.settings.account',
   '/': 'shell.nav.home',
   '/analogy': 'shell.nav.analogy',
   '/analytics': 'shell.nav.analytics',
@@ -192,6 +200,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/settings/vault-erasure': 'shell.nav.vault-erasure',
   '/settings/vault-metadata': 'route.title.settings.vault-metadata',
   '/settings/capture': 'route.title.settings.capture',
+  '/settings/widgets': 'shell.nav.settings-widgets',
   '/settings/billing': 'route.title.settings.billing',
   '/shared': 'shell.nav.shared',
   '/shared/detail': 'route.title.shared.detail',
@@ -206,6 +215,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/study-session/timer': 'l6.studyTimer.title',
   '/successive-relearning': 'shell.nav.successive-relearning',
   '/system-dynamics': 'shell.nav.system-dynamics',
+  '/pages/trash': 'route.title.pages.trash',
   '/tags': 'route.title.tags',
   '/tasks': 'shell.nav.tasks',
   '/tasks/finish-day': 'route.title.tasks.finish-day',
@@ -246,8 +256,8 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/community/raid/detail': 'route.title.community.raid',
   '/courses/preview': 'route.title.courses.preview',
   '/courses/shared/detail': 'route.title.courses.shared',
-  '/shared/plan/[token]': 'planShare.view.title',
-  '/study-plan/share': 'planShare.nav.shares',
+  '/share/plan': 'planShare.title',
+  '/share/plan/[token]': 'planShare.view.title',
   '/tasks/import': 'planShare.nav.import',
   '/diagnostics/platform-server': 'route.title.diagnostics.platform-server',
   '/diagnostics/verify': 'route.title.diagnostics.verify',
@@ -283,6 +293,11 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/share/plan/accept': 'route.title.share.plan.accept',
   '/shared/welcome': 'route.title.shared.welcome',
   '/skill-graph': 'route.title.skill-graph',
+  '/courses/feedback': 'route.title.courses.feedback',
+  '/reading/inbox': 'route.title.reading.inbox',
+  '/reading/review': 'route.title.reading.review',
+  '/settings/account-deletion': 'route.title.settings.account-deletion',
+  '/templates/updates': 'route.title.templates.updates',
 }
 
 /** Routes whose title is owned elsewhere, with the reason. Never add a normal page here. */
@@ -300,16 +315,16 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
   '/share/[token]': 'public share link, title is the shared item name',
 }
 
-/** Routes that export their own Next.js `metadata` and keep it. */
-export const OWN_METADATA_ROUTES: readonly string[] = [
-  '/review-ahead',
-  '/anchored',
-  '/courses/dependencies',
-  '/argumentation',
-  '/inquiry',
-  '/reciprocal-teaching',
-  '/settings/account',
-]
+/**
+ * Routes that export their own Next.js `metadata` and keep it.
+ *
+ * Empty: every route takes its document title from {@link ROUTE_TITLE_KEYS} now, and the seven that
+ * used to keep their own - the four studios, review ahead, course dependencies and the account
+ * screen - keep only their `description`, through {@link pageMetadata}. A static `title` in a page's
+ * metadata is set before hydration, and `shouldWriteTitle` then refuses the translated one, so the
+ * tab kept an English literal for a reader in any language.
+ */
+export const OWN_METADATA_ROUTES: readonly string[] = []
 
 function normalize(pathname: string): string {
   const p = pathname.split('?')[0]!.split('#')[0]!
@@ -338,4 +353,16 @@ export function formatDocumentTitle(name: string): string {
  */
 export function shouldWriteTitle(current: string, lastWritten: string | null): boolean {
   return current === APP_TITLE || current === lastWritten || current === ''
+}
+
+/**
+ * The metadata a page keeps when its title comes from the table.
+ *
+ * A page's own `title` is written before hydration, and `RouteTitle` only overwrites a title it
+ * wrote, the app title or an empty one, so a literal `title` shadowed the translated one for good.
+ * The description is the part that belongs to the page - the studios' read as their own copy - so
+ * it stays and the title moves to {@link ROUTE_TITLE_KEYS}.
+ */
+export function pageMetadata(description?: string): Metadata {
+  return description === undefined ? {} : { description }
 }

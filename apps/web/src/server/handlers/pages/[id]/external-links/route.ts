@@ -13,12 +13,13 @@
  * performs exactly the request the core planned, and records the outcome.
  */
 import { z } from 'zod'
-import { getDb, readStoredPageBlocks } from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { readStoredPageBlocks } from '@learning-hub/db/repos/page-body'
 import {
   getExternalLinkChecks,
   recordExternalLinkCheck,
   recentExternalCheckTickets,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/external-link-checks'
 import { toPlainText } from '@learning-hub/core/blocks/text'
 import {
   checkHeaders,

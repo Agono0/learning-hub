@@ -6,8 +6,8 @@
  * POST { deckId?, mode: 'optimize'|'set'|'reset', weights?, desiredRetention?, reschedule? }
  */
 import { z } from 'zod'
-import { fsrsWeightsSchema } from '@learning-hub/core'
-import { getFsrsStatus, optimizeAndPersistFsrs } from '@learning-hub/db'
+import { fsrsWeightsSchema } from '@learning-hub/core/fsrs-weights-schema'
+import { getFsrsStatus, optimizeAndPersistFsrs } from '@learning-hub/db/repos/fsrs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

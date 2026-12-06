@@ -9,7 +9,7 @@
  * Rate limiting is per subscriber per channel, and the count that feeds it is here so the handler
  * does not have to remember the window.
  */
-import { and, eq, gte, inArray, sql } from 'drizzle-orm'
+import { and, desc, eq, gte, inArray, sql } from 'drizzle-orm'
 import { cardReports } from '../schema'
 import { getDb, type LearningHubDB } from '../client'
 import {
@@ -112,27 +112,129 @@ export function fileCardReport(
   return filed
 }
 
-/** Every report on a channel, newest first; the caller decides which view to build. */
-export function listCardReports(
-  channelId: string,
-  options: { database?: LearningHubDB } = {},
-): CardReport[] {
-  const db = options.database ?? getDb()
-  return db
-    .select()
-    .from(cardReports)
-    .where(eq(cardReports.channelId, channelId))
-    .all()
-    .map(toReport)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+/** How many cards one publisher-queue page carries. */
+export const REPORT_QUEUE_PAGE_SIZE = 100
+
+export interface ListCardReportsOptions {
+  database?: LearningHubDB
+  /** One state only, or `'all'` for every state (the default). */
+  state?: CardReport['state'] | 'all'
+  /** Page size. Omitted means every row, which is what the subscriber's own list wants. */
+  limit?: number
+  offset?: number
 }
 
-/** The publisher's queue for one channel: grouped by card, reporter identity removed. */
+function stateFilter(channelId: string, state: CardReport['state'] | 'all') {
+  return state === 'all'
+    ? eq(cardReports.channelId, channelId)
+    : and(eq(cardReports.channelId, channelId), eq(cardReports.state, state))
+}
+
+/**
+ * Reports on a channel, newest first; the caller decides which view to build. The order is the
+ * database's, so a page is the same page every time it is asked for; `limit` and `offset` are the
+ * caller's, so a list that grows for years still costs one page.
+ */
+export function listCardReports(
+  channelId: string,
+  options: ListCardReportsOptions = {},
+): CardReport[] {
+  const db = options.database ?? getDb()
+  const base = db
+    .select()
+    .from(cardReports)
+    .where(stateFilter(channelId, options.state ?? 'all'))
+    .orderBy(desc(cardReports.createdAt), desc(cardReports.id))
+  const rows =
+    options.limit === undefined
+      ? base.all()
+      : options.offset !== undefined && options.offset > 0
+        ? base.limit(options.limit).offset(options.offset).all()
+        : base.limit(options.limit).all()
+  return rows.map(toReport)
+}
+
+/** How many reports the same filter holds, so a page can say what it is a page of. */
+export function countCardReports(
+  channelId: string,
+  options: { database?: LearningHubDB; state?: CardReport['state'] | 'all' } = {},
+): number {
+  const db = options.database ?? getDb()
+  return Number(
+    db
+      .select({ n: sql<number>`count(*)` })
+      .from(cardReports)
+      .where(stateFilter(channelId, options.state ?? 'all'))
+      .get()?.n ?? 0,
+  )
+}
+
+export interface CardReportQueuePage {
+  groups: ReturnType<typeof publisherQueue>
+  /** Cards with at least one open report, not just the ones on this page. */
+  total: number
+  /** Open reports on the channel across every card and page. */
+  reportTotal: number
+  limit: number
+  offset: number
+}
+
+/**
+ * The publisher's queue for one channel: grouped by card, reporter identity removed, one page of
+ * cards at a time with the channel's real totals beside it.
+ *
+ * The page is taken over cards, not over reports, because the queue is grouped by card: paging the
+ * reports would split one card's reports across two pages and show the same wrong card twice with
+ * two smaller counts. So the page asks the database which cards are busiest, then reads every open
+ * report for just those cards, and `publisherQueue` groups them as it always has.
+ */
 export function publisherQueueForChannel(
   channelId: string,
-  options: { database?: LearningHubDB } = {},
-) {
-  return publisherQueue(listCardReports(channelId, options))
+  options: ListCardReportsOptions = {},
+): CardReportQueuePage {
+  const db = options.database ?? getDb()
+  const limit = options.limit ?? REPORT_QUEUE_PAGE_SIZE
+  const offset = options.offset ?? 0
+  const open = and(eq(cardReports.channelId, channelId), eq(cardReports.state, 'open'))
+
+  // Busiest card first, then the card that has been wrong longest: the order the queue displays.
+  const cards = db
+    .select({ sourceKey: cardReports.sourceKey })
+    .from(cardReports)
+    .where(open)
+    .groupBy(cardReports.sourceKey)
+    .orderBy(desc(sql`count(*)`), sql`min(${cardReports.createdAt})`)
+    .limit(limit)
+    .offset(offset)
+    .all()
+    .map((row) => row.sourceKey)
+
+  const reports =
+    cards.length === 0
+      ? []
+      : db
+          .select()
+          .from(cardReports)
+          .where(and(open, inArray(cardReports.sourceKey, cards)))
+          .all()
+          .map(toReport)
+
+  const totals = db
+    .select({
+      cards: sql<number>`count(distinct ${cardReports.sourceKey})`,
+      reports: sql<number>`count(*)`,
+    })
+    .from(cardReports)
+    .where(open)
+    .get()
+
+  return {
+    groups: publisherQueue(reports),
+    total: Number(totals?.cards ?? 0),
+    reportTotal: Number(totals?.reports ?? 0),
+    limit,
+    offset,
+  }
 }
 
 /** Close the open reports on cards a channel update just carried. */

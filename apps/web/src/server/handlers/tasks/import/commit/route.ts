@@ -19,14 +19,14 @@ import {
   commitTaskImport,
   previewTaskImport,
 } from '@learning-hub/core/import/tasks'
+import { createImportBatch } from '@learning-hub/db/repos/import-batches'
 import {
-  createImportBatch,
   createTaskItem,
   setTaskImportBatch,
   listTaskItems,
   updateTaskItem,
-  withTransaction,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/tasks'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'
@@ -34,9 +34,13 @@ import { existingFromTasks, minutesToMs } from '@/server/handlers/tasks/import/_
 
 const EXISTING_LIMIT = 5000
 
+/** The csv column's declared cap, and the reader cap that matches it (as in the preview route). */
+const MAX_CSV_CHARS = 2_000_000
+const MAX_CSV_BODY_BYTES = MAX_CSV_CHARS * 4 + 4 * 1024
+
 const commitSchema = z
   .object({
-    csv: z.string().min(1).max(2_000_000),
+    csv: z.string().min(1).max(MAX_CSV_CHARS),
     counts: z
       .object({
         create: z.number().int().nonnegative(),
@@ -49,8 +53,8 @@ const commitSchema = z
 
 /** POST /api/tasks/import/commit — 201 with the batch and what it changed. */
 export const POST = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req)
-  const body = await readJson(req, commitSchema)
+  const { actorId } = requirePrincipal(req, { capability: 'content.create' })
+  const body = await readJson(req, commitSchema, { maxBytes: MAX_CSV_BODY_BYTES })
   const existing = existingFromTasks(
     listTaskItems({ parentId: 'any', includeDone: true, limit: EXISTING_LIMIT }),
   )

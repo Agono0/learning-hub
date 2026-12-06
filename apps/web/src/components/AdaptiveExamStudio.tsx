@@ -16,19 +16,15 @@ import {
   XCircle,
 } from 'lucide-react'
 import { IconButton } from '@/ui'
-import {
-  CALIBRATED_QUESTION_BANKS,
-  AdaptiveExamSession,
-  SuccessiveRelearningBuffer,
-  type AdaptiveExamConfig,
-  type AdaptiveQuestionItem,
-  type BloomCognitiveLevel,
-} from '@learning-hub/core/practice'
+import { CALIBRATED_QUESTION_BANKS, type AdaptiveExamConfig, type AdaptiveQuestionItem, type BloomCognitiveLevel } from '@learning-hub/core/practice'
+
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import { AdaptiveExamHUD } from '../ui/AdaptiveExamHUD'
 import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
+import { AdaptiveExamSession, SuccessiveRelearningBuffer } from '@learning-hub/core/practice/cat-engine.schema'
+
 
 export interface AdaptiveExamStudioProps {
   initialDomain?: string

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { writeFailureText } from '@/lib/write-failure'
 import {
   captureNoteSave,
   newNoteSession,
@@ -66,7 +67,7 @@ export function useNoteEditorSession({ save, navigate }: Options) {
       dispatch({
         type: 'failed',
         snapshot,
-        error: error instanceof Error ? error.message : 'Save failed',
+        error: writeFailureText(error, 'failure.what.note'),
       })
     }
   }

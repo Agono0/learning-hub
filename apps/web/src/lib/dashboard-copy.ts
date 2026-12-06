@@ -7,10 +7,13 @@
 import { type createTranslator, isolate } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { createAppTranslator } from '@/lib/app-translator'
+import { formatCalendarDay } from '@/lib/app-locale'
 import './lib-lane-catalogs'
 
 export type DashCopy = {
   locale: string
+  /** The stored digit preference (`latn` or `arab`), for surfaces that format a day themselves. */
+  numerals: string
   dir: 'ltr' | 'rtl'
   /** Catalog text for `key`, or `fallback` when the key is not in any catalog. */
   c: (key: string, fallback: string, params?: Record<string, string | number>) => string
@@ -27,6 +30,7 @@ export function makeDashCopy(locale: string, numerals: string): DashCopy {
   const bidi = (text: string) => (tr.dir === 'rtl' ? isolate(text) : text)
   return {
     locale: tr.locale,
+    numerals,
     dir: tr.dir,
     t: tr.t,
     c: (key, fallback, params) => {
@@ -58,4 +62,22 @@ export function useDashCopy(): DashCopy {
 /** Plain English plural pick for fallbacks. */
 export function en(n: number, one: string, many: string): string {
   return n === 1 ? one : many
+}
+
+/**
+ * The second line of an open loop, in the reader's language.
+ *
+ * A lesson carries its course title, which is user content and only needs isolating. An exam
+ * carries a calendar day, and a calendar day is not an instant and not a sentence: the handler
+ * used to put the stored `2026-12-11` straight into this line, so it printed that in Arabic and
+ * in English alike (#3188). The day is formatted here, in the reader's locale and digits.
+ */
+export function loopDetail(
+  loop: { kind: 'lesson' | 'exam'; context: string; examDate?: string },
+  cp: DashCopy = EN_COPY,
+): string {
+  if (loop.kind === 'exam' && loop.examDate) {
+    return formatCalendarDay(loop.examDate, cp.locale, cp.numerals)
+  }
+  return loop.context
 }

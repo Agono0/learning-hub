@@ -19,6 +19,7 @@ async function openPage(page: Page, workspace: string, title: string) {
     timeout: 20000,
   })
   await page.getByRole('button', { name: 'New page', exact: true }).click()
+  await page.getByTestId('new-page-starter-blank').click()
   await expect(page.getByLabel('Title', { exact: true })).toBeVisible({ timeout: 25000 })
   await page.getByLabel('Title', { exact: true }).fill(title)
 }
@@ -210,7 +211,9 @@ test('a refused split keeps everything that was typed', async ({ page }) => {
   await page.keyboard.type(' and more')
   release()
 
-  await expect(surface.locator('p[role="alert"]')).toContainText('The change was refused')
+  await expect(surface.locator('p[role="alert"]')).toContainText(
+    "Couldn't save that change. Wait a moment and try again. If it keeps failing, try again in a few minutes.",
+  )
   await expect(surface.locator('textarea')).toHaveCount(1)
   await expect(surface.locator('textarea')).toHaveValue('Kickoff notes and more')
   await expect(page.locator('textarea:focus')).toHaveValue('Kickoff notes and more')

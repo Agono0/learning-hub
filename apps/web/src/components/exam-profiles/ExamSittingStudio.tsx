@@ -17,6 +17,7 @@
  * stored number, so a throttled or sleeping tab cannot make the sitting run
  * long (ARE-024), and the countdown is compared against the server's `endsAt`.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
@@ -33,31 +34,36 @@ import {
 import {
   EXAM_AIDS,
   announceEvent,
-  carriesTashkeel,
   examKeyAction,
   mapStateSummary,
   navigationAnnouncement,
   resolveExamAids,
   submitControl,
-  tashkeelView,
-  timerView,
   type ExamAid,
+} from '@learning-hub/core/exam-sim/accessibility'
+import {
+  carriesTashkeel,
+  tashkeelView,
   type TashkeelMode,
-} from '@learning-hub/core'
+} from '@learning-hub/core/exam-sim/tashkeel'
+import { timerView } from '@learning-hub/core/exam-sim/timing'
 import * as examRules from '@learning-hub/core/exam-rules'
 import type { ExamAnswerRecord, PaperScore } from '@learning-hub/core/exam-profiles'
 import { plainMathText } from '@learning-hub/core/notation'
 import { leaveFromTimestamps, oralSurfaceState } from '@learning-hub/core/exam-profiles'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { isSpeechAvailable, speak } from '@/lib/speech'
 import { useStoredSetting } from '@/lib/settings-store'
 import { readAidPrefs, writeAidPrefs } from '@/lib/exam-a11y-prefs'
 import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton, Toggle } from '@/ui'
 import { ExamReviewPanel } from './ExamReviewPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
 import './exam-profiles-lane-catalogs'
+import { recorderOptions } from '@learning-hub/core/audio/recording-quality'
+import { readStoredSetting } from '@/lib/settings-store'
 
 interface PublicQuestion {
   cardId: number
@@ -251,6 +257,8 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const [consentBusy, setConsentBusy] = useState(false)
   const [oral, setOral] = useState<OralResponse | null>(null)
   const [oralGradeError, setOralGradeError] = useState(false)
+  /** Why the last oral save did not land: the sitting ran out of time, in the one case we can name. */
+  const [oralSaveNotice, setOralSaveNotice] = useState<string | null>(null)
   const [oralDraft, setOralDraft] = useState<{
     transcript: string
     retention: 'keep' | 'after_grading' | 'days'
@@ -309,8 +317,8 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     return () => clearInterval(id)
   }, [])
 
-  // The disclosure and the oral answers, read after mount: a failed read leaves the
-  // sitting exactly as it was before this screen grew these two responsibilities.
+  // The disclosure, read after mount: a failed read leaves the sitting exactly as it was before
+  // this screen grew this responsibility.
   useEffect(() => {
     if (attemptId === null) return
     let cancelled = false
@@ -320,16 +328,36 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
         if (!cancelled && data && typeof data.mode === 'string') setIntegrity(data)
       })
       .catch(() => {})
-    apiGet<OralResponse>(`/api/exam-attempts/${attemptId}/oral`)
-      .then((data) => {
-        // `oral.oralSectionIds.includes` below throws on a reply that has no such list.
-        if (!cancelled && isOralReply(data)) setOral(data)
-      })
-      .catch(() => {})
     return () => {
       cancelled = true
     }
   }, [attemptId])
+
+  // The oral answers. Which sections are oral comes only from this read, so when it fails the
+  // sitting cannot tell an oral question from a typed one: it says so (`oralFailed`) and offers a
+  // retry, instead of drawing the typed box where the oral one belongs (#2565).
+  const [oralFailed, setOralFailed] = useState<{ error: unknown } | null>(null)
+  const [oralTry, setOralTry] = useState(0)
+  useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void oralTry
+    if (attemptId === null) return
+    let cancelled = false
+    setOralFailed(null)
+    apiGet<OralResponse>(`/api/exam-attempts/${attemptId}/oral`)
+      .then((data) => {
+        if (cancelled) return
+        // `oral.oralSectionIds.includes` below throws on a reply that has no such list.
+        if (isOralReply(data)) setOral(data)
+        else setOralFailed({ error: new Error('unusable oral reply') })
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setOralFailed({ error })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [attemptId, oralTry])
 
   useEffect(() => {
     setSpeechAvailable(isSpeechAvailable())
@@ -406,7 +434,12 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const recorder = new MediaRecorder(stream)
+      // An oral take is listened back to and may be re-encoded, so it records at the quality the
+      // person chose rather than at whatever the browser defaults to.
+      const recorder = new MediaRecorder(
+        stream,
+        recorderOptions(readStoredSetting<string>('audio.recording-quality')),
+      )
       const chunks: Blob[] = []
       recorder.ondataavailable = (event) => {
         if (event.data.size > 0) chunks.push(event.data)
@@ -456,6 +489,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
       const cardId = current.cardId
       const sectionId = current.sectionId
       setOralDraft((prev) => ({ ...prev, saved: true }))
+      setOralSaveNotice(null)
       setOral((prev) =>
         prev
           ? {
@@ -480,8 +514,12 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
             }
           : prev,
       )
-    } catch {
-      /* the box keeps what was typed: a save that failed must not look saved */
+    } catch (err) {
+      // The box keeps what was typed: a save that failed must not look saved. When the sitting has
+      // run out of time the learner has to hear it - a silent failure at that moment reads as a
+      // lost answer with no reason, which is worse than the refusal itself.
+      const key = oralSaveNoticeKey(err instanceof HubApiError ? err.code : undefined)
+      setOralSaveNotice(key ? t(key) : null)
     }
   }
 
@@ -833,6 +871,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
                   className="flex items-center justify-between gap-3 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/exam-sim/sitting?attempt=${sitting.attemptId}`}
                     className="font-medium text-ac-text underline"
                   >
@@ -840,7 +879,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
                   </Link>
                   <span className="tabular-nums text-tertiary">
                     {sitting.day}
-                    {sitting.fraction === null ? '' : ` · ${Math.round(sitting.fraction * 100)}%`}
+                    {sitting.fraction === null ? '' : ` · ${formatAppPercent(sitting.fraction)}`}
                   </span>
                 </li>
               ))}
@@ -962,7 +1001,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
                       points: Math.round(line.score * 100) / 100,
                       max: Math.round(line.max * 100) / 100,
                     })}{' '}
-                    · {Math.round(line.fraction * 100)}%
+                    · {formatAppPercent(line.fraction)}
                   </span>
                 </li>
               ))}
@@ -1054,6 +1093,14 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
           <IntegrityNotice consent={integrity.consent} summary={integrity.summary} />
         )}
 
+        {oralFailed && !oral && (
+          <LocalizedLoadFailure
+            error={oralFailed.error}
+            what={t('failure.what.oralAnswers')}
+            onRetry={() => setOralTry((n) => n + 1)}
+          />
+        )}
+
         <Panel className="space-y-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs font-semibold uppercase tracking-wide text-faint">
@@ -1084,7 +1131,9 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
               </span>
             )}
             {saveState === 'failed' && (
-              <span className="text-danger-text">{t('exam.sitting.saveFailed')}</span>
+              <span role="alert" className="text-danger-text">
+                {t('exam.sitting.saveFailed')}
+              </span>
             )}
             <span>{t('exam.sitting.flagged', { count: flaggedCount })}</span>
           </div>
@@ -1250,6 +1299,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
               retention={oralDraft.retention}
               mediaAvailable={oralDraft.hasTake}
               saved={oralDraft.saved}
+              notice={oralSaveNotice}
               onStart={() => void startRecording()}
               onStop={stopRecording}
               onTranscript={(value) =>
@@ -1539,6 +1589,18 @@ const RETENTION_OPTIONS: ReadonlyArray<{
 ]
 
 /** The answer box for one question of an oral section. */
+/**
+ * The message a failed oral save shows, from the error code the route answered with.
+ *
+ * `sitting_expired` and `sitting_closed` are different states and say different things: a learner
+ * who ran out of time needs to hear that, and "this sitting is over" is the answer for every other
+ * closed case. An unmapped code returns null, and the box keeps what was typed without a claim.
+ */
+export function oralSaveNoticeKey(code: string | undefined): string | null {
+  if (code === 'sitting_expired') return 'exam.sitting.deadlinePassed'
+  return null
+}
+
 export function OralAnswerBox({
   question,
   state,
@@ -1546,6 +1608,7 @@ export function OralAnswerBox({
   retention,
   mediaAvailable,
   saved,
+  notice,
   onStart,
   onStop,
   onTranscript,
@@ -1559,6 +1622,8 @@ export function OralAnswerBox({
   retention: 'keep' | 'after_grading' | 'days'
   mediaAvailable: boolean
   saved: boolean
+  /** Why the last save did not land, when it did not. Rendered above the controls. */
+  notice?: string | null
   onStart: () => void
   onStop: () => void
   onTranscript: (value: string) => void
@@ -1581,6 +1646,12 @@ export function OralAnswerBox({
           {t('exam.oral.speakQuestion')}
         </Button>
       </div>
+
+      {notice ? (
+        <p className="text-sm text-status-danger-text" role="status" data-testid="exam-oral-notice">
+          {notice}
+        </p>
+      ) : null}
 
       {state === 'unavailable' ? (
         <p className="text-sm text-secondary" data-testid="exam-oral-unavailable">

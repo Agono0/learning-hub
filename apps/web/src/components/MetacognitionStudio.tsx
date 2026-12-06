@@ -11,16 +11,14 @@
  * - FSRS Spaced Repetition Hypercorrection Bridge
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   CrucibleOption,
-  EPISTEMIC_CRUCIBLE_PROBLEMS,
-  exportHypercorrectionToFSRSCards,
-  HypercorrectionSession,
   type MetacognitiveCalibrationProfile,
 } from '@learning-hub/core/metacognition'
+
 import {
-  MetacognitiveCalibrationHUD,
   MetacognitiveCalibrationLivePanel,
   type LiveCalibrationState,
   Badge,
@@ -28,6 +26,7 @@ import {
   Panel,
   ProgressBar,
 } from '@/ui'
+import { MetacognitiveCalibrationHUD } from '@/ui/MetacognitiveCalibrationHUD'
 import { Markdown } from '@/ui/Markdown'
 import { apiGet } from '@/lib/transport'
 import { MetacognitionRealDataPanel } from './MetacognitionRealDataPanel'
@@ -50,6 +49,11 @@ import {
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
+import {
+  EPISTEMIC_CRUCIBLE_PROBLEMS,
+  HypercorrectionSession,
+  exportHypercorrectionToFSRSCards,
+} from '@learning-hub/core/metacognition/hypercorrection-engine.schema'
 
 /** Shape of `GET /api/cognitive/metacognition` (spec 46.02 MTC-205). */
 interface MetacognitionLiveResponse {
@@ -72,9 +76,11 @@ type StudioTab =
 export function MetacognitionStudio({
   initialProblemBank = EPISTEMIC_CRUCIBLE_PROBLEMS,
   onExportCards,
-  locale,
+  locale: requestedLocale,
 }: MetacognitionStudioProps) {
-  const { t } = useAppTranslator(locale)
+  const translator = useAppTranslator(requestedLocale)
+  const { t } = translator
+  const locale = translator.locale
   const [session, setSession] = useState(() => new HypercorrectionSession(initialProblemBank))
   const [activeTab, setActiveTab] = useState<StudioTab>('crucible')
 
@@ -107,7 +113,7 @@ export function MetacognitionStudio({
         drillCount: res.crucibleDrillIds?.length ?? 0,
       })
     } catch (err) {
-      setLive({ kind: 'error', message: writeFailureText(err, 'that change') })
+      setLive({ kind: 'error', message: writeFailureText(err, 'failure.what.change') })
     }
   }, [])
 
@@ -392,7 +398,7 @@ export function MetacognitionStudio({
                     <span>Prospective Judgment of Learning (Nelson & Narens 1990)</span>
                   </div>
                   <span className="text-sm font-bold text-strong">
-                    {Math.round(prospectiveJOL * 100)}%
+                    {formatAppPercent(prospectiveJOL)}
                   </span>
                 </div>
                 <p className="text-xs text-tertiary">
@@ -492,7 +498,7 @@ export function MetacognitionStudio({
                     <span>Retrospective Confidence Judgment (RCJ)</span>
                   </div>
                   <span className="text-sm font-bold text-strong">
-                    {Math.round(retrospectiveConfidence * 100)}%
+                    {formatAppPercent(retrospectiveConfidence)}
                   </span>
                 </div>
                 <p className="text-xs text-tertiary">
@@ -573,8 +579,8 @@ export function MetacognitionStudio({
                           : 'Incorrect Intuition'}
                     </div>
                     <div className="text-11 opacity-90">
-                      Reported Confidence: {Math.round(retrospectiveConfidence * 100)}% | Epistemic
-                      Surprise: {Math.round(lastFeedback.surpriseScore * 100)}%
+                      Reported Confidence: {formatAppPercent(retrospectiveConfidence)} | Epistemic
+                      Surprise: {formatAppPercent(lastFeedback.surpriseScore)}
                     </div>
                   </div>
                 </div>
@@ -789,7 +795,7 @@ export function MetacognitionStudio({
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-strong">{item.title}</span>
                           <Badge tone="danger">
-                            Confidence: {Math.round(trial.retrospectiveConfidence * 100)}%
+                            Confidence: {formatAppPercent(trial.retrospectiveConfidence)}
                           </Badge>
                         </div>
 

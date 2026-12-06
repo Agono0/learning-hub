@@ -12,6 +12,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -80,6 +81,9 @@ let workspaceSeq = 0
 /** A published form with one field, timed when `minutes` is given. */
 async function makePublished(minutes: number | null) {
   const n = ++workspaceSeq
+  // The create and publish check the caller's seat in the workspace, and an id with no row
+  // behind it answers the same 404 a missing form gets, so the id this file names is seated.
+  seatWorkspace(`ws-timed-${n}`)
   const created = await H.forms.POST(
     Req(
       url('/api/forms'),
@@ -168,6 +172,9 @@ describe('starting an attempt (TMF-001 rules 1 and 2)', () => {
     const missing = await H.start.POST(Req(url('/api/f/f_nope/start'), post({})))
     expect(missing.status).toBe(404)
 
+    // The create and publish check the caller's seat in the workspace, and an id with no row
+    // behind it answers the same 404 a missing form gets, so the id this file names is seated.
+    seatWorkspace('ws-timed')
     const created = await H.forms.POST(
       Req(
         url('/api/forms'),
@@ -213,6 +220,27 @@ describe('submitting a timed attempt (TMF-001 rules 3 and 4)', () => {
     expect(row.submittedBy).toBe('person')
     expect(row.startedAt).toBe(attempt.startedAt)
     expect(row.extensionMinutes).toBe(0)
+  })
+
+  it('refuses a token that was started on a different form', async () => {
+    const long = await makePublished(60)
+    const short = await makePublished(5)
+    const attempt = await readJson(
+      await H.start.POST(Req(url(`/api/f/${long.publicId}/start`), post({}))),
+    )
+    const res = await H.submit.POST(
+      Req(
+        url(`/api/f/${short.publicId}/submit`),
+        post({
+          answers: { [short.fieldId]: 'Aisha' },
+          attemptToken: attempt.token,
+          idempotencyKey: 'timed-key-cross-form',
+        }),
+      ),
+    )
+    expect(res.status).toBe(409)
+    expect((await readJson(res)).code).toBe('attempt_spent')
+    expect(await submissionRows(short.formId)).toHaveLength(0)
   })
 
   it('still takes the answers when the clock ran out, and says a timeout took them', async () => {
@@ -263,6 +291,61 @@ describe('submitting a timed attempt (TMF-001 rules 3 and 4)', () => {
     const body = await readJson(again)
     expect(body.code).toBe('attempt_spent')
     expect((await submissionRows(formId)).length).toBe(1)
+  })
+
+  it('refuses a token issued for another form, indistinguishably from an unknown one', async () => {
+    // An attempt started on one form, presented to another. The clock is server state, so a token
+    // that carries another form's window would stamp this form's row with a start and a limit
+    // nobody here granted. It is refused exactly as an unknown token is, and the token stays open
+    // for the form it was issued for.
+    const mine = await makePublished(30)
+    const other = await makePublished(30)
+    const attempt = await readJson(
+      await H.start.POST(Req(url(`/api/f/${other.publicId}/start`), post({}))),
+    )
+    const crossed = await H.submit.POST(
+      Req(
+        url(`/api/f/${mine.publicId}/submit`),
+        post({
+          answers: { [mine.fieldId]: 'Sara' },
+          attemptToken: attempt.token,
+          idempotencyKey: 'timed-key-6',
+        }),
+      ),
+    )
+    expect(crossed.status).toBe(409)
+    const crossedBody = await readJson(crossed)
+    expect(crossedBody.code).toBe('attempt_spent')
+
+    const unknown = await H.submit.POST(
+      Req(
+        url(`/api/f/${mine.publicId}/submit`),
+        post({
+          answers: { [mine.fieldId]: 'Sara' },
+          attemptToken: 'fat.not-a-real-token',
+          idempotencyKey: 'timed-key-7',
+        }),
+      ),
+    )
+    expect(unknown.status).toBe(409)
+    // Indistinguishable: the same status and the same body, so the answer says nothing about
+    // whether the token existed or which form it belonged to.
+    expect(await readJson(unknown)).toEqual(crossedBody)
+    expect(await submissionRows(mine.formId)).toHaveLength(0)
+    expect(await submissionRows(other.formId)).toHaveLength(0)
+
+    // The refusal cost the respondent nothing: the same token still works on its own form.
+    const own = await H.submit.POST(
+      Req(
+        url(`/api/f/${other.publicId}/submit`),
+        post({
+          answers: { [other.fieldId]: 'Sara' },
+          attemptToken: attempt.token,
+          idempotencyKey: 'timed-key-8',
+        }),
+      ),
+    )
+    expect(own.status).toBe(201)
   })
 
   it('keeps the attempt open when the answers were refused as invalid', async () => {

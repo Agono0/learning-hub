@@ -14,7 +14,7 @@
  * caller-supplied identity. Reading needs `reading.read`, writing needs `reading.write`.
  */
 import { z } from 'zod'
-import { readerHighlightsRepo } from '@learning-hub/db'
+import * as readerHighlightsRepo from '@learning-hub/db/repos/reader-highlights'
 import { HIGHLIGHT_COLORS, cleanRects } from '@learning-hub/core/annotations/layer'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

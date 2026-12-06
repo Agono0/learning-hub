@@ -292,7 +292,7 @@ describe('PATCH /api/nearby/peers sync mode (LSYN-026)', () => {
     const pair = (await confirmed.json()) as { peer: { pairId: string } }
 
     const patched = await H.peers.PATCH(
-      new Request(`${URL_BASE}/peers`, {
+      ownerRequest(`${URL_BASE}/peers`, {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ pairId: pair.peer.pairId, syncMode: 'on_meeting' }),
@@ -303,15 +303,17 @@ describe('PATCH /api/nearby/peers sync mode (LSYN-026)', () => {
     expect(body.peers.find((peer) => peer.pairId === pair.peer.pairId)?.syncMode).toBe('on_meeting')
 
     // A fresh read keeps it: the mode is stored, not a one-off echo.
-    const list = (await (await H.peers.GET(new Request(`${URL_BASE}/peers`))).json()) as {
+    const list = (await (await H.peers.GET(ownerRequest(`${URL_BASE}/peers`))).json()) as {
       peers: { pairId: string; syncMode: string }[]
     }
     expect(list.peers.find((peer) => peer.pairId === pair.peer.pairId)?.syncMode).toBe('on_meeting')
   })
 
   it('refuses a mode it does not know', async () => {
+    // Signed in on purpose: an anonymous request is refused before the body is read, so the
+    // refusal this test is about can only be seen with a principal.
     const res = await H.peers.PATCH(
-      new Request(`${URL_BASE}/peers`, {
+      ownerRequest(`${URL_BASE}/peers`, {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ pairId: 'pair-anything', syncMode: 'whenever' }),

@@ -1,15 +1,17 @@
 /**
  * The device's half of the workspace vault epoch (spec 27, ENC-294).
  *
- * A wrap is the wrapped key a device already holds. When the vault unlocks, the device posts those
- * bytes at the epoch in force, so a removal has a wrap to delete and wraps to move, and the audit row
- * it writes counts real rows. The service stores the string and never parses it: it cannot open a
- * wrap, and nothing on the server tries.
+ * A wrap is the wrapped key a device already holds, and the only one this tree has: the private
+ * vault's key, wrapped with the passphrase the person typed on this device (`WrappedVaultKey`). It is
+ * not a workspace key, because no workspace key is ever created. When the vault unlocks, the device
+ * posts those bytes at the epoch in force, so a removal has a wrap to delete and wraps to move, and
+ * the audit row it writes counts real rows. The service stores the string and never parses it: it
+ * cannot open a wrap, and nothing on the server tries.
  *
  * The device id is random once and then kept. It is not a fingerprint: it exists so the owner's screen
  * can say which device has not come back, and it names no hardware.
  */
-import type { WrappedVaultKey } from '@learning-hub/core'
+import { type WrappedVaultKey } from '@learning-hub/core/private-vault/vault-key'
 import { apiSend } from '@/lib/transport'
 
 export const VAULT_DEVICE_KEY = 'lh.vault-epoch.device.v1'

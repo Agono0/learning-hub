@@ -1,8 +1,9 @@
 # 13.239 Quote block style (detailed entries)
 
-Header: repo checked at commit 208f484. Template: `../00-entry-template.md`. Entry ids: KWT-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: KWT-001, KWT-002, KWT-003, KWT-004, KWT-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the KWT block: how block quotes look in long text. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### KWT-001 Quote style choices
 

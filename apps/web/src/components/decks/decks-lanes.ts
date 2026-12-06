@@ -15,6 +15,7 @@
  */
 export const COMPONENT_DECKS_LANES = [
   'l11b-daily-goal',
+  'l11b-deck-color',
   'l11b-deck-history',
   'l11b-deck-pause',
   'l11b-deck-presets',
@@ -22,4 +23,5 @@ export const COMPONENT_DECKS_LANES = [
   'l11b-print',
   'l11b-weekly-pattern',
   'l4c-collab',
+  'l6-learning-capture',
 ] as const

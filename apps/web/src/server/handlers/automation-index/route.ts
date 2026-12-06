@@ -5,9 +5,9 @@
  * rule 4), and the advisory flags never pause anything (AIX-002 rule 3).
  */
 import { z } from 'zod'
-import { automationHealthRepo } from '@learning-hub/db'
+import * as automationHealthRepo from '@learning-hub/db/repos/automation-health'
 import { readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -15,8 +15,9 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { workspaceId, viewerId } = readQuery(req, querySchema)
+  requireSeat(principal, workspaceId)
   const rows = automationHealthRepo.listIndex(workspaceId, viewerId ? { viewerId } : {})
   return Response.json({ rules: rows })
 })

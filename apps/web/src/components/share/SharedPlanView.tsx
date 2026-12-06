@@ -36,6 +36,15 @@ const EXCLUDED_ORDER = [
 
 export type CopyState = 'idle' | 'busy' | 'done' | 'off' | 'error'
 
+/** A timestamp as the reader's calendar day, or an em dash when the value is not a date. */
+function formatDay(at: number): string {
+  const d = new Date(at)
+  if (Number.isNaN(d.getTime())) return '—'
+  const month = `${d.getMonth() + 1}`.padStart(2, '0')
+  const day = `${d.getDate()}`.padStart(2, '0')
+  return `${d.getFullYear()}-${month}-${day}`
+}
+
 export function SharedPlanView({
   payload,
   locale,
@@ -75,7 +84,10 @@ export function SharedPlanView({
         ) : null}
         <p className="text-xs text-tertiary">
           {t('planShare.view.publishedAt', {
-            date: new Date(payload.publishedAt).toISOString().slice(0, 10),
+            // The publish date in the reader's own day, not in UTC. A plan published at 00:30 in
+            // Cairo is 21:30 the day before in UTC, and `toISOString().slice(0, 10)` told that
+            // reader the plan went out yesterday.
+            date: formatDay(payload.publishedAt),
           })}
         </p>
       </header>

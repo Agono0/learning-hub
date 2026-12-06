@@ -38,7 +38,8 @@ import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { SharedTimerChip } from '@/components/ambient/SharedTimerChip'
 import { timerFromRoom, timerRefusalKey } from '@/lib/shared-timer-view'
 import { ROOM_MEMBERSHIP_KEY, readRoomMembership, writeRoomMembership } from '@/lib/room-membership'
-import { RoomHostPanel, type RoomHostAction } from './RoomHostPanel'
+import type { HostAction, HostActionFrame } from '@learning-hub/core/groups/room-host'
+import { RoomHostPanel } from './RoomHostPanel'
 import { hostRefusalKey, mayUseHostTools, seatCounts } from '@/lib/rooms-host-view'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './rooms-lane-catalogs'
@@ -188,9 +189,10 @@ export function RoomScreen({ code }: { code: string }) {
     socketRef.current?.send(isBreak === undefined ? { type } : { type, isBreak })
   }
 
-  const sendAction = (action: RoomHostAction) => {
+  const sendAction = (action: HostAction) => {
     setNotice(null)
-    socketRef.current?.send({ type: 'host_action', ...action })
+    const frame: HostActionFrame = { type: 'host_action', ...action }
+    socketRef.current?.send(frame)
   }
 
   const sendChat = (event: React.FormEvent) => {

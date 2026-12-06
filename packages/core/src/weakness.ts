@@ -7,6 +7,7 @@
 
 import { LEECH_LAPSE_THRESHOLD } from './doctor'
 import { calculateRetrievability } from './fsrs'
+import { message, type Message, type MessageParam } from './i18n/message'
 
 /** One skill's mastery facts. */
 export interface WeaknessSkill {
@@ -32,8 +33,12 @@ export interface WeaknessRadar {
   leeches: WeaknessLeech[]
   /** cards with confident-wrong reviews in the window */
   overconfidentCards: number
-  /** one calm sentence naming the top priority */
-  summary: string
+  /**
+   * One calm sentence naming the top priority. A catalog message, not a finished sentence: this
+   * module cannot know the reader's language, and the numbers in it belong to the screen's
+   * formatters, so the screen writes the sentence from `key` and `params` (i18n/message.ts).
+   */
+  summary: Message
 }
 
 /**
@@ -59,16 +64,39 @@ export function weaknessRadar(input: {
 
   const top = skills[0]
   const leechTop = leeches[0]
-  let summary = 'No clear weaknesses yet — keep reviewing and the radar fills in.'
-  if (leechTop && top && leechTop.lapses >= LEECH_LAPSE_THRESHOLD) {
-    summary = `Weakest skill: ${top.name}. Worst leech: ${leechTop.preview ?? `card #${leechTop.cardId}`} (${leechTop.lapses} lapses).`
-  } else if (top) {
-    summary = `Weakest skill: ${top.name} (${Math.round(top.pKnown * 100)}% known). Practice it before new material.`
-  } else if (leechTop) {
-    summary = `Watch the leeches — "${leechTop.preview ?? `card #${leechTop.cardId}`}" keeps slipping.`
-  }
 
-  return { skills, leeches, overconfidentCards: input.overconfidentCards, summary }
+  return {
+    skills,
+    leeches,
+    overconfidentCards: input.overconfidentCards,
+    summary: summaryMessage(top, leechTop),
+  }
+}
+
+/**
+ * A leech is named by its front-text preview, and by its card number when the card has no preview.
+ * The number is a value the sentence interpolates, so a reader sees it in their own digits.
+ */
+function leechName(leech: WeaknessLeech): MessageParam {
+  const preview = leech.preview?.trim()
+  return preview ? preview : message('cls.mock.cardRef', { id: leech.cardId })
+}
+
+/** The four shapes, in priority order. Each one is a catalog key, never a sentence built here. */
+function summaryMessage(
+  top: WeaknessSkill | undefined,
+  leechTop: WeaknessLeech | undefined,
+): Message {
+  if (leechTop && top && leechTop.lapses >= LEECH_LAPSE_THRESHOLD) {
+    return message('cls.mock.radar.skillAndLeech', {
+      skill: top.name,
+      leech: leechName(leechTop),
+      count: leechTop.lapses,
+    })
+  }
+  if (top) return message('cls.mock.radar.skill', { skill: top.name, pct: top.pKnown * 100 })
+  if (leechTop) return message('cls.mock.radar.leech', { leech: leechName(leechTop) })
+  return message('cls.mock.radar.none')
 }
 
 // ─── Weakness Radar v2: Confusion Pairs & Semantic Interference ─────────────

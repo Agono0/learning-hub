@@ -82,7 +82,10 @@ export default {
         await page.waitForTimeout(13000)
         const s = await state(page)
         check(s.completed, 'the completion banner never appeared')
-        check(s.buttons.includes('Repeat Priming'), 'no Repeat Priming control after the session finished')
+        check(
+          s.buttons.includes('Repeat Priming'),
+          'no Repeat Priming control after the session finished',
+        )
       },
     },
     {

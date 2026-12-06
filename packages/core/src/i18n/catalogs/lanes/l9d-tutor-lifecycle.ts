@@ -16,7 +16,6 @@ export const en: Record<string, string> = {
   'l9.lifecycle.err.notTutor': 'This account has no tutor profile yet.',
   'l9.lifecycle.err.noWindows': 'Set at least one availability window before returning.',
   'l9.lifecycle.err.generic': 'That did not go through. Try again in a moment.',
-  'l9.lifecycle.history': 'Stopped {stopped}, {count} declined',
   'l9.lifecycle.blockTitle': 'Learners you do not take',
   'l9.lifecycle.blockHint':
     'A blocked learner is not told. They see the same answer as a decline, and you can lift it any time.',
@@ -25,7 +24,7 @@ export const en: Record<string, string> = {
   'l9.lifecycle.unblock': 'Lift',
   'l9.lifecycle.blockEmpty': 'Nobody is blocked.',
   'l9.ask.err.paused':
-    "New requests are paused until {until}. That is after {count} missed sessions in the last 90 days; cancelling in good time doesn't count against you.",
+    "New requests are paused until {until}. That is after {count} missed sessions in the last {window} days; cancelling in good time doesn't count against you.",
   'l9.ask.err.askLimit':
     'You have used all {limit} asks for the next seven days. You can ask again after {resets}.',
   'l9.tutor.err.overlapNamed': 'That overlaps your {day} time, {from} to {to}.',

@@ -15,6 +15,7 @@
  * empty board.
  */
 import React, { useState } from 'react'
+import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import type { ItemAnalysis, ItemAnalysisQuestion } from '@learning-hub/core/exam-profiles'
@@ -22,7 +23,9 @@ import { CLASS_SAMPLE_MIN } from '@learning-hub/core/exam-profiles'
 import { apiGet, HubApiError } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { Callout, EmptyState, PageHeader, Panel, ProgressBar, Skeleton } from '@/ui'
+import { formatAppNumber } from '@/lib/format'
+import { isolate } from '@learning-hub/core/i18n/isolate'
+import { Button, Callout, EmptyState, PageHeader, Panel, ProgressBar, Skeleton } from '@/ui'
 import '../exam-sim-lane-catalogs'
 
 type T = (key: string, vars?: Record<string, string | number>) => string
@@ -52,7 +55,7 @@ export interface ItemsResponse {
 }
 
 const pct = (fraction: number | null): string =>
-  fraction === null || !Number.isFinite(fraction) ? '—' : `${Math.round(fraction * 100)}%`
+  fraction === null || !Number.isFinite(fraction) ? '—' : isolate(formatAppNumber(fraction, { style: 'percent', maximumFractionDigits: 0 }))
 
 const examName = (p: { nameEn: string; nameAr: string }, arabic: boolean): string =>
   (arabic ? p.nameAr : p.nameEn) || p.nameEn || p.nameAr
@@ -88,10 +91,15 @@ export function ExamBoardView({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
-                className="min-h-11 text-start font-medium text-strong underline-offset-2 hover:underline"
+                className="flex min-h-11 items-center gap-1 text-start font-medium text-strong underline"
                 onClick={() => onOpen(exam.profile.id)}
               >
                 {examName(exam.profile, arabic)}
+                <ChevronRight
+                  className="size-4 shrink-0 rtl:-scale-x-100"
+                  aria-hidden
+                  data-testid="exam-board-open-arrow"
+                />
               </button>
               {exam.profile.archivedAt && (
                 <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-faint dark:bg-neutral-800">
@@ -253,7 +261,14 @@ export function ExamBoardStudio() {
     )
   }
   if (boardQ.isError || !boardQ.data) {
-    return frame(<Callout tone="warning">{t('exam.board.failed')}</Callout>)
+    return frame(
+      <div className="space-y-3">
+        <Callout tone="warning">{t('exam.board.failed')}</Callout>
+        <Button variant="ghost" onClick={() => void boardQ.refetch()}>
+          {t('exam.common.retry')}
+        </Button>
+      </div>,
+    )
   }
   if (openId !== null) {
     const exam = boardQ.data.exams.find((e) => e.profile.id === openId)
@@ -270,7 +285,14 @@ export function ExamBoardStudio() {
           {exam ? examName(exam.profile, arabic) : ''} · {t('exam.items.title')}
         </h2>
         {itemsQ.isLoading && <Skeleton className="h-40" />}
-        {itemsQ.isError && <Callout tone="warning">{t('exam.board.failed')}</Callout>}
+        {itemsQ.isError && (
+          <div className="space-y-3">
+            <Callout tone="warning">{t('exam.items.failed')}</Callout>
+            <Button variant="ghost" onClick={() => void itemsQ.refetch()}>
+              {t('exam.common.retry')}
+            </Button>
+          </div>
+        )}
         {itemsQ.data && <ItemAnalysisView data={itemsQ.data.analysis} t={t} />}
       </div>,
     )

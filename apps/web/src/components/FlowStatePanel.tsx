@@ -10,7 +10,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Activity, Battery, Waves, Zap } from 'lucide-react'
 import { useState } from 'react'
-import type { FlowStateEvaluation } from '@learning-hub/core'
+import { type FlowStateEvaluation } from '@learning-hub/core/flow'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'

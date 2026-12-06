@@ -9,7 +9,12 @@
  * response is the row, so the confirmation offers archive first (rule 10).
  */
 import { z } from 'zod'
-import { deleteSubmission, getForm, getSubmission, setSubmissionStatus } from '@learning-hub/db'
+import {
+  deleteSubmission,
+  getForm,
+  getSubmission,
+  setSubmissionStatus,
+} from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../../guard'
@@ -26,7 +31,7 @@ const rowIdParam = (req: Request) => {
 export const GET = withRoute(async (req: Request) => {
   // Rule 2: the check is the ordinary one, run now, not a permission carried
   // in the link. A signed-out visitor never reaches the response.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   const row = getSubmission(id, rowIdParam(req))
@@ -42,7 +47,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   const { status } = await readJson(req, patchSchema)
@@ -51,7 +56,7 @@ export const PATCH = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   deleteSubmission(rowIdParam(req))

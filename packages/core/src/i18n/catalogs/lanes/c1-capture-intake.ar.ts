@@ -2,11 +2,9 @@ export const ar: Record<string, string> = {
   'ingest.page.title': 'الاستيراد الشامل',
   'ingest.page.subtitle':
     'حوّل نصوص المحاضرات والأوراق الأكاديمية والشيفرة المصدرية وملاحظات ماركداون إلى بطاقات مراجعة عالية الاحتفاظ. راجعها وحرّرها واحفظها في قائمة مراجعتك مباشرة.',
-  'capture.detect.fileTooLarge':
-    'هذا الملف {limitMb} ميجابايت أو أكبر، لذلك لم يُرفق. لم يُرسل شيء.',
+  'capture.detect.fileTooLarge': 'هذا الملف {limitMb} ميجابايت أو أكبر، لذلك لم يُرفق. لم يُرسل شيء.',
   'capture.quick.heading': 'التقاط سريع',
-  'capture.quick.hint':
-    'اكتب أو الصق رابطًا أو أرفق ملفًا. يصل إلى صندوق الوارد أعلاه جاهزًا للفرز.',
+  'capture.quick.hint': 'اكتب أو الصق رابطًا أو أرفق ملفًا. يصل إلى صندوق الوارد أعلاه جاهزًا للفرز.',
   'capture.quick.placeholder': 'ما الذي تريد الاحتفاظ به؟',
   'capture.quick.detected': 'النوع المكتشف: {kind}',
   'capture.quick.kindLabel': 'احفظ كـ',
@@ -51,7 +49,6 @@ export const ar: Record<string, string> = {
   'capture.intake.source.mail': 'البريد',
   'capture.intake.source.audio': 'الصوت',
   'capture.intake.source.drop': 'الإفلات',
-  'capture.camera.heading': 'امسح صفحة',
   'capture.camera.hint': 'تبقى الصور على هذا الجهاز ما لم تشغّل الرفع. وتحتفظ الصفحات بترتيبها.',
   'capture.camera.add': 'أضف صورًا',
   'capture.camera.page': 'صفحة {index}',
@@ -61,20 +58,16 @@ export const ar: Record<string, string> = {
   'capture.camera.moveDown': 'أخّرها',
   'capture.camera.remove': 'أزل',
   'capture.camera.engineDevice': 'التعرّف يعمل على هذا الجهاز، فلا تغادر الصورة الجهاز أبداً.',
-  'capture.camera.engineNone':
-    'لا يوجد في هذا المتصفح تعرّف على الجهاز، لذلك لا يُتعرَّف على شيء هنا. الصورة تُحفظ رغم ذلك ويمكنك كتابة النص.',
   'capture.camera.text': 'لغة الصفحة',
   'capture.camera.textHint': 'صحّح ما أخطأ فيه التعرّف. النسخة الآلية محفوظة، فيمكن قياس الفرق.',
   'capture.camera.save': 'احفظ هذه الصفحات',
   'capture.camera.saved': 'حُفظت في صندوق الوارد.',
   'capture.camera.quality': 'جودة التعرف: {cer}% نسبة خطأ حرفي مقابل تصحيحك.',
-  'capture.camera.qualityNote':
-    'هذا الرقم مقيس من تصحيحك أنت. يُعرض ولا يُشترط: لا يُرفض شيء بسببه.',
+  'capture.camera.qualityNote': 'هذا الرقم مقيس من تصحيحك أنت. يُعرض ولا يُشترط: لا يُرفض شيء بسببه.',
   'capture.handwriting.heading': 'الكتابة اليدوية',
   'capture.handwriting.hint':
     'تبقى الصورة هي الالتقاط. النص اقتراح يمكنك اعتماده، والنص المعتمد وحده يكون قابلًا للبحث.',
   'capture.handwriting.promote': 'استخدم هذا النص',
-  'capture.files.heading': 'استيراد مجلد',
   'capture.files.hint': 'ملفات النص وMarkdown تصبح التقاطات. تُنسخ الملفات ولا تُنقل ولا تُغيَّر.',
   'capture.files.choose': 'اختر مجلدًا',
   'capture.files.preview':

@@ -26,7 +26,12 @@ import {
   useToast,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+// Registers this surface's lane catalogs in the route's own module graph: without it the keys
+// below are words in the served HTML but render as keys again once the client hydrates, until
+// `ensureAllLanes` resolves (#3797).
+import './sources-lane-catalogs'
 import { localizedFailureText } from '@/lib/localized-failure'
+import { sourceHref } from '@/lib/source-link'
 
 type SourceKind = 'web' | 'book' | 'article' | 'document'
 interface Source {
@@ -237,7 +242,7 @@ export default function SourcesPage() {
       </div>
 
       {duplicates.length > 0 && (
-        <Callout tone="warning">{t('capsrc.dupes', { n: duplicates.length })}</Callout>
+        <Callout tone="warning">{t('capsrc.dupes', { n: dupeIds.size })}</Callout>
       )}
 
       {showForm && (
@@ -344,6 +349,12 @@ export default function SourcesPage() {
             {t('capsrc.retry')}
           </Button>
         </Callout>
+      ) : sources.length === 0 && q.trim() ? (
+        <EmptyState title={t('capsrc.noMatch', { q: q.trim() })}>
+          <Button variant="ghost" type="button" onClick={() => setQ('')}>
+            {t('capsrc.clearSearch')}
+          </Button>
+        </EmptyState>
       ) : sources.length === 0 ? (
         <EmptyState title={t('capsrc.empty')} />
       ) : (
@@ -366,9 +377,9 @@ export default function SourcesPage() {
                       ? ` · ${t('capsrc.captureCount', { n: s.captureIds.length })}`
                       : ''}
                   </p>
-                  {s.url && (
+                  {sourceHref(s.url) && (
                     <a
-                      href={s.url}
+                      href={sourceHref(s.url) ?? undefined}
                       target="_blank"
                       rel="noreferrer"
                       className="block truncate text-xs underline"

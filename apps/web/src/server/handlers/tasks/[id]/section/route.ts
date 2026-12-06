@@ -6,7 +6,7 @@
  * 404 via the repo's integrity error mapping; unknown task → 404.
  */
 import { z } from 'zod'
-import { getTaskItem, setTaskItemSection } from '@learning-hub/db'
+import { getTaskItem, setTaskItemSection } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, taskNotFound, type IdContext } from '../../../tasks/_shared'
@@ -16,7 +16,7 @@ const bodySchema = z.object({
 })
 
 export const PUT = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!getTaskItem(id)) return taskNotFound()

@@ -14,21 +14,7 @@ import {
 } from 'lucide-react'
 import { Panel, Button, Badge, Tabs } from '@/ui'
 import { CounterfactualHUD } from '@/ui/CounterfactualHUD'
-import {
-  createStandardEducationSCM,
-  simulateIntervention,
-  evaluateCounterfactual,
-  checkDSeparation,
-  evaluateBackdoorAdmissibility,
-  getStandardDiagnosticProblems,
-  evaluateDiagnosticResponses,
-  bridgeCausalToCurriculum,
-  type StructuralCausalModel,
-  type CounterfactualResult,
-  type CausalLadderLevel,
-  type CausalReasoningAssessment,
-  type CausalCurriculumBridge,
-} from '@learning-hub/core'
+import { createStandardEducationSCM, simulateIntervention, evaluateCounterfactual, checkDSeparation, evaluateBackdoorAdmissibility, getStandardDiagnosticProblems, evaluateDiagnosticResponses, bridgeCausalToCurriculum, type StructuralCausalModel, type CounterfactualResult, type CausalLadderLevel, type CausalReasoningAssessment, type CausalCurriculumBridge } from '@learning-hub/core/causal/counterfactual-engine'
 import { MotionSurface } from '@/motion'
 
 export function CounterfactualStudio() {

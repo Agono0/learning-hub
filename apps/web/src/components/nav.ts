@@ -18,6 +18,7 @@ import {
   CalendarClock,
   CalendarRange,
   Columns3,
+  Command,
   Compass,
   Cpu,
   DatabaseBackup,
@@ -46,6 +47,7 @@ import {
   KeyRound,
   Layers,
   LayoutDashboard,
+  LayoutGrid,
   LayoutTemplate,
   LifeBuoy,
   Lightbulb,
@@ -67,6 +69,7 @@ import {
   Quote,
   Radar,
   Radio,
+  RefreshCw,
   Repeat,
   Repeat2,
   Route,
@@ -81,6 +84,7 @@ import {
   ShieldOff,
   Shuffle,
   SlidersHorizontal,
+  Smartphone,
   Sparkles,
   Split,
   Swords,
@@ -96,11 +100,25 @@ import {
   Zap,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { destinationVisible } from '@learning-hub/core/workspace/capabilities'
 
 export interface NavItem {
   href: string
   label: string
   icon: LucideIcon
+  /**
+   * Offered only when the screen behind it can resolve what it needs for this viewer. The one
+   * entry that sets it, `/settings/admin`, acts on a workspace that comes from
+   * `GET /api/workspaces`, which is owner-only (`src/lib/auth.ts`); for anyone else the entry
+   * opens a console whose every panel refuses. See {@link navForViewer}.
+   */
+  ownerOnly?: boolean
+  /**
+   * The workspace capability the screen behind this entry reads, when it reads one. Set from
+   * `NAV_DESTINATION_CAPABILITIES` in core, the same table the admin console gates on, so the nav
+   * and the screen cannot disagree about who may open it.
+   */
+  capability?: string
   /**
    * Compact form of {@link label} for space-tight chrome (phone tab bar;
    * ≤8 chars, unambiguous). Only set when `label` splits into more than one
@@ -130,12 +148,17 @@ export const NAV: NavGroup[] = [
     items: [
       { href: '/', label: 'Dashboard', icon: LayoutDashboard, primary: true },
       { href: '/review', label: 'Review', icon: Repeat2, primary: true },
+      // Audit #3105: the review look-ahead had no entry point anywhere in the app; it sits
+      // beside Review, which is where a learner reaches for it.
+      { href: '/review-ahead', label: 'Review ahead', icon: CalendarClock, shortLabel: 'Ahead' },
       {
         href: '/courses',
         label: 'Courses',
         icon: GraduationCap,
         primary: true,
       },
+      // Audit #3125: the public certificate check was reachable only by typing the URL.
+      { href: '/verify', label: 'Check a certificate', icon: FileCheck, shortLabel: 'Verify' },
       {
         href: '/course-path',
         label: 'Course path',
@@ -154,7 +177,15 @@ export const NAV: NavGroup[] = [
         icon: Repeat,
         shortLabel: 'Report',
       },
+      // Audit #3100: hand-marking had no entry point, so the screen was reachable only by path.
+      {
+        href: '/course-authoring/hand-marks',
+        label: 'Hand marks',
+        icon: PenTool,
+        shortLabel: 'Marks',
+      },
       { href: '/reading', label: 'Reading', icon: BookOpen },
+      { href: '/bookmarks', label: 'Bookmarks', icon: BookOpen },
       { href: '/chunks', label: 'Chunks', icon: ListOrdered },
       { href: '/resurface', label: 'Resurface', icon: Repeat },
       {
@@ -169,6 +200,12 @@ export const NAV: NavGroup[] = [
         label: 'Decks & Cards',
         icon: Layers,
         shortLabel: 'Decks',
+      },
+      {
+        href: '/card-schedule',
+        label: 'Card schedule',
+        icon: CalendarClock,
+        shortLabel: 'Schedule',
       },
       { href: '/planner', label: 'Planner', icon: CalendarRange },
       { href: '/boards', label: 'Boards', icon: Columns3, shortLabel: 'Boards' },
@@ -211,6 +248,12 @@ export const NAV: NavGroup[] = [
         icon: BarChart3,
         shortLabel: 'Board',
       },
+      {
+        href: '/exam-sim/disputes',
+        label: 'Exam disputes',
+        icon: Scale,
+        shortLabel: 'Disputes',
+      },
       { href: '/feynman', label: 'Feynman', icon: NotebookPen },
       { href: '/audio-packs', label: 'Sound packs', icon: Package, shortLabel: 'Packs' },
       {
@@ -234,6 +277,12 @@ export const NAV: NavGroup[] = [
       },
       { href: '/readiness', label: 'Exam readiness', icon: Target, shortLabel: 'Readiness' },
       { href: '/exam-prep', label: 'Exam prep', icon: CalendarClock, shortLabel: 'Prep' },
+      {
+        href: '/exam-profiles',
+        label: 'Exam profiles',
+        icon: GraduationCap,
+        shortLabel: 'Profiles',
+      },
       { href: '/study-session', label: 'Study session', icon: ListFilter, shortLabel: 'Session' },
       { href: '/study-session/timer', label: 'Study timer', icon: ListFilter, shortLabel: 'Timer' },
       { href: '/elaborative-interrogation', label: 'Elaborative Interrogation', icon: Sparkles },
@@ -247,6 +296,14 @@ export const NAV: NavGroup[] = [
     icon: Brain,
     defaultCollapsed: true,
     items: [
+      // Audit #3104: the practice sitting screen had no entry point; it is the first studio here
+      // because it is the one that runs a sitting rather than a single technique.
+      {
+        href: '/practice-studio',
+        label: 'Practice studio',
+        icon: FlaskConical,
+        shortLabel: 'Studio',
+      },
       { href: '/metacognition', label: 'Metacognition', icon: Brain },
       { href: '/generation', label: 'Generation', icon: Zap },
       {
@@ -453,6 +510,8 @@ export const NAV: NavGroup[] = [
       { href: '/notes', label: 'Notes', icon: PenTool },
       { href: '/notes/paths', label: 'Note paths', icon: ListOrdered },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
+      // Audit #3099: the comment inbox was a page with no entry anywhere in the app.
+      { href: '/comments', label: 'Comments', icon: MessageSquare },
       { href: '/inbox/rules', label: 'Inbox rules', icon: ListFilter },
       {
         href: '/inbox/organize',
@@ -464,11 +523,15 @@ export const NAV: NavGroup[] = [
       { href: '/sources', label: 'Source library', icon: BookOpen, shortLabel: 'Sources' },
       { href: '/capture/share', label: 'Share and scan', icon: Share2 },
       { href: '/inbox/automation', label: 'Inbox automation', icon: ListFilter },
+      // Audit #3124: triage is an inbox screen and belongs in the inbox run.
+      { href: '/triage', label: 'Highlight triage', icon: ListFilter, shortLabel: 'Triage' },
       { href: '/ink', label: 'Ink', icon: PenTool },
       { href: '/shared', label: 'Shared Materials', icon: Share2, shortLabel: 'Shared' },
       { href: '/share/plan', label: 'Share a plan', icon: Share2, shortLabel: 'Share' },
       { href: '/share/bulk', label: 'Share several pages', icon: Share2, shortLabel: 'Bulk share' },
       { href: '/graph', label: 'Graph', icon: Network },
+      // Audit #2547: the skill graph editor had a route title and no way in.
+      { href: '/skill-graph', label: 'Skill graph', icon: GitGraph },
       { href: '/canvas', label: 'Canvas', icon: Images },
       { href: '/palace', label: 'Palace', icon: Map },
       {
@@ -531,6 +594,13 @@ export const NAV: NavGroup[] = [
       // Filed with the discovery screens rather than the create/analyze tools. Both groups collapse,
       // so this is about where a maintainer looks for it, not about reaching it in one click.
       { href: '/diagnostics', label: 'Diagnostics', icon: FileWarning, shortLabel: 'Diag' },
+      {
+        href: '/diagnostics/quality',
+        label: 'Quality checks',
+        icon: FileCheck,
+        shortLabel: 'Quality',
+      },
+      { href: '/diagnostics/reliability', label: 'Reliability', icon: Activity },
     ],
   },
   {
@@ -546,6 +616,18 @@ export const NAV: NavGroup[] = [
       { href: '/schedule', label: 'Schedule', icon: CalendarRange, shortLabel: 'Schedule' },
       { href: '/tasks/projects', label: 'Projects', icon: FolderKanban, shortLabel: 'Projects' },
       { href: '/tasks/tags', label: 'Tags', icon: TagsIcon, shortLabel: 'Tags' },
+      // The tag registry (spec 04.02 PGS-050) is a different surface from the task tag list
+      // above: a tree with usage counts, rename and merge. It had no entry point at all, so its
+      // page was only reachable by URL; this is the nav link that page's header has been waiting
+      // for.
+      { href: '/tags', label: 'Tag registry', icon: TagsIcon, shortLabel: 'Registry' },
+      // Audit #3098: the categorization studio was a page with no entry anywhere in the app.
+      {
+        href: '/categorization',
+        label: 'Categorization',
+        icon: ListFilter,
+        shortLabel: 'Categories',
+      },
       { href: '/habits', label: 'Habits', icon: CalendarCheck },
       { href: '/motivation', label: 'Motivation', icon: Flame },
       { href: '/journal', label: 'Journal', icon: Sparkles },
@@ -589,21 +671,35 @@ export const NAV: NavGroup[] = [
         shortLabel: 'Syllabus',
       },
       { href: '/backup', label: 'Backup', icon: DatabaseBackup },
+      {
+        href: '/backup/safety',
+        label: 'Backup safety',
+        icon: DatabaseBackup,
+        shortLabel: 'Safety',
+      },
+      // Audit #3093: the legacy scan was a page with no entry anywhere in the app.
+      {
+        href: '/backup/legacy-scan',
+        label: 'Legacy backup scan',
+        icon: Import,
+        shortLabel: 'Scan',
+      },
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
       { href: '/session-regions', label: 'Session regions', icon: MapPin },
       { href: '/vault-health', label: 'Secrets health', icon: HeartPulse },
       { href: '/private-vault', label: 'Private vault', icon: KeyRound },
-      { href: '/workspace-audit', label: 'Audit log', icon: ScrollText },
+      { href: '/workspace-audit', label: 'Audit log', icon: ScrollText, capability: 'audit.read' },
       // MXP-001 and 15.09: the members screen and the settings admin console were reachable only
       // by typing the path. Both are entries now, and AppShell expands the group that holds the
       // active route, so neither is behind a collapsed group when a person is on it.
-      { href: '/workspace-members', label: 'Members', icon: Users },
-      { href: '/workspace-roles', label: 'Roles', icon: UserCog },
+      { href: '/workspace-members', label: 'Members', icon: Users, capability: 'members.read' },
+      { href: '/workspace-roles', label: 'Roles', icon: UserCog, capability: 'settings.roles' },
       { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
       { href: '/access', label: 'What I can reach', icon: ShieldCheck },
       { href: '/access/grants', label: 'Access grants', icon: ShieldCheck, shortLabel: 'Grants' },
-      { href: '/settings/admin', label: 'Admin settings', icon: ShieldCheck },
+      { href: '/settings/admin', label: 'Admin settings', icon: ShieldCheck, ownerOnly: true },
+      { href: '/settings/security', label: 'Security', icon: ShieldCheck },
       { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
       { href: '/file-quarantine', label: 'Held files', icon: FileWarning },
@@ -612,6 +708,25 @@ export const NAV: NavGroup[] = [
       { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
       { href: '/settings/operator', label: 'Operator console', icon: ServerCog },
       { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
+      // Audit #3103: the nearby-devices panel had a home but the screen had no door.
+      { href: '/nearby', label: 'Nearby devices', icon: Radar, shortLabel: 'Nearby' },
+      // Audits #3108, #3109, #3110, #3111, #3113, #3114, #3115, #3116, #3117, #3118, #3119:
+      // eleven settings screens were reachable only by typing the path. They sit with the other
+      // /settings/* entries above, which is where the shell already files that family.
+      { href: '/settings/account', label: 'Account', icon: UserCog },
+      // Audit #4218: the account-deletion screen was reachable only by typing the path. It sits
+      // beside Account, the screen that would send someone here.
+      { href: '/settings/account-deletion', label: 'Delete account', icon: ShieldOff },
+      { href: '/settings/browser', label: 'Browser support', icon: Globe },
+      { href: '/settings/compliance', label: 'Compliance checklist', icon: ShieldCheck },
+      // Audit #2751: the paired-devices screen had no nav entry.
+      { href: '/settings/devices', label: 'Paired devices', icon: Smartphone },
+      { href: '/settings/direction', label: 'Text direction', icon: Compass },
+      { href: '/settings/platform-failures', label: 'Platform failures', icon: FileWarning },
+      { href: '/settings/policy', label: 'Platform refusals', icon: ShieldOff },
+      { href: '/settings/shortcuts', label: 'Shortcuts', icon: Command },
+      { href: '/settings/updates', label: 'Platform updates', icon: RefreshCw },
+      { href: '/settings/windows', label: 'Platform windows', icon: Columns3 },
       { href: '/settings/residency', label: 'Data residency', icon: Globe2 },
       // The sub-processor list is public to every member, and until this entry existed nothing
       // in the app linked to it, so the page was unreachable however finished it was.
@@ -619,9 +734,20 @@ export const NAV: NavGroup[] = [
       { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
       { href: '/settings/capture', label: 'Capture settings', icon: Inbox },
+      // The widget creator: where a home-screen widget's rows, accent, theme and cadence are chosen.
+      {
+        href: '/settings/widgets',
+        label: 'Home screen widgets',
+        icon: LayoutGrid,
+        shortLabel: 'Widgets',
+      },
       { href: '/settings/vault-erasure', label: 'Erase vault', icon: ShieldOff },
+      { href: '/settings/deletions', label: 'Deletions', icon: ScrollText },
       { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
       { href: '/settings/support', label: 'Help and support', icon: LifeBuoy },
+      // Audit #3121: the glossary was reachable only by URL; it is the reference that answers
+      // the vocabulary the rest of these screens use.
+      { href: '/terms', label: 'Terms glossary', icon: BookOpen, shortLabel: 'Glossary' },
       { href: '/feedback-studio', label: 'Feedback Studio', icon: Sparkles },
       {
         href: '/templates',
@@ -629,9 +755,49 @@ export const NAV: NavGroup[] = [
         icon: LayoutTemplate,
         shortLabel: 'Templates',
       },
+      // Audit #2484: the blueprint studio had a route title and no way in.
+      { href: '/blueprints', label: 'Blueprints', icon: Shapes },
+      // Audits #3122 and #3123: theme collections and the pre-publish theme check both live
+      // under /themes and neither had an entry point.
+      {
+        href: '/themes/collections',
+        label: 'Theme collections',
+        icon: Images,
+        shortLabel: 'Themes',
+      },
+      {
+        href: '/themes/harness',
+        label: 'Theme check before publishing',
+        icon: Eye,
+        shortLabel: 'Theme check',
+      },
     ],
   },
 ]
+
+/**
+ * The navigation a viewer may see, from the one fact that decides it.
+ *
+ * `adminConsoleReachable` is not a role guess: it is whether the console's own workspace lookup -
+ * the same `useConsoleWorkspace` query the panels use - produced a workspace. When it did not, the
+ * `/settings/admin` entry leads to a screen that can only refuse, so it is left out; groups that
+ * empty out are dropped rather than rendered as bare headings.
+ */
+export function navForViewer(
+  adminConsoleReachable: boolean,
+  held: readonly string[] | null = null,
+): NavGroup[] {
+  return NAV.map((group) => ({
+    ...group,
+    items: group.items.filter(
+      (item) =>
+        (adminConsoleReachable || item.ownerOnly !== true) &&
+        // A gated destination is offered only to a viewer whose powers include its capability; the
+        // table lives in core and is the same one the screen's route asks.
+        (!item.capability || destinationVisible(held, item.href)),
+    ),
+  })).filter((group) => group.items.length > 0)
+}
 
 export const DEFAULT_COLLAPSED_GROUPS: string[] = NAV.filter((g) => g.defaultCollapsed).map(
   (g) => g.group,

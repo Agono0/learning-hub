@@ -15,8 +15,8 @@
  * with no referrer, and nothing about the request is cached.
  */
 import { FEED_ROBOTS, isValidFeedToken } from '@learning-hub/core/calendar-feed'
-import { toICS } from '@learning-hub/core'
-import { findLiveFeedByToken, touchFeedLastUsed } from '@learning-hub/db'
+import { toICS } from '@learning-hub/core/ics'
+import { findLiveFeedByToken, touchFeedLastUsed } from '@learning-hub/db/repos/calendar-feed-tokens'
 import { withRoute } from '@/lib/api'
 import { FEED_CALENDAR_NAME, buildCalendarEvents } from '@/server/calendar-feed-events'
 

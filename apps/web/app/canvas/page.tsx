@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Save, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
+import { Callout, EmptyState, IconButton, PageHeader, Skeleton, VisuallyHidden } from '@/ui'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -151,8 +151,14 @@ export default function CanvasPage() {
     if (!active) return
     // A refetch of the same canvas must not overwrite unsaved work; opening a different canvas must.
     if (loadedIdRef.current === active.id && dirtyRef.current) return
-    setItems(active.items ?? [])
-    setEdges(active.edges ?? [])
+    const loadedItems = active.items ?? []
+    const ids = new Set(loadedItems.map((item) => item.id))
+    setItems(loadedItems)
+    // An edge whose endpoints are not both on this canvas was never a real connection: the link-mode
+    // bug wrote 'pending' as a source, and a card removed by another client leaves the same shape.
+    // Dropping them on load means the next save rewrites the row without them instead of the API's
+    // endpoint check refusing the save. Nothing of value is lost, so there is nothing to migrate.
+    setEdges((active.edges ?? []).filter((edge) => ids.has(edge.from) && ids.has(edge.to)))
     loadedIdRef.current = active.id
   }, [active])
 
@@ -229,11 +235,62 @@ export default function CanvasPage() {
     dragRef.current = null
   }
 
+  // Link mode is two picks: arm it, name the source card, then the target. The armed-but-empty state
+  // is the sentinel 'pending'; the first pick replaces it with that card's id and the second writes
+  // the edge. Until this, the sentinel was itself written as the edge's source, so the only edge the
+  // page could make ran from "pending" to a real card and the second pick never happened.
   const clickItem = (id: string) => {
     if (!linkFrom) return
+    if (linkFrom === 'pending') {
+      setLinkFrom(id)
+      return
+    }
     if (linkFrom !== id)
       setEdges((es) => [...es, { id: `e-${Date.now()}`, from: linkFrom, to: id }])
     setLinkFrom(null)
+  }
+
+  // Keyboard parity for the drag (page audit #2888), in the shape the sibling editor already uses
+  // (src/components/pages/CanvasWorkspace.tsx:235-254): a focused node moves with the arrow keys,
+  // Shift for a bigger step, through the same `setItems` update the pointer drag uses, so the dirty
+  // check and Save need no change and the clamp matches the drag's.
+  //
+  // The guard is on the event target, not on the key. A node's main child is a textarea, and arrows
+  // inside it belong to the caret: without this line ArrowRight in that textarea would move the
+  // card instead of the cursor. The sibling editor guards only Delete, because its cards hold no
+  // textarea; this one guards every key, deliberately.
+  const onNodeKeyDown = (e: React.KeyboardEvent<HTMLDivElement>, item: CanvasItem) => {
+    if (e.target !== e.currentTarget) return
+    const step = e.shiftKey ? 50 : 10
+    const delta: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    }
+    const move = delta[e.key]
+    if (move) {
+      e.preventDefault()
+      setItems((xs) =>
+        xs.map((it) =>
+          it.id === item.id
+            ? { ...it, x: Math.max(0, it.x + move[0]), y: Math.max(0, it.y + move[1]) }
+            : it,
+        ),
+      )
+      return
+    }
+    // Enter only picks a link target while link mode is armed, and Escape only leaves that mode.
+    // Neither is a second way to delete or to save; Delete stays on the node's own button.
+    if (e.key === 'Enter' && linkFrom) {
+      e.preventDefault()
+      clickItem(item.id)
+      return
+    }
+    if (e.key === 'Escape' && linkFrom) {
+      e.preventDefault()
+      setLinkFrom(null)
+    }
   }
 
   return (
@@ -312,7 +369,7 @@ export default function CanvasPage() {
               type="button"
               className="btn-ghost border px-2 py-1"
               onClick={() => setZoom((z) => stepZoom(z, -1))}
-              aria-label="Zoom out"
+              aria-label={t('vault.canvas.zoomOut')}
             >
               −
             </button>
@@ -333,7 +390,7 @@ export default function CanvasPage() {
               type="button"
               className="btn-ghost border px-2 py-1"
               onClick={() => setZoom((z) => stepZoom(z, 1))}
-              aria-label="Zoom in"
+              aria-label={t('vault.canvas.zoomIn')}
             >
               +
             </button>
@@ -405,9 +462,14 @@ export default function CanvasPage() {
               }}
             />
           </div>
+          {/* The board and the panel are siblings: the panel used to be laid over the canvas inside
+              the board's own box, so it covered the top of the canvas at every height. */}
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
+          {/* `overflow-clip` and not `overflow-hidden`: a hidden box is still a scroll container, so
+              focusing a note's control scrolls it and slides the whole canvas under the panel. */}
           <div
             ref={boardRef}
-            className="relative h-[60vh] overflow-hidden rounded-xl border border-neutral-200 bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22><circle cx=%222%22 cy=%222%22 r=%221%22 fill=%22%23333%22/></svg>')] dark:border-(--hub-border)"
+            className="relative h-[60vh] min-h-[320px] w-full overflow-clip rounded-xl border border-neutral-200 bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22><circle cx=%222%22 cy=%222%22 r=%221%22 fill=%22%23333%22/></svg>')] dark:border-(--hub-border) lg:flex-1"
             onPointerMove={(e) => {
               onBoardPointerMove(e)
               onPointerMove(e)
@@ -418,19 +480,38 @@ export default function CanvasPage() {
             }}
             onPointerDown={onBoardPointerDown}
             onWheel={onWheelZoom}
+            onKeyDown={(e) => {
+              // Escape leaves link mode and writes nothing. The cards and the link panel both sit in
+              // here, so one handler covers either focus. Nothing else on this board binds Escape.
+              if (e.key === 'Escape' && linkFrom) setLinkFrom(null)
+            }}
           >
+            <VisuallyHidden id="canvas-node-hint" as="p">
+              {t('canvas.node.hint')}
+            </VisuallyHidden>
             <div
               className="absolute inset-0 origin-top-left"
               style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})` }}
             >
               {items.map((item) => {
-                // While a connection is being drawn, every other note is the target and
-                // becomes a real control: Enter or Space finishes the edge the click would.
+                // While a connection is being drawn, every other note offers a real link control. The
+                // node itself stays a focusable group rather than a button: it holds a textarea, and a
+                // button role around an editable control is an invalid subtree. The group keeps the
+                // name that identifies the note in both states; the contextual "connect to" name lives
+                // on the control, where the action is.
                 const linkTarget = linkFrom !== null && linkFrom !== item.id
+                const named = item.text.trim().replace(/\s+/g, ' ')
                 return (
                   <div
                     key={item.id}
-                    className={`absolute cursor-grab touch-none rounded-lg border p-2 shadow-sm select-none active:cursor-grabbing ${
+                    role="group"
+                    tabIndex={0}
+                    aria-label={t('canvas.node.label', {
+                      text: named.slice(0, 40) || t('canvas.node.untitled'),
+                    })}
+                    aria-describedby="canvas-node-hint"
+                    onKeyDown={(e) => onNodeKeyDown(e, item)}
+                    className={`absolute cursor-grab touch-none rounded-lg border p-2 shadow-sm select-none focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none active:cursor-grabbing ${
                       item.kind === 'card'
                         ? 'border-indigo-500/60 bg-indigo-600/5'
                         : item.kind === 'excerpt'
@@ -440,17 +521,6 @@ export default function CanvasPage() {
                     style={{ left: item.x, top: item.y, width: item.w }}
                     onPointerDown={(e) => onPointerDown(e, item)}
                     onClick={() => clickItem(item.id)}
-                    role={linkTarget ? 'button' : undefined}
-                    tabIndex={linkTarget ? 0 : undefined}
-                    aria-label={
-                      linkTarget ? `Connect to note ${item.text.slice(0, 24)}` : undefined
-                    }
-                    onKeyDown={(e) => {
-                      if (!linkTarget) return
-                      if (e.key !== 'Enter' && e.key !== ' ') return
-                      e.preventDefault()
-                      clickItem(item.id)
-                    }}
                   >
                     <textarea
                       className="w-full resize-none bg-transparent text-xs outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
@@ -466,6 +536,23 @@ export default function CanvasPage() {
                         )
                       }
                     />
+                    {linkTarget && (
+                      // A real control, not a role borrowed for the duration of the gesture: it is a
+                      // button, it is reachable with Tab, and Enter and Space activate it the way they
+                      // activate any button. It sits beside the textarea rather than around it, so the
+                      // editing subtree keeps its own semantics.
+                      <button
+                        type="button"
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          clickItem(item.id)
+                        }}
+                        className="mt-1 w-full rounded-md bg-indigo-600/90 px-2 py-1 text-xs font-medium text-white hover:bg-indigo-600 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none"
+                      >
+                        {`Connect to note ${named.slice(0, 24) || t('canvas.node.untitled')}`}
+                      </button>
+                    )}
                     <div className="flex justify-between text-xs text-faint">
                       <span>{item.kind}</span>
                       <IconButton
@@ -499,8 +586,9 @@ export default function CanvasPage() {
                 setZoom(v.zoom)
               }}
             />
+          </div>
 
-            <div className="panel space-y-2 text-sm">
+            <div className="panel space-y-2 text-sm lg:w-72 lg:shrink-0">
               <div className="flex items-center justify-between">
                 <span className="label">Edges ({edges.length})</span>
                 <button

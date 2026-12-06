@@ -194,6 +194,30 @@ async function mock(page: Page) {
   await page.route('**/api/workspaces', (route) =>
     route.fulfill({ json: { workspaces: [{ id: WORKSPACE_ID, name: 'Studio' }] } }),
   )
+  // The subscription section (SUB-1) reads its own route, and its payload is the one the route
+  // answers for a workspace with no open paid period: the plan here is free, so nothing renews.
+  // Without this the catch-all's `{}` reached the panel, which used to take the whole screen to
+  // the error boundary; the panel now says the no-renewal line instead.
+  await page.route('**/api/billing/subscription**', (route) =>
+    route.fulfill({
+      json: {
+        workspaceId: WORKSPACE_ID,
+        subscription: null,
+        renewalOn: null,
+        line: null,
+        daysLeft: null,
+        pause: { periods: [1, 2, 3], providerSupportsPause: false, note: null },
+        stepUp: {
+          action: 'billing.subscription',
+          required: false,
+          allowed: false,
+          reason: 'no_proof',
+          sessionId: null,
+        },
+        statement: 's6l.billing.noRenewal',
+      },
+    }),
+  )
   await page.route('**/api/usage**', (route) => route.fulfill({ json: usageMeters }))
   await page.route('**/api/usage/warnings**', (route) => route.fulfill({ json: { warnings: [] } }))
   await page.route('**/api/automations/usage**', (route) =>

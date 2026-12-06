@@ -4,7 +4,8 @@
  * Body: { topic, userIdeas[] }
  */
 import { z } from 'zod'
-import { BRAINWRITE_SYSTEM, brainwritePrompt, brainwritingMerge } from '@learning-hub/core'
+import { BRAINWRITE_SYSTEM, brainwritePrompt } from '@learning-hub/core/ai/prompts'
+import { brainwritingMerge } from '@learning-hub/core/ideas'
 import { requireAI } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

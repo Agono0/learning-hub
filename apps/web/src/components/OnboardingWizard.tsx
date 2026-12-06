@@ -39,6 +39,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { OnboardingTipsPanel } from '@/components/onboarding/OnboardingTipsPanel'
+import { readerTodayKey } from '@/lib/reader-day'
 
 const DISMISSED_KEY = 'lh-onboarding-dismissed'
 
@@ -106,6 +107,7 @@ interface OnboardingSettings {
 export function OnboardingWizard() {
   const qc = useQueryClient()
   const { toast } = useToast()
+  const { t } = useAppTranslator()
   // Hydration-safe: constant init, persisted flag loaded after mount.
   const [localDismissed, setLocalDismissed] = useState(false)
 
@@ -135,7 +137,7 @@ export function OnboardingWizard() {
   // (null until mounted — hydration-safe, same pattern as the timer page).
   const [todayIso, setTodayIso] = useState<string | null>(null)
   useEffect(() => {
-    setTodayIso(new Date().toISOString().slice(0, 10))
+    setTodayIso(readerTodayKey())
   }, [])
   const [theme, setTheme] = useState<ThemePreference>(() =>
     normalizeThemePreference(s?.theme ?? 'dark'),
@@ -171,7 +173,7 @@ export function OnboardingWizard() {
   const courseFileRef = useRef<HTMLInputElement | null>(null)
   /** LMS-213: what the last imported course needed and this app did not have. */
   const [importDeps, setImportDeps] = useState<ImportDependenciesView | null>(null)
-  const depsT = useAppTranslator('en')
+  const depsT = useAppTranslator()
 
   /** The picked deck file waits for a preview; onboarding does not import a file nobody has seen (IRS-003). */
   const [pendingAnki, setPendingAnki] = useState<{
@@ -215,7 +217,8 @@ export function OnboardingWizard() {
       setPendingAnki({ kind, payload, fileName })
       setAnkiPreview(res)
     },
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
+    onError: (e: Error) =>
+      toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
 
   const importAnkiMutation = useMutation({
@@ -240,7 +243,8 @@ export function OnboardingWizard() {
         ...(summary.warning ? { durationMs: 15000 } : {}),
       })
     },
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
+    onError: (e: Error) =>
+      toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
 
   const ankiPreviewSummary = ankiPreview
@@ -273,7 +277,8 @@ export function OnboardingWizard() {
         tone: 'success',
       })
     },
-    onError: (e: Error) => toast({ title: writeFailureText(e, 'that change'), tone: 'danger' }),
+    onError: (e: Error) =>
+      toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' }),
   })
 
   const markDismissedLocally = () => {
@@ -370,7 +375,7 @@ export function OnboardingWizard() {
       })
     },
     onError: (e: Error) => {
-      toast({ title: writeFailureText(e, 'that change'), tone: 'danger' })
+      toast({ title: writeFailureText(e, 'failure.what.change'), tone: 'danger' })
     },
   })
 
@@ -389,7 +394,7 @@ export function OnboardingWizard() {
     <Sheet
       open={shouldOpen}
       onClose={() => skipMutation.mutate()}
-      title="Welcome to Learning HUB"
+      title={t('studios.onboarding.welcome')}
       footer={
         <div className="flex w-full items-center justify-between gap-2">
           <button
@@ -397,7 +402,7 @@ export function OnboardingWizard() {
             onClick={() => skipMutation.mutate()}
             className="btn-ghost text-xs text-tertiary"
           >
-            Skip setup
+            {t('studios.onboarding.skip')}
           </button>
           <div className="flex items-center gap-2">
             {step > 1 && (
@@ -512,14 +517,13 @@ export function OnboardingWizard() {
         {step === 2 && (
           <div className="space-y-4">
             <p className="text-sm text-neutral-600 dark:text-secondary">
-              Tell the app how you learn — the scheduler, daily quests, and focus blocks tune
-              themselves around your answer. Everything stays editable in Settings.
+              {t('studios.onboarding.intro')}
             </p>
 
             {/* Preset grid vs. questionnaire — one tap toggles the mode. */}
             <div
               role="group"
-              aria-label="How to set your profile"
+              aria-label={t('studios.onboarding.profileLabel')}
               className="inline-flex w-full rounded-xl border border-neutral-200 bg-neutral-100/70 p-1 dark:border-(--hub-border) dark:bg-(--hub-sunken)"
             >
               {(
@@ -661,8 +665,7 @@ export function OnboardingWizard() {
         {step === 3 && (
           <div className="space-y-3">
             <p className="text-sm text-neutral-600 dark:text-secondary">
-              Pick optional starter courses so you can try lessons, exercises, and FSRS flashcards
-              right away (100% offline, removable anytime).
+              {t('studios.onboarding.courses')}
             </p>
             <div className="space-y-2">
               {STARTER_OPTIONS.map((course) => {
@@ -707,15 +710,16 @@ export function OnboardingWizard() {
                 className="accent-indigo-600"
               />
               <span>
-                Load <strong>70+ curated study quotes</strong> &amp;{' '}
-                <strong>Major/PAO memory tables</strong>
+                Load <strong>{t('studios.onboarding.quotes')}</strong> &amp;{' '}
+                <strong>{t('studios.onboarding.memoryTables')}</strong>
               </span>
             </label>
 
             {/* Bring-your-own content — works fully offline, no AI setup needed. */}
             <div className="rounded-xl border border-dashed border-neutral-300 p-3 dark:border-(--hub-border)">
               <div className="flex items-center gap-2 text-xs font-medium text-neutral-600 dark:text-secondary">
-                <FileUp className="h-3.5 w-3.5 text-ac-text" /> Already have content? Bring it in.
+                <FileUp className="h-3.5 w-3.5 text-ac-text" />
+                {t('studios.onboarding.bringContent')}
               </div>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <button
@@ -803,7 +807,7 @@ export function OnboardingWizard() {
               <div className="rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)">
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <GraduationCap className="h-4 w-4 text-ac-text" />
-                  AI is optional (Manual Mode + Free Tiers built in)
+                  {t('studios.onboarding.aiOptional')}
                 </div>
                 <p className="mt-1 text-xs text-tertiary">
                   Use copy/paste prompts with any chat AI for free, or connect Google Gemini, Groq,
@@ -845,14 +849,12 @@ export function OnboardingWizard() {
                   </kbd>{' '}
                   anytime
                 </div>
-                <p className="mt-1 text-xs text-tertiary">
-                  Search instantly across all notes, cards, lessons, highlights, and pages.
-                </p>
+                <p className="mt-1 text-xs text-tertiary">{t('studios.onboarding.searchAll')}</p>
               </div>
               <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-3">
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <Sparkles className="h-4 w-4 text-ac-text" />
-                  Your first review is waiting
+                  {t('studios.onboarding.firstReview')}
                 </div>
                 <p className="mt-1 text-xs text-tertiary">
                   Ten minutes of{' '}
@@ -861,7 +863,7 @@ export function OnboardingWizard() {
                     onClick={() => skipMutation.mutate()}
                     className="text-ac-text underline"
                   >
-                    flashcard review
+                    {t('studios.onboarding.flashcardReview')}
                   </Link>{' '}
                   today beats an hour crammed next weekend — the scheduler spreads the rest for you.
                 </p>

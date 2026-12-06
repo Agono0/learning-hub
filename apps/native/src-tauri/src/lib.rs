@@ -27,6 +27,8 @@ mod lock_win;
 #[cfg(windows)]
 mod lock_watchdog;
 mod update;
+// Home-screen widget bridge (Android): the launcher surface Tauri cannot draw.
+mod widget;
 
 /// Content-Type for slot-served files — conservative extension map covering
 /// everything the `.next-tauri` export emits. Unknown extensions default to
@@ -205,6 +207,11 @@ pub fn run() {
             focus::focus_session_apply,
             focus::focus_session_status,
             focus::focus_session_release,
+            // Home-screen widgets (Android): config, snapshot publish, placed count, pin request.
+            widget::widget_status,
+            widget::widget_save_config,
+            widget::widget_publish,
+            widget::widget_request_pin,
             gpu::gpu_android_apply,
         ])
         .plugin(
@@ -278,6 +285,11 @@ pub fn run() {
         // Kotlin `MaxFocusAndroidPlugin`; M2-11 (Lock Task) extends it.
         .plugin(focus::focus_android_plugin());
 
+    // Home-screen widgets (Android only): registers the Kotlin `StudyWidgetPlugin`. The widget is
+    // a launcher surface, so there is nothing for the web layer to call into on other platforms;
+    // its commands answer with a clean error there (docs/native/widgets.md).
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(widget::widget_android_plugin());
     // GPU acceleration for the WebView (Settings → Appearance): registers the
     // Kotlin `GpuAccelerationPlugin` (offscreen pre-rasterisation + layer type).
     #[cfg(target_os = "android")]

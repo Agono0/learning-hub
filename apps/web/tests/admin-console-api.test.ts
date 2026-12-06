@@ -20,7 +20,7 @@ import {
   workspaceMembers,
 } from '@learning-hub/db'
 import { eq } from 'drizzle-orm'
-import { GUARDED_ROUTES } from '@learning-hub/core'
+import { GUARDED_ROUTES } from '@learning-hub/core/permissions/guard'
 import { makeTestOwner } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-admin-console-')), 'console.db')

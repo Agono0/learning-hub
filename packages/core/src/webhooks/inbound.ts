@@ -37,6 +37,14 @@ export function hashPathToken(token: string): string {
   return sha256Hex(token)
 }
 
+/**
+ * The flood control's key for a caller the install can identify: the address, through the same
+ * one-way hash the path token uses, so the tracker's map holds no address and no token.
+ */
+export function hashCallerAddress(address: string): string {
+  return sha256Hex(address)
+}
+
 /** Largest inbound body accepted (rule 3): read through the bounded request reader. */
 export const INBOUND_MAX_BODY_BYTES = 64 * 1024
 
@@ -125,9 +133,19 @@ export function parseInboundBody(text: string): unknown {
 
 /**
  * Flood control for the public inbound address (WHK-007 rule 7). Two windows, both counted per
- * process: one per token, so a single endpoint cannot be flooded into costing the workspace its
- * whole budget, and one overall, so a flood spread over many tokens still stops. The key is the
- * token hash, never the token itself: this map is never a set of credentials.
+ * process: one per caller key, so one caller cannot flood an endpoint into costing the workspace its
+ * whole budget, and one overall, so a flood spread over many callers still stops.
+ *
+ * The caller key has to be something the caller cannot choose, or the per-key window bounds only
+ * somebody who is not trying. The route passes {@link hashCallerAddress} of the client address where
+ * the install can tell callers apart (a trusted proxy in front, `LH_TRUSTED_PROXIES`), and otherwise
+ * the path token - which the caller chooses, so a caller who rotates tokens has only the overall
+ * window against them. That window is therefore the real budget: `overallPerMinute` calls a minute
+ * for the whole process, exhaustible by anyone who can reach the address. It is a known limit, not a
+ * solved one; a per-caller limit in front of the app is what would fix it.
+ *
+ * Both keys are hashes, never a token and never an address: this map is never a set of credentials
+ * and never a record of who called.
  *
  * Pure and clock-injected, like the form rate limiter: the route owns the single tracker and
  * passes `Date.now()`.
@@ -149,18 +167,38 @@ export function createInboundRateTracker(
   const perToken = new Map<string, number[]>()
   let overall: number[] = []
   const recent = (times: number[], nowMs: number) => times.filter((t) => nowMs - t < RATE_WINDOW_MS)
+  /**
+   * The key is a value the caller chooses (a token that may not exist), so the map must not grow
+   * with every distinct one. Once it holds more than this many keys, a call first drops every key
+   * whose window has emptied. A key with live calls stays, so a real endpoint's count is exact.
+   */
+  const SWEEP_ABOVE = 1_024
+  const sweep = (nowMs: number) => {
+    for (const [key, times] of perToken) {
+      if (!times.some((t) => nowMs - t < RATE_WINDOW_MS)) perToken.delete(key)
+    }
+  }
   return {
+    /** How many token keys are held (a test seam and a leak gauge). */
+    size(): number {
+      return perToken.size
+    },
     /**
      * Decide and record one call. A refused call is not recorded, so a flood cannot keep the
      * window full by refusing forever; only accepted calls count against the minute.
      */
-    check(tokenHash: string, nowMs: number): InboundRateVerdict {
+    check(callerKey: string, nowMs: number): InboundRateVerdict {
       overall = recent(overall, nowMs)
-      const mine = recent(perToken.get(tokenHash) ?? [], nowMs)
-      perToken.set(tokenHash, mine)
-      if (overall.length >= limits.overallPerMinute) return 'refuse'
-      if (mine.length >= limits.perTokenPerMinute) return 'refuse'
+      if (perToken.size > SWEEP_ABOVE) sweep(nowMs)
+      const mine = recent(perToken.get(callerKey) ?? [], nowMs)
+      if (overall.length >= limits.overallPerMinute || mine.length >= limits.perTokenPerMinute) {
+        // A refusal records nothing, and a key with nothing in its window is not kept.
+        if (mine.length === 0) perToken.delete(callerKey)
+        else perToken.set(callerKey, mine)
+        return 'refuse'
+      }
       mine.push(nowMs)
+      perToken.set(callerKey, mine)
       overall.push(nowMs)
       return 'allow'
     },

@@ -20,7 +20,7 @@ import { SkipToNavigation } from './SkipToNavigation'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from '@/motion'
-import { ArrowLeft, Cloud, Home, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
+import { ArrowLeft, Cloud, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
 
 import { isShellFreeRoute } from '@learning-hub/core/print-route/shell'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -29,13 +29,14 @@ import { startVimKeys } from '@/lib/vim-keys'
 import {
   DEFAULT_COLLAPSED_GROUPS,
   NAV,
-  PRIMARY_NAV_ITEMS,
   isActive,
   navGroupLabel,
+  type NavGroup,
   navItemLabel,
   navItemShortLabel,
 } from './nav'
 import { BranchedNav } from './nav/BranchedNav'
+import { useVisibleNav } from './nav/use-visible-nav'
 import { PermissionNudge } from './PermissionNudge'
 import { StorageFailureNotice } from './StorageFailureNotice'
 import { TimerChip } from './TimerChip'
@@ -84,9 +85,15 @@ function Brand({ compact = false }: { compact?: boolean }) {
   const t = useShellT()
   return (
     <div className="flex items-center gap-2">
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-indigo-600 text-white">
-        <Home className="h-4 w-4" />
-      </span>
+      {/* The product mark: a clay tile that reads on the dark and the light header. */}
+      <img
+        src="/icon.svg"
+        alt=""
+        aria-hidden="true"
+        width={32}
+        height={32}
+        className="h-8 w-8 shrink-0"
+      />
       {!compact && (
         <div>
           <div className="text-sm font-bold leading-tight">Learning HUB</div>
@@ -189,7 +196,14 @@ function useQuickCloudSync() {
 }
 
 /** Desktop sidebar (lg+) with progressive collapsible groups. */
-function Sidebar({ pathname }: { pathname: string | null }) {
+function Sidebar({
+  pathname,
+  sections = NAV,
+}: {
+  pathname: string | null
+  /** Decided once, in {@link AppShell}: the whole list unless an entry needs the console. */
+  sections?: NavGroup[]
+}) {
   const t = useShellT()
   const sync = useQuickCloudSync()
   const { data: settingsData } = useQuery<{
@@ -284,6 +298,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
 
       <nav aria-label={t('shell.aria.main')} className="flex-1 overflow-y-auto px-2 pb-4">
         <BranchedNav
+          sections={sections}
           pathname={pathname}
           collapsed={collapsed}
           onToggleGroup={toggleGroup}
@@ -323,7 +338,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
           href="/settings"
           title={t('shell.settings')}
           aria-label={t('shell.settings')}
-          className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors ${
+          className={`grid h-8 w-8 shrink-0 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 place-items-center rounded-lg transition-colors ${
             isActive(pathname, '/settings')
               ? 'bg-indigo-600/15 text-ac-text dark:text-indigo-300'
               : 'text-tertiary hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'
@@ -346,7 +361,7 @@ function Sidebar({ pathname }: { pathname: string | null }) {
 const RAIL_COLLAPSED_STORAGE_KEY = 'lh-rail-collapsed-v2'
 
 /** Tablet icon rail (md – lg) with collapsible per-group sections (mirrors the sidebar). */
-function Rail({ pathname }: { pathname: string | null }) {
+function Rail({ pathname, sections = NAV }: { pathname: string | null; sections?: NavGroup[] }) {
   const t = useShellT()
   const sync = useQuickCloudSync()
 
@@ -415,7 +430,7 @@ function Rail({ pathname }: { pathname: string | null }) {
         aria-label={t('shell.aria.main')}
         className="mt-2 flex w-full flex-1 flex-col items-center gap-1 overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]"
       >
-        {NAV.map((section, i) => {
+        {sections.map((section, i) => {
           const hasActiveItem = section.items.some((item) => isActive(pathname, item.href))
           // Same auto-expand-the-active-group rule as the sidebar, so the
           // active page (with its aria-current) is always visible.
@@ -478,11 +493,13 @@ export function MoreSheet({
   id,
   pathname,
   onClose,
+  sections = NAV,
 }: {
   /** DOM id the "More" tab names in `aria-controls`. */
   id: string
   pathname: string | null
   onClose: () => void
+  sections?: NavGroup[]
 }) {
   const t = useShellT()
   const titleId = useId()
@@ -548,6 +565,7 @@ export function MoreSheet({
         </div>
         <nav aria-label={t('shell.aria.allSections')} className="px-4 pb-2">
           <BranchedNav
+            sections={sections}
             variant="sheet"
             pathname={pathname}
             onNavigate={onClose}
@@ -588,15 +606,22 @@ function TabPill() {
 }
 
 /** Phone top bar + bottom tab bar (< md). */
-function PhoneChrome({ pathname }: { pathname: string | null }) {
+function PhoneChrome({
+  pathname,
+  sections = NAV,
+}: {
+  pathname: string | null
+  sections?: NavGroup[]
+}) {
   const t = useShellT()
+  const primaryItems = sections.flatMap((group) => group.items).filter((item) => item.primary)
   const router = useRouter()
   const [moreOpen, setMoreOpen] = useState(false)
   // Names the sheet for `aria-controls` on the trigger. The sheet only exists while it is open, so
   // the attribute is emitted with it (an `aria-controls` pointing at nothing is invalid).
   const moreSheetId = useId()
   const sync = useQuickCloudSync()
-  const onPrimary = PRIMARY_NAV_ITEMS.some((i) => isActive(pathname, i.href))
+  const onPrimary = primaryItems.some((i) => isActive(pathname, i.href))
 
   // An installed app has no browser back button and iOS has no system one, so
   // the bar carries its own. Re-checked on every navigation: whether there is
@@ -660,9 +685,9 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
 
       <nav
         aria-label={t('shell.aria.primary')}
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 print:hidden border-t border-neutral-200 bg-white/90 pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/92"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 print:hidden border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)"
       >
-        {PRIMARY_NAV_ITEMS.map((item) => {
+        {primaryItems.map((item) => {
           const active = isActive(pathname, item.href)
           const Icon = item.icon
           return (
@@ -697,7 +722,12 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
       </nav>
 
       {moreOpen && (
-        <MoreSheet id={moreSheetId} pathname={pathname} onClose={() => setMoreOpen(false)} />
+        <MoreSheet
+          id={moreSheetId}
+          sections={sections}
+          pathname={pathname}
+          onClose={() => setMoreOpen(false)}
+        />
       )}
     </>
   )
@@ -730,6 +760,9 @@ function StorageWarning() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useShellT()
   const pathname = usePathname()
+  // One decision for every navigation surface: the shell asks the console's own workspace lookup,
+  // and a viewer it cannot serve never sees the entry that opens it.
+  const sections = useVisibleNav()
 
   // A published form (`/f`) is a public page for people with no account: no
   // sidebar, no onboarding, no owner tools around it (FRS-009 rule 1).
@@ -751,7 +784,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return teardown
   }, [isPublicForm, isPaper])
 
-  if (isPublicForm || isPaper) return <>{children}</>
+  if (isPublicForm || isPaper) {
+    // The WebView's GPU preference is a device setting, not shell chrome: a public form or a
+    // sheet on paper opened on its own still gets the stored choice. Renders nothing.
+    return (
+      <>
+        <GpuAccelerationApplier />
+        {children}
+      </>
+    )
+  }
 
   return (
     <LiveAnnouncerProvider>
@@ -766,9 +808,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </a>
         <SkipToNavigation label={t('shell.skipNav')} />
         <RouteFocus />
-        <Sidebar pathname={pathname} />
-        <Rail pathname={pathname} />
-        <PhoneChrome pathname={pathname} />
+        <Sidebar pathname={pathname} sections={sections} />
+        <Rail pathname={pathname} sections={sections} />
+        <PhoneChrome pathname={pathname} sections={sections} />
         <OnDemandDialogs />
         <NotesCommandHost />
         <AppearanceApplier />

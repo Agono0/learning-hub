@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 
@@ -15,6 +16,7 @@ import Link from 'next/link'
 import { DeckExportToggle } from '@/components/decks/DeckExportToggle'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { dayPlaceholder, displayDay, readTypedDay } from '@/lib/day-field'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
 import { CardNoteEditor, CardNoteMark } from '@/components/cards/CardNote'
 import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
@@ -30,6 +32,7 @@ import { deckColorChip } from '@learning-hub/core/decks/color'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  CalendarDays,
   FilePlus2,
   Gauge,
   Layers,
@@ -60,7 +63,6 @@ import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
 import {
   Button,
-  Callout,
   IconButton,
   LeitnerProgression,
   Menu,
@@ -71,6 +73,7 @@ import {
   EmptyState,
   type LeitnerBoxData,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -285,10 +288,10 @@ export default function DecksPage() {
     ]
     const intervals = [
       t('l7.decks.interval.d1'),
-      t('l7.decks.interval.d3'),
-      t('l7.decks.interval.d7'),
-      t('l7.decks.interval.d14'),
-      t('l7.decks.interval.d30'),
+      t('l7.decks.interval.d3', { days: 3 }),
+      t('l7.decks.interval.d7', { days: 7 }),
+      t('l7.decks.interval.d14', { days: 14 }),
+      t('l7.decks.interval.d30', { n: 30 }),
     ]
     const retentions = [0.65, 0.75, 0.85, 0.92, 0.98]
 
@@ -321,6 +324,9 @@ export default function DecksPage() {
   // it comes back. The pause writes nothing to a card, so there is no confirmation for a data change.
   const [pauseFor, setPauseFor] = useState<{ id: number; name: string } | null>(null)
   const [pauseUntil, setPauseUntil] = useState('')
+  // What the reader has typed so far, so a half-typed day is not thrown away mid-keystroke.
+  const [pauseUntilText, setPauseUntilText] = useState('')
+  const pauseUntilPickerRef = useRef<HTMLInputElement>(null)
   const [pauseNote, setPauseNote] = useState<string | null>(null)
   const optionsLabel = useAppTranslator(locale).t('l6.deckOptions.button')
   const optionsDeck = decks.data?.decks.find((d) => d.id === optionsDeckId) ?? null
@@ -413,14 +419,11 @@ export default function DecksPage() {
     return (
       <div className="space-y-4">
         <PageHeader title={t('l7.decks.title')} />
-        <Callout tone="danger" title={t('l7.decks.loadError')}>
-          <div className="mt-1 flex items-center gap-3">
-            <span>{(decks.error as Error).message}</span>
-            <Button variant="secondary" onClick={() => void decks.refetch()}>
-              {t('l7.decks.retry')}
-            </Button>
-          </div>
-        </Callout>
+        <LoadFailure
+          error={decks.error}
+          what={t('l7.decks.title')}
+          onRetry={() => void decks.refetch()}
+        />
       </div>
     )
   }
@@ -465,6 +468,13 @@ export default function DecksPage() {
                 href="/cards"
               >
                 {t('cards.browser.title')}
+              </Link>
+              {/* The print sheet (/print) prints the selected deck or cards; it was not reachable from here. */}
+              <Link
+                className="btn-ghost border border-neutral-700 px-3 py-2 text-sm rounded-lg"
+                href="/print"
+              >
+                {t('l11b.print.menu')}
               </Link>
               <Button
                 variant="primary"
@@ -601,7 +611,7 @@ export default function DecksPage() {
                 </span>
                 {d.desiredRetention !== null && (
                   <span className="ms-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-ac-text dark:text-indigo-400">
-                    {Math.round(d.desiredRetention * 100)}%
+                    {formatAppPercent(d.desiredRetention)}
                   </span>
                 )}
                 {d.dailyGoal ? (
@@ -810,13 +820,13 @@ export default function DecksPage() {
             {selectedBox
               ? t('l7.decks.count.box', {
                   shown: displayedCards.length,
-                  total: cards.data?.cards.length ?? 0,
+                  total: cards.data?.cards?.length ?? 0,
                   box: selectedBox,
                 })
-              : t('l7.decks.count.all', { count: cards.data?.cards.length ?? 0 })}
+              : t('l7.decks.count.all', { count: cards.data?.cards?.length ?? 0 })}
           </span>
         </div>
-        {(cards.data?.cards.length ?? 0) > 0 && (
+        {(cards.data?.cards?.length ?? 0) > 0 && (
           <LeitnerProgression
             boxes={leitnerBoxes}
             selectedLevel={selectedBox}
@@ -877,7 +887,7 @@ export default function DecksPage() {
               </span>
             </div>
           ))}
-          {cards.data && cards.data.cards.length === 0 && (
+          {(cards.data?.cards?.length ?? 0) === 0 && (
             <EmptyState
               title={
                 hasCardFilters ? t('l7.decks.empty.filtered.title') : t('l7.decks.empty.deck.title')
@@ -952,6 +962,7 @@ export default function DecksPage() {
           if (!open) {
             setPauseFor(null)
             setPauseUntil('')
+            setPauseUntilText('')
             setPauseNote(null)
           }
         }}
@@ -967,13 +978,48 @@ export default function DecksPage() {
             <label className="text-sm text-secondary" htmlFor="deck-pause-until">
               {t('l11b.pause.until')}
             </label>
-            <input
-              id="deck-pause-until"
-              type="date"
-              className="panel-inset h-11 w-full px-2 text-sm"
-              value={pauseUntil}
-              onChange={(e) => setPauseUntil(e.target.value)}
-            />
+            <div className="flex items-center gap-2">
+              <input
+                id="deck-pause-until"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder={dayPlaceholder(locale)}
+                className="panel-inset h-11 w-full px-2 text-sm"
+                value={pauseUntilText}
+                onChange={(e) => {
+                  const typed = e.target.value
+                  setPauseUntilText(typed)
+                  setPauseUntil(readTypedDay(typed, locale) ?? '')
+                }}
+              />
+              <button
+                type="button"
+                aria-label={t('l11b.pause.until')}
+                className="panel-inset flex h-11 w-11 shrink-0 items-center justify-center"
+                onClick={() => {
+                  const picker = pauseUntilPickerRef.current as
+                    (HTMLInputElement & { showPicker?: () => void }) | null
+                  if (!picker) return
+                  if (picker.showPicker) picker.showPicker()
+                  else picker.click()
+                }}
+              >
+                <CalendarDays className="h-4 w-4" aria-hidden />
+              </button>
+              <input
+                ref={pauseUntilPickerRef}
+                type="date"
+                aria-hidden
+                tabIndex={-1}
+                className="sr-only"
+                value={pauseUntil}
+                onChange={(e) => {
+                  setPauseUntil(e.target.value)
+                  setPauseUntilText(e.target.value ? displayDay(e.target.value, locale) : '')
+                }}
+              />
+            </div>
             <p className="text-xs text-faint">{t('l11b.pause.openEnded')}</p>
             {pauseNote ? (
               <p role="alert" className="text-sm text-danger-text">
@@ -1150,7 +1196,7 @@ function CardEditorModal({
         setOffer({ offer: 'none', draft: null })
         onSaved()
       } else {
-        setErrors(data.issues ?? [data.error ?? 'save failed'])
+        setErrors(data.issues ?? [data.error ?? t('l7.decks.error.save')])
       }
     },
   })
@@ -1232,7 +1278,10 @@ function CardEditorModal({
         </div>
 
         {errors.length > 0 && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-danger-text">
+          <div
+            role="alert"
+            className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-danger-text"
+          >
             {errors.map((e, i) => (
               <div key={i}>{e}</div>
             ))}
@@ -1397,13 +1446,15 @@ function FormatEditor({
         />
         {v.options.map((opt, i) => (
           <div key={i} className="flex items-center gap-2">
-            <input
-              type="radio"
-              name="mcq-correct"
-              checked={v.correctIndex === i}
-              onChange={() => patch('mcq', { ...v, correctIndex: i })}
-              title={t('l7.decks.field.correctAnswer')}
-            />
+            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+              <input
+                type="radio"
+                name="mcq-correct"
+                checked={v.correctIndex === i}
+                onChange={() => patch('mcq', { ...v, correctIndex: i })}
+                title={t('l7.decks.field.correctAnswer')}
+              />
+            </label>
             <input
               className="input"
               placeholder={t('l7.decks.field.option', { letter: String.fromCharCode(65 + i) })}
@@ -1635,10 +1686,10 @@ function OcclusionEditor({
       if (data.ok && data.id) {
         setDraft({ occlusion: { imageId: data.id, rects: [] } })
       } else {
-        setUploadError(data.error ?? 'upload failed')
+        setUploadError(data.error ?? t('l7.decks.error.upload'))
       }
     } catch (e) {
-      setUploadError('upload failed')
+      setUploadError(t('l7.decks.error.upload'))
     } finally {
       setUploading(false)
     }
@@ -1672,7 +1723,7 @@ function OcclusionEditor({
           </span>
         )}
         {uploadError && (
-          <span dir="auto" className="text-xs text-danger-text">
+          <span role="alert" dir="auto" className="text-xs text-danger-text">
             {uploadError}
           </span>
         )}
@@ -1794,9 +1845,9 @@ function BasicImageAttach({
         form,
       )
       if (data.ok && data.id) onChange(data.id)
-      else setError(data.error ?? 'upload failed')
+      else setError(data.error ?? t('l7.decks.error.upload'))
     } catch (e) {
-      setError('upload failed')
+      setError(t('l7.decks.error.upload'))
     } finally {
       setUploading(false)
     }
@@ -1845,7 +1896,7 @@ function BasicImageAttach({
         />
       )}
       {error && (
-        <p dir="auto" className="text-xs text-danger-text">
+        <p role="alert" dir="auto" className="text-xs text-danger-text">
           {error}
         </p>
       )}
@@ -2040,7 +2091,7 @@ function AiGenerateModal({
         setError(null)
         onGenerated()
       } else {
-        setError(data.error ?? 'generation failed')
+        setError(data.error ?? t('l7.decks.error.generate'))
         setNeedsSetup(Boolean(data.needsSetup))
       }
     },
@@ -2050,7 +2101,7 @@ function AiGenerateModal({
         setError(null)
       } else {
         setLimitError(null)
-        setError('network error')
+        setError(t('l7.decks.error.network'))
       }
     },
   })

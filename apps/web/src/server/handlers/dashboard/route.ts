@@ -8,41 +8,40 @@
  * component that fetches this.
  */
 import { and, asc, eq, gte, sql } from 'drizzle-orm'
-import { db, userSettings } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import { getAgendaSkippedKinds } from '@learning-hub/db/repos/agenda-skips'
+import { getOpenFocusSession } from '@learning-hub/db/repos/focus-lock'
+import { getDailyQuest } from '@learning-hub/db/repos/quests'
+import { getDailyQuote } from '@learning-hub/db/repos/quotes'
 import {
-  courses,
-  examDates,
-  focusSessions,
-  getDailyQuest,
-  getDailyQuote,
   getDueCardCount,
-  getOpenFocusSession,
-  getAgendaSkippedKinds,
   getStreakRow,
   getTodayReviewTallies,
   getXpTotals,
-  journalEntries,
+} from '@learning-hub/db/repos/stats'
+import {
+  courses,
+  examDates,
   lessonProgress,
   lessons,
-  quests,
-  quotes,
-  streaks,
   units,
-} from '@learning-hub/db'
+} from '@learning-hub/db/schema/04-curriculum'
+import { journalEntries, quotes } from '@learning-hub/db/schema/05-human-systems'
+import { quests, streaks } from '@learning-hub/db/schema/06-motivation-events'
+import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
 import {
   buildAgenda,
-  buildNotifications,
-  dayKey,
   examDaysLeft,
-  isWeekend,
   AGENDA_HREFS,
   FOCUS_TARGET_MINUTES,
-  guardSection,
   lessonHref,
   questAgendaLabel,
   type AgendaItem,
-  type NotificationItem,
-} from '@learning-hub/core'
+} from '@learning-hub/core/agenda'
+import { buildNotifications, type NotificationItem } from '@learning-hub/core/notifications'
+import { dayKey, isWeekend } from '@learning-hub/core/streaks'
+import { guardSection } from '@learning-hub/core/agenda'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -52,9 +51,16 @@ export interface OpenLoop {
   /** direct link target (query params included; static-export safe) */
   href: string
   title: string
+  /** lessons: the course title. exams: empty, the day is in `examDate`. */
   context: string
   /** lessons: when it was started; exams: ISO date of the exam */
   at: string
+  /**
+   * exams only: the exam's calendar day (`YYYY-MM-DD`). A day is not an instant and not a
+   * sentence, so the surface formats it in the reader's language and digits
+   * (`formatCalendarDay`) instead of the handler printing the stored string (#3188).
+   */
+  examDate?: string
 }
 
 /** The exact shape app/page.tsx consumed. */
@@ -203,8 +209,9 @@ export const GET = withRoute(async (req: Request) => {
       kind: 'exam',
       href: e.courseId != null ? `/courses/exam?id=${e.courseId}` : AGENDA_HREFS.exam,
       title: e.title,
-      context: e.date,
+      context: '',
       at: e.date,
+      examDate: e.date,
     })),
   ]
 

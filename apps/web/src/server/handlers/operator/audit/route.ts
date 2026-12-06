@@ -5,27 +5,32 @@
  * ran or was refused. There is no value column to expose and no content field, because a support
  * action never touches content (SUP-003 rule 7) - what an operator did is the whole record.
  *
- * Owner-only: the log names every workspace the install has been asked to help, so membership is
- * the wrong gate.
+ * Owner-only, and scoped to one workspace: the query refuses a request that names none, so the
+ * install-wide listing this route used to produce is gone. Membership is still the wrong gate.
  */
 import { z } from 'zod'
-import { listOperatorActions, operatorActionCounts } from '@learning-hub/db'
+import { listOperatorActions, operatorActionCounts } from '@learning-hub/db/repos/operator-actions'
 import { readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
+// The workspace is required, not optional. It was optional while this route listed every workspace
+// at once, which meant the seat check below could only run when the caller happened to pass one - a
+// guard with a hole in front of it. A request that names no workspace is refused here, before the
+// seat check, rather than answered with every workspace's log.
 const querySchema = z.object({
-  workspaceId: z.string().trim().min(1).max(200).optional(),
+  workspaceId: z.string().trim().min(1).max(200),
   limit: z.coerce.number().int().min(1).max(200).optional(),
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const query = readQuery(req, querySchema)
+  requireSeat(principal, query.workspaceId)
   const rows = listOperatorActions({ target: query.workspaceId, limit: query.limit })
   return Response.json(
     {
       rows,
-      counts: query.workspaceId ? operatorActionCounts({ target: query.workspaceId }) : null,
+      counts: operatorActionCounts({ target: query.workspaceId }),
     },
     { headers: { 'cache-control': 'no-store' } },
   )

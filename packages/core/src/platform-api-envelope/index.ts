@@ -9,6 +9,8 @@
  * while unknown ones never leak internals (rule 6).
  */
 
+import { z } from 'zod'
+
 /** The one envelope every wrapped route answers with (rule 1). */
 export interface ApiEnvelope {
   error: string
@@ -63,11 +65,50 @@ export function unknownErrorDetail(): undefined {
   return undefined
 }
 
-export const TZ_OFFSET_MIN = -720
-export const TZ_OFFSET_MAX = 840
+/**
+ * The accepted `tzOffset` window, in the sign the clients send: minutes to ADD to local time to get
+ * UTC, so it is negative east of UTC (`-120` for UTC+2). The widest real zone is UTC+14, which is
+ * `-840`, and the narrowest is UTC-12, which is `720`. Written the other way round - -720..840 -
+ * the window admits a UTC-14 that does not exist and silently rejects Kiribati at UTC+14 and
+ * anywhere at UTC+13, both of which then fall back to 0, i.e. UTC (#3142).
+ */
+export const TZ_OFFSET_MIN = -840
+export const TZ_OFFSET_MAX = 720
 
 /** A missing or invalid offset behaves as UTC. */
 export const TZ_OFFSET_DEFAULT = 0
+
+/**
+ * The one `tzOffset` window in the tree, for the sign the clients send: `Date#getTimezoneOffset()`
+ * minutes, negative east of UTC. Every surface that takes an offset in that sign composes these
+ * instead of writing `.min(-720).max(840)` again - seven copies of the inverted window is what
+ * #3142 cost, and a corrected seventh copy would be a seventh thing to get wrong.
+ */
+export const tzOffsetValueSchema = z.number().int().min(TZ_OFFSET_MIN).max(TZ_OFFSET_MAX)
+
+/** The same window for an offset that arrives as text (a query string), coerced first. */
+export const tzOffsetQueryValueSchema = z.coerce
+  .number()
+  .int()
+  .min(TZ_OFFSET_MIN)
+  .max(TZ_OFFSET_MAX)
+
+/**
+ * The east-positive convention, which also exists in this tree (UTC+2 is `120`, not `-120`) and is
+ * a different question from the one above: here UTC-12 is `-720` and UTC+14 is `840`. Stated once so
+ * a surface that means east-positive says so by using this name, and one that means
+ * getTimezoneOffset says so by using the other.
+ */
+export const UTC_OFFSET_MIN = -720
+export const UTC_OFFSET_MAX = 840
+export const utcOffsetValueSchema = z.number().int().min(UTC_OFFSET_MIN).max(UTC_OFFSET_MAX)
+
+/** The east-positive window for an offset that arrives as text, coerced first. */
+export const utcOffsetQueryValueSchema = z.coerce
+  .number()
+  .int()
+  .min(UTC_OFFSET_MIN)
+  .max(UTC_OFFSET_MAX)
 
 /** The shared JSON body cap the envelope documents. */
 export const DEFAULT_JSON_BODY_BYTES = 1024 * 1024

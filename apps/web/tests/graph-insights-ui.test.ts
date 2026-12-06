@@ -8,6 +8,7 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { InsightCard } from '@learning-hub/core/knowledge-graph/insights'
 import { GraphInsightsPanelView } from '../src/components/pages/GraphInsightsPanel'
+import { copy } from './support/copy'
 
 const noop = () => {}
 const card = (over: Partial<InsightCard> = {}): InsightCard => ({
@@ -51,7 +52,7 @@ describe('graph insights panel', () => {
 
   it('hides cards under ten pages and says when they start', () => {
     const html = render({ pageCount: 4, cards: [] })
-    expect(html).toContain('Insight cards start at 10 pages.')
+    expect(html).toContain(copy('graph.insights.min-pages', { min: 10 }))
     expect(html).not.toContain('Dismiss')
   })
 
@@ -84,6 +85,6 @@ describe('graph insights panel', () => {
       ],
     })
     expect(html).toContain('Hub bridges parts of the graph.')
-    expect(html).toContain('6 links in, 3 links out')
+    expect(html).toContain(copy('insight.bridge-page.number', { in: 6, out: 3 }))
   })
 })

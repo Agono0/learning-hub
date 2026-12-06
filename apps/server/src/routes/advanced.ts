@@ -6,10 +6,6 @@
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
-  calculateEbbinghausSavings,
-  predictRetentionAtDays,
-  calibrateFSRSStability,
-  calibrateFSRSDifficulty,
   calculateSRLMaturityIndex,
   evaluateSRLMaturityTier,
   calculateGoalAttainmentScale,
@@ -24,6 +20,8 @@ import {
   evaluateLiminalTrajectory,
   bridgeThresholdToCurriculum,
   computeThresholdSignificanceIndex,
+} from '@learning-hub/core'
+import {
   getCanonicalInquiryLabs,
   getInquiryLabById,
   runInquiryTrial,
@@ -32,7 +30,13 @@ import {
   describeInquirySettingViolation,
   calculateInquiryMetrics,
   generateInquiryFSRSCards,
-} from '@learning-hub/core'
+} from '@learning-hub/core/inquiry'
+import {
+  calculateEbbinghausSavings,
+  predictRetentionAtDays,
+  calibrateFSRSStability,
+  calibrateFSRSDifficulty,
+} from '@learning-hub/core/practice'
 import {
   CANONICAL_SCIENTIFIC_DEBATES,
   evaluateCERArgument,

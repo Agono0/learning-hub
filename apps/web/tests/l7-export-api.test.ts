@@ -56,6 +56,9 @@ beforeAll(async () => {
       displayName: 'Ed',
       role: 'editor',
       state: 'active',
+      // A member with no actor cannot act, so the export picker (which lists only members who can)
+      // would not offer this row; the editor is a person who has paired a device.
+      actorId: 'u-editor',
     })
     .run()
 })

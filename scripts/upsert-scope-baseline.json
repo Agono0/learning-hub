@@ -1,0 +1,8 @@
+{
+  "packages/db/src/repos/database-import-mappings.ts|databaseImportMappings|databaseId,signature|rewrite": "safe by construction: the conflict target carries the databaseId, so the row reached is always in the caller's own database; workspaceId is in the table but not in the update set",
+  "packages/db/src/repos/feature-flags.ts|featureFlags|name|rewrite": "safe by construction: the flag store is global by name - that is its key - and ownerId records who defined the flag, is never written by the update set and grants nothing",
+  "packages/db/src/repos/gkt.ts|conceptDagNodes|id|rewrite": "unfixed: no caller in the tree supplies the node id (upsertConceptDagNode has no call sites), and the update set never writes courseId. A new caller that takes a node id from a request must guard this site rather than inherit the exception",
+  "packages/db/src/repos/ink-search.ts|inkRecognizedPages|pageKey|move": "safe by construction: pageKey is ownerType:ownerId:pageNo and ownerType is a closed union, so the key already pins the owner and a foreign owner cannot collide with it. A free-text ownerType would make this a real hole",
+  "packages/db/src/repos/link-index-quarantine.ts|linkIndexQuarantine|id|rewrite": "unfixed: the quarantine ids come from the link index build, not from a request, and the function has no call site outside its own module. Guard it when a request path reaches it",
+  "apps/web/src/server/handlers/exam-attempts/[id]/oral/route.ts|examOralAnswers|attemptId,cardId|rewrite": "safe by caller check: the handler calls loadAttempt(id, workspaceId) and answers 404 before the write, so attemptId is proven inside the caller's workspace; the update set never writes workspaceId"
+}

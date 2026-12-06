@@ -8,14 +8,14 @@
  * Access: requirePrincipal is the first call.
  */
 import { z } from 'zod'
-import { restoreCardVersion } from '@learning-hub/db'
+import { restoreCardVersion } from '@learning-hub/db/repos/card-versions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({ versionId: z.number().int().positive() }).strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const url = new URL(req.url)
   const cardId = Number(url.pathname.split('/').filter(Boolean).slice(-2)[0])
   if (!Number.isInteger(cardId) || cardId <= 0) throw new ApiError(400, 'bad card id')

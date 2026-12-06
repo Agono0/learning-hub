@@ -29,7 +29,8 @@ import {
   pfiText,
   RATINGS_PENDING_TEXT,
 } from '@/lib/pf-studio'
-import { Badge, Button, Panel, ProductiveFailureHUD, Tabs } from '@/ui'
+import { Badge, Button, Panel, Tabs } from '@/ui'
+import { ProductiveFailureHUD } from '@/ui/ProductiveFailureHUD'
 import {
   AlertTriangle,
   ArrowRight,
@@ -47,8 +48,10 @@ import {
   XCircle,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function ProductiveFailureStudio() {
+  const { t } = useAppTranslator()
   const [activeTab, setActiveTab] = useState<
     'exploration' | 'impasse' | 'consolidation' | 'transfer'
   >('exploration')
@@ -244,9 +247,9 @@ export function ProductiveFailureStudio() {
     return generatePFFSRSCards(scenario, metrics)
   }, [scenario, metrics])
 
+  // Nothing is written here, so the label says what actually happened and stays put.
   const handleExportDeck = () => {
     setDeckExported(true)
-    setTimeout(() => setDeckExported(false), 3000)
   }
 
   // Order guard and the honest labels (PFS-003): the canonical solution waits for one of the
@@ -1219,7 +1222,7 @@ export function ProductiveFailureStudio() {
                 className="text-xs px-3 py-1.5 flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
-                {deckExported ? 'Deck Synchronized!' : 'Export to Review Deck'}
+                {deckExported ? t('s4m.deck.builtNotSaved') : 'Export to Review Deck'}
               </Button>
             </div>
 

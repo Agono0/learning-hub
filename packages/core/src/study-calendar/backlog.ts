@@ -8,7 +8,9 @@
  * The plan is a proposal, never a write: the caller shows it and the learner
  * accepts it. Five rules:
  * - 1. A move lands on the learner's today at the earliest, and never on a day
- *   before it.
+ *   before it - except that a session whose kept hour has already passed today
+ *   starts tomorrow at that hour, because landing it on a time that has gone
+ *   would leave it missed and the plan would offer the same move again.
  * - 2. A day can only take what its study hours still hold: the window's minutes
  *   minus the minutes already booked on it. A weekday with no study hours takes
  *   nothing.
@@ -41,6 +43,11 @@ export interface BacklogInput {
   capacity: StudyCapacity
   /** The learner's today: the first day a move may land on (rule 1). */
   today: string
+  /**
+   * The minute of the day it is now, in the learner's zone (rule 1): a session whose kept hour is
+   * already behind this moves to the next day instead of back onto a time that has gone.
+   */
+  nowMinute: number
   zone: string
   dayStartHour?: number
   /** Days to search from today, inclusive. Defaults to `BACKLOG_HORIZON_DAYS`. */
@@ -109,6 +116,9 @@ export function planBacklog(input: BacklogInput): BacklogPlan {
     let placed = false
     for (const day of days) {
       if (day < input.today) continue // rule 1
+      // Rule 1: today only holds a session whose kept hour is still ahead. At the hour itself the
+      // session has not started yet, so today still holds it.
+      if (day === input.today && session.startMinute < input.nowMinute) continue
       const free = freeMinutesOf(day, input.capacity, booked)
       // A zero-length session takes no minutes, so any day with room for anything holds it.
       const fits = session.minutes === 0 ? free > 0 : free >= session.minutes

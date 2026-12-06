@@ -58,6 +58,40 @@ newest NDK under `ANDROID_HOME`, and a JDK Gradle can run on (Android Studio's
 bundled JBR, or `ANDROID_JAVA_HOME`). Very new JDKs (27+) fail inside Gradle
 with _Unsupported class file major version_.
 
+## Build order
+
+Two generated assets have to exist before `next build` runs in Tauri mode, and the order matters:
+vendor sqlite-wasm, bundle the hub worker, then build. `npm run web:tauri`
+(`scripts/tauri-web.mjs`) runs all three in that order, and it is the Tauri `beforeBuildCommand`
+and `beforeDevCommand`, so a build started through the app commands is already correct. This is the
+same order written down for a build driven by hand:
+
+1. **Vendor sqlite-wasm** - `node scripts/vendor-sqlite-wasm.mjs`
+   Copies `@sqlite.org/sqlite-wasm`'s `index.mjs`, `sqlite3.wasm` and `sqlite3-opfs-async-proxy.js`
+   into `apps/web/public/vendor/sqlite-wasm`. The Tauri build aliases the package to
+   `apps/web/src/platform/shims/sqlite-wasm.ts`, which imports `/vendor/sqlite-wasm/index.mjs` at
+   runtime instead of bundling it, because the package's browser build contains
+   `new Worker(new URL(...))` paths Turbopack refuses. Skipping this step does not fail the build;
+   it fails at runtime. The hub worker cannot boot, the console says
+   `Failed to fetch dynamically imported module: /vendor/sqlite-wasm/index.mjs`, and the screen says
+   "Couldn't load today's dashboard" - the same screen the process bug produced, so it reads as a
+   regression rather than as a missing step.
+2. **Bundle the hub worker** - `node scripts/build-hub-worker.mjs`
+   Bundles `apps/web/src/hub/worker.ts` with esbuild into `apps/web/public/hub/`: a loader, a build
+   stamp, the entry and its chunks. The worker is the native backend, so without it the webview has
+   no `/api`. Web builds skip this (`--only-tauri`); the Tauri build runs it explicitly. It also
+   runs step 1 itself, so a deploy that reaches the worker build has the vendored sqlite-wasm
+   without anyone remembering the line - `--check` is the one mode that writes nothing and skips it.
+   `node scripts/build-hub-worker.mjs --check` bundles in memory and writes nothing, for a quick
+   "does it still build" without a full export.
+3. **Build the export** - `cd apps/web && LEARNING_HUB_TARGET=tauri npx next build`
+   Writes the static export to `apps/web/.next-tauri`, which is what `tauri.conf.json`'s
+   `frontendDist` points at.
+
+Both output directories are generated and gitignored: `apps/web/public/vendor/sqlite-wasm` and
+`apps/web/public/hub`. Neither is committed, so a fresh clone has neither until step 1 and step 2
+run.
+
 ## CI
 
 - `ci.yml` (every push/PR): tests, the web build **and** the native web bundle
@@ -91,6 +125,14 @@ Cargo plugin in `src-tauri/Cargo.toml`, plugin registration in `lib.rs`, the
 `updater:default` capability, a `plugins.updater` section (pubkey + endpoints)
 in `tauri.conf.json`, a UI update check, and release signing as the
 prerequisite.
+
+## Home-screen widgets
+
+Android has a real home-screen widget (native `AppWidgetProvider` + `RemoteViews`) with a settings
+page in the app that chooses its rows, accent, theme, density and refresh cadence. iOS source for the
+WidgetKit extension is prepared but unbuilt, and Windows 11's widget board is out of reach for an
+NSIS-packaged app. The per-platform evidence, the data flow and the steps to check it on a device:
+[widgets.md](native/widgets.md).
 
 ## GPU acceleration (Settings → Appearance)
 

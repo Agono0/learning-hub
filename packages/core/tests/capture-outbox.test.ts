@@ -46,6 +46,35 @@ describe('capture outbox', () => {
     expect(res).toMatchObject({ sent: 0, skippedOtherAccount: 1 })
     expect(await store.list()).toHaveLength(1)
   })
+  it('records why a send failed, clears it on a retry, and retryFailed resets both', async () => {
+    const store = memoryOutboxStore()
+    await enqueueCapture(store, {
+      clientId: 'v',
+      accountId: 'a1',
+      path: '/api/capture/quick',
+      body: { text: 'x' },
+      now: 1,
+    })
+    await drainOutbox(store, 'a1', async () => ({ failed: 'validation' }))
+    let [item] = await store.list()
+    expect(item.state).toBe('failed')
+    expect(item.code).toBe('validation')
+
+    // Retry all puts it back to waiting with the reason cleared, and a retry that only needs
+    // waiting leaves no stale code behind.
+    expect(await retryFailed(store, 'a1')).toBe(1)
+    ;[item] = await store.list()
+    expect(item).toMatchObject({ state: 'waiting', tries: 0, code: null })
+    await drainOutbox(store, 'a1', async () => 'retry')
+    ;[item] = await store.list()
+    expect(item).toMatchObject({ state: 'waiting', tries: 1, code: null })
+
+    // The next real failure records its own reason.
+    await drainOutbox(store, 'a1', async () => ({ failed: 'server' }))
+    ;[item] = await store.list()
+    expect(item.code).toBe('server')
+  })
+
   it('keeps a retry waiting, marks failed, and retryFailed resets it', async () => {
     const store = memoryOutboxStore()
     await enqueueCapture(store, { ...base, clientId: 'r', now: 1 })

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108" fill="none">
+  <!--
+    The Android adaptive-icon foreground: the ribbon and the sparkle from `icon.svg`, and nothing
+    else. The launcher draws `ic_launcher_background` (#CC785C) behind this layer and masks the two
+    together, so a plate drawn here would be a second plate inside the launcher's own (#2257).
+
+    Geometry: the two paths are the ones in `icon.svg`'s 108x108 group, unchanged. Their union is
+    30.7 x 45.2 centred on (50.65, 51.6); scaling it by 1.12 makes it 36.3 x 52.4, whose corners sit
+    31.9dp from the centre - inside the 66dp safe zone (33dp radius) of the 108dp canvas - and the
+    group is translated so that union is centred on (54, 54).
+
+    The fill is the light #faf9f5 from `icon.svg`, not the plate terracotta: the terracotta ribbon
+    and sparkle only read against the white card, and this layer no longer draws the card.
+
+    Rasterise it at 108, 162, 216, 324 and 432 into `ic_launcher_foreground.png` for mdpi..xxxhdpi;
+    `ic_launcher_monochrome.png` is the same art in black.
+  -->
+  <g fill="#faf9f5" transform="translate(54 54) scale(1.12) translate(-50.65 -51.6)">
+    <path d="M56 29H66V52L61 47L56 52Z" />
+    <path d="M47 49.9C48.1 57.5 51 60.6 58.7 62C51 63.4 48.1 66.5 47 74.2C45.9 66.5 43 63.4 35.3 62C43 60.6 45.9 57.5 47 49.9Z" />
+  </g>
+</svg>

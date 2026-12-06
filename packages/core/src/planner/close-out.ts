@@ -77,8 +77,9 @@ export function pendingCloseOut(
   records: readonly CloseOutRecord[],
   currentStudyDay: string,
 ): DaySnapshot | null {
-  const handled = new Set(records.map((r) => r.dayKey))
-  const candidates = snapshots
+  // The ledger can answer before it has rows; an empty answer means nothing is pending.
+  const handled = new Set((records ?? []).map((r) => r.dayKey))
+  const candidates = (snapshots ?? [])
     .filter((s) => s.dayKey < currentStudyDay && !handled.has(s.dayKey) && hasActivity(s))
     .sort((a, b) => (a.dayKey < b.dayKey ? 1 : -1))
   return candidates[0] ?? null

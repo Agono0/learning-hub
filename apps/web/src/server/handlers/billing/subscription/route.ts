@@ -1,3 +1,4 @@
+import './subscription-lane-catalogs'
 /**
  * The workspace subscription (SUB-1): the period end, the renewal date, and the three changes that
  * move them.
@@ -43,13 +44,12 @@ import { pauseOffer } from '@learning-hub/core/billing/pause-subscription'
 import { subscriptionNotice } from '@learning-hub/core/billing/subscription-row'
 import { createAppTranslator } from '@/lib/app-translator'
 import { evaluateDelivery } from '@learning-hub/core/notification-center'
+import { getNotificationPrefs, logNotification } from '@learning-hub/db/repos/notification-center'
 import {
-  getNotificationPrefs,
-  logNotification,
   markSubscriptionNotice,
   saveWorkspaceSubscription,
   settleWorkspaceSubscription,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/subscriptions'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'
@@ -157,6 +157,7 @@ export const POST = withRoute(async (req: Request) => {
   const { workspaceId, role } = resolveBillingWorkspace(
     principal,
     input.workspaceId ?? query.workspaceId ?? null,
+    'billing.manage',
   )
   const now = new Date().toISOString()
 

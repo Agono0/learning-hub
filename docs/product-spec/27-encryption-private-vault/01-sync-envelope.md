@@ -1,5 +1,7 @@
 # 27.1 The encrypted sync and backup envelope
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 1 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/server/handlers/backup/route.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
 
 The envelope is the only container that leaves the device when the user turns on encrypted sync or exports an encrypted backup. It is implemented in `packages/core/src/sync-crypto.ts` and validated by `encryptedSyncEnvelopeSchema`.
@@ -189,7 +191,7 @@ The envelope is the only container that leaves the device when the user turns on
   - [ ] The payload is byte-identical after decryption.
 - **Test plan:** unit (round trip through a change), fault injection (fail the rename), UI (progress state), manual script (change, then open with old and new).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no passphrase change path.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-ring.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no passphrase change path.
 - **Arabic and RTL:** The two fields are masked and LTR; the progress sentence is translated and states that the old file is still usable until the new one is written.
 
 ### ENC-008 Envelope in transit

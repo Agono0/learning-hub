@@ -6,9 +6,12 @@
  * rule so parent rows are never double counted). Presentation only: the
  * caller supplies the window's logs and the id→name maps.
  */
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatDurationMs } from '@/lib/interval-label'
+import './tasks-lane-catalogs'
 import React from 'react'
-import { rollupByTask, totalTracked, type TimeLog, type WorklogTaskTotal } from '@learning-hub/core'
-import { humanMs } from './TaskIndicators'
+import { rollupByTask, totalTracked, type WorklogTaskTotal } from '@learning-hub/core/tasks/worklog'
+import { type TimeLog } from '@learning-hub/core/tasks/time-tracking'
 
 /** Minimal task shape the table needs (id → title / project mapping). */
 export interface SummaryTask {
@@ -58,6 +61,7 @@ export interface TaskSummaryTableProps {
  * Honest empty state when the window has no tracked sessions.
  */
 export function TaskSummaryTable({ tasks, logs, projectNames }: TaskSummaryTableProps) {
+  const { t: durationT } = useAppTranslator()
   const parentIds = parentIdsOf(tasks)
   const taskTotals = rollupByTask(logs, parentIds)
   const projectTotals = sumByProject(taskTotals, tasks)
@@ -97,7 +101,7 @@ export function TaskSummaryTable({ tasks, logs, projectNames }: TaskSummaryTable
                     {task?.title ?? `Task #${t.taskId}`}
                   </td>
                   <td className="py-1.5 pe-3 text-tertiary">{t.sessions}</td>
-                  <td className="py-1.5 pe-3 tabular-nums">{humanMs(t.totalMs)}</td>
+                  <td className="py-1.5 pe-3 tabular-nums">{formatDurationMs(t.totalMs, durationT)}</td>
                   <td className="py-1.5 tabular-nums text-tertiary">{share}%</td>
                 </tr>
               )
@@ -141,7 +145,7 @@ export function TaskSummaryTable({ tasks, logs, projectNames }: TaskSummaryTable
                     : 'No project'}
                 </td>
                 <td className="py-1.5 pe-3 text-tertiary">{p.tasks}</td>
-                <td className="py-1.5 tabular-nums">{humanMs(p.totalMs)}</td>
+                <td className="py-1.5 tabular-nums">{formatDurationMs(p.totalMs, durationT)}</td>
               </tr>
             ))}
           </tbody>

@@ -13,7 +13,10 @@
  * device (AMB-3304: a pack is data served locally).
  */
 import { z } from 'zod'
-import { listAudioPackListings, publishAudioPack } from '@learning-hub/db'
+import {
+  listAudioPackListings,
+  publishAudioPack,
+} from '@learning-hub/db/repos/audio-pack-marketplace'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

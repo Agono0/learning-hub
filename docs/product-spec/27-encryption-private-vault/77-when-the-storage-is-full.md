@@ -1,5 +1,7 @@
 # 27.77 When the storage is full
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/errors/index.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
 
 An encrypted write can fail because there is no room. These entries say what the vault does with a full store, and what it never does to make room.
@@ -61,7 +63,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The stale use limit is stated.
 - **Test plan:** a pre-check test, an overhead test, a no report test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: nothing asks the store for its limit; no `storageEstimate` call exists in `packages/core/src` or `apps/web/src`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/full-store.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: nothing asks the store for its limit; no `storageEstimate` call exists in `packages/core/src` or `apps/web/src`.
 - **Arabic and RTL:** The size line uses Arabic digits.
 
 ### ENC-762 A full store during a chunked upload
@@ -91,7 +93,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The last chunk limit is stated.
 - **Test plan:** a mid upload failure test, a resume test, a late retry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: there is no chunked upload to fail partway (see 70).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/full-store.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: there is no chunked upload to fail partway (see 70).
 - **Arabic and RTL:** The report is Arabic with Arabic digits.
 
 ### ENC-763 A person who frees space
@@ -121,7 +123,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The shared store limit is stated.
 - **Test plan:** a view test, a cleanup test, a names scan test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no storage breakdown view exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/full-store.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no storage breakdown view exists.
 - **Arabic and RTL:** The view is Arabic with Arabic digits.
 
 ### ENC-764 A store that is full because of conflicts
@@ -151,7 +153,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The keep branches limit is stated.
 - **Test plan:** a group size test, a removal test, a separation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no conflict count exists (see 76).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/full-store.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no conflict count exists (see 76).
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-765 A write that fits but leaves no room to delete
@@ -181,7 +183,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The tenant limit is stated.
 - **Test plan:** a reserve test, a delete test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no reserve rule exists, so a write that would leave no room is not refused.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/full-store.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no reserve rule exists, so a write that would leave no room is not refused.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-766 A full store on a device that cannot sync
@@ -211,7 +213,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The local loss limit is stated.
 - **Test plan:** a queue test, a cap test, a sync test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no offline queue for a full store exists in these modules.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/full-store.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no offline queue for a full store exists in these modules.
 - **Arabic and RTL:** The waiting line is Arabic.
 
 ### ENC-767 A full store and a hold
@@ -241,7 +243,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The no write limit is stated.
 - **Test plan:** a hold test, a cleanup test, a release test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no hold exists, so a held item cannot be named as taking room.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/full-store.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no hold exists, so a held item cannot be named as taking room.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-768 A full store during a vault move
@@ -271,7 +273,7 @@ An encrypted write can fail because there is no room. These entries say what the
   - [ ] The two copies limit is stated.
 - **Test plan:** a move test, a failure test, a retry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no vault move exists (see 698), so there is no move to run out of room.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/full-store.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no vault move exists (see 698), so there is no move to run out of room.
 - **Arabic and RTL:** The report is Arabic with Arabic digits.
 
 ### ENC-769 What a full store cannot promise

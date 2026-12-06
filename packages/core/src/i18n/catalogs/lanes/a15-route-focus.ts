@@ -5,4 +5,25 @@
  */
 export const en: Record<string, string> = {
   'shell.skipNav': 'Skip to navigation',
+  'focusRoute.deviceOwner.title': 'Device Owner provisioning — Max Focus Tier 1 (Android)',
+  'focusRoute.deviceOwner.body':
+    'One-time setup from a computer with ADB, on a device that has no Google account yet. This enables Lock Task Mode; enabling device admin alone grants nothing.',
+  'focusRoute.deviceOwner.copy': 'Copy command',
+  'focusRoute.deviceOwner.copied': 'Copied',
+  'focusRoute.deviceOwner.provisioned': 'This device is provisioned — Lock Task Mode is available.',
+  'focusRoute.deviceOwner.notProvisioned':
+    'Not provisioned yet — run the command above, then reopen this page.',
+  'focusRoute.deviceOwner.unknown': 'Provisioning state unknown until the native shell reports it.',
+  'focusRoute.distraction.title': 'Distraction apps',
+  'focusRoute.distraction.body':
+    'These are logged when a focus session catches you switching to them.',
+  'focusRoute.distraction.placeholder': 'Add a domain or app name…',
+  'focusRoute.distraction.addLabel': 'Add a distraction app or domain',
+  'focusRoute.distraction.add': 'Add',
+  'focusRoute.distraction.empty': 'Nothing logged yet.',
+  'focus.history.title': 'Session history',
+  'focus.history.failed': "Couldn't load session history",
+  'focus.history.empty': 'No sessions yet',
+  'focus.history.emptyBody':
+    'Start your first protected block above - completed blocks and honest leak counts land here.',
 }

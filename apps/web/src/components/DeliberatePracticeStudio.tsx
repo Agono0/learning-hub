@@ -29,7 +29,8 @@ import {
   type PracticeDifficultyTier,
   type ZPDFrontierState,
 } from '@learning-hub/core/deliberate'
-import { Badge, Button, DeliberatePracticeHUD, Panel } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { DeliberatePracticeHUD } from '@/ui/DeliberatePracticeHUD'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
@@ -643,7 +644,7 @@ export function DeliberatePracticeStudio() {
                         <span className="font-semibold text-danger-text block pt-1">
                           {t('s4m.deliberatepractice.10')}
                         </span>
-                        <p className="text-danger-text leading-relaxed">
+                        <p role="alert" className="text-danger-text leading-relaxed">
                           {checkpoint.failureTrigger}
                         </p>
                       </div>

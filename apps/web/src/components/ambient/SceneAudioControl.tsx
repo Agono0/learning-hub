@@ -13,7 +13,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play, Volume2 } from 'lucide-react'
-import type { MixerState } from '@learning-hub/core'
+import { type MixerState } from '@learning-hub/core/audio/mixer'
 import { AudioSession, type AudioSessionStatus } from '@/lib/audio-session'
 import { ambientEngine } from '@/lib/ambient-engine'
 import { getSharedAudioContext } from '@/lib/audio-graph'

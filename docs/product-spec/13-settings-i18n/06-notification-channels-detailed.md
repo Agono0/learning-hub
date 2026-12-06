@@ -2,6 +2,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The 12 channels and 4 categories below exist in `packages/core/src/notification-center/index.ts` (verified). This file gives each channel its own entry with trigger, cadence, cap behavior and deep link, and upgrades the short NTF entries from `02-notifications-reminders-calendar-sync.md`. Every channel passes the single delivery gate (NTF-001).
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### NTF-002 Suppression history feed
 
 - **Parent / sub-features:** NTF-001.
@@ -22,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Rows older than retention are swept (test).
 - **Test plan:** Unit per decision code; handler; manual DND trigger.
 - **Sources:** Repo code (verified).
-- **Baseline:** [~] reasons exist; feed retention and UI not verified.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/notification-center/index.ts`, `packages/db/src/repos/notification-center.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Reason strings are catalog entries; the feed is RTL in Arabic UI.
 
 ### NTF-005 Time-sensitive notification class
@@ -44,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The badge renders on exactly the flagged channels.
 - **Test plan:** Unit gate order; UI.
 - **Sources:** Our design; bypass demand `[unverified]`.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Badge string is a catalog entry.
 
 ### NTF-006 Per-channel allowed hours
@@ -65,7 +67,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A narrowing window suppresses outside it with a channel reason (test).
 - **Test plan:** Unit; manual.
 - **Sources:** Our design; demand unverified.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Time pickers follow the numeral setting.
 
 ### NTF-007 Channel transparency rows
@@ -85,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Registry build test fails on a channel missing any of the three fields.
 - **Test plan:** Unit registry test; UI snapshot.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** All three strings are catalog entries with Arabic translations.
 
 ### NTF-008 No-permission fallback to in-app
@@ -106,7 +108,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Denied permission yields in-app delivery with the badge (test with a stubbed platform).
 - **Test plan:** Unit with platform stub; manual on one OS.
 - **Sources:** Repo code (dispatcher file verified).
-- **Baseline:** [~] dispatcher exists; fallback UX not verified.
+- **Baseline:** [~] at 68a0b66a `apps/web/src/platform/reminders.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Badge and link strings are catalog entries.
 
 ### NTF-009 Snooze
@@ -127,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Cap counting test: one delivery plus one snooze re-delivery counts once.
 - **Test plan:** Unit; handler.
 - **Sources:** Repo code (DND presets verified).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Preset labels are plural-sensitive catalog strings (I18N-005).
 
 ### NTF-010 Notification deep links and dead targets
@@ -149,7 +151,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A deleted target shows the named state (UI test).
 - **Test plan:** Unit per channel; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a `apps/web/app` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Dead-target messages are catalog entries.
 
 ### NTF-040 Review due channel
@@ -174,7 +176,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The transparency row renders all three facts (UI test).
 - **Test plan:** Unit per rule; handler for the toggle; manual send pass.
 - **Sources:** Repo code (channel key verified); cadence numbers are proposals.
-- **Baseline:** [~] channel exists in the registry; per-channel cadence and link rules are new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/notification-center/index.ts`, `apps/web/src/platform/reminders.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Message strings are catalog entries; counts are plural-sensitive (I18N-005); numerals per LAN-006.
 
 ### NTF-041 Streak saver channel
@@ -199,7 +201,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The transparency row renders all three facts (UI test).
 - **Test plan:** Unit per rule; handler for the toggle; manual send pass.
 - **Sources:** Repo code (channel key verified); cadence numbers are proposals.
-- **Baseline:** [~] channel exists in the registry; per-channel cadence and link rules are new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/notification-center/index.ts`, `apps/web/src/platform/reminders.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Message strings are catalog entries; counts are plural-sensitive (I18N-005); numerals per LAN-006.
 
 ### NTF-042 Break reminder channel
@@ -224,7 +226,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The transparency row renders all three facts (UI test).
 - **Test plan:** Unit per rule; handler for the toggle; manual send pass.
 - **Sources:** Repo code (channel key verified); cadence numbers are proposals.
-- **Baseline:** [~] channel exists in the registry; per-channel cadence and link rules are new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/notification-center/index.ts`, `apps/web/src/platform/reminders.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Message strings are catalog entries; counts are plural-sensitive (I18N-005); numerals per LAN-006.
 
 ### NTF-043 Curriculum nudge channel
@@ -249,7 +251,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The transparency row renders all three facts (UI test).
 - **Test plan:** Unit per rule; handler for the toggle; manual send pass.
 - **Sources:** Repo code (channel key verified); cadence numbers are proposals.
-- **Baseline:** [~] channel exists in the registry; per-channel cadence and link rules are new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/notification-center/index.ts`, `apps/web/src/platform/reminders.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Message strings are catalog entries; counts are plural-sensitive (I18N-005); numerals per LAN-006.
 
 ### NTF-044 Idea resurface channel
@@ -274,7 +276,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The transparency row renders all three facts (UI test).
 - **Test plan:** Unit per rule; handler for the toggle; manual send pass.
 - **Sources:** Repo code (channel key verified); cadence numbers are proposals.
-- **Baseline:** [~] channel exists in the registry; per-channel cadence and link rules are new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/notification-center/index.ts`, `apps/web/src/platform/reminders.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Message strings are catalog entries; counts are plural-sensitive (I18N-005); numerals per LAN-006.
 
 ### NTF-045 Friction check-in channel
@@ -299,7 +301,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The transparency row renders all three facts (UI test).
 - **Test plan:** Unit per rule; handler for the toggle; manual send pass.
 - **Sources:** Repo code (channel key verified); cadence numbers are proposals.
-- **Baseline:** [~] channel exists in the registry; per-channel cadence and link rules are new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/notification-center/index.ts`, `apps/web/src/platform/reminders.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Message strings are catalog entries; counts are plural-sensitive (I18N-005); numerals per LAN-006.
 
 ### NTF-046 Exam countdown channel
@@ -324,7 +326,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The transparency row renders all three facts (UI test).
 - **Test plan:** Unit per rule; handler for the toggle; manual send pass.
 - **Sources:** Repo code (channel key verified); cadence numbers are proposals.
-- **Baseline:** [~] channel exists in the registry; per-channel cadence and link rules are new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/notification-center/index.ts`, `apps/web/src/platform/reminders.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Message strings are catalog entries; counts are plural-sensitive (I18N-005); numerals per LAN-006.
 
 ### NTF-047 Focus complete channel
@@ -349,7 +351,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The transparency row renders all three facts (UI test).
 - **Test plan:** Unit per rule; handler for the toggle; manual send pass.
 - **Sources:** Repo code (channel key verified); cadence numbers are proposals.
-- **Baseline:** [~] channel exists in the registry; per-channel cadence and link rules are new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/notification-center/index.ts`, `apps/web/src/platform/reminders.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Message strings are catalog entries; counts are plural-sensitive (I18N-005); numerals per LAN-006.
 
 ### NTF-048 Break complete channel
@@ -374,7 +376,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The transparency row renders all three facts (UI test).
 - **Test plan:** Unit per rule; handler for the toggle; manual send pass.
 - **Sources:** Repo code (channel key verified); cadence numbers are proposals.
-- **Baseline:** [~] channel exists in the registry; per-channel cadence and link rules are new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/notification-center/index.ts`, `apps/web/src/platform/reminders.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Message strings are catalog entries; counts are plural-sensitive (I18N-005); numerals per LAN-006.
 
 ### NTF-049 Max focus milestone channel
@@ -399,7 +401,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The transparency row renders all three facts (UI test).
 - **Test plan:** Unit per rule; handler for the toggle; manual send pass.
 - **Sources:** Repo code (channel key verified); cadence numbers are proposals.
-- **Baseline:** [~] channel exists in the registry; per-channel cadence and link rules are new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/notification-center/index.ts`, `apps/web/src/platform/reminders.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Message strings are catalog entries; counts are plural-sensitive (I18N-005); numerals per LAN-006.
 
 ### NTF-050 Achievement channel
@@ -424,7 +426,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The transparency row renders all three facts (UI test).
 - **Test plan:** Unit per rule; handler for the toggle; manual send pass.
 - **Sources:** Repo code (channel key verified); cadence numbers are proposals.
-- **Baseline:** [~] channel exists in the registry; per-channel cadence and link rules are new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/notification-center/index.ts`, `apps/web/src/platform/reminders.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Message strings are catalog entries; counts are plural-sensitive (I18N-005); numerals per LAN-006.
 
 ### NTF-051 League channel
@@ -449,5 +451,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The transparency row renders all three facts (UI test).
 - **Test plan:** Unit per rule; handler for the toggle; manual send pass.
 - **Sources:** Repo code (channel key verified); cadence numbers are proposals.
-- **Baseline:** [~] channel exists in the registry; per-channel cadence and link rules are new.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/notification-center/index.ts`, `apps/web/src/platform/reminders.ts` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Message strings are catalog entries; counts are plural-sensitive (I18N-005); numerals per LAN-006.

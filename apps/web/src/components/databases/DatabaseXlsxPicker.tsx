@@ -36,7 +36,7 @@ export function DatabaseXlsxPicker({ t, chosen }: { t: T; chosen: (csv: string) 
       setSheet(0)
       chosen(sheetToCsv(wb.sheets[0]))
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     }
   }
   const current = book?.sheets[sheet]

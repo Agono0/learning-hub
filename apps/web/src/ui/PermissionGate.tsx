@@ -17,7 +17,7 @@ import { PERMISSION_CATALOG, isSettled, type PermissionId } from '@learning-hub/
 import { Button } from '@/ui/Button'
 import { usePermissionSnapshot, useRequestPermission } from '@/lib/use-permissions'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/l3-designer-settings'
+import './lane-catalogs/subsets/src-ui--l3-designer-settings'
 
 export function PermissionGate({
   permission,
@@ -77,7 +77,9 @@ export function PermissionGate({
             : t('permission.gate.needed', { name })}
         </p>
         <p className="mt-0.5 text-xs text-tertiary">
-          {copy(`permission.${permission}.denied.0`, def.deniedImpact[0] ?? '')}{' '}
+          <span className="block">
+            {copy(`permission.${permission}.denied.0`, def.deniedImpact[0] ?? '')}
+          </span>
           {t('permission.gate.manage')}{' '}
           <Link href="/permissions" className="underline underline-offset-2">
             {t('permission.gate.permissions')}

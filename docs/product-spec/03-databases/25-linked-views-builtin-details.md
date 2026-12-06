@@ -25,7 +25,7 @@ These entries expand DBS-070 (linked views), DBS-090 (convert table to database)
   - [ ] Permission-respecting render tested.
 - **Test plan:** unit; UI.
 - **Sources:** linked views per `appflowy-inventory-02-databases-views.md` (verified as a concept); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no linked view records: `db_views` rows in `packages/db/src/migrations/047-databases.ts` belong to one database and nothing binds a view to a host page.
 - **Arabic and RTL:** the framed view follows the host page's direction.
 
 ### DBS-336 Source-deleted banner and restore
@@ -47,7 +47,7 @@ These entries expand DBS-070 (linked views), DBS-090 (convert table to database)
   - [ ] Permanent-delete state tested.
 - **Test plan:** UI; integration.
 - **Sources:** delete banner per `appflowy-inventory-02-databases-views.md` (verified as a concept); details proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no source-deleted banner: there is no linked view to show it in.
 - **Arabic and RTL:** the banner localizes and mirrors.
 
 ### DBS-337 Creating linked views
@@ -68,7 +68,7 @@ These entries expand DBS-070 (linked views), DBS-090 (convert table to database)
   - [ ] Both paths tested; config copy correctness tested.
 - **Test plan:** UI.
 - **Sources:** creation paths per DBS-070.3 (short entry, authority LANES and parent); details proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no create-linked-view path: the slash menu and the database menu have no such action.
 - **Arabic and RTL:** the picker mirrors and localizes.
 
 ### DBS-338 Convert in-page table to database
@@ -91,7 +91,7 @@ These entries expand DBS-070 (linked views), DBS-090 (convert table to database)
   - [ ] Mixed-content fixture converts with zero data loss (assertion per cell).
 - **Test plan:** unit fixtures; integration.
 - **Sources:** conversion per `appflowy-inventory-02-databases-views.md` and the data-loss lesson noted in DBS-090 (verified as cited); notes-property design proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no table-to-database conversion: `packages/core/src/databases/convert.ts` converts a property type, not an in-page table.
 - **Arabic and RTL:** Arabic table content converts unchanged.
 
 ### DBS-339 Database view to table snapshot (reverse conversion)
@@ -113,7 +113,7 @@ These entries expand DBS-070 (linked views), DBS-090 (convert table to database)
   - [ ] Size refusal tested.
 - **Test plan:** unit fixtures.
 - **Sources:** reverse conversion per DBS-090.2 (short entry, authority LANES and parent); details proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no database-to-table snapshot: nothing renders a database as a simple table block.
 - **Arabic and RTL:** the caption localizes; table direction per BLK-108.
 
 ### DBS-340 Built-in database adapter interface
@@ -135,7 +135,7 @@ These entries expand DBS-070 (linked views), DBS-090 (convert table to database)
   - [ ] Contract test suite runs against the fake source and each real adapter.
 - **Test plan:** contract tests.
 - **Sources:** adapter design per DBS-095.1 (short entry, authority LANES and parent); contract details proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no `DatabaseSource` adapter interface anywhere in the tree.
 - **Arabic and RTL:** none.
 
 ### DBS-341 Tasks as a built-in database
@@ -159,7 +159,7 @@ These entries expand DBS-070 (linked views), DBS-090 (convert table to database)
   - [ ] Feature flag behavior tested.
 - **Test plan:** contract tests; integration.
 - **Sources:** per DBS-095.2 (short entry, authority LANES and parent); property mapping `unknown` until implementation.
-- **Baseline:** [x] partial (tasks exist per `apps/web/app/tasks`, verified; the database exposure is new).
+- **Baseline:** [ ] tasks are not exposed as a database: `apps/web/app/tasks` reads its own tables and no adapter exists.
 - **Arabic and RTL:** task content renders per the view rules.
 
 ### DBS-342 Decks and cards as built-in databases
@@ -180,7 +180,7 @@ These entries expand DBS-070 (linked views), DBS-090 (convert table to database)
   - [ ] Content edits flow through the service (spy test).
 - **Test plan:** contract tests; integration.
 - **Sources:** per DBS-095.3 (short entry, authority LANES and parent); details proposal.
-- **Baseline:** [x] partial (decks exist, verified anchor; database exposure new).
+- **Baseline:** [ ] decks and cards are not exposed as databases: `apps/web/app/decks` reads its own tables and no adapter exists.
 - **Arabic and RTL:** card content renders per the view rules.
 
 ### DBS-343 Built-in databases in formulas, rollups and dashboards
@@ -201,5 +201,5 @@ These entries expand DBS-070 (linked views), DBS-090 (convert table to database)
   - [ ] Formula, relation, rollup over the fake source tested.
 - **Test plan:** contract tests.
 - **Sources:** proposal; grounded on DBS-095's goal ("every view, formula and dashboard widget works on them", pinned from the short entry).
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no built-in database in formulas, rollups or dashboards: without an adapter there is nothing to reference.
 - **Arabic and RTL:** none.

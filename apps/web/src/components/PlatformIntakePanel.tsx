@@ -6,7 +6,7 @@
  * and no file name is ever shown or stored in the log.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { Link2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
@@ -20,6 +20,7 @@ import {
 } from '@/platform/storage-health'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 interface IntakeState {
   events: {
@@ -48,7 +49,7 @@ function formatBytes(bytes: number, locale: string): string {
     value /= 1024
     i += 1
   }
-  return `${formatNumber(value, locale, { maximumFractionDigits: 1 })} ${units[i]}`
+  return `${formatNumber(value, locale, { maximumFractionDigits: 1 }, currentNumerals())} ${units[i]}`
 }
 
 export function PlatformIntakePanel({ locale: localeProp }: { locale?: string }) {

@@ -2,18 +2,8 @@
 
 import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useState } from 'react'
-import {
-  CANONICAL_COLLABORATIVE_SCENARIOS,
-  evaluateCollaborativeDiscourse,
-  generateCollaborativePeerTurn,
-  generateCollaborativeFSRSDeck,
-  type CollaborativeScenario,
-  type CollaborativeTurn,
-  type CollaborativeEvaluation,
-  type CalibratedCollaborativeDeck,
-  type TransactiveAct,
-  type KingQuestionStem,
-} from '@learning-hub/core'
+import { CANONICAL_COLLABORATIVE_SCENARIOS } from '@learning-hub/core/collaborative/content'
+import { evaluateCollaborativeDiscourse, generateCollaborativePeerTurn, generateCollaborativeFSRSDeck, type CollaborativeScenario, type CollaborativeTurn, type CollaborativeEvaluation, type CalibratedCollaborativeDeck, type TransactiveAct, type KingQuestionStem } from '@learning-hub/core/collaborative/collaborative-engine'
 import { apiSend } from '@/lib/transport'
 import { Panel } from '../ui/Panel'
 import { Button } from '../ui/Button'
@@ -233,10 +223,7 @@ export function CollaborativeScriptsStudio() {
         </div>
 
         <p dir="auto" className="text-xs text-secondary leading-relaxed">
-          Unscripted collaboration frequently degrades into superficial consensus or parallel
-          individualism. This studio implements an external CSCL script structured across 4 phases:
-          individual cognitive formulation, transactive reciprocal dialogue using Alison King
-          question stems, dialectical invariant synthesis, and independent consolidation.
+          {t('studios.cscri.intro')}
         </p>
       </Panel>
 
@@ -371,16 +358,14 @@ export function CollaborativeScriptsStudio() {
               Your Initial Individual Position (Pre-Collaboration Anchor)
             </h3>
             <p dir="auto" className="text-xs text-secondary">
-              Formulate your initial hypothesis before entering peer discourse. Individual framing
-              prevents premature conformity and provides the cognitive anchor for transactive
-              critique.
+              {t('studios.cscri.formulateHint')}
             </p>
 
             <TextArea
-              label="Initial Position Hypothesis"
+              label={t('studios.cscri.initialLabel')}
               value={initialPosition}
               onChange={(e) => setInitialPosition(e.target.value)}
-              placeholder="State your initial mechanistic stance..."
+              placeholder={t('studios.cscri.initialPlaceholder')}
               rows={3}
             />
 
@@ -500,7 +485,7 @@ export function CollaborativeScriptsStudio() {
                   value={currentLearnerMessage}
                   onChange={(e) => setCurrentLearnerMessage(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleSendTurn()}
-                  placeholder="Address partner's reasoning directly (e.g. 'Because you argued X, consider Y...')"
+                  placeholder={t('studios.cscri.partnerPlaceholder')}
                   className="flex-1 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface px-3 py-2 text-xs text-strong focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
                 />
                 <Button onClick={handleSendTurn} variant="primary">
@@ -532,9 +517,7 @@ export function CollaborativeScriptsStudio() {
               Dialectical Invariant Reconciliation
             </h3>
             <p dir="auto" className="text-xs text-secondary leading-relaxed">
-              Synthesize an overarching conceptual model that explains how both competing mechanisms
-              operate without contradiction. Inspect the target invariants below for theoretical
-              inspiration.
+              {t('studios.cscri.synthesizeHint')}
             </p>
 
             <div className="space-y-2 pt-1">
@@ -554,10 +537,10 @@ export function CollaborativeScriptsStudio() {
 
             <div className="pt-2">
               <TextArea
-                label="Joint Invariant Reconciliation"
+                label={t('studios.cscri.jointLabel')}
                 value={jointSynthesis}
                 onChange={(e) => setJointSynthesis(e.target.value)}
-                placeholder="Formulate the integrated rule coordinating both opposing forces..."
+                placeholder={t('studios.cscri.jointPlaceholder')}
                 rows={4}
               />
             </div>
@@ -585,9 +568,7 @@ export function CollaborativeScriptsStudio() {
               Individual Far Transfer &amp; Internalization
             </h3>
             <p dir="auto" className="text-xs text-secondary leading-relaxed">
-              Internalization Verification (Vygotsky 1978): Demonstrate that the collaborative
-              interaction has transitioned into your internal cognitive schema by applying the
-              synthesized invariant to a novel domain.
+              {t('studios.cscri.internalizationHint')}
             </p>
 
             <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2 text-xs">
@@ -600,10 +581,10 @@ export function CollaborativeScriptsStudio() {
               </p>
 
               <TextArea
-                label="Transfer Application Solution"
+                label={t('studios.cscri.transferLabel')}
                 value={transferAnswer}
                 onChange={(e) => setTransferAnswer(e.target.value)}
-                placeholder="Explain the transfer application in your own words..."
+                placeholder={t('studios.cscri.transferPlaceholder')}
                 rows={3}
               />
 
@@ -622,7 +603,7 @@ export function CollaborativeScriptsStudio() {
               ) : (
                 <div className="rounded border border-emerald-500/20 bg-emerald-500/10 p-2.5 text-xs text-emerald-800 dark:text-status-success-text flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-status-success-text shrink-0" />
-                  <span>Transfer solution submitted. Ready for FSRS card synthesis.</span>
+                  <span>{t('studios.cscri.transferSubmitted')}</span>
                 </div>
               )}
             </div>
@@ -637,8 +618,7 @@ export function CollaborativeScriptsStudio() {
                   Calibrated FSRS-6 Collaborative Dialectic Deck
                 </h4>
                 <p dir="auto" className="text-xs text-secondary">
-                  Generates spaced repetition cards with stability parameters scaled by the
-                  Collaborative Epistemic Index (CEI).
+                  {t('studios.cscri.deckNote')}
                 </p>
               </div>
 

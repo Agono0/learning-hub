@@ -6,7 +6,7 @@
  * false about their own account. Every other refusal keeps the retry sentence.
  */
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { MAX_WORKSPACES } from '@learning-hub/core/workspaces'
 import { HubApiError } from '@/lib/transport'
 import { createFailureCopy } from '@/components/WorkspaceRegionDialog'

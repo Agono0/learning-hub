@@ -23,6 +23,7 @@ vi.mock('@/lib/capture-outbox-store', () => ({
 vi.mock('@learning-hub/core/capture', () => ({ enqueueCapture: () => Promise.resolve() }))
 
 import { SelectionCapturePanel } from '@/components/capture/SelectionCapturePanel'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const ar = (key: string) => laneAr[`capture.i18n.selection.${key}`]!
 
@@ -78,7 +79,7 @@ describe('SelectionCapturePanel in Arabic', () => {
       target: { value: 'lh a thought' },
     })
     // The translator wraps each value in bidi isolates; strip them to compare the sentence.
-    const text = (container.textContent ?? '').replace(/[\u2066-\u2069]/g, '')
+    const text = stripIsolates(container.textContent ?? '')
     expect(text).toContain('سيُحفظ كنص: a thought')
   })
 

@@ -11,7 +11,6 @@
  * `packages/core/src/i18n/catalogs/lanes/a16-destructive.ts`.
  */
 
-import { formatNumber } from '../i18n'
 import type { Translator } from '../i18n'
 
 /** The most items one bulk action may touch (rule 4). Past it the reader narrows the selection. */
@@ -52,10 +51,11 @@ export function bulkSummary(
   const sample = names.slice(0, BULK_SAMPLE_SIZE)
   const unnamed = Math.max(0, count - sample.length)
   const overLimit = count > limit
-  const params = { count: formatNumber(count, t.locale) }
+  // The numbers go into the message as numbers: the translator formats an argument it receives as a
+  // number with the reader's numerals and grouping, and leaves a pre-formatted string alone.
   const text = overLimit
-    ? t.t('destructive.bulk.overLimit', { ...params, limit: formatNumber(limit, t.locale) })
-    : t.t('destructive.bulk.summary', params)
+    ? t.t('destructive.bulk.overLimit', { count, limit })
+    : t.t('destructive.bulk.summary', { count })
   return { count, sample, unnamed, overLimit, text }
 }
 
@@ -78,8 +78,5 @@ export function canUndo(
 export function bulkProgress(done: number, total: number, t: Translator): string {
   const safeTotal = Math.max(0, total)
   const safeDone = Math.min(Math.max(0, done), safeTotal)
-  return t.t('destructive.bulk.progress', {
-    done: formatNumber(safeDone, t.locale),
-    total: formatNumber(safeTotal, t.locale),
-  })
+  return t.t('destructive.bulk.progress', { done: safeDone, total: safeTotal })
 }

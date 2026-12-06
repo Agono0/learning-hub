@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ownerHeaders } from './helpers/principal'
+import { copy } from './support/copy'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-sites-njs-')), 'njs.db')
 
@@ -122,6 +123,6 @@ describe('the plain search', () => {
   it('refuses a one-letter query with a message', async () => {
     const res = await H.search.GET(new Request(url(`/api/s/${publicId}/plain/search?q=a`)))
     const html = await res.text()
-    expect(html).toContain('Type at least 2 letters to search.')
+    expect(html).toContain(copy('l7.noscript.site.search.short', { min: 2 }))
   })
 })

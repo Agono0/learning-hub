@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Activity,
@@ -17,22 +18,29 @@ import {
   Zap,
 } from 'lucide-react'
 import { IconButton } from '@/ui'
-import {
-  BREATHING_PROTOCOLS,
-  evaluateBreathCycle,
-  type BreathingProtocol,
-} from '@learning-hub/core/coherence'
+import { type BreathingProtocol } from '@learning-hub/core/coherence'
+
 import { hapticLight, hapticMedium } from '../platform/haptics'
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '@/ui/lane-catalogs/s61-coherence-studio'
+import '@/components/lane-catalogs/s61-coherence-studio'
+import {
+  BREATHING_PROTOCOLS,
+  evaluateBreathCycle,
+} from '@learning-hub/core/coherence/coherence.schema'
 
 export interface BreathingCoherenceStudioProps {
   onNavigateToReview?: () => void
   initialProtocol?: BreathingProtocol
   targetDurationSeconds?: number
+  /**
+   * Called with whether the pacer is running, whenever that changes. The page draws the HUD's
+   * "pacer active" state from it, so the HUD follows the session the studio actually runs instead of
+   * the studio being on screen.
+   */
+  onRunningChange?: (running: boolean) => void
   className?: string
 }
 
@@ -40,15 +48,30 @@ export function BreathingCoherenceStudio({
   onNavigateToReview,
   initialProtocol = 'resonance_0_1hz',
   targetDurationSeconds = 120, // 2 minutes default pre-study priming
+  onRunningChange,
   className,
 }: BreathingCoherenceStudioProps) {
   const { t } = useAppTranslator()
   const [protocol, setProtocol] = useState<BreathingProtocol>(initialProtocol)
   const [isRunning, setIsRunning] = useState(false)
+  // One report per change, wherever the change came from (start, pause, reset, completion).
+  useEffect(() => {
+    onRunningChange?.(isRunning)
+  }, [isRunning, onRunningChange])
   const [isCompleted, setIsCompleted] = useState(false)
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [isFullScreen, setIsFullScreen] = useState(false)
   const [elapsedMs, setElapsedMs] = useState(0)
+  // The animation loop reads and writes the elapsed time every frame. It lives in a ref as well as
+  // in state so the effect can start from it without depending on it: with `elapsedMs` in the
+  // dependency array, each frame's `setElapsedMs` re-rendered the studio, the effect tore down and
+  // re-armed `requestAnimationFrame`, and the loop was rebuilt on every frame instead of being
+  // armed once when the session starts (#2205).
+  const elapsedMsRef = useRef(0)
+  const setElapsed = useCallback((ms: number) => {
+    elapsedMsRef.current = ms
+    setElapsedMs(ms)
+  }, [])
 
   // Taps are the only input a person gives beyond following the pacer, so they are counted and
   // kept as intervals — never converted into a figure about the heart.
@@ -104,15 +127,19 @@ export function BreathingCoherenceStudio({
   // Animation frame loop
   useEffect(() => {
     if (!isRunning) {
-      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current)
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current)
+        animationFrameRef.current = null
+      }
       return
     }
 
-    startTimeRef.current = Date.now() - elapsedMs
+    startTimeRef.current = Date.now() - elapsedMsRef.current
 
     const tick = () => {
       const now = Date.now()
       const currentElapsed = now - (startTimeRef.current ?? now)
+      elapsedMsRef.current = currentElapsed
       setElapsedMs(currentElapsed)
 
       const state = evaluateBreathCycle(protocol, currentElapsed)
@@ -135,9 +162,14 @@ export function BreathingCoherenceStudio({
 
     animationFrameRef.current = requestAnimationFrame(tick)
     return () => {
-      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current)
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current)
+        // Cleared so the branch above does not cancel the same frame a second time when the
+        // effect re-runs for `isRunning === false`.
+        animationFrameRef.current = null
+      }
     }
-  }, [isRunning, protocol, targetDurationSeconds, playPhaseChime, elapsedMs])
+  }, [isRunning, protocol, targetDurationSeconds, playPhaseChime])
 
   // Tap Pulse Handler (manual beat input to calibrate live coherence)
   const handlePulseTap = () => {
@@ -155,7 +187,7 @@ export function BreathingCoherenceStudio({
 
   const toggleRun = () => {
     if (isCompleted) {
-      setElapsedMs(0)
+      setElapsed(0)
       setIsCompleted(false)
       setIsRunning(true)
     } else {
@@ -166,7 +198,7 @@ export function BreathingCoherenceStudio({
   const resetSession = () => {
     setIsRunning(false)
     setIsCompleted(false)
-    setElapsedMs(0)
+    setElapsed(0)
     previousPhaseRef.current = null
   }
 
@@ -246,7 +278,12 @@ export function BreathingCoherenceStudio({
         // `relative` lives in the branch, not here: it and `fixed` both set
         // position and the stylesheet order decides, so the overlay has to be the
         // only one of the two in the class list.
-        'flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 p-6 text-white shadow-2xl backdrop-blur-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+        //
+        // `dark` is not a theme switch: this panel is a near-black surface in both themes, so the
+        // status tokens inside it must be the dark ones. Without it the light theme's tokens are
+        // used on a black panel - emerald-800 on #090601 measured 2.63:1, and the guidance line
+        // under the orb 3.41:1 - which is the light-mode "secondary text vanishes" report.
+        'dark flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 p-6 text-white shadow-2xl backdrop-blur-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         isFullScreen
           ? 'fixed inset-0 z-50 h-[100dvh] w-full rounded-none bg-[#0a0a0b] p-10 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))]'
           : 'relative min-h-[640px] bg-slate-950',
@@ -309,7 +346,7 @@ export function BreathingCoherenceStudio({
                 disabled={isRunning}
                 onClick={() => {
                   setProtocol(key)
-                  setElapsedMs(0)
+                  setElapsed(0)
                 }}
                 className={cx(
                   'flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
@@ -399,13 +436,13 @@ export function BreathingCoherenceStudio({
             </span>
             <p className="text-lg font-bold text-white">
               {completedCycles}{' '}
-              <span className="text-xs font-normal text-slate-400">
+              <span className="text-xs font-normal text-slate-300">
                 {t('s61.coherence.stat.cycles.hint')}
               </span>
             </p>
-            <p className="text-10 text-slate-400">
+            <p className="text-10 text-slate-300">
               {t('s61.coherence.stat.cycles.rate', {
-                n: protocolConfig.breathsPerMinute.toFixed(1),
+                n: protocolConfig.breathsPerMinute,
               })}
             </p>
           </div>
@@ -419,7 +456,7 @@ export function BreathingCoherenceStudio({
               {Math.floor(elapsedMs / 60000)}:
               {String(Math.floor((elapsedMs % 60000) / 1000)).padStart(2, '0')}
             </p>
-            <p className="text-10 text-slate-400">
+            <p className="text-10 text-slate-300">
               {t('s61.coherence.stat.time.hint', { n: Math.round(targetDurationSeconds / 60) })}
             </p>
           </div>
@@ -430,9 +467,9 @@ export function BreathingCoherenceStudio({
               {t('s61.coherence.stat.elapsed')}
             </span>
             <p className="text-lg font-bold text-status-success-text">
-              {Math.round(totalProgress * 100)}%
+              {formatAppPercent(totalProgress)}
             </p>
-            <p className="text-10 text-slate-400">
+            <p className="text-10 text-slate-300">
               {isCompleted
                 ? t('s61.coherence.stat.elapsed.finished')
                 : isRunning
@@ -466,7 +503,7 @@ export function BreathingCoherenceStudio({
                   <h3 className="text-sm font-bold text-white">
                     {t('s61.coherence.complete.title')}
                   </h3>
-                  <p className="text-xs text-emerald-200/90 leading-relaxed">
+                  <p className="text-xs text-status-success-text/90 leading-relaxed">
                     {t('s61.coherence.complete.body', {
                       min: Math.round(targetDurationSeconds / 60),
                       rate: BREATHING_PROTOCOLS[protocol].breathsPerMinute.toFixed(1),

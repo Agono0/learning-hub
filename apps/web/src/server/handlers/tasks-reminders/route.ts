@@ -10,7 +10,7 @@
  *      schema refines this).
  */
 import { z } from 'zod'
-import { createTaskReminderRow, listTaskReminders } from '@learning-hub/db'
+import { createTaskReminderRow, listTaskReminders } from '@learning-hub/db/repos/tasks'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../tasks/_shared'
@@ -22,7 +22,7 @@ const querySchema = z.object({
 
 /** GET /api/tasks-reminders — by task or the scheduler window. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   return Response.json({ reminders: listTaskReminders({ taskId: q.taskId, before: q.before }) })
 })
@@ -37,7 +37,7 @@ const createSchema = z.object({
 
 /** POST /api/tasks-reminders — 201 with the decoded reminder. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, createSchema)
     const reminder = createTaskReminderRow(body)

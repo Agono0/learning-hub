@@ -12,6 +12,8 @@ import {
   optimalGapDays,
   CRAM_WARNING,
   buildMockExam,
+  gradeMockAnswer,
+  publicMockExam,
   expressiveWritingPrompt,
   backwardDesign,
 } from '../src/curriculum'
@@ -419,5 +421,50 @@ describe('expressive writing + backward design', () => {
       expect((BLOOM_VERBS as readonly string[]).includes(l.bloomVerb)).toBe(true)
     }
     expect(bd.stage3[0]!.objective.startsWith('Define')).toBe(true)
+  })
+})
+
+describe('publicMockExam', () => {
+  it('sends no answer and no correct index with the paper', () => {
+    const exam = buildMockExam(examCards, { minutes: 30, formatMatch: true })
+    const publicExam = publicMockExam(exam)
+    expect(publicExam.questions).toHaveLength(exam.questions.length)
+    for (const q of publicExam.questions) {
+      expect('answers' in q).toBe(false)
+      expect('correctIndex' in q).toBe(false)
+    }
+    const wire = JSON.stringify(publicExam)
+    expect(wire).not.toContain('"answers"')
+    expect(wire).not.toContain('"correctIndex"')
+  })
+
+  it('keeps what the taker needs to answer: prompt, options, format, card id', () => {
+    const publicExam = publicMockExam(buildMockExam(examCards, { minutes: 30, formatMatch: true }))
+    const mcq = publicExam.questions.find((q) => q.format === 'mcq')
+    expect(mcq?.prompt.length).toBeGreaterThan(0)
+    expect(mcq?.options?.length).toBeGreaterThan(0)
+    expect(mcq?.cardId).toBeGreaterThan(0)
+  })
+})
+
+describe('gradeMockAnswer', () => {
+  const mcq = examCards.find((c) => c.type === 'mcq')!
+  const basic = examCards.find((c) => c.type === 'basic')!
+
+  it('accepts the letter and the text of the correct option', () => {
+    expect(gradeMockAnswer(mcq, 'b')).toBe(true)
+    expect(gradeMockAnswer(mcq, 'Z')).toBe(true)
+    expect(gradeMockAnswer(mcq, ' z ')).toBe(true)
+  })
+
+  it('refuses a wrong option, an empty answer and whitespace', () => {
+    expect(gradeMockAnswer(mcq, 'a')).toBe(false)
+    expect(gradeMockAnswer(mcq, '')).toBe(false)
+    expect(gradeMockAnswer(mcq, '   ')).toBe(false)
+  })
+
+  it('accepts any listed answer for a card that is not a choice', () => {
+    expect(gradeMockAnswer(basic, 'Set + associative op + identity + inverses')).toBe(true)
+    expect(gradeMockAnswer(basic, 'something else')).toBe(false)
   })
 })

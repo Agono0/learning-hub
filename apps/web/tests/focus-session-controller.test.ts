@@ -9,7 +9,7 @@ import {
   createFocusSessionController,
   type FocusSessionControllerAdapters,
 } from '../src/lib/focus-session-controller'
-import type { SessionDraft, SessionOutcome } from '@learning-hub/core'
+import { type SessionDraft, type SessionOutcome } from '@learning-hub/core/focus/session'
 
 function draft(overrides: Partial<SessionDraft> = {}): SessionDraft {
   return {

@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { BlockOpError } from '@learning-hub/core/blocks/index'
-import { updatePageBlock } from '@learning-hub/db'
+import { updatePageBlock } from '@learning-hub/db/repos/blocks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../pages/_collab'
@@ -32,7 +32,7 @@ function blockError(error: BlockOpError): ApiError {
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
   const blockId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     scopedPage(input.pageId, workspaceId)

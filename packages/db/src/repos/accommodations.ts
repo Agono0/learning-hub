@@ -81,10 +81,7 @@ export function accommodationsOf(courseId: number, db: LearningHubDB = getDb()):
  * One grant by id, or null. The route reads it before a learner hides a line, so the row it hides
  * is the caller's own: the learner-facing action names an accommodation id and nothing else.
  */
-export function accommodationById(
-  id: number,
-  db: LearningHubDB = getDb(),
-): Accommodation | null {
+export function accommodationById(id: number, db: LearningHubDB = getDb()): Accommodation | null {
   const row = db.select().from(accommodations).where(eq(accommodations.id, id)).all()[0]
   return row ? toAccommodation(row) : null
 }

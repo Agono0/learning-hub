@@ -12,16 +12,26 @@
  *    plural category, instead of an English sentence with a number dropped into it.
  */
 
+import { currentLocale, currentNumerals, formatNumber } from './format'
+
 /** The numeric form of a count, for a catalog placeholder. */
 export function countParam(value: number | null | undefined): number {
   if (value === null || value === undefined || !Number.isFinite(value)) return 0
   return Math.trunc(value)
 }
 
-/** The count in the reader's numerals. */
+/**
+ * The count in the reader's numerals.
+ *
+ * The locale is the caller's — a count can be rendered for a reader other than the one whose
+ * setting is loaded — while the numerals come from the reader's own preference, exactly as
+ * `formatAppNumber` does. Core's `formatNumber` takes both, so this module keeps its locale
+ * argument instead of reaching for the ambient one (`scripts/check-numbers` forbids a direct
+ * `Intl.NumberFormat` here for that reason).
+ */
 export function formatCount(locale: string | undefined, value: number): string {
   try {
-    return new Intl.NumberFormat(locale || undefined).format(countParam(value))
+    return formatNumber(countParam(value), locale || currentLocale(), undefined, currentNumerals())
   } catch {
     return String(countParam(value))
   }

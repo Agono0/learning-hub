@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 import { CollectionPanel, type CollectionRowView } from '../src/components/themes/CollectionPanel'
 
 const t = createTranslator('en')
@@ -53,5 +54,18 @@ describe('collection panel', () => {
 
   it('says when there is nothing yet', () => {
     expect(render({ collections: [] })).toContain('No collections yet.')
+  })
+
+  it('writes the Arabic counts in the form each number takes', () => {
+    const arabic = createTranslator('ar')
+    // The isolates are the product's: a test about wording compares the words (helpers strip them).
+    const one = stripIsolates(
+      render({ collections: [{ ...row, itemCount: 1, installs: 1 }], t: arabic }),
+    )
+    expect(one).toContain('قالب واحد')
+    expect(one).toContain('ثُبِّتت مرة واحدة')
+    const three = stripIsolates(render({ t: arabic }))
+    expect(three).toContain('3 قوالب')
+    expect(three).toContain('ثُبِّتت 4 مرات')
   })
 })

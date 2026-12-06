@@ -4,7 +4,7 @@
  * catalog lanes later is a move of these keys and nothing else. `{n}`, `{title}` style holes are
  * filled by `fill`.
  */
-import { formatMessage, hasPlural } from '@learning-hub/core/i18n/plural'
+import { formatMessage, hasMessageBlock } from '@learning-hub/core/i18n/plural'
 
 export type SkillGraphCopyKey = keyof typeof EN
 
@@ -144,7 +144,7 @@ export function skillGraphText(
   vars: Record<string, string | number> = {},
 ): string {
   const text = locale === 'ar' ? AR[key] : EN[key]
-  if (hasPlural(text)) return formatMessage(text, vars, locale)
+  if (hasMessageBlock(text)) return formatMessage(text, vars, locale)
   return text.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? ''))
 }
 

@@ -15,13 +15,14 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
  * who have an external chatbot.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { History, Lightbulb, Save, Send, Settings2, Sparkles } from 'lucide-react'
+import { History, Lightbulb, RotateCcw, Save, Send, Settings2, Sparkles, X } from 'lucide-react'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import type { ManualModeInfo } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiStream } from '@/lib/transport'
-import { IconButton, LoadFailure, PageHeader } from '@/ui'
+import { IconButton, PageHeader } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -103,6 +104,25 @@ function useManualMode(feature: string, enabled: boolean) {
   })
 }
 
+/**
+ * The turn a failed reply left behind: an empty assistant bubble and the user message it belongs to.
+ * A retry drops both and re-adds one copy, so the same words are never sent twice.
+ */
+function dropFailedTurn(messages: Msg[], content: string): Msg[] {
+  const copy = [...messages]
+  if (copy.length && copy[copy.length - 1].role === 'assistant' && !copy[copy.length - 1].content) {
+    copy.pop()
+  }
+  if (
+    copy.length &&
+    copy[copy.length - 1].role === 'user' &&
+    copy[copy.length - 1].content === content
+  ) {
+    copy.pop()
+  }
+  return copy
+}
+
 export default function TutorPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -115,6 +135,8 @@ export default function TutorPage() {
   const [attempts, setAttempts] = useState(0) // student attempts made
   const [ladderStep, setLadderStep] = useState(0) // escalation ladder position
   const [error, setError] = useState<string | null>(null)
+  /** The message whose reply failed, so the error box can offer that turn again. */
+  const [retryText, setRetryText] = useState<string | null>(null)
   // The raw failure, so a refused AI request (plan limit) can be shown as its own named state.
   const [failure, setFailure] = useState<unknown>(null)
   const fail = (e: unknown, message: string) => {
@@ -185,11 +207,13 @@ export default function TutorPage() {
     enabled: sessionsOpen,
   })
 
-  const send = async (text: string) => {
+  const send = async (text: string, retry = false) => {
     const content = text.trim()
     if (!content || streaming) return
     setError(null)
-    const next: Msg[] = [...messages, { role: 'user', content }]
+    setRetryText(null)
+    const history = retry ? dropFailedTurn(messages, content) : messages
+    const next: Msg[] = [...history, { role: 'user', content }]
     setMessages(next)
     setInput('')
     setStreaming(true)
@@ -215,7 +239,10 @@ export default function TutorPage() {
     } catch (e) {
       // Fixed copy, never e.message: the transport builds that from the response body, which can
       // be a fragment of the server's HTML error page.
-      fail(e, 'The reply could not be loaded. Try sending again.')
+      // Translated here (this branch's job), and main's retry text kept: the retry chip and the
+      // message are two different behaviours and both belong.
+      fail(e, t('tutorChat.error.reply'))
+      setRetryText(content)
     } finally {
       setStreaming(false)
       // the server created/updated this session — keep the sessions list current
@@ -249,7 +276,7 @@ export default function TutorPage() {
       setSessionsOpen(false)
     } catch (e) {
       // Fixed copy, never e.message: see the note in send() above.
-      fail(e, 'Could not open that session. Try again.')
+      fail(e, t('tutorChat.error.session'))
     }
   }
 
@@ -272,7 +299,7 @@ export default function TutorPage() {
         usedAI: data.usedAI,
       })
     },
-    onError: (e) => fail(e, 'Could not build the summary. Try again.'),
+    onError: (e) => fail(e, t('tutorChat.error.summary')),
     onSettled: () => setSummaryLoading(false),
   })
 
@@ -290,7 +317,7 @@ export default function TutorPage() {
       setSummary(null)
       void queryClient.invalidateQueries({ queryKey: queryKeys.decks })
     },
-    onError: (e) => fail(e, 'Could not save the cards. Try again.'),
+    onError: (e) => fail(e, t('tutorChat.error.cards')),
   })
 
   const climbLadder = (idx: number) => {
@@ -379,7 +406,7 @@ export default function TutorPage() {
       {contextLoadError ? (
         <LoadFailure
           error={contextLoadError}
-          what="the tutor context lists"
+          what="failure.what.tutorContextLists"
           onRetry={retryContextLoad}
         />
       ) : null}
@@ -459,7 +486,31 @@ export default function TutorPage() {
                   dir="auto"
                   className="mt-2 rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-status-warning-text"
                 >
-                  {error}
+                  <div className="flex items-start justify-between gap-2">
+                    <span>{error}</span>
+                    <div className="flex shrink-0 items-center gap-1">
+                      {retryText && (
+                        <IconButton
+                          label={t('tutorChat.error.retry')}
+                          type="button"
+                          disabled={streaming}
+                          onClick={() => void send(retryText, true)}
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                        </IconButton>
+                      )}
+                      <IconButton
+                        label={t('tutorChat.error.dismiss')}
+                        type="button"
+                        onClick={() => {
+                          setError(null)
+                          setRetryText(null)
+                        }}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </IconButton>
+                    </div>
+                  </div>
                 </div>
               ))}
             <form

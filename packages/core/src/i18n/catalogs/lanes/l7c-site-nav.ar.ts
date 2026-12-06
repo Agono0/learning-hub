@@ -46,7 +46,8 @@ export const ar: Record<string, string> = {
   'l7.siteReview.state.needs_review': 'تغيّرت بعد مراجعتها',
   'l7.siteReview.state.stale': 'تجاوزت موعد مراجعتها',
   'l7.siteReview.state.verified': 'مُراجَعة',
-  'l7.siteReview.age': 'رُوجعت قبل {days} يومًا',
+  'l7.siteReview.age':
+    'رُوجعت قبل {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'l7.siteReview.never': 'لا مراجعة بعد',
   'l7.siteReview.verify': 'تعليم كمُراجَع',
   'l7.siteReview.interval': 'راجع كل (أيام)',

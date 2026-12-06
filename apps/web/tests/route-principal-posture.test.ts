@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { PUBLIC_ROUTES } from '@learning-hub/core'
+import { PUBLIC_ROUTES } from '@learning-hub/core/permissions/guard'
 
 /**
  * Principal posture (L5c, PRM-080). Every handler file must establish who is asking, or be on the

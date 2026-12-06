@@ -41,14 +41,16 @@ console.log(`[sweep] ${table.length} api routes`)
 function matchApi(pathname: string) {
   // A literal segment beats a dynamic one: /api/focus/max must reach focus/max/route.ts and never
   // the focus/[id] folder that also matches it.
-  let best: { file: string; params: Record<string, string>; keys: number; len: number } | null = null
+  let best: { file: string; params: Record<string, string>; keys: number; len: number } | null =
+    null
   for (const r of table) {
     const m = r.re.exec(pathname)
     if (!m) continue
     const params: Record<string, string> = {}
     r.keys.forEach((k, i) => (params[k] = decodeURIComponent(m[i + 1])))
     const cand = { file: r.file, params, keys: r.keys.length, len: pathname.length }
-    if (!best || cand.keys < best.keys || (cand.keys === best.keys && cand.len > best.len)) best = cand
+    if (!best || cand.keys < best.keys || (cand.keys === best.keys && cand.len > best.len))
+      best = cand
   }
   return best ? { file: best.file, params: best.params } : null
 }
@@ -112,7 +114,8 @@ const server = createServer(async (req, res) => {
       headers.set('sec-fetch-site', 'same-origin')
     }
     const init: RequestInit = { method: req.method, headers }
-    if (req.method !== 'GET' && req.method !== 'HEAD') init.body = new Uint8Array(await readBody(req))
+    if (req.method !== 'GET' && req.method !== 'HEAD')
+      init.body = new Uint8Array(await readBody(req))
     const request = new Request(ORIGIN + url.pathname + url.search, init)
     const out: Response = await handler(request, { params: Promise.resolve(hit.params) })
     const outHeaders: Record<string, string | string[]> = {}
@@ -138,7 +141,9 @@ async function bootstrap() {
     return
   }
   const issued = db.issuePairing({ owner: { mode: 'fresh' }, issuedVia: 'cli' as any })
-  const pairMod: any = await import(pathToFileURL(path.join(apiDir, 'auth', 'pair', 'route.ts')).href)
+  const pairMod: any = await import(
+    pathToFileURL(path.join(apiDir, 'auth', 'pair', 'route.ts')).href
+  )
   const out: Response = await pairMod.POST(
     new Request(`${ORIGIN}/api/auth/pair`, {
       method: 'POST',

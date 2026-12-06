@@ -46,7 +46,11 @@ export interface ParsedCalloutFirstLine {
   known: boolean
   /** The custom title after the marker, '' when absent. */
   title: string
+  /** Obsidian fold marker right after the bracket: '+' open, '-' closed, '' not foldable. */
+  fold: CalloutFold
 }
+
+export type CalloutFold = '+' | '-' | ''
 
 /**
  * Parse the first content line of a quote group (`> ` already stripped) as a callout
@@ -54,7 +58,7 @@ export interface ParsedCalloutFirstLine {
  * does not start with a `[!word]` marker at all (a plain quote).
  */
 export function parseCalloutFirstLine(line: string): ParsedCalloutFirstLine | null {
-  const m = /^\[!([\w-]+)\][ \t]?(.*)$/.exec(line)
+  const m = /^\[!([\w-]+)\]([+-]?)[ \t]?(.*)$/.exec(line)
   if (!m) return null
   const rawKind = m[1].toLowerCase()
   const known = (CALLOUT_KINDS as readonly string[]).includes(rawKind)
@@ -62,8 +66,26 @@ export function parseCalloutFirstLine(line: string): ParsedCalloutFirstLine | nu
     kind: (known ? rawKind : 'note') as CalloutKind,
     rawKind,
     known,
-    title: m[2] ?? '',
+    fold: (m[2] ?? '') as CalloutFold,
+    title: m[3] ?? '',
   }
+}
+
+/**
+ * Read a whole quote line (`> [!kind]+ Title`) and return the callout it opens, or null when
+ * it is a plain quote OR when the kind is not one of CALLOUT_KINDS. Every production reader
+ * (the block model in markdown.ts and the live preview in live-preview.ts) goes through this,
+ * so one source line is a callout in both or in neither, before and after a save.
+ */
+export function parseKnownCalloutLine(line: string): ParsedCalloutFirstLine | null {
+  const parsed = parseCalloutFirstLine(line.replace(/^>[ \t]?/, ''))
+  return parsed && parsed.known ? parsed : null
+}
+
+/** The `[!kind]` marker as written back to Markdown, fold marker included. */
+export function calloutMarker(kind: string, fold: unknown): string {
+  const safe = (CALLOUT_KINDS as readonly string[]).includes(kind) ? kind : 'note'
+  return `[!${safe}]${fold === '+' || fold === '-' ? fold : ''}`
 }
 
 /** Every key the callout renderer needs in the i18n catalogs. */

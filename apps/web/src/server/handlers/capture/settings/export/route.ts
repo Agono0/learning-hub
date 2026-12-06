@@ -13,7 +13,9 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { captureMailRepo, db, userSettings } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import * as captureMailRepo from '@learning-hub/db/repos/capture-mail'
 import { MAIL_DOMAIN } from '@learning-hub/core/capture/mail-address'
 import { buildTransferFile, forbiddenKeysIn } from '@learning-hub/core/capture/settings-transfer'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
@@ -32,7 +34,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.read' })
   const query = readQuery(req, querySchema)
 
   let device: { preferences: Record<string, string>; templates: unknown[] } = {

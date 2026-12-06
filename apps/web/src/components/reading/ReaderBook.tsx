@@ -19,6 +19,7 @@
  * page the reader left off rather than loading everything first.
  */
 import Link from 'next/link'
+import { formatAppNumber } from '@/lib/format'
 import React, {
   useCallback,
   useEffect,
@@ -38,22 +39,15 @@ import {
   Undo2,
   X,
 } from 'lucide-react'
-import {
-  applyType,
-  imageOnlyNotice,
-  pageStyle,
-  renderChapter,
-  scriptFor,
-  swipeTurn,
-  turnForKey,
-  DEFAULT_READER_SETTINGS,
-  type Book,
-  type DirectionPreference,
-  type FixedPage,
-  type ReaderSettings,
-  type TurnAction,
-  type TurnKey,
-} from '@learning-hub/core'
+import { applyType, pageStyle } from '@learning-hub/core/reading/reader-typography'
+import { imageOnlyNotice } from '@learning-hub/core/reading/epub-fixed'
+import { renderChapter } from '@learning-hub/core/reading/reader-line'
+import { swipeTurn, type TurnAction, type TurnKey } from '@learning-hub/core/reading/reader-paging'
+import { DEFAULT_READER_SETTINGS, type ReaderSettings } from '@learning-hub/core/reading/reader-settings'
+import { type Book } from '@learning-hub/core/reading/reader-book'
+import { type DirectionPreference } from '@learning-hub/core/reading/reader-direction'
+import { type FixedPage } from '@learning-hub/core/reading/reader-fixed'
+import { scriptFor, turnForKey } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, PageHeader } from '@/ui'
 import { ARABIC_FONTS, PREVIEW_KEY, fontsFor } from '@learning-hub/core/reading/arabic-fonts'
@@ -1417,7 +1411,13 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           title: t('l6.reader.settings'),
           font: t('l6.reader.font'),
           size: t('l6.reader.size'),
-          lineHeight: (value) => t('l6.reader.lineHeight', { value }),
+          // The number is handed to the formatter as a number: stringifying it first with
+          // toFixed is what left it Latin, because a message argument that is already a string is
+          // never touched. One decimal is the rule this label has always shown.
+          lineHeight: (value) =>
+            t('l6.reader.lineHeight', {
+              value: formatAppNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+            }),
           direction: t('l6.reader.direction'),
           directionChoices: {
             auto: t('l6.reader.directionChoice.auto'),

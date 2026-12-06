@@ -39,9 +39,15 @@ export default {
 }
 ```
 
-`check(condition, message)` records a failure and keeps going, so one run reports every broken assertion rather than the first. Each step gets a screenshot, pass or fail, and a console error on the page counts as a failure too. The process exits 1 if anything failed.
+`check(condition, message)` records a failure and keeps going, so one run reports every broken assertion rather than the first. Each step gets a screenshot, pass or fail, and a console error on the page counts as a failure too. The process exits 1 if anything failed. A step that waits for the page to reach a state uses `waitFor(page, { read, ok, expected })` rather than `page.waitForFunction`: the bare wait throws `Timeout 15000ms exceeded`, which names nothing, while `waitFor` throws with the value the page did reach, so the red says which behaviour was lost.
 
 Two examples ship with it: `apps/web/tests/browser/table-block-direction.mjs` (an Arabic cell's arrow keys in a right-to-left table) and `apps/web/tests/browser/windowed-list-keyboard.mjs` (the task list scrolling from the keyboard).
+
+## What a mutation proof must assert
+
+A mutation proof asserts the stub's row changed, not that the UI accepted a response.
+
+The stub holds rows. A write appends or merges by id, a later read returns what the write left behind, and the entry exposes those rows to the probe (`window.__timer.sessions()` and friends). A proof that only checks the toast, the spinner stopping or an `{ ok: true }` reply proves the request was accepted. It cannot tell "the request was right" from "the thing happened", and with canned ids it cannot tell two records apart at all. Where a page's writes matter, give its entry a row store and an id merge before writing the proof.
 
 ## What it does not prove
 
@@ -49,3 +55,25 @@ Two examples ship with it: `apps/web/tests/browser/table-block-direction.mjs` (a
 - **Not translated.** Entries pass `t = (key) => key`, so the toolbar in a screenshot reads `editor.block.table.deleteCol`. That is the harness having no translator, not a missing catalog entry. Do not file a bug about untranslated buttons.
 - **Not the whole app.** It renders one component, not a route. Booting the app itself is a different job: `next dev` compiling `/tasks` is killed on a 2 GB box (the log stops at "Compiling /tasks ..." with no error and the process is gone), so a full page render needs a production build and enough memory.
 - **Not a CI gate.** Nothing runs this automatically.
+
+## Running a route sweep on a box that can serve one
+
+The database a served run needs is built once:
+
+```bash
+npm run db:push   # Schema ready at data/learning-hub.db (723 tables, migration v732)
+npm run db:seed   # quotes 127, achievements 28, distraction_apps 6, mnemonic_tables 20
+```
+
+Then, on a box that compiles a route in under a minute:
+
+```bash
+node tests/ui/setup/with-test-server.mjs          # serves http://localhost:3100
+node scripts/ux-shots.mjs http://localhost:3100  # 360 and 1280, dark and light
+```
+
+`ux-shots.mjs` takes the base URL as its first argument and defaults to `http://localhost:3000`, so the port the test server uses has to be named.
+
+**Measured limit, 2026-12-06, on a 1993 MB / 1 CPU box.** The server answers `Ready in 437ms`, then prints `Compiling instrumentation Node.js ...` and `Compiling / ...` and does not answer a request for `/` within 97 s (`node fetch`) or 100 s (`curl`). A route sweep cannot run there inside a command window, which is the same wall the section above describes from the other direction. A production build is further away than the dev compile that already dies.
+
+**Route queue for a sweep of the 2026-12-06 landings**, newest first, from the last 40 merges: `/weakness`, `/graph`, `/reading`, `/settings`, `/`, `/tasks/finish-day`, `/backup`, `/share/plan`, `/review`, `/tasks`, `/tasks/projects`, `/tasks/projects/detail`, `/tasks/tags`, `/tasks/tags/detail`, `/courses/catalogue`, `/focus`, `/courses/preview`, `/courses/authoring/outlines`.

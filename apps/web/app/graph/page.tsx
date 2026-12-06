@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 /**
@@ -25,7 +26,8 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, EmptyState, PageHeader, Skeleton, Bidi } from '@/ui'
+import { Bidi, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
   AlertDialog,
@@ -98,12 +100,16 @@ interface RemedialResponse {
 function RemedialCheckPanel({ targets }: { targets: string[] }) {
   const router = useRouter()
   const [concept, setConcept] = useState('')
-  const check = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.dependencyChange'),
-    mutationFn: (target: string) =>
+  // A question, not a change: asking whether a concept is blocked reported a failed dependency
+  // change when the read failed (#3132). A query with `enabled: false`, fired by refetch(), keeps
+  // the answer out of the write path, and the panel says the check itself failed.
+  const check = useQuery({
+    queryKey: ['graph-remedial', concept],
+    queryFn: () =>
       apiGet<RemedialResponse>(
-        `/api/curriculum/graph/remedial?conceptId=${encodeURIComponent(target)}`,
+        `/api/curriculum/graph/remedial?conceptId=${encodeURIComponent(concept)}`,
       ),
+    enabled: false,
   })
   const r = check.data
 
@@ -134,8 +140,8 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
           <button
             type="button"
             className="btn text-xs"
-            disabled={!concept || check.isPending}
-            onClick={() => check.mutate(concept)}
+            disabled={!concept || check.isFetching}
+            onClick={() => void check.refetch()}
           >
             <RefreshCw className="h-3.5 w-3.5" /> Check
           </button>
@@ -145,7 +151,12 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
           No prerequisite chains registered yet — add dependencies above to enable remedial checks.
         </p>
       )}
-      {check.isPending && <p className="text-xs text-tertiary">Checking prerequisites…</p>}
+      {check.isFetching && <p className="text-xs text-tertiary">Checking prerequisites…</p>}
+      {check.error !== null && (
+        <p role="alert" className="text-xs text-danger-text">
+          The check could not answer, so nothing was changed. Try again.
+        </p>
+      )}
       {r?.message && <p className="text-xs text-tertiary">{r.message}</p>}
       {r?.result && (
         <div
@@ -175,7 +186,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             .map((p) =>
               p.masteryPct == null
                 ? `${p.name} (no data)`
-                : `${p.name} ${Math.round(p.masteryPct * 100)}%`,
+                : `${p.name} ${formatAppPercent(p.masteryPct)}`,
             )
             .join(' · ')}
         </p>
@@ -196,7 +207,12 @@ export default function GraphPage() {
   }, [])
 
   // Full graph data
-  const { data } = useQuery<{ nodes: GraphNode[]; edges: GraphEdge[] }>({
+  const {
+    data,
+    isError: graphFailed,
+    error: graphError,
+    refetch: refetchGraph,
+  } = useQuery<{ nodes: GraphNode[]; edges: GraphEdge[] }>({
     queryKey: ['graph'],
     queryFn: () => apiGet<{ nodes: GraphNode[]; edges: GraphEdge[] }>('/api/graph'),
   })
@@ -342,7 +358,15 @@ export default function GraphPage() {
           </div>
 
           <div className="panel h-[65vh] overflow-hidden">
-            {data === undefined ? (
+            {graphFailed ? (
+              <div className="grid h-full place-items-center p-6">
+                <LoadFailure
+                  error={graphError}
+                  what="the graph"
+                  onRetry={() => void refetchGraph()}
+                />
+              </div>
+            ) : data === undefined ? (
               <div className="grid h-full place-items-center" aria-hidden="true">
                 <Skeleton className="h-full w-full" />
               </div>
@@ -438,7 +462,13 @@ export default function GraphPage() {
                 Registered Concept Prerequisite Chains ({deps.length})
               </h3>
 
-              {prereqQuery.isPending ? (
+              {prereqQuery.isError ? (
+                <LoadFailure
+                  error={prereqQuery.error}
+                  what="your prerequisite chains"
+                  onRetry={() => void prereqQuery.refetch()}
+                />
+              ) : prereqQuery.isPending ? (
                 <div className="grid gap-2 sm:grid-cols-2" aria-hidden="true">
                   <Skeleton className="h-12 w-full" />
                   <Skeleton className="h-12 w-full" />
@@ -499,6 +529,9 @@ export default function GraphPage() {
             <AlertDialogCancel>Keep chain</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
+              // A slow delete could be fired twice from this dialog; the mutation owns the state,
+              // so the control that starts it has to show it (issue #2347).
+              disabled={deleteEdgeMutation.isPending}
               onClick={() => {
                 if (edgeToRemove) deleteEdgeMutation.mutate(edgeToRemove.id)
               }}

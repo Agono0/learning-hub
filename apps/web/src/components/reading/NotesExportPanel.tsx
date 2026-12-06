@@ -10,6 +10,7 @@
  * items the panel says the export runs in the background instead of freezing the page while it
  * builds.
  */
+import { sharedRead } from '@/lib/shared-read'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Download } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
@@ -49,7 +50,9 @@ export function NotesExportPanel({ className }: { className?: string }) {
 
   const load = useCallback(async () => {
     try {
-      const body = await apiGet<{ highlights?: AnnotationRow[] }>('/api/highlights')
+      const body = await sharedRead('/api/highlights?', () =>
+        apiGet<{ highlights?: AnnotationRow[] }>('/api/highlights'),
+      )
       setRows(body.highlights ?? [])
       setError(null)
     } catch {

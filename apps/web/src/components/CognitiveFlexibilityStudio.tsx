@@ -24,7 +24,8 @@ import {
   PerspectiveLens,
   ThinkingHatType,
 } from '@learning-hub/core/flexibility/cognitive-flexibility-engine'
-import { Badge, Button, CognitiveFlexibilityHUD, Panel } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { CognitiveFlexibilityHUD } from '@/ui/CognitiveFlexibilityHUD'
 import { Markdown } from '@/ui/Markdown'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
@@ -451,7 +452,7 @@ export function CognitiveFlexibilityStudio({
                         </Badge>
                       </div>
                       <span className="text-xs text-status-info-text font-mono">
-                        {t('s4q.cf.pdi', { n: (1 / 6).toFixed(2) })}
+                        {t('s4q.cf.pdi', { n: 1 / 6 })}
                       </span>
                     </div>
 

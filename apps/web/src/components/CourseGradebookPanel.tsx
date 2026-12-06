@@ -8,6 +8,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -54,8 +55,8 @@ export function gradebookErrorKey(code: unknown): string {
 }
 
 /** The weights line: the sum, and the warning with the rule the total still uses. */
-export function WeightsLine({ view }: { view: GradebookView }) {
-  const t = useAppTranslator('en')
+export function WeightsLine({ view, locale }: { view: GradebookView; locale?: string }) {
+  const t = useAppTranslator(locale)
   return (
     <div className="space-y-1" data-testid="weights-line">
       <p className="text-sm">
@@ -86,25 +87,30 @@ export function CourseGradebookPanel({
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
+  /** Re-seed the weights form from a server view, so the inputs show what was stored. */
+  const seedRows = useCallback((res: GradebookView) => {
+    if (res.categories.length > 0) {
+      setRows(
+        res.categories.map((category) => ({
+          label: category.label,
+          weight: String(category.weight),
+        })),
+      )
+    }
+  }, [])
+
   const refresh = useCallback(async () => {
     if (courseId === null) return
     try {
       const res = await apiGet<GradebookView>(`/api/curriculum/gradebook?courseId=${courseId}`)
       setView(res)
       setMissing(res.missing)
-      if (res.categories.length > 0) {
-        setRows(
-          res.categories.map((category) => ({
-            label: category.label,
-            weight: String(category.weight),
-          })),
-        )
-      }
+      seedRows(res)
       setLoad('ok')
     } catch {
       setLoad('error')
     }
-  }, [courseId])
+  }, [courseId, seedRows])
 
   useEffect(() => {
     setLoad('loading')
@@ -118,6 +124,9 @@ export function CourseGradebookPanel({
     try {
       const res = await apiSend<GradebookView>('/api/curriculum/gradebook', 'POST', payload)
       setView(res)
+      // The server answers with the stored weights, which can differ from what was typed (it
+      // clamps and normalises). The form shows what was stored, not what was sent.
+      seedRows(res)
       setNote(t.t(done))
     } catch (err) {
       setNote(t.t(gradebookErrorKey((err as { detail?: { code?: string } })?.detail?.code)))
@@ -145,7 +154,7 @@ export function CourseGradebookPanel({
         </p>
       ) : view ? (
         <>
-          <WeightsLine view={view} />
+          <WeightsLine view={view} locale={t.locale} />
           <form
             onSubmit={(e) => {
               e.preventDefault()

@@ -1,13 +1,14 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import { AlertTriangle, CheckCircle2, Gauge, Layers, Shuffle, TrendingUp } from 'lucide-react'
-import type { DifficultyAuditReport } from '@learning-hub/core'
+import { type DifficultyAuditReport } from '@learning-hub/core/difficulty-audit'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { isolateFigure } from '@/lib/studio-a11y'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface TechniqueAuditHUDProps {
   report: DifficultyAuditReport
@@ -184,7 +185,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
                     : 'text-status-success-text',
               )}
             >
-              {Math.round(risk.risk * 100)}%
+              {formatAppPercent(risk.risk)}
             </span>
             <span
               className={cx(

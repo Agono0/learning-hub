@@ -14,10 +14,10 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import {
   ChordMatcher,
   effectiveKeymap,
-  parseHotkey,
-  type KeyEventLike,
   type KeymapOverrides,
-} from '@learning-hub/core'
+} from '@learning-hub/core/commands/keymap'
+import { parseHotkey } from '@learning-hub/core/commands/hotkeys'
+import type { KeyEventLike } from '@learning-hub/core/commands/hotkeys'
 import { commandBus } from './command-bus'
 import { runCommand } from './command-usage'
 import {
@@ -55,11 +55,11 @@ export function useHotkeys(): void {
     () => commandBus.snapshot(),
     () => 0,
   )
-  const keymap = useMemo(
-    () => effectiveKeymap(commandBus.all(), overrides),
-    // `version` changes when definitions are added at runtime.
-    [overrides, version],
-  )
+  const keymap = useMemo(() => {
+    // `version` changes when definitions are added at runtime: it re-runs this, it is not an input.
+    void version
+    return effectiveKeymap(commandBus.all(), overrides)
+  }, [overrides, version])
 
   useEffect(() => {
     const matcher = new ChordMatcher(detectPlatform())

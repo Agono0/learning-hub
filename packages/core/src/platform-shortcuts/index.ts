@@ -177,6 +177,14 @@ export function globalCaptureShortcut(): AppShortcut {
 /**
  * Whether the global hotkey may register right now: it is off until the user turns it on, and a
  * fullscreen exclusive app keeps it from stealing focus (PLAT-049 rules 2 and 3).
+ *
+ * Two of the three inputs are facts no shell in this repository reports yet, and this function has
+ * no production caller: the settings page used to call it with `fullscreenExclusive` and
+ * `osOwnsCombo` both hard-coded to `false`, so `os-conflict` and `blocked-fullscreen` could never
+ * render, and that call is gone (#2768, #4191). The states stay because PLAT-049 names them, and
+ * they become reachable the day something supplies the two facts: the desktop shell knows whether
+ * its window is fullscreen-exclusive, and the native side knows whether the OS already owns the
+ * combo (PLAT-170). Until then no screen should draw a state from this function's answer.
  */
 export function globalHotkeyState(input: {
   enabled: boolean

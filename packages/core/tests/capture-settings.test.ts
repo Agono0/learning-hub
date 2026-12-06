@@ -4,6 +4,7 @@ import {
   CAPTURE_SETTINGS_MAX_BYTES,
   CAPTURE_SETTINGS_VERSION,
   CONSOLE_SELECTION_MAX,
+  QUEUE_POISON_ATTEMPTS,
   TAG_COUNT_REFRESH_MS,
   TAG_TYPED_CONFIRM_OVER,
   TRANSFER_ALLOWED_KEYS,
@@ -13,6 +14,7 @@ import {
   appliesTo,
   applyImport,
   applyWhen,
+  consoleItemFromOutbox,
   consoleRow,
   copyAddress,
   countsFresh,
@@ -277,6 +279,49 @@ describe('queue console', () => {
     const ids = Array.from({ length: CONSOLE_SELECTION_MAX + 5 }, (_, i) => `i-${i}`)
     expect(retrySelection(ids).retry).toHaveLength(CONSOLE_SELECTION_MAX)
     expect(retrySelection(ids).refused).toBe(5)
+  })
+
+  it('turns a queued capture into a row with no content, and parks at the queue own limit', () => {
+    const waiting = consoleItemFromOutbox({
+      clientId: 'c1',
+      accountId: 'local',
+      path: '/api/capture/quick',
+      body: { text: 'a private note' },
+      queuedAt: T0,
+      tries: 0,
+      state: 'waiting',
+    })
+    expect(waiting).toMatchObject({ id: 'c1', kind: 'quick', capturedAt: T0, state: 'pending' })
+    expect(waiting.byteSize).toBe(new TextEncoder().encode('{"text":"a private note"}').length)
+    // Nothing about the body is copied into the row.
+    expect(JSON.stringify(consoleRow(waiting))).not.toContain('private note')
+
+    const failed = consoleItemFromOutbox({
+      clientId: 'c2',
+      accountId: 'local',
+      path: '/api/capture/quick',
+      body: {},
+      queuedAt: T0,
+      tries: 1,
+      state: 'failed',
+      code: 'validation',
+    })
+    expect(failed.state).toBe('failed')
+    expect(consoleRow(failed).words).toBe('capture.console.code.validation')
+
+    // Parked at the queue's own poison threshold, not a second number invented for the console.
+    const parked = consoleItemFromOutbox({
+      clientId: 'c3',
+      accountId: 'local',
+      path: '/api/capture/quick',
+      body: {},
+      queuedAt: T0,
+      tries: QUEUE_POISON_ATTEMPTS,
+      state: 'failed',
+      code: 'server',
+    })
+    expect(parked.state).toBe('parked')
+    expect(parkedReason(parked).reason).toBe('capture.console.parked.server')
   })
 
   it('discards with a notice and explains a parked item', () => {

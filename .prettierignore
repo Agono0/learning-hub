@@ -26,3 +26,7 @@ next-env.d.ts
 # docs/ui-design-signature.md §7) — never reformatted
 .claude/
 docs/handoffs/
+
+# Deliberately broken fixture: scripts/project-partition-tsc.test.mjs needs a file that does not
+# parse, and a formatter cannot read it by definition.
+scripts/fixtures/partition-tsc/

@@ -15,7 +15,7 @@
  * (the /s and /f renderers do not reference them; the in-app review and deck
  * pages are the only callers).
  */
-import { getImage } from '@learning-hub/db'
+import { getImage } from '@learning-hub/db/repos/images'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { getImageStore } from '@/server/storage'

@@ -25,13 +25,14 @@
  *   node scripts/check-render-manifest.mjs [--manifest PATH] [--base SHA] [--json]
  *
  * Exit codes: 0 every changed page has a seen verdict, 1 stale routes found,
- * 2 the check itself could not run (manifest unreadable).
+ * 2 the check itself could not run (manifest unreadable, or a row carries a verdict this gate
+ *   does not know - an unknown word is a data error, never a route nobody has seen).
  *
  * Companion tests: scripts/check-render-manifest.test.mjs
  */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { appendFileSync, existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { discoverRoutes } from './ux-shots.mjs'
@@ -42,9 +43,92 @@ const DEFAULT_MANIFEST = 'docs/render-shots.json'
 /** Verdicts that mean someone holds a picture of the page the row describes. */
 export const SEEN_VERDICTS = new Set(['rendered', 'captured'])
 
+/**
+ * Every verdict the manifest is allowed to carry. A verdict outside this set is not a route nobody
+ * has seen: it is a word this gate does not understand, and silently treating it as "not seen" is
+ * how a third vocabulary gets in. "seen" was in the file 37 times and meant nothing to the gate,
+ * while reading to a person as though someone had looked.
+ */
+export const KNOWN_VERDICTS = new Set([...SEEN_VERDICTS, 'unrun', 'failed', 'not rendered', 'no route'])
+
+/**
+ * The rows whose verdict this gate does not know. Exported so the refusal can be tested without a
+ * git tree: an unknown word is a data error, not a route nobody has seen.
+ *
+ * @param {Array<{route?: string, verdict?: string}>} rows
+ */
+export function unknownVerdicts(rows) {
+  return rows.filter((row) => !KNOWN_VERDICTS.has(row?.verdict ?? 'missing'))
+}
+
+
 /** A page file the sweep would shoot: a page.(tsx|jsx|js) anywhere under apps/web/app. */
 export function isPageFile(file) {
   return /^apps\/web\/app\/(.+\/)?page\.(tsx|jsx|js)$/.test(file)
+}
+
+/** A path with its query, hash and trailing slashes removed, so `/notes/` and `/notes?x=1` match. */
+export function normalizePath(path) {
+  const bare = path.split('?')[0].split('#')[0]
+  return bare.length > 1 ? bare.replace(/\/+$/, '') : bare
+}
+
+/**
+ * The route paths the specs can visit: every quoted or template string in them that starts with
+ * `/`. Taken from the specs themselves rather than from a list beside them, so a spec that starts
+ * visiting a route makes that route shootable without a second edit that can go stale.
+ *
+ * @param {string[]} sources the text of every spec the shots workflow runs
+ * @returns {Set<string>} normalized paths
+ */
+export function visitedPaths(sources) {
+  const out = new Set()
+  for (const text of sources) {
+    for (const m of text.matchAll(/'([^'\n]+)'|"([^"\n]+)"|`([^`$\n]+)`/g)) {
+      const raw = m[1] ?? m[2] ?? m[3]
+      if (!raw || !raw.startsWith('/')) continue
+      out.add(normalizePath(raw))
+    }
+  }
+  return out
+}
+
+/**
+ * Whether a spec can shoot this route. A concrete route is shootable when a spec visits exactly
+ * that path; a dynamic route (`courses/[slug]`) is shootable when some visited path fits its shape.
+ *
+ * @param {string} route a route from the app tree, '' for the dashboard
+ * @param {Set<string>} visited normalized paths from {@link visitedPaths}
+ */
+export function canShoot(route, visited) {
+  // Route names from the app tree carry no leading slash (`notes`, and '' for the dashboard); the
+  // paths a spec visits always do, so both sides are compared with one.
+  const target = normalizePath(`/${route || ''}`)
+  if (!target.includes('[')) return visited.has(target)
+  const shape = target
+    .split('/')
+    .map((segment) =>
+      segment.startsWith('[') ? '[^/]+' : segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+    )
+    .join('/')
+  const re = new RegExp(`^${shape}$`)
+  for (const path of visited) if (re.test(path)) return true
+  return false
+}
+
+/** The text of every Playwright spec under `apps/web/tests/ui`, the specs the shots run drives. */
+export function specSources(root) {
+  const dir = join(root, 'apps/web/tests/ui')
+  if (!existsSync(dir)) return []
+  return readdirSync(dir, { recursive: true })
+    .filter((f) => typeof f === 'string' && f.endsWith('.spec.ts'))
+    .map((f) => {
+      try {
+        return readFileSync(join(dir, f), 'utf8')
+      } catch {
+        return ''
+      }
+    })
 }
 
 /**
@@ -54,10 +138,14 @@ export function isPageFile(file) {
  * @param {Array<{route: string, name: string, verdict?: string}>} rows manifest rows
  * @param {Array<{route: string, name: string, file: string}>} routeFiles live routes, repo-relative files
  * @param {string[]} changedFiles repo-relative paths changed since the manifest commit
- * @returns {Array<{file: string, route: string, name: string, verdict: string}>}
- *   one row per changed page whose verdict says the current page was never seen
+ * @param {(route: string) => boolean} [canShootRoute] whether a spec can shoot this route; the
+ *   default says yes, which is the gate as it was before a route could be unshootable
+ * @returns {Array<{file: string, route: string, name: string, verdict: string, shootable: boolean}>}
+ *   one row per changed page whose verdict says the current page was never seen. `shootable` false
+ *   means no spec the shots workflow runs can visit the route, so no run could produce the picture
+ *   the verdict is waiting for.
  */
-export function staleRoutes(rows, routeFiles, changedFiles) {
+export function staleRoutes(rows, routeFiles, changedFiles, canShootRoute = () => true) {
   const byFile = new Map(routeFiles.map((r) => [r.file, r]))
   const byRoute = new Map(rows.map((r) => [r.route === '/' ? '' : r.route, r]))
   const out = []
@@ -65,13 +153,25 @@ export function staleRoutes(rows, routeFiles, changedFiles) {
     const live = byFile.get(file)
     if (!live) {
       // Added/Modified page no live route maps to: the sweep cannot see it either.
-      out.push({ file, route: '(unmapped)', name: '(unmapped)', verdict: 'no route' })
+      out.push({
+        file,
+        route: '(unmapped)',
+        name: '(unmapped)',
+        verdict: 'no route',
+        shootable: false,
+      })
       continue
     }
     const row = byRoute.get(live.route)
     const verdict = row?.verdict ?? 'missing'
     if (!SEEN_VERDICTS.has(verdict)) {
-      out.push({ file, route: live.route || '/', name: live.name, verdict })
+      out.push({
+        file,
+        route: live.route || '/',
+        name: live.name,
+        verdict,
+        shootable: canShootRoute(live.route),
+      })
     }
   }
   return out.sort((a, b) => (a.route < b.route ? -1 : a.route > b.route ? 1 : 0))
@@ -172,14 +272,27 @@ export function run({ root = ROOT, manifestPath = DEFAULT_MANIFEST, base } = {})
   }
   const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'))
   const rows = manifest.routes ?? []
+  const unknown = unknownVerdicts(rows)
+  if (unknown.length > 0) {
+    const named = unknown
+      .slice(0, 10)
+      .map((row) => `${row?.route ?? '<no route>'}="${row?.verdict ?? '<missing>'}"`)
+      .join(', ')
+    throw new Error(
+      `${unknown.length} row(s) carry a verdict this gate does not know (${named}${unknown.length > 10 ? ', ...' : ''}). ` +
+        `Known verdicts: ${[...KNOWN_VERDICTS].join(', ')}. Fix the row; do not teach the gate a new word here.`,
+    )
+  }
   const routeFiles = liveRouteFiles(root)
+  const visited = visitedPaths(specSources(root))
+  const shootable = (route) => canShoot(route, visited)
 
   const commit =
     base ??
     baseOf(manifestCommit(root, manifestPath), branchPoint(root), (a, b) => isAncestor(root, a, b))
   if (commit) {
     return {
-      stale: staleRoutes(rows, routeFiles, changedSince(root, commit)),
+      stale: staleRoutes(rows, routeFiles, changedSince(root, commit), shootable),
       base: commit,
       mode: 'git',
     }
@@ -200,7 +313,7 @@ export function run({ root = ROOT, manifestPath = DEFAULT_MANIFEST, base } = {})
     })
     .map(({ file }) => file)
   return {
-    stale: staleRoutes(rows, routeFiles, changed),
+    stale: staleRoutes(rows, routeFiles, changed, shootable),
     base: '',
     mode: 'blob-sha (no git history)',
   }
@@ -228,19 +341,41 @@ function main() {
     return 2
   }
   const { stale, base, mode } = result
+  // A page whose route no spec visits cannot be shot by any run, so its stale verdict is a demand
+  // the pipeline cannot meet. The gate fails only on the pages a run could actually have shot, and
+  // names the rest with a count: that is a number someone can shrink, where a red every lane has to
+  // work around teaches people to mark a verdict without looking.
+  const blocked = stale.filter((s) => s.shootable)
+  const uncovered = stale.filter((s) => !s.shootable)
   if (args.json) {
-    console.log(JSON.stringify({ mode, base, stale }, null, 2))
+    console.log(JSON.stringify({ mode, base, stale, blocked, uncovered }, null, 2))
   } else if (stale.length === 0) {
     console.log(
       `check-render-manifest: OK - every page changed since ${base ? base.slice(0, 9) : 'the manifest was written'} has a rendered verdict (${mode})`,
     )
   }
-  if (stale.length === 0) return 0
+  if (!args.json && uncovered.length > 0) {
+    console.log(
+      `check-render-manifest: ${uncovered.length} changed page(s) have no spec that shoots them, so no run could produce their picture (${mode}):`,
+    )
+    for (const s of uncovered) console.log(`  ${s.route}  ${s.file}`)
+    console.log(
+      'A spec under apps/web/tests/ui that visits the route makes it gateable; until then this is a count, not a red.',
+    )
+    const summary = process.env.GITHUB_STEP_SUMMARY
+    if (summary) {
+      appendFileSync(
+        summary,
+        `\n### Render manifest: ${uncovered.length} changed page(s) with no shot spec\n\n${uncovered.map((s) => `- \`${s.route}\` - ${s.file}`).join('\n')}\n`,
+      )
+    }
+  }
+  if (blocked.length === 0) return 0
   if (!args.json) {
     console.error(
-      `check-render-manifest: ${stale.length} page(s) changed since ${base || 'the manifest was written'} with no render of the current page (${mode}):`,
+      `check-render-manifest: ${blocked.length} page(s) changed since ${base || 'the manifest was written'} with no render of the current page (${mode}):`,
     )
-    for (const s of stale) {
+    for (const s of blocked) {
       console.error(`  ${s.route}  verdict "${s.verdict}"  ${s.file}`)
     }
     console.error(

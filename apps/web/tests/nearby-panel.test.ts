@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { ipv4FromSource } from '../src/lib/discovery-bridge'
 import {
   HostingList,

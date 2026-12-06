@@ -9,8 +9,10 @@ export const ar: Record<VaultItemsKey, string> = {
   'vaultitems.expiry.label': 'احذف هذا العنصر',
   'vaultitems.expiry.never': 'أبدًا',
   'vaultitems.expiry.d1': 'بعد يوم واحد',
-  'vaultitems.expiry.d7': 'بعد {days} أيام',
-  'vaultitems.expiry.d30': 'بعد {days} يومًا',
+  'vaultitems.expiry.d7':
+    'بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
+  'vaultitems.expiry.d30':
+    'بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'vaultitems.expiry.afterOpen': 'بعد أن أفتحه مرة وأغلقه',
   'vaultitems.expiry.past': 'هذا الوقت مضى بالفعل، لذلك لم يُحفظ العنصر.',
   'vaultitems.expiry.badDate': 'هذا التاريخ غير صالح، لذلك لم يُحفظ العنصر.',
@@ -43,4 +45,62 @@ export const ar: Record<VaultItemsKey, string> = {
   'vaultitems.csv.noteField.username': 'اسم المستخدم',
   'vaultitems.csv.noteField.password': 'كلمة المرور',
   'vaultitems.csv.noteField.url': 'الموقع',
+  'vaultitems.history.count':
+    '{n, plural, zero {لا نسخ} one {نسخة واحدة} two {نسختان} few {# نسخ} many {# نسخة} other {# نسخة}}',
+  'vaultitems.history.limit':
+    'الاحتفاظ بآخر {n, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}}',
+  'vaultitems.history.limitRange':
+    'اختر بين {min, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}} و{max, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}}',
+  'vaultitems.history.dropped': 'حُذفت نسخة قديمة لتتسع الأحدث',
+  'vaultitems.history.pinned': 'مثبّتة، فلا يحذفها العدّ',
+  'vaultitems.history.pinLimit':
+    'يمكنك تثبيت {max, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}} كحد أقصى',
+  'vaultitems.history.quota':
+    'يستخدم السجل {percent}% من مساحته. قلّل عدد النسخ المحفوظة أو ثبّت نسخًا أقل.',
+  'vaultitems.history.restored': 'استُعيدت النسخة {n} كأحدث نسخة',
+  'vaultitems.history.noWrite': 'يمكنك قراءة هذا العنصر دون تغييره، فلا يمكن استعادة نسخة',
+  'vaultitems.history.unopenable': 'لا يمكن فتح هذه النسخة',
+  'vaultitems.history.unknownAuthor': 'غير معروف',
+  'vaultitems.history.noAccess': 'لا يمكنك رؤية هذا العنصر',
+  'vaultitems.history.unavailable': 'ليست على هذا الجهاز بعد',
+  'vaultitems.history.queued': 'ستُنزَّل عند عودتك إلى الاتصال',
+  'vaultitems.history.badSignature': 'توقيع هذه النسخة لا يطابق، فمؤلفها غير موثّق',
+  'vaultitems.history.formerMember': 'عضو سابق',
+  'vaultitems.history.limit.dropped': 'النسخة التي حذفها العدّ ذهبت ولا سبيل إلى إرجاعها.',
+  'vaultitems.history.limit.unopenable':
+    'النسخة التي لم يعد مفتاحها يفتحها تظهر في القائمة ولا تُقرأ، ولا يستطيع الدعم فتحها أيضًا.',
+  'vaultitems.history.limit.delete':
+    'حذف العنصر يحذف سجله. نافذة المهملات هي السبيل الوحيد للعودة.',
+  'vaultitems.history.limit.resync': 'الجهاز الذي غاب طويلًا قد تفوته نسخ حُذفت أثناء غيابه.',
+  'vaultitems.history.limit.backup':
+    'السجل ليس نسخة احتياطية. إن ضاعت كل الأجهزة وكل طرق الاستعادة ضاع السجل مع الخزنة.',
+  'vaultitems.history.limit.keyHolder': 'السجل ليس محصّنًا ضد من يملك المفتاح.',
+  'vaultitems.history.limit.conflict':
+    'حين يحفظ جهازان العنصر نفسه، أنت من يختار النسخة الفائزة. الخزنة لا تختار أبدًا.',
+  'vaultitems.compare.title': 'مقارنة النسخ',
+  'vaultitems.compare.confirmLarge': 'مجموع هاتين النسختين {size}. أعرض الفرق كاملًا؟',
+  'vaultitems.compare.unavailable': 'أحد طرفي هذه المقارنة لا يمكن فتحه',
+  'vaultitems.compare.copyConfirm': 'أنسخ هذه المقارنة؟ تحمل قيم {fields}.',
+  'vaultitems.compare.warning': 'الفرق محتوى مفكوك التشفير، وتنطبق عليه حماية الشاشة نفسها.',
+  'vaultitems.compare.locked': 'افتح الخزنة لمقارنة النسخ',
+  'vaultitems.compare.notSynced': 'ليست على هذا الجهاز بعد',
+  'vaultitems.compare.unreadable': 'غير مقروءة: مفتاح هذه النسخة ضاع',
+  'vaultitems.compare.limit.watcher': 'من يرى شاشتك يرى النسختين.',
+  'vaultitems.compare.limit.seen': 'القيمة التي تكشفها تبقى في ذاكرتك لا في التطبيق.',
+  'vaultitems.compare.limit.proof':
+    'المقارنة تُظهر أن مفتاحًا وقّع تغييرًا، لا من كان أمام لوحة المفاتيح.',
+  'vaultitems.compare.limit.dropped': 'النسخة التي حذفها العدّ لا يمكن مقارنتها.',
+  'vaultitems.compare.limit.sync': 'إن تأخرت المزامنة فقد تنقص المقارنة أحدث نسخة.',
+  'vaultitems.compare.limit.copied': 'النص الذي تنسخه يمكن لتطبيقات أخرى قراءته.',
+  'vaultitems.history.band.tiny': 'أقل من {size} ك.ب',
+  'vaultitems.history.band.small': 'من {from} إلى {to} ك.ب',
+  'vaultitems.history.band.medium': 'من {from} إلى {to} ك.ب',
+  'vaultitems.history.band.large': 'أكثر من {size} ك.ب',
+  'vaultitems.history.restoreAction': 'استعادة هذه النسخة',
+  'vaultitems.history.cancel': 'إلغاء',
+  'vaultitems.compare.reveal': 'اكشف',
+  'vaultitems.compare.showDiff': 'اعرض الفرق',
+  'vaultitems.compare.copy': 'انسخ',
+  'vaultitems.compare.changed': 'تغيّرت',
+  'vaultitems.history.title': 'سجل النسخ',
 }

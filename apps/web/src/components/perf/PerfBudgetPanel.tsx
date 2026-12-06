@@ -150,7 +150,7 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
             </p>
           ) : null}
           {live.note === 'dev-build' ? (
-            <p className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-200">
+            <p className="mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-status-warning-text">
               {t('l8e.perf.thisPage.devBuild')}
             </p>
           ) : null}

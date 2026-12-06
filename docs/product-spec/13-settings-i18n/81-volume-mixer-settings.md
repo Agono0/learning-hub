@@ -1,6 +1,7 @@
 # 13.81 Volume and mixer settings (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: audio module (verified `audio/`), SND block, focus soundscape (verified `focus-soundscape.ts`).
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: VLM-001, VLM-002, VLM-003, VLM-004, VLM-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### VLM-001 Per-surface volume levels
 

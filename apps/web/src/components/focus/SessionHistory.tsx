@@ -16,20 +16,16 @@
 
 import { useConfirm } from '@/components/ui/use-confirm'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  dayKey,
-  endedEarly,
-  exportHistoryTable,
-  formatNumber,
-  historyPage,
-  sceneOptions,
-  weeklyTotal,
-  type FocusSessionRecord,
-} from '@learning-hub/core'
+import { dayKey } from '@learning-hub/core/streaks'
+import { exportHistoryTable, sceneOptions } from '@learning-hub/core/focus/session-history'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { type FocusSessionRecord } from '@learning-hub/core/focus/session-record'
+import { endedEarly, historyPage, weeklyTotal } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 type Row = FocusSessionRecord & { deletedAt?: string | null }
 
@@ -66,7 +62,7 @@ export function SessionHistory({ locale }: { locale: string }) {
   const week = useMemo(() => (today ? weeklyTotal(rows, today) : null), [rows, today])
   const view = useMemo(() => historyPage(rows, { page, scene: scene || null }), [rows, page, scene])
   const scenes = useMemo(() => sceneOptions(rows), [rows])
-  const n = (v: number) => formatNumber(v, locale)
+  const n = (v: number) => formatNumber(v, locale, undefined, currentNumerals())
 
   const removeOne = async (id: string) => {
     // One confirmation, and it says deletion is permanent (AMB-4002 rules 1-2).
@@ -108,7 +104,7 @@ export function SessionHistory({ locale }: { locale: string }) {
     }
     if (
       !(await ask({
-        title: t('focus.history.confirmRange', { count: n(count) }),
+        title: t('focus.history.confirmRange', { count }),
         confirmLabel: t('focus.history.deleteRange'),
         cancelLabel: t('focus.confirm.cancel'),
         destructive: true,
@@ -118,7 +114,7 @@ export function SessionHistory({ locale }: { locale: string }) {
     try {
       await apiSend(`/api/sessions?from=${from}&to=${to}&count=${count}`, 'DELETE')
     } catch (err) {
-      setMessage(writeFailureText(err, 'that change'))
+      setMessage(writeFailureText(err, 'failure.what.change'))
     }
     await load()
   }
@@ -143,8 +139,8 @@ export function SessionHistory({ locale }: { locale: string }) {
           {week.sessions === 0
             ? t('focus.history.weekEmpty')
             : t('focus.history.week', {
-                minutes: n(minutesOf(week.focusedSeconds)),
-                count: n(week.sessions),
+                minutes: minutesOf(week.focusedSeconds),
+                count: week.sessions,
               })}
         </p>
       )}
@@ -178,7 +174,7 @@ export function SessionHistory({ locale }: { locale: string }) {
               className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200 px-2 py-1.5 dark:border-neutral-800"
             >
               <span>
-                {r.localDate} · {t('focus.history.minutes', { n: n(minutesOf(r.focusedSeconds)) })}
+                {r.localDate} · {t('focus.history.minutes', { n: minutesOf(r.focusedSeconds) })}
                 {r.sceneName ? ` · ${r.sceneName}` : ''}
                 {endedEarly(r.focusedSeconds, r.plannedMinutes)
                   ? ` · ${t('focus.history.endedEarly')}`

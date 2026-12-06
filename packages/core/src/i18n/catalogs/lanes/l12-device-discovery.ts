@@ -12,7 +12,7 @@ export const en: Record<string, string> = {
     'When you pair another install, it shows here with the key you confirmed. Pairing needs both devices open and a short code.',
   'devices.error.title': 'Could not load paired devices',
   'devices.error.body': 'Check this device and try again. Nothing was changed.',
-  'devices.row.platform': 'Platform',
+  'devices.error.retry': 'Try again',
   'devices.row.version': 'App version',
   'devices.row.pairedAt': 'Paired',
   'devices.row.lastSeen': 'Last seen',
@@ -161,8 +161,4 @@ export const en: Record<string, string> = {
   'sync.outcome.stage.transfer': 'The transfer stopped part way.',
   'sync.outcome.stage.merge': 'The changes could not be combined. Nothing was applied.',
   'sync.outcome.retry.manual': 'Try again when both devices are open.',
-  'diagnostics.export.title': 'Diagnostics file',
-  'diagnostics.export.preview':
-    'Preview of the file. Nothing is sent anywhere. You choose whether to share it.',
-  'diagnostics.export.excluded': 'Some settings were left out because they look like secrets.',
 }

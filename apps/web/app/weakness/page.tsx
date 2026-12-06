@@ -2,7 +2,7 @@
 
 import React from 'react'
 
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   AlertTriangle,
@@ -13,7 +13,11 @@ import {
   Sparkles,
   Split,
 } from 'lucide-react'
-import type { ConfusionPair, TopicDecayForecast, LeechDecomposition } from '@learning-hub/core'
+import {
+  type ConfusionPair,
+  type TopicDecayForecast,
+  type LeechDecomposition,
+} from '@learning-hub/core/weakness'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
   Button,
@@ -34,6 +38,8 @@ import { staggerDelay } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MotionSurface, MotionItem } from '@/motion'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { writeFailureText } from '@/lib/write-failure'
 
 interface WeaknessV2Data {
@@ -95,6 +101,11 @@ export default function WeaknessRadarPage() {
     explanation: string
     cardId?: number
   } | null>(null)
+  // The studio overlay is a dialog, so it is named by the studio's own heading, trapped, and it
+  // closes on Escape; the overlay hook keeps the page behind it out of reach of a screen reader.
+  const dualCodingTitleId = useId()
+  const dualCodingOverlayRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(dualCodingOverlayRef, dualCodingTarget !== null)
 
   const { data, isLoading, isError, refetch } = useQuery<WeaknessV2Data>({
     queryKey: ['curriculum', 'skills', 'weakness-v2'],
@@ -106,17 +117,27 @@ export default function WeaknessRadarPage() {
       cardId: number
       candidates: Array<{ front: string; back: string; format: 'basic' | 'cloze' }>
     }) =>
-      apiSend('/api/curriculum/skills/weakness-v2', 'POST', {
-        action: 'apply_decomposition',
-        originalCardId: variables.cardId,
-        candidates: variables.candidates,
-      }),
-    onSuccess: (_, variables) => {
+      apiSend<{ createdCount?: number; originalSuspended?: boolean }>(
+        '/api/curriculum/skills/weakness-v2',
+        'POST',
+        {
+          action: 'apply_decomposition',
+          originalCardId: variables.cardId,
+          candidates: variables.candidates,
+        },
+      ),
+    onSuccess: (res, variables) => {
+      // The route answers with what it did. When every candidate already existed nothing was created
+      // and the leech was not suspended, so the card is not "decomposed" and keeps its button.
+      if (!res.originalSuspended) {
+        toast({ title: tr('a11.weakness.toast.nothingNew'), tone: 'neutral' })
+        return
+      }
       setAppliedCards((prev) => new Set([...prev, variables.cardId]))
       toast({
         title: tr('a11.weakness.toast.decomposedTitle'),
         description: tr('a11.weakness.toast.decomposedBody', {
-          count: variables.candidates.length,
+          count: res.createdCount ?? variables.candidates.length,
         }),
         tone: 'success',
       })
@@ -520,16 +541,26 @@ export default function WeaknessRadarPage() {
       )}
 
       {dualCodingTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
-          <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+        <div
+          ref={dualCodingOverlayRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={dualCodingTitleId}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+        >
+          <FocusTrap
+            onEscape={() => setDualCodingTarget(null)}
+            className="w-full max-w-4xl max-h-[90vh] overflow-y-auto"
+          >
             <DualCodingCanvasStudio
               isOpen={true}
               onClose={() => setDualCodingTarget(null)}
               initialConcept={dualCodingTarget.concept}
               initialVerbalText={dualCodingTarget.explanation}
               cardId={dualCodingTarget.cardId}
+              headingId={dualCodingTitleId}
             />
-          </div>
+          </FocusTrap>
         </div>
       )}
     </div>

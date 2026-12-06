@@ -4,10 +4,11 @@
  * an included page links to it.
  */
 import { z } from 'zod'
-import { sitesRepo } from '@learning-hub/db'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { indexRebuiltPayload } from '@learning-hub/core/sites'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 import { emitSiteEvent } from '../../events'
 
@@ -24,6 +25,7 @@ const bodySchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
@@ -31,7 +33,11 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, bodySchema)
   return guardSiteError(() => {
     const detail = sitesRepo.setSitePages(id, body.pages)
-    // NAV-002 rule 8: the index is rebuilt when a page changes, not on a later sweep.
+    // NAV-002 rule 8: the index is rebuilt when the include list changes, not on a later sweep.
+    // It has to happen here: the public page route reads the index and does not refresh it, so a
+    // page that left the site kept its index row - and kept the search box offered - until the next
+    // publish or search refreshed it.
+    siteNavRepo.rebuildSearchIndex(id, Date.now())
     const rebuilt = indexRebuiltPayload(id, sitesRepo.siteIndexPages(id).length, Date.now())
     void emitSiteEvent(rebuilt.name, site.workspaceId, rebuilt.data, [new URL(req.url).hostname])
     return Response.json({ site: detail })

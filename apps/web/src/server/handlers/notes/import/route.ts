@@ -12,7 +12,7 @@
  * guessed at.
  */
 import { z } from 'zod'
-import { createImportJob, listImportJobs } from '@learning-hub/db'
+import { createImportJob, listImportJobs } from '@learning-hub/db/repos/notes-import'
 import {
   applyCsvMapping,
   buildDryRunReport,
@@ -288,7 +288,7 @@ function planArchive(body: DryRunBody): {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'notes.import' })
+  requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, dryRunSchema, { maxBytes: MAX_IMPORT_BODY_BYTES })
   const planned =
     body.source === 'csv'
@@ -323,7 +323,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'notes.import' })
+  requirePrincipal(req, { capability: 'content.read' })
   const jobs = listImportJobs(20).map((job) => ({
     id: job.id,
     source: job.source,

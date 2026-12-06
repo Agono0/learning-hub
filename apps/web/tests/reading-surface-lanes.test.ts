@@ -33,8 +33,16 @@ import { READING_LANES } from '../src/components/reading/reading-lanes'
 const SURFACE = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'components', 'reading')
 const SOURCE = /\.(ts|tsx)$/
 const SKIP = new Set(['node_modules', '.next', 'dist', '.git', 'coverage'])
-/** Same shape as the surface gate's key pattern, so the two cannot disagree about what a key is. */
-const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
+/**
+ * The surface gate's key pattern, copied from `scripts/check-surface-lanes.mjs` character for
+ * character: that file decides what a key is at the call site, and this test holds the other
+ * direction against the same shape. Change both or neither.
+ *
+ * The camelCase segments are load-bearing. `l6.sourceTrash.title` is a key, and a lowercase-only
+ * pattern reads it as a string no lane paints, which is how this test once reported the trash lane
+ * as both underived and unused while two files painted it.
+ */
+const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
 const LITERALS = [/'([^'\\\n]{1,120})'/g, /"([^"\\\n]{1,120})"/g]
 

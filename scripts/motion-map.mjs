@@ -40,7 +40,14 @@ const routeOf = (file) => {
   return rel === '' ? '/' : `/${rel}`
 }
 
-const EXTENSIONS = ['.tsx', '.ts', '/index.tsx', '/index.ts']
+/**
+ * What an extensionless import may resolve to. `.jsx`, `.js` and `.mjs` are here because TypeScript,
+ * Next and the bundler all resolve them and this resolver did not: a page whose surface sits in a
+ * `.mjs` module read as "no registry surface", the same blindness that darkened three bundling
+ * instruments when a lane table became `.mjs` (#4531). Barrels still return null below, so this
+ * changes nothing for an import that goes through an `index` file.
+ */
+const EXTENSIONS = ['.tsx', '.ts', '.jsx', '.js', '.mjs', '/index.tsx', '/index.ts', '/index.js', '/index.mjs']
 
 function resolveImport(spec, fromFile) {
   let base

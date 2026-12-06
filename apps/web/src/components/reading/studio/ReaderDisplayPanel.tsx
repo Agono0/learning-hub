@@ -11,6 +11,7 @@
  * offering controls that quietly do nothing, and an Arabic page never gets a Latin-only face.
  */
 import React, { useEffect, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { Panel, SelectField, Slider, Toggle } from '@/ui'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import {
@@ -129,10 +130,22 @@ export function ReaderDisplayPanel({
         </div>
         <p className="text-xs text-tertiary">
           {t('l6d.display.contrast', {
-            text: contrast.text.toFixed(2),
-            muted: contrast.muted.toFixed(2),
-            link: contrast.link.toFixed(2),
-            ink: contrast.ink.toFixed(2),
+            text: formatAppNumber(contrast.text, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }),
+            muted: formatAppNumber(contrast.muted, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }),
+            link: formatAppNumber(contrast.link, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }),
+            ink: formatAppNumber(contrast.ink, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }),
           })}
         </p>
         <p className="text-xs text-tertiary">
@@ -229,7 +242,9 @@ export function ReaderDisplayPanel({
               max={LINE_SPACING_MAX}
               step={0.1}
               onChange={(next) => savePrefs({ ...prefs, lineSpacing: next })}
-              format={(value) => value.toFixed(1)}
+              format={(value) =>
+                formatAppNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+              }
             />
             <Slider
               label={t('l6d.display.letterSpacing')}
@@ -238,7 +253,9 @@ export function ReaderDisplayPanel({
               max={LETTER_SPACING_MAX}
               step={0.01}
               onChange={(next) => savePrefs({ ...prefs, letterSpacing: next })}
-              format={(value) => `${value.toFixed(2)}em`}
+              format={(value) =>
+                `${formatAppNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}em`
+              }
             />
             <Slider
               label={t('l6d.display.columnWidth')}
@@ -247,7 +264,7 @@ export function ReaderDisplayPanel({
               max={COLUMN_MAX}
               step={1}
               onChange={(next) => savePrefs({ ...prefs, columnWidth: next })}
-              format={(value) => `${value}ch`}
+              format={(value) => `${formatAppNumber(value)}ch`}
             />
             <Toggle
               label={t('l6d.display.warm')}

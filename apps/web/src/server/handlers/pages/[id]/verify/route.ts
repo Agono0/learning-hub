@@ -6,7 +6,7 @@
  * An edit by anyone other than the verifier removes the state on its own; the workflow read says so.
  */
 import { z } from 'zod'
-import { unverifyPage, verifyPage } from '@learning-hub/db'
+import { unverifyPage, verifyPage } from '@learning-hub/db/repos/page-workflow'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
@@ -15,7 +15,7 @@ import { refusal, type IdContext } from '../../_workflow'
 const schema = z.object({ days: z.number().int() })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const body = await readJson(req, schema)
@@ -30,7 +30,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const removed = unverifyPage({ workspaceId, pageId: id, actorId: principal.actorId })

@@ -14,18 +14,10 @@ export const en: Record<string, string> = {
 
   // Row labels, one per row the section renders.
   'capture.settings.row.destinations.label': 'Destinations',
-  'capture.settings.row.storage.label': 'Storage',
   'capture.settings.row.diagnostics.label': 'Diagnostics',
-  'capture.settings.row.notifications.label': 'Notifications for capture',
-  'capture.settings.row.extension.label': 'The browser extension',
   'capture.settings.row.transfer.label': 'Capture settings file',
   'capture.settings.row.audio.label': 'Voice and audio',
   'capture.settings.row.defaults.label': 'Defaults per surface',
-  'capture.settings.row.scan-language.label': 'Scanning languages',
-  'capture.settings.row.scan-handwriting.label': 'Handwriting',
-  'capture.settings.row.scan-keep-image.label': 'Keep the scanned image',
-  'capture.settings.row.scan-pack-ar.label': 'Arabic language pack',
-  'capture.settings.row.scan-pack-en.label': 'English language pack',
 
   // Row values.
   'capture.settings.value.destinations': '{remembered} remembered, {pinned} pinned',
@@ -33,7 +25,6 @@ export const en: Record<string, string> = {
     '{count, plural, one {# recent attempt} other {# recent attempts}}',
   'capture.settings.notifications.turnOff': 'Turn notifications off',
   'capture.settings.notifications.turnOn': 'Turn notifications on',
-  'capture.settings.extension.href': '/settings/capture',
   'capture.settings.value.on': 'On',
   'capture.settings.value.off': 'Off',
   'capture.settings.value.extension': 'Clip mode and preview are set per surface',
@@ -65,7 +56,6 @@ export const en: Record<string, string> = {
   'capture.settings.needs.microphone': 'Allow the microphone to record a voice note.',
   'capture.settings.needs.clipboard': 'Allow the clipboard to paste into a capture.',
   'capture.settings.needs.camera': 'Allow the camera to scan a page.',
-  'capture.settings.unavailable': 'Unavailable: {reason}',
 
   // Destinations and diagnostics controls.
   'capture.settings.noDestinations': 'No destinations yet.',
@@ -129,7 +119,6 @@ export const en: Record<string, string> = {
   // The settings file (CAP-33, CST-010).
   'capture.settings.transfer.export': 'Export capture settings',
   'capture.settings.transfer.import': 'Import capture settings',
-  'capture.settings.transfer.mode': 'What should the file do?',
   'capture.settings.transfer.preview': 'Show what would change',
   'capture.settings.transfer.apply': 'Apply the file',
   'capture.settings.transfer.previewTitle': 'What would change',

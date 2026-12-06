@@ -5,15 +5,16 @@
  * moves to `broken`; the response lists them.
  */
 import { z } from 'zod'
-import { getForm, restoreFormVersion } from '@learning-hub/db'
+import { getForm, restoreFormVersion } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
-import { assertClaim, requirePrincipal } from '@/lib/auth'
+import { assertClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { formParams, notFound, segmentAfter } from '../../../../guard'
 
 const bodySchema = z.object({ actorId: z.string().trim().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   const { actorId } = await readJson(req, bodySchema)

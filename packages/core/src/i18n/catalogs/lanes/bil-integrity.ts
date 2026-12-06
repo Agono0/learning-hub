@@ -27,10 +27,4 @@ export const en: Record<string, string> = {
   'bil-integrity.settle.proof.body':
     'Marking an invoice settled, or removing the mark, changes what the invoice says about money, so it needs a fresh proof for this action alone. A proof stands for five minutes.',
   'bil-integrity.settle.proof.needed': 'Nothing was recorded: this action needs a fresh proof.',
-  'bil-integrity.settle.proof.session':
-    'This device has no signed-in session, so a proof cannot be asked for here. Open this screen in the browser.',
-  'stepup.action.billing.settle': 'Marking an invoice settled by hand',
-  'stepup.action.billing.reverse': 'Removing a hand-settled mark',
-  'stepup.action.billing.void': 'Voiding an invoice',
-  'stepup.action.billing.correct': 'Correcting an invoice',
 }

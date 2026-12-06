@@ -16,7 +16,10 @@ import {
   weeklyReviewTarget,
 } from '@learning-hub/core/decks/weekly-pattern'
 import { localDayBoundsIso } from '@learning-hub/core/notification-center/index'
-import { readDeckWeeklyPattern, setDeckWeeklyPattern } from '@learning-hub/db'
+import {
+  readDeckWeeklyPattern,
+  setDeckWeeklyPattern,
+} from '@learning-hub/db/repos/deck-weekly-pattern'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -55,13 +58,13 @@ export function answerFor(deckId: number, dayKey: string) {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const deckId = deckIdOf((await ctx.params).id)
   return Response.json(answerFor(deckId, dayKeyFrom(req)))
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const deckId = deckIdOf((await ctx.params).id)
   const body = await readJson(req, saveSchema)
   const parsed = parseWeeklyPattern(body.pattern)

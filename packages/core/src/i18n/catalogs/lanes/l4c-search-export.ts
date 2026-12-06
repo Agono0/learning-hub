@@ -17,7 +17,6 @@ export const en: Record<string, string> = {
     'This set has {count} rows and the export stops at {cap}. Narrow the search and export again.',
   'collab.search.export.empty': 'Nothing in this set can be exported.',
   'collab.search.export.bad-format': 'That export format is not available.',
-  'collab.search.export.action': 'Export results',
   'collab.search.export.format.markdown': 'Markdown',
   'collab.search.export.format.json': 'JSON',
   'collab.search.export.format.html': 'HTML',

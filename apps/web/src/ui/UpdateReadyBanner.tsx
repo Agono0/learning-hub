@@ -24,7 +24,7 @@ import {
 import { readSwState, requestTakeover, type SwRegistrationLike } from '@/lib/sw-update-client'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/a18b-sw-update'
+import './lane-catalogs/subsets/src-ui--a18b-sw-update'
 
 /** The parts of `navigator.serviceWorker` this banner uses. */
 export interface ServiceWorkerSource {

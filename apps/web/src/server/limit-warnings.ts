@@ -4,9 +4,12 @@
  * `core/admin/limit-warnings` for the state and the words, and remembers what the owner was told.
  * An unmeasured meter is skipped, never read as zero (USE-001 rule 5).
  */
-import { limitWarningsRepo, readMeter, resolveWorkspaceEntitlements } from '@learning-hub/db'
+import { AUTOMATION_RUNS_LIMIT_KEY } from '@learning-hub/db/repos/automation-quota'
+import { readMeter, resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
+import * as limitWarningsRepo from '@learning-hub/db/repos/limit-warnings'
 import { decideNotice, readLimit, type LimitWarning } from '@learning-hub/core/admin/limit-warnings'
 import { METERS, windowFor } from '@learning-hub/core/usage'
+import { automationRunsUsed } from '@/server/automation-usage'
 
 export interface LimitWarningRow extends LimitWarning {
   /** True when this read is the one that tells the owner (once per continuous approach). */
@@ -33,12 +36,18 @@ export function readLimitWarnings(input: {
       limitKey: spec.limitKey,
       windowStart: window.start,
     })
-    if (!stored) continue
+    // The automation run cap is counted by the engine from the run rows, not from the meter table
+    // (#2890). A quota that cannot be read is null here, which is skipped like any unmeasured meter.
+    const used =
+      spec.limitKey === AUTOMATION_RUNS_LIMIT_KEY
+        ? automationRunsUsed(input.workspaceId, input.now)
+        : (stored?.value ?? null)
+    if (used === null) continue
     const cap = limits[spec.limitKey]
     const warning = readLimit({
       limitKey: spec.limitKey,
       limitLabel: spec.limitKey,
-      used: stored.value,
+      used,
       limit: typeof cap === 'number' && Number.isFinite(cap) ? cap : null,
       resetsEachPeriod: spec.window !== 'level',
     })

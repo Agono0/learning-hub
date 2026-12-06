@@ -198,7 +198,8 @@ describe('GlobalErrorBoundary', () => {
 
     const html = renderToString(boundary.render() as React.ReactElement)
     expect(html).toContain('Something unexpected happened')
-    expect(html).toContain('Render crash in test widget')
+    // The exception must not reach user-facing HTML: it carries paths and internals.
+    expect(html).not.toContain('Render crash in test widget')
     expect(html).toContain('Try again')
     expect(html).toContain('Reload application')
   })

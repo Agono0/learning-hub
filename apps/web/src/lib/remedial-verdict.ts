@@ -8,7 +8,7 @@
  */
 
 import type { MessageParams } from '@learning-hub/core/i18n/index'
-import './lib-lane-catalogs'
+import '../ui/lane-catalogs/subsets/src-lib--remedial-panel'
 
 /** The translator's `t`: the words come from the catalog, so the panel speaks the interface language. */
 export type Translate = (key: string, params?: MessageParams) => string

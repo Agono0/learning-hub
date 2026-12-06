@@ -40,6 +40,8 @@ export function createPartyRaid(input: {
   target: number
   eventId?: string | null
   endsAt?: string | null
+  /** The workspace the raid belongs to; defaults to the install's own. */
+  workspaceId?: string
   bossName?: string
   bossHp?: number
   database?: LearningHubDB
@@ -76,6 +78,7 @@ export function createPartyRaid(input: {
     .values({
       id,
       eventId: record.eventId,
+      workspaceId: input.workspaceId ?? 'local',
       stateJson: JSON.stringify(record.state),
       target: record.target,
       endsAt: record.endsAt,
@@ -84,6 +87,20 @@ export function createPartyRaid(input: {
     })
     .run()
   return { ok: true, id, record }
+}
+
+/**
+ * The workspace a raid belongs to, or null when there is no such raid. A route that serves a member
+ * checks a seat in this workspace before it reads the raid, never in the caller's own.
+ */
+export function getPartyRaidWorkspace(id: string, database?: LearningHubDB): string | null {
+  const db = database ?? getDb()
+  const row = db
+    .select({ workspaceId: partyRaids.workspaceId })
+    .from(partyRaids)
+    .where(eq(partyRaids.id, id))
+    .get()
+  return row ? row.workspaceId : null
 }
 
 /** Reads a raid, refusing a stored state that fails validation rather than repairing it. */

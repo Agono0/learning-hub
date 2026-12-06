@@ -13,7 +13,6 @@ export const en: Record<string, string> = {
   'capture.dictation.consentTitle': 'Use the microphone for dictation?',
   'capture.dictation.settingAllow': 'Allow the microphone',
   'capture.dictation.settingDeny': 'Turn the microphone off',
-  'capture.dictation.settingHeading': 'Dictation microphone',
   'capture.dictation.settingStateGranted': 'On. Dictation may open the microphone.',
   'capture.dictation.settingStateDeclined': 'Off. Dictation will not open the microphone.',
   'capture.dictation.settingStateUnasked': 'Not answered yet. Dictation asks before it starts.',

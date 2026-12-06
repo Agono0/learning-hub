@@ -8,7 +8,7 @@
  *   sanitized file name, because the request tunnel carries JSON only.
  */
 import { z } from 'zod'
-import { listPageTemplates } from '@learning-hub/db'
+import { listPageTemplates } from '@learning-hub/db/repos/page-templates'
 import { buildPack, sanitizePackName } from '@learning-hub/core/templates/pack'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { pageScope } from '../../../pages/_collab'
@@ -23,7 +23,7 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   const wanted = (query.ids ?? '')
     .split(',')

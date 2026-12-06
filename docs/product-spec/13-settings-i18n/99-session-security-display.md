@@ -1,6 +1,7 @@
 # 13.99 Session security display (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: permissions module (verified `permissions/index.ts`), identity crypto (verified `identity-crypto.ts`), DEV-005 capability matrix. Account security internals are another lane's folder (SEC); this file covers only learner-facing session display.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: SSN-001, SSN-002, SSN-003, SSN-004, SSN-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### SSN-001 Active sessions list
 

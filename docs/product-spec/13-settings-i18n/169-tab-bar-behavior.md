@@ -1,8 +1,9 @@
 # 13.169 Tab bar behavior (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: TLB-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: TLB-001, TLB-002, TLB-003, TLB-004, TLB-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the TLB block: the bottom tab bar on mobile layouts, its destinations, badges and labels. Related: sidebar (SBR block) on wide layouts. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### TLB-001 Tab destinations
 

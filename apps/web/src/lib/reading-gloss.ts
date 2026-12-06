@@ -5,11 +5,7 @@
  * reader and the core helper can never disagree about what a card front is, how it is
  * normalized, or how many cards the list covered. The page only renders the result.
  */
-import {
-  buildIncidentalGlossMap,
-  extractIncidentalGlossTokens,
-  INCIDENTAL_GLOSS_CARD_LIMIT,
-} from '@learning-hub/core'
+import { buildIncidentalGlossMap, extractIncidentalGlossTokens, INCIDENTAL_GLOSS_CARD_LIMIT } from '@learning-hub/core/circadian'
 
 /** A card as the reader receives it: flat fields, or the legacy `content` bag. */
 export interface ReadingGlossCard {

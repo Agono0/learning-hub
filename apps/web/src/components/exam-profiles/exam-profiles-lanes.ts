@@ -20,6 +20,7 @@ export const COMPONENT_EXAM_PROFILES_LANES = [
   'are-content',
   'are-disputes',
   'are-sitting',
+  'failure-what',
   'l24-exam-profiles-S6-I',
   'l8-platform-a11y',
 ] as const

@@ -1,3 +1,4 @@
+import './from-attempt-lane-catalogs'
 /**
  * POST /api/exam-profiles/from-attempt { attemptId } - a new profile built from
  * how a past sitting was assembled (spec 24/01 ARE-018 rule 2). The config is
@@ -12,7 +13,7 @@
  * reason instead of producing a half-copied profile.
  */
 import { z } from 'zod'
-import { examProfilesRepo } from '@learning-hub/db'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { readJson, withRoute } from '@/lib/api'
 import { createAppTranslator } from '@/lib/app-translator'
 import { examRequest } from '../_shared'

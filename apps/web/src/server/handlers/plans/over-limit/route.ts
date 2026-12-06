@@ -16,7 +16,8 @@ import {
   computeOverLimitAreas,
   waysOut,
 } from '@learning-hub/core/entitlements'
-import { latestOverLimitEvent, resolveWorkspaceEntitlements } from '@learning-hub/db'
+import { latestOverLimitEvent } from '@learning-hub/db/repos/plan-lifecycle'
+import { resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
 import { currentUsageByLimit } from '@/server/usage-readings'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

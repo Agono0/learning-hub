@@ -7,7 +7,7 @@
  * revoke path, so its guards (the last manager keeps the page) are not copied here.
  */
 import { z } from 'zod'
-import { listWorkspaceGrants } from '@learning-hub/db'
+import { listWorkspaceGrants } from '@learning-hub/db/repos/workspace-grants'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

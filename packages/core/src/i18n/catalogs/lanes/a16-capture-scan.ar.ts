@@ -77,4 +77,31 @@ export const ar: Record<string, string> = {
   'capture.scan.qr.imageLabel': 'رمز QR لـ {link}',
   'capture.scan.qr.description':
     '{size} في {size} وحدة، الإصدار {version}، مستوى تصحيح الخطأ {level}.',
+  'capture.scan.cards.title': 'المسح إلى بطاقات',
+  'capture.scan.cards.limit': 'حتى {max, number} في الصفحة',
+  'capture.scan.cards.input': 'النص من المسح',
+  'capture.scan.cards.inputHint':
+    'الصق ما قرأه الماسح. كل بطاقة مقبولة تحتفظ بالمنطقة التي جاءت منها في الصورة.',
+  'capture.scan.cards.pageId': 'معرّف الصفحة',
+  'capture.scan.cards.loadDecks': 'حمّل المجموعات',
+  'capture.scan.cards.deck': 'المجموعة',
+  'capture.scan.cards.deckChoose': 'اختر مجموعة',
+  'capture.scan.cards.empty': 'لا مسح بعد. الصق النص لتظهر المرشّحات هنا.',
+  'capture.scan.cards.emptyAll': 'رُفض كل مرشّح في هذه الصفحة أو قُبل.',
+  'capture.scan.cards.makeCard': 'أنشئ بطاقة',
+  'capture.scan.cards.makeCloze': 'أنشئ بطاقة ملء فراغ',
+  'capture.scan.cards.reject': 'ليس هذه',
+  'capture.scan.cards.accepted': 'قُبلت: {text}',
+  'capture.scan.cards.cloze': 'ملء فراغ من الجملة كاملة: {text}',
+  'capture.scan.cards.left':
+    '{n, plural, zero {لم يبق مرشّح في هذه الصفحة. الرفض لهذه الصفحة فقط.} one {بقي مرشّح واحد في هذه الصفحة. الرفض لهذه الصفحة فقط.} two {بقي مرشّحان في هذه الصفحة. الرفض لهذه الصفحة فقط.} few {بقي # مرشّحين في هذه الصفحة. الرفض لهذه الصفحة فقط.} many {بقي # مرشّحًا في هذه الصفحة. الرفض لهذه الصفحة فقط.} other {بقي # مرشّح في هذه الصفحة. الرفض لهذه الصفحة فقط.}}',
+  'capture.scan.cards.ready':
+    '{n, plural, zero {لا بطاقات جاهزة} one {بطاقة واحدة جاهزة} two {بطاقتان جاهزتان} few {# بطاقات جاهزة} many {# بطاقة جاهزة} other {# بطاقة جاهزة}}',
+  'capture.scan.cards.back': 'الظهر',
+  'capture.scan.cards.remove': 'أزل',
+  'capture.scan.cards.save': 'احفظ في المجموعة',
+  'capture.scan.cards.deckFirst': 'اختر مجموعة أولاً.',
+  'capture.scan.cards.saved':
+    '{n, plural, zero {لم تُحفظ بطاقات} one {حُفظت بطاقة واحدة} two {حُفظت بطاقتان} few {حُفظت # بطاقات} many {حُفظت # بطاقة} other {حُفظت # بطاقة}}',
+  'capture.scan.cards.savedStatus': 'حُفظت في المجموعة.',
 }

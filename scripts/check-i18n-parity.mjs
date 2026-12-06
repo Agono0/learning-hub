@@ -6,8 +6,11 @@
  *  2. a value is empty;
  *  3. a template has unbalanced braces or an invalid plural block
  *     (`other` required; Arabic needs all six categories);
- *  4. the `{name}` placeholders of a key differ between en and ar.
- * Warns (non-fatal) for keys that no source file mentions.
+ *  4. the `{name}` placeholders of a key differ between en and ar;
+ *  5. an English value is written in Arabic script, outside the few keys where
+ *     the Arabic is the subject (see ARABIC_IN_ENGLISH_ALLOWED).
+ * Warns (non-fatal) for keys that no product source file mentions, and counts
+ * separately the keys only a test mentions.
  *
  * Needs a TypeScript-aware runner because the catalogs are .ts files: the
  * npm script runs it through tsx.
@@ -46,6 +49,23 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const errors = []
 const warnings = []
 
+// Arabic script in the English catalog is a defect with one shape: the value was
+// written for Arabic and pasted into the English lane, so a reader who asked for
+// English gets Arabic. It is not a defect where the Arabic is the subject of the
+// sentence - the Arabic-Indic digit examples, the Arabic type specimen, and the
+// `.ar` variants of the form-estimate lines, which the code picks when the
+// reader is on Arabic - so those keys are named here rather than special-cased.
+const ARABIC_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/
+const ARABIC_IN_ENGLISH_ALLOWED = new Set([
+  'settings.language.numerals.arab',
+  'editor.prefs.digits.arabic',
+  'l6.arabicFonts.preview',
+  'l7.forms.estimate.couple.ar',
+  'l7.forms.estimate.five.ar',
+  'l7.forms.estimate.ten.ar',
+  'l7.forms.estimate.over15.ar',
+])
+
 const en = CATALOGS.en
 const ar = CATALOGS.ar
 
@@ -58,6 +78,8 @@ for (const [locale, catalog] of [
 ]) {
   for (const [key, value] of Object.entries(catalog)) {
     if (value.trim() === '') errors.push(`${locale}:${key} is empty`)
+    if (locale === 'en' && ARABIC_SCRIPT.test(value) && !ARABIC_IN_ENGLISH_ALLOWED.has(key))
+      errors.push(`en:${key} is written in Arabic script`)
     for (const problem of validateMessage(locale, value)) errors.push(`${locale}:${key} ${problem}`)
   }
 }
@@ -97,9 +119,17 @@ function walk(dir, out) {
 }
 // Every file is read once; the joined text serves both this scan and the
 // reverse (used-but-undefined) scan further down.
-const files = [...walk(join(root, 'apps/web'), []), ...walk(join(root, 'packages'), [])]
-const texts = files.map((f) => readFileSync(f, 'utf8'))
-const source = texts.join('\n')
+// A test mentioning a key is not the product using it. The two scans are kept apart so
+// "used" means the product, and a key only a test names is reported as its own count
+// rather than silently counted as alive.
+const isTestFile = (f) => /\/(tests?|__tests__)\//.test(f) || /\.(test|spec)\.[cm]?[jt]sx?$/.test(f)
+const allFiles = [...walk(join(root, 'apps/web'), []), ...walk(join(root, 'packages'), [])]
+const prodFiles = allFiles.filter((f) => !isTestFile(f))
+const testFiles = allFiles.filter(isTestFile)
+const prodTexts = prodFiles.map((f) => readFileSync(f, 'utf8'))
+const testTexts = testFiles.map((f) => readFileSync(f, 'utf8'))
+const prodSource = prodTexts.join('\n')
+const testSource = testTexts.join('\n')
 
 // Aho-Corasick over the key patterns: the source is walked once, not once per
 // key. Two patterns per key, at indexes 2i and 2i+1 - the key itself, and its
@@ -151,26 +181,38 @@ for (let qi = 0; qi < queue.length; qi++) {
     queue.push(u)
   }
 }
-const matched = new Uint8Array(patterns.length)
-let node = 0
-for (let i = 0; i < source.length; i++) {
-  const c = source.charCodeAt(i)
-  if (c < 128 && node === 0) {
-    node = rootNext[c] === -1 ? 0 : rootNext[c]
-  } else {
-    while (node !== 0 && !next[node].has(c)) node = fail[node]
-    const t = next[node].get(c)
-    node = t === undefined ? 0 : t
-  }
-  if (node !== 0) {
-    for (let n = node; n !== 0; n = fail[n]) {
-      const o = out[n]
-      if (o !== null) for (const p of o) matched[p] = 1
+const scan = (text) => {
+  const matched = new Uint8Array(patterns.length)
+  let node = 0
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i)
+    if (c < 128 && node === 0) {
+      node = rootNext[c] === -1 ? 0 : rootNext[c]
+    } else {
+      while (node !== 0 && !next[node].has(c)) node = fail[node]
+      const t = next[node].get(c)
+      node = t === undefined ? 0 : t
+    }
+    if (node !== 0) {
+      for (let n = node; n !== 0; n = fail[n]) {
+        const o = out[n]
+        if (o !== null) for (const p of o) matched[p] = 1
+      }
     }
   }
+  return matched
 }
+const matchedProd = scan(prodSource)
+const matchedTest = scan(testSource)
+let testOnlyCount = 0
 for (let k = 0; k < keys.length; k++) {
-  if (matched[2 * k] === 0 && matched[2 * k + 1] === 0) warnings.push(`unused key: ${keys[k]}`)
+  const inProd = matchedProd[2 * k] !== 0 || matchedProd[2 * k + 1] !== 0
+  const inTest = matchedTest[2 * k] !== 0 || matchedTest[2 * k + 1] !== 0
+  if (!inProd && !inTest) warnings.push(`unused key: ${keys[k]}`)
+  else if (!inProd) {
+    testOnlyCount += 1
+    warnings.push(`used only by a test: ${keys[k]}`)
+  }
 }
 
 // Keys used in source that no catalog defines (I18N-009, the other direction).
@@ -182,12 +224,12 @@ for (let k = 0; k < keys.length; k++) {
 const baselinePath = join(root, 'scripts/i18n-keys-baseline.json')
 const baseline = new Set(JSON.parse(readFileSync(baselinePath, 'utf8')).missing)
 const namespaces = new Set(keys.map((k) => k.split('.')[0]))
-const allSource = source
+const allSource = prodSource
 const missingUsed = new Map()
-for (let i = 0; i < files.length; i++) {
-  const file = files[i]
+for (let i = 0; i < prodFiles.length; i++) {
+  const file = prodFiles[i]
   if (!/\.(ts|tsx)$/.test(file)) continue
-  const text = texts[i]
+  const text = prodTexts[i]
   for (const m of text.matchAll(/\bt(?:\.t)?\(\s*'([A-Za-z0-9_.\-]+)'(\s*[+,)])/g)) {
     const key = m[1]
     if (!namespaces.has(key.split('.')[0])) continue
@@ -236,12 +278,12 @@ for (const file of doubleStopFiles) {
 
 const elapsed = ((Date.now() - started) / 1000).toFixed(1)
 for (const w of warnings.slice(0, 5)) console.warn(`warn: ${w}`)
-if (warnings.length > 5) console.warn(`warn: ${warnings.length - 5} more unused keys not shown`)
+if (warnings.length > 5) console.warn(`warn: ${warnings.length - 5} more not shown`)
 if (errors.length > 0) {
   for (const e of errors) console.error(`error: ${e}`)
   console.error(`i18n parity failed: ${errors.length} error(s) after ${elapsed}s`)
   process.exit(1)
 }
 console.log(
-  `i18n parity ok: ${keys.length} keys in en and ar, ${warnings.length} unused-key warnings (${elapsed}s)`,
+  `i18n parity ok: ${keys.length} keys in en and ar, ${warnings.length - testOnlyCount} unused, ${testOnlyCount} used only by a test (${elapsed}s)`,
 )

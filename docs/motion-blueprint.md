@@ -73,7 +73,7 @@ hero, and no narrative marketing section anywhere in `apps/web`.
 | `Providers.tsx`                     | `<MotionConfig reducedMotion={stillness ? 'always' : 'user'}>` fed by `useStillness()` (OS query plus the in-app `appearance.reduced-motion` setting)                                                                                                                                                                                                          |
 | `scripts/check-motion-adoption.mjs` | The gate: direct motion imports outside the system, static imports of `@/motion/story`, `transition-all`, and new `.tsx` files that never touch `@/motion`                                                                                                                                                                                                     |
 | `scripts/motion-baseline.json`      | The 6-file snapshot the gate tolerates (all non-UI: route handlers and one vault page)                                                                                                                                                                                                                                                                         |
-| Tests                               | `motion-tokens` (CSS ↔ JS parity, ramp order), `motion-surface` (SSR renders the final state), `motion-audit` (every surface is still under `off`, every animated subtree is gated, sideways travel mirrors), `motion-section` (Settings → Motion), `reduced-motion-hook`, `motion-report`                                                                     |
+| Tests                               | `motion-tokens` (CSS ↔ JS parity, ramp order), `motion-surface` (SSR renders the final state), `motion-audit` (every surface is still under `off`, every animated subtree is gated, sideways travel mirrors), `motion-section` (Settings → Motion), `reduced-motion-hook`, `motion-report`                                                                    |
 
 ### 1.5 Measured state
 
@@ -356,6 +356,7 @@ oversight. The six first-paint destinations that were proposed for an entrance n
 | `/courses/course/syllabus`     | courses                   | static: form                                                                                                                                                                                        |
 | `/courses/dependencies`        | courses                   | static: operational                                                                                                                                                                                 |
 | `/courses/exam`                | courses                   | `courses.exam.page` (entrance, legacy foundation)                                                                                                                                                   |
+| `/courses/feedback`            | courses                   | static: no registry surface in the page or the components it names                                                                                                                                  |
 | `/courses/gradebook`           | courses                   | static: form                                                                                                                                                                                        |
 | `/courses/lesson`              | courses                   | `courses.lesson.page` (entrance, legacy foundation)                                                                                                                                                 |
 | `/courses/moderation`          | courses                   | static: form                                                                                                                                                                                        |
@@ -459,9 +460,10 @@ oversight. The six first-paint destinations that were proposed for an entrance n
 | `/pages/canvas`                | pages                     | `pages.canvas` (static)                                                                                                                                                                             |
 | `/pages/designer`              | pages                     | `pages.designer` (static)                                                                                                                                                                           |
 | `/pages/print`                 | pages                     | static: form                                                                                                                                                                                        |
+| `/pages/trash`                 | pages                     | static: no registry surface in the page or the components it names                                                                                                                                  |
 | `/pair`                        | pair                      | static: form                                                                                                                                                                                        |
 | `/palace`                      | palace                    | `gsap.reveal` (entrance, GSAP reveal)                                                                                                                                                               |
-| `/palace-3d`                   | palace-3d                 | `gsap.reveal` (entrance, GSAP reveal)                                                                                                                                                               |
+| `/palace-3d`                   | palace-3d                 | `palace-3d.page` (entrance)                                                                                                                                                                         |
 | `/peer-instruction`            | peer-instruction          | `studio.peer-instruction` (static)                                                                                                                                                                  |
 | `/permissions`                 | permissions               | `permissions.page` (entrance)                                                                                                                                                                       |
 | `/physiology`                  | physiology                | `studio.breathing-coherence` (static), `studio.circadian-alertness` (static)                                                                                                                        |
@@ -479,8 +481,10 @@ oversight. The six first-paint destinations that were proposed for an entrance n
 | `/reading/[id]`                | reading                   | `reading.reader` (static)                                                                                                                                                                           |
 | `/reading/book/[id]`           | reading                   | `reading.book` (entrance)                                                                                                                                                                           |
 | `/reading/highlights`          | reading                   | `decks.list` (list-stagger), `highlight.palette` (static), `reading.resurface` (static)                                                                                                             |
+| `/reading/inbox`               | reading                   | static: no registry surface in the page or the components it names                                                                                                                                  |
 | `/reading/lists`               | reading                   | static: list management surface, no entrance                                                                                                                                                        |
 | `/reading/pen`                 | reading                   | static: no registry surface in the page or the components it names                                                                                                                                  |
+| `/reading/review`              | reading                   | static: no registry surface in the page or the components it names                                                                                                                                  |
 | `/reading/split`               | reading                   | static: reading surface, no entrance                                                                                                                                                                |
 | `/reading/studio`              | reading                   | static: reading and rule-editing surface, no entrance                                                                                                                                               |
 | `/reading/tools`               | reading                   | static: operational                                                                                                                                                                                 |
@@ -505,6 +509,7 @@ oversight. The six first-paint destinations that were proposed for an entrance n
 | `/settings/about`              | settings                  | static: operational                                                                                                                                                                                 |
 | `/settings/accessibility`      | settings                  | static: no registry surface in the page or the components it names                                                                                                                                  |
 | `/settings/account`            | settings                  | `account.principal` (static)                                                                                                                                                                        |
+| `/settings/account-deletion`   | settings                  | static: no registry surface in the page or the components it names                                                                                                                                  |
 | `/settings/admin`              | settings                  | static: dense table                                                                                                                                                                                 |
 | `/settings/billing`            | settings                  | static: operational                                                                                                                                                                                 |
 | `/settings/browser`            | settings                  | static: form                                                                                                                                                                                        |
@@ -534,6 +539,7 @@ oversight. The six first-paint destinations that were proposed for an entrance n
 | `/settings/updates`            | settings                  | static: form                                                                                                                                                                                        |
 | `/settings/vault-erasure`      | settings                  | `settings.form` (static)                                                                                                                                                                            |
 | `/settings/vault-metadata`     | settings                  | static: operational                                                                                                                                                                                 |
+| `/settings/widgets`            | settings                  | static: no registry surface in the page or the components it names                                                                                                                                  |
 | `/settings/windows`            | settings                  | static: form                                                                                                                                                                                        |
 | `/share/[token]`               | share                     | `pages.share-reader` (static)                                                                                                                                                                       |
 | `/share/bulk`                  | share                     | static: no registry surface in the page or the components it names                                                                                                                                  |
@@ -566,6 +572,7 @@ oversight. The six first-paint destinations that were proposed for an entrance n
 | `/tasks/tags/detail`           | tasks                     | static: operational                                                                                                                                                                                 |
 | `/templates`                   | templates                 | static: dense table                                                                                                                                                                                 |
 | `/templates/learn`             | templates                 | static: dense table                                                                                                                                                                                 |
+| `/templates/updates`           | templates                 | static: no registry surface in the page or the components it names                                                                                                                                  |
 | `/terms`                       | terms                     | static: form                                                                                                                                                                                        |
 | `/themes/collections`          | themes                    | static: form                                                                                                                                                                                        |
 | `/themes/harness`              | themes                    | static: form                                                                                                                                                                                        |
@@ -776,9 +783,10 @@ the removal happens only after the blueprint is reviewed.
 
 ## 10. Guard, verification and budget
 
-- `npm run check:motion` (advisory) flags a direct motion import outside the system, a static
-  import of `@/motion/story`, any `transition-all`, and a new `.tsx` file that never touches
-  `@/motion`. `--strict` turns it into a gate; it is a gate for this branch.
+- `npm run check:motion` flags a direct motion import outside the system, a static import of
+  `@/motion/story`, any `transition-all`, and a new `.tsx` file that never touches `@/motion`. It
+  runs with `--strict` in `check:members`, so it is a gate, and its baseline may only shrink: an
+  entry the tree no longer has fails it, because stale allowance is what a new finding spends.
 - **Blocking tests:** `motion-tokens` (CSS ↔ token parity and ramp order), `motion-surface`
   (SSR renders the final state), `motion-audit` (every surface is still under `off`, every
   animated subtree is gated, sideways travel mirrors), `motion-coverage` (new: every
@@ -901,11 +909,11 @@ renders, and what the earlier refusals still forbid.
 
 #### 12.6.1 Sources and licences (verified, not assumed)
 
-| Source | Licence | How it arrives | Verified from |
-|---|---|---|---|
-| React Bits | MIT **+ Commons Clause License Condition v1.0** | copy-in registry: `npx shadcn@latest add @react-bits/<Name>-TS-TW`, or the registry JSON at `reactbits.dev/r/<Name>.json` | `reactbits.dev/get-started/introduction`; the Commons Clause forbids selling the software |
-| Magic UI | MIT | copy-in registry: `npx shadcn@latest add @magicui/<name>` | `magicuidesign/magicui` `LICENSE.md` |
-| Motion Primitives | MIT | CLI: `npx motion-primitives@latest add <name>`; needs the `motion` package | `ibelick/motion-primitives` `LICENSE.md` |
+| Source            | Licence                                         | How it arrives                                                                                                            | Verified from                                                                             |
+| ----------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| React Bits        | MIT **+ Commons Clause License Condition v1.0** | copy-in registry: `npx shadcn@latest add @react-bits/<Name>-TS-TW`, or the registry JSON at `reactbits.dev/r/<Name>.json` | `reactbits.dev/get-started/introduction`; the Commons Clause forbids selling the software |
+| Magic UI          | MIT                                             | copy-in registry: `npx shadcn@latest add @magicui/<name>`                                                                 | `magicuidesign/magicui` `LICENSE.md`                                                      |
+| Motion Primitives | MIT                                             | CLI: `npx motion-primitives@latest add <name>`; needs the `motion` package                                                | `ibelick/motion-primitives` `LICENSE.md`                                                  |
 
 The Commons Clause is the one that matters: React Bits code may ship in this app while the app
 is free, and the app cannot be sold while it is inside. That sentence is also in the commit that
@@ -913,10 +921,10 @@ added it.
 
 #### 12.6.2 What is installed, and where it renders
 
-| Component | Source | File | Renders on |
-|---|---|---|---|
+| Component           | Source     | File                                                        | Renders on                                                                          |
+| ------------------- | ---------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `SplitText` (TS-TW) | React Bits | `apps/web/src/components/reactbits/SplitText/SplitText.tsx` | the lesson title in the A direction render (`render-preview/directions2-entry.tsx`) |
-| `BlurFade` | Magic UI | `apps/web/src/components/magicui/blur-fade.tsx` | the C index shelf tiles in the same harness |
+| `BlurFade`          | Magic UI   | `apps/web/src/components/magicui/blur-fade.tsx`             | the C index shelf tiles in the same harness                                         |
 
 Supporting files added with them: `apps/web/components.json` (shadcn config so further
 components can be added by the same route) and `apps/web/src/lib/utils.ts`, which re-exports the

@@ -7,9 +7,10 @@ import {
   createMemoryPairKeyStore,
   pairProofFor as coreProofFor,
   type PairProofLookup,
-  type SessionProof,
-} from '@learning-hub/core'
-import { peerIdentityRepo, trustedPeersRepo } from '@learning-hub/db'
+} from '@learning-hub/core/local-sync/pair-keys'
+import { type SessionProof } from '@learning-hub/core/local-sync/session-proof'
+import * as peerIdentityRepo from '@learning-hub/db/repos/peer-identity'
+import * as trustedPeersRepo from '@learning-hub/db/repos/trusted-peers'
 
 const store = createMemoryPairKeyStore()
 

@@ -23,7 +23,7 @@ vi.mock('@/lib/settings-store', () => ({
   useStoredSetting: () => (globalThis as unknown as { __lhLocale?: string }).__lhLocale ?? 'en',
 }))
 
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { DeckNotificationRoute } from '../../src/components/decks/DeckNotificationRoute'
 
 const markup = () => renderToStaticMarkup(<DeckNotificationRoute deckId={7} />)

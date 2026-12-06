@@ -4,7 +4,7 @@
  * already ended session returns it unchanged.
  */
 import { z } from 'zod'
-import { studySessionsRepo } from '@learning-hub/db'
+import * as studySessionsRepo from '@learning-hub/db/repos/study-sessions'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '../../../errors'

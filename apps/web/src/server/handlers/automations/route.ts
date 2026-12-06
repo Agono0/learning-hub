@@ -6,9 +6,9 @@
  * the closed action list) before anything is stored; a bad draft is a 422 with a code.
  */
 import { z } from 'zod'
-import { automationsRepo } from '@learning-hub/db'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { assertClaim, requirePrincipal } from '@/lib/auth'
+import { assertClaim, requirePrincipal, requireSeat } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
@@ -21,14 +21,16 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
+  requireSeat(principal, workspaceId)
   return Response.json({ rules: automationsRepo.listRules(workspaceId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, postSchema)
+  requireSeat(principal, body.workspaceId)
   assertClaim(principal, body.actorId)
   const actorId = principal.actorId
   const rule = l7Guard(() =>

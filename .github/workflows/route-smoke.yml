@@ -1,0 +1,156 @@
+# Route smoke sweep: request every page route on a built server and record a verdict for each.
+#
+# This exists because nothing in this repository rendered a page on a pull request except the cards
+# proof, which renders /cards. Every "this page works" claim in the audit issues and in the fix PRs
+# rested on code reading. This job ends that: it builds the app, starts it against a seeded database,
+# signs in through the app's own pairing route, and requests every page route the committed manifest
+# lists, in parallel shards.
+#
+# Non-required on purpose. It is evidence next to the cards proof, not a gate: a flaky shard or a
+# route that needs data nobody seeded should not block a merge, and whether it becomes required is a
+# repository setting rather than this file's decision. Nothing here changes another workflow's
+# required set.
+#
+# A route passes only when the response is 2xx, the HTML carries no error-boundary marker, and the
+# server wrote no error line during the render. Each shard uploads its verdict file; the summary job
+# merges them into one list and fails when a route failed.
+name: Route smoke sweep
+
+on:
+  # Dispatch needs this file on the default branch; until it is there, a push to this branch is what
+  # fires it. The pull_request trigger is the one that matters once merged.
+  push:
+    branches:
+      - 'feat/route-smoke-sweep'
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: route-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the app once
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      # The manifest is committed; a branch that adds a page without regenerating it fails here,
+      # before any shard spends a runner on a list that no longer matches the app.
+      - name: Check the route manifest is current
+        run: node scripts/route-smoke/manifest.mjs --check
+
+      - name: Build apps/web
+        run: npm run build --workspace @learning-hub/web
+        env:
+          CI: 'true'
+
+      # The built app, so eight shards do not each pay for a build.
+      - name: Upload the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: route-smoke-build
+          path: |
+            apps/web/.next
+            apps/web/public
+          if-no-files-found: error
+          retention-days: 2
+
+  sweep:
+    name: Shard ${{ matrix.shard }}/8
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: Download the build
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v7
+        with:
+          name: route-smoke-build
+
+      # The runner seeds a fresh SQLite file, starts `next start` on it, and redeems a pairing secret
+      # at POST /api/auth/pair, so every request carries a session cookie the app itself issued.
+      - name: Sweep the shard
+        run: |
+          set -o pipefail
+          node scripts/route-smoke/run.mjs \
+            --mode build \
+            --skip-build \
+            --shard "${{ matrix.shard }}/8" \
+            --out "$GITHUB_WORKSPACE/route-smoke" \
+            2>&1 | tee "$GITHUB_WORKSPACE/route-smoke/run.log"
+
+      - name: Upload the verdicts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: route-smoke-verdicts-${{ matrix.shard }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ github.workspace }}/route-smoke
+          if-no-files-found: error
+          retention-days: 14
+
+  summary:
+    name: Merge the verdicts
+    needs: sweep
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+
+      - name: Download every shard's verdicts
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v7
+        with:
+          pattern: route-smoke-verdicts-*
+          path: ${{ github.workspace }}/verdicts
+          merge-multiple: true
+
+      - name: Merge and print
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/route-smoke"
+          node scripts/route-smoke/summary.mjs --dir "$GITHUB_WORKSPACE/verdicts" --out "$GITHUB_WORKSPACE/route-smoke/summary.json"
+
+      - name: Upload the summary
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: route-smoke-summary-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ github.workspace }}/route-smoke
+          if-no-files-found: warn
+          retention-days: 14

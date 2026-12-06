@@ -1,0 +1,53 @@
+<resources>
+    <!-- Arabic twin of values/study_widget_strings.xml. Arabic has six plural categories, so the
+         plurals here carry zero/two/few/many as well as one/other; a widget that says
+         "5 minutes ago" in the wrong form is the first thing an Arabic reader notices. -->
+    <string name="widget_description">"يومك في لمحة: المراجعات المستحقة، وسلسلة أيامك، وما هو التالي، والتركيز الذي أنجزته."</string>
+    <string name="widget_label_due">"مستحق الآن"</string>
+    <string name="widget_label_streak">"السلسلة"</string>
+    <string name="widget_label_next">"التالي"</string>
+    <string name="widget_label_focus">"تركيز اليوم"</string>
+    <string name="widget_kind_review">"مراجعات"</string>
+    <string name="widget_kind_lesson">"درس"</string>
+    <string name="widget_kind_exam">"اختبار"</string>
+    <string name="widget_kind_focus">"تركيز"</string>
+    <string name="widget_kind_quest">"مهمة اليوم"</string>
+    <string name="widget_kind_journal">"مفكرة"</string>
+    <string name="widget_reviewed_today">"راجعت %1$s من %2$s اليوم"</string>
+    <string name="widget_xp_today">"%1$s نقطة خبرة اليوم"</string>
+    <string name="widget_minutes">"%1$s دقيقة"</string>
+    <string name="widget_dash">"—"</string>
+    <string name="widget_could_not_load">"تعذّر التحميل"</string>
+    <string name="widget_nothing_next">"لا شيء في الانتظار"</string>
+    <string name="widget_open_today">"افتح صفحة اليوم"</string>
+    <string name="widget_not_synced">"افتح Learning HUB للمزامنة"</string>
+    <string name="widget_no_rows">"اختر ما يعرضه الودجت من Learning HUB ← الإعدادات ← ودجات الشاشة الرئيسية"</string>
+    <string name="widget_all_unavailable">"تعذّر التحميل — افتح Learning HUB"</string>
+    <string name="widget_last_synced">"آخر مزامنة %1$s"</string>
+    <string name="widget_age_just_now">"الآن"</string>
+
+    <plurals name="widget_age_minutes">
+        <item quantity="zero">"الآن"</item>
+        <item quantity="one">"قبل دقيقة"</item>
+        <item quantity="two">"قبل دقيقتين"</item>
+        <item quantity="few">"قبل %1$s دقائق"</item>
+        <item quantity="many">"قبل %1$s دقيقة"</item>
+        <item quantity="other">"قبل %1$s دقيقة"</item>
+    </plurals>
+    <plurals name="widget_age_hours">
+        <item quantity="zero">"الآن"</item>
+        <item quantity="one">"قبل ساعة"</item>
+        <item quantity="two">"قبل ساعتين"</item>
+        <item quantity="few">"قبل %1$s ساعات"</item>
+        <item quantity="many">"قبل %1$s ساعة"</item>
+        <item quantity="other">"قبل %1$s ساعة"</item>
+    </plurals>
+    <plurals name="widget_age_days">
+        <item quantity="zero">"اليوم"</item>
+        <item quantity="one">"قبل يوم"</item>
+        <item quantity="two">"قبل يومين"</item>
+        <item quantity="few">"قبل %1$s أيام"</item>
+        <item quantity="many">"قبل %1$s يومًا"</item>
+        <item quantity="other">"قبل %1$s يوم"</item>
+    </plurals>
+</resources>

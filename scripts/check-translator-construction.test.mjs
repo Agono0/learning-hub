@@ -64,6 +64,19 @@ test('server code may pass only the literal latn, and never the hook', () => {
     'apps/web/src/server/handlers/a/route.ts': 'const t = createAppTranslator(l)\n',
   })
   assert.deepEqual(rules(missing), ['server-numerals-not-latn-literal'])
+  const funnel = tree({
+    'apps/web/src/server/handlers/a/route.ts':
+      'const t = createAppTranslator(l, numeralsPreference(record.numerals))\n',
+  })
+  assert.deepEqual(rules(funnel), [])
+  const otherCall = tree({
+    'apps/web/src/server/handlers/a/route.ts': 'const t = createAppTranslator(l, guess())\n',
+  })
+  assert.deepEqual(rules(otherCall), ['server-numerals-not-latn-literal'])
+  const otherLiteral = tree({
+    'apps/web/src/server/handlers/a/route.ts': "const t = createAppTranslator(l, 'arab')\n",
+  })
+  assert.deepEqual(rules(otherLiteral), ['server-numerals-not-latn-literal'])
   const hook = tree({
     'apps/web/src/server/handlers/a/route.ts': 'const t = useAppTranslator(l)\n',
   })
@@ -132,4 +145,30 @@ test('a page that builds its own translator is reported, a page on the shared on
       "import type { createTranslator } from '@learning-hub/core'\nimport { useAppTranslator } from '@/lib/use-app-translator'\nexport const t = useAppTranslator()\ntype T = ReturnType<typeof createTranslator>['t']\n",
   })
   assert.deepEqual(rules(shared), [])
+})
+
+// Rule 4, from the two components that shipped dead (#3762's shape): each bound only `tr` and called
+// a bare `t(...)`, so mounting either one threw `ReferenceError: t is not defined` in English too.
+test('a call to a translator the file never binds is reported', () => {
+  const dead = tree({
+    'apps/web/src/components/forms/A.tsx':
+      "import { useAppTranslator } from '@/lib/use-app-translator'\nexport function A({ locale }: { locale?: string }) {\n  const tr = useAppTranslator(locale)\n  return <p>{tr.t('a')}{t('b')}</p>\n}\n",
+  })
+  assert.deepEqual(rules(dead), ['unbound-translator-call'])
+})
+
+test('every shape that binds t passes: destructured hook, props, import, plain const', () => {
+  const shapes = {
+    'apps/web/src/components/forms/B.tsx':
+      "import { useAppTranslator } from '@/lib/use-app-translator'\nexport function B() {\n  const { t } = useAppTranslator()\n  return <p>{t('a')}</p>\n}\n",
+    'apps/web/src/components/forms/C.tsx':
+      'export function C({ t }: { t: (k: string) => string }) {\n  return <p>{t("a")}</p>\n}\n',
+    'apps/web/src/components/forms/D.tsx':
+      "import { t } from '@/lib/copy'\nexport const D = () => <p>{t('a')}</p>\n",
+    'apps/web/src/components/forms/E.tsx':
+      "export function E() {\n  const t = (k: string) => k\n  return <p>{t('a')}</p>\n}\n",
+  }
+  for (const [rel, text] of Object.entries(shapes)) {
+    assert.deepEqual(rules(tree({ [rel]: text })), [], rel)
+  }
 })

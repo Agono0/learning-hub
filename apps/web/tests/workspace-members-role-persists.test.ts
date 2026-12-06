@@ -89,7 +89,11 @@ describe('/workspace-members role change', () => {
     expect(roleOf(workspaceId, memberId)).toBe('editor')
   })
 
-  it('refuses the body the page used to send, and leaves the role alone', async () => {
+  it('takes the actor from the session when the body omits it', async () => {
+    // This used to expect a 400: the body had to name actorId. The handler now derives it from
+    // the principal, because requiring it made every role change from that screen a 400, and a
+    // body that still carries one has it stripped rather than honoured. So the property worth
+    // pinning is that the change lands under the CALLER, not that an old shape is refused.
     const { workspaceId, memberId } = seed()
     const res = await roleRoute.POST(
       asOwner.request('/api/admin/members/role', {
@@ -97,8 +101,8 @@ describe('/workspace-members role change', () => {
         json: { workspaceId, memberId, newRole: 'editor' },
       }),
     )
-    expect(res.status).toBe(400)
-    expect(roleOf(workspaceId, memberId)).toBe('viewer')
+    expect(res.status).toBe(200)
+    expect(roleOf(workspaceId, memberId)).toBe('editor')
   })
 
   it('tells the page which member row is the caller', async () => {

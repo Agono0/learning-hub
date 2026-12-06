@@ -10,6 +10,7 @@
  * - Karpicke & Roediger (2008) Testing Effect & Cognitive Effort Index.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import { lit } from '../lib/lane-literal'
 import React from 'react'
 import {
@@ -23,7 +24,7 @@ import { ProgressBar } from './Progress'
 import { Activity, Award, Flame, Layers, Sparkles, Zap } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s4-ar-studios'
+import './lane-catalogs/subsets/src-ui--s4-ar-studios'
 
 export interface DesirableDifficultyHUDProps {
   memoryState: BjorkMemoryState
@@ -219,7 +220,7 @@ export function DesirableDifficultyHUD({
                     {t('s4h.desirabledifficultyhud.13')}
                   </span>
                   <span className="font-mono font-semibold text-strong">
-                    {Math.round(retrievalStrength * 100)}%
+                    {formatAppPercent(retrievalStrength)}
                   </span>
                 </div>
                 <ProgressBar value={retrievalStrength} />

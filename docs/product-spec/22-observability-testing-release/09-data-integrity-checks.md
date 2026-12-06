@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The result is stored with the migration record.
 - **Test plan:** a fixture migration with a deliberate half fill asserting the block; a test that the batch counts are recorded; a test that the verification runs on the copy first.
 - **Sources:** our design; the expand, migrate, contract rule restates REL-608.
-- **Baseline:** `[ ]` no backfill verification; migrations are still verified by the migration tests only.
+- **Baseline:** `[x]` `packages/core/src/integrity/backfill-run.ts` builds the bounded query from the spec, the migration runner executes `Migration.verify` in the migration's own transaction and rolls back on a mismatch or a truncated scan, the result is kept in `migration_verifications`, and `scripts/check-backfill-verification.mjs` refuses a new copy migration that declares none. `[ ]` the copy-first run (rule 4) and the internal console list are not built.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1006 The integrity report a person actually reads

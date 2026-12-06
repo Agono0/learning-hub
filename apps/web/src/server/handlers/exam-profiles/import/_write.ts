@@ -3,13 +3,10 @@
  * together or not at all: a question that the corpus refuses rolls the profile back, so a
  * failed import never leaves a half-built paper behind.
  */
-import {
-  createExamPassage,
-  createExamQuestion,
-  db,
-  examProfilesRepo,
-  type LearningHubDB,
-} from '@learning-hub/db'
+import { db, type LearningHubDB } from '@learning-hub/db/client'
+import { createExamQuestion } from '@learning-hub/db/repos/exam-corpus'
+import { createExamPassage } from '@learning-hub/db/repos/exam-passages'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import type {
   ExamProfileDraft,
   PortablePassage,

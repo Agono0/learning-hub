@@ -16,7 +16,10 @@ import {
   pageAnchors,
   movePage,
   patchPage,
+  expiredPageTrash,
+  listPageTrash,
   restorePage,
+  trashedPageNotice,
   trashPage,
   pageInWorkspace,
   type Page,
@@ -25,6 +28,7 @@ import {
   type PageKind,
 } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../client'
+import { assertScopeHeld, scopeHeld } from './scope-guard'
 import {
   pageSearchIndex,
   workspaceFiles,
@@ -64,11 +68,25 @@ function pageMap(db: LearningHubDB, workspaceId: string) {
   )
 }
 function save(db: LearningHubDB, change: PageChange) {
-  for (const page of change.changed)
+  for (const page of change.changed) {
+    // The conflict target is the page id alone, so an id that already belongs to another
+    // workspace would take that row with it. Refuse, and hold the update to the row's own scope.
+    assertScopeHeld(db, {
+      table: workspacePages,
+      tableName: 'workspace_pages',
+      key: eq(workspacePages.id, page.id),
+      column: workspacePages.workspaceId,
+      expected: page.workspaceId,
+    })
     db.insert(workspacePages)
       .values(page)
-      .onConflictDoUpdate({ target: workspacePages.id, set: page })
+      .onConflictDoUpdate({
+        target: workspacePages.id,
+        set: page,
+        setWhere: scopeHeld(workspacePages.workspaceId, page.workspaceId),
+      })
       .run()
+  }
 }
 /**
  * The owner is written after the row exists: the core page model has no owner field, and a page
@@ -86,6 +104,110 @@ export function listStoredPages(
     (p) => includeDeleted || p.deletedAt === null,
   )
 }
+/**
+ * The trash of one workspace (PGS-004): one entry per deletion operation, newest first, with the
+ * days left and where a restore would land. Listing never deletes anything.
+ */
+export function listStoredPageTrash(
+  workspaceId: string,
+  nowMs: number = Date.now(),
+  query = '',
+  db: LearningHubDB = getDb(),
+) {
+  return listPageTrash(pageMap(db, workspaceId), workspaceId, nowMs, query)
+}
+
+type Raw = LearningHubDB['$client']
+type FkRow = { table: string; from: string; to: string | null }
+
+/** Tables that reference `table`, with the referencing and referenced columns. */
+function referencing(raw: Raw, table: string): { child: string; from: string; to: string }[] {
+  const out: { child: string; from: string; to: string }[] = []
+  const names = raw
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
+    .all() as { name: string }[]
+  const pk = (raw.pragma(`table_info("${table}")`) as { name: string; pk: number }[]).find(
+    (c) => c.pk === 1,
+  )?.name
+  for (const { name } of names) {
+    const fks = raw.pragma(`foreign_key_list("${name}")`) as FkRow[]
+    for (const fk of fks) {
+      if (fk.table !== table) continue
+      const to = fk.to ?? pk
+      if (to) out.push({ child: name, from: fk.from, to })
+    }
+  }
+  return out
+}
+
+/**
+ * Delete rows of `table` where `column` is in `keys`, children first: every table with a foreign key
+ * into the rows is cleared the same way before the rows go. SQLite enforces the keys, so a table this
+ * walk missed would fail the whole transaction rather than leave a dangling reference.
+ */
+function deleteWithDependents(raw: Raw, table: string, column: string, keys: unknown[], depth = 0) {
+  if (keys.length === 0) return
+  if (depth > 8) throw new Error(`page purge: reference chain through ${table} is too deep`)
+  const marks = keys.map(() => '?').join(',')
+  for (const { child, from, to } of referencing(raw, table)) {
+    const parents = raw
+      .prepare(`SELECT "${to}" AS k FROM "${table}" WHERE "${column}" IN (${marks})`)
+      .all(...keys) as { k: unknown }[]
+    const ks = parents.map((r) => r.k).filter((k) => k !== null)
+    if (ks.length === 0) continue
+    deleteWithDependents(raw, child, from, ks, depth + 1)
+  }
+  raw.prepare(`DELETE FROM "${table}" WHERE "${column}" IN (${marks})`).run(...keys)
+}
+
+/**
+ * Permanently delete whole deletion operations from a workspace's trash (PGS-004 rule 3 and 5), with
+ * every row that points at their pages. Only pages that are in trash and carry one of the named
+ * operation ids go; a live page, another workspace's page and an unknown id are never touched.
+ * One transaction: a failure leaves the trash as it was. Returns the page ids removed.
+ */
+export function purgeStoredPageOperations(
+  workspaceId: string,
+  operationIds: readonly string[],
+  db: LearningHubDB = getDb(),
+): string[] {
+  const ops = new Set(operationIds)
+  if (ops.size === 0) return []
+  const ids = [...pageMap(db, workspaceId).values()]
+    .filter((p) => p.deletedAt !== null && p.deletedRootId !== null && ops.has(p.deletedRootId))
+    .map((p) => p.id)
+  if (ids.length === 0) return []
+  db.$client.transaction(() => {
+    for (let i = 0; i < ids.length; i += 200)
+      deleteWithDependents(db.$client, 'workspace_pages', 'id', ids.slice(i, i + 200))
+  })()
+  return ids
+}
+
+/** The daily purge for one workspace: every deletion past the 30-day window, or with a corrupt stamp. */
+export function purgeExpiredStoredPageTrash(
+  workspaceId: string,
+  nowMs: number = Date.now(),
+  db: LearningHubDB = getDb(),
+): number {
+  const expired = expiredPageTrash(listStoredPageTrash(workspaceId, nowMs, '', db))
+  return purgeStoredPageOperations(
+    workspaceId,
+    expired.map((e) => e.operationId),
+    db,
+  ).length
+}
+
+/** What a link to a trashed page resolves to, or null when the page is live or unknown (rule 4). */
+export function storedTrashedPageNotice(
+  pageId: string,
+  workspaceId: string,
+  nowMs: number = Date.now(),
+  db: LearningHubDB = getDb(),
+) {
+  return trashedPageNotice(pageMap(db, workspaceId), pageId, workspaceId, nowMs)
+}
+
 /** Workspace scope is validated before title matching; deleted rows are never returned. */
 export function searchStoredPages(workspaceId: string, query: string, db: LearningHubDB = getDb()) {
   if (typeof query !== 'string' || query.length > 4096)

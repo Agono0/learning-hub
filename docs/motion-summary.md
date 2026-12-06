@@ -52,7 +52,6 @@ line a reviewer can check the decision against.
 
 ```tsx
 import { MotionSurface, MotionItem } from '@/motion'
-
 ;<MotionSurface id="decks.list" as="section" className="grid gap-3">
   {decks.map((deck, i) => (
     <MotionItem key={deck.id} index={i}>
@@ -154,14 +153,17 @@ the root route is the dashboard.
 ## 6. The guard
 
 ```bash
-npm run check:motion              # advisory report, always exits 0
-npm run check:motion -- --strict  # the same report, exits 1 on findings
+npm run check:motion                          # the gate: exits 1 on a finding outside the baseline
+node scripts/check-motion-adoption.mjs        # the same report, exits 0 (a look, not a gate)
 ```
 
 It flags a direct `framer-motion`/`gsap`/`@gsap/react`/`lenis` import outside the system, a
 static import of `@/motion/story`, any `transition-all`, and a `.tsx` file the branch **adds**
-that never touches `@/motion`. Current state: **0 findings outside the 6-file baseline**, and
-the baseline may only shrink. A new surface registers; it is never added to the baseline.
+that never touches `@/motion`. Current state: **2 findings the baseline does not cover**
+(`reactbits/SplitText/SplitText.tsx` imports motion directly, `reading/PenSettingsSheet.tsx` uses
+`transition-all`) and 6 baseline entries the tree no longer has, so the gate is red until those are
+fixed and dropped. The baseline may only shrink: a new surface registers, it is never added, and an
+entry the tree no longer has fails the gate the same way a new finding does.
 
 Blocking tests that ship with the system:
 

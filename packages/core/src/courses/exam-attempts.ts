@@ -113,8 +113,41 @@ export function canRetake(
   }
 }
 
-/** The line shown before starting, so a limit is known up front. */
-export function attemptLimitNotice(policy: RetakePolicy): string {
+/**
+ * The catalog key and params for a blocked retake, so the screen says it in the reader's language.
+ * `message` on the decision stays as the English text for callers with no catalog.
+ */
+export function retakeNoticeKey(
+  d: RetakeDecision,
+): { key: string; params: Record<string, number> } | null {
+  if (d.allowed) return null
+  if (d.reason === 'limit') return { key: 'l9.exam.retake.limit', params: { n: d.limit } }
+  const min = Math.ceil(d.waitMs / 60_000)
+  return min < 60
+    ? { key: 'l9.exam.retake.cooldownMinutes', params: { n: min } }
+    : { key: 'l9.exam.retake.cooldownHours', params: { n: Math.ceil(min / 60) } }
+}
+
+/** The catalog key and parameters for the line shown before starting. */
+export function attemptLimitNoticeKey(policy: RetakePolicy): {
+  key: string
+  params?: Record<string, number>
+} {
+  return policy.maxAttempts === null
+    ? { key: 'l9.exam.limit.none' }
+    : { key: 'l9.exam.limit.some', params: { n: policy.maxAttempts } }
+}
+
+/**
+ * The line shown before starting, so a limit is known up front. Pass the reader's translator and it
+ * comes back in their language; without one (the CLI, the headless server) it is the English sentence.
+ */
+export function attemptLimitNotice(
+  policy: RetakePolicy,
+  t?: (key: string, params?: Record<string, number>) => string,
+): string {
+  const { key, params } = attemptLimitNoticeKey(policy)
+  if (t) return t(key, params)
   return policy.maxAttempts === null
     ? 'You can take this exam as many times as you like.'
     : `You have ${policy.maxAttempts} attempts for this exam.`

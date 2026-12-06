@@ -2,6 +2,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Research: `../research/webauthn-passkeys-21.md` (W3C WebAuthn Level 3 page, own-word summary, raw credit only, not independently tested). Continues the account section ids from `10-accessibility-account-detailed.md`.
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### ACC-020 Passkeys as a sign-in method
 
 - **Parent / sub-features:** ACC-010.
@@ -23,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Each named error state renders its message (UI test).
 - **Test plan:** Manual ceremony script; handler tests with a stub.
 - **Sources:** Research `../research/webauthn-passkeys-21.md` (W3C WebAuthn Level 3, own-word summary, raw credit only, not independently tested).
-- **Baseline:** [ ] not verified in this pass.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Error and management strings are catalog entries.
 
 ### ACC-021 Sign-in security notifications
@@ -44,5 +46,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Res
   - [ ] Each event type produces a record and a message (handler tests).
 - **Test plan:** Handler; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Messages are catalog entries.

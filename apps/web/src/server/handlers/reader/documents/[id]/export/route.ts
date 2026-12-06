@@ -15,7 +15,7 @@
  * is marked as detached rather than dropped, because a highlight that quietly disappears is worse than one
  * that says it lost its place.
  */
-import { getSourceDetail } from '@learning-hub/db'
+import { getSourceDetail } from '@learning-hub/db/repos/reading'
 import {
   EXPORT_LABELS_AR,
   EXPORT_LABELS_EN,
@@ -26,6 +26,7 @@ import {
 } from '@learning-hub/core/reading/export'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../../../../reading/_workspace'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -47,7 +48,7 @@ async function sha256(text: string): Promise<string> {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Params) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const { id } = await ctx.params
   const sourceId = Number(id)
   if (!Number.isInteger(sourceId) || sourceId < 1) {
@@ -63,7 +64,7 @@ export const GET = withRoute(async (req: Request, ctx: Params) => {
       'unsupported_format',
     )
   }
-  const detail = getSourceDetail(sourceId)
+  const detail = getSourceDetail(sourceId, { workspaceId })
   if (!detail) {
     throw new ApiError(404, 'That document was not found', undefined, 'document_not_found')
   }

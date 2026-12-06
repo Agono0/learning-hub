@@ -28,7 +28,7 @@ import {
   eisenhowerBoardView,
   kanbanBoardView,
 } from '@learning-hub/core/boards'
-import { taskItemSchema, type TaskItem } from '@learning-hub/core'
+import { taskItemSchema, type TaskItem } from '@learning-hub/core/tasks/shared'
 import BoardsPage from '../app/boards/page'
 import { loadBoardViews, putBoardView, removeBoardView } from '../src/lib/board-views'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
@@ -114,7 +114,10 @@ describe('BoardsPage (SSR-safe)', () => {
     // copy cannot pass silently). The apostrophe renders as &#x27;, so the
     // assertion stops before it.
     expect(html).toContain('Drag a card into a column')
-    expect(html).toContain('rule chip is applied to the task')
+    expect(html).toContain('rule is applied to the task')
+    // Creation stays in the flow once, never as a second control covering a move picker.
+    expect(html.match(/data-testid="boards-add-task"/g)).toHaveLength(1)
+    expect(html).not.toContain('class="fixed')
   })
 
   it('renders no data-only regions while queries are pending', () => {

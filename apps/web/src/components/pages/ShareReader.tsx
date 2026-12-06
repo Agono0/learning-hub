@@ -254,6 +254,8 @@ export function ShareReader(): React.ReactElement {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     if (!token) return
     let live = true
     setState('loading')

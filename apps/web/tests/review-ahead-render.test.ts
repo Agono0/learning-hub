@@ -7,7 +7,7 @@ import { createElement as h } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { stripIsolates } from './helpers/strip-isolates'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 import { AheadPanel, type AheadPanelState } from '@/components/review/ReviewAheadOffer'
 
 const plan = (counts: number[], windowDays = 3): AheadPanelState => ({

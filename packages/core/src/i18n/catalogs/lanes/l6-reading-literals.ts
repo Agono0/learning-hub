@@ -15,6 +15,7 @@ export const en: Record<string, string> = {
   'l6x.lib.moreError': 'Could not load more. Loaded sources are unchanged.',
   'l6x.lib.end': 'End of matching sources.',
   'l6x.lib.rowSummary': '{kind} · {percent}% · priority {priority} · {status}',
+  'l6x.lib.rowSummaryDone': '{kind} · priority {priority} · {status}',
   'l6x.kind.pdf': 'PDF',
   'l6x.kind.epub': 'EPUB',
   'l6x.kind.article': 'Article',

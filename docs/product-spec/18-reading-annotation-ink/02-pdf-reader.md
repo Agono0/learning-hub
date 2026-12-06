@@ -1,5 +1,7 @@
 # 18.2 PDF reader
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 5 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/pdf/document.ts` exists and the import graph reaches it; `packages/core/tests/reading-extractor.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. No PDF renderer exists in the repo today. Research: `../research/onenote-inventory-01-ink-audio-search-ocr.md` and `../research/notability-inventory-01-ink-audio-math.md` (docs only, nothing run). Every rendering number is a proposal, not a measured result.
@@ -27,7 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. No 
   - [ ] A corrupt page shows a placeholder.
 - **Test plan:** fixture PDFs of 3 sizes, e2e open and navigate, manual with a protected file.
 - **Sources:** our design; the reader is new work, no vendor behavior adopted.
-- **Baseline:** `[ ]` no PDF reader exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/app/reading/[id]/page.tsx`, `apps/web/src/server/handlers/reader/documents/[id]/position/route.ts`, `apps/web/src/ui/ReadingSourceView.tsx`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no PDF reader exists.
 - **Arabic and RTL:** an RTL document opens with the page fitting the width; the toolbar mirrors and the page number uses locale digits.
 
 ### PDF-002 Text layer extraction for search and selection
@@ -52,7 +54,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. No 
   - [ ] Arabic extraction is in logical order.
 - **Test plan:** fixtures for digital, scanned and Arabic PDFs, unit on column detection, manual selection.
 - **Sources:** our design; Arabic extraction order is a requirement, quality is `[unverified]` until fixtures run.
-- **Baseline:** `[ ]` no text extraction exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/server/handlers/reader/documents/[id]/pages/route.ts`, `packages/core/src/pdf/text.ts`, `packages/db/src/migrations/390-pdf-pages.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no text extraction exists.
 - **Arabic and RTL:** this entry is the Arabic PDF extraction rule.
 
 ### PDF-003 Thumbnails and page overview
@@ -102,7 +104,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. No 
   - [ ] A broken destination is disabled with a reason.
 - **Test plan:** fixtures with and without an outline, manual bookmark flow.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no outline exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/hub/handlers-registry.ts`, `apps/web/src/server/handlers/reader/documents/[id]/bookmarks/route.ts`, `apps/web/src/server/handlers/reader/documents/[id]/outline/route.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no outline exists.
 - **Arabic and RTL:** outline labels follow their own direction, and the panel mirrors.
 
 ### PDF-005 Search inside a document with match navigation
@@ -127,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. No 
   - [ ] An empty result names the page count.
 - **Test plan:** unit on the matcher, e2e search on a 100 page fixture, manual with an Arabic PDF.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no search exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/server/handlers/reader/documents/[id]/pages/route.ts`, `packages/core/src/pdf/search.ts`, `packages/db/src/migrations/390-pdf-pages.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no search exists.
 - **Arabic and RTL:** Arabic search normalization follows the shared search rules, not a private implementation.
 
 ### PDF-006 Page rotation, crop and split view
@@ -277,7 +279,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. No 
   - [ ] Missing alt text is announced as missing.
 - **Test plan:** manual with NVDA on 3 fixture PDFs, unit on order storage.
 - **Sources:** our design; reader behavior per version is `[unverified]`.
-- **Baseline:** `[ ]` no accessible reading path exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/db/src/migrations/412-pdf-reading-order.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no accessible reading path exists.
 - **Arabic and RTL:** Arabic PDFs are read in logical order and the voice switches on the language tag when present.
 
 ### PDF-012 Reading statistics and progress

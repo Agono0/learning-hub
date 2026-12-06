@@ -14,15 +14,15 @@
  * against. The server sets the time; a client-sent time is never read.
  */
 import { z } from 'zod'
+import { getPageTree } from '@learning-hub/db/repos/blocks'
+import { listPageGrants } from '@learning-hub/db/repos/page-permissions'
 import {
   createTurnIn,
-  getPageTree,
-  listPageGrants,
   listTurnIns,
   markTurnInOpened,
   reopenTurnIn,
   setTurnInCredit,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/page-turn-ins'
 import {
   CLOSED_CODE,
   canReadSubmission,
@@ -79,7 +79,7 @@ const turnInId = (assignmentId: string, pageId: string, nowMs: number) =>
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req)
   const assignmentId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   const asTeacher = query.asTeacher === '1'
   return pageAction(() => {
@@ -110,7 +110,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req)
   const assignmentId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     switch (input.action) {

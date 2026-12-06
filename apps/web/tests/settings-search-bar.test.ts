@@ -2,7 +2,9 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
-import { SETTINGS_REGISTRY, buildSettingsSearchIndex, searchSettings } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
+import { buildSettingsSearchIndex } from '@learning-hub/core/i18n/settings-search'
+import { searchSettings } from '@learning-hub/core'
 import {
   SettingsSearchBar,
   jumpToSetting,

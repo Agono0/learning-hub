@@ -87,11 +87,11 @@ const DECLARED = new Set<string>([
   'src/components/pages/editor/SegmentView.tsx',
   'src/components/pages/editor/renderers/MathBlock.tsx',
   'src/components/pages/editor/renderers/MermaidBlock.tsx',
-  'src/components/plan-sharing/PlanImportPanel.tsx',
   'src/components/public/Reader.tsx',
   'src/components/retention-planner/RetentionCurve.tsx',
   'src/components/retention-planner/RetentionPlannerStudio.tsx',
   'src/components/tasks/AddTaskBar.tsx',
+  'src/components/tasks/PlanImportPanel.tsx',
   'src/components/tasks/TaskPlannerBoard.tsx',
   'src/components/tasks/TaskSummaryTable.tsx',
   'src/components/template-runtime/TemplateRender.tsx',
@@ -105,6 +105,16 @@ const DECLARED = new Set<string>([
   'src/ui/Tabs.tsx',
   'src/ui/exercises/inputs.tsx',
   'src/ui/scroll-edges.ts',
+  // Added on 2026-12-05 with a reason each, which is what the check asks for: a file declares itself
+  // on purpose rather than being swept into the list.
+  // 53 week columns at ~12px cannot fit a phone: the heatmap grid scrolls and the page does not.
+  'src/components/analytics/ReviewHeatmap.tsx',
+  // The course-authoring tab strip scrolls sideways instead of wrapping, so it stays one row.
+  'src/components/course-authoring/CourseAuthoringStudio.tsx',
+  // A shared page's quoted source keeps its own line breaks; a long line scrolls inside the block.
+  'src/components/pages/ShareReader.tsx',
+  // The sub-processor table is wider than the settings column; the wrapper scrolls, the page does not.
+  'app/settings/sub-processors/page.tsx',
 ])
 
 function walk(dir: string, out: string[] = []): string[] {

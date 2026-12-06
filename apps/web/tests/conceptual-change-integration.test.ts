@@ -6,19 +6,13 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import {
-  CALIBRATED_MISCONCEPTION_SCENARIOS,
-  CANONICAL_ATTRIBUTE_CATALOG,
-  CANONICAL_PPRIM_CATALOG,
-  calculateConceptualChangeReadiness,
-  calculateOntologicalDiscrepancyGap,
-  detectSyntheticCompromiseRisk,
-  evaluatePosnerAccommodationIndex,
-} from '@learning-hub/core/conceptual-change'
+import { CALIBRATED_MISCONCEPTION_SCENARIOS, CANONICAL_ATTRIBUTE_CATALOG, CANONICAL_PPRIM_CATALOG, calculateConceptualChangeReadiness } from '@learning-hub/core/conceptual-change'
+
 import { OntologicalShiftHUD } from '../src/ui/OntologicalShiftHUD'
 import { OntologicalShiftStudio } from '../src/components/OntologicalShiftStudio'
 import ConceptualChangePage from '../app/conceptual-change/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
+import { calculateOntologicalDiscrepancyGap, detectSyntheticCompromiseRisk, evaluatePosnerAccommodationIndex } from '@learning-hub/core/conceptual-change/ontological-shift-engine.schema'
 
 describe('Conceptual Change & Ontological Category Shift Studio Web Integration', () => {
   it('renders OntologicalShiftHUD correctly in server context', () => {

@@ -10,7 +10,7 @@
  * client sent and read back parsed, so it reads back what it wrote.
  */
 import { z } from 'zod'
-import { plannerDayStoreRepo } from '@learning-hub/db'
+import * as plannerDayStoreRepo from '@learning-hub/db/repos/planner-day-store'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

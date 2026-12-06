@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { getStoredPage, renderStoredTemplate } from '@learning-hub/db'
+import { renderStoredTemplate } from '@learning-hub/db/repos/note-system'
+import { getStoredPage } from '@learning-hub/db/repos/pages'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../pages/route'
@@ -29,7 +30,7 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req)
   const { id } = await ctx.params
   return pageAction(() => {
-    const found = getStoredPage(id, pageScope(req))
+    const found = getStoredPage(id, pageScope(req, 'content.read'))
     return Response.json({ page: found.page, markdown: found.markdown })
   })
 })
@@ -44,7 +45,7 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
       now.setHours(h, m, 0, 0)
     }
     return Response.json(
-      renderStoredTemplate(pageScope(req), id, {
+      renderStoredTemplate(pageScope(req, 'content.edit'), id, {
         date: body.date,
         now,
         locale: body.locale,

@@ -5,7 +5,7 @@
  * The change is a page event: `status.changed:<key>` in the page audit.
  */
 import { z } from 'zod'
-import { setPageStatus } from '@learning-hub/db'
+import { setPageStatus } from '@learning-hub/db/repos/page-workflow'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
@@ -15,7 +15,7 @@ const schema = z.object({ status: z.string().min(1).max(24) })
 const STATUS = { 'not-found': 404, 'unknown-status': 400, 'review-open': 409 } as const
 
 export const PUT = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const body = await readJson(req, schema)

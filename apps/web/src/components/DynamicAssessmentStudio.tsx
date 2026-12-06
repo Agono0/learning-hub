@@ -23,7 +23,8 @@ import {
   type PromptAttemptEvent,
   type ZpdMetrics,
 } from '@learning-hub/core/dynamic-assessment'
-import { Badge, Button, DynamicAssessmentHUD, Panel, Tabs, useAnnounce } from '@/ui'
+import { Badge, Button, Panel, Tabs, useAnnounce } from '@/ui'
+import { DynamicAssessmentHUD } from '@/ui/DynamicAssessmentHUD'
 import {
   answerAnnouncement,
   hintAnnouncement,
@@ -1129,7 +1130,7 @@ export function DynamicAssessmentStudio() {
                 <p className="text-xs text-secondary mt-0.5">{t('s4m.dynamicassessment.42')}</p>
               </div>
               <Badge tone="accent" className="text-xs font-mono">
-                {t('s4n.dyn.autonomy', { n: (metrics.transferAutonomyScore * 100).toFixed(0) })}
+                {t('s4n.dyn.autonomy', { n: metrics.transferAutonomyScore * 100 })}
               </Badge>
             </div>
 

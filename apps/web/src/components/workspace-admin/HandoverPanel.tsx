@@ -8,9 +8,9 @@
  * panel reads the sources it can read, states which ones it cannot, and runs the rule before it
  * writes.
  *
- * Two sources are read here and named on the screen: pending invites (from the member list) and
- * API keys (from the token list). Automations, webhooks and the billing contact are not read by
- * this screen yet, and are said to be unread rather than shown as empty.
+ * One source is read here and named on the screen: pending invites (from the member list).
+ * Automations, API keys, webhooks and the billing contact are not read by this screen yet, and are
+ * said to be unread rather than shown as empty. Whether routes exist to read them is a follow-up.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { LogOut } from 'lucide-react'
@@ -87,7 +87,7 @@ export function HandoverPanel({ workspaceId, members, selfMemberId, t }: PanelPr
       setValue(next)
       setRefusal(null)
     } catch (error) {
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     }
   }
 
@@ -114,7 +114,16 @@ export function HandoverPanel({ workspaceId, members, selfMemberId, t }: PanelPr
   }, [leavingId, members])
 
   if (!loaded) return <Skeleton className="h-32 w-full" />
-  if (failed) return <Callout tone="warning">{t('security.adminOnly')}</Callout>
+  if (failed)
+    return (
+      <div className="space-y-2">
+        {/* A failed read is not a refusal: this says what did not load, not who may see it. */}
+        <Callout tone="warning">{t('security.readFailed')}</Callout>
+        <Button variant="secondary" onClick={() => void load()}>
+          {t('security.readFailed.retry')}
+        </Button>
+      </div>
+    )
 
   const state: HandoverState = { resolved: value.resolved }
   const progress = check ? handoverProgress(check.items, state) : null

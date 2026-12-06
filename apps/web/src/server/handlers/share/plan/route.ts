@@ -11,8 +11,9 @@
  */
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { createPlanShare, getSavedStudyPlan, ownerHandle, ownerShareFacts } from '@learning-hub/db'
+import { requireOwnerHandle, requirePrincipal } from '@/lib/auth'
+import { createPlanShare, ownerShareFacts } from '@learning-hub/db/repos/plan-shares'
+import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
 
 const createSchema = z.object({
   planId: z.number().int().positive(),
@@ -24,6 +25,11 @@ const createSchema = z.object({
   includeTargets: z.boolean().default(false),
   /** Off unless the owner turns it on (PLN-232 rule 4). */
   allowCopy: z.boolean().default(false),
+  /**
+   * PLN-233: share into a group instead of by link or invite. Membership is checked in the repo
+   * against the group's roster, not taken from the request.
+   */
+  groupId: z.number().int().positive().nullable().default(null),
 })
 
 export type PlanShareListResponse = {
@@ -40,7 +46,7 @@ export const GET = withRoute(async (req: Request) => {
   const body: PlanShareListResponse = {
     shares: ownerShareFacts({ ownerId: principal.actorId }),
     planId: saved?.id ?? null,
-    handle: ownerHandle(),
+    handle: requireOwnerHandle(principal),
   }
   return Response.json(body)
 })
@@ -58,12 +64,20 @@ export const POST = withRoute(async (req: Request) => {
       includeTargets: body.includeTargets,
       allowCopy: body.allowCopy,
     },
+    groupId: body.groupId,
   })
   if (!result.ok) {
     if (result.refusal === 'plan-not-found')
       return jsonError(404, 'There is no saved plan to share yet', undefined, 'plan_not_found')
     if (result.refusal === 'not-owner')
       return jsonError(403, 'Only the owner of the plan can share it', undefined, 'not_owner')
+    if (result.refusal === 'not-group-member')
+      return jsonError(
+        403,
+        'You can only share a plan to a group you are in',
+        undefined,
+        'not_group_member',
+      )
     return jsonError(409, 'That share could not be created', undefined, result.refusal)
   }
   return Response.json(

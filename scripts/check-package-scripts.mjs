@@ -198,7 +198,8 @@ export function absolutePathConfigErrors(root) {
       maxBuffer: 32 * 1024 * 1024,
     })
   } catch {
-    return [] // not a git checkout: there is no tracked set to check
+    // No tracked set means the check did not run. An empty list here read as a clean result.
+    return ['absolute-path check did not run: `git ls-files` failed, so no tracked JSON was read']
   }
   return absolutePathConfigErrorsIn(root, listed.split('\0').filter(Boolean))
 }

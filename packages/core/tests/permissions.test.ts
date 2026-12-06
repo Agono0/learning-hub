@@ -3,24 +3,11 @@
  * onboarding decisions, and persistence-shape hardening.
  */
 import { describe, expect, it } from 'vitest'
-import {
-  PERMISSION_CATALOG,
-  PERMISSION_IDS,
-  PERMISSION_STATUSES,
-  emptySnapshot,
-  isActionable,
-  isSettled,
-  mergeSnapshot,
-  nextPermissionToAsk,
-  parsePermissionPrefs,
-  permissionReadiness,
-  permissionSummaryLine,
-  shouldOfferPrompt,
-  withDecision,
-  type PermissionPromptPrefs,
-  type PermissionSnapshot,
-} from '../src/permissions'
+import { PERMISSION_CATALOG, PERMISSION_IDS, PERMISSION_STATUSES, emptySnapshot, isActionable, isSettled, mergeSnapshot, nextPermissionToAsk, permissionReadiness, permissionSummaryLine, shouldOfferPrompt, type PermissionPromptPrefs, type PermissionSnapshot } from '../src/permissions'
+
 import * as core from '../src/index'
+import { parsePermissionPrefs, withDecision } from '../src/permissions/permissions.schema'
+
 
 const FRESH: PermissionPromptPrefs = { decisions: {}, lastAskedAt: {} }
 

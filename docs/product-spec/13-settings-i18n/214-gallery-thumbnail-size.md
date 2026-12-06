@@ -1,8 +1,9 @@
 # 13.214 Gallery thumbnail size display (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: SZY-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: SZY-001, SZY-002, SZY-003, SZY-004, SZY-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the SZY block: thumbnail size choices in the media gallery, the grid behavior at each size, and performance at large counts. The gallery surface lives in the GRL block; this file covers the size control. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### SZY-001 Thumbnail size choices
 

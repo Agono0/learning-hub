@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { exportStoredDatabase } from '@learning-hub/db'
+import { exportStoredDatabase } from '@learning-hub/db/repos/database-transfer'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'

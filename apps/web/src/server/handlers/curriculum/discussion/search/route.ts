@@ -9,13 +9,14 @@
  * Only someone in the course may search it: search never crosses into another course, and neither
  * does the read that feeds it.
  */
-import { countCourseQuestions, courseShowsSearch, searchDiscussion } from '@learning-hub/db'
+import { countCourseQuestions } from '@learning-hub/db/repos/discussion-questions'
+import { courseShowsSearch, searchDiscussion } from '@learning-hub/db/repos/discussion-search'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { discussionViewer, inCourse } from '@/server/curriculum-discussion'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const raw = url.searchParams.get('courseId')
   const courseId = Number(raw)

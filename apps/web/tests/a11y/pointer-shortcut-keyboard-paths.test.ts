@@ -43,16 +43,21 @@ describe('the last three click-needs-keyboard sites', () => {
     expect(day).toContain('tabIndex={0}')
     expect(day).toContain('dropOn(d.day)')
     expect(day).toContain('e.preventDefault()')
-    // Seven identically named controls would be useless to a screen reader.
-    expect(day).toContain('aria-label={`${dayLabel(d.day)}')
+    // Seven identically named controls would be useless to a screen reader: the name comes from
+    // the translated hint, and it still carries that row's date.
+    expect(day).toContain("t('schedule.day.dropHint'")
+    expect(day).toContain('dayLabel(d.day)')
   })
 
-  it('canvas: a link target is a real control while a connection is being drawn', () => {
-    const c = window(source(CANVAS), 'const linkTarget = linkFrom !== null', 1600)
-    expect(c).toContain("role={linkTarget ? 'button' : undefined}")
-    expect(c).toContain('tabIndex={linkTarget ? 0 : undefined}')
+  it('canvas: the note is a focusable group, and a link target is a real button', () => {
+    const c = window(source(CANVAS), 'const linkTarget = linkFrom !== null', 3200)
+    // The node stays a group: it holds a textarea, so a button role around it would be an invalid
+    // subtree. The keyboard path is the group's own handler, and the link target is a real button.
+    expect(c).toContain('role="group"')
+    expect(c).toContain('tabIndex={0}')
+    expect(c).toContain('onKeyDown={(e) => onNodeKeyDown(e, item)}')
+    expect(c).toContain('<button')
     expect(c).toContain('clickItem(item.id)')
-    expect(c).toContain('e.preventDefault()')
   })
 
   it('template editor: the exemption names the tree, and the tree is the keyboard path', () => {

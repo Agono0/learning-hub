@@ -8,7 +8,6 @@
 export const en: Record<string, string> = {
   'l11b.history.title': 'What changed in this deck',
   'l11b.history.empty': 'Nothing has changed in this deck yet.',
-  'l11b.history.emptyImported': 'This deck starts here, with the import that made it.',
   'l11b.history.retention': 'History keeps {days} days. Older lines are removed.',
   'l11b.history.import':
     '{n, plural, one {# card imported from {source}} other {# cards imported from {source}}}',
@@ -32,9 +31,7 @@ export const en: Record<string, string> = {
   'l11b.history.actorLabel': 'by {actor}',
   'l11b.history.open': 'History',
   'l11b.history.loadMore': 'Load older changes',
-  'l11b.history.loading': 'Loading the deck’s history',
   'l11b.history.err': 'The history could not be loaded. Nothing changed.',
-  'l11b.history.countLine': '{n, plural, one {# card} other {# cards}}',
   'l11b.history.field.retention': 'target retention',
   'l11b.history.field.fsrsWeights': 'scheduling weights',
   'l11b.history.field.delayedFeedback': 'delayed feedback',

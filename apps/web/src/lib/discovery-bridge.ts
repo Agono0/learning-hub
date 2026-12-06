@@ -14,13 +14,11 @@
  * Off the desktop shell there is no bridge: `openNativeDiscovery` returns null and the panel keeps
  * its honest notice instead of pretending to scan.
  */
-import {
-  DiscoveryController,
-  addressRecords,
-  buildResponse,
-  serviceRecords,
-} from '@learning-hub/core'
-import type { AdvertisedService, DiscoveryPacketTransport } from '@learning-hub/core'
+import { DiscoveryController } from '@learning-hub/core/discovery/controller'
+import { addressRecords, serviceRecords } from '@learning-hub/core/discovery/announce'
+import { buildResponse } from '@learning-hub/core/discovery/wire'
+import { type AdvertisedService } from '@learning-hub/core/discovery/announce'
+import { type DiscoveryPacketTransport } from '@learning-hub/core/discovery/controller'
 import { getDeviceIdentity } from '@/lib/device'
 import { isTauri } from '@/lib/transport'
 

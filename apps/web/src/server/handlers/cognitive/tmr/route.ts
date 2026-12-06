@@ -17,16 +17,16 @@ import {
   buildTonightPlan,
   clockTimeSchema,
   deriveBaseFrequency,
-  deriveHarmonicType,
   fragilityScore,
-  generateSleepConsolidationPlan,
   sleepProfileSchema,
   toConsolidationCandidates,
   type ConsolidationCandidate,
   type TonightPlan,
-} from '@learning-hub/core'
+} from '@learning-hub/core/tmr/sleep-architecture'
+import { deriveHarmonicType } from '@learning-hub/core/circadian'
+import { generateSleepConsolidationPlan } from '@learning-hub/core/tmr'
 import { db } from '@/lib/db'
-import { cards } from '@learning-hub/db'
+import { cards } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

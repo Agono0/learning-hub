@@ -24,6 +24,8 @@ import {
   listZones,
   optionKey,
   resolveCalendarPrefs,
+  settingDescription,
+  settingOptionParams,
   zoneChangePrompt,
   type SettingDef,
 } from '@learning-hub/core'
@@ -64,7 +66,7 @@ export function CalendarSection() {
   const enumOptions = (id: string) =>
     (def(id).options ?? []).map((o) => (
       <option key={o} value={o}>
-        {t(optionKey(def(id), o))}
+        {t(optionKey(def(id), o), settingOptionParams(def(id), o))}
       </option>
     ))
 
@@ -230,7 +232,7 @@ export function CalendarSection() {
 
       <SelectField
         label={t(def('calendar.time-format').labelKey)}
-        hint={t(def('calendar.time-format').descriptionKey)}
+        hint={settingDescription(def('calendar.time-format'), t)}
         value={timeFormat}
         onChange={(e) => writeStoredSetting('calendar.time-format', e.target.value)}
       >
@@ -239,8 +241,11 @@ export function CalendarSection() {
 
       {now ? (
         <p className="text-sm text-secondary" data-testid="calendar-preview">
-          {t('settings.calendar.preview')}: {formatDatePref(now, prefs, locale)},{' '}
-          {formatTimePref(now, prefs, locale)} ({prefs.zone})
+          {t('settings.calendar.preview', {
+            date: formatDatePref(now, prefs, locale),
+            time: formatTimePref(now, prefs, locale),
+          })}{' '}
+          ({prefs.zone})
         </p>
       ) : null}
       <PausesPanel t={t} zone={prefs.zone} dayStartHour={prefs.dayStartHour} />

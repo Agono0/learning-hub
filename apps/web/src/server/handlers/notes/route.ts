@@ -3,7 +3,7 @@
  * become note_links and markdown bullets become note_bullets rows.
  */
 import { z } from 'zod'
-import { createNote, listNotes } from '@learning-hub/db'
+import { createNote, listNotes } from '@learning-hub/db/repos/notes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -17,7 +17,7 @@ const createNoteSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const q = url.searchParams.get('q')
   // S3-93: ?projectId=7 filters to notes linked to that task project
@@ -30,7 +30,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, createNoteSchema)
   const res = createNote({
     title: body.title,

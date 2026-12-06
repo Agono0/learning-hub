@@ -26,7 +26,8 @@ import {
   type CalibratedAnchoredDeck,
 } from '@learning-hub/core/anchored'
 import { apiSend } from '@/lib/transport'
-import { AnchoredInstructionHUD, Badge, Button, Panel, Tabs } from '@/ui'
+import { Badge, Button, Panel, Tabs } from '@/ui'
+import { AnchoredInstructionHUD } from '@/ui/AnchoredInstructionHUD'
 import {
   Activity,
   Anchor,
@@ -39,8 +40,10 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function AnchoredInstructionStudio() {
+  const { t } = useAppTranslator()
   const [selectedCaseId, setSelectedCaseId] = useState<string>(CANONICAL_MACROCONTEXT_CASES[0]!.id)
   const [activeTab, setActiveTab] = useState<'anchor' | 'subgoals' | 'sensitivity' | 'synthesis'>(
     'anchor',
@@ -106,6 +109,7 @@ export function AnchoredInstructionStudio() {
 
   // FSRS Deck State
   const [generatedDeck, setGeneratedDeck] = useState<CalibratedAnchoredDeck | null>(null)
+  const [deckBuiltLocally, setDeckBuiltLocally] = useState(false)
   const [isExporting, setIsExporting] = useState<boolean>(false)
 
   // Reset handler when switching cases
@@ -130,7 +134,7 @@ export function AnchoredInstructionStudio() {
     setSubGoalOutputs(initOutputs)
 
     setFinalDecision('pending')
-    setJustification('Analyzing situated constraints and sub-goal dependencies.')
+    setJustification(t('s4m.anchored.25'))
     setGeneratedDeck(null)
   }
 
@@ -152,11 +156,15 @@ export function AnchoredInstructionStudio() {
       })
       if (result) {
         setGeneratedDeck(result)
+        setDeckBuiltLocally(false)
       } else {
+        // No deck came back: the local generator stands in, and the reader is told so.
         setGeneratedDeck(generateAnchoredFSRSDeck(activeCase, currentEvaluation))
+        setDeckBuiltLocally(true)
       }
     } catch {
       setGeneratedDeck(generateAnchoredFSRSDeck(activeCase, currentEvaluation))
+      setDeckBuiltLocally(true)
     } finally {
       setIsExporting(false)
     }
@@ -175,9 +183,7 @@ export function AnchoredInstructionStudio() {
         {/* Case Selector Dropdown & Meta */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <label className="text-xs font-medium text-secondary">
-              Select Situated Macrocontext
-            </label>
+            <label className="text-xs font-medium text-secondary">{t('s4m.anchored.01')}</label>
             <select
               value={selectedCaseId}
               onChange={(e) => handleCaseSelect(e.target.value)}
@@ -206,7 +212,7 @@ export function AnchoredInstructionStudio() {
         {/* 4-Tab Navigation */}
         <div className="[&_.panel-inset]:bg-neutral-100 dark:[&_.panel-inset]:bg-transparent [&_.panel-inset]:border-neutral-300 dark:[&_.panel-inset]:border-(--hub-border) [&_[role=tab][aria-selected=false]]:text-neutral-700 dark:[&_[role=tab][aria-selected=false]]:text-neutral-300 [&_[role=tab][aria-selected=true]]:text-neutral-900 dark:[&_[role=tab][aria-selected=true]]:text-white [&_[role=tab][aria-selected=true]]:shadow-[inset_0_-3px_0_0_var(--color-neutral-700)] dark:[&_[role=tab][aria-selected=true]]:shadow-[inset_0_-3px_0_0_var(--color-neutral-200)]">
           <Tabs
-            label="Anchored Instruction Studio Tabs"
+            label={t('s4m.anchored.22')}
             value={activeTab}
             onChange={(tab) =>
               setActiveTab(tab as 'anchor' | 'subgoals' | 'sensitivity' | 'synthesis')
@@ -241,16 +247,16 @@ export function AnchoredInstructionStudio() {
                 <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                   <h4 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                     <Anchor className="h-4 w-4 text-(--hub-primary,#2563eb)" />
-                    Authentic Problem Macrocontext (CTGV 1990)
+                    {t('s4m.anchored.02')}
                   </h4>
-                  <Badge tone="neutral">Authentic Narrative</Badge>
+                  <Badge tone="neutral">{t('s4m.anchored.03')}</Badge>
                 </div>
                 <div className="prose dark:prose-invert max-w-none text-xs sm:text-sm text-strong leading-relaxed bg-surface-elevated p-4 rounded-lg border border-neutral-200 dark:border-(--hub-border)">
                   {activeCase.narrativeScenario}
                 </div>
                 <div className="rounded-lg border border-indigo-200 dark:border-indigo-900/40 bg-indigo-50/50 dark:bg-indigo-950/20 p-3 text-xs text-secondary">
                   <span className="font-semibold text-indigo-900 dark:text-indigo-200 block mb-0.5">
-                    Mission Objective:
+                    {t('s4m.anchored.04')}
                   </span>
                   {activeCase.missionGoal}
                 </div>
@@ -262,11 +268,9 @@ export function AnchoredInstructionStudio() {
               <Panel className="space-y-3">
                 <h4 className="text-sm font-semibold text-strong flex items-center gap-1.5 border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                   <Compass className="h-4 w-4 text-(--hub-success,#10b981)" />
-                  Embedded Clues Ledger
+                  {t('s4m.anchored.05')}
                 </h4>
-                <p className="text-11 text-secondary">
-                  Select vital parameters while rejecting narrative distractors (EIER score).
-                </p>
+                <p className="text-11 text-secondary">{t('s4m.anchored.06')}</p>
 
                 <div className="space-y-2 max-h-96 overflow-y-auto pe-1">
                   {activeCase.embeddedData.map((d) => {
@@ -323,9 +327,9 @@ export function AnchoredInstructionStudio() {
                 <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                   <h4 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                     <Layers className="h-4 w-4 text-(--hub-accent,#8b5cf6)" />
-                    Catrambone Sub-Goal Learning Decomposition
+                    {t('s4m.anchored.07')}
                   </h4>
-                  <span className="text-xs text-secondary">Prerequisite Dependency Validation</span>
+                  <span className="text-xs text-secondary">{t('s4m.anchored.08')}</span>
                 </div>
 
                 <div className="space-y-3">
@@ -366,7 +370,7 @@ export function AnchoredInstructionStudio() {
 
                         <div className="flex items-center gap-2 pt-1">
                           <label className="text-11 font-medium text-secondary">
-                            Your Calculated Output:
+                            {t('s4m.anchored.09')}
                           </label>
                           <input
                             type="number"
@@ -397,7 +401,7 @@ export function AnchoredInstructionStudio() {
               <Panel className="space-y-3">
                 <h4 className="text-sm font-semibold text-strong flex items-center gap-1.5 border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                   <Activity className="h-4 w-4 text-(--hub-warning,#f59e0b)" />
-                  Boundary Constraints Matrix
+                  {t('s4m.anchored.10')}
                 </h4>
                 <div className="space-y-2">
                   {activeCase.constraints.map((c) => (
@@ -429,14 +433,14 @@ export function AnchoredInstructionStudio() {
                 <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                   <h4 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                     <Sliders className="h-4 w-4 text-(--hub-primary,#2563eb)" />
-                    "What-If" Sensitivity &amp; Parameter Perturbation
+                    {t('s4m.anchored.11')}
                   </h4>
-                  <Badge tone="cyan">Dynamic Propagation</Badge>
+                  <Badge tone="cyan">{t('s4m.anchored.12')}</Badge>
                 </div>
 
                 <div className="space-y-3">
                   <label className="text-xs font-medium text-secondary">
-                    Select Parameter to Perturb:
+                    {t('s4m.anchored.13')}
                   </label>
                   <select
                     value={variedParamId}
@@ -458,7 +462,7 @@ export function AnchoredInstructionStudio() {
 
                   <div className="space-y-2 pt-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-strong">Perturbed Value:</span>
+                      <span className="font-medium text-strong">{t('s4m.anchored.14')}</span>
                       <span className="font-mono font-semibold text-(--hub-primary)">
                         {variedValue}
                       </span>
@@ -477,9 +481,7 @@ export function AnchoredInstructionStudio() {
 
                 {/* Simulated Outputs Table */}
                 <div className="space-y-2 pt-3 border-t border-neutral-200 dark:border-(--hub-border)">
-                  <h5 className="text-xs font-semibold text-strong">
-                    Propagated Downstream System Metrics:
-                  </h5>
+                  <h5 className="text-xs font-semibold text-strong">{t('s4m.anchored.15')}</h5>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {Object.entries(sensitivityResult.simulatedOutputs).map(([key, val]) => (
                       <div
@@ -500,7 +502,7 @@ export function AnchoredInstructionStudio() {
               <Panel className="space-y-3">
                 <h4 className="text-sm font-semibold text-strong flex items-center gap-1.5 border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                   <Flame className="h-4 w-4 text-(--hub-danger,#ef4444)" />
-                  Constraint Breaches &amp; Safety Margins
+                  {t('s4m.anchored.16')}
                 </h4>
                 <div className="space-y-2">
                   {sensitivityResult.constraintImpacts.map((imp) => (
@@ -520,7 +522,10 @@ export function AnchoredInstructionStudio() {
                       </div>
                       <p className="text-11 text-secondary">Margin: {imp.margin}</p>
                       {imp.warningMessage && (
-                        <p className="text-11 font-medium text-danger-text dark:text-danger-text">
+                        <p
+                          role="alert"
+                          className="text-11 font-medium text-danger-text dark:text-danger-text"
+                        >
                           {imp.warningMessage}
                         </p>
                       )}
@@ -540,7 +545,7 @@ export function AnchoredInstructionStudio() {
                 <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                   <h4 className="text-sm font-semibold text-strong flex items-center gap-1.5">
                     <FileCheck className="h-4 w-4 text-(--hub-primary,#2563eb)" />
-                    Mission Decision Ruling &amp; Justification
+                    {t('s4m.anchored.17')}
                   </h4>
                   <Badge tone={currentEvaluation.decisionApproved ? 'success' : 'warning'}>
                     IKRS {currentEvaluation.ikrs}/100
@@ -548,25 +553,23 @@ export function AnchoredInstructionStudio() {
                 </div>
 
                 <div className="space-y-3">
-                  <label className="text-xs font-medium text-strong">
-                    Your Operational Ruling:
-                  </label>
+                  <label className="text-xs font-medium text-strong">{t('s4m.anchored.18')}</label>
                   <input
                     type="text"
                     value={finalDecision}
                     onChange={(e) => setFinalDecision(e.target.value)}
-                    placeholder="e.g. approve_mission, delay_departure, reroute_to_depot"
+                    placeholder={t('s4m.anchored.23')}
                     className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 text-xs text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
                   />
 
                   <label className="text-xs font-medium text-strong block pt-1">
-                    Mathematical &amp; Constraint Justification:
+                    {t('s4m.anchored.19')}
                   </label>
                   <textarea
                     rows={4}
                     value={justification}
                     onChange={(e) => setJustification(e.target.value)}
-                    placeholder="Articulate how extracted parameters prove constraint satisfaction..."
+                    placeholder={t('s4m.anchored.24')}
                     className="w-full rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 text-xs sm:text-sm text-strong focus:outline-none focus:ring-2 focus:ring-(--hub-primary)"
                   />
                 </div>
@@ -592,7 +595,7 @@ export function AnchoredInstructionStudio() {
               <Panel className="space-y-3">
                 <h4 className="text-sm font-semibold text-strong flex items-center gap-1.5 border-b border-neutral-200 dark:border-(--hub-border) pb-2">
                   <CheckCircle2 className="h-4 w-4 text-(--hub-success,#10b981)" />
-                  Calibrated Situated Review Cards
+                  {t('s4m.anchored.20')}
                 </h4>
 
                 {generatedDeck ? (
@@ -601,6 +604,11 @@ export function AnchoredInstructionStudio() {
                       Deck: {generatedDeck.caseTitle} (Stability scaled to{' '}
                       {generatedDeck.cards[0]?.fsrsParameters.stability}d)
                     </p>
+                    {deckBuiltLocally && (
+                      <p className="text-11 text-status-warning-text">
+                        {t('s4m.anchored.deck.builtLocally')}
+                      </p>
+                    )}
                     <div className="space-y-2 max-h-96 overflow-y-auto pe-1">
                       {generatedDeck.cards.map((card, idx) => (
                         <div
@@ -622,10 +630,7 @@ export function AnchoredInstructionStudio() {
                 ) : (
                   <div className="text-center py-8 text-xs text-secondary space-y-2">
                     <Anchor className="h-8 w-8 mx-auto text-secondary/40" />
-                    <p>
-                      Click "Generate Calibrated FSRS-6 Review Deck" above to generate situated
-                      transfer flashcards scaled by your IKRS score.
-                    </p>
+                    <p>{t('s4m.anchored.21')}</p>
                   </div>
                 )}
               </Panel>

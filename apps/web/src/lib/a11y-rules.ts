@@ -32,6 +32,57 @@ function tagBlocks(source: string, tag: string): Array<{ text: string; index: nu
   return out
 }
 
+/** A reduced-motion check, in any of the forms this app asks for it. */
+const MOTION_GUARD =
+  /motionOK\(|prefersReducedMotion|useReducedMotion|prefersStillness|useStillness|matchMedia\(\s*['"]\(prefers-reduced-motion/
+
+/** The braces enclosing `index`, innermost first, up to `levels` of nesting. */
+function enclosingBlocks(source: string, index: number, levels = 3): Array<[number, number]> {
+  const out: Array<[number, number]> = []
+  let from = index
+  for (let level = 0; level < levels; level++) {
+    let depth = 0
+    let start = -1
+    for (let k = from - 1; k >= 0; k--) {
+      const c = source[k]
+      if (c === '}') depth++
+      else if (c === '{') {
+        if (depth === 0) {
+          start = k
+          break
+        }
+        depth--
+      }
+    }
+    if (start < 0) break
+    let d = 0
+    let end = source.length
+    for (let k = start; k < source.length; k++) {
+      const c = source[k]
+      if (c === '{') d++
+      else if (c === '}') {
+        d--
+        if (d === 0) {
+          end = k
+          break
+        }
+      }
+    }
+    out.push([start, end])
+    from = start
+  }
+  return out
+}
+
+/**
+ * Whether the code around `index` asks about reduced motion before it scrolls. Call-site level on
+ * purpose: a file that guards one scroll and not the next is the defect this rule exists for, and a
+ * whole-file check read as coverage while missing exactly that.
+ */
+function motionGuarded(source: string, index: number): boolean {
+  return enclosingBlocks(source, index).some(([a, b]) => MOTION_GUARD.test(source.slice(a, b)))
+}
+
 export const A11Y_RULES: readonly A11yRule[] = [
   {
     id: 'img-alt',
@@ -65,12 +116,6 @@ export const A11Y_RULES: readonly A11yRule[] = [
           if (/stopPropagation|target\s*===\s*e\.currentTarget|currentTarget\s*===/.test(b.text))
             return false
           if (/backdropDismisses|onClick=\{onClose\}/.test(b.text)) return false
-          // A listbox option is a button's peer, not a button: the listbox owns the keyboard
-          // (roving focus and Enter/Space on the container), so an option carries role and
-          // aria-selected and no handler of its own. Requiring role+tabIndex+keydown here would
-          // put a second tab stop inside every list.
-          if (/role\s*=\s*["']option["']/.test(b.text) && /role\s*=\s*["']listbox["']/.test(s))
-            return false
           const keyed = /\bonKeyDown\s*=|\bonKeyUp\s*=/.test(b.text)
           return !(/\brole\s*=/.test(b.text) && /\btabIndex\s*=/.test(b.text) && keyed)
         })
@@ -113,14 +158,16 @@ export const A11Y_RULES: readonly A11yRule[] = [
       'Error text that appears after an action (red text showing an error, failure or message value) sits in an element with role="alert" or aria-live, or inside one, so a screen reader hears it.',
     check: (s) =>
       ['p', 'div', 'span', 'li']
-        .flatMap((tag) => tagBlocks(s, tag))
+        .flatMap((tag) => tagBlocks(s, tag).map((b) => ({ ...b, tag })))
         .filter((b) => {
           if (!/text-(red|rose|danger)|border-rose|bg-rose|bg-red/.test(b.text)) return false
-          // A self-closing element carries no text: a status dot or an icon, where a live region
-          // would announce nothing. The message it stands for belongs in the text beside it.
-          if (/\/>\s*$/.test(b.text)) return false
           if (/\brole\s*=|aria-live|aria-atomic|\{\.\.\./.test(b.text)) return false
-          const after = s.slice(b.index + b.text.length, b.index + b.text.length + 160)
+          // Self-closing decoration has no error content. Never borrow an error
+          // variable from a sibling or from beyond this element's closing tag.
+          if (/\/\s*>$/.test(b.text)) return false
+          const start = b.index + b.text.length
+          const end = s.indexOf(`</${b.tag}>`, start)
+          const after = s.slice(start, end < 0 ? start : Math.min(end, start + 160))
           if (!/\{[^}]*(error|err\b|message|fail)/i.test(after)) return false
           // Already inside a live region opened shortly above.
           return !/role=["'](alert|status)["']|aria-live/.test(
@@ -132,14 +179,26 @@ export const A11Y_RULES: readonly A11yRule[] = [
   {
     id: 'smooth-scroll-needs-guard',
     summary:
-      'A script-driven smooth scroll checks reduced motion first: the CSS reduced-motion rule does not override behavior: "smooth" passed from script. Use motionOK() from @/lib/motion.',
+      'A script-driven smooth scroll checks reduced motion at the call, not somewhere in the file: the CSS reduced-motion rule does not override a smooth behavior passed from script. Write behavior: motionOK() ? "smooth" : "auto", or return early when !motionOK().',
     check: (s) => {
-      if (/motionOK|prefersReducedMotion|useReducedMotion/.test(s)) return []
       const out: number[] = []
       const re = /behavior\s*:\s*['"]smooth['"]/g
       let m: RegExpExecArray | null
-      while ((m = re.exec(s))) out.push(lineOf(s, m.index))
+      while ((m = re.exec(s))) if (!motionGuarded(s, m.index)) out.push(lineOf(s, m.index))
       return out
+    },
+  },
+  {
+    id: 'modal-needs-trap',
+    summary:
+      'A file that claims aria-modal="true" also renders the kit FocusTrap or calls useModalOverlay: a modal promise without a trap leaves the page reachable by Tab, so the screen reader is told the page is gone while the keyboard can still walk it.',
+    check: (s) => {
+      const out: number[] = []
+      const re = /aria-modal\s*=\s*["']true["']/g
+      let m: RegExpExecArray | null
+      while ((m = re.exec(s))) out.push(lineOf(s, m.index))
+      if (out.length === 0) return []
+      return /FocusTrap|useModalOverlay/.test(s) ? [] : out
     },
   },
 ]
@@ -163,25 +222,6 @@ export const KNOWN_EXCEPTIONS: readonly KnownException[] = []
  * KNOWN_EXCEPTIONS, which is a short capped list of accepted cases.
  */
 export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  'app/decks/page.tsx': { 'error-text-needs-alert': 3 },
-  'app/settings/page.tsx': { 'error-text-needs-alert': 1, 'external-link-rel': 1 },
-  'app/settings/storage/page.tsx': { 'error-text-needs-alert': 1 },
-  'app/sleep-tmr/page.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/AnchoredInstructionStudio.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/Bookmarks.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/CourseOutlinePanel.tsx': { 'error-text-needs-alert': 2 },
-  'src/components/CoveragePaceCard.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/DeckDoctorSheet.tsx': { 'error-text-needs-alert': 2 },
-  'src/components/DeliberatePracticeStudio.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/PushSettingsPanel.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/QuickReviewWidget.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/SyncDiagnosticsPanel.tsx': { 'error-text-needs-alert': 2 },
-  'src/components/TagPane.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/VaultHealthStudio.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/WorkspaceRegionDialog.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/ambient/MixerPanel.tsx': { 'icon-button-name': 1 },
-  'src/components/automations/RulesPanel.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/exam-profiles/ExamSittingStudio.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/pages/LinksPanel.tsx': { 'error-text-needs-alert': 1 },
-  'src/components/pages/designer/ChecklistBlock.tsx': { 'smooth-scroll-needs-guard': 1 },
+  'src/components/designer/EntityPicker.tsx': { 'click-needs-keyboard': 1 },
+  'src/components/designer/SettingsSearch.tsx': { 'click-needs-keyboard': 1 },
 }

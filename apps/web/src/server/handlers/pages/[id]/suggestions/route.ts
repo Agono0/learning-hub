@@ -6,7 +6,7 @@
  *   baseRevision }  A proposal is stored, not applied: accepting it is the page owner's move.
  */
 import { z } from 'zod'
-import { createPageSuggestion, listPageSuggestions } from '@learning-hub/db'
+import { createPageSuggestion, listPageSuggestions } from '@learning-hub/db/repos/page-suggestions'
 import { pendingSuggestionCount } from '@learning-hub/core/collaboration/suggesting'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

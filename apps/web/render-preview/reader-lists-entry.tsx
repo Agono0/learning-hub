@@ -38,7 +38,13 @@ const blocks: ReaderBlock[] = [
   { id: 'h2', type: 'heading', props: { level: 2 }, spans: [{ t: 'What you need' }], children: [] },
   bullet('u1', 'Your student number.'),
   bullet('u2', 'The class code from your teacher.'),
-  { id: 'h3', type: 'heading', props: { level: 2 }, spans: [{ t: 'The same three steps as a steps block' }], children: [] },
+  {
+    id: 'h3',
+    type: 'heading',
+    props: { level: 2 },
+    spans: [{ t: 'The same three steps as a steps block' }],
+    children: [],
+  },
   {
     id: 's1',
     type: 'steps',

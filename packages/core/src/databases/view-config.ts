@@ -15,8 +15,10 @@
 import { defaultViewConfig } from './views'
 import { canonicalOperator, operatorFits } from './operators'
 import {
+  DATE_GROUP_MODES,
   VIEW_LAYOUTS,
   type DatabaseState,
+  type DateGroupMode,
   type FilterCondition,
   type FilterGroup,
   type Sort,
@@ -171,6 +173,20 @@ export function loadViewConfig(
     else repairs.push({ kind: 'cleared_group', propertyId: String(raw.groupBy) })
   }
 
+  // A granularity the engine does not know is a reset, not a crash: the view falls back to day
+  // buckets and the editor can show that it did (DBS-142 rule 1).
+  const groupDateMode =
+    typeof raw.groupDateMode === 'string' &&
+    (DATE_GROUP_MODES as readonly string[]).includes(raw.groupDateMode)
+      ? (raw.groupDateMode as DateGroupMode)
+      : 'day'
+
+  // Collapse state survives a reload (DBS-148). Anything that is not a string key is dropped
+  // rather than kept as a key no group can match.
+  const collapsedGroups = Array.isArray(raw.collapsedGroups)
+    ? [...new Set(raw.collapsedGroups.filter((key): key is string => typeof key === 'string'))]
+    : []
+
   const layout =
     typeof view.layout === 'string' && (VIEW_LAYOUTS as readonly string[]).includes(view.layout)
       ? (view.layout as ViewLayout)
@@ -184,6 +200,8 @@ export function loadViewConfig(
     filter,
     sorts,
     groupBy,
+    groupDateMode,
+    collapsedGroups,
     showNewProperties: raw.showNewProperties,
   }
   return { config, layout, repairs, reset: false, raw: undefined, extra }

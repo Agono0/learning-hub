@@ -21,9 +21,12 @@ export const en: Record<string, string> = {
   'a11.weakness.stat.topics': 'Tracked Topics',
   'a11.weakness.stat.cards': 'Total Cards',
   'a11.weakness.tabs.label': 'Weakness Radar Sections',
-  'a11.weakness.tab.pairs': 'Confusion Pairs ({count})',
-  'a11.weakness.tab.forecast': 'Retention Forecasts ({count})',
-  'a11.weakness.tab.leeches': 'Leech Decomposer ({count})',
+  'a11.weakness.tab.pairs':
+    'Confusion Pairs ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
+  'a11.weakness.tab.forecast':
+    'Retention Forecasts ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
+  'a11.weakness.tab.leeches':
+    'Leech Decomposer ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'a11.weakness.pairs.calloutTitle': 'Semantic Interference (Underwood 1957)',
   'a11.weakness.pairs.calloutBody':
     'When two similar concepts are reviewed in close temporal proximity, the memory traces interfere. The radar detects card pairs where failing Card A significantly correlates with failing Card B.',
@@ -51,7 +54,7 @@ export const en: Record<string, string> = {
     'Leeches occur when cards encode multiple facts simultaneously or lack clear retrieval cues. The decomposer breaks complex cards into single-fact atomic cards to eliminate cognitive bottlenecks.',
   'a11.weakness.leeches.emptyTitle': 'No leeches found',
   'a11.weakness.leeches.emptyBody':
-    'None of your cards have reached {lapses} lapses. Great retention!',
+    'None of your cards have reached {lapses, plural, one {# lapse} other {# lapses}}. Great retention!',
   'a11.weakness.leeches.card': 'Leech Card #{id} · {lapses} Lapses',
   'a11.weakness.leeches.ladderTitle': 'Generate 4-tier ladder',
   'a11.weakness.leeches.ladder': 'Ladder',
@@ -64,4 +67,6 @@ export const en: Record<string, string> = {
   'a11.weakness.toast.decomposedTitle': 'Leech decomposed',
   'a11.weakness.toast.decomposedBody': 'Created {count} atomic flashcards in your deck.',
   'a11.weakness.toast.decomposeFailed': 'Failed to decompose card',
+  'a11.weakness.toast.nothingNew':
+    'Those cards already exist, so nothing was created and this card is unchanged.',
 }

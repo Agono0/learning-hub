@@ -11,7 +11,10 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 vi.mock('@/lib/settings-store', () => ({
   useStoredSetting: (key: string) =>
@@ -57,7 +60,7 @@ describe('the session report card', () => {
 })
 
 describe('the /focus page mounts both cards', () => {
-  const page = readFileSync(join(process.cwd(), 'app', 'focus', 'page.tsx'), 'utf8')
+  const page = readFileSync(join(WEB, 'app', 'focus', 'page.tsx'), 'utf8')
 
   it('imports both cards', () => {
     expect(page).toContain("from '@/components/focus/LongSessionStudio'")

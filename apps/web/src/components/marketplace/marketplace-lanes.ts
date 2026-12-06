@@ -13,4 +13,4 @@
  * `apps/web/tests/surface-lane-manifests.test.ts` holds the other direction: a lane named here that
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
-export const COMPONENT_MARKETPLACE_LANES = ['l3-design-marketplace'] as const
+export const COMPONENT_MARKETPLACE_LANES = ['failure-what', 'l3-design-marketplace'] as const

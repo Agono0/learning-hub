@@ -6,12 +6,13 @@
 import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import type { IdleClassification } from '@learning-hub/core'
+import { type IdleClassification } from '@learning-hub/core/tasks/idle'
 import {
   IdleClassifyDialog,
   gapMinutes,
   shouldPrompt,
 } from '../src/components/tasks/IdleClassifyDialog'
+import { copy } from './support/copy'
 
 const active: IdleClassification = {
   verdict: 'active',
@@ -67,7 +68,7 @@ describe('IdleClassifyDialog rendering', () => {
     expect(html).toContain('Ship it')
     expect(html).toContain('Keep tracking')
     expect(html).toContain('It was a break')
-    expect(html).toContain('Discard 10 min of dead time')
+    expect(html).toContain(copy('idle.discard', { minutes: 10 }))
   })
 
   it('hides the discard action for break-level gaps', () => {

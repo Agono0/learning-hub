@@ -5,35 +5,10 @@
  * before they are shown or stored: control characters, bidi overrides and
  * zero-width characters are removed and the length is clamped by code point.
  */
-import { DEVICE_NAME_MAX_LENGTH, deviceIdSchema, type DevicePlatform } from './types'
+import { DEVICE_NAME_MAX_LENGTH, normalizeDeviceName, type DevicePlatform } from './device-name'
+import { deviceIdSchema } from './types'
 
-const DEFAULT_NAMES: Record<DevicePlatform, string> = {
-  web: 'Learning HUB on the web',
-  windows: 'Windows device',
-  android: 'Android device',
-  macos: 'Mac device',
-  linux: 'Linux device',
-  ios: 'iPhone or iPad',
-}
-
-/** Control characters, zero-width characters and bidi overrides. */
-const INVISIBLE_AND_CONTROL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g
-
-/**
- * Returns a display-safe device name. An empty or invisible-only name falls
- * back to the platform default so the picker never shows a blank row.
- */
-export function normalizeDeviceName(input: string, platform: DevicePlatform): string {
-  const cleaned = input
-    .normalize('NFKC')
-    .replace(INVISIBLE_AND_CONTROL, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-  if (cleaned.length === 0) return DEFAULT_NAMES[platform]
-  const points = Array.from(cleaned)
-  if (points.length <= DEVICE_NAME_MAX_LENGTH) return cleaned
-  return points.slice(0, DEVICE_NAME_MAX_LENGTH).join('').trim()
-}
+export { normalizeDeviceName }
 
 export function isValidDeviceId(value: unknown): boolean {
   return deviceIdSchema.safeParse(value).success

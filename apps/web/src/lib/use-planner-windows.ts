@@ -6,7 +6,7 @@
  * so the move to a server row is one file plus a route.
  */
 import { useCallback, useEffect, useState } from 'react'
-import type { PlanWindow } from '@learning-hub/core'
+import { type PlanWindow } from '@learning-hub/core/planner/windows'
 import { readWindows, writeWindows } from './planner-day'
 
 export function usePlannerWindows(): [PlanWindow[], (next: PlanWindow[]) => void] {

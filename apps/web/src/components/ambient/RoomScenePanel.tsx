@@ -118,7 +118,7 @@ export function RoomScenePanel({
         <span>{t('t7.room.blockRunning')}</span>
         <input
           type="checkbox"
-          className="justify-self-start"
+          className="h-6 w-6 justify-self-start"
           checked={state.blockRunning}
           onChange={(e) => setState({ ...state, blockRunning: e.target.checked })}
         />
@@ -159,7 +159,7 @@ export function RoomScenePanel({
         <span>{t('t7.room.left')}</span>
         <input
           type="checkbox"
-          className="justify-self-start"
+          className="h-6 w-6 justify-self-start"
           checked={state.userLeft}
           onChange={(e) => setState({ ...state, userLeft: e.target.checked })}
         />

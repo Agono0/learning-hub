@@ -7,17 +7,22 @@
  * review rule that its current version has not satisfied, the publish is refused with the pages
  * that are waiting, and editing stays open. A page with no rule never blocks anything.
  */
-import { getStoredPage, reviewApprovalStatus, siteNavRepo, sitesRepo } from '@learning-hub/db'
+import { getStoredPage } from '@learning-hub/db/repos/pages'
+import { listLivePublishedPages } from '@learning-hub/db/repos/published-pages'
+import { reviewApprovalStatus } from '@learning-hub/db/repos/review-approvals'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { hashText } from '@learning-hub/core/history/snapshots'
 import { indexRebuiltPayload, newPublicId } from '@learning-hub/core/sites'
 import { ApiError, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { guardHostedWrite, publishedPageLevel, recordPublishedPageLevel } from '@/server/plan-guard'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 import { emitSiteEvent } from '../../events'
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const id = siteIdParam(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
@@ -25,24 +30,40 @@ export const POST = withRoute(async (req: Request) => {
   const detail = guardSiteError(() => sitesRepo.getSiteDetail(id))
   const blocked = detail.pages
     .map((page) => {
-      let hash = ''
       try {
-        hash = hashText(getStoredPage(page.pageId, site.workspaceId).markdown)
+        const hash = hashText(getStoredPage(page.pageId, site.workspaceId).markdown)
+        const status = reviewApprovalStatus({ pageId: page.pageId, currentHash: hash })
+        if (!status.blocksPublish) return null
+        return {
+          pageId: page.pageId,
+          title: page.title,
+          required: status.required,
+          approved: status.approved.length,
+          unread: false as const,
+        }
       } catch {
-        return null
-      }
-      const status = reviewApprovalStatus({ pageId: page.pageId, currentHash: hash })
-      if (!status.blocksPublish) return null
-      return {
-        pageId: page.pageId,
-        title: page.title,
-        required: status.required,
-        approved: status.approved.length,
+        // A page whose stored version cannot be read cannot be shown to satisfy its rule. Answering
+        // `null` here read as "this page does not block" and published the site without evaluating
+        // it, so an unread page blocks and says so.
+        return {
+          pageId: page.pageId,
+          title: page.title,
+          required: 0,
+          approved: 0,
+          unread: true as const,
+        }
       }
     })
     .filter(
-      (page): page is { pageId: string; title: string; required: number; approved: number } =>
-        page !== null,
+      (
+        page,
+      ): page is {
+        pageId: string
+        title: string
+        required: number
+        approved: number
+        unread: boolean
+      } => page !== null,
     )
   if (blocked.length > 0)
     throw new ApiError(409, 'Publishing waits for approval', {
@@ -51,13 +72,21 @@ export const POST = withRoute(async (req: Request) => {
     })
   // A site is a hosted page that exists (USE-001 rule 8), so it costs one of the plan's published
   // pages, checked before the address is minted so a refusal leaves the site unpublished.
-  guardHostedWrite({
-    workspaceId: site.workspaceId,
-    limitKey: 'published_pages',
-    usage: publishedPageLevel(site.workspaceId, Date.now()),
-    pending: 1,
-    now: new Date().toISOString(),
-  })
+  // Each page the site brings live costs one, unless that page already answers on its own (it is
+  // counted once). A site with no pages still costs its one address.
+  const liveIds = new Set(
+    listLivePublishedPages(site.workspaceId, Date.now()).map((row) => row.pageId),
+  )
+  const pending =
+    detail.pages.length === 0 ? 1 : detail.pages.filter((page) => !liveIds.has(page.pageId)).length
+  if (pending > 0)
+    guardHostedWrite({
+      workspaceId: site.workspaceId,
+      limitKey: 'published_pages',
+      usage: publishedPageLevel(site.workspaceId, Date.now()),
+      pending,
+      now: new Date().toISOString(),
+    })
   return guardSiteError(() => {
     const bytes = globalThis.crypto.getRandomValues(new Uint8Array(10))
     const published = sitesRepo.publishSite(id, newPublicId(bytes))

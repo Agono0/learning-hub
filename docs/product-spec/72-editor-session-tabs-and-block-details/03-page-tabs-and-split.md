@@ -41,3 +41,7 @@ Header: read at `origin/main` `16a06ea13e61649d8dfd4b29c2e7480225160483`. Files:
 - **Sources:** the model, both components and the workspace wiring (read); the test file (listed, not run).
 - **Baseline:** [x] shipped on main at `16a06ea1`.
 - **Arabic and RTL:** the strip uses logical padding (`ps-1`, `ms-1`) and reads its computed direction for arrow keys, so it mirrors in an Arabic workspace; titles carry `dir="auto"` so an Arabic page name renders correctly inside an English strip. The pane's border is logical (`md:border-s`) and its layout stacks under the editor on narrow screens. All labels come from the catalogs.
+
+**EDX-104 follow-up: tab lists follow other windows (this PR)**
+
+Rule 13 (two windows, last writer wins and neither notices) is narrowed. `adoptRemoteTabs` in `page-tabs.ts` takes the list and split another window wrote, and `PageWorkspace` applies it on the `storage` event for this workspace's key. This window's open page is never moved: if the other list dropped it, it is appended back, and the cap evicts the oldest tab that is neither that page nor the split. A split equal to this window's page is dropped. A removed key, malformed JSON or an emptied list changes nothing. Rule 14 (stale titles) did not reproduce: titles come from the live `pages` list and the open page's own title state. Tests: `apps/web/tests/page-tabs.test.ts`.

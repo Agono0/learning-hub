@@ -84,7 +84,7 @@ export function TransferSection({ t, localDate }: { t: Translator['t']; localDat
           : t('capture.settings.transfer.limit'),
       )
     } catch (error) {
-      setNote(writeFailureText(error, 'that change'))
+      setNote(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -104,7 +104,7 @@ export function TransferSection({ t, localDate }: { t: Translator['t']; localDat
       setPreview(reply)
     } catch (error) {
       setPreview(null)
-      setNote(writeFailureText(error, 'that change'))
+      setNote(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -130,7 +130,7 @@ export function TransferSection({ t, localDate }: { t: Translator['t']; localDat
           : t('capture.settings.storeFailed'),
       )
     } catch (error) {
-      setNote(writeFailureText(error, 'that change'))
+      setNote(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

@@ -83,15 +83,18 @@ it('hides the title and the text of a locked page', async () => {
   expect(preview).toEqual({ state: 'locked', title: '', excerpt: '', tags: [] })
 })
 
-it('answers the missing state for an unknown page', async () => {
+it('404s for a page id with no row, and answers no card at all', async () => {
   const { scope } = await setup('Preview missing')
   const res = await H.preview.GET(
     req(`pages/does-not-exist/preview?${scope}`),
     ctx('does-not-exist'),
   )
-  expect(res.status).toBe(200)
-  const { preview } = await res.json()
-  expect(preview).toEqual({ state: 'missing', title: '', excerpt: '', tags: [] })
+  // The page access check reads the page before the handler does, so an id with no row is the
+  // same 404 as any other missing page (ruled in #3055): a preview is not a way to ask whether an
+  // id exists, and a card in the body would answer that question anyway. The missing CARD state
+  // stays for a page in the trash, which the next case covers.
+  expect(res.status).toBe(404)
+  expect(await res.json()).not.toHaveProperty('preview')
 })
 
 it('answers the missing state for a page in the trash', async () => {

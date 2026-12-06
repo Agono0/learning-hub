@@ -3,7 +3,7 @@
  * stage's checklist. The stage is complete when every item is ticked.
  */
 import { z } from 'zod'
-import { setStageChecks } from '@learning-hub/db'
+import { setStageChecks } from '@learning-hub/db/repos/learning'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
 import { requirePrincipal } from '@/lib/auth'
@@ -11,7 +11,7 @@ import { requirePrincipal } from '@/lib/auth'
 const checksSchema = z.object({ checked: z.array(z.boolean()).max(30) })
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const id = await routeId(ctx)
   if (!id) return notFound('stage')
   const { checked } = await readJson(req, checksSchema)

@@ -11,7 +11,7 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { counterStreak } from '@learning-hub/core'
+import { counterStreak } from '@learning-hub/core/tasks/counters'
 import { SimpleCounters } from '../src/components/tasks/SimpleCounters'
 
 function stubPendingFetch(): void {
@@ -91,7 +91,7 @@ describe('counters glue — streaks over real handler shapes', () => {
 
 describe('counter card undo and skipped note (spec 16/116)', () => {
   it('exports the core helper the card uses', async () => {
-    const core = await import('@learning-hub/core')
+    const core = await import('@learning-hub/core/tasks')
     expect(
       core.countSkippedLogs([
         { day: 'bad', count: 1 },

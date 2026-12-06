@@ -9,7 +9,8 @@
  * 5. Screen-reader friendly flashcard state machine (SC 1.3.1 Info and Relationships, SC 2.2.2 Pause, Stop, Hide).
  */
 
-import { z } from 'zod'
+import type { AriaRole } from './wcag.schema'
+export type { AriaRole } from './wcag.schema'
 
 // ── Contrast Thresholds ────────────────────────────────────────────────────────
 
@@ -431,23 +432,7 @@ export function getFlashcardA11yAttributes(state: FlashcardA11yState): {
 
 // ── Composite Widget ARIA Validation Schema ────────────────────────────────────
 
-export const AriaRoleSchema = z.enum([
-  'button',
-  'dialog',
-  'alertdialog',
-  'tab',
-  'tablist',
-  'tabpanel',
-  'toolbar',
-  'slider',
-  'switch',
-  'tooltip',
-  'region',
-  'status',
-  'alert',
-])
 
-export type AriaRole = z.infer<typeof AriaRoleSchema>
 
 export interface AriaValidationResult {
   valid: boolean

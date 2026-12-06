@@ -127,7 +127,12 @@ describe('newItemDose', () => {
   })
 
   it('shrinks the dose when recent accuracy is under target, and never below a quarter', () => {
-    const atTarget = newItemDose({ policy: 'target-accuracy', base: 20, target: 0.85, accuracy: 0.9 })
+    const atTarget = newItemDose({
+      policy: 'target-accuracy',
+      base: 20,
+      target: 0.85,
+      accuracy: 0.9,
+    })
     const below = newItemDose({ policy: 'target-accuracy', base: 20, target: 0.85, accuracy: 0.5 })
     const floor = newItemDose({ policy: 'target-accuracy', base: 20, target: 0.85, accuracy: 0 })
     expect(atTarget).toBe(20)
@@ -136,7 +141,9 @@ describe('newItemDose', () => {
   })
 
   it('uses the whole cap when nothing has been measured yet', () => {
-    expect(newItemDose({ policy: 'target-accuracy', base: 20, target: 0.85, accuracy: null })).toBe(20)
+    expect(newItemDose({ policy: 'target-accuracy', base: 20, target: 0.85, accuracy: null })).toBe(
+      20,
+    )
   })
 })
 

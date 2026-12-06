@@ -9,6 +9,10 @@ export interface SessionAdvice {
   minutes: number | null
   breakMinutes: number
   why: string
+  /** The key that carries `why` in a reader's language (#4012). */
+  whyKey: string
+  /** The numbers `why` names, by placeholder name. */
+  whyParams?: Record<string, number>
 }
 
 /** Median seconds per review, from the learner's own reviews (interruptions excluded). */
@@ -31,6 +35,8 @@ export function adviseSession(knee: Knee, rows: PlacedReview[]): SessionAdvice {
       minutes: secs > 0 ? Math.max(1, Math.round((n * secs) / 60)) : null,
       breakMinutes: DEFAULT_BREAK,
       why: `Accuracy on held-out reviews is lower after about ${knee.at} reviews in a session. Stop near there, take a break, then start a new session.`,
+      whyKey: 'sched.fatigue.why.fatigue',
+      whyParams: { at: knee.at },
     }
   }
   if (knee.verdict === 'steady')
@@ -39,6 +45,7 @@ export function adviseSession(knee: Knee, rows: PlacedReview[]): SessionAdvice {
       minutes: null,
       breakMinutes: DEFAULT_BREAK,
       why: 'No sign that accuracy falls inside your sessions. Keep your current session length.',
+      whyKey: 'sched.fatigue.why.steady',
     }
   return {
     maxReviews: null,
@@ -48,6 +55,8 @@ export function adviseSession(knee: Knee, rows: PlacedReview[]): SessionAdvice {
       knee.verdict === 'insufficient'
         ? 'Not enough sessions yet to say anything about fatigue.'
         : 'The data cannot tell a drop from no drop yet. Keep reviewing and check again.',
+    whyKey:
+      knee.verdict === 'insufficient' ? 'sched.fatigue.why.insufficient' : 'sched.fatigue.why.unclear',
   }
 }
 

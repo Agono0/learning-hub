@@ -19,7 +19,7 @@
  * (XAR-004) instead of collapsing to "deck".
  */
 import { z } from 'zod'
-import { collectNotesForExport } from '@learning-hub/db'
+import { collectNotesForExport } from '@learning-hub/db/repos/notes-import'
 import {
   buildExportFileName,
   buildExportManifest,
@@ -57,7 +57,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const params = Object.fromEntries(new URL(req.url).searchParams)
   const parsed = querySchema.safeParse(params)
   if (!parsed.success) {

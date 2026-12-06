@@ -125,7 +125,6 @@ export const en: Record<string, string> = {
   // Changing the main address, once a day with a grace period (WFD-007 rule 7).
   'capture.mail.changeAddress': 'Change address',
   'capture.mail.rotateConfirm': 'Change it',
-  'capture.mail.tooSoon': 'The address changes once a day. Try again tomorrow.',
   'capture.mail.cancel': 'Cancel',
   'capture.mail.createAddress': 'Create address',
   'capture.mail.retry': 'Try again',

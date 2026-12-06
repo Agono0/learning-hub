@@ -36,7 +36,7 @@ export function PairedDevicesPanel({ locale: localeProp }: { locale?: string }) 
   const { t } = useAppTranslator(locale)
   const [devices, setDevices] = useState<PairedDevice[] | null>(null)
   const [failed, setFailed] = useState(false)
-  const [revokeError, setRevokeError] = useState(false)
+  const [revokeError, setRevokeError] = useState<string | null>(null)
   const [confirming, setConfirming] = useState<string | null>(null)
 
   const load = useCallback(() => {
@@ -52,12 +52,14 @@ export function PairedDevicesPanel({ locale: localeProp }: { locale?: string }) 
 
   async function revoke(deviceId: string) {
     setConfirming(null)
-    setRevokeError(false)
+    setRevokeError(null)
     try {
       await apiSend('/api/devices/pairing', 'POST', { action: 'revoke', deviceId })
       load()
     } catch {
-      setRevokeError(true)
+      // Keep the failure on the row that failed, and re-read the list so the row shows the real state.
+      setRevokeError(deviceId)
+      load()
     }
   }
 
@@ -75,10 +77,16 @@ export function PairedDevicesPanel({ locale: localeProp }: { locale?: string }) 
         </span>
       </Callout>
       <PairingFlow locale={locale} onPaired={load} />
-      {revokeError ? <Callout tone="danger">{t('devices.revoke.failed')}</Callout> : null}
 
       {failed ? (
-        <EmptyState title={t('devices.error.title')}>{t('devices.error.body')}</EmptyState>
+        <EmptyState title={t('devices.error.title')}>
+          <span className="flex flex-col items-start gap-3">
+            {t('devices.error.body')}
+            <Button variant="secondary" onClick={() => load()}>
+              {t('devices.error.retry')}
+            </Button>
+          </span>
+        </EmptyState>
       ) : !devices ? (
         <Skeleton className="h-40 w-full rounded-2xl" />
       ) : devices.length === 0 ? (
@@ -117,6 +125,9 @@ export function PairedDevicesPanel({ locale: localeProp }: { locale?: string }) 
                     {t('devices.row.fingerprint')}:{' '}
                     <bdi className="font-mono text-secondary">{device.fingerprint}</bdi>
                   </span>
+                  {revokeError === device.deviceId ? (
+                    <Callout tone="danger">{t('devices.revoke.failed')}</Callout>
+                  ) : null}
                 </div>
                 {confirming === device.deviceId ? (
                   <div className="flex max-w-xs flex-col gap-2 text-sm text-secondary">

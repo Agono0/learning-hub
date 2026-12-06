@@ -74,6 +74,8 @@ export function TemplatePicker({
   }, [openSignal])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void reload
     if (!open || !workspaceId) return
     let live = true
     noteTemplates

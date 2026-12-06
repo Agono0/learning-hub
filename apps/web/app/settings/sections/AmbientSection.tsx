@@ -15,7 +15,7 @@
  *   network background (video/YouTube/stream - never fetched otherwise).
  */
 
-import { SETTINGS_REGISTRY } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import Link from 'next/link'
 import { Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'

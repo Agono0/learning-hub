@@ -7,7 +7,8 @@
  * (same pattern as `lib/db.ts`) — `loadPlugins` also dedupes by plugin name,
  * so re-running it is a no-op, not a double-setup.
  */
-import { loadPlugins, setPluginSourceStorage } from '@learning-hub/core'
+import { setPluginSourceStorage } from '@learning-hub/core/plugin-loader'
+import { loadPlugins } from '@learning-hub/core/plugin-loader'
 import { createNodeSourceStorage } from '@learning-hub/core/node/plugin-source'
 
 // This module is SERVER-only: the filesystem plugin scan is registered here, once, and a client

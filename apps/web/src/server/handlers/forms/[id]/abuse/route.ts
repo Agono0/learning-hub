@@ -4,14 +4,19 @@
  * (burst purges, restores) from the forms log, and today's upload storage
  * against the daily cap (FFM-006 rule 10, builder only).
  */
-import { getForm, listAbuseCounts, listFormLog, uploadBytesSince } from '@learning-hub/db'
+import {
+  getForm,
+  listAbuseCounts,
+  listFormLog,
+  uploadBytesSince,
+} from '@learning-hub/db/repos/forms'
 import { effectiveDailyCap, uploadDayStart, type UploadRules } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = formParams(req)
   const form = getForm(id)
   if (!form) return notFound()

@@ -141,7 +141,14 @@ export type TeachingConfigPatch = z.infer<typeof teachingConfigPatchSchema>
  * per-deck switches are older than this layer and must keep working when no course has chosen a
  * system; `system` is the preset a course named, `course` is that course's own overrides.
  */
-export const TEACHING_LAYERS = ['default', 'deck', 'system', 'course', 'profile', 'override'] as const
+export const TEACHING_LAYERS = [
+  'default',
+  'deck',
+  'system',
+  'course',
+  'profile',
+  'override',
+] as const
 export type TeachingLayer = (typeof TEACHING_LAYERS)[number]
 
 /** One resolved field: its value and the layer that set it, with a line a screen can show. */

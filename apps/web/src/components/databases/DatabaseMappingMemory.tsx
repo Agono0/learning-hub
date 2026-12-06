@@ -68,6 +68,8 @@ export function DatabaseMappingList({
   const [items, setItems] = useState<RememberedMappingSummary[]>([])
   const [error, setError] = useState('')
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void version
     let live = true
     listRememberedMappings(databaseId, scope)
       .then((r) => live && setItems(r.mappings))
@@ -82,7 +84,7 @@ export function DatabaseMappingList({
       await clearRememberedMappings(databaseId, scope, signature)
       onCleared()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     }
   }
   if (items.length === 0 && !error) return null

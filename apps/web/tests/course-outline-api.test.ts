@@ -4,6 +4,7 @@
  * Run from apps/web: `npx vitest run tests/course-outline-api.test.ts`.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { copy } from './support/copy'
 
 const overview = {
   course: { id: 7, title: 'Bridge basics' },
@@ -114,7 +115,9 @@ describe('GET course outline', () => {
     expect(res.headers.get('content-disposition')).toContain('course-7-outline.md')
     const text = await res.text()
     expect(text).toContain('# Bridge basics')
-    expect(text).toContain('1 modules, 2 lessons, 3 cards, about 15 minutes.')
+    expect(text).toContain(
+      `${copy('l9.outline.summary', { modules: 1, lessons: 2, cards: 3, minutes: 15 })}.`,
+    )
     expect(text).toContain('## Outline checks')
   })
 

@@ -15,7 +15,6 @@ export const en: Record<string, string> = {
   's39.sec.limit.phish': 'A password policy cannot stop a phished password; two-factor can.',
   's39.sec.limit.composition':
     'Composition rules are not offered because they push people toward predictable patterns.',
-  's39.dev.capCount': '{count, plural, one {# ability} other {# abilities}}',
   's39.field.required': 'required',
   's39.dev.perf.title': 'Performance',
   's39.dev.perf.body':
@@ -55,7 +54,8 @@ export const en: Record<string, string> = {
   's39.pw.reason.reuse-horizon': 'Reusing a recent password makes an old leak work again.',
   's39.pw.fail.min-length': 'Use at least {n} characters.',
   's39.pw.fail.breach-check': 'That password appears in a known breach. Choose another.',
-  's39.pw.fail.reuse-horizon': 'Choose a password you have not used in your last {n}.',
+  's39.pw.fail.reuse-horizon':
+    '{n, plural, one {Choose a password you have not used before.} other {Choose a password you have not used in your last # passwords.}}',
   's39.dfp.v.class.low': 'low-resource, under the {gb} GB floor',
   's39.dfp.v.class.withheld': 'standard (memory withheld; measured from {signals})',
   's39.dfp.v.class.standard': 'standard, {gb} GB reported',
@@ -92,4 +92,35 @@ export const en: Record<string, string> = {
   's39.dfp.tok.credential-manager': 'credential manager',
   's39.dfp.tok.webauthn-bridge': 'WebAuthn bridge',
   's39.dfp.tok.system-browser': 'system browser',
+  's39.offq.title': 'Waiting to be sent',
+  's39.offq.intro':
+    'Changes made while the server could not be reached are kept here and sent in the order you made them. Nothing on this list has reached the server yet.',
+  's39.offq.empty': 'Nothing is waiting.',
+  's39.offq.sendAll': '{count, plural, one {Send # change now} other {Send # changes now}}',
+  's39.offq.sending': 'Sending…',
+  's39.offq.discardAll': 'Discard all',
+  's39.offq.sendNow': 'Send now',
+  's39.offq.discard': 'Discard',
+  's39.offq.tries': '{count, plural, one {# try} other {# tries}}',
+  's39.offq.label.focusSession': 'focus session',
+  's39.offq.age.now': 'just now',
+  's39.offq.age.min': '{count, plural, one {# min ago} other {# min ago}}',
+  's39.offq.age.hour': '{count, plural, one {# h ago} other {# h ago}}',
+  's39.offq.age.day': '{count, plural, one {# d ago} other {# d ago}}',
+  's39.offq.part.sent': '{count, plural, one {# sent} other {# sent}}',
+  's39.offq.part.refused':
+    '{count, plural, one {# refused by the server and dropped} other {# refused by the server and dropped}}',
+  's39.offq.part.expired':
+    '{count, plural, one {# too old to send and dropped} other {# too old to send and dropped}}',
+  's39.offq.part.waiting': '{count, plural, one {# still waiting} other {# still waiting}}',
+  's39.offq.part.join': ', ',
+  's39.offq.none': 'Nothing was waiting.',
+  's39.offq.couldNot': 'Could not send: {reason}',
+  's39.offq.sentOne': 'Sent that change.',
+  's39.offq.refusedOne': 'The server refused that change, so it was dropped.',
+  's39.offq.noAnswerOne': 'Still no answer from the server. It is still waiting.',
+  's39.offq.discardedOne': 'Discarded one waiting change.',
+  's39.offq.discardedAll': 'Discarded every waiting change. Nothing was sent.',
+  's39.offq.footer':
+    'A change the server refuses is dropped rather than retried forever, and a change older than seven days is dropped unsent.',
 }

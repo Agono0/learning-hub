@@ -9,7 +9,7 @@ export const en: Record<string, string> = {
   'mtc.real.retry': 'Try again',
   'mtc.real.empty.title': 'Not enough data yet',
   'mtc.real.empty.body':
-    'Review cards and mark how sure you were. With {min} or more rated reviews this panel shows your calibration. You have {count}.',
+    'Review cards and mark how sure you were. With {min, plural, zero {no rated reviews} one {# rated review} two {# rated reviews} few {# rated reviews} many {# rated reviews} other {# rated reviews}} or more this panel shows your calibration. You have {count, plural, zero {no reviews} one {# review} two {# reviews} few {# reviews} many {# reviews} other {# reviews}}.',
   'mtc.real.drill.title': 'Confident misses to retest',
   'mtc.real.drill.body':
     'You missed these while feeling sure. Errors made with high confidence are the ones most worth correcting.',

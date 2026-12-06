@@ -66,7 +66,7 @@ import {
   evaluateInviteRateLimit,
   inviteHourWindow,
 } from './invites'
-import { ValidationError } from '../review-service'
+import { ValidationError, refusalCodeFor } from '../review-service'
 import { appendAuditEvent, loadMemberCapabilities } from './workspace-audit-trail'
 import {
   pageShareGrants,
@@ -187,18 +187,33 @@ export function requireMember(tx: LearningHubDB, workspaceId: string, memberId: 
   return member
 }
 
-/** Capability gate: the actor must hold the capability through their role. */
+/**
+ * Capability gate: the actor must hold the capability through their role.
+ *
+ * The actor is resolved by `actor_id`, which is the column the product writes the person into: a
+ * workspace the product creates gives the creator's row `id: newId()` and keeps the creator in
+ * `actor_id` (`createWorkspace` below). `getMember` matches the row id, so resolving through it
+ * found no row for the creator of a product-created workspace and every gate refused with
+ * `no member <actorId>`. `memberRowForActor` is the same read `principalActive` makes, and it skips
+ * a removed row so a dead row cannot shadow a live one. The row id still answers, for the callers
+ * that hold a member id rather than an actor id, such as a key pinned to a member.
+ */
 export function requireCapability(
   tx: LearningHubDB,
   workspaceId: string,
   actorId: string,
   capability: Parameters<typeof roleCan>[1],
 ) {
-  const actor = requireMember(tx as unknown as LearningHubDB, workspaceId, actorId)
+  const actor =
+    memberRowForActor(workspaceId, actorId, { db: tx as unknown as LearningHubDB }) ??
+    getMember(tx as unknown as LearningHubDB, workspaceId, actorId)
+  if (!actor) throw new ValidationError(`no member ${actorId} in workspace ${workspaceId}`)
   if (actor.state !== 'active')
     throw new ValidationError('a suspended or removed member cannot act')
+  // The capability read takes a member row id, so it is given the row just resolved: passing the
+  // actor id here would ask about a member id that does not exist and answer with no capabilities.
   // Built-in and custom roles resolve the same way (ADX-002): a custom role id is not a base role.
-  const held = loadMemberCapabilities(workspaceId, actorId, { db: tx }).capabilities
+  const held = loadMemberCapabilities(workspaceId, actor.id, { db: tx }).capabilities
   if (!held.includes(capability)) {
     throw new ValidationError(`your role does not include "${capability}"`)
   }
@@ -444,8 +459,23 @@ export function memberWorkspaces(
     .all()
 }
 
-/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */
-export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+/**
+ * Every live workspace, newest last, for a screen that answers to the install owner rather than to a
+ * seat. `GET /api/me` falls back to this when the caller holds no seat: the owner's reach is
+ * install-wide, so their own seat list is empty and the account screen still has to name something.
+ */
+export function listWorkspacesForAdmin(
+  opts: { db?: LearningHubDB } = {},
+): { id: string; name: string }[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select({ id: workspaces.id, name: workspaces.name })
+    .from(workspaces)
+    .orderBy(asc(workspaces.name))
+    .all()
+}
+
+/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
   const db = opts.db ?? getDb()
   const members = db
     .select()
@@ -569,7 +599,7 @@ export function changeMemberRole(
         input.memberId,
       ),
     })
-    if (!decision.ok) throw new ValidationError(decision.reason)
+    if (!decision.ok) throw new ValidationError(decision.reason, refusalCodeFor(decision.reason))
     // PRM-105: lowering your OWN role has two extra guards the plain role change
     // does not carry — the last admin cannot step down, and an open ownership
     // transfer freezes the owner's role. The audit names the self case so the
@@ -586,7 +616,8 @@ export function changeMemberRole(
             transferPending: input.transferPending ?? false,
           })
         : null
-    if (selfDemotion && !selfDemotion.ok) throw new ValidationError(selfDemotion.reason)
+    if (selfDemotion && !selfDemotion.ok)
+      throw new ValidationError(selfDemotion.reason, refusalCodeFor(selfDemotion.reason))
     // PRM-107: nobody grants above their own role, and the owner role never
     // moves through a role change (it moves through a transfer).
     const ceiling = checkGrantCeiling({
@@ -752,13 +783,16 @@ export function removeMember(
       ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
       recipientIsMember: recipient ? !recipient.removedAt : undefined,
     })
-    if (!decision.ok) throw new ValidationError(decision.reason)
+    if (!decision.ok) throw new ValidationError(decision.reason, refusalCodeFor(decision.reason))
     // PRM-104 rule 5: the last admin cannot be removed, and the owner never can.
     if (
       target.role === 'admin' &&
       adminCount(tx as unknown as LearningHubDB, input.workspaceId) <= 1
     ) {
-      throw new ValidationError('this is the last admin; another admin must stay to restore access')
+      throw new ValidationError(
+        'this is the last admin; another admin must stay to restore access',
+        refusalCodeFor('this is the last admin; another admin must stay to restore access'),
+      )
     }
     // PRM-103: their content moves in the SAME transaction as the removal, so a
     // failure leaves nobody's pages owned by a principal without access. The
@@ -1487,12 +1521,39 @@ export function createInvite(
     { db, now },
   )
   return db.transaction((tx) => {
-    requireCapability(
+    const actor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
       input.actorId,
       'members.invite',
     )
+    // PRM-107: an invite carries a role and acceptance writes that role onto the membership, so the
+    // ceiling applies here exactly as it does to a member role change. Without this, an actor could
+    // mint an invite at a role it is not allowed to grant and have the acceptance path apply it.
+    const ceiling = checkGrantCeiling({
+      actorRole: actor.role as never,
+      actorCapabilities: resolveRoleCapabilities({ baseRole: actor.role as never }) as string[],
+      actorIsServiceToken: false,
+      targetRole: input.role as never,
+      existingRole: existing ? (existing.role as never) : null,
+    })
+    if (!ceiling.ok) {
+      writeAudit(tx as unknown as LearningHubDB, {
+        workspaceId: input.workspaceId,
+        actor: input.actorId,
+        action: 'grant.refused',
+        target: input.email,
+        newValue: { reason: ceiling.reason, role: input.role },
+        at: now,
+      })
+      throw new ValidationError(
+        ceiling.reason === 'grant_ceiling'
+          ? `you can grant up to ${actor.role}, not ${input.role}`
+          : ceiling.reason === 'owner_not_grantable'
+            ? 'ownership moves by transfer, not by an invite'
+            : 'your role cannot invite at a role',
+      )
+    }
     const { token, tokenHash } = mintInviteToken()
     const id = newId()
     tx.insert(workspaceInvites)
@@ -1640,7 +1701,11 @@ export function acceptInvite(
   input: {
     token: string
     signedInEmail: string | null
-    acceptedBy: string
+    /**
+     * Ignored. Older clients still send a free string here (the shipped screen sent 'self'); who
+     * accepted is now what the server knows: the verified account and the member row (#3934).
+     */
+    acceptedBy?: string
     /** The account accepting the invite. The seat is bound to it so a session can speak for it. */
     actorId?: string | null
   },
@@ -1774,14 +1839,25 @@ export function acceptInvite(
         })
         .run()
     }
+    // Who accepted is written from what the server holds, never from the request: the verified
+    // account (or the one the returning seat already had), the member row, and the address the
+    // invite was issued to, which is the address that member row carries.
+    const acceptedActorId = input.actorId ?? previous?.actorId ?? null
     tx.update(workspaceInvites)
-      .set({ acceptedAt: now, acceptedBy: input.acceptedBy })
+      .set({
+        acceptedAt: now,
+        acceptedBy: invite.email,
+        acceptedByActorId: acceptedActorId,
+        acceptedMemberId: memberId,
+        acceptedBySource: 'verified',
+      })
       .where(eq(workspaceInvites.id, invite.id))
       .run()
+    const auditActor = acceptedActorId ?? memberId
     bumpAccess(tx, invite.workspaceId)
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: invite.workspaceId,
-      actor: input.acceptedBy,
+      actor: auditActor,
       action: 'invite.accepted',
       target: invite.id,
       newValue: { memberId, role: invite.role, outcome: decision.outcome },
@@ -1789,7 +1865,7 @@ export function acceptInvite(
     })
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: invite.workspaceId,
-      actor: input.acceptedBy,
+      actor: auditActor,
       action: 'member.joined',
       target: memberId,
       newValue: { role: invite.role, via: 'invite' },
@@ -1960,7 +2036,13 @@ export function setDomainJoinEnabled(
  * written here, exactly like an invite acceptance.
  */
 export function joinViaDomain(
-  input: { workspaceId: string; email: string; confirmedByJoiner: boolean },
+  input: {
+    workspaceId: string
+    email: string
+    confirmedByJoiner: boolean
+    /** The account the seat belongs to. The route resolves it from the caller it verified. */
+    actorId?: string | null
+  },
   opts: { db?: LearningHubDB; now?: string; seatLimit?: number | null } = {},
 ) {
   const db = opts.db ?? getDb()
@@ -2019,6 +2101,11 @@ export function joinViaDomain(
         role: decision.role,
         state: 'active',
         joinedAt: now,
+        // The seat names the account that took it, exactly as an accepted invite does: a member row
+        // with no actor is a label with nobody behind it, so the session that joined could not act
+        // on the seat it had just taken. The route only reaches here with an address it has already
+        // matched to the caller, so the actor it passes is the owner of that address.
+        actorId: input.actorId ?? null,
         updatedAt: Date.now(),
       })
       .run()
@@ -2062,6 +2149,24 @@ export function listWorkspaceAudit(
  * they need this row rather than a "which member are you" picker: `null` means the actor holds no
  * live seat in this workspace, and every admin action will refuse.
  */
+/**
+ * The addresses an actor's own member rows carry, lowercased and de-duplicated.
+ *
+ * A principal carries an actor id and no address, and there is no account row to read one from: the
+ * only email-bearing identity row is the member row, which is per workspace. This is therefore the
+ * whole of what an actor's own address can be read from, and the caller decides what an empty list
+ * or a list of two means - `requireOwnAddress` in apps/web/src/lib/auth.ts refuses both.
+ */
+export function actorAddresses(actorId: string, opts: { db?: LearningHubDB } = {}): string[] {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .select({ email: workspaceMembers.email })
+    .from(workspaceMembers)
+    .where(eq(workspaceMembers.actorId, actorId))
+    .all()
+  return [...new Set(rows.map((r) => r.email.trim().toLowerCase()).filter((e) => e !== ''))]
+}
+
 export function memberIdForActor(
   workspaceId: string,
   actorId: string,

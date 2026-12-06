@@ -134,15 +134,15 @@ export function ComplexProblemSolvingStudio() {
           <div>
             <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-semibold text-tertiary">
               <SlidersHorizontal className="h-4 w-4 text-cyan-500" />
-              Dietrich Dörner Complex Problem Solving (CPS) Micro-World Studio
+              {t('studios.cps.title')}
             </div>
             <h1 className="text-2xl font-extrabold text-strong mt-1">
               {t('s4m.complexproblemsolving.01')}
             </h1>
             <p className="text-xs text-secondary mt-1">
-              Grounded in Dörner (1996 <i>The Logic of Failure</i>) and Jens Rasmussen (1983 SRK
-              framework). Manage complex dynamic systems with delayed non-linear side effects,
-              avoiding ballistic action, thematic vagabonding, and repair-service traps.
+              {t('studios.cps.groundingOpen', { year: '1996' })}
+              <i>The Logic of Failure</i>
+              {t('studios.cps.groundingRest')}
             </p>
           </div>
 
@@ -205,7 +205,7 @@ export function ComplexProblemSolvingStudio() {
                 {activeScenario.canonicalFailureMode.trapDescription}
               </div>
               <div className="text-xs text-emerald-700 dark:text-emerald-400 pt-1">
-                <span className="font-semibold">Dörner Remediation Principle: </span>
+                <span className="font-semibold">{t('studios.cps.remediation')}</span>
                 {activeScenario.canonicalFailureMode.remedyPrinciple}
               </div>
             </div>
@@ -226,8 +226,7 @@ export function ComplexProblemSolvingStudio() {
                   System State Variables & Safety Envelopes
                 </h3>
                 <p dir="auto" className="text-xs text-tertiary">
-                  Observable parameters monitored across decision cycles. Breaching critical bounds
-                  triggers immediate systemic collapse.
+                  {t('studios.cps.params')}
                 </p>
               </div>
               <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-[var(--hub-sunken)] border border-neutral-200 dark:border-[var(--hub-border)] text-secondary">
@@ -323,8 +322,7 @@ export function ComplexProblemSolvingStudio() {
                   Policy Interventions (Select for Cycle #{state.currentCycle})
                 </h3>
                 <p dir="auto" className="text-xs text-tertiary">
-                  Interventions have direct primary impacts and trigger delayed second-order side
-                  effects that cascade across subsequent cycles.
+                  {t('studios.cps.interventions')}
                 </p>
               </div>
 
@@ -422,7 +420,7 @@ export function ComplexProblemSolvingStudio() {
             </h3>
             {state.activeDelays.length === 0 ? (
               <div className="p-4 rounded-lg bg-neutral-100/50 dark:bg-[var(--hub-sunken)]/50 border border-dashed border-neutral-200 dark:border-[var(--hub-border)] text-center text-xs text-tertiary">
-                No delayed cascades currently queued. Future policy side-effects will appear here.
+                {t('studios.cps.noCascades')}
               </div>
             ) : (
               <div className="space-y-2">
@@ -455,7 +453,7 @@ export function ComplexProblemSolvingStudio() {
             </h3>
             {lastFeedback.length === 0 ? (
               <div className="p-4 rounded-lg bg-neutral-100/50 dark:bg-[var(--hub-sunken)]/50 border border-dashed border-neutral-200 dark:border-[var(--hub-border)] text-center text-xs text-tertiary">
-                Advance a decision cycle to inspect execution and delayed cascade resolution.
+                {t('studios.cps.advanceHint')}
               </div>
             ) : (
               <ul className="space-y-1.5 text-xs text-secondary ps-2">
@@ -476,7 +474,7 @@ export function ComplexProblemSolvingStudio() {
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-strong flex items-center gap-2">
                 <BookOpen className="h-4 w-4 text-ac-text" />
-                Dörner Practice Deck (FSRS-6)
+                {t('studios.cps.deckTitle')}
               </h3>
               <Button
                 variant="secondary"
@@ -488,8 +486,7 @@ export function ComplexProblemSolvingStudio() {
               </Button>
             </div>
             <p dir="auto" className="text-xs text-tertiary">
-              Converts micro-world failures and systemic insights into calibrated FSRS spaced
-              repetition cards.
+              {t('studios.cps.deckNote')}
             </p>
 
             {deck && (

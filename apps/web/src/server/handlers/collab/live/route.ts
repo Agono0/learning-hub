@@ -12,7 +12,10 @@
  * Every method calls requirePrincipal first. A workspace the principal is not in answers 403.
  */
 import { z } from 'zod'
-import { collabFlagRepo, collabSeedRepo, listStoredPages, readPageBlocks } from '@learning-hub/db'
+import { readPageBlocks } from '@learning-hub/db/repos/blocks'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
+import * as collabFlagRepo from '@learning-hub/db/repos/collab-flag'
+import * as collabSeedRepo from '@learning-hub/db/repos/collab-seed'
 import { seedBlocksFromTree } from '@learning-hub/core/collab-merge'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -25,7 +28,7 @@ const putBody = z.object({ live: z.boolean() }).strict()
 type Caller = ReturnType<typeof requirePrincipal>
 
 function scoped(req: Request, principal: Caller): string {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   if (principal.workspaceId !== null && principal.workspaceId !== workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   }

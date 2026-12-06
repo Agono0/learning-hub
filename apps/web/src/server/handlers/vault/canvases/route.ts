@@ -9,7 +9,7 @@ import {
   createPageTreeCanvas,
   createWorkspaceCanvas,
   listWorkspaceCanvases,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/vault'
 import { readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../pages/route'
 
@@ -22,13 +22,16 @@ const schema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) =>
-  pageAction(() => Response.json({ canvases: listWorkspaceCanvases(pageScope(req)) })),
+  pageAction(() =>
+    Response.json({ canvases: listWorkspaceCanvases(pageScope(req, 'content.read')) }),
+  ),
 )
 
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, schema)
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    // A new canvas is content: the capability is the one a write asks for, not the read default.
+    const workspaceId = pageScope(req, 'content.create')
     const canvas = body.layout
       ? createPageTreeCanvas(workspaceId, body.layout, body.title || 'Page map')
       : createWorkspaceCanvas(workspaceId, { title: body.title, doc: body.doc })

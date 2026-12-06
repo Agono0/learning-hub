@@ -10,12 +10,13 @@
 
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import { type CuriosityMetrics, type CollativeVariable } from '@learning-hub/core/curiosity'
 import { Badge, Panel, ProgressBar } from '@/ui'
 import { Brain, HelpCircle, Sparkles, Zap, Flame, Compass } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface InformationGapHUDProps {
   readonly metrics: CuriosityMetrics
@@ -170,7 +171,7 @@ export function InformationGapHUD({
               {t('s57.informationgaphud.11')}
             </span>
             <span className="font-mono text-strong">
-              {Math.round(metrics.priorKnowledgeLevel * 100)}%
+              {formatAppPercent(metrics.priorKnowledgeLevel)}
             </span>
           </div>
           <ProgressBar value={metrics.priorKnowledgeLevel} />
