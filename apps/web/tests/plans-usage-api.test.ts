@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { automationsRepo } from '@learning-hub/db'
 import { ownerInit } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 import { OwnerRequest as Request } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-plans-usage-')), 'plans.db')
@@ -158,6 +159,67 @@ describe('GET /api/usage', () => {
 
     const bad = await H.usage.GET(new Request(url('/api/usage?tz=not/a-zone'), ownerInit()))
     expect(bad.status).toBe(400)
+  })
+})
+
+describe('the automation meter reads the engine, not the meter table (#2890)', () => {
+  const meterWorkspace = 'w-automation-meter'
+  const seedRuns = (workspaceId: string, count: number): void => {
+    const rule = automationsRepo.createRule({
+      workspaceId,
+      ownerId: 'u',
+      draft: {
+        name: `meter-${workspaceId}-${count}`,
+        trigger: { type: 'event', event: 'quest.completed' },
+        conditions: [],
+        actions: [{ type: 'send_notification', params: { title: 'meter' } }],
+      },
+    })
+    for (let i = 0; i < count; i += 1)
+      automationsRepo.recordSkippedRun({ ruleId: rule.id, workspaceId, sourceId: `s${i}` })
+  }
+
+  it('usage-readings reports the engine count for the automation key', async () => {
+    const readings = await import('@/server/usage-readings')
+    const db = await import('@learning-hub/db')
+    seedRuns('local', 2)
+    const now = new Date().toISOString()
+    const quota = db.workspaceRunQuota('local', Date.parse(now))
+    const engine = db.automationsRepo.countRunsSince('local', Date.parse(quota.periodStart))
+    // The meter table holds no row for this key; the only count that exists is the run rows.
+    expect(
+      db.readMeter({ limitKey: 'automation_runs_monthly', windowStart: quota.periodStart }),
+    ).toBeUndefined()
+    expect(engine).toBeGreaterThan(0)
+    expect(readings.currentUsageByLimit('UTC', now).automation_runs_monthly).toBe(engine)
+  })
+
+  it('limit-warnings warns from the engine count, under and past the threshold', async () => {
+    const warnings = await import('@/server/limit-warnings')
+    seatWorkspace(meterWorkspace)
+    const now = new Date().toISOString()
+    seedRuns(meterWorkspace, 3)
+    const under = warnings.readLimitWarnings({ workspaceId: meterWorkspace, tz: 'UTC', now })
+    expect(under.some((row) => row.limitKey === 'automation_runs_monthly')).toBe(false)
+
+    seedRuns(meterWorkspace, 90)
+    const over = warnings.readLimitWarnings({ workspaceId: meterWorkspace, tz: 'UTC', now })
+    const row = over.find((entry) => entry.limitKey === 'automation_runs_monthly')
+    expect(row).toMatchObject({ state: 'approaching', limit: 100 })
+    expect(row?.used).toBe(93)
+  })
+
+  it('the admin health summary lists the automation meter at its engine count', async () => {
+    const admin = await import('@/server/admin-console')
+    seatWorkspace(meterWorkspace)
+    const now = new Date().toISOString()
+    seedRuns(meterWorkspace, 10)
+    const health = admin.adminReadings({ workspaceId: meterWorkspace, tz: 'UTC', now })
+    const row = (health.details.meters ?? []).find(
+      (meter) => meter.limitKey === 'automation_runs_monthly',
+    )
+    expect(row).toMatchObject({ limitKey: 'automation_runs_monthly', limit: 100 })
+    expect(row?.value).toBe(103)
   })
 })
 
