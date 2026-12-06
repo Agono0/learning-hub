@@ -22,8 +22,10 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { allScopes, capabilitiesForScopes } from '@learning-hub/core/publicapi'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ApiError } from '@/lib/api'
+import { COURSE_STAFF_CAPABILITY } from '@/server/curriculum-identity'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
@@ -148,15 +150,17 @@ describe('a rostered assistant', () => {
 describe('a caller with no roster row', () => {
   /**
    * The capability gate answers before the roster is read, and on this route it is the only answer
-   * a key can get. `not_staff` (`@/server/classroom`, the roster-less branch) is reachable by no
-   * credential the app issues at `db4948bae`: `SCOPE_CAPABILITIES` in
-   * `packages/core/src/publicapi/scopes.ts` has no course entry at all, so no scope a key can be
-   * minted with yields `courses.staff` (`packages/core/src/workspace/capabilities.ts:162` maps
-   * `coursesStaff` to it) and `requireKeyHolds` refuses every key at that line with
-   * `capability_missing`. A member session never gets that far, because `courseActor` calls
-   * `requirePrincipal` without `allowMember` and is refused earlier with `actor_not_owner`, and the
-   * owner session holds `*`, which makes a roster-less owner answer `owner` rather than `not_staff`.
-   * So this case pins the order, because the order is what a client sees.
+   * a key can get. `SCOPE_CAPABILITIES` in `packages/core/src/publicapi/scopes.ts` has no course
+   * entry at all, so no scope a key can be minted with yields `courses.staff`
+   * (`packages/core/src/workspace/capabilities.ts:162` maps `coursesStaff` to it) and
+   * `requireKeyHolds` refuses every key at that line with `capability_missing`. A member session
+   * never gets that far, because `courseActor` calls `requirePrincipal` without `allowMember` and is
+   * refused earlier with `actor_not_owner`, and the owner session holds `*`, which makes a
+   * roster-less owner answer `owner`.
+   *
+   * The roster-less `not_staff` refusal this case used to assert was removed as unreachable (the
+   * branch is measured at `90ecadac0`): no credential the app issues could produce it, so the case
+   * now pins the order a client actually sees.
    */
   it('is refused by the capability gate before the roster is read', async () => {
     const res = await gradebook.GET(
@@ -194,5 +198,20 @@ describe('the role the caller is given', () => {
       'draft-grade',
     )
     expect(assistant.role).toBe('assistant')
+  })
+})
+
+describe('the staff capability a key could hold', () => {
+  /**
+   * No scope a key can be minted with yields `courses.staff`, and that absence is why the
+   * roster-less refusal could be removed: a key is the only principal whose capabilities come from
+   * scopes, and `requireKeyHolds` is what refuses it. Asserted rather than assumed, so that a scope
+   * which ever does yield `courses.staff` fails here instead of quietly reviving the branch that was
+   * taken out - if this test goes red, the classroom refusal has to be reconsidered, not the test.
+   */
+  it('is yielded by no scope', () => {
+    for (const scope of allScopes()) {
+      expect(capabilitiesForScopes([scope]), scope).not.toContain(COURSE_STAFF_CAPABILITY)
+    }
   })
 })

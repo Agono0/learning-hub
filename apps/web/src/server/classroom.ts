@@ -60,19 +60,14 @@ export async function classroomStaff(
   // a rostered teacher would otherwise inherit that role without holding the staff capability.
   requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)
   const rostered = teacherRoleOf(courseId, actor.actorId)
-  const role: Role | null = rostered
-    ? ROLE_OF_ROSTER[rostered]
-    : actor.role === 'publisher'
-      ? 'owner'
-      : null
-  if (role === null) {
-    throw new ApiError(
-      403,
-      'Only the teachers of this course can open this',
-      undefined,
-      'not_staff',
-    )
-  }
+  // Below a roster row there is only one caller left, and it is the owner: `courseActor` asks
+  // `requirePrincipal` for a capability and passes no `allowMember`, so no non-owner session ever
+  // arrives here, and a principal that arrives without a roster row is an unrostered publisher,
+  // which is the owner of every course. That is why there is no "not staff" refusal: it was a
+  // branch no credential could reach. If `courseActor` ever grows `allowMember: true`, a learner
+  // reaches this line, and the refusal has to come back in the same change that lets them in -
+  // mapping them to `owner` here would hand a learner the gradebook.
+  const role: Role = rostered ? ROLE_OF_ROSTER[rostered] : 'owner'
   if (!can(role, power)) {
     throw new ApiError(403, 'Your role on this course does not allow this', undefined, 'role_power')
   }
