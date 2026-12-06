@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1085,
     "methods": 1735,
-    "refuse": 162,
+    "refuse": 96,
     "scopes": 277,
     "seat": 95,
-    "capability": 1074,
+    "capability": 1140,
     "none": 127
   },
   "routes": {
@@ -266,18 +266,18 @@
       "POST": "scopes:pageScope"
     },
     "/api/audio/circadian/commute": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/audio/digest": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/audio/grade": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/audio/tmr/cues": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/audit": {
       "GET": "scopes:pageScope"
@@ -324,12 +324,12 @@
       "GET": "seat:requireSeat"
     },
     "/api/automation-messages": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/automation-notices": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/automations/[id]/backfill": {
       "GET": "capability:automation.read",
@@ -453,14 +453,14 @@
       "POST": "scopes:pageScope"
     },
     "/api/calendar-feed-tokens/[id]/rotate": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/calendar-feed-tokens/[id]": {
-      "DELETE": "refuse"
+      "DELETE": "capability:content.delete"
     },
     "/api/calendar-feed-tokens": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/calendar-feeds/refresh": {
       "POST": "capability:calendar.feeds"
@@ -845,13 +845,13 @@
       "POST": "seat:requireWorkspaceMember"
     },
     "/api/commitments/adjudicate": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/commitments": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/complex-problem-solving": {
       "GET": "capability:content.read",
@@ -1270,24 +1270,24 @@
       "POST": "capability:content.create"
     },
     "/api/deletion-requests/[id]/cancel": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/deletion-requests/record": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/deletion-requests": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/deletion-requests/run": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/deliberate": {
       "GET": "capability:content.read",
       "POST": "capability:content.edit"
     },
     "/api/designs": {
-      "GET": "refuse",
+      "GET": "capability:content.read",
       "POST": "refuse"
     },
     "/api/devices/pairing/relay": {
@@ -1787,13 +1787,13 @@
       "POST": "none"
     },
     "/api/hud/capture": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/hud/quick-review": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/ideas/[id]": {
       "GET": "capability:content.read",
@@ -1825,10 +1825,10 @@
       "POST": "capability:content.edit"
     },
     "/api/images/[id]": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/images": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/implementation-intentions": {
       "GET": "capability:content.read",
@@ -1996,10 +1996,10 @@
       "POST": "scopes:pageScope"
     },
     "/api/metrics/focus": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/metrics/streak": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/mindmaps/[id]/cards": {
       "POST": "capability:content.edit"
@@ -2165,11 +2165,11 @@
       "POST": "none"
     },
     "/api/one-time/[id]": {
-      "GET": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "DELETE": "capability:content.delete"
     },
     "/api/one-time": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/online/buddies": {
       "GET": "capability:content.read",
@@ -2569,9 +2569,9 @@
       "PUT": "scopes:pageScope"
     },
     "/api/physio": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/planner/blocks/[id]": {
       "GET": "capability:content.read",
@@ -2705,16 +2705,16 @@
       "POST": "capability:content.edit"
     },
     "/api/quotes/[id]": {
-      "PUT": "refuse",
-      "DELETE": "refuse"
+      "PUT": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/quotes/milestone": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/quotes": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "PATCH": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "PATCH": "capability:content.edit"
     },
     "/api/raids/[id]/end": {
       "POST": "capability:content.edit"
@@ -2952,12 +2952,12 @@
       "GET": "none"
     },
     "/api/saved-searches/[name]": {
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/saved-searches": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/scaffolding": {
       "GET": "capability:content.read",
@@ -3035,12 +3035,12 @@
       "POST": "capability:content.edit"
     },
     "/api/session-notes/[id]": {
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/session-notes": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/sessions/[id]": {
       "PATCH": "capability:session.manage",
@@ -3371,13 +3371,13 @@
       "POST": "capability:content.edit"
     },
     "/api/tags/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/tags": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/task-templates/[id]/export": {
       "GET": "capability:content.read"
@@ -3623,7 +3623,7 @@
       "POST": "capability:content.edit"
     },
     "/api/themes/harness/run": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/threads/[id]/reopen": {
       "POST": "seat:requireWorkspaceMember"
@@ -3651,9 +3651,9 @@
       "GET": "refuse"
     },
     "/api/vacation": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/vault/canvases/[id]/export": {
       "GET": "scopes:pageScope"
@@ -3763,11 +3763,11 @@
       "GET": "refuse"
     },
     "/api/widget-presets/archive": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/widget-presets": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/widgets/snapshot": {
       "GET": "capability:content.read"
