@@ -1,7 +1,9 @@
 // Run: tsx --test scripts/check-touch-targets.test.mjs (the rules it imports are TypeScript)
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { scan, slack } from './check-touch-targets.mjs'
@@ -88,4 +90,55 @@ test('a role= control on a non-control element is measured like one', () => {
 
 test('a role= element that is not a control is not a finding', () => {
   assert.deepEqual(findTouchTargets('<div role="presentation" className="h-6 w-6">x</div>\n'), [])
+})
+
+const SCRIPT = fileURLToPath(new URL('./check-touch-targets.mjs', import.meta.url))
+
+/** A scratch root: two small controls in one file, and a baseline that allows the count given. */
+function scratch(baseline) {
+  const dir = mkdtempSync(join(tmpdir(), 'touch-targets-update-'))
+  mkdirSync(join(dir, 'apps', 'web'), { recursive: true })
+  mkdirSync(join(dir, 'scripts'), { recursive: true })
+  writeFileSync(
+    join(dir, 'apps', 'web', 'x.tsx'),
+    'export const A = () => (\n  <>\n    <button className="h-6 w-6">a</button>\n    <button className="h-6 w-6">b</button>\n  </>\n)\n',
+  )
+  writeFileSync(
+    join(dir, 'scripts', 'touch-targets-baseline.json'),
+    JSON.stringify(baseline) + '\n',
+  )
+  return dir
+}
+
+const run = (dir, args) =>
+  spawnSync(process.execPath, ['--import', 'tsx', SCRIPT, ...args], {
+    env: { ...process.env, LH_GATE_ROOT: dir },
+    encoding: 'utf8',
+  })
+
+const read = (dir) =>
+  JSON.parse(readFileSync(join(dir, 'scripts', 'touch-targets-baseline.json'), 'utf8'))
+
+test('--update refuses to raise an entry, and leaves the baseline as it was', () => {
+  const dir = scratch({ 'apps/web/x.tsx': 1 })
+  const result = run(dir, ['--update'])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /refusing to raise the touch-target baseline/)
+  assert.match(result.stderr, /apps\/web\/x\.tsx: baseline 1, now 2/)
+  assert.deepEqual(read(dir), { 'apps/web/x.tsx': 1 })
+})
+
+test('--update raises an entry only with --allow-increase, and names what it raised', () => {
+  const dir = scratch({ 'apps/web/x.tsx': 1 })
+  const result = run(dir, ['--update', '--allow-increase'])
+  assert.equal(result.status, 0)
+  assert.match(result.stderr, /raised apps\/web\/x\.tsx: 1 -> 2/)
+  assert.deepEqual(read(dir), { 'apps/web/x.tsx': 2 })
+})
+
+test('--update lowers an entry without --allow-increase', () => {
+  const dir = scratch({ 'apps/web/x.tsx': 5 })
+  const result = run(dir, ['--update'])
+  assert.equal(result.status, 0)
+  assert.deepEqual(read(dir), { 'apps/web/x.tsx': 2 })
 })

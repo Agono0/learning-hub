@@ -6,7 +6,8 @@
  * The box is a fixed class, or padding around an icon; an unsized checkbox is measured by its
  * wrapping label (#3931). Compares per-file counts with
  * scripts/touch-targets-baseline.json: a file may not get worse, and a new file
- * starts at 0. Fewer is fine: run with --update to lower the baseline.
+ * starts at 0. Fewer is fine: run with --update to lower the baseline. `--update` refuses to raise an
+ * entry unless `--allow-increase` is passed, so rerunning it cannot quietly baseline a regression.
  * Rules live in scripts/touch-targets-rules.ts; the floors they apply are product code, at
  * packages/core/src/touch-targets.
  */
@@ -55,11 +56,27 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const found = scan()
   const counts = Object.fromEntries(Object.entries(found).map(([f, l]) => [f, l.length]))
   if (process.argv.includes('--update')) {
+    const previous = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
+    const raised = regressions(counts, previous)
+    if (raised.length && !process.argv.includes('--allow-increase')) {
+      console.error(
+        `refusing to raise the touch-target baseline: ${raised.length} file(s) would record more small controls than it allows.`,
+      )
+      for (const r of raised) console.error(`  ${r.file}: baseline ${r.was}, now ${r.now}`)
+      console.error(
+        'Fix the controls (add [@media(pointer:coarse)]:min-h-11, and min-w-11 for icon-only controls, or use IconButton/Button).',
+      )
+      console.error(
+        'A reviewed change that must record more passes --allow-increase; the ratchet is not lowered by rerunning it.',
+      )
+      process.exit(1)
+    }
     const sorted = Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)))
     writeFileSync(BASELINE, JSON.stringify(sorted, null, 2) + '\n')
     console.log(
       `baseline written: ${Object.keys(sorted).length} files, ${Object.values(sorted).reduce((a, b) => a + b, 0)} controls`,
     )
+    for (const r of raised) console.error(`raised ${r.file}: ${r.was} -> ${r.now} (--allow-increase)`)
     process.exit(0)
   }
   const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
