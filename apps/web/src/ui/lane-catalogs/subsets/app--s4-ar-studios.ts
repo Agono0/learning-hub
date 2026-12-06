@@ -35,6 +35,7 @@ registerLaneCatalogs({
     "s4l.audio-commute.scheduled": "{count} scheduled with FSRS",
     "s4l.audio-commute.start": "Start audio commute",
     "s4l.audio-commute.tmrQueued": "{count} queued for the sleep replay tonight",
+    "s4l.audio-commute.pauseCountdown": "{seconds, number, 1}s",
     "s4l.audio-commute.warnings": "Bookkeeping warnings: {list}",
     "s4m.analogy.01": "Analogical Transfer & Schema Induction Studio",
     "s4m.analogy.02": "Gentner Systematicity",
