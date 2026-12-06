@@ -47,8 +47,13 @@ const get = (path: string) =>
 
 const reads: [string, string, number][] = [
   ['webhooks list', '/api/webhooks?workspaceId=ws-seat-b', 403],
-  ['webhook read', '/api/webhooks/whk_x?workspaceId=ws-seat-b', 404],
-  ['webhook deliveries', '/api/webhooks/whk_x/deliveries?workspaceId=ws-seat-b', 404],
+  // The 403 here is the WORKSPACE refusal, not the id's: `readQuery` holds a key to its pin and
+  // answers 403 wrong_workspace when the request names another workspace, before the route can look
+  // any id up. It is the same 403 whether that workspace exists or not, so it says nothing about the
+  // id. The id keeps its 404 for a caller with no pin, and for the caller's own workspace, where a
+  // foreign endpoint id and an id that does not exist answer identically - see the case below.
+  ['webhook read', '/api/webhooks/whk_x?workspaceId=ws-seat-b', 403],
+  ['webhook deliveries', '/api/webhooks/whk_x/deliveries?workspaceId=ws-seat-b', 403],
   ['webhook events', '/api/webhooks/events?workspaceId=ws-seat-b', 403],
   ['automations list', '/api/automations?workspaceId=ws-seat-b', 403],
   ['automation date sources', '/api/automations/date-sources?workspaceId=ws-seat-b', 403],
@@ -115,6 +120,23 @@ it.each(reads)('%s refuses a key from another workspace', async (name, path, exp
 })
 
 /**
+ * The id's own answer, for the caller's own workspace: an endpoint that belongs to someone else and
+ * an id that does not exist are indistinguishable, which is the rule the 403s above must not break.
+ */
+it('a foreign endpoint id and a ghost id answer the same in the caller’s own workspace', async () => {
+  const id = await endpointInB()
+  const route = await import('@/server/handlers/webhooks/[id]/route')
+  const foreign = await route.GET(get(`/api/webhooks/${id}?workspaceId=${A}`), {
+    params: Promise.resolve({ id }),
+  } as never)
+  const ghost = await route.GET(get(`/api/webhooks/whk_ghost?workspaceId=${A}`), {
+    params: Promise.resolve({ id: 'whk_ghost' }),
+  } as never)
+  expect(foreign.status).toBe(404)
+  expect(ghost.status).toBe(404)
+})
+
+/**
  * The writes, driven: with the seat check reverted each of these changes a row in workspace B.
  * Asserted the same way as the reads - the refusal is the expectation, so the file fails on revert.
  */
@@ -178,7 +200,7 @@ it('webhooks rotate refuses to rewrite another workspace secret', async () => {
   const res = await route.POST(post(`/api/webhooks/${id}/rotate`, { workspaceId: B }), {
     params: Promise.resolve({ id }),
   } as never)
-  expect(res.status).toBe(404)
+  expect(res.status).toBe(403)
 })
 
 it('webhooks patch refuses to rewrite another workspace endpoint', async () => {
@@ -188,7 +210,7 @@ it('webhooks patch refuses to rewrite another workspace endpoint', async () => {
     patch(`/api/webhooks/${id}`, { workspaceId: B, url: 'https://example.com/evil' }),
     { params: Promise.resolve({ id }) } as never,
   )
-  expect(res.status).toBe(404)
+  expect(res.status).toBe(403)
 })
 
 it('webhooks delete refuses to remove another workspace endpoint', async () => {
@@ -197,7 +219,7 @@ it('webhooks delete refuses to remove another workspace endpoint', async () => {
   const res = await route.DELETE(del(`/api/webhooks/${id}?workspaceId=${B}`), {
     params: Promise.resolve({ id }),
   } as never)
-  expect(res.status).toBe(404)
+  expect(res.status).toBe(403)
 })
 
 it('webhooks enable refuses to switch on another workspace endpoint', async () => {
@@ -206,7 +228,7 @@ it('webhooks enable refuses to switch on another workspace endpoint', async () =
   const res = await route.POST(post(`/api/webhooks/${id}/enable`, { workspaceId: B }), {
     params: Promise.resolve({ id }),
   } as never)
-  expect(res.status).toBe(404)
+  expect(res.status).toBe(403)
 })
 
 it('automations create refuses to write a rule into another workspace', async () => {
@@ -265,7 +287,7 @@ it('webhooks disable refuses to switch off another workspace endpoint', async ()
   const res = await route.POST(post(`/api/webhooks/${id}/disable`, { workspaceId: B }), {
     params: Promise.resolve({ id }),
   } as never)
-  expect(res.status).toBe(404)
+  expect(res.status).toBe(403)
 })
 
 it('webhooks replay refuses to replay another workspace delivery', async () => {
@@ -275,7 +297,7 @@ it('webhooks replay refuses to replay another workspace delivery', async () => {
     post(`/api/webhooks/${id}/deliveries/dlv_1/replay`, { workspaceId: B }),
     { params: Promise.resolve({ id, deliveryId: 'dlv_1' }) } as never,
   )
-  expect(res.status).toBe(404)
+  expect(res.status).toBe(403)
 })
 
 it('admin audit verify refuses to walk another workspace chain', async () => {
@@ -323,10 +345,13 @@ it('library governance refuses to record answers in another workspace', async ()
   expect(res.status).toBe(403)
 })
 
-it('the owner is not the cross-tenant case: their own session may name an id with no row', async () => {
-  // The seat stops a pinned caller crossing a boundary. The owner's session holds the install, so
-  // an id a lane names with content behind it but no `workspaces` row is still the owner's own; the
-  // owner's key is pinned all the same and is refused below.
+it('the owner is not the cross-tenant case: their own session may name the id it is seated in', async () => {
+  // The seat stops a pinned caller crossing a boundary. The owner's session holds the install, so an
+  // id with a row behind it is the owner's own and the route answers it; the owner's key is pinned
+  // all the same and is refused below. The id is seated here rather than assumed, because the guard
+  // is strict for the owner too: a session naming an id with no row is refused, which is the lane
+  // this file's fixtures seat rather than the guard being relaxed.
+  seatWorkspace('ws-seat-unseated')
   const index = await import('@/server/handlers/automation-index/route')
   const own = await index.GET(
     new Request('http://localhost/api/automation-index?workspaceId=ws-seat-unseated', {
