@@ -22,6 +22,11 @@
  * route or a page is baselined in scripts/module-callers-baseline.json. `--strict` fails when a
  * module is unreachable that the baseline does not list, so the count can only go down.
  *
+ * A line is added to that baseline only with its cause written beside it, in `reasons`
+ * (`{ at, prefixes, why }`). The gate accepts growth that a recorded reason covers and fails growth
+ * that nothing covers, so a barrel removal or a landing nobody wired is recorded once, beside the
+ * number it changed, instead of being absorbed by a silent bump.
+ *
  * Silence is not a pass. This script has an existing `json` mode (line ~471), so a second flag that
  * shadows that name will compile to nothing useful and the gate will print no lines at all - which
  * reads as clean to anyone watching CI. Any change here that adds output must be paired with a test
@@ -601,6 +606,9 @@ if (ratchet) {
     `with no reader surface (no name-level path to a route, page or app entry): ${unreachable.length}`,
   )
   if (writeBaseline) {
+    // `reasons` records why lines were added; a rewrite must not throw it away, or the next reader
+    // cannot tell a deliberate re-baseline from a silent one.
+    const previous = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null
     writeFileSync(
       BASELINE,
       JSON.stringify(
@@ -609,6 +617,7 @@ if (ratchet) {
           generatedAt: new Date().toISOString().slice(0, 10),
           unreachable: unreachable.length,
           modules: unreachable,
+          ...(previous?.reasons ? { reasons: previous.reasons } : {}),
         },
         null,
         2,
@@ -621,6 +630,7 @@ if (ratchet) {
       unreachable,
       baselineModules: baseline.modules,
       baseBaselineModules: base.modules,
+      reasons: baseline.reasons ?? [],
     })
     console.log(
       `baseline: ${baseline.modules.length}, no reader surface now: ${unreachable.length}`,
@@ -647,11 +657,20 @@ if (ratchet) {
       if (v.stale.length > 40) console.log(`  ... and ${v.stale.length - 40} more`)
       console.log('  fix: npx tsx scripts/module-callers.mjs --ratchet --prune-baseline')
     }
-    if (v.grown.length) {
+    if (v.explained) {
       console.log(
-        `FAIL the baseline grew by ${v.grown.length} line(s) against ${base.ref}; it only shrinks:`,
+        `the baseline grew by ${v.explained} line(s) against ${base.ref}, each covered by a reason recorded in this file`,
       )
-      for (const m of v.grown.slice(0, 40)) console.log(`  ${m}`)
+    }
+    if (v.unexplained.length) {
+      console.log(
+        `FAIL the baseline grew by ${v.unexplained.length} line(s) against ${base.ref} with no recorded reason:`,
+      )
+      for (const m of v.unexplained.slice(0, 40)) console.log(`  ${m}`)
+      if (v.unexplained.length > 40) console.log(`  ... and ${v.unexplained.length - 40} more`)
+      console.log(
+        '  a line is added only with its cause recorded in this file\'s `reasons`: { at: "<commit>", prefixes: ["<dir>/"], why: "<what happened>" }. Wire the module to a reader, delete it, or record why it has none.',
+      )
     }
     if (v.ok) {
       console.log(
