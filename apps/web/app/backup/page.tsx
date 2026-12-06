@@ -719,6 +719,7 @@ export default function BackupPage() {
               type="password"
               className="input w-full"
               disabled={!encryptionEnabled}
+              aria-label={t('s4.el.backup.dialog.passphrase.aria')}
               placeholder={
                 syncQuery.data?.sync.hasPassphrase
                   ? t('s4.el.backup.sync.passphrase.saved')
@@ -920,6 +921,12 @@ export default function BackupPage() {
           </div>
         )}
 
+        {syncQuery.isError ? (
+          <Callout tone="danger">
+            {localizedFailureText('load', syncQuery.error, t('s4.el.failure.what.this'), t)}
+          </Callout>
+        ) : null}
+
         <div className="flex flex-wrap items-center gap-2">
           <button
             className="btn"
@@ -933,7 +940,7 @@ export default function BackupPage() {
           </button>
           <button
             className="btn-ghost"
-            disabled={saveSyncMutation.isPending}
+            disabled={saveSyncMutation.isPending || syncQuery.isError}
             onClick={() => saveSyncMutation.mutate()}
           >
             {saveSyncMutation.isPending
@@ -999,6 +1006,7 @@ export default function BackupPage() {
           action={
             <input
               className="input max-w-[240px] text-xs"
+              aria-label={t('s4.el.backup.import.deckName.placeholder')}
               placeholder={t('s4.el.backup.import.deckName.placeholder')}
               value={deckName}
               onChange={(e) => setDeckName(e.target.value)}
