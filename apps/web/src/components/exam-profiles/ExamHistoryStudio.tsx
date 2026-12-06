@@ -55,12 +55,13 @@ export function ExamHistoryView({
   data,
   t,
   actions,
-  locale = 'en',
+  locale,
 }: {
   data: HistoryResponse
   t: T
   actions?: HistoryActions
-  locale?: string
+  /** Required: a default here would render English to a reader whose locale nobody passed. */
+  locale: string
 }) {
   const [kind, setKind] = useState<ExamEventKind | 'all'>('all')
   const [showTable, setShowTable] = useState(false)
