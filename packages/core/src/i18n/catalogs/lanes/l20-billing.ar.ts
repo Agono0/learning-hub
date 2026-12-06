@@ -70,6 +70,8 @@ export const ar: Record<string, string> = {
   'billing.settings.invalid':
     'رُفضت هذه القيمة. العملة رمز من ثلاثة أحرف، والمنطقة الزمنية اسم منطقة مثل Africa/Cairo.',
   'billing.settings.open': 'افتح شاشة الفواتير',
+  'billing.settings.failed': 'تعذّر حفظ التغيير. أعد المحاولة بعد قليل.',
+  'billing.settings.workspace.missing': 'افتح صفحة أولًا. إعدادات الفوترة تخص مساحة عمل.',
   'billing.records.title': 'سجلات الفواتير',
   'billing.records.subtitle':
     'ترقيم الفواتير، وبيانات البائع، ومدة الاحتفاظ، وبريد الفواتير، والأرشيف، كما تقرأها القواعد التي تملكها.',

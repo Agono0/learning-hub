@@ -699,4 +699,7 @@ export const ar: Record<string, string> = {
   'compliance.readAt': 'قُرئ في {at}.',
   'compliance.error.title': 'تعذّرت قراءة الضوابط',
   'compliance.error.body': 'أعد المحاولة بعد قليل. لم يتغير شيء في المساحة.',
+  'compliance.error.retry': 'حاول مرة أخرى',
+  'compliance.workspace.missing': 'افتح صفحة أولًا. تقرأ القائمة ضوابط مساحة العمل.',
+  'compliance.action.label': 'الخطوة التالية:',
 }
