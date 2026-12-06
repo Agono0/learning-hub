@@ -475,7 +475,10 @@ export function listWorkspacesForAdmin(
     .all()
 }
 
-/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */ export function listMembers(
+  workspaceId: string,
+  opts: { db?: LearningHubDB } = {},
+) {
   const db = opts.db ?? getDb()
   const members = db
     .select()
@@ -1697,6 +1700,25 @@ export function revokeInvite(
  * token is consumed in the same transaction, so a second use grants nothing
  * (INV-001 rule 2).
  */
+/**
+ * The workspace an invite token names, or null when the token matches no invite.
+ *
+ * The accept route needs this before it can derive the plan's seat limit: `acceptInvite` looks the
+ * invite up inside its own transaction, and the limit has to be in hand when it is called (#2758).
+ */
+export function workspaceIdForInviteToken(
+  token: string,
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ workspaceId: workspaceInvites.workspaceId })
+    .from(workspaceInvites)
+    .where(eq(workspaceInvites.tokenHash, hashInviteToken(token)))
+    .get()
+  return row?.workspaceId ?? null
+}
+
 export function acceptInvite(
   input: {
     token: string

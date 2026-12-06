@@ -13,10 +13,15 @@
 import { z } from 'zod'
 import { getDb } from '@learning-hub/db/client'
 import { issueMemberSession, memberSeatLapsed } from '@learning-hub/db/repos/member-sessions'
-import { acceptInvite, writeAudit } from '@learning-hub/db/repos/workspace-admin'
+import {
+  acceptInvite,
+  workspaceIdForInviteToken,
+  writeAudit,
+} from '@learning-hub/db/repos/workspace-admin'
 import * as workspaceRulesRepo from '@learning-hub/db/repos/workspace-rules'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, sessionCookie } from '@/lib/auth'
+import { seatLimit } from '@/server/admin-console'
 
 const bodySchema = z.object({
   token: z.string().trim().min(10).max(300),
@@ -46,7 +51,14 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
   const { acceptTerms, timezone, ...accept } = body
-  const joined = acceptInvite({ ...accept, actorId: principal.actorId })
+  // PRM-029 rule 5: the seat that matters is the one taken at acceptance, so the guard runs here
+  // with a limit the server derives. A limit that arrives in a request is not a limit (#2758).
+  const now = new Date().toISOString()
+  const invitedWorkspaceId = workspaceIdForInviteToken(body.token)
+  const joined = acceptInvite(
+    { ...accept, actorId: principal.actorId },
+    { now, seatLimit: invitedWorkspaceId ? seatLimit(invitedWorkspaceId, now) : null },
+  )
   if (gate) {
     workspaceRulesRepo.recordTermsAcceptance({
       workspaceId: gate.workspaceId,
