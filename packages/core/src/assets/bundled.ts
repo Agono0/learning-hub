@@ -251,10 +251,12 @@ export function creditGroups(rows: readonly BundledAsset[]): CreditGroup[] {
 }
 
 /**
- * Folders whose files share one source, collapsed for display. Seventy launcher
+ * Folders whose files are one credit, collapsed for display. Seventy launcher
  * icons are one credit, not seventy lines. The shallowest folder whose files all
- * share licence, author and source collapses, when it holds at least `minimum`
- * files; anything else is listed file by file.
+ * share a licence and an author collapses, when it holds at least `minimum`
+ * files; anything else is listed file by file. The provenance lines are not part
+ * of that test on purpose: the same icon set is added in one commit and
+ * regenerated in another, and that is one credit with one author, not two.
  */
 export function collapseByFolder(
   rows: readonly BundledAsset[],
@@ -262,7 +264,7 @@ export function collapseByFolder(
 ): { folder: string; count: number; row: BundledAsset }[] {
   const out: { folder: string; count: number; row: BundledAsset }[] = []
   const same = (a: BundledAsset, b: BundledAsset) =>
-    a.licence === b.licence && a.author === b.author && a.source === b.source
+    a.licence === b.licence && a.author === b.author
 
   const walk = (members: readonly BundledAsset[], depth: number, prefix: string): void => {
     const first = members[0]!
