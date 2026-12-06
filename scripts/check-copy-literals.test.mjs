@@ -260,3 +260,21 @@ test('the baseline can only shrink: every entry counts against the ceiling', asy
   const total = Object.keys(JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))).length
   assert.ok(total <= BASELINE_CEILING)
 })
+
+test('--seed-rendered refuses to run on a baseline that has entries', async () => {
+  const { execFileSync } = await import('node:child_process')
+  let out = ''
+  try {
+    out = execFileSync(
+      'node',
+      ['scripts/check-copy-literals.mjs', '--seed-rendered', '--base', 'HEAD'],
+      {
+        encoding: 'utf8',
+        cwd: join(import.meta.dirname, '..'),
+      },
+    )
+  } catch (error) {
+    out = String(error.stdout)
+  }
+  assert.match(out, /taken once/)
+})

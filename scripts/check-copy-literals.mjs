@@ -461,7 +461,7 @@ async function main(argv) {
     return 1
   }
   if (argv.includes('--seed-rendered')) {
-    if (seeded > 0) {
+    if (total > 0) {
       console.log(
         'copy-literals: the rendered seed was taken once; remove entries, do not add them',
       )
