@@ -15,6 +15,7 @@
  */
 import React, { useCallback, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { formatAppNumber } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   QUEUED_CHANGE_STATES,
@@ -57,15 +58,19 @@ function queuedTime(at: number | null, locale: string): string | null {
   return formatMoment(at, locale, 'time', { format: { hour: '2-digit', minute: '2-digit' } })
 }
 
-/** A byte count in the reader's own digits and units. */
-function formatSize(bytes: number, locale: string): string {
-  if (bytes < 1024) return `${new Intl.NumberFormat(locale).format(bytes)} B`
-  if (bytes < 1024 * 1024) return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / 1024)} KB`
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / (1024 * 1024))} MB`
+/**
+ * A byte count in the reader's own digits and units. `formatAppNumber`, not `Intl.NumberFormat(locale)`:
+ * the locale decides the language and the stored numerals preference decides the digits, so a bare
+ * Intl formatter hands a reader who asked for Arabic-Indic numerals Latin ones.
+ */
+function formatSize(bytes: number): string {
+  if (bytes < 1024) return `${formatAppNumber(bytes)} B`
+  if (bytes < 1024 * 1024) return `${formatAppNumber(bytes / 1024, { maximumFractionDigits: 1 })} KB`
+  return `${formatAppNumber(bytes / (1024 * 1024), { maximumFractionDigits: 1 })} MB`
 }
 
 /** The sentence for a reason, with the numbers or the workspace it has to state. */
-function reasonText(reason: QueueReason, t: Translate, locale: string): string {
+function reasonText(reason: QueueReason, t: Translate): string {
   switch (reason.code) {
     case 'offline':
       return t('syncQueue.reason.offline')
@@ -81,8 +86,8 @@ function reasonText(reason: QueueReason, t: Translate, locale: string): string {
       return reason.limitBytes === undefined || reason.sizeBytes === undefined
         ? t('syncQueue.reason.serverRefused')
         : t('syncQueue.reason.payloadTooLarge', {
-            size: formatSize(reason.sizeBytes, locale),
-            limit: formatSize(reason.limitBytes, locale),
+            size: formatSize(reason.sizeBytes),
+            limit: formatSize(reason.limitBytes),
           })
     case 'server-refused':
       return t('syncQueue.reason.serverRefused')
@@ -153,7 +158,7 @@ function QueueRowView({
       </p>
       {row.reason !== null && (
         <p className="mt-2 text-sm" data-queue-reason={row.reason.code}>
-          {reasonText(row.reason, t, locale)}
+          {reasonText(row.reason, t)}
         </p>
       )}
       {action !== null && (
@@ -242,7 +247,7 @@ export function SyncQueueView({
               }`}
               onClick={() => onFilter?.(filter)}
             >
-              {`${label} (${new Intl.NumberFormat(locale).format(count)})`}
+              {`${label} (${formatAppNumber(count)})`}
             </button>
           )
         })}
@@ -280,7 +285,7 @@ export function SyncQueueView({
 
       {view.hidden > 0 && (
         <p className="text-xs opacity-70">
-          {t('syncQueue.capped', { shown: new Intl.NumberFormat(locale).format(shown) })}
+          {t('syncQueue.capped', { shown: formatAppNumber(shown) })}
         </p>
       )}
     </div>
