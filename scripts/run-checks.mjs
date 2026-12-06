@@ -50,6 +50,7 @@ export const MEMBERS = [
   'check:dupe-keys',
   'check:dupbind',
   'check:stray-python',
+  'check:backfill-verification',
   'check:handler-reachability',
   'check:route-wiring',
   'check:duplicate-exports',
