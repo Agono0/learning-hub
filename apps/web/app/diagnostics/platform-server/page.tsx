@@ -287,25 +287,25 @@ function Sections({
       >
         <Row
           label={t('s4.el.platformServer.server.nameVersion')}
-          value={`${data.server.name} ${data.server.version}`}
+          value={`${data.server?.name ?? ''} ${data.server?.version ?? ''}`}
         />
         <Row
           label={t('s4.el.platformServer.server.bind')}
-          value={`${data.server.config.host}:${data.server.config.port}`}
+          value={`${data.server?.config?.host ?? ''}:${data.server?.config?.port ?? ''}`}
         />
         <Row
           label={t('s4.el.platformServer.server.hostSource')}
-          value={data.server.config.hostSource}
+          value={data.server?.config?.hostSource ?? ''}
         />
         <Row
           label={t('s4.el.platformServer.server.portSource')}
-          value={data.server.config.portSource}
+          value={data.server?.config?.portSource ?? ''}
         />
-        <Row label={t('s4.el.platformServer.server.baseUrl')} value={data.server.config.baseUrl} />
+        <Row label={t('s4.el.platformServer.server.baseUrl')} value={data.server?.config?.baseUrl ?? ''} />
         <Row
           label={t('s4.el.platformServer.server.loopback')}
           value={
-            data.server.config.loopback
+            data.server?.config?.loopback
               ? t('s4.el.platformServer.server.loopback.yes')
               : t('s4.el.platformServer.server.loopback.no')
           }
@@ -313,12 +313,12 @@ function Sections({
         <Row
           label={t('s4.el.platformServer.server.dbPath')}
           value={String(
-            data.server.health.dbPath ?? t('s4.el.platformServer.server.dbPath.unknown'),
+            data.server?.health?.dbPath ?? t('s4.el.platformServer.server.dbPath.unknown'),
           )}
         />
-        {data.server.config.warnings.length ? (
+        {(data.server?.config?.warnings?.length ?? 0) ? (
           <ul className="mt-2 space-y-1 text-xs text-warning">
-            {data.server.config.warnings.map((warning) => (
+            {(data.server?.config?.warnings ?? []).map((warning) => (
               <li key={warning}>{warning}</li>
             ))}
           </ul>
