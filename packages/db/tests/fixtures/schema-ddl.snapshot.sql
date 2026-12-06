@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 608 CREATE TABLE, 619 CREATE INDEX
+-- schema-ddl snapshot: 609 CREATE TABLE, 620 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -4269,6 +4269,7 @@ CREATE TABLE IF NOT EXISTS `plan_shares` (
   `copy_count` integer NOT NULL DEFAULT 0,
   `scope_changes` text NOT NULL,
   `created_at` integer NOT NULL,
+  `snapshot` text,
   `revoked_at` integer,
   `revoked_reason` text
 );
@@ -5621,13 +5622,25 @@ CREATE TABLE IF NOT EXISTS `template_drafts` (
   `updated_at` integer NOT NULL,
   `deleted_at` integer
 );
+CREATE TABLE IF NOT EXISTS `template_install_snapshots` (
+  `id` text PRIMARY KEY NOT NULL,
+  `install_id` text NOT NULL,
+  `version` text NOT NULL,
+  `install_json` text NOT NULL,
+  `reason` text NOT NULL,
+  `created_at` integer NOT NULL
+);
 CREATE TABLE IF NOT EXISTS `template_install_updates` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `install_id` text NOT NULL,
   `from_version` text NOT NULL,
   `to_version` text NOT NULL,
   `applied_at` integer NOT NULL,
-  `conflicts_json` text NOT NULL
+  `conflicts_json` text NOT NULL,
+  `status` text NOT NULL DEFAULT 'applied',
+  `level` text NOT NULL DEFAULT 'patch',
+  `note` text,
+  `rolled_back_at` integer
 );
 CREATE TABLE IF NOT EXISTS `template_installs` (
   `id` text PRIMARY KEY NOT NULL,
@@ -5635,7 +5648,13 @@ CREATE TABLE IF NOT EXISTS `template_installs` (
   `version` text NOT NULL,
   `install_json` text NOT NULL,
   `installed_at` integer NOT NULL,
-  `updated_at` integer NOT NULL
+  `updated_at` integer NOT NULL,
+  `last_checked_at` integer,
+  `last_success_at` integer,
+  `check_failure_count` integer NOT NULL DEFAULT 0,
+  `stale_notified_at` integer,
+  `auto_apply_small` integer NOT NULL DEFAULT false,
+  `pinned_version` text
 );
 CREATE TABLE IF NOT EXISTS `template_pack_items` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -5660,7 +5679,14 @@ CREATE TABLE IF NOT EXISTS `template_releases` (
   `version` text NOT NULL,
   `hash` text NOT NULL,
   `doc_json` text NOT NULL,
-  `created_at` integer NOT NULL
+  `created_at` integer NOT NULL,
+  `release_level` text NOT NULL DEFAULT 'patch',
+  `change_note` text NOT NULL DEFAULT '',
+  `changes_json` text NOT NULL DEFAULT '[]',
+  `summary_json` text,
+  `status` text NOT NULL DEFAULT 'published',
+  `yank_reason` text,
+  `rights_confirmed_at` integer
 );
 CREATE TABLE IF NOT EXISTS `terms` (
   `workspace_id` text NOT NULL,
@@ -7000,6 +7026,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `tags_name_normalized_uq` ON `tags` (`name_nor
 CREATE INDEX IF NOT EXISTS `tags_parent_idx` ON `tags` (`parent_id`);
 CREATE INDEX IF NOT EXISTS `tax_exemption_claims_workspace_idx` ON `tax_exemption_claims` (`workspace_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `template_drafts_updated_idx` ON `template_drafts` (`deleted_at`, `updated_at`);
+CREATE INDEX IF NOT EXISTS `template_install_snapshots_install_idx` ON `template_install_snapshots` (`install_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `template_install_updates_install_idx` ON `template_install_updates` (`install_id`, `applied_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `template_pack_items_pack_item_uq` ON `template_pack_items` (`pack_id`, `item_id`);
 CREATE INDEX IF NOT EXISTS `template_pack_items_local_idx` ON `template_pack_items` (`local_id`);
