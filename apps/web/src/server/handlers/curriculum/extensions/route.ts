@@ -44,7 +44,9 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await courseActor(req, 'content.read')
+  // Every learner's due time and every extension on the assignment, which is staff work: a learner's
+  // own extension is read on their own line, not here.
+  await courseActor(req, 'courses.staff')
   const raw = new URL(req.url).searchParams.get('assignmentId')
   const assignmentId = Number(raw)
   if (raw === null || !Number.isInteger(assignmentId) || assignmentId <= 0) {
