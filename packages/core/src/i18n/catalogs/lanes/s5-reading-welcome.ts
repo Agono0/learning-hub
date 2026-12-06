@@ -34,6 +34,7 @@ export const en: Record<string, string> = {
     'That file type does not work here. Use a PDF, EPUB, Markdown or text file.',
   'wlc.open.error.empty': 'That file is empty. Pick another one.',
   'wlc.open.error.url': 'That is not a web address. It should start with https://.',
+  'wlc.open.error.save': 'We could not save that. Check your connection and try again.',
   'wlc.defaults.title': 'Your starting settings',
   'wlc.defaults.theme': 'Theme',
   'wlc.defaults.textScale': 'Text size',
