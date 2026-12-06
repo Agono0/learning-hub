@@ -174,7 +174,17 @@ export function markSubscriptionNotice(input: {
   return saveWorkspaceSubscription(next, input.at)
 }
 
-/** Every workspace with a subscription row: what a scheduled notice run iterates over. */
+/**
+ * Every workspace with a subscription row: what a scheduled notice run iterates over.
+ *
+ * It takes no caller and filters on nothing, so it answers with every workspace's row at once. That
+ * is right for the notice run it is written for and wrong for anything a session calls: a route
+ * wired to it would hand one workspace another's plan, seats and period dates. A member-facing
+ * caller needs a `workspaceId` argument filtered with
+ * `eq(workspaceSubscriptions.workspaceId, workspaceId)` first, or its own scoped query.
+ *
+ * NO CALL SITE YET. Only the tests call it; the notice run that will is not on main.
+ */
 export function listWorkspaceSubscriptions(db: LearningHubDB = getDb()): SubscriptionRow[] {
   return db.select().from(workspaceSubscriptions).all().map(toSubscriptionRow)
 }
