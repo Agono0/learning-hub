@@ -24,6 +24,7 @@ import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, PageHeader, Tabs } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppFormatters } from '@/lib/format'
+import { addDaysToDayKey, dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { useWorklogTranslator } from './worklog-locale'
@@ -52,12 +53,19 @@ export interface SessionLog {
 /** Range keys the tabs switch between. */
 type RangeKey = 'day' | 'week'
 
-/** Local `YYYY-MM-DD` (client-only; SSR renders the pending shell). */
-function localDayKey(offsetDays = 0): string {
-  const d = new Date(Date.now() + offsetDays * 86_400_000)
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${d.getFullYear()}-${m}-${day}`
+/**
+ * Local `YYYY-MM-DD` (client-only; SSR renders the pending shell), stepped in calendar days.
+ *
+ * A day is a day: the step runs on the day key itself, in the reader's zone, so an hour lost to a
+ * spring-forward cannot push the result onto the day before. Stepping by 24-hour slices did exactly
+ * that - six of them reach an hour earlier in local time once the clock has moved, which lands before
+ * midnight and makes the week tab start seven calendar days back instead of six.
+ */
+export function localDayKey(
+  offsetDays = 0,
+  zone: string = Intl.DateTimeFormat().resolvedOptions().timeZone,
+): string {
+  return addDaysToDayKey(dayKeyInZone(new Date(), zone), offsetDays)
 }
 
 type Translate = (key: string, params?: Record<string, string | number>) => string
