@@ -66,7 +66,10 @@ const refused = async (res: Response) => {
   expect(await res.json()).toMatchObject({ code: 'capability_missing' })
 }
 
-describe('a key holding the content scopes', () => {
+describe('a key holding the write scope', () => {
+  // Reading rides the read scope, which a write scope implies; arranging rides the write scope.
+  // Configuring the rules that govern future captures is a configuration write and no scope grants
+  // it, so those two routes refuse this key while the reading and arranging ones admit it.
   it('runs a bulk organize', async () => {
     const res = await organizeBulk.POST(keyed('/api/capture/organize/bulk', 'POST', {}))
     expect(res.status).not.toBe(403)
@@ -74,11 +77,6 @@ describe('a key holding the content scopes', () => {
 
   it('reads the organize tag list', async () => {
     const res = await organizeTags.GET(keyed('/api/capture/organize/tags'))
-    expect(res.status).not.toBe(403)
-  })
-
-  it('undoes a rules run', async () => {
-    const res = await rulesUndo.POST(keyed('/api/capture/rules/undo', 'POST', {}))
     expect(res.status).not.toBe(403)
   })
 
@@ -91,12 +89,17 @@ describe('a key holding the content scopes', () => {
     const res = await review.GET(keyed('/api/capture/review'))
     expect(res.status).not.toBe(403)
   })
+
+  it('cannot undo a rules run, because no scope grants the rules ability', async () => {
+    await refused(await rulesUndo.POST(keyed('/api/capture/rules/undo', 'POST', {})))
+  })
+
+  it('cannot add an auto-tag pattern, for the same reason', async () => {
+    await refused(await autoTags.POST(keyed('/api/capture/auto-tags', 'POST', {})))
+  })
 })
 
 describe('a key holding a scope with no capture ability', () => {
-  // `deck:read` grants `content.read` and nothing else, so the rules ability is satisfied through
-  // the read scope and the organize ability is not: the two halves of this file are what separates
-  // "the route asks for something" from "the key holds it".
   const narrow = keyed
   beforeAll(() => {
     keyScopes.current = ['deck:read']
