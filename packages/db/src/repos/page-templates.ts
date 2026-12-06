@@ -5,6 +5,7 @@
 import { and, desc, eq, lt } from 'drizzle-orm'
 import type { TemplateVariable } from '@learning-hub/core/templates/variables'
 import { getDb, type LearningHubDB } from '../client'
+import { assertScopeHeld, scopeHeld } from './scope-guard'
 import { pageTemplates, pageTemplateVersions } from '../schema'
 import { withTransaction } from '../transaction'
 
@@ -210,6 +211,15 @@ export function savePageTemplate(
         )
         .run()
     }
+    // Keyed on the template id alone: a template id from another workspace would have its title,
+    // body and version rewritten by this save.
+    assertScopeHeld(tx as unknown as LearningHubDB, {
+      table: pageTemplates,
+      tableName: 'page_templates',
+      key: eq(pageTemplates.id, record.id),
+      column: pageTemplates.workspaceId,
+      expected: record.workspaceId,
+    })
     tx.insert(pageTemplates)
       .values(record)
       .onConflictDoUpdate({
@@ -222,6 +232,7 @@ export function savePageTemplate(
           version: record.version,
           updatedAt: record.updatedAt,
         },
+        setWhere: scopeHeld(pageTemplates.workspaceId, record.workspaceId),
       })
       .run()
   }, db)
