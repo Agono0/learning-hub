@@ -89,6 +89,10 @@ export const MEMBERS = [
   'check:callers',
   'check:spec',
   'check:tests',
+  // The committed render-sweep baseline (reading and scene routes): every page in it shot at both
+  // widths and both themes, every scene state complete, no page crashed or empty. Its own file could
+  // not load for two refactors and nothing ran it, so it guarded nothing; it is a member now.
+  'check:sweep-baseline',
   'check:supply-chain',
   'check:direction',
   'check:migration-order',
