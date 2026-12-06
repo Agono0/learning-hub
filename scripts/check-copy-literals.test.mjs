@@ -176,3 +176,80 @@ test('a finding is keyed on the catalog pair, not on the rendered text', () => {
     [],
   )
 })
+
+// A test asserts what the user reads, so a rendering of a template is a copy literal too (#3941).
+import { execFileSync } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
+import { buildRenderedIndex, isTestTitle, renderedHit } from './lib/copy-templates.mjs'
+import { GateError, changedTestLines } from './check-copy-literals.mjs'
+
+const tpl = (value, pair = 'cat.ts:some.key') => buildRenderedIndex([{ pair, value }])
+
+test('a rendering of a template is found, with its plural forms', () => {
+  assert.equal(
+    renderedHit(tpl('The last backup was {days} days ago.'), 'The last backup was 21 days ago.')
+      .pair,
+    'cat.ts:some.key',
+  )
+  const plural = tpl('{count, plural, one {# page links to both} other {# pages link to both}}')
+  assert.ok(renderedHit(plural, '1 page links to both'))
+  assert.ok(renderedHit(plural, '2 pages link to both'))
+})
+
+test('the blind spots stay blind: a fragment, a short template, a test title', () => {
+  assert.equal(
+    renderedHit(tpl('The last backup was {days} days ago.'), 'backup was 21 days'),
+    undefined,
+  )
+  assert.equal(renderedHit(tpl('{n} items'), '3 items in the list'), undefined)
+  assert.equal(renderedHit(tpl('{n} rows'), '3 rows'), undefined)
+  assert.ok(
+    isTestTitle(
+      "  it('The last backup was 21 days ago.', () => {",
+      'The last backup was 21 days ago.',
+    ),
+  )
+})
+
+test('a tie between two templates is not a finding', () => {
+  const idx = buildRenderedIndex([
+    { pair: 'a.ts:one', value: 'Saved {n} changes to disk' },
+    { pair: 'b.ts:two', value: 'Saved {m} changes to disk' },
+  ])
+  assert.equal(renderedHit(idx, 'Saved 4 changes to disk'), undefined)
+})
+
+test('newFindings reports a new rendering and honours the baseline key', () => {
+  const rendered = tpl('The last backup was {days} days ago.')
+  const src = "expect(html).toContain('The last backup was 21 days ago.')\n"
+  const found = newFindings('tests/x.test.ts', src, new Map(), {}, undefined, rendered)
+  assert.equal(found.length, 1)
+  assert.equal(found[0].key, 'some.key')
+  assert.equal(
+    newFindings(
+      'tests/x.test.ts',
+      src,
+      new Map(),
+      { 'cat.ts:some.key|tests/x.test.ts': 'some.key' },
+      undefined,
+      rendered,
+    ).length,
+    0,
+  )
+})
+
+test('--base HEAD sees the working tree, and an unreachable base fails loudly', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  mkdirSync(join(dir, 'packages/core/tests'), { recursive: true })
+  writeFileSync(join(dir, 'packages/core/tests/a.test.ts'), 'export {}\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  writeFileSync(join(dir, 'packages/core/tests/a.test.ts'), "export {}\nconst x = 'added'\n")
+  const changed = changedTestLines('HEAD', dir)
+  assert.deepEqual([...changed.get('packages/core/tests/a.test.ts')], [2])
+  assert.throws(() => changedTestLines('no-such-ref', dir), GateError)
+})

@@ -37,10 +37,14 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { buildRenderedIndex, isTestTitle, renderedHit } from './lib/copy-templates.mjs'
 import { reportSlack } from './lib/baseline-slack.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const REPO = resolve(HERE, '..')
+/** A failure of the check itself, not a finding: reported plainly and exits 2. */
+export class GateError extends Error {}
+
 export const BASELINE_PATH = join(HERE, 'copy-literal-baseline.json')
 
 const TEST_FILE = /\.test\.(?:ts|tsx|mjs|js)$/
@@ -93,6 +97,31 @@ export function catalogEntries(root = REPO) {
   }
   walk(dir)
   return values
+}
+
+/**
+ * English catalog templates with an argument, as `{ pair, value }`. Arabic is left out: its digits
+ * and plural forms render differently, so a matcher built from it would be a guess.
+ */
+export function englishTemplates(root = REPO) {
+  const out = []
+  const walk = (d) => {
+    for (const name of readdirSync(d)) {
+      const p = join(d, name)
+      if (statSync(p).isDirectory()) walk(p)
+      else if (!/\.ts$/.test(name) || TEST_FILE.test(name)) continue
+      else if (name === 'registry.ts' || name === 'ar.ts' || /\.ar\.ts$/.test(name)) continue
+      else {
+        const rel = relative(root, p)
+        for (const m of readFileSync(p, 'utf8').matchAll(
+          /['"]([\w.-]+)['"]\s*:\s*(['"])((?:\\.|(?!\2)[^\\])*)\2/g,
+        ))
+          out.push({ pair: `${rel}:${m[1]}`, value: unescape(m[3]) })
+      }
+    }
+  }
+  walk(join(root, 'packages/core/src/i18n/catalogs'))
+  return out
 }
 
 /** The site key a baseline entry uses for one test file and one catalog key. */
@@ -194,19 +223,39 @@ export function literalsIn(src) {
  * A modified line counts as added, which is what a changed assertion is.
  */
 export function changedTestLines(base, root = REPO) {
-  const diff = execFileSync(
-    'git',
-    [
-      'diff',
-      '--unified=0',
-      '--diff-filter=AM',
-      `${base}...HEAD`,
-      '--',
-      'apps/web/tests',
-      'packages',
-    ],
-    { cwd: root, encoding: 'utf8' },
-  )
+  const git = (args) =>
+    execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+  let range
+  try {
+    const head = git(['rev-parse', 'HEAD']).trim()
+    const baseSha = git(['rev-parse', '--verify', `${base}^{commit}`]).trim()
+    if (baseSha === head) {
+      // `--base HEAD` used to diff HEAD...HEAD: empty, so the gate scanned nothing and passed.
+      // Against HEAD the added lines are the working tree's, staged or not.
+      range = ['HEAD']
+    } else {
+      git(['merge-base', base, 'HEAD'])
+      range = [`${base}...HEAD`]
+    }
+  } catch (error) {
+    const why = String(error.stderr || error.message)
+      .trim()
+      .split('\n')[0]
+    throw new GateError(
+      `copy-literals: cannot diff against ${base} (${why}). ` +
+        'Fetch it (a shallow clone has no merge base: git fetch --unshallow) or pass --base <sha>. ' +
+        'The gate did not check anything.',
+    )
+  }
+  const diff = git([
+    'diff',
+    '--unified=0',
+    '--diff-filter=AM',
+    ...range,
+    '--',
+    'apps/web/tests',
+    'packages',
+  ])
   const out = new Map()
   let file = null
   for (const line of diff.split('\n')) {
@@ -235,13 +284,25 @@ export function changedTestFiles(base, root = REPO) {
  * Findings for one file's source: literals that are live catalog strings and are not in the
  * baseline under this exact site.
  */
-export function newFindings(file, src, catalogs, baseline, lines) {
+export function newFindings(file, src, catalogs, baseline, lines, rendered) {
   const found = []
+  const srcLines = src.split('\n')
   for (const { line, text } of literalsIn(src)) {
     if (lines && !lines.has(line)) continue
     if (!isCopyShaped(text)) continue
     const hit = catalogs.get(text)
-    if (hit === undefined) continue
+    if (hit === undefined) {
+      // Not a raw template. A test asserts what the user reads, so also look for a rendering of
+      // one ("21 days ago" for "{days} days ago"); see scripts/lib/copy-templates.mjs for limits.
+      const render =
+        rendered && !isTestTitle(srcLines[line - 1] ?? '', text) && renderedHit(rendered, text)
+      if (render) {
+        const site = `${render.pair}|${file}`
+        if (!(site in baseline))
+          found.push({ file, line, text, key: render.pair.split(':').slice(1).join(':') })
+      }
+      continue
+    }
     // A catalog-entry map keys the site on the catalog pair; a plain text->key map keeps the old
     // site key, so callers that only have the strings still work.
     const keyed = typeof hit === 'object' && hit !== null
@@ -260,7 +321,7 @@ export function newFindings(file, src, catalogs, baseline, lines) {
  * failed on that would be red on every branch that touched the file. The new-finding scan is diff-scoped
  * on purpose, but slack has no diff to hide in, so this walks every file the baseline names.
  */
-export function staleEntries(baseline, catalogs, root = REPO) {
+export function staleEntries(baseline, catalogs, root = REPO, rendered) {
   const byFile = new Map()
   const byCatalogKey = new Map()
   for (const [text, v] of catalogs)
@@ -287,12 +348,15 @@ export function staleEntries(baseline, catalogs, root = REPO) {
       const testFile = entry.slice(lastBar + 1)
       const colon = left.indexOf(':')
       const text = colon === -1 ? undefined : byCatalogKey.get(left)
-      if (text === undefined) {
+      const matchers = rendered?.byPair.get(left) ?? []
+      if (text === undefined && matchers.length === 0) {
         out.push(entry)
         continue
       }
       const typed = texts(testFile)
-      if (!typed || !typed.has(text)) out.push(entry)
+      const typesRaw = text !== undefined && typed?.has(text)
+      const typesRendering = matchers.some((m) => [...(typed ?? [])].some((t) => m.regex.test(t)))
+      if (!typed || !(typesRaw || typesRendering)) out.push(entry)
       continue
     }
     const sep = entry.indexOf(':')
@@ -346,7 +410,15 @@ async function main(argv) {
   const catalogs = catalogStrings()
   const entries = catalogEntries()
   const baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
-  const changed = changedTestLines(base)
+  const rendered = buildRenderedIndex(englishTemplates())
+  let changed
+  try {
+    changed = changedTestLines(base)
+  } catch (error) {
+    if (!(error instanceof GateError)) throw error
+    console.log(error.message)
+    return 2
+  }
   const files = [...changed.keys()]
 
   if (!quiet) {
@@ -356,15 +428,54 @@ async function main(argv) {
   }
 
   const findings = files.flatMap((f) =>
-    newFindings(f, readFileSync(join(REPO, f), 'utf8'), entries, baseline, changed.get(f)),
+    newFindings(
+      f,
+      readFileSync(join(REPO, f), 'utf8'),
+      entries,
+      baseline,
+      changed.get(f),
+      rendered,
+    ),
   )
   for (const f of findings) {
     console.log(`${f.file}:${f.line}: "${f.text}" is the catalog string for ${f.key} - import it`)
   }
   const motion = await motionCopyFindings(catalogs)
   for (const line of motion) console.log(line)
-  const stale = staleEntries(baseline, entries)
+  const stale = staleEntries(baseline, entries, REPO, rendered)
 
+  if (argv.includes('--seed-rendered')) {
+    // One-off: baseline every assertion on rendered copy already in the tree, so the gate starts
+    // green and only new ones fail. Each entry is `<catalog file>:<key>|<test file>`.
+    const next = { ...baseline }
+    let added = 0
+    const walkTests = (dir) => {
+      for (const name of readdirSync(dir)) {
+        if (name === 'node_modules' || name === '.git') continue
+        const p = join(dir, name)
+        if (statSync(p).isDirectory()) walkTests(p)
+        else if (TEST_FILE.test(name)) {
+          const rel = relative(REPO, p)
+          const src = readFileSync(p, 'utf8')
+          const lines = src.split('\n')
+          for (const { line, text } of literalsIn(src)) {
+            if (entries.has(text) || isTestTitle(lines[line - 1] ?? '', text)) continue
+            const hit = renderedHit(rendered, text)
+            if (!hit) continue
+            const site = `${hit.pair}|${rel}`
+            if (!(site in next)) {
+              next[site] = hit.pair.split(':').slice(1).join(':')
+              added += 1
+            }
+          }
+        }
+      }
+    }
+    for (const top of ['apps', 'packages']) walkTests(join(REPO, top))
+    writeFileSync(BASELINE_PATH, `${JSON.stringify(next, null, 2)}\n`)
+    console.log(`copy-literals: baselined ${added} assertion(s) on rendered copy`)
+    return 0
+  }
   if (argv.includes('--migrate-keys')) {
     const next = {}
     const lost = []
