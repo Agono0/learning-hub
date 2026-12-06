@@ -152,6 +152,21 @@ export const MOTION_SURFACES = {
   'settings.form': {
     archetype: 'static',
   },
+  'settings.readingTypography': {
+    archetype: 'shared-layout',
+  },
+  'reading.sample': {
+    archetype: 'static',
+  },
+  'settings.readingSpotlight': {
+    archetype: 'static',
+  },
+  'settings.readingSegmentStar': {
+    archetype: 'static',
+  },
+  'settings.resetMagnet': {
+    archetype: 'static',
+  },
   'settings.shortcuts': {
     archetype: 'static',
   },

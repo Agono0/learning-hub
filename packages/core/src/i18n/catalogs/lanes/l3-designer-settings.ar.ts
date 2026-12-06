@@ -12,6 +12,13 @@ export const ar: Record<string, string> = {
   'settings.appearance.imageDimming.option.strong': 'قوي',
 
   'settings.study.readingTypography.open': 'نص القراءة',
+  'settings.study.readingPreview.eyebrow': 'معاينة حيّة',
+  'settings.study.readingPreview.heading': 'القراءة إيقاع',
+  'settings.study.readingPreview.body':
+    'للقراءة إيقاع: سطر بعد سطر، دون أن نلاحظ الطريق. يتغيّر الإيقاع مع كل فقرة، ويستقرّ حين يجد النصّ مساحته المناسبة.',
+  'settings.study.readingPreview.body2':
+    'التباعد الجيّد لا يُلاحَظ، بل يُشعَر به. وحين يطول السطر أو يتلاصق، تعود العين إلى الوراء بحثًا عن بداية ضاعت، فيصير النصّ عملًا.',
+  'settings.study.readingPreview.hint': 'هذه الخيارات الستة تضبط كل صفحة قراءة في التطبيق.',
 
   'settings.study.readingLeading.option.default': 'افتراضي',
   'settings.study.readingMeasure.option.full': 'عرض كامل',
