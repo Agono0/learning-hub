@@ -349,7 +349,7 @@ registerLaneCatalogs({
     "stepup.pick.session": "Session",
     "stepup.pick.sessionHint": "There is no sign-in yet, so paste the session id to check. Nothing else on this screen changes a session.",
     "stepup.pick.sessionPlaceholder": "session id",
-    "stepup.scope.note": "As built: the window, the lock and the per-action rule are live, and the proof is recorded here. No sign-in checks the proof yet, so a route that needs one must call it.",
+    "stepup.scope.note": "As built: the window, the lock and the per-action rule are live, and the proof is recorded here. The billing routes that settle, reverse, void, correct or change a subscription check it before they act; any other route that needs one must call it.",
     "stepup.state.none": "Not asked",
     "stepup.submit": "Prove it is you",
     "stepup.subtitle": "Eleven actions ask you to prove it is you again, even while you are signed in. A proof lasts five minutes and covers the one action you gave it for.",
