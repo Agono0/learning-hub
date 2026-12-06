@@ -151,8 +151,11 @@ export default function InkPage() {
     void (async () => {
       let loaded: InkStroke[] = []
       try {
-        const body = await apiGet<{ strokes: { id: string; payload: unknown }[] }>(STROKES_URL)
-        for (const item of body.strokes) {
+        const body = await apiGet<{ strokes?: { id: string; payload: unknown }[] }>(STROKES_URL)
+        // A body without a list is an empty page, not a crash (#3358): the read answered, it just
+        // holds nothing. An unguarded `for ... of body.strokes` threw `e is not iterable` and the
+        // page landed on the error boundary instead of drawing its empty canvas.
+        for (const item of Array.isArray(body?.strokes) ? body.strokes : []) {
           const s = decodeStroke(item.id, item.payload)
           if (s) {
             loaded.push(s)
@@ -187,9 +190,11 @@ export default function InkPage() {
     })()
     void (async () => {
       try {
-        const body = await apiGet<{ presets: InkPreset[]; stored: boolean }>('/api/ink/presets')
-        presetsStored.current = body.stored
-        if (alive) setPresets(body.presets)
+        const body = await apiGet<{ presets?: InkPreset[]; stored?: boolean }>('/api/ink/presets')
+        presetsStored.current = body?.stored ?? false
+        // Same shape as the strokes read: a payload with no preset list draws the pad with its
+        // defaults instead of handing `undefined` to the preset strip, which maps it (#3358).
+        if (alive) setPresets(Array.isArray(body?.presets) ? body.presets : [])
       } catch {
         if (alive) {
           setError((e) => e ?? t('l6.ink.presetLoadError'))
