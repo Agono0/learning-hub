@@ -110,4 +110,6 @@ export const en: Record<string, string> = {
   'capture.scan.cards.deckFirst': 'Choose a deck first.',
   'capture.scan.cards.saved': '{n, plural, one {# card saved} other {# cards saved}}',
   'capture.scan.cards.savedStatus': 'Saved to the deck.',
+  'capture.scan.cards.type.basic': 'Basic',
+  'capture.scan.cards.type.cloze': 'Cloze',
 }

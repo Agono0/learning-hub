@@ -213,7 +213,13 @@ export function ScanToCards() {
             <ul className="space-y-1 text-sm">
               {cards.map((card, index) => (
                 <li key={`${card.front}-${index}`} className="flex flex-wrap items-center gap-2">
-                  <Badge tone={card.type === 'cloze' ? 'warning' : 'neutral'}>{card.type}</Badge>
+                  <Badge tone={card.type === 'cloze' ? 'warning' : 'neutral'}>
+                    {t(
+                      card.type === 'cloze'
+                        ? 'capture.scan.cards.type.cloze'
+                        : 'capture.scan.cards.type.basic',
+                    )}
+                  </Badge>
                   <span className="min-w-0 flex-1" dir="auto">
                     {card.front}
                   </span>

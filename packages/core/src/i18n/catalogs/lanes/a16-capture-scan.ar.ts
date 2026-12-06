@@ -104,4 +104,6 @@ export const ar: Record<string, string> = {
   'capture.scan.cards.saved':
     '{n, plural, zero {لم تُحفظ بطاقات} one {حُفظت بطاقة واحدة} two {حُفظت بطاقتان} few {حُفظت # بطاقات} many {حُفظت # بطاقة} other {حُفظت # بطاقة}}',
   'capture.scan.cards.savedStatus': 'حُفظت في المجموعة.',
+  'capture.scan.cards.type.basic': 'أساسية',
+  'capture.scan.cards.type.cloze': 'ملء فراغ',
 }
