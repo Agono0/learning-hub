@@ -127,11 +127,13 @@
     {
       "route": "billing",
       "name": "billing",
-      "sha": "ccc4b129b8cd500d1452df375721387f1c2dfc2e",
+      "sha": "1f12a99e580041bc636b18f995c5b736fcddc1ea",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "seen",
-      "states": ["empty", "populated", "refused", "reduced-motion"]
+      "verdict": "rendered",
+      "states": [
+        "Rendered offline from apps/web/render-preview/billing-page-entry.tsx, which mounts the real route (invoice screen, subscription panel, usage meters) at this page blob; 360/1280 dark+light, all four frames inspected, no horizontal overflow at either width. Data is a fixture: three invoices with one correction, a records snapshot, three usage meters and an active monthly subscription renewing 2027-01-01, shaped by the interfaces the components declare. The subscription and usage sections have never appeared in a frame before this one. Backend not exercised."
+      ]
     },
     {
       "route": "blueprints",
