@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Fail when the number of MUTATING route-methods that answer an API key on identity alone grows.
+ * Fail when a MUTATING route-method that answers an API key on identity alone arrives.
  *
  * `requirePrincipal` admits a key by resolving who is asking. When the call names no capability and
  * the handler calls no helper that reads the key's scopes or refuses the key, the key is then treated
@@ -15,21 +15,27 @@
  *
  * What it counts: POST, PATCH, PUT and DELETE methods whose policy is `refuse`. A read on identity
  * alone is a smaller thing than a write, and counting both together would let one class hide the
- * other's growth. `GET` and `HEAD` are therefore not this ratchet's question.
+ * other's growth. `GET` and `HEAD` are therefore not this ratchet's question. *
+ * How it decides, against `scripts/key-route-ratchet-baseline.json`: the baseline is the list of
+ * `METHOD /route` pairs that were identity-only when it was measured, and the criterion is the SET,
+ * not the number. A count passes a swap, and a swap is how a regression hides behind a fix: close one
+ * identity-only write and open another in the same batch, and the number holds while the ratchet says
+ * nothing. So:
  *
- * How it decides, against `scripts/key-route-ratchet-baseline.json`:
+ *   a pair present now and absent from the baseline   a finding. Exit 1, and every such pair is
+ *                                                    printed by name - a swap at the same count is
+ *                                                    included, because the pair is what matters.
+ *   every pair still present, some gone               a pass, and it says the baseline can be
+ *                                                    lowered to the number measured now, so a fix
+ *                                                    does not have to edit this file.
+ *   nothing moved                                     a pass.
  *
- *   count above the baseline   a finding. Exit 1, and every route and method that pushed it over is
- *                              printed by name, because "one more" is not actionable on its own.
- *   count at the baseline      a pass. Routes that arrived while others left are printed as a note:
- *                              the count is the criterion, so a swap at the same number is not a
- *                              failure, but it is not silence either.
- *   count below the baseline   a pass, and it says how far the baseline can be lowered. A fix should
- *                              not have to edit this file to stay green.
+ * The baseline records the number as well as the list, and the number must equal the list's length or
+ * nothing is compared: that invariant is what keeps a hand edit to one of them from going unnoticed.
+ * The number is a recorded measurement, never the criterion.
  *
- * The baseline carries the sha it was measured at and the list behind the number, so the count is
- * never a bare integer a reader has to trust. The run prints the count, the baseline count and the
- * sha it compared, so a pass cannot be confused with a comparison that saw nothing.
+ * The run prints the count, the baseline count and the sha it compared, so a pass cannot be confused
+ * with a comparison that saw nothing.
  *
  * Exit codes are this repo's convention: 0 pass, 1 finding, 2 could not run (no `apps/web/app`, a
  * table that could not be built, a scan that found no route methods, or a baseline whose number and
@@ -76,23 +82,24 @@ export function mutatingRefusals(routes) {
 /**
  * The tree against the baseline. Pure.
  *
- * `verdict` is 'rise' when the count grew, 'lower' when it fell, 'level' otherwise. `added` and
- * `cleared` are `METHOD /route` strings, and they are what makes a failure name its cause.
+ * `verdict` is 'added' when a pair is present now and absent from the baseline (a swap included),
+ * 'lower' when the baseline holds pairs the tree no longer has, and 'level' otherwise. `added` and
+ * `cleared` are `METHOD /route` strings, and `added` is what makes a failure name its cause.
  */
 export function compare(current, baseline) {
   const now = current.map(keyOf)
   const before = (baseline.mutating ?? []).slice()
   const nowSet = new Set(now)
   const beforeSet = new Set(before)
-  const count = now.length
-  const baselineCount = baseline.count
+  const added = now.filter((key) => !beforeSet.has(key)).sort()
+  const cleared = before.filter((key) => !nowSet.has(key)).sort()
   return {
-    count,
-    baselineCount,
-    added: now.filter((key) => !beforeSet.has(key)).sort(),
-    cleared: before.filter((key) => !nowSet.has(key)).sort(),
-    consistent: Array.isArray(baseline.mutating) && before.length === baselineCount,
-    verdict: count > baselineCount ? 'rise' : count < baselineCount ? 'lower' : 'level',
+    count: now.length,
+    baselineCount: baseline.count,
+    added,
+    cleared,
+    consistent: Array.isArray(baseline.mutating) && before.length === baseline.count,
+    verdict: added.length > 0 ? 'added' : cleared.length > 0 ? 'lower' : 'level',
   }
 }
 
@@ -158,27 +165,24 @@ function main() {
   const line = `key-route ratchet: count=${result.count} baseline=${result.baselineCount} sha=${short(sha)} measured-at=${short(baseline.measuredAt)}`
   console.log(line)
 
-  if (result.verdict === 'rise') {
+  if (result.verdict === 'added') {
     for (const key of result.added)
       console.log(`  + ${key}   a mutating route method that reads nothing of the key's scopes`)
     console.log(
-      '  the count may not grow: name a capability on requirePrincipal, or call a helper that reads',
+      '  a pair the baseline does not hold may not arrive, even when another one left: the set is the',
     )
     console.log(
-      "  the key's scopes or refuses a key (pageScope, requireKeyHolds, requireSessionPrincipal)",
+      "  criterion, so name a capability on requirePrincipal, or call a helper that reads the key's",
     )
+    console.log('  scopes or refuses a key (pageScope, requireKeyHolds, requireSessionPrincipal)')
     return 1
   }
 
   for (const key of result.cleared) console.log(`  - ${key}   no longer identity-only`)
   if (result.verdict === 'lower') {
     console.log(
-      `  ${result.count} below the baseline: the baseline can be lowered to ${result.count}`,
+      `  ${result.count} now against ${result.baselineCount} in the baseline: it can be lowered to ${result.count}`,
     )
-  } else if (result.added.length > 0) {
-    for (const key of result.added)
-      console.log(`  ~ ${key}   arrived at the same count, so the number did not move`)
-    console.log('  not a failure: the count is the criterion, but the swap is named above')
   }
   return 0
 }

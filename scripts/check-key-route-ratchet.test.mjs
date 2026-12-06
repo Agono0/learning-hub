@@ -133,8 +133,23 @@ test('a count below the baseline passes and says how far it can be lowered', () 
     )
     assert.equal(status, 0, out)
     assert.match(out, /count=1 baseline=2/)
-    assert.match(out, /the baseline can be lowered to 1/)
+    assert.match(out, /it can be lowered to 1/)
     assert.match(out, /- DELETE \/api\/gone/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('a swap at the same count fails: the set is the criterion, not the number', () => {
+  const root = scratch('probe', { handler: IDENTITY_ONLY })
+  try {
+    const { status, out } = run(
+      root,
+      baselineAt(root, { measuredAt: 'test', count: 1, mutating: ['DELETE /api/gone'] }),
+    )
+    assert.equal(status, 1, out)
+    assert.match(out, /count=1 baseline=1/)
+    assert.match(out, /\+ POST \/api\/probe/)
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
