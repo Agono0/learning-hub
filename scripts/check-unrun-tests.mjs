@@ -10,10 +10,21 @@
  * checked the list.
  *
  * It is a listing check, not a test runner. It does not need to know what a file does, only that
- * something would run it. "Something" is a `package.json` script, root or workspace, or a line in
- * `.github/workflows`. A husky hook is deliberately not one of those: hooks do not fire in CI, do
- * not fire from a worktree, and do not fire where husky was never installed, which is the hole
- * `check:identity` had until it got a CI job (#3082).
+ * something would run it. "Something" is one of three things, and a bare `package.json` script is
+ * not one of them:
+ *
+ *   1. a script `scripts/run-checks.mjs` runs, which is to say a MEMBERS entry;
+ *   2. a line in `.github/workflows`, either naming the file or running the script that names it;
+ *   3. a script that states in `NOT_IN_RUNNER` in run-checks.mjs why it is not in the runner.
+ *
+ * The third path is a stated reason, not a pass, and it prints the reason. A script in none of the
+ * three is a script nobody calls, which is the same defect in a nicer outfit: the file it names
+ * cannot fail a build. That distinction is the whole point of this gate, so it is checked here
+ * rather than assumed: a package.json script is a name, and a name is not a run.
+ *
+ * A husky hook is deliberately not one of those three: hooks do not fire in CI, do not fire from a
+ * worktree, and do not fire where husky was never installed, which is the hole `check:identity` had
+ * until it got a CI job (#3082).
  *
  * Two ways this must not pass while finding nothing, both of them measured in
  * `run-node-tests.mjs`, which exists because of them:
@@ -26,12 +37,13 @@
  *
  * Run: node scripts/check-unrun-tests.mjs [repo-root]
  * Exit 0 when every test file under `scripts/` is run by something or carries a stated reason.
- * Exit 1 when one is not, when a stated reason names a file that does not exist, or when the walk
- * found fewer files than the floor.
+ * Exit 1 when one is not, when its only route is a script nothing calls, when a stated reason names
+ * a file that does not exist, or when the walk found fewer files than the floor.
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { MEMBERS, NOT_IN_RUNNER } from './run-checks.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -71,10 +83,23 @@ function walk(dir, out = []) {
   return out
 }
 
-/** Every `package.json` script value in the tree, root and workspaces. */
-function scriptValues(root) {
+/** Root `package.json` scripts as [name, value], so a route is judged by which script names it. */
+function rootScripts(root) {
+  let parsed
+  try {
+    parsed = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+  } catch {
+    return []
+  }
+  return Object.entries(parsed.scripts ?? {}).map(([name, value]) => [name, String(value)])
+}
+
+/**
+ * Workspace script values. A workspace's own pipeline runs its scripts, so a name here counts as a
+ * route: the root `test` script, which carries a stated reason, is what invokes them.
+ */
+function workspaceScriptValues(root) {
   const out = []
-  const paths = [join(root, 'package.json')]
   for (const group of ['apps', 'packages']) {
     let names
     try {
@@ -82,17 +107,16 @@ function scriptValues(root) {
     } catch {
       continue
     }
-    for (const entry of names)
-      if (entry.isDirectory()) paths.push(join(root, group, entry.name, 'package.json'))
-  }
-  for (const path of paths) {
-    let parsed
-    try {
-      parsed = JSON.parse(readFileSync(path, 'utf8'))
-    } catch {
-      continue
+    for (const entry of names) {
+      if (!entry.isDirectory()) continue
+      let parsed
+      try {
+        parsed = JSON.parse(readFileSync(join(root, group, entry.name, 'package.json'), 'utf8'))
+      } catch {
+        continue
+      }
+      for (const value of Object.values(parsed.scripts ?? {})) out.push(String(value))
     }
-    for (const value of Object.values(parsed.scripts ?? {})) out.push(String(value))
   }
   return out
 }
@@ -117,53 +141,98 @@ function workflowLines(root) {
 
 export function findUnrun(root = ROOT) {
   const files = walk(join(root, 'scripts'))
-  const runners = [...scriptValues(root), ...workflowLines(root)].join('\n')
+  const workflows = workflowLines(root).join('\n')
+  const scripts = rootScripts(root)
+  const workspaceValues = workspaceScriptValues(root)
+  const names = (value, rel, base) => value.includes(rel) || value.includes(base)
+  const invokes = (name) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    return new RegExp(`npm run ${escaped}(?![\\w:.-])`).test(workflows)
+  }
+
   const unrun = []
+  const uncalled = []
   const reasoned = []
+  const reasonedByScript = []
+
   for (const file of files.sort()) {
     const rel = relative(root, file).split('\\').join('/')
-    const named =
-      runners.includes(rel) || runners.includes(rel.slice(rel.lastIndexOf('/') + 1))
-    if (named) continue
+    const base = rel.slice(rel.lastIndexOf('/') + 1)
+
+    // Path 2, direct: a workflow step names the file.
+    if (names(workflows, rel, base)) continue
+
+    const routes = scripts.filter(([, value]) => names(value, rel, base)).map(([name]) => name)
+
+    // Path 1, and path 2 through a script: the runner runs it, or a workflow runs the script.
+    if (routes.some((name) => MEMBERS.includes(name) || invokes(name))) continue
+    if (workspaceValues.some((value) => names(value, rel, base))) continue
+
+    // Path 3: the only script naming it states why it is not in the runner.
+    const stated = routes.filter((name) => NOT_IN_RUNNER[name])
+    if (stated.length > 0) {
+      reasonedByScript.push([rel, stated, NOT_IN_RUNNER[stated[0]]])
+      continue
+    }
+
+    // A script nothing calls is not a route, however official its name looks.
+    if (routes.length > 0) {
+      uncalled.push([rel, routes])
+      continue
+    }
+
     if (REASONS[rel]) reasoned.push([rel, REASONS[rel]])
     else unrun.push(rel)
   }
+
   const stale = Object.keys(REASONS).filter((rel) => !files.some((f) => relative(root, f) === rel))
-  return { files: files.length, unrun, reasoned, stale }
+  return { files: files.length, unrun, uncalled, reasoned, reasonedByScript, stale }
 }
 
 function main(argv) {
-const root = resolve(argv[2] ?? ROOT)
-const { files, unrun, reasoned, stale } = findUnrun(root)
+  const root = resolve(argv[2] ?? ROOT)
+  const { files, unrun, uncalled, reasoned, reasonedByScript, stale } = findUnrun(root)
 
-for (const [rel, reason] of reasoned) console.log(`KNOWN ${rel}\n      ${reason}`)
+  for (const [rel, reason] of reasoned) console.log(`KNOWN ${rel}\n      ${reason}`)
+  for (const [rel, stated, reason] of reasonedByScript)
+    console.log(
+      `KNOWN ${rel}\n      named only by ${stated.join(', ')}, which states why it is not in the ` +
+        `runner: ${reason}`,
+    )
 
-const failures = []
-if (files < FLOOR)
-  failures.push(
-    `found ${files} test file(s) under scripts/, below the floor of ${FLOOR}: this gate measured ` +
-      'nothing, which is not a pass',
-  )
-for (const rel of unrun)
-  failures.push(
-    `${rel} is run by no package.json script and no workflow step, so nothing it says can fail a build`,
-  )
-for (const rel of stale) failures.push(`${rel} has a stated reason but does not exist`)
+  const failures = []
+  if (files < FLOOR)
+    failures.push(
+      `found ${files} test file(s) under scripts/, below the floor of ${FLOOR}: this gate measured ` +
+        'nothing, which is not a pass',
+    )
+  for (const rel of unrun)
+    failures.push(
+      `${rel} is run by no package.json script and no workflow step, so nothing it says can fail a build`,
+    )
+  for (const [rel, routes] of uncalled)
+    failures.push(
+      `${rel} is named only by ${routes.join(', ')}, and no MEMBERS entry, no workflow step and no ` +
+        'stated reason in scripts/run-checks.mjs accounts for that script, so nothing it says can ' +
+        'fail a build',
+    )
+  for (const rel of stale) failures.push(`${rel} has a stated reason but does not exist`)
 
-if (failures.length > 0) {
-  console.log('')
-  for (const line of failures) console.log(`FAIL ${line}`)
+  if (failures.length > 0) {
+    console.log('')
+    for (const line of failures) console.log(`FAIL ${line}`)
+    console.log(
+      '\nA test file under scripts/ has to be named by a script the runner runs, by a workflow ' +
+        'step, by a script that states why it is not in the runner, or carry a reason in REASONS ' +
+        'in scripts/check-unrun-tests.mjs. A package.json script nothing calls is not a route.',
+    )
+    process.exit(1)
+  }
+
   console.log(
-    '\nA test file under scripts/ has to be named by a package.json script or a workflow step, or ' +
-      'carry a reason in REASONS in scripts/check-unrun-tests.mjs.',
+    `\nok: ${files} test file(s) under scripts/, every one run by a script the runner runs or by a ` +
+      `workflow step, ${reasoned.length + reasonedByScript.length} by a stated reason`,
   )
-  process.exit(1)
-}
-
-console.log(
-  `\nok: ${files} test file(s) under scripts/, every one run by a script or a workflow step, ` +
-    `${reasoned.length} with a stated reason`,
-)
 }
 
 // Importing this module must not run the gate: the test imports REASONS and spawns the CLI.
