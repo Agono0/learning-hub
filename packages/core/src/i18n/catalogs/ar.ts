@@ -1350,4 +1350,6 @@ export const ar: Record<string, string> = {
   'editor.render.table.deleteRow': 'احذف هذا الصف',
   'editor.render.table.deleteCol': 'احذف هذا العمود',
   'editor.render.table.align': 'غيّر محاذاة العمود',
+  'ui.tabs.scrollStart': 'مرّر علامات التبويب إلى البداية',
+  'ui.tabs.scrollEnd': 'مرّر علامات التبويب إلى النهاية',
 }
