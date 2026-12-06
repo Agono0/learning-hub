@@ -169,6 +169,13 @@ export const NAV: NavGroup[] = [
         icon: Repeat,
         shortLabel: 'Report',
       },
+      // Audit #3100: hand-marking had no entry point, so the screen was reachable only by path.
+      {
+        href: '/course-authoring/hand-marks',
+        label: 'Hand marks',
+        icon: PenTool,
+        shortLabel: 'Marks',
+      },
       { href: '/reading', label: 'Reading', icon: BookOpen },
       { href: '/bookmarks', label: 'Bookmarks', icon: BookOpen },
       { href: '/chunks', label: 'Chunks', icon: ListOrdered },
@@ -495,6 +502,8 @@ export const NAV: NavGroup[] = [
       { href: '/notes', label: 'Notes', icon: PenTool },
       { href: '/notes/paths', label: 'Note paths', icon: ListOrdered },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
+      // Audit #3099: the comment inbox was a page with no entry anywhere in the app.
+      { href: '/comments', label: 'Comments', icon: MessageSquare },
       { href: '/inbox/rules', label: 'Inbox rules', icon: ListFilter },
       {
         href: '/inbox/organize',
@@ -602,6 +611,13 @@ export const NAV: NavGroup[] = [
       // page was only reachable by URL; this is the nav link that page's header has been waiting
       // for.
       { href: '/tags', label: 'Tag registry', icon: TagsIcon, shortLabel: 'Registry' },
+      // Audit #3098: the categorization studio was a page with no entry anywhere in the app.
+      {
+        href: '/categorization',
+        label: 'Categorization',
+        icon: ListFilter,
+        shortLabel: 'Categories',
+      },
       { href: '/habits', label: 'Habits', icon: CalendarCheck },
       { href: '/motivation', label: 'Motivation', icon: Flame },
       { href: '/journal', label: 'Journal', icon: Sparkles },
@@ -650,6 +666,13 @@ export const NAV: NavGroup[] = [
         label: 'Backup safety',
         icon: DatabaseBackup,
         shortLabel: 'Safety',
+      },
+      // Audit #3093: the legacy scan was a page with no entry anywhere in the app.
+      {
+        href: '/backup/legacy-scan',
+        label: 'Legacy backup scan',
+        icon: Import,
+        shortLabel: 'Scan',
       },
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
