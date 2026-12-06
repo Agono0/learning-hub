@@ -37,4 +37,14 @@ export const en: Record<string, string> = {
   'mtc.realData.status.severe_fluency_illusion': 'Fluency illusion',
   'mtc.realData.status.uncalibrated_guessing': 'Uncalibrated guessing',
   'mtc.realData.status.no_evidence': 'No evidence yet',
+  'mtc.calib.guidance.empty':
+    'No judgment trials recorded yet. Practice cards to measure calibration.',
+  'mtc.calib.guidance.aligned':
+    'Your confidence ratings align closely with empirical recall. Memory models are well calibrated.',
+  'mtc.calib.guidance.fluency-illusion':
+    'Significant fluency illusion detected (Koriat & Bjork 2005). Familiarity is being mistaken for mastery. Escalating to free-recall and proof steps to pierce familiarity bias.',
+  'mtc.calib.guidance.mild-overconfidence':
+    'Mild overconfidence. You recall slightly less than predicted. Introducing cloze and active production drills.',
+  'mtc.calib.guidance.underconfident':
+    'Underconfidence bias detected. You possess stronger retention than your subjective confidence reflects. Reinforcing with immediate positive confirmation.',
 }

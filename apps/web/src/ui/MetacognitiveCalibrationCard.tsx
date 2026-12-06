@@ -31,6 +31,29 @@ import {
 import { Badge } from './Feedback'
 import { cx } from './cx'
 import { hapticLight, hapticMedium, hapticWarning } from '@/platform/haptics'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './lane-catalogs/a11-metacognition'
+
+/** The guidance sentence for a report, in the reader's language. */
+function guidanceText(
+  report: { guidanceKey: string; guidance: string },
+  t: (key: string) => string,
+): string {
+  switch (report.guidanceKey) {
+    case 'mtc.calib.guidance.empty':
+      return t('mtc.calib.guidance.empty')
+    case 'mtc.calib.guidance.aligned':
+      return t('mtc.calib.guidance.aligned')
+    case 'mtc.calib.guidance.fluency-illusion':
+      return t('mtc.calib.guidance.fluency-illusion')
+    case 'mtc.calib.guidance.mild-overconfidence':
+      return t('mtc.calib.guidance.mild-overconfidence')
+    case 'mtc.calib.guidance.underconfident':
+      return t('mtc.calib.guidance.underconfident')
+    default:
+      return report.guidance
+  }
+}
 
 export interface MetacognitiveCalibrationCardProps {
   initialJudgments?: JudgmentOfLearning[]
@@ -54,6 +77,7 @@ export function MetacognitiveCalibrationCard({
   className,
   deckName,
 }: MetacognitiveCalibrationCardProps) {
+  const { t } = useAppTranslator()
   const gradientId = useId()
   const [trials, setTrials] = useState<JudgmentOfLearning[]>(initialJudgments)
 
@@ -465,7 +489,9 @@ export function MetacognitiveCalibrationCard({
                 <h4 className="text-xs font-bold uppercase tracking-wider">
                   Desirable Difficulty Protocol
                 </h4>
-                <p className="mt-1 text-xs leading-relaxed opacity-90">{report.guidance}</p>
+                {/* The key, not the sentence: core assembles the English text and no translator can
+                    reach it (#3351). `guidanceKey` is chosen where the sentence is chosen. */}
+                <p className="mt-1 text-xs leading-relaxed opacity-90">{t(report.guidanceKey)}</p>
                 <div className="mt-2 text-11 font-mono">
                   Recommended Mode:{' '}
                   <span className="font-semibold">{report.difficultyAdjustment}</span>

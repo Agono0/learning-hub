@@ -31,4 +31,12 @@ export const ar: Record<string, string> = {
   'mtc.realData.status.severe_fluency_illusion': 'وهم الطلاقة',
   'mtc.realData.status.uncalibrated_guessing': 'تخمين غير معاير',
   'mtc.realData.status.no_evidence': 'لا دليل بعد',
+  'mtc.calib.guidance.empty': 'لم تُسجَّل أي محاولات حكم بعد. تدرّب على بطاقات لقياس معايرتك.',
+  'mtc.calib.guidance.aligned': 'تقديرات ثقتك قريبة من الاستدعاء الفعلي. نماذج ذاكرتك معايرة جيدًا.',
+  'mtc.calib.guidance.fluency-illusion':
+    'رُصد وهم طلاقة واضح (Koriat وBjork 2005). الألفة تُخطئ في تقدير التمكّن. ننتقل إلى الاستدعاء الحر وخطوات الإثبات لكسر تحيّز الألفة.',
+  'mtc.calib.guidance.mild-overconfidence':
+    'ثقة زائدة طفيفة. تستدعي أقل مما تتوقع قليلًا. نضيف تمارين الإكمال والإنتاج النشط.',
+  'mtc.calib.guidance.underconfident':
+    'رُصد تحيّز ثقة منخفضة. احتفاظك أقوى مما تعكسه ثقتك. نعزّزه بتأكيد إيجابي فوري.',
 }
