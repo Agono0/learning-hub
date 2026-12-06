@@ -41,6 +41,7 @@ export const COMPONENT_PAGES_LANES = [
   'relations-S6-X',
   's4-english-leftovers',
   's6aj-home-links',
+  'p4-page-trash',
   's6am-surgery-prefs',
   's6d-page-shell',
 ] as const

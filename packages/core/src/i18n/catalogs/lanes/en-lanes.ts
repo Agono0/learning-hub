@@ -279,6 +279,7 @@ import { en as en_s6ad_library_copy } from './s6ad-library-copy'
 import { en as en_s6aj_home_links } from './s6aj-home-links'
 import { en as en_s6ak_operator_areas } from './s6ak-operator-areas'
 import { en as en_s6al_pause_notes } from './s6al-pause-notes'
+import { en as en_p4_page_trash } from './p4-page-trash'
 import { en as en_s6am_surgery_prefs } from './s6am-surgery-prefs'
 import { en as en_s6an_placement } from './s6an-placement'
 import { en as en_s6b_search_library } from './s6b-search-library'
@@ -580,6 +581,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s6aj_home_links,
   en_s6ak_operator_areas,
   en_s6al_pause_notes,
+  en_p4_page_trash,
   en_s6am_surgery_prefs,
   en_s6an_placement,
   en_s6b_search_library,

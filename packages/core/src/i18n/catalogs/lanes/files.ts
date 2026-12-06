@@ -280,6 +280,7 @@ import { en as en_s6ad_library_copy } from './s6ad-library-copy'
 import { en as en_s6aj_home_links } from './s6aj-home-links'
 import { en as en_s6ak_operator_areas } from './s6ak-operator-areas'
 import { en as en_s6al_pause_notes } from './s6al-pause-notes'
+import { en as en_p4_page_trash } from './p4-page-trash'
 import { en as en_s6am_surgery_prefs } from './s6am-surgery-prefs'
 import { en as en_s6an_placement } from './s6an-placement'
 import { en as en_s6b_search_library } from './s6b-search-library'
@@ -579,6 +580,7 @@ import { ar as ar_s6ad_library_copy } from './s6ad-library-copy.ar'
 import { ar as ar_s6aj_home_links } from './s6aj-home-links.ar'
 import { ar as ar_s6ak_operator_areas } from './s6ak-operator-areas.ar'
 import { ar as ar_s6al_pause_notes } from './s6al-pause-notes.ar'
+import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
 import { ar as ar_s6am_surgery_prefs } from './s6am-surgery-prefs.ar'
 import { ar as ar_s6an_placement } from './s6an-placement.ar'
 import { ar as ar_s6b_search_library } from './s6b-search-library.ar'
@@ -889,6 +891,7 @@ export const LANE_FILES: Record<
   's6aj-home-links': { en: en_s6aj_home_links, ar: ar_s6aj_home_links },
   's6ak-operator-areas': { en: en_s6ak_operator_areas, ar: ar_s6ak_operator_areas },
   's6al-pause-notes': { en: en_s6al_pause_notes, ar: ar_s6al_pause_notes },
+  'p4-page-trash': { en: en_p4_page_trash, ar: ar_p4_page_trash },
   's6am-surgery-prefs': { en: en_s6am_surgery_prefs, ar: ar_s6am_surgery_prefs },
   's6an-placement': { en: en_s6an_placement, ar: ar_s6an_placement },
   's6b-search-library': { en: en_s6b_search_library, ar: ar_s6b_search_library },

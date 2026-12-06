@@ -282,6 +282,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   's6aj-home-links': () => import('./s6aj-home-links'),
   's6ak-operator-areas': () => import('./s6ak-operator-areas'),
   's6al-pause-notes': () => import('./s6al-pause-notes'),
+  'p4-page-trash': () => import('./p4-page-trash'),
   's6am-surgery-prefs': () => import('./s6am-surgery-prefs'),
   's6an-placement': () => import('./s6an-placement'),
   's6b-search-library': () => import('./s6b-search-library'),
