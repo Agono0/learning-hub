@@ -1,1 +1,1 @@
-export { GET, POST } from '@/server/handlers/templates/releases/route'
+export { GET, POST, PUT } from '@/server/handlers/templates/releases/route'

@@ -58,6 +58,9 @@ export const MEMBERS = [
   'check:duplicate-exports',
   'check:export-ambiguity',
   'check:barrel-imports',
+  // A component rendered from two places is how a settings panel ends up on screen twice
+  // with two copies of its state; the multi-mount set is baselined and only a new one fails.
+  'check:mounts',
   'check:scripts',
   'check:api',
   // check:i18n is four scripts chained with &&; each is its own step so one that cannot start
@@ -77,6 +80,12 @@ export const MEMBERS = [
   // lang="en", and nine translator shapes it must not report as defects.
   'check:a11y-labels:test',
   'check:surface-lanes',
+  // The subset half of the same question: a surface ships only the keys its committed subset
+  // under src/ui/lane-catalogs/subsets carries, and a missing key is a raw key on screen.
+  // gen-surface-catalogs --check has exited 1 on a stale subset since it shipped and no script
+  // named it, so twelve stale subsets accumulated across seven landings - including one made
+  // stale by a copy change alone. This is the entry that makes that drift fail a build.
+  'check:surface-catalogs',
   // check-surface-lanes checks each surface's manifest; this checks what the surface actually
   // registers, the half that was unguarded. The script shipped without an npm script, so nothing
   // ran it: seven findings sat in the tree, six of them one harness entry filling the English
@@ -107,6 +116,10 @@ export const MEMBERS = [
   'check:workflow-routing',
   'check:callers',
   'check:spec',
+  // The spec-13 manifest is a snapshot of the settings registry, so it goes stale the moment a
+  // registry key lands and nothing noticed when it did: #4316 landed a manifest generated before
+  // #4301 added two dashboard keys, and the file was wrong at the commit that landed it.
+  'check:spec-13-manifest',
   'check:tests',
   // The committed render-sweep baseline (reading and scene routes): every page in it shot at both
   // widths and both themes, every scene state complete, no page crashed or empty. Its own file could
@@ -135,6 +148,7 @@ export const MEMBERS = [
   'test:shot-manifest',
   'check:copy-literals',
   'check:source-literals',
+  'check:ui-strings',
   'check:deps',
   'check:hub-registry',
   'check:motion',
@@ -195,6 +209,8 @@ export const GROUPS = { members: MEMBERS, build: BUILD }
 export const NOT_IN_RUNNER = {
   'check:identity':
     "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
+  'write:ui-strings':
+    "writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check",
   check:
     'local alias: typecheck, lint, check:members, test:dom, test. Every check in it is a runner step or a separate CI job',
   'check:ci': 'alias: check:members then test:dom',

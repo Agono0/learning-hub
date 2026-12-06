@@ -188,14 +188,6 @@ export function FeynmanExplanationCard({
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {report.socraticProbes.map((probe) => (
               <div
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault()
-                    e.currentTarget.click()
-                  }
-                }}
                 key={probe.id}
                 role="button"
                 tabIndex={0}

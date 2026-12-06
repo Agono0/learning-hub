@@ -318,7 +318,7 @@ export function ReviewPanel({ className }: { className?: string }) {
           </ul>
         )}
         {notice && <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">{notice}</p>}
-        {error && <p className="mt-2 text-xs text-rose-700 dark:text-rose-400">{t(error)}</p>}
+        {error && <p role="alert" className="mt-2 text-xs text-danger-text">{t(error)}</p>}
       </div>
 
       <div className="rounded-2xl border border-neutral-200 bg-white/70 p-3 dark:border-(--hub-border) dark:bg-(--hub-panel)/60">

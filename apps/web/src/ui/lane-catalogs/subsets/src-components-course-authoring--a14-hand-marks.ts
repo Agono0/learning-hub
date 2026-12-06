@@ -59,7 +59,7 @@ registerLaneCatalogs({
     "a14.hand.plan.part": "part {index} of {of}",
     "a14.hand.plan.perDay": "Minutes per study day",
     "a14.hand.plan.start": "First study day",
-    "a14.hand.plan.summary": "{placed} minutes placed in {days, plural, one {# day} other {# days}}.",
+    "a14.hand.plan.summary": "{placed, plural, one {# minute} other {# minutes}} placed in {days, plural, one {# day} other {# days}}.",
     "a14.hand.plan.title": "Plan from time estimates",
     "a14.hand.plan.unplaced": "{minutes} minutes do not fit in these days. Add days or minutes; nothing was cut.",
     "a14.hand.saveFailed": "Your browser blocked saving. Your marks work on this page but will be lost when you leave.",

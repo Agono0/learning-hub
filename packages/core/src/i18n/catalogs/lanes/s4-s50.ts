@@ -63,6 +63,7 @@ export const en: Record<string, string> = {
   'physiology.page.subtitle':
     'Paced breathing at 0.1 Hz, sleep, and the physiology you log yourself.',
   'physiology.tab.circadian': 'Circadian & Cognitive Peaks',
+  'physiology.circadian.barLabel': '{hour}:00, {alertness}% alertness, {zone}',
   'physiology.tab.coherence': 'Coherence & Pacer Studio',
   'physiology.tab.log': 'Daily Log & Correlations',
   's4.failure.what.telemetry': 'your review-log telemetry',

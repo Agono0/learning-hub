@@ -7,25 +7,33 @@
  * Every control here is a request, not a local change: the frame goes to the room object, which
  * applies the rule and broadcasts the new state. A refusal comes back as `host_refused` and the
  * screen shows it, so a button that did nothing never looks like it worked.
+ *
+ * The seam that carries that frame is pinned by the type, not by two suites agreeing on literals.
+ * `HostAction` lives in `@learning-hub/core/groups/room-host` and is the type of the frame this
+ * panel sends, of the action `/online` and `/study-session` pass to `send`, and of the value the
+ * room object's `parseHostAction` returns, so renaming a member fails to compile on both ends. It
+ * used to be two copies of the same union, pinned by `apps/web/tests/dom/online-room-host-tools.test.tsx`
+ * on this side and `apps/worker/tests/study-room-host-tools.test.ts` on the other, where a rename on
+ * either side left both suites green while the control went dead.
  */
 import type { StudyRoomState } from '@learning-hub/core/online'
-import { MAX_ROOM_CAPACITY, MIN_ROOM_CAPACITY } from '@learning-hub/core/groups/room-host'
+import {
+  MAX_ROOM_CAPACITY,
+  MIN_ROOM_CAPACITY,
+  type HostAction,
+} from '@learning-hub/core/groups/room-host'
 import { Badge, Button } from '@/ui'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
 import { isHost, mayUseHostTools, roleOf, seatCounts } from '@/lib/rooms-host-view'
 import './rooms-lane-catalogs'
 
 /** One request to the room. The server decides; the screen only asks. */
-export type RoomHostAction =
-  | { action: 'capacity'; value: number }
-  | { action: 'lock'; locked: boolean }
-  | { action: 'mute' | 'unmute' | 'remove' | 'co_host' | 'unco_host' | 'admit'; target: string }
 
 export interface RoomHostPanelProps {
   room: StudyRoomState
   ownId: string | null
   t: (key: string, params?: Record<string, string | number>) => string
-  onAction: (action: RoomHostAction) => void
+  onAction: (action: HostAction) => void
 }
 
 export function RoomHostPanel({ room, ownId, t, onAction }: RoomHostPanelProps) {

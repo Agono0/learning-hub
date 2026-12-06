@@ -58,6 +58,7 @@ export const ar: Record<string, string> = {
   'physiology.page.title': 'الفسيولوجيا والرنين الذاتي',
   'physiology.page.subtitle': 'تنفّس مُوقَّت عند 0.1 هرتز، ونوم، وما تسجّله من فسيولوجيا جسمك.',
   'physiology.tab.circadian': 'الإيقاع اليومي والذُّرى المعرفية',
+  'physiology.circadian.barLabel': '{hour}:00، يقظة {alertness}%، {zone}',
   'physiology.tab.coherence': 'استوديو الاتساق والمنظّم',
   'physiology.tab.log': 'السجل اليومي والارتباطات',
   's4.failure.what.telemetry': 'بيانات سجل المراجعة',

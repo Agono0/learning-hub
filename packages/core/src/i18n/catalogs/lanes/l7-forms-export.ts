@@ -11,6 +11,8 @@ export const en: Record<string, string> = {
   'l7.sites.empty.body': 'A site publishes one page and the sub-pages you tick.',
   'l7.sites.empty.add': 'Add your first site',
   'l7.sites.new': 'New site',
+  'l7.sites.load.failed': 'The workspace did not load.',
+  'l7.sites.no.workspace': 'A site belongs to a workspace, and this account has none yet.',
   'l7.sites.title.label': 'Site title',
   'l7.sites.root.label': 'Root page',
   'l7.sites.root.hint': 'The page the site publishes from. It is always published.',
@@ -346,7 +348,8 @@ export const en: Record<string, string> = {
   'l7.export.sched.day': 'Day of the month (1 to 28)',
   'l7.export.sched.hour': 'Hour (0 to 23)',
   'l7.export.sched.zone': 'Time zone: {zone}. The hour is a starting point, not a promise.',
-  'l7.export.sched.storage': 'Each export is stored for {days} days, and the {count} newest are listed.',
+  'l7.export.sched.storage':
+    'Each export is stored for {days} days, and the {count} newest are listed.',
   'l7.export.sched.save': 'Turn on schedule',
   'l7.export.sched.update': 'Save schedule',
   'l7.export.sched.clear': 'Turn off',
@@ -721,7 +724,7 @@ export const en: Record<string, string> = {
   'l7.admin.common.actingAs': 'Acting as {name}',
   'l7.admin.common.noSeat':
     'Your account holds no seat in this workspace, so nothing here can be changed.',
-  'l7.admin.common.membersRefused': 'Your role cannot read this workspace\'s member list.',
+  'l7.admin.common.membersRefused': "Your role cannot read this workspace's member list.",
   'l7.admin.common.noWorkspace.title': 'No workspace yet',
   'l7.admin.common.noWorkspace.body':
     'Create a workspace first, then its members and limits appear here.',
@@ -1006,7 +1009,8 @@ export const en: Record<string, string> = {
   'l7.forms.abuse.action.other': 'Owner action',
   'l7.forms.abuse.bursts.title': 'Identical bursts',
   'l7.forms.abuse.bursts.none': 'No bursts of identical responses.',
-  'l7.forms.abuse.bursts.count': '{count, plural, one {# identical response} other {# identical responses}}',
+  'l7.forms.abuse.bursts.count':
+    '{count, plural, one {# identical response} other {# identical responses}}',
   'l7.forms.abuse.bursts.preview': 'Preview the last 24 hours',
   'l7.forms.abuse.bursts.would':
     '{count, plural, one {# response would be archived} other {# responses would be archived}}. They stay in the archive and can be restored.',

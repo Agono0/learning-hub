@@ -152,6 +152,7 @@ import { en as en_l11b_unsubscribe } from './l11b-unsubscribe'
 import { en as en_l11b_weekly_pattern } from './l11b-weekly-pattern'
 import { en as en_l11c_ambient_presets } from './l11c-ambient-presets'
 import { en as en_l11c_template_links } from './l11c-template-links'
+import { en as en_l11d_template_publish } from './l11d-template-publish'
 import { en as en_l12_asset_credits } from './l12-asset-credits'
 import { en as en_l12_device_discovery } from './l12-device-discovery'
 import { en as en_l13_a2_databases } from './l13-a2-databases'
@@ -162,6 +163,7 @@ import { en as en_l15_security_settings } from './l15-security-settings'
 import { en as en_l15b_admin_console } from './l15b-admin-console'
 import { en as en_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin'
 import { en as en_l18_ocr_text_layer } from './l18-ocr-text-layer'
+import { en as en_l18_reading_inbox } from './l18-reading-inbox'
 import { en as en_l18_review_mode } from './l18-review-mode'
 import { en as en_l18_terms_glossary } from './l18-terms-glossary'
 import { en as en_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I'
@@ -180,6 +182,7 @@ import { en as en_l3_page_designer_layout } from './l3-page-designer-layout'
 import { en as en_l34_card_browser_bulk } from './l34-card-browser-bulk'
 import { en as en_l3p_page_designer_blocks } from './l3p-page-designer-blocks'
 import { en as en_l4_sync_collab } from './l4-sync-collab'
+import { en as en_l47_debate_page } from './l47-debate-page'
 import { en as en_l48_practice_studios } from './l48-practice-studios'
 import { en as en_l4c_collab } from './l4c-collab'
 import { en as en_l4c_collab_editing } from './l4c-collab-editing'
@@ -206,7 +209,6 @@ import { en as en_l5v_vault_erase } from './l5v-vault-erase'
 import { en as en_l6_capture_triage_S6 } from './l6-capture-triage-S6'
 import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
 import { en as en_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W'
-import { en as en_l18_reading_inbox } from './l18-reading-inbox'
 import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
 import { en as en_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
@@ -250,9 +252,9 @@ import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
-import { en as en_pln_task_templates } from './pln-task-templates'
 import { en as en_p4_page_trash } from './p4-page-trash'
 import { en as en_pln_page } from './pln-page'
+import { en as en_pln_task_templates } from './pln-task-templates'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
@@ -300,8 +302,8 @@ import { en as en_s6f_operator_console } from './s6f-operator-console'
 import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
-import { en as en_sync_queue } from './sync-queue'
 import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
+import { en as en_sync_queue } from './sync-queue'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
@@ -314,6 +316,7 @@ import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
 import { en as en_u1_duration_units } from './u1-duration-units'
 import { en as en_ui_exercises } from './ui-exercises'
+import { en as en_ui_kit_telemetry } from './ui-kit-telemetry'
 import { en as en_vault_archive_S27 } from './vault-archive-S27'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
@@ -467,6 +470,7 @@ import { ar as ar_l11b_unsubscribe } from './l11b-unsubscribe.ar'
 import { ar as ar_l11b_weekly_pattern } from './l11b-weekly-pattern.ar'
 import { ar as ar_l11c_ambient_presets } from './l11c-ambient-presets.ar'
 import { ar as ar_l11c_template_links } from './l11c-template-links.ar'
+import { ar as ar_l11d_template_publish } from './l11d-template-publish.ar'
 import { ar as ar_l12_asset_credits } from './l12-asset-credits.ar'
 import { ar as ar_l12_device_discovery } from './l12-device-discovery.ar'
 import { ar as ar_l13_a2_databases } from './l13-a2-databases.ar'
@@ -477,6 +481,7 @@ import { ar as ar_l15_security_settings } from './l15-security-settings.ar'
 import { ar as ar_l15b_admin_console } from './l15b-admin-console.ar'
 import { ar as ar_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin.ar'
 import { ar as ar_l18_ocr_text_layer } from './l18-ocr-text-layer.ar'
+import { ar as ar_l18_reading_inbox } from './l18-reading-inbox.ar'
 import { ar as ar_l18_review_mode } from './l18-review-mode.ar'
 import { ar as ar_l18_terms_glossary } from './l18-terms-glossary.ar'
 import { ar as ar_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I.ar'
@@ -495,6 +500,7 @@ import { ar as ar_l3_page_designer_layout } from './l3-page-designer-layout.ar'
 import { ar as ar_l34_card_browser_bulk } from './l34-card-browser-bulk.ar'
 import { ar as ar_l3p_page_designer_blocks } from './l3p-page-designer-blocks.ar'
 import { ar as ar_l4_sync_collab } from './l4-sync-collab.ar'
+import { ar as ar_l47_debate_page } from './l47-debate-page.ar'
 import { ar as ar_l48_practice_studios } from './l48-practice-studios.ar'
 import { ar as ar_l4c_collab } from './l4c-collab.ar'
 import { ar as ar_l4c_collab_editing } from './l4c-collab-editing.ar'
@@ -521,7 +527,6 @@ import { ar as ar_l5v_vault_erase } from './l5v-vault-erase.ar'
 import { ar as ar_l6_capture_triage_S6 } from './l6-capture-triage-S6.ar'
 import { ar as ar_l6_ink_S6_H } from './l6-ink-S6-H.ar'
 import { ar as ar_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W.ar'
-import { ar as ar_l18_reading_inbox } from './l18-reading-inbox.ar'
 import { ar as ar_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q.ar'
 import { ar as ar_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T.ar'
 import { ar as ar_l6_learning_capture } from './l6-learning-capture.ar'
@@ -565,9 +570,9 @@ import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
-import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
 import { ar as ar_pln_page } from './pln-page.ar'
+import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
@@ -615,8 +620,8 @@ import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
 import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
-import { ar as ar_sync_queue } from './sync-queue.ar'
 import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
+import { ar as ar_sync_queue } from './sync-queue.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
@@ -629,6 +634,7 @@ import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
 import { ar as ar_u1_duration_units } from './u1-duration-units.ar'
 import { ar as ar_ui_exercises } from './ui-exercises.ar'
+import { ar as ar_ui_kit_telemetry } from './ui-kit-telemetry.ar'
 import { ar as ar_vault_archive_S27 } from './vault-archive-S27.ar'
 import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
@@ -793,6 +799,7 @@ export const LANE_FILES: Record<
   'l11b-weekly-pattern': { en: en_l11b_weekly_pattern, ar: ar_l11b_weekly_pattern },
   'l11c-ambient-presets': { en: en_l11c_ambient_presets, ar: ar_l11c_ambient_presets },
   'l11c-template-links': { en: en_l11c_template_links, ar: ar_l11c_template_links },
+  'l11d-template-publish': { en: en_l11d_template_publish, ar: ar_l11d_template_publish },
   'l12-asset-credits': { en: en_l12_asset_credits, ar: ar_l12_asset_credits },
   'l12-device-discovery': { en: en_l12_device_discovery, ar: ar_l12_device_discovery },
   'l13-a2-databases': { en: en_l13_a2_databases, ar: ar_l13_a2_databases },
@@ -803,6 +810,7 @@ export const LANE_FILES: Record<
   'l15b-admin-console': { en: en_l15b_admin_console, ar: ar_l15b_admin_console },
   'l15c-c8-workspace-admin': { en: en_l15c_c8_workspace_admin, ar: ar_l15c_c8_workspace_admin },
   'l18-ocr-text-layer': { en: en_l18_ocr_text_layer, ar: ar_l18_ocr_text_layer },
+  'l18-reading-inbox': { en: en_l18_reading_inbox, ar: ar_l18_reading_inbox },
   'l18-review-mode': { en: en_l18_review_mode, ar: ar_l18_review_mode },
   'l18-terms-glossary': { en: en_l18_terms_glossary, ar: ar_l18_terms_glossary },
   'l18-terms-glossary-S6-I': { en: en_l18_terms_glossary_S6_I, ar: ar_l18_terms_glossary_S6_I },
@@ -821,6 +829,7 @@ export const LANE_FILES: Record<
   'l34-card-browser-bulk': { en: en_l34_card_browser_bulk, ar: ar_l34_card_browser_bulk },
   'l3p-page-designer-blocks': { en: en_l3p_page_designer_blocks, ar: ar_l3p_page_designer_blocks },
   'l4-sync-collab': { en: en_l4_sync_collab, ar: ar_l4_sync_collab },
+  'l47-debate-page': { en: en_l47_debate_page, ar: ar_l47_debate_page },
   'l48-practice-studios': { en: en_l48_practice_studios, ar: ar_l48_practice_studios },
   'l4c-collab': { en: en_l4c_collab, ar: ar_l4c_collab },
   'l4c-collab-editing': { en: en_l4c_collab_editing, ar: ar_l4c_collab_editing },
@@ -847,7 +856,6 @@ export const LANE_FILES: Record<
   'l6-capture-triage-S6': { en: en_l6_capture_triage_S6, ar: ar_l6_capture_triage_S6 },
   'l6-ink-S6-H': { en: en_l6_ink_S6_H, ar: ar_l6_ink_S6_H },
   'l6-ink-pen-S6-W': { en: en_l6_ink_pen_S6_W, ar: ar_l6_ink_pen_S6_W },
-  'l18-reading-inbox': { en: en_l18_reading_inbox, ar: ar_l18_reading_inbox },
   'l6-ink-zones-S6-Q': { en: en_l6_ink_zones_S6_Q, ar: ar_l6_ink_zones_S6_Q },
   'l6-ink-zones-S6-T': { en: en_l6_ink_zones_S6_T, ar: ar_l6_ink_zones_S6_T },
   'l6-learning-capture': { en: en_l6_learning_capture, ar: ar_l6_learning_capture },
@@ -891,9 +899,9 @@ export const LANE_FILES: Record<
   'online-hub': { en: en_online_hub, ar: ar_online_hub },
   'p1-designer-panels': { en: en_p1_designer_panels, ar: ar_p1_designer_panels },
   'p2-page-building': { en: en_p2_page_building, ar: ar_p2_page_building },
-  'pln-task-templates': { en: en_pln_task_templates, ar: ar_pln_task_templates },
   'p4-page-trash': { en: en_p4_page_trash, ar: ar_p4_page_trash },
   'pln-page': { en: en_pln_page, ar: ar_pln_page },
+  'pln-task-templates': { en: en_pln_task_templates, ar: ar_pln_task_templates },
   'pln-workload': { en: en_pln_workload, ar: ar_pln_workload },
   'pro-guest-reader': { en: en_pro_guest_reader, ar: ar_pro_guest_reader },
   'quotes-library': { en: en_quotes_library, ar: ar_quotes_library },
@@ -941,11 +949,11 @@ export const LANE_FILES: Record<
   's6j-product-areas': { en: en_s6j_product_areas, ar: ar_s6j_product_areas },
   's6l-billing-snapshot': { en: en_s6l_billing_snapshot, ar: ar_s6l_billing_snapshot },
   's6m-inbox': { en: en_s6m_inbox, ar: ar_s6m_inbox },
-  'sync-queue': { en: en_sync_queue, ar: ar_sync_queue },
   'share-recipient-pages-S52': {
     en: en_share_recipient_pages_S52,
     ar: ar_share_recipient_pages_S52,
   },
+  'sync-queue': { en: en_sync_queue, ar: ar_sync_queue },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
   't2-plan-sharing': { en: en_t2_plan_sharing, ar: ar_t2_plan_sharing },
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },
@@ -958,6 +966,7 @@ export const LANE_FILES: Record<
   'tutor-page': { en: en_tutor_page, ar: ar_tutor_page },
   'u1-duration-units': { en: en_u1_duration_units, ar: ar_u1_duration_units },
   'ui-exercises': { en: en_ui_exercises, ar: ar_ui_exercises },
+  'ui-kit-telemetry': { en: en_ui_kit_telemetry, ar: ar_ui_kit_telemetry },
   'vault-archive-S27': { en: en_vault_archive_S27, ar: ar_vault_archive_S27 },
   'vault-items': { en: en_vault_items, ar: ar_vault_items },
   'vlt-epoch': { en: en_vlt_epoch, ar: ar_vlt_epoch },

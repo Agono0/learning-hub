@@ -152,3 +152,32 @@ describe('loopback gate cannot be controlled by a request', () => {
     expect(calls).toEqual([])
   })
 })
+
+describe('template publish visibility confirmation', () => {
+  it('refuses widening to link without confirmation, then accepts explicit confirmation', async () => {
+    const db = await import('@learning-hub/db')
+    const draft = createChannel({
+      channelId: 'template-confirm',
+      type: 'template',
+      title: 'Confirm',
+      authorHandle: 'owner',
+      visibility: 'invite',
+      items: [{ id: 'node1', content: { text: 'sample' } }],
+      now: '2026-01-01T00:00:00Z',
+    })
+    expect(db.hostChannel(draft).ok).toBe(true)
+    const body = {
+      action: 'host-publish',
+      channelId: draft.channelId,
+      items: [{ id: 'node1', content: { text: 'updated' } }],
+      changelog: 'updated',
+      visibility: 'link',
+    }
+    const denied = await post(body)
+    expect(denied.status).toBe(409)
+    expect(db.getHostedChannel(draft.channelId)?.visibility).toBe('invite')
+    const allowed = await post({ ...body, linkConfirmed: true })
+    expect(allowed.status).toBe(200)
+    expect(db.getHostedChannel(draft.channelId)?.visibility).toBe('link')
+  })
+})

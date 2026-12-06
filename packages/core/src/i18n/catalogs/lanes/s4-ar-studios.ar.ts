@@ -403,6 +403,8 @@ export const ar: Record<string, string> = {
   's4n.workload.reschedGo': 'أعد جدولة المتأخرات برفق',
   's4n.workload.smoothing': 'جارٍ تلطيف القفزات...',
   's4n.workload.smooth': 'لطّف قفزات المراجعة',
+  's4n.workload.bar.over': '{day} ({weekday}): {count} بطاقة، فوق الهدف اليومي',
+  's4n.workload.bar.under': '{day} ({weekday}): {count} بطاقة، دون الهدف اليومي',
   's4n.commute.digest': 'الملخص دون استخدام اليدين',
   's4n.commute.digestErr': 'تعذّر إنشاء الملخص.',
   's4n.commute.digestEmpty': 'لا شيء مستحق للسرد، فالملخص يُملأ من قائمة المراجعات المستحقة.',

@@ -20,5 +20,8 @@ registerLaneCatalogs({
     "template.learn.loading": "Loading your templates",
     "template.learn.open": "Open",
     "template.learn.title": "Your templates",
+    "template.updates.back": "Back to templates",
+    "template.updates.loading": "Loading your installed templates",
+    "template.updates.title": "Template updates",
   },
 })

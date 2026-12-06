@@ -44,7 +44,7 @@ export function AddressForm({
         {t('editor.render.card.submit')}
       </button>
       {refused && (
-        <span role="alert" className="w-full text-xs text-red-600">
+        <span role="alert" className="w-full text-xs text-danger-text">
           {t('editor.render.card.invalid')}
         </span>
       )}

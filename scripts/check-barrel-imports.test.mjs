@@ -274,3 +274,73 @@ test('a subpath the exports map does not resolve to a file is still counted as n
     w.cleanup()
   }
 })
+
+for (const [shape, source] of [
+  ['dynamic destructuring', "const { absent: alias } = await import('@learning-hub/core')"],
+  [
+    'nested dynamic destructuring',
+    "async function load() { const { absent = 1 } = await import('@learning-hub/core') }",
+  ],
+  ['module variable', "const core = await import('@learning-hub/core'); core.absent()"],
+  ['namespace import', "import * as core from '@learning-hub/core'; core.absent()"],
+  ['namespace type', "import type * as core from '@learning-hub/core'; type T = core.Absent"],
+  ['literal member', "const core = await import('@learning-hub/core'); core['absent']()"],
+  ['inline type', "type T = import('@learning-hub/core').Absent"],
+  ['nested inline type', "type T = import('@learning-hub/core').Absent.Member"],
+  ['inline typeof', "type T = typeof import('@learning-hub/core').absent"],
+  ['type-only specifier', "import { type Absent } from '@learning-hub/core'"],
+]) {
+  test(`${shape} reports a removed export`, () => {
+    const w = workspace({ 'apps/web/src/a.ts': source })
+    try {
+      const { missing } = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+      assert.equal(missing.length, 1)
+      assert.match(missing[0].name, /^absent$/i)
+      assert.equal(missing[0].from, '@learning-hub/core')
+      assert.ok(missing[0].column > 0)
+    } finally {
+      w.cleanup()
+    }
+  })
+}
+
+test('namespace members respect shadowing, aliases, valid types and unknown computed members', () => {
+  const w = workspace({
+    'apps/web/src/a.ts': `
+    import * as core from '@learning-hub/core'
+    core.present
+    type T = core.PresentType
+    function f(core: { absent: number }) { return core.absent }
+    const key = 'absent'
+    core[key]
+    const { present: alias } = await import('@learning-hub/core')
+    type U = import('@learning-hub/core').PresentType
+  `,
+  })
+  try {
+    assert.deepEqual(checkImports(w.files, workspaceBarrels(w.root), { root: w.root }).missing, [])
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('dynamic and inline imports use the package subpath exports map', () => {
+  const w = workspace({
+    'packages/core/package.json': JSON.stringify({
+      name: '@learning-hub/core',
+      exports: { './*': './src/*.ts' },
+    }),
+    'apps/web/src/a.ts': `const { absent } = await import('@learning-hub/core/thing')
+      type T = import('@learning-hub/core/thing').Absent`,
+  })
+  try {
+    const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+    assert.equal(result.subpathsChecked, 2)
+    assert.deepEqual(
+      result.missing.map((m) => m.name),
+      ['absent', 'Absent'],
+    )
+  } finally {
+    w.cleanup()
+  }
+})

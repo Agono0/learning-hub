@@ -1,7 +1,7 @@
 /**
  * Publish a template release to a share channel (VTB-410). The channel holds one item per node
  * group (see core template-package/channel-items); the first publish creates and hosts the
- * channel with invite visibility (private until the creator shares an invite, VTB-410 rule 5),
+ * channel with invite visibility (private until the creator shares an invite, VTB-410 rule 5; the publish dialog can choose link access after a second confirmation, VTB-430),
  * later releases publish the next version into the same channel. The template-to-channel link is
  * remembered on this device.
  */
@@ -12,6 +12,7 @@ import { shareLinkFor } from '@/lib/share-links'
 
 const CHANNELS_KEY = 'learning-hub.template-channels.v1'
 const HANDLE_KEY = 'lh-share-handle'
+const VISIBILITY_KEY = 'learning-hub.template-visibility.v1'
 
 export function readTemplateChannelId(templateId: string): string | null {
   if (typeof window === 'undefined') return null
@@ -33,6 +34,30 @@ function writeTemplateChannelId(templateId: string, channelId: string): void {
     window.localStorage.setItem(CHANNELS_KEY, JSON.stringify(map))
   } catch {
     // the link is re-created on the next publish
+  }
+}
+
+/** The visibility a template's channel was created with, kept on this device (VTB-430 rule 3). */
+export function readTemplateVisibility(templateId: string): 'invite' | 'link' | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = window.localStorage.getItem(VISIBILITY_KEY)
+    const map = raw ? (JSON.parse(raw) as Record<string, unknown>) : {}
+    const v = map[templateId]
+    return v === 'invite' || v === 'link' ? v : null
+  } catch {
+    return null
+  }
+}
+
+function writeTemplateVisibility(templateId: string, visibility: 'invite' | 'link'): void {
+  try {
+    const raw = window.localStorage.getItem(VISIBILITY_KEY)
+    const map = raw ? (JSON.parse(raw) as Record<string, unknown>) : {}
+    map[templateId] = visibility
+    window.localStorage.setItem(VISIBILITY_KEY, JSON.stringify(map))
+  } catch {
+    // the dialog then shows the safer invite wording on the next publish
   }
 }
 
@@ -74,7 +99,13 @@ export type PublishTemplateResult =
 
 export async function publishTemplateRelease(
   release: StoredRelease,
-  input: { authorHandle: string; changelog?: string },
+  input: {
+    authorHandle: string
+    changelog?: string
+    visibility?: 'invite' | 'link'
+    /** The second confirmation for link access, sent so the host can check it too. */
+    linkConfirmed?: boolean
+  },
 ): Promise<PublishTemplateResult> {
   const mapped = templateToChannelItems(release.doc)
   if (!mapped.ok) return { ok: false, message: mapped.message }
@@ -91,8 +122,12 @@ export async function publishTemplateRelease(
       channelId: existing,
       items: mapped.items,
       changelog,
+      ...(input.visibility
+        ? { visibility: input.visibility, linkConfirmed: input.linkConfirmed === true }
+        : {}),
     })
     if (updated.ok === false) return { ok: false, message: updated.error ?? 'publish was refused' }
+    if (input.visibility) writeTemplateVisibility(release.doc.templateId, input.visibility)
     return {
       ok: true,
       channelId: existing,
@@ -108,7 +143,7 @@ export async function publishTemplateRelease(
     type: 'template',
     title: release.doc.title,
     authorHandle: input.authorHandle,
-    visibility: 'invite',
+    visibility: input.visibility ?? 'invite',
     items: mapped.items,
     changelog,
   })
@@ -120,6 +155,7 @@ export async function publishTemplateRelease(
   if (hosted.ok === false)
     return { ok: false, message: hosted.error ?? 'this hub could not host the channel' }
   writeTemplateChannelId(release.doc.templateId, channelId)
+  writeTemplateVisibility(release.doc.templateId, input.visibility ?? 'invite')
   rememberAuthorHandle(input.authorHandle)
   return { ok: true, channelId, link: shareLinkFor({ channelId }), version: 1, created: true }
 }

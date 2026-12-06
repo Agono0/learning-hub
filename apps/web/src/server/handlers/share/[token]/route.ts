@@ -21,25 +21,18 @@ import {
 } from '@learning-hub/core/permissions'
 import { resolveShareLink, touchShareLinkLastUsed } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { SHARE_HEADERS, shareNotFound as shareRefusal } from '@/server/share-headers'
 
-const SHARE_HEADERS = {
-  'x-robots-tag': 'noindex, nofollow',
-  'referrer-policy': 'no-referrer',
-  'cache-control': 'no-store',
-}
-
-/** The one refusal: same status, body and headers for every token that does not resolve. */
-function shareNotFound(): Response {
-  return Response.json({ error: 'Not found' }, { status: 404, headers: SHARE_HEADERS })
-}
+// The headers and the one refusal live in `@/server/share-headers`, so the page share and the plan
+// share cannot drift apart on what a public read may be cached or indexed as.
 
 type Context = { params: Promise<{ token: string }> }
 
 export const GET = withRoute(async (_req: Request, ctx: Context) => {
   const { token } = await ctx.params
-  if (!token) return shareNotFound()
+  if (!token) return shareRefusal('Not found')
   const resolved = await resolveShareLink(token)
-  if (!resolved) return shareNotFound()
+  if (!resolved) return shareRefusal('Not found')
   const decision = decideShareRead({
     linkActive: true,
     pageExists: true,
@@ -48,7 +41,7 @@ export const GET = withRoute(async (_req: Request, ctx: Context) => {
     // The route reads no session, so a visitor here is anonymous by definition.
     signedIn: false,
   })
-  if (!decision.ok) return shareNotFound()
+  if (!decision.ok) return shareRefusal('Not found')
   touchShareLinkLastUsed({
     linkId: resolved.linkId,
     lastUsedAt: resolved.lastUsedAt,

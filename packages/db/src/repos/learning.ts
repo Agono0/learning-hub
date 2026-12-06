@@ -484,7 +484,7 @@ export function getLessonView(
       status: l.status,
       current: i === index,
     })),
-    exam: lessonExamSummary(db, course.id, course.spec as LhcfCourse | null),
+    exam: lessonExamSummary(db, course.id, learner, course.spec as LhcfCourse | null),
   }
 }
 
@@ -495,18 +495,26 @@ export function getLessonView(
 function lessonExamSummary(
   db: LearningHubDB,
   courseId: number,
+  learner: string,
   spec: LhcfCourse | null,
 ): LessonView['exam'] {
   const finalExam = spec?.finalExam
   if (!finalExam) return null
-  // course_exam_attempts has no learner column, so these figures are per course, as
-  // getCourseOverview reads them. Scoping them per learner needs a schema change (not this lane).
+  // Scoped to the learner reading the page, the same figures the certificate is decided on: an
+  // attempt belongs to whoever sat it, so another learner's best score and attempt count must not
+  // appear here. A deleted attempt is gone for the learner (LMS-228), so it is not counted either.
   const attempts = db
     .select({ id: courseExamAttempts.id })
     .from(courseExamAttempts)
-    .where(eq(courseExamAttempts.courseId, courseId))
+    .where(
+      and(
+        eq(courseExamAttempts.courseId, courseId),
+        eq(courseExamAttempts.learnerId, learner),
+        isNull(courseExamAttempts.deletedAt),
+      ),
+    )
     .all().length
-  const best = bestExamScore(db, courseId)
+  const best = bestExamScore(db, courseId, learner)
   return {
     questions: finalExam.exercises.length,
     passScore: effectivePassMark(courseId, finalExam.passScore, db) ?? finalExam.passScore,

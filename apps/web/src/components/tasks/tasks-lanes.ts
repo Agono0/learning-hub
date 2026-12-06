@@ -15,11 +15,10 @@
  */
 export const COMPONENT_TASKS_LANES = [
   'axs-planner-keyboard',
-  'l8-platform-a11y',
-  'pln-task-templates',
   'failure-what',
   'l8-platform-a11y',
   'pln-page',
+  'pln-task-templates',
   't2-plan-sharing',
   'tasks-panels',
   'tasks-plan-tomorrow',

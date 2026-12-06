@@ -11,7 +11,7 @@ import { alias, esbuild } from './vitest.shared'
  * reads, so the two cannot disagree about how a page's imports resolve.
  */
 export default defineConfig({
-  esbuild,
+  esbuild: { jsx: 'automatic' },
   resolve: { alias },
   test: {
     setupFiles: ['./tests/setup/webaudio.ts', './tests/setup/i18n-catalogs.ts'],

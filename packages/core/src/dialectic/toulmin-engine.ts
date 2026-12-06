@@ -21,15 +21,17 @@ export {
 } from './content'
 
 import type { ExpandedFallacy, LakatosTactic, ToulminArgumentGraph } from './toulmin-engine.schema'
-export type { ExpandedFallacy, LakatosTactic, ToulminArgumentGraph, ToulminEdge, ToulminNode, ToulminNodeType, ToulminRelation } from './toulmin-engine.schema'
+export type {
+  ExpandedFallacy,
+  LakatosTactic,
+  ToulminArgumentGraph,
+  ToulminEdge,
+  ToulminNode,
+  ToulminNodeType,
+  ToulminRelation,
+} from './toulmin-engine.schema'
 
 // ─── 1. Toulmin Argumentation Model Schemas ─────────────────────────────────
-
-
-
-
-
-
 
 export interface FallacyDefinition {
   key: ExpandedFallacy
@@ -203,7 +205,6 @@ export function detectArgumentFallacies(text: string): DetectedFallacyMatch[] {
 
 // ─── 5. Imre Lakatos Proofs & Refutations Heuristic Engine ─────────────────
 
-
 export interface LakatosStep {
   stepIndex: number
   conjecture: string
@@ -218,6 +219,28 @@ export interface LakatosStep {
 // above so import paths are unchanged.
 
 /**
+ * Which sentence `feedback` is, as data, so a surface can phrase it in the reader's language
+ * (`feedback` stays the English prose for the server and existing callers).
+ */
+export type LakatosFeedbackCode =
+  | 'too_brief'
+  | 'lemma_strong'
+  | 'lemma_weak'
+  | 'exception_strong'
+  | 'exception_weak'
+  | 'monster_strong'
+  | 'monster_weak'
+  | 'surrender'
+
+export interface LakatosEvaluation {
+  valid: boolean
+  score: number
+  feedback: string
+  feedbackCode: LakatosFeedbackCode
+  awardedXp: number
+}
+
+/**
  * Evaluates a learner's Lakatosian dialectic move when challenged by a counterexample.
  */
 export function evaluateLakatosMove(
@@ -225,7 +248,7 @@ export function evaluateLakatosMove(
   counterexample: string,
   chosenTactic: LakatosTactic,
   learnerRefinement: string,
-): { valid: boolean; score: number; feedback: string; awardedXp: number } {
+): LakatosEvaluation {
   const words = (learnerRefinement.match(/\S+/g) ?? []).length
   const lower = learnerRefinement.toLowerCase()
 
@@ -233,6 +256,7 @@ export function evaluateLakatosMove(
     return {
       valid: false,
       score: 20,
+      feedbackCode: 'too_brief',
       feedback:
         'Your refined formulation is too brief. Articulate how your chosen Lakatosian tactic resolves the counterexample.',
       awardedXp: 5,
@@ -241,16 +265,19 @@ export function evaluateLakatosMove(
 
   let tacticBonus = 0
   let feedback = ''
+  let feedbackCode: LakatosFeedbackCode = 'too_brief'
 
   switch (chosenTactic) {
     case 'lemma_incorporation':
       // Looks for conditions: provided, assumes, conditional on, lemma, premise
       if (/\b(provided|assuming|condition|premise|lemma|underlying|requires)\b/i.test(lower)) {
         tacticBonus = 40
+        feedbackCode = 'lemma_strong'
         feedback =
           'Masterful Lemma-Incorporation! You identified the implicit lemma and made it an explicit condition in the theorem.'
       } else {
         tacticBonus = 20
+        feedbackCode = 'lemma_weak'
         feedback =
           'Good attempt at Lemma-Incorporation. To maximize rigor, explicitly state which hidden assumption failed.'
       }
@@ -260,10 +287,12 @@ export function evaluateLakatosMove(
       // Looks for exception markers: except, unless, excluding, outside of
       if (/\b(except|unless|excluding|with the exception of|apart from)\b/i.test(lower)) {
         tacticBonus = 35
+        feedbackCode = 'exception_strong'
         feedback =
           'Excellent Exception-Incorporation! You delimited the boundary domain to protect the conjecture from the counterexample.'
       } else {
         tacticBonus = 18
+        feedbackCode = 'exception_weak'
         feedback =
           'Exception-Incorporation requires explicit boundary syntax (e.g. "except in cases where...").'
       }
@@ -273,10 +302,12 @@ export function evaluateLakatosMove(
       // Looks for definitional markers: by definition, strictly speaking, legitimate, not a true
       if (/\b(definition|strictly|qualify|proper|legitimate|true)\b/i.test(lower)) {
         tacticBonus = 25
+        feedbackCode = 'monster_strong'
         feedback =
           'Valid Monster-Barring: You refined the conceptual taxonomy to exclude pathological edge cases.'
       } else {
         tacticBonus = 12
+        feedbackCode = 'monster_weak'
         feedback =
           'Monster-Barring requires defining why the counterexample falls outside the legitimate scope of terms.'
       }
@@ -284,6 +315,7 @@ export function evaluateLakatosMove(
 
     case 'heuristic_surrender':
       tacticBonus = 30
+      feedbackCode = 'surrender'
       feedback =
         'Sober epistemic honesty: You conceded the refutation and prepared the ground for a paradigm shift.'
       break
@@ -296,6 +328,7 @@ export function evaluateLakatosMove(
     valid: score >= 60,
     score,
     feedback,
+    feedbackCode,
     awardedXp,
   }
 }

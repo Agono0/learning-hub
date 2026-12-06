@@ -150,6 +150,7 @@ import { ar as ar_l11b_unsubscribe } from './l11b-unsubscribe.ar'
 import { ar as ar_l11b_weekly_pattern } from './l11b-weekly-pattern.ar'
 import { ar as ar_l11c_ambient_presets } from './l11c-ambient-presets.ar'
 import { ar as ar_l11c_template_links } from './l11c-template-links.ar'
+import { ar as ar_l11d_template_publish } from './l11d-template-publish.ar'
 import { ar as ar_l12_asset_credits } from './l12-asset-credits.ar'
 import { ar as ar_l12_device_discovery } from './l12-device-discovery.ar'
 import { ar as ar_l13_a2_databases } from './l13-a2-databases.ar'
@@ -160,6 +161,7 @@ import { ar as ar_l15_security_settings } from './l15-security-settings.ar'
 import { ar as ar_l15b_admin_console } from './l15b-admin-console.ar'
 import { ar as ar_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin.ar'
 import { ar as ar_l18_ocr_text_layer } from './l18-ocr-text-layer.ar'
+import { ar as ar_l18_reading_inbox } from './l18-reading-inbox.ar'
 import { ar as ar_l18_review_mode } from './l18-review-mode.ar'
 import { ar as ar_l18_terms_glossary } from './l18-terms-glossary.ar'
 import { ar as ar_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I.ar'
@@ -178,6 +180,7 @@ import { ar as ar_l3_page_designer_layout } from './l3-page-designer-layout.ar'
 import { ar as ar_l34_card_browser_bulk } from './l34-card-browser-bulk.ar'
 import { ar as ar_l3p_page_designer_blocks } from './l3p-page-designer-blocks.ar'
 import { ar as ar_l4_sync_collab } from './l4-sync-collab.ar'
+import { ar as ar_l47_debate_page } from './l47-debate-page.ar'
 import { ar as ar_l48_practice_studios } from './l48-practice-studios.ar'
 import { ar as ar_l4c_collab } from './l4c-collab.ar'
 import { ar as ar_l4c_collab_editing } from './l4c-collab-editing.ar'
@@ -204,7 +207,6 @@ import { ar as ar_l5v_vault_erase } from './l5v-vault-erase.ar'
 import { ar as ar_l6_capture_triage_S6 } from './l6-capture-triage-S6.ar'
 import { ar as ar_l6_ink_S6_H } from './l6-ink-S6-H.ar'
 import { ar as ar_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W.ar'
-import { ar as ar_l18_reading_inbox } from './l18-reading-inbox.ar'
 import { ar as ar_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q.ar'
 import { ar as ar_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T.ar'
 import { ar as ar_l6_learning_capture } from './l6-learning-capture.ar'
@@ -248,9 +250,9 @@ import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
-import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
 import { ar as ar_pln_page } from './pln-page.ar'
+import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
 import { ar as ar_quotes_library } from './quotes-library.ar'
@@ -298,8 +300,8 @@ import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
 import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
-import { ar as ar_sync_queue } from './sync-queue.ar'
 import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
+import { ar as ar_sync_queue } from './sync-queue.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
@@ -312,6 +314,7 @@ import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
 import { ar as ar_u1_duration_units } from './u1-duration-units.ar'
 import { ar as ar_ui_exercises } from './ui-exercises.ar'
+import { ar as ar_ui_kit_telemetry } from './ui-kit-telemetry.ar'
 import { ar as ar_vault_archive_S27 } from './vault-archive-S27.ar'
 import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
@@ -467,6 +470,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l11b_weekly_pattern,
   ar_l11c_ambient_presets,
   ar_l11c_template_links,
+  ar_l11d_template_publish,
   ar_l12_asset_credits,
   ar_l12_device_discovery,
   ar_l13_a2_databases,
@@ -477,6 +481,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l15b_admin_console,
   ar_l15c_c8_workspace_admin,
   ar_l18_ocr_text_layer,
+  ar_l18_reading_inbox,
   ar_l18_review_mode,
   ar_l18_terms_glossary,
   ar_l18_terms_glossary_S6_I,
@@ -495,6 +500,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l34_card_browser_bulk,
   ar_l3p_page_designer_blocks,
   ar_l4_sync_collab,
+  ar_l47_debate_page,
   ar_l48_practice_studios,
   ar_l4c_collab,
   ar_l4c_collab_editing,
@@ -521,7 +527,6 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l6_capture_triage_S6,
   ar_l6_ink_S6_H,
   ar_l6_ink_pen_S6_W,
-  ar_l18_reading_inbox,
   ar_l6_ink_zones_S6_Q,
   ar_l6_ink_zones_S6_T,
   ar_l6_learning_capture,
@@ -565,9 +570,9 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_online_hub,
   ar_p1_designer_panels,
   ar_p2_page_building,
-  ar_pln_task_templates,
   ar_p4_page_trash,
   ar_pln_page,
+  ar_pln_task_templates,
   ar_pln_workload,
   ar_pro_guest_reader,
   ar_quotes_library,
@@ -615,8 +620,8 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s6j_product_areas,
   ar_s6l_billing_snapshot,
   ar_s6m_inbox,
-  ar_sync_queue,
   ar_share_recipient_pages_S52,
+  ar_sync_queue,
   ar_t1_study_sync,
   ar_t2_plan_sharing,
   ar_t4_reachability,
@@ -629,6 +634,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_tutor_page,
   ar_u1_duration_units,
   ar_ui_exercises,
+  ar_ui_kit_telemetry,
   ar_vault_archive_S27,
   ar_vault_items,
   ar_vlt_epoch,

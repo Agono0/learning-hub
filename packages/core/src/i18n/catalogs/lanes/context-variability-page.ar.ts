@@ -20,18 +20,19 @@ export const ar: Record<string, string> = {
   'contextVariability.place.placeholder': 'مكتبة، المنزل، مقهى',
   'contextVariability.startSession': 'بدء الجلسة',
   'contextVariability.audit.summary':
-    '{reviews} مراجعة خلال {days} يومًا، منها {inside}% داخل جلسة مسجّلة، وانتشار السياق {spread}%.',
+    '{reviews, plural, zero {صفر مراجعة} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعةً} other {# مراجعة}} خلال {days, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}، منها {inside}% داخل جلسة مسجّلة، وانتشار السياق {spread}%.',
   'contextVariability.transfer.heading': 'في المنزل مقابل خارجه',
   'contextVariability.transfer.insufficient':
     'لم تُراجَع بعد بطاقات كافية في المنزل وخارجه معًا (يلزم 6 بطاقات و10 مراجعات في كل اتجاه).',
   'contextVariability.transfer.result':
-    'في المنزل {home}، وخارجه {away}. الفرق {gap} (المدى 95% من {low} إلى {high})، على {cards} بطاقة.',
+    'في المنزل {home}، وخارجه {away}. الفرق {gap} (المدى 95% من {low} إلى {high})، على {cards, plural, zero {صفر بطاقة} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقةً} other {# بطاقة}}.',
   'contextVariability.transfer.inconclusive':
     'يشمل المدى احتمال عدم وجود فرق واحتمال وجود فرق حقيقي، لذلك النتيجة غير حاسمة.',
   'contextVariability.transfer.note':
     'المنزل يعني المكان ووقت اليوم لأول مراجعتين للبطاقة. تُستبعد المراجعات التي لا تقع في جلسة مسجّلة. يعيد المدى أخذ عينات من البطاقات، لكن النتيجة تبقى رصدية: فقد تُراجَع البطاقات السهلة في أماكن أسهل ببساطة.',
   'contextVariability.rate.tooFew': 'عدد قليل جدًا للعرض',
-  'contextVariability.rate.reviews': '{n} مراجعة',
+  'contextVariability.rate.reviews':
+    '{n, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعةً} other {# مراجعة}}',
   'contextVariability.rate.range': '{rate} ({low} إلى {high})',
   'contextVariability.byPlace': 'حسب المكان',
   'contextVariability.byTime': 'حسب وقت اليوم',
@@ -41,12 +42,15 @@ export const ar: Record<string, string> = {
   'contextVariability.bound.emptyTitle': 'لا توجد بطاقات مرتبطة بسياق',
   'contextVariability.bound.emptyBody':
     'لا توجد بطاقة لها أربع مراجعات أو أكثر تتركّز معظمها في مكان ووقت يوم واحد.',
-  'contextVariability.bound.line': 'البطاقة #{id}: {share}% من {reviews} مراجعة في {home}. {why}',
+  'contextVariability.bound.line':
+    'البطاقة #{id}: {share}% من {reviews, plural, zero {صفر مراجعة} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعةً} other {# مراجعة}} في {home}. {why}',
   'contextVariability.goals.heading': 'المكان الذي يجب أن تؤدي فيه',
   'contextVariability.goals.empty': 'أضف مكان وساعات امتحان أو محاضرة لترى مدى ألفتها.',
-  'contextVariability.goals.line': '{label}: {place}، {window} ({status}، {match}% من المراجعات مطابقة)',
+  'contextVariability.goals.line':
+    '{label}: {place}، {window} ({status}، {match}% من المراجعات مطابقة)',
   'contextVariability.goals.archive': 'أرشفة',
-  'contextVariability.goals.more': 'نحو {n} مراجعة إضافية ستجعله مألوفًا.',
+  'contextVariability.goals.more':
+    'نحو {n, plural, zero {صفر مراجعة إضافية} one {مراجعة واحدة إضافية} two {مراجعتين إضافيتين} few {# مراجعات إضافية} many {# مراجعةً إضافية} other {# مراجعة إضافية}} ستجعله مألوفًا.',
   'contextVariability.goals.label': 'الاسم',
   'contextVariability.goals.fromHour': 'من الساعة',
   'contextVariability.goals.toHour': 'إلى الساعة',

@@ -39,7 +39,7 @@ Header: read at `origin/main` `16a06ea13e61649d8dfd4b29c2e7480225160483`. Files:
 - **Baseline:** [x] for the metadata table and the renderer, both on main at `16a06ea1`. The three reader observations in rules 7 to 9 are UNVERIFIED notes and do not change the baseline.
 - **Arabic and RTL:** the label comes from the catalog, which carries Arabic for all eight `editor.render.callout.*` keys, and the renderer applies the block's `dir`, so an Arabic callout body and header align right. The title is user text and is not direction-forced, so an English title inside an Arabic callout keeps its own order. The kind word itself is matched in lower case ASCII, so an Arabic word in the bracket is not a known kind and follows the unknown-kind path.
 
-### EDX-106 follow-up: one reader, folds, verified (this PR)
+#### EDX-106 follow-up: one reader, folds, verified (this PR)
 
 The three UNVERIFIED notes above were run against the code and are now settled.
 

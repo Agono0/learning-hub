@@ -167,7 +167,7 @@ export function AccountDeletionPanel({ locale }: { locale?: string }) {
       ) : (
         <>
           <Panel>
-            <h2 className="text-sm font-semibold text-primary">{t('deletion.whatGoes')}</h2>
+            <h2 className="text-sm font-semibold text-strong">{t('deletion.whatGoes')}</h2>
             <ul className="mt-3 flex flex-col gap-2">
               {plan.deletes
                 .filter((line) => line.count > 0)
@@ -187,7 +187,7 @@ export function AccountDeletionPanel({ locale }: { locale?: string }) {
           </Panel>
 
           <Panel>
-            <h2 className="text-sm font-semibold text-primary">{t('deletion.whatStays')}</h2>
+            <h2 className="text-sm font-semibold text-strong">{t('deletion.whatStays')}</h2>
             {plan.anonymises.length > 0 ? (
               <p className="mt-2 text-xs font-medium text-tertiary">{t('deletion.unattributed')}</p>
             ) : null}
@@ -221,7 +221,7 @@ export function AccountDeletionPanel({ locale }: { locale?: string }) {
       )}
 
       <Panel>
-        <h2 className="text-sm font-semibold text-primary">{t('deletion.backup.title')}</h2>
+        <h2 className="text-sm font-semibold text-strong">{t('deletion.backup.title')}</h2>
         <p className="mt-2 text-sm leading-relaxed text-secondary">{state.backupStatement}</p>
         <p className="mt-1 text-xs leading-relaxed text-tertiary">{state.noLegalHold}</p>
       </Panel>
@@ -259,7 +259,7 @@ export function AccountDeletionPanel({ locale }: { locale?: string }) {
             <label className="flex flex-col gap-1 text-xs font-medium text-tertiary">
               {t('deletion.scope.label')}
               <select
-                className="rounded-xl border border-neutral-200 bg-transparent px-3 py-2 text-sm text-primary dark:border-(--hub-border)"
+                className="rounded-xl border border-neutral-200 bg-transparent px-3 py-2 text-sm text-strong dark:border-(--hub-border)"
                 value={scope}
                 onChange={(event) => setScope(event.target.value)}
               >

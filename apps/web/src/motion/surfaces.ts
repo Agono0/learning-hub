@@ -813,6 +813,9 @@ export const MOTION_SURFACES = {
   'notes.page.list': {
     archetype: 'list-stagger',
   },
+  'palace-3d.page': {
+    archetype: 'entrance',
+  },
   'peer-instruction.page': {
     archetype: 'entrance',
   },

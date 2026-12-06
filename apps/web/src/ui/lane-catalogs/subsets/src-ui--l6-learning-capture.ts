@@ -49,6 +49,7 @@ registerLaneCatalogs({
     "l6.ink.undo": "Undo",
     "l6.reader.addBookmark": "Bookmark this page",
     "l6.reader.annotationsHidden": "Annotations are hidden. Nothing is deleted.",
+    "l6.reader.backToLibrary": "Back to the Reading library",
     "l6.reader.bookmarkBroken": "past the last page in this version",
     "l6.reader.bookmarks": "Bookmarks",
     "l6.reader.direction.ltr": "Left to right",

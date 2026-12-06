@@ -260,5 +260,6 @@ registerLaneCatalogs({
     "settings.world.toast.failed.body": "Check your connection and try again.",
     "settings.world.toast.failed.title": "Could not save 3D world settings",
     "settings.world.toast.saved": "3D world preference saved",
+    "shell.more": "More",
   },
 })

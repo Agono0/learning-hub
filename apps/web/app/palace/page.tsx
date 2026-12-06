@@ -11,15 +11,15 @@ import React from 'react'
  *
  * CLIENT component — core imports via SUBPATHS only (never the barrel).
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Box, Eye, EyeOff, Map, MapPin, Play, Plus, Save, Trash2, X } from 'lucide-react'
 import type { CardContent, CardFormat } from '@learning-hub/core/types'
 import { palaceWalkOrder } from '@learning-hub/core/memory'
 import { apiGet, apiSend } from '@/lib/transport'
-import { EmptyState, IconButton, PageHeader, Skeleton, TextField } from '@/ui'
-import { LoadFailure } from '@/ui/LoadFailure'
+import { EmptyState, FocusTrap, IconButton, PageHeader, Skeleton, TextField } from '@/ui'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -444,6 +444,11 @@ function WalkThrough({
   const [pos, setPos] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const item = items[pos]
+  // The overlay is a dialog: the trap moves focus in, keeps Tab inside, closes on Escape and gives
+  // focus back to "Walk through"; the overlay hook marks the covered page inert and locks its scroll.
+  const rootRef = useRef<HTMLElement | null>(null)
+  const nextRef = useRef<HTMLButtonElement | null>(null)
+  useModalOverlay(rootRef, item !== undefined)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -467,7 +472,15 @@ function WalkThrough({
 
   if (!item) return null
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-8 text-center">
+    <FocusTrap
+      role="dialog"
+      aria-modal="true"
+      aria-label="Memory palace walk-through"
+      nodeRef={rootRef}
+      initialFocusRef={nextRef}
+      onEscape={onClose}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-8 text-center"
+    >
       <button className="btn-ghost absolute end-4 top-4" onClick={onClose}>
         <X className="h-4 w-4" /> exit (esc)
       </button>
@@ -514,6 +527,7 @@ function WalkThrough({
           </button>
         )}
         <button
+          ref={nextRef}
           className="btn"
           onClick={() =>
             pos < items.length - 1 ? (setPos((p) => p + 1), setRevealed(false)) : onClose()
@@ -522,6 +536,6 @@ function WalkThrough({
           {pos < items.length - 1 ? 'next locus →' : 'finish walk'}
         </button>
       </div>
-    </div>
+    </FocusTrap>
   )
 }

@@ -57,7 +57,7 @@ export function EmbedBlock({ dir, meta, readOnly, setSource }: BlockRenderProps)
           {t('editor.render.embed.submit')}
         </button>
         {refused && (
-          <span role="alert" className="w-full text-xs text-red-600">
+          <span role="alert" className="w-full text-xs text-danger-text">
             {t('editor.render.embed.invalid')}
           </span>
         )}

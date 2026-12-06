@@ -14,6 +14,8 @@ import React from 'react'
 import { CalendarClock, Clock, Flag } from 'lucide-react'
 import { formatTrackedDuration } from '@learning-hub/core/i18n'
 import { Badge } from '@/ui'
+import { createAppTranslator } from '@/lib/app-translator'
+import { formatDurationMs } from '@/lib/interval-label'
 import { describePriority, type TaskPriority } from '@learning-hub/core/tasks'
 import { useTasksText } from './use-tasks-text'
 

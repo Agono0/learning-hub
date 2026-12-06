@@ -5,6 +5,11 @@
  * first, with the best and the latest labelled. The attempt limit is stated before anyone starts,
  * a cooldown shows the time left in words, and each attempt can be reviewed question by question
  * for 90 days, with a removed question shown as removed. Course staff set the retake rules.
+ *
+ * The list is the reader's own attempts, with one exception worth knowing before changing it: a row
+ * recorded before attempts carried a learner (migration 741) belongs to nobody and is shown to
+ * everyone, so one can still appear here as the reader's best. That is the stated limit of the
+ * no-backfill migration, not a mistake in this panel, and it ends when no unattributed rows are left.
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { formatNumber, type Translator } from '@learning-hub/core/i18n/index'

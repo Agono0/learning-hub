@@ -53,6 +53,7 @@ registerLaneCatalogs({
     "settings.diagnostics.sizeBytes": "{size} bytes",
     "settings.diagnostics.sizeKb": "{size} KB",
     "settings.diagnostics.title": "Diagnostics",
+    "settings.permissions.checking": "Checking device permissions…",
     "settings.shortcuts.conflict": "Same key as \"{other}\". Rebind one of them.",
     "settings.shortcuts.heading": "Keyboard shortcuts (this device)",
     "settings.shortcuts.hint": "Click a row's combo to capture a replacement; Escape cancels. Turn a shortcut off with the bell button. Conflicts name the other action.",
