@@ -182,13 +182,23 @@ export function CourseLifecyclePanel({
   const refresh = useCallback(async () => {
     try {
       if (courseId !== null) {
-        const res = await apiGet<{ lifecycle: Lifecycle; learner?: LearnerView | null }>(
+        // One read: the course branch of the route answers with the lifecycle, the language and
+        // the state together (`base` in the route), so the language and state come from here and
+        // not from a second request to the same URL.
+        const res = await apiGet<{
+          lifecycle: Lifecycle
+          learner?: LearnerView | null
+          language: string | null
+          state: 'draft' | 'active' | 'retired'
+        }>(
           `/api/curriculum/course-lifecycle?courseId=${courseId}${
             userId === null ? '' : `&userId=${userId}`
           }`,
         )
         setLifecycle(res.lifecycle)
         setLearner(res.learner ?? null)
+        setLanguage(res.language ?? '')
+        setState(res.state)
       }
       if (trackId !== null) {
         const res = await apiGet<{
@@ -197,14 +207,6 @@ export function CourseLifecyclePanel({
         }>(`/api/curriculum/course-lifecycle?trackId=${trackId}&userId=${userId ?? 'learner'}`)
         setCourses(res.courses)
         setSummary(res.summary)
-      }
-      if (courseId !== null) {
-        const lang = await apiGet<{
-          language: string | null
-          state: 'draft' | 'active' | 'retired'
-        }>(`/api/curriculum/course-lifecycle?courseId=${courseId}`)
-        setLanguage(lang.language ?? '')
-        setState(lang.state)
       }
       if (courseId !== null && canManage) {
         const res = await apiGet<{ records: CourseRecordCounts }>(
