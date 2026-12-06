@@ -58,11 +58,18 @@ test('accepts the repo identity', () => {
   assert.equal(identityProblem({ name: REQUIRED.name, email: REQUIRED.email }), null)
 })
 
-test('names the field that is wrong, what it is set to, and what is required', () => {
-  const problem = identityProblem({ name: 'Instinct Agent', email: REQUIRED.email })
-  assert.match(problem, /user\.name is "Instinct Agent"/)
-  assert.match(problem, new RegExp(`must be "${REQUIRED.name}"`))
-  assert.match(problem, /git config user\.name/)
+test('the display name is free, and the address is what is checked', () => {
+  // The address is the identity: GitHub maps it to the account, so a local display name on the
+  // owner's address is the owner's commit. His name does not rescue a wrong address either.
+  assert.equal(identityProblem({ name: 'Instinct Agent', email: REQUIRED.email }), null)
+  assert.equal(
+    identityProblem({ name: 'Agono-TOKENMAXXING', email: 'Agono0@users.noreply.github.com' }),
+    null,
+  )
+  const problem = identityProblem({ name: REQUIRED.name, email: 'agent@instinct.com' })
+  assert.match(problem, /user\.email is "agent@instinct\.com"/)
+  assert.ok(problem.includes(`must be "${REQUIRED.email}"`))
+  assert.match(problem, /git config user\.email/)
 })
 
 test('catches the address on its own, which is how the two phantom shapes differ', () => {
@@ -71,9 +78,8 @@ test('catches the address on its own, which is how the two phantom shapes differ
   assert.doesNotMatch(local, /user\.name is/)
 })
 
-test('treats an unset field as wrong rather than passing it', () => {
+test('treats an unset address as wrong rather than passing it', () => {
   const problem = identityProblem({ name: '', email: '' })
-  assert.match(problem, /user\.name is ""/)
   assert.match(problem, /user\.email is ""/)
 })
 
@@ -107,11 +113,17 @@ test('passes a clone that carries the repo identity', () => {
 
 test('fails a clone whose config is the phantom, and says to run git config', () => {
   const dir = clone()
-  execFileSync('git', ['config', 'user.name', 'Instinct Agent'], { cwd: dir })
+  execFileSync('git', ['config', 'user.email', 'agent@instinct.com'], { cwd: dir })
   const result = check(dir)
   assert.equal(result.status, 1)
   assert.match(result.stderr, /source: this clone's git config/)
-  assert.match(result.stderr, /git config user\.name/)
+  assert.match(result.stderr, /git config user\.email/)
+})
+
+test('passes a clone with the owner address under a local display name', () => {
+  const dir = clone()
+  execFileSync('git', ['config', 'user.name', 'Agono-TOKENMAXXING'], { cwd: dir })
+  assert.equal(check(dir).status, 0)
 })
 
 test('fails a GIT_AUTHOR_NAME override and names the variable, not the config', () => {
@@ -222,18 +234,22 @@ function commitAs(dir, name, email, message) {
 const head = (dir) =>
   execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim()
 
-test('fails the owner noreply email under a sandbox name, so the address alone proves nothing', () => {
-  const dir = clone()
-  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
-  const base = head(dir)
-  commitAs(dir, 'Instinct Agent', REQUIRED.email, 'right email, sandbox name')
-  const result = check(dir, {}, ['--range', `${base}..HEAD`])
-  assert.equal(result.status, 1)
-  assert.match(
-    result.stderr,
-    /author "Instinct Agent <100796146\+Agono0@users\.noreply\.github\.com>"/,
-  )
-  assert.match(result.stderr, /Expected: author/)
+test('accepts the owner address under any display name, in either form', () => {
+  // The address is the identity and the name is free, so a lane that commits as
+  // Agono-TOKENMAXXING on the owner's noreply is committing as the owner. Both forms GitHub writes
+  // for the account pass, in any letter case.
+  for (const [name, email] of [
+    ['Instinct Agent', REQUIRED.email],
+    ['Agono-TOKENMAXXING', 'Agono0@users.noreply.github.com'],
+    ['Agono0', 'agono0@users.noreply.github.com'],
+  ]) {
+    const dir = clone()
+    commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+    const base = head(dir)
+    commitAs(dir, name, email, 'owner address, local name')
+    const result = check(dir, {}, ['--range', `${base}..HEAD`])
+    assert.equal(result.status, 0, `${name} <${email}>`)
+  }
 })
 
 test('fails a placeholder email under the owner name', () => {
@@ -253,12 +269,12 @@ test('fails a placeholder email under the owner name', () => {
   }
 })
 
-test('fails the old Agono-TOKENMAXXING placeholder even though it shares the noreply handle', () => {
+test('accepts Agono-TOKENMAXXING on the owner noreply, which is his commit under a local name', () => {
   const dir = clone()
   commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
   const base = head(dir)
-  commitAs(dir, 'Agono-TOKENMAXXING', 'Agono0@users.noreply.github.com', 'old placeholder')
-  assert.equal(check(dir, {}, ['--range', `${base}..HEAD`]).status, 1)
+  commitAs(dir, 'Agono-TOKENMAXXING', 'Agono0@users.noreply.github.com', 'local display name')
+  assert.equal(check(dir, {}, ['--range', `${base}..HEAD`]).status, 0)
 })
 
 test('fails a merge commit even when every identity on it and its parents is the owner', () => {
@@ -347,8 +363,7 @@ test('a placeholder email is its own reason, separate from the exact-pair mismat
 test('accepts GitHub as committer on an owner-authored commit, and nowhere else', () => {
   const owner = { name: REQUIRED.name, email: REQUIRED.email }
   assert.deepEqual(commitProblems({ author: owner, committer: GITHUB_COMMITTER }), [])
-  // GitHub writes the owner's account two ways; both credit the same account, and the name still
-  // has to be the owner's.
+  // GitHub writes the owner's account two ways; both credit the same account, and the name is free.
   assert.deepEqual(
     commitProblems({
       author: { name: REQUIRED.name, email: 'Agono0@users.noreply.github.com' },
@@ -363,7 +378,8 @@ test('accepts GitHub as committer on an owner-authored commit, and nowhere else'
     }),
     [],
   )
-  assert.notDeepEqual(
+  // The name is free: the same address under any name is the owner's commit.
+  assert.deepEqual(
     commitProblems({
       author: { name: 'someone', email: 'Agono0@users.noreply.github.com' },
       committer: owner,
@@ -524,6 +540,22 @@ test('the owner is allowed as a co-author in both addresses GitHub writes for th
         [],
       ),
       [],
+    )
+  }
+})
+
+test('the owner address as a co-author is allowed under any display name', () => {
+  // Same rule as the author: the address decides whose name is on the commit, so a local display
+  // name on his noreply is his line, not a second person.
+  for (const line of [
+    'Agono-TOKENMAXXING <Agono0@users.noreply.github.com>',
+    'Agono0 <agono0@users.noreply.github.com>',
+    `Agono-TOKENMAXXING <${REQUIRED.email}>`,
+  ]) {
+    assert.deepEqual(
+      commitProblems({ author: owner, committer: owner, coAuthors: [line] }, []),
+      [],
+      line,
     )
   }
 })
@@ -694,6 +726,54 @@ test('coAuthorDebt counts the commits that name someone other than the owner', (
   const debt = coAuthorDebt('HEAD', dir)
   assert.equal(debt.length, 1)
   assert.deepEqual(debt[0].coAuthors, [{ name: 'Instinct', email: 'instinct@localhost' }])
+})
+
+// The three negatives the rule exists for, after the name was freed: an agent address as the
+// author, an agent address in a trailer, and an address that is not his under a name that looks
+// like his. A rule that stops catching these has stopped being a rule.
+
+test('still fails an author whose address is an agent address, whatever the name', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  commitAs(dir, REQUIRED.name, 'agent@instinct.local', 'agent address under the owner name')
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /author email "agent@instinct\.local" is a placeholder/)
+  assert.match(result.stderr, /author is not the owner/)
+})
+
+test('still fails a trailer that names an agent address', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  execFileSync(
+    'git',
+    [
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'owner author, agent trailer',
+      '-m',
+      'Co-authored-by: Instinct Agent <agent@instinct.com>',
+    ],
+    { cwd: dir },
+  )
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /co-author email "agent@instinct\.com" is a placeholder/)
+})
+
+test('still fails an address that is not his, under a name that looks like his', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  commitAs(dir, 'Ag Lok', 'agonoo0@users.noreply.github.com', 'one letter off his handle')
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /author "Ag Lok <agonoo0@users\.noreply\.github\.com>"/)
+  assert.match(result.stderr, /author is not the owner/)
 })
 
 // ---------------------------------------------------------------------------------------------
