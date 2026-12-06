@@ -10,6 +10,7 @@
  */
 import React from 'react'
 import Link from 'next/link'
+import { formatAppNumber } from '@/lib/format'
 import {
   ArrowRight,
   Check,
@@ -252,14 +253,14 @@ export function WeekStrip({ data }: { data: DashboardData }) {
     {
       href: '/analytics',
       label: c('dash.week.streak', 'streak'),
-      value: `${data.streak.current}`,
+      value: formatAppNumber(data.streak.current),
       sub: c('dash.week.best', 'best {n}', { n: data.streak.best }),
       icon: <Flame className="h-3 w-3 text-status-warning-text" aria-hidden />,
     },
     {
       href: '/analytics',
       label: c('dash.week.xp', 'XP today'),
-      value: `${data.xpToday}`,
+      value: formatAppNumber(data.xpToday),
       // Level comes from total XP (the same number the header shows), never a placeholder.
       sub: c('dash.week.level', 'level {n}', { n: levelFromXp(data.xpTotal) }),
       icon: <Zap className="h-3 w-3 text-ac-text" aria-hidden />,
@@ -267,7 +268,7 @@ export function WeekStrip({ data }: { data: DashboardData }) {
     {
       href: '/review',
       label: c('dash.week.reviews', 'reviews'),
-      value: `${data.reviewsToday}/${data.reviewTarget}`,
+      value: `${formatAppNumber(data.reviewsToday)}/${formatAppNumber(data.reviewTarget)}`,
       sub:
         left === 0
           ? c('dash.week.met', 'target met')

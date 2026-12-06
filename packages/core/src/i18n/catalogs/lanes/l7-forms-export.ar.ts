@@ -991,7 +991,8 @@ export const ar: Record<string, string> = {
   'l7.forms.abuse.bursts.none': 'لا دفعات من الردود المتطابقة.',
   'l7.forms.abuse.bursts.count':
     '{count, plural, zero {لا ردود متطابقة} one {رد واحد متطابق} two {ردان متطابقان} few {# ردود متطابقة} many {# ردًّا متطابقًا} other {# رد متطابق}}',
-  'l7.forms.abuse.bursts.preview': 'عاين آخر 24 ساعة',
+  'l7.forms.abuse.bursts.preview':
+    '{hours, plural, zero {عاين آخر صفر ساعات} one {عاين آخر ساعة واحدة} two {عاين آخر ساعتين} few {عاين آخر # ساعات} many {عاين آخر # ساعة} other {عاين آخر # ساعة}}',
   'l7.forms.abuse.bursts.would':
     '{count, plural, zero {لا ردود ستُؤرشف} one {سيُؤرشف رد واحد} two {سيُؤرشف ردان} few {ستُؤرشف # ردود} many {ستُؤرشف # ردًّا} other {سيُؤرشف # رد}}. تبقى في الأرشيف ويمكن استعادتها.',
   'l7.forms.abuse.bursts.archive': 'أرشف {count}',

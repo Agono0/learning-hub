@@ -5,6 +5,7 @@ import { Compass, ShieldAlert, Sparkles, TrendingDown, TrendingUp } from 'lucide
 import { Badge } from './Feedback'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppNumber } from '@/lib/format'
 import './lane-catalogs/ui-kit-telemetry'
 
 export interface MetacognitionRadarProps {
@@ -124,7 +125,9 @@ export function MetacognitionRadar({
             <span className="text-xs font-normal text-faint">{t('ui.kit.radar.calibrated')}</span>
           </div>
           <div className="text-11 text-tertiary dark:text-faint">
-            {t('ui.kit.radar.brier', { value: brierScore.toFixed(2) })}
+            {t('ui.kit.radar.brier', {
+              value: formatAppNumber(brierScore, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+            })}
           </div>
         </div>
       </div>

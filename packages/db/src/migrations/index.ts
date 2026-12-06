@@ -233,6 +233,7 @@ import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { studySessionsMigration } from './325-study-sessions'
 import { studySessionEditsMigration } from './326-study-session-edits'
+import { studySessionBreakMinutesMigration } from './746-study-session-break-minutes'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -1086,6 +1087,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // reserved for this lane, but 720 and 722 landed on main while it was open, so the ledger's next
   // free number above main's 744 is what it takes.
   databaseTemplatesMigration,
+  // The break length a study session was run at. Number 746, from the ledger: 727 collided with
+  // main's xp-dedupe, so this head renumbered and the ledger row is the claim.
+  studySessionBreakMinutesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

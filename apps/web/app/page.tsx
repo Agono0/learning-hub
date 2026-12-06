@@ -145,7 +145,12 @@ export default function DashboardPage() {
   // A dashboard switch is a change of document: the editor edits the one it opened with, so it
   // closes rather than letting the next save land on whichever dashboard just became active
   // (#2996). The draft stays with its own dashboard and is offered when that one is reopened.
+  const activeDashboard = React.useRef(layout.activeId)
   React.useEffect(() => {
+    // The active dashboard is the key this reset turns on, so it is read here and not only listed:
+    // a change of dashboard closes the editor, a re-render of the same one does not.
+    if (activeDashboard.current === layout.activeId) return
+    activeDashboard.current = layout.activeId
     setEditingId(null)
   }, [layout.activeId])
 

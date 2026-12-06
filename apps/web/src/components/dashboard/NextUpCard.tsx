@@ -259,7 +259,11 @@ export function NextUpCard({ data }: { data: DashboardData }) {
           <ul className="mt-2 flex flex-col gap-1">
             {rest.map((r) => (
               <li key={`${r.kind}:${r.href}:${r.title}`}>
-                <Link href={r.href} className="flex items-center justify-between gap-3">
+                <Link
+                  prefetch={false}
+                  href={r.href}
+                  className="flex items-center justify-between gap-3"
+                >
                   <span dir="auto" className="truncate">
                     {rowTitle(t, r, bidi)}
                   </span>

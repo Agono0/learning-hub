@@ -29,8 +29,8 @@ export const ar: Record<string, string> = {
     '{limit, plural, zero {يحتاج الموضوع إلى حروف} one {يحتاج الموضوع إلى حرف واحد على الأقل} two {يحتاج الموضوع إلى حرفين على الأقل} few {يحتاج الموضوع إلى # أحرف على الأقل} many {يحتاج الموضوع إلى # حرفًا على الأقل} other {يحتاج الموضوع إلى # حرف على الأقل}}.',
   'l51.courseNew.problem.tooLong':
     '{limit, plural, zero {{field} أطول من المسموح} one {أقصى طول لـ{field} حرف واحد} two {أقصى طول لـ{field} حرفان} few {أقصى طول لـ{field} # أحرف} many {أقصى طول لـ{field} # حرفًا} other {أقصى طول لـ{field} # حرف}}.',
-  'l51.courseNew.problem.hours': 'يجب أن تكون الساعات في الأسبوع بين 0.5 و80.',
-  'l51.courseNew.problem.weeks': 'يجب أن تكون الأسابيع عددًا صحيحًا بين 1 و104.',
+  'l51.courseNew.problem.hours': 'يجب أن تكون الساعات في الأسبوع بين {min} و{max}.',
+  'l51.courseNew.problem.weeks': 'يجب أن تكون الأسابيع عددًا صحيحًا بين {min} و{max}.',
   'l51.courseNew.problem.serverTitle': 'تعذّر إنشاء الموجّه',
 
   'l51.courseNew.step2.title': 'انسخ هذا إلى أي محادثة ذكاء اصطناعي',

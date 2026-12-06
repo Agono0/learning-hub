@@ -11,6 +11,7 @@
  * - FSRS Spaced Repetition Generative Stability Scaling.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import {
   CALIBRATED_GENERATION_CHALLENGES,
@@ -495,7 +496,7 @@ export function DesirableDifficultyStudio({
                     </span>
                   </div>
                   <Badge tone={sessionState.lastTelemetry.isCorrect ? 'success' : 'warning'}>
-                    {Math.round(sessionState.lastTelemetry.similarityScore * 100)}% Match
+                    {formatAppPercent(sessionState.lastTelemetry.similarityScore)} Match
                   </Badge>
                 </div>
 
@@ -780,7 +781,7 @@ export function DesirableDifficultyStudio({
                   <div className="flex justify-between">
                     <span className="text-tertiary">{t('s4m.desirabledifficulty.46')}</span>
                     <span className="font-mono text-strong">
-                      {(currentMemory.retrievalStrength * 100).toFixed(0)}%
+                      {formatAppPercent(currentMemory.retrievalStrength)}
                     </span>
                   </div>
                   <div className="flex justify-between">

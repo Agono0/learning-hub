@@ -139,6 +139,8 @@ export const II_META_EFFECT_SIZE = 0.65
 
 /** Lally et al. (2009): median days to 95% automaticity asymptote. */
 export const LALLY_MEDIAN_DAYS = 66
+/** Lally et al. (2009): the plateau the curve is fitted to, as a percent of asymptote. */
+export const LALLY_PLATEAU_PCT = 95
 /** Lally et al. (2009): observed range. */
 export const LALLY_RANGE_DAYS = { min: 18, max: 254 } as const
 
@@ -375,7 +377,7 @@ export function projectAutomaticity(
   const uniqueDays = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date))
   // k chosen so that perfect adherence hits 95% at LALLY_MEDIAN_DAYS:
   // 95 = 100 * (1 - e^{-k*66})  =>  k = -ln(0.05)/66
-  const baseK = -Math.log(1 - 0.95) / LALLY_MEDIAN_DAYS
+  const baseK = -Math.log(1 - LALLY_PLATEAU_PCT / 100) / LALLY_MEDIAN_DAYS
   const k = baseK / Math.max(0.25, complexityFactor)
 
   let performed = 0

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  DEVICE_LOCK_EVENTS,
+  IMMEDIATE_LOCK_EVENTS,
   IDLE_MAX_MS,
   IDLE_MIN_MS,
   RELOCK_LIMITS,
@@ -39,7 +39,7 @@ describe('task pause', () => {
 
 describe('device events', () => {
   it('locks at once on the listed events and the idle timer is the backstop', () => {
-    expect(DEVICE_LOCK_EVENTS).toEqual(['device_sleep', 'user_switch', 'manual'])
+    expect(IMMEDIATE_LOCK_EVENTS).toEqual(['device_sleep', 'user_switch', 'manual'])
     const backstop = missedEventBackstop()
     expect(backstop.coveredByIdle).toBe(true)
     expect(backstop.listedInSettings).toBe(true)

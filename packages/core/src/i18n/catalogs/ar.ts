@@ -810,6 +810,8 @@ export const ar: Record<string, string> = {
   'palace.locus.card': 'بطاقة الموضع {n}',
   'palace.locus.name': 'اسم الموضع {n}',
   'palace.name.label': 'اسم القصر',
+  'palace.walkthrough.label': 'جولة قصر الذاكرة',
+  'schedule.day.dropHint': '{day} — أفلت مهمة محددة أو اضغط Enter لجدولتها هنا',
   'studio.dialectic.case': 'حالة الجدل',
   'studio.dialectic.conditionalSynthesis': 'التركيب الشرطي',
   'studio.dialectic.explanationToAlex': 'شرحك لأليكس',

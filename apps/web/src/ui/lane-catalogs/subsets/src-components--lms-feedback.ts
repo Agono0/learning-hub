@@ -13,7 +13,7 @@ registerLaneCatalogs({
     "lmsfb.body": "Your note",
     "lmsfb.chars": "{count, plural, one {# character of {max}} other {# characters of {max}}}",
     "lmsfb.course": "Course id",
-    "lmsfb.edition": "Edition, for example 2026-autumn",
+    "lmsfb.edition": "Edition, for example {example}",
     "lmsfb.insight.empty": "No notes in this window.",
     "lmsfb.insight.export": "Copy as plain text",
     "lmsfb.insight.high": "More notes than your median unit ({median}).",
@@ -60,6 +60,6 @@ registerLaneCatalogs({
     "lmsfb.unit": "Unit id",
     "lmsfb.unit.action": "Notes to the author of this unit",
     "lmsfb.unit.hint": "Something here lost you? Tell its author. Only they see it, and it is never a rating.",
-    "lmsfb.unit.needEdition": "Say which edition you are reading, for example 2026-autumn.",
+    "lmsfb.unit.needEdition": "Say which edition you are reading, for example {example}.",
   },
 })

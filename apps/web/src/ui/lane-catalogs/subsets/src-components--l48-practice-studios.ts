@@ -72,7 +72,7 @@ registerLaneCatalogs({
     "iiStudio.projection.current": "Current automaticity",
     "iiStudio.projection.days": "Days practiced so far",
     "iiStudio.projection.daysTo": "Days to ~95%",
-    "iiStudio.projection.intro": "Simulate an adherence record and project habit automaticity on the Lally et al. (2009) curve. Perfect adherence reaches ~95% at the 66-day median; missed days forgo their gain but do not reset progress.",
+    "iiStudio.projection.intro": "Simulate an adherence record and project habit automaticity on the Lally et al. (2009) curve. Perfect adherence reaches ~{plateauPct}% at the {medianDays}-day median; missed days forgo their gain but do not reset progress.",
     "iiStudio.projection.project": "Project automaticity",
     "iiStudio.projection.referenceMedian": "Reference median: {days} days (Lally 2009)",
     "iiStudio.projection.streak": "Current streak: {days} days",

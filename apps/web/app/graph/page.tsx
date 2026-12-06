@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 /**
@@ -185,7 +186,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             .map((p) =>
               p.masteryPct == null
                 ? `${p.name} (no data)`
-                : `${p.name} ${Math.round(p.masteryPct * 100)}%`,
+                : `${p.name} ${formatAppPercent(p.masteryPct)}`,
             )
             .join(' · ')}
         </p>

@@ -211,6 +211,12 @@ export const studySessions = table(
     startedAt: text('started_at').notNull(),
     endedAt: text('ended_at'),
     plannedMinutes: integer('planned_minutes').notNull().default(0),
+    /**
+     * The break length this sitting was run at, in minutes: a fact about the session, written once at
+     * start. NULL means no break was offered (the block was too short) or the row predates the column,
+     * which cannot be told apart and is never filled in from today's setting.
+     */
+    breakMinutes: integer('break_minutes'),
     minutes: integer('minutes').notNull().default(0),
     cardsDone: integer('cards_done').notNull().default(0),
     intervalCount: integer('interval_count').notNull().default(0),

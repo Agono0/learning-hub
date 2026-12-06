@@ -7,7 +7,7 @@
  * search index is rebuilt from published pages, so what the index holds is what the site serves.
  */
 import { randomUUID } from 'node:crypto'
-import { and, asc, eq } from 'drizzle-orm'
+import { and, asc, eq, notLike, sql } from 'drizzle-orm'
 import {
   planRename,
   siteSlug,
@@ -391,6 +391,28 @@ function attachmentNameOf(body: string): string {
   const end = body.indexOf('\n')
   const name = (end < 0 ? body : body.slice(0, end)).trim()
   return name.length > 0 ? name : body.slice(0, 80).trim()
+}
+
+/**
+ * How many page documents the site's search index holds, counted in the database (#2391).
+ *
+ * `listSearchDocs` reads every document's body, which is the whole site's text; asking it how many
+ * pages there are, on every anonymous page view, made a page view cost the size of the workspace.
+ * Attachment rows are excluded exactly as `pageDocCount` excludes them: a slug carrying the
+ * separator names the page it hangs off.
+ */
+export function countSearchPageDocs(siteId: string, db: LearningHubDB = getDb()): number {
+  const row = db
+    .select({ n: sql<number>`count(*)` })
+    .from(siteSearchDocs)
+    .where(
+      and(
+        eq(siteSearchDocs.siteId, siteId),
+        notLike(siteSearchDocs.slug, `%${ATTACHMENT_SLUG_SEPARATOR}%`),
+      ),
+    )
+    .get()
+  return row?.n ?? 0
 }
 
 /**

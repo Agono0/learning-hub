@@ -34,6 +34,7 @@ import {
 import { Badge, Button, Callout, EmptyState, Panel, SelectField, TextArea, TextField } from '@/ui'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { EDITION_EXAMPLE } from '@/lib/feedback-edition'
 import './shared-lane-catalogs'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
@@ -170,12 +171,15 @@ export function LearnerFeedbackPanel({ locale }: { locale?: string }) {
   }, [refresh])
   useEffect(() => {
     if (!workspaceId) return
-    void flush(queue)
+    // Both calls read the queue from storage instead of the `queue` state. The state is rewritten
+    // by every save, so depending on it would re-run this effect after each edit and flush again;
+    // storage holds the same list and is what the reconnect path already reads. `flush` is the
+    // dependency that matters, and it changes only with the workspace.
+    void flush(restoreQueue(window.localStorage.getItem(QUEUE_KEY)).queue)
     const onOnline = () => void flush(restoreQueue(window.localStorage.getItem(QUEUE_KEY)).queue)
     window.addEventListener('online', onOnline)
     return () => window.removeEventListener('online', onOnline)
-    // The queue is read fresh from storage on reconnect; mounting once with it is enough.
-  }, [workspaceId])
+  }, [workspaceId, flush])
 
   const refusalText = (reason: string) => {
     const key = reason.replace(/^feedback\./, '')
@@ -269,7 +273,7 @@ export function LearnerFeedbackPanel({ locale }: { locale?: string }) {
             onChange={(e) => setForm({ ...form, unitId: e.target.value })}
           />
           <TextField
-            label={t('lmsfb.edition')}
+            label={t('lmsfb.edition', { example: EDITION_EXAMPLE })}
             value={form.edition}
             onChange={(e) => setForm({ ...form, edition: e.target.value })}
           />

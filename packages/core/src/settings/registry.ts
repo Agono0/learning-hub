@@ -691,7 +691,10 @@ export const SETTINGS_REGISTRY = defineRegistry(
       descriptionKey: 'settings.audio.playbackSpeed.description',
       type: 'number',
       default: 1,
-      min: 1,
+      // 0.5, not 1: the commute studio has offered 0.85 since it shipped, and a slow speed is the
+      // one this row exists for. The floor only rejected the studio's own choice, so the buttons
+      // could not be wired to the setting while it said 1.
+      min: 0.5,
       max: 2,
       scope: 'account',
       apply: 'live',

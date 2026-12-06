@@ -442,6 +442,7 @@ function WalkThrough({
   items: { name: string; vividImage: string; card: CardRow | null }[]
   onClose: () => void
 }) {
+  const { t } = useAppTranslator()
   const [pos, setPos] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const item = items[pos]
@@ -476,7 +477,7 @@ function WalkThrough({
     <FocusTrap
       role="dialog"
       aria-modal="true"
-      aria-label="Memory palace walk-through"
+      aria-label={t('palace.walkthrough.label')}
       nodeRef={rootRef}
       initialFocusRef={nextRef}
       onEscape={onClose}

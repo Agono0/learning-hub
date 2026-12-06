@@ -89,7 +89,7 @@ export const en: Record<string, string> = {
   'iiStudio.builder.contrastWarning':
     'Mental contrasting doubles the technique: name the obstacle that usually kills this habit and plan the if-then response to it (Oettingen & Gollwitzer 2010).',
   'iiStudio.projection.intro':
-    'Simulate an adherence record and project habit automaticity on the Lally et al. (2009) curve. Perfect adherence reaches ~95% at the 66-day median; missed days forgo their gain but do not reset progress.',
+    'Simulate an adherence record and project habit automaticity on the Lally et al. (2009) curve. Perfect adherence reaches ~{plateauPct}% at the {medianDays}-day median; missed days forgo their gain but do not reset progress.',
   'iiStudio.projection.days': 'Days practiced so far',
   'iiStudio.projection.adherencePct': 'Adherence (%)',
   'iiStudio.projection.complexity': 'Behavior complexity (1 = simple)',

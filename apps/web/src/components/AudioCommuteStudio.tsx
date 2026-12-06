@@ -5,11 +5,13 @@ import { Car, Headphones, Mic, MicOff, Play, SkipForward, Square } from 'lucide-
 import { IconButton } from '@/ui'
 import { hapticLight, hapticWarning } from '../platform/haptics'
 import { cx } from '../ui/cx'
+import { dictationLang } from '@learning-hub/core/capture/dictation'
 import { parseSpeechCommand } from '@/lib/speech-command'
+import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { audioLevelFor } from '@/lib/audio-engine'
 import { detectSpeechLang, spokenMatchPercent } from '@/lib/speech-text'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { useStoredSetting } from '@/lib/settings-store'
 import { shouldSpeak } from '@/lib/card-audio-policy'
 
 interface SpeechRecognitionResultItem {
@@ -73,10 +75,13 @@ export function AudioCommuteStudio({
   // The reader's own setting decides what the studio speaks by itself (#3871). It was stored and
   // never read, so the control changed nothing.
   const cardAudio = useStoredSetting('audio.autoplay-cards')
+  const locale = useStoredSetting<string>('language.locale')
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isRevealed, setIsRevealed] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [speechRate, setSpeechRate] = useState<number>(1.0)
+  // The speed buttons and settings > audio and playback are one choice, not two: the local state
+  // this used to hold reset to 1.0 on every mount and the setting it duplicated was read by nobody.
+  const speechRate = useStoredSetting<number>('audio.playback-speed')
   const [isListening, setIsListening] = useState(false)
   const [transcript, setTranscript] = useState('')
   const [spokenMatchPct, setSpokenMatchPct] = useState<number | null>(null)
@@ -114,6 +119,9 @@ export function AudioCommuteStudio({
       utterance.rate = speechRate
       utterance.pitch = 1.0
       utterance.lang = detectSpeechLang(cleanText)
+      // A card's audio level, not the general speech level: this surface is the card player, so
+      // the row that names card audio is the one that moves it, and the safety ceiling still caps it.
+      utterance.volume = audioLevelFor('vlm.card-audio-volume')
 
       if (onEnd) utterance.onend = onEnd
       synthRef.current.speak(utterance)
@@ -167,7 +175,9 @@ export function AudioCommuteStudio({
       const recognition = new SpeechRecognition()
       recognition.continuous = true
       recognition.interimResults = true
-      recognition.lang = 'en-US'
+      // Hands-free answering is spoken in the interface language, so the recogniser follows it
+      // (dictationLang), not a pinned 'en-US' that heard Arabic as English.
+      recognition.lang = dictationLang(locale, typeof navigator === 'undefined' ? 'en' : navigator.language)
 
       recognition.onresult = (event: SpeechRecognitionEventLike) => {
         let currentText = ''
@@ -223,7 +233,7 @@ export function AudioCommuteStudio({
     } catch {
       setIsListening(false)
     }
-  }, [isListening])
+  }, [isListening, locale])
 
   const stopListening = useCallback(() => {
     if (recognitionRef.current) {
@@ -363,7 +373,7 @@ export function AudioCommuteStudio({
               <button
                 key={rate}
                 type="button"
-                onClick={() => setSpeechRate(rate)}
+                onClick={() => writeStoredSetting('audio.playback-speed', rate)}
                 className={cx(
                   'rounded-lg px-2.5 py-1 text-11 font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   speechRate === rate
