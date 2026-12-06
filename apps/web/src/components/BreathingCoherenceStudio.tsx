@@ -33,6 +33,12 @@ export interface BreathingCoherenceStudioProps {
   onNavigateToReview?: () => void
   initialProtocol?: BreathingProtocol
   targetDurationSeconds?: number
+  /**
+   * Called with whether the pacer is running, whenever that changes. The page draws the HUD's
+   * "pacer active" state from it, so the HUD follows the session the studio actually runs instead of
+   * the studio being on screen.
+   */
+  onRunningChange?: (running: boolean) => void
   className?: string
 }
 
@@ -40,11 +46,16 @@ export function BreathingCoherenceStudio({
   onNavigateToReview,
   initialProtocol = 'resonance_0_1hz',
   targetDurationSeconds = 120, // 2 minutes default pre-study priming
+  onRunningChange,
   className,
 }: BreathingCoherenceStudioProps) {
   const { t } = useAppTranslator()
   const [protocol, setProtocol] = useState<BreathingProtocol>(initialProtocol)
   const [isRunning, setIsRunning] = useState(false)
+  // One report per change, wherever the change came from (start, pause, reset, completion).
+  useEffect(() => {
+    onRunningChange?.(isRunning)
+  }, [isRunning, onRunningChange])
   const [isCompleted, setIsCompleted] = useState(false)
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [isFullScreen, setIsFullScreen] = useState(false)
