@@ -173,25 +173,36 @@ export function listCaptureSnapshots(
 }
 
 /**
- * The cleaned source of one capture, or null when there is none or its thirty days are up. An
- * expired snapshot reads as gone even if the purge has not run yet: the person is never shown a
- * source the policy has already released.
+ * The cleaned source of one capture, or null when there is none, it was kept by another workspace,
+ * or its thirty days are up. An expired snapshot reads as gone even if the purge has not run yet:
+ * the person is never shown a source the policy has already released.
+ *
+ * The workspace is part of the lookup, not a check after it: `storeCaptureSnapshot` asserts the
+ * row's `workspaceId` before it writes, and this reads the same row and filters on the same column,
+ * so the two paths answer for the same workspace. A capture id is a small integer, so a lookup by
+ * id alone would answer with whichever workspace's row happens to carry it.
  */
-export function readCaptureSnapshot(
-  captureId: number,
-  now: string,
-): { html: string; expiresAt: string; daysLeft: number; bytes: number } | null {
+export function readCaptureSnapshot(input: {
+  captureId: number
+  workspaceId: string
+  now: string
+}): { html: string; expiresAt: string; daysLeft: number; bytes: number } | null {
   const row = getDb()
     .select()
     .from(captureSourceSnapshots)
-    .where(eq(captureSourceSnapshots.captureId, captureId))
+    .where(
+      and(
+        eq(captureSourceSnapshots.captureId, input.captureId),
+        eq(captureSourceSnapshots.workspaceId, input.workspaceId),
+      ),
+    )
     .get()
   if (!row) return null
-  if (snapshotPurgeDue(row.snapshotExpiresAt, now)) return null
+  if (snapshotPurgeDue(row.snapshotExpiresAt, input.now)) return null
   return {
     html: row.sourceSnapshot,
     expiresAt: row.snapshotExpiresAt,
-    daysLeft: snapshotDaysLeft(row.snapshotExpiresAt, now),
+    daysLeft: snapshotDaysLeft(row.snapshotExpiresAt, input.now),
     bytes: row.snapshotBytes,
   }
 }
