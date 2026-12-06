@@ -7,9 +7,10 @@
  * files carried it on main at 0cc73b81 and two of them threw under Node's loader.
  *
  * Scope, so nobody reads this as covering more than it does:
- * - roots apps/ and packages/, extensions .ts/.tsx/.mts/.cts, minus .d.ts - the same tree
- *   `check-duplicate-keys.mjs` walks, and it does not walk scripts/, root tests/, plugins/, or
- *   .js/.mjs/.cjs.
+ * - every .ts/.tsx/.mts/.cts file in the tree, minus .d.ts and the build and dependency
+ *   directories - the same extensions `check-esbuild-parses.mjs` transforms, so the two gates
+ *   agree on what a source file is. It does not read .js/.mjs/.cjs, where esbuild's own parser
+ *   already rejects a repeated import binding.
  * - module scope only: a nested binding that shadows an import is legal and is not reported.
  * - duplicate object keys are NOT this check; that is `check:dupe-keys`.
  * - a name declared twice in the same space, interface merging, and overloads are NOT this check;
@@ -22,12 +23,9 @@
  *   followed by its implementation is not a duplicate.
  */
 import ts from 'typescript'
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-
-const roots = ['apps', 'packages']
-const skip = new Set(['node_modules', '.next', 'dist', '.turbo', 'coverage', '.git'])
 
 export function duplicateBindings(fileName, text) {
   const sf = ts.createSourceFile(
@@ -86,20 +84,24 @@ export function duplicateBindings(fileName, text) {
   return findings
 }
 
-function walk(dir, out) {
-  for (const name of readdirSync(dir)) {
-    if (skip.has(name)) continue
-    const p = join(dir, name)
-    const st = statSync(p)
-    if (st.isDirectory()) walk(p, out)
-    else if (/\.(ts|tsx|mts|cts)$/.test(name) && !/\.d\.ts$/.test(name)) out.push(p)
+/** Every source file in the tree, the same extensions `check-esbuild-parses.mjs` transforms. */
+function sourceFiles() {
+  const skip = new Set(['node_modules', '.next', 'dist', '.turbo', 'coverage', '.git'])
+  const out = []
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      if (skip.has(name)) continue
+      const p = join(dir, name)
+      if (statSync(p).isDirectory()) walk(p)
+      else if (/\.(ts|tsx|mts|cts)$/.test(name) && !/\.d\.ts$/.test(name)) out.push(p)
+    }
   }
+  walk('.')
   return out
 }
 
 function main() {
-  const files = []
-  for (const r of roots) if (existsSync(r)) walk(r, files)
+  const files = sourceFiles()
   let total = 0
   const perFile = new Map()
   for (const file of files) {
