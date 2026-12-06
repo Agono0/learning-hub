@@ -95,6 +95,7 @@
         "check:route-bytes",
         "check:route-handlers",
         "check:route-wiring",
+        "check:schema-ddl",
         "check:scope-order",
         "check:scripts",
         "check:shim-exports",
@@ -289,6 +290,7 @@
         "check:route-bytes",
         "check:route-handlers",
         "check:route-wiring",
+        "check:schema-ddl",
         "check:scope-order",
         "check:scripts",
         "check:shim-exports",
@@ -1647,6 +1649,18 @@
     {
       "name": "check:route-wiring",
       "command": "node scripts/check-route-wiring.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:schema-ddl",
+      "command": "tsx scripts/gen-schema-ddl-snapshot.ts --check",
       "groups": [
         "members"
       ],
