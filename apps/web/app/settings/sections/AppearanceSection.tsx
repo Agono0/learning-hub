@@ -12,7 +12,8 @@
  */
 
 import React from 'react'
-import { SETTINGS_REGISTRY, optionKey, type SettingDef } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
+import { optionKey } from '@learning-hub/core/settings/l3-definitions'
 import { SelectField } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { SectionResetButton } from '@/components/settings/SectionResetButton'

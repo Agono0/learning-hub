@@ -14,7 +14,8 @@
  * here moves a review date or edits the saved template.
  */
 import { z } from 'zod'
-import { placeWeeklyPlan, type WeeklyPlan } from '@learning-hub/core'
+import { placeWeeklyPlan } from '@learning-hub/core/planner/place'
+import { type WeeklyPlan } from '@learning-hub/core/study-plan'
 import {
   getSavedStudyPlan,
   listPlannedBlocks,

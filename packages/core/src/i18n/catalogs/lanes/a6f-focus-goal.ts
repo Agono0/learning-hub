@@ -31,7 +31,7 @@ export const en: Record<string, string> = {
   'focusGoal.weekToday': 'Today',
   'focusGoal.formHeading': 'Your goal',
   'focusGoal.consequence':
-    'Every focus session is measured against these minutes, and today\'s progress above is that measurement.',
+    "Every focus session is measured against these minutes, and today's progress above is that measurement.",
   'focusGoal.deviceNote':
     'The goal is kept on this device only. Another device keeps its own goal, so the two can differ.',
   'focusGoal.fieldDaily': 'Focused minutes a day',

@@ -4,7 +4,7 @@
  * 1.0..1.75 even when the maturity index does not.
  */
 import { describe, expect, it } from 'vitest'
-import { CALIBRATED_SRL_CHALLENGES } from '@learning-hub/core'
+import { CALIBRATED_SRL_CHALLENGES } from '@learning-hub/core/srl/self-regulated-learning-engine'
 import {
   buildSrlRegulatoryCards,
   copySrlDeck,

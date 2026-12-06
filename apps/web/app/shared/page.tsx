@@ -8,17 +8,19 @@ import Link from 'next/link'
 import { PageHeader } from '@/ui'
 import { ChannelUpdatesBanner } from '@/components/ChannelUpdatesBanner'
 import { ShareChannelsPanel } from '@/components/ShareChannelsPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function SharedChannelsPage() {
+  const { t, dir } = useAppTranslator()
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" dir={dir}>
       <PageHeader
-        title="Shared Materials"
-        subtitle="Share a deck with a link. When you publish an update, everyone following it merges the change without losing their own notes, progress or scheduling."
+        title={t('sharedChannels.title')}
+        subtitle={t('sharedChannels.subtitle')}
       />
       <p className="text-sm">
         <Link className="underline" href="/share/plan">
-          Share a study plan with one link
+          {t('sharedChannels.planLink')}
         </Link>
       </p>
       <ChannelUpdatesBanner />

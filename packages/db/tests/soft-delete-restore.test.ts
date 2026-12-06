@@ -60,7 +60,10 @@ describe('restorePause', () => {
 describe('restoreFeed', () => {
   it('brings the feed back with the address it was added with', async () => {
     const db = await fresh()
-    const added = addFeed({ id: 'feed_restore', name: 'Team', url: 'https://example.com/cal.ics' }, { db })
+    const added = addFeed(
+      { id: 'feed_restore', name: 'Team', url: 'https://example.com/cal.ics' },
+      { db },
+    )
     expect(added.ok).toBe(true)
     expect(removeFeed('feed_restore', { db })).toBe(true)
     expect(listFeeds({ db })).toHaveLength(0)
@@ -74,7 +77,10 @@ describe('restoreFeed', () => {
 describe('restoreBookmark', () => {
   it('returns the bookmark to the list it was removed from', async () => {
     await fresh()
-    const added = bookmarksRepo.addBookmark(SCOPE, { kind: 'url', target: 'https://example.com/restore' })
+    const added = bookmarksRepo.addBookmark(SCOPE, {
+      kind: 'url',
+      target: 'https://example.com/restore',
+    })
     expect(added.ok).toBe(true)
     if (!added.ok || !added.bookmark) return
     const id = added.bookmark.id
@@ -90,7 +96,10 @@ describe('restoreBookmark', () => {
 
   it('refuses an id from another workspace', async () => {
     await fresh()
-    const added = bookmarksRepo.addBookmark(SCOPE, { kind: 'url', target: 'https://example.com/other' })
+    const added = bookmarksRepo.addBookmark(SCOPE, {
+      kind: 'url',
+      target: 'https://example.com/other',
+    })
     expect(added.ok).toBe(true)
     if (!added.ok || !added.bookmark) return
     const other = { workspaceId: 'WS0000000000000000000000000X', userId: 'local' }

@@ -88,7 +88,6 @@ import {
   Callout,
   EmptyState,
   PageHeader,
-  PermissionGate,
   ProgressBar,
   Sheet,
   Slider,
@@ -98,6 +97,7 @@ import {
   useToast,
   LoadFailure,
 } from '@/ui'
+import { PermissionGate } from '@/ui/PermissionGate'
 import { motionOK } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import {
@@ -122,6 +122,7 @@ import { IconTile } from '@/components/ui/icon-tile'
 import { MotionSurface } from '@/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { AmbientSection } from './sections/AmbientSection'
 import { LanguageSection } from './sections/LanguageSection'
 import { HotkeysSection } from '@/components/settings/HotkeysSection'
@@ -758,6 +759,7 @@ export default function SettingsPage() {
               <a
                 href="https://github.com/Agono0/learning-hub/blob/main/docs/ai-providers.md"
                 target="_blank"
+                rel="noreferrer"
                 className="underline"
               >
                 {t('settings.ai.endpoint.contract')}
@@ -888,7 +890,7 @@ export default function SettingsPage() {
           />
           {retention > 0.95 && (
             <p className="text-xs text-status-warning-text">
-              {t('settings.scheduler.retentionWarning')}
+              {t('settings.scheduler.retentionWarning', { high: 95, sweet: 90 })}
             </p>
           )}
           <Slider
@@ -1266,7 +1268,10 @@ export default function SettingsPage() {
                   {[
                     { id: 'daily_review', label: t('settings.reminders.kind.daily_review') },
                     { id: 'streak_saver', label: t('settings.reminders.kind.streak_saver') },
-                    { id: 'break_reminder', label: t('settings.reminders.kind.break_reminder') },
+                    {
+                      id: 'break_reminder',
+                      label: t('settings.reminders.kind.break_reminder', { minutes: 50 }),
+                    },
                     {
                       id: 'curriculum_nudge',
                       label: t('settings.reminders.kind.curriculum_nudge'),
@@ -1452,6 +1457,9 @@ function LearnerProfileSection() {
   const profile = s?.learnerProfile ?? null
   const [presetOpen, setPresetOpen] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  // Removing the profile overwrites the traits in place, so there is nothing to
+  // restore from afterwards: the question is the last chance to stop (spec 16.55).
+  const { ask, confirmDialog } = useConfirm()
 
   const applyPreset = useMutation({
     mutationFn: async (presetId: string) => {
@@ -1610,7 +1618,16 @@ function LearnerProfileSection() {
             <Button
               variant="ghost"
               loading={removeProfile.isPending}
-              onClick={() => removeProfile.mutate()}
+              onClick={async () => {
+                const ok = await ask({
+                  title: t('settings.profile.removeConfirm.title'),
+                  description: t('settings.profile.removeConfirm.body'),
+                  confirmLabel: t('settings.profile.remove'),
+                  cancelLabel: t('destructive.confirm.cancel'),
+                  destructive: true,
+                })
+                if (ok) removeProfile.mutate()
+              }}
             >
               {t('settings.profile.remove')}
             </Button>
@@ -1630,8 +1647,13 @@ function LearnerProfileSection() {
         </EmptyState>
       )}
 
-      {message && <p className="text-xs text-danger-text">{message}</p>}
+      {message && (
+        <p role="alert" className="text-xs text-danger-text">
+          {message}
+        </p>
+      )}
       {presetSheet}
+      {confirmDialog}
     </section>
   )
 }
@@ -1804,7 +1826,7 @@ function OnlineIdentitySection() {
       </AccordionTrigger>
       <AccordionContent>
         <div className="space-y-4 pt-3">
-          <p className="text-xs text-faint">{t('settings.online.intro')}</p>
+          <p className="text-xs text-faint">{t('settings.online.intro', { percent: 100 })}</p>
 
           <div className="space-y-3 pt-2">
             {/* Choose-one via ChipPicker (audit C6) — hints carry the mode copy. */}

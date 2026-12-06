@@ -41,11 +41,14 @@ import {
   type TaskViewSettings,
 } from '@/lib/task-view-settings'
 import type { TrashEntry } from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core'
 import { putTrashEntry, removeTrashEntry } from '@/lib/task-trash'
 import { peekTaskUndo, popTaskUndo, pushTaskUndo, type TaskUndoEntry } from '@/lib/task-undo'
 import { taskKeyAction } from '@/lib/task-keys'
 import { loadShortcutOverrides } from '@/lib/shortcut-overrides'
 import { writeFailureText } from '@/lib/write-failure'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
+import { readState } from '@/lib/read-state'
 
 /**
  * Windowing threshold (S3-99): below it plain rendering keeps today's
@@ -81,9 +84,11 @@ export default function TasksPage() {
   const [sectionName, setSectionName] = useState('')
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
+  const { zone } = useCalendarPrefs()
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), zone))
+  }, [zone])
 
   // The list reads through the offline-aware cache (ODN-008): a failed call shows the last good
   // answer with its age above the list, instead of an empty screen or a silent old list.
@@ -458,7 +463,8 @@ export default function TasksPage() {
             </li>
           ))}
         </ul>
-      ) : tasks.length === 0 ? (
+      ) : readState({ isLoading: loading, error: loadError, isEmpty: tasks.length === 0 }) ===
+        'empty' ? (
         <EmptyState
           icon={<ListChecks className="size-8" aria-hidden />}
           title="Your list is empty"

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
-import type { CardCoverage } from '@learning-hub/core'
+import { type CardCoverage } from '@learning-hub/core/retention-planner/model'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -112,7 +112,7 @@ export function ApplyPanel({
         text: `Global retention is now ${pct(candidate)}. You can restore the previous value.`,
       })
     } catch (e) {
-      setMessage({ tone: 'danger', text: writeFailureText(e, 'that change') })
+      setMessage({ tone: 'danger', text: writeFailureText(e, 'failure.what.change') })
     } finally {
       setBusy(false)
     }
@@ -137,7 +137,7 @@ export function ApplyPanel({
       setNow(record.previous)
       setMessage({ tone: 'accent', text: `Restored global retention to ${pct(record.previous)}.` })
     } catch (e) {
-      setMessage({ tone: 'danger', text: writeFailureText(e, 'that change') })
+      setMessage({ tone: 'danger', text: writeFailureText(e, 'failure.what.change') })
     } finally {
       setBusy(false)
     }
@@ -171,7 +171,7 @@ export function ApplyPanel({
       {nowError ? (
         <LocalizedLoadFailure
           error={nowError}
-          what="your current retention setting"
+          what="failure.what.retentionSetting"
           onRetry={loadNow}
         />
       ) : (

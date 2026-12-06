@@ -13,7 +13,7 @@ import {
   unusableReason,
 } from '@/lib/sessions-controller'
 import { endAllChoices, endAllConfirmation, sessionUsable } from '@learning-hub/core/auth/index'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import type { AuthSessionRow } from '@learning-hub/core/auth/index'
 
 function row(over: Partial<AuthSessionRow> = {}): AuthSessionRow {

@@ -32,7 +32,10 @@ describe('teaching profiles', () => {
 
   it('the attention profile resolves its new-card dose from the profile layer', () => {
     const resolution = resolveTeachingConfig({
-      profile: { label: 'Short session, few new cards', patch: teachingPatchForProfile('attention-and-initiation') ?? {} },
+      profile: {
+        label: 'Short session, few new cards',
+        patch: teachingPatchForProfile('attention-and-initiation') ?? {},
+      },
     })
     expect(resolution.config.newItemsPerSession.value).toBe(3)
     expect(resolution.config.newItemsPerSession.layer).toBe('profile')
@@ -43,7 +46,10 @@ describe('teaching profiles', () => {
 
   it('a learner field on top of a profile wins, and keeps its own provenance', () => {
     const resolution = resolveTeachingConfig({
-      profile: { label: 'Short session, few new cards', patch: teachingPatchForProfile('attention-and-initiation') ?? {} },
+      profile: {
+        label: 'Short session, few new cards',
+        patch: teachingPatchForProfile('attention-and-initiation') ?? {},
+      },
       override: { patch: { newItemsPerSession: 8 } },
     })
     expect(resolution.config.newItemsPerSession.value).toBe(8)

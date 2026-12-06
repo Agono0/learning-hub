@@ -4,7 +4,7 @@
  * (RSN-111 rule 4) and `defaulted` on POST /api/anchored (CLO-108 rule 6).
  */
 import { describe, expect, it } from 'vitest'
-import { findUnknownAppliedCodes } from '@learning-hub/core'
+import { findUnknownAppliedCodes } from '@learning-hub/core/epistemic/ena-engine'
 import { POST as epistemicPOST } from '../src/server/handlers/epistemic/route'
 import { POST as anchoredPOST } from '../src/server/handlers/anchored/route'
 import { OwnerRequest as Request } from './helpers/principal'

@@ -14,11 +14,11 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Ban, Globe, Plus, Trash2 } from 'lucide-react'
-import { BLOCKLIST_LIMITS } from '@learning-hub/core'
+import { BLOCKLIST_LIMITS } from '@learning-hub/core/focus-lock/blocklist'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
-import { LoadFailure } from '@/ui'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
 
@@ -165,6 +165,9 @@ export function SiteBlockList() {
       )}
 
       {list.isError ? (
+        // A read that failed is not an empty list. The empty branch used to answer a 500 with
+        // "No blocked sites yet", which told the reader their list was empty when nothing had
+        // been read at all (#3723).
         <LoadFailure error={list.error} what={t('focus.block.title')} onRetry={refresh} />
       ) : entries.length === 0 ? (
         <div className="rounded-md border border-dashed border-white/10 p-3">

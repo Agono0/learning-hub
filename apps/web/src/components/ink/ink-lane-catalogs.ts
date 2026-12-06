@@ -25,9 +25,9 @@ import { en as en_l6_ink_zones_S6_Q } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_l6_ink_zones_S6_T } from '@learning-hub/core/i18n/catalogs/lanes/l6-ink-zones-S6-T'
 
 registerLaneCatalogs({
-  's5ink-layers': en_s5ink_layers,
   'l6-ink-S6-H': en_l6_ink_S6_H,
   'l6-ink-pen-S6-W': en_l6_ink_pen_S6_W,
   'l6-ink-zones-S6-Q': en_l6_ink_zones_S6_Q,
   'l6-ink-zones-S6-T': en_l6_ink_zones_S6_T,
+  's5ink-layers': en_s5ink_layers,
 })

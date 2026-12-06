@@ -75,7 +75,13 @@ export function OperatorConsole() {
   const [confirmed, setConfirmed] = useState(false)
   const [busy, setBusy] = useState(false)
   const [outcome, setOutcome] = useState<RunResponse | null>(null)
-  const [error, setError] = useState('')
+  // A failed read is held as its catalog key, not as the sentence it produced. The two effects that
+  // read the workspace run once per workspace; translating inside them would put the translator in
+  // their dependency list, and it changes whenever a catalog lands, so the console would refetch
+  // itself for a message nobody is reading. The key is resolved at render instead, which also makes
+  // the message follow the language it is read in rather than the one it failed in.
+  const [error, setError] = useState<{ key: string } | { text: string } | null>(null)
+  const errorText = error === null ? null : 'key' in error ? t(error.key) : error.text
 
   useEffect(() => {
     let live = true
@@ -85,7 +91,7 @@ export function OperatorConsole() {
         setWorkspaces(body.workspaces ?? [])
         setWorkspaceId((current) => current || body.workspaces?.[0]?.id || '')
       })
-      .catch(() => setError('The workspace list could not be read.'))
+      .catch(() => setError({ key: 'm1.operator.workspaceListUnreadable' }))
     return () => {
       live = false
     }
@@ -102,7 +108,7 @@ export function OperatorConsole() {
   }, [])
 
   useEffect(() => {
-    load(workspaceId).catch(() => setError('The console could not read this workspace.'))
+    load(workspaceId).catch(() => setError({ key: 'm1.operator.workspaceUnreadable' }))
   }, [workspaceId, load])
 
   const row = list?.rows.find((candidate) => candidate.name === selected)
@@ -112,7 +118,7 @@ export function OperatorConsole() {
   async function run() {
     if (!row) return
     setBusy(true)
-    setError('')
+    setError(null)
     try {
       const body = await apiSend<RunResponse>('/api/operator/actions', 'POST', {
         workspaceId,
@@ -125,7 +131,7 @@ export function OperatorConsole() {
       setConfirmed(false)
       await load(workspaceId)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'The action could not be run.')
+      setError({ text: err instanceof Error ? err.message : 'The action could not be run.' })
     } finally {
       setBusy(false)
     }
@@ -272,9 +278,9 @@ export function OperatorConsole() {
         </>
       ) : null}
 
-      {error ? (
+      {errorText ? (
         <p role="alert" className="text-sm text-danger-text">
-          {error}
+          {errorText}
         </p>
       ) : null}
 

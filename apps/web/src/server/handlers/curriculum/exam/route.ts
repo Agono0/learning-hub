@@ -17,14 +17,8 @@ import {
   withTransaction,
   applySkillResponse,
 } from '@learning-hub/db'
-import {
-  buildMockExam,
-  examCountdownPlan,
-  gradeMockAnswer,
-  outcomeFrom,
-  publicMockExam,
-  type MockCard,
-} from '@learning-hub/core'
+import { buildMockExam, examCountdownPlan, gradeMockAnswer, publicMockExam, type MockCard } from '@learning-hub/core/curriculum/pedagogy'
+import { outcomeFrom } from '@learning-hub/core/elo'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -145,11 +139,25 @@ export const POST = withRoute(async (req: Request) => {
       const rows = await db.select().from(cards).where(inArray(cards.id, wantedIds))
       for (const card of rows) cardsById.set(card.id, card)
     }
+    // A card an author suspended while the learner was sitting the paper is withdrawn: it does not
+    // move mastery and it is named in `skipped`, so the page leaves it out of the average (#3420).
+    const skipped: { cardId: number; reason: 'suspended' }[] = []
     const graded = withTransaction((tx) => {
-      const out: { cardId: number; skillId: number | null; pKnownAfter: number }[] = []
+      const out: {
+        cardId: number
+        skillId: number | null
+        pKnownAfter: number
+        correct: boolean
+      }[] = []
       for (const r of results) {
         const card = cardsById.get(r.cardId)
         if (!card) continue
+        if (card.suspended) {
+          if (!skipped.some((x) => x.cardId === card.id)) {
+            skipped.push({ cardId: card.id, reason: 'suspended' })
+          }
+          continue
+        }
         // A submitted answer is scored here, from the stored card. The client's own `outcome` is
         // not consulted when it sent an answer: the browser does not decide a score.
         const outcome =
@@ -161,14 +169,27 @@ export const POST = withRoute(async (req: Request) => {
         const correct = outcome >= 0.5
         if (card.skillId) {
           const applied = applySkillResponse(tx, { skillId: card.skillId, outcome, correct })
-          out.push({ cardId: card.id, skillId: card.skillId, pKnownAfter: applied.pKnownAfter })
+          out.push({
+            cardId: card.id,
+            skillId: card.skillId,
+            pKnownAfter: applied.pKnownAfter,
+            correct,
+          })
         } else {
-          out.push({ cardId: card.id, skillId: null, pKnownAfter: 0 })
+          out.push({ cardId: card.id, skillId: null, pKnownAfter: 0, correct })
         }
       }
       return out
     })
-    return Response.json({ ok: true, graded })
+    // Totals come from the rows the server graded, so the result screen never counts the client's
+    // own claims: `scored` is how many were graded, `correct` how many of those were right.
+    return Response.json({
+      ok: true,
+      graded,
+      skipped,
+      scored: graded.length,
+      correct: graded.filter((g) => g.correct).length,
+    })
   }
 
   // unreachable with the zod enum above — kept as a defensive fallback

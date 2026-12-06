@@ -185,7 +185,7 @@ export function CommentsInbox() {
       />
       {receiptFailure ? (
         <p role="alert" className="mb-3 text-sm text-danger-text">
-          {writeFailureText(receiptFailure, 'that change')}
+          {writeFailureText(receiptFailure, 'failure.what.change')}
         </p>
       ) : null}
       <div

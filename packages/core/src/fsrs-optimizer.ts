@@ -24,7 +24,6 @@ import {
   migrateFSRS6Parameters,
 } from 'ts-fsrs/models/fsrs-6'
 import { Reschedule } from 'ts-fsrs/reschedule'
-import { z } from 'zod'
 import { fsrsToCardRow, type FsrsRowPatch } from './fsrs'
 import type { Grade } from './types'
 
@@ -140,21 +139,6 @@ export function parseFsrsWeights(input: unknown): number[] {
   checkFSRS6Parameters(reclipped, 1, true)
   return [...reclipped]
 }
-
-/** Zod boundary schema for optional custom FSRS-6 weights (array or Anki string). */
-export const fsrsWeightsSchema = z
-  .union([z.array(z.number()), z.string()])
-  .transform((val, ctx) => {
-    try {
-      return parseFsrsWeights(val)
-    } catch (err) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: err instanceof Error ? err.message : 'Invalid FSRS-6 weights',
-      })
-      return z.NEVER
-    }
-  })
 
 interface CardSequenceItem {
   rating: 1 | 2 | 3 | 4

@@ -98,12 +98,16 @@ interface RemedialResponse {
 function RemedialCheckPanel({ targets }: { targets: string[] }) {
   const router = useRouter()
   const [concept, setConcept] = useState('')
-  const check = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.dependencyChange'),
-    mutationFn: (target: string) =>
+  // A question, not a change: asking whether a concept is blocked reported a failed dependency
+  // change when the read failed (#3132). A query with `enabled: false`, fired by refetch(), keeps
+  // the answer out of the write path, and the panel says the check itself failed.
+  const check = useQuery({
+    queryKey: ['graph-remedial', concept],
+    queryFn: () =>
       apiGet<RemedialResponse>(
-        `/api/curriculum/graph/remedial?conceptId=${encodeURIComponent(target)}`,
+        `/api/curriculum/graph/remedial?conceptId=${encodeURIComponent(concept)}`,
       ),
+    enabled: false,
   })
   const r = check.data
 
@@ -134,8 +138,8 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
           <button
             type="button"
             className="btn text-xs"
-            disabled={!concept || check.isPending}
-            onClick={() => check.mutate(concept)}
+            disabled={!concept || check.isFetching}
+            onClick={() => void check.refetch()}
           >
             <RefreshCw className="h-3.5 w-3.5" /> Check
           </button>
@@ -145,7 +149,12 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
           No prerequisite chains registered yet — add dependencies above to enable remedial checks.
         </p>
       )}
-      {check.isPending && <p className="text-xs text-tertiary">Checking prerequisites…</p>}
+      {check.isFetching && <p className="text-xs text-tertiary">Checking prerequisites…</p>}
+      {check.error !== null && (
+        <p role="alert" className="text-xs text-danger-text">
+          The check could not answer, so nothing was changed. Try again.
+        </p>
+      )}
       {r?.message && <p className="text-xs text-tertiary">{r.message}</p>}
       {r?.result && (
         <div

@@ -733,17 +733,21 @@ export function saveFormDraft(
   answers: Record<string, unknown>,
   retentionDays: number,
   db: LearningHubDB = getDb(),
-): void {
+): boolean {
   const tokenHash = hashSecret(token)
   const existing = db.select().from(formDrafts).where(eq(formDrafts.tokenHash, tokenHash)).get()
+  // A token belongs to the form it first saved for (#3518 item 3): the same
+  // token sent for another form must not rewrite this form's answers.
+  if (existing && existing.formId !== formId) return false
   const expiresAt = new Date(Date.now() + retentionDays * 24 * 3600 * 1000).toISOString()
   if (existing) {
     db.update(formDrafts).set({ answers, expiresAt }).where(eq(formDrafts.id, existing.id)).run()
-    return
+    return true
   }
   db.insert(formDrafts)
     .values({ id: newId('fd'), formId, tokenHash, answers, createdAt: nowIso(), expiresAt })
     .run()
+  return true
 }
 
 export function getFormDraft(token: string, now: string, db: LearningHubDB = getDb()) {
@@ -757,10 +761,16 @@ export function getFormDraft(token: string, now: string, db: LearningHubDB = get
 }
 
 /** Delete the draft on submit (rule 6): the same draft id cannot produce
- * two rows, because the submit path deletes the draft after the row write. */
-export function deleteFormDraft(token: string, db: LearningHubDB = getDb()): void {
+ * two rows, because the submit path deletes the draft after the row write.
+ * The delete is scoped to the form the submit is for: a token that belongs to
+ * another form is inert here, and leaves that form's draft where it was. */
+export function deleteFormDraft(
+  token: string,
+  formId: string,
+  db: LearningHubDB = getDb(),
+): void {
   db.delete(formDrafts)
-    .where(eq(formDrafts.tokenHash, hashSecret(token)))
+    .where(and(eq(formDrafts.tokenHash, hashSecret(token)), eq(formDrafts.formId, formId)))
     .run()
 }
 

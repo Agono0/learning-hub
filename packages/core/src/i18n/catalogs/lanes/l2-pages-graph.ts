@@ -530,4 +530,5 @@ export const en: Record<string, string> = {
   'search.empty.idle.title': 'Search your library',
   'search.empty.idle.body':
     'Every note, card, lesson, highlight, idea, journal entry, quote, source, project, mind map, canvas, palace, goal, habit, capture, SQ3R session and tutor chat — one box.',
+  'graph.workspace.aria': 'Pages and the links between them',
 }

@@ -18,7 +18,7 @@
  * Usage: node scripts/check-i18n-keys-used.mjs [--list] [--max=50]
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { basename, dirname, join, relative } from 'node:path'
+import { basename, dirname, join, relative, sep } from 'node:path'
 import { en as wholeEnglish } from '../packages/core/src/i18n/catalogs/en.ts'
 
 const ROOTS = ['apps', 'packages']
@@ -32,7 +32,19 @@ const SKIP = new Set([
   '.turbo',
 ])
 const EXT = /\.(ts|tsx|js|jsx|mjs)$/
-const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
+/**
+ * Files whose keys are deliberately not catalog values, by exact path. A fixture that asserts an
+ * isolation boundary has to name a key that does not exist; counting that as debt would teach the
+ * next person to delete the assertion. The list is paths, never a pattern, so it cannot widen.
+ */
+const FIXTURE_FILES = new Set(['apps/web/tests/rtl/i18n-isolation-boundaries.test.ts'])
+/**
+ * A key is a dotted identifier and its segments may be camelCase: `a11.weaknessHistory.title` is a
+ * key in the catalogs, and the lowercase-only pattern this replaces read it as prose, so the key
+ * was never counted as used. Copied from the surface-lane gate's `KEY`
+ * (`scripts/check-surface-lanes.mjs:64`); change both together.
+ */
+const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALL = /\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g
 const CALL_DQ = /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g
 /** A surface's own catalog: a `*-copy.ts`, a `*-strings.ts`, a `strings.ts`, or a layered view. */
@@ -58,7 +70,7 @@ function* walk(dir) {
     const stat = statSync(path, { throwIfNoEntry: false })
     if (!stat) continue
     if (stat.isDirectory()) yield* walk(path)
-    else if (EXT.test(name)) yield path
+    else if (EXT.test(name) && !FIXTURE_FILES.has(path.split(sep).join('/'))) yield path
   }
 }
 

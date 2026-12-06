@@ -46,69 +46,77 @@ for (const palette of PALETTES) {
     // button's computed colour on a later task in this build, so the read waits on
     // the clock rather than on a frame.
     await page.waitForTimeout(250)
-    const measured = await page.evaluate(
-      () => {
-        const el = document.documentElement
-        const button = document.querySelector('[data-testid="danger"]')
-        const card = button.closest('.panel')
-        const cs = getComputedStyle(button)
-        const cardBg = getComputedStyle(card).backgroundColor
-        const bodyBg = getComputedStyle(document.body).backgroundColor
-        const htmlBg = getComputedStyle(el).backgroundColor
+    const measured = await page.evaluate(() => {
+      const el = document.documentElement
+      const button = document.querySelector('[data-testid="danger"]')
+      const card = button.closest('.panel')
+      const cs = getComputedStyle(button)
+      const cardBg = getComputedStyle(card).backgroundColor
+      const bodyBg = getComputedStyle(document.body).backgroundColor
+      const htmlBg = getComputedStyle(el).backgroundColor
 
-        const canvas = document.createElement('canvas')
-        canvas.width = 1
-        canvas.height = 1
-        const ctx = canvas.getContext('2d', { willReadFrequently: true })
+      const canvas = document.createElement('canvas')
+      canvas.width = 1
+      canvas.height = 1
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })
 
-        // Composite `fg` over `bg`, both CSS colour strings, and return the pixel.
-        const over = (fg, bg) => {
-          ctx.clearRect(0, 0, 1, 1)
-          ctx.fillStyle = '#ffffff'
+      // Composite `fg` over `bg`, both CSS colour strings, and return the pixel.
+      const over = (fg, bg) => {
+        ctx.clearRect(0, 0, 1, 1)
+        ctx.fillStyle = '#ffffff'
+        ctx.fillRect(0, 0, 1, 1)
+        if (bg && bg !== 'rgba(0, 0, 0, 0)') {
+          ctx.fillStyle = bg
           ctx.fillRect(0, 0, 1, 1)
-          if (bg && bg !== 'rgba(0, 0, 0, 0)') {
-            ctx.fillStyle = bg
-            ctx.fillRect(0, 0, 1, 1)
-          }
-          ctx.fillStyle = fg
-          ctx.fillRect(0, 0, 1, 1)
-          const d = ctx.getImageData(0, 0, 1, 1).data
-          return [d[0], d[1], d[2]]
         }
+        ctx.fillStyle = fg
+        ctx.fillRect(0, 0, 1, 1)
+        const d = ctx.getImageData(0, 0, 1, 1).data
+        return [d[0], d[1], d[2]]
+      }
 
-        const lum = ([r, g, b]) => {
-          const ch = (v) => {
-            const c = v / 255
-            return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-          }
-          return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+      const lum = ([r, g, b]) => {
+        const ch = (v) => {
+          const c = v / 255
+          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
         }
-        const ratio = (a, b) => {
-          const l1 = lum(a)
-          const l2 = lum(b)
-          return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
-        }
+        return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+      }
+      const ratio = (a, b) => {
+        const l1 = lum(a)
+        const l2 = lum(b)
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+      }
 
-        // The card sits on the page, so the page behind the card is html over white.
-        const pagePixel = over(bodyBg && bodyBg !== 'rgba(0, 0, 0, 0)' ? bodyBg : htmlBg, null)
-        const cardPixel = over(cardBg, bodyBg && bodyBg !== 'rgba(0, 0, 0, 0)' ? bodyBg : htmlBg)
+      // The card sits on the page, so the page behind the card is html over white.
+      const pagePixel = over(bodyBg && bodyBg !== 'rgba(0, 0, 0, 0)' ? bodyBg : htmlBg, null)
+      const cardPixel = over(cardBg, bodyBg && bodyBg !== 'rgba(0, 0, 0, 0)' ? bodyBg : htmlBg)
 
-        return {
-          dangerText: cs.getPropertyValue('--danger-text').trim(),
-          labelOnCard: ratio(over(cs.color, cardBg), cardPixel).toFixed(2),
-          borderOnCard: ratio(over(cs.borderTopColor, cardBg), cardPixel).toFixed(2),
-          labelOnPage: ratio(over(cs.color, null), pagePixel).toFixed(2),
-          borderOnPage: ratio(over(cs.borderTopColor, null), pagePixel).toFixed(2),
-          card: `rgb(${cardPixel.join(',')})`,
-          page: `rgb(${pagePixel.join(',')})`,
-        }
-      },
-    )
+      return {
+        dangerText: cs.getPropertyValue('--danger-text').trim(),
+        labelOnCard: ratio(over(cs.color, cardBg), cardPixel).toFixed(2),
+        borderOnCard: ratio(over(cs.borderTopColor, cardBg), cardPixel).toFixed(2),
+        labelOnPage: ratio(over(cs.color, null), pagePixel).toFixed(2),
+        borderOnPage: ratio(over(cs.borderTopColor, null), pagePixel).toFixed(2),
+        card: `rgb(${cardPixel.join(',')})`,
+        page: `rgb(${pagePixel.join(',')})`,
+      }
+    })
     rows.push({ palette, mode, ...measured })
   }
 }
 
-const header = ['palette', 'mode', '--danger-text', 'card', 'label', 'border', 'page', 'label', 'border']
+const header = [
+  'palette',
+  'mode',
+  '--danger-text',
+  'card',
+  'label',
+  'border',
+  'page',
+  'label',
+  'border',
+]
 const widths = [9, 6, 14, 16, 7, 7, 16, 7, 7]
 const line = (cells) => cells.map((c, i) => String(c).padEnd(widths[i])).join(' ')
 console.log(line(header))
