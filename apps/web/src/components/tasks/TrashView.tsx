@@ -11,7 +11,7 @@
 import React, { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { RotateCcw, Trash2 } from 'lucide-react'
-import type { TrashEntry } from '@learning-hub/core'
+import { TrashEntry } from '@learning-hub/core/tasks'
 import { daysLeft as retentionDaysLeft } from '@learning-hub/core/history-rules/trash'
 import { apiSend } from '@/lib/transport'
 import {

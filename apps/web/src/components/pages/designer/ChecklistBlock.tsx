@@ -197,7 +197,7 @@ function ChecklistRow({ item, index, readOnly, onToggle, onText, onEnter, onMove
         type="button"
         role="checkbox"
         aria-checked={item.checked}
-        aria-label={t('designer.checklist.toggleLabel', { n: String(index + 1) })}
+        aria-label={t('designer.checklist.toggleLabel', { n: index + 1 })}
         disabled={readOnly}
         onClick={() => onToggle?.(item.id, !item.checked)}
         className="grid h-11 w-11 shrink-0 place-items-center rounded-xl focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none disabled:cursor-default sm:h-9 sm:w-9"
@@ -219,7 +219,7 @@ function ChecklistRow({ item, index, readOnly, onToggle, onText, onEnter, onMove
         type="text"
         value={draft}
         readOnly={readOnly}
-        aria-label={t('designer.checklist.itemLabel', { n: String(index + 1) })}
+        aria-label={t('designer.checklist.itemLabel', { n: index + 1 })}
         placeholder={t('designer.checklist.itemPlaceholder')}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}

@@ -1,39 +1,11 @@
 [
   {
-    "file": "admin/flags/route.ts",
-    "method": "GET"
-  },
-  {
     "file": "admin/invite-mail/events/route.ts",
     "method": "POST"
   },
   {
-    "file": "automation-index/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "automations/date-sources/route.ts",
-    "method": "GET"
-  },
-  {
     "file": "automations/dry-run/route.ts",
     "method": "POST"
-  },
-  {
-    "file": "automations/from-template/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "automations/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "automations/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "automations/usage/route.ts",
-    "method": "GET"
   },
   {
     "file": "cards/bulk/route.ts",
@@ -48,47 +20,7 @@
     "method": "POST"
   },
   {
-    "file": "forms/notices/route.ts",
-    "method": "GET"
-  },
-  {
     "file": "invites/accept/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "online/library/governance/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "online/library/governance/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "operator/actions/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "operator/actions/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "operator/areas/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "operator/audit/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "operator/grants/reads/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "operator/grants/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "operator/grants/route.ts",
     "method": "POST"
   },
   {
@@ -96,63 +28,7 @@
     "method": "GET"
   },
   {
-    "file": "security/quarantine/route.ts",
-    "method": "GET"
-  },
-  {
     "file": "share/[token]/route.ts",
     "method": "GET"
-  },
-  {
-    "file": "vault/health/marks/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "vault/health/marks/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "webhooks/[id]/deliveries/[deliveryId]/replay/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "webhooks/[id]/deliveries/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "webhooks/[id]/disable/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "webhooks/[id]/enable/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "webhooks/[id]/rotate/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "webhooks/[id]/route.ts",
-    "method": "DELETE"
-  },
-  {
-    "file": "webhooks/[id]/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "webhooks/[id]/route.ts",
-    "method": "PATCH"
-  },
-  {
-    "file": "webhooks/events/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "webhooks/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "webhooks/route.ts",
-    "method": "POST"
   }
 ]
