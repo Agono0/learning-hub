@@ -26,7 +26,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { isPublicRoute } from '@learning-hub/core'
+import { isPublicRoute } from '@learning-hub/core/permissions/guard'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-honest-')), 'api.db')
 

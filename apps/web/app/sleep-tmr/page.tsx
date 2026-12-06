@@ -16,12 +16,7 @@ import React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Moon, ShieldCheck, Sparkles, Volume2 } from 'lucide-react'
-import {
-  earconGainForAcousticLevel,
-  earconPartials,
-  nextTmrCueDelayMs,
-  type TmrEarcon,
-} from '@learning-hub/core'
+import { earconGainForAcousticLevel, earconPartials, nextTmrCueDelayMs, type TmrEarcon } from '@learning-hub/core/circadian'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { SleepConsolidationStudio } from '@/components/SleepConsolidationStudio'

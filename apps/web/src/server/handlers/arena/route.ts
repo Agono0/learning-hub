@@ -62,28 +62,12 @@ import {
   type ReviewPayload,
   type ReviewResult,
 } from '@learning-hub/db'
-import {
-  ARENA_DEFAULTS,
-  ARENA_MODIFIER_INFO,
-  BOSS_CHALLENGE_THRESHOLD,
-  GUARDIANS,
-  NEMESIS_DRILL_SIZE,
-  analyzeCardPerformance,
-  applyArenaModifier,
-  arenaModifierForDate,
-  arenaSettlementSchema,
-  buildSession,
-  guardianConfig,
-  guardianForRun,
-  interleaveBySemanticDistance,
-  previewGrades,
-  rankNemeses,
-  summarizeGradeLog,
-  type ArenaGradeEvent,
-  type ArenaModifier,
-  type Grade,
-  type GuardianArchetype,
-} from '@learning-hub/core'
+import { ARENA_DEFAULTS, ARENA_MODIFIER_INFO, BOSS_CHALLENGE_THRESHOLD, GUARDIANS, applyArenaModifier, arenaModifierForDate, arenaSettlementSchema, guardianConfig, guardianForRun, summarizeGradeLog, type ArenaGradeEvent, type ArenaModifier, type GuardianArchetype } from '@learning-hub/core/arena'
+import { NEMESIS_DRILL_SIZE, analyzeCardPerformance, rankNemeses } from '@learning-hub/core/arena/nemesis'
+import { buildSession } from '@learning-hub/core/review'
+import { interleaveBySemanticDistance } from '@learning-hub/core/cognitive-load'
+import { type Grade } from '@learning-hub/core/types'
+import { previewGrades } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

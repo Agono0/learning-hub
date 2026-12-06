@@ -32,7 +32,7 @@ import {
   type PlannerCourse,
   type WeeklyPlanShape,
 } from '@/components/StudyPlannerMatrix'
-import type { DailyTarget } from '@learning-hub/core'
+import { type DailyTarget } from '@learning-hub/core/planner/daily-target'
 import { DailyTargetCard } from '@/components/planner/DailyTargetCard'
 import { EnergyCurveCard } from '@/components/planner/EnergyCurveCard'
 import { ReminderReconcileCard } from '@/components/planner/ReminderReconcileCard'

@@ -8,7 +8,7 @@
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/s6d-page-shell'
 import type { Page } from '@learning-hub/core/pages/index'
 

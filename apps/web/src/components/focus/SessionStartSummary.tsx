@@ -20,12 +20,7 @@ import { Fragment, useEffect, useRef, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Play } from 'lucide-react'
 import { Toggle } from '@/ui/Toggle'
-import {
-  BREAK_INTERVALS_MIN,
-  BREAK_LENGTHS_MIN,
-  COUNTDOWN_OPTIONS,
-  type SessionDraft,
-} from '@learning-hub/core'
+import { BREAK_INTERVALS_MIN, BREAK_LENGTHS_MIN, COUNTDOWN_OPTIONS, type SessionDraft } from '@learning-hub/core/focus/session'
 import { summaryKey } from '@learning-hub/core/notifications/dnd'
 import {
   SUMMARY_LINE_ORDER,

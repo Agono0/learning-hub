@@ -1,17 +1,9 @@
 'use client'
 import { sharedRead } from '@/lib/shared-read'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  MAX_BULK_CARD_DRAFTS,
-  annotationState,
-  invertSelection,
-  selectAllIds,
-  type AnnotationCardDraft,
-  type AnnotationCounts,
-  type AnnotationHit,
-  type AnnotationRecord,
-  type AnnotationState,
-} from '@learning-hub/core'
+import { MAX_BULK_CARD_DRAFTS, invertSelection, selectAllIds, type AnnotationCardDraft, type AnnotationCounts } from '@learning-hub/core/annotations/filter'
+import { annotationState, type AnnotationRecord, type AnnotationState } from '@learning-hub/core/annotations/types'
+import { type AnnotationHit } from '@learning-hub/core/annotations/search'
 import { apiGet, apiSend } from '@/lib/transport'
 import { formatNoteDate, isMonthEnd, type CalendarChoice } from '@learning-hub/core/reading/hijri'
 import { useReadingTranslator } from '@/components/reading/reading-locale'

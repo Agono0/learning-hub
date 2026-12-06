@@ -11,7 +11,7 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { counterStreak } from '@learning-hub/core'
+import { counterStreak } from '@learning-hub/core/tasks/counters'
 import { SimpleCounters } from '../src/components/tasks/SimpleCounters'
 
 function stubPendingFetch(): void {

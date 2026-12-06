@@ -24,7 +24,7 @@
  * so the scan is a floor and not the whole proof - the same caveat the reading surface's own test
  * carries.
  */
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -40,7 +40,18 @@ const WEB = join(dirname(fileURLToPath(import.meta.url)), '..')
 const ROOTS = [join(WEB, 'src'), join(WEB, 'app')]
 const SOURCE = /\.(ts|tsx)$/
 const MANIFEST = /-lanes\.ts$/
-const SKIP = new Set(['node_modules', '.next', 'dist', '.git', 'coverage', '.render-preview'])
+const SKIP = new Set([
+  'node_modules',
+  '.next',
+  'dist',
+  '.git',
+  'coverage',
+  '.render-preview',
+  // Generated per-surface subsets (`scripts/gen-surface-catalogs.mjs`). They register catalogs and
+  // call nothing, and they all live under `src/ui`, so counting their keys as this surface's paint
+  // would credit every lane in the repo to `src/ui`. Their coverage is checked at the end of this file.
+  'subsets',
+])
 /** Same shape as the surface gate's key pattern, so the two cannot disagree about what a key is. */
 const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
@@ -268,6 +279,10 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
  * drifting silently.
  */
 const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
+  'src/components/billing': {
+    'l5-security-vault':
+      'registered by billing-lane-catalogs.ts; no l5 key is visible to the derivation under this surface',
+  },
   app: {
     'wiring-S6-AE':
       'the render sweep found its keys raw on /srl; several are camelCase and invisible to the derivation',
@@ -395,6 +410,73 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
         stale,
         'a CATALOGS_EXTRAS entry for a lane the catalogs file no longer registers',
       ).toEqual([])
+    })
+  })
+}
+
+/**
+ * The subset half of the split. `scripts/gen-surface-catalogs.mjs` writes one catalog per surface
+ * under `src/ui/lane-catalogs/subsets/`, holding only the keys that surface paints, and the surface
+ * imports that module instead of the whole lane. The win is bytes; the risk is a key the surface
+ * calls that the generated subset leaves out, which renders as a raw key and no test above would
+ * catch, because the manifest still names the lane and the lane still exists.
+ *
+ * So the subset is checked against the calls, not against itself: every lane-key the surface calls,
+ * in a lane its subset declares, must be in that subset. Deleting a key from a subset fails here.
+ */
+const SUBSETS = join(WEB, 'src', 'ui', 'lane-catalogs', 'subsets')
+/** The generator's slug, kept identical so the test cannot look in the wrong file. */
+const subsetSlug = (dir: string): string =>
+  relative(WEB, dir)
+    .split(sep)
+    .join('-')
+    .replace(/[^a-zA-Z0-9-]/g, '-') || 'root'
+
+for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(b.dir))) {
+  const prefix = `${subsetSlug(surface.dir)}--`
+  const files = existsSync(SUBSETS)
+    ? readdirSync(SUBSETS)
+        .filter((name) => name.startsWith(prefix) && name.endsWith('.ts'))
+        .map((name) => join(SUBSETS, name))
+    : []
+  if (files.length === 0) continue
+  const label = relative(WEB, surface.dir) || '.'
+  const manifest = new Set(surface.lanes)
+  const declared = new Map<string, Set<string>>()
+  let current: Set<string> | undefined
+  for (const file of files) {
+    for (const line of readFileSync(file, 'utf8').split('\n')) {
+      const lane = /^ {2}"([^"]+)": \{$/.exec(line)
+      if (lane) {
+        current = new Set<string>()
+        declared.set(lane[1], current)
+        continue
+      }
+      if (/^ {2}\},?$/.test(line)) {
+        current = undefined
+        continue
+      }
+      const key = /^ {4}"([^"]+)":/.exec(line)
+      if (key && current) current.add(key[1])
+    }
+  }
+
+  describe(`the ${label} subset catalogs`, () => {
+    it('covers every key the surface calls in the lanes it subsets', () => {
+      const missing: string[] = []
+      for (const [key, where] of surface.called) {
+        if (!KEY.test(key) || legacy.has(key)) continue
+        const lanes = (lanesOfKey.get(key) ?? []).filter((lane) => declared.has(lane))
+        if (lanes.length === 0) continue
+        if (lanes.some((lane) => declared.get(lane)?.has(key))) continue
+        missing.push(`${where[0]}: t('${key}') is in ${lanes.join(', ')}, omitted by its subset`)
+      }
+      expect(missing, 'a subset key missing here is a raw key on screen').toEqual([])
+    })
+
+    it('subsets only lanes the manifest names', () => {
+      const unknown = [...declared.keys()].filter((lane) => !manifest.has(lane))
+      expect(unknown, 'a subset lane the manifest cannot name').toEqual([])
     })
   })
 }

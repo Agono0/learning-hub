@@ -7,7 +7,8 @@
  * caller supplies the window's logs and the id→name maps.
  */
 import React from 'react'
-import { rollupByTask, totalTracked, type TimeLog, type WorklogTaskTotal } from '@learning-hub/core'
+import { rollupByTask, totalTracked, type WorklogTaskTotal } from '@learning-hub/core/tasks/worklog'
+import { type TimeLog } from '@learning-hub/core/tasks/time-tracking'
 import { humanMs } from './TaskIndicators'
 
 /** Minimal task shape the table needs (id → title / project mapping). */

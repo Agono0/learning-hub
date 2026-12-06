@@ -25,7 +25,7 @@
  * machine unit-testable without jsdom.
  */
 
-import type { MixerState } from '@learning-hub/core'
+import { type MixerState } from '@learning-hub/core/audio/mixer'
 
 export const RESUME_RAMP_MS = 400
 export const MAX_AUTO_RESUMES = 2

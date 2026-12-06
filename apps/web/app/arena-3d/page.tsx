@@ -20,24 +20,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import dynamic from 'next/dynamic'
 import { Coins, Flame, Heart, RotateCcw, Shield, Swords, Trophy } from 'lucide-react'
-import {
-  ARENA_FORMAT_INFO,
-  ARENA_MODIFIER_INFO,
-  BOSS_CHALLENGE_THRESHOLD,
-  BOSS_PHASE_INFO,
-  GUARDIANS,
-  applyGrade,
-  arenaAchievementLabelKey,
-  arenaModifierForDate,
-  buildArenaSummary,
-  createArenaSession,
-  guardianForRun,
-  type ArenaChallenge,
-  type ArenaConfig,
-  type ArenaModifier,
-  type ArenaState,
-  type GuardianArchetype,
-} from '@learning-hub/core'
+import { ARENA_FORMAT_INFO, ARENA_MODIFIER_INFO, BOSS_CHALLENGE_THRESHOLD, BOSS_PHASE_INFO, GUARDIANS, applyGrade, arenaAchievementLabelKey, arenaModifierForDate, buildArenaSummary, createArenaSession, guardianForRun, type ArenaChallenge, type ArenaConfig, type ArenaModifier, type ArenaState, type GuardianArchetype } from '@learning-hub/core/arena'
 import type { CardContent, CardFormat, Grade } from '@learning-hub/core/types'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { apiGet, apiSend } from '@/lib/transport'

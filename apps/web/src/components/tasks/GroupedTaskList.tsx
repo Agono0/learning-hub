@@ -9,7 +9,7 @@
  * a group is not the stored order.
  */
 import React from 'react'
-import type { TaskGroup } from '@learning-hub/core'
+import { type TaskGroup } from '@learning-hub/core/tasks/grouping'
 import { TaskRow, type TaskRowTask } from './TaskRow'
 
 export interface GroupedTaskListProps<T extends TaskRowTask> {

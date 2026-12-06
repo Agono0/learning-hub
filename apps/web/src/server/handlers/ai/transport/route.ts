@@ -28,7 +28,7 @@ import {
   type AIEnvelope,
   type AIFeatureDef,
 } from '@learning-hub/core/ai'
-import { dayKey } from '@learning-hub/core'
+import { dayKey } from '@learning-hub/core/streaks'
 import { getAISettingsFromDb } from '@/lib/ai'
 import { jsonError, readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
