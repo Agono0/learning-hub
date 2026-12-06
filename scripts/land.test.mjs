@@ -5,7 +5,15 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { assertNoTrailer, composeSquashMessage, stripCoAuthors } from './land.mjs'
+import {
+  assertMainUnmoved,
+  assertNoTrailer,
+  assertSameTree,
+  composeSquashMessage,
+  OWNER_EMAIL,
+  OWNER_NAME,
+  stripCoAuthors,
+} from './land.mjs'
 
 test('a trailer line is removed, whatever its case or indentation', () => {
   const message = [
@@ -53,10 +61,10 @@ test('stripped counts the commits that carried a trailer, not the trailer lines'
   assert.doesNotMatch(message.body, /co-authored-by/i)
 })
 
-test('a trailer that survives is refused, not merged', () => {
+test('a trailer that survives is refused, not pushed', () => {
   assert.throws(
     () => assertNoTrailer('body\nCo-authored-by: agent <agent@local>', 'the body'),
-    /refusing to merge/,
+    /refusing to push/,
   )
   assert.doesNotThrow(() => assertNoTrailer('body only', 'the body'))
 })
@@ -70,4 +78,19 @@ test('a subject that is itself a trailer leaves nothing to commit but the title'
   assert.equal(message.body, '')
   assert.equal(message.stripped, 1)
   assert.equal(message.title, 'real title (7)')
+})
+
+test('the two merges must agree, or nothing is pushed', () => {
+  assert.doesNotThrow(() => assertSameTree('abc', 'abc'))
+  assert.throws(() => assertSameTree('abc', 'def'), /not reproducible/)
+})
+
+test('a push is refused when main moved while the commit was built', () => {
+  assert.doesNotThrow(() => assertMainUnmoved('aaa', 'aaa'))
+  assert.throws(() => assertMainUnmoved('aaa', 'bbb'), /moved from aaa to bbb/)
+})
+
+test('the landed commit is written as the repository owner', () => {
+  assert.equal(OWNER_NAME, 'Abdelrhman Mohamed')
+  assert.equal(OWNER_EMAIL, '100796146+Agono0@users.noreply.github.com')
 })
