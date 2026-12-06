@@ -107,9 +107,6 @@ export function liveStreak(state: StreakState, now: Date, offsetMinutes = 0): nu
   return recordActivity(state, now, offsetMinutes).current > state.current ? state.current : 0
 }
 
-/** Emergency 1-card review still counts: same as recordActivity. */
-export const emergencyReview = recordActivity
-
 /**
  * The days a learner actually lived (spec 10.103 TZX-001.1, TZX-001.6).
  *

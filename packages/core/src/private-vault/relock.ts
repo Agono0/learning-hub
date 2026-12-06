@@ -116,9 +116,6 @@ export function taskPause(input: { stepStartedMono: number; nowMono: number }): 
   }
 }
 
-/** ENC-1056: the device events that lock at once, and the idle timer as the backstop. */
-export const DEVICE_LOCK_EVENTS = IMMEDIATE_LOCK_EVENTS
-
 export function missedEventBackstop(): { coveredByIdle: true; listedInSettings: true } {
   return { coveredByIdle: true, listedInSettings: true }
 }

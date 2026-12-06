@@ -18,6 +18,7 @@ import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 export interface AttemptRow {
   id: number
@@ -72,7 +73,7 @@ function retakeText(r: ExamAttemptsData['retake'], t: Translator): string {
 }
 
 const percent = (n: number, locale: string) =>
-  formatNumber(n, locale, { style: 'percent', maximumFractionDigits: 0 })
+  formatNumber(n, locale, { style: 'percent', maximumFractionDigits: 0 }, currentNumerals())
 
 export function AttemptList({
   attempts,
@@ -314,7 +315,7 @@ export function ExamAttemptsPanel({
       {undo ? (
         <div className="flex flex-wrap items-center gap-2 text-xs" data-testid="exam-delete-undo">
           <span className="text-faint">{t.t('l9.exam.deleteUndoHint')}</span>
-          <span className="font-semibold">{formatNumber(undo.left, locale)}</span>
+          <span className="font-semibold">{formatNumber(undo.left, locale, undefined, currentNumerals())}</span>
           <button
             type="button"
             className="[@media(pointer:coarse)]:min-h-11 underline"

@@ -137,7 +137,7 @@ if (verbose) {
   for (const o of orphan) console.log(`  ${o.name}  ${o.def}`)
 }
 
-const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null
+const baseline = requireBaseline(BASELINE, 'baseline')
 if (writeBaseline) {
   writeFileSync(
     BASELINE,
@@ -170,4 +170,18 @@ if (writeBaseline) {
   }
 } else if (strict) {
   process.exit(multi.length ? 1 : 0)
+}
+
+/**
+ * A gate's baseline is its memory of what was already wrong. Absent, the gate would compare the
+ * tree against nothing and report no findings - "nothing is wrong" and "I have no baseline" would
+ * read the same, in the one situation where the baseline matters most. So an absent file is an
+ * error naming the file, not an empty baseline. A present file that is empty still means "no debt".
+ */
+function requireBaseline(file, what) {
+  if (!existsSync(file)) {
+    console.error(`check-mount-count: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    process.exit(1)
+  }
+  return JSON.parse(readFileSync(file, 'utf8'))
 }

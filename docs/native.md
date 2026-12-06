@@ -79,7 +79,9 @@ same order written down for a build driven by hand:
 2. **Bundle the hub worker** - `node scripts/build-hub-worker.mjs`
    Bundles `apps/web/src/hub/worker.ts` with esbuild into `apps/web/public/hub/`: a loader, a build
    stamp, the entry and its chunks. The worker is the native backend, so without it the webview has
-   no `/api`. Web builds skip this (`--only-tauri`); the Tauri build runs it explicitly.
+   no `/api`. Web builds skip this (`--only-tauri`); the Tauri build runs it explicitly. It also
+   runs step 1 itself, so a deploy that reaches the worker build has the vendored sqlite-wasm
+   without anyone remembering the line - `--check` is the one mode that writes nothing and skips it.
    `node scripts/build-hub-worker.mjs --check` bundles in memory and writes nothing, for a quick
    "does it still build" without a full export.
 3. **Build the export** - `cd apps/web && LEARNING_HUB_TARGET=tauri npx next build`
