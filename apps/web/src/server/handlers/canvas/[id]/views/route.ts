@@ -4,7 +4,11 @@
  * are enforced by the repo.
  */
 import { z } from 'zod'
-import { CanvasViewError, createCanvasView, listCanvasViews } from '@learning-hub/db'
+import {
+  CanvasViewError,
+  createCanvasView,
+  listCanvasViews,
+} from '@learning-hub/db/repos/canvas-views'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

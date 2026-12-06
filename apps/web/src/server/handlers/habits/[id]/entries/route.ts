@@ -2,15 +2,15 @@ import { z } from 'zod'
 import { dayKey } from '@learning-hub/core/streaks'
 import { effectiveCheckDate, isDayOpen, isEntryLocked } from '@learning-hub/core/habits/streak'
 import { targetReached } from '@learning-hub/core/habits/schedule'
-import { canSkip, planRepair } from '@learning-hub/core'
+import { canSkip, planRepair } from '@learning-hub/core/habits/streak'
 import {
   deleteHabitEntry,
-  getHabit,
   getHabitPlan,
   habitContextFor,
   listHabitEntries,
   upsertHabitEntry,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/habit-plans'
+import { getHabit } from '@learning-hub/db/repos/habits'
 import { readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'

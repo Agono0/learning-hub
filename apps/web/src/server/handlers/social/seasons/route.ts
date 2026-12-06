@@ -3,7 +3,7 @@
  */
 import { z } from 'zod'
 import { calculateSeasonProgress, generateSeasonTiers } from '@learning-hub/core/guilds'
-import { addSeasonXp, claimSeasonReward, getSeasonalProgress } from '@learning-hub/db'
+import { addSeasonXp, claimSeasonReward, getSeasonalProgress } from '@learning-hub/db/repos/guilds'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

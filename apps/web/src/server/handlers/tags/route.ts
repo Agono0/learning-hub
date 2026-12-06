@@ -16,7 +16,7 @@
  * withRoute once when the security lane lands it.
  */
 import { z } from 'zod'
-import { tagsRepo } from '@learning-hub/db'
+import * as tagsRepo from '@learning-hub/db/repos/tags'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

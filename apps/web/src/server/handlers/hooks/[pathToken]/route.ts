@@ -12,14 +12,11 @@
  * Refusals carry a machine `code` and never a stack trace (rule 5, API-005); an unknown,
  * rotated-away or disabled path is the same plain 404 a wrong guess gets.
  */
-import {
-  dispatchEvent,
-  createStoredExecutor,
-  inboundWebhooksRepo,
-  publishEvent,
-  type Sender,
-  workspaceRunQuota,
-} from '@learning-hub/db'
+import { dispatchEvent } from '@learning-hub/db/automation-engine'
+import { createStoredExecutor } from '@learning-hub/db/automation-executors'
+import { workspaceRunQuota } from '@learning-hub/db/repos/automation-quota'
+import { publishEvent, type Sender } from '@learning-hub/db/webhook-delivery'
+import * as inboundWebhooksRepo from '@learning-hub/db/repos/inbound-webhooks'
 import {
   IDEMPOTENCY_HEADER,
   INBOUND_MAX_BODY_BYTES,

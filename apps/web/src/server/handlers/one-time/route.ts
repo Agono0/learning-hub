@@ -8,7 +8,7 @@
  * Access: requirePrincipal is the first call.
  */
 import { z } from 'zod'
-import { createOneTimeSecret } from '@learning-hub/db'
+import { createOneTimeSecret } from '@learning-hub/db/repos/one-time-secrets'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

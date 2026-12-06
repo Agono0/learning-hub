@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { deleteHabit, getHabit, updateHabit } from '@learning-hub/db'
+import { deleteHabit, getHabit, updateHabit } from '@learning-hub/db/repos/habits'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'

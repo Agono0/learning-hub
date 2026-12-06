@@ -9,7 +9,7 @@
  * called "Review " is worse than a form that asks again. Nothing is scheduled or repeated here — a
  * template never makes a task on its own (rule 3); this route is the person's request.
  */
-import { applyTaskTemplate } from '@learning-hub/db'
+import { applyTaskTemplate } from '@learning-hub/db/repos/task-templates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {

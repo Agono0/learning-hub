@@ -9,7 +9,9 @@
  * center's history feed, whose channel catalog belongs to another lane.
  */
 import { z } from 'zod'
-import { latestDigestRun, runDigestFor, saveDigestSettings } from '@learning-hub/db'
+import { runDigestFor } from '@learning-hub/db/repos/digest-runner'
+import { latestDigestRun } from '@learning-hub/db/repos/digest-runs'
+import { saveDigestSettings } from '@learning-hub/db/repos/digest-settings'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/_collab'

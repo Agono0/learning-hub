@@ -11,7 +11,10 @@
  * - a template id that is not a row → 404 with `code: 'template-not-found'`.
  */
 import { z } from 'zod'
-import { TaskTemplateFillError, TaskTemplateValidationError } from '@learning-hub/db'
+import {
+  TaskTemplateFillError,
+  TaskTemplateValidationError,
+} from '@learning-hub/db/repos/task-templates'
 import { errorJson } from '../errors'
 
 /** Route context for `[id]` handlers (Next passes params as a Promise). */

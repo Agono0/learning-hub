@@ -2,13 +2,12 @@ import { z } from 'zod'
 import { dayKey } from '@learning-hub/core/streaks'
 import { validateStackAfter } from '@learning-hub/core/habits/stack'
 import {
-  getHabit,
   getHabitPlan,
-  listHabits,
   saveHabitPlan,
   validateHabitPlanPatch,
   type HabitPlanPatch,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/habit-plans'
+import { getHabit, listHabits } from '@learning-hub/db/repos/habits'
 import { readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'

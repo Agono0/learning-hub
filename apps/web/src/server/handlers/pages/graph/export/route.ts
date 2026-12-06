@@ -7,7 +7,7 @@
  *   says when it was made. GET so the client downloads it through the transport seam.
  */
 import { z } from 'zod'
-import { getLinkIndexState } from '@learning-hub/db'
+import { getLinkIndexState } from '@learning-hub/db/repos/link-index'
 import {
   csvDocument,
   exportHeaderLines,

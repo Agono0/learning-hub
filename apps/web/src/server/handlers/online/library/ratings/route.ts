@@ -16,7 +16,7 @@ import {
   type Rating,
   type RatingRefusal,
 } from '@learning-hub/core/online/ratings'
-import { getOnlineIdentity } from '@learning-hub/db'
+import { getOnlineIdentity } from '@learning-hub/db/repos/online'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

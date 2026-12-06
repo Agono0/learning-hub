@@ -6,7 +6,7 @@
  * drift, and disallows everything when the owner turned indexing off.
  */
 import '../public-site-lane-catalogs'
-import { sitesRepo } from '@learning-hub/db'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { robotsTxt } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { notFound, publicSiteIdParam } from '../../../sites/guard'

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { ensurePluginsLoaded } from '@/lib/plugins'
-import { completeQuestItem, getOrCreateDailyQuests } from '@learning-hub/db'
+import { completeQuestItem, getOrCreateDailyQuests } from '@learning-hub/db/repos/quests'
 import { eventBus } from '@learning-hub/core/events'
 import { readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

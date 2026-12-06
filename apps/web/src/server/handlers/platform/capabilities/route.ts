@@ -16,7 +16,7 @@
  * same one the intake route uses for arriving links.
  */
 import { z } from 'zod'
-import { getDueCardCount } from '@learning-hub/db'
+import { getDueCardCount } from '@learning-hub/db/repos/stats'
 import {
   buildCapabilityReport,
   previewBadge,

@@ -1,6 +1,7 @@
 import { dayKey } from '@learning-hub/core/streaks'
 import { habitTimeCsv, habitTimeTotals } from '@learning-hub/core/habits/scene-link'
-import { listHabits, listSessionRecords } from '@learning-hub/db'
+import { listHabits } from '@learning-hub/db/repos/habits'
+import { listSessionRecords } from '@learning-hub/db/repos/sessions'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'

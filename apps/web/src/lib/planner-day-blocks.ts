@@ -6,7 +6,7 @@
  * it belongs to, so this file turns `resolveConflicts` into a lookup by block id and puts the blocks in
  * the order they happen. Both are pure so the rules can be tested without a browser.
  */
-import type { PlannerBlock } from '@learning-hub/core'
+import type { PlannerBlock } from '@learning-hub/core/planner/conflicts'
 
 /** What happened to one block: it moved, or it could not be placed. Absent means it stayed put. */
 export interface BlockConflictMark {

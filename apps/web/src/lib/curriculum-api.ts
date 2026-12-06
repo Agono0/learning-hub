@@ -4,12 +4,8 @@
  * Response types come from the repositories (type-only imports: erased at
  * build time, nothing server-side reaches the client bundle).
  */
-import type {
-  CatalogCourse,
-  CourseOverview,
-  CurriculumImportReport,
-  LessonView,
-} from '@learning-hub/db'
+import type { CurriculumImportReport } from '@learning-hub/db/repos/curriculum'
+import type { CatalogCourse, CourseOverview, LessonView } from '@learning-hub/db/repos/learning'
 import type { Issue, LhcfStats, LhcfSourceFormat, Fix } from '@learning-hub/core/curriculum'
 import type { Exercise, GradeResult } from '@learning-hub/core/practice'
 import { curriculumKeys } from '@learning-hub/core/platform-curriculum-api/index'

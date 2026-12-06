@@ -7,7 +7,7 @@
  * together, and `site.mode.changed` carries the two modes and never the editor list.
  */
 import { z } from 'zod'
-import { sitesRepo } from '@learning-hub/db'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'

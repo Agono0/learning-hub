@@ -3,7 +3,7 @@
  * stage's checklist. The stage is complete when every item is ticked.
  */
 import { z } from 'zod'
-import { setStageChecks } from '@learning-hub/db'
+import { setStageChecks } from '@learning-hub/db/repos/learning'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
 import { requirePrincipal } from '@/lib/auth'

@@ -11,7 +11,7 @@
  * Owner-only (requirePrincipal first), `reading.write`.
  */
 import { z } from 'zod'
-import { readingStateRepo } from '@learning-hub/db'
+import * as readingStateRepo from '@learning-hub/db/repos/reading-state'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {

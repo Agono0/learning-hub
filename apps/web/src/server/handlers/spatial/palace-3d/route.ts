@@ -17,7 +17,7 @@ import {
   getPalaceForScene,
   listPalaceLociSources,
   upsertPalace3dScene,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/palace3d'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

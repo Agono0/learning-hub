@@ -4,7 +4,11 @@
  */
 import { z } from 'zod'
 import { aggregateReactions } from '@learning-hub/core/comments/index'
-import { getCommentWorkspace, listCommentReactions, reactToComment } from '@learning-hub/db'
+import {
+  getCommentWorkspace,
+  listCommentReactions,
+  reactToComment,
+} from '@learning-hub/db/repos/comment-moderation'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageScope, refuse } from '../../../pages/_collab'

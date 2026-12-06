@@ -8,7 +8,8 @@
  * the send. A complaint is refused by the core rule, not here.
  */
 import { z } from 'zod'
-import { inviteMailRepo, memberIdForActor, resendInvite } from '@learning-hub/db'
+import { memberIdForActor, resendInvite } from '@learning-hub/db/repos/workspace-admin'
+import * as inviteMailRepo from '@learning-hub/db/repos/invite-mail'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { readInviteMail } from '@/server/invite-mail'

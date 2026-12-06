@@ -25,7 +25,8 @@
 import { z } from 'zod'
 import { sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { listPauses, streaks } from '@learning-hub/db'
+import { listPauses } from '@learning-hub/db/repos/time-prefs'
+import { streaks } from '@learning-hub/db/schema/06-motivation-events'
 import { dayKey } from '@learning-hub/core/streaks'
 import {
   buildStreakLedger,

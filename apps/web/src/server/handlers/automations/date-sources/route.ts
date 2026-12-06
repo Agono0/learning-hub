@@ -4,7 +4,7 @@
  * to type (ADT-001). Forms with no date question are left out.
  */
 import { z } from 'zod'
-import { listFormFields, listFormsByWorkspace } from '@learning-hub/db'
+import { listFormFields, listFormsByWorkspace } from '@learning-hub/db/repos/forms'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 

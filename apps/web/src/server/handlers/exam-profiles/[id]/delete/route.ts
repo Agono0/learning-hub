@@ -5,7 +5,7 @@
  * A profile with sittings, packs, exam dates or authored content answers 409
  * with the counts, and the editor offers Archive instead.
  */
-import { examProfilesRepo } from '@learning-hub/db'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { profileReferenceBlockers } from '@learning-hub/core/exam-profiles'
 import { withRoute } from '@/lib/api'
 import { examProfileId, examRequest, type IdContext } from '../../_shared'

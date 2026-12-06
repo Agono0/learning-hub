@@ -8,7 +8,7 @@
  * (rules 5, 8 and 10). Every write is audited with old and new values.
  */
 import { z } from 'zod'
-import { getWorkspaceSettings, setWorkspaceSetting } from '@learning-hub/db'
+import { getWorkspaceSettings, setWorkspaceSetting } from '@learning-hub/db/repos/workspace-admin'
 import { WORKSPACE_SETTINGS } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'

@@ -10,7 +10,7 @@
  * comment on the handler says why the route cannot record a proof yet.
  */
 import { z } from 'zod'
-import { checkStepUp } from '@learning-hub/db'
+import { checkStepUp } from '@learning-hub/db/repos/step-up'
 import {
   STEP_UP_ACTIONS,
   STEP_UP_MINUTES,

@@ -3,7 +3,7 @@
  */
 import { z } from 'zod'
 import { normalizeTreeTint } from '@learning-hub/core/world'
-import { getWorldSettings, updateWorldSettings } from '@learning-hub/db'
+import { getWorldSettings, updateWorldSettings } from '@learning-hub/db/repos/world'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

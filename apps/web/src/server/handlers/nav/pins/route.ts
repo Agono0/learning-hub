@@ -8,7 +8,7 @@
  * DELETE { pageId } -> { ok, pins }
  */
 import { z } from 'zod'
-import { navPinsRepo } from '@learning-hub/db'
+import * as navPinsRepo from '@learning-hub/db/repos/nav-pins'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

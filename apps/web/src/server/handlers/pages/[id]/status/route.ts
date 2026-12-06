@@ -5,7 +5,7 @@
  * The change is a page event: `status.changed:<key>` in the page audit.
  */
 import { z } from 'zod'
-import { setPageStatus } from '@learning-hub/db'
+import { setPageStatus } from '@learning-hub/db/repos/page-workflow'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'

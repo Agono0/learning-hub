@@ -5,7 +5,7 @@
  * action. Nothing is deleted. GET suggests bursts (identical bodies).
  */
 import { z } from 'zod'
-import { getForm, listSubmissions, previewBurst, purgeBurst } from '@learning-hub/db'
+import { getForm, listSubmissions, previewBurst, purgeBurst } from '@learning-hub/db/repos/forms'
 import { suggestBursts } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'

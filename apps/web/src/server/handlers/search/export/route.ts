@@ -15,7 +15,7 @@
  * readable instead of turning a cap into a truncated download.
  */
 import { z } from 'zod'
-import { listPageWorkspaces } from '@learning-hub/db'
+import { listPageWorkspaces } from '@learning-hub/db/repos/workspaces'
 import { createAppTranslator } from '@/lib/app-translator'
 import {
   SEARCH_EXPORT_FORMATS,

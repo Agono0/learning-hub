@@ -4,7 +4,7 @@
  * repeats or invents an id is refused and nothing changes.
  */
 import { z } from 'zod'
-import { getForm, listFormFields, reorderFormFields } from '@learning-hub/db'
+import { getForm, listFormFields, reorderFormFields } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../../guard'

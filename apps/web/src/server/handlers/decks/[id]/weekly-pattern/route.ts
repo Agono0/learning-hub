@@ -16,7 +16,10 @@ import {
   weeklyReviewTarget,
 } from '@learning-hub/core/decks/weekly-pattern'
 import { localDayBoundsIso } from '@learning-hub/core/notification-center/index'
-import { readDeckWeeklyPattern, setDeckWeeklyPattern } from '@learning-hub/db'
+import {
+  readDeckWeeklyPattern,
+  setDeckWeeklyPattern,
+} from '@learning-hub/db/repos/deck-weekly-pattern'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

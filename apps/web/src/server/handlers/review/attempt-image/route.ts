@@ -3,7 +3,7 @@
  */
 import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
-import { getLatestCardAttemptImage, logCardAttemptImage } from '@learning-hub/db'
+import { getLatestCardAttemptImage, logCardAttemptImage } from '@learning-hub/db/repos/visual'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

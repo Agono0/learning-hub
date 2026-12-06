@@ -3,7 +3,7 @@
  * incubator resurface), delete.
  */
 import { z } from 'zod'
-import { deleteIdea, getIdeaDetail, updateIdea } from '@learning-hub/db'
+import { deleteIdea, getIdeaDetail, updateIdea } from '@learning-hub/db/repos/ideas'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

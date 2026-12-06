@@ -12,7 +12,7 @@
  * guessed at.
  */
 import { z } from 'zod'
-import { createImportJob, listImportJobs } from '@learning-hub/db'
+import { createImportJob, listImportJobs } from '@learning-hub/db/repos/notes-import'
 import {
   applyCsvMapping,
   buildDryRunReport,

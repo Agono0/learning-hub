@@ -9,7 +9,8 @@
 import { z } from 'zod'
 import { SYNC_MODES } from '@learning-hub/core/local-sync/settings'
 import { peerLabel, sortPeersForDisplay } from '@learning-hub/core/local-sync/trust'
-import { syncSessionsRepo, trustedPeersRepo } from '@learning-hub/db'
+import * as syncSessionsRepo from '@learning-hub/db/repos/sync-sessions'
+import * as trustedPeersRepo from '@learning-hub/db/repos/trusted-peers'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
 
