@@ -721,6 +721,7 @@ export const en: Record<string, string> = {
   'l7.admin.common.actingAs': 'Acting as {name}',
   'l7.admin.common.noSeat':
     'Your account holds no seat in this workspace, so nothing here can be changed.',
+  'l7.admin.common.membersRefused': 'Your role cannot read this workspace\'s member list.',
   'l7.admin.common.noWorkspace.title': 'No workspace yet',
   'l7.admin.common.noWorkspace.body':
     'Create a workspace first, then its members and limits appear here.',
