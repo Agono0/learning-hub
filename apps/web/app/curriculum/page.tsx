@@ -19,6 +19,7 @@ import { CalendarClock, GraduationCap, Lock, Sparkles, Timer, Unlock, Wand2 } fr
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
 import { BLOOM_VERBS } from '@learning-hub/core/curriculum'
 import type { PublicMockExam } from '@learning-hub/core/curriculum'
+import type { WeaknessRadar } from '@learning-hub/core/weakness'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { RemedialPanel } from '@/components/RemedialPanel'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -36,6 +37,7 @@ import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import { MockClock } from '@/components/MockClock'
+import { WeaknessRadarPanel } from './weakness-radar-panel'
 
 interface Lesson {
   id: number
@@ -76,12 +78,6 @@ interface Skill {
   prerequisites: number[]
   dependants: number[]
   elo: number
-}
-interface Radar {
-  skills: { skillId: number; name: string; pKnown: number; attempts: number }[]
-  leeches: { cardId: number; lapses: number; preview: string | null }[]
-  overconfidentCards: number
-  summary: string
 }
 interface Rec {
   skillId: number
@@ -141,10 +137,16 @@ export default function CurriculumPage() {
     queryKey: ['curriculum'],
     queryFn: () => apiGet<{ tracks: Track[] }>('/api/curriculum'),
   })
-  const { data: skillData } = useQuery<{ skills: Skill[]; radar: Radar; recommendations: Rec[] }>({
+  const { data: skillData } = useQuery<{
+    skills: Skill[]
+    radar: WeaknessRadar
+    recommendations: Rec[]
+  }>({
     queryKey: ['skills'],
     queryFn: () =>
-      apiGet<{ skills: Skill[]; radar: Radar; recommendations: Rec[] }>('/api/curriculum/skills'),
+      apiGet<{ skills: Skill[]; radar: WeaknessRadar; recommendations: Rec[] }>(
+        '/api/curriculum/skills',
+      ),
   })
   const examQuery = useQuery<{
     exam: { id: number; title: string; date: string } | null
@@ -712,64 +714,7 @@ export default function CurriculumPage() {
           {/* Weakness radar */}
           {skillData?.radar &&
             (skillData.radar.skills.length > 0 || skillData.radar.leeches.length > 0) && (
-              <div id="weakness-radar" className="panel space-y-2">
-                <h2 className="text-sm font-semibold">{t.t('cls.mock.weakness')}</h2>
-                <p className="text-xs text-tertiary">{skillData.radar.summary}</p>
-                {skillData.radar.skills.length > 0 && (
-                  <div className="space-y-1.5">
-                    {skillData.radar.skills.map((s) => (
-                      // A grid, not a row of fixed widths: three fixed boxes (160 + 96 + 40 plus
-                      // gaps) made the panel's min-content 346 inside a 328 column at 360, which
-                      // moved the whole document 2px sideways. `minmax(0,1fr)` on the name and
-                      // `minmax(2rem,6rem)` on the bar keep the bar at 96px where there is room and
-                      // let it give way where there is not.
-                      <div
-                        key={s.skillId}
-                        className="grid grid-cols-[minmax(0,1fr)_minmax(2rem,min(6rem,24%))_2.5rem] items-center gap-2 text-xs"
-                      >
-                        <span dir="auto" className="truncate">
-                          {s.name}
-                        </span>
-                        <div className="h-1.5 w-full rounded-full bg-neutral-200 dark:bg-(--hub-border)">
-                          <div
-                            className="h-full rounded-full bg-rose-400"
-                            style={{ width: `${Math.round(s.pKnown * 100)}%` }}
-                          />
-                        </div>
-                        <span className="text-end tabular-nums text-tertiary">
-                          {Math.round(s.pKnown * 100)}%
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {skillData.radar.leeches.length > 0 && (
-                  <div>
-                    <p className="label mt-2">{t.t('cls.mock.leeches')}</p>
-                    <ul className="space-y-1 text-xs">
-                      {skillData.radar.leeches.map((l) => (
-                        <li key={l.cardId} className="flex items-center gap-2">
-                          <span className="min-w-0 flex-1 truncate">
-                            {l.preview ?? `card #${l.cardId}`}
-                          </span>
-                          <span className="shrink-0 text-status-warning-text">
-                            {t.t('cls.mock.lapses', { count: l.lapses })}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {skillData.radar.overconfidentCards > 0 && (
-                  <p className="text-xs text-status-warning-text">
-                    {t.t('cls.mock.overconf', { count: skillData.radar.overconfidentCards })}{' '}
-                    <a href="/analytics" className="underline underline-offset-2">
-                      {t.t('cls.mock.drill')}
-                    </a>
-                    .
-                  </p>
-                )}
-              </div>
+              <WeaknessRadarPanel radar={skillData.radar} t={t} />
             )}
 
           {/* Skill tree */}
