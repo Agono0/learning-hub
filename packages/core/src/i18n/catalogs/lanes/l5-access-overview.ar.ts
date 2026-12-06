@@ -3,8 +3,11 @@ export const ar: Record<string, string> = {
   'access.overview.subtitle':
     'كل مساحة أنت عضو فيها، ودورك فيها، والعناصر التي يمكنك قراءتها. الأعداد محسوبة من صلاحياتك، لا من العناصر التي فتحتها.',
   'access.overview.error.load': 'تعذّر تحميل صلاحياتك. حاول مرة أخرى.',
+  'access.overview.loading': 'جارٍ تحميل مساحة العمل هذه…',
+  'access.overview.retry': 'حاول مجددًا',
   'access.overview.rows.label': 'مساحاتك',
-  'access.overview.row.items': '{count} عنصر يمكنك قراءته',
+  'access.overview.row.items':
+    '{count, plural, zero {لا عناصر يمكنك قراءتها} one {عنصر واحد يمكنك قراءته} two {عنصران يمكنك قراءتهما} few {# عناصر يمكنك قراءتها} many {# عنصرًا يمكنك قراءته} other {# عنصر يمكنك قراءته}}',
   'access.overview.row.items.hidden': 'الوصول هنا موقوف، لذلك لا يُعرض العدد',
   'access.overview.row.open': 'اعرض العناصر',
   'access.overview.row.close': 'أخفِ العناصر',
@@ -27,7 +30,7 @@ export const ar: Record<string, string> = {
   'access.overview.items.manage': 'يمكنك تغييره',
   'access.overview.items.link': 'متاح من رابط',
   'access.overview.items.truncated':
-    'يُعرض أول {shown} من {total} عنصرًا. ابحث في المساحة عن الباقي.',
+    'يُعرض أول {shown} من {total, plural, zero {لا عناصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}. ابحث في المساحة عن الباقي.',
   'access.overview.export.action': 'صدّر صلاحياتي',
   'access.overview.export.warning':
     'ملف نصي عادي، بحد أقصى {cap} عنصر لكل مساحة. الملف لك تحتفظ به.',
@@ -51,24 +54,4 @@ export const ar: Record<string, string> = {
   'access.overview.limit.activity': 'تقول ما يمكنك الوصول إليه، لا ما فعلته. الفتحات تقرير منفصل.',
   'access.overview.limit.security':
     'لا شيء هنا يُضعف فحص الصلاحية. إن اختلفت هذه الصفحة مع قاعدة أمان، فالقاعدة تُرجَّح ويُسجَّل القرار.',
-  'access.overview.power.content.read': 'قراءة الصفحات وقواعد البيانات المشتركة',
-  'access.overview.power.content.comment': 'التعليق على الصفحات المشتركة',
-  'access.overview.power.content.create': 'إنشاء صفحات وبطاقات ومجموعات',
-  'access.overview.power.content.edit': 'تعديل المحتوى المشترك',
-  'access.overview.power.content.delete': 'حذف المحتوى المشترك',
-  'access.overview.power.sharing.invite': 'مشاركة الصفحات وإدارة روابط المشاركة',
-  'access.overview.power.sharing.publish': 'نشر الصفحات على الويب',
-  'access.overview.power.members.read': 'رؤية قائمة الأعضاء',
-  'access.overview.power.members.invite': 'دعوة أعضاء جدد',
-  'access.overview.power.members.role': 'تغيير دور عضو',
-  'access.overview.power.members.remove': 'إزالة عضو',
-  'access.overview.power.settings.workspace': 'تغيير إعدادات المساحة',
-  'access.overview.power.settings.roles': 'إنشاء الأدوار المخصّصة وتعديلها',
-  'access.overview.power.settings.domains': 'إدارة نطاقات الانضمام',
-  'access.overview.power.audit.read': 'قراءة سجل التغييرات وتصديره',
-  'access.overview.power.billing.view': 'رؤية الخطة والاستخدام',
-  'access.overview.power.billing.manage': 'تغيير الخطة وبيانات الفوترة',
-  'access.overview.power.danger.transfer-ownership': 'نقل ملكية المساحة',
-  'access.overview.power.danger.delete-workspace': 'حذف المساحة',
-  'access.overview.power.marketplace.moderate': 'إخفاء عناصر السوق أو إزالتها أو إنزالها',
 }

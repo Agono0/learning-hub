@@ -102,7 +102,7 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
       )
       await load()
     } catch (error) {
-      setServerError(writeFailureText(error, 'that change'))
+      setServerError(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -129,7 +129,7 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
       setNotice(ok ? t('l7.admin.domain.verify.recorded') : t('l7.admin.domain.verify.failed'))
       await load()
     } catch (error) {
-      setServerError(writeFailureText(error, 'that change'))
+      setServerError(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -157,7 +157,7 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
       setNotice(enable ? t('l7.admin.domain.switch.on') : t('l7.admin.domain.switch.offNotice'))
       await load()
     } catch (error) {
-      setServerError(writeFailureText(error, 'that change'))
+      setServerError(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -231,9 +231,11 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
                         {DOMAIN_VERIFICATION_METHODS.map((method) => {
                           const record = verificationRecord(method, row.domain, 'TOKEN')
                           return (
-                            <li key={method} dir="ltr" className="font-mono text-tertiary">
-                              {t(`l7.admin.domain.method.${method}`)}: {record.name} ={' '}
-                              {record.value}
+                            <li key={method} className="font-mono text-tertiary">
+                              {t(`l7.admin.domain.method.${method}`)}:{' '}
+                              <bdi dir="ltr">
+                                {record.name} = {record.value}
+                              </bdi>
                             </li>
                           )
                         })}

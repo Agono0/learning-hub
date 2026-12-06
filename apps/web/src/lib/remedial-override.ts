@@ -8,7 +8,7 @@
  */
 
 import type { Translate } from './remedial-verdict'
-import './lib-lane-catalogs'
+import '../ui/lane-catalogs/subsets/src-lib--remedial-panel'
 
 /** How long a "continue anyway" choice hides the pause for that concept. */
 export const OVERRIDE_TTL_MS = 24 * 60 * 60 * 1000

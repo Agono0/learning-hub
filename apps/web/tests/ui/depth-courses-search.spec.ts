@@ -1,13 +1,16 @@
 import path from 'node:path'
 import fs from 'node:fs'
 import { expect, test } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
+
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /**
  * Depth pass for /search and /courses. Search hits are MOCK-BACKED (the response of /api/search
  * is fulfilled in the browser, no external network) so the highlight/link behavior is
  * deterministic; the Courses page runs against the real fixture DB.
  */
-const OUT = path.resolve(process.cwd(), process.env.VISUAL_OUT ?? 'visual-out')
+const OUT = path.resolve(WEB, process.env.VISUAL_OUT ?? 'visual-out')
 /** Set the intended mode on the root and ASSERT it, so a capture never carries a stale theme
  * (the persisted settings row can override localStorage after load). */
 async function forceTheme(page: import('@playwright/test').Page, theme: 'dark' | 'light') {

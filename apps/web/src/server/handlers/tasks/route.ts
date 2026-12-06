@@ -13,8 +13,8 @@
  *   here as structured fields).
  */
 import { z } from 'zod'
-import { createTaskItem, listTaskItems } from '@learning-hub/db'
-import { createTaskInputSchema } from '@learning-hub/core'
+import { createTaskItem, listTaskItems } from '@learning-hub/db/repos/tasks'
+import { createTaskInputSchema } from '@learning-hub/core/tasks'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from './_shared'
@@ -58,7 +58,7 @@ function toParentScope(v: z.infer<typeof parentScopeSchema>): number | null | 'a
 export const GET = withRoute(async (req: Request) => {
   // The task list is a person's own work: the caller is established before a row is read,
   // and it comes from the verified session rather than from anything the request carries.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, listQuerySchema)
   const tasks = listTaskItems({
     projectId: toProjectScope(q.projectId),
@@ -72,7 +72,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/tasks — create a task (201 with the persisted core model). */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const input = await readJson(req, createTaskInputSchema)
     const task = createTaskItem(input)

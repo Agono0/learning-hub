@@ -3,7 +3,7 @@
  * now, which clears every marker they had. The position is the member's own: nothing here writes
  * anyone else's state.
  */
-import { markPageSeen } from '@learning-hub/db'
+import { markPageSeen } from '@learning-hub/db/repos/page-unread'
 import { z } from 'zod'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -14,7 +14,7 @@ const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   readQuery(req, querySchema)
   return pageAction(() => {
     const detail = scopedPage(pageId, workspaceId)

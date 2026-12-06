@@ -15,6 +15,7 @@ import {
 } from '@learning-hub/core'
 import {
   LOCAL_LEARNER,
+  LOCAL_WORKSPACE_ID,
   createSource,
   generateAndSaveStudyPlan,
   getConceptDag,
@@ -34,7 +35,11 @@ export const learningPathTools: RegisteredTool[] = [
       limit: z.number().int().positive().max(100).optional(),
     },
     (args) => {
-      const sources = listSources({ status: args.status, limit: args.limit })
+      const sources = listSources({
+        workspaceId: LOCAL_WORKSPACE_ID,
+        status: args.status,
+        limit: args.limit,
+      })
       return json({
         ok: true,
         count: sources.length,

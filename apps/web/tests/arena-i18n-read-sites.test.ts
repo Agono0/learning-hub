@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 /**
  * A converted label map is only converted if every read site goes through the
@@ -8,7 +11,7 @@ import { describe, expect, it } from 'vitest'
  * cannot see a read site, so a page can pass it while rendering `arena.grade.good`
  * as literal text. This test reads the page and checks the call sites.
  */
-const PAGE = join(process.cwd(), 'app', 'arena-3d', 'page.tsx')
+const PAGE = join(WEB, 'app', 'arena-3d', 'page.tsx')
 const source = readFileSync(PAGE, 'utf8')
 const lines = source.split('\n')
 

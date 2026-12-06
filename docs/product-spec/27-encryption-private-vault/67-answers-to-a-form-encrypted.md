@@ -1,5 +1,7 @@
 # 27.67 Answers to a form, encrypted
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 4 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 A form can collect answers that the service should not read. These entries say how a response is encrypted and who can open it.
 
 ### ENC-660 A response is encrypted to the form owner
@@ -29,7 +31,7 @@ A form can collect answers that the service should not read. These entries say h
   - [ ] The record has no answers or field names.
 - **Test plan:** a decrypt test, a record field check, a confirmation review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no encrypted form responses exist: `packages/core/src/vault/form-response.ts` is absent, and a submission stores its answers in the clear: `formSubmissions` at `packages/db/src/schema.ts:4270` carries `values` as JSON, plus `title`, `status` and `editPrevious`. The submission record the entry asks for already exists in plaintext form.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/form-response.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no encrypted form responses exist: `packages/core/src/vault/form-response.ts` is absent, and a submission stores its answers in the clear: `formSubmissions` at `packages/db/src/schema.ts:4270` carries `values` as JSON, plus `title`, `status` and `editPrevious`. The submission record the entry asks for already exists in plaintext form.
 - **Arabic and RTL:** The confirmation is Arabic and the answers keep their own script.
 
 ### ENC-661 An anonymous responder
@@ -89,7 +91,7 @@ A form can collect answers that the service should not read. These entries say h
   - [ ] The public key limit is stated.
 - **Test plan:** a reason test per case, a rotation warning test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no owner-key path, so no unreadable-response state to list.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/form-response.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no owner-key path, so no unreadable-response state to list.
 - **Arabic and RTL:** The reason labels are short Arabic phrases.
 
 ### ENC-663 A reviewer who may read responses
@@ -119,7 +121,7 @@ A form can collect answers that the service should not read. These entries say h
   - [ ] The owner access limit is stated.
 - **Test plan:** a wrapping test, a per response test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no per-response key wrapping for a reviewer.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/form-response.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no per-response key wrapping for a reviewer.
 - **Arabic and RTL:** The wrapping list is Arabic.
 
 ### ENC-664 Exporting encrypted responses
@@ -213,7 +215,7 @@ A form can collect answers that the service should not read. These entries say h
   - [ ] The exported copy limit is stated.
 - **Test plan:** a retention test, a hold test, a removal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no retention clock for a submission and no key to delete with it. Drafts do expire: `formDrafts` (`packages/db/src/schema.ts:4199`) carries `expiresAt`, described as kept 30 days and deleted on submit.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/form-response.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no retention clock for a submission and no key to delete with it. Drafts do expire: `formDrafts` (`packages/db/src/schema.ts:4199`) carries `expiresAt`, described as kept 30 days and deleted on submit.
 - **Arabic and RTL:** The setting is Arabic with the period in Arabic digits.
 
 ### ENC-667 A form whose owner leaves

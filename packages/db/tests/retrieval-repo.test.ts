@@ -22,6 +22,9 @@ import {
   type LearningHubDB,
 } from '../src/index'
 
+/** The install's own workspace: every row these tests write is 'local' (716's default). */
+const WS = 'local'
+
 let db: LearningHubDB
 let tmp: string
 
@@ -75,7 +78,7 @@ async function addNote(over: Partial<typeof notes.$inferInsert>): Promise<number
 }
 
 const titles = (kind: 'source' | 'note') =>
-  listUntestedMaterial(50, db)
+  listUntestedMaterial({ workspaceId: WS, limit: 50, db: db })
     .filter((r) => r.kind === kind)
     .map((r) => r.title)
 
@@ -126,7 +129,7 @@ describe('listUntestedMaterial — the zero-card filter', () => {
 
 describe('listUntestedMaterial — ranking, excerpt, cap', () => {
   it('orders most-recently-opened first (sources by lastReadAt, notes by updatedAt)', async () => {
-    const listed = listUntestedMaterial(50, db)
+    const listed = listUntestedMaterial({ workspaceId: WS, limit: 50, db: db })
     const recencyOf = (r: { lastOpenedAt: string | null }) =>
       r.lastOpenedAt == null ? -1 : Date.parse(r.lastOpenedAt)
     for (let i = 1; i < listed.length; i++) {
@@ -139,18 +142,24 @@ describe('listUntestedMaterial — ranking, excerpt, cap', () => {
       content: 'fresh',
       lastReadAt: '2030-01-01T00:00:00.000Z',
     })
-    expect(listUntestedMaterial(50, db)[0]!.title).toBe('Opened just now')
+    expect(listUntestedMaterial({ workspaceId: WS, limit: 50, db: db })[0]!.title).toBe(
+      'Opened just now',
+    )
   })
 
   it('carries a trimmed excerpt and the deep link for each surface', async () => {
     const noteId = await addNote({ title: 'Excerpt note', content: '  line one\nline two  \n' })
-    const item = listUntestedMaterial(50, db).find((r) => r.id === noteId && r.kind === 'note')
+    const item = listUntestedMaterial({ workspaceId: WS, limit: 50, db: db }).find(
+      (r) => r.id === noteId && r.kind === 'note',
+    )
     expect(item).toBeDefined()
     expect(item!.excerpt).toBe('line one\nline two')
     expect(item!.href).toBe('/notes')
     expect(item!.lastOpenedAt).toBeTypeOf('string')
 
-    const sourceItem = listUntestedMaterial(50, db).find((r) => r.kind === 'source')
+    const sourceItem = listUntestedMaterial({ workspaceId: WS, limit: 50, db: db }).find(
+      (r) => r.kind === 'source',
+    )
     expect(sourceItem!.href).toBe('/reading')
   })
 
@@ -159,10 +168,10 @@ describe('listUntestedMaterial — ranking, excerpt, cap', () => {
     for (let i = 0; i < 25 - seeded; i++) {
       await addNote({ title: `Bulk note ${i}`, content: `bulk ${i}` })
     }
-    expect(listUntestedMaterial(50, db).length).toBeGreaterThan(20)
-    expect(listUntestedMaterial(20, db)).toHaveLength(20)
-    expect(listUntestedMaterial(3, db)).toHaveLength(3)
+    expect(listUntestedMaterial({ workspaceId: WS, limit: 50, db: db }).length).toBeGreaterThan(20)
+    expect(listUntestedMaterial({ workspaceId: WS, limit: 20, db: db })).toHaveLength(20)
+    expect(listUntestedMaterial({ workspaceId: WS, limit: 3, db: db })).toHaveLength(3)
     // no-arg call uses the process-wide db (setDb above) and the default cap
-    expect(listUntestedMaterial()).toHaveLength(20)
+    expect(listUntestedMaterial({ workspaceId: WS })).toHaveLength(20)
   })
 })

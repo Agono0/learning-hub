@@ -14,7 +14,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { readAhead } from '@/server/review-ahead-store'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const raw = new URL(req.url).searchParams.get('days')
   const days = raw === null || raw === '' ? AHEAD_DEFAULT_WINDOW_DAYS : Number(raw)
   const view = readAhead(new Date(), days)
@@ -33,6 +33,10 @@ export const GET = withRoute(async (req: Request) => {
     ok: true,
     dueCount: view.dueCount,
     windowDays: plan.windowDays,
+    // The window is counted and paged separately: `windowTotal` is every card in it, `shown` is what
+    // this response carries. The screen states the difference rather than dropping it silently.
+    windowTotal: view.windowTotal,
+    shown: view.shown,
     days: plan.days,
     price: aheadPriceValues(plan),
     cards: plan.cards.map((c) => ({

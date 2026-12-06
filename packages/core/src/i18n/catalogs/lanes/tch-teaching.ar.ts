@@ -11,11 +11,7 @@ export const ar: Record<string, string> = {
   'tch.caveat': 'تحفّظ',
   'tch.resolved': 'ما ستفعله جلستك القادمة',
   'tch.why': 'حدّده',
-  'tch.default.layer': 'افتراضي التطبيق',
-  'tch.system.layer': 'نظام تعليم المساق',
-  'tch.course.layer': 'المساق',
   'tch.profile.layer': 'ملفك',
-  'tch.override.layer': 'اختيارك أنت',
   'tch.mine.title': 'تكييفك لهذا المساق',
   'tch.mine.hint':
     'أنت وحدك من يضبطه، وأنت وحدك من يراه. وهو يتقدّم على اختيار المساق عند الاختلاف.',
@@ -32,4 +28,19 @@ export const ar: Record<string, string> = {
   'tch.rejected.title': 'غير مطروح، والسبب',
   'tch.heuristic': 'قاعدة تقديرية، لا نتيجة صفية.',
   'tch.onlySelf': 'لا يستطيع مالك المساق رؤية هذا أو ضبطه أبدًا.',
+
+  'tch.session.system': 'هذه الجلسة تتبع: {system}',
+  'tch.session.default': 'هذه الجلسة تتبع افتراضي التطبيق',
+
+  'tch.value.unset': 'غير محدد',
+  'tch.value.yes': 'نعم',
+  'tch.value.no': 'لا',
+  'tch.value.auto': 'تلقائي (طابور التطبيق)',
+  'tch.value.blocked': 'بالكتل',
+  'tch.value.interleaved': 'مختلط',
+
+  'tch.sys.blocked.label': 'التدريب بالكتل',
+  'tch.sys.adaptive-new-dose.label': 'جرعة البطاقات الجديدة المتكيّفة',
+
+
 }

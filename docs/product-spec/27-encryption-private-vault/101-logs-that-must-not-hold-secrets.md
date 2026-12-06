@@ -1,5 +1,7 @@
 # 27.101 Logs that must not hold secrets
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 4 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/components/LogRedactionAudit.tsx` exists and the import graph reaches it; `apps/web/tests/api-helpers.test.ts` imports it; not driven in a browser.
 
 The product keeps logs. These entries say what a log may contain and how a secret is kept out of it.
@@ -91,7 +93,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The review limit is stated.
 - **Test plan:** a report scan test, a choice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing produces a crash report; `errorCode` (`logs.ts:74`) reduces an error to a code and stops there.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/vault/logs.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing produces a crash report; `errorCode` (`logs.ts:74`) reduces an error to a code and stops there.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-1003 A log that a support person reads
@@ -151,7 +153,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The index limit is stated.
 - **Test plan:** a log scan test, a help test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing logs a search query; `REDACTED_FIELDS` (`logs.ts:39`) names what may never appear in a line.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/vault/logs.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing logs a search query; `REDACTED_FIELDS` (`logs.ts:39`) names what may never appear in a line.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-1005 What a log keeps out by construction
@@ -211,7 +213,7 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] The who used it limit is stated.
 - **Test plan:** a refusal test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `logs.ts` takes no shared-device input.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/vault/logs.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `logs.ts` takes no shared-device input.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-1007 A log that outlives its purpose
@@ -301,5 +303,5 @@ The product keeps logs. These entries say what a log may contain and how a secre
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no limits copy for a log.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/vault/logs.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no limits copy for a log.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

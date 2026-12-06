@@ -14,11 +14,13 @@
  * clock), so it passes 0 and its days are UTC days; that route's header says so.
  */
 import { asc, gte, sql } from 'drizzle-orm'
-import type { IcsEvent } from '@learning-hub/core'
-import { dayKey } from '@learning-hub/core'
+import { type IcsEvent } from '@learning-hub/core/ics'
+import { dayKey } from '@learning-hub/core/streaks'
 import { FEED_SCOPES, type FeedScope } from '@learning-hub/core/calendar-feed'
 import { db } from '@/lib/db'
-import { cards, examDates, getSavedStudyPlan } from '@learning-hub/db'
+import { getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { examDates } from '@learning-hub/db/schema/04-curriculum'
 
 /** The name a calendar app shows for the subscription. */
 export const FEED_CALENDAR_NAME = 'Learning HUB — Study Plan'

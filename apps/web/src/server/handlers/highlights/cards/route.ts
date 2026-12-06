@@ -6,7 +6,10 @@
  * card is linked to its highlight, so a highlight never gets two cards.
  */
 import { z } from 'zod'
-import { MAX_CARDS_FROM_HIGHLIGHTS, createCardsFromHighlights } from '@learning-hub/db'
+import {
+  MAX_CARDS_FROM_HIGHLIGHTS,
+  createCardsFromHighlights,
+} from '@learning-hub/db/repos/annotations'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -8,11 +8,14 @@
  * person who dismissed one has not dismissed the other.
  */
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { bannerVisible } from '@/components/ReachabilityBanner'
 import { bannerMessage } from '@/lib/reachability'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 // Resolved from the catalog rather than typed out, so a fixture here cannot drift from what the pill
 // actually says. `bannerVisible` only asks whether there is a line at all, so a stale constant would
@@ -49,7 +52,7 @@ describe('the pill can be dismissed for the session', () => {
 })
 
 describe('the pill uses that rule and has a way to dismiss it', () => {
-  const source = readFileSync(join(process.cwd(), 'src/components/ReachabilityBanner.tsx'), 'utf8')
+  const source = readFileSync(join(WEB, 'src/components/ReachabilityBanner.tsx'), 'utf8')
 
   it('decides visibility with the rule, not inline', () => {
     expect(source).toContain('bannerVisible(')

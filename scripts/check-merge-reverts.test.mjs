@@ -95,7 +95,36 @@ test('a range with nothing reverted is clean', () => {
   }
 })
 
-test('branch mode flags a branch that would delete what the base gained', () => {
+// A branch that has not merged the base does not delete what the base added: a squash carries the
+// branch's own diff, so a file it never touched survives. Failing it for being behind fails every
+// branch until it is merged, and buries a real finding among findings the branch did not cause.
+test('a branch behind the base is stale, not a revert: it passes and says what it is missing', () => {
+  const { dir, git } = repo()
+  try {
+    write(dir, 'a.ts', 'export const a = 1\n')
+    commit(git, 'base')
+    git('checkout', '-q', '-b', 'feature')
+    write(dir, 'f.ts', 'export const f = 1\n')
+    commit(git, 'feature work')
+    git('checkout', '-q', 'main')
+    write(dir, 'b.ts', 'export const b = 2\n')
+    commit(git, 'add b on main')
+    git('checkout', '-q', 'feature')
+    write(dir, 'f2.ts', 'export const f2 = 2\n')
+    commit(git, 'feature work again')
+    const out = run(dir, ['--base', 'main'])
+    assert.equal(out.status, 0, out.stderr)
+    assert.match(out.stdout, /clean across/)
+    assert.match(out.stdout, /1 file\(s\) main gained after the branch point/)
+    assert.match(out.stdout, /b\.ts/)
+    assert.match(out.stdout, /staleness, not a revert/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+// The loss the gate exists for: the branch merged the base, so it HAD the file, and then dropped it.
+test('a branch that merged the base and then deleted a file the base just added is reported', () => {
   const { dir, git } = repo()
   try {
     write(dir, 'a.ts', 'export const a = 1\n')
@@ -107,10 +136,11 @@ test('branch mode flags a branch that would delete what the base gained', () => 
     write(dir, 'b.ts', 'export const b = 2\n')
     const added = commit(git, 'add b on main')
     git('checkout', '-q', 'feature')
-    write(dir, 'f2.ts', 'export const f2 = 2\n')
-    commit(git, 'feature work again')
+    git('merge', '-q', '--no-edit', 'main')
+    rmSync(join(dir, 'b.ts'))
+    commit(git, 'resolve by dropping b')
     const out = run(dir, ['--base', 'main'])
-    assert.equal(out.status, 1, out.stderr)
+    assert.equal(out.status, 1, out.stdout + out.stderr)
     assert.match(out.stderr, /b\.ts/)
     assert.ok(out.stderr.includes(added.slice(0, 9)), 'the adding sha is named')
   } finally {

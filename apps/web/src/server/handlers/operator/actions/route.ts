@@ -21,14 +21,10 @@ import {
   type SupportContext,
 } from '@learning-hub/core/admin/support-actions'
 import { consoleRows, runConsoleAction } from '@learning-hub/core/operator/console'
-import {
-  getWorkspaceSettings,
-  listMembers,
-  operatorActionCounts,
-  recordOperatorAction,
-} from '@learning-hub/db'
+import { operatorActionCounts, recordOperatorAction } from '@learning-hub/db/repos/operator-actions'
+import { getWorkspaceSettings, listMembers } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -75,8 +71,9 @@ function supportContext(workspaceId: string, nowMs: number): SupportContext {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
+  requireSeat(principal, workspaceId)
   const nowMs = Date.now()
   return Response.json(
     {
@@ -93,6 +90,7 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, runSchema)
+  requireSeat(principal, body.workspaceId)
   const nowMs = Date.now()
   const context = supportContext(body.workspaceId, nowMs)
   const action = findAction(body.action)

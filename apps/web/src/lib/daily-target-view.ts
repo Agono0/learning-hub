@@ -1,4 +1,4 @@
-import type { DailyTarget } from '@learning-hub/core'
+import { type DailyTarget } from '@learning-hub/core/planner/daily-target'
 
 export interface DailyTargetView {
   title: string

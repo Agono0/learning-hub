@@ -26,7 +26,7 @@ describe('VoiceConsentDialog', () => {
   it('asks the browser-engine question, with the voice leaving the device', () => {
     render(<VoiceConsentDialog engine="webspeech" onAnswer={() => {}} />)
 
-    expect(screen.getByRole('region', { name: 'Use the microphone for dictation?' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Use the microphone for dictation?' })).toBeTruthy()
     expect(screen.getByText('This browser\u2019s speech service')).toBeTruthy()
     expect(
       screen.getByText('Browser speech may send your voice to your browser\u2019s speech service.'),

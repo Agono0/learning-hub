@@ -49,7 +49,7 @@ Header: read at head of `docs/product-spec-1`. Template: `../00-entry-template.m
   - [ ] days=3 is rejected and days=7 is accepted by the route.
 - **Test plan:** Tests with a fixed now and run times either side of UTC midnight.
 - **Sources:** read at head: `packages/core/src/arena/progression.ts` and `apps/web/src/server/handlers/arena/progress/route.ts`.
-- **Baseline:** `[~]` implemented. The UTC day is a known gap for non-UTC learners.
+- **Baseline:** `[x]` implemented. Re-verified at 02520e00: `dayKey` takes the learner's `tzOffset` and the progress panel sends it, so the day is the learner's local day.
 - **Arabic and RTL:** Weekday labels are localized. A heatmap grid runs right to left in an Arabic page, so the newest day sits on the left.
 
 ### ARN-403 Run length is estimated from the player's median pace
@@ -74,7 +74,7 @@ Header: read at head of `docs/product-spec-1`. Template: `../00-entry-template.m
   - [ ] 20 cards at 9000 ms is 3 minutes.
 - **Test plan:** Tests on median odd and even counts and on the default.
 - **Sources:** read at head: `packages/core/src/arena/progression.ts`; the UI file was found by code search and not opened.
-- **Baseline:** `[x]` core implemented. The UI line is `[ ]` unread.
+- **Baseline:** `[x]` implemented. `RunEstimateLine` read at 02520e00 and now takes its text from the catalog in English and Arabic (`arena.estimate.*`).
 - **Arabic and RTL:** The estimate text is a translated string with a plural for minutes. Digits follow the locale setting.
 
 ### ARN-404 Personal bests keep the earliest run on a tie, and accuracy needs eight rounds
@@ -174,5 +174,5 @@ Header: read at head of `docs/product-spec-1`. Template: `../00-entry-template.m
   - [ ] No deck or card text appears in the output.
 - **Test plan:** Snapshot test of the four-line output.
 - **Sources:** read at head: `packages/core/src/arena/share.ts`. Button file not opened.
-- **Baseline:** `[x]` core implemented. The button is `[ ]` unread.
+- **Baseline:** `[x]` implemented. `CopyRunSummary` read at 02520e00. The text and the button labels now come from the catalog (`arena.share.*`), with Arabic templates and bidi isolates around the guardian, twist and rank names on a right-to-left page.
 - **Arabic and RTL:** The text is English only in the source. An Arabic build needs translated templates and a mark for mixed direction text. That is a gap.

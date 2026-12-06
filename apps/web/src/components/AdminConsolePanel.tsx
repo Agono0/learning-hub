@@ -25,6 +25,7 @@ import { WorkspaceRulesPanel } from './admin/WorkspaceRulesPanel'
 import { LimitWarningsPanel } from './admin/LimitWarningsPanel'
 import { InviteMailPanel } from './admin/InviteMailPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { importFailureKey } from '@/lib/failure-reason-keys'
 import './shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
@@ -66,7 +67,7 @@ const STATE_TONE: Record<HealthRow['state'], string> = {
 }
 
 /** RPT-001 rules 1 to 9: one row per source, computed on read, linked to its detail screen. */
-export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
+export function AdminHealthPanel({ locale }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
@@ -79,18 +80,38 @@ export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
       ),
   })
 
+  // A 200 is not a payload: `rows`, `computedAt` and `details` are what this panel prints, so a body
+  // without them (a proxy, a partial deploy, a handler answering `{}`) is the unreadable state
+  // below, not a throw on the first destructured field.
+  const shapeOk =
+    health.data === undefined ||
+    (Array.isArray(health.data?.rows) &&
+      typeof health.data?.computedAt === 'string' &&
+      Boolean(health.data?.details))
+
   if (workspace.isPending || health.isPending) return <Pending dir={dir} />
-  if (workspace.isError || health.isError || !health.data)
+  if (workspace.isError || health.isError || !health.data || !shapeOk)
     return (
-      <div dir={dir}>
-        <Callout tone="warning">{t('admin.health.refused')}</Callout>
+      <div dir={dir} className="space-y-2">
+        {/* A failed read is not a refusal: a 500 or a timeout is not the summary saying this person
+            may not see it. State what could not be read and offer the read again. */}
+        <Callout tone="warning">{t('admin.health.unreadable')}</Callout>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            void workspace.refetch()
+            void health.refetch()
+          }}
+        >
+          {t('admin.health.retry')}
+        </Button>
       </div>
     )
 
   const { rows, computedAt, unreadSources, details } = health.data
   // Spec 13.11: digits in UI chrome stay Latin, so the moment is pinned to them and cannot
   // disagree with the counts on the same screen.
-  const moment = formatMoment(computedAt, locale, 'date-time', { numerals: 'latn' })
+  const moment = formatMoment(computedAt, t.locale, 'date-time', { numerals: 'latn' })
   const planSource = details.plan
     ? t(`admin.health.source.${details.plan.source}`)
     : t('admin.health.source.unknown')
@@ -179,7 +200,7 @@ interface RegionPayload {
 }
 
 /** DRS-001: where the workspace's content lives, and the two facts a reader needs with it. */
-export function AdminResidencyPanel({ locale = 'en' }: { locale?: string }) {
+export function AdminResidencyPanel({ locale }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const region = useQuery<RegionPayload>({
@@ -238,7 +259,7 @@ interface AgreementPayload {
 }
 
 /** DPA-001 and DPA-002: the accepted version, its history, and the signed copy. */
-export function AdminAgreementsPanel({ locale = 'en' }: { locale?: string }) {
+export function AdminAgreementsPanel({ locale }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const client = useQueryClient()
   const { query: workspace, workspaceId } = useConsoleWorkspace()
@@ -263,7 +284,7 @@ export function AdminAgreementsPanel({ locale = 'en' }: { locale?: string }) {
       void client.invalidateQueries({ queryKey: ['admin-console', 'agreements'] })
     },
     onError: (error: unknown) => {
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     },
   })
 
@@ -339,7 +360,7 @@ interface CommitPayload {
 }
 
 /** CSV-001 and CSV-002: check the file, read every row's verdict, then send. */
-export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
+export function AdminMemberImportPanel({ locale }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const [csv, setCsv] = useState('')
@@ -357,7 +378,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
     },
     onError: (error: unknown) => {
       setDryRun(null)
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     },
   })
 
@@ -370,7 +391,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
       setDryRun(null)
     },
     onError: (error: unknown) => {
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     },
   })
 
@@ -498,7 +519,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
               <ul className="list-disc space-y-1 ps-5 text-sm">
                 {committed.failed.map((row) => (
                   <li key={row.address}>
-                    {row.address} — {row.reason}
+                    {row.address} — {t(importFailureKey(row.reason))}
                   </li>
                 ))}
               </ul>
@@ -565,7 +586,7 @@ function EndSessionsControl({
       void client.invalidateQueries({ queryKey: ['admin-console', 'session-summary'] })
     },
     onError: (error: unknown) => {
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     },
   })
   return (
@@ -681,7 +702,7 @@ function AdminSessionSummaryPanel({ locale }: { locale: string }) {
 }
 
 /** The console: health, residency, agreement, member import, then the five security policies. */
-export function AdminConsolePanel({ locale = 'en' }: { locale?: string }) {
+export function AdminConsolePanel({ locale }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const [tab, setTab] = useState<'overview' | 'workspace'>('overview')
   const { workspaceId, workspaces, select } = useConsoleWorkspace()

@@ -1,5 +1,7 @@
 # 27.92 A secret typed on a phone keyboard
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 7 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 A phone keyboard learns. These entries say what the vault does about a keyboard that suggests, autocorrects, and remembers.
 
 ### ENC-910 Secret fields refuse suggestions
@@ -89,7 +91,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The shared clipboard limit is stated.
 - **Test plan:** a paste test, a rules test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no paste path into a phone field beyond the clipboard module. The nearest piece is `planCopy` (`packages/core/src/platform-input/clipboard.ts:18`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/phone-keyboard.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no paste path into a phone field beyond the clipboard module. The nearest piece is `planCopy` (`packages/core/src/platform-input/clipboard.ts:18`).
 - **Arabic and RTL:** The field is Arabic.
 
 ### ENC-913 A phone screen that is watched
@@ -119,7 +121,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The camera limit is stated.
 - **Test plan:** a flag test, a copy review, a reveal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no suggestion suppression beyond the input type. `inputTypeFor` (`packages/core/src/platform-input/ime.ts:14`) picks a field type and cannot stop a dictionary.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/phone-keyboard.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no suggestion suppression beyond the input type. `inputTypeFor` (`packages/core/src/platform-input/ime.ts:14`) picks a field type and cannot stop a dictionary.
 - **Arabic and RTL:** The help is Arabic.
 
 ### ENC-914 A phone that suggests a secret as a saved password
@@ -149,7 +151,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The manager capture limit is stated.
 - **Test plan:** an action scan test, a help test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no record of what a keyboard learned. The nearest piece is `keyboardMayCoverFocusedField` (`packages/core/src/platform-input/ime.ts:52`), which answers about layout and not about learning.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/phone-keyboard.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no record of what a keyboard learned. The nearest piece is `keyboardMayCoverFocusedField` (`packages/core/src/platform-input/ime.ts:52`), which answers about layout and not about learning.
 - **Arabic and RTL:** The help line is Arabic.
 
 ### ENC-915 A phone keyboard with a cloud sync
@@ -179,7 +181,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The cross device limit is stated.
 - **Test plan:** a help test, a copy review, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no case of a keyboard that keeps a personal dictionary, as a modelled case.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/phone-keyboard.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no case of a keyboard that keeps a personal dictionary, as a modelled case.
 - **Arabic and RTL:** The paragraph is Arabic.
 
 ### ENC-916 A phone field that a person wants to see while typing
@@ -209,7 +211,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The stray tap limit is stated.
 - **Test plan:** a reveal test, a focus test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no autocorrect handling for a secret field.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/phone-keyboard.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no autocorrect handling for a secret field.
 - **Arabic and RTL:** The field is Arabic.
 
 ### ENC-917 A phone app that is backgrounded
@@ -239,7 +241,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The preview limit is stated.
 - **Test plan:** a cover test, a lock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no second keyboard or third-party keyboard case.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/phone-keyboard.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no second keyboard or third-party keyboard case.
 - **Arabic and RTL:** The cover text is Arabic.
 
 ### ENC-918 A phone with a small screen
@@ -269,7 +271,7 @@ A phone keyboard learns. These entries say what the vault does about a keyboard 
   - [ ] The long secret limit is stated.
 - **Test plan:** a wrap test, a copy test, a render review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no clearing of a keyboard buffer. `CLIPBOARD_CLEAR_MS` (`packages/core/src/private-vault/clipboard.ts:17`) clears the clipboard, not a keyboard.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/phone-keyboard.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no clearing of a keyboard buffer. `CLIPBOARD_CLEAR_MS` (`packages/core/src/private-vault/clipboard.ts:17`) clears the clipboard, not a keyboard.
 - **Arabic and RTL:** The field is Arabic and the secret is Latin.
 
 ### ENC-919 What a phone keyboard cannot promise

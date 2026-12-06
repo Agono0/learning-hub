@@ -9,6 +9,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const { sends, reads } = vi.hoisted(() => ({
   sends: [] as { body: Record<string, unknown> }[],
@@ -206,7 +207,7 @@ describe('settings → capture → the address', () => {
       render(<CaptureMailPanel />)
       await screen.findByText('بريد محتجَز (1)')
       // The translator wraps a Latin parameter in bidi isolates, so compare without them.
-      const text = (document.body.textContent ?? '').replace(/[\u2066-\u2069]/g, '')
+      const text = stripIsolates(document.body.textContent ?? '')
       expect(text).toContain('أرسل busy@example.com أكثر من الحد المسموح في الساعة.')
       expect(document.body.textContent).not.toMatch(/capture\.(mail|console)\./)
     } finally {

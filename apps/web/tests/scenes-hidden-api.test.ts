@@ -7,7 +7,7 @@
  * that is not a boolean is 400. It also pins the one field the list reads, so the
  * list and its count cannot drift apart.
  */
-import { BUILTIN_SCENES } from '@learning-hub/core'
+import { BUILTIN_SCENES } from '@learning-hub/core/ambient/builtin-scenes'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

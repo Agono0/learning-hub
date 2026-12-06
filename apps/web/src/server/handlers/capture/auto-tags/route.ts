@@ -10,7 +10,7 @@
  * Patterns are per user (the database is the user's own). No model service is called.
  */
 import { z } from 'zod'
-import { captureAutoTagsRepo } from '@learning-hub/db'
+import * as captureAutoTagsRepo from '@learning-hub/db/repos/capture-auto-tags'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -29,7 +29,7 @@ const notFound = () => Response.json({ error: 'not-found', code: 'not-found' }, 
 // gives a principal nothing beyond what writing rules already gives it. A dedicated capability is the
 // better long-term answer once the catalogue can learn a value and grant it.
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.rules' })
+  requirePrincipal(req, { capability: 'capture.read' })
   return Response.json({ patterns: captureAutoTagsRepo.listPatterns() })
 })
 

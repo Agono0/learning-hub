@@ -17,7 +17,7 @@
  * refused is noticed on the next press and says where it is turned back on, instead of a press that
  * does nothing.
  */
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Mic } from 'lucide-react'
 import {
   consentGate,
@@ -65,6 +65,8 @@ import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
 import { TextArea, TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
+import { recorderOptions } from '@learning-hub/core/audio/recording-quality'
+import { readStoredSetting } from '@/lib/settings-store'
 
 const CAPTURE_PATH = '/api/hud/capture'
 
@@ -88,7 +90,6 @@ export function VoiceCapturePanel() {
   const [micRecord, setMicRecord] = useState<ConsentRecord | null>(null)
   const [asking, setAsking] = useState(false)
   const { t } = useAppTranslator()
-  const consentTitleId = useId()
   const k = (key: string, values?: Record<string, string | number>) =>
     t(`capture.i18n.voice.${key}`, values)
   const moveLabel = (target: string) =>
@@ -144,7 +145,12 @@ export function VoiceCapturePanel() {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const media = new MediaRecorder(stream)
+      // The recording quality row decides the encoder's rate; without options the browser picks
+      // one and the setting changes nothing.
+      const media = new MediaRecorder(
+        stream,
+        recorderOptions(readStoredSetting<string>('audio.recording-quality')),
+      )
       chunks.current = []
       media.ondataavailable = (event) => {
         if (event.data.size > 0) chunks.current.push(event.data)
@@ -277,17 +283,17 @@ export function VoiceCapturePanel() {
             })}
           </Badge>
         </div>
-        {/* Our own question, once per device, before anything opens (CAP-23). A card in this panel,
-            not an overlay: the panel stays usable, so it is a labelled group and not a dialog. */}
+        {/* Our own question, once per device, before anything opens (CAP-23). Inline, not modal:
+            it sits in the flow next to the Record button and the rest of the page stays usable, so
+            aria-modal would have told assistive tech the opposite. */}
         {asking && (
-          <section
-            aria-labelledby={consentTitleId}
+          <div
+            role="dialog"
+            aria-label={t('capture.consent.title')}
             data-testid="microphone-consent"
             className="space-y-2 rounded-[16px] border border-white/10 p-3"
           >
-            <p id={consentTitleId} className="text-sm font-medium">
-              {t('capture.consent.title')}
-            </p>
+            <p className="text-sm font-medium">{t('capture.consent.title')}</p>
             <p className="text-sm text-tertiary">{t(mic.line ?? 'capture.consent.microphone')}</p>
             <div className="flex flex-wrap gap-2">
               <Button onClick={allowMicrophone}>{t('capture.consent.allow')}</Button>
@@ -295,7 +301,7 @@ export function VoiceCapturePanel() {
                 {t('capture.consent.notNow')}
               </Button>
             </div>
-          </section>
+          </div>
         )}
         {!asking && (mic.action === 'declined' || mic.action === 'reEnable') && (
           <div data-testid="microphone-off" className="flex flex-wrap items-center gap-2">

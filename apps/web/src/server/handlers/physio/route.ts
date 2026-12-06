@@ -4,10 +4,10 @@ import {
   PHYSIO_FIELDS,
   PHYSIO_LIMITS,
   PHYSIO_NOTES_MAX_LENGTH,
-  dayKey,
   physioDateError,
-} from '@learning-hub/core'
-import { deletePhysioLog, getPhysioInsights, upsertPhysioLog } from '@learning-hub/db'
+} from '@learning-hub/core/physio'
+import { dayKey } from '@learning-hub/core/streaks'
+import { deletePhysioLog, getPhysioInsights, upsertPhysioLog } from '@learning-hub/db/repos/physio'
 import { jsonError, readJson, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

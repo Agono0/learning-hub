@@ -174,9 +174,6 @@ export function getCoinBalance(userId = 'default'): number {
   return latest ? latest.balanceAfter : 0
 }
 
-/** Alias for getCoinBalance */
-export const getStudyCoinBalance = getCoinBalance
-
 /** How long after a review its coin can still be claimed. */
 export const REVIEW_CLAIM_WINDOW_MS = 10 * 60_000
 

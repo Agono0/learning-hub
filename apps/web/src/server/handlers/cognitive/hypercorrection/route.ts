@@ -11,18 +11,24 @@
  */
 import { z } from 'zod'
 import {
-  correctionTrialSchema,
   epistemicShockOf,
   evaluateHypercorrection,
   predictedCorrectionProbability,
   prioritizeRelearningQueue,
-  relearnPrioritySchema,
   type RelearnCandidate,
   type RelearnPriorityItem,
-} from '@learning-hub/core'
-import { getRevlogTrialRows, reconstructCorrectionTrials } from '@learning-hub/db'
+} from '@learning-hub/core/metacognition/correction-crucible'
+
+import {
+  getRevlogTrialRows,
+  reconstructCorrectionTrials,
+} from '@learning-hub/db/repos/cognitive-trials'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import {
+  correctionTrialSchema,
+  relearnPrioritySchema,
+} from '@learning-hub/core/metacognition/correction-crucible.schema'
 
 const hypercorrectionInputSchema = z.object({
   corrections: z.array(correctionTrialSchema),

@@ -24,13 +24,13 @@ text dump are not proof of layout.
 
 ## What gets replaced
 
-| Module | Stub | Why |
-| --- | --- | --- |
-| `@/lib/transport` and its relative imports | `shim-transport.ts` | answers reads from `FIXTURES` so the page renders loaded |
-| `@/lib/*-api` | `shim-api.ts` | the client API modules (`sitesApi`, ...) resolve fixtures through the transport stub |
-| `next/navigation`, `next/link`, `next/image` | `shim-next-*.ts` | the page is rendered outside the router |
-| `MotionSurface`, `MagneticPress`, `MotionItem` | `shim-motion.tsx` | layout-neutral: no entrance animation to photograph mid-flight |
-| `node:*`, `better-sqlite3`, `ts-fsrs`, `@tauri-apps/*` | empty module | server-only imports the browser bundle cannot carry |
+| Module                                                 | Stub                | Why                                                                                  |
+| ------------------------------------------------------ | ------------------- | ------------------------------------------------------------------------------------ |
+| `@/lib/transport` and its relative imports             | `shim-transport.ts` | answers reads from `FIXTURES` so the page renders loaded                             |
+| `@/lib/*-api`                                          | `shim-api.ts`       | the client API modules (`sitesApi`, ...) resolve fixtures through the transport stub |
+| `next/navigation`, `next/link`, `next/image`           | `shim-next-*.ts`    | the page is rendered outside the router                                              |
+| `MotionSurface`, `MagneticPress`, `MotionItem`         | `shim-motion.tsx`   | layout-neutral: no entrance animation to photograph mid-flight                       |
+| `node:*`, `better-sqlite3`, `ts-fsrs`, `@tauri-apps/*` | empty module        | server-only imports the browser bundle cannot carry                                  |
 
 ## Resolve rules
 
@@ -38,7 +38,9 @@ Both rules must come before the catch-all `^@\/` rule, or the real module wins a
 photographs an error state:
 
 ```js
-b.onResolve({ filter: /^@\/lib\/transport$/ }, () => ({ path: path.join(here, 'shim-transport.ts') }))
+b.onResolve({ filter: /^@\/lib\/transport$/ }, () => ({
+  path: path.join(here, 'shim-transport.ts'),
+}))
 // Relative imports of the transport too: '@/lib/active-workspace' does `import ... from './transport'`,
 // and a page that resolves its workspace that way photographs "the workspace did not load".
 b.onResolve({ filter: /^\.\.?\/transport$/ }, (a) =>

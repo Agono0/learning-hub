@@ -5,7 +5,7 @@
  * The author is the principal, never a body field.
  */
 import { z } from 'zod'
-import { requestPageReview } from '@learning-hub/db'
+import { requestPageReview } from '@learning-hub/db/repos/page-workflow'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
@@ -18,7 +18,7 @@ const schema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const body = await readJson(req, schema)

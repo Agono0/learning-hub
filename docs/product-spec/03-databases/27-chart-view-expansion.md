@@ -25,7 +25,7 @@ These entries expand DBS-206 (chart view basics) into per-type detail. DBS-206 o
   - [ ] Ordering modes tested against DBS-140 fixtures.
 - **Test plan:** unit layout tests; visual tests.
 - **Sources:** bar chart concepts per `notion-inventory-01-databases.md` (verified); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `bar` is a `ChartType` (`packages/core/src/databases/types.ts:263`) rendered by `apps/web/src/components/databases/DatabaseChart.tsx` over `queryChart` in `packages/core/src/databases/chart.ts`; covered by `packages/core/tests/database-chart.test.ts`.
 - **Arabic and RTL:** axes stay LTR per DBS-205 (pinned); Arabic group labels render RTL within their label boxes.
 
 ### DBS-355 Line chart specifics
@@ -49,7 +49,7 @@ These entries expand DBS-206 (chart view basics) into per-type detail. DBS-206 o
   - [ ] Point-hiding threshold tested at 30/31 points.
 - **Test plan:** unit; visual tests.
 - **Sources:** line chart concepts per `notion-inventory-01-databases.md` (verified); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `line` is a `ChartType` (`packages/core/src/databases/types.ts:263`) rendered by `apps/web/src/components/databases/DatabaseChart.tsx`; covered by `packages/core/tests/database-chart.test.ts`.
 - **Arabic and RTL:** axes stay LTR per DBS-205; Arabic labels localize.
 
 ### DBS-356 Donut chart specifics
@@ -73,7 +73,7 @@ These entries expand DBS-206 (chart view basics) into per-type detail. DBS-206 o
   - [ ] Single-segment ring test.
 - **Test plan:** unit; visual tests.
 - **Sources:** donut concepts per `airtable-inventory-01-views-automations-interfaces.md` (ideas); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `donut` is a `ChartType` (`packages/core/src/databases/types.ts:263`) rendered by `apps/web/src/components/databases/DatabaseChart.tsx`; covered by `packages/core/tests/database-chart.test.ts`.
 - **Arabic and RTL:** the ring itself is direction-neutral; legend and labels mirror per DBS-205.
 
 ### DBS-357 Number card specifics
@@ -97,7 +97,7 @@ These entries expand DBS-206 (chart view basics) into per-type detail. DBS-206 o
   - [ ] Previous-period computation tested including month boundaries.
 - **Test plan:** unit computation tests; visual tests.
 - **Sources:** number card concepts per `notion-inventory-01-databases.md` (verified); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `number` is a `ChartType` (`packages/core/src/databases/types.ts:263`) and `chartAggregate` computes its single value in `packages/core/src/databases/chart.ts`; covered by `packages/core/tests/database-chart.test.ts`.
 - **Arabic and RTL:** numerals and units localize; the card mirrors.
 
 ### DBS-358 Multi-series charts
@@ -121,7 +121,7 @@ These entries expand DBS-206 (chart view basics) into per-type detail. DBS-206 o
   - [ ] Legend toggle persistence tested.
 - **Test plan:** unit aggregation tests; visual tests.
 - **Sources:** multi-series concepts per `airtable-inventory-01-views-automations-interfaces.md` (ideas); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `ChartSettings` carries one group property and one metric property (`packages/core/src/databases/types.ts:265`), so a chart is single-series; several metrics or series are not expressible.
 - **Arabic and RTL:** legend mirrors; axes stay LTR per DBS-205.
 
 ### DBS-359 Axis and scale rules
@@ -145,7 +145,7 @@ These entries expand DBS-206 (chart view basics) into per-type detail. DBS-206 o
   - [ ] Zero-inclusion default and override tests.
 - **Test plan:** unit tests with fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] dates bucket through `chartDateBucket` and colors through `chartColorIndex` (`packages/core/src/databases/chart.ts`); explicit axis, scale and label rules are not configurable.
 - **Arabic and RTL:** axes stay LTR per DBS-205; numerals and date labels localize.
 
 ### DBS-360 Chart interactions
@@ -169,7 +169,7 @@ These entries expand DBS-206 (chart view basics) into per-type detail. DBS-206 o
   - [ ] No-network-on-hover test.
 - **Test plan:** UI tests; accessibility audit checklist.
 - **Sources:** click-through concept per `notion-inventory-01-databases.md` (ideas); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] group visibility is capped at 12 visible groups (`CHART_LIMITS` in `packages/core/src/databases/chart.ts`); click-through and drill-down interactions were not found.
 - **Arabic and RTL:** tooltips localize and mirror.
 
 ### DBS-361 Chart export
@@ -193,7 +193,7 @@ These entries expand DBS-206 (chart view basics) into per-type detail. DBS-206 o
   - [ ] Title line content test.
 - **Test plan:** visual output tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no chart export: nothing in `packages/core/src/databases/chart.ts` or `apps/web/src/components/databases/DatabaseChart.tsx` produces an image or PDF.
 - **Arabic and RTL:** the Arabic PNG fixture is the RTL test.
 
 ### DBS-362 Chart performance and sampling
@@ -217,7 +217,7 @@ These entries expand DBS-206 (chart view basics) into per-type detail. DBS-206 o
   - [ ] Staleness banner test.
 - **Test plan:** performance tests; unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `CHART_LIMITS` in `packages/core/src/databases/chart.ts` caps source rows at 50000 and groups at 1000, which is the sampling contract; covered by `packages/core/tests/database-chart.test.ts`.
 - **Arabic and RTL:** none.
 
 ### DBS-363 The chart data-table alternative
@@ -241,5 +241,5 @@ These entries expand DBS-206 (chart view basics) into per-type detail. DBS-206 o
   - [ ] Toggle persistence and sync test.
 - **Test plan:** unit; accessibility audit.
 - **Sources:** WCAG data-table requirement per BLK-107 pattern; proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `queryChart` returns `ChartGroup` rows with their aggregate, so the data behind a chart is available; there is no data-table view of it in the UI.
 - **Arabic and RTL:** the table mirrors per DBS-205's label rules.

@@ -8,6 +8,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './notes-lane-catalogs'
 
 interface Props {
   open: boolean
@@ -18,6 +21,8 @@ interface Props {
   onDiscard: () => void
 }
 export function UnsavedNoteDialog({ open, saving, error, onKeep, onSave, onDiscard }: Props) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   return (
     <AlertDialog
       open={open}
@@ -27,21 +32,18 @@ export function UnsavedNoteDialog({ open, saving, error, onKeep, onSave, onDisca
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Unsaved note changes</AlertDialogTitle>
-          <AlertDialogDescription>
-            Save this note before continuing, discard its unsaved edits, or keep editing. There is
-            no automatic recovery copy. A save already in flight may still finish if you leave.
-          </AlertDialogDescription>
+          <AlertDialogTitle>{t('editor.notes.unsaved.title')}</AlertDialogTitle>
+          <AlertDialogDescription>{t('editor.notes.unsaved.body')}</AlertDialogDescription>
         </AlertDialogHeader>
-        {error && <p role="alert">Save failed: {error}. Your edits are still here.</p>}
+        {error && <p role="alert">{t('editor.notes.unsaved.failed', { error })}</p>}
         <div className="flex flex-wrap gap-2">
           <button className="btn" disabled={saving} onClick={onSave}>
-            {saving ? 'Saving…' : 'Save and continue'}
+            {saving ? t('editor.notes.unsaved.saving') : t('editor.notes.unsaved.save')}
           </button>
           <button className="btn-ghost text-danger-text" onClick={onDiscard}>
-            Discard and continue
+            {t('editor.notes.unsaved.discard')}
           </button>
-          <AlertDialogCancel onClick={onKeep}>Keep editing</AlertDialogCancel>
+          <AlertDialogCancel onClick={onKeep}>{t('editor.notes.unsaved.keep')}</AlertDialogCancel>
         </div>
       </AlertDialogContent>
     </AlertDialog>

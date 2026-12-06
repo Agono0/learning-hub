@@ -17,10 +17,10 @@
  * Arabic fields, and the list shows the one that matches the interface
  * language.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react'
-import { type MessageParams } from '@learning-hub/core'
+import { type MessageParams } from '@learning-hub/core/i18n'
 import {
   DEFAULT_REMINDER_SETTINGS,
   REMINDER_MILESTONES,
@@ -368,7 +368,13 @@ export function ExamDatesStudio() {
   })
 
   // Opening the screen delivers whatever came due; a row whose exam is gone is removed there.
+  // Guarded, because this is a write triggered by a view: React's development double-invoke runs the
+  // effect twice, and a route change back to this screen mounts it again, so the dispatch could fire
+  // more than once per visit with nothing on screen to show it happened.
+  const dispatched = useRef(false)
   useEffect(() => {
+    if (dispatched.current) return
+    dispatched.current = true
     apiSend('/api/exam-dates/reminders/dispatch', 'POST')
       .then(() => qc.invalidateQueries({ queryKey: ['exam-date-reminders'] }))
       .catch(() => undefined)

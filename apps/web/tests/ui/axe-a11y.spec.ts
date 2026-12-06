@@ -14,11 +14,9 @@
  * The axe results of every page are also written to ui-screenshots/a11y/ so CI uploads them with
  * the other screenshots, which makes a failure readable without re-running anything.
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
 import { test, expect, type Page } from '@playwright/test'
-import AxeBuilder from '@axe-core/playwright'
+import { runAxe } from './axe-helper'
 
-const OUT = 'ui-screenshots/a11y'
 const PAGES = [
   ['dashboard', '/'],
   ['courses', '/courses'],
@@ -118,30 +116,9 @@ for (const [name, path] of PAGES) {
       if (name === 'settings') {
         await page.screenshot({ path: `ui-screenshots/a11y-settings-${theme}.png`, fullPage: true })
       }
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze()
-      mkdirSync(OUT, { recursive: true })
-      writeFileSync(
-        `${OUT}/axe-${name}-${theme}.json`,
-        JSON.stringify(
-          results.violations.map((v) => ({
-            id: v.id,
-            impact: v.impact,
-            help: v.help,
-            nodes: v.nodes.slice(0, 6).map((n) => ({
-              target: n.target,
-              html: n.html.slice(0, 200),
-              why: n.any[0]?.message ?? n.all[0]?.message ?? n.none[0]?.message,
-            })),
-          })),
-          null,
-          2,
-        ),
-      )
-      const blocking = results.violations.filter(
-        (v) => v.impact === 'serious' || v.impact === 'critical',
-      )
+      // runAxe flattens the dark body wash and records what axe could not judge (#3416).
+      const { violations } = await runAxe(page, { name, theme })
+      const blocking = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
       const summary = blocking.map(
         (v) =>
           `${v.id} x${v.nodes.length} (${v.help})\n` +

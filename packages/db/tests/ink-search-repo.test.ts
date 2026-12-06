@@ -12,6 +12,9 @@ import * as inkSearch from '../src/repos/ink-search'
 import { listSearchableDocuments, listSearchableHighlights } from '../src/repos/library-search'
 import { highlights, inkPages, sources } from '../src/schema'
 
+/** The install's own workspace: every row these tests write is 'local' (716's default). */
+const WS = 'local'
+
 let db: LearningHubDB
 const now = new Date('2026-12-01T09:00:00Z')
 const rec = (pageNo: number, text = 'the derivative of x') => ({
@@ -104,13 +107,13 @@ describe('documents and highlights', () => {
     db.insert(highlights)
       .values({ sourceId: src.id, text: 'a quote', note: 'my note', triaged: 1 })
       .run()
-    expect(listSearchableDocuments()[0]).toMatchObject({
+    expect(listSearchableDocuments({ workspaceId: WS })[0]).toMatchObject({
       title: 'Memory',
       body: 'body text',
       kind: 'article',
       author: null,
     })
-    expect(listSearchableHighlights()[0]).toMatchObject({
+    expect(listSearchableHighlights({ workspaceId: WS })[0]).toMatchObject({
       documentTitle: 'Memory',
       text: 'a quote',
       note: 'my note',

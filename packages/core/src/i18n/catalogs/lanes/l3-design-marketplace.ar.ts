@@ -14,7 +14,8 @@ export const ar: Record<string, string> = {
   'marketplace.filter.source': 'المصدر',
   'marketplace.filter.license': 'الترخيص',
   'marketplace.filter.recency': 'آخر تحديث',
-  'marketplace.filter.recent': 'آخر {days} يومًا',
+  'marketplace.filter.recent':
+    'آخر {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'marketplace.filter.any': 'أي',
   'marketplace.source.builtin': 'مدمج',
   'marketplace.source.own': 'نشرتَه أنت',
@@ -182,9 +183,11 @@ export const ar: Record<string, string> = {
   'design.contrast.pass': 'التباين مقبول',
   'design.contrast.passBody': 'كل أزواج النص والعناصر المطلوبة تجتاز AA في الوضعين.',
   'design.contrast.fail': 'التباين يحتاج تحسينًا',
-  'design.contrast.failBody': '{n} من الأزواج المطلوبة تفشل. جرّب الإصلاح التلقائي.',
+  'design.contrast.failBody':
+    '{n, plural, zero {لا أزواج مطلوبة تفشل.} one {زوج واحد من الأزواج المطلوبة يفشل.} two {زوجان من الأزواج المطلوبة يفشلان.} few {# أزواج من الأزواج المطلوبة تفشل.} many {# زوجًا من الأزواج المطلوبة يفشل.} other {# زوج من الأزواج المطلوبة يفشل.}} جرّب الإصلاح التلقائي.',
   'design.autofix': 'إصلاح تلقائي',
-  'design.fixed': 'طُبّق {n} تعديلًا',
+  'design.fixed':
+    '{n, plural, zero {لم يُطبّق أي تعديل} one {طُبّق تعديل واحد} two {طُبّق تعديلان} few {طُبّقت # تعديلات} many {طُبّق # تعديلًا} other {طُبّق # تعديل}}',
   'design.save': 'حفظ',
   'design.saveUse': 'حفظ واستخدام',
   'design.saved': 'تم الحفظ',
@@ -249,7 +252,6 @@ export const ar: Record<string, string> = {
   'design.preview.field': 'الحقل',
   'design.preview.size': 'الحجم',
   'design.preview.total': 'الإجمالي',
-  'design.preview.quota': 'حصتك',
   'design.preview.itemsLabel': 'العناصر',
   'design.preview.itemsValue': '{used} من {limit} منشورًا',
   'design.preview.storedLabel': 'المخزّن',
@@ -287,7 +289,8 @@ export const ar: Record<string, string> = {
   'design.export.file': 'اسم الملف',
   'design.export.version': 'الإصدار {v}',
   'design.export.appVersion': 'أُنشئ بالتطبيق {v}',
-  'design.export.clean': 'لا حالة جهاز: فُحص {n} حقلاً، ولا شيء منها موجود.',
+  'design.export.clean':
+    'لا حالة جهاز: فُحص {n, plural, zero {لا حقول} one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}}، ولا شيء منها موجود.',
   'design.export.removed': 'حقول الجهاز المحذوفة قبل الكتابة: {keys}',
   'design.export.identical': 'تصديران لهذا التصميم متطابقان بايتاً ببايت.',
   'design.export.notIdentical': 'جاء التصديران مختلفين، فالملف غير قابل للتكرار.',

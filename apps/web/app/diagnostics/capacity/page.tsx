@@ -10,9 +10,11 @@
  */
 import React from 'react'
 import { formatAppNumber } from '@/lib/format'
+import { tKnown } from '@/lib/t-known'
 import { useQuery } from '@tanstack/react-query'
 import { Database, Gauge, HardDrive } from 'lucide-react'
-import { type createTranslator } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core/i18n'
+import { SIZE_FAMILIES, type SizeFamily } from '@learning-hub/core/diagnostics/size'
 import { apiGet } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -85,6 +87,10 @@ const WHY_KEY = {
 
 type Translate = ReturnType<typeof createTranslator>['t']
 
+const FAMILY_KEY = Object.fromEntries(
+  SIZE_FAMILIES.map((family) => [family, `diagnostics.space.family.${family}`]),
+) as Record<SizeFamily, `diagnostics.space.family.${SizeFamily}`>
+
 /** Sizes are numbers with a translated unit, never a hardcoded suffix. */
 function bytes(value: number, t: Translate): string {
   const gb = t('diagnostics.common.bytes.gb')
@@ -99,10 +105,20 @@ function bytes(value: number, t: Translate): string {
 export default function CapacityPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  const familyName = (family: string) =>
+    tKnown(t, FAMILY_KEY, family, 'diagnostics.space.family.rest')
   const { data, isLoading, isError } = useQuery({
     queryKey: ['diagnostics', 'capacity'],
     queryFn: () => apiGet<Capacity>('/api/diagnostics/capacity'),
   })
+  // A 200 is not a payload: the page prints `commit`, `measurements` and `flags` off this read, so
+  // a body without them (a proxy, a partial deploy, a handler answering `{}`) shows the unmeasured
+  // callout below instead of throwing on `data.commit.slice`.
+  const shapeOk =
+    data === undefined ||
+    (typeof data?.commit === 'string' &&
+      Array.isArray(data?.measurements) &&
+      Array.isArray(data?.flags))
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6">
@@ -113,9 +129,11 @@ export default function CapacityPage() {
       />
 
       {isLoading && <Skeleton className="h-40 w-full" />}
-      {isError && <Callout tone="warning">{t('diagnostics.capacity.unmeasured')}</Callout>}
+      {isError || !shapeOk ? (
+        <Callout tone="warning">{t('diagnostics.capacity.unmeasured')}</Callout>
+      ) : null}
 
-      {data && (
+      {shapeOk && data && (
         <>
           <div className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
             <Badge tone={data.source === 'fixture' ? 'warning' : 'success'}>
@@ -142,7 +160,7 @@ export default function CapacityPage() {
               <div className="text-2xl font-bold text-strong">{data.measurements.length}</div>
             </div>
             <div className="rounded-2xl border border-neutral-200 p-4 dark:border-(--hub-border)">
-              <div className="text-xs text-tertiary">{t('diagnostics.capacity.growing')}</div>
+              <div className="text-xs text-tertiary">{t('diagnostics.capacity.growing', { percent: 20 })}</div>
               <div className="text-2xl font-bold text-strong">{data.flags.length}</div>
             </div>
             <div className="rounded-2xl border border-neutral-200 p-4 dark:border-(--hub-border)">
@@ -219,7 +237,7 @@ export default function CapacityPage() {
                 icon={<Database className="h-5 w-5" />}
                 title={t('diagnostics.capacity.flags.emptyTitle')}
               >
-                {t('diagnostics.capacity.flags.emptyBody')}
+                {t('diagnostics.capacity.flags.emptyBody', { percent: 20 })}
               </EmptyState>
             ) : (
               <ul className="flex flex-col gap-1 rounded-2xl border border-neutral-200 p-2 text-sm dark:border-(--hub-border)">
@@ -376,7 +394,7 @@ export default function CapacityPage() {
                 {data.space.families.map((row) => (
                   <li key={row.family} className="px-1 py-1 text-secondary">
                     {t('diagnostics.space.family.row', {
-                      family: t(`diagnostics.space.family.${row.family}`),
+                      family: familyName(row.family),
                       size:
                         row.bytes === null
                           ? t('diagnostics.space.unavailable')

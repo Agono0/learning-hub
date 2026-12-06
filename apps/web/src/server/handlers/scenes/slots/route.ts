@@ -14,14 +14,14 @@ import {
   slotBoundariesValid,
   slotForMinute,
   type SlotBoundaries,
-} from '@learning-hub/core'
+} from '@learning-hub/core/ambient/scene-catalog'
 import {
   listSceneSlotBoundaries,
   listSceneSlots,
   listScenes,
   setSceneSlot,
   setSceneSlotBoundary,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/scenes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -42,7 +42,7 @@ const patchSchema = z.object({
 
 /** GET /api/scenes/slots — the bindings and the scene that would open right now. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const slots = listSceneSlots()
   const installed = listScenes().map((row) => row.id)
   const boundaries = listSceneSlotBoundaries()
@@ -67,7 +67,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** PUT /api/scenes/slots — bind one scene to a slot, or clear it. */
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, putSchema)
   if (body.sceneId && !listScenes().some((row) => row.id === body.sceneId)) {
     return Response.json({ ok: false, error: 'unknown-scene' }, { status: 404 })
@@ -86,7 +86,7 @@ export const PUT = withRoute(async (req: Request) => {
  * session or plays audio (rule 5).
  */
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, patchSchema)
   const boundaries = body.boundaries as SlotBoundaries
   if (!slotBoundariesValid(boundaries)) {

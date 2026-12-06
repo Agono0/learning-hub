@@ -19,7 +19,9 @@
  * today, so work missed yesterday is shown on the day it was missed rather than
  * only in a separate list.
  */
-import { cards, listTaskItems, sumTimeLogs, userSettings } from '@learning-hub/db'
+import { listTaskItems, sumTimeLogs } from '@learning-hub/db/repos/tasks'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
 import {
   addDaysToDayKey,
   clampDayStartHour,
@@ -66,7 +68,7 @@ function anchorDay(task: TaskRow, zone: string, dayStartHour: number): string | 
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const zone = resolveZone(q.zone)
   const dayStartHour = clampDayStartHour(q.dayStartHour ?? 0)
@@ -153,6 +155,7 @@ export const GET = withRoute(async (req: Request) => {
     sessions: planCalendar.days.flatMap((d) => d.sessions),
     capacity,
     today: calendar.today,
+    nowMinute: calendar.nowMinute,
     zone,
     dayStartHour,
   })

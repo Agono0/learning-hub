@@ -24,7 +24,9 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  // A backup destination is a path on the server, and this answers whether that path is usable, so
+  // it is a settings read rather than a content read.
+  const workspaceId = pageScope(req, 'settings.workspace')
   const { destination } = readQuery(req, querySchema)
   const { pages, entries } = collectEntries(workspaceId)
   const bytes = totalBytes(entries)
@@ -45,7 +47,9 @@ export const GET = withRoute(async (req: Request) => {
 const runSchema = z.object({ destination: z.string() }).strict()
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  // A run writes the workspace's pages to a path the caller names: it is the widest thing this
+  // surface does, so it needs the workspace-settings capability.
+  const workspaceId = pageScope(req, 'settings.workspace')
   const { destination } = await readJson(req, runSchema)
   return Response.json(await runBackup(workspaceId, destination))
 })

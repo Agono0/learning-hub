@@ -12,6 +12,7 @@ import React, { useId, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Calendar, CheckCircle2, Flame, Sliders, Sparkles, X } from 'lucide-react'
 import { IconButton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -53,7 +54,13 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
   const [dailyBacklogCap, setDailyBacklogCap] = useState<number>(30)
   const [feedback, setFeedback] = useState<string | null>(null)
 
-  const { data, isLoading } = useQuery<WorkloadResponse>({
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery<WorkloadResponse>({
     queryKey: queryKeys.workload.forDeck(deckId),
     queryFn: () => {
       const qs = new URLSearchParams({ days: '30' })
@@ -151,8 +158,8 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs text-faint">
             <span className="flex items-center gap-1.5 font-medium">
-              <Calendar className="h-4 w-4" /> 30-Day Due Forecast ({data?.totalCards ?? 0} total
-              active cards)
+              <Calendar className="h-4 w-4" /> 30-Day Due Forecast
+              {isError ? null : ` (${data?.totalCards ?? 0} total active cards)`}
             </span>
             {overdueCount > 0 && (
               <span className="flex items-center gap-1 font-semibold text-danger-text">
@@ -161,7 +168,13 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
             )}
           </div>
 
-          {isLoading ? (
+          {isError ? (
+            <LoadFailure
+              error={error}
+              what="your workload forecast"
+              onRetry={() => void refetch()}
+            />
+          ) : isLoading ? (
             <div className="h-28 flex items-center justify-center text-xs text-tertiary">
               Calculating load distribution...
             </div>

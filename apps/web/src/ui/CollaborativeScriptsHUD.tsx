@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import type { CollaborativeEvaluation } from '@learning-hub/core'
+import { type CollaborativeEvaluation } from '@learning-hub/core/collaborative/collaborative-engine'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
@@ -14,7 +14,7 @@ import {
   CheckCircle2,
   AlertTriangle,
 } from 'lucide-react'
-import './lane-catalogs/s54-hud-keys'
+import './lane-catalogs/subsets/src-ui--s54-hud-keys'
 
 export interface CollaborativeScriptsHUDProps {
   evaluation: CollaborativeEvaluation

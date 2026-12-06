@@ -2,14 +2,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import {
-  NETWORK_CATEGORIES,
-  NETWORK_INVENTORY,
-  customBaseUrlRow,
-  hostOf,
-  isBlocked,
-  rowForUrl,
-} from '@learning-hub/core'
+import { NETWORK_CATEGORIES, NETWORK_INVENTORY, customBaseUrlRow, hostOf, rowForUrl } from '@learning-hub/core/permissions/network-inventory'
+import { isBlocked } from '@learning-hub/core'
 import { NetworkBlockedError, networkFetch, setNetworkGuard } from '@learning-hub/ai-adapters'
 import { parseBlocked } from '../src/lib/network-policy'
 

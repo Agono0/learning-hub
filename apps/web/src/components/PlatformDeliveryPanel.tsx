@@ -13,12 +13,9 @@ import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Callout, Scroller } from '@/ui'
+import { Callout, Panel, Scroller } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
-
-const GLASS =
-  'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'
 
 interface DeliveryRecord {
   id: string
@@ -71,19 +68,23 @@ export function PlatformDeliveryPanel({ locale }: { locale?: string } = {}) {
   })
 
   const data = deliveries.data
+  // A 200 is not a payload, and naming three fields is not enough: the panel also renders
+  // `push.notifications` and each record's own fields, so the shape check has to cover what is
+  // printed, not just what was named when the guard was written.
+  const shapeOk =
+    data === undefined ||
+    (typeof data?.push?.devices === 'number' &&
+      Array.isArray(data?.push?.endpoints) &&
+      Array.isArray(data?.push?.notifications) &&
+      Array.isArray(data?.records))
 
   return (
-    <section className={`${GLASS} p-4`} aria-labelledby="platform-delivery-title">
-      <h2 id="platform-delivery-title" className="text-sm font-semibold">
-        {t('c6.delivery.title')}
-      </h2>
-      <p className="text-xs opacity-70">{t('c6.delivery.subtitle')}</p>
-
-      {deliveries.isError ? (
+    <Panel title={t('c6.delivery.title')} description={t('c6.delivery.subtitle')}>
+      {deliveries.isError || !shapeOk ? (
         <Callout tone="danger">{t('diagnostics.hub.unmeasured')}</Callout>
       ) : null}
 
-      {data ? (
+      {shapeOk && data ? (
         <div className="mt-3 space-y-3 text-xs">
           <p className="opacity-70">{t('c6.delivery.devices', { count: data.push.devices })}</p>
           {data.push.endpoints.length > 0 ? (
@@ -192,6 +193,6 @@ export function PlatformDeliveryPanel({ locale }: { locale?: string } = {}) {
           </div>
         </div>
       ) : null}
-    </section>
+    </Panel>
   )
 }

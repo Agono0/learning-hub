@@ -249,8 +249,10 @@ export const en: Record<string, string> = {
   'studios.dual.empty': 'No schemata available. Add a schema to begin.',
   'studios.dual.exportPending': 'Exporting cards...',
   'studios.dual.exportSuccess': 'Exported {count} dual-coded cards to review engine!',
-  'studios.dual.cardsCount': 'FSRS Cards ({count})',
-  'studios.dual.logogenCount': 'Verbal Logogens ({count})',
+  'studios.dual.cardsCount':
+    'FSRS Cards ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
+  'studios.dual.logogenCount':
+    'Verbal Logogens ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'studios.dual.tourStep': 'Segmented Process Tour (Step {step} of {total})',
   'studios.dual.selectStep': 'Go to step {step}',
   'studios.repr.saveFailed': 'Could not add the cards. Your practice is unchanged. Try again.',
@@ -267,4 +269,326 @@ export const en: Record<string, string> = {
   'studios.repr.concretenessStep': 'Concreteness Step:',
   'studios.spatial.fastRotation': 'Fast Mental Rotation (+{ms} ms lead)',
   'studios.spatial.slowRotation': 'Piecemeal latency overhead (+{ms} ms)',
+
+  // ---- Cognitive load studio ----
+  'studios.clt.tabsLabel': 'Cognitive Load Studio Tabs',
+  'studios.clt.tabFlow': 'Real-Time Flow Balancer',
+  'studios.clt.tabPaas': 'Paas 2D Efficiency & Arousal',
+  'studios.clt.tabScaffold': 'Sweller Scaffolding Crucible',
+  'studios.clt.tabFsrs': 'FSRS Cognitive Modulation',
+  'studios.clt.fadingStrategyLabel': 'Strategy:',
+  'studios.clt.fadingStrategyBackward': 'Fade the last step',
+  'studios.clt.fadingStrategyForward': 'Fade the first step',
+  'studios.clt.benchmarkDomain': 'Curricular Benchmark Domain',
+  'studios.clt.telemetryTitle': 'Live Retrieval Telemetry & Cognitive Friction Sliders',
+  'studios.clt.profiles': 'Profiles:',
+  'studios.clt.zoneOptimal': 'Optimal Flow',
+  'studios.clt.zoneOverload': 'Severe Overload',
+  'studios.clt.latency': 'Response Latency:',
+  'studios.clt.latencyInstant': 'Instant (0.4s)',
+  'studios.clt.latencyStall': 'Stall (>15s)',
+  'studios.clt.jitter': 'Hesitation Jitter (SD):',
+  'studios.clt.jitterRhythmic': 'Rhythmic (0ms)',
+  'studios.clt.jitterPause': 'Severe Pause (600ms)',
+  'studios.clt.churn': 'Edit Churn (Backspaces):',
+  'studios.clt.churnClean': 'Clean (0)',
+  'studios.clt.churnHigh': 'High Churn (12)',
+  'studios.clt.errorBurst': 'Recent Error Burst:',
+  'studios.clt.errorBurstHigh': '5 Consecutive Errors',
+  'studios.clt.priorMastery': 'Learner Prior Mastery:',
+  'studios.clt.masteryNovice': 'Novice (10%)',
+  'studios.clt.masteryExpert': 'Expert (100%)',
+  'studios.clt.taskChallenge': 'Target Task Challenge:',
+  'studios.clt.challengeTrivial': 'Trivial (10%)',
+  'studios.clt.challengeHigh': 'High Challenge (100%)',
+  'studios.clt.synthesisTitle': 'Diagnostic Telemetry Synthesis & Recommendations',
+  'studios.clt.synthesisBalanced':
+    "Telemetry signals indicate balanced working memory allocation within Cowan's 4-chunk capacity.",
+  'studios.clt.flowTitle': 'Csikszentmihalyi Flow Corridor',
+  'studios.clt.flowDesc':
+    'Balance between task challenge and retrieval skill. The channel corridor demands a ratio near 1.0 (±15%).',
+  'studios.clt.currentZone': 'Current Zone:',
+  'studios.clt.ratio': 'Challenge/Skill Ratio:',
+  'studios.clt.coherence': 'Corridor Coherence:',
+  'studios.clt.coherenceLabel': 'Corridor Coherence',
+  'studios.clt.guidance': 'Pedagogical Guidance:',
+  'studios.clt.intervention': 'Prescribed Micro-Intervention',
+  'studios.clt.paasTitle': 'Paas 2D Cognitive Efficiency Matrix',
+  'studios.clt.paasDesc':
+    'Calculates instructional efficiency E = (z(Performance) - z(Mental Effort)) / √2 comparing standardized performance against subjective mental effort (Paas & Van Merriënboer 1993).',
+  'studios.clt.paasEffort': 'Paas Subjective Mental Effort (1-9):',
+  'studios.clt.paasEffortLow': '1: Very Low Effort',
+  'studios.clt.paasEffortHigh': '9: Extreme Overload',
+  'studios.clt.q1Title': 'Quadrant 1: High Efficiency',
+  'studios.clt.q1Desc': 'High performance with low mental effort. Automated schema processing.',
+  'studios.clt.q2Title': 'Quadrant 2: Balanced Effort',
+  'studios.clt.q2Desc': 'Mental effort proportionally corresponds to achieved recall accuracy.',
+  'studios.clt.q3Title': 'Quadrant 3: Low Efficiency',
+  'studios.clt.q3Desc': 'Elevated cognitive friction relative to achieved recall precision.',
+  'studios.clt.q4Title': 'Quadrant 4: Critical Thrashing',
+  'studios.clt.q4Desc':
+    'Severe cognitive overload. Extreme mental expenditure with zero recall gain.',
+  'studios.clt.clinical': 'Clinical Interpretation:',
+  'studios.clt.yerkesTitle': 'Yerkes-Dodson (1908) Inverted-U Arousal Law',
+  'studios.clt.yerkesDesc':
+    'Performance increases with physiological/cognitive arousal up to an optimal peak, after which further arousal causes catastrophic performance degradation. Complex tasks require lower arousal targets than simple tasks.',
+  'studios.clt.arousalCurrent': 'Current Cognitive Arousal:',
+  'studios.clt.arousalCurrentLabel': 'Current Cognitive Arousal',
+  'studios.clt.arousalTarget': 'Optimal Target for Task:',
+  'studios.clt.arousalTargetLabel': 'Optimal Target for Task',
+  'studios.clt.arousalRegions': 'Inverted-U Regions:',
+  'studios.clt.arousalUnder': 'Under-aroused (Boredom)',
+  'studios.clt.arousalPeak': 'Optimal Peak (Flow)',
+  'studios.clt.arousalOver': 'Over-aroused (Panic)',
+  'studios.clt.scaffoldTitle':
+    'Pollock, Chandler & Sweller (2002) Isolated-Elements Scaffolding Continuum',
+  'studios.clt.scaffoldDesc':
+    'Reduces intrinsic cognitive load by staging element interactivity into 3 distinct pedagogical phases.',
+  'studios.clt.interactivity': 'Element Interactivity:',
+  'studios.clt.wmChunks': 'Target WM Chunks:',
+  'studios.clt.instruction': 'Instruction & Subgoal Guidance:',
+  'studios.clt.problemPrompt': 'Curricular Problem Prompt:',
+  'studios.clt.answerLabel': 'Your Conceptual Answer / Derivation:',
+  'studios.clt.answerPlaceholder': 'Formulate your derivation here to test active retrieval...',
+  'studios.clt.verify': 'Verify Retrieval Schema',
+  'studios.clt.nextPhase': 'Next Phase',
+  'studios.clt.solutionKey': 'Verified Solution Key & Automated Schema:',
+  'studios.clt.fsrsTitle': 'FSRS-6 Dynamic Spaced Repetition Modulation Bridge',
+  'studios.clt.fsrsDesc':
+    'Standard spaced repetition models (SM-2, Anki) assume static difficulty. Learning HUB dynamically shifts FSRS stability multipliers and difficulty offsets in real-time based on telemetry-detected cognitive load and instructional efficiency.',
+  'studios.clt.stability': 'Stability Multiplier (S)',
+  'studios.clt.stabilityBoosted':
+    'Boosted: Optimal flow and high efficiency accelerate memory durability.',
+  'studios.clt.difficultyDelta': 'Difficulty Delta (ΔD)',
+  'studios.clt.difficultyDesc':
+    'Dynamic difficulty adaptation on the 1-10 FSRS scale. Prevents premature interval expansion on concepts with high element interactivity.',
+  'studios.clt.nextInterval': 'Recommended Next Interval',
+  'studios.clt.nextIntervalBaseline': '(vs 4.0d baseline)',
+  'studios.clt.intervalNote':
+    'Adjusted for Cowan working memory headroom and keyboard hesitation variance.',
+  'studios.clt.simTitle': 'Simulated FSRS Flashcard Review with Cognitive Modulation',
+  // ---- Prototype & exemplar categorization studio ----
+  'studios.proto.empty':
+    'Nothing submitted yet — rate at least three items in Phase 2 and classify a few in Phase 3, then run the evaluation.',
+  'studios.proto.evaluateFailed':
+    'Evaluation failed — the local engine fallback also errored. Check the console and try again.',
+  'studios.proto.insightLocked':
+    'Run the evaluation (Phase 3 button or the header action) to unlock the model comparison, diagnostic items and telemetry.',
+  'studios.proto.mapFailed': 'Map scaling failed — try again.',
+  'studios.proto.planFailed':
+    'Trial planning failed — try again, or classify the transfer items directly in Phase 3.',
+  'studios.proto.scheduleFailed':
+    'Schedule planning failed — try again, or keep practicing the frontier block above.',
+  'studios.proto.cardsIntro':
+    'Four cards — one per core phenomenon (typicality gradient, prototype abstraction, exemplar exceptions, attention strategy) — with stability scaled by your CRI.',
+  'studios.proto.cardsFailed':
+    'Card synthesis failed — run the evaluation first, then try generating again.',
+  'studios.proto.diagnosticsIntro':
+    'Three comparisons the engine can make from this round: the typicality the category probabilities predict, which representation fits your choices better, and whether a verbal rule or gradual procedural learning carried the session.',
+  'studios.proto.diagnosticsEmpty': 'Run the evaluation to build the diagnostics for this round.',
+  'studios.proto.prototypeVsExemplar': 'Prototype vs exemplar (AIC)',
+  'studios.proto.classifyToCompare':
+    'Classify at least one item to compare the two representations.',
+  'studios.proto.verbalVsProcedural': 'Verbal vs procedural system',
+  'studios.proto.classifyToEvaluate': 'Classify at least one item to evaluate the two systems.',
+  'studios.proto.mapNoTestItems': 'This set has no test items to place.',
+  'studios.proto.historyLoadFailed':
+    'Could not load your session history — check the connection and try reopening the studio.',
+  'studios.proto.historyEmpty':
+    'Complete an evaluation above — each finished session is saved here with its metrics. A session is a completed event: start new rather than resuming.',
+  'studios.proto.phasesLabel': 'Categorization studio phases',
+  'studios.proto.rateTitle': 'Typicality Ratings (Rosch 1975 scale)',
+  'studios.proto.classifyTitle': 'Classification Trials (old + transfer)',
+  'studios.proto.mapTitle': 'Category map',
+  'studios.proto.planTitle': 'Diagnostic Trial Planner',
+  'studios.proto.deckTitle': 'FSRS Review Deck',
+  'studios.proto.diagnosticsTitle': 'Model diagnostics',
+  'studios.proto.historyEmptyTitle': 'No sessions recorded yet',
+  'studios.proto.analyzing': 'Analyzing…',
+  'studios.proto.submitAnalyze': 'Submit & Analyze',
+  'studios.proto.scaling': 'Scaling…',
+  'studios.proto.buildMap': 'Build map',
+  'studios.proto.planning': 'Planning…',
+  'studios.proto.planSix': 'Plan 6 Trials',
+  'studios.proto.planSchedule': 'Plan Schedule',
+  'studios.proto.saveSaving': 'Saving…',
+  'studios.proto.saveSaved': 'saved',
+  'studios.proto.saveNotSaved': 'not saved',
+
+  // ---- Information-gap studio ----
+  'studios.igap.clueNote':
+    'Each revealed clue sharpens the information gap and stimulates anticipatory dopamine release.',
+  'studios.igap.clueHidden':
+    'Clue hidden. Click "Reveal Clue" to uncover empirical evidence narrowing the gap.',
+  'studios.igap.selectHypothesis':
+    'Select the theoretical hypothesis that resolves the paradox without violating structural physical laws.',
+  'studios.igap.resetSession': 'Reset session',
+  'studios.igap.flashcardsNote':
+    'Curiosity-primed flashcards engineered with stability multiplier S₀ based on Kang et al. (2009).',
+  'studios.igap.berlyne':
+    'Berlyne (1960) established that exploratory epistemic curiosity is triggered by perceived structural properties of stimuli.',
+  'studios.igap.schemaMismatch':
+    'Mismatch between prior conceptual schemas and empirical observation (e.g., delayed-choice interference vs which-way path measurement).',
+  'studios.igap.disconfirmation':
+    'Direct disconfirmation of an explicit expectation, generating sudden cognitive arousal and involuntary attentional capture.',
+  'studios.igap.nonlinearDensity':
+    'High density of non-linear interconnections requiring systematic schema decomposition (e.g. antagonistic pleiotropy).',
+  'studios.igap.competingHypotheses':
+    'Equally plausible competing hypotheses with incomplete evidence (e.g. Fermi Paradox and Great Filter placement).',
+  'studios.igap.unprecedentedStimuli':
+    'Encounter with completely unprecedented stimuli that do not fit existing memory taxonomies.',
+  'studios.igap.fmriIntro': 'fMRI discoveries published in',
+  'studios.igap.fmriQuote':
+    'revealing how epistemic curiosity acts as "the wick in the candle of learning."',
+  'studios.igap.striatum':
+    'When a learner recognizes an information gap, the bilateral dorsal striatum (caudate nucleus and putamen) lights up, firing anticipatory dopamine even before the answer is provided.',
+  'studios.igap.fidelity': '85% higher fidelity',
+  'studios.igap.recallSuffix': ', even on surprise delayed recall tests 2 weeks later.',
+  'studios.igap.dopamineWash':
+    'Remarkably, the dopamine wash boosts memory not only for the answer to the paradox, but for completely unrelated incidental material presented during the arousal window.',
+
+  // ---- Collaborative scripts studio ----
+  'studios.cscri.intro':
+    'Unscripted collaboration frequently degrades into superficial consensus or parallel individualism. This studio implements an external CSCL script structured across 4 phases: individual cognitive formulation, transactive reciprocal dialogue using Alison King question stems, dialectical invariant synthesis, and independent consolidation.',
+  'studios.cscri.formulateHint':
+    'Formulate your initial hypothesis before entering peer discourse. Individual framing prevents premature conformity and provides the cognitive anchor for transactive critique.',
+  'studios.cscri.synthesizeHint':
+    'Synthesize an overarching conceptual model that explains how both competing mechanisms operate without contradiction. Inspect the target invariants below for theoretical inspiration.',
+  'studios.cscri.internalizationHint':
+    'Internalization Verification (Vygotsky 1978): Demonstrate that the collaborative interaction has transitioned into your internal cognitive schema by applying the synthesized invariant to a novel domain.',
+  'studios.cscri.transferSubmitted': 'Transfer solution submitted. Ready for FSRS card synthesis.',
+  'studios.cscri.deckNote':
+    'Generates spaced repetition cards with stability parameters scaled by the Collaborative Epistemic Index (CEI).',
+  'studios.cscri.initialLabel': 'Initial Position Hypothesis',
+  'studios.cscri.partnerPlaceholder':
+    "Address partner's reasoning directly (e.g. 'Because you argued X, consider Y...')",
+  'studios.cscri.initialPlaceholder': 'State your initial mechanistic stance...',
+  'studios.cscri.jointLabel': 'Joint Invariant Reconciliation',
+  'studios.cscri.jointPlaceholder':
+    'Formulate the integrated rule coordinating both opposing forces...',
+  'studios.cscri.transferLabel': 'Transfer Application Solution',
+  'studios.cscri.transferPlaceholder': 'Explain the transfer application in your own words...',
+
+  // ---- Complex-problem-solving and self-regulated-learning studios ----
+  'studios.cps.title': 'Dietrich Dörner Complex Problem Solving (CPS) Micro-World Studio',
+  'studios.cps.groundingOpen': 'Grounded in Dörner ({year}',
+  'studios.cps.groundingRest':
+    ') and Jens Rasmussen (1983 SRK framework). Manage complex dynamic systems with delayed non-linear side effects, avoiding ballistic action, thematic vagabonding, and repair-service traps.',
+  'studios.cps.remediation': 'Dörner Remediation Principle:',
+  'studios.cps.params':
+    'Observable parameters monitored across decision cycles. Breaching critical bounds triggers immediate systemic collapse.',
+  'studios.cps.interventions':
+    'Interventions have direct primary impacts and trigger delayed second-order side effects that cascade across subsequent cycles.',
+  'studios.cps.noCascades':
+    'No delayed cascades currently queued. Future policy side-effects will appear here.',
+  'studios.cps.advanceHint':
+    'Advance a decision cycle to inspect execution and delayed cascade resolution.',
+  'studios.cps.deckTitle': 'Dörner Practice Deck (FSRS-6)',
+  'studios.cps.deckNote':
+    'Converts micro-world failures and systemic insights into calibrated FSRS spaced repetition cards.',
+  'studios.srl.weiner':
+    'Weiner (1985, 1986): Causal attribution determines subsequent self-efficacy, affective persistence, and adaptive strategy revision.',
+  'studios.srl.copes': 'Self-Evaluation against COPES Standard:',
+  'studios.srl.attribution': 'Select Your Causal Attribution for Session Impasses:',
+  'studios.srl.adaptive': 'Adaptive Strategic Inference for Next Learning Cycle (Zimmerman 2002):',
+  'studios.srl.prompts':
+    'Metacognitive regulatory prompts to consolidate closed-loop self-regulation into automatic habits.',
+  'studios.srl.resetSession': 'Reset session',
+  'studios.srl.proximalPlaceholder':
+    'Formulate a specific, measurable proximal target for this study session...',
+  'studios.srl.adaptationPlaceholder':
+    'Detail the exact tactical adaptation you will apply in the next Forethought phase...',
+
+  // ---- Universal ingest and share wizard ----
+  'studios.ingest.formatLabel': 'Source format',
+  'studios.ingest.titleLabel': 'Source Title',
+  'studios.ingest.titlePlaceholder': 'e.g. CS229 Lecture 1',
+  'studios.ingest.youtubeLabel': 'YouTube Video URL (optional)',
+  'studios.ingest.youtubePlaceholder': 'https://youtube.com/watch?v=...',
+  'studios.ingest.youtubeHint': 'Deep-links flashcards directly to video timestamp.',
+  'studios.ingest.fileNameLabel': 'File Name',
+  'studios.ingest.fileNamePlaceholder': 'e.g. algorithms.ts',
+  'studios.ingest.fileNameHint': 'Sets language syntax highlighting and cloze tags.',
+  'studios.ingest.tagsLabel': 'Custom Subject Tags',
+  'studios.ingest.tagsHint': 'Comma-separated tags for generated cards.',
+  'studios.ingest.tagsPlaceholder': 'biology, cells, exam2',
+  'studios.ingest.tagsFieldLabel': 'Tags',
+  'studios.ingest.previewHeading': 'Generated Card Preview',
+  'studios.ingest.ingestFailed': 'Ingestion Failed',
+  'studios.ingest.deckLabel': 'Target Deck',
+  'studios.ingest.deckPlaceholder': 'ingest, lecture1',
+  'studios.ingest.saved': 'Flashcards Successfully Saved',
+  'studios.ingest.saveFailed': 'Save Failed',
+  'studios.ingest.editCard': 'Edit Card',
+  'studios.ingest.removeCard': 'Remove Card',
+  'studios.ingest.noDecks': 'No decks found',
+  'studios.share.intro':
+    'Pick the deck to share. Subscribers get a copy they can study, and your later updates reach them without touching their notes, progress or schedule.',
+  'studios.share.whoCanJoin': 'Who can join',
+  'studios.share.anyone': 'Anyone with the link',
+  'studios.share.anyoneNote':
+    'Good for a class or a public deck. You can still stop hosting it later.',
+  'studios.share.inviteOnly': 'Invite only',
+  'studios.share.inviteNote':
+    'This hub checks every invite and refuses anyone without a live one. You can revoke a link at any time.',
+  'studios.share.inviteLinks': 'Invite links',
+  'studios.share.versionNote':
+    'When the deck changes, publish the next version from Hosting. Subscribers see it the next time they check.',
+  'studios.share.another': 'Share another deck',
+  'studios.share.title': 'Share study materials',
+  'studios.share.publishSteps': 'Publish steps',
+  'studios.share.handleLabel': 'Your public handle',
+  'studios.share.handleHint':
+    'A nickname subscribers see. Never your real name unless you type it.',
+  'studios.share.descriptionLabel': 'Description (optional)',
+  'studios.share.descriptionHint': 'Used in the share link. Changing it later means a new link.',
+  'studios.share.changelogLabel': 'Changelog for version 1 (optional)',
+  'studios.share.changelogPlaceholder': 'Initial publication',
+
+  // ---- Quick HUD ----
+  'studios.quickhud.checking': 'Checking due cards…',
+  'studios.quickhud.pressSpace': 'Press Space to reveal answer',
+  'studios.quickhud.allCaughtUp': 'All caught up!',
+  'studios.quickhud.noneDue': 'No cards due for micro-review right now.',
+  'studios.quickhud.savedToInbox': 'Saved to Learning HUB inbox!',
+  'studios.quickhud.escToClose': 'Esc to close',
+  'studios.quickhud.closeLabel': 'Close quick HUD',
+  'studios.quickhud.capturePlaceholder': 'Capture quick thought, note, or fact…',
+  'studios.quickhud.sourcePlaceholder': 'Source URL (optional)',
+  'studios.quickhud.searchPlaceholder': 'Search cards by meaning or concept…',
+
+  // ---- Onboarding wizard ----
+  'studios.onboarding.skip': 'Skip setup',
+  'studios.onboarding.intro':
+    'Tell the app how you learn — the scheduler, daily quests, and focus blocks tune themselves around your answer. Everything stays editable in Settings.',
+  'studios.onboarding.courses':
+    'Pick optional starter courses so you can try lessons, exercises, and FSRS flashcards right away (100% offline, removable anytime).',
+  'studios.onboarding.quotes': '70+ curated study quotes',
+  'studios.onboarding.memoryTables': 'Major/PAO memory tables',
+  'studios.onboarding.bringContent': 'Already have content? Bring it in.',
+  'studios.onboarding.aiOptional': 'AI is optional (Manual Mode + Free Tiers built in)',
+  'studios.onboarding.searchAll':
+    'Search instantly across all notes, cards, lessons, highlights, and pages.',
+  'studios.onboarding.firstReview': 'Your first review is waiting',
+  'studios.onboarding.flashcardReview': 'flashcard review',
+  'studios.onboarding.welcome': 'Welcome to Learning HUB',
+  'studios.onboarding.profileLabel': 'How to set your profile',
+
+  'studios.quickhud.hintNoModel':
+    'Semantic model unavailable on this device — build the index from Settings.',
+  'studios.quickhud.hintFailed': 'Embedding failed — try again.,',
+
+  // ---- Hosting panel ----
+  'studios.hosting.loading': 'Loading hosted channels…',
+  'studios.hosting.none':
+    'Nothing is hosted here yet. Publish a deck from Share and it appears here, with its link, invite links and update controls.',
+  'studios.hosting.publishUpdate': 'Publish update',
+  'studios.hosting.stop': 'Stop hosting',
+  'studios.hosting.noProposals': 'No proposals yet.',
+  'studios.hosting.noAnalytics': 'No analytics yet.',
+  'studios.hosting.changedPlaceholder': 'What changed?',
+  'studios.hosting.noteLabel': 'Note for subscribers (optional, one line)',
+  'studios.hosting.noteHint':
+    'Up to 140 characters, no links. It shows in their update log above the counts.',
+  'studios.hosting.notePlaceholder': 'Fixed twelve typos in the Spanish deck',
 }

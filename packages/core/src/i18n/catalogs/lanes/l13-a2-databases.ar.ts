@@ -75,7 +75,8 @@ export const ar: Record<string, string> = {
   'database.views.arabicLoose': 'تجاهل التشكيل العربي',
   'database.views.filterHelp': 'الخلايا الفارغة لا تطابق أي مرشّح قيمي. أضف "فارغ" لتضمينها.',
   'database.views.relationMissing': 'صف مفقود',
-  'database.views.relationDangling': '{count} مفقود',
+  'database.views.relationDangling':
+    '{count, plural, zero {لا شيء مفقود} one {عنصر واحد مفقود} two {عنصران مفقودان} few {# عناصر مفقودة} many {# عنصرًا مفقودًا} other {# عنصر مفقود}}',
   'database.views.rollupError': 'خطأ في التجميع',
   'database.views.formSubmit': 'إضافة صف',
   'database.views.formRequired': 'مطلوب',
@@ -99,9 +100,7 @@ export const ar: Record<string, string> = {
   'database.merge.combined': 'مجمّع',
   'database.merge.sameValue': 'قيمة متطابقة',
   'database.merge.similarTitle': 'عنوان مشابه',
-  'database.merge.notApplied':
-    'لم يتم الدمج. تغيّرت الصفوف بعد المعاينة، فابحث عن المكرر مرة أخرى.',
+  'database.merge.notApplied': 'لم يتم الدمج. تغيّرت الصفوف بعد المعاينة، فابحث عن المكرر مرة أخرى.',
   'database.button.unavailable': 'إجراء هذا الزر غير متاح بعد',
-  'database.button.unsafe': 'لا يحتوي هذا الزر على عنوان ويب صالح',
   'database.filters.either': 'أي منهما',
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  SHARE_MAX_TEXT,
+  SHARE_INTAKE_MAX_TEXT,
   classifyShareFailure,
   failedBadge,
   findLinkInText,
@@ -36,8 +36,8 @@ describe('parseShare', () => {
     expect(parseShare({ title: '  ', text: '', url: '' })).toEqual({ ok: false, reason: 'empty' })
   })
   it('cuts long text and flags it', () => {
-    const r = parseShare({ text: 'a'.repeat(SHARE_MAX_TEXT + 5) })
-    expect(r.ok && r.capture.text.length).toBe(SHARE_MAX_TEXT)
+    const r = parseShare({ text: 'a'.repeat(SHARE_INTAKE_MAX_TEXT + 5) })
+    expect(r.ok && r.capture.text.length).toBe(SHARE_INTAKE_MAX_TEXT)
     expect(r.ok && r.capture.truncated).toBe(true)
   })
 })

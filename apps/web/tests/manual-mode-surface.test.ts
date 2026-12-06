@@ -11,7 +11,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { MANUAL_MODES } from '@learning-hub/core'
+import { MANUAL_MODES } from '@learning-hub/core/ai/manual'
 
 const APP_DIR = join(__dirname, '../app')
 const COMPONENTS_DIR = join(__dirname, '../src/components')

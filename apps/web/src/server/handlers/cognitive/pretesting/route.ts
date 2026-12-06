@@ -22,9 +22,9 @@ import {
   selectPretestCandidates,
   type PretestCardState,
   type PretestingSessionReport,
-} from '@learning-hub/core'
+} from '@learning-hub/core/pretesting'
 import { db } from '@/lib/db'
-import { cards } from '@learning-hub/db'
+import { cards } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

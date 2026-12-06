@@ -5,5 +5,4 @@
 export const en: Record<string, string> = {
   's4.terms.no-workspace': 'No workspace selected',
   's4.terms.no-workspace.hint': 'Open a workspace first, then come back to its glossary.',
-  's4.terms.what': 'the glossary',
 }

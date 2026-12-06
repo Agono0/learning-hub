@@ -5,7 +5,11 @@
  */
 import { z } from 'zod'
 import { hashText } from '@learning-hub/core/history/snapshots'
-import { getReviewRule, recordReviewApproval, reviewApprovalStatus } from '@learning-hub/db'
+import {
+  getReviewRule,
+  recordReviewApproval,
+  reviewApprovalStatus,
+} from '@learning-hub/db/repos/review-approvals'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
@@ -24,9 +28,9 @@ const querySchema = z
 export const GET = withRoute(async (req: Request) => {
   // A member may read the state; the seat is checked by pageScope and the page below.
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
-  requirePageAccess(principal, workspaceId, query.pageId)
+  requirePageAccess(principal, workspaceId, query.pageId, 'content.read', 'read')
   const page = await pageAction(() => scopedPage(query.pageId, workspaceId))
   const versionHash = hashText(page.markdown)
   return Response.json({
@@ -51,9 +55,9 @@ const decideSchema = z
 export const POST = withRoute(async (req: Request) => {
   // A reviewer may be a member, not only the owner: their seat and their access to the page decide.
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const input = await readJson(req, decideSchema)
-  requirePageAccess(principal, workspaceId, input.pageId)
+  requirePageAccess(principal, workspaceId, input.pageId, 'content.read', 'write')
   const page = await pageAction(() => scopedPage(input.pageId, workspaceId))
   const outcome = recordReviewApproval({
     id: newId('appr'),

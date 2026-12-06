@@ -12,7 +12,7 @@
  *
  * With no transport registered the send is refused, never sent with the global `fetch`.
  */
-import { publishEvent, type Sender } from '@learning-hub/db'
+import { publishEvent, type Sender } from '@learning-hub/db/webhook-delivery'
 import { getPinnedSender } from '@/server/pinned-sender'
 
 /** The sender `emitSiteEvent` delivers through. Exported so tests can drive it directly. */

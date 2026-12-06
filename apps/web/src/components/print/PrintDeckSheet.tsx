@@ -86,12 +86,16 @@ export function PrintDeckSheet({ request }: { request: PrintRouteRequest }) {
   const [rangeFrom, setRangeFrom] = useState('')
   const [rangeTo, setRangeTo] = useState('')
   const [error, setError] = useState<string | null>(null)
+  // Bumped by the retry control so the load effect runs again.
+  const [attempt, setAttempt] = useState(0)
   const [rowHeights, setRowHeights] = useState<number[] | null>(null)
   const measureRef = useRef<HTMLDivElement | null>(null)
 
   const { deckId, tags, state } = request
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     const load = async () => {
       try {
         const query: Record<string, string> = {}
@@ -120,7 +124,7 @@ export function PrintDeckSheet({ request }: { request: PrintRouteRequest }) {
       }
     }
     void load()
-  }, [deckId, tags, state, t])
+  }, [deckId, tags, state, t, attempt])
 
   const paper = useMemo(() => defaultPaperSize(locale), [locale])
   const geometry = useMemo(() => sheetGeometry(paper), [paper])
@@ -224,8 +228,34 @@ export function PrintDeckSheet({ request }: { request: PrintRouteRequest }) {
     }
   }, [deckName, printed.length, exportPlan, sections.length, t])
 
+  const recoveryControls = (
+    <div className="flex flex-wrap gap-2">
+      <button
+        type="button"
+        className="btn-ghost border border-neutral-700 px-3 py-2 text-sm rounded-lg"
+        onClick={() => {
+          setError(null)
+          setAttempt((n) => n + 1)
+        }}
+      >
+        {t.t('a11.weakness.retry')}
+      </button>
+      <button
+        type="button"
+        className="btn-ghost border border-neutral-700 px-3 py-2 text-sm rounded-lg"
+        onClick={() => window.history.back()}
+      >
+        {t.t('nav.history.back')}
+      </button>
+    </div>
+  )
   if (error) {
-    return <p className="p-6 text-sm text-neutral-700 dark:text-neutral-200">{error}</p>
+    return (
+      <div className="space-y-3 p-6">
+        <p className="text-sm text-neutral-700 dark:text-neutral-200">{error}</p>
+        {recoveryControls}
+      </div>
+    )
   }
   if (!cards) return null
 

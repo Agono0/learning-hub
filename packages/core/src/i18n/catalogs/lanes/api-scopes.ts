@@ -6,6 +6,10 @@
  * One key per scope in `SCOPE_CATALOG` (`core/publicapi/scopes.ts`): the create sheet renders
  * `t(descriptionKey)`, and before this lane existed the sheet showed the raw key
  * (`api.scope.page.read`) for every scope, because no catalog ever held one.
+ *
+ * The English sentence is the scope's own `description`, copied verbatim rather than rewritten, so
+ * the catalog and the API listing cannot drift into two wordings. The Arabic translates that same
+ * sentence.
  */
 export const en: Record<string, string> = {
   'api.scope.page.read': 'Read pages and their content',

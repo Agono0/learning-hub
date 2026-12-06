@@ -8,14 +8,15 @@
  * The queue is scoped to the signed-in actor; no identity is read from the payload.
  */
 import { z } from 'zod'
-import { captureQueueRepo } from '@learning-hub/db'
+import * as captureQueueRepo from '@learning-hub/db/repos/capture-queue'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({ id: z.string().min(1).max(64) })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'capture.organize')
   const body = await readJson(req, bodySchema)
   const result = captureQueueRepo.retryToFront(principal.actorId, body.id)
   if (!result.ok) {

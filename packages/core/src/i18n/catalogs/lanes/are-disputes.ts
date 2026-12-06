@@ -61,6 +61,13 @@ export const en: Record<string, string> = {
   'exam.disputeQueue.claim': 'Take it',
   'exam.disputeQueue.reason': 'Why',
   'exam.disputeQueue.decide': 'Decide',
+  'exam.disputeQueue.retry': 'Try the queue again',
+  'exam.disputeQueue.confirmDecide': 'Decide it',
+  'exam.disputeQueue.cancelDecide': 'Not yet',
+  'exam.disputeQueue.confirmBody':
+    'Deciding closes this dispute for the learner: {outcome}, credit {credit}. A decision cannot be taken back.',
+  'exam.disputeQueue.closed':
+    'This dispute is {state}. It cannot be decided again; an appeal opens a new one.',
   'exam.result.subtitle': 'Closed {date}',
   'exam.result.print': 'Print',
   'exam.result.expired':

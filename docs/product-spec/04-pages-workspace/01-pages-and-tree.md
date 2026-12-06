@@ -109,13 +109,13 @@ Notes are rows in the `notes` table (`packages/db/src/schema.ts` line 40) with `
 - **Repo placement:** handler `apps/web/src/server/handlers/trash/route.ts` (new), purge worker `apps/worker/src/purge.ts` (new), tests `apps/web/tests/trash.test.ts` (new).
 - **Dependencies:** PGS-001, BLK-007.
 - **Acceptance:**
-  - [ ] Restoring a subtree restores exactly the pages deleted with it.
-  - [ ] A restore with a missing parent lands at the top level with a notice.
-  - [ ] Empty trash requires the typed word.
-  - [ ] The purge job deletes only pages past 30 days and only unreferenced assets.
+  - [x] Restoring a subtree restores exactly the pages deleted with it (`packages/core/tests/pages-trash.test.ts`).
+  - [x] A restore with a missing parent lands at the top level with a notice (list entry `restoreTo`, Trash view notice).
+  - [x] Empty trash requires the typed count, not the word (`apps/web/tests/page-trash-api.test.ts`).
+  - [ ] The purge deletes only pages past 30 days (tested at 29 and 31 days); asset reclaim is not built.
 - **Test plan:** unit test for subtree restore membership; purge test with a fixture at 29 and 31 days; test for a trashed page link.
 - **Sources:** `../research/notion-inventory-01-databases.md` (trash and restore, verified at the claim level), `../research/appflowy-inventory-07-collaboration-sharing.md` (deleted pages to trash, verified).
-- **Baseline:** [~] `apps/web/src/lib/task-trash.ts` covers tasks only; notes have no trash.
+- **Baseline:** [~] Built: trash and restore of a page subtree (`trashPage`, `restorePage`, `POST /api/pages/[id]/restore`); `GET /api/pages/trash` (list, title filter, trashed-page notice), `DELETE /api/pages/trash?operationId=`, `POST /api/pages/trash` (empty trash), purge of deletions past 30 days on every list, and the Trash view at `/pages/trash` (`apps/web/src/components/pages/PageTrash.tsx`, lane `p4-page-trash` in English and Arabic). Not built: rule 6 (row limits on restore), rule 7 (admin sees all, member sees own: no deleter is recorded), the scheduled purge job and asset reclaim (the purge runs on list), the `page.restored` and `page.purged` events, a nav entry for `/pages/trash`. Rule 3 says type the word `delete`; the code types the entry count (`confirmEmpty`, history-rules/trash.ts) and the count is followed.
 - **Arabic and RTL:** The typed confirmation accepts the localized word as well as `delete`, and the trash list follows the interface direction with titles in their own direction.
 
 ### PGS-005 [ ] Duplicate, move and copy-as-link

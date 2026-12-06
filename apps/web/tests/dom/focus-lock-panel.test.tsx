@@ -69,10 +69,13 @@ afterEach(() => {
 })
 
 describe('the locked screen', () => {
-  it('shows the idle line and no exit control when nothing runs', () => {
+  it('renders nothing to act on when nothing runs, and keeps the live region mounted', () => {
+    // The panel now renders inside the page's one block, so the draft form is what
+    // says no block is running; a sentence saying it again was one more thing to read.
     mount({ session: null, phase: 'draft' })
-    expect(screen.getByText(t('c4.lock.idle'))).toBeTruthy()
+    expect(screen.queryByText(t('c4.lock.idle'))).toBeNull()
     expect(screen.queryByText(t('c4.lock.exit'))).toBeNull()
+    expect(document.querySelector('[aria-live="polite"]')).toBeTruthy()
   })
 
   it('asks one question on Escape and ends the session with the answer that was chosen', () => {

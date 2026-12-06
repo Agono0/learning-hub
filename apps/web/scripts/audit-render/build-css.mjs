@@ -23,7 +23,9 @@ if (!out) {
   console.error('usage: node .render-preview/build-css.mjs <out.css> [extraSourceDir...]')
   process.exit(2)
 }
-let css = fs.readFileSync(globals, 'utf8').replace(/@import\s+'katex\/dist\/katex\.min\.css';?\s*/g, '')
+let css = fs
+  .readFileSync(globals, 'utf8')
+  .replace(/@import\s+'katex\/dist\/katex\.min\.css';?\s*/g, '')
 const header = [`@source "${path.join(web, 'src/components/pages/**/*.tsx')}";`]
   .concat(sources.map((dir) => `@source "${path.resolve(dir)}";`))
   .join('\n')

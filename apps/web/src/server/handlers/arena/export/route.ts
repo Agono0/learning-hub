@@ -7,8 +7,12 @@
  * practice log. Read-only; nothing here touches coins, SRS or settlement.
  */
 import { z } from 'zod'
-import { listArenaRunsForExport } from '@learning-hub/db'
-import { arenaRunsToCsv, buildArenaExport, type ArenaExportRun } from '@learning-hub/core'
+import { listArenaRunsForExport } from '@learning-hub/db/repos/arena'
+import {
+  arenaRunsToCsv,
+  buildArenaExport,
+  type ArenaExportRun,
+} from '@learning-hub/core/arena/export'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

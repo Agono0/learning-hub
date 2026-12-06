@@ -1,5 +1,7 @@
 # 27.98 A vault that moves to a new phone
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 5 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/lib/private-vault-controller.ts` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
 
 A person replaces a phone. These entries say how the vault arrives without a key crossing a server.
@@ -151,7 +153,7 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] The borrowed phone limit is stated.
 - **Test plan:** an inheritance test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `newPairing` (`:61`) takes no shared-device input.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/device-move.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `newPairing` (`:61`) takes no shared-device input.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-975 A person with no old device
@@ -181,7 +183,7 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] The loss limit is stated.
 - **Test plan:** an absent path test, a recovery test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; recovery is the only path (`key-ring.ts:301`) and it needs the person's own secret.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/device-move.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; recovery is the only path (`key-ring.ts:301`) and it needs the person's own secret.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-976 A new device that cannot reach the old one
@@ -211,7 +213,7 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] The network limit is stated.
 - **Test plan:** a failure test, a retry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; pairing needs both sides by construction (`:61`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/device-move.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; pairing needs both sides by construction (`:61`).
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-977 A pairing that moves two vaults
@@ -241,7 +243,7 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] The two keys limit is stated.
 - **Test plan:** a pairing test, a record test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; there is one storage key per browser (`apps/web/src/lib/private-vault-controller.ts:49`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/device-move.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; there is one storage key per browser (`apps/web/src/lib/private-vault-controller.ts:49`).
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-978 A pairing while the old device is being wiped
@@ -301,5 +303,5 @@ A person replaces a phone. These entries say how the vault arrives without a key
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no limits copy for moving a vault.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/device-move.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no limits copy for moving a vault.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

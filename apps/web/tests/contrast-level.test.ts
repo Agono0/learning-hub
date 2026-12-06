@@ -9,12 +9,9 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { dirname, join, resolve as pathResolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import {
-  CONTRAST_LEVELS,
-  PALETTE_CONTRAST_PAIRS,
-  SETTINGS_REGISTRY,
-  syncableSettingIds,
-} from '@learning-hub/core'
+import { PALETTE_CONTRAST_PAIRS } from '@learning-hub/core/settings/theme-compliance'
+import { SETTINGS_REGISTRY, syncableSettingIds } from '@learning-hub/core/settings/registry'
+import { CONTRAST_LEVELS } from '@learning-hub/core'
 import { en } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings.ar'
 import {

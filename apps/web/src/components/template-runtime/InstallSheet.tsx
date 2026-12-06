@@ -12,7 +12,19 @@
  */
 import React, { useEffect, useId, useRef } from 'react'
 import { Button, Callout } from '@/ui'
-import type { Licence, RecipientLevel } from '@learning-hub/core/template-package'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
+import {
+  checkInstallable,
+  currentAppOffer,
+  TEMPLATE_APP_VERSION,
+  type ContentMapping,
+  type Licence,
+  type RecipientLevel,
+  type ReleaseNeeds,
+} from '@learning-hub/core/template-package'
+import { NeedsList } from './NeedsList'
+import { NeedsMapping, type DeckOption } from './NeedsMapping'
 import './template-runtime-lane-catalogs'
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -29,6 +41,12 @@ export interface InstallSheetProps {
   status?: InstallSheetStatus
   /** Id of the copy already installed on this device, when status is `duplicate`. */
   existingId?: string | null
+  /** What the release needs (VTB-420). Shown before install; absent for callers that do not know. */
+  needs?: ReleaseNeeds
+  /** The learner's own decks, offered when mapping the content the template names. */
+  decks?: readonly DeckOption[]
+  mapping?: ContentMapping
+  onMappingChange?: (next: ContentMapping) => void
   onConfirm: () => void
   onCancel: () => void
   onOpenExisting?: (id: string) => void
@@ -41,6 +59,10 @@ export function InstallSheet({
   licence,
   status = 'idle',
   existingId = null,
+  needs,
+  decks = [],
+  mapping = {},
+  onMappingChange,
   onConfirm,
   onCancel,
   onOpenExisting,
@@ -49,28 +71,47 @@ export function InstallSheet({
   const headingId = useId()
   const sheetRef = useRef<HTMLElement>(null)
   const busy = status === 'saving'
+  // The sheet says it is modal, so it has to be: the trap keeps Tab inside it and the
+  // overlay effects mark the page behind it inert and stop it scrolling.
+  useModalOverlay(sheetRef, true)
   useEffect(() => {
     sheetRef.current?.focus()
   }, [])
-  const canInstall = level !== 'view' && status !== 'duplicate'
+  // VTB-420 rule 6: an app that lacks a needed widget or version does not install a broken copy.
+  const fit = needs ? checkInstallable(needs, currentAppOffer(TEMPLATE_APP_VERSION)) : null
+  const updateApp = fit && !fit.ok ? fit.missing : null
+  const missingNames = updateApp
+    ? [
+        ...(updateApp.appVersion ? [updateApp.appVersion] : []),
+        ...updateApp.widgets,
+        ...updateApp.dataSources,
+        ...updateApp.capabilities,
+      ].join(', ')
+    : ''
+  const canInstall = level !== 'view' && status !== 'duplicate' && !updateApp
 
-  // A panel in the studio's own page flow, not an overlay: it covers nothing, so it is a labelled
-  // section and does not claim the page behind it is gone. It does take focus itself once on mount
-  // (the `tabIndex={-1}` below and the effect above), which is a convenience for the person who just
-  // asked for it - not a trap, and not a modality claim.
+  // The sheet renders where the template was chosen, but it takes focus, keeps Tab inside, and
+  // marks the page behind it inert (`useModalOverlay` above), so it is a modal dialog and says so.
+  // Without `aria-modal` the page really is inert and a screen reader user is never told: their
+  // virtual cursor is free to walk into content they cannot reach. The trap is the dialog's root,
+  // so the attribute lands on the section (the same shape `FirstRunScreen` and `TagPane` use).
   return (
-    <section
-      ref={sheetRef}
+    <FocusTrap
+      as="section"
+      nodeRef={sheetRef}
+      active
+      onEscape={() => {
+        if (!busy) onCancel()
+      }}
       tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
       aria-labelledby={headingId}
       aria-busy={busy}
       data-testid="install-sheet"
       data-level={level}
       data-status={status}
       className="space-y-4 rounded-[20px] border border-neutral-200 bg-white p-4 dark:border-(--hub-border) dark:bg-(--hub-panel)"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && !busy) onCancel()
-      }}
     >
       <h2 id={headingId} dir="auto" className="text-base font-semibold">
         {t('template.install.sheetTitle')}
@@ -104,6 +145,28 @@ export function InstallSheet({
         )}
       </div>
 
+      {needs && <NeedsList needs={needs} t={t} />}
+      {needs && !updateApp && onMappingChange && (
+        <NeedsMapping
+          content={needs.content}
+          decks={decks}
+          mapping={mapping}
+          onChange={onMappingChange}
+          t={t}
+        />
+      )}
+
+      {updateApp && (
+        <div data-testid="install-update-app">
+          <Callout tone="warning">
+            <p>{t('l11d.install.updateApp')}</p>
+            <p dir="auto" className="text-xs">
+              {t('l11d.install.updateAppMissing', { missing: missingNames })}
+            </p>
+          </Callout>
+        </div>
+      )}
+
       <p className="text-xs text-tertiary">{t('template.install.creates')}</p>
 
       {level === 'view' && <Callout tone="neutral">{t('template.install.viewOnly')}</Callout>}
@@ -131,6 +194,6 @@ export function InstallSheet({
           {t('template.install.close')}
         </Button>
       </div>
-    </section>
+    </FocusTrap>
   )
 }

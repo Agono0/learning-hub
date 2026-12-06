@@ -1,8 +1,9 @@
 # 13.174 Library index surfaces (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: IDX-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: IDX-001, IDX-002, IDX-003, IDX-004, IDX-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the IDX block: index-style browsing surfaces (A-Z lists, grouped indexes) for large libraries, their collation and performance rules. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### IDX-001 Index collation rules
 

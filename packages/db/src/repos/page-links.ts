@@ -7,6 +7,50 @@ import { readablePageIds } from './page-access'
 import { getDb, type LearningHubDB } from '../client'
 import { workspacePages, workspacePageAliases, workspacePageLinks } from '../schema'
 
+/** One stored link row, as the workspace's own pages wrote it. */
+export interface WorkspaceLinkRow {
+  sourcePageId: string
+  sourceBlockId: string
+  occurrence: number
+  targetPageId: string | null
+  targetBlockId: string | null
+  kind: 'page' | 'block'
+  rawTarget: string
+  targetHeading: string | null
+  isEmbed: boolean
+}
+
+/**
+ * The link rows written by this workspace's own pages, and only those.
+ *
+ * `workspace_page_links` carries no workspace column: a row belongs to the workspace of the page it
+ * is written in, which is also the only set core's buildLinkGraph can draw an edge from, because an
+ * edge needs both ends to be live pages of the workspace. Reading the table without this join made
+ * every graph read scan every workspace's links and let another workspace's writes reach this
+ * workspace's compute-cache fingerprint (KNW-209).
+ */
+export function workspaceLinkRows(
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+): WorkspaceLinkRow[] {
+  return db
+    .select({
+      sourcePageId: workspacePageLinks.sourcePageId,
+      sourceBlockId: workspacePageLinks.sourceBlockId,
+      occurrence: workspacePageLinks.occurrence,
+      targetPageId: workspacePageLinks.targetPageId,
+      targetBlockId: workspacePageLinks.targetBlockId,
+      kind: workspacePageLinks.kind,
+      rawTarget: workspacePageLinks.rawTarget,
+      targetHeading: workspacePageLinks.targetHeading,
+      isEmbed: workspacePageLinks.isEmbed,
+    })
+    .from(workspacePageLinks)
+    .innerJoin(workspacePages, eq(workspacePages.id, workspacePageLinks.sourcePageId))
+    .where(eq(workspacePages.workspaceId, workspaceId))
+    .all()
+}
+
 /**
  * Caller supplies a transaction handle: no committed page write has a stale link index.
  *

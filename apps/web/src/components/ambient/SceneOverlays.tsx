@@ -7,16 +7,39 @@
  * dust, leaves). Particles are decorative only: the canvas is aria-hidden,
  * pointer-events-none, and renders a single static frame under reduced
  * motion, in a hidden tab, and on a low battery that is not charging
- * (AMB-002.4). At most three layers move at once; a fourth is drawn as one still frame (AMB-2800
- * rule 1, `motion/budget.ts`). Density scales with each overlay's intensity; wind tilts lateral
- * drift. Counts are capped so 4 overlays never exceed ~400 live particles.
+ * (AMB-002.4).
+ *
+ * How many layers may move is decided here, not by the motion law. AMB-1101
+ * rule 5 says "at most one animated element is on screen at a time" and rule 2
+ * forbids particles outright, while AMB-2800 rule 1 - the rule written for
+ * particle overlays - allows three moving layers. Applying the law's one-element
+ * rule to this layer would freeze all but the first overlay, so the three-layer
+ * cap stays as {@link MAX_MOVING_OVERLAYS} until the two rules are reconciled.
+ * Everything else (reduced motion, a hidden tab, a low battery) still comes from
+ * the law: those refusals are the same in both systems.
+ *
+ * Density scales with each overlay's intensity; wind tilts lateral drift. Counts
+ * are capped so 4 overlays never exceed ~400 live particles.
  */
 
 import { useEffect, useRef } from 'react'
 import { createRandom } from '@learning-hub/core/audio/prng'
-import type { SceneOverlay } from '@learning-hub/core'
-import { reduceLayers } from '@learning-hub/core/motion/budget'
+import { type SceneOverlay } from '@learning-hub/core/ambient/scene'
+import { MOTION_LIMITS, motionDecision } from '@learning-hub/core/ambient/motion'
+import { useStillness } from '@/motion/capability'
 import { useScenePower } from './useScenePower'
+
+/**
+ * One drift cycle for the particle field. The field is continuous, so the cycle it declares is a
+ * slow one: above the law's drift floor, which is what makes the request lawful at all.
+ */
+const OVERLAY_DRIFT_MS = MOTION_LIMITS.driftMinMs + 15_000
+
+/**
+ * AMB-2800 rule 1: at most three layers move at once; a fourth is drawn as one still frame. This is
+ * the rule for a particle layer, so it lives here rather than in the motion law (see the header).
+ */
+const MAX_MOVING_OVERLAYS = 3
 
 interface Particle {
   x: number
@@ -146,8 +169,19 @@ export function SceneOverlays({
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const power = useScenePower()
+  const reducedMotion = useStillness()
   // Serialize to a stable key so the effect only re-runs on real changes.
   const key = JSON.stringify(overlays)
+  // The motion law decides whether the field moves at all: reduced motion, a hidden tab and a low
+  // battery that is not charging each refuse the drift, so the canvas paints one frame.
+  const still = !motionDecision({
+    kind: 'drift',
+    durationMs: OVERLAY_DRIFT_MS,
+    reducedMotion,
+    hidden: power.reason === 'tab-hidden',
+    lowBattery: power.reason === 'low-battery',
+    animatedElements: 0,
+  }).animate
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -155,15 +189,10 @@ export function SceneOverlays({
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    // AMB-2800 rule 1: layers past the third are reduced at load to their still frame.
-    const moving = new Set(
-      reduceLayers(
-        overlays.map((_, index) => ({ id: String(index), moving: true, paint: 'canvas' })),
-      ).moving.map((layer) => layer.id),
-    )
+    // AMB-2800 rule 1: the first three overlays move and the rest are drawn as their still frame.
     const layers = overlays.map((overlay, index) => ({
       overlay,
-      moves: moving.has(String(index)),
+      moves: !still && index < MAX_MOVING_OVERLAYS,
       // Deterministic per kind + position so a re-render never reshuffles.
       particles: spawn(overlay.kind, createRandom(1000 + index * 7919), overlay.intensity),
     }))
@@ -171,8 +200,6 @@ export function SceneOverlays({
     let raf = 0
     // One static frame instead of a loop when the user asked for less motion
     // or when the frames would be spent on a hidden tab or a dying battery.
-    const still = power.paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
     const paint = (t: number) => {
       const { width: w, height: h } = canvas.getBoundingClientRect()
       if (canvas.width !== w || canvas.height !== h) {
@@ -191,8 +218,8 @@ export function SceneOverlays({
     }
     raf = requestAnimationFrame(paint)
     return () => cancelAnimationFrame(raf)
-    // deps intentionally pinned to the overlay lifecycle plus the power state
-  }, [key, power.paused])
+    // deps intentionally pinned to the overlay lifecycle plus what the law reads
+  }, [key, still])
 
   if (overlays.length === 0) return null
   return (

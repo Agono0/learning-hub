@@ -8,6 +8,7 @@ import { and, asc, eq, notInArray } from 'drizzle-orm'
 import { toPlainText, type Runs } from '@learning-hub/core/blocks/text'
 import { normalizeSearchText } from '@learning-hub/core/sites'
 import { readPageBlocks } from './blocks'
+import { assertScopeHeld, scopeHeld } from './scope-guard'
 import { attachmentTextByBlock } from './attachment-text'
 import { listStoredPages } from './pages'
 import { getDb, type LearningHubDB } from '../client'
@@ -100,11 +101,26 @@ export function indexPage(
         visibilityScope: entry.visibilityScope ?? 'shared',
         trashed: entry.trashed ?? false,
       }
+      // The key is the page, the block and the kind - never the workspace - so a block id that
+      // already sits in another workspace would move that index row here. Refuse, then hold the
+      // update to the row's own workspace.
+      assertScopeHeld(db, {
+        table: pageSearchIndex,
+        tableName: 'page_search_index',
+        key: and(
+          eq(pageSearchIndex.pageId, row.pageId),
+          eq(pageSearchIndex.blockId, row.blockId),
+          eq(pageSearchIndex.kind, row.kind),
+        ),
+        column: pageSearchIndex.workspaceId,
+        expected: input.workspaceId,
+      })
       db.insert(pageSearchIndex)
         .values(row)
         .onConflictDoUpdate({
           target: [pageSearchIndex.pageId, pageSearchIndex.blockId, pageSearchIndex.kind],
           set: row,
+          setWhere: scopeHeld(pageSearchIndex.workspaceId, input.workspaceId),
         })
         .run()
     }

@@ -10,8 +10,8 @@ export const en: Record<string, string> = {
     'What this workspace is doing right now: its health, where its content lives, the agreement it accepted, a member import, and the security policies that apply to everyone in it.',
 
   'admin.health.title': 'Workspace health',
-  'admin.health.refused':
-    'This summary is for workspace admins. Your own usage is on the usage screen.',
+  'admin.health.unreadable': 'The workspace health summary could not be read.',
+  'admin.health.retry': 'Try again',
   'admin.health.computedAt': 'Computed at',
   'admin.health.unread':
     'Not read by this screen yet, so shown as unavailable rather than healthy:',
@@ -35,7 +35,8 @@ export const en: Record<string, string> = {
   'admin.sessions.endReason': 'Reason (sent to the member)',
   'admin.sessions.endGo': 'End sessions for {name}',
   'admin.sessions.endCancel': 'Cancel',
-  'admin.sessions.ended': '{count} sessions ended for {name}.',
+  'admin.sessions.ended':
+    '{count, plural, zero {no sessions} one {# session} two {# sessions} few {# sessions} many {# sessions} other {# sessions}} ended for {name}.',
   'admin.residency.changeable': 'This workspace can be moved to another region.',
   'admin.import.createNeedsCheck':
     'Check the file first; invitations are created only for the rows the check would invite.',
@@ -52,7 +53,6 @@ export const en: Record<string, string> = {
   'admin.residency.state.live': 'live',
   'admin.residency.state.planned': 'planned',
   'admin.residency.fixed': 'The region is fixed for the life of the workspace.',
-  'admin.residency.movePath': 'A move path exists for this workspace.',
   'admin.residency.noMovePath':
     'There is no move path in this release, so the region cannot be changed here.',
 
@@ -91,7 +91,6 @@ export const en: Record<string, string> = {
   'admin.import.create': 'Create invitations',
   'admin.import.noEmail':
     'Invitations are created here and are not emailed. Copy each link and share it yourself; until it is accepted the person sees the invitation page for this workspace.',
-  'admin.import.link': 'Invitation link',
   'admin.import.copyHint': 'Copy this link and send it to:',
 
   'admin.health.row.plan_and_trial': 'Plan and trial',
@@ -137,5 +136,15 @@ export const en: Record<string, string> = {
   'admin.runtime.none': 'None',
   'admin.runtime.seed.allowed': 'A seed would run on this target.',
   'admin.runtime.seed.refused': 'A seed would be refused on this target.',
+  'admin.runtime.seed.refusedEnvironment':
+    'The server is running in production mode, so a seed is refused here.',
+  'admin.runtime.seed.refusedDatabase':
+    'The database path names a production target, so a seed is refused here.',
+  'admin.runtime.seed.override': 'To allow a seed on this target, set this variable:',
   'admin.runtime.unavailable': 'Not read: the database state could not be loaded.',
+  'admin.import.failedRefused': 'could not be invited',
+  'admin.import.failed.noSeat': 'no free seat: ask an owner to raise the limit',
+  'admin.import.failed.rateLimited': 'too many invites just now: try again later',
+  'admin.import.failed.invalid':
+    'the invite was refused (already a member, already pending or not allowed)',
 }

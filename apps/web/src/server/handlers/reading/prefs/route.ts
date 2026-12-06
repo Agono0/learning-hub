@@ -5,8 +5,8 @@
  * settings object after validation, so the panel renders what was actually stored rather than what it asked for.
  */
 import { z } from 'zod'
-import { getReaderSettings, saveReaderSettings } from '@learning-hub/db'
-import { withSetting, type ReaderSettings } from '@learning-hub/core'
+import { getReaderSettings, saveReaderSettings } from '@learning-hub/db/repos/reading-book'
+import { withSetting, type ReaderSettings } from '@learning-hub/core/reading/reader-settings'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -18,12 +18,12 @@ const prefsSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ settings: getReaderSettings() })
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, prefsSchema)
   const current: ReaderSettings = getReaderSettings()
   const next = saveReaderSettings(withSetting(current, body))

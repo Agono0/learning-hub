@@ -72,7 +72,7 @@ describe('DictateButton, on-device engine', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
 
-    expect(screen.getByRole('region', { name: 'Use the microphone for dictation?' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Use the microphone for dictation?' })).toBeTruthy()
     expect(screen.getByText(/43 MB/)).toBeTruthy()
     expect(mocks.getWhisperEngine).not.toHaveBeenCalled()
   })

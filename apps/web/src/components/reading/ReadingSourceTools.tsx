@@ -20,6 +20,7 @@
  * vocalized quote is not reported as lost because the stored text lost its marks.
  */
 import React, { useMemo, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { Eraser, HardDrive, Trash2 } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
@@ -294,7 +295,7 @@ export function ReadingSourceTools({
             {DELETE_KINDS.map((kind: DeleteKind) => (
               <div key={kind} className="flex items-center justify-between gap-2">
                 <span>
-                  {t(`l6.rcopy.srcKind.${kind}`)} ({counts[kind]})
+                  {t(`l6.rcopy.srcKind.${kind}`)} ({formatAppNumber(counts[kind])})
                 </span>
                 <span className="flex gap-1">
                   {(['keep', 'delete'] as const).map((choice) => (

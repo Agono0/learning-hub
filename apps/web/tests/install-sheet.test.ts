@@ -57,11 +57,8 @@ describe('InstallSheet in English (VTB-440 rules 1 to 3, 7)', () => {
     expect(html).toContain(en('template.install.creates'))
     expect(html).toContain(en('template.install.confirm'))
     expect(html).toContain('data-status="idle"')
-    // A panel in the studio's page flow, not an overlay: it is named, and it does not claim the
-    // page behind it is gone, because nothing traps focus or makes the page inert.
-    expect(html).toContain('aria-labelledby=')
-    expect(html).not.toContain('role="dialog"')
-    expect(html).not.toContain('aria-modal')
+    expect(html).toContain('role="dialog"')
+    expect(html).toContain('aria-modal="true"')
     expect(html).not.toContain(en('template.install.saveFailed'))
   })
 

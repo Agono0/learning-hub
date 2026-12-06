@@ -6,7 +6,7 @@
  * keep their anchor.
  */
 import { z } from 'zod'
-import { createCommentThread } from '@learning-hub/db'
+import { createCommentThread } from '@learning-hub/db/repos/comments'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { newId, pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../_collab'

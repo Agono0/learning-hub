@@ -154,7 +154,7 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
         )}
         {save.isError && (
           <span className="text-xs text-danger-text" role="alert">
-            {writeFailureText(save.error, 'that change')}
+            {writeFailureText(save.error, 'failure.what.change')}
           </span>
         )}
       </div>

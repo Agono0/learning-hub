@@ -8,13 +8,11 @@
  * suggester, so a suggestion is always a page the dead end already names by title.
  */
 import { inArray } from 'drizzle-orm'
-import {
-  getDb,
-  listStoredPages,
-  readStoredPageBlocks,
-  readablePageIds,
-  workspacePageLinks,
-} from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { readablePageIds } from '@learning-hub/db/repos/page-access'
+import { readStoredPageBlocks } from '@learning-hub/db/repos/page-body'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
+import { workspacePageLinks } from '@learning-hub/db/schema/24-plans-and-usage-bundle-9-slice-9e-spec-15-2-'
 import { toPlainText } from '@learning-hub/core/blocks/text'
 import { countText } from '@learning-hub/core/pages/counts'
 import {
@@ -33,7 +31,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 function deadEnds(req: Request, actorId: string) {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const db = getDb()
   // Trashed pages are gathered too: they land in the exempt group with their reason (rule 7).
   const pages = listStoredPages(workspaceId, true)

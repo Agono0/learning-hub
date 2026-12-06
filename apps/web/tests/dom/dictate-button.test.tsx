@@ -86,7 +86,7 @@ describe('DictateButton', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
 
-    expect(screen.getByRole('region', { name: 'Use the microphone for dictation?' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Use the microphone for dictation?' })).toBeTruthy()
     expect(FakeRecognition.last).toBeNull()
   })
 
@@ -132,7 +132,7 @@ describe('DictateButton', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
 
-    expect(screen.getByRole('region', { name: 'Use the microphone for dictation?' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Use the microphone for dictation?' })).toBeTruthy()
     expect(FakeRecognition.last).toBeNull()
   })
 

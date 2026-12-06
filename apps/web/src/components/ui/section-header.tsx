@@ -33,6 +33,11 @@ export interface SectionHeaderProps {
  * `text-xs font-semibold uppercase tracking-wide text-tertiary` row. The
  * count pill uses neutral tints so section headers never compete with the
  * page's one primary action.
+ *
+ * The row wraps: when an action is too wide to sit beside the title (a phone
+ * at 390 and a secondary button, say), it drops to its own line instead of
+ * squeezing the title down to an ellipsis a few characters wide. The title
+ * keeps its own line and truncates only if it alone is wider than the row.
  */
 export function SectionHeader({
   icon: Icon,
@@ -44,7 +49,7 @@ export function SectionHeader({
   return (
     <div
       className={cn(
-        'flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-tertiary',
+        'flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-tertiary',
         className,
       )}
     >

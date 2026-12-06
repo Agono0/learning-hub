@@ -3,7 +3,7 @@
 import React from 'react'
 
 import { useEffect, useRef, useState } from 'react'
-import { timerView } from '@learning-hub/core'
+import { timerView } from '@learning-hub/core/exam-sim/timing'
 import { useStoredSetting } from '@/lib/settings-store'
 import Link from 'next/link'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -29,7 +29,7 @@ import { Button, Callout, PageHeader, Panel, Sheet, Skeleton, useToast } from '@
 import { isRtlDocument, MotionSurface, MotionItem } from '@/motion'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
-import { paceHint } from '@/lib/exam-pace'
+import { paceHintParts } from '@/lib/exam-pace'
 import { examResultEffects, isNotGraded, passedScore } from '@/lib/exam-result'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './exam-sim-lane-catalogs'
@@ -109,6 +109,8 @@ export default function ExamSimulatorPage() {
   const [flagged, setFlagged] = useState<Set<number>>(new Set())
   const [secondsRemaining, setSecondsRemaining] = useState<number>(0)
   const endsAtRef = useRef<number | null>(null)
+  // Latches the expiry submit so a re-run of the effect cannot send the paper twice.
+  const expirySubmittedRef = useRef(false)
   const [timerActive, setTimerActive] = useState<boolean>(false)
 
   // Graded report state
@@ -149,8 +151,8 @@ export default function ExamSimulatorPage() {
     onSuccess: (data) => {
       if (!data.questions || data.questions.length === 0) {
         toast({
-          title: 'No cards available',
-          description: 'The selected deck has no active flashcards to test.',
+          title: t('examsim.toast.noCards'),
+          description: t('examsim.toast.noCardsBody'),
           tone: 'danger',
         })
         return
@@ -158,8 +160,8 @@ export default function ExamSimulatorPage() {
       if (data.questions.length < questionCount) {
         // Say so plainly instead of quietly giving a shorter paper (ARE-021).
         toast({
-          title: `Short paper: ${data.questions.length} of ${questionCount} questions`,
-          description: 'That is all the active cards the selected deck has.',
+          title: t('examsim.toast.short', { have: data.questions.length, asked: questionCount }),
+          description: t('examsim.toast.shortBody'),
           tone: 'warning',
         })
       }
@@ -176,7 +178,7 @@ export default function ExamSimulatorPage() {
     },
     onError: (err) => {
       toast({
-        title: 'Failed to assemble exam',
+        title: t('examsim.toast.assembleFailed'),
         description: writeFailureText(err, 'failure.what.change'),
         tone: 'danger',
       })
@@ -212,15 +214,15 @@ export default function ExamSimulatorPage() {
       else if (effects.haptic === 'heavy') hapticHeavy()
       if (effects.notification) {
         toast({
-          title: 'Exam submitted',
-          description: `Your score: ${report.score}%. Delayed feedback is ready to review.`,
+          title: t('exam.a11y.submit.submitted'),
+          description: t('examsim.toast.submittedBody', { score: report.score }),
           tone: 'success',
         })
       }
     },
     onError: (err) => {
       toast({
-        title: 'Grading failed',
+        title: t('examsim.toast.gradingFailed'),
         description: writeFailureText(err, 'failure.what.change'),
         tone: 'danger',
       })
@@ -254,8 +256,11 @@ export default function ExamSimulatorPage() {
       setDeckChoices(null)
       setCardsAdded(true)
       toast({
-        title: 'Cards added to review',
-        description: `Created ${res.createdCount} new flashcards from your misses in ${res.deckName}.`,
+        title: t('examsim.toast.cardsAdded'),
+        description: t('examsim.toast.cardsAddedBody', {
+          count: res.createdCount,
+          deck: res.deckName,
+        }),
         tone: 'success',
       })
     },
@@ -270,7 +275,7 @@ export default function ExamSimulatorPage() {
         return
       }
       toast({
-        title: 'Choose a deck first',
+        title: t('examsim.toast.chooseDeck'),
         description: writeFailureText(err, 'failure.what.change'),
         tone: 'danger',
       })
@@ -280,6 +285,7 @@ export default function ExamSimulatorPage() {
   // Timer countdown: interval updates seconds without re-creating interval every second
   useEffect(() => {
     if (!timerActive) return
+    expirySubmittedRef.current = false
     // Read the wall clock every tick so a throttled or sleeping tab cannot
     // make the countdown run long (spec 24/03 ARE-024).
     const interval = setInterval(() => {
@@ -293,7 +299,8 @@ export default function ExamSimulatorPage() {
 
   // Timer expiration trigger: safely submits exam when countdown reaches 0
   useEffect(() => {
-    if (timerActive && secondsRemaining <= 0) {
+    if (timerActive && secondsRemaining <= 0 && !expirySubmittedRef.current) {
+      expirySubmittedRef.current = true
       setTimerActive(false)
       gradeExamMutation.mutate()
     }
@@ -304,6 +311,8 @@ export default function ExamSimulatorPage() {
     const secs = totalSeconds % 60
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
   }
+
+  const bloomLabel = (level: 'remember' | 'understand' | 'apply') => t(`examsim.bloom.${level}`)
 
   const toggleFlag = (cardId: number) => {
     setFlagged((prev) => {
@@ -317,15 +326,12 @@ export default function ExamSimulatorPage() {
   if (initialError) {
     return (
       <div className="container max-w-4xl space-y-6 py-6">
-        <PageHeader
-          title="Mock Exam Simulator"
-          subtitle="Timed mock exams with delayed blind grading."
-        />
-        <Callout tone="danger" title="Couldn't load the exam simulator">
+        <PageHeader title={t('examsim.title')} subtitle={t('examsim.subtitle')} />
+        <Callout tone="danger" title={t('examsim.error.title')}>
           <div className="mt-1 flex items-center gap-3">
-            <span>The request failed. Check your connection and retry.</span>
+            <span>{t('examsim.error.body')}</span>
             <Button variant="secondary" onClick={() => void retryInitial()}>
-              Try again
+              {t('examsim.error.retry')}
             </Button>
           </div>
         </Callout>
@@ -338,16 +344,23 @@ export default function ExamSimulatorPage() {
       <div
         className="container max-w-4xl space-y-6 py-6"
         aria-busy="true"
-        aria-label="Loading exam simulator"
+        aria-label={t('exam.sim.loading')}
       >
-        <PageHeader
-          title="Mock Exam Simulator"
-          subtitle="Timed mock exams with delayed blind grading."
-        />
+        <PageHeader title={t('examsim.title')} subtitle={t('examsim.subtitle')} />
         <Skeleton className="h-64 w-full rounded-2xl" />
       </div>
     )
   }
+
+  const pace = paceHintParts(questionCount, durationMinutes)
+  const paceText = pace
+    ? [
+        t('examsim.pace.base', { seconds: pace.perQuestionSeconds }),
+        pace.note ? t(`examsim.pace.${pace.note}`) : '',
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : ''
 
   // ── VIEW 1: EXAM SETUP ────────────────────────────────────────────────────
   if (!inExam && !gradedReport) {
@@ -362,8 +375,8 @@ export default function ExamSimulatorPage() {
       <div className="container max-w-4xl space-y-6 py-6">
         <MotionSurface id="exam-sim.page">
           <PageHeader
-            title="Adaptive Exam Simulator (CAT 3PL)"
-            subtitle="Simulate real test pressure with Item Response Theory adaptive routing and successive relearning remediation."
+            title={t('examsim.setup.title')}
+            subtitle={t('examsim.setup.subtitle')}
             actions={
               <div className="flex flex-wrap items-center gap-2">
                 <Link
@@ -389,7 +402,9 @@ export default function ExamSimulatorPage() {
                   onClick={() => setViewMode((m) => (m === 'studio' ? 'classic' : 'studio'))}
                 >
                   <Sparkles className="h-4 w-4 me-1 text-indigo-400" />
-                  {viewMode === 'studio' ? 'Classic Timed Setup' : 'Adaptive CAT Studio'}
+                  {viewMode === 'studio'
+                    ? t('examsim.setup.toClassic')
+                    : t('examsim.setup.toStudio')}
                 </Button>
               </div>
             }
@@ -413,8 +428,8 @@ export default function ExamSimulatorPage() {
                 ).then((res) => {
                   if (res?.createdCount) {
                     toast({
-                      title: 'Remedial Cards Enqueued',
-                      description: `Added ${res.createdCount} successive relearning cards to your spaced repetition deck.`,
+                      title: t('examsim.toast.remedial'),
+                      description: t('examsim.toast.remedialBody', { count: res.createdCount }),
                       tone: 'success',
                     })
                   }
@@ -423,24 +438,19 @@ export default function ExamSimulatorPage() {
             />
           ) : (
             <>
-              <Callout
-                tone="accent"
-                title="Delayed Feedback Testing Effect (Butler & Roediger 2008)"
-              >
-                Instant feedback during an exam short-circuits critical calibration. This simulator
-                grades your entire test only AFTER submission, mirroring real examination conditions
-                for maximum retention.
+              <Callout tone="accent" title={t('examsim.setup.effectTitle')}>
+                {t('examsim.setup.effectBody')}
               </Callout>
 
               <Panel className="p-6 space-y-5">
                 <div>
-                  <label className="label mb-1.5 block">Select Subject / Deck</label>
+                  <label className="label mb-1.5 block">{t('examsim.setup.deck')}</label>
                   <select
                     value={selectedDeckId}
                     onChange={(e) => setSelectedDeckId(e.target.value)}
                     className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm dark:border-(--hub-border) dark:bg-(--hub-panel)"
                   >
-                    <option value="all">All Available Decks</option>
+                    <option value="all">{t('examsim.setup.allDecks')}</option>
                     {availableDecks.map((d) => (
                       <option key={d.id} value={String(d.id)}>
                         {d.name}
@@ -451,37 +461,37 @@ export default function ExamSimulatorPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="label mb-1.5 block">Question Count</label>
+                    <label className="label mb-1.5 block">{t('examsim.setup.count')}</label>
                     <select
                       value={questionCount}
                       onChange={(e) => setQuestionCount(Number(e.target.value))}
                       className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm dark:border-(--hub-border) dark:bg-(--hub-panel)"
                     >
-                      <option value={5}>5 Questions (Quick Check)</option>
-                      <option value={10}>10 Questions (Standard)</option>
-                      <option value={20}>20 Questions (In-depth)</option>
-                      <option value={30}>30 Questions (Full Paper)</option>
+                      <option value={5}>{t('examsim.setup.count.quick', { count: 5 })}</option>
+                      <option value={10}>{t('examsim.setup.count.standard', { count: 10 })}</option>
+                      <option value={20}>{t('examsim.setup.count.deep', { count: 20 })}</option>
+                      <option value={30}>{t('examsim.setup.count.full', { count: 30 })}</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="label mb-1.5 block">Time Limit</label>
+                    <label className="label mb-1.5 block">{t('examsim.setup.time')}</label>
                     <select
                       value={durationMinutes}
                       onChange={(e) => setDurationMinutes(Number(e.target.value))}
                       className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm dark:border-(--hub-border) dark:bg-(--hub-panel)"
                     >
-                      <option value={5}>5 Minutes</option>
-                      <option value={10}>10 Minutes</option>
-                      <option value={15}>15 Minutes</option>
-                      <option value={30}>30 Minutes</option>
-                      <option value={45}>45 Minutes</option>
+                      <option value={5}>{t('exam.profiles.minutes', { minutes: 5 })}</option>
+                      <option value={10}>{t('exam.profiles.minutes', { minutes: 10 })}</option>
+                      <option value={15}>{t('exam.profiles.minutes', { minutes: 15 })}</option>
+                      <option value={30}>{t('exam.profiles.minutes', { minutes: 30 })}</option>
+                      <option value={45}>{t('exam.profiles.minutes', { minutes: 45 })}</option>
                     </select>
                   </div>
                 </div>
 
                 <p className="text-xs text-tertiary" data-testid="exam-pace">
-                  {paceHint(questionCount, durationMinutes)}
+                  {paceText}
                 </p>
 
                 <div className="pt-2">
@@ -491,7 +501,7 @@ export default function ExamSimulatorPage() {
                     disabled={startExamMutation.isPending}
                   >
                     <Timer className="h-4 w-4 me-2" />
-                    Begin Timed Exam
+                    {t('examsim.setup.begin')}
                   </Button>
                 </div>
               </Panel>
@@ -508,6 +518,10 @@ export default function ExamSimulatorPage() {
     const currentAnswer = answers[currentQuestion.cardId] || ''
     const isCurrentFlagged = flagged.has(currentQuestion.cardId)
     const isUrgent = secondsRemaining < 120 // under 2 minutes
+    const warningMinutes = timerView(
+      { endsAtMs: secondsRemaining * 1000, skewMs: 0 },
+      0,
+    ).warningMinutes
     const answeredCount = Object.keys(answers).filter((k) => answers[Number(k)]?.trim()).length
 
     return (
@@ -517,15 +531,20 @@ export default function ExamSimulatorPage() {
           <Panel className="p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold uppercase text-faint">Exam Mode</span>
+                <span className="text-xs font-semibold uppercase text-faint">
+                  {t('examsim.sitting.mode')}
+                </span>
                 <span className="text-xs font-medium text-secondary">
-                  Question {currentIndex + 1} of {examData.totalQuestions}
+                  {t('exam.sitting.question', {
+                    index: currentIndex + 1,
+                    total: examData.totalQuestions,
+                  })}
                 </span>
               </div>
 
               <div
                 role="timer"
-                aria-label="Remaining time"
+                aria-label={t('exam.sim.remaining')}
                 className={`flex items-center gap-1.5 font-mono text-base font-bold tabular-nums px-2.5 py-1 rounded-md ${
                   isUrgent
                     ? 'bg-rose-100 text-danger-text animate-pulse dark:bg-rose-950/60 dark:text-danger-text'
@@ -537,15 +556,9 @@ export default function ExamSimulatorPage() {
               </div>
               {/* Announce once per threshold crossed (10 and 1 minutes), not on an exact second. */}
               <div className="sr-only" aria-live="polite">
-                {timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0).warningMinutes ===
-                null
+                {warningMinutes === null
                   ? null
-                  : `${timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0).warningMinutes} ${
-                      timerView({ endsAtMs: secondsRemaining * 1000, skewMs: 0 }, 0)
-                        .warningMinutes === 1
-                        ? 'minute'
-                        : 'minutes'
-                    } remaining or less`}
+                  : t('examsim.timer.warning', { minutes: warningMinutes })}
               </div>
 
               <Button
@@ -557,12 +570,16 @@ export default function ExamSimulatorPage() {
                 }}
                 disabled={gradeExamMutation.isPending}
               >
-                Submit Exam
+                {t('exam.sitting.submit')}
               </Button>
             </div>
 
             {/* Question Palette Buttons */}
-            <div role="tablist" aria-label="Exam questions" className="flex flex-wrap gap-1.5 pt-1">
+            <div
+              role="tablist"
+              aria-label={t('exam.sim.questions')}
+              className="flex flex-wrap gap-1.5 pt-1"
+            >
               {examData.questions.map((q, idx) => {
                 const hasAns = !!answers[q.cardId]?.trim()
                 const isFlg = flagged.has(q.cardId)
@@ -574,7 +591,32 @@ export default function ExamSimulatorPage() {
                     type="button"
                     role="tab"
                     aria-selected={isCur}
-                    aria-label={`Question ${idx + 1}${hasAns ? ', answered' : ', unanswered'}${isFlg ? ', flagged' : ''}`}
+                    aria-label={
+                      isFlg
+                        ? t('examsim.palette.itemFlagged', {
+                            position: t('exam.a11y.question.position', {
+                              index: idx + 1,
+                              total: examData.totalQuestions,
+                            }),
+                            state: t(
+                              hasAns
+                                ? 'exam.a11y.question.answered'
+                                : 'exam.a11y.question.unanswered',
+                            ),
+                            flagged: t('exam.a11y.question.flagged'),
+                          })
+                        : t('examsim.palette.item', {
+                            position: t('exam.a11y.question.position', {
+                              index: idx + 1,
+                              total: examData.totalQuestions,
+                            }),
+                            state: t(
+                              hasAns
+                                ? 'exam.a11y.question.answered'
+                                : 'exam.a11y.question.unanswered',
+                            ),
+                          })
+                    }
                     tabIndex={isCur ? 0 : -1}
                     onClick={() => setCurrentIndex(idx)}
                     onKeyDown={(e) => {
@@ -595,7 +637,7 @@ export default function ExamSimulatorPage() {
                         e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')
                       tabs?.[next]?.focus()
                     }}
-                    className={`relative h-9 w-9 min-h-[36px] min-w-[36px] rounded-xl text-xs font-medium transition-colors ${
+                    className={`relative h-9 w-9 min-h-[36px] min-w-[36px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-xl text-xs font-medium transition-colors ${
                       isCur
                         ? 'ring-2 ring-indigo-500 font-bold bg-indigo-50 text-ac-text dark:bg-indigo-950/80 dark:text-indigo-300'
                         : isFlg
@@ -620,11 +662,11 @@ export default function ExamSimulatorPage() {
           <Sheet
             open={confirmUnanswered !== null}
             onClose={() => setConfirmUnanswered(null)}
-            title="Submit with unanswered questions?"
+            title={t('examsim.confirm.title')}
             footer={
               <>
                 <Button variant="ghost" onClick={() => setConfirmUnanswered(null)}>
-                  Keep working
+                  {t('exam.sitting.keepWorking')}
                 </Button>
                 <Button
                   variant="primary"
@@ -634,14 +676,13 @@ export default function ExamSimulatorPage() {
                     gradeExamMutation.mutate()
                   }}
                 >
-                  Submit exam
+                  {t('exam.sitting.submit')}
                 </Button>
               </>
             }
           >
             <p className="text-sm text-secondary">
-              You still have {confirmUnanswered} unanswered question
-              {confirmUnanswered === 1 ? '' : 's'}. Unanswered questions are graded as incorrect.
+              {t('examsim.confirm.body', { count: confirmUnanswered ?? 0 })}
             </p>
           </Sheet>
 
@@ -649,7 +690,7 @@ export default function ExamSimulatorPage() {
           <Panel className="p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-100 pb-2 dark:border-(--hub-border)">
               <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-ac-text dark:bg-indigo-950/60 dark:text-indigo-300">
-                Bloom Level: {currentQuestion.bloomLevel}
+                {t('examsim.bloom.badge', { level: bloomLabel(currentQuestion.bloomLevel) })}
               </span>
 
               <button
@@ -660,7 +701,7 @@ export default function ExamSimulatorPage() {
                 }`}
               >
                 <Flag className="h-3.5 w-3.5" />
-                {isCurrentFlagged ? 'Flagged' : 'Flag'}
+                {isCurrentFlagged ? t('exam.a11y.question.flagged') : t('exam.sitting.flag')}
               </button>
             </div>
 
@@ -703,7 +744,7 @@ export default function ExamSimulatorPage() {
                       [currentQuestion.cardId]: e.target.value,
                     }))
                   }
-                  placeholder="Type your exam answer here..."
+                  placeholder={t('examsim.answer.placeholder')}
                   rows={4}
                   className="w-full rounded-lg border border-neutral-300 bg-white p-3 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-(--hub-border) dark:bg-(--hub-panel)"
                 />
@@ -717,16 +758,19 @@ export default function ExamSimulatorPage() {
                 disabled={currentIndex === 0}
                 onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
               >
-                Previous
+                {t('exam.sitting.prev')}
               </Button>
               <span className="text-xs text-faint">
-                {answeredCount} of {examData.totalQuestions} answered
+                {t('examsim.answeredOf', {
+                  answered: answeredCount,
+                  outOf: examData.totalQuestions,
+                })}
               </span>
               <Button
                 disabled={currentIndex === examData.totalQuestions - 1}
                 onClick={() => setCurrentIndex((i) => Math.min(examData.totalQuestions - 1, i + 1))}
               >
-                Next
+                {t('exam.sitting.next')}
               </Button>
             </div>
           </Panel>
@@ -750,10 +794,7 @@ export default function ExamSimulatorPage() {
       // output. The error/loading branches above stay instant.
       <div className="container max-w-3xl space-y-6 py-6">
         <MotionSurface id="exam-sim.page">
-          <PageHeader
-            title="Exam Score & Remediation"
-            subtitle="Delayed evaluation report and automated card generation."
-          />
+          <PageHeader title={t('examsim.score.title')} subtitle={t('examsim.score.subtitle')} />
         </MotionSurface>
 
         {/* Score Banner — pop-in (ClayPop: client-only view, gated by
@@ -765,9 +806,11 @@ export default function ExamSimulatorPage() {
               // the banner shows the absence rather than 0%, and the pass
               // styling below is never reached.
               <div>
-                <div className="text-xl font-bold text-tertiary">Not graded</div>
+                <div className="text-xl font-bold text-tertiary">
+                  {t('examsim.score.notGraded')}
+                </div>
                 <div className="text-sm font-medium text-tertiary">
-                  This sitting had no questions, so there is no score to show.
+                  {t('examsim.score.notGradedBody')}
                 </div>
               </div>
             ) : (
@@ -784,7 +827,10 @@ export default function ExamSimulatorPage() {
                     <CountUp value={gradedReport.score} />%
                   </div>
                   <div className="text-sm font-medium text-tertiary">
-                    {gradedReport.correctCount} of {gradedReport.totalQuestions} Questions Correct
+                    {t('exam.review.summary', {
+                      correct: gradedReport.correctCount,
+                      total: gradedReport.totalQuestions,
+                    })}
                   </div>
                 </div>
                 <p className="text-xs text-faint max-w-md mx-auto">
@@ -806,7 +852,7 @@ export default function ExamSimulatorPage() {
             const pct = b.total > 0 ? Math.round((b.correct / b.total) * 100) : 0
             return (
               <Panel key={lvl} className="p-3 text-center space-y-1">
-                <div className="text-xs uppercase font-semibold text-faint">{lvl}</div>
+                <div className="text-xs uppercase font-semibold text-faint">{bloomLabel(lvl)}</div>
                 <div className="text-xl font-bold">{pct}%</div>
                 <div className="text-xs text-tertiary">
                   <bdi dir="ltr">
@@ -825,13 +871,14 @@ export default function ExamSimulatorPage() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-bold text-amber-900 dark:text-amber-200">
-                    Turn Misses into Spaced Repetition Cards
+                    {t('examsim.misses.title')}
                   </h3>
                   <p className="text-xs text-status-warning-text dark:text-status-warning-text">
-                    {gradedReport.missedCards.length} missed question(s) identified. Reinforce them
-                    in your daily review.
+                    {t('examsim.misses.found', { count: gradedReport.missedCards.length })}
                     {gradedReport.practice.unavailable.length > 0 &&
-                      ` ${gradedReport.practice.unavailable.length} cannot be reviewed right now (suspended or buried).`}
+                      ` ${t('exam.review.practiceUnavailable', {
+                        count: gradedReport.practice.unavailable.length,
+                      })}`}
                   </p>
                 </div>
 
@@ -842,7 +889,7 @@ export default function ExamSimulatorPage() {
                       className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
-                      Practise the {gradedReport.practice.cardIds.length} misses
+                      {t('exam.review.practice', { count: gradedReport.practice.cardIds.length })}
                     </Link>
                   )}
                   <Link
@@ -852,11 +899,11 @@ export default function ExamSimulatorPage() {
                     className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white/80 px-3 py-1.5 text-xs font-semibold text-amber-900 shadow-xs hover:bg-white dark:border-amber-700 dark:bg-amber-900/40 dark:text-amber-200"
                   >
                     <Mic className="h-3.5 w-3.5" />
-                    Socratic Voice Drill
+                    {t('examsim.misses.voiceDrill')}
                   </Link>
                   {cardsAdded ? (
                     <span className="flex items-center gap-1.5 text-xs font-semibold text-status-success-text dark:text-status-success-text">
-                      <CheckCircle2 className="h-4 w-4" /> Added to Decks
+                      <CheckCircle2 className="h-4 w-4" /> {t('examsim.misses.added')}
                     </span>
                   ) : (
                     <Button
@@ -864,7 +911,7 @@ export default function ExamSimulatorPage() {
                       disabled={addMissesMutation.isPending}
                     >
                       <PlusCircle className="h-4 w-4 me-1.5" />
-                      Add {gradedReport.missedCards.length} Misses to Review
+                      {t('examsim.misses.add', { count: gradedReport.missedCards.length })}
                     </Button>
                   )}
                 </div>
@@ -879,17 +926,14 @@ export default function ExamSimulatorPage() {
         <Sheet
           open={deckChoices !== null}
           onClose={() => setDeckChoices(null)}
-          title="Where should the new cards go?"
+          title={t('examsim.deck.title')}
           footer={
             <Button variant="ghost" onClick={() => setDeckChoices(null)}>
-              Cancel
+              {t('examsim.deck.cancel')}
             </Button>
           }
         >
-          <p className="text-sm text-secondary">
-            These misses come from more than one deck. Pick the deck the new cards go into. The
-            original cards stay where they are.
-          </p>
+          <p className="text-sm text-secondary">{t('examsim.deck.body')}</p>
           <ul className="mt-3 space-y-2">
             {(deckChoices ?? []).map((deck) => (
               <li key={deck.id}>
@@ -900,7 +944,7 @@ export default function ExamSimulatorPage() {
                 >
                   <span className="font-medium">{deck.name}</span>
                   <span className="text-xs text-tertiary">
-                    {deck.count} missed {deck.count === 1 ? 'question' : 'questions'}
+                    {t('examsim.deck.count', { count: deck.count })}
                   </span>
                 </button>
               </li>
@@ -912,7 +956,7 @@ export default function ExamSimulatorPage() {
             <300ms); StaggerItem carries the list key, Panel keeps its classes. */}
         <div className="space-y-3">
           <h3 className="text-sm font-semibold uppercase tracking-wider text-tertiary">
-            Question Review (Delayed Feedback)
+            {t('examsim.review.title')}
           </h3>
 
           <MotionSurface id="exam-sim.page.list" className="space-y-3">
@@ -921,15 +965,15 @@ export default function ExamSimulatorPage() {
                 <Panel className="p-4 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-faint">
-                      Q{idx + 1} · {res.bloomLevel}
+                      {t('examsim.review.q', { index: idx + 1 })} · {bloomLabel(res.bloomLevel)}
                     </span>
                     {res.correct ? (
                       <span className="flex items-center gap-1 text-xs font-semibold text-status-success-text dark:text-status-success-text">
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Correct
+                        <CheckCircle2 className="h-3.5 w-3.5" /> {t('exam.review.right')}
                       </span>
                     ) : (
                       <span className="flex items-center gap-1 text-xs font-semibold text-danger-text dark:text-danger-text">
-                        <XCircle className="h-3.5 w-3.5" /> Missed
+                        <XCircle className="h-3.5 w-3.5" /> {t('exam.review.wrong')}
                       </span>
                     )}
                   </div>
@@ -938,7 +982,9 @@ export default function ExamSimulatorPage() {
 
                   <div className="grid gap-2 text-xs pt-1 sm:grid-cols-2">
                     <div className="rounded bg-neutral-50 p-2 dark:bg-neutral-900/50">
-                      <span className="font-semibold text-faint block mb-0.5">Your Answer:</span>
+                      <span className="font-semibold text-faint block mb-0.5">
+                        {t('exam.review.yourAnswer')}
+                      </span>
                       <span
                         className={
                           res.correct
@@ -946,13 +992,15 @@ export default function ExamSimulatorPage() {
                             : 'text-danger-text dark:text-danger-text'
                         }
                       >
-                        {res.userAnswer || '(blank)'}
+                        {res.userAnswer || t('exam.review.blank')}
                       </span>
                     </div>
                     <div className="rounded bg-neutral-50 p-2 dark:bg-neutral-900/50">
-                      <span className="font-semibold text-faint block mb-0.5">Correct Answer:</span>
+                      <span className="font-semibold text-faint block mb-0.5">
+                        {t('exam.review.correctAnswer')}
+                      </span>
                       <span className="font-medium text-secondary">
-                        {res.correctAnswer || 'See reference'}
+                        {res.correctAnswer || t('examsim.review.seeReference')}
                       </span>
                     </div>
                   </div>
@@ -963,7 +1011,7 @@ export default function ExamSimulatorPage() {
                         href={`/voice-tutor?topic=${encodeURIComponent(res.prompt)}&cardId=${res.cardId}`}
                         className="inline-flex items-center gap-1 text-xs font-medium text-ac-text hover:underline dark:text-indigo-400"
                       >
-                        <Mic className="h-3 w-3" /> Drill with Socratic Voice Tutor
+                        <Mic className="h-3 w-3" /> {t('examsim.review.drill')}
                       </Link>
                     </div>
                   )}
@@ -983,7 +1031,7 @@ export default function ExamSimulatorPage() {
             }}
           >
             <RefreshCw className="h-4 w-4 me-2" />
-            Take Another Exam
+            {t('exam.result.again')}
           </Button>
         </MotionSurface>
       </div>

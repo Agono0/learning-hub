@@ -17,35 +17,45 @@
  * against a COPY of the stored vault (the slow key derivation is the only guard there),
  * and it cannot protect against malware on the device while the vault is open.
  */
+import { ACCESS_LOG_KEY } from '@learning-hub/core/private-vault/clipboard'
 import {
-  ACCESS_LOG_KEY,
   DEFAULT_RELOCK,
+  normalizeRelock,
+  relockReason,
+  type RelockSettings,
+} from '@learning-hub/core/private-vault/relock'
+import {
   WATERMARK_DEFAULT_ENABLED,
   WATERMARK_DEFAULT_HANDLE,
   normalizeWatermarkHandle,
+} from '@learning-hub/core/private-vault/watermark'
+import {
   appendAccessRow,
   readAccessLog,
   type AccessAction,
   type AccessRow,
+} from '@learning-hub/core/private-vault/access-log'
+import {
   VaultCryptoError,
-  createVaultKey,
+  type SealedItem,
+  type WrappedVaultKey,
+} from '@learning-hub/core/private-vault/vault-key'
+import {
   gateAttempt,
   initialAttemptState,
-  normalizeRelock,
-  openItem,
   recordSuccess,
   recordWrong,
-  relockReason,
+} from '@learning-hub/core/private-vault/unlock-attempts'
+import type { LockReason } from '@learning-hub/core/private-vault/relock'
+import type { AttemptState } from '@learning-hub/core/private-vault/unlock-attempts'
+import {
+  createVaultKey,
+  openItem,
   rewrapVaultKey,
   sealItem,
   unlockVaultKey,
   unlockVaultKeyWithRecovery,
-  type AttemptState,
-  type LockReason,
-  type RelockSettings,
-  type SealedItem,
-  type WrappedVaultKey,
-} from '@learning-hub/core'
+} from '@learning-hub/core/private-vault/vault-key'
 import {
   FIRST_EPOCH,
   readableAtEpoch,
@@ -413,7 +423,11 @@ export class PrivateVaultController {
     return this.read()?.vaultEpoch
   }
 
-  /** How many stored items this device's wrap cannot open, because they were written under a newer epoch. */
+  /**
+   * How many stored items this device's wrap cannot open, because they were written under a newer
+   * epoch. Always zero today, for the reason at `reveal`: an item is stamped from this device's own
+   * epoch, so it is never newer than the wrap.
+   */
   epochBlockedCount(): number {
     const v = this.read()
     if (!v) return 0
@@ -479,8 +493,11 @@ export class PrivateVaultController {
     if (!key || !v) return { ok: false, error: 'locked' }
     const stored = v.items[id]
     if (!stored) return { ok: false, error: 'not_found' }
-    // ENC-294: content written under a newer epoch than this device's wrap cannot be opened here. The
-    // refusal has its own code, so a screen can say "unlock again while online" instead of "locked".
+    // ENC-294: this refuses an item whose epoch is newer than this device's wrap. It cannot fire
+    // today: `save` stamps an item from this same device's reported epoch, and items exist only on
+    // the device that wrote them, so the wrap is never older than the item. The rule is the one a
+    // synced item would need, and removing it is a separate change; read it as the rule, not as a
+    // protection that is doing work here.
     const decision: EpochReadDecision = readableAtEpoch(
       v.vaultEpoch ?? FIRST_EPOCH,
       stored.epoch ?? FIRST_EPOCH,

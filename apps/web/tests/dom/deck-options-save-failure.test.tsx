@@ -7,7 +7,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 
 vi.mock('@/lib/transport', () => ({
   apiGet: vi.fn(() => Promise.reject(new Error('HTTP 500: {"error":"boom"}'))),

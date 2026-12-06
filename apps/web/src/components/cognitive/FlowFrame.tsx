@@ -68,6 +68,12 @@ export function FlowProgress({
           })}
         </p>
       ) : null}
+      {/*
+        One mark per step, so there is no continuous fill for a percentage to describe: the number
+        is a position in a range that starts at 1, and a screen reader that reads only "1" says
+        nothing a reader can use. `aria-valuetext` carries the same sentence the line above prints
+        ("Step 2 of 5"), so what is announced and what is drawn are the same fact.
+      */}
       <div
         className="flex gap-1"
         role="progressbar"
@@ -75,6 +81,7 @@ export function FlowProgress({
         aria-valuemin={1}
         aria-valuemax={flow.total}
         aria-valuenow={flow.step}
+        aria-valuetext={stepText(flow, t)}
       >
         {Array.from({ length: flow.total }, (_, i) => (
           <span

@@ -52,6 +52,14 @@
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
+  "peerDependencies": {
+    "better-sqlite3": "^13.2.0"
+  },
+  "peerDependenciesMeta": {
+    "better-sqlite3": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.0",
     "fast-check": "^4.10.2",
@@ -62,18 +70,214 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./*": {
+      "types": "./src/*.ts",
+      "default": "./src/*.ts"
+    },
+    "./embeds/hosts": {
+      "types": "./src/embeds/hosts.ts",
+      "default": "./src/embeds/hosts.ts"
+    },
+    "./access": {
+      "types": "./src/access/index.ts",
+      "default": "./src/access/index.ts"
+    },
+    "./anchors": {
+      "types": "./src/anchors/index.ts",
+      "default": "./src/anchors/index.ts"
+    },
+    "./assignments": {
+      "types": "./src/assignments/index.ts",
+      "default": "./src/assignments/index.ts"
+    },
+    "./audio/generators": {
+      "types": "./src/audio/generators/index.ts",
+      "default": "./src/audio/generators/index.ts"
+    },
+    "./auth": {
+      "types": "./src/auth/index.ts",
+      "default": "./src/auth/index.ts"
+    },
     "./blocks": {
       "types": "./src/blocks/index.ts",
       "default": "./src/blocks/index.ts"
     },
-    "./*": {
-      "types": "./src/*.ts",
-      "default": "./src/*.ts"
+    "./capture/access": {
+      "types": "./src/capture/access/index.ts",
+      "default": "./src/capture/access/index.ts"
+    },
+    "./cognitive-load": {
+      "types": "./src/cognitive-load/index.ts",
+      "default": "./src/cognitive-load/index.ts"
+    },
+    "./comments": {
+      "types": "./src/comments/index.ts",
+      "default": "./src/comments/index.ts"
+    },
+    "./dialectic": {
+      "types": "./src/dialectic/index.ts",
+      "default": "./src/dialectic/index.ts"
+    },
+    "./difficulty-audit": {
+      "types": "./src/difficulty-audit/index.ts",
+      "default": "./src/difficulty-audit/index.ts"
+    },
+    "./discovery": {
+      "types": "./src/discovery/index.ts",
+      "default": "./src/discovery/index.ts"
+    },
+    "./exam-rules": {
+      "types": "./src/exam-rules/index.ts",
+      "default": "./src/exam-rules/index.ts"
+    },
+    "./history": {
+      "types": "./src/history/index.ts",
+      "default": "./src/history/index.ts"
+    },
+    "./i18n": {
+      "types": "./src/i18n/index.ts",
+      "default": "./src/i18n/index.ts"
+    },
+    "./i18n/catalogs/lanes": {
+      "types": "./src/i18n/catalogs/lanes/index.ts",
+      "default": "./src/i18n/catalogs/lanes/index.ts"
+    },
+    "./ink": {
+      "types": "./src/ink/index.ts",
+      "default": "./src/ink/index.ts"
+    },
+    "./multidoc": {
+      "types": "./src/multidoc/index.ts",
+      "default": "./src/multidoc/index.ts"
+    },
+    "./multimodal": {
+      "types": "./src/multimodal/index.ts",
+      "default": "./src/multimodal/index.ts"
+    },
+    "./nav": {
+      "types": "./src/nav/index.ts",
+      "default": "./src/nav/index.ts"
+    },
+    "./package.json": "./package.json",
+    "./planner": {
+      "types": "./src/planner/index.ts",
+      "default": "./src/planner/index.ts"
+    },
+    "./platform-api-envelope": {
+      "types": "./src/platform-api-envelope/index.ts",
+      "default": "./src/platform-api-envelope/index.ts"
+    },
+    "./platform-capabilities": {
+      "types": "./src/platform-capabilities/index.ts",
+      "default": "./src/platform-capabilities/index.ts"
+    },
+    "./platform-channel-subscriptions": {
+      "types": "./src/platform-channel-subscriptions/index.ts",
+      "default": "./src/platform-channel-subscriptions/index.ts"
+    },
+    "./platform-host-guard": {
+      "types": "./src/platform-host-guard/index.ts",
+      "default": "./src/platform-host-guard/index.ts"
+    },
+    "./platform-import-summary": {
+      "types": "./src/platform-import-summary/index.ts",
+      "default": "./src/platform-import-summary/index.ts"
+    },
+    "./platform-links": {
+      "types": "./src/platform-links/index.ts",
+      "default": "./src/platform-links/index.ts"
+    },
+    "./platform-query-params": {
+      "types": "./src/platform-query-params/index.ts",
+      "default": "./src/platform-query-params/index.ts"
+    },
+    "./platform-runtime": {
+      "types": "./src/platform-runtime/index.ts",
+      "default": "./src/platform-runtime/index.ts"
+    },
+    "./platform-search-kinds": {
+      "types": "./src/platform-search-kinds/index.ts",
+      "default": "./src/platform-search-kinds/index.ts"
+    },
+    "./platform-speech-text": {
+      "types": "./src/platform-speech-text/index.ts",
+      "default": "./src/platform-speech-text/index.ts"
+    },
+    "./platform-windowed-list": {
+      "types": "./src/platform-windowed-list/index.ts",
+      "default": "./src/platform-windowed-list/index.ts"
+    },
+    "./presence": {
+      "types": "./src/presence/index.ts",
+      "default": "./src/presence/index.ts"
+    },
+    "./print-route": {
+      "types": "./src/print-route/index.ts",
+      "default": "./src/print-route/index.ts"
+    },
+    "./private-vault": {
+      "types": "./src/private-vault/index.ts",
+      "default": "./src/private-vault/index.ts"
+    },
+    "./regions": {
+      "types": "./src/regions/index.ts",
+      "default": "./src/regions/index.ts"
+    },
+    "./reviews": {
+      "types": "./src/reviews/index.ts",
+      "default": "./src/reviews/index.ts"
+    },
+    "./scaffolding": {
+      "types": "./src/scaffolding/index.ts",
+      "default": "./src/scaffolding/index.ts"
+    },
+    "./security": {
+      "types": "./src/security/index.ts",
+      "default": "./src/security/index.ts"
+    },
+    "./share-channels": {
+      "types": "./src/share-channels/index.ts",
+      "default": "./src/share-channels/index.ts"
     },
     "./src/*": {
       "types": "./src/*.ts",
       "default": "./src/*.ts"
     },
-    "./package.json": "./package.json"
+    "./study-plan-rules": {
+      "types": "./src/study-plan-rules/index.ts",
+      "default": "./src/study-plan-rules/index.ts"
+    },
+    "./support/scripts": {
+      "types": "./src/support/scripts/index.ts",
+      "default": "./src/support/scripts/index.ts"
+    },
+    "./teaching": {
+      "types": "./src/teaching/index.ts",
+      "default": "./src/teaching/index.ts"
+    },
+    "./terms": {
+      "types": "./src/terms/index.ts",
+      "default": "./src/terms/index.ts"
+    },
+    "./update": {
+      "types": "./src/update/index.ts",
+      "default": "./src/update/index.ts"
+    },
+    "./vault": {
+      "types": "./src/vault/index.ts",
+      "default": "./src/vault/index.ts"
+    },
+    "./vault-items": {
+      "types": "./src/vault-items/index.ts",
+      "default": "./src/vault-items/index.ts"
+    },
+    "./workspaces": {
+      "types": "./src/workspaces/index.ts",
+      "default": "./src/workspaces/index.ts"
+    },
+    "./zones": {
+      "types": "./src/zones/index.ts",
+      "default": "./src/zones/index.ts"
+    }
   }
 }

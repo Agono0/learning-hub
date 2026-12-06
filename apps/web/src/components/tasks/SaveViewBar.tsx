@@ -14,6 +14,7 @@ import { useMutation } from '@tanstack/react-query'
 import { apiSend } from '@/lib/transport'
 import { Button, TextField } from '@/ui'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import { useTasksText } from './use-tasks-text'
 
 export interface SaveViewBarProps {
   /** The captured rule-chip filter (rule chips per core/boards.ts). */
@@ -27,12 +28,13 @@ export interface SaveViewBarProps {
 }
 
 export function SaveViewBar({ filter, sortBy, groupBy, onSaved }: SaveViewBarProps) {
+  const { t } = useTasksText()
   const [open, setOpen] = useState(false)
   const [name, setName] = useState('')
   const [savedName, setSavedName] = useState<string | null>(null)
 
   const save = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your saved view'),
+    onError: (err) => reportWriteFailure(err, 'failure.what.savedView'),
     mutationFn: (viewName: string) =>
       apiSend<{ view: { id: number; name: string } }>('/api/tasks-views', 'POST', {
         name: viewName,
@@ -53,9 +55,11 @@ export function SaveViewBar({ filter, sortBy, groupBy, onSaved }: SaveViewBarPro
     return (
       <div className="flex items-center gap-2" role="status">
         <BookmarkPlus className="size-4 text-status-success-text" aria-hidden />
-        <span className="text-xs text-status-success-text">Saved “{savedName}”</span>
+        <span className="text-xs text-status-success-text">
+          {t('taskspanels.sv-saved', { name: savedName })}
+        </span>
         <Button variant="ghost" className="px-2 py-1 text-xs" onClick={() => setSavedName(null)}>
-          Save another
+          {t('taskspanels.sv-another')}
         </Button>
       </div>
     )
@@ -67,10 +71,10 @@ export function SaveViewBar({ filter, sortBy, groupBy, onSaved }: SaveViewBarPro
         <>
           <div className="min-w-[200px] flex-1">
             <TextField
-              label="View name"
+              label={t('taskspanels.view-name')}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              aria-label="View name for the current filters"
+              aria-label={t('taskspanels.sv-name-aria')}
             />
           </div>
           <Button
@@ -79,7 +83,7 @@ export function SaveViewBar({ filter, sortBy, groupBy, onSaved }: SaveViewBarPro
             disabled={name.trim().length === 0 || save.isPending}
             onClick={() => save.mutate(name.trim())}
           >
-            Save view
+            {t('taskspanels.view-save')}
           </Button>
           <Button
             variant="ghost"
@@ -89,17 +93,17 @@ export function SaveViewBar({ filter, sortBy, groupBy, onSaved }: SaveViewBarPro
               setName('')
             }}
           >
-            Cancel
+            {t('taskspanels.view-cancel')}
           </Button>
           {save.isError && (
             <p className="w-full text-xs text-danger-text" role="alert">
-              {writeFailureText(save.error, 'that change')}
+              {writeFailureText(save.error, 'failure.what.change')}
             </p>
           )}
         </>
       ) : (
         <Button variant="secondary" className="text-xs" onClick={() => setOpen(true)}>
-          <BookmarkPlus className="size-3.5" aria-hidden /> Save as view
+          <BookmarkPlus className="size-3.5" aria-hidden /> {t('taskspanels.view-save-as')}
         </Button>
       )}
     </div>

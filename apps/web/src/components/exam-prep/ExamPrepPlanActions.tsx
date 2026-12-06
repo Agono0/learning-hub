@@ -90,7 +90,7 @@ export function ExamPrepPlanActions({
       setError('')
       setConfirm(true)
     } catch (e) {
-      setError(writeFailureText(e, 'that plan change'))
+      setError(writeFailureText(e, 'failure.what.planChange'))
     }
   }
 

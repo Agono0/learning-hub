@@ -1,5 +1,5 @@
 /**
- * Overlay wiring for the three dialogs the sweep found (docs/accessibility.md, spec 16.76 UIC-001).
+ * Overlay wiring for the two overlays the sweep found (docs/accessibility.md, spec 16.76 UIC-001).
  *
  * A dialog that renders its own `fixed inset-0` div owes the same wiring the kit's Modal and Sheet
  * give: a role and an accessible name, a trap that also handles Escape and returns focus, and a
@@ -55,18 +55,29 @@ describe('the weakness dual-coding overlay is a trapped, named dialog', () => {
   })
 })
 
-describe('panels that are not overlays do not claim to be modal', () => {
-  const panels = [
+describe('the panels describe themselves the way they actually behave', () => {
+  // Main settled the two capture prompts differently from this branch's first cut: they are inline
+  // dialogs (a role and a name, no modality claim), which is the honest description of a card in a
+  // page that stays usable. The install sheet went the other way, and became a real modal with the
+  // trap that makes the claim true. What must hold either way is that a file only says
+  // `aria-modal="true"` when it carries the wiring behind it.
+  const MODAL = /aria-modal\s*=\s*["']true["']/
+
+  for (const rel of [
     'src/components/capture/VoiceConsentDialog.tsx',
     'src/components/capture/VoiceCapturePanel.tsx',
-    'src/components/template-runtime/InstallSheet.tsx',
-  ]
-
-  for (const rel of panels)
-    it(`${rel} is a labelled section, not a dialog`, () => {
+  ])
+    it(`${rel} is an inline dialog: named, and not claiming the page is gone`, () => {
       const s = src(rel)
-      expect(s).not.toContain('aria-modal')
-      expect(s).not.toContain('role="dialog"')
-      expect(s).toContain('aria-labelledby')
+      expect(s).toMatch(/role="dialog"/)
+      expect(s).toMatch(/aria-label/)
+      expect(s).not.toMatch(MODAL)
     })
+
+  it('the install sheet claims modality and carries the trap that makes it true', () => {
+    const s = src('src/components/template-runtime/InstallSheet.tsx')
+    expect(s).toMatch(MODAL)
+    expect(s).toContain('<FocusTrap')
+    expect(s).toContain('useModalOverlay')
+  })
 })

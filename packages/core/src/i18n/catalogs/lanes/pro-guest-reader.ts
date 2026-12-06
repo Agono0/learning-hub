@@ -12,7 +12,6 @@ export const en: Record<string, string> = {
   // content, and check:i18n's unused-key warning is where a string with no surface belongs - a key
   // that is kept can be rendered tomorrow, a key that is removed has to be rewritten in two
   // languages. The past-tense statement of the session length is what a future surface would want.
-  'privacy.guest.window': 'A guest session lasts {hours} hours.',
   'privacy.guest.expired': 'Your guest session has ended.',
   'privacy.guest.endedSaved': 'Nothing you read here was saved: no highlight, no note and no card.',
   'privacy.guest.ended':

@@ -16,6 +16,7 @@ import {
   type CatalogSnapshot,
 } from '../src/lib/marketplace-update-queue'
 import { UpdateQueueView, type UpdateRow } from '../src/components/marketplace/UpdateQueuePanel'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 /**
  * The update queue's surface (MKT-903). The rules are tested in `packages/core`; what is tested here
@@ -215,6 +216,6 @@ describe('the updates panel', () => {
     expect(html).toContain('تحديثات في الانتظار')
     expect(html).toContain('نسختك عليها تعديلات')
     // The translator wraps each interpolated value in bidi isolates; read the sentence without them.
-    expect(html.replace(/[\u2066-\u2069]/g, '')).toContain('الإصدار 1 إلى 2')
+    expect(stripIsolates(html)).toContain('الإصدار 1 إلى 2')
   })
 })

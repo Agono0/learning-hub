@@ -69,7 +69,9 @@ describe('reflection answers', () => {
   it('survive completion that does not send them again', () => {
     const id = lessonsOf()[2]!.id
     completeLesson(id, 'me', {}, db)
-    expect(getLessonView(id, 'me', db)!.progress!.reflections).toEqual(['typed before pressing start'])
+    expect(getLessonView(id, 'me', db)!.progress!.reflections).toEqual([
+      'typed before pressing start',
+    ])
   })
 
   it('are replaced by a later save rather than appended to', () => {

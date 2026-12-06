@@ -7,13 +7,14 @@
  * written. The `stopOnFirstMatch` choice (rule 4) rides the query because the setting is device-local
  * today; the automatic run on capture creation uses the server default (all matching rules apply).
  */
-import { captureRulesRepo, listQuickCaptures } from '@learning-hub/db'
+import { listQuickCaptures } from '@learning-hub/db/repos/power-tools'
+import * as captureRulesRepo from '@learning-hub/db/repos/capture-rules'
 import { previewRules, RULES_PREVIEW_CAPTURES } from '@learning-hub/core/capture/rules'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.rules' })
   const stop = new URL(req.url).searchParams.get('stopOnFirstMatch') === '1'
   const rules = captureRulesRepo.listRules()
   const rows = listQuickCaptures(RULES_PREVIEW_CAPTURES, true)

@@ -37,6 +37,12 @@ export const PUBLIC_LIMITS = {
   directUnauthWritesPerHour: 60,
   /** Reads, across the whole install, per minute, with no proxy configured. */
   directReadsPerMinute: 600,
+  /** Channel manifest fetches (the join page names the host), per address, per minute. */
+  manifestFetchesPerAddressPerMinute: 30,
+  /** Channel manifest fetches, across the whole install, per minute, with addresses known. */
+  manifestFetchesGlobalPerMinute: 240,
+  /** Channel manifest fetches, across the whole install, per minute, with no proxy configured. */
+  directManifestFetchesPerMinute: 120,
 } as const
 
 /** `*`, a parsed list of rules, or null when the install has no proxy in front of it. */
@@ -198,4 +204,26 @@ export function allowReport(key: string, nowMs: number): boolean {
 /** Test seam: forget every window. */
 export function resetPublicLimits(): void {
   windows.clear()
+}
+
+/**
+ * Outbound manifest fetches: the join page asks the server to fetch a host the visitor names, so
+ * this is the one route where a caller can spend our sockets on someone else's server. The bounds
+ * are a speed bump, not a ledger: a caller can point a page at a slow host and hold a connection
+ * for the transport's timeout, so the count per minute and the in-flight cap in
+ * `share-channels/route.ts` are what keep one visitor from spending the install's whole budget.
+ */
+export function allowManifestFetch(key: string, nowMs: number): boolean {
+  const perAddress = allow(
+    `manifest|${key}`,
+    nowMs,
+    60_000,
+    PUBLIC_LIMITS.manifestFetchesPerAddressPerMinute,
+  )
+  if (!perAddress) return false
+  const cap =
+    key === DIRECT_BUCKET
+      ? PUBLIC_LIMITS.directManifestFetchesPerMinute
+      : PUBLIC_LIMITS.manifestFetchesGlobalPerMinute
+  return allow('manifest|*', nowMs, 60_000, cap)
 }

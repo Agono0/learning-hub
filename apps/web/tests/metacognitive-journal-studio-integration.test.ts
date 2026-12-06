@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  analyzeMetacognitiveCalibration,
-  formatFrictionMarkdown,
-  formatGibbsMarkdown,
-  generateMetacognitiveActionCard,
-} from '@learning-hub/core'
+import { analyzeMetacognitiveCalibration, formatFrictionMarkdown, formatGibbsMarkdown, generateMetacognitiveActionCard } from '@learning-hub/core/journal/metacognition'
 import { GET as journalGet, POST as journalPost } from '../src/server/handlers/journal/route'
 import { ownerHeaders } from './helpers/principal'
 import { OwnerRequest as Request } from './helpers/principal'

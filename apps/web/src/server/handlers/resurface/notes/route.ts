@@ -12,7 +12,8 @@
  * when `baseRevision` is still the stored revision, answering 409 `revision_conflict` otherwise.
  */
 import { z } from 'zod'
-import { getStudyState, putStudyState, resurfaceNoteCandidates } from '@learning-hub/db'
+import { getStudyState, putStudyState } from '@learning-hub/db/repos/learner-study-state'
+import { resurfaceNoteCandidates } from '@learning-hub/db/repos/resurface-notes'
 import {
   RESURFACE_DAILY_MAX,
   RESURFACE_DAILY_MIN,
@@ -59,7 +60,7 @@ function excludedNotes(state: ResurfaceNotesState, now: number): string[] {
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requireLearner(req)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const now = Date.now()
   const day = resurfaceDayKey(now)
   const raw = new URL(req.url).searchParams.get('count')
@@ -100,7 +101,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const PUT = withRoute(async (req: Request) => {
   const principal = requireLearner(req)
-  pageScope(req)
+  pageScope(req, 'content.edit')
   const input = await readJson(req, putBody)
   const now = Date.now()
   const current = stored(principal.actorId)

@@ -54,6 +54,9 @@ export function SkillGraphEditor() {
     [locale],
   )
   const [subjects, setSubjects] = useState<Subject[] | null>(null)
+  // The subject list read came back without a list: the panel names that instead of sitting on its
+  // loading line while the refusal above says the same thing.
+  const [subjectsFailed, setSubjectsFailed] = useState(false)
   const [graph, setGraph] = useState<GraphView | null>(null)
   const [subjectId, setSubjectId] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -68,7 +71,18 @@ export function SkillGraphEditor() {
 
   const loadSubjects = useCallback(async () => {
     try {
-      setSubjects((await apiGet<{ subjects: Subject[] }>('/api/skill-graph')).subjects)
+      const answer = await apiGet<{ subjects: Subject[] }>('/api/skill-graph')
+      // A 200 is not a payload: a body without the subject list (a proxy, a partial deploy, a
+      // handler answering `{}`) is a failed read and says so through the same refusal line a
+      // rejected request gets, instead of throwing on `subjects.length` one render later.
+      if (!Array.isArray(answer?.subjects)) {
+        setSubjects(null)
+        setSubjectsFailed(true)
+        fail(undefined)
+        return
+      }
+      setSubjectsFailed(false)
+      setSubjects(answer.subjects)
     } catch (error) {
       fail(error)
     }
@@ -83,7 +97,17 @@ export function SkillGraphEditor() {
       setGraph(null)
       return
     }
-    apiGet<GraphView>('/api/skill-graph', { subjectId }).then(setGraph).catch(fail)
+    apiGet<GraphView>('/api/skill-graph', { subjectId })
+      .then((answer) => {
+        // The same guard for the graph read: `nodes` and `edges` are what the canvas renders.
+        if (!answer || !Array.isArray(answer.nodes) || !Array.isArray(answer.edges)) {
+          setGraph(null)
+          fail(undefined)
+          return
+        }
+        setGraph(answer)
+      })
+      .catch(fail)
   }, [subjectId, fail])
 
   /** One POST. The route answers a changed graph for graph actions, which replaces what is shown. */
@@ -121,6 +145,7 @@ export function SkillGraphEditor() {
       <SubjectsPanel
         c={c}
         subjects={subjects}
+        subjectsFailed={subjectsFailed}
         selected={subjectId}
         busy={busy}
         onPick={setSubjectId}
@@ -160,20 +185,24 @@ type Copy = (key: SkillGraphCopyKey, vars?: Record<string, string | number>) => 
 function SubjectsPanel(props: {
   c: Copy
   subjects: Subject[] | null
+  /** The read came back without a subject list, so the panel says so instead of loading forever. */
+  subjectsFailed: boolean
   selected: string | null
   busy: boolean
   onPick: (id: string) => void
   onCreate: (name: string) => Promise<boolean>
   onDelete: (id: string) => void
 }) {
-  const { c, subjects, selected, busy } = props
+  const { c, subjects, subjectsFailed, selected, busy } = props
   const [name, setName] = useState('')
   return (
     <section className="space-y-3" aria-labelledby="sg-subjects">
       <h2 id="sg-subjects" className="text-lg font-semibold">
         {c('subjects')}
       </h2>
-      {subjects === null ? (
+      {subjectsFailed ? (
+        <p className="text-sm opacity-70">{c('failed')}</p>
+      ) : subjects === null ? (
         <p className="text-sm opacity-70">{c('loading')}</p>
       ) : subjects.length === 0 ? (
         <p className="text-sm opacity-70">{c('noSubjects')}</p>

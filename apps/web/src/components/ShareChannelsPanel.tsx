@@ -11,7 +11,7 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Badge, Button, Callout, Panel, Tabs } from '@/ui'
+import { Badge, Button, Callout, EmptyState, LoadFailure, Panel, Tabs } from '@/ui'
 import {
   legacyMigrationDone,
   markLegacyMigrated,
@@ -33,6 +33,8 @@ export function ShareChannelsPanel() {
   const [rows, setRows] = useState<SubscriptionRowView[] | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  /** The last failed read of the subscription list. A write failure stays in `error`. */
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [expanded, setExpanded] = useState<string | null>(null)
   const [records, setRecords] = useState<Record<string, SyncRecordView[]>>({})
   /** The confirm, with the counts it must state. Nothing is decided until the learner picks. */
@@ -42,13 +44,14 @@ export function ShareChannelsPanel() {
   const [busy, setBusy] = useState<string | null>(null)
 
   const load = useCallback(async () => {
+    setLoadError(null)
     try {
       const res = await shareAction<{ ok: boolean; subscriptions: SubscriptionRowView[] }>({
         action: 'subscriptions',
       })
       setRows(res.subscriptions ?? [])
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setLoadError(err)
     }
   }, [])
 
@@ -70,7 +73,7 @@ export function ShareChannelsPanel() {
               })
               moved += 1
             } catch (err) {
-              const text = writeFailureText(err, 'that change')
+              const text = writeFailureText(err, 'failure.what.change')
               if (text.toLowerCase().includes('already subscribed')) moved += 1
             }
           }
@@ -104,7 +107,7 @@ export function ShareChannelsPanel() {
       await load()
       await loadRecords(channelId)
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -133,7 +136,7 @@ export function ShareChannelsPanel() {
           : (res.error ?? 'The deck could not be created.'),
       )
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -151,7 +154,7 @@ export function ShareChannelsPanel() {
       setLeaveConfirm({ facts: res.facts, confirm: res.confirm })
       setOutcome('keep')
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -177,7 +180,7 @@ export function ShareChannelsPanel() {
       setLeaveConfirm(null)
       await load()
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -196,7 +199,7 @@ export function ShareChannelsPanel() {
       await load()
     } catch (err) {
       // A closed window is not an error to shout about: say it and let it go.
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
       setUndo(null)
     } finally {
       setBusy(null)
@@ -245,12 +248,17 @@ export function ShareChannelsPanel() {
 
       {tab === 'mine' && (
         <Panel title="Channels you follow">
+          {loadError !== null && (
+            <LoadFailure error={loadError} what="your channels" onRetry={() => void load()} />
+          )}
           {rows === null ? (
-            <p className="text-sm text-tertiary">Loading your channels…</p>
+            loadError === null ? (
+              <p className="text-sm text-tertiary">Loading your channels…</p>
+            ) : null
           ) : rows.length === 0 ? (
-            <p className="text-sm text-secondary">
-              Nothing yet. Open a share link someone sent you, or publish a deck from the Share tab.
-            </p>
+            <EmptyState title="Nothing yet">
+              Open a share link someone sent you, or publish a deck from the Share tab.
+            </EmptyState>
           ) : (
             <ul className="space-y-2">
               {rows.map((row) => {

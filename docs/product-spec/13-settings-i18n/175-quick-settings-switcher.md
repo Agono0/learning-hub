@@ -1,8 +1,9 @@
 # 13.175 Quick settings switcher (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: SWT-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: SWT-001, SWT-002, SWT-003, SWT-004, SWT-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the SWT block: a quick settings switcher surface (theme, focus, data saver, scene) reachable from the app menu, with learner-chosen contents. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### SWT-001 Switcher contents
 

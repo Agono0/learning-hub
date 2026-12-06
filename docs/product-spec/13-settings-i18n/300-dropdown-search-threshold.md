@@ -1,8 +1,9 @@
 # 13.300 Dropdown search threshold (detailed entries)
 
-Header: repo checked at commit 9708152. Template: `../00-entry-template.md`. Entry ids: MTW-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: MTW-001, MTW-002, MTW-003, MTW-004, MTW-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the MTW block: when long dropdown lists gain a search box. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### MTW-001 Threshold choices
 

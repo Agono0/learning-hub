@@ -12,7 +12,7 @@
  * batch: the rest still apply, and the caller sees exactly which ones did not.
  */
 import { z } from 'zod'
-import { deferCapture, discardCapture } from '@learning-hub/db'
+import { deferCapture, discardCapture } from '@learning-hub/db/repos/capture-inbox'
 import { planBulkTriage } from '@learning-hub/core/capture/bulk'
 import { requirePrincipal } from '@/lib/auth'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -40,7 +40,7 @@ const REFUSAL_STATUS: Record<string, { status: number; text: string }> = {
 
 export const POST = withRoute(async (req: Request) => {
   // Every handler this lane touches authenticates first, before it reads the body.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'capture.organize' })
   const body = await readJson(req, bodySchema)
   const planned = planBulkTriage({ ids: body.ids, action: body.action, date: body.date })
   if (!planned.ok) {

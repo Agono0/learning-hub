@@ -10,7 +10,7 @@
  * `parseRequestHead` reads; the body is buffered whole because the listener's chunk cap bounds it.
  */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
-import type { LanConnection, LanPortBinder, LanResponse } from '@learning-hub/core'
+import { type LanConnection, type LanPortBinder, type LanResponse } from '@learning-hub/core/local-sync/lan-server'
 
 export interface LanBridge {
   /** Pass this to `LanSessionServer.start()`; the port it reports is the real one. */

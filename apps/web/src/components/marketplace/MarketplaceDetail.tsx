@@ -35,7 +35,7 @@ import { offlineCopy, type OfflineLang } from '@/lib/marketplace-offline-copy'
 import { clearQueuedUpdate } from '@/lib/marketplace-update-queue'
 import { UPDATES_CHANGED_EVENT } from './UpdateQueuePanel'
 import { QUEUE_CHANGED_EVENT, QUEUE_FLUSHED_EVENT } from './InstallQueuePanel'
-import { formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import './marketplace-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
@@ -93,7 +93,7 @@ function PreviewRoot({
         <p className="text-sm font-semibold" style={{ color: 'var(--text-strong)' }}>
           {t('marketplace.preview.card')}
         </p>
-        <p className="text-xs opacity-80">{t('marketplace.preview.body', { n: num(12) })}</p>
+        <p className="text-xs opacity-80">{t('marketplace.preview.body', { n: 12 })}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <span
@@ -205,7 +205,7 @@ export function MarketplaceDetail({
         return
       }
       setOffline(down)
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     }
   }, [id])
 
@@ -274,7 +274,7 @@ export function MarketplaceDetail({
       toast({
         tone: 'danger',
         title: t('marketplace.report.failed'),
-        description: writeFailureText(e, 'that change'),
+        description: writeFailureText(e, 'failure.what.change'),
       })
     } finally {
       setBusy(false)
@@ -294,7 +294,7 @@ export function MarketplaceDetail({
       toast({
         tone: 'danger',
         title: t('marketplace.action.failed'),
-        description: writeFailureText(e, 'that change'),
+        description: writeFailureText(e, 'failure.what.change'),
       })
       return false
     } finally {

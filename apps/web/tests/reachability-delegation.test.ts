@@ -10,7 +10,7 @@
  * The pill text is pinned in the same way, because "behaviour-preserving" includes the words.
  */
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
@@ -20,6 +20,9 @@ import {
   type Reachability,
   type ReachabilityEvent,
 } from '@/lib/reachability'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 /** The pill's words, resolved the way the component resolves them. */
 function said(state: Reachability, pending: number, locale = 'en') {
@@ -91,7 +94,7 @@ describe('the pill says the same thing it said before', () => {
 })
 
 describe('the rule lives in one place', () => {
-  const source = readFileSync(join(process.cwd(), 'src/lib/reachability.ts'), 'utf8')
+  const source = readFileSync(join(WEB, 'src/lib/reachability.ts'), 'utf8')
 
   it('takes its state from the connectivity module', () => {
     expect(source).toContain("from '../platform/connectivity'")

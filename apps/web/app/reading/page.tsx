@@ -36,6 +36,8 @@ import {
 } from 'lucide-react'
 import { readingGlossList } from '@/lib/reading-gloss'
 import { ReadingSubNav } from '@/components/reading/ReadingSubNav'
+import { ReadingTypographyPanel } from '@/components/reading/ReadingTypographyPanel'
+import { useKeepScreenOn } from '@/components/reading/use-keep-screen-on'
 import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
 import { useReadingAppearance } from '@/components/reading/use-reading-appearance'
 import { ReadingDeviceData } from '@/components/reading/ReadingDeviceData'
@@ -47,9 +49,9 @@ import {
   resolveReadingGap,
   startReadingSession,
   tickReadingSession,
-  type IdleClassification,
-  type ReadingSession,
-} from '@learning-hub/core'
+} from '@learning-hub/core/reading-session'
+import { type IdleClassification } from '@learning-hub/core/tasks/idle'
+import { type ReadingSession } from '@learning-hub/core'
 import {
   COVERAGE_ZONE_HIGH,
   COVERAGE_ZONE_LOW,
@@ -62,6 +64,7 @@ import { useAiStatus } from '@/components/TransportPanel'
 import { CardMinerSheet } from '@/components/CardMinerSheet'
 import { IdleClassifyDialog } from '@/components/tasks/IdleClassifyDialog'
 import { useReaderActivity } from '@/lib/reading-activity'
+import { useLibrarySources } from '@/lib/reading-library-query'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
 import { loadCachedRead, type CachedReadState } from '@/lib/offline-reads'
@@ -89,6 +92,8 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
+import { useDirectionParam, useSourceParam } from '@/lib/direction-preview'
+import { ReadingDirections } from '@/components/reading/ReadingDirections'
 
 interface Source {
   id: number
@@ -269,11 +274,19 @@ export default function ReadingPage() {
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextOffset : undefined),
   })
   const librarySources = mergeLibraryPages(library.data?.pages ?? [])
+  // The progress and privacy panels want the whole library, not the filtered page the shelf shows,
+  // so they share this one read instead of each asking for the same list (#2373).
+  const libraryAll = useLibrarySources()
   const refreshLibrary = () => {
     void qc.resetQueries({ queryKey: libraryKey, exact: true })
   }
 
   const [activeId, setActiveId] = useState<number | null>(null)
+  // `?source=<id>` opens the shelf on that source, so a reading session can be linked to.
+  const linkedSource = useSourceParam()
+  useEffect(() => {
+    if (linkedSource !== null) setActiveId(linkedSource)
+  }, [linkedSource])
   const [studyMode, setStudyMode] = useState<StudyMode>('incremental')
   const [sq3rStep, setSq3rStep] = useState<Sq3rStep>('survey')
   const [peekDuringRecite, setPeekDuringRecite] = useState(false)
@@ -486,7 +499,7 @@ export default function ReadingPage() {
         'POST',
         {
           mode: 'markdown',
-          title: titleInput.trim() || 'Untitled Note',
+          title: titleInput.trim() || tIdle('l6.rpage.untitledNote'),
           content: markdownInput.trim(),
           priority: priorityInput,
         },
@@ -691,7 +704,36 @@ export default function ReadingPage() {
 
   const source = detail?.source
   const fragment = detail?.fragment
+  // While a text is open, the screen stays awake if the reader asked for that (settings >
+  // appearance). The hook reads the stored value and does nothing when it is off.
+  useKeepScreenOn(Boolean(source && fragment))
   const surveyHeadings = sq3rQuery.data?.session.surveyHeadings ?? []
+
+  // `?direction=a|b|c` renders a redesign direction in place of the shipped body. Absent, nothing
+  // below this line changes: the page a reader sees is the one that ships.
+  const direction = useDirectionParam()
+  if (direction) {
+    return (
+      <ReadingDirections
+        variant={direction}
+        lang={locale === 'ar' ? 'ar' : 'en'}
+        sources={librarySources}
+        activeId={activeId}
+        detail={source && fragment ? { source, fragment } : undefined}
+        mode={studyMode}
+        onSelect={setActiveId}
+        onMode={setStudyMode}
+        onContinue={() =>
+          patchSource.mutate({ position: fragment?.nextPosition ?? source?.position ?? 0 })
+        }
+        onAddSource={() => {
+          setFeedback(null)
+          setIngestOpen(true)
+        }}
+        t={tIdle}
+      />
+    )
+  }
 
   return (
     <div className="space-y-5">
@@ -701,6 +743,9 @@ export default function ReadingPage() {
           Reveal render the final state server-side and animate client-side only
           when motionOK() allows. */}
       <ReadingSubNav current="/reading" />
+      {/* The reader's controls sit with the reading, not only in settings: same stored values,
+          applied by the same resolver, previewed on the sample line inside the panel. */}
+      <ReadingTypographyPanel />
       <MotionSurface id="reading.page">
         <PageHeader
           title={tIdle('l6.rpage.title')}
@@ -750,7 +795,7 @@ export default function ReadingPage() {
       <ReadingDeviceData />
       {/* WLC-006: an empty library says what to do next, with one action, instead of leaving the
           queue and the reading pane blank under their own controls. */}
-      {!library.isPending && librarySources.length === 0 ? (
+      {!library.isPending && !library.isError && librarySources.length === 0 ? (
         <ReadingEmptyState kind="library" />
       ) : null}
       {idleSummary && (idleSummary.countedMin > 0 || idleSummary.removedMin > 0) && (
@@ -788,6 +833,12 @@ export default function ReadingPage() {
       )}
 
       <MotionSurface id="reading.page" when="view">
+        {/* The session bar is the page's own notice, not a cell of the two-column grid. As a grid
+            child it took the wide column and pushed the reading pane into the 260px one at lg, so
+            the pane the page is for was the narrowest thing on it (#2369). */}
+        <div className="mb-4">
+          <GuestSessionBar />
+        </div>
         <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
           {/* GSAP moment for this page: the reading-queue cards rise in with a
               capped stagger when they scroll into view — the aside sits inside
@@ -847,8 +898,6 @@ export default function ReadingPage() {
               )}
             </div>
           </aside>
-
-          <GuestSessionBar />
 
           <section className="min-w-0 space-y-3">
             {source && fragment ? (
@@ -1107,7 +1156,7 @@ export default function ReadingPage() {
                         <div className="flex gap-2">
                           <input
                             className="input flex-1"
-                            placeholder={tIdle('l6.rpage.questionPlaceholder')}
+                            placeholder={tIdle('l6.rpage.questionPlaceholder', { days: 7 })}
                             value={newQuestion}
                             onChange={(e) => setNewQuestion(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && addGuidingQuestion(newQuestion)}
@@ -1567,9 +1616,17 @@ export default function ReadingPage() {
 
       {/* 18/30 PRG-001 + PRG-008: how far each source got, and the progress export built from the
           same rows. 18/09 RDX-002 + RDX-005: the statistics and retention policies behind them. */}
-      <LibraryProgressPanel className="panel p-4" variant="export" />
+      <LibraryProgressPanel
+        className="panel p-4"
+        variant="export"
+        sources={libraryAll.isPending ? null : (libraryAll.data ?? [])}
+        sourcesFailed={libraryAll.isError}
+      />
       <SourceTrashPanel className="panel p-4" onRestored={invalidate} />
-      <ReadingPrivacyPanel className="panel p-4" />
+      <ReadingPrivacyPanel
+        className="panel p-4"
+        sources={libraryAll.isPending ? null : (libraryAll.data ?? [])}
+      />
 
       {/* Multi-Format Ingestion Sheet */}
       <Sheet

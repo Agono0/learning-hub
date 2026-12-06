@@ -18,13 +18,16 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} خلال {windowDays, plural, zero {# يومًا} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يومًا}}',
   'l6x.ahead.none':
     'لا شيء مستحق خلال {windowDays, plural, zero {# يومًا} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يومًا}}.',
+  'l6x.ahead.capped':
+    '{total, plural, zero {لا بطاقات في هذه النافذة} one {بطاقة واحدة في هذه النافذة} two {بطاقتان في هذه النافذة} few {المعروض {shown} من # بطاقات في هذه النافذة} many {المعروض {shown} من # بطاقة في هذه النافذة} other {المعروض {shown} من # بطاقة في هذه النافذة}}',
   'l6x.ahead.loading': 'جارٍ فحص قائمة اليوم',
   'l6x.ahead.error': 'لم تُحمَّل القائمة. لم يتغيّر شيء.',
   'l6x.ahead.refused.queue_not_empty': 'لا تزال قائمة اليوم تحمل بطاقات.',
   'l6x.ahead.refused.bad_window': 'يجب أن يكون عدد الأيام عددًا صحيحًا داخل الحدود المسموح بها.',
   'l6x.ahead.refused.nothing_ahead': 'لا شيء في تلك الأيام.',
   'l6x.ahead.start': 'ابدأ جلسة المراجعة المبكرة',
-  'l6x.ahead.tooMany': 'هذه الأيام تحمل {count} بطاقة، أكثر من جلسة واحدة. ضيّق عدد الأيام للبدء.',
+  'l6x.ahead.tooMany':
+    'هذه الأيام تحمل {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}، أكثر من جلسة واحدة. ضيّق عدد الأيام للبدء.',
   'l6x.ahead.startNote':
     'الجلسة نفسها هي شاشة المراجعة المعتادة؛ هذه الصفحة تختار البطاقات وتذكر الثمن أولًا.',
 }

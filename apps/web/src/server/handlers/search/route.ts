@@ -8,15 +8,15 @@
  */
 import {
   countAll,
-  listTaskItems,
   searchAll,
   searchAllParsed,
   SEARCH_KINDS,
   SUPPORTED_SEARCH_FILTERS,
   APPLIED_EXTRA_FILTERS,
   type SearchKind,
-} from '@learning-hub/db'
-import { searchTasks, taskToSearchDoc } from '@learning-hub/core'
+} from '@learning-hub/db/repos/search'
+import { listTaskItems } from '@learning-hub/db/repos/tasks'
+import { searchTasks, taskToSearchDoc } from '@learning-hub/core/tasks/search'
 import {
   SCOPE_KINDS,
   SCOPE_PAGE_SIZE,

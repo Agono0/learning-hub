@@ -1,13 +1,13 @@
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
 import {
-  getJournalAiConsent,
   getJournalEntry,
   listJournalEntriesSince,
-  setJournalAiConsent,
   setJournalAiInsight,
-} from '@learning-hub/db'
-import { dayKey, journalAiMayLeaveDevice, journalAiPayload } from '@learning-hub/core'
+} from '@learning-hub/db/repos/journal'
+import { getJournalAiConsent, setJournalAiConsent } from '@learning-hub/db/repos/journal-ai-consent'
+import { dayKey } from '@learning-hub/core/streaks'
+import { journalAiMayLeaveDevice, journalAiPayload } from '@learning-hub/core/journal/ai-consent'
 import { getAISettingsFromDb, getActiveAIClientFromDb, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -82,10 +82,11 @@ export function TelemetryPolicyNote({ locale }: { locale?: string }) {
           </section>
 
           <Callout tone="neutral" title={t('telemetry.sample.title')}>
-            {t('telemetry.sample.body')
-              .replace('{traces}', String(body.sample.traces))
-              .replace('{crashes}', String(body.sample.crashReports))
-              .replace('{events}', String(body.sample.analyticsEvents))}
+            {t('telemetry.sample.body', {
+              traces: body.sample.traces,
+              crashes: body.sample.crashReports,
+              events: body.sample.analyticsEvents,
+            })}
           </Callout>
         </>
       )}

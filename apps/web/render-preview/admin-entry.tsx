@@ -11,6 +11,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
+import { healthSummary, HEALTH_ROWS } from '@learning-hub/core/reporting/health'
 import AdminConsoleSettingsPage from '../app/settings/admin/page'
 
 const params = new URLSearchParams(window.location.search)
@@ -43,26 +44,31 @@ const answers: Record<string, unknown> = {
       message: 'The seed refuses: the database already has data.',
     },
   },
-  '/api/admin/health': {
-    rows: [
-      { key: 'db', title: 'Database', state: 'healthy', line: '', link: '/settings/storage' },
-      { key: 'push', title: 'Push', state: 'unavailable', line: '', link: '/settings/devices' },
-      { key: 'plan_and_trial', title: 'Plan', state: 'healthy', line: '', link: '/billing' },
-      { key: 'meters', title: 'Meters', state: 'attention', line: '', link: '/settings/billing' },
-      { key: 'backup', title: 'Backup', state: 'healthy', line: '', link: '/settings/storage' },
-      { key: 'members', title: 'Members', state: 'healthy', line: '', link: '/settings/admin' },
-    ],
-    computedAt: '2026-12-04T17:00:00.000Z',
-    emptyState: '',
-    statement: '',
-    unreadSources: ['push'],
-    plan: { plan: 'paid', source: 'billing', warnings: [] },
-    details: {
+  '/api/admin/health': (() => {
+    const { rows, computedAt, emptyState, statement } = healthSummary({
+      computedAt: '2026-12-04T17:00:00.000Z',
+      viewerIsAdmin: true,
+      readings: HEALTH_ROWS.map((key) => ({
+        key,
+        ok: key !== 'retention' && key !== 'webhooks',
+        healthy: key !== 'meters',
+        line: '',
+      })),
+    })
+    return {
+      rows,
+      computedAt,
+      emptyState,
+      statement,
+      unreadSources: ['retention', 'webhooks', 'backup'],
       plan: { plan: 'paid', source: 'billing', warnings: 1 },
-      meters: [{ limitKey: 'automation_runs_monthly', value: 1200, limit: 1000 }],
-      members: { seats: 12, invited: 2 },
-    },
-  },
+      details: {
+        plan: { plan: 'paid', source: 'billing', warnings: 1 },
+        meters: [{ limitKey: 'automation_runs_monthly', value: 1200, limit: 1000 }],
+        members: { seats: 12, invited: 2 },
+      },
+    }
+  })(),
   '/api/workspaces/session-summary': {
     members: [
       {

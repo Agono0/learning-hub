@@ -16,6 +16,7 @@ import {
   listTaskViews,
   upsertMetricDay,
 } from '@learning-hub/db/repos/tasks'
+import { dayKeyInZone } from '@learning-hub/core'
 import { finishDay, worklogRollup } from '@learning-hub/db/repos/tasks-rollups'
 import { panel } from './ui'
 import type { RegisteredCommand } from './registry'
@@ -75,7 +76,9 @@ function run(name: string, args: string[], fn: (args: string[]) => void): void {
   }
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
+/** The reader's calendar day in the process zone, not the UTC date (#3143). */
+const processZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
+const today = () => dayKeyInZone(new Date(), processZone())
 const minutes = (ms: number) => `${Math.round(ms / 60_000)} min`
 
 function viewsDispatch(args: string[]): void {
@@ -172,7 +175,7 @@ function metricsDispatch(args: string[]): void {
 
 function finishDayDispatch(args: string[]): void {
   const day = args[0] === undefined ? today() : realDay(args[0], 'day')
-  const r = finishDay(day)
+  const r = finishDay(day, undefined, processZone())
   console.log(
     panel(`FINISH DAY ${r.day}`, [
       `Done: ${r.completedThatDay.length}`,

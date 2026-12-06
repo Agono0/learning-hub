@@ -14,12 +14,9 @@
  */
 
 import React from 'react'
-import {
-  SETTINGS_REGISTRY,
-  type createTranslator,
-  formatNumber,
-  type SettingDef,
-} from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
+import { type createTranslator } from '@learning-hub/core/i18n'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'

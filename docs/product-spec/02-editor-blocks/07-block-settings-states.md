@@ -79,7 +79,7 @@ One entry per block type that has settings, states or error cases worth pinning.
   - [ ] Contrast test over the palette in both themes.
 - **Test plan:** UI and visual tests.
 - **Sources:** callout concept in `obsidian-inventory-11-editing-syntax.md` section 5 (verified); customization flags proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/callouts.ts` has the kind metadata, a first-line marker parser with unknown-kind fallback and Arabic titles (`packages/core/tests/blocks-callouts.test.ts`). Not built: a callout block component and the palette contrast test. Checked at commit 02520e00.
 - **Arabic and RTL:** icon sits on the right in RTL; type labels localize while the stored type stays English (BLK-132 rule 3).
 
 ### BLK-143 Simple table settings and states
@@ -104,7 +104,7 @@ One entry per block type that has settings, states or error cases worth pinning.
   - [ ] Paste flattening tested.
 - **Test plan:** UI tests; visual test for narrow columns and RTL.
 - **Sources:** simple tables in `notion-inventory-02-blocks.md` section 3.4 (verified structure); width rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/table.ts` has row and column insert, delete and move, headers, limits, grid paste and Markdown output, and the table kind is in the registry (`packages/core/tests/blocks-editor-ui.test.ts`, `blocks-table-segments.test.ts`). Not built: a table block component and the last-row delete confirm. Checked at commit 02520e00.
 - **Arabic and RTL:** column order mirrors in RTL (first column rightmost); horizontal scroll starts from the right.
 
 ### BLK-144 Bookmark card settings and states
@@ -298,7 +298,7 @@ One entry per block type that has settings, states or error cases worth pinning.
   - [ ] Self-exclusion tested.
 - **Test plan:** unit outline tests; UI jump tests.
 - **Sources:** TOC block in `appflowy-inventory-01-editor-blocks.md` section 5.2 and `notion-inventory-02-blocks.md` section 3.3 (verified); toggle-jump proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/outline.ts` builds the heading outline for levels 1 to 3 with offsets and an active index (`packages/core/tests/blocks-outline.test.ts`). Not built: a table of contents block, numbering and self-exclusion. Checked at commit 02520e00.
 - **Arabic and RTL:** indentation flips to the right in RTL; numbers follow the numbered setting and LAN-006.
 
 ### BLK-152 Synced block settings and states

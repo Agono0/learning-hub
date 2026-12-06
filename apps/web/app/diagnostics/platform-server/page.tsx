@@ -268,6 +268,8 @@ function Sections({
     'cross-site-write',
     'origin-null',
     'cross-origin-write',
+    'type-mismatch',
+    'rejected-by-filter',
   ])
   const reasonText = (raw: string) =>
     REASONS.has(raw) ? t(`s4.el.platformServer.reason.${raw}`) : raw
@@ -344,7 +346,9 @@ function Sections({
           label={t('s4.el.platformServer.digest.skipped')}
           value={
             data.digest.plan.skipped.length
-              ? data.digest.plan.skipped.map((skip) => `${skip.id} (${skip.reason})`).join(', ')
+              ? data.digest.plan.skipped
+                  .map((skip) => `${skip.id} (${reasonText(skip.reason)})`)
+                  .join(', ')
               : t('s4.el.platformServer.digest.none')
           }
         />

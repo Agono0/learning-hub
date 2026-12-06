@@ -6,7 +6,6 @@
 export const en: Record<string, string> = {
   'quotes.title': 'Quotes',
   'quotes.subtitle': 'One a day, with the history of who said it and why it survived.',
-  'quotes.error.fallback': 'Please try again in a moment.',
   'quotes.daily.errorTitle': "Couldn't load today's quote",
   'quotes.daily.empty': 'No quotes yet. Add one below.',
   'quotes.daily.caption': 'quote of the day · {date} · stable all day',

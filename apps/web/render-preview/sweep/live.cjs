@@ -254,14 +254,24 @@ async function drive(ctx, row) {
 
     const before = { api: api.length, text: out.probe.textLen, errors: errors.length }
     let ctrls = (await controls(page)).filter((b) => b.vis && b.label && !b.disabled)
-    out.buttons = ctrls.filter((b) => !SKIP.test(b.label)).slice(0, 14).map((b) => b.label)
+    out.buttons = ctrls
+      .filter((b) => !SKIP.test(b.label))
+      .slice(0, 14)
+      .map((b) => b.label)
     const action = ctrls.filter((b) => !SKIP.test(b.label))
-    const primary = action.find((b) => ACTION.test(b.label)) || action[0] || null
+    // Only a control whose label names an action is clicked. The first visible button used to stand
+    // in for one, so navigation links and inert cards were reported as clicks that changed nothing.
+    const primary = action.find((b) => ACTION.test(b.label)) || null
     out.clicked = primary ? primary.label : null
+    if (!primary) out.reason = 'no action control'
     if (primary) {
-      await page.locator(sel).nth(primary.i).click({ timeout: 5000 }).catch((e) => {
-        out.clickError = String(e.message).split('\n')[0].slice(0, 160)
-      })
+      await page
+        .locator(sel)
+        .nth(primary.i)
+        .click({ timeout: 5000 })
+        .catch((e) => {
+          out.clickError = String(e.message).split('\n')[0].slice(0, 160)
+        })
       await page.waitForTimeout(Number(args.after) || 1500)
     }
     out.after = await page.evaluate(() => {
@@ -281,12 +291,15 @@ async function drive(ctx, row) {
     })
     out.apiOnClick = api.slice(before.api)
     out.textDelta = out.after.textLen - before.text
-    out.changed =
+    const movedAfterProbe =
       out.after.nodes !== out.probe.nodes ||
       out.after.textLen !== out.probe.textLen ||
       out.after.nav.length > 0 ||
       out.after.dialogs > 0 ||
       out.after.expanded > 0
+    // Nothing was clicked, so nothing here can be called the effect of a user action.
+    out.changed = primary ? movedAfterProbe : false
+    if (!primary && movedAfterProbe) out.changedWithoutClick = true
 
     // Round 2: a create flow opens a composer or a dialog; fill it and submit.
     let filled = out.after.dialogs > 0 ? await fillFirstField(page) : null
@@ -294,12 +307,16 @@ async function drive(ctx, row) {
       const mark = api.length
       const ctrls2 = (await controls(page)).filter((b) => b.vis && b.label && !b.disabled)
       const second =
-        ctrls2.find((b) => ACTION.test(b.label) && b.label !== primary.label) ||
+        ctrls2.find((b) => ACTION.test(b.label) && b.label !== (primary?.label ?? '')) ||
         ctrls2.find((b) => /^(create|save|add|submit|ok|done|confirm|yes)/i.test(b.label)) ||
         null
       if (second) {
         out.clicked2 = second.label
-        await page.locator(sel).nth(second.i).click({ timeout: 5000 }).catch(() => {})
+        await page
+          .locator(sel)
+          .nth(second.i)
+          .click({ timeout: 5000 })
+          .catch(() => {})
         await page.waitForTimeout(1500)
         out.apiOnClick2 = api.slice(mark)
       }
@@ -332,7 +349,11 @@ async function drive(ctx, row) {
             : 'renders'
   } catch (e) {
     out.verdict = 'drive-failed'
-    out.errors = [String(e.message || e).split('\n')[0].slice(0, 200)]
+    out.errors = [
+      String(e.message || e)
+        .split('\n')[0]
+        .slice(0, 200),
+    ]
   }
   try {
     await page.screenshot({ path: `/tmp/sweep/shots/${slug}.png` })
@@ -345,7 +366,10 @@ async function drive(ctx, row) {
   const started = Date.now()
   const budget = Number(args.budget || 0) * 1000
   const cursorFile = args.cursor ? String(args.cursor) : ''
-  const cursor = cursorFile && fs.existsSync(cursorFile) ? JSON.parse(fs.readFileSync(cursorFile, 'utf8')) : { index: 0 }
+  const cursor =
+    cursorFile && fs.existsSync(cursorFile)
+      ? JSON.parse(fs.readFileSync(cursorFile, 'utf8'))
+      : { index: 0 }
   let pages = listPages()
   if (cursorFile) {
     // Nav order first: the surfaces a daily user touches before the long tail of studios.

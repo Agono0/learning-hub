@@ -9,7 +9,7 @@
  *   client state converges even after optimistic updates.
  */
 import { z } from 'zod'
-import { moveTaskItem, setTaskOrder } from '@learning-hub/db'
+import { moveTaskItem, setTaskOrder } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../_shared'
@@ -25,7 +25,7 @@ const bodySchema = z.union([
 
 /** POST /api/tasks/order — dense renumber or single move. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, bodySchema)
     if ('ids' in body) {

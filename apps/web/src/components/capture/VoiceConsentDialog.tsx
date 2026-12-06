@@ -8,7 +8,7 @@
  * 43 MB. The model name and the size stay in Latin script in both locales. Answering Not now
  * downloads nothing and opens no microphone.
  */
-import React, { useId } from 'react'
+import React from 'react'
 import { Mic } from 'lucide-react'
 import { useStoredSetting } from '@/lib/settings-store'
 import { consentBodyKey, engineLabelKey, type SpeechEngine } from '@/lib/speech-engine-ui'
@@ -28,18 +28,18 @@ export function VoiceConsentDialog({ engine, onAnswer }: VoiceConsentDialogProps
   // The size in the sentence is the size of what would actually be fetched, not a number typed
   // into the copy: whisperDownloadFacts() sums the model's own file listing.
   const facts = whisperDownloadFacts()
-  const titleId = useId()
 
-  // A card inside the capture surface, not an overlay: it does not cover the page and nothing moves
-  // focus into it, so it is a labelled group rather than a dialog that would claim the page is gone.
+  // Inline, not modal: the question renders in the panel that asked it and the rest of the page
+  // stays usable, so the modal attribute was a claim about the page that was not true.
   return (
-    <section
-      aria-labelledby={titleId}
+    <div
+      role="dialog"
+      aria-label={t('capture.dictation.consentTitle')}
       className="space-y-3 rounded-xl border border-neutral-200 bg-white p-4 text-start dark:border-(--hub-border) dark:bg-(--hub-panel)"
     >
       <div className="flex items-center gap-2 text-sm font-medium text-strong">
         <Mic className="h-4 w-4 text-ac-text" />
-        <span id={titleId}>{t('capture.dictation.consentTitle')}</span>
+        <span>{t('capture.dictation.consentTitle')}</span>
       </div>
       <p className="text-xs text-tertiary">{t(engineLabelKey(engine))}</p>
       <p className="text-sm text-tertiary">
@@ -64,6 +64,6 @@ export function VoiceConsentDialog({ engine, onAnswer }: VoiceConsentDialogProps
           {t('capture.dictation.consentDeny')}
         </button>
       </div>
-    </section>
+    </div>
   )
 }

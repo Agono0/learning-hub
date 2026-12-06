@@ -4,7 +4,7 @@
  * expiry.
  */
 import { z } from 'zod'
-import { setSessionPersistent } from '@learning-hub/db'
+import { setSessionPersistent } from '@learning-hub/db/repos/auth-sessions'
 import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'
 

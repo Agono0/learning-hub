@@ -11,7 +11,6 @@ export const en: Record<string, string> = {
   'l11b.pause.body':
     'The deck leaves the queue until the day you come back. No card changes and no review is lost: due dates keep passing while it waits, and the deck rejoins by itself.',
   'l11b.pause.until': 'Back on',
-  'l11b.pause.days': '{count, plural, =0 {no days} one {# day} other {# days}} out of the queue',
   'l11b.pause.openEnded': 'For an open-ended break, suspend the cards instead of pausing the deck.',
   'l11b.pause.confirm': 'Pause the deck',
   'l11b.pause.cancel': 'Cancel',

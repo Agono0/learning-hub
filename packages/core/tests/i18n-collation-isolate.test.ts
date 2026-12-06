@@ -34,4 +34,13 @@ describe('bidi isolation (LAN-003)', () => {
     expect(stripIsolates(wrapped)).toBe('Ahmed أحمد')
     expect(stripIsolates('plain')).toBe('plain')
   })
+
+  it('strips the left-to-right and right-to-left isolates too, not only the first-strong pair', () => {
+    // `isolate` writes FSI/PDI, but capture's URL wrapper and the exam numeral rule write LRI/PDI and
+    // RLI/PDI. A test that compares wording has to lose every one of the four marks, or the value it
+    // was written for keeps an invisible one and the literal it is compared to does not.
+    expect(stripIsolates('⁦Read the PDF⁩')).toBe('Read the PDF')
+    expect(stripIsolates('⁧٣⁩')).toBe('٣')
+    expect(stripIsolates('⁦a⁩ ⁨b⁩')).toBe('a b')
+  })
 })

@@ -1,4 +1,5 @@
 'use client'
+import { formatAppPercent } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 /**
  * Learning HUB — Multi-Representational Fluency & Representational Competence HUD
@@ -31,7 +32,7 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/l10c-studios'
+import './lane-catalogs/subsets/src-ui--l10c-studios'
 
 export interface RepresentationalFluencyHUDProps {
   readonly activeModality: RepresentationModality
@@ -191,7 +192,7 @@ export function RepresentationalFluencyHUD({
                 {t('studios.repr.fluency_index')}
               </span>
               <span dir="auto" className="text-xs font-bold text-strong">
-                {(metrics.representationalFluencyIndex * 100).toFixed(0)}%
+                {formatAppPercent(metrics.representationalFluencyIndex)}
               </span>
             </div>
             <ProgressBar value={metrics.representationalFluencyIndex} />
@@ -224,7 +225,7 @@ export function RepresentationalFluencyHUD({
                     : 'text-status-success-text dark:text-status-success-text'
                 }`}
               >
-                {(metrics.representationalCoordinationGap * 100).toFixed(0)}%
+                {formatAppPercent(metrics.representationalCoordinationGap)}
               </span>
             </div>
             <ProgressBar value={metrics.representationalCoordinationGap} />
@@ -244,7 +245,7 @@ export function RepresentationalFluencyHUD({
                 {t('studios.repr.cross_modal_coherence')}
               </span>
               <span dir="auto" className="text-xs font-bold text-strong">
-                {(metrics.crossModalCoherenceScore * 100).toFixed(0)}%
+                {formatAppPercent(metrics.crossModalCoherenceScore)}
               </span>
             </div>
             <ProgressBar value={metrics.crossModalCoherenceScore} />

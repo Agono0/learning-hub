@@ -7,7 +7,9 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { IDLE_JOB, MIN_PASSPHRASE_LENGTH, createTranslator } from '@learning-hub/core'
+import { IDLE_JOB } from '@learning-hub/core/private-vault/at-rest'
+import { MIN_PASSPHRASE_LENGTH } from '@learning-hub/core/private-vault/key-ring'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { RecoveryKeyDialog, RecoveryKeyWarning } from '@/components/RecoveryKeyDialog'
 import {
   AT_REST_DISABLE_WORD_AR,

@@ -14,7 +14,12 @@ import { describe, expect, it } from 'vitest'
  */
 
 const here = dirname(fileURLToPath(import.meta.url))
-const CSS = readFileSync(resolve(here, '../app/globals.css'), 'utf8')
+const CSS = [
+  readFileSync(resolve(here, '../app/globals.css'), 'utf8'),
+  // The palettes moved out of globals.css into their own file; a scan of globals.css alone found no
+  // palette selector at all, so the per-palette contrast loop below ran zero times and passed.
+  readFileSync(resolve(here, '../app/theme-palettes.css'), 'utf8'),
+].join('\n')
 
 // ── OKLab / sRGB math (Björn Ottosson's reference constants) ─────────────────
 type RGB = [number, number, number]

@@ -17,7 +17,6 @@ export const en: Record<string, string> = {
   'c8.workspace.pick': 'Workspace',
   'c8.workspace.acting': 'This console acts on',
   'c8.saved': 'Saved.',
-  'c8.refused': 'Refused',
 
   'c8.ann.title': 'Announcement to everyone',
   'c8.ann.body':
@@ -41,16 +40,17 @@ export const en: Record<string, string> = {
     'What a leaving member still holds, named before they leave so nothing quietly dies with their account.',
   'c8.ho.pick': 'Member who is leaving',
   'c8.ho.none': 'Choose the member who is leaving to see the checklist.',
-  'c8.ho.empty': 'This member holds nothing that needs handing over.',
+  'c8.ho.empty':
+    'No pending invites for this member. Nothing else was checked, so this does not say they hold nothing.',
   'c8.ho.blocking': 'Blocks the handover',
   'c8.ho.advisory': 'Advisory',
   'c8.ho.resolve': 'Mark resolved',
   'c8.ho.resolved': 'Resolved by {name} on {date}',
-  'c8.ho.canTransfer': 'Nothing blocks the handover.',
+  'c8.ho.canTransfer': 'Nothing this screen checked blocks the handover.',
   'c8.ho.offerInvite':
     'There is no other member to hand this to yet. Invite someone, then resolve it.',
   'c8.ho.sources':
-    'Read here: pending invites and API keys. Automations, webhooks and the billing contact are not read by this screen yet, and are not shown as empty.',
+    'Read here: pending invites only. Automations, API keys, webhooks and the billing contact are not read by this screen yet, and are not shown as empty.',
 
   'c8.rp.title': 'Restore points',
   'c8.rp.body':
@@ -62,13 +62,15 @@ export const en: Record<string, string> = {
   'c8.rp.age': '{hours} hours old',
   'c8.rp.cadence':
     'The product takes one every six hours. Until that scheduler runs, this button is what takes one.',
-  'c8.rp.keep': 'Keeps the last {count} points.',
+  'c8.rp.keep':
+    'Keeps the last {count, plural, zero {no points} one {# point} two {# points} few {# points} many {# points} other {# points}}.',
   'c8.rp.captures': 'Holds',
   'c8.rp.radius': 'What a restore would undo',
   'c8.rp.typed': 'Type the workspace name to confirm',
   'c8.rp.restore': 'Restore this point',
   'c8.rp.wrong': 'The name did not match, so nothing was restored.',
-  'c8.rp.done': 'Restored {count} pages.',
+  'c8.rp.done':
+    '{count, plural, zero {no pages restored} one {# page restored} two {# pages restored} few {# pages restored} many {# pages restored} other {# pages restored}}.',
   'c8.rp.banner': 'Members see',
   'c8.rp.kept': 'Newer points',
 
@@ -78,7 +80,8 @@ export const en: Record<string, string> = {
   'c8.st.mismatch': 'The parts do not add up to the total; the difference is {bytes}.',
   'c8.st.largest': 'Largest items',
   'c8.st.notMetered': 'Not counted here',
-  'c8.st.bound': 'The list stops at {count} items; the rest are counted in the totals.',
+  'c8.st.bound':
+    'The list stops at {count, plural, zero {no items} one {# item} two {# items} few {# items} many {# items} other {# items}}; the rest are counted in the totals.',
 
   'c8.mp.title': 'Managed policy',
   'c8.mp.body':

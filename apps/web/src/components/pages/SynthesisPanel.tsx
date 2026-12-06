@@ -15,7 +15,7 @@ const FALLBACK: Record<string, string> = {
   'synthesis.context': 'Why they connect',
   'synthesis.accepted': 'Linked {a} and {b}.',
   'synthesis.dismiss': 'Not this pair',
-  'synthesis.dismissed': 'Left out for 90 days.',
+  'synthesis.dismissed': 'Left out for {days} days.',
   'synthesis.failed': 'The suggestions could not be read.',
   'synthesis.failed-write': 'That pair could not be changed.',
 }
@@ -194,7 +194,7 @@ export function SynthesisPanel({ workspaceId = '', t }: { workspaceId?: string; 
       onDismiss={(row) =>
         void write(
           { action: 'dismiss', from: row.from.id, to: row.to.id },
-          translate('synthesis.dismissed'),
+          translate('synthesis.dismissed', { days: 90 }),
         )
       }
       t={t}

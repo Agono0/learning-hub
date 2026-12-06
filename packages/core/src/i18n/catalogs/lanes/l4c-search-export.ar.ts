@@ -10,7 +10,6 @@ export const ar: Record<string, string> = {
     'تحتوي هذه المجموعة على {count, plural, zero {# صفوف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}} والتصدير يتوقف عند {cap}. ضيّق البحث ثم صدّر مرة أخرى.',
   'collab.search.export.empty': 'لا شيء في هذه المجموعة قابل للتصدير.',
   'collab.search.export.bad-format': 'صيغة التصدير هذه غير متاحة.',
-  'collab.search.export.action': 'صدّر النتائج',
   'collab.search.export.format.markdown': 'ماركداون',
   'collab.search.export.format.json': 'JSON',
   'collab.search.export.format.html': 'HTML',

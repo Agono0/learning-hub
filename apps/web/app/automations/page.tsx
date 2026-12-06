@@ -7,7 +7,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import { Workflow } from 'lucide-react'
-import { PageHeader, Tabs } from '@/ui'
+import { Callout, PageHeader, Tabs } from '@/ui'
 import { loadActiveWorkspaceId } from '@/lib/active-workspace'
 import { OverviewPanel } from '@/components/automations/OverviewPanel'
 import { RulesPanel } from '@/components/automations/RulesPanel'
@@ -25,13 +25,16 @@ export default function AutomationsPage() {
   // The panels below act on one workspace; the page is where that id is resolved, so nothing in a
   // panel has to guess or fall back to a literal.
   const [workspaceId, setWorkspaceId] = useState('')
+  const [workspaceFailed, setWorkspaceFailed] = useState(false)
   useEffect(() => {
     let alive = true
     loadActiveWorkspaceId().then(
       (id) => {
         if (alive) setWorkspaceId(id)
       },
-      () => undefined,
+      () => {
+        if (alive) setWorkspaceFailed(true)
+      },
     )
     return () => {
       alive = false
@@ -56,7 +59,9 @@ export default function AutomationsPage() {
             { key: 'keys', label: t('l7.tab.keys') },
           ]}
         />
-        {workspaceId === '' ? (
+        {workspaceId === '' && workspaceFailed ? (
+          <Callout tone="danger">{t('l7.common.error')}</Callout>
+        ) : workspaceId === '' ? (
           <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>
         ) : (
           <>

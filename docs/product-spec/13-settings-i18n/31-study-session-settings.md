@@ -1,6 +1,7 @@
 # 13.31 Study session settings (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (SST block). Anchors: `packages/core/src/study-session/` and `study-session.ts` (verified to exist), `packages/core/src/session-fatigue/` (verified to exist).
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: SST-001, SST-002, SST-003, SST-004, SST-005, SST-006. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### SST-001 Session length goals
 

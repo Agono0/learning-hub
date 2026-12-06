@@ -277,9 +277,6 @@ export function recordDeletionTombstone(
     .run(tableName, recordKey, deletedAt)
 }
 
-/** Alias for `recordDeletionTombstone`. */
-export const recordTombstone = recordDeletionTombstone
-
 /**
  * List deletion tombstones, optionally filtered by table name or deletion timestamp.
  */

@@ -12,7 +12,9 @@
  */
 
 import React from 'react'
-import { SETTINGS_REGISTRY, optionKey, type SettingDef } from '@learning-hub/core'
+import Link from 'next/link'
+import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
+import { optionKey } from '@learning-hub/core/settings/l3-definitions'
 import { SelectField } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { SectionResetButton } from '@/components/settings/SectionResetButton'
@@ -23,7 +25,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { MathText } from '@/ui/MathText'
 import { ContrastLevelRow } from '@/components/settings/ContrastLevelRow'
 import { DarkScheduleRows } from '@/components/settings/DarkScheduleRows'
-import { ToggleFrame } from './rows'
+import { ToggleFrame, WholeNumberRow } from './rows'
 import {
   gpuAccelerationOutcome,
   subscribeGpuAccelerationOutcome,
@@ -119,6 +121,14 @@ export function AppearanceSection() {
           {id === 'appearance.font-scale' && <ArabicFontPicker />}
         </React.Fragment>
       ))}
+      {/* The floor under every size on screen: the resolver writes --lh-min-font-size and the
+          reading text and the root font size both stop there. */}
+      <WholeNumberRow
+        id="appearance.minimum-text-size-floor"
+        t={t}
+        locale={locale}
+        onWrite={(n) => writeStoredSetting('appearance.minimum-text-size-floor', n)}
+      />
       {/* The level every theme has to meet (ACC-022), with the marks under the
           palette picker reading the same setting. */}
       <AccentPicker />
@@ -127,6 +137,14 @@ export function AppearanceSection() {
       <GpuAccelerationRow />
       {/* Dark mode on a schedule (THM-002): two wall-clock times and the next change. */}
       <DarkScheduleRows />
+      {/* The accessibility screen has no navigation row of its own; this is its entry point
+          from the section that owns the contrast, motion and text-size settings. */}
+      <Link
+        href="/settings/accessibility"
+        className="block rounded-xl border border-line p-3 text-sm hover:bg-neutral-50 dark:hover:bg-hub-panel-2"
+      >
+        <span className="font-medium">{t('route.title.settings.accessibility')}</span>
+      </Link>
       {/* The sample reads the live scale, so the effect of a change is visible in place. */}
       <p className="rounded-lg border border-line p-3" data-testid="appearance-preview">
         <span className="label me-2">{t('settings.language.preview')}</span>

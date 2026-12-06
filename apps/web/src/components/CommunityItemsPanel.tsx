@@ -136,7 +136,7 @@ export function ItemRow({
           {t.t(STATE_KEY[item.state])}
         </span>
         <span className="text-xs text-faint">
-          {t.t('l9.community.cards').replace('{n}', String(item.cards.length))}
+          {t.t('l9.community.cards', { n: item.cards.length })}
         </span>
       </div>
       <p className="text-xs text-faint">
@@ -472,14 +472,12 @@ export function CommunityItemsPanel({
                       <p className="text-sm font-medium">{t.t(`l9.community.kind.${item.kind}`)}</p>
                       <p className="text-xs text-faint">
                         {item.author} · {item.language} ·{' '}
-                        {t.t('l9.community.cards').replace('{n}', String(item.cards.length))}
+                        {t.t('l9.community.cards', { n: item.cards.length })}
                       </p>
                       {item.id === view.item?.id && view.reportCount > 0 ? (
                         <div className="space-y-1">
                           <p className="text-xs text-faint">
-                            {t
-                              .t('l9.community.reportCount')
-                              .replace('{n}', String(view.reportCount))}
+                            {t.t('l9.community.reportCount', { n: view.reportCount })}
                           </p>
                           <ul className="space-y-1">
                             {(view.reports ?? []).map((r) => (

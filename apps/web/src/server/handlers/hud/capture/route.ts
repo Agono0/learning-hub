@@ -26,12 +26,12 @@ import { creationProvenance } from '@learning-hub/core/capture/provenance'
 import { queryId, queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
 import {
-  captureIntakeRepo,
-  captureRulesRepo,
   deleteQuickCapture,
   listQuickCaptures,
   markQuickCaptureProcessed,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/power-tools'
+import * as captureIntakeRepo from '@learning-hub/db/repos/capture-intake'
+import * as captureRulesRepo from '@learning-hub/db/repos/capture-rules'
 import { failureFor, type CaptureFailureCode } from '@learning-hub/core/capture/failure-taxonomy'
 import { failureForStage } from '@learning-hub/core/capture/transaction'
 import { isInputId, repeatOutcome, recordExpiry } from '@learning-hub/core/capture/idempotency'

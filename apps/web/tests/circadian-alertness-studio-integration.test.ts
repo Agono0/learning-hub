@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  simulateCircadianAlertness,
-  simulateCaffeineDecay,
-  getBinauralFrequencies,
-  type Chronotype,
-} from '@learning-hub/core'
+import { simulateCircadianAlertness, simulateCaffeineDecay, type Chronotype } from '@learning-hub/core/circadian/alertness'
+import { getBinauralFrequencies } from '@learning-hub/core/circadian'
 import { GET as physioGet, POST as physioPost } from '../src/server/handlers/physio/route'
 import { OwnerRequest as Request } from './helpers/principal'
 

@@ -1,4 +1,4 @@
-import { getStoredPageVersion } from '@learning-hub/db'
+import { getStoredPageVersion } from '@learning-hub/db/repos/page-history'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../route'
@@ -11,7 +11,9 @@ export const GET = withRoute(
     })
     const { id, version } = await ctx.params
     return historyAction(() =>
-      Response.json(getStoredPageVersion(id, pageScope(req), parseVersion(version))),
+      Response.json(
+        getStoredPageVersion(id, pageScope(req, 'content.read'), parseVersion(version)),
+      ),
     )
   },
 )

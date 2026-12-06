@@ -1,6 +1,7 @@
 # 13.24 Notification templates and copy rules (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from `06-notification-channels-detailed.md` (NTF block, next NTF-052). Anchors: notification-center module (verified: channel set, decision pipeline per folder 13 file 06).
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: NTF-052, NTF-053, NTF-054, NTF-055, NTF-056, NTF-057, NTF-058. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### NTF-052 Notification body templates
 

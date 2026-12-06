@@ -29,3 +29,5 @@
 - **Sources:** `apps/web/src/server/handlers/zpd/route.ts` (read), `packages/core/src/dynamic-assessment/zpd-engine.ts` (read, lines 225 to 348), `apps/web/app/zpd/page.tsx` (read).
 - **Baseline:** [x] route and engine in the two files above; defaults are as described.
 - **Arabic and RTL:** Typology descriptions and feedback strings are English literals in `zpd-engine.ts`.
+
+**Dec 5 acceptance update:** CLO-107: post below pre-test (LPS 0) and the transfer-without-probe 404 body are pinned in `apps/web/tests/load-scaffolding-acceptance.test.ts`.

@@ -18,6 +18,7 @@ import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Copy, RefreshCw } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import { uncheckedReasonKey } from '@/lib/failure-reason-keys'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
@@ -63,6 +64,15 @@ const SET_COPY: Record<string, { title: string; body: string }> = {
   },
 }
 
+/**
+ * Why a set could not be checked, by the key the server names it with. The server sends its reason
+ * as an English sentence, so without this a page whose frame is Arabic prints English inside it;
+ * a key this map does not know still shows the server's own words rather than nothing.
+ */
+const UNCHECKED_COPY: Record<string, string> = {
+  'accepted-answer-per-question': 'diagnostics.duplicates.unchecked.reason.acceptedAnswer',
+}
+
 export default function DuplicatesPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -72,7 +82,18 @@ export default function DuplicatesPage() {
     queryFn: () => apiGet<DuplicateReport>('/api/diagnostics/duplicates'),
   })
 
-  const dirty = (report.data?.findings.length ?? 0) > 0
+  // A 200 is not a payload: the page prints `findings`, `unchecked`, `uncheckedIndexes` and
+  // `liveConstraints` off this read, so a body without them (a proxy, a partial deploy, a handler
+  // answering `{}`) is the failure state below - the one that already has a retry - and not a throw
+  // on `findings.length`.
+  const shapeOk =
+    report.data === undefined ||
+    (Array.isArray(report.data?.findings) &&
+      Array.isArray(report.data?.unchecked) &&
+      Array.isArray(report.data?.uncheckedIndexes) &&
+      Array.isArray(report.data?.liveConstraints))
+
+  const dirty = (report.data?.findings?.length ?? 0) > 0
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 py-6 sm:px-6">
@@ -83,9 +104,20 @@ export default function DuplicatesPage() {
       />
 
       {report.isLoading && <Skeleton className="h-32 w-full" />}
-      {report.isError && <Callout tone="warning">{t('diagnostics.duplicates.error')}</Callout>}
+      {(report.isError || !shapeOk) && (
+        <div className="flex flex-wrap items-center gap-2" data-testid="duplicates-failed">
+          <Callout tone="warning">{t('diagnostics.duplicates.error')}</Callout>
+          <Button
+            variant="secondary"
+            disabled={report.isFetching}
+            onClick={() => void report.refetch()}
+          >
+            {t('diagnostics.duplicates.retry')}
+          </Button>
+        </div>
+      )}
 
-      {report.data && (
+      {shapeOk && report.data && (
         <>
           <div className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
             <Badge tone={dirty ? 'warning' : 'success'}>
@@ -128,7 +160,7 @@ export default function DuplicatesPage() {
                 return (
                   <li
                     key={`${finding.key}:${finding.groupValue}`}
-                    className="rounded-2xl border border-neutral-200 p-4 dark:border-(--hub-border)"
+                    className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) p-4"
                     data-testid={`duplicate-${finding.key}`}
                   >
                     <div className="flex flex-wrap items-center gap-2">
@@ -138,7 +170,7 @@ export default function DuplicatesPage() {
                           : t('diagnostics.duplicates.severity.ticket')}
                       </Badge>
                       <span className="text-sm font-semibold text-strong">
-                        {copy ? t(copy.title) : finding.key}
+                        {copy ? t(copy.title) : finding.key.replace(/[-_]+/g, ' ')}
                       </span>
                       <Badge tone={finding.constraintPresent ? 'success' : 'warning'}>
                         {finding.constraintPresent
@@ -168,6 +200,7 @@ export default function DuplicatesPage() {
 
           <p className="text-xs text-tertiary">{t('diagnostics.duplicates.why')}</p>
 
+          {(report.data.unchecked.length > 0 || report.data.uncheckedIndexes.length > 0) && (
           <section className="flex flex-col gap-2" data-testid="duplicates-unchecked">
             <h2 className="text-sm font-semibold text-strong">
               {t('diagnostics.duplicates.unchecked.title')}
@@ -176,7 +209,8 @@ export default function DuplicatesPage() {
             <ul className="flex flex-col gap-1 text-xs text-secondary">
               {report.data.unchecked.map((entry) => (
                 <li key={entry.key}>
-                  <span className="font-mono text-tertiary">{entry.key}</span> — {entry.reason}
+                  <span className="font-mono text-tertiary">{entry.key}</span> —{' '}
+                  {t(uncheckedReasonKey(entry.key))}
                 </li>
               ))}
               {report.data.uncheckedIndexes.map((index) => (
@@ -184,6 +218,7 @@ export default function DuplicatesPage() {
               ))}
             </ul>
           </section>
+          )}
         </>
       )}
     </div>

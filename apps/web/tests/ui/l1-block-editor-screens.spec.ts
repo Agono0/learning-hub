@@ -47,6 +47,7 @@ async function openPage(page: Page, workspace: string, title: string) {
     timeout: 20000,
   })
   await page.getByRole('button', { name: 'New page', exact: true }).click()
+  await page.getByTestId('new-page-starter-blank').click()
   await expect(page.getByLabel('Title', { exact: true })).toBeVisible({ timeout: 25000 })
   await page.getByLabel('Title', { exact: true }).fill(title)
 }
@@ -104,6 +105,7 @@ test('block editor filled and empty, light and dark', async ({ page }) => {
 
   // A fresh page has no blocks: the first row is where writing starts.
   await page.getByRole('button', { name: 'New page', exact: true }).click()
+  await page.getByTestId('new-page-starter-blank').click()
   await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Untitled page', {
     timeout: 25000,
   })
@@ -140,7 +142,7 @@ test('block editor loading and error states', async ({ page }) => {
   await page.reload({ waitUntil: 'domcontentloaded' })
   // The app shell also has assertive live regions with role=alert; this one is the block surface's.
   await expect(page.locator('section[aria-label="Page blocks"] p[role="alert"]')).toContainText(
-    'The blocks could not be loaded.',
+    "Couldn't load this. Wait a moment and try again. If it keeps failing, try again in a few minutes.",
   )
   for (const theme of ['light', 'dark'] as const) {
     await paint(page, theme)

@@ -6,14 +6,14 @@
  * POST /api/tasks-projects — create (`{ title, notes?, backlogFlag?, color? }`).
  */
 import { z } from 'zod'
-import { createTaskProjectRow, listTaskProjects } from '@learning-hub/db'
+import { createTaskProjectRow, listTaskProjects } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { taskErrorResponse } from '../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/tasks-projects. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ projects: listTaskProjects() })
 })
 
@@ -26,7 +26,7 @@ const createSchema = z.object({
 
 /** POST /api/tasks-projects — 201 with the row. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, createSchema)
     const project = createTaskProjectRow(body)

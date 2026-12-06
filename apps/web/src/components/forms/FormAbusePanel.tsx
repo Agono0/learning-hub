@@ -9,8 +9,11 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
-import { abuseTotals, storageLine } from '@/lib/form-owner'
+import { abuseTotals, abuseKindKey, abuseActionKey } from '@/lib/form-owner'
+import { formatBytes } from '@/lib/form-fill'
 import { Button, Callout } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 import { loadFailureText } from '@/lib/load-failure'
 
@@ -20,7 +23,11 @@ interface AbuseData {
   storage: { enabled: boolean; usedBytes: number; capBytes: number }
 }
 
+/** The window a burst is measured over: the copy that names it reads the same number. */
+const BURST_WINDOW_HOURS = 24
+
 export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: string }) {
+  const { t, dir } = useAppTranslator()
   const [data, setData] = useState<AbuseData | null>(null)
   const [bursts, setBursts] = useState<{ sampleId: string; count: number }[]>([])
   const [preview, setPreview] = useState<{ sampleId: string; count: number } | null>(null)
@@ -40,16 +47,16 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       setBursts(b.suggestions)
       setError('')
     } catch (e) {
-      setError(loadFailureText(e, 'this'))
+      setError(loadFailureText(e, 'failure.what.this'))
     }
   }, [formId])
   useEffect(() => {
     void load()
   }, [load])
 
-  /** The window is the last 24 hours: a burst is a recent flood. */
+  /** The window is the last BURST_WINDOW_HOURS: a burst is a recent flood. */
   const windowNow = () => ({
-    since: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    since: new Date(Date.now() - BURST_WINDOW_HOURS * 60 * 60 * 1000).toISOString(),
     until: new Date().toISOString(),
   })
 
@@ -65,7 +72,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       setPreview({ sampleId, count: r.count })
       setMessage('')
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -81,39 +88,44 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
         ...windowNow(),
         confirm: true,
       })
-      setMessage(`Archived ${r.archived} responses. Nothing was deleted.`)
+      setMessage(t('l7.forms.abuse.archived', { count: r.archived }))
       setPreview(null)
       await load()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
   }
 
-  if (!data) return error ? <Callout tone="danger">{error}</Callout> : <p role="status">Loading</p>
+  if (!data)
+    return error ? (
+      <Callout tone="danger">{error}</Callout>
+    ) : (
+      <p role="status">{t('l7.common.loading')}</p>
+    )
   const totals = abuseTotals(data.counts)
   const pct = data.storage.capBytes
     ? Math.min(100, (data.storage.usedBytes / data.storage.capBytes) * 100)
     : 0
   return (
-    <section aria-labelledby="fa-title" className="space-y-4">
+    <section aria-labelledby="fa-title" dir={dir} className="space-y-4">
       <h2 id="fa-title" className="text-lg font-semibold">
-        Abuse and storage
+        {t('l7.forms.abuse.title')}
       </h2>
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {message ? <Callout tone="success">{message}</Callout> : null}
 
       <div className="panel space-y-2">
-        <h3 className="font-semibold">Refused submissions</h3>
+        <h3 className="font-semibold">{t('l7.forms.abuse.refused.title')}</h3>
         {totals.length === 0 ? (
-          <p>Nothing refused so far.</p>
+          <p>{t('l7.forms.abuse.refused.none')}</p>
         ) : (
           <ul className="space-y-1">
-            {totals.map((t) => (
-              <li key={t.kind} className="flex justify-between gap-2">
-                <span>{t.label}</span>
-                <strong>{t.count}</strong>
+            {totals.map((row) => (
+              <li key={row.kind} className="flex justify-between gap-2">
+                <span>{t(abuseKindKey(row.kind))}</span>
+                <strong>{row.count}</strong>
               </li>
             ))}
           </ul>
@@ -121,43 +133,44 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       </div>
 
       <div className="panel space-y-2">
-        <h3 className="font-semibold">Upload storage today</h3>
+        <h3 className="font-semibold">{t('l7.forms.abuse.storage.title')}</h3>
         {data.storage.enabled ? (
           <>
-            <p>{storageLine(data.storage.usedBytes, data.storage.capBytes)}</p>
+            <p>
+              {t('l7.forms.abuse.storage.line', {
+                used: formatBytes(data.storage.usedBytes),
+                cap: formatBytes(data.storage.capBytes),
+                pct: String(Math.round(pct)),
+              })}
+            </p>
             <progress
               max={100}
               value={pct}
-              aria-label="Upload storage used today"
+              aria-label={t('l7.forms.abuse.storage.aria')}
               className="w-full"
             />
-            {pct >= 100 ? (
-              <p>
-                The cap is reached. New uploads are refused until tomorrow (UTC). Submitters are
-                only told uploads are unavailable.
-              </p>
-            ) : null}
+            {pct >= 100 ? <p>{t('l7.forms.abuse.storage.cap')}</p> : null}
           </>
         ) : (
-          <p>This form does not accept files.</p>
+          <p>{t('l7.forms.abuse.storage.off')}</p>
         )}
       </div>
 
       <div className="panel space-y-2">
-        <h3 className="font-semibold">Identical bursts</h3>
+        <h3 className="font-semibold">{t('l7.forms.abuse.bursts.title')}</h3>
         {bursts.length === 0 ? (
-          <p>No bursts of identical responses.</p>
+          <p>{t('l7.forms.abuse.bursts.none')}</p>
         ) : (
           <ul className="space-y-2">
             {bursts.map((b) => (
               <li key={b.sampleId} className="flex flex-wrap items-center gap-2">
-                <span>{b.count} identical responses</span>
+                <span>{t('l7.forms.abuse.bursts.count', { count: b.count })}</span>
                 <Button
                   variant="secondary"
                   disabled={busy}
                   onClick={() => previewBurst(b.sampleId)}
                 >
-                  Preview the last 24 hours
+                  {t('l7.forms.abuse.bursts.preview', { hours: BURST_WINDOW_HOURS })}
                 </Button>
               </li>
             ))}
@@ -165,31 +178,28 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
         )}
         {preview ? (
           <div role="status" className="space-y-2">
-            <p>
-              {preview.count} responses would be archived. They stay in the archive and can be
-              restored.
-            </p>
+            <p>{t('l7.forms.abuse.bursts.would', { count: preview.count })}</p>
             {/* Archiving is reversible and the copy says so; the affirmative in a reversible
                 confirmation is primary, not danger. */}
             <Button variant="primary" loading={busy} onClick={archiveBurst}>
-              Archive {preview.count}
+              {t('l7.forms.abuse.bursts.archive', { count: preview.count })}
             </Button>
             <Button variant="ghost" onClick={() => setPreview(null)}>
-              Cancel
+              {t('l7.forms.abuse.cancel')}
             </Button>
           </div>
         ) : null}
       </div>
 
       <div className="panel space-y-2">
-        <h3 className="font-semibold">Recent owner actions</h3>
+        <h3 className="font-semibold">{t('l7.forms.abuse.log.title')}</h3>
         {data.log.length === 0 ? (
-          <p>No actions yet.</p>
+          <p>{t('l7.forms.abuse.log.none')}</p>
         ) : (
           <ul className="space-y-1 text-sm">
             {data.log.map((l) => (
               <li key={l.id}>
-                {l.action.replace(/_/g, ' ')},{' '}
+                {t(abuseActionKey(l.action))},{' '}
                 <time dateTime={l.createdAt}>
                   {formatMoment(new Date(l.createdAt), currentAppLocale(), 'date-time') ?? ''}
                 </time>

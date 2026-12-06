@@ -262,7 +262,7 @@ export function UniversalIngestStudio() {
   return (
     <div className="space-y-6">
       <Tabs
-        label="Source format"
+        label={t('studios.ingest.formatLabel')}
         value={media}
         onChange={handleMediaChange}
         items={[
@@ -290,36 +290,36 @@ export function UniversalIngestStudio() {
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <TextField
-              label="Source Title"
+              label={t('studios.ingest.titleLabel')}
               value={title}
               maxLength={200}
-              placeholder="e.g. CS229 Lecture 1"
+              placeholder={t('studios.ingest.titlePlaceholder')}
               onChange={(e) => setTitle(e.target.value)}
             />
             {isYoutube ? (
               <TextField
-                label="YouTube Video URL (optional)"
-                hint="Deep-links flashcards directly to video timestamp."
+                label={t('studios.ingest.youtubeLabel')}
+                hint={t('studios.ingest.youtubeHint')}
                 type="url"
                 value={sourceUrl}
-                placeholder="https://youtube.com/watch?v=..."
+                placeholder={t('studios.ingest.youtubePlaceholder')}
                 onChange={(e) => setSourceUrl(e.target.value)}
               />
             ) : isCode ? (
               <TextField
-                label="File Name"
-                hint="Sets language syntax highlighting and cloze tags."
+                label={t('studios.ingest.fileNameLabel')}
+                hint={t('studios.ingest.fileNameHint')}
                 value={filename}
                 maxLength={200}
-                placeholder="e.g. algorithms.ts"
+                placeholder={t('studios.ingest.fileNamePlaceholder')}
                 onChange={(e) => setFilename(e.target.value)}
               />
             ) : (
               <TextField
-                label="Custom Subject Tags"
-                hint="Comma-separated tags for generated cards."
+                label={t('studios.ingest.tagsLabel')}
+                hint={t('studios.ingest.tagsHint')}
                 value={customTags}
-                placeholder="biology, cells, exam2"
+                placeholder={t('studios.ingest.tagsPlaceholder')}
                 onChange={(e) => setCustomTags(e.target.value)}
               />
             )}
@@ -363,8 +363,8 @@ export function UniversalIngestStudio() {
           </div>
 
           {ingestMutation.isError ? (
-            <Callout tone="danger" title="Ingestion Failed">
-              {writeFailureText(ingestMutation.error, 'this material')}
+            <Callout tone="danger" title={t('studios.ingest.ingestFailed')}>
+              {writeFailureText(ingestMutation.error, 'failure.what.material')}
             </Callout>
           ) : null}
         </div>
@@ -376,7 +376,7 @@ export function UniversalIngestStudio() {
           title={
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center gap-2">
-                <span>Generated Card Preview</span>
+                <span>{t('studios.ingest.previewHeading')}</span>
                 <Badge tone="cyan">{cards.length} extracted</Badge>
                 <Badge tone={selectedCount > 0 ? 'success' : 'neutral'}>
                   {selectedCount} selected
@@ -405,13 +405,13 @@ export function UniversalIngestStudio() {
           <div className="space-y-4">
             <div className="panel-inset flex flex-col gap-3 sm:flex-row sm:items-end p-4">
               <SelectField
-                label="Target Deck"
+                label={t('studios.ingest.deckLabel')}
                 className="flex-1"
                 value={deckId}
                 onChange={(e) => setDeckId(e.target.value ? Number(e.target.value) : '')}
               >
                 {(decks.data?.decks ?? []).length === 0 ? (
-                  <option value="">No decks found</option>
+                  <option value="">{t('studios.ingest.noDecks')}</option>
                 ) : null}
                 {(decks.data?.decks ?? []).map((d) => (
                   <option key={d.id} value={d.id}>
@@ -421,10 +421,10 @@ export function UniversalIngestStudio() {
               </SelectField>
 
               <TextField
-                label="Tags"
+                label={t('studios.ingest.tagsFieldLabel')}
                 className="flex-1"
                 value={customTags}
-                placeholder="ingest, lecture1"
+                placeholder={t('studios.ingest.deckPlaceholder')}
                 onChange={(e) => setCustomTags(e.target.value)}
               />
 
@@ -439,7 +439,7 @@ export function UniversalIngestStudio() {
             </div>
 
             {saveMutation.isSuccess && saveMutation.data ? (
-              <Callout tone="success" title="Flashcards Successfully Saved">
+              <Callout tone="success" title={t('studios.ingest.saved')}>
                 <div className="flex items-center gap-2 text-xs">
                   <CheckCircle2 className="h-4 w-4 text-status-success-text" />
                   <span>
@@ -451,8 +451,8 @@ export function UniversalIngestStudio() {
             ) : null}
 
             {saveMutation.isError ? (
-              <Callout tone="danger" title="Save Failed">
-                {writeFailureText(saveMutation.error, 'these cards')}
+              <Callout tone="danger" title={t('studios.ingest.saveFailed')}>
+                {writeFailureText(saveMutation.error, 'failure.what.cards')}
               </Callout>
             ) : null}
 
@@ -470,12 +470,14 @@ export function UniversalIngestStudio() {
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={card.selected}
-                          onChange={() => toggleSelectCard(card.id)}
-                          className="rounded border-neutral-300 text-ac-text focus:ring-indigo-500"
-                        />
+                        <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                          <input
+                            type="checkbox"
+                            checked={card.selected}
+                            onChange={() => toggleSelectCard(card.id)}
+                            className="rounded border-neutral-300 text-ac-text focus:ring-indigo-500"
+                          />
+                        </label>
                         <span className="font-semibold text-neutral-600 dark:text-faint">
                           Card #{idx + 1}
                         </span>
@@ -491,7 +493,7 @@ export function UniversalIngestStudio() {
 
                       <div className="flex items-center gap-1.5">
                         <IconButton
-                          label="Edit Card"
+                          label={t('studios.ingest.editCard')}
                           size="sm"
                           variant="bare"
                           onClick={() => setEditingCardId(isEditing ? null : card.id)}
@@ -500,7 +502,7 @@ export function UniversalIngestStudio() {
                           <Edit2 className="h-3.5 w-3.5" />
                         </IconButton>
                         <IconButton
-                          label="Remove Card"
+                          label={t('studios.ingest.removeCard')}
                           size="sm"
                           variant="bare"
                           onClick={() => removeCard(card.id)}

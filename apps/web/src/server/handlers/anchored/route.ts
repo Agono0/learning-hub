@@ -65,6 +65,12 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (body.action === 'simulate_sensitivity') {
+    if (!macroCase.embeddedData.some((d) => d.id === body.parameterId)) {
+      return Response.json(
+        { error: `Unknown parameter for ${macroCase.id}: ${body.parameterId}` },
+        { status: 400 },
+      )
+    }
     const simulation = simulateAnchoredSensitivity(macroCase, body.parameterId, body.variedValue)
     return Response.json({
       success: true,

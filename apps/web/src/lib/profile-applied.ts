@@ -3,7 +3,8 @@
  * preset changed, and what Undo must send back. Pure, so a unit test covers the
  * parse rules and the undo payload.
  */
-import { learnerProfileSchema, type LearnerProfile } from '@learning-hub/core'
+import type { LearnerProfile } from '@learning-hub/core/learner-profile'
+import { learnerProfileSchema } from '@learning-hub/core/learner-profile/schemas'
 import type { ProfileKnobChange } from '@learning-hub/core/learner-profile'
 
 export const PROFILE_APPLIED_KEY = 'lh-profile-applied'

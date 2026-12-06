@@ -5,5 +5,4 @@
 export const ar: Record<string, string> = {
   's4.terms.no-workspace': 'لم يتم اختيار مساحة عمل',
   's4.terms.no-workspace.hint': 'افتح مساحة عمل أولًا، ثم عد إلى معجمها.',
-  's4.terms.what': 'المعجم',
 }

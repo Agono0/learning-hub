@@ -26,7 +26,8 @@ import {
   type RotationPerformanceAttempt,
   type ShepardMetzlerTrial,
 } from '@learning-hub/core/spatial'
-import { Badge, Button, Panel, SpatialCognitionHUD, Tabs } from '@/ui'
+import { Badge, Button, Panel, Tabs } from '@/ui'
+import { SpatialCognitionHUD } from '@/ui/SpatialCognitionHUD'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import {

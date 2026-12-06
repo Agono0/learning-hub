@@ -79,14 +79,17 @@ export function WorkspaceRolesStudio() {
   useEffect(() => {
     if (!workspaceId) return
     let alive = true
-    apiGet<{ members?: MemberRow[] }>('/api/admin/members', { workspaceId })
+    apiGet<{ members?: MemberRow[]; selfMemberId?: string | null }>('/api/admin/members', {
+      workspaceId,
+    })
       .then((body) => {
         if (!alive) return
         const list = body.members ?? []
         setMembers(list)
-        setActorId((cur) =>
-          list.some((m) => m.id === cur) ? cur : (list.find((m) => m.role === 'owner')?.id ?? ''),
-        )
+        // The actor is the signed-in member, the identity the server checks the claim against.
+        // Someone else's id (such as the first owner) would fail with actor_mismatch.
+        const self = body.selfMemberId ?? null
+        setActorId(self !== null && list.some((m) => m.id === self) ? self : '')
       })
       .catch(() => alive && setMembers([]))
     return () => {

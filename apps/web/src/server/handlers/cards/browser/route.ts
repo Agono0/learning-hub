@@ -8,19 +8,22 @@
  *
  * Access: requirePrincipal is the first call, as in every other route.
  */
-import { cardPreviewText } from '@learning-hub/core'
+import { eq } from 'drizzle-orm'
+import { cardPreviewText } from '@learning-hub/core/cards'
 import {
   describeFilter,
   filterKey,
   pageCandidates,
   parseBrowserFilter,
 } from '@learning-hub/core/browser/index'
-import { readBrowserCandidates } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { readBrowserCandidates } from '@learning-hub/db/repos/card-browser'
+import { decks } from '@learning-hub/db/schema/01-content'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const parsed = parseBrowserFilter(url.searchParams)
   if (!parsed.ok)
@@ -41,6 +44,18 @@ export const GET = withRoute(async (req: Request) => {
   }))
   const paged = pageCandidates(candidates, parsed.filter, { truncated })
   const byId = new Map(rows.map((row) => [row.id, row]))
+
+  // The sentence above the list names the deck it is filtering on. The filter carries an id, and an
+  // id is not a name: printed bare it read "deck 1" two inches under a filter field saying
+  // "Biology". One row read by primary key, and only when a deck is actually filtered on.
+  const [deckRow] =
+    parsed.filter.deckId === null
+      ? []
+      : await db
+          .select({ name: decks.name })
+          .from(decks)
+          .where(eq(decks.id, parsed.filter.deckId))
+          .limit(1)
 
   return Response.json({
     ok: true,
@@ -65,6 +80,6 @@ export const GET = withRoute(async (req: Request) => {
     offset: parsed.filter.offset,
     warnings: parsed.warnings,
     query: filterKey(parsed.filter),
-    described: describeFilter(parsed.filter),
+    described: describeFilter(parsed.filter, deckRow?.name ?? null),
   })
 })

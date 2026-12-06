@@ -31,9 +31,7 @@ export function presenceErrorKey(code: unknown): string {
 export function PresenceStrip({ view, t }: { view: PresenceView; t: Translator }) {
   return (
     <div className="space-y-1" data-testid="presence-strip">
-      <p className="text-xs text-faint">
-        {t.t('l9.presence.count').replace('{n}', String(view.count))}
-      </p>
+      <p className="text-xs text-faint">{t.t('l9.presence.count', { n: view.count })}</p>
       {view.count === 0 ? (
         <p className="text-sm text-faint">{t.t('l9.presence.empty')}</p>
       ) : (
@@ -48,7 +46,7 @@ export function PresenceStrip({ view, t }: { view: PresenceView; t: Translator }
           ))}
           {view.rest > 0 ? (
             <li className="rounded-full border border-white/10 px-3 py-1 text-xs text-faint">
-              {t.t('l9.presence.rest').replace('{n}', String(view.rest))}
+              {t.t('l9.presence.rest', { n: view.rest })}
             </li>
           ) : null}
         </ul>

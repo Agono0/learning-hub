@@ -36,7 +36,7 @@ window.localStorage.setItem(
 )
 
 createRoot(document.getElementById('root')!).render(
-  <div className="mx-auto w-[390px]">
+  <div className="mx-auto w-full max-w-[390px]">
     <CoursePathStudio />
   </div>,
 )

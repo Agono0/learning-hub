@@ -176,6 +176,17 @@ export function pluralisedCount(catalog) {
 }
 
 /** Findings that are neither allowlisted nor baselined, or whose reason changed. */
+/**
+ * Baseline keys that no longer need an entry: the finding is gone, or the allowlist now covers the
+ * key and the baseline entry is a second allowance for the same thing. `--update` drops both; the
+ * check has to see the same two cases or the two paths disagree about what the baseline holds.
+ */
+export function fixedEntries(baseline, current, allowlist = {}) {
+  return Object.keys(baseline)
+    .filter((id) => !(id in current) || id in allowlist)
+    .sort()
+}
+
 export function regressions(current, baseline, allowlist = {}) {
   return Object.entries(current)
     .filter(([id]) => !(id in allowlist))

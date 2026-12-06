@@ -4,7 +4,11 @@
  * a pair that disagrees carries a warning, and a prerequisite loop is flagged. Computed on read:
  * nothing is stored, so an edit on one side cannot leave a stale warning behind.
  */
-import { listWorkspaceTypedRelations, pageRelationEdgesRepo, pageTitlesIn } from '@learning-hub/db'
+import {
+  listWorkspaceTypedRelations,
+  pageTitlesIn,
+} from '@learning-hub/db/repos/page-link-annotations'
+import * as pageRelationEdgesRepo from '@learning-hub/db/repos/page-relation-edges'
 import { mutualPairs, relationRows } from '@learning-hub/core/knowledge-graph/link-inverse'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -13,7 +17,7 @@ import { pageScope } from '../../route'
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const relations = listWorkspaceTypedRelations(workspaceId)
   const rows = relationRows(relations, id)
   const titles = pageTitlesIn(

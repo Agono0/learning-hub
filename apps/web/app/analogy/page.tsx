@@ -30,20 +30,20 @@ export default function AnalogyPage() {
       {/* Page Header */}
       <PageHeader
         title={t('s4m.analogy.01')}
-        subtitle="Harness Gick & Holyoak's Convergence Induction (1980, 1983) and Gentner's Structure-Mapping Theory (1983): discover isomorphic relational systems across disparate domains, reject superficial false analogies, and synthesize enduring universal schemas."
+        subtitle={t('s4m.analogy.07')}
         actions={
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-xs font-bold text-status-info-text">
               <GitCompare className="h-3.5 w-3.5 text-status-info-text" />
-              <span>Gentner (1983)</span>
+              <span>{t('s4m.analogy.11')}</span>
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-ac-text dark:text-indigo-300">
               <Layers className="h-3.5 w-3.5 text-indigo-400" />
-              <span>Gick & Holyoak (1983)</span>
+              <span>{t('s4m.analogy.12')}</span>
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-status-success-text">
               <Target className="h-3.5 w-3.5 text-status-success-text" />
-              <span>Novick (1988)</span>
+              <span>{t('s4m.analogy.13')}</span>
             </span>
           </div>
         }
@@ -57,9 +57,7 @@ export default function AnalogyPage() {
             <span>{t('s4m.analogy.02')}</span>
           </div>
           <p dir="auto" className="mt-2 text-xs leading-relaxed text-secondary">
-            Analogies map systems of relational predicates (especially higher-order causal chains
-            like `CAUSE` and `PREVENTS`) rather than superficial entity attributes (color, size,
-            domain vocabulary).
+            {t('s4m.analogy.08')}
           </p>
         </div>
 
@@ -69,9 +67,7 @@ export default function AnalogyPage() {
             <span>{t('s4m.analogy.03')}</span>
           </div>
           <p dir="auto" className="mt-2 text-xs leading-relaxed text-secondary">
-            A single analog yields only ~30% spontaneous transfer. Juxtaposing two structurally
-            isomorphic base stories with an explicit convergence schema surges spontaneous solution
-            transfer to over 80%.
+            {t('s4m.analogy.09')}
           </p>
         </div>
 
@@ -81,9 +77,7 @@ export default function AnalogyPage() {
             <span>{t('s4m.analogy.04')}</span>
           </div>
           <p dir="auto" className="mt-2 text-xs leading-relaxed text-secondary">
-            Transferring solutions across disparate contexts de-biases memory from local retrieval
-            cues, conferring up to a 2.50x initial stability bonus in FSRS spaced repetition
-            scheduling.
+            {t('s4m.analogy.10')}
           </p>
         </div>
       </div>

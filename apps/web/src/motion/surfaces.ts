@@ -65,6 +65,10 @@ export const MOTION_SURFACES = {
   'dashboard.widget-row': {
     archetype: 'list-stagger',
   },
+  // A money table: dense records read across rows, so it stays still (§6).
+  'billing.invoices': {
+    archetype: 'static',
+  },
   'review.card-reveal': {
     archetype: 'masked-reveal',
   },
@@ -809,6 +813,9 @@ export const MOTION_SURFACES = {
   'notes.page.list': {
     archetype: 'list-stagger',
   },
+  'palace-3d.page': {
+    archetype: 'entrance',
+  },
   'peer-instruction.page': {
     archetype: 'entrance',
   },
@@ -873,6 +880,12 @@ export const MOTION_SURFACES = {
     archetype: 'list-stagger',
   },
   'workload.page': {
+    archetype: 'entrance',
+  },
+  'workload.page.foundations': {
+    archetype: 'entrance',
+  },
+  'workload.page.header': {
     archetype: 'entrance',
   },
   'zpd.page': {

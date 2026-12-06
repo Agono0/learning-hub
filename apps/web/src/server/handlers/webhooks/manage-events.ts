@@ -6,7 +6,7 @@
  * The sender is the runtime's `fetch`, pinned by `ownHosts` in the delivery layer, so a
  * management event can never be pointed back at our own API.
  */
-import { publishEvent, type Sender } from '@learning-hub/db'
+import { publishEvent, type Sender } from '@learning-hub/db/webhook-delivery'
 
 const send: Sender = async (req) => {
   const started = Date.now()

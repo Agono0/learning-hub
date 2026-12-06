@@ -16,6 +16,9 @@
  * 3. A viewer receives a payload built by naming each field that may go out
  *    (`buildSharedPayload`), never a plan row, so a field the owner left out cannot leak whatever
  *    the snapshot holds.
+ * 4. The snapshot is taken once, when the share is created, and stored on the share row. A viewer
+ *    sees the plan as of the publish, not live edits (PLN-230 rule 4): an owner who marks a lesson
+ *    done after sending the link does not move the numbers under a page someone already has open.
  */
 import { and, eq, inArray, isNull } from 'drizzle-orm'
 import {
@@ -52,6 +55,7 @@ import { getDb, type LearningHubDB } from '../client'
 import {
   courses,
   examDates,
+  guildMembers,
   lessons,
   onlineIdentity,
   planShareInvites,
@@ -213,7 +217,8 @@ export function createPlanShare(
     actorId: string
     visibility: PlanShareVisibility
     scope?: Partial<PlanShareScope>
-    groupId?: string | null
+    /** PLN-233: the group a share goes to. Membership is checked here, not by the caller. */
+    groupId?: number | null
     actorIsGroupMember?: boolean
   },
   opts: { db?: LearningHubDB; now?: number } = {},
@@ -221,19 +226,41 @@ export function createPlanShare(
   const db = opts.db ?? getDb()
   const now = opts.now ?? Date.now()
   if (!planExists(input.planId, db)) return { ok: false, refusal: 'plan-not-found' }
+  // The publish is now: this is the plan a viewer will see for as long as the link works, whatever
+  // the owner does to the plan afterwards.
+  const snapshot = buildPlanSnapshot(input.planId, { db, now })
+  if (!snapshot) return { ok: false, refusal: 'plan-not-found' }
   const planOwnerId = getOwnerActorId({ db })
   // No owner account means there is no plan to share.
   if (!planOwnerId) return { ok: false, refusal: 'plan-not-found' }
   const existing = db.select().from(planShares).where(eq(planShares.planId, input.planId)).all()
   const token = newShareToken(randomBytes(24))
+  // PLN-233 rule 1: membership at the time of sharing. Read from the roster here rather than trusted
+  // from the request, so a caller cannot claim membership it does not have.
+  const groupId = input.groupId ?? null
+  // An install with no paired owner has no handle to check against the roster, and `ownerHandle`
+  // throws in that state. A throw here would be a 500 for a request that should be a refusal: no
+  // owner means no membership, so the core answers `not-group-member` like any other non-member.
+  let sharerHandle: string | null = null
+  if (groupId !== null) {
+    try {
+      sharerHandle = ownerHandle({ db })
+    } catch {
+      sharerHandle = null
+    }
+  }
+  const actorIsGroupMember =
+    groupId === null
+      ? undefined
+      : (input.actorIsGroupMember ?? isGroupMemberOf(groupId, sharerHandle, { db }))
   const result = createShare(existing.map(toShare), {
     id: newShareId(),
     planId: String(input.planId),
     planOwnerId,
     actorId: input.actorId,
     visibility: input.visibility,
-    groupId: input.groupId ?? null,
-    actorIsGroupMember: input.actorIsGroupMember,
+    groupId: groupId === null ? null : String(groupId),
+    actorIsGroupMember,
     scope: input.scope,
     token,
     now,
@@ -255,6 +282,7 @@ export function createPlanShare(
       copyCount: 0,
       scopeChanges: [],
       createdAt: s.createdAt,
+      snapshot: snapshot as unknown as Record<string, unknown>,
       revokedAt: null,
       revokedReason: null,
     })
@@ -451,6 +479,53 @@ export function pendingInviteForHandle(
  * what the account has finished. Only published-shaped facts, so a live edit that was never saved
  * cannot appear on someone else's screen (PLN-230 rule 4).
  */
+/**
+ * PLN-233 rule 1 and 5: membership is read from the group's own roster on every request, never
+ * remembered on the share. `guild_members.alias` is the handle the group knows, so the comparison
+ * goes through `normalizeHandle` on both sides.
+ *
+ * Rule 5 is the one this exists for: a member who is removed, or who leaves, loses the view on
+ * their next request because there is nothing to revoke and nothing to remember. A share row that
+ * outlives the membership is a link that keeps working after the group said no.
+ */
+export function isGroupMemberOf(
+  guildId: number,
+  handle: string | null,
+  opts: { db?: LearningHubDB } = {},
+): boolean {
+  if (!handle) return false
+  const db = opts.db ?? getDb()
+  const wanted = normalizeHandle(handle)
+  const rows = db
+    .select({ alias: guildMembers.alias })
+    .from(guildMembers)
+    .where(eq(guildMembers.guildId, guildId))
+    .all()
+  return rows.some((row) => normalizeHandle(row.alias) === wanted)
+}
+
+/**
+ * PLN-233: the plan shares a group holds, for a member of that group. Not a public list: the caller
+ * is checked against the roster first, and a non-member gets nothing rather than an empty page that
+ * implies there is nothing to see.
+ */
+export function groupPlanShares(
+  input: { guildId: number; handle: string | null },
+  opts: { db?: LearningHubDB } = {},
+): { ok: true; shares: PlanShare[] } | { ok: false; refusal: 'not-group-member' } {
+  const db = opts.db ?? getDb()
+  if (!isGroupMemberOf(input.guildId, input.handle, { db })) {
+    return { ok: false, refusal: 'not-group-member' }
+  }
+  const shares = db
+    .select()
+    .from(planShares)
+    .where(and(eq(planShares.groupId, String(input.guildId)), isNull(planShares.revokedAt)))
+    .all()
+    .map(toShare)
+  return { ok: true, shares }
+}
+
 export function buildPlanSnapshot(
   planId: number,
   opts: { db?: LearningHubDB; now?: number } = {},
@@ -574,13 +649,25 @@ export function readSharedPlan(
     token: input.token,
     now,
     signedInHandle: input.signedInHandle,
-    // Group shares are not part of this slice, and a group share cannot be resolved without a live
-    // membership check, so it answers "not found" rather than assuming membership.
-    isGroupMember: () => false,
+    // PLN-233: a group share is resolved against the group's roster on every request, using the
+    // handle the request is signed in with. A member who was removed, or who left, is not in the
+    // roster and gets the same neutral answer as anyone else.
+    isGroupMember: (groupId) => isGroupMemberOf(Number(groupId), input.signedInHandle, { db }),
   })
   if (!lookup.found) return { found: false }
-  const snapshot = buildPlanSnapshot(Number(share.planId), { db, now })
-  if (!snapshot) return { found: false }
+  // The stored snapshot is the share. Only a share created before migration 730 has none, and it is
+  // frozen on this first read: one write, then the same row every time, so a legacy link stops
+  // tracking live edits from the moment someone opens it rather than never stopping.
+  let snapshot = (row.snapshot ?? null) as PlanSnapshot | null
+  if (!snapshot) {
+    const built = buildPlanSnapshot(Number(share.planId), { db, now })
+    if (!built) return { found: false }
+    snapshot = built
+    db.update(planShares)
+      .set({ snapshot: built as unknown as Record<string, unknown> })
+      .where(and(eq(planShares.id, row.id), isNull(planShares.snapshot)))
+      .run()
+  }
   return {
     found: true,
     payload: buildSharedPayload(lookup.share, snapshot, input.today, lookup.mode),
@@ -605,7 +692,82 @@ export function ownerHandle(opts: { db?: LearningHubDB } = {}): string {
   return owner
 }
 
+/**
+ * PLN-236 rule 2: what a deleted account must lose from the sharing model.
+ *
+ * The deletion registry (`packages/db/src/deletion-inventory.ts`, on the deletion-run branch) can see
+ * `plan_shares`, because it has `owner_id`, and it deletes those rows. It cannot see
+ * `plan_share_invites`: that table names a share and a handle, never a person, so `registryGaps` has
+ * nothing to match and no line can count it. Two consequences, and this function is both:
+ *
+ * 1. The shares the account owns are withdrawn with the reason `owner_deleted` before the run
+ *    removes the rows, so a link is already answering not-found and the tombstone (the kept token
+ *    hash) stays until the row goes.
+ * 2. The invites the account accepted on someone else's share are voided, which the registry cannot
+ *    do. Without this, the account is deleted and the handle it accepted with still opens a friend's
+ *    plan, because the only thing that resolved it was a row on the friend's share.
+ *
+ * Idempotent: a second call finds nothing active and reports zero, so a retried run is harmless.
+ *
+ * NO CALL SITE YET. The caller is the account-deletion run, which is not on main; this ships as a
+ * tested function waiting for it rather than as a hook wired to nothing.
+ */
+export function revokePlanAccessForDeletedAccount(
+  input: { actorId: string; handle?: string | null; now?: number },
+  opts: { db?: LearningHubDB } = {},
+): { sharesWithdrawn: number; invitesVoided: number } {
+  const db = opts.db ?? getDb()
+  const now = input.now ?? Date.now()
+  const live = ['pending', 'accepted'] as const
+  let invitesVoided = 0
+
+  const owned = db
+    .select({ id: planShares.id })
+    .from(planShares)
+    .where(and(eq(planShares.ownerId, input.actorId), isNull(planShares.revokedAt)))
+    .all()
+    .map((r) => r.id)
+
+  if (owned.length > 0) {
+    const onOwned = db
+      .update(planShareInvites)
+      .set({ state: 'revoked' })
+      .where(and(inArray(planShareInvites.shareId, owned), inArray(planShareInvites.state, live)))
+      .run()
+    invitesVoided += Number(onOwned.changes ?? 0)
+    db.update(planShares)
+      .set({ revokedAt: now, revokedReason: 'owner_deleted' })
+      .where(and(eq(planShares.ownerId, input.actorId), isNull(planShares.revokedAt)))
+      .run()
+  }
+
+  // Invites this account accepted on someone else's share. `accepted_by` holds the handle the core
+  // wrote when it accepted, so the comparison goes through `normalizeHandle` and never through the
+  // raw string.
+  const handle = input.handle ? normalizeHandle(input.handle) : null
+  if (handle) {
+    const accepted = db
+      .select({ id: planShareInvites.id, acceptedBy: planShareInvites.acceptedBy })
+      .from(planShareInvites)
+      .where(inArray(planShareInvites.state, live))
+      .all()
+      .filter((row) => row.acceptedBy !== null && normalizeHandle(row.acceptedBy) === handle)
+      .map((row) => row.id)
+    if (accepted.length > 0) {
+      const voided = db
+        .update(planShareInvites)
+        .set({ state: 'revoked' })
+        .where(inArray(planShareInvites.id, accepted))
+        .run()
+      invitesVoided += Number(voided.changes ?? 0)
+    }
+  }
+
+  return { sharesWithdrawn: owned.length, invitesVoided }
+}
+
 /** The mode a share is live in, for the owner's own screen. */
+
 export function shareMode(share: PlanShare): PlanShareMode {
   return share.scope.mode
 }

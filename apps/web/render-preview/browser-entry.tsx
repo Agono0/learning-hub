@@ -6,7 +6,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { DEFAULT_READER_SETTINGS } from '@learning-hub/core'
+import { DEFAULT_READER_SETTINGS } from '@learning-hub/core/reading/reader-settings'
 import { ReaderBook } from '@/components/reading/ReaderBook'
 
 const fixtures = (window as any).__FIXTURES__

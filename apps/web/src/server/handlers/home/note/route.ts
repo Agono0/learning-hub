@@ -8,13 +8,12 @@
  *        shows again, because dismissal is per person per note id.
  */
 import { z } from 'zod'
+import { getHomePrefs, setHomePrefs } from '@learning-hub/db/repos/home-prefs'
 import {
   clearWorkspaceHomeNote,
-  getHomePrefs,
   getWorkspaceHomeNote,
-  setHomePrefs,
   setWorkspaceHomeNote,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/workspace-home-notes'
 import { noteVisible, validateNote } from '@learning-hub/core/pages/home-layout'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -31,7 +30,7 @@ const putSchema = z
 
 export const PUT = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const body = await readJson(req, putSchema)
   // validateNote owns the admin-only rule; the seat check here answers the same for the API.
   requireWorkspaceOwner(req, workspaceId)
@@ -54,7 +53,7 @@ export const PUT = withRoute(async (req: Request) => {
 
 export const DELETE = withRoute(async (req: Request) => {
   requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   requireWorkspaceOwner(req, workspaceId)
   clearWorkspaceHomeNote(workspaceId)
   return Response.json({ note: null })
@@ -64,7 +63,7 @@ const postSchema = z.object({ dismiss: z.literal(true) }).strict()
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   await readJson(req, postSchema)
   const note = getWorkspaceHomeNote(workspaceId)
   const prefs = getHomePrefs(workspaceId, principal.actorId)

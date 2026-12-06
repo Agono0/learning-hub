@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 import { ownerHeaders } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -32,6 +33,7 @@ let disable: typeof import('@/server/handlers/webhooks/[id]/disable/route')
 let enable: typeof import('@/server/handlers/webhooks/[id]/enable/route')
 let replay: typeof import('@/server/handlers/webhooks/[id]/deliveries/[deliveryId]/replay/route')
 beforeAll(async () => {
+  seatWorkspace(W)
   hooks = await import('@/server/handlers/webhooks/route')
   rotate = await import('@/server/handlers/webhooks/[id]/rotate/route')
   disable = await import('@/server/handlers/webhooks/[id]/disable/route')

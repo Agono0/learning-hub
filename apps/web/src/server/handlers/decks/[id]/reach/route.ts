@@ -7,14 +7,14 @@
  * (LMS-187). Access: requirePrincipal is the first call.
  */
 import { deckReach } from '@learning-hub/core/courses'
-import { deckReachFor } from '@learning-hub/db'
+import { deckReachFor } from '@learning-hub/db/repos/course-dependencies'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 type Context = { params: Promise<{ id: string }> }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const raw = (await ctx.params).id
   const deckId = Number(raw)
   if (!Number.isInteger(deckId) || deckId <= 0) {

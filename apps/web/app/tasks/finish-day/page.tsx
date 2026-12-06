@@ -18,12 +18,16 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, CalendarCheck, PartyPopper } from 'lucide-react'
-import { formatTracked } from '@learning-hub/core'
+import { formatTracked } from '@learning-hub/core/tasks/time-tracking'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Button, ButtonLink, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
+import { Button, ButtonLink, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { PlanTomorrow } from '@/components/tasks/PlanTomorrow'
 import { SectionHeader } from '@/components/ui/section-header'
 import { writeFailureText } from '@/lib/write-failure'
+import { dayKeyInZone } from '@learning-hub/core'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 
 export interface FinishDayResponse {
   day: string
@@ -33,7 +37,7 @@ export interface FinishDayResponse {
   archive: { archived: number[]; promoted: number[]; restored: number[] }
 }
 interface TasksResponse {
-  tasks: import('@learning-hub/core').TaskItem[]
+  tasks: import('@learning-hub/core/tasks').TaskItem[]
 }
 interface TagsResponse {
   tags: Array<{ id: number; name: string }>
@@ -50,9 +54,13 @@ export default function FinishDayPage() {
   const [result, setResult] = useState<FinishDayResponse | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's day, in the zone the calendar settings name, not the UTC slice of the clock
+  // (#3143): in Cairo at 01:30 the UTC date is still yesterday, so the close-out would open on the
+  // day before the one the reader is living in.
+  const prefs = useCalendarPrefs()
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), prefs.zone))
+  }, [prefs.zone])
 
   const tasksQ = useQuery({
     queryKey: ['tasks', 'finish-day'],
@@ -71,7 +79,7 @@ export default function FinishDayPage() {
 
   const finishM = useMutation({
     mutationFn: (day: string) =>
-      apiSend<FinishDayResponse>('/api/tasks-finish-day', 'POST', { day }),
+      apiSend<FinishDayResponse>('/api/tasks-finish-day', 'POST', { day, zone: prefs.zone }),
     onSuccess: (res) => {
       setResult(res)
       invalidate()
@@ -92,13 +100,14 @@ export default function FinishDayPage() {
     for (const t of tagsQ.data?.tags ?? []) map.set(t.id, t.name)
     return map
   }, [tagsQ.data])
+  const { t } = useAppTranslator()
   const loading = tasksQ.isLoading
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
       <PageHeader
-        title="Finish the day"
-        subtitle="Close out today, archive what is done, and set up tomorrow"
+        title={t('s4.page.finishDay.title')}
+        subtitle={t('s4.page.finishDay.subtitle')}
       />
 
       {pageError !== null && (
@@ -148,7 +157,7 @@ export default function FinishDayPage() {
         // they already closed, or one whose tasks we never read.
         <LoadFailure
           error={tasksQ.error}
-          what="today's tasks"
+          what="failure.what.todayTasks"
           onRetry={() => void tasksQ.refetch()}
         />
       ) : result === null ? (

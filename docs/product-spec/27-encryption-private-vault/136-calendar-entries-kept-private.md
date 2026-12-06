@@ -1,5 +1,7 @@
 # 27.136 Calendar entries kept private
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/reminders/schedule.ts` exists and the import graph reaches it; `packages/core/tests/reminder-schedule.test.ts` imports it; not driven in a browser.
 
 A calendar entry can reveal where a person is. These entries say how private entries are stored and shown.
@@ -31,7 +33,7 @@ A calendar entry can reveal where a person is. These entries say how private ent
   - [ ] The hint limit is stated.
 - **Test plan:** an entry test, a block test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no calendar module in core and no private entry. Calendar data reaches the app as already-stored events, not as something the app encrypts.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/private-calendar.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no calendar module in core and no private entry. Calendar data reaches the app as already-stored events, not as something the app encrypts.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1285 Invites to a private entry
@@ -59,7 +61,7 @@ A calendar entry can reveal where a person is. These entries say how private ent
   - [ ] The copy limit is stated.
 - **Test plan:** a wrap test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no wrap for an invited person on an entry.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/private-calendar.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no wrap for an invited person on an entry.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1286 Locations
@@ -87,7 +89,7 @@ A calendar entry can reveal where a person is. These entries say how private ent
   - [ ] The map limit is stated.
 - **Test plan:** a place test, a map test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no place handling for an entry, and no geocoding of one.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/private-calendar.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no place handling for an entry, and no geocoding of one.
 - **Arabic and RTL:** The place field accepts Arabic text.
 
 ### ENC-1287 Reminders for private entries
@@ -143,7 +145,7 @@ A calendar entry can reveal where a person is. These entries say how private ent
   - [ ] The frequency limit is stated.
 - **Test plan:** a sync test, a conflict test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no sync of a private entry and no busy block.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/private-calendar.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no sync of a private entry and no busy block.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1289 A feed with private entries
@@ -171,7 +173,7 @@ A calendar entry can reveal where a person is. These entries say how private ent
   - [ ] The busy limit is stated.
 - **Test plan:** a feed test, a title test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no calendar feed.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/private-calendar.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no calendar feed.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1290 Searching entries
@@ -199,7 +201,7 @@ A calendar entry can reveal where a person is. These entries say how private ent
   - [ ] The memory limit is stated.
 - **Test plan:** a search test, a log test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no local index over entries, private or otherwise.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/private-calendar.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no local index over entries, private or otherwise.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1291 What this cannot promise

@@ -18,6 +18,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useScenePower } from './useScenePower'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './ambient-lane-catalogs'
+import { readerDayKey } from '@/lib/reader-day'
 
 export interface FaceSettings {
   clock: ClockSettings
@@ -109,7 +110,7 @@ export function AmbientFace({
     { source: 'timer', enabled: timerText !== null, text: timerText },
     { source: 'note', enabled: settings.showNote, text: settings.showNote ? 'note' : null },
   ]
-  const day = now.toISOString().slice(0, 10)
+  const day = readerDayKey(now)
   const face = ambientFace({
     now,
     previousMs: previous,

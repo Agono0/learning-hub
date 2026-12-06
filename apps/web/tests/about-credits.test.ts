@@ -6,6 +6,7 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core'
+import { collapseByFolder, creditGroups } from '@learning-hub/core/assets/bundled'
 import { AboutCredits, type CreditsData } from '../src/components/settings/AboutCredits'
 import credits from '../public/credits.json'
 
@@ -33,10 +34,36 @@ describe('AboutCredits', () => {
     const out = render('en')
     expect(out).toMatch(/Files in this folder: \d+/)
     expect(out).not.toContain('ic_launcher_round.png')
-    // The row count printed is far below the file count.
-    expect((out.match(/<li class="min-w-0 space-y-1 text-sm"/g) ?? []).length).toBeLessThan(
-      data.assets.length / 3,
+    // The monochrome layer (#2257) is generated a different way from its three neighbours and
+    // carries its own origin commit, so folding the folder must print both provenance lines
+    // rather than the first one. The commit id is what the reader sees for that member.
+    expect(out).toContain('0cc73b81f')
+    // The page prints exactly one row per collapse group, and the groups account for every asset.
+    // An arbitrary fraction was here before, which passed for the wrong reason while nothing
+    // folded; this pins the page to the fold rule and proves no file is dropped by folding.
+    const printed = (out.match(/<li class="min-w-0 space-y-1 text-sm"/g) ?? []).length
+    const groups = creditGroups(data.assets)
+    const displayRows = groups.reduce((n, g) => n + collapseByFolder(g.rows).length, 0)
+    const counted = groups.reduce(
+      (n, g) => n + collapseByFolder(g.rows).reduce((m, o) => m + o.count, 0),
+      0,
     )
+    expect(printed).toBe(displayRows)
+    expect(counted).toBe(data.assets.length)
+    expect(printed).toBeLessThan(data.assets.length)
+  })
+
+  it('prints every distinct provenance and every licence, so a fold cannot swallow one', () => {
+    const out = render('en')
+    // Folding is allowed to hide paths. It is not allowed to hide a provenance line or a licence:
+    // an attribution page that merges two different source sentences is wrong even when every
+    // file is still counted, so the invariant is per distinct text rather than per file.
+    const provenance = new Set(data.assets.map((a) => a.originCommit ?? a.source))
+    const missing = [...provenance].filter((text) => !out.includes(text))
+    expect(missing, `provenance folded away: ${missing.join(' | ')}`).toEqual([])
+    const licences = new Set(data.assets.map((a) => a.licence))
+    const missingLicence = [...licences].filter((id) => !out.includes(`data-licence="${id}"`))
+    expect(missingLicence, `licence never printed: ${missingLicence.join(' | ')}`).toEqual([])
   })
 
   it('names every package that has extra licence terms, including @gsap/react', () => {

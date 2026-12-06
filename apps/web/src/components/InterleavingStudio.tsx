@@ -12,6 +12,7 @@
  * - FSRS interleaving deck exporter (identify-the-invariant cards)
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CALIBRATED_INVARIANCE_CATEGORIES,
@@ -24,7 +25,8 @@ import {
   ProblemCategory,
   StructuralInvarianceSession,
 } from '@learning-hub/core/interleaving/structural-invariance-engine'
-import { Badge, Button, InterleavingHUD, Panel, ProgressBar } from '@/ui'
+import { Badge, Button, Panel, ProgressBar } from '@/ui'
+import { InterleavingHUD } from '@/ui/InterleavingHUD'
 import { Markdown } from '@/ui/Markdown'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
@@ -462,7 +464,7 @@ export function InterleavingStudio({
                   <Zap className="h-5 w-5 text-ac-text" />
                   <h3 className="text-sm font-bold text-strong">Session Complete</h3>
                   <Badge tone={telemetry.accuracy >= 0.7 ? 'success' : 'warning'}>
-                    {Math.round(telemetry.accuracy * 100)}% discrimination accuracy
+                    {formatAppPercent(telemetry.accuracy)} discrimination accuracy
                   </Badge>
                 </div>
                 <p className="text-xs leading-relaxed text-tertiary">

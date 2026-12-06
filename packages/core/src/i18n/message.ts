@@ -42,12 +42,20 @@ export function renderMessage(
   return t(value.key, params)
 }
 
-/** A nested message is rendered first, and a list is joined in the reader's own punctuation. */
+/**
+ * A nested message is rendered first, and a list is joined in the reader's own punctuation.
+ *
+ * A number is handed to the translator as a number, never as `String(n)`: a plural block selects
+ * its category from it (and throws on a string, FMT-004 rule 3), and the translator writes the
+ * digits through the app formatter, so they follow the reader's numeral preference. A template that
+ * only interpolates it renders the same as before.
+ */
 function renderParam(
   raw: MessageParam,
   t: (key: string, params?: Record<string, string | number>) => string,
-): string {
-  if (typeof raw === 'string' || typeof raw === 'number') return String(raw)
+): string | number {
+  if (typeof raw === 'number') return raw
+  if (typeof raw === 'string') return raw
   if (Array.isArray(raw))
     return raw.map((item) => renderMessage(item, t)).join(t(LIST_SEPARATOR_KEY))
   return renderMessage(raw as Message, t)

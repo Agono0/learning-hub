@@ -18,8 +18,8 @@
  * Every setting in this slice is device scope, so none of it may enter a sync
  * payload (SET-004 rule 1).
  */
-import { normalizeDeviceName } from '../device-discovery/identity'
-import type { DevicePlatform } from '../device-discovery/types'
+import { normalizeDeviceName } from '../device-discovery/device-name'
+import type { DevicePlatform } from '../device-discovery/device-name'
 
 // ─── Per-peer sync mode (LSYN-026) ──────────────────────────────────────────
 

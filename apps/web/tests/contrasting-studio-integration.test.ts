@@ -69,7 +69,13 @@ describe('Contrasting Cases & Inventing with Examples Web Integration', () => {
 
   it('renders ContrastingCasesPage wrapper cleanly', () => {
     const html = renderToString(React.createElement(ContrastingCasesPage))
-    expect(html).toContain('container mx-auto')
+    // Not `container mx-auto`: AppShell already centers page children in `mx-auto max-w-6xl`
+    // (AppShell.tsx:790), and Tailwind's `container` caps width at the breakpoint, so a second
+    // container here renders the page narrower than its neighbours between 640px and 1279px.
+    // This assertion used to require the class, and commit 48fd00078 restored the class on four
+    // pages only to satisfy it.
+    expect(html).not.toContain('container mx-auto')
+    expect(html).toContain('space-y-6')
     expect(html).toContain('Contrasting Cases Studio')
   })
 

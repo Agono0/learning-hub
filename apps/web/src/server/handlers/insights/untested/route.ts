@@ -12,15 +12,16 @@
  * the whole response is zod-validated at the boundary before returning, the
  * same contract as /api/weekly.
  */
-import { untestedMaterialResponseSchema } from '@learning-hub/core'
-import { listUntestedMaterial } from '@learning-hub/db'
+import { untestedMaterialResponseSchema } from '@learning-hub/core/retrieval'
+import { listUntestedMaterial } from '@learning-hub/db/repos/retrieval'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../../reading/_workspace'
 
 /** GET /api/insights/untested — the zod-validated untested-material list. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const items = listUntestedMaterial()
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const items = listUntestedMaterial({ workspaceId })
   const response = untestedMaterialResponseSchema.parse({ items })
   return Response.json(response)
 })

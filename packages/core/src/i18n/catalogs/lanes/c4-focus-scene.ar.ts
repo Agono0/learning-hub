@@ -15,7 +15,8 @@ export const ar: Record<string, string> = {
   'c4.scene.dim.moderate': 'متوسط',
   'c4.scene.dim.brightness': 'السطوع {percent}',
   'c4.scene.dim.pin': 'ثبّت السطوع لهذه الجلسة',
-  'c4.scene.dim.restored': 'يعود السطوع لمدة {seconds} ثانية بعد آخر لمسة.',
+  'c4.scene.dim.restored':
+    'يعود السطوع لمدة {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}} بعد آخر لمسة.',
   'c4.scene.dim.floor': 'لا ينزل أبدًا تحت {floor} من قيمته الأولى، فيبقى النص مقروءًا.',
   'c4.scene.name.label': 'اسم المشهد',
   'c4.scene.name.refused':
@@ -36,7 +37,8 @@ export const ar: Record<string, string> = {
   'c4.scene.extend.minutes': 'أضف {minutes} دقيقة',
   'c4.scene.extend.planned': 'المخطط الآن: {minutes} دقيقة',
   'c4.scene.extend.list': 'التمديدات حتى الآن: {list}',
-  'c4.scene.extend.max': 'تقبل الجلسة {count} تمديدات على الأكثر، و{minutes} دقيقة في المجموع.',
+  'c4.scene.extend.max':
+    'تقبل الجلسة {count, plural, zero {لا تمديدات} one {تمديد واحد} two {تمديدين} few {# تمديدات} many {# تمديدًا} other {# تمديد}} على الأكثر، و{minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} في المجموع.',
   'c4.scene.extend.refused': 'لم يُضف: {reason}',
   'c4.scene.extend.idle': 'ابدأ جلسة ليُطبَّق التمديد عليها أثناء عملها.',
   'c4.scene.daySplit.title': 'هذه الجلسة تعبر منتصف الليل',
@@ -65,8 +67,8 @@ export const ar: Record<string, string> = {
   'c4.lock.leaveRoom': 'اترك الغرفة',
   'c4.lock.keepBoth': 'جهاز آخر لديه جلسة قائمة. تستمر الجلستان، ولا يُجمع وقتهما أبدًا.',
   'ambient.lock.exit-question': 'أنهِ هذه الجلسة؟',
-  'ambient.lock.exit-end': 'أنهِ الجلسة',
-  'ambient.lock.exit-keep': 'أنهها واحفظ الوقت المنقضي',
+  'ambient.lock.exit-end': 'أنهِ دون حفظ الوقت',
+  'ambient.lock.exit-keep': 'أنهِ واحفظ الوقت المنقضي',
   'ambient.lock.other-device': 'هناك جلسة مقفلة على {device}.',
   'ambient.lock.announce.start': 'بدأت الجلسة',
   'ambient.lock.announce.pause': 'توقفت الجلسة مؤقتًا',
@@ -99,4 +101,18 @@ export const ar: Record<string, string> = {
   // المشهد الذي تسمّيه صفحة وقت التركيز وتفتحه (المواصفة 08 ملف 46).
   'focScene.handoff.current': 'المشهد: {name}',
   'focScene.handoff.none': 'لم يُختر مشهد على هذا الجهاز بعد.',
+  // المشهد الغامر خلف صفحة وقت التركيز (المواصفة 08 ملف 46، AMB-046).
+  'settings.focus.scene.immersive.label': 'المشهد أثناء التركيز',
+  'settings.focus.scene.immersive.description':
+    'مفعّل افتراضيًا. يعمل المشهد المختار خلف صفحة وقت التركيز أثناء تشغيل فترة. عند الإطفاء تظهر الساعة وأدوات التحكم فقط. مع الحركة المخفّضة تظهر صورة ثابتة.',
+  'c4.immersive.title': 'المشهد الغامر',
+  'c4.immersive.subtitle': 'يعمل المشهد الكامل خلف الجلسة أثناء تشغيل فترة تركيز.',
+  'c4.immersive.toggle': 'تشغيل المشهد أثناء التركيز',
+  'c4.immersive.off': 'المشهد مطفأ في هذه الصفحة. شغّله ليعمل أثناء فترة التركيز.',
+  'c4.immersive.idle': 'يبدأ المشهد عند تشغيل فترة تركيز. لا شيء يعمل الآن.',
+  'c4.immersive.still': 'الحركة المخفّضة مفعّلة، لذلك يظهر المشهد صورة ثابتة.',
+  'c4.immersive.noScene': 'لم يُختر مشهد على هذا الجهاز بعد. اختره من صفحة المشهد.',
+  'c4.immersive.region': 'المشهد: {name}',
+  'c4.immersive.sound': 'الصوت متوقف هنا. عناصر التحكم بالصوت موجودة في صفحة المشهد.',
+  'c4.immersive.open': 'فتح المشهد الكامل',
 }

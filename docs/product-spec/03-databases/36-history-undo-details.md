@@ -25,7 +25,7 @@ These entries expand DBS-072 (database history and undo, short entry, P2). The 1
   - [ ] No computed-property logging test.
 - **Test plan:** unit; fixtures.
 - **Sources:** change log per DBS-072 acceptance (verified from the lane file); record shape proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no row change log: no table records property changes with old and new values.
 - **Arabic and RTL:** none (data layer).
 
 ### DBS-445 What does not get logged
@@ -48,7 +48,7 @@ These entries expand DBS-072 (database history and undo, short entry, P2). The 1
   - [ ] No-log cases test (views, reorders, rejections).
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] nothing is excluded from a change log because no change log exists.
 - **Arabic and RTL:** filter labels localize.
 
 ### DBS-446 Database undo model
@@ -72,7 +72,7 @@ These entries expand DBS-072 (database history and undo, short entry, P2). The 1
   - [ ] Per-user isolation test.
 - **Test plan:** unit; integration.
 - **Sources:** undo scope per DBS-072 acceptance (verified from the lane file); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] the only undo is the bulk session token (`undoToken` in `packages/db/src/repos/database-bulk.ts`, dropped on restart) and the 30-day property conversion undo (`undoConversion` in `packages/core/src/databases/convert.ts`).
 - **Arabic and RTL:** messages localize.
 
 ### DBS-447 Undo coverage matrix
@@ -95,7 +95,7 @@ These entries expand DBS-072 (database history and undo, short entry, P2). The 1
   - [ ] Refusal-reason test.
 - **Test plan:** unit; conformance.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no undo coverage matrix: there is no general undo.
 - **Arabic and RTL:** tooltips localize.
 
 ### DBS-448 History retention and limits
@@ -119,7 +119,7 @@ These entries expand DBS-072 (database history and undo, short entry, P2). The 1
   - [ ] Trash-window log survival test.
 - **Test plan:** unit; job tests.
 - **Sources:** proposal within DBS-072's scope (no snapshot system, pinned from the lane file).
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no history retention or limits: no history is stored.
 - **Arabic and RTL:** the note localizes.
 
 ### DBS-449 History panel UI
@@ -143,7 +143,7 @@ These entries expand DBS-072 (database history and undo, short entry, P2). The 1
   - [ ] Retention-note test.
 - **Test plan:** UI tests.
 - **Sources:** panel per DBS-072.3 (verified from the lane file); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no history panel: `apps/web/src/components/databases` has none.
 - **Arabic and RTL:** the panel mirrors; diffs render RTL values correctly.
 
 ### DBS-450 Restore from history
@@ -167,7 +167,7 @@ These entries expand DBS-072 (database history and undo, short entry, P2). The 1
   - [ ] Validation refusal test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal within DBS-072 scope.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no restore from history: no history is stored.
 - **Arabic and RTL:** confirms localize.
 
 ### DBS-451 History and permissions
@@ -191,7 +191,7 @@ These entries expand DBS-072 (database history and undo, short entry, P2). The 1
   - [ ] View-independence test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no history permissions: no history is stored.
 - **Arabic and RTL:** none.
 
 ### DBS-452 History under sync and offline
@@ -215,7 +215,7 @@ These entries expand DBS-072 (database history and undo, short entry, P2). The 1
   - [ ] Sequence-ordering test.
 - **Test plan:** unit; integration with sync fixtures.
 - **Sources:** conflict concepts per `gap2a-notion-airtable-recovery-conflict-offline.md` (verified file, ideas only); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no history under sync or offline: no history is stored.
 - **Arabic and RTL:** none.
 
 ### DBS-453 History performance and storage budget
@@ -239,5 +239,5 @@ These entries expand DBS-072 (database history and undo, short entry, P2). The 1
   - [ ] Panel latency test.
 - **Test plan:** performance tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no history performance or storage budget: no history is stored.
 - **Arabic and RTL:** none.

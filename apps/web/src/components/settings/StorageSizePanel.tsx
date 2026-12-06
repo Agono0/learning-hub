@@ -13,10 +13,11 @@
  */
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { currentNumerals } from '@/lib/format'
 
 /**
  * This panel's own words, in both locales, handed to the translator as its catalog: the storage
@@ -84,9 +85,9 @@ interface SizeResponse {
 /** Human-readable bytes with the reader's digits, isolated so an RTL line keeps the unit in place. */
 function formatBytes(bytes: number, locale: string): string {
   if (bytes >= 1024 * 1024) {
-    return `\u2066${formatNumber(bytes / (1024 * 1024), locale, { maximumFractionDigits: 1 })} MB\u2069`
+    return `\u2066${formatNumber(bytes / (1024 * 1024), locale, { maximumFractionDigits: 1 }, currentNumerals())} MB\u2069`
   }
-  return `\u2066${formatNumber(Math.ceil(bytes / 1024), locale)} KB\u2069`
+  return `\u2066${formatNumber(Math.ceil(bytes / 1024), locale, undefined, currentNumerals())} KB\u2069`
 }
 
 export function StorageSizePanel() {
@@ -122,7 +123,7 @@ export function StorageSizePanel() {
           </dl>
           <p className="text-xs opacity-80">
             {t('storage_size.freeShare', {
-              percent: formatNumber(report.freeShare * 100, locale, { maximumFractionDigits: 0 }),
+              percent: formatNumber(report.freeShare * 100, locale, { maximumFractionDigits: 0 }, currentNumerals()),
             })}
           </p>
           {report.vacuumWorthwhile && <p className="text-xs">{t('storage_size.vacuum')}</p>}

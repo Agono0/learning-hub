@@ -49,6 +49,10 @@ describe('component states', () => {
     expect(disabledRule).toContain('var(--state-disabled-opacity)')
     expect(disabledRule).toContain('pointer-events: none')
     expect(disabledRule).toContain('transform: none')
+    // The same rule desaturates a disabled control, and that pair is part of the answer a member
+    // sees. It drifted once with nothing in this lock to notice, so the values are asserted, not
+    // just the property's presence.
+    expect(disabledRule).toContain('filter: grayscale(0.35) brightness(0.9)')
   })
 
   it('hover lift and press scale come from the tokens, not from literals', () => {

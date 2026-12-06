@@ -1,8 +1,9 @@
 # 13.160 Tree view behavior (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: TVW-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: TVW-001, TVW-002, TVW-003, TVW-004, TVW-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the TVW block: tree views in the library (folder trees, tag hierarchies, deck groupings), their expansion memory and interaction preferences. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### TVW-001 Expansion memory
 

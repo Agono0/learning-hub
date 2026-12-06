@@ -17,9 +17,9 @@ vi.mock('@/lib/use-app-translator', () => ({
 }))
 
 import { CaptureTemplatesPanel } from '@/components/capture/CaptureTemplatesPanel'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const ar = (key: string) => laneAr[`capture.i18n.templates.${key}`]!
-const strip = (s: string | null) => (s ?? '').replace(/[\u2066-\u2069]/g, '')
 
 /** Sentences of two or more Latin words and no Arabic letter. */
 function latinOnlySentences(root: HTMLElement): string[] {
@@ -44,7 +44,7 @@ afterEach(cleanup)
 describe('CaptureTemplatesPanel in Arabic', () => {
   it('prints its title, headings, labels, buttons and the blocked save in Arabic', () => {
     const { container } = render(<CaptureTemplatesPanel />)
-    const text = strip(container.textContent)
+    const text = stripIsolates(container.textContent)
     for (const key of [
       'capture.i18n.templates.title',
       'capture.i18n.templates.gallery',
@@ -66,12 +66,16 @@ describe('CaptureTemplatesPanel in Arabic', () => {
     const { container } = render(<CaptureTemplatesPanel />)
     const installs = screen.getAllByText(ar('install'))
     fireEvent.click(installs[0]!)
-    await waitFor(() => expect(strip(container.textContent)).toContain('ثُبّت Lecture note كنسخة'))
+    await waitFor(() =>
+      expect(stripIsolates(container.textContent)).toContain('ثُبّت Lecture note كنسخة'),
+    )
     fireEvent.click(screen.getAllByText(ar('install'))[0]!)
     await waitFor(() =>
-      expect(strip(container.textContent)).toContain('يحتاج Paid theme note إلى حزمة مدفوعة'),
+      expect(stripIsolates(container.textContent)).toContain(
+        'يحتاج Paid theme note إلى حزمة مدفوعة',
+      ),
     )
-    expect(strip(container.textContent)).toContain(ar('reinstall'))
+    expect(stripIsolates(container.textContent)).toContain(ar('reinstall'))
     expect(panelSentences(container)).toEqual([])
   })
 
@@ -80,7 +84,7 @@ describe('CaptureTemplatesPanel in Arabic', () => {
     const textareas = container.querySelectorAll('textarea')
     fireEvent.change(textareas[0]!, { target: { value: '# {{title}} {{nope}}' } })
     await waitFor(() =>
-      expect(strip(container.textContent)).toContain('متغير مجهول: nope عند الموضع'),
+      expect(stripIsolates(container.textContent)).toContain('متغير مجهول: nope عند الموضع'),
     )
     const title = Array.from(container.querySelectorAll('input')).find(
       (i) =>
@@ -89,7 +93,7 @@ describe('CaptureTemplatesPanel in Arabic', () => {
     )
     fireEvent.change(title!, { target: { value: 'x' } })
     fireEvent.click(screen.getByText(ar('applyBtn')))
-    await waitFor(() => expect(strip(container.textContent)).toContain(ar('applied')))
+    await waitFor(() => expect(stripIsolates(container.textContent)).toContain(ar('applied')))
     expect(panelSentences(container)).toEqual([])
   })
 

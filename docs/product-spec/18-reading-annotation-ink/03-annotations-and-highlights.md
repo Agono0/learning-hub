@@ -1,5 +1,7 @@
 # 18.3 Highlights, notes and anchors
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 3 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/app/page.tsx` exists and the import graph reaches it; `apps/web/tests/triage-page.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `packages/core/src/reading.ts` already holds highlight triage (`HighlightTriageState` 0 new, 1 kept, 2 discarded), `resurfaceHighlights`, `extractHighlightCandidates` and `sourceToClozePrompt` (verified). These entries build on those functions. Research: `../research/onenote-inventory-01-ink-audio-search-ocr.md` (docs only) and `../research/audit-learning-ink.md`.
@@ -103,7 +105,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
   - [ ] Text stays readable under every highlight.
 - **Test plan:** contrast assertion test, greyscale visual check, manual.
 - **Sources:** our design; `checkWcagContrast` in core is reused for the custom color check.
-- **Baseline:** `[ ]` no palette exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/HighlightPalette.tsx`, `apps/web/src/lib/highlight-palette.ts`, `packages/core/src/annotations/palette.ts`. 2 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no palette exists.
 - **Arabic and RTL:** the legend is translated and swatches are labeled by name.
 
 ### ANN-005 Highlight list, filter and bulk actions
@@ -248,7 +250,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
   - [ ] A highlight whose text left the source is exported with 'location not found'.
 - **Test plan:** Tests (core writer and route, new; none exist for highlights): `md_groups_by_source_title`, `md_note_line_prefixed`, `md_orders_by_created_at`, `md_leaves_out_discarded_by_default`, `md_includes_discarded_when_ticked`, `csv_seven_columns_exact`, `csv_quotes_comma_lf_cr`, `csv_formula_prefix`, `csv_utf8_bom_and_arabic_roundtrip`, `citation_line_metadata_incomplete_today`, `location_not_found_note`, `export_over_500_background_job`, `export_header_has_date_filter_count`; web: `dialog_preview_first_5`.
 - **Sources:** `packages/db/src/schema.ts` (the `sources` table, lines 258 to 275, and the `highlights` table, lines 277 to 296), `packages/db/src/repos/reading.ts` (`listHighlights`, lines 215 to 226), `packages/core/src/reading.ts` (triage and `extractHighlightCandidates`, about lines 200 to 330), `apps/web/src/server/handlers/reading/highlights/route.ts` (all 88 lines) and `apps/web/src/server/handlers/export/route.ts` (lines 1 to 73, the deck export, the only export read); everything stated as stored is read from the schema, and no export of highlights or citations exists in the files read.
-- **Baseline:** `[ ]` no export of highlights exists; the data has no author, page or color (read), highlights are whole sentences chosen by a heuristic, and the deck export is the only export route read; the claim in repo comments that this resurfacing copies another product is not used here.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/server/handlers/highlights/export/route.ts`, `packages/core/src/annotations/export.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no export of highlights exists; the data has no author, page or color (read), highlights are whole sentences chosen by a heuristic, and the deck export is the only export route read; the claim in repo comments that this resurfacing copies another product is not used here.
 - **Arabic and RTL:** Arabic quotes are exported as stored; the Markdown keeps each quote as its own block so each takes its own direction when rendered (verified for blocks in the renderer); the CSV needs the byte order mark test.
 
 ### ANN-010 Shared annotations and permissions
@@ -298,7 +300,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. `pa
   - [ ] Arabic normalization applies.
 - **Test plan:** unit on the index, e2e search and open, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no annotation search exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/server/handlers/highlights/search/route.ts`, `packages/core/src/annotations/search.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no annotation search exists.
 - **Arabic and RTL:** snippets keep the source direction and the matched term is marked without breaking shaping.
 
 ### ANN-012 Annotation history and restore

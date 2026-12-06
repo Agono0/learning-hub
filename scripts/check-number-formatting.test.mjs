@@ -1,6 +1,14 @@
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { regressions, scanText, totals, violations } from './check-number-formatting.mjs'
+import {
+  debt,
+  debtSlack,
+  regressions,
+  scanText,
+  totals,
+  violations,
+} from './check-number-formatting.mjs'
 
 test('flags a direct Intl.NumberFormat in a component', () => {
   const src = 'const s = new Intl.NumberFormat(locale).format(n)'
@@ -26,6 +34,26 @@ test('flags a formatted number joined to a noun', () => {
 test('accepts a number passed to a plural message', () => {
   const src = "t('cards.count', { count: formatAppNumber(n) })"
   assert.deepEqual(scanText(src, 'apps/web/src/x.tsx'), [])
+})
+
+test('flags a core formatNumber call that stops before the numerals argument', () => {
+  const imp = "import { formatNumber } from '@learning-hub/core/i18n/format-options'\n"
+  assert.deepEqual(scanText(imp + 'const s = formatNumber(n, locale)', 'apps/web/src/x.tsx'), [
+    { rule: 'formatnumber-arity', count: 1 },
+  ])
+  assert.deepEqual(
+    scanText(imp + 'const s = formatNumber(n, locale, { maximumFractionDigits: 1 })', 'apps/web/src/x.tsx'),
+    [{ rule: 'formatnumber-arity', count: 1 }],
+  )
+  assert.deepEqual(
+    scanText(imp + 'const s = formatNumber(n, locale, undefined, currentNumerals())', 'apps/web/src/x.tsx'),
+    [],
+  )
+})
+
+test('a formatNumber that is a prop or hook result is not the arity rule', () => {
+  const src = 'const s = formatNumber(n)\nconst u = formatNumber(n, locale)'
+  assert.deepEqual(scanText(src, 'apps/web/src/components/Thing.tsx'), [])
 })
 
 test('a file above its baseline is a regression; a new file is one too', () => {
@@ -112,4 +140,45 @@ test('a locale that is not shown is a decision; a locale that is shown is debt',
   assert.deepEqual(over, [
     { file: 'packages/core/src/x.ts', rule: 'hardcoded-format-locale', count: 2, allowed: 0 },
   ])
+})
+
+test('a formatter module may construct Intl; a component may not', () => {
+  const source = "export const n = new Intl.NumberFormat('ar').format(3)\n"
+  assert.deepEqual(scanText(source, 'apps/web/src/lib/count-format.ts'), [])
+  const component = scanText(source, 'apps/web/src/components/Counts.tsx')
+  assert.ok(
+    component.some((f) => f.rule === 'direct-intl'),
+    'a component constructing Intl is still the finding',
+  )
+})
+
+test('the count formatter on disk is clean', () => {
+  // The file the rule was red on: read it rather than trust the set above.
+  const file = 'apps/web/src/lib/count-format.ts'
+  const text = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
+  assert.deepEqual(scanText(text, file), [])
+})
+
+test('debt is the count above the allowlist, and nothing else', () => {
+  const current = { 'apps/web/a.ts': { 'direct-intl': 3 }, 'apps/web/b.ts': { 'direct-intl': 1 } }
+  const allowlist = { 'apps/web/a.ts': { 'direct-intl': { max: 1 } } }
+  assert.deepEqual(debt(current, allowlist), {
+    'apps/web/a.ts': { 'direct-intl': 2 },
+    'apps/web/b.ts': { 'direct-intl': 1 },
+  })
+})
+
+test('an allowlisted site owes no debt, so --update cannot record it twice', () => {
+  const current = { 'apps/web/a.ts': { 'direct-intl': 1 } }
+  const allowlist = { 'apps/web/a.ts': { 'direct-intl': { max: 1 } } }
+  assert.deepEqual(debt(current, allowlist), {})
+})
+
+test('debt the tree no longer owes is slack', () => {
+  const current = { 'apps/web/a.ts': { 'direct-intl': 1 } }
+  const allowlist = { 'apps/web/a.ts': { 'direct-intl': { max: 1 } } }
+  assert.deepEqual(debtSlack(current, allowlist, { 'apps/web/a.ts': { 'direct-intl': 2 } }), [
+    'apps/web/a.ts direct-intl: baseline 2, now 0',
+  ])
+  assert.deepEqual(debtSlack(current, allowlist, {}), [])
 })

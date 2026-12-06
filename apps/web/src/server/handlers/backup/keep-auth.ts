@@ -14,7 +14,8 @@
  * This wrapper keeps this device's rows in those tables exactly as they were and drops what the
  * file carried for them. A restore never changes who can sign in.
  */
-import { getRawDb, restoreAll } from '@learning-hub/db'
+import { restoreAll } from '@learning-hub/db/backup'
+import { getRawDb } from '@learning-hub/db/client'
 
 type Row = Record<string, unknown>
 

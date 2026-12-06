@@ -8,19 +8,16 @@
  * `sync_configs` and are masked on GET.
  */
 import { z } from 'zod'
-import { networkFetch } from '@learning-hub/ai-adapters'
+import { networkFetch } from '@learning-hub/ai-adapters/network'
+import { executeCloudSync } from '@learning-hub/db/cloud-sync'
+import { getSyncConfig, listSyncDevices, saveSyncConfig } from '@learning-hub/db/sync'
+import { listMergeConflicts, listMergeReports } from '@learning-hub/db/sync-report'
 import {
-  executeCloudSync,
-  getSyncConfig,
   getSyncDiagnostics,
-  listMergeConflicts,
-  listMergeReports,
-  listSyncDevices,
   recordSyncAttempt,
   recordSyncFailure,
   recordSyncSuccess,
-  saveSyncConfig,
-} from '@learning-hub/db'
+} from '@learning-hub/db/sync-status'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

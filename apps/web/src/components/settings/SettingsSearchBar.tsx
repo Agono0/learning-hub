@@ -12,7 +12,9 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
-import { SETTINGS_REGISTRY, buildSettingsSearchIndex, searchSettings } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
+import { buildSettingsSearchIndex } from '@learning-hub/core/i18n/settings-search'
+import { searchSettings } from '@learning-hub/core'
 import { motionOK } from '@/lib/motion'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'

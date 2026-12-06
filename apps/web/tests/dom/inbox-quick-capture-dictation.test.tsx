@@ -112,7 +112,7 @@ describe('/inbox quick capture dictation', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
 
-    expect(screen.getByRole('region', { name: 'Use the microphone for dictation?' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'Use the microphone for dictation?' })).toBeTruthy()
     // Nothing was opened while the question is on screen.
     expect(FakeRecognition.last).toBeNull()
   })

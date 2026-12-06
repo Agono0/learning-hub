@@ -1,8 +1,9 @@
 # 13.215 Find-in-page match navigation display (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: TQX-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: TQX-001, TQX-002, TQX-003, TQX-004, TQX-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the TQX block: the find-in-page bar on reading surfaces, its match count, navigation and highlight display. Global search lives in the SRH block; this file covers finding within one open document. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### TQX-001 Find bar invocation and layout
 

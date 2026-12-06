@@ -12,6 +12,9 @@
  *   writes: [{ state: 'delete', method: 'POST', path: '/api/cards/bulk',
  *              where: (body) => body.mode === 'apply' && body.action?.action === 'delete' }]
  *
+ * A write the preset means to be REFUSED says `expectStatus: 400`; it then passes only when the
+ * request was sent and answered with exactly that status.
+ *
  * shoot.mjs reads the fixture's recorded calls after the shot and fails the run when a declared
  * write was never sent, was refused (status 400 or above), or did not match `where`. A preset that
  * reads only the UI says `readOnly: true`, which states it makes no write claim and which `lint`
@@ -116,7 +119,14 @@ export function unbackedWrites(preset, state, recordedCalls, wire = []) {
       failures.push(
         `write ${w.method} ${w.path}: no matching request was sent (${calls.length} recorded)`,
       )
-    else if (!sent.some((c) => c.status === undefined || c.status < 400))
+    else if (w.expectStatus !== undefined) {
+      // A refusal the preset means to provoke: the request must have been sent AND answered with
+      // exactly this status, so a refusal that never came (or came as another status) fails.
+      if (!sent.some((c) => c.status === w.expectStatus))
+        failures.push(
+          `write ${w.method} ${w.path}: expected status ${w.expectStatus}, got ${sent.map((c) => c.status)}`,
+        )
+    } else if (!sent.some((c) => c.status === undefined || c.status < 400))
       failures.push(
         `write ${w.method} ${w.path}: every matching request was refused (${sent.map((c) => c.status)})`,
       )

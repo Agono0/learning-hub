@@ -8,7 +8,7 @@
  * (IPT-004): skip (default), update in place, or create a copy.
  */
 import { z } from 'zod'
-import { confirmImportJob, getImportJob } from '@learning-hub/db'
+import { confirmImportJob, getImportJob } from '@learning-hub/db/repos/notes-import'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -28,7 +28,7 @@ interface StoredPayload {
 }
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const { id } = await ctx.params
   const jobId = Number(id)
   if (!Number.isInteger(jobId) || jobId <= 0) {

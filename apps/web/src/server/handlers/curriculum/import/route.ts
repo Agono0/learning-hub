@@ -14,7 +14,8 @@ import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { LHCF_MAX_SOURCE_CHARS, lhcfStats, parseCurriculum } from '@learning-hub/core/curriculum'
 import { importDependencyReport } from '@learning-hub/core/courses'
-import { courses, importCurriculum } from '@learning-hub/db'
+import { importCurriculum } from '@learning-hub/db/repos/curriculum'
+import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -32,7 +33,7 @@ const importSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, importSchema, { maxBytes: MAX_IMPORT_BODY_BYTES })
   const parsed = parseCurriculum(body.text, { format: body.format, filename: body.filename })
   if (!parsed.ok) {

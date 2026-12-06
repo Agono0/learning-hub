@@ -15,6 +15,30 @@ deployment: the app is the server. Workspaces, members, roles and per-workspace 
 people who share a hub, and a second device can pair with the first, but the owner of the database is
 the person sitting at it.
 
+## See it
+
+The default palette is **Atelier**: a warm cream canvas, a clay-coral accent and a display face for
+headings, with a matching dark mode. Six more palettes live in `apps/web/src/lib/palettes.ts` (Calm,
+Forest, Ocean, Sunset, Blossom, Midnight) and are picked under Settings. The shots below come from a
+production build through `scripts/readme-shots.mjs`.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/dashboard-light.png" alt="Dashboard, light"><br><b>Dashboard</b></td>
+    <td width="50%"><img src="docs/assets/screenshots/dashboard-dark.png" alt="Dashboard, dark"><br><b>Dark mode</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/review-light.png" alt="Review"><br><b>Review</b></td>
+    <td width="50%"><img src="docs/assets/screenshots/courses-light.png" alt="Courses"><br><b>Courses</b></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/assets/screenshots/decks-light.png" alt="Decks and cards"><br><b>Decks and cards</b></td>
+    <td width="50%" align="center"><img src="docs/assets/screenshots/dashboard-phone.png" alt="Dashboard on a phone" height="420"><br><b>Phone</b></td>
+  </tr>
+</table>
+
+More screens (focus, notes, settings, the extension) are in [`docs/assets/screenshots/`](docs/assets/screenshots/).
+
 ## What it does today
 
 The navigation model in `apps/web/src/components/nav.ts` is the honest list of surfaces: 159 entries in
@@ -57,7 +81,7 @@ a test: the app works with the provider set to `none`, which is the default.
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `apps/web`             | The Next.js 16 app and the API routes. 287 `page.tsx` files and about 1,050 `route.ts` handlers. The UI talks to the backend only through `src/lib/transport.ts`.  |
 | `packages/core`        | Pure domain logic and zod schemas, no I/O and no AI SDK. FSRS, streaks, XP, BKT/Elo, the practice engines, the event bus, the plugin loader, the i18n catalogs.    |
-| `packages/db`          | The only code that writes SQLite. `schema.ts` (606 tables), `migrations/` (424 files), `repos/` (391 modules), and `review-service.ts`.                            |
+| `packages/db`          | The only code that writes SQLite. `schema.ts` (607 tables), `migrations/` (426 files), `repos/` (392 modules), and `review-service.ts`.                            |
 | `packages/ai-adapters` | The only package allowed to import the AI SDK. Anthropic, OpenAI, Google, OpenAI-compatible, Ollama, or any HTTP endpoint through `custom-endpoint`.               |
 | `apps/native`          | Tauri 2 shell for Windows and Android. Thin Rust for dialogs, files, HTTP and notifications; the UI is the same web build, exported statically by `tauri-web.mjs`. |
 | `apps/mcp`             | MCP server over stdio. 274 MCP tools across 33 modules, all calling the shared repositories.                                                                       |
@@ -82,7 +106,7 @@ find apps/web/app -name page.tsx | wc -l               # pages
 
 **Android is the same Tauri project.** `apps/native/src-tauri/gen/android` is the Gradle project
 (minSdk 26). `scripts/tauri-android.mjs` wraps `tauri android` so the JDK, the NDK and the release
-keystore are found the same way on every machine, and `bun run android:build` produces the signed APKs.
+keystore are found the same way on every machine, and `bun run android:build` produces the signed APKs. That command does not run locally: the nightly and native CI workflows build the signed APKs and upload them as artifacts, and promotion points a channel at an already-signed release without rebuilding.
 
 **Two storage paths, one schema.** On Node (web server, CLI, MCP, headless server) the database is
 `better-sqlite3` at `data/learning-hub.db`, resolved by `packages/db/src/paths.ts`. Inside the Tauri
@@ -135,9 +159,12 @@ To point an MCP client at the clone, use an absolute path and never bare `npx`:
 
 ## Checks
 
-**Nothing runs on a branch.** `ci.yml` triggers on a push to `main` and on manual dispatch, with no
-`pull_request` trigger, so a pull request has no checks to wait for. What verifies your change is what
-you run locally and what the pull request body says you ran.
+**What runs on a pull request.** `ci.yml` runs a scoped typecheck and the tests for the files a pull
+request changed. `pr-checks.yml` runs three checks in delta mode against the merge base, so only what
+the branch added can fail: the route byte budget (`check:route-bytes`), the plural forms check
+(`check:plural`) and the render manifest check (`check:render-manifest`). The full run (build,
+end-to-end, the Playwright shards, `check:members`) runs on `main` only, and so do the release
+workflows.
 
 The local gate (`AGENTS.md` rule 17) is typecheck, lint, format and the tests for what you changed.
 Builds do not run locally: `bun run build`, `app:build`, `android:build` and `web:tauri` have no local
@@ -154,9 +181,10 @@ bun run test:e2e                              # opaque-box suite; one file at a 
 bun run verify:changed                        # typecheck and tests for the files this branch touched
 ```
 
-A commit also has to carry the repository's own identity (`Agono-TOKENMAXXING
-<Agono0@users.noreply.github.com>`). The pre-commit hook refuses anything else, so a fresh clone sets
-`user.name` and `user.email` before its first commit.
+A commit also has to carry the repository's own identity (`Abdelrhman Mohamed
+<100796146+Agono0@users.noreply.github.com>`). The pre-commit and pre-push hooks run
+`scripts/check-commit-identity.mjs` and refuse anything else, so a fresh clone sets `user.name` and
+`user.email` before its first commit.
 
 Three traps, all recorded in `docs/working-on-this-repo.md` and `docs/verifying-your-work.md`:
 
@@ -217,6 +245,16 @@ Three traps, all recorded in `docs/working-on-this-repo.md` and `docs/verifying-
 | `docs/api-server.md`           | Headless REST server and webhooks.                             |
 | `docs/working-on-this-repo.md` | The commands that work today and the files that bite.          |
 | `CONTRIBUTING.md`              | Setup, standards, the pull request path.                       |
+
+## Contributing
+
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for the standards (strict TypeScript, zod at every boundary,
+JSDoc on exports, transactional writes) and [`AGENTS.md`](AGENTS.md) for the operating rules. Branches
+and pull requests only: one logical change per commit, Conventional Commits (commitlint-enforced), and a
+pull request body that says what you ran and what you did not.
+
+Every commit is authored as `Abdelrhman Mohamed <100796146+Agono0@users.noreply.github.com>`;
+`scripts/check-commit-identity.mjs` runs in the hooks and refuses anything else.
 
 ## Licence
 

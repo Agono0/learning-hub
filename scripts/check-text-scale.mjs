@@ -32,8 +32,11 @@ const SCALE = {
   9: '0.5625rem',
   10: '0.625rem',
   11: '0.6875rem',
+  12: '0.75rem',
   13: '0.8125rem',
   15: '0.9375rem',
+  17: '1.0625rem',
+  21: '1.3125rem',
 }
 
 /** A px font size in a Tailwind class. */

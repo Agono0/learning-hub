@@ -27,7 +27,7 @@ These entries expand DBS-073 (short entry: triggers row added / property changed
   - [ ] Expiry, owner-authority and no-cross-database rules tested.
 - **Test plan:** unit; integration with a test event bus.
 - **Sources:** rule structure (When/Then/If/And Then) per `coda-inventory-02-automations-packs-pricing.md` section 1 (verified as a concept); authority model proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no automation rule model over databases: `packages/db/src/automation-engine.ts` and `automation-executors.ts` do not read `db_rows`, and `packages/core/src/databases/rules.ts` is property validation, not automation.
 - **Arabic and RTL:** rule names and descriptions are `dir="auto"`; the editor panel mirrors.
 
 ### DBS-241 Trigger: row added and row changed
@@ -52,7 +52,7 @@ These entries expand DBS-073 (short entry: triggers row added / property changed
   - [ ] Bulk edit queues one run per row.
 - **Test plan:** unit; integration.
 - **Sources:** trigger kinds and exclusions per `coda-inventory-02-automations-packs-pricing.md` section 1 and `airtable-inventory-01-views-automations-interfaces.md` section automations (verified as concepts); enter-set semantics per the Airtable research (verified concept); our adoption decisions proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no row-added or row-changed trigger for databases: `packages/db/src/automation-engine.ts` has no `db_rows` trigger and `packages/core/src/databases/button.ts` only names `run_automation` as an action id.
 - **Arabic and RTL:** explainer text localizes.
 
 ### DBS-242 Trigger: date reached
@@ -76,7 +76,7 @@ These entries expand DBS-073 (short entry: triggers row added / property changed
   - [ ] Timezone test: a rule at 09:00 Cairo fires at 09:00 Cairo.
 - **Test plan:** unit with fake clock.
 - **Sources:** time-based triggers per `coda-inventory-02-automations-packs-pricing.md` section 1 (verified as a concept); fired-set design proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no date-reached trigger over database rows: the automation engine in `packages/db/src/automation-engine.ts` has no database path.
 - **Arabic and RTL:** the preview shows dates per the editor's locale.
 
 ### DBS-243 Trigger: form submitted and webhook
@@ -100,7 +100,7 @@ These entries expand DBS-073 (short entry: triggers row added / property changed
   - [ ] Spam-filtered submissions do not fire (DBS-210 integration).
 - **Test plan:** unit; endpoint tests.
 - **Sources:** webhook triggers per `coda-inventory-02-automations-packs-pricing.md` section 1 (verified as a concept); mapping and secret rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no form-submitted or webhook trigger: `apps/web/src/components/databases/DatabaseForm.tsx` writes a row and emits no event, and no webhook route exists under `apps/web/src/server/handlers/databases`.
 - **Arabic and RTL:** none beyond the editor panel.
 
 ### DBS-244 Actions: row operations
@@ -123,7 +123,7 @@ These entries expand DBS-073 (short entry: triggers row added / property changed
   - [ ] Attribution recorded in row history.
 - **Test plan:** unit; integration.
 - **Sources:** action kinds per `coda-inventory-02-automations-packs-pricing.md` section 1 (verified as concepts); soft-delete-only rule proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no row-operation actions: `packages/core/src/databases/button.ts` lists `create_row` as a button action only, and there is no rule engine to run a list of actions.
 - **Arabic and RTL:** action labels and validation reasons localize.
 
 ### DBS-245 Actions: notify and external
@@ -147,7 +147,7 @@ These entries expand DBS-073 (short entry: triggers row added / property changed
   - [ ] Unconfigured-integration error tested.
 - **Test plan:** unit; NTF integration.
 - **Sources:** notify and email actions per `coda-inventory-02-automations-packs-pricing.md` section 1 and collaborator-only email per `airtable-inventory-01-views-automations-interfaces.md` (verified as concepts); adoption decisions proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no notify or external action for databases: nothing in `packages/core/src/databases` emits a notification or calls an external service.
 - **Arabic and RTL:** interpolated messages are `dir="auto"`; notification text localizes.
 
 ### DBS-246 Rate limits and quotas
@@ -171,7 +171,7 @@ These entries expand DBS-073 (short entry: triggers row added / property changed
   - [ ] 24-hour drop record tested.
 - **Test plan:** unit with fake clock; load test.
 - **Sources:** run limits exist per `airtable-inventory-01-views-automations-interfaces.md` (verified as a concept, values not adopted); our values proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no automation rate limits or quotas: there is no automation runner for database rows to limit.
 - **Arabic and RTL:** banner text localizes.
 
 ### DBS-247 Run history and audit
@@ -195,7 +195,7 @@ These entries expand DBS-073 (short entry: triggers row added / property changed
   - [ ] Retention compaction tested with a fake clock.
 - **Test plan:** unit; integration.
 - **Sources:** per-rule activity and status filters per `coda-inventory-02-automations-packs-pricing.md` section 1 and `airtable-inventory-01-views-automations-interfaces.md` (verified concepts); retention values proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no automation run history: `packages/db/src/repos/database-import-runs.ts` records imports, not automation runs.
 - **Arabic and RTL:** the activity view localizes and mirrors.
 
 ### DBS-248 Loop prevention and depth limits
@@ -218,7 +218,7 @@ These entries expand DBS-073 (short entry: triggers row added / property changed
   - [ ] Repeated-pattern warning tested.
 - **Test plan:** unit; integration with a cycle fixture.
 - **Sources:** loop prevention exists per `coda-inventory-02-automations-packs-pricing.md` section 1 ("no automation-triggers-automation", verified concept; we allow bounded chaining instead, proposal decision recorded).
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no loop prevention or depth limit: there is no rule engine, so nothing recurses.
 - **Arabic and RTL:** error and warning text localizes.
 
 ### DBS-249 Automation testing and dry run
@@ -241,5 +241,5 @@ These entries expand DBS-073 (short entry: triggers row added / property changed
   - [ ] Enable-with-error refusal tested.
 - **Test plan:** unit; UI tests.
 - **Sources:** testing discipline per `airtable-inventory-01-views-automations-interfaces.md` and `coda-inventory-02-automations-packs-pricing.md` section 1 (verified concepts); dry-run choice proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no automation testing or dry run: no rule model exists to test.
 - **Arabic and RTL:** the panel localizes and mirrors.

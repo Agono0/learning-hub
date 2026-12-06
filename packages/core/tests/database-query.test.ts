@@ -111,23 +111,53 @@ describe('database query baseline', () => {
     expect(() => queryDatabase(s, s.views[0], { offset: -1 })).toThrow('offset')
     expect(queryDatabase(s, s.views[0], { offset: 99 }).rows).toEqual([])
   })
-  it('uses locale collation and repeatable id fallback for tied positions', () => {
+  it('ties a pair that differs only by case, accent, diacritic or alef form, then orders by id', () => {
+    // Base-letter comparison is the rule for a list a person reads, so each pair below ties and the
+    // order between its two rows is the id fallback. The ids are set so that the member a variant
+    // comparison would put first is the second row: this assertion inverts under variant, which is
+    // what makes it a test of the collation rather than of the fallback alone.
+    const pairs: Array<[string, string]> = [
+      ['Ahmed', 'ahmed'],
+      ['e', 'é'],
+      ['ب', 'بَ'],
+      ['ا', 'أ'],
+    ]
+    for (const [first, second] of pairs) {
+      const s = seed()
+      const base = s.rows[0]!
+      const rows = [
+        { ...base, id: id(11), pageId: id(111), title: second, position: 'V' },
+        { ...base, id: id(12), pageId: id(112), title: first, position: 'V' },
+      ]
+      const state: DatabaseState = { ...s, rows }
+      const view = {
+        ...s.views[0],
+        config: { ...s.views[0].config, sorts: [{ propertyId: id(4), direction: 'asc' as const }] },
+      }
+      expect(queryDatabase(state, view, { locale: 'ar' }).rows.map((r) => r.id), first).toEqual([
+        id(11),
+        id(12),
+      ])
+    }
+  })
+
+  it('orders a tied pair by row position before id', () => {
     const s = seed()
-    const rows = s.rows.map((r, i) => ({ ...r, title: ['é', 'e', 'ع', 'أ'][i], position: 'V' }))
+    const base = s.rows[0]!
+    const rows = [
+      { ...base, id: id(11), pageId: id(111), title: 'e', position: 'B' },
+      { ...base, id: id(12), pageId: id(112), title: 'é', position: 'A' },
+    ]
     const state: DatabaseState = { ...s, rows }
     const view = {
       ...s.views[0],
       config: { ...s.views[0].config, sorts: [{ propertyId: id(4), direction: 'asc' as const }] },
     }
-    const expected = [...rows].sort(
-      (a, b) =>
-        new Intl.Collator('ar', { numeric: true, sensitivity: 'variant' }).compare(
-          a.title,
-          b.title,
-        ) || a.id.localeCompare(b.id),
-    )
-    expect(queryDatabase(state, view, { locale: 'ar' }).rows.map((r) => r.id)).toEqual(
-      expected.map((r) => r.id),
-    )
+    // The pair ties, so position decides and the earlier position wins even though its id is the
+    // later one. Under variant comparison the accent would order the pair and this would flip.
+    expect(queryDatabase(state, view, { locale: 'ar' }).rows.map((r) => r.id)).toEqual([
+      id(12),
+      id(11),
+    ])
   })
 })

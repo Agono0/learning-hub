@@ -28,6 +28,8 @@ export const en: Record<string, string> = {
     'Already paired elsewhere? Run "learning-hub auth pair-device" or ask for a code in Settings.',
   'l5auth.error.bad': 'That pairing code did not work.',
   'l5auth.error.locked': 'Too many attempts. Try again later.',
+  'l5auth.error.lockedWithWait':
+    'Too many attempts. Try again in {seconds, plural, one {# second} other {# seconds}}.',
   'l5auth.error.owner': 'This install already has an owner. Use a device pairing code.',
   'l5auth.error.network': 'Could not reach the app. Try again.',
   'l5auth.done': 'Paired. Opening the app.',

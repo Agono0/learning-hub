@@ -11,6 +11,7 @@
  * - Composite Scientific Discovery Index (SDI)
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import type { InquiryMetrics } from '@learning-hub/core/inquiry'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -28,7 +29,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface InquiryHUDProps {
   metrics: InquiryMetrics
@@ -113,7 +114,7 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-strong">
-              {`${(metrics.votatRigorIndex * 100).toFixed(0)}%`}
+              {`${formatAppPercent(metrics.votatRigorIndex)}`}
             </span>
             <span className="text-11 text-secondary">{t('s57.inquiryhud.13')}</span>
           </div>
@@ -132,7 +133,7 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
           </div>
           <div className="flex items-baseline gap-1">
             <span className="text-xl font-bold font-mono text-strong">
-              {`${(metrics.confirmationBiasIndex * 100).toFixed(0)}%`}
+              {`${formatAppPercent(metrics.confirmationBiasIndex)}`}
             </span>
             <span className="text-11 text-secondary">{t('s57.inquiryhud.15')}</span>
           </div>
@@ -179,7 +180,7 @@ export function InquiryHUD({ metrics, activeLabTitle, className = '' }: InquiryH
           </span>
           <div className="flex items-center gap-2">
             <span className="font-mono font-semibold text-strong">
-              {`${(metrics.sddsSearchEfficiencyRatio * 100).toFixed(0)}%`}
+              {`${formatAppPercent(metrics.sddsSearchEfficiencyRatio)}`}
             </span>
             <span className="text-11 text-tertiary">{t('s57.inquiryhud.21')}</span>
           </div>

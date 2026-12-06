@@ -8,7 +8,7 @@
  * while no probe exists, and the fact that the component asks the engine rather than the browser.
  */
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   INITIAL_CONNECTION,
@@ -17,8 +17,11 @@ import {
   observeConnection,
   shellSignals,
 } from '@/platform/connectivity'
+import { fileURLToPath } from 'node:url'
 
-const bannerSource = readFileSync(join(process.cwd(), 'src/ui/OfflineBanner.tsx'), 'utf8')
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+const bannerSource = readFileSync(join(WEB, 'src/ui/OfflineBanner.tsx'), 'utf8')
 
 describe('the shell signals', () => {
   it('hands the engine nothing it did not measure', () => {

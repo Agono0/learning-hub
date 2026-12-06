@@ -44,9 +44,6 @@ import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
 
-const GLASS =
-  'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'
-
 /** The device that started the lock. A label the person chose, never a hardware id. */
 const DEVICE_KEY = 'focus.lock.device'
 /** The lock record: one per browser store, so a second device reads the same owner. */
@@ -269,11 +266,14 @@ export function FocusLockPanel({
   }
 
   if (!running) {
+    // Inside the block the draft form already says what the page is for, so the
+    // draft branch renders only what outlives the running layout: how the last
+    // block ended, and the region that announces it. "Nothing is running" is the
+    // draft form itself, and a sentence saying so was one more thing to read.
     return (
-      <section className={`${GLASS} space-y-2 p-4 text-base`}>
-        <h2 className="text-base font-semibold text-body">{t('c4.lock.title')}</h2>
+      <div className="space-y-1 text-base text-secondary">
         {outcome !== null && (
-          <div className="space-y-1 text-base text-secondary">
+          <div className="space-y-1" data-focus-lock-outcome>
             <p>{t('c4.lock.endedEarly')}</p>
             <p>
               {t('c4.lock.kept', {
@@ -282,35 +282,33 @@ export function FocusLockPanel({
             </p>
           </div>
         )}
-        <p className="text-base text-tertiary">{t('c4.lock.idle')}</p>
         {/* The region outlives the running layout: "session ended" is announced
             after the locked screen is gone, not into a removed node. */}
         <p className="sr-only" aria-live={layout.announcements.politeness}>
           {announcement === null ? '' : t(announce(announcement).key)}
         </p>
-      </section>
+      </div>
     )
   }
 
   return (
-    <section
-      className={`${GLASS} space-y-3 p-4 text-base`}
-      aria-labelledby="focus-lock-title"
+    <div
+      role="group"
+      aria-label={t('c4.lock.title')}
+      className="space-y-3 text-base"
       data-politeness={layout.announcements.politeness}
+      data-focus-lock-body
     >
-      <header className="flex items-center justify-between gap-2">
-        <h2 id="focus-lock-title" className="text-base font-semibold text-body">
-          {t('c4.lock.title')}
-        </h2>
-        <div className="flex items-center gap-2">
-          {chip.show && (
-            <span className="rounded-full bg-hub-accent/10 px-2 py-0.5 text-base text-ac-text">
-              {t(chip.key)}
-            </span>
-          )}
-          <span className="text-base text-tertiary">{t('c4.lock.offline')}</span>
-        </div>
-      </header>
+      {/* The block's own title names the surface; this row carries only what the
+          locked screen promises about itself and the room it runs in. */}
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {chip.show && (
+          <span className="rounded-full bg-hub-accent/10 px-2 py-0.5 text-base text-ac-text">
+            {t(chip.key)}
+          </span>
+        )}
+        <span className="text-base text-tertiary">{t('c4.lock.offline')}</span>
+      </div>
 
       {/* The room's state sits next to the chip that names it, not at the bottom of
           the card where a footer of things nobody has to act on would go. */}
@@ -411,6 +409,6 @@ export function FocusLockPanel({
       <p className="sr-only" aria-live={layout.announcements.politeness}>
         {announcement === null ? '' : t(announce(announcement).key)}
       </p>
-    </section>
+    </div>
   )
 }

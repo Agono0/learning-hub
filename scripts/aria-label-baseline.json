@@ -1,0 +1,1037 @@
+[
+  {
+    "file": "apps/web/app/boards/page.tsx",
+    "rule": "literal",
+    "text": "Add a task"
+  },
+  {
+    "file": "apps/web/app/boards/page.tsx",
+    "rule": "literal",
+    "text": "Build a custom board view"
+  },
+  {
+    "file": "apps/web/app/boards/page.tsx",
+    "rule": "literal",
+    "text": "Delete this custom view"
+  },
+  {
+    "file": "apps/web/app/boards/page.tsx",
+    "rule": "prop",
+    "text": "Board view"
+  },
+  {
+    "file": "apps/web/app/boards/page.tsx",
+    "rule": "template",
+    "text": "— drag to a column, or use the Move select below"
+  },
+  {
+    "file": "apps/web/app/boards/page.tsx",
+    "rule": "template",
+    "text": "column,   task"
+  },
+  {
+    "file": "apps/web/app/boards/page.tsx",
+    "rule": "template",
+    "text": "Move a task to"
+  },
+  {
+    "file": "apps/web/app/courses/new/page.tsx",
+    "rule": "literal",
+    "text": "Generated prompt"
+  },
+  {
+    "file": "apps/web/app/courses/new/page.tsx",
+    "rule": "prop",
+    "text": "How do you want to add a course?"
+  },
+  {
+    "file": "apps/web/app/debate/page.tsx",
+    "rule": "prop",
+    "text": "Arena mode"
+  },
+  {
+    "file": "apps/web/app/decks/page.tsx",
+    "rule": "prop",
+    "text": "Delete deck"
+  },
+  {
+    "file": "apps/web/app/decks/page.tsx",
+    "rule": "template",
+    "text": "Delete card:"
+  },
+  {
+    "file": "apps/web/app/decks/page.tsx",
+    "rule": "template",
+    "text": "Edit card:"
+  },
+  {
+    "file": "apps/web/app/elaborative-interrogation/page.tsx",
+    "rule": "literal",
+    "text": "Exported Markdown"
+  },
+  {
+    "file": "apps/web/app/exam-profiles/page.tsx",
+    "rule": "literal",
+    "text": "Import a profile file"
+  },
+  {
+    "file": "apps/web/app/exam-profiles/page.tsx",
+    "rule": "template",
+    "text": "Create a profile from"
+  },
+  {
+    "file": "apps/web/app/exam-profiles/page.tsx",
+    "rule": "template",
+    "text": "Download   as a profile file"
+  },
+  {
+    "file": "apps/web/app/exam-sim/page.tsx",
+    "rule": "template",
+    "text": "Question"
+  },
+  {
+    "file": "apps/web/app/feynman/page.tsx",
+    "rule": "prop",
+    "text": "Send teach-back"
+  },
+  {
+    "file": "apps/web/app/focus/page.tsx",
+    "rule": "literal",
+    "text": "Add a distraction app or domain"
+  },
+  {
+    "file": "apps/web/app/games/page.tsx",
+    "rule": "prop",
+    "text": "Game modes"
+  },
+  {
+    "file": "apps/web/app/graph/page.tsx",
+    "rule": "literal",
+    "text": "Concept to check"
+  },
+  {
+    "file": "apps/web/app/journal/page.tsx",
+    "rule": "template",
+    "text": "mood"
+  },
+  {
+    "file": "apps/web/app/leagues/page.tsx",
+    "rule": "prop",
+    "text": "League sections"
+  },
+  {
+    "file": "apps/web/app/leagues/page.tsx",
+    "rule": "template",
+    "text": "Elo trajectory ending at"
+  },
+  {
+    "file": "apps/web/app/metrics/page.tsx",
+    "rule": "literal",
+    "text": "Consistency"
+  },
+  {
+    "file": "apps/web/app/metrics/page.tsx",
+    "rule": "literal",
+    "text": "Daily evaluation"
+  },
+  {
+    "file": "apps/web/app/metrics/page.tsx",
+    "rule": "literal",
+    "text": "Daily values line chart"
+  },
+  {
+    "file": "apps/web/app/metrics/page.tsx",
+    "rule": "literal",
+    "text": "Review activity heatmap, one column per week"
+  },
+  {
+    "file": "apps/web/app/metrics/page.tsx",
+    "rule": "literal",
+    "text": "Review metrics"
+  },
+  {
+    "file": "apps/web/app/metrics/page.tsx",
+    "rule": "literal",
+    "text": "Tracked time metrics"
+  },
+  {
+    "file": "apps/web/app/metrics/page.tsx",
+    "rule": "literal",
+    "text": "Tracked-time activity heatmap, one column per week"
+  },
+  {
+    "file": "apps/web/app/mindmap/page.tsx",
+    "rule": "prop",
+    "text": "Delete map"
+  },
+  {
+    "file": "apps/web/app/palace-3d/page.tsx",
+    "rule": "literal",
+    "text": "Movement controls"
+  },
+  {
+    "file": "apps/web/app/palace-3d/page.tsx",
+    "rule": "prop",
+    "text": "Step back (S)"
+  },
+  {
+    "file": "apps/web/app/palace-3d/page.tsx",
+    "rule": "prop",
+    "text": "Step forward (W)"
+  },
+  {
+    "file": "apps/web/app/palace-3d/page.tsx",
+    "rule": "prop",
+    "text": "Step left (A)"
+  },
+  {
+    "file": "apps/web/app/palace-3d/page.tsx",
+    "rule": "prop",
+    "text": "Step right (D)"
+  },
+  {
+    "file": "apps/web/app/palace-3d/page.tsx",
+    "rule": "prop",
+    "text": "Turn left (Q)"
+  },
+  {
+    "file": "apps/web/app/palace-3d/page.tsx",
+    "rule": "prop",
+    "text": "Turn right (E)"
+  },
+  {
+    "file": "apps/web/app/schedule/page.tsx",
+    "rule": "template",
+    "text": "Day   — drop or tap a selected task here to schedule"
+  },
+  {
+    "file": "apps/web/app/sleep-tmr/page.tsx",
+    "rule": "template",
+    "text": "Preview cue for card"
+  },
+  {
+    "file": "apps/web/app/tasks/page.tsx",
+    "rule": "literal",
+    "text": "Open the finish-day flow"
+  },
+  {
+    "file": "apps/web/app/tasks/page.tsx",
+    "rule": "template",
+    "text": "Section   — drop tasks here to assign"
+  },
+  {
+    "file": "apps/web/app/tasks/projects/page.tsx",
+    "rule": "template",
+    "text": "Color"
+  },
+  {
+    "file": "apps/web/app/tasks/tags/page.tsx",
+    "rule": "template",
+    "text": "Color"
+  },
+  {
+    "file": "apps/web/app/tasks/tags/page.tsx",
+    "rule": "template",
+    "text": "Delete tag"
+  },
+  {
+    "file": "apps/web/app/voice-tutor/page.tsx",
+    "rule": "prop",
+    "text": "Click to speak your answer"
+  },
+  {
+    "file": "apps/web/app/worklog/page.tsx",
+    "rule": "literal",
+    "text": "Time rollups"
+  },
+  {
+    "file": "apps/web/app/worklog/page.tsx",
+    "rule": "literal",
+    "text": "Tracked sessions"
+  },
+  {
+    "file": "apps/web/app/worklog/page.tsx",
+    "rule": "prop",
+    "text": "Worklog range"
+  },
+  {
+    "file": "apps/web/app/worklog/page.tsx",
+    "rule": "template",
+    "text": "Delete the   session on"
+  },
+  {
+    "file": "apps/web/app/world/page.tsx",
+    "rule": "prop",
+    "text": "3D World Navigation"
+  },
+  {
+    "file": "apps/web/app/world/page.tsx",
+    "rule": "prop",
+    "text": "Reset focus timer"
+  },
+  {
+    "file": "apps/web/app/world/page.tsx",
+    "rule": "template",
+    "text": "Preview   in 3D"
+  },
+  {
+    "file": "apps/web/src/components/accessibility/ControlAccessibilityFixture.tsx",
+    "rule": "literal",
+    "text": "Tabs contract"
+  },
+  {
+    "file": "apps/web/src/components/accessibility/ControlAccessibilityFixture.tsx",
+    "rule": "literal",
+    "text": "Toolbar contract"
+  },
+  {
+    "file": "apps/web/src/components/accessibility/ControlAccessibilityFixture.tsx",
+    "rule": "prop",
+    "text": "Arabic and English tabs"
+  },
+  {
+    "file": "apps/web/src/components/accessibility/ControlAccessibilityFixture.tsx",
+    "rule": "prop",
+    "text": "Arabic and English toolbar"
+  },
+  {
+    "file": "apps/web/src/components/accessibility/OverlayAccessibilityFixture.tsx",
+    "rule": "literal",
+    "text": "Menu fixture"
+  },
+  {
+    "file": "apps/web/src/components/accessibility/OverlayAccessibilityFixture.tsx",
+    "rule": "prop",
+    "text": "Fixture actions"
+  },
+  {
+    "file": "apps/web/src/components/AdaptiveExamStudio.tsx",
+    "rule": "prop",
+    "text": "Toggle Audio Cues"
+  },
+  {
+    "file": "apps/web/src/components/ambient/MixerPanel.tsx",
+    "rule": "template",
+    "text": "Remove"
+  },
+  {
+    "file": "apps/web/src/components/ambient/MixerPanel.tsx",
+    "rule": "template",
+    "text": "volume"
+  },
+  {
+    "file": "apps/web/src/components/blueprints/BlueprintStudio.tsx",
+    "rule": "literal",
+    "text": "Installed study methods"
+  },
+  {
+    "file": "apps/web/src/components/CalendarSubscriptions.tsx",
+    "rule": "literal",
+    "text": "Feed type"
+  },
+  {
+    "file": "apps/web/src/components/CalendarSubscriptions.tsx",
+    "rule": "template",
+    "text": "Remove"
+  },
+  {
+    "file": "apps/web/src/components/comments/OrphanReviewPanel.tsx",
+    "rule": "literal",
+    "text": "Where to put it back"
+  },
+  {
+    "file": "apps/web/src/components/ConstellationStudio.tsx",
+    "rule": "prop",
+    "text": "Toggle Fullscreen"
+  },
+  {
+    "file": "apps/web/src/components/CounterfactualStudio.tsx",
+    "rule": "prop",
+    "text": "Causal inference studio tabs"
+  },
+  {
+    "file": "apps/web/src/components/course-authoring/CourseAuthoringStudio.tsx",
+    "rule": "literal",
+    "text": "Authoring tools"
+  },
+  {
+    "file": "apps/web/src/components/course-authoring/panels.tsx",
+    "rule": "template",
+    "text": "Hide rule"
+  },
+  {
+    "file": "apps/web/src/components/course-authoring/panels.tsx",
+    "rule": "template",
+    "text": "Show rule   again"
+  },
+  {
+    "file": "apps/web/src/components/DifficultyAuditStudio.tsx",
+    "rule": "template",
+    "text": "Minutes of"
+  },
+  {
+    "file": "apps/web/src/components/DualCodingAnalyzer.tsx",
+    "rule": "literal",
+    "text": "Text to analyze for dual-coding viability"
+  },
+  {
+    "file": "apps/web/src/components/EmbodiedLearningStudio.tsx",
+    "rule": "prop",
+    "text": "Studio phases"
+  },
+  {
+    "file": "apps/web/src/components/EmergencyDialerTile.tsx",
+    "rule": "literal",
+    "text": "Open the phone dialer — always available during Max Focus"
+  },
+  {
+    "file": "apps/web/src/components/exam-prep/ExamPrepPlanActions.tsx",
+    "rule": "literal",
+    "text": "Confirm weekly template replacement"
+  },
+  {
+    "file": "apps/web/src/components/exam-prep/ExamPrepStudio.tsx",
+    "rule": "literal",
+    "text": "Planning mode"
+  },
+  {
+    "file": "apps/web/src/components/exam-prep/ExamPrepWizard.tsx",
+    "rule": "literal",
+    "text": "Plan progress"
+  },
+  {
+    "file": "apps/web/src/components/FeedbackStudio.tsx",
+    "rule": "prop",
+    "text": "Feedback studio sections"
+  },
+  {
+    "file": "apps/web/src/components/FlowStatePanel.tsx",
+    "rule": "literal",
+    "text": "Accuracy percent"
+  },
+  {
+    "file": "apps/web/src/components/FlowStatePanel.tsx",
+    "rule": "literal",
+    "text": "Focus minutes"
+  },
+  {
+    "file": "apps/web/src/components/forms/FormAbusePanel.tsx",
+    "rule": "literal",
+    "text": "Upload storage used today"
+  },
+  {
+    "file": "apps/web/src/components/forms/FormVersions.tsx",
+    "rule": "literal",
+    "text": "Changes since this version"
+  },
+  {
+    "file": "apps/web/src/components/GenerationPracticeModal.tsx",
+    "rule": "prop",
+    "text": "Close dialog"
+  },
+  {
+    "file": "apps/web/src/components/history/CompareView.tsx",
+    "rule": "template",
+    "text": "Changes from   to"
+  },
+  {
+    "file": "apps/web/src/components/history/VersionList.tsx",
+    "rule": "literal",
+    "text": "Page history"
+  },
+  {
+    "file": "apps/web/src/components/ImplementationIntentionsStudio.tsx",
+    "rule": "prop",
+    "text": "Implementation intentions sections"
+  },
+  {
+    "file": "apps/web/src/components/InterleavingSchedulerModal.tsx",
+    "rule": "prop",
+    "text": "Close dialog"
+  },
+  {
+    "file": "apps/web/src/components/InterleavingStudio.tsx",
+    "rule": "literal",
+    "text": "Choose the structural category"
+  },
+  {
+    "file": "apps/web/src/components/InterleavingStudio.tsx",
+    "rule": "literal",
+    "text": "Target deck for saved cards"
+  },
+  {
+    "file": "apps/web/src/components/journal/JournalHistoryEntry.tsx",
+    "rule": "literal",
+    "text": "Saved gratitude"
+  },
+  {
+    "file": "apps/web/src/components/journal/JournalHistoryEntry.tsx",
+    "rule": "literal",
+    "text": "Saved small wins"
+  },
+  {
+    "file": "apps/web/src/components/journal/JournalHistoryEntry.tsx",
+    "rule": "literal",
+    "text": "Saved worry text"
+  },
+  {
+    "file": "apps/web/src/components/journal/JournalHistoryEntry.tsx",
+    "rule": "template",
+    "text": "Saved reflection"
+  },
+  {
+    "file": "apps/web/src/components/journal/JournalHistoryPanel.tsx",
+    "rule": "literal",
+    "text": "Journal history"
+  },
+  {
+    "file": "apps/web/src/components/journal/JournalHistoryPanel.tsx",
+    "rule": "literal",
+    "text": "Recorded days"
+  },
+  {
+    "file": "apps/web/src/components/journal/StudyLogPanel.tsx",
+    "rule": "literal",
+    "text": "actions"
+  },
+  {
+    "file": "apps/web/src/components/journal/StudyLogPanel.tsx",
+    "rule": "literal",
+    "text": "delete session"
+  },
+  {
+    "file": "apps/web/src/components/journal/StudyLogPanel.tsx",
+    "rule": "literal",
+    "text": "edit rating"
+  },
+  {
+    "file": "apps/web/src/components/journal/StudyLogPanel.tsx",
+    "rule": "literal",
+    "text": "minutes focused"
+  },
+  {
+    "file": "apps/web/src/components/journal/StudyLogPanel.tsx",
+    "rule": "literal",
+    "text": "session date"
+  },
+  {
+    "file": "apps/web/src/components/journal/StudyLogPanel.tsx",
+    "rule": "literal",
+    "text": "start time"
+  },
+  {
+    "file": "apps/web/src/components/MaxFocusAllowlistEditor.tsx",
+    "rule": "literal",
+    "text": "Add an allowed desktop app"
+  },
+  {
+    "file": "apps/web/src/components/MaxFocusAllowlistEditor.tsx",
+    "rule": "literal",
+    "text": "Add an allowed domain"
+  },
+  {
+    "file": "apps/web/src/components/MaxFocusAllowlistEditor.tsx",
+    "rule": "literal",
+    "text": "New allowlist preset name"
+  },
+  {
+    "file": "apps/web/src/components/MaxFocusAllowlistEditor.tsx",
+    "rule": "template",
+    "text": "Edit preset"
+  },
+  {
+    "file": "apps/web/src/components/MaxFocusDisclosures.tsx",
+    "rule": "literal",
+    "text": "Max Focus permission disclosures"
+  },
+  {
+    "file": "apps/web/src/components/MaxFocusReportCard.tsx",
+    "rule": "literal",
+    "text": "Dismiss session report"
+  },
+  {
+    "file": "apps/web/src/components/MaxFocusReportCard.tsx",
+    "rule": "literal",
+    "text": "Max Focus session ended"
+  },
+  {
+    "file": "apps/web/src/components/MemoryPalace3DStudio.tsx",
+    "rule": "prop",
+    "text": "Reset Position"
+  },
+  {
+    "file": "apps/web/src/components/MemoryPalace3DStudio.tsx",
+    "rule": "prop",
+    "text": "Strafe Left (A)"
+  },
+  {
+    "file": "apps/web/src/components/MemoryPalace3DStudio.tsx",
+    "rule": "prop",
+    "text": "Strafe Right (D)"
+  },
+  {
+    "file": "apps/web/src/components/MemoryPalace3DStudio.tsx",
+    "rule": "prop",
+    "text": "Toggle Spatial Audio"
+  },
+  {
+    "file": "apps/web/src/components/MemoryPalace3DStudio.tsx",
+    "rule": "prop",
+    "text": "Walk Backward (S)"
+  },
+  {
+    "file": "apps/web/src/components/MemoryPalace3DStudio.tsx",
+    "rule": "prop",
+    "text": "Walk Forward (W)"
+  },
+  {
+    "file": "apps/web/src/components/metrics/FocusMetricsSection.tsx",
+    "rule": "literal",
+    "text": "Focus metrics"
+  },
+  {
+    "file": "apps/web/src/components/metrics/FocusMetricsSection.tsx",
+    "rule": "literal",
+    "text": "Focused minutes per day, last 7 days"
+  },
+  {
+    "file": "apps/web/src/components/OntologicalShiftStudio.tsx",
+    "rule": "prop",
+    "text": "Reset micro-simulation"
+  },
+  {
+    "file": "apps/web/src/components/pages/LinksPanel.tsx",
+    "rule": "template",
+    "text": "Create page"
+  },
+  {
+    "file": "apps/web/src/components/pages/MentionPicker.tsx",
+    "rule": "literal",
+    "text": "People you can mention"
+  },
+  {
+    "file": "apps/web/src/components/pages/NoteGraphView.tsx",
+    "rule": "template",
+    "text": ",   links"
+  },
+  {
+    "file": "apps/web/src/components/pages/ShareDialog.tsx",
+    "rule": "literal",
+    "text": "Share this page"
+  },
+  {
+    "file": "apps/web/src/components/PeerInstructionStudio.tsx",
+    "rule": "prop",
+    "text": "Peer Instruction Phases"
+  },
+  {
+    "file": "apps/web/src/components/planner/DailyTargetCard.tsx",
+    "rule": "literal",
+    "text": "Daily target"
+  },
+  {
+    "file": "apps/web/src/components/planner/DailyTargetCard.tsx",
+    "rule": "template",
+    "text": "% lessons,  % review"
+  },
+  {
+    "file": "apps/web/src/components/planner/ExamPaceLines.tsx",
+    "rule": "literal",
+    "text": "Coverage pace"
+  },
+  {
+    "file": "apps/web/src/components/PlatformCapabilitiesPanel.tsx",
+    "rule": "literal",
+    "text": "Link to check"
+  },
+  {
+    "file": "apps/web/src/components/PlatformCapabilitiesPanel.tsx",
+    "rule": "literal",
+    "text": "Markup to paste"
+  },
+  {
+    "file": "apps/web/src/components/PlatformCapabilitiesPanel.tsx",
+    "rule": "literal",
+    "text": "Text to check"
+  },
+  {
+    "file": "apps/web/src/components/PlatformCapabilitiesPanel.tsx",
+    "rule": "literal",
+    "text": "Typed time"
+  },
+  {
+    "file": "apps/web/src/components/PlatformLinksPanel.tsx",
+    "rule": "literal",
+    "text": "Link to check"
+  },
+  {
+    "file": "apps/web/src/components/PlatformOutboxSection.tsx",
+    "rule": "literal",
+    "text": "Send the queued writes now"
+  },
+  {
+    "file": "apps/web/src/components/PlatformRuntimeSurfacePanel.tsx",
+    "rule": "literal",
+    "text": "Platform runtime"
+  },
+  {
+    "file": "apps/web/src/components/PlatformRuntimeSurfacePanel.tsx",
+    "rule": "literal",
+    "text": "Refresh report"
+  },
+  {
+    "file": "apps/web/src/components/PretestingLab.tsx",
+    "rule": "literal",
+    "text": "Retest answer"
+  },
+  {
+    "file": "apps/web/src/components/PretestingLab.tsx",
+    "rule": "literal",
+    "text": "Your pretest guess"
+  },
+  {
+    "file": "apps/web/src/components/ProductiveFailureStudio.tsx",
+    "rule": "prop",
+    "text": "Productive Failure Phases"
+  },
+  {
+    "file": "apps/web/src/components/PrototypeExemplarStudio.tsx",
+    "rule": "template",
+    "text": "Category map for  :   items in two dimensions"
+  },
+  {
+    "file": "apps/web/src/components/PrototypeExemplarStudio.tsx",
+    "rule": "template",
+    "text": "Classify"
+  },
+  {
+    "file": "apps/web/src/components/PrototypeExemplarStudio.tsx",
+    "rule": "template",
+    "text": "Rate"
+  },
+  {
+    "file": "apps/web/src/components/quotes/GoalQuotePins.tsx",
+    "rule": "literal",
+    "text": "Quote to pin"
+  },
+  {
+    "file": "apps/web/src/components/quotes/GoalQuotePins.tsx",
+    "rule": "template",
+    "text": "Unpin quote by"
+  },
+  {
+    "file": "apps/web/src/components/retention-planner/RetentionCurve.tsx",
+    "rule": "template",
+    "text": "Modeled mean daily review minutes by retention.  . Budget   minutes."
+  },
+  {
+    "file": "apps/web/src/components/SchemaDistillationStudio.tsx",
+    "rule": "prop",
+    "text": "Delete Proposition"
+  },
+  {
+    "file": "apps/web/src/components/share/AdvancedPanel.tsx",
+    "rule": "literal",
+    "text": "Channel id"
+  },
+  {
+    "file": "apps/web/src/components/share/AdvancedPanel.tsx",
+    "rule": "literal",
+    "text": "Title"
+  },
+  {
+    "file": "apps/web/src/components/share/AdvancedPanel.tsx",
+    "rule": "literal",
+    "text": "Your public handle"
+  },
+  {
+    "file": "apps/web/src/components/share/DeckPicker.tsx",
+    "rule": "literal",
+    "text": "Your decks"
+  },
+  {
+    "file": "apps/web/src/components/ShareChannelsPanel.tsx",
+    "rule": "prop",
+    "text": "Shared materials"
+  },
+  {
+    "file": "apps/web/src/components/SkillsStudio.tsx",
+    "rule": "prop",
+    "text": "Copy test recipe"
+  },
+  {
+    "file": "apps/web/src/components/SocraticDialecticStudio.tsx",
+    "rule": "prop",
+    "text": "Toggle Audio Cues"
+  },
+  {
+    "file": "apps/web/src/components/SyncDiagnosticsPanel.tsx",
+    "rule": "literal",
+    "text": "Last merge"
+  },
+  {
+    "file": "apps/web/src/components/SyncDiagnosticsPanel.tsx",
+    "rule": "literal",
+    "text": "Last push"
+  },
+  {
+    "file": "apps/web/src/components/SyncDiagnosticsPanel.tsx",
+    "rule": "literal",
+    "text": "Loading sync diagnostics"
+  },
+  {
+    "file": "apps/web/src/components/SyncDiagnosticsPanel.tsx",
+    "rule": "literal",
+    "text": "Recent conflicts"
+  },
+  {
+    "file": "apps/web/src/components/SyncDiagnosticsPanel.tsx",
+    "rule": "literal",
+    "text": "Recent errors"
+  },
+  {
+    "file": "apps/web/src/components/SyncDiagnosticsPanel.tsx",
+    "rule": "literal",
+    "text": "Status"
+  },
+  {
+    "file": "apps/web/src/components/SyncDiagnosticsPanel.tsx",
+    "rule": "literal",
+    "text": "Sync diagnostics"
+  },
+  {
+    "file": "apps/web/src/components/tasks/AddTaskBar.tsx",
+    "rule": "literal",
+    "text": "Date suggestions"
+  },
+  {
+    "file": "apps/web/src/components/tasks/AddTaskBar.tsx",
+    "rule": "template",
+    "text": "suggestions"
+  },
+  {
+    "file": "apps/web/src/components/tasks/CounterStatsPanel.tsx",
+    "rule": "template",
+    "text": "Log one"
+  },
+  {
+    "file": "apps/web/src/components/tasks/EvaluationSheet.tsx",
+    "rule": "literal",
+    "text": "Energy today"
+  },
+  {
+    "file": "apps/web/src/components/tasks/EvaluationSheet.tsx",
+    "rule": "literal",
+    "text": "Impact today"
+  },
+  {
+    "file": "apps/web/src/components/tasks/ImpactStars.tsx",
+    "rule": "template",
+    "text": "Impact:"
+  },
+  {
+    "file": "apps/web/src/components/tasks/MultiSelectBar.tsx",
+    "rule": "literal",
+    "text": "Clear selection"
+  },
+  {
+    "file": "apps/web/src/components/tasks/MultiSelectBar.tsx",
+    "rule": "template",
+    "text": "tasks selected"
+  },
+  {
+    "file": "apps/web/src/components/tasks/PlanTomorrow.tsx",
+    "rule": "template",
+    "text": "Move   back to today"
+  },
+  {
+    "file": "apps/web/src/components/tasks/RepeatConfigDialog.tsx",
+    "rule": "literal",
+    "text": "Add a skip date"
+  },
+  {
+    "file": "apps/web/src/components/tasks/RepeatConfigDialog.tsx",
+    "rule": "template",
+    "text": "Remove skip date"
+  },
+  {
+    "file": "apps/web/src/components/tasks/SaveViewBar.tsx",
+    "rule": "literal",
+    "text": "View name for the current filters"
+  },
+  {
+    "file": "apps/web/src/components/tasks/SimpleCounters.tsx",
+    "rule": "template",
+    "text": "Color"
+  },
+  {
+    "file": "apps/web/src/components/tasks/SimpleCounters.tsx",
+    "rule": "template",
+    "text": "Delete"
+  },
+  {
+    "file": "apps/web/src/components/tasks/SimpleCounters.tsx",
+    "rule": "template",
+    "text": "Tap"
+  },
+  {
+    "file": "apps/web/src/components/tasks/TaskDetail.tsx",
+    "rule": "prop",
+    "text": "Remove attachment"
+  },
+  {
+    "file": "apps/web/src/components/tasks/TaskDetail.tsx",
+    "rule": "prop",
+    "text": "Remove reminder"
+  },
+  {
+    "file": "apps/web/src/components/tasks/TaskRemindersDialog.tsx",
+    "rule": "prop",
+    "text": "Remove reminder"
+  },
+  {
+    "file": "apps/web/src/components/tasks/TaskViewCustomizer.tsx",
+    "rule": "literal",
+    "text": "Saved view name"
+  },
+  {
+    "file": "apps/web/src/components/tasks/TrackingReminderDialog.tsx",
+    "rule": "template",
+    "text": "Dismiss   for today"
+  },
+  {
+    "file": "apps/web/src/components/tasks/TrackingReminderDialog.tsx",
+    "rule": "template",
+    "text": "Log one"
+  },
+  {
+    "file": "apps/web/src/components/ThresholdStudio.tsx",
+    "rule": "prop",
+    "text": "Threshold concepts studio tabs"
+  },
+  {
+    "file": "apps/web/src/components/TonightConsolidationPanel.tsx",
+    "rule": "literal",
+    "text": "Chronotype"
+  },
+  {
+    "file": "apps/web/src/components/TonightConsolidationPanel.tsx",
+    "rule": "literal",
+    "text": "Maximum acoustic dBa"
+  },
+  {
+    "file": "apps/web/src/components/TonightConsolidationPanel.tsx",
+    "rule": "literal",
+    "text": "Sleep debt hours"
+  },
+  {
+    "file": "apps/web/src/components/TonightConsolidationPanel.tsx",
+    "rule": "template",
+    "text": "Model hypnogram:   stage segments"
+  },
+  {
+    "file": "apps/web/src/components/ui/dialog.tsx",
+    "rule": "prop",
+    "text": "Close dialog"
+  },
+  {
+    "file": "apps/web/src/components/UpdateBanner.tsx",
+    "rule": "template",
+    "text": "Update to   available"
+  },
+  {
+    "file": "apps/web/src/components/VaultSearch.tsx",
+    "rule": "literal",
+    "text": "Search the vault"
+  },
+  {
+    "file": "apps/web/src/components/WorkedExampleStudio.tsx",
+    "rule": "prop",
+    "text": "Export Step to FSRS Spaced Repetition Card"
+  },
+  {
+    "file": "apps/web/src/components/WorkloadBalancerModal.tsx",
+    "rule": "prop",
+    "text": "Close dialog"
+  },
+  {
+    "file": "apps/web/src/components/WorkspacePrincipalsStudio.tsx",
+    "rule": "template",
+    "text": ": role"
+  },
+  {
+    "file": "apps/web/src/components/world/WorldExplorerPanel.tsx",
+    "rule": "literal",
+    "text": "Selected landmark"
+  },
+  {
+    "file": "apps/web/src/components/world/WorldExplorerPanel.tsx",
+    "rule": "literal",
+    "text": "Study landmarks"
+  },
+  {
+    "file": "apps/web/src/ui/exercises/inputs.tsx",
+    "rule": "prop",
+    "text": "Move down"
+  },
+  {
+    "file": "apps/web/src/ui/exercises/inputs.tsx",
+    "rule": "prop",
+    "text": "Move up"
+  },
+  {
+    "file": "apps/web/src/ui/exercises/inputs.tsx",
+    "rule": "template",
+    "text": "Blank"
+  },
+  {
+    "file": "apps/web/src/ui/FeedbackStudioHUD.tsx",
+    "rule": "literal",
+    "text": "Feedback quality metrics"
+  },
+  {
+    "file": "apps/web/src/ui/ItemPreviewModal.tsx",
+    "rule": "prop",
+    "text": "Close preview"
+  },
+  {
+    "file": "apps/web/src/ui/ItemPreviewModal.tsx",
+    "rule": "template",
+    "text": "Preview of"
+  },
+  {
+    "file": "apps/web/src/ui/LeitnerBox.tsx",
+    "rule": "literal",
+    "text": "Leitner boxes"
+  },
+  {
+    "file": "apps/web/src/ui/LeitnerBox.tsx",
+    "rule": "template",
+    "text": "Box  ,  :   cards , every"
+  },
+  {
+    "file": "apps/web/src/ui/MetacognitiveCalibrationLivePanel.tsx",
+    "rule": "literal",
+    "text": "Calibration from your review log"
+  },
+  {
+    "file": "apps/web/src/ui/MetacognitiveCalibrationLivePanel.tsx",
+    "rule": "literal",
+    "text": "Reload the calibration profile"
+  },
+  {
+    "file": "apps/web/src/ui/Toast.tsx",
+    "rule": "prop",
+    "text": "Dismiss notification"
+  },
+  {
+    "file": "apps/web/src/ui/WorldCanvas.tsx",
+    "rule": "literal",
+    "text": "Interactive study island. Use the Discover the island panel for keyboard navigation."
+  },
+  {
+    "file": "apps/web/src/ui/WorldModal.tsx",
+    "rule": "prop",
+    "text": "Close 3D world"
+  }
+]

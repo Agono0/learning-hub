@@ -4,7 +4,7 @@
  * settings screen; PUT saves any subset and leaves the rest alone.
  */
 import { z } from 'zod'
-import { getDigestSettings, saveDigestSettings } from '@learning-hub/db'
+import { getDigestSettings, saveDigestSettings } from '@learning-hub/db/repos/digest-settings'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../pages/_collab'
@@ -32,14 +32,14 @@ const view = (settings: ReturnType<typeof getDigestSettings>) => ({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
-  pageScope(req)
+  pageScope(req, 'content.read')
   readQuery(req, querySchema)
   return Response.json({ ok: true, settings: view(getDigestSettings(principal.actorId)) })
 })
 
 export const PUT = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
-  pageScope(req)
+  pageScope(req, 'content.read')
   const input = await readJson(req, settingsSchema)
   const settings = saveDigestSettings({ userId: principal.actorId, ...input })
   return Response.json({ ok: true, settings: view(settings) })

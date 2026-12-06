@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { CommonContextView, type PairView } from '../src/components/pages/CommonContextPanel'
+import { copy } from './support/copy'
 
 const pages = [
   { id: 'p1', title: 'Garden' },
@@ -42,7 +43,7 @@ const render = (props: Record<string, unknown> = {}) =>
 describe('common context panel', () => {
   it('counts the pages that link to both and names each one', () => {
     const html = render()
-    expect(html).toContain('2 pages link to both')
+    expect(html).toContain(copy('graph.common.neighbours.count', { count: 2 }))
     expect(html).toContain('Water')
     expect(html).toContain('Mulch')
   })

@@ -6,7 +6,7 @@
  * previous set is left untouched (the repo checks before writing).
  */
 import { z } from 'zod'
-import { getTaskItem, setTaskItemTags } from '@learning-hub/db'
+import { getTaskItem, setTaskItemTags } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, taskNotFound, type IdContext } from '../../_shared'
@@ -16,7 +16,7 @@ const bodySchema = z.object({
 })
 
 export const PUT = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!getTaskItem(id)) return taskNotFound()

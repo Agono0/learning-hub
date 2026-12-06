@@ -11,22 +11,22 @@ Reading, not running: every claim comes from reading the code. Anything only a r
 - **Parent / sub-features:** area 71 practice and readiness handlers. Children: none. Sibling RDH-102 (POST). Contract: DISC-981.
 - **What it does:** `GET /api/practice/successive-relearning?suiteId=` returns a brand-new relearning plan for one calibrated suite, plus the computed review queue and an audit of that fresh plan. Nothing is stored: the plan is built in memory and handed to the client, which sends it back on every POST.
 - **Rules and edge cases:**
-  1. The handler is a bare `export async function GET`, not wrapped in `withRoute`; unlike the POST beside it there is no shared error envelope around it. `[unverified]` what an unexpected throw produces through the shim.
+  1. The handler is `export const GET = withRoute(...)` and calls `requirePrincipal(req)`, like the POST beside it, so an unexpected throw answers `{ error: 'Internal error' }` with status 500 and the call is written to the route timings. Pinned by `apps/web/tests/successive-relearning-get-envelope.test.ts` (#3779).
   2. `suiteId` comes from the query string; a missing or unknown id silently falls back to `CALIBRATED_SUCCESSIVE_SUITES.distributed_systems`. There is no 404 for a bad suite id.
   3. The plan is fixed-shape: id `sr-plan-<suite.id>`, `targetCriterion: 2`, `currentSessionIndex: 0`, `scheduleDays: [1, 3, 7, 16, 35]`, empty `sessionHistory`, and `createdAt`/`updatedAt` set to the server's `new Date().toISOString()` at request time.
   4. Every suite item becomes a relearning item through `createRelearningItem` with `acquisitionCriterion: 2`, carrying the item's id, prompt, target answer, concept cluster and mnemonic cue.
-  5. The constructed plan is validated by `relearningPlanSchema.parse` before it is returned, so a malformed suite definition throws here rather than shipping a bad plan. Because of rule 1, that throw is not shaped by `withRoute`.
+  5. The constructed plan is validated by `relearningPlanSchema.parse` before it is returned, so a malformed suite definition throws here rather than shipping a bad plan. Because of rule 1, that throw is shaped by `withRoute` (500, shared envelope).
   6. The response is `{ ok: true, plan, queue, audit }` where `queue = computeQueueState(plan)` and `audit = generateRelearningAudit(plan)` (no explicit `nowIso`, unlike the POST paths).
 - **Data:** no tables read or written; the plan JSON is the payload, shaped by `relearningPlanSchema` from `@learning-hub/core/successive-relearning`.
 - **API and events:** `GET /api/practice/successive-relearning`. No events.
 - **UI:** the Successive Relearning and Ebbinghaus Savings Studio at `/successive-relearning` (`apps/web/app/successive-relearning/page.tsx`, component `apps/web/src/components/SuccessiveRelearningStudio.tsx`). Note the page route is top-level while the API route is nested under `/api/practice/`.
-- **Repo placement:** handler `apps/web/src/server/handlers/practice/successive-relearning/route.ts`; shim `apps/web/app/api/practice/successive-relearning/route.ts`; core `packages/core/src/successive-relearning/` (`CALIBRATED_SUCCESSIVE_SUITES`, `createRelearningItem`, `computeQueueState`, `generateRelearningAudit`, `relearningPlanSchema`).
+- **Repo placement:** handler `apps/web/src/server/handlers/practice/successive-relearning/route.ts`; shim `apps/web/app/api/practice/successive-relearning/route.ts`; core `packages/core/src/successive-relearning/` (`CALIBRATED_SUCCESSIVE_SUITES`, `createRelearningItem`, `computeQueueState`, `generateRelearningAudit`, `relearningPlanSchema`); test `apps/web/tests/practice-successive-relearning-route.test.ts`, which imports the shim.
 - **Dependencies:** DISC-981 (route contract), RPR-105 to RPR-107 (pretest lab, the sibling practice surface), the studio entry in `../25-platform-specific/205-web-studios-o.md`.
 - **Acceptance:**
-  - [ ] A GET with no `suiteId` returns the distributed-systems plan with 0 session history.
-  - [ ] A GET with an unknown `suiteId` returns the same fallback plan, not an error.
-  - [ ] Every returned item carries its suite prompt, target answer, cluster and cue.
-- **Test plan:** handler test for the default and fallback suite selection; a schema check that a broken suite definition fails at `relearningPlanSchema.parse`; a snapshot of the fixed plan fields (`scheduleDays`, `targetCriterion`).
+  - [x] A GET with no `suiteId` returns the distributed-systems plan with 0 session history.
+  - [x] A GET with an unknown `suiteId` returns the same fallback plan, not an error.
+  - [x] Every returned item carries its suite prompt, target answer, cluster and cue.
+- **Test plan:** `apps/web/tests/practice-successive-relearning-route.test.ts` drives the shim through the real `withRoute`/`requirePrincipal`: the default and fallback suite selection (the two bodies are compared whole under a frozen clock), the named biochemistry suite, the fixed plan fields (`scheduleDays`, `targetCriterion`, `createdAt`), the queue and audit, all four actions, the 400/404/500 branches and the anonymous 401. Not covered there: a suite definition that fails `relearningPlanSchema.parse`, because the suites are module constants a test would have to patch; that one stays a reading claim.
 - **Sources:** `practice/successive-relearning/route.ts` (read in full at 16a06ea1).
 - **Baseline:** `[x]` ships; the shim re-exports the handler's GET and POST.
 - **Arabic and RTL:** no direction work in the handler; suite prompts, answers and cues travel byte for byte.

@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import {
-  CALIBRATED_SUCCESSIVE_SUITES,
-  createRelearningItem,
-  relearningPlanSchema,
-} from '@learning-hub/core/successive-relearning'
+import { CALIBRATED_SUCCESSIVE_SUITES } from '@learning-hub/core/successive-relearning'
+
 import { SuccessiveRelearningHUD } from '../src/ui/SuccessiveRelearningHUD'
 import { GET, POST } from '../src/server/handlers/practice/successive-relearning/route'
 import { OwnerRequest as Request } from './helpers/principal'
+import { createRelearningItem, relearningPlanSchema } from '@learning-hub/core/successive-relearning/successive-relearning-engine.schema'
+
 
 describe('Successive Relearning Studio & API Integration', () => {
   it('GET /api/practice/successive-relearning initializes and returns calibrated suite plan', async () => {

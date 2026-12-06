@@ -24,7 +24,7 @@
  * so the scan is a floor and not the whole proof - the same caveat the reading surface's own test
  * carries.
  */
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -40,7 +40,22 @@ const WEB = join(dirname(fileURLToPath(import.meta.url)), '..')
 const ROOTS = [join(WEB, 'src'), join(WEB, 'app')]
 const SOURCE = /\.(ts|tsx)$/
 const MANIFEST = /-lanes\.ts$/
-const SKIP = new Set(['node_modules', '.next', 'dist', '.git', 'coverage', '.render-preview'])
+const SKIP = new Set([
+  'node_modules',
+  '.next',
+  'dist',
+  '.git',
+  'coverage',
+  '.render-preview',
+  // A test file cannot render a surface (#3341), and the surface gate skips the same two directories
+  // (scripts/check-surface-lanes.mjs, #3776), so the two cannot disagree about a violation.
+  'tests',
+  '__tests__',
+  // Generated per-surface subsets (`scripts/gen-surface-catalogs.mjs`). They register catalogs and
+  // call nothing, and they all live under `src/ui`, so counting their keys as this surface's paint
+  // would credit every lane in the repo to `src/ui`. Their coverage is checked at the end of this file.
+  'subsets',
+])
 /** Same shape as the surface gate's key pattern, so the two cannot disagree about what a key is. */
 const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
@@ -268,23 +283,30 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
  * drifting silently.
  */
 const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
+  'src/components/tasks': {
+    'u1-duration-units': 'TaskSummaryTable and humanMs call formatDurationMs from lib/interval-label; the key calls belong to lib-lanes but task rendering needs these units before first paint.',
+  },
+  'src/components/billing': {
+    'l5-security-vault':
+      'registered by billing-lane-catalogs.ts; no l5 key is visible to the derivation under this surface',
+  },
+  'app/review': {
+    'u1-duration-units':
+      'the interval badge is built by formatIntervalParts (src/lib/interval-label), which picks unit.duration.* at runtime from the unit on the interval, so this surface holds no literal key the derivation can see (#3222)',
+    'm1-state-messages':
+      'registered by review-lane-catalogs.ts; no m1 key is visible to the derivation under this surface, which is why the registration is named here (#4073)',
+  },
+  'app/practice': {
+    'u1-duration-units':
+      'the interval badge is built by formatIntervalParts (src/lib/interval-label), which picks unit.duration.* at runtime from the unit on the interval, so this surface holds no literal key the derivation can see (#3222)',
+  },
+  'app/arena-3d': {
+    'u1-duration-units':
+      'the interval badge is built by formatIntervalParts (src/lib/interval-label), which picks unit.duration.* at runtime from the unit on the interval, so this surface holds no literal key the derivation can see (#3222)',
+  },
   app: {
-    'a6f-focus-goal':
-      'focusGoal.* keys are camelCase and invisible to the derivation; the render sweep found them raw on /focus/goals',
-    'bulk-share-S6-U':
-      'bulkShare.* keys are camelCase; the render sweep found them raw on /share/bulk',
-    's6j-product-areas':
-      'planShare.* keys are camelCase; the render sweep found them raw on /share/plan/accept and /shared/welcome',
     'wiring-S6-AE':
       'the render sweep found its keys raw on /srl; several are camelCase and invisible to the derivation',
-  },
-  'app/courses': {
-    's6an-placement':
-      'placementCheck.* keys are camelCase; the render sweep found them raw on /courses/placement',
-  },
-  'app/design': {
-    'p1-designer-panels':
-      'designerPanels.* keys are camelCase; the render sweep found them raw on /design/layouts',
   },
   'app/print': {
     'l11b-print':
@@ -294,55 +316,80 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     'l6-reading-literals':
       'l6x.* keys are camelCase (l6x.page.addSource and friends) and invisible to the derivation; the reading library calls them through its idle translator',
   },
+  'app/settings': {
+    'a16-capture-scan':
+      'painted by the capture panels under src/components/capture that this route renders',
+    'c4-focus-scene':
+      'painted by the focus panels under src/components/focus that this route renders',
+    's6am-surgery-prefs':
+      'painted by PageSurgeryPanel and BlockEditor under src/components/pages, which this route renders',
+    'a15-settings-a11y':
+      'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in src/ui/Toggle.tsx, documented in the catalogs file',
+  },
   'app/workspace-admin': {
     'l7-forms-export':
       'no key is visibly called under app/workspace-admin; kept pending owner review rather than risk a runtime-built key',
   },
   'src/components': {
-    'a15-route-focus':
-      'shell.skipNav fails the scan key shape (camelCase); the skip link AppShell paints, documented in the catalogs file',
+    's4-ar-leftovers':
+      'no file under src/components calls a key in this lane, so the derivation cannot name it; the lane is named by app/shell-lanes.ts, and this module carries the registration so a component rendered through the shell does not paint its keys raw; kept pending owner review rather than drop a registration a shell-rendered component may rely on',
+    't2-plan-sharing':
+      'registered by shared-lane-catalogs.ts from the #4073 union; no t2-plan-sharing key is visible to the derivation under this surface',
   },
   'src/components/capture': {
-    'a16-capture-accessibility':
-      'the keys in use are camelCase (capture.a11y.notify.reasonFailed, capture.a11y.alt.savedPhoto) and invisible to the derivation',
-    'a16-capture-ocr':
-      'the render sweep found capture.ocr.* keys raw on /ingest; most of them are camelCase',
+    'a16-capture-clipper':
+      'the only mentions under this surface are template ids compared for equality in CaptureClipStudio.tsx, not a paint; kept pending owner review rather than risk a runtime-built key',
   },
-  'src/components/designer': {
-    'a15-route-focus':
-      'shell.skipNav fails the scan key shape (camelCase); the skip link FocusManager paints, documented in the catalogs file',
+  'src/components/focus': {
+    'c4c-focus-wiring':
+      'its keys reach the translator through the map in SessionOverlays.tsx ("start-break": "c4c.end.startBreakMinutes"), never a t() call the scan can see',
+    'foc-room':
+      'no file under this surface mentions its key; the call site is app/focus/page.tsx (tShared("focRoom.open")), and that route renders the focus components of this surface',
+    'a15-settings-a11y':
+      'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in src/ui/Toggle.tsx, documented in the catalogs file',
+  },
+  'src/components/planner': {
+    'axs-planner-keyboard':
+      'its keys are painted by src/components/tasks/TaskPlannerBoard.tsx and planner-keyboard.ts, which this surface renders',
   },
   'src/components/reading': {
     'l18-ocr-text-layer':
       'read.ocr.* keys are built at runtime by kindLabelKey/bandLabelKey (DocTextSearch, which also registers the lane itself)',
-    'l6-source-trash':
-      'l6.sourceTrash.* keys are camelCase and invisible to the derivation; SourceTrashPanel and ReadingSourceTools call them',
     's5-rv5x-importer':
       's5-rv5x-importer.contents.sectionCount fails the scan key shape (hyphenated first segment); ReaderBook renders it',
   },
   'src/ui': {
     'a15-settings-a11y':
       'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in Toggle.tsx, documented in the catalogs file',
-    'l18-ocr-text-layer':
-      'no key is visibly called under src/ui; kept pending owner review rather than risk a runtime-built key',
   },
 }
 
-const catalogsFiles = files.filter((file) =>
-  /-lane-catalogs\.ts$/.test(file.split(sep).pop() ?? ''),
+/**
+ * A surface registers its lanes in one of two shapes: a single `*-lane-catalogs.ts` module that
+ * imports every lane the manifest names, or, where a component carries only the words it paints
+ * (#2260), one module per lane under `lane-catalogs/`. Both are this surface's registrations, and a
+ * module belongs to the surface whose manifest is nearest at or above it - the same rule the
+ * derivation uses for the files themselves.
+ */
+const catalogsFiles = files.filter(
+  (file) =>
+    /-lane-catalogs\.ts$/.test(file.split(sep).pop() ?? '') ||
+    /(?:^|[\\/])lane-catalogs[\\/][^\\/]+\.ts$/.test(file),
 )
 const registrations = new Map<string, string[]>()
 for (const file of catalogsFiles) {
+  const surface = owner(file)
+  if (!surface) continue
   const text = readFileSync(file, 'utf8')
-  const registered: string[] = []
+  const registered = registrations.get(surface) ?? []
   for (const block of text.matchAll(/registerLaneCatalogs\(\{([^}]*)\}\)/gs)) {
     for (const match of block[1].matchAll(/['"]([^'"]+)['"]\s*:/g)) registered.push(match[1])
   }
-  registrations.set(dirname(file), registered)
+  registrations.set(surface, registered)
 }
 
 it('every lane catalogs file belongs to a surface with a manifest', () => {
-  const orphans = catalogsFiles.filter((file) => !surfaces.has(dirname(file)))
+  const orphans = catalogsFiles.filter((file) => !owner(file))
   expect(orphans.map((file) => relative(WEB, file))).toEqual([])
 })
 
@@ -382,6 +429,73 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
         stale,
         'a CATALOGS_EXTRAS entry for a lane the catalogs file no longer registers',
       ).toEqual([])
+    })
+  })
+}
+
+/**
+ * The subset half of the split. `scripts/gen-surface-catalogs.mjs` writes one catalog per surface
+ * under `src/ui/lane-catalogs/subsets/`, holding only the keys that surface paints, and the surface
+ * imports that module instead of the whole lane. The win is bytes; the risk is a key the surface
+ * calls that the generated subset leaves out, which renders as a raw key and no test above would
+ * catch, because the manifest still names the lane and the lane still exists.
+ *
+ * So the subset is checked against the calls, not against itself: every lane-key the surface calls,
+ * in a lane its subset declares, must be in that subset. Deleting a key from a subset fails here.
+ */
+const SUBSETS = join(WEB, 'src', 'ui', 'lane-catalogs', 'subsets')
+/** The generator's slug, kept identical so the test cannot look in the wrong file. */
+const subsetSlug = (dir: string): string =>
+  relative(WEB, dir)
+    .split(sep)
+    .join('-')
+    .replace(/[^a-zA-Z0-9-]/g, '-') || 'root'
+
+for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(b.dir))) {
+  const prefix = `${subsetSlug(surface.dir)}--`
+  const files = existsSync(SUBSETS)
+    ? readdirSync(SUBSETS)
+        .filter((name) => name.startsWith(prefix) && name.endsWith('.ts'))
+        .map((name) => join(SUBSETS, name))
+    : []
+  if (files.length === 0) continue
+  const label = relative(WEB, surface.dir) || '.'
+  const manifest = new Set(surface.lanes)
+  const declared = new Map<string, Set<string>>()
+  let current: Set<string> | undefined
+  for (const file of files) {
+    for (const line of readFileSync(file, 'utf8').split('\n')) {
+      const lane = /^ {2}"([^"]+)": \{$/.exec(line)
+      if (lane) {
+        current = new Set<string>()
+        declared.set(lane[1], current)
+        continue
+      }
+      if (/^ {2}\},?$/.test(line)) {
+        current = undefined
+        continue
+      }
+      const key = /^ {4}"([^"]+)":/.exec(line)
+      if (key && current) current.add(key[1])
+    }
+  }
+
+  describe(`the ${label} subset catalogs`, () => {
+    it('covers every key the surface calls in the lanes it subsets', () => {
+      const missing: string[] = []
+      for (const [key, where] of surface.called) {
+        if (!KEY.test(key) || legacy.has(key)) continue
+        const lanes = (lanesOfKey.get(key) ?? []).filter((lane) => declared.has(lane))
+        if (lanes.length === 0) continue
+        if (lanes.some((lane) => declared.get(lane)?.has(key))) continue
+        missing.push(`${where[0]}: t('${key}') is in ${lanes.join(', ')}, omitted by its subset`)
+      }
+      expect(missing, 'a subset key missing here is a raw key on screen').toEqual([])
+    })
+
+    it('subsets only lanes the manifest names', () => {
+      const unknown = [...declared.keys()].filter((lane) => !manifest.has(lane))
+      expect(unknown, 'a subset lane the manifest cannot name').toEqual([])
     })
   })
 }

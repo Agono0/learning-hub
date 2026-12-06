@@ -7,11 +7,13 @@ export const ar: Record<string, string> = {
   'planner.day.energyOn': 'ضع العمل الثقيل في ساعاتك الأفضل',
   'planner.day.energyReset': 'إرجاع المنحنى للافتراضي',
   'planner.day.energyResetDone': 'رجعت إلى المنحنى الافتراضي.',
-  'planner.day.energyNeeds': '{count, plural, zero {لا حاجة إلى تقييم جلسات أخرى.} one {قيّم جلسة أخرى واحدة ليبدأ المنحنى بضبط نفسه.} two {قيّم جلستين أخريين ليبدأ المنحنى بضبط نفسه.} few {قيّم # جلسات أخرى ليبدأ المنحنى بضبط نفسه.} many {قيّم # جلسة أخرى ليبدأ المنحنى بضبط نفسه.} other {قيّم # جلسة أخرى ليبدأ المنحنى بضبط نفسه.}}',
+  'planner.day.energyNeeds':
+    '{count, plural, zero {لا حاجة إلى تقييم جلسات أخرى.} one {قيّم جلسة أخرى واحدة ليبدأ المنحنى بضبط نفسه.} two {قيّم جلستين أخريين ليبدأ المنحنى بضبط نفسه.} few {قيّم # جلسات أخرى ليبدأ المنحنى بضبط نفسه.} many {قيّم # جلسة أخرى ليبدأ المنحنى بضبط نفسه.} other {قيّم # جلسة أخرى ليبدأ المنحنى بضبط نفسه.}}',
   'planner.day.energyPeak': 'أعلى تركيز حوالي {time}',
   'planner.day.energyDip': 'أدنى تركيز حوالي {time}',
   'planner.day.energyChanged': 'الساعة {hour}:00 تحركت {delta} نقطة، من {ratings} تقييمًا',
-  'planner.day.energyUnplaced': '{count, plural, zero {لا عناصر بلا مكان في الدقائق الحرة اليوم} one {عنصر واحد لم يجد مكانًا في الدقائق الحرة اليوم} two {عنصران لم يجدا مكانًا في الدقائق الحرة اليوم} few {# عناصر لم تجد مكانًا في الدقائق الحرة اليوم} many {# عنصرًا لم تجد مكانًا في الدقائق الحرة اليوم} other {# عنصر لم تجد مكانًا في الدقائق الحرة اليوم}}',
+  'planner.day.energyUnplaced':
+    '{count, plural, zero {لا عناصر بلا مكان في الدقائق الحرة اليوم} one {عنصر واحد لم يجد مكانًا في الدقائق الحرة اليوم} two {عنصران لم يجدا مكانًا في الدقائق الحرة اليوم} few {# عناصر لم تجد مكانًا في الدقائق الحرة اليوم} many {# عنصرًا لم تجد مكانًا في الدقائق الحرة اليوم} other {# عنصر لم تجد مكانًا في الدقائق الحرة اليوم}}',
   'planner.day.closeTitle': 'إغلاق اليوم',
   'planner.day.closeAdherence': 'المخطط {planned} دقيقة، المنجز {done} دقيقة',
   'planner.day.closeNoPlan': 'لا خطة لليوم، فلا نسبة التزام.',
@@ -19,11 +21,14 @@ export const ar: Record<string, string> = {
   'planner.day.closePartial': 'تم جزئيًا',
   'planner.day.closePending': 'لم يبدأ',
   'planner.day.closeCarry': 'ترحيل إلى الغد',
-  'planner.day.closeFlagged': '{count, plural, zero {لم يُرحَّل بعد} one {رُحّل مرة واحدة: جزّئه أو استغن عنه} two {رُحّل مرتين: جزّئه أو استغن عنه} few {رُحّل # مرات: جزّئه أو استغن عنه} many {رُحّل # مرة: جزّئه أو استغن عنه} other {رُحّل # مرة: جزّئه أو استغن عنه}}',
+  'planner.day.closeFlagged':
+    '{count, plural, zero {لم يُرحَّل بعد} one {رُحّل مرة واحدة: جزّئه أو استغن عنه} two {رُحّل مرتين: جزّئه أو استغن عنه} few {رُحّل # مرات: جزّئه أو استغن عنه} many {رُحّل # مرة: جزّئه أو استغن عنه} other {رُحّل # مرة: جزّئه أو استغن عنه}}',
   'planner.day.closeFlaggedOne': 'رُحّل مرة واحدة: جزّئه أو استغن عنه',
   'planner.day.closeReplan': 'أعد ترتيب الباقي',
-  'planner.day.closeReplanDone': '{count, plural, zero {الترتيب الجديد جاهز: لا عناصر تناسب الوقت الباقي.} one {الترتيب الجديد جاهز: عنصر واحد يناسب الوقت الباقي.} two {الترتيب الجديد جاهز: عنصران يناسبان الوقت الباقي.} few {الترتيب الجديد جاهز: # عناصر تناسب الوقت الباقي.} many {الترتيب الجديد جاهز: # عنصرًا تناسب الوقت الباقي.} other {الترتيب الجديد جاهز: # عنصر تناسب الوقت الباقي.}}',
-  'planner.day.closeDeferred': '{count, plural, zero {لا عناصر لا تناسب الوقت} one {عنصر واحد لا يناسب الوقت وانتقل إلى الغد} two {عنصران لا يناسبان الوقت وانتقلا إلى الغد} few {# عناصر لا تناسب الوقت وانتقلت إلى الغد} many {# عنصرًا لا تناسب الوقت وانتقلت إلى الغد} other {# عنصر لا تناسب الوقت وانتقلت إلى الغد}}',
+  'planner.day.closeReplanDone':
+    '{count, plural, zero {الترتيب الجديد جاهز: لا عناصر تناسب الوقت الباقي.} one {الترتيب الجديد جاهز: عنصر واحد يناسب الوقت الباقي.} two {الترتيب الجديد جاهز: عنصران يناسبان الوقت الباقي.} few {الترتيب الجديد جاهز: # عناصر تناسب الوقت الباقي.} many {الترتيب الجديد جاهز: # عنصرًا تناسب الوقت الباقي.} other {الترتيب الجديد جاهز: # عنصر تناسب الوقت الباقي.}}',
+  'planner.day.closeDeferred':
+    '{count, plural, zero {لا عناصر لا تناسب الوقت} one {عنصر واحد لا يناسب الوقت وانتقل إلى الغد} two {عنصران لا يناسبان الوقت وانتقلا إلى الغد} few {# عناصر لا تناسب الوقت وانتقلت إلى الغد} many {# عنصرًا لا تناسب الوقت وانتقلت إلى الغد} other {# عنصر لا تناسب الوقت وانتقلت إلى الغد}}',
   'planner.day.closeUndo': 'تراجع',
   'planner.day.closeEmpty': 'لا شيء مفتوح اليوم.',
   'planner.day.guardTitle': 'تجاوزت وقت التوقف',
@@ -33,15 +38,17 @@ export const ar: Record<string, string> = {
   'planner.day.guardTomorrow': 'جدولها للغد',
   'planner.day.guardOff': 'أوقف التنبيه',
   'planner.day.guardMoved': 'انتقلت إلى الغد. وأُغلق الليل.',
-  'planner.day.guardQuiet': 'سيبقى التنبيه صامتًا فترة.',
-  'planner.day.conflictBanner': '{count, plural, zero {لا كتل انتقلت بعيدًا عن وقت مشغول} one {كتلة واحدة انتقلت بعيدًا عن وقت مشغول} two {كتلتان انتقلتا بعيدًا عن وقت مشغول} few {# كتل انتقلت بعيدًا عن وقت مشغول} many {# كتلة انتقلت بعيدًا عن وقت مشغول} other {# كتلة انتقلت بعيدًا عن وقت مشغول}}',
+  'planner.day.conflictBanner':
+    '{count, plural, zero {لا كتل انتقلت بعيدًا عن وقت مشغول} one {كتلة واحدة انتقلت بعيدًا عن وقت مشغول} two {كتلتان انتقلتا بعيدًا عن وقت مشغول} few {# كتل انتقلت بعيدًا عن وقت مشغول} many {# كتلة انتقلت بعيدًا عن وقت مشغول} other {# كتلة انتقلت بعيدًا عن وقت مشغول}}',
   'planner.day.conflictMoved': 'انتقلت من {from} إلى {to}',
-  'planner.day.conflictUnresolved': '{count, plural, zero {لا كتل بلا مكان بديل} one {كتلة واحدة لم تجد مكانًا بديلًا} two {كتلتان لم تجدا مكانًا بديلًا} few {# كتل لم تجد مكانًا بديلًا} many {# كتلة لم تجد مكانًا بديلًا} other {# كتلة لم تجد مكانًا بديلًا}}',
+  'planner.day.conflictUnresolved':
+    '{count, plural, zero {لا كتل بلا مكان بديل} one {كتلة واحدة لم تجد مكانًا بديلًا} two {كتلتان لم تجدا مكانًا بديلًا} few {# كتل لم تجد مكانًا بديلًا} many {# كتلة لم تجد مكانًا بديلًا} other {# كتلة لم تجد مكانًا بديلًا}}',
   'planner.day.conflictDegraded': 'لم نستطع قراءة التقويم. خطتك معروضة بدون أوقات الانشغال.',
-  'planner.day.conflictNone': 'لا تعارض مع تقويمك.',
   'planner.day.blocksTitle': 'خطة اليوم',
-  'planner.day.blocksCount': '{count, plural, zero {لا كتل، {minutes} دقيقة مخططة} one {كتلة واحدة، {minutes} دقيقة مخططة} two {كتلتان، {minutes} دقيقة مخططة} few {# كتل، {minutes} دقيقة مخططة} many {# كتلة، {minutes} دقيقة مخططة} other {# كتلة، {minutes} دقيقة مخططة}}',
-  'planner.day.blocksCountOne': '{count, plural, zero {لا كتل، {minutes} دقيقة مخططة} one {كتلة واحدة، {minutes} دقيقة مخططة} two {كتلتان، {minutes} دقيقة مخططة} few {# كتل، {minutes} دقيقة مخططة} many {# كتلة، {minutes} دقيقة مخططة} other {# كتلة، {minutes} دقيقة مخططة}}',
+  'planner.day.blocksCount':
+    '{count, plural, zero {لا كتل، {minutes} دقيقة مخططة} one {كتلة واحدة، {minutes} دقيقة مخططة} two {كتلتان، {minutes} دقيقة مخططة} few {# كتل، {minutes} دقيقة مخططة} many {# كتلة، {minutes} دقيقة مخططة} other {# كتلة، {minutes} دقيقة مخططة}}',
+  'planner.day.blocksCountOne':
+    '{count, plural, zero {لا كتل، {minutes} دقيقة مخططة} one {كتلة واحدة، {minutes} دقيقة مخططة} two {كتلتان، {minutes} دقيقة مخططة} few {# كتل، {minutes} دقيقة مخططة} many {# كتلة، {minutes} دقيقة مخططة} other {# كتلة، {minutes} دقيقة مخططة}}',
   'planner.day.blocksRange': '{from}–{to}',
   'planner.day.blocksMinutes': '{minutes} دقيقة',
   'planner.day.blocksUntitled': 'كتلة بلا عنوان',
@@ -54,11 +61,10 @@ export const ar: Record<string, string> = {
   'planner.day.windowTitle': 'نافذة الامتحان',
   'planner.day.windowBadge': '{name}، حتى {date}',
   'planner.day.windowSplit': 'مادة الامتحان {exam} دقيقة، والباقي {other} دقيقة',
-  'planner.day.windowDeferred': '{count, plural, zero {لا عناصر انتقلت إلى {date}} one {عنصر واحد انتقل إلى {date}} two {عنصران انتقلا إلى {date}} few {# عناصر انتقلت إلى {date}} many {# عنصرًا انتقلت إلى {date}} other {# عنصر انتقلت إلى {date}}}',
+  'planner.day.windowDeferred':
+    '{count, plural, zero {لا عناصر انتقلت إلى {date}} one {عنصر واحد انتقل إلى {date}} two {عنصران انتقلا إلى {date}} few {# عناصر انتقلت إلى {date}} many {# عنصرًا انتقلت إلى {date}} other {# عنصر انتقلت إلى {date}}}',
   'planner.day.windowMerged': 'نافذتان متداخلتان، فتُقرآن كنافذة واحدة: {name}',
   'planner.day.windowNoMaterial': 'هذه النافذة بلا مادة امتحان بعد.',
-  'planner.day.windowImport': 'استورد منهجًا',
-  'planner.day.windowEnd': 'تنتهي بعد {date}',
   'planner.day.windowEditorTitle': 'نوافذ الامتحانات',
   'planner.day.windowEditorBody':
     'النافذة تميل بالخطة نحو امتحان واحد حتى يومه الأخير. لا يُحذف شيء؛ ما لا يتسع ينتقل إلى اليوم التالي للنافذة.',
@@ -75,4 +81,5 @@ export const ar: Record<string, string> = {
   'planner.day.windowError.from': 'اختر أول يوم.',
   'planner.day.windowError.to': 'اختر يوم الامتحان.',
   'planner.day.windowError.order': 'يوم الامتحان لا يأتي قبل أول يوم.',
+  'planner.day.blocksDeleteLabel': 'احذف {label}',
 }

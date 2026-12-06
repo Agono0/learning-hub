@@ -5,7 +5,7 @@
  * POST /api/graph/filters?workspaceId=  { name, filter, scope? }  Save a filter by name.
  */
 import { z } from 'zod'
-import { listGraphFilters, saveGraphFilter } from '@learning-hub/db'
+import { listGraphFilters, saveGraphFilter } from '@learning-hub/db/repos/graph-presets'
 import { readJson, withRoute } from '@/lib/api'
 import { mapProblem, pageScope } from '../_shared'
 import { requirePrincipal } from '@/lib/auth'
@@ -20,13 +20,13 @@ const bodySchema = z
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  pageScope(req)
+  pageScope(req, 'content.read')
   return Response.json({ filters: listGraphFilters(principal.actorId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  pageScope(req)
+  pageScope(req, 'content.read')
   const body = await readJson(req, bodySchema)
   try {
     const filter = saveGraphFilter({

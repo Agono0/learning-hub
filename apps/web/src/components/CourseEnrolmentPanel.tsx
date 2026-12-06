@@ -109,12 +109,13 @@ export function CourseList({ courses, t }: { courses: LearnerCourseRow[]; t: Tra
 
 export function CourseEnrolmentPanel({
   courseId,
-  locale = 'en',
+  locale: requestedLocale,
 }: {
   courseId: number | null
   locale?: string
 }) {
-  const t = useAppTranslator(locale)
+  const t = useAppTranslator(requestedLocale)
+  const locale = t.locale
   const [view, setView] = useState<CourseEnrolmentView | null>(null)
   const [courses, setCourses] = useState<LearnerCourseRow[]>([])
   const [inviteCode, setInviteCode] = useState('')

@@ -14,14 +14,14 @@ import {
   wouldIntroduceCycle,
   type GktEdge,
   type GktNode,
-} from '@learning-hub/core'
+} from '@learning-hub/core/gkt'
 import {
   addConceptDagEdge,
   getConceptDag,
   getConceptDagNode,
   updateNodeMasteries,
   upsertConceptDagNode,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/gkt'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

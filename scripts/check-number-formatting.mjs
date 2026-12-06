@@ -34,21 +34,34 @@
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { reportSlack } from './lib/baseline-slack.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'number-formatting-baseline.json')
 const ALLOWLIST = join(root, 'scripts', 'formatting-allowlist.json')
 const EXTS = /\.(tsx|ts)$/
 const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist'])
-const SANCTIONED = new Set(['apps/web/src/lib/format.ts', 'apps/web/src/lib/app-locale.ts'])
+/**
+ * The modules that ARE the formatters: a component that builds `Intl.NumberFormat` inline is the
+ * defect this rule names, but these implement the app's formatting for every caller, and a rule
+ * that made them call themselves would only move the construction somewhere else. count-format.ts
+ * is here for the same reason as the other two: it formats a count for a locale the caller passes,
+ * which is the contract a component must not reimplement.
+ */
+const SANCTIONED = new Set([
+  'apps/web/src/lib/format.ts',
+  'apps/web/src/lib/app-locale.ts',
+  'apps/web/src/lib/count-format.ts',
+])
 
 /** Rules where a fixed or absent locale is a defect when the value is shown. */
 export const LOCALE_RULES = [
+  'tofixed-in-copy',
   'locale-less-tolocale',
   'hardcoded-tolocale-locale',
   'hardcoded-format-locale',
 ]
-export const RULES = ['direct-intl', 'number-plus-noun', ...LOCALE_RULES]
+export const RULES = ['direct-intl', 'number-plus-noun', 'formatnumber-arity', ...LOCALE_RULES]
 
 const DIRECT_INTL = /new\s+Intl\.NumberFormat\s*\(/g
 
@@ -107,6 +120,63 @@ function localeScope(file) {
   return true
 }
 
+/**
+ * `toFixed(...)` inside a `t(...)` call: the number is already a string with the device's Latin
+ * digits before the message ever sees it, so an Arabic screen prints 18.88. The formatters take the
+ * number and resolve the interface's numerals; a `toFixed` in a message argument cannot. (#2326 is
+ * the measured case: the contrast audit's four ratios.)
+ */
+function toFixedInCopy(text) {
+  let count = 0
+  for (const m of text.matchAll(/\bt\(\s*['"`]/g)) {
+    const open = text.indexOf('(', m.index)
+    let depth = 0
+    let end = open
+    for (; end < text.length; end++) {
+      if (text[end] === '(') depth++
+      else if (text[end] === ')') {
+        depth--
+        if (depth === 0) break
+      }
+    }
+    count += (text.slice(open, end + 1).match(/\.toFixed\(/g) ?? []).length
+  }
+  return count
+}
+
+/**
+ * A `formatNumber` imported from the core package applies the numerals preference only through its
+ * fourth argument. With three arguments or fewer the locale is honoured and the interface numerals
+ * are not, so the same screen prints Latin digits beside Arabic-Indic ones. A `formatNumber` that
+ * is a prop or a hook result is not this rule's business: it is already bound to the numerals by
+ * whoever built it.
+ */
+const CORE_FORMATNUMBER_IMPORT = /import\s*\{[^}]*\bformatNumber\b[^}]*\}\s*from\s*'(?:@learning-hub\/core[^']*|\.{1,2}\/[^']*)'/
+
+function formatNumberArity(text) {
+  let count = 0
+  for (const m of text.matchAll(/\bformatNumber\(/g)) {
+    const start = m.index + m[0].length
+    let depth = 0
+    let args = 0
+    let has = false
+    for (let i = start; i < text.length; i++) {
+      const ch = text[i]
+      if (ch === '(' || ch === '[' || ch === '{') depth++
+      else if (ch === ')' || ch === ']' || ch === '}') {
+        if (depth === 0) break
+        depth--
+      } else if (ch === ',' && depth === 0) {
+        if (has) args++
+        has = false
+        continue
+      } else if (!/\s/.test(ch)) has = true
+    }
+    if (args + (has ? 1 : 0) < 4) count++
+  }
+  return count
+}
+
 /** Findings for one file's source, before the baseline is applied. */
 export function scanText(text, file = '') {
   const found = []
@@ -120,7 +190,13 @@ export function scanText(text, file = '') {
     }
     if (joined > 0) found.push({ rule: 'number-plus-noun', count: joined })
   }
+  if (CORE_FORMATNUMBER_IMPORT.test(text)) {
+    const arity = formatNumberArity(text)
+    if (arity > 0) found.push({ rule: 'formatnumber-arity', count: arity })
+  }
   if (localeScope(file)) {
+    const fixed = toFixedInCopy(text)
+    if (fixed > 0) found.push({ rule: 'tofixed-in-copy', count: fixed })
     const less = text.match(LOCALE_LESS_TOLOCALE)?.length ?? 0
     if (less > 0) found.push({ rule: 'locale-less-tolocale', count: less })
     const hard = text.match(HARDCODED_TOLOCALE)?.length ?? 0
@@ -177,6 +253,34 @@ function allowance(file, rule, allowlist, baseline) {
 }
 
 /** Every file/rule whose count is above its allowance. */
+/** The counts above the allowlist: the debt a baseline has to record, and nothing else. */
+export function debt(current, allowlist = {}) {
+  const out = {}
+  for (const [file, rules] of Object.entries(current)) {
+    for (const [rule, count] of Object.entries(rules)) {
+      const over = count - (allowlist[file]?.[rule]?.max ?? 0)
+      if (over > 0) {
+        out[file] = out[file] ?? {}
+        out[file][rule] = over
+      }
+    }
+  }
+  return out
+}
+
+/** Debt a baseline records that the tree no longer owes. */
+export function debtSlack(current, allowlist = {}, baseline = {}) {
+  const now = debt(current, allowlist)
+  const out = []
+  for (const [file, rules] of Object.entries(baseline)) {
+    for (const [rule, was] of Object.entries(rules)) {
+      const is = now[file]?.[rule] ?? 0
+      if (is < was) out.push(`${file} ${rule}: baseline ${was}, now ${is}`)
+    }
+  }
+  return out.sort()
+}
+
 export function violations(current, allowlist = {}, baseline = {}) {
   const bad = []
   for (const [file, rules] of Object.entries(current)) {
@@ -218,6 +322,7 @@ function lineOf(file, rule) {
     'hardcoded-tolocale-locale': HARDCODED_TOLOCALE,
     'hardcoded-format-locale': HARDCODED_INTL,
     'direct-intl': DIRECT_INTL,
+    'formatnumber-arity': /\bformatNumber\(/g,
   }
   const re = patterns[rule]
   if (!re) return null
@@ -227,6 +332,8 @@ function lineOf(file, rule) {
 }
 
 const HINT = {
+  'tofixed-in-copy':
+    'Pass the number to the message and format it with formatAppNumber/formatAppCompact (or the core formatters): toFixed returns a Latin-digit string before the message runs, so the interface numerals never apply.',
   'direct-intl':
     'Use formatAppNumber/formatAppCompact from @/lib/format (or the core formatters), so numerals and the invalid-number dash apply.',
   'number-plus-noun':
@@ -235,25 +342,36 @@ const HINT = {
     'Format with formatMoment from @/lib/app-locale (or the core formatters with the active locale): no-argument toLocale* follows the device language, not the app language.',
   'hardcoded-tolocale-locale':
     "Format with formatMoment from @/lib/app-locale; a literal 'en' prints English dates on an Arabic screen. If the value is a key or an export cell rather than text on a screen, record it in scripts/formatting-allowlist.json with its reason.",
+  'formatnumber-arity':
+    'Pass the numerals preference as formatNumber\'s fourth argument (currentNumerals() from @/lib/format, or formatAppNumber which applies it for you). With three arguments the locale is honoured and the interface numerals are silently dropped, so the same screen shows Latin digits next to Arabic-Indic ones. If the fixed digits are deliberate, record it in scripts/formatting-allowlist.json with its reason.',
   'hardcoded-format-locale':
     'Format through the core formatters with the active locale. If the fixed locale is deliberate - a field read out of a zone, a date key, a canonical export cell - record it in scripts/formatting-allowlist.json with its reason.',
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const current = countAll()
+  const allowlist = loadAllowlist()
   if (process.argv.includes('--update')) {
+    // Only the debt above the allowlist goes in the baseline. Recording every finding is what made
+    // the two paths disagree: the check allows `allowlist max + baseline`, so an allowlisted site
+    // written here as debt was given a second allowance, and no run of --update could be read back
+    // as clean by the check that wrote it.
     const sorted = Object.fromEntries(
-      Object.entries(current).sort(([a], [b]) => a.localeCompare(b)),
+      Object.entries(debt(current, allowlist))
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([file, rules]) => [
+          file,
+          Object.fromEntries(Object.entries(rules).sort(([a], [b]) => a.localeCompare(b))),
+        ]),
     )
     writeFileSync(BASELINE, JSON.stringify(sorted, null, 2) + '\n')
     const total = Object.values(sorted).reduce(
       (a, r) => a + Object.values(r).reduce((x, y) => x + y, 0),
       0,
     )
-    console.log(`baseline written: ${Object.keys(sorted).length} files, ${total} findings`)
+    console.log(`baseline written: ${Object.keys(sorted).length} files, ${total} findings of debt`)
   } else {
-    const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
-    const allowlist = loadAllowlist()
+    const baseline = requireBaseline(BASELINE, 'baseline')
     const bad = violations(current, allowlist, baseline)
     if (bad.length) {
       for (const b of bad) {
@@ -265,9 +383,33 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       }
       process.exit(1)
     }
+    if (
+      reportSlack({
+        gate: 'numbers',
+        entries: debtSlack(current, allowlist, baseline),
+        command: 'node scripts/check-number-formatting.mjs --update',
+        unit: 'baselined site(s)',
+      })
+    ) {
+      process.exit(1)
+    }
     const t = totals(current, allowlist, baseline)
     console.log(
       `numbers: ok (${t.defects} locale-following sites, ${t.decided} allowlisted fixed-locale sites, ${t.debt} baselined sites, none above allowance)`,
     )
   }
+}
+
+/**
+ * A gate's baseline is its memory of what was already wrong. Absent, the gate would compare the
+ * tree against nothing and report no findings - "nothing is wrong" and "I have no baseline" would
+ * read the same, in the one situation where the baseline matters most. So an absent file is an
+ * error naming the file, not an empty baseline. A present file that is empty still means "no debt".
+ */
+function requireBaseline(file, what) {
+  if (!existsSync(file)) {
+    console.error(`check-number-formatting: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    process.exit(1)
+  }
+  return JSON.parse(readFileSync(file, 'utf8'))
 }

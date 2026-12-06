@@ -5,13 +5,13 @@
  * reflowed book is searched chapter by chapter; a fixed book page by page, over the text layer each page carried at
  * import, so a book of pure pictures answers with no hits rather than an error.
  */
+import { chapterPlainText } from '@learning-hub/core/reading/reader-line'
 import {
-  chapterPlainText,
   searchBook,
   cleanBookQuery,
   type BookSearchUnit,
-} from '@learning-hub/core'
-import { getBook, listBookPages } from '@learning-hub/db'
+} from '@learning-hub/core/reading/book-search'
+import { getBook, listBookPages } from '@learning-hub/db/repos/reading-book'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -23,7 +23,7 @@ function parseId(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const stored = getBook(sourceId)

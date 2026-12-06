@@ -14,7 +14,7 @@
  */
 import { errorJson, safeMessage } from '../errors'
 import { z } from 'zod'
-import { TaskDomainError } from '@learning-hub/core'
+import { TaskDomainError } from '@learning-hub/core/tasks/shared'
 import { INVALID_BODY_MESSAGE } from '@learning-hub/core/platform-server/http'
 
 /** Route context for `[id]` handlers (Next passes params as a Promise). */

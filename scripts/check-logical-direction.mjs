@@ -39,6 +39,15 @@ const PATTERNS = [
   /(?<![\w-])(?:border|rounded)-[lr](?:-[\w[]+)?(?![\w-])/g,
 ]
 
+/**
+ * Strip catalog-key strings before counting. A key is a dotted identifier (`collab.search.export.left-out`)
+ * and a class list never is, so a quoted key whose token happens to look like a utility is not one.
+ * Class lists in quotes (`className="ml-2"`) have no dot and are still counted.
+ */
+export function stripCatalogKeys(text) {
+  return text.replace(/(['"])([a-z][\w]*(?:\.[\w-]+)+)\1/g, '$1$1')
+}
+
 /** Strip comments before counting: prose that says "left-to-right" is not a utility. */
 export function stripComments(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1')
@@ -54,7 +63,7 @@ export function countPhysical(dir = join(root, 'apps', 'web')) {
       const p = join(d, e.name)
       if (e.isDirectory()) walk(p)
       else if (EXTS.test(e.name) && include(p)) {
-        const text = stripComments(readFileSync(p, 'utf8'))
+        const text = stripCatalogKeys(stripComments(readFileSync(p, 'utf8')))
         const n = PATTERNS.reduce((a, re) => a + (text.match(re)?.length ?? 0), 0)
         if (n > 0) out[relative(root, p).split('\\').join('/')] = n
       }
@@ -92,7 +101,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     writeFileSync(BASELINE, JSON.stringify(sorted, null, 2) + '\n')
     console.log(`baseline written: ${Object.keys(sorted).length} files`)
   } else {
-    const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
+    const baseline = requireBaseline(BASELINE, 'baseline')
     const bad = regressions(current, baseline)
     if (bad.length) {
       for (const b of bad)
@@ -103,4 +112,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
     console.log(`${summaryLine(current, baseline, true)}; no file is above its allowance`)
   }
+}
+
+/**
+ * A gate's baseline is its memory of what was already wrong. Absent, the gate would compare the
+ * tree against nothing and report no findings - "nothing is wrong" and "I have no baseline" would
+ * read the same, in the one situation where the baseline matters most. So an absent file is an
+ * error naming the file, not an empty baseline. A present file that is empty still means "no debt".
+ */
+function requireBaseline(file, what) {
+  if (!existsSync(file)) {
+    console.error(`check-logical-direction: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    process.exit(1)
+  }
+  return JSON.parse(readFileSync(file, 'utf8'))
 }

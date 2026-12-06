@@ -64,6 +64,7 @@ const GUARDED = [
   'pages/learning-path/bottlenecks',
   'pages/new-settings',
   'pages/slugs',
+  'pages/trash',
 ]
 
 type Handler = Record<string, unknown>

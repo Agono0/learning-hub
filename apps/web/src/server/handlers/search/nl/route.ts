@@ -7,8 +7,9 @@
  * work identically without any provider (manual mode = the raw question).
  */
 import { z } from 'zod'
-import { SEARCH_KINDS, searchAll, type SearchKind } from '@learning-hub/db'
-import { NL_SEARCH_SYSTEM, nlSearchPlanSchema, nlSearchPrompt } from '@learning-hub/core'
+import { SEARCH_KINDS, searchAll, type SearchKind } from '@learning-hub/db/repos/search'
+import { NL_SEARCH_SYSTEM, nlSearchPrompt } from '@learning-hub/core/ai/prompts'
+import { nlSearchPlanSchema } from '@learning-hub/core/ai/transport'
 import { db } from '@/lib/db'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'

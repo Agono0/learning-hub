@@ -55,6 +55,13 @@ export const ar: Record<string, string> = {
   'exam.disputeQueue.claim': 'خذه',
   'exam.disputeQueue.reason': 'لماذا',
   'exam.disputeQueue.decide': 'احسم',
+  'exam.disputeQueue.retry': 'أعد تحميل القائمة',
+  'exam.disputeQueue.confirmDecide': 'احسمه',
+  'exam.disputeQueue.cancelDecide': 'ليس بعد',
+  'exam.disputeQueue.confirmBody':
+    'الحسم يغلق هذا الاعتراض على المتعلم: {outcome}، والدرجة {credit}. لا يمكن التراجع عن القرار.',
+  'exam.disputeQueue.closed':
+    'هذا الاعتراض {state}. لا يمكن حسمه مرة أخرى؛ الاستئناف يفتح اعتراضًا جديدًا.',
   'exam.result.subtitle': 'أُغلقت في {date}',
   'exam.result.print': 'طباعة',
   'exam.result.expired': 'انتهى الوقت وأُغلقت الورقة. تُحتسب الإجابات المحفوظة قبل النهاية.',
@@ -62,7 +69,8 @@ export const ar: Record<string, string> = {
   'exam.result.percent': '{percent}%',
   'exam.result.notPassed': 'غير ناجح',
   'exam.result.noScore': 'لا توجد درجة محفوظة لهذه الجلسة بعد.',
-  'exam.result.timeUsed': 'الوقت المستغرق: {minutes} دقيقة',
+  'exam.result.timeUsed':
+    'الوقت المستغرق: {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'exam.result.sections': 'الأقسام',
   'exam.result.notFound': 'لا توجد نتيجة لعرضها',
   'exam.result.notFoundBody': 'افتح نتيجة من سجل اختباراتك.',

@@ -22,7 +22,7 @@ import {
   countNotificationsOnDay,
   getNotificationPrefs,
   updateNotificationPrefs,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/notification-center'
 import { z } from 'zod'
 import { readJson, withRoute, tzOffsetFromQuery } from '@/lib/api'
 import { digestStatus, runDigest } from '@/server/digest-run'
@@ -59,7 +59,7 @@ export const GET = withRoute(async (req: Request) => {
     decisionReasonsAr: reasonMap('ar'),
     deliveredToday,
     // The collaboration digest: schedule, holds and what the next one would carry (COL-039).
-    digest: hasScope(req) ? digestStatus(pageScope(req), principal.actorId) : null,
+    digest: hasScope(req) ? digestStatus(pageScope(req, 'content.read'), principal.actorId) : null,
   })
 })
 
@@ -83,12 +83,14 @@ export const POST = withRoute(async (req: Request) => {
   // member's waiting comments.
   const principal = requirePrincipal(req)
   const body = await readJson(req, digestActionSchema)
-  const result = runDigest(pageScope(req), principal.actorId, { force: body.action === 'send-now' })
+  const result = runDigest(pageScope(req, 'content.read'), principal.actorId, {
+    force: body.action === 'send-now',
+  })
   return Response.json({
     ok: true,
     delivered: result !== null,
     notice: result?.notice ?? null,
     eventCount: result?.eventCount ?? 0,
-    digest: digestStatus(pageScope(req), principal.actorId),
+    digest: digestStatus(pageScope(req, 'content.read'), principal.actorId),
   })
 })

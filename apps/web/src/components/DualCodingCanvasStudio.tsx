@@ -28,6 +28,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { hapticLight, hapticMedium } from '@/platform/haptics'
 import { Badge } from '@/ui/Feedback'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppPercent } from '@/lib/format'
 
 export interface DualCodingCanvasStudioProps {
   initialConcept?: string
@@ -564,7 +565,7 @@ export function DualCodingCanvasStudio({
             {t('s4m.dualcodingcanvas.16')}
           </span>
           <div className="text-lg font-mono font-bold text-neutral-900 dark:text-neutral-100">
-            {Math.round(analysis.verbalRetention * 100)}%
+            {formatAppPercent(analysis.verbalRetention)}
           </div>
           <span dir="auto" className="text-11 text-tertiary">
             {t('s4m.dualcodingcanvas.17')}
@@ -576,7 +577,7 @@ export function DualCodingCanvasStudio({
             {t('s4m.dualcodingcanvas.18')}
           </span>
           <div className="text-lg font-mono font-bold text-status-success-text dark:text-status-success-text">
-            {Math.round(analysis.compositeRetention * 100)}%
+            {formatAppPercent(analysis.compositeRetention)}
           </div>
           <span dir="auto" className="text-11 text-tertiary">
             {t('s4m.dualcodingcanvas.19')}
@@ -674,7 +675,7 @@ export function DualCodingCanvasStudio({
                 onClick={() => handleApplyPreset('matrix')}
                 className="px-2.5 py-1 text-xs font-medium rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-secondary transition"
               >
-                {t('s4m.dualcodingcanvas.27')}
+                {t('s4m.dualcodingcanvas.27', { size: 2 })}
               </button>
               <button
                 type="button"
@@ -758,7 +759,7 @@ export function DualCodingCanvasStudio({
                   key={c.value}
                   type="button"
                   onClick={() => setActiveColor(c.value)}
-                  className={`h-5 w-5 rounded-full transition ${
+                  className={`h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-full transition ${
                     activeColor === c.value
                       ? 'ring-2 ring-indigo-500 ring-offset-1 scale-110'
                       : 'opacity-80'
@@ -850,7 +851,7 @@ export function DualCodingCanvasStudio({
           </div>
 
           <div className="flex items-center justify-between text-11 text-faint px-1">
-            <span dir="auto">{t('s4m.dualcodingcanvas.32')}</span>
+            <span dir="auto">{t('s4m.dualcodingcanvas.32', { width: 600, height: 400 })}</span>
             <span dir="auto">{elements.length} visual entities</span>
           </div>
         </div>

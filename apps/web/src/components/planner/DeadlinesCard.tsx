@@ -11,6 +11,7 @@ import { useMutation } from '@tanstack/react-query'
 import { Flag } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { Button, SelectField, TextField } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -46,7 +47,9 @@ function read(): Deadline[] {
 
 export function DeadlinesCard() {
   const locale = useStoredSetting<string>('language.locale')
-  const zoneSetting = useStoredSetting<string>('calendar.timezone')
+  // The zone comes from the resolver, which is the one reader of the calendar keys, so this card
+  // and every other surface agree on the same zone (and on the locale that decides it).
+  const { zone: zoneSetting } = useCalendarPrefs()
   const { t, dir } = useAppTranslator(locale)
   const [list, setList] = useState<Deadline[] | null>(null)
   const [label, setLabel] = useState('')

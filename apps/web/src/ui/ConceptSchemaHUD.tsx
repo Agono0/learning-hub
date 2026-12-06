@@ -1,12 +1,13 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import { AlertTriangle, Brain, CheckCircle2, GitBranch, Network, Sparkles } from 'lucide-react'
 import { type SchemaRigorMetrics, type SubsumptionRole } from '@learning-hub/core/knowledge-graph'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
-import './lane-catalogs/s54-hud-keys'
+import './lane-catalogs/subsets/src-ui--s54-hud-keys'
 
 export interface ConceptSchemaHUDProps {
   metrics: SchemaRigorMetrics
@@ -126,7 +127,7 @@ export function ConceptSchemaHUD({
                     : 'text-danger-text',
               )}
             >
-              {Math.round(propositionalValidityScore * 100)}%
+              {formatAppPercent(propositionalValidityScore)}
             </span>
             <span className="text-10 text-faint font-mono">
               {t('s54.concept-schema.props', { n: totalPropositions })}
@@ -142,7 +143,7 @@ export function ConceptSchemaHUD({
           </span>
           <div className="flex items-center justify-center gap-1.5">
             <span className="font-mono text-base font-black text-status-info-text">
-              {Math.round(crossLinkSynthesisRatio * 100)}%
+              {formatAppPercent(crossLinkSynthesisRatio)}
             </span>
             <span className="text-10 text-faint font-mono">{t('s54.concept-schema.lateral')}</span>
           </div>
