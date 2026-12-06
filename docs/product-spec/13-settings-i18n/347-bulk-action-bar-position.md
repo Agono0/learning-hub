@@ -1,31 +1,9 @@
 # 13.347 Bulk action bar position (detailed entries)
 
-Header: repo checked at commit 344d1fc. Template: `../00-entry-template.md`. Entry ids: KNV-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: KNV-002, KNV-003, KNV-004. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the KNV block: where actions for selected rows appear. Every entry follows the entry template.
-
-### KNV-001 Style choices
-
-- **Parent / sub-features:** Settings -> Interface -> Bulk actions
-- **What it does:** the bar sits at the top, at the bottom or floats.
-- **Rules and edge cases:**
-  1. Bottom is the default, tested.
-  2. The choice persists per device, tested.
-  3. A preview shows each, tested.
-  4. Every choice works by keyboard, tested.
-  5. Values are proposals [unverified], tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Interface; lists.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Layout follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### KNV-002 Bar content
 
@@ -41,7 +19,7 @@ This file details the KNV block: where actions for selected rows appear. Every e
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; lists.
-- **Dependencies:** KNV-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Bar content behavior (unit tests).
   - [ ] Bar content display (UI test).
@@ -64,7 +42,7 @@ This file details the KNV block: where actions for selected rows appear. Every e
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; lists.
-- **Dependencies:** KNV-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Destructive actions behavior (unit tests).
   - [ ] Destructive actions display (UI test).
@@ -87,7 +65,7 @@ This file details the KNV block: where actions for selected rows appear. Every e
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; lists.
-- **Dependencies:** KNV-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Keyboard use behavior (unit tests).
   - [ ] Keyboard use display (UI test).
@@ -95,26 +73,3 @@ This file details the KNV block: where actions for selected rows appear. Every e
 - **Sources:** Platform and typography knowledge.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Tab order follows the reading direction.
-
-### KNV-005 Reset
-
-- **Parent / sub-features:** Settings -> Interface -> Bulk actions
-- **What it does:** one action restores defaults.
-- **Rules and edge cases:**
-  1. Reset is a labeled button, tested.
-  2. It needs no confirmation, tested.
-  3. Other options stay unchanged, tested.
-  4. Reset is local, tested.
-  5. The preview updates, tested.
-- **Data:** Defaults.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Button.
-- **Repo placement:** Settings -> Interface; lists.
-- **Dependencies:** KNV-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Label localizes.

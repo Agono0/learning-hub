@@ -1,5 +1,7 @@
 # 27.117 Voice notes in the vault
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/lib/stt-client.ts` exists and the import graph reaches it; `apps/web/tests/stt-client.test.ts` imports it; not driven in a browser.
 
 A recording holds a voice and often a place. These entries say how a recording is kept.
@@ -59,7 +61,7 @@ A recording holds a voice and often a place. These entries say how a recording i
   - [ ] The wrong limit is stated.
 - **Test plan:** a network test, a delete test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no on-device transcription of a stored recording. `apps/web/src/lib/stt-client.ts` is a dictation client, not a transcript for a saved file.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/recording.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no on-device transcription of a stored recording. `apps/web/src/lib/stt-client.ts` is a dictation client, not a transcript for a saved file.
 - **Arabic and RTL:** The transcript supports Arabic dialect choice.
 
 ### ENC-1134 Metadata on a recording
@@ -87,7 +89,7 @@ A recording holds a voice and often a place. These entries say how a recording i
   - [ ] The voice limit is stated.
 - **Test plan:** a field test, a location test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no metadata handling for audio.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/recording.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no metadata handling for audio.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1135 Playing a recording
@@ -115,7 +117,7 @@ A recording holds a voice and often a place. These entries say how a recording i
   - [ ] The sound limit is stated.
 - **Test plan:** a lock test, a title test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no playback of a stored recording and no decode-to-private-buffer path.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/recording.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no playback of a stored recording and no decode-to-private-buffer path.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1136 Trimming and editing
@@ -143,7 +145,7 @@ A recording holds a voice and often a place. These entries say how a recording i
   - [ ] The voice limit is stated.
 - **Test plan:** an edit test, a confirm test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no audio editing.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/recording.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no audio editing.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1137 Recording other people
@@ -171,7 +173,7 @@ A recording holds a voice and often a place. These entries say how a recording i
   - [ ] The law limit is stated.
 - **Test plan:** a reminder test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no recording notice.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/recording.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no recording notice.
 - **Arabic and RTL:** The reminder is Arabic.
 
 ### ENC-1138 Sharing a recording
@@ -199,7 +201,7 @@ A recording holds a voice and often a place. These entries say how a recording i
   - [ ] The record limit is stated.
 - **Test plan:** a wrap test, a link test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no wrap-based sharing for audio. Sharing that exists is for notes, forms and pages.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/recording.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no wrap-based sharing for audio. Sharing that exists is for notes, forms and pages.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1139 What this cannot promise

@@ -1,8 +1,9 @@
 # 13.212 Inline spelling underline display (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: NTX-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: NTX-001, NTX-002, NTX-003, NTX-004, NTX-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the NTX block: the inline spelling underlines while typing, the correction menu, language detection and the personal dictionary handoff. Dictionary content lives in the DIC block; this file covers the underline surface. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### NTX-001 Underline behavior contract
 

@@ -1,8 +1,9 @@
 # 13.172 Reading cues and focus aids (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: CUE-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: CUE-001, CUE-002, CUE-003, CUE-004, CUE-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the CUE block: reading aids (line focus, reading ruler, letter-spaced reading mode) as opt-in accessibility-friendly display modes. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### CUE-001 Line focus mode
 
