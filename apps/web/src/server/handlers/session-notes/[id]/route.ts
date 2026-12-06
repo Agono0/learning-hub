@@ -34,7 +34,7 @@ const patchSchema = z.object({
 type Params = { params: Promise<{ id: string }> }
 
 export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await (ctx as Params).params
   const body = await readJson(req, patchSchema)
   try {
@@ -49,7 +49,7 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await (ctx as Params).params
   deleteSessionNote(id)
   return new Response(null, { status: 204 })

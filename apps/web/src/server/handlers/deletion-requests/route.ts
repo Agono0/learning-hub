@@ -29,7 +29,7 @@ import {
   type DeletionScope,
 } from '@learning-hub/core/deletion/request'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 /** The window this build states. A deployment that changes it changes this one line. */
 export const BACKUP_WINDOW_DAYS = DEFAULT_BACKUP_WINDOW_DAYS
@@ -69,6 +69,7 @@ export interface DeletionStatePayload {
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const request = currentDeletionRequest(principal.actorId)
   const plan = deletionPlanFor(principal.actorId)
   const pause = request ? currentDeletionPause(request.id) : null
@@ -93,6 +94,7 @@ const postSchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, postSchema)
   const result = fileDeletionRequest({
     accountId: principal.actorId,
