@@ -292,27 +292,39 @@ export function RecentSyncsList({
  */
 export function SyncHealthSection({ t }: { t: Translate }) {
   const [rows, setRows] = useState<DailyDeviceRow[] | null>(null)
+  const [failure, setFailure] = useState<unknown>(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let alive = true
+    setFailure(null)
     void (async () => {
       try {
         const res = await apiGet<{ health?: DailyDeviceRow[] }>('/api/nearby/session')
         if (alive) setRows(res.health ?? [])
-      } catch {
-        if (alive) setRows([])
+      } catch (err) {
+        // A failed read is its own state. `[]` is what a successful read with no rows returns, and
+        // the empty sentence would tell the person their devices have never synced when the truth
+        // is that this device could not ask.
+        if (alive) setFailure(err)
       }
     })()
     return () => {
       alive = false
     }
-  }, [])
+  }, [attempt])
 
   return (
     <section className="flex flex-col gap-2" aria-label={t('nearby.health.title')}>
       <h2 className="text-sm font-medium text-(--ac-text)">{t('nearby.health.title')}</h2>
       <p className="text-xs text-tertiary">{t('nearby.health.subtitle')}</p>
-      {rows === null ? (
+      {failure !== null ? (
+        <LocalizedLoadFailure
+          error={failure}
+          what="the sync health for this device"
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
+      ) : rows === null ? (
         <Skeleton className="h-16 w-full rounded-2xl" />
       ) : rows.length === 0 ? (
         <p className="text-sm text-secondary">{t('nearby.health.empty')}</p>
