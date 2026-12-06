@@ -304,14 +304,43 @@ function definedCustomProperties(): Set<string> {
 }
 
 /**
- * Custom properties a component defines in its own class list, `[--nav-row:34px]`. Tailwind emits
- * that as a real declaration on the element, so `var(--nav-row)` beside it resolves; a scan of CSS
- * files alone cannot see it and would report a property that is defined where it is used.
+ * The body of every `style={{ ... }}` expression container in a file, braces balanced. A class list
+ * is not the only place a component sets a custom property: `style={{ '--col-grow': ... }}` on
+ * ColumnsBlock.tsx is the same declaration written the other way, and it resolves at runtime.
+ */
+function styleObjectBodies(src: string): string[] {
+  const bodies: string[] = []
+  const open = 'style={{'
+  for (let i = src.indexOf(open); i !== -1; i = src.indexOf(open, i + open.length)) {
+    const first = i + 'style='.length
+    let depth = 0
+    let j = first
+    for (; j < src.length; j++) {
+      if (src[j] === '{') depth++
+      else if (src[j] === '}' && --depth === 0) break
+    }
+    if (j < src.length) bodies.push(src.slice(first + 1, j))
+  }
+  return bodies
+}
+
+/**
+ * Custom properties a component defines on itself: in its class list, `[--nav-row:34px]`, or in a
+ * `style={{...}}` object, `'--col-grow': c.ratio * 1000`. Tailwind emits the first as a real
+ * declaration and React sets the second on the element, so `var(--x)` beside either resolves; a
+ * scan of CSS files alone cannot see them and reports a property defined where it is used.
+ *
+ * Only the `style` prop counts. A bare object literal with a `--x` key says nothing about the
+ * element that consumes the property, so it is not evidence of a definition.
  */
 function arbitraryPropertyDefinitions(sources: Map<string, string>): Set<string> {
   const defined = new Set<string>()
   for (const [, raw] of sources) {
-    for (const m of stripComments(raw).matchAll(/\[\s*(--[a-zA-Z0-9-]+)\s*:/g)) defined.add(m[1])
+    const src = stripComments(raw)
+    for (const m of src.matchAll(/\[\s*(--[a-zA-Z0-9-]+)\s*:/g)) defined.add(m[1])
+    for (const body of styleObjectBodies(src)) {
+      for (const m of body.matchAll(/['"]?(--[a-zA-Z0-9-]+)['"]?\s*:/g)) defined.add(m[1])
+    }
   }
   return defined
 }
@@ -379,6 +408,43 @@ describe('design laws: custom properties resolve', () => {
       ['src/planted.tsx', '<div className="text-[var(--color-amber-600)]" />'],
     ])
     expect(undefinedTokenUses(planted, definedCustomProperties())).toEqual([])
+  })
+
+  it('a property set through a style object resolves, and an unset one on the same element does not', () => {
+    const definedFrom = (sources: Map<string, string>) =>
+      new Set([...definedCustomProperties(), ...arbitraryPropertyDefinitions(sources)])
+
+    // The shape ColumnsBlock.tsx uses: set on the element, consumed on the element.
+    const set = new Map([
+      [
+        'src/planted.tsx',
+        '<div style={{ \'--col-grow\': 400 } as React.CSSProperties} className="flex-[var(--col-grow)_1_0%]" />',
+      ],
+    ])
+    expect(undefinedTokenUses(set, definedFrom(set))).toEqual([])
+
+    // One property set, a different one consumed. The set one must not vouch for the other, or
+    // accepting style objects would switch the law off for every file that sets any property.
+    const mixed = new Map([
+      [
+        'src/planted.tsx',
+        '<div style={{ \'--col-grow\': 40 }} className="flex-[var(--col-grow)_1_0%] w-[var(--not-set)]" />',
+      ],
+    ])
+    expect(undefinedTokenUses(mixed, definedFrom(mixed))).toEqual([
+      '--not-set (first at src/planted.tsx)',
+    ])
+  })
+
+  it('a property set in an object that is not a style prop does not count as defined', () => {
+    const planted = new Map([
+      [
+        'src/planted.tsx',
+        "const cfg = { '--ghost': 1 }\n<div className=\"w-[var(--ghost)]\" />",
+      ],
+    ])
+    const defined = new Set([...definedCustomProperties(), ...arbitraryPropertyDefinitions(planted)])
+    expect(undefinedTokenUses(planted, defined)).toEqual(['--ghost (first at src/planted.tsx)'])
   })
 })
 
