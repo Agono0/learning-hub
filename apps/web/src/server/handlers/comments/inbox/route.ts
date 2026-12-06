@@ -21,7 +21,7 @@ const querySchema = z
 export const GET = withRoute(async (req: Request) => {
   // LH-AUTH: a member's inbox is their own mentions and replies, not the local user's.
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   const viewerId = principal.actorId
   const inbox = listCommentInbox({

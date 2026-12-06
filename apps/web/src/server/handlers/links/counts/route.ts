@@ -11,7 +11,7 @@ import { guard, pageScope } from '../_shared'
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const raw = new URL(req.url).searchParams.get('ids') ?? ''
   const ids = [
     ...new Set(

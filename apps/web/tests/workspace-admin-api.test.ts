@@ -233,6 +233,21 @@ describe('the invite round trip (INV-001/002)', () => {
 })
 
 describe('member admin (ADX-001)', () => {
+  it('takes the acting member from the session when the body names none', async () => {
+    const { workspaceId, ownerId } = await makeWorkspace()
+    // No `actorId` in the body: the session decides who is acting. The refusal proves the route
+    // resolved the caller's member row - it reached the service, which refused because actor and
+    // target are the same row - rather than failing to find the actor at all.
+    const res = await H.memberRole.POST(
+      Req(
+        url('/api/admin/members/role'),
+        post({ workspaceId, memberId: ownerId, newRole: 'admin' }),
+      ),
+    )
+    expect(res.status).toBe(400)
+    expect((await readJson(res)).error).toMatch(/your own role/)
+  })
+
   it('refuses a self role change and an unknown role', async () => {
     const { workspaceId, ownerId } = await makeWorkspace()
     const self = await H.memberRole.POST(

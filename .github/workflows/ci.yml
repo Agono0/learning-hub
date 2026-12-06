@@ -132,6 +132,7 @@ jobs:
       unit_changed: ${{ steps.plan.outputs.unit_changed }}
       unit_all: ${{ steps.plan.outputs.unit_all }}
       unit_legs: ${{ steps.plan.outputs.unit_legs }}
+      unit_fixture_tests: ${{ steps.plan.outputs.unit_fixture_tests }}
       e2e_mode: ${{ steps.plan.outputs.e2e_mode }}
       check_api: ${{ steps.plan.outputs.check_api }}
       build: ${{ steps.plan.outputs.build }}
@@ -587,6 +588,7 @@ jobs:
           MODE: ${{ matrix.leg.mode }}
           SHARD: ${{ matrix.leg.shard }}
           WALL_SECONDS: ${{ matrix.leg.wall_seconds || 1740 }}
+          FIXTURE_TESTS: ${{ needs.changes.outputs.unit_fixture_tests }}
         run: |
           shard_args=""
           if [ -n "${SHARD:-}" ]; then shard_args="--shard=$SHARD"; fi
@@ -661,6 +663,29 @@ jobs:
             set -e
             if [ "$code" -eq 124 ] || [ "$code" -eq 137 ]; then wall_hit "$log"; fi
             exit "$code"
+          fi
+          # A fixture is read by path, not imported, so --changed cannot select the test that reads
+          # it: a PR whose whole subject was packages/db/tests/fixtures/schema-ddl.snapshot.sql
+          # planned @learning-hub/db, reported pass, and never ran schema-ddl-snapshot.test.ts. The
+          # planner names those readers (FIXTURE_READERS in scripts/ci-changes.mjs) and an unlisted
+          # fixture sends its whole workspace through the full set instead.
+          if [ "$code" -eq 0 ] && [ -n "${FIXTURE_TESTS:-}" ] &&
+            { [ -z "${SHARD:-}" ] || [ "${SHARD%%/*}" = "1" ]; }; then
+            while IFS=$'\t' read -r workspace test; do
+              [ -n "$workspace" ] || continue
+              # The reader belongs to the leg that owns its workspace, and to the first shard of a
+              # sharded leg: the other shards are covering the same fixture.
+              [ "$workspace" = "$WS" ] || continue
+              echo "fixture reader: $test"
+              set +e
+              timeout --kill-after=30s "$WALL_SECONDS" bun run --filter "$workspace" test "$test" 2>&1 | tee "$log"
+              reader_code=${PIPESTATUS[0]}
+              set -e
+              if [ "$reader_code" -ne 0 ]; then
+                echo "::error title=Fixture reader::$test reads a fixture this change touched, and it failed"
+                exit "$reader_code"
+              fi
+            done <<< "$(echo "$FIXTURE_TESTS" | jq -r '.[]?')"
           fi
 
           if [ "$code" -eq 0 ] && [ "$WS" = "@learning-hub/core" ] && [ -z "${SHARD:-}" ]; then

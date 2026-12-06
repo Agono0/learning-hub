@@ -12,7 +12,9 @@
  */
 import React from 'react'
 import { CalendarClock, Clock, Flag } from 'lucide-react'
+import { formatTrackedDuration } from '@learning-hub/core/i18n'
 import { Badge } from '@/ui'
+import { useTasksText } from './use-tasks-text'
 
 /** Total tracked ms across a task's per-day map. */
 export function spentTotal(timeSpentOnDay: Record<string, number>): number {
@@ -75,10 +77,12 @@ export function EstimateSpentBadge({
   estimateMs: number | null
   spentMs: number
 }) {
+  const { t, locale, numerals } = useTasksText()
   if (estimateMs === null && spentMs <= 0) return null
+  const time = (ms: number) => formatTrackedDuration(ms, locale, numerals, 'narrow')
   const parts: string[] = []
-  if (spentMs > 0 || estimateMs === null) parts.push(humanMs(spentMs))
-  if (estimateMs !== null) parts.push(`of ${humanMs(estimateMs)}`)
+  if (spentMs > 0 || estimateMs === null) parts.push(time(spentMs))
+  if (estimateMs !== null) parts.push(t('taskspanels.ind-of', { time: time(estimateMs) }))
   return (
     <Badge tone={estimateBudgetTone(estimateMs, spentMs)}>
       <Clock className="size-3" aria-hidden />
@@ -108,13 +112,16 @@ export function PriorityBadge({ priority }: { priority: string }) {
 
 /** Deadline badge — counts down, warns inside 3 days, danger once passed. */
 export function DeadlineBadge({ deadline, today }: { deadline: string | null; today: string }) {
+  const { t } = useTasksText()
   const urgency = deadlineUrgency(deadline, today)
   if (urgency === 'none' || deadline === null) return null
   const daysLeft = deadlineDaysLeft(deadline, today)
   return (
     <Badge tone={urgency === 'passed' ? 'danger' : 'warning'}>
       <CalendarClock className="size-3" aria-hidden />
-      {urgency === 'passed' ? `Deadline passed ${deadline}` : `Deadline in ${daysLeft}d`}
+      {urgency === 'passed'
+        ? t('taskspanels.ind-deadline-passed', { date: deadline })
+        : t('taskspanels.ind-deadline-in', { count: daysLeft })}
     </Badge>
   )
 }

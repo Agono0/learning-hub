@@ -174,6 +174,15 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ error: 'invalid content', issues: validated.errors }, { status: 400 })
   }
 
+  // The deck must exist before the insert. `cards.deck_id` does carry a foreign key
+  // (schema.ts:258-260 references decks.id with onDelete cascade, and schema-ddl emits inline
+  // references), so an unknown id is refused rather than written -- but it is the insert that
+  // refuses it, and `withRoute` turns that into `{"error":"Internal error"}` with a 500
+  // (lib/api.ts:263). Check here so the caller gets the same coded 404 as the bulk path below
+  // instead of a server error.
+  const deck = db.select({ id: decks.id }).from(decks).where(eq(decks.id, body.deckId)).get()
+  if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
+
   const [card] = await db
     .insert(cards)
     .values({
@@ -223,7 +232,7 @@ export function deckRefusal(err: unknown): ApiError | null {
     : null
 }
 
-/** Bulk create (paste import) — POST /api/cards?bulk=1 with { deckId, items: [...] }. */
+/** Bulk create (paste import) — PUT /api/cards?bulk=1 with { deckId, items: [...] }. */
 export const PUT = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const url = new URL(req.url)

@@ -1,5 +1,10 @@
 export const ar: Record<string, string> = {
-  'capture.storage.value': 'المستخدم {used} من {total}',
+  'capture.storage.value': 'المستخدم {used} {usedUnit} من {total} {totalUnit}',
+  'capture.storage.unit.b': 'بايت',
+  'capture.storage.unit.kb': 'ك.ب',
+  'capture.storage.unit.mb': 'م.ب',
+  'capture.storage.unit.gb': 'ج.ب',
+  'capture.storage.unit.tb': 'ت.ب',
   'capture.storage.unknown': 'لا يعرض هذا المتصفح مقدار التخزين المستخدم.',
   'capture.storage.consequence':
     'تبقى اللقطات على هذا الجهاز حتى تُرسل. إن امتلأ، تُحفظ اللقطة الجديدة في هذه الصفحة فقط.',

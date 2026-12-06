@@ -23,9 +23,30 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Coffee, Trash2 } from 'lucide-react'
 import { elapsed as backgroundTabElapsed } from '@learning-hub/core/shells/background-tab'
-import { FocusSession, defaultSessionDraft, type SessionDraft, type SessionOutcome, type WrapUpSummary } from '@learning-hub/core/focus/session'
-import { InterruptionTracker, STATE_WRITE_INTERVAL_SECONDS, isBreakStale, shouldAutoResume } from '@learning-hub/core/focus/interruption'
-import { CUE_VISUAL_KEYS, DEFAULT_CUE_SETTINGS, NO_ALLOWANCE, decideCue, grantAllowance, milestoneDue, speakerSilenced, type AppCueId, type CueSettings } from '@learning-hub/core/focus/app-sounds'
+import {
+  FocusSession,
+  defaultSessionDraft,
+  type SessionDraft,
+  type SessionOutcome,
+  type WrapUpSummary,
+} from '@learning-hub/core/focus/session'
+import {
+  InterruptionTracker,
+  STATE_WRITE_INTERVAL_SECONDS,
+  isBreakStale,
+  shouldAutoResume,
+} from '@learning-hub/core/focus/interruption'
+import {
+  CUE_VISUAL_KEYS,
+  DEFAULT_CUE_SETTINGS,
+  NO_ALLOWANCE,
+  decideCue,
+  grantAllowance,
+  milestoneDue,
+  speakerSilenced,
+  type AppCueId,
+  type CueSettings,
+} from '@learning-hub/core/focus/app-sounds'
 import { dayKey } from '@learning-hub/core/streaks'
 import { decideRestore } from '@learning-hub/core'
 import { minuteOfDay } from '@/lib/notice-policy'
@@ -1316,7 +1337,13 @@ export function FocusLifecycle({
     // The legacy running panel owns the clock; this bar adds the
     // lifecycle actions (break, discard) next to it.
     return (
-      <div className="flex flex-wrap items-center justify-center gap-2">
+      // The bar carries a test id: the browser spec drives break, discard and notes from here, and
+      // the class that used to find it (`border-rose-300` on the discard button) was a raw status
+      // colour the token migration replaced. A hook that names the bar cannot drift with a palette.
+      <div
+        data-testid="focus-running-bar"
+        className="flex flex-wrap items-center justify-center gap-2"
+      >
         {windowNote && (
           <p className="w-full text-center text-xs text-tertiary" role="status">
             {t('focBlockStart.outsideWindow')}

@@ -30,6 +30,7 @@ import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  's6j-product-areas': en_s6j_product_areas,
   'bulk-share-S6-U': en_bulk_share_S6_U,
   'failure-what': en_failure_what,
   'l10c-studios': en_l10c_studios,
@@ -39,5 +40,4 @@ registerLaneCatalogs({
   'l6-learning-capture': en_l6_learning_capture,
   'm1-state-messages': en_m1_state_messages,
   's6ad-library-copy': en_s6ad_library_copy,
-  's6j-product-areas': en_s6j_product_areas,
 })

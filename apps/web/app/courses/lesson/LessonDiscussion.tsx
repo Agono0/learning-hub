@@ -208,7 +208,7 @@ function when(at: number, locale: string): string {
 export function LessonDiscussion({
   courseId,
   lessonId,
-  locale = 'en',
+  locale,
 }: {
   courseId: number
   lessonId: number
@@ -333,7 +333,7 @@ export function LessonDiscussion({
               key={q.id}
               q={q}
               t={t}
-              locale={locale}
+              locale={t.locale}
               viewer={viewer}
               busy={busy}
               onAnswer={(body) =>
@@ -360,7 +360,7 @@ export function LessonDiscussion({
       {viewer.teacher && data.unanswered ? (
         <ModeratorQueue
           t={t}
-          locale={locale}
+          locale={t.locale}
           rows={data.unanswered}
           reports={data.reports ?? []}
           onResolveReport={(reportId) =>
