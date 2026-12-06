@@ -28,7 +28,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const parsed = querySchema.safeParse(Object.fromEntries(url.searchParams))
   if (!parsed.success) {

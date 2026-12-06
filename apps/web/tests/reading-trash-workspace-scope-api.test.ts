@@ -67,10 +67,14 @@ describe('the trash listing', () => {
     const entry = db.trashSource(doomed, { workspaceId: 'local' })
     expect(entry).toBeTruthy()
 
+    // A purge asks `content.delete`, which no scope in `SCOPE_CAPABILITIES` grants, so a key is
+    // refused before the row is read: deleting for good is not something a standing credential does.
+    // The row scoping below is asserted on the restore, which a key holding `content.edit` reaches.
     const purge = await TRASH.DELETE(
       asKey(pinnedKey, `/api/reading/trash?id=${entry!.id}`),
     )
-    expect(purge.status).toBe(404)
+    expect(purge.status).toBe(403)
+    expect(((await purge.json()) as { code?: string }).code).toBe('capability_missing')
     const restore = await TRASH.POST(
       asKey(pinnedKey, '/api/reading/trash', {
         method: 'POST',

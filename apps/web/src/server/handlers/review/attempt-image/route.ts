@@ -23,7 +23,7 @@ const attemptImageSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const cardId = queryId(url.searchParams, 'cardId')
   if (cardId === null) throw new ApiError(400, 'cardId query parameter required')
@@ -33,7 +33,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, attemptImageSchema, { maxBytes: MAX_ATTEMPT_IMAGE_BODY_BYTES })
   const logged = logCardAttemptImage({
     cardId: body.cardId,

@@ -31,7 +31,7 @@ function parseId(id: string): number {
 }
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const cardId = parseId((await ctx.params).id)
   const body = await readJson(req, bodySchema)
   const card = readScheduleCard(cardId)

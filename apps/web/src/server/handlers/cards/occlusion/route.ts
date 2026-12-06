@@ -27,7 +27,7 @@ const occlusionBatchSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, occlusionBatchSchema)
   const created = batchCreateOcclusionCards(body.deckId, {
     imageId: body.imageId,

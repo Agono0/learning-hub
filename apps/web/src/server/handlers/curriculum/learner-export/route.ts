@@ -21,7 +21,7 @@ function refuseClaimedLearner(req: Request) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await courseActor(req)
+  await courseActor(req, 'content.read')
   refuseClaimedLearner(req)
   return Response.json({
     ok: true,
@@ -32,7 +32,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.delete')
   refuseClaimedLearner(req)
   await readJson(req, bodySchema)
   const result = exportLearnerRecord(actor.actorId)

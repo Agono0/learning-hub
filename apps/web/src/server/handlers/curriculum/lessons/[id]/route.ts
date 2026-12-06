@@ -28,7 +28,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { keyedRandom, publicExercise } from '@/server/exam-public'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   const view = id ? getLessonView(id, actorId) : null
   if (!view) return notFound('lesson')
@@ -56,7 +56,7 @@ const actionSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'study.state' })
   const id = await routeId(ctx)
   const view = id ? getLessonView(id, actorId) : null
   if (!id || !view) return notFound('lesson')

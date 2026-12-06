@@ -33,7 +33,7 @@ const importSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, importSchema, { maxBytes: MAX_IMPORT_BODY_BYTES })
   const parsed = parseCurriculum(body.text, { format: body.format, filename: body.filename })
   if (!parsed.ok) {

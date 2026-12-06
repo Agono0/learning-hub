@@ -101,7 +101,7 @@ function readerLocale(req: Request, url: URL): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const url = new URL(req.url)
   const one = url.searchParams.get('id')
   if (one !== null) {
@@ -160,7 +160,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema)
+  const body = await readCourseJson(req, bodySchema, 'courses.staff')
   const now = Date.now()
   const fail = (error: { code: string }) =>
     Response.json(

@@ -8,7 +8,7 @@ import { ApiError, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'exam.read')
   const q = new URL(req.url).searchParams
   if (q.has('userId') || q.has('learnerId') || q.has('actorId')) {
     throw new ApiError(403, 'The list is always your own', undefined, 'actor_mismatch')
