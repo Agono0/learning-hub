@@ -396,6 +396,8 @@ export const ar: Record<string, string> = {
   's4.el.backup.export.empty.link': 'المجموعات والبطاقات',
   's4.el.backup.export.empty.post': '.',
   's4.el.backup.restore.title': 'دمج ذكي أو استعادة نسخة كامل قاعدة البيانات',
+  's4.el.backup.link.safety': 'فتح نسخ الأمان الاحتياطية',
+  's4.el.backup.link.legacy': 'فحص ملف نسخة احتياطية أقدم',
   's4.el.backup.restore.body.pre': 'اختر أي نسخة احتياطية ',
   's4.el.backup.restore.body.mid':
     ' (صريحة أو مشفرة طرف-لطرف). الدمج الذكي يوحّد مراجعاتك دون اتصال ونقاط XP وملاحظاتك ومجموعاتك دون مسح التقدم المحلي؛ أما «استبدال الكل» فيجري استعادة إتلافية نظيفة.',
