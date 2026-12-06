@@ -227,7 +227,7 @@ Acceptance:
 
 Source: Notion, Obsidian (embedded media and PDFs), AppFlowy (upload or embed video, audio and PDF to play in place, verified)
 Priority: P1 Effort: M Depends on: BLK-056
-Existing code: Same `MediaBlock`: video (start time), audio and PDF (link at a page) draw from carrier lines. Baseline: native controls only; no poster, no transcript link, no inline PDF rendering or page navigation, no playback memory; not run in a browser.
+Existing code: Same `MediaBlock`: video (start time), audio and PDF (link at a page) draw from carrier lines. Baseline: native controls only; no poster, no transcript link, no inline PDF rendering or page navigation; video remembers its position on this device; not run in a browser.
 Summary: Playable media in the page. PDF renders inline with page navigation and optional page-range embedding.
 Data model: `video.props = { src, poster?, startAt?, caption? }`, `audio.props = { src, caption?, transcript?: pageId }`, `pdf.props = { src, page?, height?, caption? }`.
 UX: audio blocks can link a transcript page (learning feature, LRN area). Video remembers position per user.
@@ -240,7 +240,7 @@ Acceptance:
 - [~] BLK-052.1 Video block with poster and start time.
 - [~] BLK-052.2 Audio block with transcript link.
 - [~] BLK-052.3 PDF block with page navigation.
-- [ ] BLK-052.4 Playback position memory per user.
+- [~] BLK-052.4 Playback position memory per user: the position is kept for this device (`lh.editor.playback-positions`, rules in `core/blocks/playback.ts`), because per-user storage waits on the settings sync; a shared browser shares positions until then.
 
 ### BLK-053 [~] Embed block (allowlisted)
 
