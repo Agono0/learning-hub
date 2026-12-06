@@ -458,7 +458,6 @@
   "s39.dfp.v.cores": "count-not-plural: {n} reads as a fixed form",
   "s39.dfp.v.prompts": "count-not-plural: {total} reads as a fixed form",
   "s39.pw.fail.min-length": "count-not-plural: {n} reads as a fixed form",
-  "s39.pw.fail.reuse-horizon": "count-not-plural: {n} reads as a fixed form",
   "s4.el.analytics.leaks.cell": "count-not-plural: {sessions} reads as a fixed form",
   "s4.el.analytics.leaks.row": "count-not-plural: {leaks} reads as a fixed form",
   "s4.el.backup.dialog.plain.post": "count-not-plural: {tables} reads as a fixed form",
