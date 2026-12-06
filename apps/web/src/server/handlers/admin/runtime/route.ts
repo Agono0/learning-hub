@@ -12,11 +12,16 @@ import {
   seedGuard,
 } from '@learning-hub/db/seed-guard'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSessionOnly } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
   // An anonymous caller is refused for its identity before anything about this install is read.
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
+  // What this answers is how the install is built - schema version, the migrations applied, the
+  // registry steps that have not run, the seed guard and the variable that would override it - so a
+  // key is refused outright rather than asked for a narrower capability (#4957). A key's actor is
+  // its owner, and any seat check would answer for the owner and admit every key they ever minted.
+  requireSessionOnly(principal)
   const schema = readSchemaStatus()
   // The same guard the seed itself calls, asked the same question: this process's target.
   const seed = seedGuard({

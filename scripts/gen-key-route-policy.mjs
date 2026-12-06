@@ -35,6 +35,7 @@ export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTION
 const KEY_AWARE_HELPERS = [
   'pageScope(',
   'requireKeyHolds(',
+  'requireSessionOnly(',
   'requireKeyCapability(',
   'requirePageAccess(',
   'requireWorkspaceWriteSeat(',
@@ -129,6 +130,7 @@ function methodBlocks(source) {
 const SCOPE_BOUND_HELPERS = [
   'pageScope(',
   'requireKeyHolds(',
+  'requireSessionOnly(',
   'requireKeyCapability(',
   'requirePageAccess(',
   'requireWorkspaceWriteSeat(',

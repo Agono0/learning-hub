@@ -179,6 +179,27 @@ export function requireKeyHolds(principal: Principal, capability: string): void 
 }
 
 /**
+ * A surface a key may not reach at all, whatever it was minted with: the caller must be a person.
+ *
+ * For the reads and writes where a capability is the wrong shape because no key should ever hold
+ * one. The install's runtime state is the first: schema version, applied migrations, the registry
+ * steps that have not run and the seed guard's answer, override variable and value included. That
+ * is a description of how this install is built, not a workspace's data, and it has no workspace to
+ * pin a key to. Audit retention is the other: retention destroys the record of what happened, and a
+ * key is a credential that can be stolen and replayed with no person present, while a session at
+ * least requires a person.
+ *
+ * A key's actor is its owner, so a seat check alone would let any key the owner ever minted through;
+ * this asks the credential itself. Do not remove a refusal as redundant when a capability appears
+ * next to it: if a key scope is ever wanted on one of these surfaces, that is a decision to take on
+ * its own - add the scope to `SCOPE_CAPABILITIES`, then check `requireKeyHolds` instead.
+ */
+export function requireSessionOnly(principal: Principal): void {
+  if (principal.via === 'api_key')
+    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+}
+
+/**
  * The principal plus proof of a seat in the workspace the request names.
  *
  * A session is not pinned to a workspace, so the seat is the check; a key is pinned, and

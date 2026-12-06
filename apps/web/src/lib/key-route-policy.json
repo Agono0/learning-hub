@@ -3,8 +3,8 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 811,
-    "scopes": 292,
+    "refuse": 810,
+    "scopes": 293,
     "seat": 116,
     "capability": 353,
     "none": 161
@@ -138,7 +138,7 @@
       "POST": "refuse"
     },
     "/api/admin/runtime": {
-      "GET": "refuse"
+      "GET": "scopes:requireSessionOnly"
     },
     "/api/admin/settings": {
       "GET": "seat:requireWorkspaceMember",
