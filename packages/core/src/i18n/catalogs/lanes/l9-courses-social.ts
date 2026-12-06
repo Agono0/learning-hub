@@ -1716,6 +1716,13 @@ export const en: Record<string, string> = {
   'l9.outline.import.diff.moved': '{count} moved',
   'l9.outline.import.diff.recounted': '{count} recounted',
   'l9.outline.import.diff.none': 'No change: it matches the course as it stands.',
+  // The kind on its own, for a row that lists one change: the diff.* keys above carry a count and
+  // are plural blocks in Arabic, so they cannot be called without one.
+  'l9.outline.import.change.added': 'Added',
+  'l9.outline.import.change.removed': 'Removed',
+  'l9.outline.import.change.renamed': 'Renamed',
+  'l9.outline.import.change.moved': 'Moved',
+  'l9.outline.import.change.recounted': 'Recounted',
   'l9.outline.import.health-link': 'Syllabus health across the catalog',
   'l9.outline.progresspage.title': 'Your progress',
   'l9.outline.progresspage.lead': 'Where you stand across the course, module by module.',

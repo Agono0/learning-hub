@@ -1704,6 +1704,11 @@ export const ar: Record<string, string> = {
   'l9.outline.import.diff.recounted':
     '{count, plural, zero {لا إعادات عدّ} one {إعادة عدّ واحدة} two {إعادتا عدّ} few {# إعادات عدّ} many {# إعادة عدّ} other {# إعادة عدّ}}',
   'l9.outline.import.diff.none': 'لا تغيير: يطابق الدورة كما هي.',
+  'l9.outline.import.change.added': 'إضافة',
+  'l9.outline.import.change.removed': 'حذف',
+  'l9.outline.import.change.renamed': 'إعادة تسمية',
+  'l9.outline.import.change.moved': 'نقل',
+  'l9.outline.import.change.recounted': 'إعادة عدّ',
   'l9.outline.import.health-link': 'سلامة المناهج في الكتالوج',
   'l9.outline.progresspage.title': 'تقدمك',
   'l9.outline.progresspage.lead': 'أين أنت في الدورة، وحدة بوحدة.',

@@ -59,7 +59,7 @@ describe('CloseDaySheet', () => {
       }),
     )
     // The copy is about the count on the item, not how many items are flagged.
-    expect(out).toContain(en.t('planner.day.closeFlagged', { count: '3' }))
+    expect(out).toContain(en.t('planner.day.closeFlagged', { count: 3 }))
     expect(out).not.toContain('Carried 1 times')
   })
 
