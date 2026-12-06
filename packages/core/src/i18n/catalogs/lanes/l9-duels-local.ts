@@ -5,7 +5,7 @@
  */
 export const en: Record<string, string> = {
   'duels.local.only':
-    'This duel stays on this device: nothing is recorded and no rating changes.',
+    'This duel stays on this device: nothing is recorded and your rating does not change.',
   'duels.not.recorded':
     'A duel is not recorded: this build cannot prove who played it, so nothing is saved.',
 }
