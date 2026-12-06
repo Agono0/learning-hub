@@ -24,8 +24,8 @@ import { en as en_s6e_workspace_rules } from '@learning-hub/core/i18n/catalogs/l
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'l15-security-settings': en_l15_security_settings,
   'l15c-c8-workspace-admin': en_l15c_c8_workspace_admin,
   's6e-workspace-rules': en_s6e_workspace_rules,
-  'failure-what': en_failure_what,
 })

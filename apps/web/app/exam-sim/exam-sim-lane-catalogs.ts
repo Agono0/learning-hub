@@ -24,6 +24,6 @@ import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/fa
 
 registerLaneCatalogs({
   'are-board': en_are_board,
-  'l8-platform-a11y': en_l8_platform_a11y,
   'failure-what': en_failure_what,
+  'l8-platform-a11y': en_l8_platform_a11y,
 })

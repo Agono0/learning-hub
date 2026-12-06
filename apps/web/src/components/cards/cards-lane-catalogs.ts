@@ -28,6 +28,7 @@ import { en as en_l6c_card_schedule } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'l11b-card-draft': en_l11b_card_draft,
   'l11b-card-note': en_l11b_card_note,
   'l11b-card-replace': en_l11b_card_replace,
@@ -35,5 +36,4 @@ registerLaneCatalogs({
   'l34-card-browser-bulk': en_l34_card_browser_bulk,
   'l6-learning-capture': en_l6_learning_capture,
   'l6c-card-schedule': en_l6c_card_schedule,
-  'failure-what': en_failure_what,
 })

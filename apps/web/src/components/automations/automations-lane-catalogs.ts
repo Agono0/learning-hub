@@ -26,6 +26,6 @@ import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/fa
 registerLaneCatalogs({
   'aue-quota': en_aue_quota,
   'aue-usage': en_aue_usage,
-  'l7-forms-export': en_l7_forms_export,
   'failure-what': en_failure_what,
+  'l7-forms-export': en_l7_forms_export,
 })

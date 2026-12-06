@@ -25,6 +25,7 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { en as en_l7_review_flow } from '@learning-hub/core/i18n/catalogs/lanes/l7-review-flow'
+import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 import { en as en_tch_teaching } from '@learning-hub/core/i18n/catalogs/lanes/tch-teaching'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 import { en as en_u1_duration_units } from '@learning-hub/core/i18n/catalogs/lanes/u1-duration-units'
@@ -32,6 +33,7 @@ import { en as en_u1_duration_units } from '@learning-hub/core/i18n/catalogs/lan
 registerLaneCatalogs({
   'l6-learning-capture': en_l6_learning_capture,
   'l7-review-flow': en_l7_review_flow,
+  'm1-state-messages': en_m1_state_messages,
   'tch-teaching': en_tch_teaching,
   'failure-what': en_failure_what,
   'u1-duration-units': en_u1_duration_units,
