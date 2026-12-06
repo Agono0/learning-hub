@@ -17,6 +17,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Building2 } from 'lucide-react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import type { MemberListEntry } from '@learning-hub/core/workspace'
+import { consolePanelVisible } from '@learning-hub/core/workspace/capabilities'
 import { PageHeader, Button, Callout, SelectField, Skeleton, Tabs, EmptyState } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useViewerPowers } from '@/lib/console-workspace'
@@ -121,10 +122,24 @@ export function WorkspaceAdminConsole() {
     [members, selfMemberId],
   )
 
+  // A panel is drawn only for a seat that holds the capability its own route asks for (#4439):
+  // the route refuses the panel's read and every action on it, so drawing it would hand the
+  // viewer a screen of controls that cannot work. The map is in core beside the nav's, so the
+  // console and the navigation answer from one table.
   const tabs = useMemo(
-    () => ADMIN_TABS.map((entry) => ({ key: entry.key, label: t(entry.labelKey) })),
-    [t],
+    () =>
+      ADMIN_TABS.filter((entry) => consolePanelVisible(held, entry.key)).map((entry) => ({
+        key: entry.key,
+        label: t(entry.labelKey),
+      })),
+    [held, t],
   )
+  // The tab whose panel renders: the one the reader asked for when this seat may open it, else the
+  // first it may open. This is derived, not state, so a powers answer that arrives after the first
+  // paint moves the selection instead of leaving it on a panel that is no longer offered.
+  const activeTab: AdminTabKey | null = tabs.some((entry) => entry.key === tab)
+    ? tab
+    : (tabs[0]?.key ?? null)
 
   if (workspaces === null) {
     return (
@@ -287,29 +302,29 @@ export function WorkspaceAdminConsole() {
       {/* DOR-001 rule 3: the mark in plain words with the date, never a scare banner. */}
       {members === null ? null : <ActivityNote members={members} />}
 
-      {canReadMembers === false ? null : (
-        <Tabs items={tabs} value={tab} onChange={setTab} label={t('l7.admin.page.tabs')} />
+      {activeTab === null ? null : (
+        <Tabs items={tabs} value={activeTab} onChange={setTab} label={t('l7.admin.page.tabs')} />
       )}
 
-      {membersFailed ? null : shared === null ? (
+      {activeTab === null || membersFailed ? null : shared === null ? (
         <Skeleton className="h-64 w-full" />
-      ) : tab === 'members' ? (
+      ) : activeTab === 'members' ? (
         <MembersPanel {...shared} />
-      ) : tab === 'ownership' ? (
+      ) : activeTab === 'ownership' ? (
         <OwnershipPanel {...shared} />
-      ) : tab === 'domain' ? (
+      ) : activeTab === 'domain' ? (
         <DomainPanel {...shared} />
-      ) : tab === 'plan' ? (
+      ) : activeTab === 'plan' ? (
         <PlanLimitsPanel {...shared} />
-      ) : tab === 'policy' ? (
+      ) : activeTab === 'policy' ? (
         <PolicyPanel {...shared} />
-      ) : tab === 'announcements' ? (
+      ) : activeTab === 'announcements' ? (
         <AnnouncementsPanel {...shared} />
-      ) : tab === 'handover' ? (
+      ) : activeTab === 'handover' ? (
         <HandoverPanel {...shared} />
-      ) : (
+      ) : activeTab === 'danger' ? (
         <DangerZonePanel {...shared} />
-      )}
+      ) : null}
     </div>
   )
 }

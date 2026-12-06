@@ -12,6 +12,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 const stub = vi.hoisted(() => ({ get: vi.fn(), send: vi.fn() }))
 
@@ -31,6 +32,18 @@ import { WorkspaceAdminConsole } from '../../src/components/workspace-admin/Work
 
 const state = { workspaces: 'fail' as 'fail' | 'ok', members: 'fail' as 'fail' | 'ok' }
 
+/**
+ * The console reads the seat's powers through react-query (#4437), so it needs a client. It has
+ * always been mounted under one in the app; this test was the one place it was not, and the read
+ * threw before either failure path could run.
+ */
+const mount = () =>
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <WorkspaceAdminConsole />
+    </QueryClientProvider>,
+  )
+
 const calls = (fragment: string) =>
   stub.get.mock.calls.map((call) => String(call[0])).filter((url) => url.includes(fragment))
 
@@ -44,6 +57,11 @@ beforeEach(() => {
         ? Promise.reject(new Error('500'))
         : Promise.resolve({ workspaces: [{ id: 'ws-1', name: 'Workspace' }] })
     }
+    // The console reads the seat's powers first and asks for the member list only when the seat
+    // holds `members.read` (#4439), so this test answers the overview the way a seat with it does.
+    if (url.includes('/api/access/overview')) {
+      return Promise.resolve({ detail: { powers: { held: ['members.read'] } } })
+    }
     if (url.includes('/api/admin/members')) {
       return state.members === 'fail'
         ? Promise.reject(new Error('500'))
@@ -56,7 +74,7 @@ afterEach(cleanup)
 
 describe('WorkspaceAdminConsole load failures', () => {
   it('offers a retry when the workspace list fails, and issues the read again', async () => {
-    render(<WorkspaceAdminConsole />)
+    mount()
 
     const retry = await screen.findByText('l7.admin.common.retry')
     expect(screen.getByText('l7.admin.common.error')).toBeTruthy()
@@ -72,7 +90,7 @@ describe('WorkspaceAdminConsole load failures', () => {
   it('offers a retry when the member list fails, and issues the read again', async () => {
     state.workspaces = 'ok'
     state.members = 'fail'
-    render(<WorkspaceAdminConsole />)
+    mount()
 
     const retry = await screen.findByText('l7.admin.common.retry')
     expect(screen.getByText('l7.admin.common.error')).toBeTruthy()
