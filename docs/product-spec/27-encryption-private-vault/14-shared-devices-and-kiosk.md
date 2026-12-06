@@ -1,5 +1,7 @@
 # 27.14 Shared devices and kiosk sessions
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 2 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/components/PairedDevicesPanel.tsx` exists and the import graph reaches it; `packages/core/tests/groups-roles.test.ts` imports it; not driven in a browser.
 
 Some devices belong to nobody. These entries cover what the vault does when the person using it will not be the person who owns the device.
@@ -113,7 +115,7 @@ Some devices belong to nobody. These entries cover what the vault does when the 
   - [ ] Other devices are unaffected.
 - **Test plan:** integration test on the refused routes, manual script (try to copy a secret in shared mode).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no kiosk mode. Nearest is `RelockSettings` (`packages/core/src/private-vault/relock.ts:14`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/shared-device.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no kiosk mode. Nearest is `RelockSettings` (`packages/core/src/private-vault/relock.ts:14`).
 - **Arabic and RTL:** The one-line explanation is Arabic and names the session mode with the same word as the header chip.
 
 ### ENC-134 Locking on screen lock and user switch
@@ -197,7 +199,7 @@ Some devices belong to nobody. These entries cover what the vault does when the 
   - [ ] The list is reviewed with the security copy.
 - **Test plan:** manual script (run a session and inspect storage), integration test on the worker route rule.
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no statement of what remains after a shared session. Nearest is `SecretClipboard` (`packages/core/src/private-vault/clipboard.ts:37`), which clears a copy after thirty seconds.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/shared-device.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no statement of what remains after a shared session. Nearest is `SecretClipboard` (`packages/core/src/private-vault/clipboard.ts:37`), which clears a copy after thirty seconds.
 - **Arabic and RTL:** Both lists are Arabic, each item one short line, with the removed list first.
 
 ### ENC-137 Handing a device to the next person

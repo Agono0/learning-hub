@@ -287,10 +287,10 @@ export default function DecksPage() {
     ]
     const intervals = [
       t('l7.decks.interval.d1'),
-      t('l7.decks.interval.d3'),
-      t('l7.decks.interval.d7'),
-      t('l7.decks.interval.d14'),
-      t('l7.decks.interval.d30'),
+      t('l7.decks.interval.d3', { days: 3 }),
+      t('l7.decks.interval.d7', { days: 7 }),
+      t('l7.decks.interval.d14', { days: 14 }),
+      t('l7.decks.interval.d30', { n: 30 }),
     ]
     const retentions = [0.65, 0.75, 0.85, 0.92, 0.98]
 

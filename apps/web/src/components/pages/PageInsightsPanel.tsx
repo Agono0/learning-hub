@@ -140,7 +140,7 @@ export function PageInsightsPanel({
         </dl>
         {counts.hasCode ? (
           <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-            {t('insights.code-note', { count: num(counts.codeCharacters) })}
+            {t('insights.code-note', { count: counts.codeCharacters })}
           </p>
         ) : null}
 
@@ -208,7 +208,7 @@ export function PageInsightsPanel({
                   )}
                   {r.more > 0 ? (
                     <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                      {t('insights.health.more', { count: num(r.more) })}
+                      {t('insights.health.more', { count: r.more })}
                     </p>
                   ) : null}
                 </div>

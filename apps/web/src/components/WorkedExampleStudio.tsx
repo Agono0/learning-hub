@@ -25,6 +25,8 @@
 
 'use client'
 
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
@@ -149,6 +151,8 @@ export function WorkedExampleStudio({
   onExportCard,
   className,
 }: WorkedExampleStudioProps) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   // Problem state
   const [selectedProblemId, setSelectedProblemId] = useState<string>(initialProblemId)
   const [activeTab, setActiveTab] = useState<StudioTab>('derivation')
@@ -961,7 +965,7 @@ export function WorkedExampleStudio({
                       {/* Faded Completion Interactive Mode (Active Step) */}
                       {status.isOmitted && isCurrent && !isCompleted ? (
                         <div className="flex flex-col gap-4">
-                          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-status-warning-text">
                             <strong>Scaffolded Task:</strong> Complete this derivation step using
                             the governing principle (<em>{step.governingPrinciple}</em>).
                           </div>
@@ -1017,6 +1021,7 @@ export function WorkedExampleStudio({
                               </div>
                               <input
                                 type="text"
+                                aria-label={t('studio.workedExample.deriveTarget')}
                                 value={clozeInput}
                                 onChange={(e) => setClozeInput(e.target.value)}
                                 placeholder={`Enter target (e.g. "${step.clozeTarget}")...`}
@@ -1189,6 +1194,7 @@ export function WorkedExampleStudio({
 
                 {/* Text Input Area */}
                 <textarea
+                  aria-label={t('studio.workedExample.explanation')}
                   value={userExplanationText}
                   onChange={(e) => setUserExplanationText(e.target.value)}
                   placeholder="Type your deep principle-based explanation here (e.g. articulate why the Pigeonhole Principle or Bellman Principle of Optimality guarantees this transition)..."
@@ -1346,6 +1352,7 @@ export function WorkedExampleStudio({
 
                 {/* Corrective Repair Formulation */}
                 <textarea
+                  aria-label={t('studio.workedExample.repair')}
                   value={learnerRepairText}
                   onChange={(e) => setLearnerRepairText(e.target.value)}
                   placeholder="State the mathematical / logical repair to restore proof validity..."

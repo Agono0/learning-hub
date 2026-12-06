@@ -47,7 +47,7 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   return pageAction(() =>
-    Response.json(getStoredPage(id, pageScope(req), undefined, { readerId: principal.actorId })),
+    Response.json(getStoredPage(id, pageScope(req, 'content.read'), undefined, { readerId: principal.actorId })),
   )
 })
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {

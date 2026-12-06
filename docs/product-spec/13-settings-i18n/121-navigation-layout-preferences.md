@@ -1,6 +1,7 @@
 # 13.121 Navigation layout preferences (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: DSH block, KBD block, THM block, DEV-005 matrix.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: NVG-001, NVG-002, NVG-003, NVG-004, NVG-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### NVG-001 Primary navigation model
 

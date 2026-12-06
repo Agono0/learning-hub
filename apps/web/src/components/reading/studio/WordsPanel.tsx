@@ -47,7 +47,6 @@ import {
   attachWordNote,
   exportWordNotes,
   noteMark,
-  notesAt,
   type WordNote,
 } from '@learning-hub/core/reading/word-note'
 import { planSpeak } from '@learning-hub/core/reading/word-speak'

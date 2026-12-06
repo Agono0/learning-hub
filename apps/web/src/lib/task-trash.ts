@@ -7,7 +7,7 @@
  * never a crash.
  */
 import { trashEntrySchema, trashList } from '@learning-hub/core/tasks/trash'
-import { isExpired, type TrashEntry } from '@learning-hub/core'
+import { isExpired, type TrashEntry } from '@learning-hub/core/tasks'
 
 const KEY = 'lh:task-trash'
 const LIMIT = 200

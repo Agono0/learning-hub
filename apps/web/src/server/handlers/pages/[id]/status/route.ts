@@ -15,7 +15,7 @@ const schema = z.object({ status: z.string().min(1).max(24) })
 const STATUS = { 'not-found': 404, 'unknown-status': 400, 'review-open': 409 } as const
 
 export const PUT = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const body = await readJson(req, schema)

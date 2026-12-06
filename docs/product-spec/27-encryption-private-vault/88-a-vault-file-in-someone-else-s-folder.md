@@ -1,5 +1,7 @@
 # 27.88 A vault file in someone else's folder
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/platform-files/index.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
 
 People put a vault file in a folder service they already pay for. These entries say what the file looks like there and what the service can learn.
@@ -61,7 +63,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The rename limit is stated.
 - **Test plan:** a name test, a rename test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no file name is chosen for an exported vault file. Names are used as they are to build page paths (`packages/core/src/vault/paths.ts:85`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/folder-copy.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no file name is chosen for an exported vault file. Names are used as they are to build page paths (`packages/core/src/vault/paths.ts:85`).
 - **Arabic and RTL:** The suggested name is Latin and the help is Arabic.
 
 ### ENC-872 Finding the vault file in a folder
@@ -91,7 +93,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The header read limit is stated.
 - **Test plan:** a scan test, an id test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: nothing looks for a vault file in a folder. The nearest piece is the `files` module (`packages/core/src/platform-files/index.ts`), which handles files and knows no folder.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/folder-copy.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: nothing looks for a vault file in a folder. The nearest piece is the `files` module (`packages/core/src/platform-files/index.ts`), which handles files and knows no folder.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-873 Two devices writing the same file
@@ -121,7 +123,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The window limit is stated.
 - **Test plan:** a conflict test, a keep both test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no two-device write case, because nothing writes a vault file to a folder.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/folder-copy.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no two-device write case, because nothing writes a vault file to a folder.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-874 A folder service that keeps versions
@@ -151,7 +153,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The old key limit is stated.
 - **Test plan:** a copy review, a help render test, a rotation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no version handling for a folder service. The nearest piece is `packages/core/src/platform-storage/tabs-and-versions.ts`, which evicts versions locally.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/folder-copy.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no version handling for a folder service. The nearest piece is `packages/core/src/platform-storage/tabs-and-versions.ts`, which evicts versions locally.
 - **Arabic and RTL:** The sentence is Arabic.
 
 ### ENC-875 What the folder service can learn
@@ -181,7 +183,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The owner limit is stated.
 - **Test plan:** a list test, a copy review, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no statement of what a folder service can learn, because no file leaves the app.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/folder-copy.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no statement of what a folder service can learn, because no file leaves the app.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-876 A folder that becomes public
@@ -211,7 +213,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The weak passphrase limit is stated.
 - **Test plan:** a download test, a copy review, a setup test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no public-folder case. The previous line cited the sync crypto module and its PBKDF2 parameters, which describe how a payload is encrypted rather than what a folder can see.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/folder-copy.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no public-folder case. The previous line cited the sync crypto module and its PBKDF2 parameters, which describe how a payload is encrypted rather than what a folder can see.
 - **Arabic and RTL:** The suggestion is Arabic.
 
 ### ENC-877 A folder that is deleted
@@ -241,7 +243,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The vanishing copy limit is stated.
 - **Test plan:** a missing file test, a report test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no folder deletion case, because no folder is used.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/folder-copy.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no folder deletion case, because no folder is used.
 - **Arabic and RTL:** The report is Arabic.
 
 ### ENC-878 A second folder as a copy
@@ -271,7 +273,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The stale copy limit is stated.
 - **Test plan:** a write test, a read test, a removal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no second folder as a copy.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/folder-copy.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no second folder as a copy.
 - **Arabic and RTL:** The folder list is Arabic.
 
 ### ENC-879 What a folder copy cannot promise

@@ -22,10 +22,25 @@ import React, { useMemo, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CANONICAL_CATEGORIZATION_SETS } from '@learning-hub/core/prototype-exemplar/content'
-import { buildCategorizationDiagnostics, buildCategorizationMap, type CategorizationDiagnostics, type CategorizationMap } from '@learning-hub/core/categorization/studio-diagnostics'
-import { evaluateCategorizationSession, generateCategorizationDeck, planDiscriminatingBlock, type CategorizationDeck, type CategorizationEvaluation, type CategorizationSubmissionInput, type Category, type CategorySet, type DiscriminatingTrialPlan } from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
+import {
+  buildCategorizationDiagnostics,
+  buildCategorizationMap,
+  type CategorizationDiagnostics,
+  type CategorizationMap,
+} from '@learning-hub/core/categorization/studio-diagnostics'
+import {
+  evaluateCategorizationSession,
+  generateCategorizationDeck,
+  planDiscriminatingBlock,
+  type CategorizationDeck,
+  type CategorizationEvaluation,
+  type CategorizationSubmissionInput,
+  type Category,
+  type CategorySet,
+  type DiscriminatingTrialPlan,
+} from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
 import { planCategorizationStudy } from '@learning-hub/core/prototype-exemplar/study-plan'
-import { type StudyPlan } from '@learning-hub/core'
+import { type StudyPlan } from '@learning-hub/core/prototype-exemplar'
 import type { StoredPrototypeExemplarSession } from '@learning-hub/db'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton, Tabs } from '@/ui'

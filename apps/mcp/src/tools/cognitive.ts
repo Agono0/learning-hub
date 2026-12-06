@@ -24,7 +24,58 @@ import {
   reconstructCorrectionTrials,
   workloadCards,
 } from '@learning-hub/db'
-import { auditDesirableDifficulty, auditInterleaving, auditSpacing, balanceWorkload, buildPretestQuestion, cardPreviewText, catchUpBacklog, createGenerationLadder, decomposeLeechCard, detectConfusionPairs, evaluateFeynmanExplanation, buildTonightPlan, evaluateGenerationTrial, evaluateHypercorrection, evaluateMetacognitiveProfile, judgmentOfLearningFromRevlogRows, toTrialMetacognitiveRecords, forecastWorkload, fragilityScore, prioritizeRelearningQueue, sleepProfileSchema, toConsolidationCandidates, generationTierEnum, pretestRelatedness, CALIBRATED_INVARIANCE_CATEGORIES, CALIBRATED_INVARIANCE_PROBLEMS, computeCategoryContrastMatrix, computeDiscriminationTelemetry, computeSequenceMetrics, exportFSRSInterleavingDeck, generateContrastSchedule, CALIBRATED_FLEXIBILITY_SUITES, evaluateCognitiveFlexibility, exportFlexibilityToFSRSCards, CALIBRATED_INTERACTIVITY_SUITES, CALIBRATED_EQUILIBRIUM_SUITES, evaluateReflectiveEquilibrium, exportEquilibriumToFSRSCards as exportEquilibriumCards, analyzeElementInteractivity, calculateInstructionalEfficiency } from '@learning-hub/core'
+import {
+  auditDesirableDifficulty,
+  auditInterleaving,
+  auditSpacing,
+  balanceWorkload,
+  buildPretestQuestion,
+  cardPreviewText,
+  catchUpBacklog,
+  createGenerationLadder,
+  decomposeLeechCard,
+  detectConfusionPairs,
+  evaluateFeynmanExplanation,
+  buildTonightPlan,
+  evaluateGenerationTrial,
+  forecastWorkload,
+  fragilityScore,
+  sleepProfileSchema,
+  toConsolidationCandidates,
+  generationTierEnum,
+  pretestRelatedness,
+} from '@learning-hub/core'
+import {
+  evaluateHypercorrection,
+  evaluateMetacognitiveProfile,
+  judgmentOfLearningFromRevlogRows,
+  toTrialMetacognitiveRecords,
+  prioritizeRelearningQueue,
+} from '@learning-hub/core/metacognition'
+import {
+  CALIBRATED_INVARIANCE_CATEGORIES,
+  CALIBRATED_INVARIANCE_PROBLEMS,
+  computeCategoryContrastMatrix,
+  computeDiscriminationTelemetry,
+  computeSequenceMetrics,
+  exportFSRSInterleavingDeck,
+  generateContrastSchedule,
+} from '@learning-hub/core/interleaving'
+import {
+  CALIBRATED_FLEXIBILITY_SUITES,
+  evaluateCognitiveFlexibility,
+  exportFlexibilityToFSRSCards,
+} from '@learning-hub/core/flexibility'
+import {
+  CALIBRATED_INTERACTIVITY_SUITES,
+  analyzeElementInteractivity,
+  calculateInstructionalEfficiency,
+} from '@learning-hub/core/interactivity'
+import {
+  CALIBRATED_EQUILIBRIUM_SUITES,
+  evaluateReflectiveEquilibrium,
+  exportEquilibriumToFSRSCards as exportEquilibriumCards,
+} from '@learning-hub/core/equilibrium'
 
 import {
   CALIBRATED_ANALOGICAL_SUITES,

@@ -443,7 +443,7 @@ export const ar: Record<string, string> = {
 
   // ---- Complex-problem-solving and self-regulated-learning studios ----
   'studios.cps.title': 'استوديو العالم المصغّر لحل المشكلات المعقّدة ⁨(Dörner)⁩',
-  'studios.cps.groundingOpen': 'استنادًا إلى ⁨Dörner⁩ (1996',
+  'studios.cps.groundingOpen': 'استنادًا إلى ⁨Dörner⁩ ({year}',
   'studios.cps.groundingRest':
     ') و⁨Jens Rasmussen⁩ (إطار ⁨SRK⁩ 1983). أدِر أنظمة ديناميكية معقّدة بآثار جانبية غير خطية مؤجلة، متجنّبًا الفعل القذفي والتشرّد الموضوعي وأفخاخ خدمة الإصلاح.',
   'studios.cps.remediation': 'مبدأ المعالجة عند ⁨Dörner⁩:',

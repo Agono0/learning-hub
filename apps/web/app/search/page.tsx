@@ -44,6 +44,10 @@ import { type createTranslator } from '@learning-hub/core/i18n'
 import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 import { useAppTranslator } from '@/lib/use-app-translator'
+// Registers this surface's lane catalogs in the route's own module graph: without it the keys
+// below are words in the served HTML but render as keys again once the client hydrates, until
+// `ensureAllLanes` resolves (#3797).
+import './search-lane-catalogs'
 import { localizedRecovery } from '@/lib/localized-failure'
 import { MotionSurface, MotionItem } from '@/motion'
 
@@ -245,7 +249,7 @@ function SearchPageInner() {
           final state server-side and animates client-side only when motionOK()
           allows (reduced-motion / e-ink never see it). */}
       <MotionSurface id="search.page">
-        <PageHeader title={t('search.page.title')} subtitle={t('search.page.subtitle')} />
+        <PageHeader title={t('search.page.title')} subtitle={t('search.page.subtitle', { n: 17 })} />
       </MotionSurface>
 
       <JournalSearchNotice locale={locale} />
@@ -385,6 +389,11 @@ function SearchPageInner() {
               {nlLoading ? t('search.ask.planning') : t('search.ask.submit')}
             </button>
           </div>
+          {/* The question leaves the device to be turned into keywords. A reader has to be told
+              before they type, not after a result arrives. */}
+          <p className="mt-1.5 text-xs text-tertiary" data-testid="nl-disclosure">
+            {t('search.nl.disclosure')}
+          </p>
 
           {nlLimit !== null && (
             <div className="mt-2">
@@ -538,39 +547,41 @@ function SearchPageInner() {
                     )}
                   </div>
                 )}
-                <MotionSurface
-                  id="search.page.list"
-                  key={`${debounced}|${activeScope}`}
-                  className="space-y-2"
-                >
-                  {shown.map((hit, i) => (
-                    <MotionItem key={`${hit.kind}:${hit.id}`} index={i}>
-                      <Link
-                        // Every result is a route: a page of results would prefetch the lot.
-                        prefetch={false}
-                        href={hit.href}
-                        className="panel block w-full text-start transition-colors hover:border-indigo-400/60"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium text-sm">
-                            <Marked text={hit.title || '(untitled)'} />
-                            {hit.kind === 'task' && hit.done ? (
-                              <Badge tone="neutral" className="ms-2 align-middle">
-                                done
-                              </Badge>
-                            ) : null}
-                          </span>
-                          <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
-                            {KIND_LABELS[hit.kind] ?? hit.kind}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-sm text-tertiary leading-relaxed">
-                          <Marked text={hit.snippet} ranges={hit.snippetRanges} />
-                        </p>
-                      </Link>
-                    </MotionItem>
-                  ))}
-                </MotionSurface>
+                {activeScope !== 'all' && (
+                  <MotionSurface
+                    id="search.page.list"
+                    key={`${debounced}|${activeScope}`}
+                    className="space-y-2"
+                  >
+                    {shown.map((hit, i) => (
+                      <MotionItem key={`${hit.kind}:${hit.id}`} index={i}>
+                        <Link
+                          // Every result is a route: a page of results would prefetch the lot.
+                          prefetch={false}
+                          href={hit.href}
+                          className="panel block w-full text-start transition-colors hover:border-indigo-400/60"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-medium text-sm">
+                              <Marked text={hit.title || '(untitled)'} />
+                              {hit.kind === 'task' && hit.done ? (
+                                <Badge tone="neutral" className="ms-2 align-middle">
+                                  done
+                                </Badge>
+                              ) : null}
+                            </span>
+                            <span className="shrink-0 rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-tertiary dark:bg-(--hub-panel-2)">
+                              {KIND_LABELS[hit.kind] ?? hit.kind}
+                            </span>
+                          </div>
+                          <p className="mt-1 text-sm text-tertiary leading-relaxed">
+                            <Marked text={hit.snippet} ranges={hit.snippetRanges} />
+                          </p>
+                        </Link>
+                      </MotionItem>
+                    ))}
+                  </MotionSurface>
+                )}
                 {!search.more && shown.length >= 5000 && (
                   <Callout tone="neutral">
                     You reached the browsing limit. Narrow the query to find more specific records.

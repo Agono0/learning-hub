@@ -31,7 +31,8 @@ export function publicIdParam(req: Request): string {
   return safeDecode(segments[segments.indexOf('f') + 1] ?? '')
 }
 
-/** Path helper for /api/forms/submission/:token and /api/forms/draft/:token. */
+/** Path helper for /api/forms/submission/:token. A draft token is never read
+ * from a path: the resume route takes it in the body (see forms/draft/route.ts). */
 export function tokenParam(req: Request): string {
   const url = new URL(req.url)
   const segments = url.pathname.split('/').filter(Boolean)
