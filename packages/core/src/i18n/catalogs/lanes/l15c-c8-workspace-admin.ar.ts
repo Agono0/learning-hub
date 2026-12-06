@@ -6,7 +6,6 @@ export const ar: Record<string, string> = {
   'c8.workspace.pick': 'مساحة العمل',
   'c8.workspace.acting': 'هذه اللوحة تعمل على',
   'c8.saved': 'تم الحفظ.',
-  'c8.refused': 'مرفوض',
 
   'c8.ann.title': 'إعلان للجميع',
   'c8.ann.body':
@@ -50,13 +49,15 @@ export const ar: Record<string, string> = {
   'c8.rp.age':
     'عمرها {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'c8.rp.cadence': 'المنتج يأخذ نقطة كل ست ساعات. وإلى أن يعمل ذلك المجدول، هذا الزر هو ما يأخذها.',
-  'c8.rp.keep': 'يحتفظ بآخر {count} نقطة.',
+  'c8.rp.keep':
+    'يحتفظ بآخر {count, plural, zero {لا نقاط} one {نقطة واحدة} two {نقطتين} few {# نقاط} many {# نقطة} other {# نقطة}}.',
   'c8.rp.captures': 'تحتوي',
   'c8.rp.radius': 'ما ستُلغيه الاستعادة',
   'c8.rp.typed': 'اكتب اسم مساحة العمل للتأكيد',
   'c8.rp.restore': 'استعد هذه النقطة',
   'c8.rp.wrong': 'الاسم غير مطابق، فلم تُستعد شيء.',
-  'c8.rp.done': 'استُعيدت {count} صفحة.',
+  'c8.rp.done':
+    'استُعيدت {count, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}.',
   'c8.rp.banner': 'ما يراه الأعضاء',
   'c8.rp.kept': 'النقاط الأحدث',
 
@@ -66,7 +67,8 @@ export const ar: Record<string, string> = {
   'c8.st.mismatch': 'الأجزاء لا تجمع إلى الإجمالي، والفرق {bytes}.',
   'c8.st.largest': 'أكبر العناصر',
   'c8.st.notMetered': 'غير محسوب هنا',
-  'c8.st.bound': 'تتوقف القائمة عند {count} عنصرًا، والباقي محسوب في الإجماليات.',
+  'c8.st.bound':
+    'تتوقف القائمة عند {count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}، والباقي محسوب في الإجماليات.',
 
   'c8.mp.title': 'السياسة المُدارة',
   'c8.mp.body': 'ما أوقفته المؤسسة في مساحة العمل هذه، ومتى يسري كل تغيير.',

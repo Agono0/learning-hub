@@ -34,12 +34,18 @@ export function WholeNumberRow({
 }) {
   const def = SETTINGS_REGISTRY.get(id) as SettingDef
   const value = useStoredSetting<number>(id)
-  const fmt = (n: number) => formatNumber(n, locale, { useGrouping: false })
+  // Read as a value rather than through currentNumerals(), so a change to the preference is a real
+  // dependency of the effect that writes the field, not a read the effect cannot see.
+  const numerals = useStoredSetting<string>('language.numerals')
+  const fmt = (n: number) => formatNumber(n, locale, { useGrouping: false }, numerals)
+  // Which keypad a number field asks for (settings > appearance). Whole numbers ask for the
+  // numeric pad unless the person said their numbers carry decimals.
+  const keypad = useStoredSetting<string>('appearance.numeric-keypad-type')
   const [text, setText] = useState(fmt(value))
   const [bad, setBad] = useState(false)
   useEffect(() => {
-    setText(formatNumber(value, locale, { useGrouping: false }))
-  }, [value, locale])
+    setText(formatNumber(value, locale, { useGrouping: false }, numerals))
+  }, [value, locale, numerals])
   const commit = () => {
     const n = parseWholeNumber(text)
     if (n === null || n < (def.min ?? 0) || n > (def.max ?? Infinity) || !onWrite(n)) {
@@ -53,7 +59,7 @@ export function WholeNumberRow({
     <RowFrame id={id} label={t(def.labelKey)} hint={t(def.descriptionKey)}>
       <input
         id={id}
-        inputMode="numeric"
+        inputMode={keypad === 'decimal' ? 'decimal' : 'numeric'}
         dir="ltr"
         value={text}
         aria-invalid={bad}

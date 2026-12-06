@@ -74,6 +74,13 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
   it('error-text-needs-alert and smooth-scroll-needs-guard fail on a fixture', () => {
     const err = rule('error-text-needs-alert')
     expect(err.check('<p className="text-xs text-rose-600">{error}</p>')).toEqual([1])
+    // A failure paragraph must stay loud without its alert semantics.
+    expect(err.check('<p className="text-danger-text">{t("l11b.report.failed")}</p>')).toEqual([1])
+    // WorkloadBalancer: overdue is a status count; a sibling isError is not its content.
+    expect(err.check('<span className="text-danger-text">{overdueCount} Overdue</span>{isError ? null : <aside />}')).toEqual([])
+    // HUD: a decorative dot has no children; errorTaxonomy belongs to its parent.
+    expect(err.check('<span><span className="bg-rose-500" /> Misc ({errorTaxonomy.misconceptionCount})</span>')).toEqual([])
+
     expect(err.check('<p role="alert" className="text-xs text-rose-600">{error}</p>')).toEqual([])
     expect(err.check('<div role="alert"><p className="text-rose-600">{error}</p></div>')).toEqual(
       [],
@@ -99,6 +106,30 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
         "const allowed = motionOK()\nfunction f() {\n  el.scrollIntoView({ behavior: 'smooth' })\n}",
       ),
     ).toEqual([3])
+  })
+
+  it('modal-needs-trap fails a file that promises modality with no trap in it', () => {
+    const modal = rule('modal-needs-trap')
+    expect(modal.check('<div role="dialog" aria-modal="true">x</div>')).toEqual([1])
+    expect(modal.check('<div aria-modal="false" />')).toEqual([])
+    expect(
+      modal.check('import { FocusTrap } from \'@/ui/FocusTrap\'\n<div aria-modal="true" />'),
+    ).toEqual([])
+    expect(
+      modal.check("import { useModalOverlay } from '@/lib/modal-overlay'\n<p aria-modal='true' />"),
+    ).toEqual([])
+  })
+
+  it('modal-needs-trap fails a file that promises modality with no trap in it', () => {
+    const modal = rule('modal-needs-trap')
+    expect(modal.check('<div role="dialog" aria-modal="true">x</div>')).toEqual([1])
+    expect(modal.check('<div aria-modal="false" />')).toEqual([])
+    expect(
+      modal.check('import { FocusTrap } from \'@/ui/FocusTrap\'\n<div aria-modal="true" />'),
+    ).toEqual([])
+    expect(
+      modal.check("import { useModalOverlay } from '@/lib/modal-overlay'\n<p aria-modal='true' />"),
+    ).toEqual([])
   })
 
   it('the app source has no finding beyond the ratchet baseline, and the baseline only shrinks', () => {

@@ -10,12 +10,13 @@
  * The answer also carries what could not be checked, with the reason, so a screen built on this
  * route cannot show an all-clear that hides a set it never ran.
  */
-import { db, findDuplicates } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { findDuplicates } from '@learning-hub/db/repos/duplicates'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const scan = findDuplicates(db)
   return Response.json({
     ok: true,

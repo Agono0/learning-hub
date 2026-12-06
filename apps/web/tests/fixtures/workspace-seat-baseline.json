@@ -1,6 +1,18 @@
 [
   {
-    "file": "admin/flags/route.ts",
+    "file": "admin/audit-export/route.ts",
+    "method": "GET"
+  },
+  {
+    "file": "admin/audit-export/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "admin/audit/export/route.ts",
+    "method": "GET"
+  },
+  {
+    "file": "admin/audit/route.ts",
     "method": "GET"
   },
   {
@@ -8,32 +20,28 @@
     "method": "POST"
   },
   {
-    "file": "automation-index/route.ts",
+    "file": "admin/members-export/route.ts",
     "method": "GET"
   },
   {
-    "file": "automations/date-sources/route.ts",
-    "method": "GET"
+    "file": "admin/members/remove/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "admin/members/role/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "admin/members/route.ts",
+    "method": "PATCH"
+  },
+  {
+    "file": "admin/ownership/transfer/route.ts",
+    "method": "POST"
   },
   {
     "file": "automations/dry-run/route.ts",
     "method": "POST"
-  },
-  {
-    "file": "automations/from-template/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "automations/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "automations/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "automations/usage/route.ts",
-    "method": "GET"
   },
   {
     "file": "cards/bulk/route.ts",
@@ -48,55 +56,19 @@
     "method": "POST"
   },
   {
-    "file": "forms/notices/route.ts",
-    "method": "GET"
-  },
-  {
     "file": "invites/accept/route.ts",
     "method": "POST"
   },
   {
-    "file": "online/library/governance/route.ts",
+    "file": "me/audit/route.ts",
     "method": "GET"
   },
   {
-    "file": "online/library/governance/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "operator/actions/route.ts",
+    "file": "me/reads/route.ts",
     "method": "GET"
-  },
-  {
-    "file": "operator/actions/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "operator/areas/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "operator/audit/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "operator/grants/reads/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "operator/grants/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "operator/grants/route.ts",
-    "method": "POST"
   },
   {
     "file": "public/pages/[token]/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "security/quarantine/route.ts",
     "method": "GET"
   },
   {
@@ -104,55 +76,47 @@
     "method": "GET"
   },
   {
-    "file": "vault/health/marks/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "vault/health/marks/route.ts",
+    "file": "workspace/principals/merge/route.ts",
     "method": "POST"
   },
   {
-    "file": "webhooks/[id]/deliveries/[deliveryId]/replay/route.ts",
-    "method": "POST"
-  },
-  {
-    "file": "webhooks/[id]/deliveries/route.ts",
+    "file": "workspace/principals/route.ts",
     "method": "GET"
   },
   {
-    "file": "webhooks/[id]/disable/route.ts",
+    "file": "workspaces/delete-empty/route.ts",
     "method": "POST"
   },
   {
-    "file": "webhooks/[id]/enable/route.ts",
+    "file": "workspaces/domains/join-switch/route.ts",
     "method": "POST"
   },
   {
-    "file": "webhooks/[id]/rotate/route.ts",
+    "file": "workspaces/domains/route.ts",
     "method": "POST"
   },
   {
-    "file": "webhooks/[id]/route.ts",
-    "method": "DELETE"
+    "file": "workspaces/invites/extend/route.ts",
+    "method": "POST"
   },
   {
-    "file": "webhooks/[id]/route.ts",
+    "file": "workspaces/invites/resend/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "workspaces/invites/revoke/route.ts",
+    "method": "POST"
+  },
+  {
+    "file": "workspaces/invites/route.ts",
     "method": "GET"
   },
   {
-    "file": "webhooks/[id]/route.ts",
-    "method": "PATCH"
+    "file": "workspaces/invites/route.ts",
+    "method": "POST"
   },
   {
-    "file": "webhooks/events/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "webhooks/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "webhooks/route.ts",
+    "file": "workspaces/slug/route.ts",
     "method": "POST"
   }
 ]

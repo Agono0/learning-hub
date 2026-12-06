@@ -12,7 +12,7 @@ import {
   runRecertificationBatch,
   startRecertification,
   stopRecertification,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/recertification'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
@@ -35,7 +35,7 @@ const STATUS: Record<string, number> = {
 }
 
 async function staffActor(req: Request) {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'courses.staff')
   if (actor.role !== 'publisher') {
     throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
   }

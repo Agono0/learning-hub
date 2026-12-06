@@ -13,6 +13,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
+const { pathToFileURL } = require('node:url')
 
 const web = path.resolve(__dirname, '..', '..')
 const preview = path.join(web, 'render-preview')
@@ -20,6 +21,15 @@ const gen = path.join(__dirname, 'gen')
 const shots = '/downloads/sweep'
 fs.mkdirSync(gen, { recursive: true })
 fs.mkdirSync(shots, { recursive: true })
+
+/**
+ * A browser throw, or only a log? `crashed` is the property a verdict is read for, so it may only
+ * count a `pageerror`. The runner already prefixes those (`pageerror: ` in `shoot`), which is what
+ * this keys on; anything else in `errors` is a console.error a page chose to write.
+ */
+function isPageError(message) {
+  return String(message).startsWith('pageerror:')
+}
 
 const args = Object.fromEntries(
   process.argv.slice(2).map((a) => {
@@ -237,7 +247,11 @@ ${batteryScript()}
   return file
 }
 
-function bundle(entry, slug) {
+async function bundle(entry, slug) {
+  // The extension list is the bundling contract's, not this file's: see bundle-contract.mjs.
+  const { RESOLVE_EXTENSIONS } = await import(
+    pathToFileURL(path.join(preview, 'bundle-contract.mjs')).href
+  )
   const out = path.join(gen, `${slug}.bundle.js`)
   try {
     execFileSync(
@@ -268,6 +282,7 @@ function bundle(entry, slug) {
         '--external:url',
         '--external:better-sqlite3',
         '--loader:.svg=dataurl',
+        `--resolve-extensions=${RESOLVE_EXTENSIONS.join(',')}`,
         '--log-level=error',
       ],
       { cwd: web, stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 },
@@ -403,6 +418,29 @@ async function shoot(browser, slug, params) {
               }
               return out
             })(),
+            // Sentences that are still English on a page rendered in Arabic: a run of Latin words
+            // long enough to be prose, not a product name or a code. A raw key never looks like
+            // this, so it is the only probe that catches a hardcoded English sentence on an Arabic
+            // screen.
+            latinRuns: (() => {
+              const out = []
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+              while (walker.nextNode() && out.length < 200) {
+                const node = walker.currentNode
+                const shown = (node.nodeValue || '').trim().replace(/\s+/g, ' ')
+                if (shown.length < 20) continue
+                if (/[\u0600-\u06FF]/.test(shown)) continue
+                if (!/^[A-Za-z][A-Za-z0-9 ,.'"()\-:;/!?%&+=]*$/.test(shown)) continue
+                const words = shown.split(' ').filter((w) => /[A-Za-z]{2,}/.test(w))
+                if (words.length < 3) continue
+                const el = node.parentElement
+                const tag = el ? el.tagName.toLowerCase() : '?'
+                const cls =
+                  el && typeof el.className === 'string' ? el.className.split(/\s+/)[0] : ''
+                out.push(`${tag}${cls ? '.' + cls : ''}: ${shown.slice(0, 60)}`)
+              }
+              return out
+            })(),
             overflow: wide,
             docScrollWidth: document.documentElement.scrollWidth,
             docClientWidth: document.documentElement.clientWidth,
@@ -461,7 +499,11 @@ function writeBaseline(rows, file) {
         ...(r.state ? { state: r.state } : {}),
         variant: `${s.width}${state && state.viewports && s.height !== 900 && s.height !== 800 ? `x${s.height}` : ''}-${s.theme}`,
         status: r.status,
-        crashed: s.errors.length > 0,
+        // `crashed` means the browser threw. A console.error is not a throw: /world logs "Failed to
+        // load world state" by design and keeps rendering, and counting that as a crash invented a
+        // failure on the one page held up as the reference. The two are reported separately.
+        crashed: s.errors.some(isPageError),
+        consoleErrors: s.errors.filter((e) => !isPageError(e)).length,
         // A state that names what it must show is judged by that, not by how much text there is.
         empty: !p || p.nodes <= 2 || (!p.expected && p.textLen < 20),
         errors: s.errors.map((e) => e.replace(/\/[^\s)]*\//g, '/')),
@@ -520,7 +562,7 @@ function writeBaseline(rows, file) {
       continue
     }
     const entry = writeEntry(page, slug)
-    const b = bundle(entry, slug)
+    const b = await bundle(entry, slug)
     if (!b.ok) {
       row.status = 'cannot-bundle'
       row.error = b.error
@@ -534,7 +576,8 @@ function writeBaseline(rows, file) {
       const empties = row.shots.filter(
         (s) => (s.probe?.nodes ?? 0) <= 2 || (s.probe?.textLen ?? 0) < 20,
       )
-      row.crashed = errs.length > 0
+      row.crashed = errs.some(isPageError)
+      row.consoleErrors = errs.filter((e) => !isPageError(e)).length
       row.empty = empties.length === row.shots.length
       row.errors = [...new Set(errs)].slice(0, 4)
     }

@@ -4,9 +4,9 @@
  * guess gets, so a sender learns nothing by probing.
  */
 import { z } from 'zod'
-import { inboundWebhooksRepo } from '@learning-hub/db'
+import * as inboundWebhooksRepo from '@learning-hub/db/repos/inbound-webhooks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../../l7-errors'
 
 const patchSchema = z.object({
@@ -22,6 +22,7 @@ function idParam(req: Request): string {
 
 export const PATCH = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'settings.workspace')
   const body = await readJson(req, patchSchema)
   const workspace = principal.workspaceId ?? body.workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')
@@ -33,6 +34,7 @@ export const PATCH = withRoute(async (req: Request) => {
 
 export const DELETE = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'settings.workspace')
   const body = await readJson(req, deleteSchema)
   const workspace = principal.workspaceId ?? body.workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')

@@ -71,19 +71,29 @@ export function PlannedVersusDone() {
     enabled: firstDay !== null,
   })
 
+  // A 200 is not a payload: both reads are rendered as lists, so a body without its list (a proxy,
+  // a partial deploy, a handler answering `{}`) is a failed read and takes the failure branch,
+  // instead of handing `undefined` to `weekView` and throwing inside it.
+  const blocksShapeFailed = blocks.data !== undefined && !Array.isArray(blocks.data?.blocks)
+  const sessionsShapeFailed = sessions.data !== undefined && !Array.isArray(sessions.data?.sessions)
+
   const rows = useMemo(
     () =>
-      firstDay === null || !blocks.data || !sessions.data
+      firstDay === null ||
+      blocksShapeFailed ||
+      sessionsShapeFailed ||
+      !blocks.data ||
+      !sessions.data
         ? null
         : weekView({
             firstDay,
             blocks: blocks.data.blocks,
             sessions: sessions.data.sessions,
           }),
-    [firstDay, blocks.data, sessions.data],
+    [firstDay, blocks.data, sessions.data, blocksShapeFailed, sessionsShapeFailed],
   )
 
-  const failed = blocks.isError || sessions.isError
+  const failed = blocks.isError || sessions.isError || blocksShapeFailed || sessionsShapeFailed
 
   return (
     <Panel
@@ -119,13 +129,13 @@ export function PlannedVersusDone() {
                 <div>
                   <dt className="text-xs text-tertiary">{t('focWeek.pvd.planned')}</dt>
                   <dd className="font-semibold text-strong">
-                    {t('focWeek.pvd.minutes', { minutes: nf.format(row.plannedMinutes) })}
+                    {t('focWeek.pvd.minutes', { minutes: row.plannedMinutes })}
                   </dd>
                 </div>
                 <div>
                   <dt className="text-xs text-tertiary">{t('focWeek.pvd.focused')}</dt>
                   <dd className="font-semibold text-strong">
-                    {t('focWeek.pvd.minutes', { minutes: nf.format(row.focusedMinutes) })}
+                    {t('focWeek.pvd.minutes', { minutes: row.focusedMinutes })}
                   </dd>
                 </div>
                 <div>
@@ -135,7 +145,7 @@ export function PlannedVersusDone() {
               </dl>
               {row.unplannedMinutes > 0 ? (
                 <p className="mt-1 text-xs text-secondary">
-                  {t('focWeek.pvd.unplanned', { minutes: nf.format(row.unplannedMinutes) })}
+                  {t('focWeek.pvd.unplanned', { minutes: row.unplannedMinutes })}
                 </p>
               ) : null}
             </li>

@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import dynamic from 'next/dynamic'
 
@@ -19,7 +20,11 @@ import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { PalaceWalkHandle } from '@/lib/three/palace-walk-scene'
 import { calculateSpatialAudioAttenuation, moveAlongYaw } from '@learning-hub/core/spatial'
-import { type EnvironmentArchetype, type SpatialLocus, type SpatialVector3 } from '@learning-hub/core/spatial/types'
+import {
+  type EnvironmentArchetype,
+  type SpatialLocus,
+  type SpatialVector3,
+} from '@learning-hub/core/spatial/types'
 import {
   ArrowDown,
   ArrowLeft,
@@ -64,7 +69,7 @@ import {
   Skeleton,
 } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
-import { useGsapReveal } from '@/lib/useGsapReveal'
+import { MotionSurface } from '@/motion'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 interface PalaceListResponse {
@@ -258,11 +263,9 @@ export default function Palace3dPage() {
     : null
   const padBtn =
     'flex h-11 w-11 items-center justify-center rounded-lg bg-neutral-800 text-white hover:bg-neutral-700'
-  // GSAP moment: header + active view rise in (SSR-safe; reduced-motion skips).
-  const pageRef = useGsapReveal<HTMLDivElement>()
 
   return (
-    <div ref={pageRef} className="mx-auto max-w-5xl space-y-6">
+    <MotionSurface id="palace-3d.page" className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <PageHeader
           title="3D Memory Palace"
@@ -406,7 +409,7 @@ export default function Palace3dPage() {
                   <div className="absolute end-2 top-2 flex max-w-[60%] items-center gap-2 rounded-lg bg-black/60 px-2.5 py-1.5 font-mono text-xs text-status-success-text">
                     <Volume2 className="h-3.5 w-3.5 shrink-0" />
                     <span>
-                      {attenuation.distance} m · gain {Math.round(attenuation.gain * 100)}% · pan{' '}
+                      {attenuation.distance} m · gain {formatAppPercent(attenuation.gain)} · pan{' '}
                       {attenuation.stereoPan}
                     </span>
                   </div>
@@ -483,6 +486,6 @@ export default function Palace3dPage() {
           )}
         </>
       )}
-    </div>
+    </MotionSurface>
   )
 }

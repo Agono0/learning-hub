@@ -25,7 +25,7 @@ import {
   registerWholeEnglish,
 } from './catalogs/registry'
 import { formatNumber, resolveNumberingSystem, type NumeralPreference } from './format-options'
-import { formatMessage, hasPlural } from './plural'
+import { formatMessage, hasMessageBlock } from './plural'
 import { localeChain } from './fallback'
 import {
   DEFAULT_LOCALE,
@@ -42,7 +42,6 @@ import { isolate, isolateNumberRuns } from './isolate'
 export * from './format-options'
 export * from './format-dates'
 export * from './plural'
-export * from './compact'
 export * from './fallback'
 export * from './collation'
 export * from './isolate'
@@ -154,11 +153,13 @@ export function createTranslator(
   }
   const numerals = options.numerals
   const numberOptions = options.grouping === false ? { useGrouping: false } : undefined
-  // A number goes through the app's own number formatter, so the digits are whatever the formatter
-  // resolves for this locale and preference and are never decided here. A string is never touched,
-  // so a name that happens to hold a digit stays exactly as written.
+  // A number goes through the app's own number formatter, so the digits and the grouping are
+  // whatever the formatter resolves for this locale and preference and are never decided here. A
+  // string is never touched, so a name that happens to hold a digit stays exactly as written. A
+  // reader with no numerals preference still gets the grouping the options ask for: leaving the
+  // preference out decides the digits, not whether a quantity is written as a quantity.
   const write = (value: string | number): string =>
-    numerals === undefined || typeof value !== 'number'
+    typeof value !== 'number' || (numerals === undefined && options.grouping !== true)
       ? String(value)
       : formatNumber(value, resolved, numberOptions, numerals)
   return {
@@ -172,8 +173,17 @@ export function createTranslator(
       // across the surrounding words. A call site whose result is not text on screen (a URL, a
       // path, an attribute code reads back) passes isolate: false.
       const isolateValues = options?.isolate ?? directionFor(resolved) === 'rtl'
-      if (hasPlural(template))
-        return formatMessage(template, params, resolved, numerals, key, write, isolateValues)
+      if (hasMessageBlock(template))
+        return formatMessage(
+          template,
+          params,
+          resolved,
+          numerals,
+          key,
+          write,
+          isolateValues,
+          numberOptions,
+        )
       // A number with its sign, percent sign or ratio is one isolated run, so the mark stays on it.
       const folded = isolateValues
         ? isolateNumberRuns(template, (name) =>

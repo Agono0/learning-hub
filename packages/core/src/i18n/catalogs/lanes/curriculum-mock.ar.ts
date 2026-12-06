@@ -20,9 +20,6 @@ export const ar: Record<string, string> = {
   'cls.mock.worryStart': 'انتهى التفريغ، ابدأ المؤقت',
   'cls.mock.paperTitle':
     '{title}: {count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}',
-  'cls.mock.timeLeft': 'الوقت المتبقي',
-  'cls.mock.answerLetter': 'حرف الإجابة (a/b/c…)',
-  'cls.mock.answerText': 'إجابتك…',
   'cls.mock.submit': 'سلّم الورقة',
   'cls.mock.toastGraded': 'تم تصحيح الاختبار التجريبي',
   'cls.mock.result':
@@ -63,6 +60,13 @@ export const ar: Record<string, string> = {
   'cls.mock.noCourses': 'لا توجد دورات بعد. أنشئ واحدة.',
   'cls.mock.studyNext': 'ادرس تاليًا',
   'cls.mock.weakness': 'رادار الضعف',
+  'cls.mock.radar.none': 'لا ضعف واضح بعد — واصل المراجعة وسيمتلئ الرادار.',
+  'cls.mock.radar.skillAndLeech':
+    'أضعف مهارة: {skill}. أسوأ بطاقة عالقة: {leech} ({count, plural, zero {لا نسيان} one {نسيان واحد} two {نسيانان} few {# مرات نسيان} many {# مرة نسيان} other {# نسيان}}).',
+  'cls.mock.radar.skill':
+    'أضعف مهارة: {skill} ({pct, number, 0}% مكتسبة). راجعها قبل المادة الجديدة.',
+  'cls.mock.radar.leech': 'انتبه إلى البطاقات العالقة — «{leech}» تظل تتعثر.',
+  'cls.mock.cardRef': 'البطاقة #{id}',
   'cls.mock.leeches': 'البطاقات العالقة: بطاقات تتعثر باستمرار',
   'cls.mock.lapses':
     '{count, plural, zero {لا نسيان} one {نسيان واحد} two {نسيانان} few {# مرات نسيان} many {# مرة نسيان} other {# نسيان}}',

@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 import { useQuery } from '@tanstack/react-query'
@@ -90,7 +91,7 @@ interface AnalyticsResponse {
 }
 
 function pct(x: number | null): string {
-  return x == null ? '—' : `${Math.round(x * 100)}%`
+  return x == null ? '—' : `${formatAppPercent(x)}`
 }
 
 type T = ReturnType<typeof useAppTranslator>['t']
@@ -113,7 +114,7 @@ function bestHoursSentence(t: T, hours: { hour: number; correctPct: number | nul
     (h): h is { hour: number; correctPct: number } => h.correctPct != null,
   )
   if (eligible.length === 0) {
-    return t('s4.el.analytics.bestHours.insufficient')
+    return t('s4.el.analytics.bestHours.insufficient', { n: 10 })
   }
   const fmt = (h: number) => `${String(h).padStart(2, '0')}:00`
   const win = (h: number) => `${fmt(h)}–${fmt((h + 1) % 24)}`
@@ -224,7 +225,10 @@ export default function AnalyticsPage() {
             {d?.trueRetention.retentionPct != null ? `${d.trueRetention.retentionPct}%` : '—'}
           </p>
           <p className="text-xs text-tertiary">
-            {t('s4.el.analytics.retention.footnote', { count: d?.trueRetention.totalReviews ?? 0 })}
+            {t('s4.el.analytics.retention.footnote', {
+              target: 90,
+              count: d?.trueRetention.totalReviews ?? 0,
+            })}
           </p>
         </div>
         <div className="panel flex items-center gap-5">
@@ -242,11 +246,17 @@ export default function AnalyticsPage() {
             <p className="label">{t('s4.el.analytics.score.label')}</p>
             {[
               {
-                k: t('s4.el.analytics.score.retention'),
+                k: t('s4.el.analytics.score.retention', { n: 40 }),
                 v: d?.learningScore.components.retention ?? 0,
               },
-              { k: t('s4.el.analytics.score.focus'), v: d?.learningScore.components.focus ?? 0 },
-              { k: t('s4.el.analytics.score.volume'), v: d?.learningScore.components.volume ?? 0 },
+              {
+                k: t('s4.el.analytics.score.focus', { n: 30 }),
+                v: d?.learningScore.components.focus ?? 0,
+              },
+              {
+                k: t('s4.el.analytics.score.volume', { n: 30 }),
+                v: d?.learningScore.components.volume ?? 0,
+              },
             ].map((c) => (
               <div key={c.k} className="flex items-center gap-2">
                 <span className="w-24 shrink-0 text-tertiary">{c.k}</span>
@@ -395,7 +405,7 @@ export default function AnalyticsPage() {
                         fontSize="8"
                         className="font-mono"
                       >
-                        {Math.round(c.actual * 100)}%
+                        {formatAppPercent(c.actual)}
                       </text>
                     </g>
                   )
@@ -534,7 +544,7 @@ export default function AnalyticsPage() {
           <span>23h</span>
         </div>
         <p className="text-xs text-tertiary">{bestHoursSentence(t, d?.hourAccuracy ?? [])}</p>
-        <p className="text-xs text-tertiary">{t('s4.el.analytics.bestHours.grey')}</p>
+        <p className="text-xs text-tertiary">{t('s4.el.analytics.bestHours.grey', { n: 10 })}</p>
       </MotionSurface>
 
       {/* focus-leak trend */}

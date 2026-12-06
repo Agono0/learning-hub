@@ -1,6 +1,9 @@
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
+
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /**
  * Actual-route visual check of the worker-attested guest/verified labels on /online (real
@@ -10,7 +13,7 @@ import { expect, test } from '@playwright/test'
  * chat sender and library author each. No real worker, no network beyond the local server.
  * Screenshots land in visual-out/ and are uploaded as a CI artifact.
  */
-const OUT = path.resolve(process.cwd(), 'visual-out')
+const OUT = path.resolve(WEB, 'visual-out')
 mkdirSync(OUT, { recursive: true })
 const PORT = process.env.UI_SMOKE_PORT ?? 3100
 const NOW = '2026-11-26T00:00:00.000Z'

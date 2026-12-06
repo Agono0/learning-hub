@@ -15,9 +15,24 @@
  * import" rule every new entry had to remember: three of fourteen entries imported one, and the
  * rest were safe only because their import graphs happened not to reach `process`.
  */
+/**
+ * What esbuild may resolve an extensionless import to.
+ *
+ * esbuild's default list has no `.mjs`, and the i18n registry imports its lane table as
+ * `./lanes/lane-loaders`, a generated `.mjs` module with a `.d.ts` beside it (#4531 renamed it from
+ * `.ts`). Without this entry every bundle that reaches the registry fails with
+ * `Could not resolve "./lanes/lane-loaders"` and the harness dies before it measures anything. That
+ * one rename darkened three instruments at once - the render sweep, the page bundles `shoot.mjs`
+ * builds, and the route-bytes gate - so the list lives here rather than in each of them.
+ * TypeScript and Next already resolve `.mjs`; this only teaches the bundler what they know. `.css`
+ * and `.json` keep a page that imports a stylesheet or a catalog bundling as it did.
+ */
+export const RESOLVE_EXTENSIONS = ['.tsx', '.ts', '.jsx', '.js', '.mjs', '.css', '.json']
+
 export const BROWSER_BUNDLE = {
   jsx: 'automatic',
   format: 'iife',
+  resolveExtensions: RESOLVE_EXTENSIONS,
   // `process.env.NODE_ENV` is replaced, so a bundle reads the development branch instead of a
   // literal. The rest of `process` comes from the banner below.
   define: { 'process.env.NODE_ENV': '"development"' },

@@ -25,7 +25,7 @@ import {
   listPageGrants,
   removePageGrant,
   setPageGrant,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/page-permissions'
 import {
   GRANT_PRESETS,
   GRANT_LEVELS,
@@ -90,7 +90,7 @@ function grantView(pageId: string, nowMs: number) {
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   readQuery(req, querySchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
@@ -101,7 +101,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
@@ -155,7 +155,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, patchSchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
@@ -209,7 +209,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   const query = readQuery(req, querySchema)
   const principalId = query.principalId
   if (!principalId) throw new ApiError(400, 'principalId is required')

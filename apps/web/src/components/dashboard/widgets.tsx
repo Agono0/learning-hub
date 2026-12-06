@@ -307,6 +307,7 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
               <li key={loop.kind + loop.href}>
                 <MotionItem index={i}>
                   <Link
+                    prefetch={false}
                     href={loop.href}
                     className="flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
                   >
@@ -317,9 +318,11 @@ function OpenLoopsWidget({ data: d }: WidgetProps) {
                     )}
                     <span className="min-w-0 flex-1 truncate">
                       <bdi>{loop.title}</bdi>
-                      <span className="text-tertiary">
-                        {' '}
-                        · <bdi>{loopDetail(loop, cp)}</bdi>
+                      {/* Two facts on one line, separated by space and colour rather than by a
+                          neutral character: under RTL the bidi algorithm moves a lone dot and drags
+                          the full stop of the first sentence with it (#3433). */}
+                      <span className="text-tertiary ms-1.5">
+                        <bdi>{loopDetail(loop, cp)}</bdi>
                       </span>
                     </span>
                     <span className="shrink-0 text-xs text-indigo-400">
@@ -361,11 +364,12 @@ function QuoteWidget({ data: d }: WidgetProps) {
           </p>
           <footer className="mt-2 text-xs text-tertiary">
             — <bdi>{d.quote.author}</bdi>
+            {/* The author and the context are two facts on one line: separated by space, not by a
+                neutral character that RTL reorders (#3433). */}
             {d.quote.context ? (
-              <>
-                {' '}
-                · <bdi>{d.quote.context}</bdi>
-              </>
+              <span className="ms-1.5">
+                <bdi>{d.quote.context}</bdi>
+              </span>
             ) : null}
           </footer>
         </blockquote>
@@ -402,6 +406,7 @@ function AgendaWidget({ data: d }: WidgetProps) {
               <li key={item.kind + item.href}>
                 <MotionItem index={i}>
                   <Link
+                    prefetch={false}
                     href={item.href}
                     className="flex items-baseline gap-2 rounded px-1 py-0.5 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
                   >

@@ -1,7 +1,8 @@
 import { z } from 'zod'
-import { deleteHabit, getHabit, updateHabit } from '@learning-hub/db'
+import { deleteHabit, getHabit, updateHabit } from '@learning-hub/db/repos/habits'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -19,7 +20,7 @@ const patchHabitSchema = z.object({
 
 /** PATCH /api/habits/[id] — edit fields or archive. */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsWrite })
   const { id } = await params
   const habitId = Number.parseInt(id, 10)
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
@@ -51,7 +52,7 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
 
 /** DELETE /api/habits/[id] — deletes when no logs reference it, otherwise archives. */
 export const DELETE = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsWrite })
   const { id } = await params
   const habitId = Number.parseInt(id, 10)
   if (!Number.isInteger(habitId)) return Response.json({ error: 'Invalid id' }, { status: 400 })

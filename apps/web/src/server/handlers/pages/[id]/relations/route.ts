@@ -10,7 +10,7 @@
  * The pin is logged in the page audit as ids only (rule 7).
  */
 import { z } from 'zod'
-import { pinRelation, unpinRelation } from '@learning-hub/db'
+import { pinRelation, unpinRelation } from '@learning-hub/db/repos/page-relations'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
@@ -25,7 +25,7 @@ const postSchema = z.object({
 const STATUS = { self: 400, 'not-found': 404, exists: 409, limit: 409 } as const
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const body = await readJson(req, postSchema)
@@ -43,7 +43,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const otherId = new URL(req.url).searchParams.get('otherId')

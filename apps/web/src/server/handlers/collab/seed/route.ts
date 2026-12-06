@@ -12,7 +12,10 @@
  * outside the principal's workspace answers 404.
  */
 import { z } from 'zod'
-import { collabOpsRepo, collabSeedRepo, collabFlagRepo, readPageBlocks } from '@learning-hub/db'
+import { readPageBlocks } from '@learning-hub/db/repos/blocks'
+import * as collabFlagRepo from '@learning-hub/db/repos/collab-flag'
+import * as collabOpsRepo from '@learning-hub/db/repos/collab-ops'
+import * as collabSeedRepo from '@learning-hub/db/repos/collab-seed'
 import { seedBlocksFromTree } from '@learning-hub/core/collab-merge'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -28,7 +31,7 @@ const postBody = z.object({ pageId: z.string().min(1).max(128) }).strict()
 type Caller = ReturnType<typeof requirePrincipal>
 
 function scoped(req: Request, principal: Caller, pageId: string): string {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   if (principal.workspaceId !== null && principal.workspaceId !== workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   }

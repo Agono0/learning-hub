@@ -18,7 +18,7 @@
     "completedAt": null,
     "slug": "interleaving",
     "estMinutes": 11,
-    "createdAt": "2026-12-05T21:40:19.138Z"
+    "createdAt": "2026-12-06T07:52:08.382Z"
   },
   "course": {
     "id": 9001,
@@ -39,5 +39,53 @@
   "exercises": [],
   "progress": null,
   "prevLessonId": 9002,
-  "nextLessonId": 9004
+  "nextLessonId": 9004,
+  "neighbours": {
+    "prev": {
+      "id": 9002,
+      "title": "Spacing"
+    },
+    "next": {
+      "id": 9004,
+      "title": "Retrieval practice"
+    }
+  },
+  "courseProgress": {
+    "completed": 0,
+    "total": 5,
+    "fraction": 0
+  },
+  "track": [
+    {
+      "id": 9001,
+      "title": "The Pretesting Effect",
+      "status": "not_started",
+      "current": false
+    },
+    {
+      "id": 9002,
+      "title": "Spacing",
+      "status": "not_started",
+      "current": false
+    },
+    {
+      "id": 9003,
+      "title": "Interleaving",
+      "status": "not_started",
+      "current": true
+    },
+    {
+      "id": 9004,
+      "title": "Retrieval practice",
+      "status": "not_started",
+      "current": false
+    },
+    {
+      "id": 9005,
+      "title": "Elaboration",
+      "status": "not_started",
+      "current": false
+    }
+  ],
+  "exam": null
 }

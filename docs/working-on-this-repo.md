@@ -261,6 +261,18 @@ A title may reuse the page header's own key rather than a new one. Titles must b
 
 `npm run check:callers` (part of `check:members`) fails on a module with no reader that the baseline does not list, on a baseline line for a module that now has a reader, and on a baseline that grew against its base. A PR that wires or deletes modules runs `npx tsx scripts/module-callers.mjs --ratchet --prune-baseline` on the head it merges, because the file changes under every merge to main. On a conflict in the baseline, take main's file and prune again.
 
+Growth has one way in, and it is written down. When a change makes many true lines appear at once (a barrel stops re-exporting a domain, a landing brings modules nobody wired yet), the same PR adds them to `modules` and records the cause in the file's `reasons`:
+
+```json
+{
+  "at": "7bbf5573",
+  "prefixes": ["packages/core/src/audio/"],
+  "why": "the root barrel stopped re-exporting this domain"
+}
+```
+
+`prefixes` covers a module exactly or, ending in `/`, everything under that directory. A grown line that no reason covers still fails the gate, and a reason with an empty `why` covers nothing, so the exception is a sentence someone wrote and a reviewer can read, never a silent bump. `--write-baseline` keeps the reasons it finds; a rewrite does not erase the record.
+
 ### A merge is not resolved until `check:conflict-markers` is green
 
 `npm run check:conflict-markers` reads every tracked file and fails on a line that still holds a

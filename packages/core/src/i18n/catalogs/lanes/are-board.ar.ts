@@ -27,7 +27,6 @@ export const ar: Record<string, string> = {
   'exam.reminders.reason.suppress_channel': 'قناة العد التنازلي للاختبار متوقفة',
   'exam.reminders.reason.suppress_channel_hours': 'خارج ساعات القناة',
   'exam.reminders.reason.suppress_cap': 'بلغ الحد اليومي',
-  'exam.reminders.failed': 'لم نستطع حفظ تذكيراتك. حاول مرة أخرى.',
 
   'exam.board.title': 'لوحة الاختبارات',
   'exam.board.subtitle': 'كل اختبار في مساحة العمل هذه، مع جلساته وطابور التصحيح',

@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 
@@ -287,10 +288,10 @@ export default function DecksPage() {
     ]
     const intervals = [
       t('l7.decks.interval.d1'),
-      t('l7.decks.interval.d3'),
-      t('l7.decks.interval.d7'),
-      t('l7.decks.interval.d14'),
-      t('l7.decks.interval.d30'),
+      t('l7.decks.interval.d3', { days: 3 }),
+      t('l7.decks.interval.d7', { days: 7 }),
+      t('l7.decks.interval.d14', { days: 14 }),
+      t('l7.decks.interval.d30', { n: 30 }),
     ]
     const retentions = [0.65, 0.75, 0.85, 0.92, 0.98]
 
@@ -610,7 +611,7 @@ export default function DecksPage() {
                 </span>
                 {d.desiredRetention !== null && (
                   <span className="ms-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-ac-text dark:text-indigo-400">
-                    {Math.round(d.desiredRetention * 100)}%
+                    {formatAppPercent(d.desiredRetention)}
                   </span>
                 )}
                 {d.dailyGoal ? (
@@ -825,7 +826,7 @@ export default function DecksPage() {
               : t('l7.decks.count.all', { count: cards.data?.cards?.length ?? 0 })}
           </span>
         </div>
-        {(cards.data?.cards.length ?? 0) > 0 && (
+        {(cards.data?.cards?.length ?? 0) > 0 && (
           <LeitnerProgression
             boxes={leitnerBoxes}
             selectedLevel={selectedBox}
@@ -886,7 +887,7 @@ export default function DecksPage() {
               </span>
             </div>
           ))}
-          {cards.data && cards.data.cards.length === 0 && (
+          {(cards.data?.cards?.length ?? 0) === 0 && (
             <EmptyState
               title={
                 hasCardFilters ? t('l7.decks.empty.filtered.title') : t('l7.decks.empty.deck.title')
@@ -998,8 +999,7 @@ export default function DecksPage() {
                 className="panel-inset flex h-11 w-11 shrink-0 items-center justify-center"
                 onClick={() => {
                   const picker = pauseUntilPickerRef.current as
-                    | (HTMLInputElement & { showPicker?: () => void })
-                    | null
+                    (HTMLInputElement & { showPicker?: () => void }) | null
                   if (!picker) return
                   if (picker.showPicker) picker.showPicker()
                   else picker.click()

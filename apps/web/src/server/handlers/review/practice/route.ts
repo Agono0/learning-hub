@@ -17,16 +17,19 @@
  * travels in `run.statusLine` so the screen can name it once, and nothing here can change it.
  */
 import { eq } from 'drizzle-orm'
-import { cards, decks, userSettings } from '@learning-hub/db'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
 import { cardAnswerText, cardFrontText } from '@learning-hub/core/linter'
-import { previewGrades } from '@learning-hub/core'
+import { previewGrades } from '@learning-hub/core/fsrs'
 import { practiceRun } from '@learning-hub/core/cards/practice'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { db } from '@/lib/db'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // The card and its deck are content, so the read needs `content.read` (the decks read uses the
+  // same capability). An API key is bounded by its scopes; a session is unchanged.
+  requirePrincipal(req, { capability: 'content.read' })
   const raw = new URL(req.url).searchParams.get('cardId')
   if (raw === null || !/^[1-9]\d{0,14}$/.test(raw)) {
     return Response.json({ ok: false, code: 'bad-card-id' }, { status: 400 })

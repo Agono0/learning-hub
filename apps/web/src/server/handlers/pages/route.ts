@@ -1,18 +1,20 @@
 import './pages-handler-lane-catalogs'
 import { z } from 'zod'
+import { assignPageHumanId } from '@learning-hub/db/repos/human-ids'
+import { getNewPageSettings } from '@learning-hub/db/repos/new-page-settings'
 import {
-  assignPageHumanId,
-  createStoredPage,
-  createStoredPageFromLink,
-  getNewPageSettings,
-  getStoredPage,
-  listStoredPages,
   pageAccessFor,
   readablePageIds,
   pageWorkspaceRole,
   resolvePageId,
+} from '@learning-hub/db/repos/page-access'
+import {
+  createStoredPage,
+  createStoredPageFromLink,
+  getStoredPage,
+  listStoredPages,
   searchStoredPages,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/pages'
 import { PageError as CorePageError } from '@learning-hub/core/pages/index'
 import {
   DEFAULT_NEW_PAGE_SETTINGS,
@@ -25,7 +27,7 @@ import { roleCan, type CapabilityId } from '@learning-hub/core/workspace/capabil
 import { hasCapability } from '@learning-hub/core/auth/index'
 import { scopesGranting } from '@learning-hub/core/publicapi'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import type { Principal } from '@learning-hub/core/auth/index'
 
 /**
@@ -65,8 +67,12 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
  * (401, before the parameter is judged), then the ULID shape (400), then a real seat in that
  * workspace (403 `wrong_workspace`). A key pinned elsewhere is refused by `requirePrincipal`.
  *
- * `need` is the capability this route requires of the caller on that page (`content.read` unless
- * the route says otherwise), so a viewer cannot reach a route that writes.
+ * `need` is the capability this route requires of the caller on that page, and it has no default:
+ * a default of `content.read` is how a viewer ended up able to approve access requests and invite
+ * guests, because a route that forgot the argument silently asked for the weakest seat. Name the
+ * capability the ACTION needs (a grant is `sharing.invite`, a publish is `sharing.publish`), not the
+ * one that happens to make the tests pass. `tests/page-scope-needs-a-capability.test.ts` fails on a
+ * bare call, and the type fails the build.
  *
  * The last step is the page itself. A seat in the workspace is not access to a page in it: the
  * effective role comes from `pageAccessFor`, which is the resolver in
@@ -74,7 +80,7 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
  * row decide what a person can open. A refusal is the same 404 the missing page already answers
  * with (PRM-085: a refusal never confirms that the target exists).
  */
-export function pageScope(req: Request, need: PageNeed = 'content.read'): string {
+export function pageScope(req: Request, need: PageNeed): string {
   // A member may reach this far: the seat check below and the page check after it are what decide,
   // which is the whole point of the grant table.
   const principal = requirePrincipal(req, { allowMember: true })
@@ -187,6 +193,25 @@ export function requirePageAccess(
 }
 
 /**
+ * TEMPORARY, and it exists on purpose: it keeps API-key behavior exactly as it was before `need` became
+ * a required argument.
+ *
+ * Routes that used to leave `need` out were checked for a key as `content.read` plus the write floor.
+ * They now name `sharing.invite`, `sharing.publish` or `settings.workspace`, which no key scope carries
+ * (a `page:write` key holds `content.create` and `content.edit`), so a literal check would lock keys out
+ * of routes they reach today. This set says "for a KEY, judge these needs as they were judged before".
+ * Sessions are not affected: the page seat check below still uses the real need.
+ *
+ * This is a hole, not a design: a key scoped to create and edit content can change who opens a page,
+ * publish it, or restore a backup. Removing this set is its own PR (tracking issue #3975), and it deletes this constant and one line in `requireKeyCapability`.
+ */
+const LEGACY_KEY_NEED_FLOOR: ReadonlySet<PageNeed> = new Set<PageNeed>([
+  'sharing.invite',
+  'sharing.publish',
+  'settings.workspace',
+])
+
+/**
  * A key is bounded by the scopes it was minted with, not by its owner's role.
  *
  * `pageAccessFor` answers the role its OWNER holds in the workspace, and the install owner holds
@@ -217,9 +242,10 @@ function requireKeyCapability(
   // bound was the page's need alone, so a `page:read` key wrote through every route that left the
   // argument out - and the key's scopes are the only thing bounding it, its owner's role being the
   // owner's.
-  const missing = [need, ...(operation === 'write' ? [KEY_WRITE_CAPABILITY] : [])].filter(
-    (capability) => !hasCapability(principal, capability),
-  )
+  const missing = [
+    LEGACY_KEY_NEED_FLOOR.has(need) ? 'content.read' : need,
+    ...(operation === 'write' ? [KEY_WRITE_CAPABILITY] : []),
+  ].filter((capability) => !hasCapability(principal, capability))
   if (missing.length === 0) return
   const capability = missing[0]!
   const scopes = scopesGranting(capability)
@@ -276,6 +302,13 @@ export function readableForCaller(
  */
 export function requireWorkspaceOwner(req: Request, workspaceId: string): void {
   const principal = requirePrincipal(req, { allowMember: true })
+  // A key borrows its owner's seat, so the role read below answers with the OWNER'S role and admits
+  // any key the owner could have minted: a `page:read` key read the whole workspace audit log with
+  // it. A key's reach is its own capabilities, asked here before the seat is consulted. No scope in
+  // `SCOPE_CAPABILITIES` stands for `audit.read`, so a key is refused whatever it holds, and that is
+  // the answer rather than a gap: these routes hand out every body, every actor and every action in
+  // one response.
+  requireKeyHolds(principal, 'audit.read')
   const role = pageWorkspaceRole({ workspaceId, principalId: principal.actorId })
   if (role === null || !roleCan({ baseRole: role }, 'audit.read'))
     throw new ApiError(403, 'Not allowed', undefined, 'not_owner')
@@ -334,7 +367,7 @@ const schema = z
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { allowMember: true })
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    const workspaceId = pageScope(req, 'content.read')
     const found = new URL(req.url).searchParams.has('q')
       ? searchStoredPages(workspaceId, new URL(req.url).searchParams.get('q') ?? '')
       : listStoredPages(workspaceId, new URL(req.url).searchParams.get('trash') === '1')

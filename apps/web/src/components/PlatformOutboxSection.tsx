@@ -8,11 +8,11 @@
  * graph out of the route's eager reach, which is what the route-bytes gate measures.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { Badge, Callout } from '@/ui/Feedback'
+import { Badge } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import { apiSend } from '@/lib/transport'
 import { usePendingWrites } from '@/lib/offline-writes'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface OutboxRow {
   id: string
@@ -54,7 +54,7 @@ export function PlatformOutboxSection() {
   const online = useOnline()
   const { entries, flush } = usePendingWrites()
   const [view, setView] = useState<OutboxView | null>(null)
-  const [viewError, setViewError] = useState<string | null>(null)
+  const [viewError, setViewError] = useState<{ cause: unknown } | null>(null)
   const [sending, setSending] = useState(false)
 
   const loadView = useCallback(async () => {
@@ -73,7 +73,7 @@ export function PlatformOutboxSection() {
       setViewError(null)
     } catch (error) {
       setView(null)
-      setViewError(loadFailureText(error, 'failure.what.this'))
+      setViewError({ cause: error })
     }
   }, [entries, online])
 
@@ -113,9 +113,11 @@ export function PlatformOutboxSection() {
       </header>
 
       {viewError ? (
-        <Callout tone="danger">
-          The queue could not be read: {viewError} The writes are still on this device.
-        </Callout>
+        <LoadFailure
+          error={viewError.cause}
+          what="failure.what.this"
+          onRetry={() => void loadView()}
+        />
       ) : null}
 
       {view && view.rows.length === 0 ? (

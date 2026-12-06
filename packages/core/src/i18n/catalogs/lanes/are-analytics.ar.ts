@@ -8,8 +8,6 @@ export const ar: Record<string, string> = {
   'exam.statistics.profile': 'الاختبار',
   'exam.statistics.retry': 'حاول مرة أخرى',
   'exam.statistics.failed': 'لم نستطع قراءة إحصاءاتك. حاول مرة أخرى.',
-  'exam.statistics.failedProfiles': 'لم نستطع تحميل اختباراتك، فلا يوجد ما يُقاس.',
-  'exam.statistics.failedRead': 'لم نستطع قراءة إحصاءات هذا الاختبار.',
   'exam.statistics.empty.title': 'لا جلسات مغلقة بعد',
   'exam.statistics.empty.body':
     'أنهِ جلسة واحدة وتمتلئ هذه الصفحة: دقة كل موضوع، ومنحنى تقدمك بين الجلسات، والأسئلة التي تخطئ فيها مرارا.',

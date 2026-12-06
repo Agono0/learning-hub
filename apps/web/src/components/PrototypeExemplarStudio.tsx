@@ -18,14 +18,30 @@
  */
 
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppNumber } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CANONICAL_CATEGORIZATION_SETS } from '@learning-hub/core/prototype-exemplar/content'
-import { buildCategorizationDiagnostics, buildCategorizationMap, type CategorizationDiagnostics, type CategorizationMap } from '@learning-hub/core/categorization/studio-diagnostics'
-import { evaluateCategorizationSession, generateCategorizationDeck, planDiscriminatingBlock, type CategorizationDeck, type CategorizationEvaluation, type CategorizationSubmissionInput, type Category, type CategorySet, type DiscriminatingTrialPlan } from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
+import {
+  buildCategorizationDiagnostics,
+  buildCategorizationMap,
+  type CategorizationDiagnostics,
+  type CategorizationMap,
+} from '@learning-hub/core/categorization/studio-diagnostics'
+import {
+  evaluateCategorizationSession,
+  generateCategorizationDeck,
+  planDiscriminatingBlock,
+  type CategorizationDeck,
+  type CategorizationEvaluation,
+  type CategorizationSubmissionInput,
+  type Category,
+  type CategorySet,
+  type DiscriminatingTrialPlan,
+} from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
 import { planCategorizationStudy } from '@learning-hub/core/prototype-exemplar/study-plan'
-import { type StudyPlan } from '@learning-hub/core'
+import { type StudyPlan } from '@learning-hub/core/prototype-exemplar'
 import type { StoredPrototypeExemplarSession } from '@learning-hub/db'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton, Tabs } from '@/ui'
@@ -47,16 +63,6 @@ import {
 import { MathText } from '@/ui/MathText'
 
 type PhaseKey = 'study' | 'rate' | 'classify' | 'insight'
-
-const RATING_LABELS: Record<number, string> = {
-  1: 'very good',
-  2: 'good',
-  3: 'fair',
-  4: 'moderate',
-  5: 'poor',
-  6: 'very poor',
-  7: 'borderline',
-}
 
 interface EvaluateResponse {
   ok: boolean
@@ -96,12 +102,99 @@ interface SaveSessionResponse {
   session: StoredPrototypeExemplarSession
 }
 
-const MATURITY_BAND_LABELS: Record<string, string> = {
-  featural_guesser: 'Featural guesser',
-  typicality_sensate: 'Typicality sensate',
-  boundary_tracer: 'Boundary tracer',
-  dual_model_theorist: 'Dual-model theorist',
+type StudioT = ReturnType<typeof useAppTranslator>['t']
+
+/** Study length the schedule asks for and the panel title names, one number for both. */
+export const SCHEDULE_HORIZON_DAYS = 7
+
+/** Enum-to-words maps. Each key is a literal so the key-usage guard can see it. */
+function maturityBandLabel(t: StudioT, band: string): string {
+  const labels: Record<string, string> = {
+    featural_guesser: t('s4m.categorization.band.featural_guesser'),
+    typicality_sensate: t('s4m.categorization.band.typicality_sensate'),
+    boundary_tracer: t('s4m.categorization.band.boundary_tracer'),
+    dual_model_theorist: t('s4m.categorization.band.dual_model_theorist'),
+  }
+  return labels[band] ?? band
 }
+
+function fuzzinessBandLabel(t: StudioT, band: string): string {
+  const labels: Record<string, string> = {
+    crisp: t('s4m.categorization.band.crisp'),
+    low_fuzziness: t('s4m.categorization.band.low_fuzziness'),
+    moderate_fuzziness: t('s4m.categorization.band.moderate_fuzziness'),
+    high_fuzziness: t('s4m.categorization.band.high_fuzziness'),
+    maximally_ambiguous: t('s4m.categorization.band.maximally_ambiguous'),
+  }
+  return labels[band] ?? band
+}
+
+function systemLabel(t: StudioT, system: string): string {
+  const labels: Record<string, string> = {
+    verbal: t('s4m.categorization.system.verbal'),
+    procedural: t('s4m.categorization.system.procedural'),
+    dual_system: t('s4m.categorization.system.dual_system'),
+  }
+  return labels[system] ?? system
+}
+
+function modelLabel(t: StudioT, model: string): string {
+  const labels: Record<string, string> = {
+    prototype: t('s4m.categorization.model.prototype'),
+    exemplar: t('s4m.categorization.model.exemplar'),
+    undifferentiated: t('s4m.categorization.model.undifferentiated'),
+  }
+  return labels[model] ?? model
+}
+
+function stressLabel(t: StudioT, band: string): string {
+  const labels: Record<string, string> = {
+    perfect: t('s4m.categorization.stress.perfect'),
+    excellent: t('s4m.categorization.stress.excellent'),
+    good: t('s4m.categorization.stress.good'),
+    fair: t('s4m.categorization.stress.fair'),
+    poor: t('s4m.categorization.stress.poor'),
+  }
+  return labels[band] ?? band
+}
+
+function cardTypeLabel(t: StudioT, cardType: string): string {
+  const labels: Record<string, string> = {
+    prototype_abstraction: t('s4m.categorization.card.prototype_abstraction'),
+    exemplar_exception: t('s4m.categorization.card.exemplar_exception'),
+    typicality_gradient: t('s4m.categorization.card.typicality_gradient'),
+    attention_strategy: t('s4m.categorization.card.attention_strategy'),
+    boundary_fuzziness: t('s4m.categorization.card.boundary_fuzziness'),
+    dual_system_arbitration: t('s4m.categorization.card.dual_system_arbitration'),
+  }
+  return labels[cardType] ?? cardType.replace(/_/g, ' ')
+}
+
+function structureKindLabel(t: StudioT, kind: string): string {
+  const labels: Record<string, string> = {
+    natural_typicality: t('s4m.categorization.kind.natural_typicality'),
+    artificial_dimensional: t('s4m.categorization.kind.artificial_dimensional'),
+    binary_structure: t('s4m.categorization.kind.binary_structure'),
+    rule_boundary: t('s4m.categorization.kind.rule_boundary'),
+  }
+  return labels[kind] ?? kind.replace(/_/g, ' ')
+}
+
+function ratingLabel(t: StudioT, rating: number): string {
+  const labels: Record<number, string> = {
+    1: t('s4m.categorization.rating.1'),
+    2: t('s4m.categorization.rating.2'),
+    3: t('s4m.categorization.rating.3'),
+    4: t('s4m.categorization.rating.4'),
+    5: t('s4m.categorization.rating.5'),
+    6: t('s4m.categorization.rating.6'),
+    7: t('s4m.categorization.rating.7'),
+  }
+  return labels[rating] ?? String(rating)
+}
+
+// The fewest typicality ratings the studio treats as enough; the badge tone and the help copy read the same number.
+const MIN_RATED_ITEMS = 3
 
 export function PrototypeExemplarStudio() {
   const { t } = useAppTranslator()
@@ -321,7 +414,7 @@ export function PrototypeExemplarStudio() {
           setId: activeSet.id,
           maxTrials: 6,
           sessions: history,
-          scheduleOptions: { horizonDays: 7 },
+          scheduleOptions: { horizonDays: SCHEDULE_HORIZON_DAYS },
         })
         if (planned?.schedule) return planned.schedule
       } catch {
@@ -329,7 +422,7 @@ export function PrototypeExemplarStudio() {
       }
       return planCategorizationStudy(history, {
         now: new Date().toISOString(),
-        horizonDays: 7,
+        horizonDays: SCHEDULE_HORIZON_DAYS,
       })
     },
     onSuccess: (result) => setSchedule(result),
@@ -349,9 +442,7 @@ export function PrototypeExemplarStudio() {
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <Badge tone="accent">
-                Rosch (1975) · Rosch &amp; Mervis (1975) · Nosofsky (1986)
-              </Badge>
+              <Badge tone="accent">{t('s4m.categorization.authors')}</Badge>
               <span className="text-xs text-tertiary">{t('s4m.categorization.02')}</span>
             </div>
             <h1 className="mt-1 text-lg font-bold text-strong sm:text-xl">
@@ -369,11 +460,7 @@ export function PrototypeExemplarStudio() {
           </Button>
         </div>
         <p dir="auto" className="text-xs leading-relaxed text-secondary">
-          Categories have internal structure: a robin is a better bird than a penguin, an unseen
-          center can be abstracted from distorted patterns, and stored exceptions can outpredict a
-          category average (Rosch 1975; Posner &amp; Keele 1970; Medin &amp; Schaffer 1978). Study
-          the exemplars, rate typicality, classify old and never-seen items — the engine then fits
-          both formal representations to YOUR responses.
+          {t('s4m.categorization.intro')}
         </p>
         {!hasSubmission && <Callout tone="accent">{t('studios.proto.empty')}</Callout>}
         {evaluateMutation.isError && (
@@ -399,7 +486,7 @@ export function PrototypeExemplarStudio() {
             >
               <span className="flex items-center justify-between text-11 font-medium text-tertiary">
                 <span className="uppercase">{diffLabel[set.difficulty] ?? set.difficulty}</span>
-                <span>{set.structureKind.replace(/_/g, ' ')}</span>
+                <span>{structureKindLabel(t, set.structureKind)}</span>
               </span>
               <span className="mt-1 block text-xs font-bold text-strong">{set.title}</span>
             </button>
@@ -413,17 +500,36 @@ export function PrototypeExemplarStudio() {
         value={activePhase}
         onChange={setActivePhase}
         items={[
-          { key: 'study', label: '1 · Study', icon: <BookOpen className="h-3.5 w-3.5" /> },
-          { key: 'rate', label: '2 · Rate Typicality', icon: <Sparkles className="h-3.5 w-3.5" /> },
-          { key: 'classify', label: '3 · Classify', icon: <Target className="h-3.5 w-3.5" /> },
-          { key: 'insight', label: '4 · Insight & Deck', icon: <Scale className="h-3.5 w-3.5" /> },
+          {
+            key: 'study',
+            label: t('s4m.categorization.phase.study', { phase: 1 }),
+            icon: <BookOpen className="h-3.5 w-3.5" />,
+          },
+          {
+            key: 'rate',
+            label: t('s4m.categorization.phase.rate', { phase: 2 }),
+            icon: <Sparkles className="h-3.5 w-3.5" />,
+          },
+          {
+            key: 'classify',
+            label: t('s4m.categorization.phase.classify', { phase: 3 }),
+            icon: <Target className="h-3.5 w-3.5" />,
+          },
+          {
+            key: 'insight',
+            label: t('s4m.categorization.phase.insight', { phase: 4 }),
+            icon: <Scale className="h-3.5 w-3.5" />,
+          },
         ]}
       />
 
       {/* PHASE 1 — Study */}
       {activePhase === 'study' && (
         <div className="space-y-4">
-          <Panel title={`Exemplar Study: ${activeSet.title}`} className="space-y-3">
+          <Panel
+            title={t('s4m.categorization.exemplarStudy', { title: activeSet.title })}
+            className="space-y-3"
+          >
             <p className="text-xs leading-relaxed text-secondary">{activeSet.pedagogicalFraming}</p>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {(['A', 'B'] as const).map((category) => (
@@ -446,7 +552,9 @@ export function PrototypeExemplarStudio() {
                             <span className="font-semibold text-strong">{stimulus.label}</span>
                             {stimulus.normativeTypicality !== undefined && (
                               <span className="text-tertiary">
-                                Rosch norm {stimulus.normativeTypicality.toFixed(2)}
+                                {t('s4m.categorization.roschNorm', {
+                                  value: formatAppNumber(stimulus.normativeTypicality, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                                })}
                               </span>
                             )}
                           </span>
@@ -471,13 +579,15 @@ export function PrototypeExemplarStudio() {
       {activePhase === 'rate' && (
         <Panel
           title={t('studios.proto.rateTitle')}
-          actions={<Badge tone={ratedCount >= 3 ? 'success' : 'warning'}>{ratedCount} rated</Badge>}
+          actions={
+            <Badge tone={ratedCount >= MIN_RATED_ITEMS ? 'success' : 'warning'}>
+              {t('s4m.categorization.rate.count', { count: ratedCount })}
+            </Badge>
+          }
           className="space-y-3"
         >
           <p dir="auto" className="text-xs leading-relaxed text-secondary">
-            Rate how good an example of its category each item is: 1 = very good example, 7 = very
-            poor example (Rosch 1975). Rate at least 3 items — the engine correlates your gradient
-            with the norms and with family-resemblance predictions.
+            {t('s4m.categorization.rate.help', { min: MIN_RATED_ITEMS })}
           </p>
           <div className="space-y-2">
             {activeSet.testItems.map((stimulus) => (
@@ -489,13 +599,13 @@ export function PrototypeExemplarStudio() {
                   <span className="text-xs font-semibold text-strong">{stimulus.label}</span>
                   <span className="text-11 text-tertiary">
                     {activeSet.categoryLabels[stimulus.category]}
-                    {stimulus.isTransfer ? ' · never studied' : ''}
+                    {stimulus.isTransfer ? t('s4m.categorization.neverStudied') : ''}
                   </span>
                 </div>
                 <div
                   className="mt-2 flex flex-wrap gap-1.5"
                   role="group"
-                  aria-label={`Rate ${stimulus.label}`}
+                  aria-label={t('s4m.categorization.rateAria', { label: stimulus.label })}
                 >
                   {[1, 2, 3, 4, 5, 6, 7].map((rating) => {
                     const selected = typicalityRatings[stimulus.id] === rating
@@ -505,7 +615,7 @@ export function PrototypeExemplarStudio() {
                         type="button"
                         onClick={() => setRating(stimulus.id, rating)}
                         aria-pressed={selected}
-                        title={`${rating} — ${RATING_LABELS[rating]}`}
+                        title={`${rating} — ${ratingLabel(t, rating)}`}
                         className={`h-11 w-11 rounded-lg border text-xs font-semibold transition-colors ${
                           selected
                             ? 'border-indigo-500 bg-indigo-600 text-white'
@@ -522,7 +632,8 @@ export function PrototypeExemplarStudio() {
           </div>
           <div className="flex justify-end">
             <Button variant="primary" onClick={() => setActivePhase('classify')}>
-              Next: Classify Items <ChevronRight className="ms-1 h-3.5 w-3.5 rtl:-scale-x-100" />
+              {t('s4m.categorization.nextClassify')}{' '}
+              <ChevronRight className="ms-1 h-3.5 w-3.5 rtl:-scale-x-100" />
             </Button>
           </div>
         </Panel>
@@ -534,16 +645,13 @@ export function PrototypeExemplarStudio() {
           title={t('studios.proto.classifyTitle')}
           actions={
             <Badge tone={classifiedCount > 0 ? 'success' : 'warning'}>
-              {classifiedCount} classified
+              {t('s4m.categorization.classify.count', { count: classifiedCount })}
             </Badge>
           }
           className="space-y-3"
         >
           <p dir="auto" className="text-xs leading-relaxed text-secondary">
-            Assign each item to a category. Old items were studied; transfer items are NEW — your
-            accuracy on them is the generalization metric (Posner &amp; Keele 1970). Response
-            patterns are fitted against both formal models, so respond as you truly believe, not by
-            pattern-matching to "correct" answers.
+            {t('s4m.categorization.classify.help')}
           </p>
           {setsQuery.isPending && (
             <div className="space-y-2">
@@ -562,14 +670,16 @@ export function PrototypeExemplarStudio() {
                   <div className="flex flex-wrap items-center justify-between gap-1">
                     <span className="text-xs font-semibold text-strong">{stimulus.label}</span>
                     <span className="text-11 text-tertiary">
-                      {stimulus.isTransfer ? 'TRANSFER — never studied' : 'old item'}
+                      {stimulus.isTransfer
+                        ? t('s4m.categorization.transferItem')
+                        : t('s4m.categorization.oldItem')}
                     </span>
                   </div>
                   <FeatureRow set={activeSet} features={stimulus.features} />
                   <div
                     className="mt-2 flex gap-2"
                     role="group"
-                    aria-label={`Classify ${stimulus.label}`}
+                    aria-label={t('s4m.categorization.classifyAria', { label: stimulus.label })}
                   >
                     {(['A', 'B'] as const).map((category) => {
                       const selected = chosen === category
@@ -632,10 +742,7 @@ export function PrototypeExemplarStudio() {
             className="space-y-3"
           >
             <p dir="auto" className="text-xs leading-relaxed text-secondary">
-              A two-dimensional map of this set&apos;s items. Positions come from the item features
-              (multidimensional scaling); the colour is the item&apos;s own category and a ring
-              marks an item you classified against it. The map claims relative position only, never
-              the meaning of an axis.
+              {t('s4m.categorization.map.help')}
             </p>
             {mapMutation.isPending && <Skeleton className="h-40 w-full" />}
             {mapMutation.isError && <Callout tone="danger">{t('studios.proto.mapFailed')}</Callout>}
@@ -658,9 +765,7 @@ export function PrototypeExemplarStudio() {
             className="space-y-3"
           >
             <p dir="auto" className="text-xs leading-relaxed text-secondary">
-              Trials where the prototype and exemplar models disagree are the only ones that can
-              discriminate which representation you use (Medin &amp; Schaffer 1978 designed the 5-4
-              structure exactly for this). Classify these first.
+              {t('s4m.categorization.planner.help')}
             </p>
             {planMutation.isPending && <Skeleton className="h-10 w-full" />}
             {planMutation.isError && (
@@ -680,7 +785,7 @@ export function PrototypeExemplarStudio() {
                       </span>
                       <Badge tone={trial.isTransfer ? 'warning' : 'neutral'}>
                         {trial.isTransfer ? 'transfer' : 'old'} · split{' '}
-                        {trial.divergence.toFixed(2)}
+                        {formatAppNumber(trial.divergence, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </Badge>
                     </div>
                     <p className="mt-1 text-11 leading-relaxed text-tertiary">{trial.rationale}</p>
@@ -691,7 +796,7 @@ export function PrototypeExemplarStudio() {
           </Panel>
 
           <Panel
-            title={t('studios.proto.scheduleTitle')}
+            title={t('s4m.categorization.schedule.title', { count: SCHEDULE_HORIZON_DAYS })}
             actions={
               <Button
                 variant="secondary"
@@ -707,9 +812,7 @@ export function PrototypeExemplarStudio() {
             className="space-y-3"
           >
             <p dir="auto" className="text-xs leading-relaxed text-secondary">
-              Expanding retrieval practice on mastered categories (Landauer &amp; Bjork 1978)
-              interleaved with the daily frontier block (Kang 2016). Refresh is retrieval, not
-              re-reading — rest days are part of the design.
+              {t('s4m.categorization.schedule.help')}
             </p>
             {scheduleMutation.isPending && <Skeleton className="h-10 w-full" />}
             {scheduleMutation.isError && (
@@ -724,15 +827,20 @@ export function PrototypeExemplarStudio() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <span className="font-semibold text-strong">
-                        {day.dayIndex === 0 ? 'Today' : `Day +${day.dayIndex}`} · {day.day}
+                        {day.dayIndex === 0
+                          ? t('s4m.categorization.schedule.today')
+                          : t('s4m.categorization.schedule.dayPlus', { offset: day.dayIndex })}{' '}
+                        · {day.day}
                       </span>
                       <Badge tone={day.blocks.length === 0 ? 'neutral' : 'accent'}>
-                        {day.blocks.length === 0 ? 'rest day' : `${day.blocks.length} blocks`}
+                        {day.blocks.length === 0
+                          ? t('s4m.categorization.schedule.rest')
+                          : t('s4m.categorization.schedule.blocks', { count: day.blocks.length })}
                       </Badge>
                     </div>
                     {day.blocks.length === 0 ? (
                       <p dir="auto" className="mt-1 text-11 text-tertiary">
-                        Spacing needs gaps — do not backfill this day (Landauer &amp; Bjork 1978).
+                        {t('s4m.categorization.schedule.restNote')}
                       </p>
                     ) : (
                       <ul className="mt-1 space-y-1">
@@ -743,11 +851,17 @@ export function PrototypeExemplarStudio() {
                           >
                             <Badge tone={block.kind === 'frontier' ? 'accent' : 'cyan'}>
                               {block.kind === 'frontier'
-                                ? 'frontier'
-                                : `refresh #${block.retrievalOrdinal}`}
+                                ? t('s4m.categorization.schedule.frontier')
+                                : t('s4m.categorization.schedule.refresh', {
+                                    ordinal: block.retrievalOrdinal,
+                                  })}
                             </Badge>
                             <span className="min-w-0 flex-1 truncate">{block.setTitle}</span>
-                            <span className="text-tertiary">{block.trials.length} trials</span>
+                            <span className="text-tertiary">
+                              {t('s4m.categorization.schedule.trials', {
+                                count: block.trials.length,
+                              })}
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -771,7 +885,9 @@ export function PrototypeExemplarStudio() {
                 onClick={() => deckMutation.mutate()}
                 disabled={deckMutation.isPending}
               >
-                {deckMutation.isPending ? 'Synthesizing…' : 'Generate Cards'}
+                {deckMutation.isPending
+                  ? t('s4m.categorization.deck.generating')
+                  : t('s4m.categorization.deck.generate')}
               </Button>
             }
             className="space-y-3"
@@ -787,7 +903,10 @@ export function PrototypeExemplarStudio() {
               <div className="space-y-2">
                 <p className="flex items-center gap-1.5 text-11 text-tertiary">
                   <Layers className="h-3.5 w-3.5" aria-hidden />
-                  {deck.cards.length} cards · CRI baseline {deck.criBaseline}/100
+                  {t('s4m.categorization.deck.summary', {
+                    cards: t('s4m.categorization.deck.cards', { count: deck.cards.length }),
+                    baseline: deck.criBaseline,
+                  })}
                 </p>
                 {deck.cards.map((card) => (
                   <div
@@ -796,10 +915,13 @@ export function PrototypeExemplarStudio() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1">
                       <span className="font-semibold text-strong">
-                        {card.cardType.replace(/_/g, ' ')}
+                        {cardTypeLabel(t, card.cardType)}
                       </span>
                       <span className="text-tertiary">
-                        S: {card.fsrsParameters.stability}d · D: {card.fsrsParameters.difficulty}
+                        {t('s4m.categorization.deck.fsrs', {
+                          stability: card.fsrsParameters.stability,
+                          difficulty: card.fsrsParameters.difficulty,
+                        })}
                       </span>
                     </div>
                     <p className="mt-1 whitespace-pre-line text-secondary">
@@ -817,7 +939,8 @@ export function PrototypeExemplarStudio() {
           {evaluation && (
             <div className="flex justify-end">
               <Button variant="secondary" onClick={() => selectSet(activeSet)}>
-                <CheckCircle2 className="me-1 h-3.5 w-3.5" aria-hidden /> Reset This Scenario
+                <CheckCircle2 className="me-1 h-3.5 w-3.5" aria-hidden />{' '}
+                {t('s4m.categorization.resetScenario')}
               </Button>
             </div>
           )}
@@ -830,9 +953,7 @@ export function PrototypeExemplarStudio() {
       {/* Research footer — one quiet line, not a citation wall */}
       <p className="flex items-center gap-1.5 pb-2 text-11 text-tertiary">
         <Shapes className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        Engine: family resemblance (Rosch &amp; Mervis 1975), GCM with attention fitting (Nosofsky
-        1986), prototype abstraction (Posner &amp; Keele 1970), rule contrast (Ashby &amp; Gott
-        1988).
+        {t('s4m.categorization.footer')}
       </p>
     </div>
   )
@@ -861,7 +982,7 @@ export function CategorizationDiagnosticsPanel({
         <>
           <div className="space-y-2">
             <p dir="auto" className="text-11 font-semibold text-tertiary">
-              Predicted typicality from category probabilities (1 = very good example)
+              {t('s4m.categorization.diag.fuzzHeading')}
             </p>
             {diagnostics.fuzziness.slice(0, 8).map((row) => (
               <div
@@ -870,10 +991,16 @@ export function CategorizationDiagnosticsPanel({
               >
                 <span className="font-medium text-strong">{row.label}</span>
                 <span className="text-tertiary">
-                  {row.fuzzinessBand.replace(/_/g, ' ')} · predicted {row.predictedRatingRosch}
+                  {t('s4m.categorization.diag.fuzzRow', {
+                    band: fuzzinessBandLabel(t, row.fuzzinessBand),
+                    predicted: row.predictedRatingRosch,
+                  })}
                   {row.learnerRating === null
-                    ? ' · not rated'
-                    : ` · you ${row.learnerRating} (gap ${row.ratingGap})`}
+                    ? t('s4m.categorization.diag.notRated')
+                    : t('s4m.categorization.diag.youRated', {
+                        rating: row.learnerRating,
+                        gap: row.ratingGap,
+                      })}
                 </span>
               </div>
             ))}
@@ -885,10 +1012,12 @@ export function CategorizationDiagnosticsPanel({
             </p>
             {diagnostics.modelEvidence ? (
               <p className="mt-1 text-secondary">
-                Favours {diagnostics.modelEvidence.preferredModel} · evidence ratio{' '}
-                {diagnostics.modelEvidence.evidenceRatio.toFixed(2)}× · ΔAIC{' '}
-                {diagnostics.modelEvidence.deltaAic.toFixed(2)}.{' '}
-                {diagnostics.modelEvidence.subsystemSummary}
+                {t('s4m.categorization.diag.aicBody', {
+                  model: modelLabel(t, diagnostics.modelEvidence.preferredModel),
+                  ratio: formatAppNumber(diagnostics.modelEvidence.evidenceRatio, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                  delta: formatAppNumber(diagnostics.modelEvidence.deltaAic, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                  summary: diagnostics.modelEvidence.subsystemSummary,
+                })}
               </p>
             ) : (
               <p dir="auto" className="mt-1 text-tertiary">
@@ -903,12 +1032,15 @@ export function CategorizationDiagnosticsPanel({
             </p>
             {diagnostics.dualSystem ? (
               <p className="mt-1 text-secondary">
-                Verbal {Math.round(diagnostics.dualSystem.verbalAccuracy * 100)}% · procedural{' '}
-                {Math.round(diagnostics.dualSystem.proceduralAccuracy * 100)}% ·{' '}
-                {diagnostics.dualSystem.conflictTrialCount} conflict
-                {diagnostics.dualSystem.conflictTrialCount === 1 ? '' : 's'} · best fit{' '}
-                {diagnostics.dualSystem.bestFittingSystem.replace(/_/g, ' ')}.{' '}
-                {diagnostics.dualSystem.neurocognitiveInsight}
+                {t('s4m.categorization.diag.sysBody', {
+                  verbal: Math.round(diagnostics.dualSystem.verbalAccuracy * 100),
+                  procedural: Math.round(diagnostics.dualSystem.proceduralAccuracy * 100),
+                  conflicts: t('s4m.categorization.diag.conflicts', {
+                    count: diagnostics.dualSystem.conflictTrialCount,
+                  }),
+                  best: systemLabel(t, diagnostics.dualSystem.bestFittingSystem),
+                  insight: diagnostics.dualSystem.neurocognitiveInsight,
+                })}
               </p>
             ) : (
               <p dir="auto" className="mt-1 text-tertiary">
@@ -955,7 +1087,10 @@ export function CategoryMapChart({ map }: { map: CategorizationMap }) {
       <svg
         viewBox="0 0 320 220"
         role="img"
-        aria-label={`Category map for ${map.setId}: ${map.points.length} items in two dimensions`}
+        aria-label={t('s4m.categorization.map.aria', {
+          setId: map.setId,
+          items: t('s4m.categorization.map.items', { count: map.points.length }),
+        })}
         className="h-56 w-full rounded-lg border border-neutral-200 bg-surface dark:border-(--hub-border)"
       >
         <line
@@ -987,35 +1122,39 @@ export function CategoryMapChart({ map }: { map: CategorizationMap }) {
                 strokeWidth={wrong ? 2 : 0}
               />
               <title>
-                {`${point.label} · ${point.category}${
+                {`${t('s4m.categorization.map.point', { label: point.label, category: point.category })}${
                   point.correct === null
                     ? ''
                     : point.correct
-                      ? ' · classified right'
-                      : ' · classified wrong'
-                }${point.rating === null ? '' : ` · rated ${point.rating}/7`}`}
+                      ? t('s4m.categorization.map.right')
+                      : t('s4m.categorization.map.wrong')
+                }${point.rating === null ? '' : t('s4m.categorization.map.rated', { rating: point.rating })}`}
               </title>
             </g>
           )
         })}
       </svg>
       <p className="text-11 text-tertiary">
-        Stress {map.stress} ({map.stressCategory}) · variance explained{' '}
-        {Math.round(map.totalVarianceExplained * 100)}% · {map.points.length} items ·{' '}
-        {map.dimensionLabels.join(' / ')}
+        {t('s4m.categorization.map.stats', {
+          stress: map.stress,
+          band: stressLabel(t, map.stressCategory),
+          variance: Math.round(map.totalVarianceExplained * 100),
+          items: t('s4m.categorization.map.items', { count: map.points.length }),
+          dims: map.dimensionLabels.join(' / '),
+        })}
       </p>
       <p className="flex flex-wrap items-center gap-3 text-11 text-tertiary">
         <span className="flex items-center gap-1">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-sky-500" /> category{' '}
-          {map.points[0]?.category ?? 'A'}
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-sky-500" />{' '}
+          {t('s4m.categorization.map.legendCategory', { category: map.points[0]?.category ?? 'A' })}
         </span>
         <span className="flex items-center gap-1">
-          <span className="inline-block h-2.5 w-2.5 rounded-full bg-indigo-500" /> the other
-          category
+          <span className="inline-block h-2.5 w-2.5 rounded-full bg-indigo-500" />{' '}
+          {t('s4m.categorization.map.legendOther')}
         </span>
         <span className="flex items-center gap-1">
-          <span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-amber-500" /> you
-          classified it against its category
+          <span className="inline-block h-2.5 w-2.5 rounded-full border-2 border-amber-500" />{' '}
+          {t('s4m.categorization.map.legendWrong')}
         </span>
       </p>
     </div>
@@ -1094,7 +1233,7 @@ function PrototypeExemplarHistory({
       actions={
         <span className="flex items-center gap-2">
           <SaveStateBadge state={saveState} />
-          <Badge tone="neutral">{total} sessions</Badge>
+          <Badge tone="neutral">{t('s4m.categorization.history.count', { count: total })}</Badge>
           <Button
             variant="ghost"
             data-testid="prototype-exemplar-export"
@@ -1109,9 +1248,7 @@ function PrototypeExemplarHistory({
       className="space-y-3"
     >
       {exportError && (
-        <Callout tone="danger">
-          Could not export your session history — try again in a moment.
-        </Callout>
+        <Callout tone="danger">{t('s4m.categorization.history.exportFailed')}</Callout>
       )}
       {historyQuery.isPending && (
         <div className="space-y-2">
@@ -1158,13 +1295,10 @@ function PrototypeExemplarHistory({
               <div className="mt-1.5 flex flex-wrap gap-1.5">
                 <Badge tone="accent">CRI {session.metrics.cri}</Badge>
                 <Badge tone={session.accuracy >= 80 ? 'success' : 'warning'}>
-                  {session.accuracy}% accuracy
+                  {t('s4m.categorization.history.accuracy', { accuracy: session.accuracy })}
                 </Badge>
                 <Badge tone="cyan">TSC {session.metrics.tsc}</Badge>
-                <Badge tone="neutral">
-                  {MATURITY_BAND_LABELS[session.metrics.maturityBand] ??
-                    session.metrics.maturityBand}
-                </Badge>
+                <Badge tone="neutral">{maturityBandLabel(t, session.metrics.maturityBand)}</Badge>
               </div>
             </li>
           ))}
@@ -1182,7 +1316,7 @@ function FeatureRow({ set, features }: { set: CategorySet; features: number[] })
       <div className="scroll-x mt-1 flex gap-2 text-11 text-tertiary">
         {features.map((value, dim) => (
           <span key={dim} className="shrink-0 whitespace-nowrap">
-            {set.dimensionLabels[dim]?.split(' (')[0] ?? `dim ${dim + 1}`}: {value.toFixed(2)}
+            {set.dimensionLabels[dim]?.split(' (')[0] ?? `dim ${dim + 1}`}: {formatAppNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         ))}
       </div>

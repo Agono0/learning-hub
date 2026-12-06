@@ -1,5 +1,7 @@
 # 18.14 PDF page management
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 1 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/reading.ts` exists and the import graph reaches it; `packages/core/tests/reading-extractor.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover changing a PDF's pages inside the app: looking at them, reordering, rotating, deleting, inserting, extracting, cropping and numbering. Every operation here is anchored to the original page identity, so annotations and highlights survive it. Verified anchors: `packages/core/src/anchored/` (anchored engine), `packages/core/src/reading.ts` (highlight rows and positions). Research: `research/audit-learning-ink.md` (verified).
@@ -221,5 +223,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A scan without numbering shows positions and says so.
 - **Test plan:** unit on the label rules for the four page kinds, manual copy of a citation, check of the export labels.
 - **Sources:** our design.
-- **Baseline:** `[ ]` pages carry no label or original number today.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/cite.ts`, `packages/core/src/reading/notes-export.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: pages carry no label or original number today.
 - **Arabic and RTL:** labels accept Arabic letters and digits, and a label with Arabic-Indic digits is stored as typed and shown as typed.

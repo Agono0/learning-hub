@@ -1,8 +1,9 @@
 # 13.290 Required field marking (detailed entries)
 
-Header: repo checked at commit dce52e5. Template: `../00-entry-template.md`. Entry ids: XPG-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: XPG-001, XPG-002, XPG-003, XPG-004, XPG-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the XPG block: how required and optional fields are marked. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### XPG-001 Marking style
 

@@ -6,7 +6,11 @@
  * DELETE /api/graph/presets/[id]?workspaceId=  owner-only; copies others made survive (rule 6).
  */
 import { z } from 'zod'
-import { deleteGraphPreset, getGraphPreset, updateGraphPreset } from '@learning-hub/db'
+import {
+  deleteGraphPreset,
+  getGraphPreset,
+  updateGraphPreset,
+} from '@learning-hub/db/repos/graph-presets'
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, type IdContext } from '../../../pages/_collab'
 import { mapProblem, pageScope } from '../../_shared'
@@ -26,7 +30,7 @@ const bodySchema = z
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  pageScope(req) // validates the workspace scope like the sibling routes
+  pageScope(req, 'content.read') // validates the workspace scope like the sibling routes
   const id = await routeId(ctx)
   const body = await readJson(req, bodySchema)
   try {
@@ -39,7 +43,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  pageScope(req)
+  pageScope(req, 'content.read')
   const id = await routeId(ctx)
   try {
     getGraphPreset(id) // 404 before 204, matching the sibling routes

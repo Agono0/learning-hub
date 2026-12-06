@@ -152,15 +152,20 @@ export const savedSelections = table(
  * The way back from a settings reset (spec 10.101 RSD-001.7): the option values and preset pointer a
  * deck had before the reset, so the undo restores the prior detached state. Deletes with the deck.
  */
-export const deckSettingsUndos = table('deck_settings_undos', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  deckId: integer('deck_id')
-    .notNull()
-    .references(() => decks.id, { onDelete: 'cascade' }),
-  previous: text('previous', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
-  presetIdBefore: integer('preset_id_before'),
-  createdAt: text('created_at').notNull(),
-})
+export const deckSettingsUndos = table(
+  'deck_settings_undos',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    deckId: integer('deck_id')
+      .notNull()
+      .references(() => decks.id, { onDelete: 'cascade' }),
+    previous: text('previous', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    presetIdBefore: integer('preset_id_before'),
+    createdAt: text('created_at').notNull(),
+  },
+  // The undo read filters by deck and wants the newest row (#3159 row 11).
+  (t) => [index('deck_settings_undos_deck_idx').on(t.deckId, t.createdAt)],
+)
 
 export const deckPresets = table('deck_presets', {
   id: integer('id').primaryKey({ autoIncrement: true }),

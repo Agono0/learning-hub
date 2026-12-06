@@ -3,9 +3,12 @@
  * The commit identity a clone must carry before it commits, and the one every commit in a range
  * must already carry.
  *
- * Every lane commits as the repository owner, `Abdelrhman Mohamed <100796146+Agono0@users.noreply.github.com>`,
- * the identity on the owner's own commits. Any other identity, including the sandbox ones such as
- * `agent@instinct.local`, is refused. The one exception is a dependabot commit: {@link DEPENDABOT} may
+ * Every lane commits as the repository owner, whose commits carry one of the two addresses GitHub
+ * writes for his account: `100796146+Agono0@users.noreply.github.com` (the numeric form) and
+ * `Agono0@users.noreply.github.com` (the legacy form). The address is the identity, so the display
+ * name is free: `Agono-TOKENMAXXING <Agono0@users.noreply.github.com>` credits the owner's account
+ * exactly as `Abdelrhman Mohamed <100796146+Agono0@users.noreply.github.com>` does, and both pass.
+ * Any other address, including the sandbox ones such as `agent@instinct.local`, is refused. The one exception is a dependabot commit: {@link DEPENDABOT} may
  * be the author when GitHub is the committer, because a dependency bump is not a claim about who
  * wrote the code and nobody can rewrite it. Two different things
  * get that wrong, and they need different answers:
@@ -47,6 +50,10 @@
  * or before it, reported as a number; everything after it has to be clean. It is run by
  * `.github/workflows/commit-identity.yml` on every push to main.
  *
+ * The audit checks exactly `watermark..HEAD`. The watermark moves forward only in a commit that
+ * states the reason for the move, and never to turn a red run green: a gate that is red on every
+ * push is a gate nobody reads.
+ *
  * Exit 0 when every identity matches. Exit 1 otherwise, printing what git would write, what is
  * required, which source set it, and the command that fixes that source. There is no off switch:
  * an identity this repo does not use is refused whatever the environment says.
@@ -64,10 +71,22 @@ export const REQUIRED = {
 /**
  * The addresses GitHub writes for the owner's account. GitHub credits both the bare
  * `Agono0@users.noreply.github.com` and the numeric-id form in REQUIRED to the same account, so a
- * commit carrying either is the owner's commit. The name is still checked: an address alone is not
- * an identity.
+ * commit carrying either is the owner's commit.
+ *
+ * The address is the identity, and the display name is free. A name does not decide which account a
+ * commit credits - GitHub maps the address to the account - so a local display name such as
+ * `Agono-TOKENMAXXING` on the owner's address is the owner's commit, not a second person. What is
+ * refused is any other address, under any name.
  */
 export const OWNER_EMAILS = [REQUIRED.email, 'Agono0@users.noreply.github.com']
+
+/** The owner's addresses, lowercased: an address is compared the way mail servers compare it. */
+const OWNER_ADDRESSES = OWNER_EMAILS.map((email) => email.toLowerCase())
+
+/** True for either address GitHub writes for the owner's account, in any letter case. */
+export function isOwnerAddress(email) {
+  return OWNER_ADDRESSES.includes(String(email ?? '').trim().toLowerCase())
+}
 
 /**
  * What GitHub records as the committer when it squash-merges a pull request. A squashed commit on
@@ -147,6 +166,10 @@ export const ALLOWED_CO_AUTHORS_FILE = 'scripts/commit-identity.allowed-co-autho
  * One sha, not a list of exempt commits: a list of 177 shas grows every time the audit finds one
  * more, and nobody can tell from the list which ones were reviewed. A watermark moves forward when
  * the debt is deliberately accepted again, and that move is a reviewable diff of one line.
+ *
+ * The audit checks exactly `watermark..HEAD`, and the watermark moves forward only in a commit that
+ * states the reason for the move. Moving it to turn a red run green is how the gate stops meaning
+ * anything.
  */
 export const AUDIT_WATERMARK_FILE = 'scripts/commit-identity.audit-watermark.txt'
 
@@ -218,23 +241,23 @@ const IDENT_VAR = { author: 'GIT_AUTHOR_IDENT', committer: 'GIT_COMMITTER_IDENT'
  * Pure, so the test drives it with values instead of a git config.
  */
 export function identityProblem(identity) {
+  const email = identity.email ?? ''
   const wrong = []
-  if (identity.name !== REQUIRED.name) wrong.push({ field: 'user.name', set: identity.name })
-  if (identity.email !== REQUIRED.email) wrong.push({ field: 'user.email', set: identity.email })
-  if (isPlaceholderEmail(identity.email)) {
-    wrong.push({ field: 'placeholder', set: identity.email })
+  if (!isOwnerAddress(email)) wrong.push({ field: 'user.email', set: email })
+  if (isPlaceholderEmail(email)) {
+    wrong.push({ field: 'placeholder', set: email })
   }
   if (wrong.length === 0) return null
   const lines = wrong.map((w) =>
     w.field === 'placeholder'
       ? `  ${JSON.stringify(w.set)} is a placeholder address, never accepted on a commit`
-      : `  ${w.field} is ${JSON.stringify(w.set ?? '')}, must be ${JSON.stringify(REQUIRED[w.field === 'user.name' ? 'name' : 'email'])}`,
+      : `  user.email is ${JSON.stringify(w.set ?? '')}, must be ${OWNER_EMAILS.map((owner) => JSON.stringify(owner)).join(' or ')}`,
   )
   return [
-    'This clone does not carry the repo commit identity, so a commit here would be authored by a name that does not exist.',
+    "This clone would commit under an address that is not the owner's, so the commit would credit nobody.",
     ...lines,
+    `The display name is not checked: any name is fine on ${OWNER_EMAILS[0]}, because the address is what decides whose commit it is.`,
     'Fix it once in this clone:',
-    `  git config user.name "${REQUIRED.name}"`,
     `  git config user.email "${REQUIRED.email}"`,
   ].join('\n')
 }
@@ -261,11 +284,12 @@ export function identitySource(kind, env = process.env) {
  */
 export function identityReport(kind, ident, source, configured) {
   if (!identityProblem(ident ?? { name: '', email: '' })) return null
-  const required = `"${REQUIRED.name} <${REQUIRED.email}>"`
+  const required = OWNER_EMAILS.map((email) => `"${email}"`).join(' or ')
   const written = ident ? `"${ident.name} <${ident.email}>"` : 'nothing - git cannot work one out'
   const lines = [
-    `This commit would be recorded with ${kind === 'author' ? 'an' : 'a'} ${kind} that is not the repo's, so it would credit a name nobody owns.`,
-    `  ${kind} would be ${written}, must be ${required}.`,
+    `This commit would be recorded with ${kind === 'author' ? 'an' : 'a'} ${kind} address that is not the repo owner's, so it would credit nobody.`,
+    `  ${kind} would be ${written}, must carry ${required}.`,
+    '  the display name is free: the address alone decides whose commit it is, so any name on it is fine.',
   ]
   if (source.length > 0) {
     lines.push(
@@ -275,8 +299,7 @@ export function identityReport(kind, ident, source, configured) {
   } else {
     lines.push(
       `  source: this clone's git config, which is ${configured && (configured.name || configured.email) ? `"${configured.name} <${configured.email}>"` : 'unset'}.`,
-      '  fix: run these once in this clone:',
-      `    git config user.name "${REQUIRED.name}"`,
+      '  fix: run this once in this clone:',
       `    git config user.email "${REQUIRED.email}"`,
     )
   }
@@ -321,7 +344,7 @@ export function effectiveIdent(kind, cwd = process.cwd()) {
 export function commitProblems(commit, allowedCoAuthors = readAllowedCoAuthors()) {
   const reasons = []
   const same = (a, b) => a.name === b.name && a.email === b.email
-  const isOwner = (who) => who.name === REQUIRED.name && OWNER_EMAILS.includes(who.email)
+  const isOwner = (who) => isOwnerAddress(who.email)
   for (const kind of ['author', 'committer']) {
     const email = commit[kind].email
     if (isPlaceholderEmail(email) || looksLikePlaceholderAddress(email)) {
@@ -437,7 +460,7 @@ export function coAuthorDebt(range, cwd = process.cwd()) {
     const others = commit.coAuthors
       .map(parseCoAuthor)
       .filter(Boolean)
-      .filter((who) => !(who.name === REQUIRED.name && OWNER_EMAILS.includes(who.email)))
+      .filter((who) => !isOwnerAddress(who.email))
     if (others.length > 0) rows.push({ sha: commit.sha, coAuthors: others })
   }
   return rows
@@ -543,6 +566,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       `commit identity audit: ${total} commit(s) in ${rev}; watermark ${watermark.slice(0, 8)} (${watermarkPath}).`,
     )
     console.log(
+      `commit identity audit: this gate checks the commits after ${watermark.slice(0, 8)} up to ${tip.slice(0, 8)}; the watermark moves forward only in a commit that states the reason for the move.`,
+    )
+    console.log(
       `commit identity audit: ${excused.length} commit(s) at or before the watermark fail the rules and are excused - correcting them means rewriting pushed history, which is the owner's decision and has not been given.`,
     )
     console.log(
@@ -609,7 +635,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
           ? `; ${forward.length} forward merge(s) of main into the branch allowed (they never reach main: merges into main are squash-only)`
           : ''
       console.log(
-        `commit identity: ${checked} commit(s) checked in ${range}: author is ${REQUIRED.name} <${REQUIRED.email}>, committer is that or ${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>, no placeholder email, no merge commit into main${forwardNote}` +
+        `commit identity: ${checked} commit(s) checked in ${range}: author is on ${OWNER_EMAILS.join(' or ')} (any display name), committer is that or ${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>, no placeholder email, no merge commit into main${forwardNote}` +
           (noMergeCheck
             ? ', merge commits not checked (--no-merge-check: main is squash-only)'
             : ''),
@@ -619,7 +645,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const report = []
     if (wrong.length > 0) {
       report.push(
-        `commit identity: ${wrong.length} of ${checked} commit(s) in ${range} fail. Expected: author "${REQUIRED.name} <${REQUIRED.email}>", committer that or "${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>", no placeholder email:`,
+        `commit identity: ${wrong.length} of ${checked} commit(s) in ${range} fail. Expected: author on ${OWNER_EMAILS.map((email) => `"${email}"`).join(' or ')} under any display name, committer that or "${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>", no placeholder email:`,
         ...wrong.map(
           (commit) =>
             `  ${commit.sha.slice(0, 8)} author "${commit.author.name} <${commit.author.email}>", committer "${commit.committer.name} <${commit.committer.email}>": ${commit.reasons.join('; ')}`,

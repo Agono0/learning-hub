@@ -13,7 +13,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - 2. The export includes only plan items with a time, and the count of skipped items is shown.
   - 3. Each event has a stable uid so a second export updates rather than duplicates in the other app.
   - 4. The uid never contains the learner's name or email.
-  - 5. Text is escaped and long lines are folded as the format requires, `[unverified]` here until `ics.ts` lines 49 to 78 are read for folding.
+  - 5. Text is escaped and long lines are folded as the format requires. The shared `fold` in `ics.ts` counts UTF-16 units, not UTF-8 octets, and can emit a 76-character line; the plan export does not use it: `packages/core/src/planner/ics.ts` folds with `foldPlanLine`, counted in octets and cut only between code points. The shared helper is unchanged.
   - 6. All day items use the date form and the end date is the next day, via `nextDay` at line 79.
   - 7. The file is built on device and never uploaded.
   - 8. A test exports one timed and one all day item and parses the result back with `parseCalendarFeed`.
@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] The uid is stable and has no personal data.
 - **Test plan:** a round-trip test; a stable-uid test; an all-day test.
 - **Sources:** `packages/core/src/ics.ts:49` and `:79`.
-- **Baseline:** `[~]` the writer exists, the uid rule is unverified.
+- **Baseline:** `[~]` the writer exists and the uid rule is now verified: `planItemUid(kind, id)` is derived from the item id alone, holds no name or address, and repeats across rebuilds. The plan export writes timed blocks and exams with it (`buildPlanIcs`), counts the items it skipped, writes all-day items in the date form, and refuses past 5000 events with the range that fits; `PlanExportCard` shows those counts before the download. Not built: `plan.exported` as an event (nothing emits it).
 - **Arabic and RTL:** Event titles keep Arabic text as UTF-8.
 
 ### PLN-333 Reading a calendar feed
@@ -157,5 +157,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] Delete removes all linked data.
 - **Test plan:** a log-scan test; a delete test; a range test.
 - **Sources:** `packages/core/src/ics.ts:222`.
-- **Baseline:** `[ ]` not enforced `[unverified]`.
+- **Baseline:** `[~]` enforced for the plan export: the file carries block titles, days and times only, with no `DESCRIPTION`, `ATTENDEE`, `ORGANIZER` or location (asserted in `apps/web/tests/planner-export-ics-route.test.ts`), the route logs no title, and the learner picks the range (`from`, `to`, or the default year). `PlanExportCard` shows the privacy line. Not built: the log-scan test (rule 8) and the delete test (rule 4), which belong to the feed import.
 - **Arabic and RTL:** The privacy text is in both languages.

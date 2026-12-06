@@ -11,6 +11,7 @@
  * - FSRS Spaced Repetition Generative Stability Scaling.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import {
   CALIBRATED_GENERATION_CHALLENGES,
@@ -495,7 +496,7 @@ export function DesirableDifficultyStudio({
                     </span>
                   </div>
                   <Badge tone={sessionState.lastTelemetry.isCorrect ? 'success' : 'warning'}>
-                    {Math.round(sessionState.lastTelemetry.similarityScore * 100)}% Match
+                    {formatAppPercent(sessionState.lastTelemetry.similarityScore)} Match
                   </Badge>
                 </div>
 
@@ -653,13 +654,29 @@ export function DesirableDifficultyStudio({
                     const isCurrent = id === sessionState.currentChallengeId
                     return (
                       <div
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            e.currentTarget.click()
+                          }
+                        }}
                         key={id}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={`${item.title} (SS: ${mem.storageStrength}, RS: ${(decayedRS * 100).toFixed(0)}%)`}
                         className="absolute -translate-x-1/2 translate-y-1/2 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500 ease-out"
                         style={{
                           left: `${Math.max(6, Math.min(94, decayedRS * 100))}%`,
                           bottom: `${Math.max(6, Math.min(94, mem.storageStrength))}%`,
                         }}
                         onClick={() => handleChallengeSelect(id)}
+                        onKeyDown={(e) => {
+                          if (e.key !== 'Enter' && e.key !== ' ') return
+                          e.preventDefault()
+                          handleChallengeSelect(id)
+                        }}
                         title={`${item.title} (SS: ${mem.storageStrength}, RS: ${(decayedRS * 100).toFixed(0)}%)`}
                       >
                         <div className="group relative flex items-center justify-center">
@@ -670,7 +687,7 @@ export function DesirableDifficultyStudio({
                                 : 'bg-neutral-400 dark:bg-neutral-500'
                             }`}
                           />
-                          <span className="absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-neutral-900 px-1.5 py-0.5 text-9 font-medium text-neutral-50 dark:bg-neutral-100 dark:text-neutral-900 opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
+                          <span className="absolute bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-neutral-900 px-1.5 py-0.5 text-9 font-medium text-neutral-50 dark:bg-neutral-100 dark:text-neutral-900 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                             {item.title}
                           </span>
                         </div>
@@ -771,7 +788,7 @@ export function DesirableDifficultyStudio({
                   <div className="flex justify-between">
                     <span className="text-tertiary">{t('s4m.desirabledifficulty.46')}</span>
                     <span className="font-mono text-strong">
-                      {(currentMemory.retrievalStrength * 100).toFixed(0)}%
+                      {formatAppPercent(currentMemory.retrievalStrength)}
                     </span>
                   </div>
                   <div className="flex justify-between">

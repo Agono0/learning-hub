@@ -240,6 +240,9 @@ const SCREEN_CHECK = (probe) => [
   ...probe.bars.flatMap(barChecks),
 ]
 
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 export const PRESETS = {
   /** The two presets below shoot with `themeMode: 'both'`: `app/layout.tsx:117` sets `data-theme="atelier"`
    * unconditionally, so a frame without the attribute is a palette the app never paints. The older
@@ -1673,13 +1676,23 @@ export const PRESETS = {
   'arena-3d': {
     legacy: null,
     page: 'arena-3d.html',
-    states: ['en', 'ar'].flatMap((lang) =>
-      ['setup', 'duel', 'summary'].map((state) => ({
-        label: `${state}-${lang}`,
-        query: `state=${state}&lang=${lang}`,
+    states: [
+      ...['en', 'ar'].flatMap((lang) =>
+        ['setup', 'duel', 'summary'].map((state) => ({
+          label: `${state}-${lang}`,
+          query: `state=${state}&lang=${lang}`,
+          vars: { lang },
+        })),
+      ),
+      // #3274: two runs played through the page's own controls, so the settlement store holds two
+      // rows a probe can compare. One width is enough: the claim is about the numbers, not the frame.
+      ...['en', 'ar'].map((lang) => ({
+        label: `settle-twice-${lang}`,
+        query: `state=settle-twice&lang=${lang}`,
         vars: { lang },
+        widths: [{ width: 1280, height: 900 }],
       })),
-    ),
+    ],
     widths: [
       { width: 360, height: 800 },
       { width: 1280, height: 900 },
@@ -1696,14 +1709,179 @@ export const PRESETS = {
     // POST /api/arena in each summary state and none in setup or duel, which is why the declaration
     // is those two states and that endpoint. The harness's wire recorder keeps the method and the
     // path and not the body, so this asserts the endpoint and the state; a body predicate would need
-    // the entry to expose its own recorder.
+    // the entry to expose its own recorder. `settle-twice` plays two runs to their ends, so it
+    // settles twice.
     writes: [
       { state: 'summary-en', method: 'POST', path: '/api/arena' },
       { state: 'summary-ar', method: 'POST', path: '/api/arena' },
+      { state: 'settle-twice-en', method: 'POST', path: '/api/arena' },
+      { state: 'settle-twice-ar', method: 'POST', path: '/api/arena' },
     ],
+    interact: async (page, ctx) => {
+      if (!ctx.state.label.startsWith('settle-twice')) return {}
+      const probe = { settleWait: 'ok' }
+      try {
+        await page.waitForFunction(() => (window.__arena?.settlements() || []).length >= 2, null, {
+          timeout: 60000,
+        })
+      } catch {
+        probe.settleWait = 'the second settlement never arrived'
+      }
+      const read = await page.evaluate(async () => {
+        const store = window.__arena
+        const later = await (await fetch('/api/arena/history')).json()
+        return {
+          settlements: (store?.settlements() || []).map((row) => ({
+            runId: row.runId,
+            rowId: row.rowId,
+            result: row.result,
+            rounds: row.rounds,
+            correct: row.correct,
+            accuracy: row.accuracy,
+            bestCombo: row.bestCombo,
+            score: row.score,
+            coins: row.coins,
+            xp: row.xp,
+          })),
+          historyRuns: (later.runs || []).map((run) => ({
+            id: run.id,
+            rounds: run.rounds,
+            correct: run.correct,
+            score: run.score,
+          })),
+          resultsScore: document.querySelector('[data-testid="results-score"]')?.textContent ?? null,
+        }
+      })
+      return { probe: { ...probe, ...read } }
+    },
     probe: (page) => page.evaluate(SCREEN_PROBE_SOURCE),
-    check: (probe) => SCREEN_CHECK(probe),
+    check: (probe, ctx) => {
+      const problems = [...SCREEN_CHECK(probe)]
+      if (!ctx.state.label.startsWith('settle-twice')) return problems
+      const settled = probe.settlements || []
+      if (probe.settleWait !== 'ok') problems.push(probe.settleWait)
+      if (settled.length < 2) {
+        problems.push(`the store holds ${settled.length} settlement(s), expected 2`)
+        return problems
+      }
+      const [first, second] = settled
+      if (first.runId === second.runId) problems.push('both settlements carry the same runId')
+      if (
+        first.rounds === second.rounds &&
+        first.correct === second.correct &&
+        first.score === second.score
+      )
+        problems.push(
+          'the two settlements are identical, so nothing distinguishes the rounds that were played',
+        )
+      // The write has to show up on a later read, not only in the answer that made it.
+      const runs = probe.historyRuns || []
+      for (const row of settled)
+        if (!runs.some((run) => run.id === row.rowId))
+          problems.push(`the history read does not hold the settled run ${row.runId}`)
+      // The page drew the score the store answered with, not a number the fixture picked. Read only
+      // where the digits are the ones this locale prints.
+      const last = settled[settled.length - 1]
+      if (last && ctx.state.label.endsWith('-en')) {
+        const shown = String(probe.resultsScore ?? '').replace(/[^0-9]/g, '')
+        if (shown !== String(last.score))
+          problems.push(
+            `the results screen shows ${probe.resultsScore}, the store settled ${last.score}`,
+          )
+      }
+      return problems
+    },
   },
+  /**
+   * The Today dashboard's agenda-skip (#3274). The entry's `agenda-skip` route answered `{ ok: true }`
+   * while the rest of that fixture held rows, so a shot could prove the request was sent and not that
+   * anything moved. The row it names now leaves the agenda `/api/dashboard` answers from, and this
+   * state asserts that: the focus row is next up, the card's own "Not today" hides it, and the card
+   * the read then draws is the review row.
+   *
+   * `system=grid` is load-bearing, not decoration: `NextUpCard` is drawn only by the grid system
+   * (apps/web/app/page.tsx:377-379, `system.kind === 'grid' ? <><NextUpCard data={d} />`), and every
+   * other system answers "what is next" with its own blocks (apps/web/app/page.tsx:467-468 mounts
+   * `SystemHost` in the other branch). Opened in `choose`, this state shot the "choose what is next"
+   * tiles with the agenda behind a collapsed section, so the control it means to press was never on
+   * the page. There is also no `/api/layouts` write to declare here: the only POST to that route is
+   * the arrangement seed in use-arrangement.ts:94-103, and `SystemHost` is the only caller, so the
+   * grid system sends none. Declaring one would fail as "no matching request was sent"
+   * (write-proofs.mjs:117-121).
+   */
+  dashboard: {
+    legacy: null,
+    page: 'dashboard.html',
+    states: [
+      {
+        label: 'agenda-skip',
+        query: 'system=grid&agenda=focus-first',
+        widths: [{ width: 390, height: 900 }],
+      },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 2000,
+    waitFor: '#root',
+    name: 'dashboard/{state}-{width}-{theme}.png',
+    writes: [
+      {
+        state: 'agenda-skip',
+        method: 'POST',
+        path: '/api/dashboard/agenda-skip',
+        where: (body) => body?.kind === 'focus',
+      },
+    ],
+    interact: async (page, ctx) => {
+      if (ctx.state.label !== 'agenda-skip') return {}
+      const probe = { skipPressed: false }
+      try {
+        await page
+          .getByRole('button', { name: 'Not today', exact: true })
+          .first()
+          .click({ timeout: 20000 })
+        probe.skipPressed = true
+      } catch {
+        probe.skipPressed = false
+      }
+      // The agenda array the read answers from is the harness's own; it loses the row the moment the
+      // POST is handled, which is before React has drawn anything. Waiting on it proved the request
+      // and not the card: the light shot caught the pre-skip card with the focus row still on it
+      // while this array already read `["review"]`. Wait for the card itself to stop drawing the
+      // row, and for the row that is next up to be named.
+      await page
+        .waitForFunction(
+          () => {
+            const card = document.querySelector('section[aria-label="Next up"]')
+            const text = card?.textContent ?? ''
+            return text.length > 0 && !/One focus block/.test(text) && /Review 18 due cards/.test(text)
+          },
+          null,
+          { timeout: 15000 },
+        )
+        .catch(() => {})
+      const read = await page.evaluate(() => ({
+        agendaKinds: (window.__dashboard?.agenda() || []).map((row) => row.kind),
+        cardText: document.querySelector('section[aria-label="Next up"]')?.textContent ?? null,
+      }))
+      return { probe: { ...probe, ...read } }
+    },
+    check: (probe, ctx) => {
+      if (ctx.state.label !== 'agenda-skip') return []
+      const problems = []
+      if (probe.skipPressed !== true)
+        problems.push('the "Not today" control was not there to press')
+      const kinds = probe.agendaKinds || []
+      if (kinds.includes('focus'))
+        problems.push(`the agenda the read answers from still holds the focus row: ${kinds.join(', ')}`)
+      if (!/Review 18 due cards/.test(String(probe.cardText)))
+        problems.push(`the card does not name the row that is now next up: ${probe.cardText}`)
+      if (/One focus block/.test(String(probe.cardText)))
+        problems.push('the card still draws the row the skip took out')
+      return problems
+    },
+  },
+
   /**
    * /cards (issue #2231): the list keeps its toolbar and its structure in every state, the bulk bar
    * appears on a selection and acts on it, and a card can be added from the page with the floating
@@ -2559,6 +2737,23 @@ export const PRESETS = {
     },
   },
 
+  /** Blocks nested inside a column and inside a tab (#3842): they must draw, not disappear. */
+  nested: {
+    page: 'nested.html',
+    // The shell loads `nested-bundle.js`; the runner builds it when it is not on disk.
+    bundles: ['nested'],
+    states: [{ label: 'nested', query: '', vars: {} }],
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light'],
+    themeMode: 'atelier',
+    settle: 600,
+    readOnly: true,
+    name: 'nested/nested-{state}-{width}-{theme}.png',
+  },
+
   /**
    * `/forms` with a form open: the Embed and Abuse tabs, which are the two panels a forms PR keeps
    * changing and no shot has ever shown.
@@ -2572,8 +2767,83 @@ export const PRESETS = {
    * `FormsWorkspace`), which is the route a notice links to, so the shot lands on the panel under
    * review without a click.
    */
+  /**
+   * The dashboard inside its real `AppShell` (#2207): what the owner sees, not a route in a column.
+   *
+   * The palette is set explicitly and the mode is the frame's own, so a palette whose character is
+   * light can be photographed light. Two steps the entry cannot know about are here rather than in
+   * it, both from SHELL-FRAMES.md: the shell's logo is an absolute `/icon.svg` that a `file://`
+   * document cannot resolve, and the first-run permission nudges queue over the header.
+   */
+  'dashboard-shell': {
+    page: 'dashboard-shell.html',
+    bundles: ['dashboard-shell'],
+    // The shell posts its layout state on mount; declaring it is the harness's accounting, not a
+    // claim that anything was saved - the page is a file:// document with no server behind it.
+    writes: [{ method: 'POST', path: '/api/layouts' }],
+    states: [{ label: 'atelier', query: '', vars: {} }],
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light'],
+    themeMode: 'palette',
+    palette: 'atelier',
+    // The phone frame is the viewport: the bottom tab bar is fixed, and a full-page capture pastes
+    // it into the middle of the image, which reads as a broken layout.
+    fullPage: false,
+    settle: 900,
+    name: 'shell/shell-{state}-{width}-{theme}.png',
+    interact: async (page, ctx) => {
+      const icon = readFileSync(join(import.meta.dirname, '..', 'public', 'icon.svg'))
+      // Carry the runner's palette into storage, then reload: the shell's own ThemeSync reads the
+      // palette and resolves the mode from it, so the frame is the app's resolution and not a class
+      // the harness painted on.
+      //
+      // `LH_SEED_THEME=0` photographs the nothing-stored path, where the palette alone decides the
+      // mode - the case #2207 is about. Otherwise the frame's mode is stored explicitly, because a
+      // dark-first palette cannot be shot light (nor a light-first one dark) any other way. The seed
+      // runs as an init script so it is in place before the reloaded document's own scripts read it.
+      const palette = await page.evaluate(() => document.documentElement.dataset.theme || 'atelier')
+      const seedTheme = process.env.LH_SEED_THEME === '0' ? null : ctx.theme
+      await page.addInitScript(
+        ({ name, theme }) => {
+          try {
+            localStorage.setItem('lh-palette', name)
+            if (theme) localStorage.setItem('lh-theme', theme)
+            else localStorage.removeItem('lh-theme')
+          } catch {
+            // storage restrictions are not this frame's subject
+          }
+        },
+        { name: palette, theme: seedTheme },
+      )
+      // The route has to exist before the document asks for the icon, so reload once with it in place.
+      await page.route('**/icon.svg', (route) =>
+        route.fulfill({ status: 200, contentType: 'image/svg+xml', body: icon }),
+      )
+      await page.reload({ waitUntil: 'load' })
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const later = page.getByRole('button', { name: 'Later' })
+        if ((await later.count()) === 0) break
+        await later.first().click({ timeout: 2000 }).catch(() => {})
+        await page.waitForTimeout(200)
+      }
+      return {}
+    },
+  },
+
   'forms-fixture': {
     page: 'forms-fixture.html',
+    // The shell picks its entry from the query: `forms-bundle.js` in English, `forms-ar-bundle.js`
+    // for `lang=ar`. Both have to exist or the Arabic states shoot a blank page, so the runner
+    // builds whichever is missing before the first shot.
+    bundles: ['forms', 'forms-ar'],
+    // The shell answers every read from a stub and the only click is the Embed chip, which is a tab
+    // and not a write control. A run's probe (`fetches`) shows GET only - workspaces, databases, the
+    // form list, the embed payload, the abuse payload, purge-burst - so this preset makes no claim
+    // about a write and says so rather than declaring an empty `writes` list.
+    readOnly: true,
     states: [
       { label: 'embed', query: 'form=f1&tab=embed', vars: { tab: 'embed' } },
       { label: 'embed-ar', query: 'form=f1&tab=embed&lang=ar', vars: { tab: 'embed' } },

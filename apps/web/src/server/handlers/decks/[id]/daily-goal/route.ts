@@ -11,14 +11,14 @@ import { z } from 'zod'
 import { eq } from 'drizzle-orm'
 import { dailyGoalProgress, suggestDailyGoal } from '@learning-hub/core/decks/daily-goal'
 import { localDayBoundsIso } from '@learning-hub/core/notification-center/index'
+import { db } from '@learning-hub/db/client'
 import {
-  db,
   deckDailyReviewCounts,
   deckReviewsInWindow,
-  decks,
   readDeckDailyGoal,
   setDeckDailyGoal,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/deck-daily-goal'
+import { decks } from '@learning-hub/db/schema/01-content'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -42,7 +42,7 @@ function deckExists(deckId: number): boolean {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const deckId = Number(url.pathname.split('/').filter(Boolean).slice(-2)[0])
   if (!Number.isInteger(deckId) || deckId <= 0) throw new ApiError(400, 'bad deck id')
@@ -70,7 +70,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const url = new URL(req.url)
   const deckId = Number(url.pathname.split('/').filter(Boolean).slice(-2)[0])
   if (!Number.isInteger(deckId) || deckId <= 0) throw new ApiError(400, 'bad deck id')

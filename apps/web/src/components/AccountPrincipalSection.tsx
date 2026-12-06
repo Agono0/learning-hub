@@ -19,13 +19,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button, Callout, SelectField, TextField } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { localizedFailureText } from '@/lib/localized-failure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import './shared-lane-catalogs'
 
-type HandleState = 'idle' | 'checking' | 'available' | 'taken'
+type HandleState = 'idle' | 'checking' | 'available' | 'taken' | 'invalid'
 type Membership = { workspaceId: string; name: string; role: string }
 
 /** A 409 is the uniqueness rule; every other failure is a save that did not land. */
@@ -118,13 +119,30 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         setHandleState('idle')
         return
       }
+      // The route requires a workspace id, so a check without one is a request that can only fail.
+      // The workspace resolves after mount; the effect below runs the check once it exists.
+      if (!scope) {
+        setHandleState('idle')
+        return
+      }
       setHandleState('checking')
       // A short debounce keeps a typed word from becoming five requests.
       timer.current = setTimeout(() => {
-        void apiGet<{ available?: boolean }>(
+        void apiGet<{ available?: boolean; reason?: string }>(
           `/api/me/handle-available?handle=${encodeURIComponent(value)}&workspaceId=${encodeURIComponent(scope)}`,
         )
-          .then((body) => setHandleState(body.available === false ? 'taken' : 'available'))
+          .then((body) =>
+            setHandleState(
+              // The route answers `reason: 'invalid'` for a handle that breaks the rules
+              // (`me/handle-available/route.ts:24`). That is not the same answer as "someone
+              // else has it": one asks for a different name, the other says the name is gone.
+              body.reason === 'invalid'
+                ? 'invalid'
+                : body.available === false
+                  ? 'taken'
+                  : 'available',
+            ),
+          )
           .catch((e) => {
             setHandleState('idle')
             setCheckError(e)
@@ -142,6 +160,13 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   )
 
   const ready = Boolean(scope) && seeded
+  // A handle typed before the workspace resolved was never checked. When the scope arrives, check
+  // what is in the field now.
+  const latestHandle = useRef('')
+  latestHandle.current = handle
+  useEffect(() => {
+    if (scope && latestHandle.current.trim().length >= 3) check(latestHandle.current)
+  }, [scope, check])
 
   const saveHandle = async () => {
     setError(null)
@@ -150,7 +175,13 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
       await apiSend('/api/me', 'PATCH', { workspaceId: scope, handle })
       setSaved('handle')
     } catch (err) {
-      setError(isHandleTaken(err) ? t('principal.handle.taken') : t('principal.save.failed'))
+      // Only the server's own refusal means the handle is taken. Anything else is the save not
+      // landing, and saying "taken" for it would be a false claim about the person's own account.
+      setError(
+        isHandleTaken(err)
+          ? t('principal.handle.taken')
+          : localizedFailureText('write', err, t('s4.el.failure.what.change'), t),
+      )
     } finally {
       setBusy(null)
     }
@@ -162,8 +193,8 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
     try {
       await apiSend('/api/me', 'PATCH', { workspaceId: scope, email })
       setSaved('email')
-    } catch {
-      setError(t('principal.save.failed'))
+    } catch (e) {
+      setError(localizedFailureText('write', e, t('s4.el.failure.what.change'), t))
     } finally {
       setBusy(null)
     }
@@ -174,9 +205,11 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
       ? t('principal.handle.checking')
       : handleState === 'taken'
         ? t('principal.handle.taken')
-        : handleState === 'available'
-          ? t('principal.handle.available')
-          : t('principal.handle.help')
+        : handleState === 'invalid'
+          ? t('principal.handle.invalid')
+          : handleState === 'available'
+            ? t('principal.handle.available')
+            : t('principal.handle.help')
 
   return (
     <MotionSurface id="account.principal" as="section" className="grid gap-6">
@@ -222,6 +255,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         <TextField
           label={t('principal.handle.label')}
           hint={handleHint}
+          error={handleState === 'invalid' ? t('principal.handle.invalid') : undefined}
           value={handle}
           dir="ltr"
           style={{ unicodeBidi: 'isolate' }}
@@ -236,7 +270,13 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         <div className="flex items-center gap-3">
           <Button
             onClick={() => void saveHandle()}
-            disabled={!ready || busy !== null || handleState === 'taken' || !handle}
+            disabled={
+              !ready ||
+              busy !== null ||
+              handleState === 'taken' ||
+              handleState === 'invalid' ||
+              !handle
+            }
           >
             {t('principal.handle.save')}
           </Button>

@@ -5,6 +5,33 @@ import { TextField, TextArea, SelectField } from '@/ui/Field'
 import { Tabs } from '@/ui/Tabs'
 import { KeyboardNavGroup } from '@/ui/KeyboardNavGroup'
 import { ErrorSummary } from '@/ui/ErrorSummary'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { formatMessage } from '@learning-hub/core/i18n/plural'
+
+/**
+ * A sentence with a count, written through the one plural formatter.
+ *
+ * `counted` in `@/components/diagnostics/counted` does the same thing, but it formats the number with
+ * `formatAppNumber`, which reads the settings store: importing it put the settings registry and its
+ * dependency graph in this dev route's first load (scripts/check-route-bytes.mjs). A fixture's count
+ * is a demonstration, not a stored preference, so the digits are the Latin ones UI chrome uses by
+ * default (spec 13.11) and nothing here reads a setting.
+ */
+function counted(template: string, lang: 'en' | 'ar', n: number): string {
+  const locale = lang === 'ar' ? 'ar-EG' : 'en'
+  return formatMessage(template, { n }, locale, null, undefined, (value) =>
+    typeof value === 'number' ? formatNumber(value, locale) : value,
+  )
+}
+
+/** Bilingual summary title with a real plural per language, never `${n} errors`. */
+export function fixtureErrorTitle(n: number): string {
+  return `${counted('{n, plural, one {# error} other {# errors}}', 'en', n)} / ${counted(
+    '{n, plural, zero {لا أخطاء} one {خطأ واحد} two {خطآن} few {# أخطاء} many {# خطأً} other {# خطأ}}',
+    'ar',
+    n,
+  )}`
+}
 
 /** Deterministic, local-only test surface. It never reads or writes user records. */
 export function ControlAccessibilityFixture() {
@@ -86,7 +113,7 @@ export function ControlAccessibilityFixture() {
           setAttempt((previous) => previous + 1)
         }}
       >
-        <ErrorSummary attempt={attempt} errors={errors} title={`${errors.length} errors / أخطاء`} />
+        <ErrorSummary attempt={attempt} errors={errors} title={fixtureErrorTitle(errors.length)} />
         <p id="fixture-external">External description stays associated.</p>
         <TextField
           id="fixture-name"

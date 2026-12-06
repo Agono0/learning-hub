@@ -11,8 +11,6 @@ export const ar: Record<string, string> = {
   's6aj.home.hide': 'إخفاء',
   's6aj.home.cards': 'المثبَّتة',
   's6aj.home.cardsEmpty': 'ثبّت صفحات لتظهر هنا.',
-  's6aj.home.cardsRemoved':
-    '{count, plural, zero {لا صفحات مثبتة غير مقروءة} one {صفحة مثبتة واحدة غير مقروءة فأُسقطت} two {صفحتان مثبتتان غير مقروءتين فأُسقطتا} few {# صفحات مثبتة غير مقروءة فأُسقطت} many {# صفحة مثبتة غير مقروءة فأُسقطت} other {# صفحة مثبتة غير مقروءة فأُسقطت}}',
   's6aj.home.note.dismiss': 'إخفاء',
   's6aj.home.landing': 'من أين يفتح التطبيق',
   's6aj.home.landing.home': 'الرئيسية',
@@ -56,7 +54,8 @@ export const ar: Record<string, string> = {
   's6aj.humanId.format': 'صيغة المعرّف للصفحات الجديدة',
   's6aj.humanId.prefix': 'بادئة ورقم (ZK-0042)',
   's6aj.humanId.timestamp': 'طابع زمني (12 رقمًا)',
-  's6aj.humanId.prefixLabel': 'البادئة، من حرف إلى 6 أحرف',
+  's6aj.humanId.prefixLabel':
+    'البادئة، من حرف إلى {max, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}',
   's6aj.humanId.save': 'حفظ',
   's6aj.humanId.saved': 'حُفظ',
   's6aj.humanId.next': 'المعرّف التالي: {id}',

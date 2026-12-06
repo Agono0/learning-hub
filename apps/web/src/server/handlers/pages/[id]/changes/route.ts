@@ -9,7 +9,10 @@
  *      hide the banner for this person until a newer change lands. Never for anyone else.
  */
 import { z } from 'zod'
-import { dismissPageChangeBanner, storedPageChangeDigest } from '@learning-hub/db'
+import {
+  dismissPageChangeBanner,
+  storedPageChangeDigest,
+} from '@learning-hub/db/repos/page-change-digest'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
@@ -32,7 +35,7 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
   const { id } = await ctx.params
   const { locale, arabicIndicDigits } = readQuery(req, query)
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    const workspaceId = pageScope(req, 'content.read')
     return Response.json(
       storedPageChangeDigest({
         pageId: id,
@@ -51,7 +54,7 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
   readQuery(req, query)
   await readJson(req, body)
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    const workspaceId = pageScope(req, 'content.read')
     return Response.json({
       ok: true,
       ...dismissPageChangeBanner({ pageId: id, workspaceId, principalId: principal.actorId }),

@@ -9,6 +9,7 @@ import {
   writeDismissed,
   type NotificationsInput,
 } from '../src/notifications'
+import { copy } from './support/copy'
 
 const base: NotificationsInput = {
   dueCount: 0,
@@ -42,7 +43,7 @@ describe('buildNotifications', () => {
       streak: { current: 6, lastActiveDate: '2026-11-04' },
     })
     expect(items.map((i) => i.id)).toEqual(['due', 'streak'])
-    expect(items[1]!.title).toContain('6-day streak at risk')
+    expect(items[1]!.title).toContain(copy('notifications.streak.title', { n: 6 }))
   })
 
   it('no streak warning when today already counted', () => {
@@ -227,7 +228,7 @@ describe('streak protections (NTI-125)', () => {
     const streak = items.find((i) => i.id === 'streak')!
     expect(streak.tone).toBe('info')
     expect(streak.detailKey).toBe('notifications.streak.covered')
-    expect(streak.title).toContain('6-day streak at risk')
+    expect(streak.title).toContain(copy('notifications.streak.title', { n: 6 }))
   })
 
   it('no freeze keeps the warning exactly as before', () => {

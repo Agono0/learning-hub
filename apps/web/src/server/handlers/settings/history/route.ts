@@ -12,7 +12,11 @@
  * query and is checked against the principal's workspace; no actor or owner field is accepted.
  */
 import { z } from 'zod'
-import { HistorySettingsError, getHistorySettings, setHistorySettings } from '@learning-hub/db'
+import {
+  HistorySettingsError,
+  getHistorySettings,
+  setHistorySettings,
+} from '@learning-hub/db/repos/history-retention'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/route'
@@ -46,7 +50,7 @@ const queryWorkspace = (req: Request) =>
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { workspaceId: queryWorkspace(req) })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   try {
     return Response.json(getHistorySettings(workspaceId), { headers: noStore })
   } catch (error) {
@@ -56,7 +60,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const PUT = withRoute(async (req: Request) => {
   requirePrincipal(req, { workspaceId: queryWorkspace(req) })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'settings.workspace')
   const { confirm, ...patch } = await readJson(req, putSchema)
   try {
     const result = setHistorySettings(workspaceId, patch, { confirm: confirm === true })

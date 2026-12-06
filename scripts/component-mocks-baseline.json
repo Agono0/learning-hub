@@ -1,0 +1,107 @@
+{
+  "note": "A component under apps/web/src/components that only ever appears in the suite as a stub that cannot render it, named by module path, or a vi.mock whose specifier is a template. One entry per key with a written reason. A run fails on a key that is not here, on an entry whose finding is gone, and on an entry with no why. `npm run check:component-mocks -- --write-baseline` records the current set.",
+  "entries": [
+    {
+      "key": "apps/web/src/components/backup/ImportUndoPanel.tsx",
+      "why": "Stubbed by the Arabic /backup sweep, which reads the page around it. No test mounts it.",
+      "stubbedBy": [
+        "apps/web/tests/dom/s43-backup-i18n-ar.test.tsx"
+      ]
+    },
+    {
+      "key": "apps/web/src/components/DetoxWizard.tsx",
+      "why": "The /settings learner-profile test drives the removal dialog and stubs the wizard, which opens a multi-step flow of its own. No test mounts it.",
+      "stubbedBy": [
+        "apps/web/tests/dom/settings-profile-remove-confirm.test.tsx"
+      ]
+    },
+    {
+      "key": "apps/web/src/components/diagnostics/DeveloperToolLinks.tsx",
+      "why": "The /settings/developer header test stubs the link list and reads the header. No test mounts it.",
+      "stubbedBy": [
+        "apps/web/tests/dom/settings-developer-page-header.test.tsx"
+      ]
+    },
+    {
+      "key": "apps/web/src/components/forms/FormOpeningPanel.tsx",
+      "why": "FormsWorkspace renders with this panel stubbed so the test reads the workspace's own words. No test mounts the panel.",
+      "stubbedBy": [
+        "apps/web/tests/dom/forms-one-response-per-shows-the-limit.test.tsx",
+        "apps/web/tests/dom/s6ae-forms-list-search.test.tsx"
+      ]
+    },
+    {
+      "key": "apps/web/src/components/forms/FormPublishBar.tsx",
+      "why": "FormsWorkspace renders with this panel stubbed so the test reads the workspace's own words. No test mounts the panel.",
+      "stubbedBy": [
+        "apps/web/tests/dom/forms-one-response-per-shows-the-limit.test.tsx",
+        "apps/web/tests/dom/s6ae-forms-list-search.test.tsx"
+      ]
+    },
+    {
+      "key": "apps/web/src/components/forms/FormWelcomePanel.tsx",
+      "why": "FormsWorkspace renders with this panel stubbed so the test reads the workspace's own words. No test mounts the panel.",
+      "stubbedBy": [
+        "apps/web/tests/dom/forms-one-response-per-shows-the-limit.test.tsx",
+        "apps/web/tests/dom/s6ae-forms-list-search.test.tsx"
+      ]
+    },
+    {
+      "key": "apps/web/src/components/knowledge/LocalGraph.tsx",
+      "why": "The graph controls cluster test stubs the canvas graph and drives the controls around it. No test mounts it.",
+      "stubbedBy": [
+        "apps/web/tests/dom/s6ae-note-graph-controls.test.tsx"
+      ]
+    },
+    {
+      "key": "apps/web/src/components/pages/LinkIndexDiagnosticsSection.tsx",
+      "why": "Stubbed by the /settings/developer header test, which reads the header around it. No test mounts it.",
+      "stubbedBy": [
+        "apps/web/tests/dom/settings-developer-page-header.test.tsx"
+      ]
+    },
+    {
+      "key": "apps/web/src/components/PushSettingsPanel.tsx",
+      "why": "The /settings learner-profile test drives the removal dialog and stubs the push panel, which reads browser push APIs. No test mounts it.",
+      "stubbedBy": [
+        "apps/web/tests/dom/settings-profile-remove-confirm.test.tsx"
+      ]
+    },
+    {
+      "key": "apps/web/src/components/schedule/NextSessionCard.tsx",
+      "why": "The keyboard placement test stubs the sitting card so the day grid can be driven. No test mounts it.",
+      "stubbedBy": [
+        "apps/web/tests/dom/schedule-day-keyboard.test.tsx"
+      ]
+    },
+    {
+      "key": "apps/web/src/components/SemanticIndexPanel.tsx",
+      "why": "Stubbed by the /settings learner-profile test, which reads the dialog around it. No test mounts it.",
+      "stubbedBy": [
+        "apps/web/tests/dom/settings-profile-remove-confirm.test.tsx"
+      ]
+    },
+    {
+      "key": "apps/web/src/components/settings/AddDevicePanel.tsx",
+      "why": "Stubbed by the /settings learner-profile test, which reads the dialog around it. No test mounts it.",
+      "stubbedBy": [
+        "apps/web/tests/dom/settings-profile-remove-confirm.test.tsx"
+      ]
+    },
+    {
+      "key": "apps/web/src/components/settings/WebhookSubscriptionsPanel.tsx",
+      "why": "Stubbed by the /settings/developer header test, which reads the header around it. No test mounts it.",
+      "stubbedBy": [
+        "apps/web/tests/dom/settings-developer-page-header.test.tsx"
+      ]
+    },
+    {
+      "key": "dynamic|apps/web/tests/dom/capture-i18n-ar.test.tsx",
+      "why": "Mocks the capture panels in a for loop with a template specifier, so no static scan can say which modules it replaces."
+    },
+    {
+      "key": "dynamic|apps/web/tests/dom/s43-forms-i18n-ar.test.tsx",
+      "why": "Mocks nine forms panels in a for loop with a template specifier, so no static scan can say which modules it replaces. The file is the finding because the loop is."
+    }
+  ]
+}

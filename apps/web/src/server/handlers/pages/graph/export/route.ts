@@ -7,7 +7,7 @@
  *   says when it was made. GET so the client downloads it through the transport seam.
  */
 import { z } from 'zod'
-import { getLinkIndexState } from '@learning-hub/db'
+import { getLinkIndexState } from '@learning-hub/db/repos/link-index'
 import {
   csvDocument,
   exportHeaderLines,
@@ -24,7 +24,7 @@ const querySchema = z
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const { format } = readQuery(req, querySchema)
   const computedAt = Date.now()
   const facts = graphFacts(workspaceId)

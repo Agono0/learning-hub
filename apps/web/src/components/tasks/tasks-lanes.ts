@@ -18,5 +18,8 @@ export const COMPONENT_TASKS_LANES = [
   'failure-what',
   'l8-platform-a11y',
   'pln-page',
+  'pln-task-templates',
   't2-plan-sharing',
+  'tasks-panels',
+  'tasks-plan-tomorrow',
 ] as const

@@ -1,4 +1,5 @@
-import type { Grade, IntervalParts } from '@learning-hub/core'
+import type { IntervalParts } from '@learning-hub/core/fsrs'
+import type { Grade } from '@learning-hub/core/types'
 
 /**
  * Format a due interval for a reader, from the parts core hands out rather than from a finished
@@ -23,6 +24,17 @@ const UNIT_KEY: Record<IntervalParts['unit'], string> = {
 export function formatIntervalParts(parts: IntervalParts, t: Translate): string {
   if (parts.lessThanOne || parts.count === null) return t('unit.duration.lessThanAMinute')
   return t(UNIT_KEY[parts.unit], { count: parts.count })
+}
+
+/** A tracked or estimated duration, using the same units and numeral path as grade badges. */
+export function formatDurationMs(ms: number, t: Translate): string {
+  const minutes = Math.max(0, Math.round(Number.isFinite(ms) ? ms / 60_000 : 0))
+  const hours = Math.floor(minutes / 60)
+  const unit = (count: number, kind: 'hour' | 'minute') =>
+    formatIntervalParts({ count, unit: kind, lessThanOne: false }, t)
+  if (hours === 0) return unit(minutes, 'minute')
+  if (minutes % 60 === 0) return unit(hours, 'hour')
+  return `${unit(hours, 'hour')} ${unit(minutes % 60, 'minute')}`
 }
 
 /** The same intervals as a per-grade record, for a surface that draws one badge per grade. */

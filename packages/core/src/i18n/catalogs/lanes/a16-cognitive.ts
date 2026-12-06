@@ -4,5 +4,4 @@
  */
 export const en: Record<string, string> = {
   'cognitive.steps.text': 'Step {step} of {total}',
-  'cognitive.steps.exitConfirm': 'Leave this setup? Your answers are kept.',
 }

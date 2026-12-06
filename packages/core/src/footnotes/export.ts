@@ -6,6 +6,7 @@
 import type { FootnoteDocument } from './types'
 import { FOOTNOTE_SPLIT_CHARS } from './types'
 import { endnotes, type EndnoteEntry } from './endnotes'
+import type { NumberedNote } from './notes'
 
 export type FootnotePlacement = 'page' | 'end'
 
@@ -64,4 +65,51 @@ export function splitNote(text: string, limit = FOOTNOTE_SPLIT_CHARS): string[] 
 /** FTR-007 rule 3: a PDF keeps the links, so the export says which labels are linked. */
 export function linkedLabels(doc: FootnoteDocument): string[] {
   return [...new Set(doc.markers.filter((m) => m.status === 'linked').map((m) => m.label))]
+}
+
+/**
+ * The names this module carried before FTR-007 was rewritten on the document model (9ae98e566). They
+ * stay as thin delegations so a caller that holds a list of numbered notes keeps working: the same
+ * numbers, the same labels, and every part of a note that had to be split.
+ */
+export type Placement = 'pageBottom' | 'end'
+
+export interface PlacedNote {
+  number: number
+  label: string
+  parts: string[]
+}
+
+export const MAX_NOTE_CHARS = 600
+
+/** Splits a long note on a word boundary, so a continuation starts on a word rather than mid-word. */
+export function splitLongNote(text: string, maxChars = MAX_NOTE_CHARS): string[] {
+  return splitNote(text, maxChars)
+}
+
+/** Places numbered notes for export, keeping each number, its label and all of its parts. */
+export function placeNotes(
+  notes: readonly NumberedNote[],
+  placement: Placement,
+  maxChars = MAX_NOTE_CHARS,
+): { placement: Placement; notes: PlacedNote[] } {
+  return {
+    placement,
+    notes: notes.map((note) => ({
+      number: note.number,
+      label: note.label,
+      parts: splitLongNote(note.body ?? '', maxChars),
+    })),
+  }
+}
+
+/** The numbers the export writes, unchanged from the document's own numbering. */
+export function exportNumbers(notes: readonly NumberedNote[]): number[] {
+  return notes.map((note) => note.number)
+}
+
+/** Links are kept wherever the notes print; the placement moves the target, it does not drop the link. */
+export function keepsLinks(placement: Placement): boolean {
+  void placement
+  return true
 }

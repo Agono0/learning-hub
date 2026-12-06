@@ -12,6 +12,7 @@
  * Resolves blocked massed practice by shuffling cross-domain candidate items,
  * maximizing category entropy, and injecting contrastive discrimination cues.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
@@ -396,11 +397,9 @@ export function InterleavingSchedulerModal({
                 Interleaved Sequence Simulation ({interleavingResult.schedule.length} trials):
               </span>
               <div className="flex items-center gap-3 text-11 font-mono text-tertiary">
-                <span>Entropy: {(interleavingResult.categoryEntropy * 100).toFixed(0)}%</span>
+                <span>Entropy: {formatAppPercent(interleavingResult.categoryEntropy)}</span>
                 <span>Switches: {interleavingResult.transitionCount}</span>
-                <span>
-                  Blocking Factor: {(interleavingResult.blockingFactor * 100).toFixed(0)}%
-                </span>
+                <span>Blocking Factor: {formatAppPercent(interleavingResult.blockingFactor)}</span>
               </div>
             </div>
 
@@ -414,7 +413,7 @@ export function InterleavingSchedulerModal({
                     className={`flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded-lg border shadow-2xs transition animate-scale-in ${
                       col ? col.pill : 'bg-white text-neutral-800'
                     }`}
-                    title={`${item.title} (Urgency: ${Math.round(item.urgency * 100)}%)`}
+                    title={`${item.title} (Urgency: ${formatAppPercent(item.urgency)})`}
                   >
                     <span className={`h-2 w-2 rounded-full ${col ? col.bg : 'bg-neutral-400'}`} />
                     <span className="truncate max-w-[120px]">{item.categoryId}</span>

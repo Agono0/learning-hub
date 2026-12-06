@@ -34,6 +34,7 @@ import { ar as arabicCatalog } from '../packages/core/src/i18n/catalogs/ar.ts'
 import { en as englishCatalog } from '../packages/core/src/i18n/catalogs/en.ts'
 import { gateRoot, missingBaselinePaths } from './lib/baseline-paths.mjs'
 import { pluralArguments, scanText } from './plural-args-rules.mjs'
+import { reportSlack } from './lib/baseline-slack.mjs'
 
 const root = gateRoot(dirname(dirname(fileURLToPath(import.meta.url))))
 const BASELINE = join(root, 'scripts', 'plural-args-baseline.json')
@@ -99,18 +100,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     )
     for (const name of stale) console.error(`  ${name}`)
   }
-  if (fixed.length > 0) {
-    console.log(
-      `\ninfo (not a pass): ${fixed.length} baselined finding(s) are gone; remove them so the ratchet stays down:`,
-    )
-    for (const name of fixed) console.log(`  ${name}`)
-  }
+  const slackFound = reportSlack({
+    gate: 'plural-args',
+    entries: fixed,
+    command: 'node scripts/check-plural-args.mjs --write-baseline',
+  })
   if (fresh.length > 0) {
     console.error(
       `\n${fresh.length} plural argument(s) are not a number; a plural message throws on those at render`,
     )
   }
-  if (fresh.length > 0 || stale.length > 0) process.exit(1)
+  if (fresh.length > 0 || stale.length > 0 || slackFound) process.exit(1)
   console.log(
     fixed.length > 0
       ? `no new plural argument (${fixed.length} baselined entries are gone: information above, not a pass)`

@@ -32,7 +32,12 @@ export function CloseOutCard() {
   const [answer, setAnswer] = useState('')
 
   const data = ledger.data
-  const pending = data ? pendingCloseOut(data.snapshots, data.records, data.today) : null
+  // The sweep's fetch stub can answer `{ data: {} }`: an envelope with no arrays in it. Guarding
+  // only `data` let `pendingCloseOut` call `.map` on undefined, which is the crash #2325 reports.
+  const pending =
+    data && data.snapshots && data.records
+      ? pendingCloseOut(data.snapshots, data.records, data.today)
+      : null
   const prompt = useMemo(() => nextPrompt(data?.records ?? []), [data?.records])
   if (!pending) return null
 

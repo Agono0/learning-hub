@@ -48,7 +48,8 @@ import { ConnectionChip } from '@/components/online/ConnectionChip'
 import { createOpenJoiner } from '@/lib/room-join'
 import { roomErrorKey } from '@/lib/room-error'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
-import { RoomHostPanel, type RoomHostAction } from '@/components/rooms/RoomHostPanel'
+import type { HostAction, HostActionFrame } from '@learning-hub/core/groups/room-host'
+import { RoomHostPanel } from '@/components/rooms/RoomHostPanel'
 import { hostRefusalKey, mayUseHostTools } from '@/lib/rooms-host-view'
 import {
   BundleImportPanel,
@@ -110,6 +111,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './online-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 type OnlineTab = 'rooms' | 'raids' | 'guilds' | 'library' | 'buddies'
 
@@ -362,9 +364,10 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   }
 
   /** Host tools ask the room object, which applies the rule and broadcasts: nothing is local. */
-  const sendHostAction = (action: RoomHostAction) => {
+  const sendHostAction = (action: HostAction) => {
     setHostNotice(null)
-    socketRef.current?.send({ type: 'host_action', ...action })
+    const frame: HostActionFrame = { type: 'host_action', ...action }
+    socketRef.current?.send(frame)
   }
 
   const roomTimer = activeRoom ? timerFromRoom(activeRoom) : null
@@ -1420,6 +1423,14 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
           <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3">
             {guilds.map((g) => (
               <div
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    e.currentTarget.click()
+                  }
+                }}
                 key={g.id}
                 onClick={() => setSelectedGuildId(g.id)}
                 className={`cursor-pointer rounded-xl border p-4 transition-colors ${
@@ -1451,7 +1462,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 )}
 
                 <div className="mt-3 flex items-center justify-between text-xs text-tertiary">
-                  <span>{t('rooms.guild.totalXp', { xp: formatNumber(g.totalXp, locale) })}</span>
+                  <span>{t('rooms.guild.totalXp', { xp: formatNumber(g.totalXp, locale, undefined, currentNumerals()) })}</span>
                   <span className="text-ac-text">{t('rooms.guild.viewRoster')}</span>
                 </div>
               </div>
@@ -1643,7 +1654,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 disabled={contributeMutation.isPending}
               >
                 <Zap className="h-3.5 w-3.5 text-status-warning-text" />{' '}
-                {t('online.hub.clans.contribute')}
+                {t('online.hub.clans.contribute', { n: 100 })}
               </Button>
               <Button
                 onClick={() => joinMutation.mutate(selectedGuildId)}
@@ -1672,7 +1683,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                     </span>
                   </div>
                   <span className="font-mono text-xs text-ac-text">
-                    {t('rooms.guild.memberXp', { xp: formatNumber(m.xpContributed, locale) })}
+                    {t('rooms.guild.memberXp', { xp: formatNumber(m.xpContributed, locale, undefined, currentNumerals()) })}
                   </span>
                 </div>
               ))}

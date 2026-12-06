@@ -43,7 +43,7 @@ registerLaneCatalogs({
     "s6aj.humanId.noId": "This page has no readable id yet.",
     "s6aj.humanId.none": "No format chosen yet, so pages keep their long ids.",
     "s6aj.humanId.prefix": "Prefix and number (ZK-0042)",
-    "s6aj.humanId.prefixLabel": "Prefix, 1 to 6 letters",
+    "s6aj.humanId.prefixLabel": "Prefix, 1 to {max} letters",
     "s6aj.humanId.save": "Save",
     "s6aj.humanId.saved": "Saved",
     "s6aj.humanId.thisPage": "This page’s id",

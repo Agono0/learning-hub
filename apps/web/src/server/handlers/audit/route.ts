@@ -4,7 +4,7 @@
  * GET /api/audit?workspaceId=&limit=&before=
  */
 import { z } from 'zod'
-import { listAuditForWorkspace } from '@learning-hub/db'
+import { listAuditForWorkspace } from '@learning-hub/db/repos/page-audit'
 import { readQuery, withRoute } from '@/lib/api'
 import { pageScope, requireWorkspaceOwner } from '../pages/route'
 
@@ -17,7 +17,7 @@ const query = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   requireWorkspaceOwner(req, workspaceId)
   const { limit, before } = readQuery(req, query)
   return Response.json({

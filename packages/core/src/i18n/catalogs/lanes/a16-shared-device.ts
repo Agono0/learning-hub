@@ -77,17 +77,20 @@ export const en: Record<string, string> = {
   'outbound.reason.credentials': 'credentials in the URL are not allowed',
   'outbound.reason.missingHost': 'missing host',
   'outbound.reason.address': '{kind} address',
-  'outbound.rule.resolve': 'The hostname is resolved by our lookup and every returned address is checked; any private, loopback or link-local answer refuses the whole request.',
-  'outbound.rule.socket': 'The socket opens to the validated address while the URL hostname stays in the Host header, TLS SNI and certificate check.',
-  'outbound.rule.redirects': 'Redirects are never followed: the 3xx comes back and the caller re-validates each hop.',
-  'outbound.rule.decompress': 'Compressed bodies are decompressed as a stream, so a byte cap applies to the decompressed size.',
-  'outbound.rule.methods': 'Only GET and HEAD without a body are supported; there is no fallback to the global fetch on refusal or error.',
+  'outbound.rule.resolve':
+    'The hostname is resolved by our lookup and every returned address is checked; any private, loopback or link-local answer refuses the whole request.',
+  'outbound.rule.socket':
+    'The socket opens to the validated address while the URL hostname stays in the Host header, TLS SNI and certificate check.',
+  'outbound.rule.redirects':
+    'Redirects are never followed: the 3xx comes back and the caller re-validates each hop.',
+  'outbound.rule.decompress':
+    'Compressed bodies are decompressed as a stream, so a byte cap applies to the decompressed size.',
+  'outbound.rule.methods':
+    'Only GET and HEAD without a body are supported; there is no fallback to the global fetch on refusal or error.',
   'outbound.rule.keepalive': 'No keep-alive pooling: every request resolves and validates afresh.',
 
   'nav.diagnostics': 'Diagnostics',
-  'nav.diagnostics.short': 'Diag',
   'nav.ideas': 'Ideas',
-  'nav.group.learn': 'Learn',
 
   'shell.nav.study-session-timer': 'Study timer',
   'shell.navShort.study-session-timer': 'Timer',

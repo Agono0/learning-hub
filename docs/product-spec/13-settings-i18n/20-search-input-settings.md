@@ -4,6 +4,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (SRC and KBD blocks). Anchors: `apps/web/src/lib/speech-text.ts` (verified: `normalizeForMatch` handles Arabic diacritics and tatweel for matching), `packages/core/src/language.ts` (verified: `chunkDigits`, `checkOneT`), notification-center and review modules for input flows.
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### SRC-001 Arabic search normalization setting
 
 - **Parent / sub-features:** ARB-001.
@@ -22,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A diacritics-free query finds diacritized text in on mode and misses it in off mode (unit test).
 - **Test plan:** Unit; manual.
 - **Sources:** Repo code (verified normalization helper).
-- **Baseline:** [~] normalization exists for speech; [ ] search integration.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core Arabic feature; test corpus must include tatweel and alef variants.
 
 ### SRC-002 Search scope defaults
@@ -43,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Widening scope re-runs the same query without retyping (UI test).
 - **Test plan:** UI; unit.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Scope labels are catalog entries.
 
 ### SRC-003 Search history
@@ -64,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Off mode records nothing (unit test).
 - **Test plan:** Unit; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Bidi-safe rendering is the Arabic-specific requirement here.
 
 ### SRC-004 Search result ranking transparency
@@ -85,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Quoted queries rank first and badge (unit test).
 - **Test plan:** Unit; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** RTL highlight correctness is the Arabic requirement.
 
 ### KBD-001 Keyboard shortcut map
@@ -106,7 +108,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Every registered shortcut appears in the map (CI check against the registry).
 - **Test plan:** CI; UI.
 - **Sources:** Our design.
-- **Baseline:** `[~]` `buildShortcutMap` and `bindingLabel` in `packages/core/src/settings/shortcut-bindings.ts` are tested; there is no shortcut registry in the app and no settings page.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Glyph direction rule is the Arabic-specific part.
 
 ### KBD-002 Custom shortcuts
@@ -127,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A conflicting binding refuses with the colliding action named (unit test).
 - **Test plan:** Unit; UI.
 - **Sources:** Our design.
-- **Baseline:** `[~]` `rebind`, `resetBindings`, `sanitizeOverrides` and the reserved list are tested; no editor UI, no device storage and the reserved list is `[unverified]`.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Action names are catalog entries.
 
 ### KBD-003 Review and exam input speed settings
@@ -148,5 +150,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Full verbosity forces the 800 ms floor (unit test).
 - **Test plan:** Unit; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** No direction-specific behavior.

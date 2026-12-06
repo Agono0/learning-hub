@@ -531,8 +531,12 @@ export function WordsPanel({
             .sort((a, b) => a.start - b.start)
             .map((note, index) => {
               const mark = noteMark(index)
+              // The note that covers its own start is the one a reader lands on when they follow the
+              // position, so it is the list's current item (#2845). This was a lookup that rendered
+              // nothing in either branch.
+              const current = notesAt(notes, note.start)?.id === note.id
               return (
-                <li key={note.id} dir="auto">
+                <li key={note.id} dir="auto" aria-current={current ? 'true' : undefined}>
                   <span className="font-medium">
                     {mark.symbol}
                     {mark.label}
@@ -542,7 +546,6 @@ export function WordsPanel({
                     {' '}
                     {t('l6d.words.at', { position: note.start })}
                   </span>
-                  {notesAt(notes, note.start)?.id === note.id ? null : null}
                 </li>
               )
             })}

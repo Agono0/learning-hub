@@ -12,6 +12,7 @@ import React, { useMemo } from 'react'
 import { Button, Panel } from '@/ui'
 import { QUEUE_LIMIT, nextUp } from '@learning-hub/core/lists/queue'
 import { useStudioSources } from '@/components/reading/studio/use-studio-sources'
+import { dueDayLabel } from './due-day'
 import { useLists } from './use-lists'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import '../reading-lane-catalogs'
@@ -47,7 +48,7 @@ export function NextUpPanel({ className }: { className?: string }) {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="min-w-0 flex-1 text-xs text-tertiary">
                   {t(item.reason.key, {
-                    dayKey: item.reason.dayKey ?? '',
+                    dayKey: item.reason.dayKey ? dueDayLabel(item.reason.dayKey) : '',
                     listTitle: item.reason.listTitle ?? item.listTitle,
                   })}
                 </span>

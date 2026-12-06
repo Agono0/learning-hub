@@ -16,6 +16,7 @@ import { LoadFailure } from '@/ui/LoadFailure'
 import type { RescueItem, RifAudit, RifReport } from '@learning-hub/core/retrieval-forgetting'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './retrieval-forgetting-lane-catalogs'
+import { formatAppPercent } from '@/lib/format'
 
 const API = '/api/retrieval-forgetting'
 
@@ -247,7 +248,7 @@ export default function RetrievalForgettingPage() {
               {t('rfg.summary', {
                 scanned: data.audit.scanned,
                 clustered: data.audit.clustered,
-                risk: Math.round(data.audit.meanRisk * 100),
+                risk: formatAppPercent(data.audit.meanRisk),
               })}
             </p>
             {data.audit.truncatedScope ? (
@@ -282,7 +283,7 @@ export default function RetrievalForgettingPage() {
                         <span
                           className={`me-2 rounded px-1.5 py-0.5 text-xs ${BAND_STYLE[r.band] ?? ''}`}
                         >
-                          {bandLabels[r.band] ?? r.band} {Math.round(r.risk * 100)}%
+                          {bandLabels[r.band] ?? r.band} {formatAppPercent(r.risk)}
                         </span>
                         {cardText.get(r.cardId)?.cue ?? t('rfg.card', { id: r.cardId })}
                       </div>
@@ -323,14 +324,14 @@ export default function RetrievalForgettingPage() {
                     <p className="text-sm font-medium">
                       {cl.sharedCue.join(' ') || t('rfg.clusters.sharedCue')}{' '}
                       <span className="text-xs font-normal text-neutral-500">
-                        {t('rfg.clusters.balance', { percent: Math.round(cl.balance * 100) })}
+                        {t('rfg.clusters.balance', { percent: formatAppPercent(cl.balance) })}
                       </span>
                     </p>
                     <ul className="mt-1 space-y-1">
                       {cl.members.map((m) => (
                         <li key={m.cardId} className="flex items-center gap-2 text-xs">
                           <span className={`rounded px-1.5 py-0.5 ${BAND_STYLE[m.band] ?? ''}`}>
-                            {Math.round(m.risk * 100)}%
+                            {formatAppPercent(m.risk)}
                           </span>
                           <span className="flex-1">{m.cue}</span>
                           <span className="text-neutral-500">
@@ -365,7 +366,7 @@ export default function RetrievalForgettingPage() {
                       date: h.createdAt.slice(0, 10),
                       atRisk: h.atRisk,
                       watch: h.watch,
-                      mean: Math.round(h.meanRisk * 100),
+                      mean: formatAppPercent(h.meanRisk),
                     })}
                   </li>
                 ))}

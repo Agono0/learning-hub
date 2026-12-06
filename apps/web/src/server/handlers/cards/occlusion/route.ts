@@ -2,7 +2,7 @@
  * /api/cards/occlusion — Batch generates individual review cards for each occlusion region.
  */
 import { z } from 'zod'
-import { batchCreateOcclusionCards } from '@learning-hub/db'
+import { batchCreateOcclusionCards } from '@learning-hub/db/repos/visual'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -27,7 +27,7 @@ const occlusionBatchSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, occlusionBatchSchema)
   const created = batchCreateOcclusionCards(body.deckId, {
     imageId: body.imageId,

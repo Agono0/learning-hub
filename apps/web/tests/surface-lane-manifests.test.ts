@@ -47,6 +47,10 @@ const SKIP = new Set([
   '.git',
   'coverage',
   '.render-preview',
+  // A test file cannot render a surface (#3341), and the surface gate skips the same two directories
+  // (scripts/check-surface-lanes.mjs, #3776), so the two cannot disagree about a violation.
+  'tests',
+  '__tests__',
   // Generated per-surface subsets (`scripts/gen-surface-catalogs.mjs`). They register catalogs and
   // call nothing, and they all live under `src/ui`, so counting their keys as this surface's paint
   // would credit every lane in the repo to `src/ui`. Their coverage is checked at the end of this file.
@@ -279,6 +283,9 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
  * drifting silently.
  */
 const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
+  'src/components/tasks': {
+    'u1-duration-units': 'TaskSummaryTable and humanMs call formatDurationMs from lib/interval-label; the key calls belong to lib-lanes but task rendering needs these units before first paint.',
+  },
   'src/components/billing': {
     'l5-security-vault':
       'registered by billing-lane-catalogs.ts; no l5 key is visible to the derivation under this surface',

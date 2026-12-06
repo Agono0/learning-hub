@@ -39,6 +39,17 @@ describe('legacy scan panel', () => {
       expect(out).toContain('3')
     },
   )
+  it.each(['en', 'ar'] as const)(
+    'prints the cloud copy moment as a date, not the stored ISO string in %s',
+    (locale) => {
+      // Issue #2362: `{s.lastSynced} {lastSyncedAt}` put `2026-11-01T00:00:00.000Z` on the screen.
+      const out = html(locale)
+      expect(out).not.toContain('2026-11-01T00:00:00.000Z')
+      expect(out).toContain(LEGACY_SCAN_STRINGS[locale].lastSynced)
+      expect(out).toContain('2026')
+    },
+  )
+
   it('shows one message per file status and per cloud state', () => {
     for (const status of ['clean', 'encrypted', 'unreadable'] as const) {
       expect(html('en', { file: { status, flaggedTables: 0, flaggedRows: 0 } })).toContain(

@@ -8,7 +8,7 @@
  *        refuses (no title, bad year, URL, DOI or ISBN check digit).
  */
 import { z } from 'zod'
-import { captureOrganizeRepo } from '@learning-hub/db'
+import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import {
   findCaptureDuplicates,
   searchSources,
@@ -32,7 +32,7 @@ const sourceSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.sources' })
+  requirePrincipal(req, { capability: 'capture.read' })
   const p = new URL(req.url).searchParams
   let sources = captureOrganizeRepo.listSources()
   const q = p.get('q')
@@ -48,7 +48,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.sources' })
+  requirePrincipal(req, { capability: 'capture.rules' })
   const input = await readJson(req, sourceSchema)
   const result = captureOrganizeRepo.addSource(input)
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status })

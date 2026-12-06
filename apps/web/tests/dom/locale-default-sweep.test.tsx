@@ -65,14 +65,21 @@ describe('a component that passes no locale follows the stored language', () => 
 })
 
 /**
- * Structural guard: the 36 components whose consumer passes no locale carry no `locale = 'en'`
- * default, so `undefined` reaches the hook's stored-language fall-through.
+ * Structural guard: the 50 files whose consumer passes no locale, or that carry no translator of
+ * their own, hold no `locale = 'en'` default, so `undefined` reaches the hook's stored-language
+ * fall-through instead of English answering for it.
  *
  * This is a guard, not proof: it cannot show a component renders in the right language, the three
  * renders above do that. It fails when the default comes back in one of these files.
  */
 const SWEPT = [
+  'app/courses/lesson/LessonDiscussion.tsx',
+  'src/components/AdminConsolePanel.tsx',
+  'src/components/CertificatePanel.tsx',
+  'src/components/CertificateSheet.tsx',
+  'src/components/CertificateVerify.tsx',
   'src/components/CommunityItemsPanel.tsx',
+  'src/components/CompletionAuditPanel.tsx',
   'src/components/ComplianceChecklistPanel.tsx',
   'src/components/CopyrightPanel.tsx',
   'src/components/CourseAccommodationsPanel.tsx',
@@ -87,6 +94,7 @@ const SWEPT = [
   'src/components/CourseSubmissionPanel.tsx',
   'src/components/CourseTeacherSubmissionsPanel.tsx',
   'src/components/EnforcementPanel.tsx',
+  'src/components/ExamAttemptsPanel.tsx',
   'src/components/GroupMessagesPanel.tsx',
   'src/components/GuildInvitesPanel.tsx',
   'src/components/GuildJoinRequestsPanel.tsx',
@@ -94,8 +102,10 @@ const SWEPT = [
   'src/components/GuildReportsPanel.tsx',
   'src/components/GuildRolesPanel.tsx',
   'src/components/GuildWaitlistPanel.tsx',
+  'src/components/LearnerRecordPanel.tsx',
   'src/components/MetacognitionStudio.tsx',
   'src/components/ModerationLogPanel.tsx',
+  'src/components/PassMarkPanel.tsx',
   'src/components/PresencePanel.tsx',
   'src/components/SafeguardingPanel.tsx',
   'src/components/SharedDecksPanel.tsx',
@@ -104,14 +114,20 @@ const SWEPT = [
   'src/components/TutorRequestsPanel.tsx',
   'src/components/TutorSessionsPanel.tsx',
   'src/components/TutorsPanel.tsx',
+  'src/components/VaultAtRestPanel.tsx',
+  'src/components/VaultHistoryPanel.tsx',
   'src/components/VaultMetadataNote.tsx',
   'src/components/forms/FormFieldsEditor.tsx',
+  'src/components/forms/FormListSearch.tsx',
   'src/components/forms/FormSettingsPanel.tsx',
   'src/components/forms/FormWelcomePanel.tsx',
+  'src/components/pages/PageIdentityPanel.tsx',
+  'src/components/pages/PrintBlocks.tsx',
+  'src/components/public/Reader.tsx',
 ]
 
 describe('the swept components carry no default', () => {
-  it('has no `locale = "en"` in the 36 files this branch touches', () => {
+  it('has no `locale = "en"` in any of the 50 files this list names', () => {
     const root = join(__dirname, '..', '..')
     const offenders = SWEPT.filter((rel) =>
       /locale\s*=\s*'en'/.test(readFileSync(join(root, rel), 'utf8')),

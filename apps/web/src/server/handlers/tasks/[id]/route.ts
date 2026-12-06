@@ -11,7 +11,12 @@
  *   stores for undo/restore.
  */
 import { z } from 'zod'
-import { buildTrashEntry, deleteTaskItem, getTaskItem, updateTaskItem } from '@learning-hub/db'
+import {
+  buildTrashEntry,
+  deleteTaskItem,
+  getTaskItem,
+  updateTaskItem,
+} from '@learning-hub/db/repos/tasks'
 import { updateTaskInputSchema } from '@learning-hub/core/tasks'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -19,7 +24,7 @@ import { taskErrorResponse, taskNotFound, routeId, type IdContext } from '../_sh
 
 /** GET /api/tasks/[id]. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const task = getTaskItem(id)
@@ -31,7 +36,7 @@ const patchSchema = updateTaskInputSchema
 
 /** PATCH /api/tasks/[id]. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!getTaskItem(id)) return taskNotFound()
@@ -51,7 +56,7 @@ const deleteQuerySchema = z.object({
 
 /** DELETE /api/tasks/[id] — delete + return the trash entry for undo. */
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   try {

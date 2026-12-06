@@ -25,6 +25,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 type Row = FocusSessionRecord & { deletedAt?: string | null }
 
@@ -61,7 +62,7 @@ export function SessionHistory({ locale }: { locale: string }) {
   const week = useMemo(() => (today ? weeklyTotal(rows, today) : null), [rows, today])
   const view = useMemo(() => historyPage(rows, { page, scene: scene || null }), [rows, page, scene])
   const scenes = useMemo(() => sceneOptions(rows), [rows])
-  const n = (v: number) => formatNumber(v, locale)
+  const n = (v: number) => formatNumber(v, locale, undefined, currentNumerals())
 
   const removeOne = async (id: string) => {
     // One confirmation, and it says deletion is permanent (AMB-4002 rules 1-2).
@@ -138,7 +139,7 @@ export function SessionHistory({ locale }: { locale: string }) {
           {week.sessions === 0
             ? t('focus.history.weekEmpty')
             : t('focus.history.week', {
-                minutes: n(minutesOf(week.focusedSeconds)),
+                minutes: minutesOf(week.focusedSeconds),
                 count: week.sessions,
               })}
         </p>

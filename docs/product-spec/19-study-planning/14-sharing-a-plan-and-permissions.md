@@ -17,7 +17,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - 6. A plan shared by link cannot be edited by the viewer, and any attempt returns a read-only state rather than a permission error.
   - 7. Revoking the share makes the link return a neutral not-found page, with no hint that the plan exists.
   - 8. Sharing is never on by default, and a new plan is private until the owner creates a share.
-- **Data:** `plan_shares` (`new`): id, plan_id, owner_id, token_hash, visibility (`'link'` or `'invite'`), scope_json, created_at, revoked_at.
+- **Data:** `plan_shares` (`new`): id, plan_id, owner_id, token_hash, visibility (`'link'` or `'invite'`), scope_json, snapshot_json (the `PlanSnapshot` the share was published with, migration 730), created_at, revoked_at.
 - **API and events:** `POST /api/plans/:id/shares`, `DELETE /api/plans/:id/shares/:shareId`, `GET /api/shared/plan/:token`. Events: `plan.share.created`, `plan.share.revoked` (`new`).
 - **UI:** share sheet on the plan screen, plus a read-only shared plan page.
 - **Repo placement:** `packages/core/src/share/plan-share.ts` (`new`), page `apps/web/app/shared/plan/[token]/page.tsx` (`new`).
@@ -29,7 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A new plan has no share row and no public route.
 - **Test plan:** a test that the token is not derivable from the plan id; a test that a revoked share 404s; a test that the shared page renders the published snapshot, not live rows.
 - **Sources:** our design; the visibility values and the content types are read from `packages/db/src/schema.ts` lines 2441 and 2451; the host check is `packages/core/src/share-channels/host-policy.ts`.
-- **Baseline:** `[ ]` no plan share table and no shared plan route. `[x]` share channels exist for decks and courses only.
+- **Baseline:** `[x]` `plan_shares` (`packages/db/src/schema/58-exam-disputes-question-flags-and-certificate.ts:477`, migration 669, `snapshot` from migration 730), the rules in `packages/core/src/share/plan-share.ts`, the payload in `packages/core/src/share/plan-view.ts`, routes `apps/web/app/api/share/plan/{route,withdraw,invite,invite/accept,copy,view}.ts`, owner panel `apps/web/src/components/share/PlanSharePanel.tsx` mounted at `/share/plan`, tests `apps/web/tests/plan-share-api.test.ts`, `share-plan-view-owner-handle.test.ts`, `plan-share-view-permission-edges.test.ts`, `plan-share-snapshot-freeze.test.ts`. `[x]` rule 4 is now literal: the snapshot is taken when the share is created and stored on the share row, so an edit after publishing does not reach a link already out. `[x]` the viewer's side is a page: `apps/web/app/share/plan/[token]/page.tsx` mounts `SharedPlanPage` (`apps/web/src/components/share/SharedPlanPage.tsx`) which renders `SharedPlanView` (`apps/web/src/components/share/SharedPlanView.tsx`) — the payload, the publish date, the coverage line, the "left out" list and the read-only line, with its own lane keys in `s6j-product-areas` and `t2-plan-sharing`. Corrected: an earlier pass of this baseline said no page existed and that was wrong, because the route is `app/share/plan/[token]` and not the `app/shared/plan/[token]` path that was checked. `[~]` the panel is its own screen at `/share/plan`, not a sheet on the planner.
 - **Arabic and RTL:** The shared page is read-only and mirrors fully; the token appears in a copyable field that is left-to-right even inside an RTL page.
 
 ### PLN-231 Invite-only sharing and who the invite names
@@ -57,7 +57,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Deleting a plan revokes its invites in the same transaction.
 - **Test plan:** a fake clock test for expiry; a test that a mismatched account cannot accept; a test that revoke is scoped to one invite.
 - **Sources:** our design; the two-value visibility column is read from `packages/db/src/schema.ts` line 2451.
-- **Baseline:** `[ ]` no invite model for plans. `[~]` share channels carry an `'invite'` visibility value with no invite row behind it.
+- **Baseline:** `[x]` `plan_share_invites` plus `packages/core/src/share/plan-invite.ts` (`createInvite`, `acceptInvite`, `revokeInvite`, `effectiveState`) and the routes `POST`/`DELETE /api/share/plan/invite` and `POST /api/share/plan/invite/accept`; a 7-day expiry decided in core and shown in the panel; states pending/accepted/revoked/expired. `[~]` expiry is decided in `effectiveState` and covered by the core tests; no route-level test walks a token past its expiry. `[~]` the invite accept screen is the route; no page component resolves a handle to a name before sending.
 - **Arabic and RTL:** Handles and email addresses render left-to-right inside RTL text; the expiry line uses the user's date format.
 
 ### PLN-232 What a viewer sees, and what the page refuses to show
@@ -85,7 +85,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] No view event is written.
 - **Test plan:** a payload snapshot test asserting the excluded keys are absent; a test that copy creates a plan with a different id and no share row.
 - **Sources:** our design; the exclusion list follows the learner-state rule in `packages/db/src/schema.ts` lines 2458 to 2478, where learner state is never written by an incoming update.
-- **Baseline:** `[ ]` no shared plan view exists.
+- **Baseline:** `[x]` the payload is built field by field against an allowlist (`PAYLOAD_KEYS` and `buildSharedPayload` in `packages/core/src/share/plan-view.ts`), and `excluded` comes from `describeScope`; `plan-share-view-permission-edges.test.ts` holds a live payload to the allowlist. `[x]` `SharedPlanView` renders it, including the excluded list (`planShare.view.leftOut`), the coverage note and the minimal-plan line, with a render test that puts both locales through `react-dom/server`. Corrected: an earlier pass of this baseline said nothing rendered the payload; the component was there under a route path that was not checked.
 - **Arabic and RTL:** The excluded-fields list mirrors with the page; plan titles in Arabic render with the app's Arabic font stack and keep their direction when mixed with Latin course names.
 
 ### PLN-233 Sharing a plan to a group, and the one scope that applies
@@ -113,7 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Deleting a group withdraws its plan shares.
 - **Test plan:** a test that a non-member cannot create a group share; a test that a removed member gets a not-found on the next request; a test that group deletion clears the shares.
 - **Sources:** our design; group membership and roles are read from the guild and group tables (`packages/db/src/schema.ts` line 1753 has the role values).
-- **Baseline:** `[ ]` no group plan share. `[~]` group membership and roles exist.
+- **Baseline:** `[ ]` a group share does not resolve. `plan_shares.group_id` and `revokeGroupShares` (reason `group_deleted`) exist in the schema and in `packages/core/src/share/plan-share.ts`, but `readSharedPlan` passes `isGroupMember: () => false`, so a group share answers the neutral not-found instead of guessing membership. `[~]` group membership and roles exist.
 - **Arabic and RTL:** Group names in Arabic render in the share sheet with the member count after the name; the group page plan list mirrors.
 
 ### PLN-234 Withdrawing a share and the tombstone that keeps the link dead
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Account deletion withdraws all shares before the account is removed.
 - **Test plan:** a test that the same token hash cannot be inserted twice; a test that withdrawal leaves plan rows untouched; a test for the deletion order.
 - **Sources:** our design; the tombstone idea follows the existing `'revoked'`-style retention used for invites in `packages/core/src/leagues/invites.ts` (7 day tombstone, digest only), which is read but not reused.
-- **Baseline:** `[ ]` no share revocation for plans. `[~]` league invites keep a tombstone and a digest, as a precedent.
+- **Baseline:** `[x]` `POST /api/share/plan/withdraw` and `withdrawShare` in core; the withdrawn row keeps its `token_hash` under the unique index `plan_shares_token_uq`, so the link cannot be reissued, and the view answers the neutral 404 with `cache-control: no-store` from `apps/web/src/server/share-headers.ts` (`plan-share-view-permission-edges.test.ts`). `[~]` the tombstone is the kept hash plus `revoked_at` and `revoked_reason`; there is no separate tombstone table. `[~]` league invites remain the precedent for a digest.
 - **Arabic and RTL:** The confirmation line and the active shares list mirror; dates use the user's format and numerals.
 
 ### PLN-235 Sharing an exam countdown without sharing the plan
@@ -169,7 +169,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Scope switches are recorded with their times.
 - **Test plan:** a payload test for the countdown mode; a test for the empty-denominator case; a test that rescoping writes a record.
 - **Sources:** our design; the coverage rule follows PLN-121 in this folder and the exam row is `examDates` (`packages/db/src/schema.ts` line 490).
-- **Baseline:** `[ ]` no countdown share. `[x]` exam dates and coverage pace exist.
+- **Baseline:** `[x]` `mode: 'countdown'` in `packages/core/src/share/plan-view.ts`, where `coverage(snapshot)` returns a percentage with a stated denominator or `{ percent: null, reason: 'no-coverage-data' }` for a plan with no published units, plus the `coverageNotPrediction` note and the `anyoneWithLink` line. `[x]` `SharedPlanView` renders the countdown branch (`data-testid="shared-plan-coverage"`), including the unknown-coverage line. `[x]` exam dates and coverage pace exist.
 - **Arabic and RTL:** The days-remaining figure uses Arabic-Indic numerals when the user's locale asks for them; the percentage keeps its sign on the correct side in RTL.
 
 ### PLN-236 Who owns a shared plan when the owner leaves
@@ -197,7 +197,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] No ownership transfer path exists.
 - **Test plan:** a deletion test asserting share rows are revoked and links 404 afterwards; a test that a copy row is untouched.
 - **Sources:** our design; deletion and retention are bounded by REL-604 and REL-605 in folder 22.
-- **Baseline:** `[ ]` no ownership or transfer rule for plans. `[~]` account settings area exists.
+- **Baseline:** `[~]` the rule is written and tested as a function, not wired: `revokeSharesOfOwner` (reason `owner_deleted`), `revokePlanShares`, `revokeGroupShares` and `revokeInvitesForShares` live in `packages/core/src/share/plan-share.ts` and `plan-invite.ts` with tests in `packages/core/tests/plan-share.test.ts`, and nothing calls the owner path from the account-deletion route. No deletion summary counts the shares and invites that would be withdrawn. `[x]` account settings area exists.
 - **Arabic and RTL:** The deletion summary mirrors and uses the user's numerals; the counts are rendered as words plus digits where the language needs it.
 
 ### PLN-237 What the owner can learn about viewers, and what stays unknown
@@ -225,5 +225,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] No per-person export action exists.
 - **Test plan:** a schema test asserting the absence of viewer columns; a test that the empty state renders for a fresh share.
 - **Sources:** our design; the privacy stance follows SOC-605 and the telemetry consent rule in REL-102.
-- **Baseline:** `[ ]` no share activity view. `[x]` telemetry is opt-in and deduplicated per minute (`apps/web/src/lib/telemetry.ts`).
+- **Baseline:** `[~]` `plan_shares.copy_count` is one integer per share and the panel shows it as a total; there is no column on `plan_shares` for an address, a time or a person, and no view row anywhere, so rule 5 holds by the absence of storage rather than by a filter. `[x]` telemetry is opt-in and deduplicated per minute (`apps/web/src/lib/telemetry.ts`).
 - **Arabic and RTL:** The activity block mirrors, and the "not recorded" line wraps before the numerals so the sentence keeps its order.

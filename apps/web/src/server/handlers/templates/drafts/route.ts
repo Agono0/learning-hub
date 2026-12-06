@@ -14,7 +14,7 @@ import {
   getTemplateDraft,
   listTemplateDrafts,
   saveTemplateDraft,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/template-builder'
 import type { TemplateDocument } from '@learning-hub/core/template-doc'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

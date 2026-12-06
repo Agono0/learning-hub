@@ -4,20 +4,17 @@
  */
 import { and, eq, desc, inArray, sql, type SQL } from 'drizzle-orm'
 import { z } from 'zod'
-import {
-  db,
-  cards,
-  decks,
-  withTransaction,
-  clearNoteBulletCardLinksForCards,
-  computeRecordNaturalKey,
-  recordDeletionTombstone,
-  MAX_ROW_LIMIT,
-  rowLimit,
-} from '@learning-hub/db'
-import { eventBus } from '@learning-hub/core'
-import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
-import { cardPreviewText, sortCardsByText } from '@learning-hub/core'
+import { db } from '@learning-hub/db/client'
+import { MAX_ROW_LIMIT, rowLimit } from '@learning-hub/db/limits'
+import { clearNoteBulletCardLinksForCards } from '@learning-hub/db/repos/note-card-links'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { computeRecordNaturalKey, recordDeletionTombstone } from '@learning-hub/db/sync'
+import { withTransaction } from '@learning-hub/db/transaction'
+import { eventBus } from '@learning-hub/core/events'
+import { validateCardContent } from '@learning-hub/core/cards'
+import { lintCard, type LintResult } from '@learning-hub/core/linter'
+import { cardPreviewText } from '@learning-hub/core/cards'
+import { sortCardsByText } from '@learning-hub/core/cards/collation'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -89,7 +86,7 @@ function tooManyIds(): ApiError {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const deckId = url.searchParams.get('deckId')
   // ?ids=1,2,3 - the same list form the bulk delete below takes. A screen that holds card ids but
@@ -167,12 +164,21 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, createCardSchema)
   const validated = validateCardContent(body.type, body.content)
   if (!validated.ok) {
     return Response.json({ error: 'invalid content', issues: validated.errors }, { status: 400 })
   }
+
+  // The deck must exist before the insert. `cards.deck_id` does carry a foreign key
+  // (schema.ts:258-260 references decks.id with onDelete cascade, and schema-ddl emits inline
+  // references), so an unknown id is refused rather than written -- but it is the insert that
+  // refuses it, and `withRoute` turns that into `{"error":"Internal error"}` with a 500
+  // (lib/api.ts:263). Check here so the caller gets the same coded 404 as the bulk path below
+  // instead of a server error.
+  const deck = db.select({ id: decks.id }).from(decks).where(eq(decks.id, body.deckId)).get()
+  if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
 
   const [card] = await db
     .insert(cards)
@@ -223,9 +229,9 @@ export function deckRefusal(err: unknown): ApiError | null {
     : null
 }
 
-/** Bulk create (paste import) — POST /api/cards?bulk=1 with { deckId, items: [...] }. */
+/** Bulk create (paste import) — PUT /api/cards?bulk=1 with { deckId, items: [...] }. */
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const url = new URL(req.url)
   if (url.searchParams.get('bulk') !== '1') {
     throw new ApiError(400, 'unsupported')
@@ -305,7 +311,7 @@ export const PUT = withRoute(async (req: Request) => {
  * `missing` say which ids went and which named nothing.
  */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const ids = parseIdList(new URL(req.url).searchParams.get('ids'))
   if (ids.length === 0) throw new ApiError(400, 'ids required')
   if (ids.length > MAX_CARD_ID_LIST) throw tooManyIds()
@@ -314,7 +320,11 @@ export const DELETE = withRoute(async (req: Request) => {
   // delete share one transaction, so a failure leaves neither half done.
   const removed = withTransaction((tx) => {
     const rows = tx.delete(cards).where(inArray(cards.id, ids)).returning().all()
-    if (rows.length > 0) clearNoteBulletCardLinksForCards(tx, rows.map((row) => row.id))
+    if (rows.length > 0)
+      clearNoteBulletCardLinksForCards(
+        tx,
+        rows.map((row) => row.id),
+      )
     return rows
   })
   const deletedIds = removed.map((row) => row.id)

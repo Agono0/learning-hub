@@ -22,13 +22,7 @@ import {
   validateWoopGoal,
   xpForLevel,
 } from '../src/index'
-import {
-  dayKey,
-  emergencyReview,
-  isWeekend,
-  recordActivity,
-  type StreakState,
-} from '../src/streaks'
+import { dayKey, isWeekend, recordActivity, type StreakState } from '../src/streaks'
 
 // ─── Daily quests ───────────────────────────────────────────────────────────
 
@@ -432,12 +426,6 @@ describe('streaks — extra cases', () => {
     const s = recordActivity(baseState, day(1))
     expect(s.current).toBe(1)
     expect(s.best).toBe(1)
-  })
-
-  it('emergencyReview is the same forgiving function', () => {
-    let s = recordActivity(baseState, day(1))
-    s = emergencyReview(s, day(2))
-    expect(s.current).toBe(2)
   })
 
   it('dayKey and isWeekend agree on UTC boundaries', () => {

@@ -1,3 +1,7 @@
+import * as databaseTemplates from '../server/handlers/database-templates/route'
+import * as databaseTemplateId from '../server/handlers/database-templates/[templateId]/route'
+import * as rowTemplates from '../server/handlers/databases/[id]/row-templates/route'
+import * as rowTemplateId from '../server/handlers/databases/[id]/row-templates/[templateId]/route'
 import * as devicesPairing from '../server/handlers/devices/pairing/route'
 import * as devicesPairingRelay from '../server/handlers/devices/pairing/relay/route'
 import * as practiceStudioSessions from '../server/handlers/practice-studio/sessions/route'
@@ -81,7 +85,7 @@ import * as formsIdVersions from '../server/handlers/forms/[id]/versions/route'
 import * as formsIdResponses from '../server/handlers/forms/[id]/responses/route'
 import * as formsIdResponseRow from '../server/handlers/forms/[id]/responses/[rowId]/route'
 import * as formsIdDraft from '../server/handlers/forms/[id]/draft/route'
-import * as formsDraftToken from '../server/handlers/forms/draft/[token]/route'
+import * as formsDraft from '../server/handlers/forms/draft/route'
 import * as formsSubmissionToken from '../server/handlers/forms/submission/[token]/route'
 import * as fPublic from '../server/handlers/f/[publicId]/route'
 import * as fPublicSubmit from '../server/handlers/f/[publicId]/submit/route'
@@ -483,6 +487,12 @@ import * as highlightsCards from '../server/handlers/highlights/cards/route'
 import * as highlightsExport from '../server/handlers/highlights/export/route'
 import * as highlightsSearch from '../server/handlers/highlights/search/route'
 import * as readingHighlights from '../server/handlers/reading/highlights/route'
+import * as readingInbox from '../server/handlers/reading/inbox/route'
+import * as readingInboxId from '../server/handlers/reading/inbox/[id]/route'
+import * as readingImportBookmarks from '../server/handlers/reading/import-bookmarks/route'
+import * as readingLiteratureNote from '../server/handlers/reading/[id]/literature-note/route'
+import * as readingNoteQuotes from '../server/handlers/reading/notes/[noteId]/quotes/route'
+import * as cardsFromNote from '../server/handlers/cards/from-note/route'
 import * as readingIngest from '../server/handlers/reading/ingest/route'
 // The reader's own routes: the book payload, the saved position and the reader settings. Registered here as well
 // as under app/api because the native targets serve the same handlers through this table, and a route that only
@@ -629,6 +639,13 @@ import * as templateReleasesRoute from '../server/handlers/templates/releases/ro
 import * as templateInstallsRoute from '../server/handlers/templates/installs/route'
 import * as templateInstallApplyRoute from '../server/handlers/templates/installs/apply/route'
 import * as templateInstallUpdatesRoute from '../server/handlers/templates/installs/updates/route'
+import * as templateInstallRoute from '../server/handlers/templates/installs/[id]/route'
+import * as templateInstallRollbackRoute from '../server/handlers/templates/installs/[id]/rollback/route'
+import * as templateReleaseVersionRoute from '../server/handlers/templates/releases/[version]/route'
+import * as deletionRequestsRoute from '../server/handlers/deletion-requests/route'
+import * as deletionRequestsIdCancel from '../server/handlers/deletion-requests/[id]/cancel/route'
+import * as deletionRequestsRecord from '../server/handlers/deletion-requests/record/route'
+import * as deletionRequestsRun from '../server/handlers/deletion-requests/run/route'
 import * as dualCodingCards from '../server/handlers/dual-coding/cards/route'
 import * as dialecticArena from '../server/handlers/dialectic/arena/route'
 import * as dialecticArenaExport from '../server/handlers/dialectic/arena/export/route'
@@ -815,7 +832,7 @@ add('forms/[id]/deletion-requests/[requestId]', formsIdDeletionRequest)
 add('forms/[id]/responses', formsIdResponses)
 add('forms/[id]/responses/[rowId]', formsIdResponseRow)
 add('forms/[id]/draft', formsIdDraft)
-add('forms/draft/[token]', formsDraftToken)
+add('forms/draft', formsDraft)
 add('forms/submission/[token]', formsSubmissionToken)
 add('f/[publicId]', fPublic)
 add('f/[publicId]/submit', fPublicSubmit)
@@ -1191,6 +1208,12 @@ add('quotes/milestone', quotesMilestone)
 add('reading', reading)
 add('reading/[id]', readingId)
 add('reading/highlights', readingHighlights)
+add('reading/inbox', readingInbox)
+add('reading/inbox/[id]', readingInboxId)
+add('reading/import-bookmarks', readingImportBookmarks)
+add('reading/[id]/literature-note', readingLiteratureNote)
+add('reading/notes/[noteId]/quotes', readingNoteQuotes)
+add('cards/from-note', cardsFromNote)
 add('highlights', highlightsList)
 add('highlights/bulk', highlightsBulk)
 add('highlights/cards', highlightsCards)
@@ -1349,6 +1372,13 @@ add('templates/releases', templateReleasesRoute)
 add('templates/installs', templateInstallsRoute)
 add('templates/installs/apply', templateInstallApplyRoute)
 add('templates/installs/updates', templateInstallUpdatesRoute)
+add('templates/installs/[id]', templateInstallRoute)
+add('templates/installs/[id]/rollback', templateInstallRollbackRoute)
+add('templates/releases/[version]', templateReleaseVersionRoute)
+add('deletion-requests', deletionRequestsRoute)
+add('deletion-requests/[id]/cancel', deletionRequestsIdCancel)
+add('deletion-requests/record', deletionRequestsRecord)
+add('deletion-requests/run', deletionRequestsRun)
 add('dual-coding/cards', dualCodingCards)
 add('dialectic/arena', dialecticArena)
 add('dialectic/arena/export', dialecticArenaExport)
@@ -1597,12 +1627,22 @@ add('pages/graph/export', pagesGraphExport)
 add('pages/learning-path', pagesLearningPath)
 add('pages/learning-path/bottlenecks', pagesBottlenecks)
 // L6: pasted markdown list bulk create (spec 17.76).
+import * as taskTemplates from '../server/handlers/task-templates/route'
+import * as taskTemplatesId from '../server/handlers/task-templates/[id]/route'
+import * as taskTemplatesUse from '../server/handlers/task-templates/[id]/use/route'
+import * as taskTemplatesExport from '../server/handlers/task-templates/[id]/export/route'
+import * as taskTemplatesImport from '../server/handlers/task-templates/import/route'
 import * as tasksImport from '../server/handlers/tasks/import/route'
 import * as tasksImportCommit from '../server/handlers/tasks/import/commit/route'
 import * as tasksImportUndo from '../server/handlers/tasks/import/[batchId]/undo/route'
 import * as tasksPaste from '../server/handlers/tasks/paste/route'
 import * as tasksTrashRestore from '../server/handlers/tasks-trash/route'
 import * as tasksArchiveBrowse from '../server/handlers/tasks-archive/route'
+add('task-templates', taskTemplates)
+add('task-templates/[id]', taskTemplatesId)
+add('task-templates/[id]/use', taskTemplatesUse)
+add('task-templates/[id]/export', taskTemplatesExport)
+add('task-templates/import', taskTemplatesImport)
 add('tasks/import', tasksImport)
 add('tasks/import/commit', tasksImportCommit)
 add('tasks/import/[batchId]/undo', tasksImportUndo)
@@ -2091,6 +2131,7 @@ import * as decksIdResetSettingsReg from '../server/handlers/decks/[id]/reset-se
 import * as decksIdResetSettingsUndoReg from '../server/handlers/decks/[id]/reset-settings/undo/route'
 import * as meReg from '../server/handlers/me/route'
 import * as meHandleAvailableReg from '../server/handlers/me/handle-available/route'
+import * as meWorkspacesReg from '../server/handlers/me/workspaces/route'
 import * as nearbyConflictsReg from '../server/handlers/nearby/conflicts/route'
 import * as nearbyEventsReg from '../server/handlers/nearby/events/route'
 import * as nearbyHistoryReg from '../server/handlers/nearby/history/route'
@@ -2128,6 +2169,7 @@ add('decks/[id]/reset-settings', decksIdResetSettingsReg)
 add('decks/[id]/reset-settings/undo', decksIdResetSettingsUndoReg)
 add('me', meReg)
 add('me/handle-available', meHandleAvailableReg)
+add('me/workspaces', meWorkspacesReg)
 add('nearby/conflicts', nearbyConflictsReg)
 add('nearby/events', nearbyEventsReg)
 add('nearby/history', nearbyHistoryReg)
@@ -2259,6 +2301,7 @@ import * as s6SharePlanWithdrawRoute from '../server/handlers/share/plan/withdra
 import * as s6SharePlanInviteRoute from '../server/handlers/share/plan/invite/route'
 import * as s6SharePlanInviteAcceptRoute from '../server/handlers/share/plan/invite/accept/route'
 import * as s6SharePlanViewRoute from '../server/handlers/share/plan/view/route'
+import * as s6SharePlanGroupRoute from '../server/handlers/share/plan/group/route'
 import * as s6WorkspaceWelcomeRoute from '../server/handlers/workspace-welcome/route'
 import * as s6OnboardingPlacementRoute from '../server/handlers/onboarding/placement/route'
 import * as s6OnboardingPlacementResultRoute from '../server/handlers/onboarding/placement/result/route'
@@ -2279,6 +2322,8 @@ import * as s6CourseAuthoringRoute from '../server/handlers/course-authoring/rou
 import * as s6DatabaseLockRoute from '../server/handlers/databases/[id]/lock/route'
 import * as s6DatabaseConvertRoute from '../server/handlers/databases/[id]/properties/convert/route'
 import * as s6PlannerRemindersRoute from '../server/handlers/planner/reminders/route'
+import * as plannerExportIcsRoute from '../server/handlers/planner/export.ics/route'
+import * as plannerImportIcsRoute from '../server/handlers/planner/import.ics/route'
 import * as soundPacksRoute from '../server/handlers/marketplace/sound-packs/route'
 import * as soundPacksWithdrawRoute from '../server/handlers/marketplace/sound-packs/withdraw/route'
 import * as soundPacksUpdatesRoute from '../server/handlers/marketplace/sound-packs/updates/route'
@@ -2298,6 +2343,7 @@ add('access/workspace-grants', s6AccessWorkspaceGrantsRoute)
 add('share/plan/invite', s6SharePlanInviteRoute)
 add('share/plan/invite/accept', s6SharePlanInviteAcceptRoute)
 add('share/plan/view', s6SharePlanViewRoute)
+add('share/plan/group', s6SharePlanGroupRoute)
 add('workspace-welcome', s6WorkspaceWelcomeRoute)
 add('onboarding/placement', s6OnboardingPlacementRoute)
 add('onboarding/placement/result', s6OnboardingPlacementResultRoute)
@@ -2318,6 +2364,8 @@ add('course-authoring', s6CourseAuthoringRoute)
 add('databases/[id]/lock', s6DatabaseLockRoute)
 add('databases/[id]/properties/convert', s6DatabaseConvertRoute)
 add('planner/reminders', s6PlannerRemindersRoute)
+add('planner/export.ics', plannerExportIcsRoute)
+add('planner/import.ics', plannerImportIcsRoute)
 // S5-RV5A: search inside a document's stored text layers, and the write path for recognized text
 // (spec 18/15 TLR-002 to TLR-004; migration 701).
 import * as readerDocSearchRoute from '../server/handlers/reader/documents/[id]/search/route'
@@ -2360,3 +2408,8 @@ import * as curriculumDiscussionSearch from '../server/handlers/curriculum/discu
 add('curriculum/discussion', curriculumDiscussion)
 add('curriculum/discussion/moderate', curriculumDiscussionModerate)
 add('curriculum/discussion/search', curriculumDiscussionSearch)
+
+add('database-templates', databaseTemplates)
+add('database-templates/[templateId]', databaseTemplateId)
+add('databases/[id]/row-templates', rowTemplates)
+add('databases/[id]/row-templates/[templateId]', rowTemplateId)

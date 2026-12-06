@@ -5,7 +5,7 @@
  * touches the slug, and writes one `workspace.identity.changed` audit entry with the old and new name in the
  * same transaction. A rename to the current name writes nothing.
  */
-import { and, eq } from 'drizzle-orm'
+import { and, eq, or } from 'drizzle-orm'
 import {
   captureCheckDisplayName,
   roleCan,
@@ -41,13 +41,20 @@ export function renameWorkspace(
   return db.transaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const ws = loadWorkspace(t, input.workspaceId)
+    // The actor arrives as the session's ACCOUNT actor id, the value the other workspace repos take;
+    // `workspace_members.id` is a different column, so resolving by id alone found no row and every
+    // rename answered 400 (#4862). Either column matches, the way `principalLookup` resolves its
+    // principal, so a caller that already passes a member row id keeps working.
     const actor = t
       .select()
       .from(workspaceMembers)
       .where(
         and(
           eq(workspaceMembers.workspaceId, input.workspaceId),
-          eq(workspaceMembers.id, input.actorId),
+          or(
+            eq(workspaceMembers.actorId, input.actorId),
+            eq(workspaceMembers.id, input.actorId),
+          ),
         ),
       )
       .get()

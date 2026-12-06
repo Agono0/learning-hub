@@ -4,6 +4,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Grounded in `../research/icu-cldr-plurals-inventory-l10n-03.md` (ICU MessageFormat 1.0 contract, MF2 draft status, Arabic plural table) and `../research/cldr-arabic-numbers-dates-bidi-04.md` (numbering systems, Islamic calendar variants, ICU locale fallback, bidi). These entries turn those official contracts into our formatting module. Numbers shown are our own `proposal` values; CLDR data values are cited, not invented.
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### FMT-001 Single number formatting entry point
 
 - **Parent / sub-features:** I18N-005.
@@ -24,7 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] ar renders 1234.5 as '1,234.5' and ar-EG as the Arabic-Indic form with U+066C and U+066B separators (unit test per CLDR chart).
 - **Test plan:** Unit table per style and locale; lint test.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (CLDR 50 ar chart: latn default, arab native, separators; verified quotes).
-- **Baseline:** [ ] ad hoc calls today (verified examples).
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `apps/web/src/lib/format.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core requirement: digit family and separators follow CLDR data.
 
 ### FMT-002 Compact Arabic number forms
@@ -46,7 +48,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] No concatenation pattern in components (lint).
 - **Test plan:** Unit; visual bidi fixtures.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (compact chart rows, verified quotes).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Core requirement.
 
 ### FMT-003 Date and time formatting per calendar
@@ -69,7 +71,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] A Hijri month boundary fixture passes.
 - **Test plan:** Unit with Intl; visual dual-calendar.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (variant subtags, epochs, sighting classification; verified quotes) and `icu-cldr-plurals-inventory-l10n-03.md` (range data absent).
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/databases/calendar.ts`, `packages/core/src/study-calendar/calendar.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core requirement.
 
 ### FMT-004 ICU message validation at save time
@@ -93,7 +95,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] CI fails on an invalid message.
 - **Test plan:** Unit fixture table; CI job.
 - **Sources:** Research `icu-cldr-plurals-inventory-l10n-03.md` (grammar, other-mandatory, quoting, unknown-type behavior, MF2 draft status; verified quotes).
-- **Baseline:** `[~]` `lintMessage` in `packages/core/src/i18n/message-lint.ts` checks unknown argument types, MF2 syntax, apostrophes before syntax characters and missing plural categories, on top of `validateMessage`; each rule has a fixture test. No CI step runs it over the catalogs yet.
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/blueprint/validate.ts`, `packages/core/src/curriculum/lhcf/validate.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** Arabic messages must cover all six categories or pass with a documented fallback to 'other'.
 
 ### FMT-005 Locale fallback chain
@@ -116,7 +118,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] ar-EG-u-nu-latn keeps patterns and swaps digits (unit test).
 - **Test plan:** Unit fixtures.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (ICU locale guide, verified quotes).
-- **Baseline:** `[~]` `fallbackSteps` and `resolveLocale` in `packages/core/src/i18n/locale-negotiation.ts` follow the four ICU steps, keep keywords and name valid and actual locale, tested; the app still uses the shorter `localeChain`.
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/platform-locale/locale.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** Resolution decides which Arabic data renders.
 
 ### FMT-006 Accept-Language matching
@@ -138,7 +140,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] An explicit English choice beats an ar-first header on later visits (e2e).
 - **Test plan:** E2e header fixtures.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (ULocale.acceptLanguage exists; algorithm unread).
-- **Baseline:** `[~]` `parseAcceptLanguage`, `matchAcceptLanguage` and `initialLocale` are tested, including a saved choice beating the header; the matching is our own algorithm, not the ICU one, and no request handler calls it.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** First-visit Arabic renders RTL server-side.
 
 ### FMT-007 Plural category test suite
@@ -161,7 +163,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] A deliberate regression (treating 103 as other) fails the suite.
 - **Test plan:** Unit suite.
 - **Sources:** Research `icu-cldr-plurals-inventory-l10n-03.md` (official rule table, verified quotes).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a none of  exist.
 - **Arabic and RTL:** Core requirement.
 
 ### FMT-008 Translation memory and review workflow for app strings
@@ -184,5 +186,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] An unapproved machine suggestion cannot ship when approved-only is on.
 - **Test plan:** Unit scope tests; workflow handler tests.
 - **Sources:** Research `crowdin-inventory-l10n-01.md` (TM match classes, proprietary) and `weblate-inventory-l10n-02.md` (scopes, GPL ideas only), both verified quotes.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a `apps/web` exists; `packages/i18n/scripts` missing. (kept from the 37105ab pass)
 - **Arabic and RTL:** The workbench itself renders bidi correctly (LAN-003).

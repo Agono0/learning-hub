@@ -58,8 +58,3 @@ export function withTransaction<T>(
   // TS cannot see through the conditional type to satisfy drizzle's generic.
   return targetDb.transaction((tx) => cb(tx) as T, { behavior: 'immediate' })
 }
-
-/**
- * Alias for withTransaction.
- */
-export const writeTransaction = withTransaction

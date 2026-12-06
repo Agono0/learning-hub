@@ -144,7 +144,7 @@ export function LanguageSection() {
         data-preview="language"
         className="rounded-xl border border-neutral-200/70 px-3 py-2 text-sm text-tertiary dark:border-(--hub-border)"
       >
-        <span className="label me-2">{t('settings.language.preview')}</span>
+        <span className="label me-2">{t('settings.language.preview')}</span>{' '}
         <span dir="auto">
           <span data-preview-part="date">{fmt.date(now)}</span> ·{' '}
           <span data-preview-part="time">{fmt.time(now)}</span> ·{' '}

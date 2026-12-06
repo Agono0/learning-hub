@@ -1,10 +1,19 @@
 /**
  * The course marking scale, its rubrics and the release of a mark (LMS-150 to LMS-152).
  * GET reads the scale for a course or the mark for a submission; POST sets the scale, sets a
- * rubric, or releases a mark. Rounding happens on release, once, in the repo layer.
+ * rubric, or releases a mark. Rounding happens on release, once, in the repo layer. Every method
+ * asks the principal for `courses.staff`, so a key minted for another surface cannot read or set a
+ * marking scale (#2816).
  */
 import { z } from 'zod'
-import { getRubric, markView, releaseMark, scaleView, setRubric, setScale } from '@learning-hub/db'
+import {
+  getRubric,
+  markView,
+  releaseMark,
+  scaleView,
+  setRubric,
+  setScale,
+} from '@learning-hub/db/repos/marks'
 import { withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
@@ -64,7 +73,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await courseActor(req)
+  await courseActor(req, 'courses.staff')
   const url = new URL(req.url)
   const course = url.searchParams.get('courseId')
   const submission = url.searchParams.get('submissionId')
@@ -96,7 +105,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema)
+  const body = await readCourseJson(req, bodySchema, 'courses.staff')
   const fail = (error: { code: string; detail?: string; affected?: number }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

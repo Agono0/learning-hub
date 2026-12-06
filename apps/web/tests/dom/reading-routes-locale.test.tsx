@@ -13,12 +13,15 @@
  */
 import React from 'react'
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, waitFor } from '@testing-library/react'
 import { CATALOGS, registerCatalog } from '@learning-hub/core/i18n'
 import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes/files'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: () => {}, replace: () => {}, back: () => {} }),
@@ -41,7 +44,7 @@ vi.mock(
 
 /** Fixture words (book titles, passages) are the reader's data, not interface copy. */
 const FIXTURE_TEXT = readFileSync(
-  resolve(process.cwd(), 'render-preview/sweep/stub-transport-full.ts'),
+  resolve(WEB, 'render-preview/sweep/stub-transport-full.ts'),
   'utf8',
 )
 

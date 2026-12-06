@@ -10,7 +10,7 @@
  * (DISC-073 rule 3).
  */
 import { TXT_KEY_DEVICE_ID } from '@learning-hub/core/discovery/constants'
-import { discoveredPeersRepo } from '@learning-hub/db'
+import * as discoveredPeersRepo from '@learning-hub/db/repos/discovered-peers'
 
 export interface PeerAddress {
   host: string

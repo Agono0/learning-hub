@@ -53,7 +53,7 @@ function MicrophoneRow({ t }: { t: T }) {
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm dark:border-(--hub-border)"
+          className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm [@media(pointer:coarse)]:min-h-11 dark:border-(--hub-border)"
           aria-pressed={value === 'granted'}
           onClick={() => writeStoredSetting('voice.speech-consent', 'granted')}
         >

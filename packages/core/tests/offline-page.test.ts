@@ -113,4 +113,44 @@ describe('offline page', () => {
     expect(codes).toContain('offline_viewport_cover')
     expect(codes).toContain('offline_safe_area')
   })
+
+  it('is the file that actually ships, not a stale copy of an older page', () => {
+    // The renderer owns the page and `apps/web/public/offline.html` is what the
+    // worker precaches. They drifted once: the shipped file kept a bare
+    // English-only page with no retry button while the renderer grew both
+    // languages, the works list and the 44px target. Offline is the one moment
+    // a learner cannot reload their way out of that, so the two are pinned.
+    const shipped = readFileSync(
+      new URL('../../../apps/web/public/offline.html', import.meta.url),
+      'utf8',
+    )
+    // Prettier reflows the shipped file (it moves the space that follows a tag),
+    // so whitespace next to a tag is not part of the comparison. A changed word,
+    // attribute or element still fails.
+    const shape = (html: string) =>
+      html.replace(/>\s+/g, '>').replace(/\s+</g, '<').replace(/\s+/g, ' ').trim()
+    expect(shape(shipped)).toBe(shape(renderOfflinePage()))
+  })
+
+  it('does not print the same heading twice over the English block', () => {
+    // The h1 is the document title. When it carried the English heading as well,
+    // the English side showed "You're offline" twice before the paragraph.
+    const codes = checkOfflinePage(page).map((f) => f.code)
+    expect(codes).not.toContain('offline_heading_repeat')
+    const repeated = page.replace(
+      `<h1>${OFFLINE_PAGE_CONTENT.en.title}</h1>`,
+      `<h1>${OFFLINE_PAGE_CONTENT.en.heading}</h1>`,
+    )
+    expect(repeated).not.toBe(page)
+    expect(checkOfflinePage(repeated).map((f) => f.code)).toContain('offline_heading_repeat')
+  })
+
+  it('flags a page without the notch-safe viewport and padding', () => {
+    const broken = page
+      .replaceAll('viewport-fit=cover', '')
+      .replaceAll('env(safe-area-inset-left)', '')
+    const codes = checkOfflinePage(broken).map((f) => f.code)
+    expect(codes).toContain('offline_viewport_cover')
+    expect(codes).toContain('offline_safe_area')
+  })
 })

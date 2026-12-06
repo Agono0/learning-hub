@@ -17,24 +17,56 @@ import { requirePrincipal } from '@/lib/auth'
 import { outboundFetch } from '@/server/bounded-fetch'
 import { allowManifestFetch, clientAddress, clientKey } from '@/server/public-limits'
 import {
-  createChannelProposal,
-  decideChannelProposal,
+  fileCardReport,
+  listCardReports,
+  publisherQueueForChannel,
+  dismissCardReport,
+} from '@learning-hub/db/repos/card-reports'
+import {
+  hostedChannelAnalytics,
+  subscriptionSyncStats,
+} from '@learning-hub/db/repos/share-channel-analytics'
+import { hostedChannelAudience } from '@learning-hub/db/repos/share-channel-audience'
+import {
+  saveCollection,
+  getCollection,
+  listCollections,
+  deleteCollection,
+} from '@learning-hub/db/repos/share-channel-collections'
+import {
   getHostedChannel,
   hostChannel,
-  listChannelProposals,
   listHostedChannels,
   publishHostedChannelVersion,
   setHostedChannelManifest,
   unhostChannel,
   closeHostedChannel,
   setHostedChannelSourceDeck,
-  hostedChannelAudience,
-  hostedChannelAnalytics,
-  subscriptionSyncStats,
-  saveCollection,
-  getCollection,
-  listCollections,
-  deleteCollection,
+} from '@learning-hub/db/repos/share-channel-host'
+import { importChannelDeck, importChannelCourse } from '@learning-hub/db/repos/share-channel-import'
+import {
+  registerChannelInvite,
+  listChannelInvites,
+  revokeChannelInvite,
+  revokeAllChannelInvites,
+} from '@learning-hub/db/repos/share-channel-invites'
+import {
+  createChannelProposal,
+  decideChannelProposal,
+  listChannelProposals,
+} from '@learning-hub/db/repos/share-channel-proposals'
+import {
+  publishDeckAsChannel,
+  publishCourseAsChannel,
+  publishDeckUpdateFromLibrary,
+} from '@learning-hub/db/repos/share-channel-publish'
+import {
+  unsubscribeFacts,
+  endChannelSubscription,
+  restoreRemovedCards,
+  clearSubscriptionEnd,
+} from '@learning-hub/db/repos/share-channel-unsubscribe'
+import {
   DbChannelSyncStore,
   listChannelSubscriptions,
   listSubscriptionSyncTargets,
@@ -42,27 +74,9 @@ import {
   refreshSubscriptionManifestView,
   setSubscriptionHost,
   setSubscriptionInviteToken,
-  syncSubscriptionOverHttp,
-  syncAllSubscriptions,
-  importChannelDeck,
-  importChannelCourse,
-  publishDeckAsChannel,
-  publishCourseAsChannel,
-  publishDeckUpdateFromLibrary,
-  registerChannelInvite,
-  listChannelInvites,
-  revokeChannelInvite,
-  revokeAllChannelInvites,
-  unsubscribeFacts,
-  endChannelSubscription,
-  restoreRemovedCards,
-  clearSubscriptionEnd,
-  fileCardReport,
-  listCardReports,
-  publisherQueueForChannel,
-  dismissCardReport,
-} from '@learning-hub/db'
-import type { FetchLike } from '@learning-hub/db'
+} from '@learning-hub/db/repos/share-channels'
+import { syncSubscriptionOverHttp, syncAllSubscriptions } from '@learning-hub/db/share-channel-sync'
+import type { FetchLike } from '@learning-hub/db/share-channel-sync'
 import {
   UNSUBSCRIBE_UNDO_SECONDS,
   endedStateLine,
@@ -248,6 +262,9 @@ const postSchema = z.discriminatedUnion('action', [
       .array(z.object({ id: z.string().min(1), content: z.record(z.string(), z.unknown()) }))
       .min(1),
     changelog: z.string().max(500),
+    /** Change who can subscribe with this version. Widening to link needs `linkConfirmed`. */
+    visibility: ChannelVisibilitySchema.optional(),
+    linkConfirmed: z.boolean().optional(),
   }),
   z.object({ action: z.literal('host-unhost'), channelId: z.string().min(1) }),
   z.object({ action: z.literal('host-close'), channelId: z.string().min(1) }),
@@ -527,14 +544,29 @@ export const POST = withRoute(async (req: Request) => {
       }
       return Response.json({ ok: true, manifest })
     }
-    case 'host-publish':
+    case 'host-publish': {
+      // Widening a channel to link access is the stronger action (VTB-430 rule 3): the server asks
+      // for the second confirmation itself, so a client that skipped it cannot widen.
+      const current = getHostedChannel(body.channelId)
+      if (
+        body.visibility === 'link' &&
+        current &&
+        current.visibility !== 'link' &&
+        !body.linkConfirmed
+      )
+        return Response.json(
+          { ok: false, error: 'link access needs a second confirmation' },
+          { status: 409 },
+        )
       return Response.json(
         publishHostedChannelVersion({
           channelId: body.channelId,
           items: body.items,
           changelog: body.changelog,
+          ...(body.visibility ? { visibility: body.visibility } : {}),
         }),
       )
+    }
     case 'host-unhost':
       return Response.json(unhostChannel(body.channelId))
     case 'host-close-preview':

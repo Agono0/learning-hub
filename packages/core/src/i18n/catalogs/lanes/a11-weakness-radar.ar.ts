@@ -12,9 +12,12 @@ export const ar: Record<string, string> = {
   'a11.weakness.stat.topics': 'الموضوعات المتابعة',
   'a11.weakness.stat.cards': 'إجمالي البطاقات',
   'a11.weakness.tabs.label': 'أقسام رادار الضعف',
-  'a11.weakness.tab.pairs': 'أزواج الالتباس ({count})',
-  'a11.weakness.tab.forecast': 'توقعات الاسترجاع ({count})',
-  'a11.weakness.tab.leeches': 'مفكك البطاقات المتعثرة ({count})',
+  'a11.weakness.tab.pairs':
+    'أزواج الالتباس ({count, plural, zero {لا أزواج} one {زوج واحد} two {زوجان} few {# أزواج} many {# زوجًا} other {# زوج}})',
+  'a11.weakness.tab.forecast':
+    'توقعات الاسترجاع ({count, plural, zero {لا شيء} one {توقع واحد} two {توقعان} few {# توقعات} many {# توقعًا} other {# توقع}})',
+  'a11.weakness.tab.leeches':
+    'مفكك البطاقات المتعثرة ({count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
   'a11.weakness.pairs.calloutTitle': 'التداخل الدلالي (أندروود 1957)',
   'a11.weakness.pairs.calloutBody':
     'عندما تُراجَع فكرتان متشابهتان في وقتين متقاربين، تتداخل آثار الذاكرة. يكشف الرادار أزواج البطاقات التي يرتبط فيها الإخفاق في البطاقة أ ارتباطًا واضحًا بالإخفاق في البطاقة ب.',
@@ -42,7 +45,8 @@ export const ar: Record<string, string> = {
   'a11.weakness.leeches.calloutBody':
     'تظهر البطاقات المتعثرة عندما تُضمّن البطاقة عدة حقائق في آن واحد أو تفتقر إلى إشارات استرجاع واضحة. يفكك المفكك البطاقات المركبة إلى بطاقات ذرية بحقيقة واحدة لإزالة الاختناقات المعرفية.',
   'a11.weakness.leeches.emptyTitle': 'لا توجد بطاقات متعثرة',
-  'a11.weakness.leeches.emptyBody': 'لم تصل أي من بطاقاتك إلى {lapses} تعثّرات. استرجاع ممتاز!',
+  'a11.weakness.leeches.emptyBody':
+    'لم تصل أي من بطاقاتك إلى {lapses, plural, zero {صفر تعثّر} one {تعثّر واحد} two {تعثّرين} few {# تعثّرات} many {# تعثّرًا} other {# تعثّر}}. استرجاع ممتاز!',
   'a11.weakness.leeches.card':
     'بطاقة متعثرة #{id} · {lapses, plural, zero {لا تعثّرات} one {تعثّر واحد} two {تعثّران} few {# تعثّرات} many {# تعثّرًا} other {# تعثّر}}',
   'a11.weakness.leeches.ladderTitle': 'أنشئ سلّمًا من أربعة مستويات',

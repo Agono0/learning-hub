@@ -25,7 +25,7 @@ describe('web target security headers', () => {
     // EMBED_PROVIDERS shows up here, and removing one is a deliberate edit to this line.
     const map = await catchAll()
     expect(map['Content-Security-Policy']).toBe(
-      "frame-ancestors 'none'; frame-src 'self' https://youtube.com https://*.youtube.com https://youtu.be https://youtube-nocookie.com https://*.youtube-nocookie.com https://vimeo.com https://*.vimeo.com https://soundcloud.com https://*.soundcloud.com https://openstreetmap.org https://*.openstreetmap.org https://figma.com https://*.figma.com https://codepen.io https://*.codepen.io",
+      "frame-ancestors 'none'; frame-src 'self' https://youtube.com https://*.youtube.com https://youtu.be https://youtube-nocookie.com https://*.youtube-nocookie.com https://vimeo.com https://*.vimeo.com https://soundcloud.com https://*.soundcloud.com https://openstreetmap.org https://*.openstreetmap.org https://figma.com https://*.figma.com https://codepen.io https://*.codepen.io https://drive.google.com https://open.spotify.com",
     )
   })
 

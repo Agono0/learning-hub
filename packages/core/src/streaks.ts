@@ -18,10 +18,14 @@ const DAY_MS = 86_400_000
  * Day key of `date` in the user's local day. `offsetMinutes` follows
  * `Date#getTimezoneOffset()` semantics — the value the client passes is
  * `new Date().getTimezoneOffset()`: minutes to ADD to local time to get UTC
- * (negative east of UTC, e.g. -120 for UTC+2, +300 for UTC-5). Default 0 = the
- * UTC bucket, identical to the historical (pre-offset) dayKey behavior.
+ * (negative east of UTC, e.g. -120 for UTC+2, +300 for UTC-5).
+ *
+ * There is no default. It used to default to 0, which silently meant the UTC bucket for every
+ * caller that omitted it - the bug in #2905. A caller that really wants the UTC bucket says so by
+ * passing 0, and one that has no offset to hand (a stored row written before offsets existed) says
+ * that at the call site instead of inheriting it.
  */
-export function localDayKey(d: Date, offsetMinutes = 0): string {
+export function localDayKey(d: Date, offsetMinutes: number): string {
   return new Date(d.getTime() - offsetMinutes * 60_000).toISOString().slice(0, 10)
 }
 
@@ -29,6 +33,10 @@ export function localDayKey(d: Date, offsetMinutes = 0): string {
  * Day bucket for streaks/quests/journal. UTC by default; pass the client's
  * `new Date().getTimezoneOffset()` to bucket by the user's local day instead
  * (see {@link localDayKey}).
+ *
+ * The 0 default stays here on purpose: this is the historical UTC bucket that `dateKeyOf` and the
+ * study-plan day arithmetic call with one argument, and #2905 is about the local function that
+ * looked local and was not. Moving this default is a separate change with its own call sites.
  */
 export function dayKey(d: Date, offsetMinutes = 0): string {
   return localDayKey(d, offsetMinutes)
@@ -106,9 +114,6 @@ export function liveStreak(state: StreakState, now: Date, offsetMinutes = 0): nu
   if (dayKey(now, offsetMinutes) <= state.lastActiveDate) return state.current
   return recordActivity(state, now, offsetMinutes).current > state.current ? state.current : 0
 }
-
-/** Emergency 1-card review still counts: same as recordActivity. */
-export const emergencyReview = recordActivity
 
 /**
  * The days a learner actually lived (spec 10.103 TZX-001.1, TZX-001.6).

@@ -8,6 +8,7 @@
  * reader uses (the row's page holds the chapter number), so the shelf and a reload agree for both kinds.
  * Typography is the reader's own: text size, line height, line length and theme, all clamped by core.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Highlighter, List, Minus, Plus, Trash2 } from 'lucide-react'
 import {
@@ -82,20 +83,25 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
   const chapters = useMemo(() => chaptersFromMarkdown(content), [content])
   const contents = useMemo(() => contentsOf(chapters), [chapters])
   const [at, setAt] = useState<EbookPosition>({ chapter: 0, fraction: 0 })
-  const [typo, setTypo] = useState<Typography>(() =>
-    clampTypography({
-      fontScale: Number(
-        readTypographyKey(TYPOGRAPHY_KEYS.fontScale) ?? DEFAULT_TYPOGRAPHY.fontScale,
-      ),
-      lineHeight: Number(
-        readTypographyKey(TYPOGRAPHY_KEYS.lineHeight) ?? DEFAULT_TYPOGRAPHY.lineHeight,
-      ),
-      measure: Number(readTypographyKey(TYPOGRAPHY_KEYS.measure) ?? DEFAULT_TYPOGRAPHY.measure),
-      theme:
-        (readTypographyKey(TYPOGRAPHY_KEYS.theme) as Typography['theme']) ??
-        DEFAULT_TYPOGRAPHY.theme,
-    }),
-  )
+  // The server and the first client paint use the defaults; the stored choice is read after mount, so
+  // the markup matches and a stored value cannot cause a hydration mismatch.
+  const [typo, setTypo] = useState<Typography>(DEFAULT_TYPOGRAPHY)
+  useEffect(() => {
+    setTypo(
+      clampTypography({
+        fontScale: Number(
+          readTypographyKey(TYPOGRAPHY_KEYS.fontScale) ?? DEFAULT_TYPOGRAPHY.fontScale,
+        ),
+        lineHeight: Number(
+          readTypographyKey(TYPOGRAPHY_KEYS.lineHeight) ?? DEFAULT_TYPOGRAPHY.lineHeight,
+        ),
+        measure: Number(readTypographyKey(TYPOGRAPHY_KEYS.measure) ?? DEFAULT_TYPOGRAPHY.measure),
+        theme:
+          (readTypographyKey(TYPOGRAPHY_KEYS.theme) as Typography['theme']) ??
+          DEFAULT_TYPOGRAPHY.theme,
+      }),
+    )
+  }, [])
   const [highlights, setHighlights] = useState<Highlight[]>([])
   const [loaded, setLoaded] = useState(false)
   const [showContents, setShowContents] = useState(false)
@@ -279,7 +285,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           >
             <Minus className="h-3 w-3" aria-hidden />
           </button>
-          <span className="w-10 text-center text-xs">{Math.round(typo.fontScale * 100)}%</span>
+          <span className="w-10 text-center text-xs">{formatAppPercent(typo.fontScale)}</span>
           <button
             type="button"
             className="rounded border px-1"
@@ -399,7 +405,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
                     >
                       {entry.title}
                       <span className="ms-1 text-xs opacity-60">
-                        {Math.round(entry.share * 100)}%
+                        {formatAppPercent(entry.share)}
                       </span>
                     </button>
                   </li>

@@ -349,6 +349,7 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
           plannedMinutes: cfg.plannedMinutes,
           type: cfg.type,
           task: cfg.task ?? undefined,
+          protocol: cfg.protocol ?? undefined,
         })
         serverSessionId = created?.session?.id ?? null
       } catch {
@@ -551,6 +552,18 @@ export function useGlobalTimer(): GlobalTimerApi {
   const ctx = useContext(TimerContext)
   if (!ctx) throw new Error('useGlobalTimer must be used inside <GlobalTimerProvider>')
   return ctx
+}
+
+/**
+ * The timer when a provider is mounted, or null.
+ *
+ * `useGlobalTimer` throws without a provider, which is right for a control that would silently do
+ * nothing without the one shared timer. A page that only *reads* the timer is different: it has
+ * something true to say when there is no provider, namely that no session is running. Requiring the
+ * app-level provider for that turns a read into a crash, and the page renders blank.
+ */
+export function useOptionalGlobalTimer(): GlobalTimerApi | null {
+  return useContext(TimerContext)
 }
 
 async function apiGetPrefs(): Promise<{ prefs: NotificationPrefs; deliveredToday: number } | null> {

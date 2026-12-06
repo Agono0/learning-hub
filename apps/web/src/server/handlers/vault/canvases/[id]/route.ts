@@ -1,6 +1,10 @@
 /** /api/vault/canvases/:id?workspaceId=... : read, save or delete one canvas. */
 import { z } from 'zod'
-import { deleteWorkspaceCanvas, getWorkspaceCanvas, updateWorkspaceCanvas } from '@learning-hub/db'
+import {
+  deleteWorkspaceCanvas,
+  getWorkspaceCanvas,
+  updateWorkspaceCanvas,
+} from '@learning-hub/db/repos/vault'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { pageAction, pageScope } from '../../../pages/route'
 
@@ -11,7 +15,7 @@ const patchSchema = z
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
   return pageAction(() => {
-    const canvas = getWorkspaceCanvas(id, pageScope(req))
+    const canvas = getWorkspaceCanvas(id, pageScope(req, 'content.read'))
     if (!canvas) throw new ApiError(404, 'Canvas not found')
     return Response.json({ canvas })
   })

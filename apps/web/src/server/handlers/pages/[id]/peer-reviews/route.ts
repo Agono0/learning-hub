@@ -28,7 +28,7 @@ import {
   setPeerReviewRubric,
   submitPeerReview,
   withdrawPeerReview,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/peer-reviews'
 import {
   MAX_CRITERIA,
   MAX_CRITERION_COMMENT,
@@ -167,7 +167,7 @@ function requestView(requestId: string, currentVersionId: string | null, now: nu
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   readQuery(req, querySchema)
   return pageAction(() => {
     const detail = scopedPage(pageId, workspaceId)
@@ -184,7 +184,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     const detail = scopedPage(pageId, workspaceId)

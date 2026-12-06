@@ -10,6 +10,7 @@ import {
   versionDate,
   type HistoryRow,
 } from '../src/components/pages/HistoryPanel'
+import { copy } from './support/copy'
 
 const noop = () => {}
 const row = (over: Partial<HistoryRow> = {}): HistoryRow => ({
@@ -58,7 +59,7 @@ describe('history panel', () => {
     const html = render({
       compare: { version: 3, counts: { added: 2, removed: 1, changed: 4, moved: 0 } },
     })
-    expect(html).toContain('2 added, 1 removed, 4 changed, 0 moved')
+    expect(html).toContain(copy('history.diff', { added: 2, removed: 1, changed: 4, moved: 0 }))
   })
 
   it('says when a version matches the page now', () => {
@@ -71,7 +72,7 @@ describe('history panel', () => {
   it('asks before restoring and offers both answers', () => {
     const html = render({ confirmVersion: 2 })
     expect(html).toContain('role="alert"')
-    expect(html).toContain('Restore version 2? The page now is saved first.')
+    expect(html).toContain(copy('history.restore-confirm', { version: 2 }))
     expect(html).toContain('Yes, restore')
     expect(html).toContain('Cancel')
   })

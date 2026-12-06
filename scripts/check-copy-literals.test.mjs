@@ -2,6 +2,9 @@
  * The ratchet has to fire on the thing it exists to catch. A gate that only ever reads code that
  * passes is not a gate, so each case below plants the input rather than describing it.
  */
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -9,6 +12,8 @@ import {
   literalsIn,
   motionCopyFindings,
   newFindings,
+  siteKey,
+  staleEntries,
 } from './check-copy-literals.mjs'
 
 const catalogs = catalogStrings()
@@ -95,4 +100,181 @@ test('a real sentence still trips after the shape exemptions', () => {
   const catalog = new Map([[sentence, 'l9.exam.limit.none']])
   const src = `expect(t).toContain('${sentence}')\n`
   assert.equal(newFindings('tests/a.test.ts', src, catalog, {}).length, 1)
+})
+
+test('a baseline entry whose literal left its test file is slack', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'copy-slack-'))
+  writeFileSync(join(dir, 'a.test.ts'), "expect(text).toBe('Save the deck')\n")
+  const catalogs = new Map([
+    ['Save the deck', 'deck.save'],
+    ['Close the deck', 'deck.close'],
+  ])
+  const baseline = {
+    'a.test.ts:1|Save the deck': 'deck.save',
+    'a.test.ts:9|Close the deck': 'deck.close',
+    'b.test.ts:1|Save the deck': 'deck.save',
+  }
+  assert.deepEqual(staleEntries(baseline, catalogs, dir), [
+    'a.test.ts:9|Close the deck',
+    'b.test.ts:1|Save the deck',
+  ])
+})
+
+test('a literal the catalog no longer owns is slack even while the test still types it', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'copy-slack-'))
+  writeFileSync(join(dir, 'a.test.ts'), "expect(text).toBe('Save the deck')\n")
+  const catalogs = new Map([['Close the deck', 'deck.close']])
+  assert.deepEqual(staleEntries({ 'a.test.ts:1|Save the deck': 'deck.save' }, catalogs, dir), [
+    'a.test.ts:1|Save the deck',
+  ])
+})
+
+test('a literal that moved down its file is not slack', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'copy-slack-'))
+  writeFileSync(join(dir, 'a.test.ts'), "\n\nexpect(text).toBe('Save the deck')\n")
+  const catalogs = new Map([['Save the deck', 'deck.save']])
+  assert.deepEqual(staleEntries({ 'a.test.ts:1|Save the deck': 'deck.save' }, catalogs, dir), [])
+})
+
+test('a reworded catalog value keeps the entry when the test follows it', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'copy-slack-'))
+  writeFileSync(join(dir, 'a.test.ts'), "expect(text).toBe('Save the deck now')\n")
+  const entries = new Map([['Save the deck now', { file: 'cat/deck.ts', key: 'deck.save' }]])
+  assert.deepEqual(
+    staleEntries({ 'cat/deck.ts:deck.save|a.test.ts': 'deck.save' }, entries, dir),
+    [],
+  )
+})
+
+test('a catalog key that is gone, or a test that stopped asserting it, is slack', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'copy-slack-'))
+  writeFileSync(join(dir, 'a.test.ts'), "expect(text).toBe('Save the deck')\n")
+  const entries = new Map([['Save the deck', { file: 'cat/deck.ts', key: 'deck.save' }]])
+  const baseline = {
+    'cat/deck.ts:deck.save|a.test.ts': 'deck.save',
+    'cat/deck.ts:deck.gone|a.test.ts': 'deck.gone',
+    'cat/deck.ts:deck.save|b.test.ts': 'deck.save',
+  }
+  assert.deepEqual(staleEntries(baseline, entries, dir), [
+    'cat/deck.ts:deck.gone|a.test.ts',
+    'cat/deck.ts:deck.save|b.test.ts',
+  ])
+})
+
+test('a finding is keyed on the catalog pair, not on the rendered text', () => {
+  const entries = new Map([['Save the deck', { file: 'cat/deck.ts', key: 'deck.save' }]])
+  const src = "expect(text).toBe('Save the deck')\n"
+  const found = newFindings('a.test.ts', src, entries, {})
+  assert.equal(found.length, 1)
+  assert.equal(found[0].key, 'deck.save')
+  assert.equal(
+    siteKey(entries.get('Save the deck'), 'a.test.ts'),
+    'cat/deck.ts:deck.save|a.test.ts',
+  )
+  assert.deepEqual(
+    newFindings('a.test.ts', src, entries, { 'cat/deck.ts:deck.save|a.test.ts': 'x' }),
+    [],
+  )
+})
+
+// A test asserts what the user reads, so a rendering of a template is a copy literal too (#3941).
+import { execFileSync } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
+import { buildRenderedIndex, isTestTitle, renderedHit } from './lib/copy-templates.mjs'
+import { GateError, changedTestLines } from './check-copy-literals.mjs'
+
+const tpl = (value, pair = 'cat.ts:some.key') => buildRenderedIndex([{ pair, value }])
+
+test('a rendering of a template is found, with its plural forms', () => {
+  assert.equal(
+    renderedHit(tpl('The last backup was {days} days ago.'), 'The last backup was 21 days ago.')
+      .pair,
+    'cat.ts:some.key',
+  )
+  const plural = tpl('{count, plural, one {# page links to both} other {# pages link to both}}')
+  assert.ok(renderedHit(plural, '1 page links to both'))
+  assert.ok(renderedHit(plural, '2 pages link to both'))
+})
+
+test('the blind spots stay blind: a fragment, a short template, a test title', () => {
+  assert.equal(
+    renderedHit(tpl('The last backup was {days} days ago.'), 'backup was 21 days'),
+    undefined,
+  )
+  assert.equal(renderedHit(tpl('{n} items'), '3 items in the list'), undefined)
+  assert.equal(renderedHit(tpl('{n} rows'), '3 rows'), undefined)
+  assert.ok(
+    isTestTitle(
+      "  it('The last backup was 21 days ago.', () => {",
+      'The last backup was 21 days ago.',
+    ),
+  )
+})
+
+test('a tie between two templates is not a finding', () => {
+  const idx = buildRenderedIndex([
+    { pair: 'a.ts:one', value: 'Saved {n} changes to disk' },
+    { pair: 'b.ts:two', value: 'Saved {m} changes to disk' },
+  ])
+  assert.equal(renderedHit(idx, 'Saved 4 changes to disk'), undefined)
+})
+
+test('newFindings reports a new rendering and honours the baseline key', () => {
+  const rendered = tpl('The last backup was {days} days ago.')
+  const src = "expect(html).toContain('The last backup was 21 days ago.')\n"
+  const found = newFindings('tests/x.test.ts', src, new Map(), {}, undefined, rendered)
+  assert.equal(found.length, 1)
+  assert.equal(found[0].key, 'some.key')
+  assert.equal(
+    newFindings(
+      'tests/x.test.ts',
+      src,
+      new Map(),
+      { 'cat.ts:some.key|tests/x.test.ts': 'some.key' },
+      undefined,
+      rendered,
+    ).length,
+    0,
+  )
+})
+
+test('--base HEAD sees the working tree, and an unreachable base fails loudly', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  mkdirSync(join(dir, 'packages/core/tests'), { recursive: true })
+  writeFileSync(join(dir, 'packages/core/tests/a.test.ts'), 'export {}\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  writeFileSync(join(dir, 'packages/core/tests/a.test.ts'), "export {}\nconst x = 'added'\n")
+  const changed = changedTestLines('HEAD', dir)
+  assert.deepEqual([...changed.get('packages/core/tests/a.test.ts')], [2])
+  assert.throws(() => changedTestLines('no-such-ref', dir), GateError)
+})
+
+test('the baseline can only shrink: every entry counts against the ceiling', async () => {
+  const { BASELINE_CEILING, BASELINE_PATH } = await import('./check-copy-literals.mjs')
+  const { readFileSync } = await import('node:fs')
+  const total = Object.keys(JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))).length
+  assert.ok(total <= BASELINE_CEILING)
+})
+
+test('--seed-rendered refuses to run on a baseline that has entries', async () => {
+  const { execFileSync } = await import('node:child_process')
+  let out = ''
+  try {
+    out = execFileSync(
+      'node',
+      ['scripts/check-copy-literals.mjs', '--seed-rendered', '--base', 'HEAD'],
+      {
+        encoding: 'utf8',
+        cwd: join(import.meta.dirname, '..'),
+      },
+    )
+  } catch (error) {
+    out = String(error.stdout)
+  }
+  assert.match(out, /taken once/)
 })

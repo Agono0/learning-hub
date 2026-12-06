@@ -5,7 +5,7 @@
  * PUT  /api/pages/[id]/slug?workspaceId=   { slug?: string | null }  set it, or take one from the title
  */
 import { z } from 'zod'
-import { listStoredPageSlugs, setStoredPageSlug } from '@learning-hub/db'
+import { listStoredPageSlugs, setStoredPageSlug } from '@learning-hub/db/repos/page-slugs'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
@@ -16,14 +16,14 @@ type Context = { params: Promise<{ id: string }> }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req)
   const { id } = await ctx.params
-  pageScope(req)
+  pageScope(req, 'content.read')
   return Response.json({ slugs: listStoredPageSlugs(id) })
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req)
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const { slug } = await readJson(req, body)
   const result = setStoredPageSlug(id, workspaceId, slug ?? null)
   return Response.json({ ...result, slugs: listStoredPageSlugs(id) })

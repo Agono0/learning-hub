@@ -16,7 +16,6 @@ export const ar: Record<string, string> = {
   'worklog.perDay': 'لكل يوم',
   'worklog.perTask': 'لكل مهمة',
   'worklog.taskFallback': 'المهمة {id}',
-  'worklog.sessions.label': 'الجلسات المتتبعة',
   'worklog.sessions.help':
     'سجلت شيئًا مرتين؟ احذف الجلسة الخاطئة، وسيُعاد حساب وقت المهمة لكل يوم تلقائيًا.',
   'worklog.session.started': 'بدأت {time}',
@@ -30,4 +29,5 @@ export const ar: Record<string, string> = {
   'worklog.source.manual': 'يدوي',
   'worklog.source.focus': 'تركيز',
   'worklog.source.idle': 'خمول',
+  'worklog.delete.retry': 'حاول مرة أخرى',
 }

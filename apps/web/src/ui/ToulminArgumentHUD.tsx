@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useState } from 'react'
 import {
   AlertTriangle,
@@ -120,7 +121,7 @@ export function ToulminArgumentHUD({
             {evaluation.isBloomLevel6Synthesized && (
               <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-11 font-extrabold text-status-success-text animate-pulse">
                 <Award className="h-3 w-3 text-status-success-text" />
-                {t('s57.toulminhud.14')}
+                {t('s57.toulminhud.14', { n: 6 })}
               </span>
             )}
           </div>
@@ -171,7 +172,7 @@ export function ToulminArgumentHUD({
             {t('s57.toulminhud.21')}
           </span>
           <span className="font-mono text-sm font-bold text-neutral-800 dark:text-slate-200">
-            {Math.round(evaluation.groundingRatio * 100)}%
+            {formatAppPercent(evaluation.groundingRatio)}
           </span>
         </div>
         <div className="p-2.5">
@@ -179,7 +180,7 @@ export function ToulminArgumentHUD({
             {t('s57.toulminhud.22')}
           </span>
           <span className="font-mono text-sm font-bold text-neutral-800 dark:text-slate-200">
-            {Math.round(evaluation.warrantBackingRatio * 100)}%
+            {formatAppPercent(evaluation.warrantBackingRatio)}
           </span>
         </div>
         <div className="p-2.5">
@@ -187,7 +188,7 @@ export function ToulminArgumentHUD({
             {t('s57.toulminhud.23')}
           </span>
           <span className="font-mono text-sm font-bold text-neutral-800 dark:text-slate-200">
-            {Math.round(evaluation.rebuttalIntegrity * 100)}%
+            {formatAppPercent(evaluation.rebuttalIntegrity)}
           </span>
         </div>
       </div>
@@ -231,6 +232,14 @@ export function ToulminArgumentHUD({
             const isSelected = selectedNodeId === node.id
             return (
               <div
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    e.currentTarget.click()
+                  }
+                }}
                 key={node.id}
                 onClick={() => setSelectedNodeId(isSelected ? null : node.id)}
                 className={cx(
@@ -258,7 +267,7 @@ export function ToulminArgumentHUD({
                       </span>
                     )}
                     <span className="text-10 text-faint font-mono">
-                      {Math.round(node.confidence * 100)}%
+                      {formatAppPercent(node.confidence)}
                     </span>
                   </div>
                 </div>

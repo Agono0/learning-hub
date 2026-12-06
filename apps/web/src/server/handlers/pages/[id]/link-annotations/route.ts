@@ -7,7 +7,11 @@
  */
 import { z } from 'zod'
 import { LINK_TYPES, MAX_LINK_CONTEXT } from '@learning-hub/core/pages/index'
-import { listLinkAnnotations, LinkAnnotationError, setLinkAnnotation } from '@learning-hub/db'
+import {
+  listLinkAnnotations,
+  LinkAnnotationError,
+  setLinkAnnotation,
+} from '@learning-hub/db/repos/page-link-annotations'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
@@ -26,7 +30,7 @@ type Context = { params: Promise<{ id: string }> }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  pageScope(req)
+  pageScope(req, 'content.read')
   return Response.json({ annotations: listLinkAnnotations(id) })
 })
 

@@ -6,9 +6,7 @@ export const ar: Record<string, string> = {
   'designerPanels.list.new': 'تخطيط جديد',
   'designerPanels.widgets':
     '{count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}',
-  'designerPanels.open': 'افتح',
   'designerPanels.save': 'حفظ',
-  'designerPanels.saved': 'محفوظ',
   'designerPanels.publish': 'نشر',
   'designerPanels.publishBlocked':
     '{count, plural, zero {لا توجد مشكلات وصول حاجزة.} one {يجب إصلاح مشكلة وصول حاجزة واحدة أولًا.} two {يجب إصلاح مشكلتي وصول حاجزتين أولًا.} few {يجب إصلاح # مشكلات وصول حاجزة أولًا.} many {يجب إصلاح # مشكلة وصول حاجزة أولًا.} other {يجب إصلاح # مشكلة وصول حاجزة أولًا.}}',
@@ -114,7 +112,6 @@ export const ar: Record<string, string> = {
   'designerPanels.safe.repair': 'إصلاح',
   'designerPanels.safe.repairRemoves': 'يزيل {what}',
   'designerPanels.safe.confirm': 'هذا يحذف التخطيط ويحتاج تأكيدًا.',
-  'designerPanels.safe.done': '{action}: {changed}',
   'designerPanels.safe.access': 'الوصول: {mode}',
   'designerPanels.safe.locked': 'المالك قفل هذه الأداة.',
   'designerPanels.safe.regions': 'المناطق',

@@ -17,7 +17,7 @@
  * body field a respondent could set on their own.
  */
 import '../public-form-lane-catalogs'
-import { getFormByPublicId, listFormFields, readFormEmbed } from '@learning-hub/db'
+import { getFormByPublicId, listFormFields, readFormEmbed } from '@learning-hub/db/repos/forms'
 import { createAppTranslator } from '@/lib/app-translator'
 import {
   embedDecision,
@@ -86,6 +86,17 @@ export const POST = withRoute(async (req: Request) => {
   // EMB-004 rule 1: the single-question embed names its question in the path of
   // the page that posted, and the id travels in the action's query.
   const questionId = params.get('question')
+
+  // The field ids the page posted are the answers map's keys, so nothing is
+  // guessed from a label the owner could change. A single-question post reads
+  // only its own question, so a stray field in the body cannot widen it.
+  // A plain post is urlencoded text from our own page: read it under a cap, so a stranger cannot
+  // make the route buffer an unbounded body before any rate limit runs.
+  const posted = new URLSearchParams(await readBoundedBodyText(req, PLAIN_POST_MAX_BYTES))
+  // The frame policy is read after the body, never before it. Read first, an owner
+  // who revoked an origin while this post was in flight would still have this one
+  // result page framed by the list they had just removed. The row is a cheap read,
+  // so it happens at the moment the response is decided (EMB-003).
   const embedRow = params.get('embed') === '1' ? readFormEmbed(form.id) : null
   const embedInput = {
     mode: embedRow?.mode ?? 'restricted',
@@ -96,13 +107,6 @@ export const POST = withRoute(async (req: Request) => {
     embedRow && embedDecision(embedInput).embeddable
       ? { mode: embedInput.mode, origins: embedInput.origins }
       : null
-
-  // The field ids the page posted are the answers map's keys, so nothing is
-  // guessed from a label the owner could change. A single-question post reads
-  // only its own question, so a stray field in the body cannot widen it.
-  // A plain post is urlencoded text from our own page: read it under a cap, so a stranger cannot
-  // make the route buffer an unbounded body before any rate limit runs.
-  const posted = new URLSearchParams(await readBoundedBodyText(req, PLAIN_POST_MAX_BYTES))
   const answers: Record<string, unknown> = {}
   const fields = listFormFields(form.id)
   if (questionId !== null && !fields.some((field) => field.id === questionId))

@@ -16,7 +16,7 @@
  * so there is nowhere to store one until a migration adds it.
  */
 import { z } from 'zod'
-import { setWorkspaceName, workspaceForAdmin } from '@learning-hub/db'
+import { setWorkspaceName, workspaceForAdmin } from '@learning-hub/db/repos/workspace-admin'
 import {
   NAME_VERSUS_SLUG_NOTE,
   generatedMark,

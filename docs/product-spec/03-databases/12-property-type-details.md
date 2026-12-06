@@ -28,7 +28,7 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
   - [ ] Title undeletable and unhideable-in-detail tested.
 - **Test plan:** unit; UI cell editing test.
 - **Sources:** title as the row identity in `appflowy-inventory-02-databases-views.md` (verified row model); caps proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `propertySpec`, `validatePropertyConfig`, `validateCell` and `cellText` in `packages/core/src/databases/properties.ts`, with the editor at `apps/web/src/components/databases/DatabaseCellEditor.tsx`; covered by `packages/core/tests/database-cell-semantics.test.ts` and `database-properties.test.ts`.
 - **Arabic and RTL:** cell text direction per BLK-108; "Untitled" localizes ("بدون عنوان").
 
 ### DBS-181 Number property formats
@@ -53,7 +53,7 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
   - [ ] Display rounding versus storage tested.
 - **Test plan:** unit fixtures; UI config test.
 - **Sources:** number formats in `notion-inventory-01-databases.md` (verified as concept); percent storage and preview rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `config.format` of `plain`, `percent` or `currency` with an ISO code is validated at `packages/core/src/databases/properties.ts:286-295` and formatted through `packages/core/src/databases/formula/result-display.ts`; covered by `packages/core/tests/database-properties.test.ts`.
 - **Arabic and RTL:** numerals and decimal separators follow LAN-006; currency symbols position per locale (٪ and ر.س on the correct side in Arabic).
 
 ### DBS-182 Select and multi-select option management
@@ -79,7 +79,7 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
   - [ ] allowCreate off behavior tested.
 - **Test plan:** unit; UI option editor test.
 - **Sources:** type options per field in `appflowy-inventory-02-databases-views.md` (verified); merge and lifecycle proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] select options are stored as `{id,label,color}` and validated with the 1000-option cap (`packages/core/src/databases/properties.ts`, `types.ts:51`), and rendered by `apps/web/src/components/databases/PropertyTypeOptions.tsx`; there is no add, rename or reorder option function in core, so option management is a config edit.
 - **Arabic and RTL:** option labels use `dir="auto"`; palette contrast rule covers Arabic text equally.
 
 ### DBS-183 Date property details
@@ -105,7 +105,7 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
   - [ ] Year bounds tested.
 - **Test plan:** unit parsing fixtures; UI picker test.
 - **Sources:** date property in `notion-inventory-01-databases.md` (verified as concept); parsing and reminder rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `DateValue` with `start`, `end`, `hasTime` and `tz` (`packages/core/src/databases/types.ts:142`), `dateCellText` in `properties.ts` and time-zone limits in `packages/core/src/databases/calendar.ts`; covered by `packages/core/tests/database-range-and-minutes-messages.test.ts` and `database-calendar-zone-limits.test.ts`.
 - **Arabic and RTL:** Hijri display when enabled (CAL-003); relative labels localize with Arabic plural forms.
 
 ### DBS-184 Checkbox and checklist property details
@@ -129,7 +129,7 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
   - [ ] Fraction calculation mapping tested.
 - **Test plan:** unit; UI popover test.
 - **Sources:** checklist variant is our proposal; checkbox as a type verified in `appflowy-inventory-02-databases-views.md`.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `checkbox` is a property type with `apps/web/src/components/databases/DatabaseCheckbox.tsx` and a boolean operand in filters; there is no checklist property type, and `packages/core/src/databases/checklist-value.ts` only parses checklist text on import.
 - **Arabic and RTL:** "2 of 5" localizes with Arabic numerals and word order; progress bar mirrors (DBS-160 visual rule).
 
 ### DBS-185 URL, email and phone property details
@@ -152,7 +152,7 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
   - [ ] Action availability per platform capability tested with mocks.
 - **Test plan:** unit fixtures; UI action tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `url` and `email` are property types (`packages/core/src/databases/types.ts:44-45`) validated in `properties.ts` and tested by `apps/web/tests/database-url-email-api.test.ts`; there is no phone property type.
 - **Arabic and RTL:** values are LTR runs (BLK-117 rule); action labels localize.
 
 ### DBS-186 People property details
@@ -177,7 +177,7 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
   - [ ] Guest upgrade path tested with a mocked identity join.
 - **Test plan:** unit; UI picker test.
 - **Sources:** proposal; people property verified as a concept in `notion-inventory-01-databases.md`.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no people property: `PROPERTY_TYPES` in `packages/core/src/databases/types.ts:28` has no person or member type.
 - **Arabic and RTL:** Arabic names collate per DBS-131; avatar stack mirrors in RTL.
 
 ### DBS-187 Files and media property details
@@ -202,7 +202,7 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
   - [ ] maxFiles refusal tested.
 - **Test plan:** unit; UI popover test.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no files or media property: `PROPERTY_TYPES` in `packages/core/src/databases/types.ts:28` has no attachment type and `db_values` stores JSON text only.
 - **Arabic and RTL:** file names `dir="auto"`; count localizes.
 
 ### DBS-188 Relation property configuration
@@ -227,7 +227,7 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
   - [ ] Target-change refusal tested.
 - **Test plan:** unit and db integration tests.
 - **Sources:** relations and two-way sync as concepts in `notion-inventory-01-databases.md` and `appflowy-inventory-02-databases-views.md` (verified); policies proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `packages/core/src/databases/relation.ts` with repository `packages/db/src/repos/database-relations.ts` and the picker at `apps/web/src/components/databases/DatabaseRelationSources.tsx`; covered by `packages/core/tests/database-relation-write.test.ts` and `apps/web/tests/database-relations-api.test.ts`.
 - **Arabic and RTL:** related row titles `dir="auto"`; no direction-specific logic.
 
 ### DBS-189 Formula property editor states
@@ -252,7 +252,7 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
   - [ ] Live inference tested per result type.
 - **Test plan:** unit; UI editor test.
 - **Sources:** formula editor in `notion-inventory-01-databases.md` (concept verified); draft and help behaviors proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no formula property editor: `apps/web/src/components/databases/DatabaseCellEditor.tsx` returns null for a formula cell, and a formula is written as JSON in the property config.
 - **Arabic and RTL:** expressions are LTR (function names are English); the editor is an LTR island in RTL UI with localized help text.
 
 ### DBS-190 Button property
@@ -279,7 +279,7 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
   - [ ] Execution record written (test).
 - **Test plan:** unit; handler test.
 - **Sources:** button property in `notion-inventory-01-databases.md` (concept verified); actions proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `button` type with `BUTTON_ACTIONS` (`open_url`, `run_automation`, `create_row`) in `packages/core/src/databases/types.ts:49` and `packages/core/src/databases/button.ts`; covered by `packages/core/tests/database-button.test.ts`.
 - **Arabic and RTL:** labels localize; interpolated Arabic values keep direction per BLK-108.
 
 ### DBS-191 Unique id and auto-number property details
@@ -304,7 +304,7 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
   - [ ] Import-ignore notice tested.
 - **Test plan:** unit; concurrency test with parallel creates asserting unique assignment.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `packages/core/src/databases/autonumber.ts` (`formatAutoNumber`) over the `db_auto_counters` table in `packages/db/src/schema.ts`; covered by `packages/core/tests/database-autonumber.test.ts`.
 - **Arabic and RTL:** the prefix is user text with `dir="auto"`; the digits follow LAN-006 only in display, never in storage or search keys (search matches both digit sets, LAN-006).
 
 ### DBS-192 Property type conversion matrix
@@ -330,7 +330,7 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
   - [ ] View re-validation warning path tested.
 - **Test plan:** pair matrix tests generated from the registry (conformance style, DBS-124 acceptance pattern).
 - **Sources:** type change behavior exists in similar products per `appflowy-inventory-02-databases-views.md` (concept); the matrix is our design.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `packages/core/src/databases/convert.ts` (`ConversionKind` of `direct`/`parse`/`lossy`, `ConversionRefusal`, `planConversion`, `convertProperty`) with route `[id]/properties/convert` and `apps/web/src/components/databases/DatabasePropertyConvert.tsx`; covered by `apps/web/tests/database-convert-api.test.ts`.
 - **Arabic and RTL:** sample previews render Arabic values correctly; conversion notices localize.
 
 ### DBS-193 Property defaults for new rows
@@ -354,5 +354,5 @@ These entries deepen the short entries DBS-010 to DBS-024 with per-type configur
   - [ ] Dynamic date default resolution tested with a fixed clock.
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no property default values: no property config key carries a default and `createRow` takes values only.
 - **Arabic and RTL:** dynamic labels localize ("اليوم", "الآن").

@@ -27,8 +27,8 @@ export const ar: Record<string, string> = {
   'designer.hidden.hideShort': 'إخفاء',
   'designer.pinned.short': 'تثبيت',
   'designer.blocks.deleteShort': 'حذف',
+  'designer.blocks.cancel': 'إلغاء',
   'designer.cover.address': 'عنوان صورة الغلاف',
-  'designer.selection.delete': 'حذف المحدد',
   'designer.selection.count':
     '{count, plural, zero {لا شيء محدد} one {عنصر واحد محدد} two {عنصران محددان} few {# عناصر محددة} many {# عنصرًا محددًا} other {# عنصر محدد}}',
   'designer.outline.title': 'المخطط',

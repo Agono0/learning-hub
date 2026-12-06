@@ -87,25 +87,30 @@ export function CourseGradebookPanel({
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
+  /** Re-seed the weights form from a server view, so the inputs show what was stored. */
+  const seedRows = useCallback((res: GradebookView) => {
+    if (res.categories.length > 0) {
+      setRows(
+        res.categories.map((category) => ({
+          label: category.label,
+          weight: String(category.weight),
+        })),
+      )
+    }
+  }, [])
+
   const refresh = useCallback(async () => {
     if (courseId === null) return
     try {
       const res = await apiGet<GradebookView>(`/api/curriculum/gradebook?courseId=${courseId}`)
       setView(res)
       setMissing(res.missing)
-      if (res.categories.length > 0) {
-        setRows(
-          res.categories.map((category) => ({
-            label: category.label,
-            weight: String(category.weight),
-          })),
-        )
-      }
+      seedRows(res)
       setLoad('ok')
     } catch {
       setLoad('error')
     }
-  }, [courseId])
+  }, [courseId, seedRows])
 
   useEffect(() => {
     setLoad('loading')
@@ -119,6 +124,9 @@ export function CourseGradebookPanel({
     try {
       const res = await apiSend<GradebookView>('/api/curriculum/gradebook', 'POST', payload)
       setView(res)
+      // The server answers with the stored weights, which can differ from what was typed (it
+      // clamps and normalises). The form shows what was stored, not what was sent.
+      seedRows(res)
       setNote(t.t(done))
     } catch (err) {
       setNote(t.t(gradebookErrorKey((err as { detail?: { code?: string } })?.detail?.code)))

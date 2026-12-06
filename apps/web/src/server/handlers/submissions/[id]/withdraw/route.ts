@@ -4,7 +4,7 @@
  * shown to the teacher.
  */
 import { z } from 'zod'
-import { getTurnIn, withdrawTurnIn } from '@learning-hub/db'
+import { getTurnIn, withdrawTurnIn } from '@learning-hub/db/repos/page-turn-ins'
 import { canWithdraw, withdrawLog } from '@learning-hub/core/assignments/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -15,7 +15,7 @@ const bodySchema = z.object({ workspaceId: z.string().optional() }).strict()
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req)
   const submissionId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   readJson(req, bodySchema)
   return pageAction(() => {
     const row = getTurnIn(submissionId)

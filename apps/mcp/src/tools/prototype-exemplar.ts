@@ -30,7 +30,7 @@ import {
   studyPlanSessionSchema,
   type CategorizationEvaluation,
   type StudyPlan,
-} from '@learning-hub/core'
+} from '@learning-hub/core/prototype-exemplar'
 
 export const prototypeExemplarTools: RegisteredTool[] = [
   // ── 1. Canonical category sets ──

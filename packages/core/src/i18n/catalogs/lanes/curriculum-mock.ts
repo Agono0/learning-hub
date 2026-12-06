@@ -21,9 +21,6 @@ export const en: Record<string, string> = {
   'cls.mock.worryReady': 'Ready. The timer starts when you press the button.',
   'cls.mock.worryStart': 'Dump done, start the timer',
   'cls.mock.paperTitle': '{title}: {count, plural, one {# question} other {# questions}}',
-  'cls.mock.timeLeft': 'Time left',
-  'cls.mock.answerLetter': 'answer letter (a/b/c…)',
-  'cls.mock.answerText': 'your answer…',
   'cls.mock.submit': 'Submit paper',
   'cls.mock.toastGraded': 'Mock exam graded',
   'cls.mock.result':
@@ -64,6 +61,16 @@ export const en: Record<string, string> = {
   'cls.mock.noCourses': 'No courses yet. Generate one.',
   'cls.mock.studyNext': 'Study next',
   'cls.mock.weakness': 'Weakness radar',
+  // The radar's one sentence. It is built in core (weakness.ts) from these keys, never written
+  // there: the percentage and the lapse count are numbers, so the translator writes the digits and
+  // the plural picks its own category.
+  'cls.mock.radar.none': 'No clear weaknesses yet — keep reviewing and the radar fills in.',
+  'cls.mock.radar.skillAndLeech':
+    'Weakest skill: {skill}. Worst leech: {leech} ({count, plural, one {# lapse} other {# lapses}}).',
+  'cls.mock.radar.skill':
+    'Weakest skill: {skill} ({pct, number, 0}% known). Practice it before new material.',
+  'cls.mock.radar.leech': 'Watch the leeches — “{leech}” keeps slipping.',
+  'cls.mock.cardRef': 'card #{id}',
   'cls.mock.leeches': 'Leeches: cards that keep slipping',
   'cls.mock.lapses': '{count, plural, one {# lapse} other {# lapses}}',
   'cls.mock.overconf':

@@ -16,7 +16,7 @@
  * the page routes take); the user is the local actor, never client-supplied.
  */
 import { z } from 'zod'
-import { bookmarksRepo } from '@learning-hub/db'
+import * as bookmarksRepo from '@learning-hub/db/repos/bookmarks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../pages/route'
@@ -32,13 +32,13 @@ const postSchema = z.object({
 // id is the scope. The route used to refuse every member session with 403 not_owner before the
 // repo, which already filters by userId, was ever reached.
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   return Response.json(bookmarksRepo.listBookmarks({ workspaceId, userId: principal.actorId }))
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   const body = await readJson(req, postSchema)
   const result = bookmarksRepo.addBookmark({ workspaceId, userId: principal.actorId }, body)

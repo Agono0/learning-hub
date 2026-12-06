@@ -22,7 +22,7 @@ import {
   openGrant,
   type Grant,
 } from '@learning-hub/core/operator/grants'
-import { listOperatorActions, recordOperatorAction } from '@learning-hub/db'
+import { listOperatorActions, recordOperatorAction } from '@learning-hub/db/repos/operator-actions'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 

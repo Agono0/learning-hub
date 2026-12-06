@@ -70,11 +70,17 @@ describe('the classification matches what the handlers do', () => {
     expect(verdict('/api/reading/[id]', 'PATCH')).toBe('capability:content.edit')
     expect(verdict('/api/reading/[id]', 'DELETE')).toBe('capability:content.delete')
     expect(verdict('/api/reading', 'DELETE')).toBe('capability:content.delete')
-    // The control: the sibling methods of the same routes name no capability and stay `refuse`,
-    // so recognising `sourceFor` does not turn a route into a capability check it never made.
-    expect(verdict('/api/reading', 'GET')).toBe('refuse')
-    expect(verdict('/api/reading', 'POST')).toBe('refuse')
+    // The family's own reads and writes name their capability at the identity call now, so they are
+    // `capability` for the same reason: the key's own capabilities are read, not only its identity.
+    expect(verdict('/api/reading', 'GET')).toBe('capability:content.read')
+    expect(verdict('/api/reading', 'POST')).toBe('capability:content.create')
     expect(verdict('/api/reading/[id]', 'PUT')).toBeUndefined()
+    // The control: a route that names no capability and calls no capability-taking helper still
+    // reads `refuse`, so recognising these calls does not turn a route into a capability check it
+    // never made. `discussion/moderate` is refused by a role comparison, which the generator does
+    // not read as a capability, and it stays `refuse` until it names one.
+    expect(verdict('/api/achievements', 'GET')).toBe('refuse')
+    expect(verdict('/api/curriculum/discussion/moderate', 'POST')).toBe('refuse')
   })
 
   it('a route bounded by a helper that reads the key scopes is `scopes`', () => {

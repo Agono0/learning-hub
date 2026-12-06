@@ -7,7 +7,7 @@
  * silently applied to the wrong file.
  */
 import { z } from 'zod'
-import { listImportMappings, saveImportMapping } from '@learning-hub/db'
+import { listImportMappings, saveImportMapping } from '@learning-hub/db/repos/notes-import'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -19,7 +19,7 @@ const saveSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'notes.import' })
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     mappings: listImportMappings().map((row) => ({
       id: row.id,
@@ -34,7 +34,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'notes.import' })
+  requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, saveSchema)
   const row = saveImportMapping({
     name: body.name,

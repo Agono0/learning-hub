@@ -5,8 +5,12 @@
  * is. Profiles are per device and are never synced, because output hardware
  * differs from one device to the next.
  */
-import { classifyOutputLabel, parseOutputProfiles, type OutputProfiles } from '@learning-hub/core/audio/volume-safety'
-import { type OutputKind } from '@learning-hub/core'
+import {
+  classifyOutputLabel,
+  parseOutputProfiles,
+  type OutputProfiles,
+} from '@learning-hub/core/audio/volume-safety'
+import { type OutputKind } from '@learning-hub/core/audio'
 import { writeDeviceStorage } from '@/lib/device-storage'
 
 const KEY = 'ambient.output-profiles.v1'

@@ -11,6 +11,7 @@
  * - Kornell-Bjork metacognitive illusion indicator (practice vs predicted accuracy)
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import {
   CategoryContrastCell,
@@ -204,7 +205,7 @@ export function InterleavingHUD({
                         )
                       })}
                       <td className="px-1.5 ps-2 text-10 text-tertiary tabular-nums">
-                        {rowTotal ? `${Math.round(rowTotal.recall * 100)}%` : '—'}
+                        {rowTotal ? `${formatAppPercent(rowTotal.recall)}` : '—'}
                       </td>
                     </tr>
                   )

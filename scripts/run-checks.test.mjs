@@ -186,3 +186,22 @@ test("the runner's own exit line is not a finding", () => {
 test('a failing step that printed nothing says so', () => {
   assert.deepEqual(findingLines(''), ['(the step printed nothing before it exited)'])
 })
+
+// #3863: the key scanner alone cannot catch stale manifest entries or subset omissions.
+test('surface manifest invariants run as a required repository check', () => {
+  assert.equal(
+    pkg.scripts['check:surface-lane-manifests'],
+    'node scripts/web-vitest.mjs tests/surface-lane-manifests.test.ts',
+  )
+  assert.equal(MEMBERS.filter((name) => name === 'check:surface-lane-manifests').length, 1)
+  // Order, not adjacency. The manifests check has to run after the catalogs check because the
+  // catalogs are what the manifests derive from; it does not have to run immediately after it.
+  // This assertion used to pin adjacency, and it went red when check:surface-manifests was
+  // inserted between the two - a change that was correct. A test that fails when somebody adds a
+  // gate is a test the next person deletes instead of fixing.
+  assert.ok(
+    MEMBERS.indexOf('check:surface-lane-manifests') > MEMBERS.indexOf('check:surface-catalogs'),
+    'check:surface-lane-manifests must run after check:surface-catalogs',
+  )
+  assert.ok(!NOT_IN_RUNNER['check:surface-lane-manifests'])
+})

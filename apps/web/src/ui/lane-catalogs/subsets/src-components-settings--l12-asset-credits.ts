@@ -23,7 +23,7 @@ registerLaneCatalogs({
     "about.licence.original": "Original work",
     "about.licence.read": "Read the licence",
     "about.notices.empty": "No packages with extra licence terms.",
-    "about.notices.intro": "Packages whose licence asks something of us, such as keeping a notice or letting a library be replaced. The rest are permissive and are not listed one by one. Checked against the lockfile: {count} packages.",
+    "about.notices.intro": "Packages whose licence asks something of us, such as keeping a notice or letting a library be replaced. The rest are permissive and are not listed one by one. Checked against the lockfile: {count, plural, zero {no packages} one {# package} two {# packages} few {# packages} many {# packages} other {# packages}}.",
     "about.notices.title": "Software this app is built on",
     "about.notices.version": "Version {version}",
     "about.title": "About and credits",

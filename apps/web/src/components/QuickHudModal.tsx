@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useEffect, useState, useRef } from 'react'
 import {
   Brain,
@@ -301,14 +302,22 @@ export function QuickHudModal() {
 
   return (
     <div className={containerClasses}>
-      <div className={cardClasses}>
+      <div
+        className={cardClasses}
+        role="dialog"
+        aria-modal={hudStyle === 'spotlight' ? true : undefined}
+        aria-labelledby="quick-hud-title"
+      >
         {/* Header Bar */}
         <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3 dark:border-(--hub-border)">
           <div className="flex items-center gap-2">
             <div className="flex h-6 w-6 items-center justify-center rounded-md bg-indigo-600/15 text-ac-text">
               <Zap className="h-3.5 w-3.5" />
             </div>
-            <span className="font-semibold text-xs tracking-wide uppercase text-faint">
+            <span
+              id="quick-hud-title"
+              className="font-semibold text-xs tracking-wide uppercase text-faint"
+            >
               Learning HUB Quick-HUD
             </span>
           </div>
@@ -585,7 +594,7 @@ export function QuickHudModal() {
                       <div className="flex justify-between items-center text-faint">
                         <span className="font-medium text-strong">{m.front}</span>
                         <span className="rounded bg-indigo-600/10 px-1.5 py-0.5 text-10 text-ac-text font-mono">
-                          {Math.round(m.score * 100)}% match
+                          {formatAppPercent(m.score)} match
                         </span>
                       </div>
                       <div className="text-faint">{m.back}</div>

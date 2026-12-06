@@ -77,7 +77,6 @@ export const EXEMPTIONS = [
   ['apps/web/src/components/TutorRequestsPanel.tsx', 'duration-number', 1],
   ['apps/web/src/components/TutorSessionsPanel.tsx', 'duration-number', 1],
   ['apps/web/src/components/TutorsPanel.tsx', 'duration-number', 2],
-  ['apps/web/src/components/ambient/SceneBackground.tsx', 'infinite', 2],
   ['apps/web/src/components/ambient/SceneScreen.tsx', 'duration-number', 2],
   ['apps/web/src/components/designer/SettingsForm.tsx', 'duration-number', 2],
   ['apps/web/src/components/focus/BreathingBreak.tsx', 'duration-number', 1],

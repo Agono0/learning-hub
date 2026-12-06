@@ -51,12 +51,10 @@ import {
   type SyncOutcome,
 } from '@learning-hub/core/local-sync/outcome'
 import { type SessionSummary, type SyncSessionRecord } from '@learning-hub/core/local-sync/session'
-import {
-  backupAll,
-  createMergeBackupExecutor,
-  syncSessionsRepo,
-  trustedPeersRepo,
-} from '@learning-hub/db'
+import { backupAll } from '@learning-hub/db/backup'
+import { createMergeBackupExecutor } from '@learning-hub/db/local-sync-merge'
+import * as syncSessionsRepo from '@learning-hub/db/repos/sync-sessions'
+import * as trustedPeersRepo from '@learning-hub/db/repos/trusted-peers'
 import { createHostedLanBridge, type HostedLanBridge } from '@/server/nearby/lan-bridge-factory'
 import {
   createHostSession,

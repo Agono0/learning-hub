@@ -6,5 +6,4 @@ export const ar: Record<string, string> = {
   'collab.search.copy.no-copy': 'أوقف أحد المالكين نسخ هذه الصفحة. يمكنك نسخ مقتطف البحث.',
   'collab.search.copy.not-current': 'هذه نسخة أقدم. انسخ النسخة الحالية بدلًا منها.',
   'collab.search.copy.workspace-line': 'من {workspace}',
-  'collab.search.copy.no-copy-setting': 'اسمح بنسخ هذه الصفحة',
 }

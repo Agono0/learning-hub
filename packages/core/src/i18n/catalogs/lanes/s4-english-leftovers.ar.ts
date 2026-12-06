@@ -10,7 +10,6 @@ export const ar: Record<string, string> = {
   // ---- /analytics ----
   's4.el.analytics.title': 'التحليلات',
   's4.el.analytics.subtitle': 'كل شيء محسوب من سجل مراجعاتك وبيانات تركيزك وجسدك الفعلية.',
-  's4.el.analytics.loadError.title': 'تعذّر تحميل التحليلات',
   's4.el.analytics.loading': 'جارٍ تحميل التحليلات',
   's4.el.analytics.today.reviews': 'مراجعات اليوم',
   's4.el.analytics.today.correctPct': '٪ الصواب اليوم',
@@ -22,7 +21,7 @@ export const ar: Record<string, string> = {
   's4.el.analytics.hour.rate':
     '⁨{hour}:00⁩ — {pct}٪ صواب ({count, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}})',
   's4.el.analytics.bestHours.insufficient':
-    'لا بيانات كافية بعد — تظهر دقة الساعة بعد 10 مراجعات فيها.',
+    'لا بيانات كافية بعد — تظهر دقة الساعة بعد {n, plural, zero {صفر مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} فيها.',
   's4.el.analytics.bestHours.single':
     'حتى الآن ⁨{window}⁩ وحدها لديها مراجعات كافية ({pct}٪ صواب).',
   's4.el.analytics.bestHours.steady': 'استدعاؤك ثابت عبر ساعات نشاطك (نحو {pct}٪ صواب).',
@@ -30,18 +29,17 @@ export const ar: Record<string, string> = {
     'تستدعي بأفضل صورة نحو ⁨{bestWindow}⁩ ({bestPct}٪ صواب) وبأسوأ صورة نحو ⁨{worstWindow}⁩ ({worstPct}٪).',
   's4.el.analytics.retention.label': 'الاستبقاء الحقيقي (المراجعات التي اجتزتها)',
   's4.el.analytics.retention.footnote':
-    '{count, plural, zero {لا مراجعات ناضجة} one {مراجعة ناضجة واحدة} two {مراجعتان ناضجتان} few {# مراجعات ناضجة} many {# مراجعة ناضجة} other {# مراجعة ناضجة}} · الهدف 90٪',
+    '{count, plural, zero {لا مراجعات ناضجة} one {مراجعة ناضجة واحدة} two {مراجعتان ناضجتان} few {# مراجعات ناضجة} many {# مراجعة ناضجة} other {# مراجعة ناضجة}} · الهدف {target}٪',
   's4.el.analytics.score.label': 'درجة التعلم (هذا الأسبوع)',
-  's4.el.analytics.score.retention': 'الاستبقاء 40٪',
-  's4.el.analytics.score.focus': 'التركيز 30٪',
-  's4.el.analytics.score.volume': 'الحجم 30٪',
+  's4.el.analytics.score.retention': 'الاستبقاء {n}٪',
+  's4.el.analytics.score.focus': 'التركيز {n}٪',
+  's4.el.analytics.score.volume': 'الحجم {n}٪',
   's4.el.analytics.forecast.label': 'التوقع — البطاقات المستحقة في الثلاثين يومًا القادمة',
   's4.el.analytics.forecast.axisToday': 'اليوم',
   's4.el.analytics.forecast.axisLater': 'لاحقًا ←',
   's4.el.analytics.heatmap.label': 'خريطة المراجعات الحرارية — آخر 30 يومًا',
   's4.el.analytics.heatmap.cell':
     '⁨{date}⁩: {count, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}',
-  's4.el.analytics.heatmap.empty': 'لا مراجعات مسجلة بعد.',
 
   // ---- /analytics review heatmap, year / month / week (RH-001) ----
   's4.el.rh.title': 'نشاط المراجعة',
@@ -96,7 +94,8 @@ export const ar: Record<string, string> = {
     '⁨{hour}:00⁩ — {count, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}، {pct} صواب',
   's4.el.analytics.timeOfDay.legend': 'ارتفاع العمود = معدل الصواب · الأخضر = ساعات ذروتك (≥90٪)',
   's4.el.analytics.bestHours.label': 'أفضل ساعاتك — دقة الاستدعاء حسب الساعة المحلية',
-  's4.el.analytics.bestHours.grey': 'الخانات الرمادية فيها أقل من 10 مراجعات — بيانات غير كافية',
+  's4.el.analytics.bestHours.grey':
+    'الخانات الرمادية فيها أقل من {n, plural, zero {صفر مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} — بيانات غير كافية',
   's4.el.analytics.leaks.label': 'تسريبات التركيز — تبديلات التبويب يوميًا (الصراحة أولًا)',
   's4.el.analytics.leaks.empty': 'لا جلسات تركيز بعد.',
   's4.el.analytics.leaks.cell': '⁨{date}⁩: {leaks} تسريبة في {sessions} جلسات',
@@ -310,8 +309,8 @@ export const ar: Record<string, string> = {
   's4.el.backup.sync.provider': 'المزود السحابي (بلا خادم 100٪)',
   's4.el.backup.sync.provider.none': 'معطَّل (ملفات محلية فقط)',
   's4.el.backup.sync.provider.github': 'GitHub — Gist سري مجاني أو مستودع خاص',
-  's4.el.backup.sync.provider.dropbox': 'Dropbox — مزامنة مجانية 2 ج.ب',
-  's4.el.backup.sync.provider.gdrive': 'Google Drive — مساحة مجانية 15 ج.ب',
+  's4.el.backup.sync.provider.dropbox': 'Dropbox — مزامنة مجانية {gb} ج.ب',
+  's4.el.backup.sync.provider.gdrive': 'Google Drive — مساحة مجانية {gb} ج.ب',
   's4.el.backup.sync.provider.webdav': '\u2068WebDAV — Nextcloud / Koofr / Fastmail / NAS\u2069',
   's4.el.backup.sync.encrypt': 'تشفير اللقطة من الطرف إلى الطرف (⁨AES-256-GCM⁩)',
   's4.el.backup.sync.passphrase.saved': '•••• عبارة المرور محفوظة محليًا (أدخلها للتغيير)',
@@ -379,8 +378,8 @@ export const ar: Record<string, string> = {
   's4.el.backup.import.reading': 'جارٍ قراءة الملف…',
   's4.el.backup.import.confirm': 'استورد',
   's4.el.backup.import.cancel': 'إلغاء',
-  's4.el.backup.import.apkgTooLarge': '⁨{name}⁩ يتجاوز حد ⁨.apkg⁩ البالغ 50 م.ب',
-  's4.el.backup.import.tooLarge': 'الملف يتجاوز حد النسخة الاحتياطية البالغ 64 م.ب',
+  's4.el.backup.import.apkgTooLarge': '⁨{name}⁩ يتجاوز حد ⁨.apkg⁩ البالغ {mb} م.ب',
+  's4.el.backup.import.tooLarge': 'الملف يتجاوز حد النسخة الاحتياطية البالغ {mb} م.ب',
   's4.el.backup.import.notJson': '⁨{name}⁩ ليس JSON صالحًا',
   's4.el.backup.import.failed': 'فشل الاستيراد',
   's4.el.backup.import.log': '{headline} في «{deck}».{warningSuffix}',
@@ -396,6 +395,8 @@ export const ar: Record<string, string> = {
   's4.el.backup.export.empty.link': 'المجموعات والبطاقات',
   's4.el.backup.export.empty.post': '.',
   's4.el.backup.restore.title': 'دمج ذكي أو استعادة نسخة كامل قاعدة البيانات',
+  's4.el.backup.link.safety': 'فتح نسخ الأمان الاحتياطية',
+  's4.el.backup.link.legacy': 'فحص ملف نسخة احتياطية أقدم',
   's4.el.backup.restore.body.pre': 'اختر أي نسخة احتياطية ',
   's4.el.backup.restore.body.mid':
     ' (صريحة أو مشفرة طرف-لطرف). الدمج الذكي يوحّد مراجعاتك دون اتصال ونقاط XP وملاحظاتك ومجموعاتك دون مسح التقدم المحلي؛ أما «استبدال الكل» فيجري استعادة إتلافية نظيفة.',
@@ -504,7 +505,11 @@ export const ar: Record<string, string> = {
     'نعرض ما جرى تحميله سابقًا. أعد الاتصال ثم أعد المحاولة، فلم يضِع شيء.',
   's4.el.failure.recovery.server':
     'انتظر قليلًا ثم أعد المحاولة. إن استمر الفشل فأعد المحاولة بعد بضع دقائق.',
-  's4.el.failure.recovery.not_found': 'ارجع وحدّث القائمة، فقد يكون الرابط قديمًا.',
+  's4.el.failure.recovery.not_found': 'أعد المحاولة بعد لحظة.',
+  's4.failure.remedy.motivation': 'لم يتغيّر شيء في هذه الصفحة، ولم يُرسل ما كتبته.',
+  's4.failure.remedy.projects': 'لم تتغيّر مشاريعك: لم يُنشأ أو يُعَدَّل أو يُحذف شيء.',
+  's4.failure.remedy.difficulty': 'لا تُعرض أرقام قبل أن يكتمل التحميل، ولم يتغيّر شيء.',
+  's4.failure.remedy.physiology': 'لم يتغيّر شيء في سجلك ولم يضِع منه شيء.',
   's4.el.failure.recovery.validation': 'راجع الحقول المحدَّدة ثم أعد المحاولة.',
   's4.el.failure.recovery.unauthorized': 'سجّل الدخول من جديد ثم تابع من حيث توقفت.',
   's4.el.failure.recovery.timeout': 'أعد المحاولة، فالمحاولة الثانية عادةً أسرع من الأولى.',

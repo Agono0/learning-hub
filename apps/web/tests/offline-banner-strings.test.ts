@@ -6,11 +6,14 @@
  * event), so these tests read the strings the component renders through `offlineBannerTexts`.
  */
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { offlineBannerAr, offlineBannerEn, offlineBannerTexts } from '@/ui/offline-banner-strings'
+import { fileURLToPath } from 'node:url'
 
-const componentSource = readFileSync(join(process.cwd(), 'src/ui/OfflineBanner.tsx'), 'utf8')
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+const componentSource = readFileSync(join(WEB, 'src/ui/OfflineBanner.tsx'), 'utf8')
 
 const ARABIC = /[\u0600-\u06FF]/
 

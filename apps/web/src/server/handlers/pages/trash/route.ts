@@ -19,7 +19,7 @@ import {
   purgeExpiredStoredPageTrash,
   purgeStoredPageOperations,
   storedTrashedPageNotice,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/pages'
 import { checkEmptyPageTrash } from '@learning-hub/core/pages/trash'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -35,7 +35,7 @@ const query = z
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const { q, pageId } = readQuery(req, query)
   const canRead = (id: string): boolean => {
     try {

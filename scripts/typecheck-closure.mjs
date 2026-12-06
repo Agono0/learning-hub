@@ -10,6 +10,10 @@
  * no memory pressure, and it names the file and line. It is a real typecheck with the app's own
  * options, not a transpile.
  *
+ * Each program extends the tsconfig of the package its file lives in, not always apps/web's: a
+ * worker file compiled against the web config cannot name Cloudflare's `D1Database`, so before this
+ * the gate could not check worker code at all and said so by failing on types the file never uses.
+ *
  * The unit is the closure, not the file list. A route handler under `apps/web/src/server` imports
  * `@learning-hub/db` and drags the server and database closure on top of the component tree; putting
  * one in the same program as a component is how a single program came to peak again. `--group` runs
@@ -23,9 +27,16 @@
  * touched", not "is the tree type-clean".
  */
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -95,29 +106,248 @@ if (files.length === 0) {
   process.exit(2)
 }
 
-/** One program per group; `--group` makes every file its own group. */
-const groups = group ? files.map((file) => [file]) : [files]
+/** The nearest tsconfig.json at or above a file, inside the repo; apps/web's is the last resort. */
+function projectFor(file) {
+  let dir = dirname(file)
+  for (;;) {
+    const candidate = join(dir, 'tsconfig.json')
+    if (existsSync(candidate)) return { dir, config: candidate }
+    if (dir === root) break
+    const parent = dirname(dir)
+    if (parent === dir) break
+    dir = parent
+  }
+  return { dir: join(root, 'apps/web'), config: join(root, 'apps/web/tsconfig.json') }
+}
+
+/**
+ * The package's own ambient declarations. `apps/worker/src/worker.d.ts` is how the worker names
+ * `D1Database`, and it is reached through that project's `include`, which a program built from an
+ * explicit `files` list does not carry. Skipping these would make the worker config fail on exactly
+ * the bindings it declares.
+ */
+function ambientDeclarations(projectDir) {
+  const found = []
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name === '.next' || entry.name === 'dist') continue
+      const full = join(dir, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (entry.name.endsWith('.d.ts')) found.push(full)
+    }
+  }
+  walk(projectDir)
+  return found
+}
+
+/**
+ * tsconfig JSON with comments and trailing commas removed, or null when it cannot be read.
+ *
+ * Not a regex: the paths map here has a key that begins with a slash-star and a value that ends
+ * with one, so a comment-stripping pattern pairs them up and eats the whole map - which is exactly
+ * what this function is read for.
+ */
+function readConfig(config) {
+  if (!existsSync(config)) return null
+  const text = readFileSync(config, 'utf8')
+  let out = ''
+  let inString = false
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (inString) {
+      out += ch
+      if (ch === '\\') out += text[++i] ?? ''
+      else if (ch === '"') inString = false
+      continue
+    }
+    if (ch === '"') {
+      inString = true
+      out += ch
+      continue
+    }
+    if (ch === '/' && text[i + 1] === '/') {
+      while (i < text.length && text[i] !== '\n') i++
+      out += '\n'
+      continue
+    }
+    if (ch === '/' && text[i + 1] === '*') {
+      i += 2
+      while (i < text.length && !(text[i] === '*' && text[i + 1] === '/')) i++
+      i++
+      continue
+    }
+    out += ch
+  }
+  try {
+    return JSON.parse(out.replace(/,(\s*[}\]])/g, '$1'))
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Does this project pin `@learning-hub/*` to paths of its own?
+ *
+ * `apps/web/tsconfig.json` maps every workspace package to `../../packages/<name>/src/...`, and a
+ * paths entry beats node_modules, so a program extending it always reads this tree no matter where
+ * the symlinks point. A program extending `packages/db/tsconfig.json` has no such map and falls
+ * through to node_modules.
+ */
+function pinsWorkspacePaths(config, seen = new Set()) {
+  const json = readConfig(config, seen)
+  if (!json) return false
+  const paths = json.compilerOptions?.paths
+  if (
+    paths &&
+    Object.keys(paths).some((key) => key === '@learning-hub/*' || key.startsWith('@learning-hub/'))
+  ) {
+    return true
+  }
+  const ext = json.extends
+  if (typeof ext === 'string' && ext.startsWith('.'))
+    return pinsWorkspacePaths(resolve(dirname(config), ext), seen)
+  return false
+}
+
+/**
+ * `apps/web`'s map for `@learning-hub/*`, with each value resolved against the config that declares
+ * it, so a program whose own config has no map can still be checked against this tree.
+ *
+ * Only the workspace keys are taken: `@/*` belongs to the web app and means nothing in a package.
+ * A value that resolves outside this tree makes the map useless for pinning, so it is not offered.
+ *
+ * TypeScript 7 removed `baseUrl`, so a `paths` value is read relative to the config file that
+ * carries it. The caller rewrites these against the generated config's directory; handing the
+ * compiler root-relative values fails with `error TS5102: Option 'baseUrl' has been removed`.
+ */
+function workspacePaths() {
+  const web = join(root, 'apps/web/tsconfig.json')
+  const paths = readConfig(web)?.compilerOptions?.paths
+  if (!paths) return null
+  const out = {}
+  for (const [key, values] of Object.entries(paths)) {
+    if (!key.startsWith('@learning-hub/')) continue
+    const resolved = values.map((value) => resolve(dirname(web), value))
+    if (resolved.some((value) => relative(root, value).startsWith('..'))) return null
+    out[key] = resolved
+  }
+  return Object.keys(out).length ? out : null
+}
+
+/** Workspace links in node_modules that land outside this tree, with both paths. */
+function workspaceLinksOutsideTree() {
+  const scope = join(root, 'node_modules', '@learning-hub')
+  if (!existsSync(scope)) return []
+  const outside = []
+  for (const name of readdirSync(scope)) {
+    const link = join(scope, name)
+    let real
+    try {
+      real = realpathSync(link)
+    } catch {
+      continue
+    }
+    if (relative(root, real).startsWith('..')) outside.push(`${link} -> ${real}`)
+  }
+  return outside
+}
+
+/**
+ * A program that would resolve `@learning-hub/*` through node_modules must be pointed at this tree.
+ *
+ * A worktree's node_modules is usually a symlink to the clone's, and the workspace links inside it
+ * are relative, so `node_modules/@learning-hub/core` lands in the clone - a different checkout at a
+ * different commit. The closure then typechecks against that tree and reports its errors as the
+ * author's: on 2026-12-06 `packages/db` "failed to typecheck" with two TS2307s for modules that
+ * exist in the worktree, because the core it resolved was the clone's, older, and did not have them.
+ * The exports map was honoured the whole time; it was pointed somewhere else.
+ *
+ * Checked per program, because whether it matters depends on the config the program extends: a
+ * project with `paths` for the workspace is pinned to this tree and is fine either way. For a
+ * project without one, the answer is to pin it here rather than to give up: `apps/web`'s map is
+ * injected into the generated config, so `packages/core`, `packages/db` and `packages/ai-adapters`
+ * are checked against this tree's own sources. Refusing is what is left when there is no map to
+ * inject, because then the program can only read the links and its result would be about another
+ * checkout. Naming the config and both paths is the difference between "your change broke this" and
+ * "your instrument is looking at the wrong tree".
+ *
+ * Returns the map to inject, or null when the program is already pinned by its own config.
+ */
+function pinProgramToThisTree(project, groupFiles) {
+  if (pinsWorkspacePaths(project.config)) return null
+  const outside = workspaceLinksOutsideTree()
+  if (!outside.length) return null
+  const paths = workspacePaths()
+  const files = groupFiles.map((file) => relative(root, file)).join(', ')
+  if (!paths) {
+    console.error(
+      `typecheck-closure: ${relative(root, project.config)} extends no paths map for @learning-hub/*, so ${files} would resolve the workspace through node_modules - and ${outside.length} link(s) there land outside ${root}:\n  ${outside.join('\n  ')}\nPoint node_modules at this tree, or run the program under a config that maps the workspace, and run again.`,
+    )
+    process.exit(2)
+  }
+  console.error(
+    `typecheck-closure: ${relative(root, project.config)} extends no paths map for @learning-hub/*, so ${files} would resolve the workspace through node_modules - and ${outside.length} link(s) there land outside ${root}. Checking it against this tree with apps/web's map instead.`,
+  )
+  return paths
+}
+
+const programs = []
+if (group) {
+  for (const file of files) programs.push({ project: projectFor(file), files: [file] })
+} else {
+  const byProject = new Map()
+  for (const file of files) {
+    const project = projectFor(file)
+    if (!byProject.has(project.config)) byProject.set(project.config, { project, files: [] })
+    byProject.get(project.config).files.push(file)
+  }
+  programs.push(...byProject.values())
+}
 let failed = 0
 let killed = false
 
-for (const groupFiles of groups) {
+for (const { project, files: groupFiles } of programs) {
+  const pinned = pinProgramToThisTree(project, groupFiles)
+  const declarations = ambientDeclarations(project.dir).filter((file) => !groupFiles.includes(file))
   const dir = mkdtempSync(join(tmpdir(), 'lh-closure-'))
   const config = join(dir, 'tsconfig.json')
+  // Relative to this config's own directory, never the repo root: TypeScript 7 has no `baseUrl`.
+  const injected = pinned
+    ? Object.fromEntries(
+        Object.entries(pinned).map(([key, values]) => [
+          key,
+          values.map((value) => relative(dir, value)),
+        ]),
+      )
+    : null
   writeFileSync(
     config,
     JSON.stringify(
       {
-        extends: join(root, 'apps/web/tsconfig.json'),
-        compilerOptions: { noEmit: true, skipLibCheck: true, incremental: false },
+        extends: project.config,
+        compilerOptions: {
+          noEmit: true,
+          skipLibCheck: true,
+          incremental: false,
+          // This config lives under os.tmpdir(), so nothing above it carries the repo's
+          // node_modules/@types and every file that touches `process` or `node:fs` reports TS2591
+          // "Cannot find name 'process'" whether or not the code is fine. Name the types here, at the
+          // root, so a clean run means clean and a real TS2591 in someone's file still shows.
+          types: ['node'],
+          typeRoots: [join(root, 'node_modules/@types')],
+          ...(injected ? { paths: injected } : {}),
+        },
         include: [],
-        files: groupFiles,
+        files: [...groupFiles, ...declarations],
       },
       null,
       2,
     ),
   )
 
-  console.log(`closure: ${groupFiles.length} file(s) in ${groupFiles[0]}`)
+  console.log(
+    `closure: ${groupFiles.length} file(s) in ${groupFiles[0]} (extends ${relative(root, project.config)}${injected ? ', workspace paths from apps/web' : ''})`,
+  )
   const run = spawnSync(process.execPath, [join(root, 'scripts/tsc-native.mjs'), '-p', config], {
     cwd: root,
     encoding: 'utf8',

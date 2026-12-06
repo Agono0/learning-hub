@@ -28,7 +28,7 @@ These entries expand DBS-020 (relation: two-way pairing, repair job, create-and-
   - [ ] Limit-one replace confirm tested.
 - **Test plan:** UI tests.
 - **Sources:** recency and create-new per `appflowy-inventory-02-databases-views.md` (verified as concepts); exclusion and pagination rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseRelationSources.tsx` and `apps/web/src/components/databases/useRelationChoices.ts` with `packages/core/src/databases/relation.ts`; covered by `apps/web/tests/database-relations-api.test.ts` and `packages/core/tests/database-relation-write.test.ts`.
 - **Arabic and RTL:** picker mirrors; titles `dir="auto"`; Arabic search folds per DBS-100.
 
 ### DBS-261 Two-way pairing and the repair job
@@ -52,7 +52,7 @@ These entries expand DBS-020 (relation: two-way pairing, repair job, create-and-
   - [ ] Delete-side choices tested.
 - **Test plan:** unit; integration.
 - **Sources:** two-way sync per `appflowy-inventory-02-databases-views.md` (verified as a concept); repair design proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] pairing and repair: `packages/db/src/repos/database-relations.ts` and `apps/web/src/components/databases/DatabaseDanglingRepair.tsx`; covered by `packages/core/tests/database-relation-dangling.test.ts`.
 - **Arabic and RTL:** activity entries localize.
 
 ### DBS-262 Relation limits and cardinality
@@ -76,7 +76,7 @@ These entries expand DBS-020 (relation: two-way pairing, repair job, create-and-
   - [ ] Scalar rollup treatment tested.
 - **Test plan:** unit.
 - **Sources:** proposal; grounded on the DBS-020 config.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `DATABASE_LIMITS.relations` (1000) and `validateRelationConfig` in `packages/core/src/databases/relation.ts`; covered by `packages/core/tests/database-relation-caps.test.ts`.
 - **Arabic and RTL:** chips and settings localize.
 
 ### DBS-263 Sub-items and parent property
@@ -100,7 +100,7 @@ These entries expand DBS-020 (relation: two-way pairing, repair job, create-and-
   - [ ] Depth cap and row-page escape tested.
 - **Test plan:** unit; UI.
 - **Sources:** sub-items per DBS-020.5 (short entry, authority LANES and parent); ghost-row concept per `coda-inventory-02-automations-packs-pricing.md` section 3 (verified as a concept); cycle policy proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no sub-items or parent property: `packages/core/src/databases/relation.ts` is one generic relation and nothing names a parent, sub-item or child.
 - **Arabic and RTL:** nesting indents flip in RTL; indicators localize.
 
 ### DBS-264 Relation filters
@@ -123,7 +123,7 @@ These entries expand DBS-020 (relation: two-way pairing, repair job, create-and-
   - [ ] Unreadable-target rule tested.
 - **Test plan:** unit.
 - **Sources:** relation filtering per `appflowy-inventory-02-databases-views.md` (verified as a concept); operator set and chain depth proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] relations filter through `relation.contains`, `relation.does_not_contain` and the count operators in `packages/core/src/databases/operators.ts`; covered by `packages/core/tests/database-filters.test.ts`.
 - **Arabic and RTL:** filter bar mirrors; operator labels localize.
 
 ### DBS-265 Dependency graph for computed properties
@@ -147,7 +147,7 @@ These entries expand DBS-020 (relation: two-way pairing, repair job, create-and-
   - [ ] No last-edited bump on equal recompute, tested.
 - **Test plan:** unit with fixture graphs.
 - **Sources:** proposal; depth-5 rule pinned from DBS-020 (short entry, authority LANES and parent).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] the computed-property dependency graph is `packages/core/src/databases/formula/deps.ts` (`detectCycles`, `formulaOrder` in `formula/recompute.ts`); covered by `packages/core/tests/database-formula-recompute.test.ts`.
 - **Arabic and RTL:** error text localizes.
 
 ### DBS-266 Chained rollups over relation paths
@@ -169,7 +169,7 @@ These entries expand DBS-020 (relation: two-way pairing, repair job, create-and-
   - [ ] Empty-set behaviors per aggregation tested.
 - **Test plan:** unit fixtures.
 - **Sources:** rollup chaining exists as a concept in `notion-inventory-01-databases.md` (verified); depth and partial rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] a rollup over a relation path works (`computeRollupTable` in `packages/core/src/databases/rollup.ts`), but a rollup of a rollup has no depth limit or cycle guard (DBS-163).
 - **Arabic and RTL:** marker text localizes; numbers per DBS-182.
 
 ### DBS-267 Deleting databases and rows with incoming relations
@@ -193,7 +193,7 @@ These entries expand DBS-020 (relation: two-way pairing, repair job, create-and-
   - [ ] Permanent-delete snapshot tested.
 - **Test plan:** integration.
 - **Sources:** target-row deletion per DBS-020 acceptance (short entry, authority LANES and parent); tombstone design proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] deleting a row or database with incoming relations leaves dangling links that `apps/web/src/components/databases/DatabaseDanglingRepair.tsx` repairs, tested by `packages/core/tests/database-relation-dangling.test.ts`.
 - **Arabic and RTL:** warnings and states localize.
 
 ### DBS-268 Relation display modes
@@ -216,7 +216,7 @@ These entries expand DBS-020 (relation: two-way pairing, repair job, create-and-
   - [ ] Export title rendering tested.
 - **Test plan:** UI; unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no relation display modes: `packages/core/src/databases/relation.ts` has no display setting and `apps/web/src/components/databases/DatabaseRelationSources.tsx` renders one list.
 - **Arabic and RTL:** chips `dir="auto"`; the "+N" pattern localizes (Arabic numerals per LAN-006).
 
 ### DBS-269 Relation performance and fan-out limits
@@ -239,5 +239,5 @@ These entries expand DBS-020 (relation: two-way pairing, repair job, create-and-
   - [ ] Subtree pager tested.
 - **Test plan:** unit; generated-fixture performance test.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] fan-out is capped at 1000 related rows per property (`DATABASE_LIMITS.relations`), tested by `packages/core/tests/database-relation-caps.test.ts`.
 - **Arabic and RTL:** markers and pagers localize.

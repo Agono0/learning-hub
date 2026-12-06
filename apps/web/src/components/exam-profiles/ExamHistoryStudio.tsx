@@ -150,6 +150,11 @@ export function ExamHistoryView({
           })}{' '}
           · {t('exam.history.total', { count: heatmap.total })}
         </p>
+        {kind !== 'all' && (
+          <p className="text-xs text-tertiary" data-testid="exam-heatmap-kind-note">
+            {t('exam.history.heatmapAllKinds')}
+          </p>
+        )}
       </Panel>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('exam.history.filter')}>
@@ -181,6 +186,7 @@ export function ExamHistoryView({
                   className="flex items-center justify-between gap-3 text-sm"
                 >
                   <Link
+                    prefetch={false}
                     href={`/exam-sim/sitting?attempt=${e.attemptId}`}
                     className="font-medium text-ac-text underline"
                   >
@@ -201,10 +207,13 @@ export function ExamHistoryView({
                     {actions && e.kind !== 'started' && (
                       <Button
                         variant="ghost"
-                        disabled={actions.makingId !== null}
+                        disabled={actions.makingId !== null && actions.makingId !== e.attemptId}
                         onClick={() => actions.onMakePaper(e.attemptId)}
+                        data-testid={`exam-history-paper-${e.attemptId}`}
                       >
-                        {t('exam.profiles.fromAttempt')}
+                        {actions.makingId === e.attemptId
+                          ? t('exam.profiles.fromAttempt.pending')
+                          : t('exam.profiles.fromAttempt')}
                       </Button>
                     )}
                   </span>
@@ -271,10 +280,15 @@ export function ExamHistoryStudio() {
   if (q.isLoading) return frame(<Skeleton className="h-40" />)
   if (q.isError || !q.data)
     return frame(
-      <div className="space-y-3">
+      <div className="space-y-2">
         <Callout tone="warning">{t('exam.history.failed')}</Callout>
-        <Button variant="ghost" onClick={() => void q.refetch()}>
-          {t('exam.common.retry')}
+        <Button
+          variant="secondary"
+          onClick={() => void q.refetch()}
+          disabled={q.isFetching}
+          data-testid="exam-history-retry"
+        >
+          {t('exam.history.retry')}
         </Button>
       </div>,
     )

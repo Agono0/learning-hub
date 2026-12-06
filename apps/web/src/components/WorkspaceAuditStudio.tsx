@@ -64,6 +64,8 @@ export function WorkspaceAuditStudio() {
   const [workspacesAttempt, setWorkspacesAttempt] = useState(0)
   const [workspaceId, setWorkspaceId] = useState('')
   const [members, setMembers] = useState<MemberRow[] | null>(null)
+  const [membersFailed, setMembersFailed] = useState(false)
+  const [membersAttempt, setMembersAttempt] = useState(0)
   const [viewerId, setViewerId] = useState('')
 
   const [draft, setDraft] = useState<AuditFilterState>(() => ({
@@ -80,7 +82,8 @@ export function WorkspaceAuditStudio() {
   const [empty, setEmpty] = useState<AuditEmptyKind>(null)
   const [clamped, setClamped] = useState(false)
   const [truncated, setTruncated] = useState(false)
-  const [canReadAll, setCanReadAll] = useState(true)
+  // null until the server has answered: a permission flag must not start permissive.
+  const [canReadAll, setCanReadAll] = useState<boolean | null>(null)
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -110,8 +113,11 @@ export function WorkspaceAuditStudio() {
   // Members of the chosen workspace: the "read as" picker.
   useEffect(() => {
     if (!workspaceId) return
+    // retry counter: bumping it re-runs this effect
+    void membersAttempt
     let alive = true
     setMembers(null)
+    setMembersFailed(false)
     apiGet<{ members?: MemberRow[] }>('/api/admin/members', { workspaceId })
       .then((body) => {
         if (!alive) return
@@ -121,15 +127,21 @@ export function WorkspaceAuditStudio() {
           list.some((m) => m.id === cur) ? cur : (list.find((m) => m.role === 'owner')?.id ?? ''),
         )
       })
-      .catch(() => alive && setMembers([]))
+      .catch(() => {
+        if (!alive) return
+        // A failed request is not an empty workspace, and it must not leave a stale viewer behind.
+        setMembers([])
+        setViewerId('')
+        setMembersFailed(true)
+      })
     return () => {
       alive = false
     }
-  }, [workspaceId])
+  }, [workspaceId, membersAttempt])
 
   const load = useCallback(
     async (mode: 'first' | 'more') => {
-      if (!workspaceId) return
+      if (!workspaceId || !viewerId) return
       const gen = mode === 'first' ? pager.reset() : pager.current()
       generation.current = gen
       if (mode === 'first') {
@@ -167,9 +179,9 @@ export function WorkspaceAuditStudio() {
   )
 
   useEffect(() => {
-    if (!workspaceId) return
+    if (!workspaceId || !viewerId) return
     void load('first')
-  }, [load, workspaceId])
+  }, [load, viewerId, workspaceId])
 
   const memberLabel = (id: string) => {
     const m = members?.find((x) => x.id === id)
@@ -254,7 +266,7 @@ export function WorkspaceAuditStudio() {
         subtitle={t('audit.subtitle')}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            {canReadAll ? (
+            {canReadAll === null || !viewerId ? null : canReadAll ? (
               <>
                 <Button
                   variant="ghost"
@@ -316,6 +328,22 @@ export function WorkspaceAuditStudio() {
             </span>
           </label>
         </div>
+
+        {membersFailed && (
+          <div className="mt-4">
+            <Callout tone="danger" title={t('audit.error.title')}>
+              <p>{t('audit.error.body')}</p>
+              <Button
+                variant="ghost"
+                onClick={() => setMembersAttempt((n) => n + 1)}
+                className="mt-2 gap-2"
+              >
+                <RefreshCw aria-hidden className="size-4" />
+                {t('audit.error.retry')}
+              </Button>
+            </Callout>
+          </div>
+        )}
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <Button
@@ -397,7 +425,7 @@ export function WorkspaceAuditStudio() {
         )}
       </section>
 
-      {canReadAll && workspaceId && viewerId && (
+      {canReadAll === true && workspaceId && viewerId && (
         <AuditIntegrityPanel
           workspaceId={workspaceId}
           viewerId={viewerId}
@@ -435,9 +463,9 @@ export function WorkspaceAuditStudio() {
         ) : rows.length === 0 ? (
           <EmptyState
             icon={<ScrollText aria-hidden className="size-6" />}
-            title={t(emptyMessageKey(empty, canReadAll, filtersActive))}
+            title={t(emptyMessageKey(empty, canReadAll !== false, filtersActive))}
             action={
-              filtersActive && canReadAll ? (
+              filtersActive && canReadAll !== false ? (
                 <Button
                   variant="ghost"
                   onClick={() => {
@@ -455,7 +483,7 @@ export function WorkspaceAuditStudio() {
             }
           >
             {t(
-              emptyMessageKey(empty, canReadAll, filtersActive).replace(
+              emptyMessageKey(empty, canReadAll !== false, filtersActive).replace(
                 /\.(none|filtered|guest)$/,
                 '.$1Body',
               ),

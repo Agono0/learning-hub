@@ -484,4 +484,36 @@ test('grouping keeps a big workspace out of the small leg', () => {
   assert.ok(
     web.every((l) => l.shard),
     'each web leg carries its shard',
-  )})
+  )
+})
+test('a fixture change selects the tests that read it, which the import graph never would', () => {
+  const r = run(['packages/db/tests/fixtures/schema-ddl.snapshot.sql'])
+  assert.deepEqual(JSON.parse(r.unit_fixture_tests), [
+    '@learning-hub/db\ttests/schema-ddl-snapshot.test.ts',
+  ])
+  // The workspace still runs its changed selection as before; the reader is added, not substituted.
+  // The changed set also carries every workspace that depends on db, so it is a superset of it.
+  assert.ok(JSON.parse(r.unit_changed).includes('@learning-hub/db'))
+  assert.equal(r.full, 'false')
+})
+
+test('a web fixture change names every test that reads it', () => {
+  const r = run(['apps/web/tests/fixtures/undeclared-routes.json'])
+  assert.deepEqual(JSON.parse(r.unit_fixture_tests), [
+    '@learning-hub/web\ttests/route-access.test.ts',
+    '@learning-hub/web\ttests/tokens-removed.test.ts',
+  ])
+})
+
+test('an unlisted fixture runs its whole workspace instead of passing unmeasured', () => {
+  const r = run(['apps/web/tests/fixtures/brand-new-baseline.json'])
+  assert.deepEqual(JSON.parse(r.unit_fixture_tests), [])
+  assert.ok(JSON.parse(r.unit_full).includes('@learning-hub/web'))
+  assert.equal(r.unit, 'true')
+})
+
+test('no fixture changed means no fixture readers and no extra full set', () => {
+  const r = run(['apps/web/src/app/page.tsx'])
+  assert.deepEqual(JSON.parse(r.unit_fixture_tests), [])
+  assert.deepEqual(JSON.parse(r.unit_full), [])
+})

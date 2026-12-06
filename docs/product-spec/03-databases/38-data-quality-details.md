@@ -25,7 +25,7 @@ New theme: database-level data quality. No existing full entry covers required p
   - [ ] Title-always-required test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal; forms' hard-required concept per the 21 lane file (verified file exists).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] required properties are `isRequired`, `validateRules` and `missingRequired` in `packages/core/src/databases/rules.ts`; covered by `packages/core/tests/database-rules.test.ts`.
 - **Arabic and RTL:** markers and filter names localize.
 
 ### DBS-465 Unique value constraints
@@ -49,7 +49,7 @@ New theme: database-level data quality. No existing full entry covers required p
   - [ ] Error link test.
 - **Test plan:** unit; db tests.
 - **Sources:** proposal.
-- **Baseline:** [x] core built: `packages/core/src/databases/uniqueness.ts` (normalized compare, duplicateGroups, uniqueConflict, assertUniqueConfig) enforced in `assertRowValid`. No uniqueness index: it is a bounded scan, so no migration was used.
+- **Baseline:** [x] `packages/core/src/databases/uniqueness.ts` (`UNIQUE_TYPES`, `duplicateGroups`, `uniqueConflict`, `assertUniqueConfig`); covered by `packages/core/tests/database-uniqueness.test.ts`.
 - **Arabic and RTL:** errors localize; Arabic case-folding is identity (no case), documented.
 
 ### DBS-466 Property-level validation rules
@@ -73,7 +73,7 @@ New theme: database-level data quality. No existing full entry covers required p
   - [ ] All-write-path conformance test.
 - **Test plan:** unit; fuzz the regex cap.
 - **Sources:** proposal.
-- **Baseline:** [x] core built: `packages/core/src/databases/rules.ts` (validateRules, validateRuleConfig, per-locale messages, capped pattern). Rule config lives in property config JSON, so no migration was used.
+- **Baseline:** [x] property-level rules are `validateRuleConfig` and `ruleMessage` in `packages/core/src/databases/rules.ts` with `rulesPerProperty` 10, `rulePatternChars` 200 and `ruleInputChars` 10000 (`DATABASE_LIMITS`); covered by `packages/core/tests/database-rules.test.ts`.
 - **Arabic and RTL:** author messages localize; regex syntax stays LTR.
 
 ### DBS-467 Validation on import and paste
@@ -97,7 +97,7 @@ New theme: database-level data quality. No existing full entry covers required p
   - [ ] Report content test.
 - **Test plan:** unit; fixtures.
 - **Sources:** import validation concepts per `appflowy-inventory-10-import-export.md` (verified file, ideas only); rules proposal.
-- **Baseline:** [~] core staging built: `packages/core/src/databases/import-staging.ts` (stageBatch with skip, abort and import-anyway, violations CSV). Not yet wired into the import preview or paste UI.
+- **Baseline:** [x] import and paste are validated before writing: `import-staging.ts` (`violations`, `skipped`, `aborted`) and `validateCell` in `packages/core/src/databases/properties.ts`; covered by `packages/core/tests/database-import-staging.test.ts` and `database-csv-import-limits.test.ts`.
 - **Arabic and RTL:** the report headers localize; messages per DBS-466 rule 3.
 
 ### DBS-468 Duplicate row detection
@@ -121,7 +121,7 @@ New theme: database-level data quality. No existing full entry covers required p
   - [ ] Permission scoping test.
 - **Test plan:** unit; fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `packages/core/src/databases/duplicates.ts` and `import-duplicates.ts` with `duplicateGroups` in `uniqueness.ts`; covered by `packages/core/tests/database-duplicates.test.ts` and `database-import-duplicates.test.ts`.
 - **Arabic and RTL:** title normalization handles Arabic (diacritic-insensitive, per BLK-431's family posture).
 
 ### DBS-469 Duplicate merge flows
@@ -145,7 +145,7 @@ New theme: database-level data quality. No existing full entry covers required p
   - [ ] Undo-restores-group test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `mergeRows` and `undoMerge` in `packages/core/src/databases/merge.ts` with the panel `apps/web/src/components/databases/DatabaseMergePanel.tsx` and route `[id]/merge`; covered by `packages/core/tests/database-merge.test.ts` and `packages/db/tests/database-merge.test.ts`.
 - **Arabic and RTL:** the compare screen mirrors.
 
 ### DBS-470 The data quality sweep
@@ -169,7 +169,7 @@ New theme: database-level data quality. No existing full entry covers required p
   - [ ] Drill-down link test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `validateDatabase` in `packages/core/src/databases/integrity.ts` checks a whole database on demand; there is no scheduled sweep or repair job.
 - **Arabic and RTL:** the report mirrors and localizes.
 
 ### DBS-471 Validation error UX
@@ -193,7 +193,7 @@ New theme: database-level data quality. No existing full entry covers required p
   - [ ] Non-blocking test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] rule violations carry messages (`ruleMessage`, `ConversionRefusal` messages) and `assertRowValid` takes a `WriteSurface` of `draft` or `commit`; a dedicated error UI pass was not found.
 - **Arabic and RTL:** markers mirror to the inline-end corner; messages localize.
 
 ### DBS-472 Validation across API, automations and sync
@@ -217,7 +217,7 @@ New theme: database-level data quality. No existing full entry covers required p
   - [ ] Sync soft-marking test.
 - **Test plan:** unit; integration.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] validation runs on the write path shared by the API and the UI (`assertRowValid` in `packages/core/src/databases/rules.ts`, tested by `apps/web/tests/database-write-surface-api.test.ts`); automations do not exist to cover.
 - **Arabic and RTL:** API messages ship English with locale keys (documented).
 
 ### DBS-473 Data quality limits and performance
@@ -241,5 +241,5 @@ New theme: database-level data quality. No existing full entry covers required p
   - [ ] Blocking-algorithm pair-count test.
 - **Test plan:** performance tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `rulesPerProperty` 10, `rulePatternChars` 200 and `ruleInputChars` 10000 in `DATABASE_LIMITS` (`packages/core/src/databases/types.ts:7`); covered by `packages/core/tests/database-rules.test.ts`.
 - **Arabic and RTL:** none.

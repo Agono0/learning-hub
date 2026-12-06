@@ -11,6 +11,7 @@
  * complete responses: the completion rate leaves them out, and the line above
  * the list says so (rule 9).
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useState } from 'react'
 import { ratingSpec, ratingSummary } from '@learning-hub/core/forms'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -246,12 +247,12 @@ export function FormResponses({
                       <span
                         aria-hidden="true"
                         className="h-2 rounded-full bg-hub-accent"
-                        style={{ inlineSize: `${Math.round(bucket.share * 100)}%` }}
+                        style={{ inlineSize: `${formatAppPercent(bucket.share)}` }}
                       />
                       <span className="text-tertiary">
                         {tr.t('l7.forms.rating.summary.point', {
                           point: String(bucket.position),
-                          count: String(bucket.count),
+                          count: bucket.count,
                         })}
                       </span>
                     </li>

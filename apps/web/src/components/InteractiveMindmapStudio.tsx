@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { Download, FileText, Network, Plus, Save, Sparkles } from 'lucide-react'
 import {
@@ -175,7 +176,7 @@ export function InteractiveMindmapStudio({
             className={cx(
               'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm',
               isMiningOpen
-                ? 'border-indigo-500/40 bg-indigo-600/30 text-indigo-200'
+                ? 'border-indigo-500/40 bg-indigo-600/30 text-ac-text'
                 : 'border-white/10 bg-white/5 text-secondary hover:text-white',
             )}
           >
@@ -314,9 +315,7 @@ export function InteractiveMindmapStudio({
             >
               +
             </button>
-            <span className="px-1 text-11 font-mono text-faint">
-              {Math.round(zoomLevel * 100)}%
-            </span>
+            <span className="px-1 text-11 font-mono text-faint">{formatAppPercent(zoomLevel)}</span>
             <button
               type="button"
               onClick={() => setZoomLevel((z) => Math.max(0.4, z - 0.15))}

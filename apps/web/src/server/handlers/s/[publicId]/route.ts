@@ -9,14 +9,9 @@
  * a path that was renamed answers its stored redirect instead.
  */
 import './public-site-lane-catalogs'
-import { siteNavRepo, sitesRepo } from '@learning-hub/db'
-import {
-  buildNavMenu,
-  pageDocCount,
-  searchEnabled,
-  siteCsp,
-  siteMeta,
-} from '@learning-hub/core/sites'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
+import { buildNavMenu, searchEnabled, siteCsp, siteMeta } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { allowRead, clientAddress, clientKey } from '@/server/public-limits'
 import { notFound, publicSiteIdParam } from '../../sites/guard'
@@ -84,7 +79,9 @@ export const GET = withRoute(async (req: Request) => {
   // The read only reads the index. Publishing writes it, and the search answer refreshes it, so a
   // page view no longer rewrites the index every time it is loaded.
   const search = {
-    enabled: row !== null && searchEnabled(pageDocCount(siteNavRepo.listSearchDocs(row.id))),
+    // Rule 9's question is a count, so it is asked as one: `listSearchDocs` reads every document's
+    // body, and this answer goes to an anonymous visitor on every view (#2391).
+    enabled: row !== null && searchEnabled(siteNavRepo.countSearchPageDocs(row.id)),
   }
   return Response.json(
     { site, meta, search },

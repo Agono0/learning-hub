@@ -158,11 +158,16 @@ export const A11Y_RULES: readonly A11yRule[] = [
       'Error text that appears after an action (red text showing an error, failure or message value) sits in an element with role="alert" or aria-live, or inside one, so a screen reader hears it.',
     check: (s) =>
       ['p', 'div', 'span', 'li']
-        .flatMap((tag) => tagBlocks(s, tag))
+        .flatMap((tag) => tagBlocks(s, tag).map((b) => ({ ...b, tag })))
         .filter((b) => {
           if (!/text-(red|rose|danger)|border-rose|bg-rose|bg-red/.test(b.text)) return false
           if (/\brole\s*=|aria-live|aria-atomic|\{\.\.\./.test(b.text)) return false
-          const after = s.slice(b.index + b.text.length, b.index + b.text.length + 160)
+          // Self-closing decoration has no error content. Never borrow an error
+          // variable from a sibling or from beyond this element's closing tag.
+          if (/\/\s*>$/.test(b.text)) return false
+          const start = b.index + b.text.length
+          const end = s.indexOf(`</${b.tag}>`, start)
+          const after = s.slice(start, end < 0 ? start : Math.min(end, start + 160))
           if (!/\{[^}]*(error|err\b|message|fail)/i.test(after)) return false
           // Already inside a live region opened shortly above.
           return !/role=["'](alert|status)["']|aria-live/.test(
@@ -181,6 +186,19 @@ export const A11Y_RULES: readonly A11yRule[] = [
       let m: RegExpExecArray | null
       while ((m = re.exec(s))) if (!motionGuarded(s, m.index)) out.push(lineOf(s, m.index))
       return out
+    },
+  },
+  {
+    id: 'modal-needs-trap',
+    summary:
+      'A file that claims aria-modal="true" also renders the kit FocusTrap or calls useModalOverlay: a modal promise without a trap leaves the page reachable by Tab, so the screen reader is told the page is gone while the keyboard can still walk it.',
+    check: (s) => {
+      const out: number[] = []
+      const re = /aria-modal\s*=\s*["']true["']/g
+      let m: RegExpExecArray | null
+      while ((m = re.exec(s))) out.push(lineOf(s, m.index))
+      if (out.length === 0) return []
+      return /FocusTrap|useModalOverlay/.test(s) ? [] : out
     },
   },
 ]
@@ -204,35 +222,6 @@ export const KNOWN_EXCEPTIONS: readonly KnownException[] = []
  * KNOWN_EXCEPTIONS, which is a short capped list of accepted cases.
  */
 export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  'app/canvas/page.tsx': { 'click-needs-keyboard': 1 },
-  'app/mindmap/page.tsx': { 'click-needs-keyboard': 1 },
-  'app/online/page.tsx': { 'click-needs-keyboard': 1 },
-  'app/schedule/page.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/AdaptiveExamStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/AnchoredInstructionStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ArgumentationStudio.tsx': { 'click-needs-keyboard': 3 },
-  'src/components/CollaborativeScriptsStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ComplexProblemSolvingStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ContrastingCasesStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/CounterfactualStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/DesirableDifficultyStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/DualCodingStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/DynamicAssessmentStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/InquiryStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ModelInquiryStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/OntologicalShiftStudio.tsx': { 'click-needs-keyboard': 4 },
-  'src/components/PeerInstructionStudio.tsx': { 'click-needs-keyboard': 4 },
-  'src/components/ProductiveFailureStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/SchemaDistillationStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/SelfExplanationStudio.tsx': { 'click-needs-keyboard': 2 },
-  'src/components/SocraticDialecticStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/SystemDynamicsStudio.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/ThresholdStudio.tsx': { 'click-needs-keyboard': 1 },
   'src/components/designer/EntityPicker.tsx': { 'click-needs-keyboard': 1 },
   'src/components/designer/SettingsSearch.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/pages/designer/SelectableBlock.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/template-studio/TemplateEditor.tsx': { 'click-needs-keyboard': 1 },
-  'src/ui/DeliberatePracticeHUD.tsx': { 'error-text-needs-alert': 1 },
-  'src/ui/FeynmanExplanationCard.tsx': { 'click-needs-keyboard': 1 },
-  'src/ui/ToulminArgumentHUD.tsx': { 'click-needs-keyboard': 1 },
 }

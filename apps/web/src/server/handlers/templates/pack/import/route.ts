@@ -18,7 +18,7 @@ import {
   deletePageTemplatesWithPrefix,
   listPageTemplates,
   savePageTemplate,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/page-templates'
 import {
   packImportRows,
   packReport,
@@ -76,7 +76,8 @@ function previewOf(plan: PackPlan, rows: ReturnType<typeof packImportRows>) {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  // An import writes the pack's templates into the workspace.
+  const workspaceId = pageScope(req, 'content.create')
   const input = await readJson(req, body, { maxBytes: MAX_PACK_BODY_BYTES })
   const bytes = decodeBase64(input.packBase64)
   if (!bytes) throw new ApiError(400, 'The pack is not valid base64')
@@ -126,7 +127,8 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  // Undo deletes every template the import created.
+  const workspaceId = pageScope(req, 'content.delete')
   const query = readQuery(req, undoQuery)
   const deleted = deletePageTemplatesWithPrefix(`tpl-${query.importId}-`, workspaceId)
   if (deleted === 0) throw new ApiError(404, 'That import created no templates in this workspace')

@@ -37,6 +37,7 @@ import { VaultAtRestPanel } from '@/components/VaultAtRestPanel'
 import { StorageSizePanel } from '@/components/settings/StorageSizePanel'
 import { disableAtRest, enableAtRest, readAtRestState, resumeAtRest } from '@/lib/vault-at-rest'
 import '../settings-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 interface SceneRow {
   id: string
@@ -48,9 +49,9 @@ interface SceneRow {
 /** Human-readable byte size with Latin digits (spec 13.11). */
 function formatBytes(bytes: number, locale: string): string {
   if (bytes >= 1024 * 1024) {
-    return `\u2066${formatNumber(bytes / (1024 * 1024), locale, { maximumFractionDigits: 1 })} MB\u2069`
+    return `\u2066${formatNumber(bytes / (1024 * 1024), locale, { maximumFractionDigits: 1 }, currentNumerals())} MB\u2069`
   }
-  return `\u2066${formatNumber(Math.ceil(bytes / 1024), locale)} KB\u2069`
+  return `\u2066${formatNumber(Math.ceil(bytes / 1024), locale, undefined, currentNumerals())} KB\u2069`
 }
 
 export default function StorageSettingsPage() {
@@ -153,6 +154,11 @@ export default function StorageSettingsPage() {
       // Return every affected scene to synthesized equivalents (rule 4),
       // then drop the local pack record. Built-in scenes are left alone:
       // they never reference packs by construction.
+      //
+      // The scene list is what names the scenes this pack feeds, and the dialog above shows it.
+      // Without it loaded there is no scene to return, so the loop below would find none and the
+      // pack would be dropped with its scenes still pointing at it.
+      if (!scenes.isSuccess) throw new Error('The scene list is not loaded yet.')
       for (const row of affectedScenes(packId)) {
         if (row.builtIn) continue
         const fallback = fallbackMixerForPackRemoval(row.document.mixer as never, packId)
@@ -384,7 +390,7 @@ export default function StorageSettingsPage() {
             <button
               type="button"
               onClick={() => remove.mutate(confirmRemove)}
-              disabled={remove.isPending}
+              disabled={remove.isPending || !scenes.isSuccess}
               className="[@media(pointer:coarse)]:min-h-11 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-50"
             >
               {t('settings.packs.remove')}

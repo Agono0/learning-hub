@@ -892,7 +892,7 @@ export const SURFACE_NOTES = {
   'gsap.reveal': {
     purpose: 'explain hierarchy',
     cue: 'content-in-place',
-    note: 'Shared by /canvas, /games, /palace and /palace-3d: their pages reveal through the GSAP hook (useGsapReveal), not the framer foundation, and clean up with gsap.context().revert(). Opacity and transform only; the stagger is capped at min(index*0.04,0.26) seconds and every run is gated by motionOK(), so reduced motion and e-ink keep the static layout (instant).',
+    note: 'Shared by /canvas, /games and /palace: their pages reveal through the GSAP hook (useGsapReveal), not the framer foundation, and clean up with gsap.context().revert(). Opacity and transform only; the stagger is capped at min(index*0.04,0.26) seconds and every run is gated by motionOK(), so reduced motion and e-ink keep the static layout (instant).',
     implementedIn: 'src/lib/useGsapReveal.ts (useGsapReveal)',
   },
   'habits.page': {
@@ -944,6 +944,11 @@ export const SURFACE_NOTES = {
     purpose: 'explain hierarchy',
     cue: 'content-in-place',
     note: 'The page body settles in once on arrival so the header and first block read in order; opacity and a short rise only, instant under reduced motion.',
+  },
+  'palace-3d.page': {
+    purpose: 'explain hierarchy',
+    cue: 'content-in-place',
+    note: 'The page settles in once on arrival, moved off the GSAP reveal hook; opacity and a short rise, instant under reduced motion. The 3D scene inside is loaded on demand and moves only as the person walks it.',
   },
   'permissions.page': {
     purpose: 'explain hierarchy',

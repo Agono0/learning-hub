@@ -10,7 +10,7 @@
  */
 import { z } from 'zod'
 import { clozeCandidates } from '@learning-hub/core/sentence-mining'
-import { type ClozeDraft } from '@learning-hub/core'
+import type { ClozeDraft } from '@learning-hub/core/sentence-mining'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -30,7 +30,7 @@ const aiDraftsSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, fromTextSchema)
 
   if (body.mode === 'ai') {

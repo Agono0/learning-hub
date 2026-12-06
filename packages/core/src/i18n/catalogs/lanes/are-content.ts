@@ -65,10 +65,6 @@ export const en: Record<string, string> = {
   'exam.content.templates.meta': '{sections} sections, {minutes} minutes',
   'exam.content.drill.weakest': 'Drill my weakest section',
   'exam.content.drill.weakestNamed': 'Drill my weakest section: {name}',
-  'exam.content.drill.hubTitle': 'Practise what you missed',
-  'exam.content.drill.hubBody':
-    'One tap starts a timed drill on the weakest section of your last sitting.',
-  'exam.content.drill.none': 'No sitting to drill from yet.',
   'exam.content.resume.rule':
     'If this device and the server saved different answers, the one edited more times wins. A tie goes to the later save, then to the server.',
   'exam.content.resume.recovered': 'Recovered {count} answers saved only on this device.',

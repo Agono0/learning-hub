@@ -16,7 +16,7 @@
  * shared. What the app cannot know (whether a PDF is tagged) is asked of the reader and stored on
  * this device, because a claim nobody checked is the one thing the report must not make.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Badge, Button, EmptyState, Panel, SelectField, TextField } from '@/ui'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { apiGet } from '@/lib/transport'
@@ -34,7 +34,6 @@ import {
   availableFilters,
   explainEmpty,
   filterChips,
-  localDay,
   parseFilterQuery,
   withoutFilter,
   type AnnotationFilter,
@@ -346,7 +345,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
 
           {rows.length > 0 ? (
             <p className="text-xs text-tertiary" role="status">
-              {t(count.key, { n: count.count })}
+              {t(count.key, { n: count.n })}
             </p>
           ) : null}
 
@@ -395,7 +394,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
                     {t('l6d.ann.withoutChip', {
                       chip:
                         entry.chip.labelKey === null ? entry.chip.label : t(entry.chip.labelKey),
-                      count: String(entry.count),
+                      count: entry.count,
                     })}
                   </li>
                 ))}
@@ -406,7 +405,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
           <p className="text-xs text-tertiary">
             {MARGIN_MARKERS_ARE_FOCUSABLE
               ? t('l6d.ann.markersFocusable')
-              : t('l6d.ann.markersNotFocusable', { count: String(stops.length) })}
+              : t('l6d.ann.markersNotFocusable', { count: stops.length })}
           </p>
           <p className="text-xs text-tertiary">
             {t('l6d.ann.quoteLimit', { chars: String(ANNOTATION_LIST_QUOTE_CHARS) })}
@@ -429,7 +428,7 @@ export function AnnotationsPanel({ className }: { className?: string }) {
           <option value="ar">العربية</option>
         </SelectField>
         <ul className="space-y-1">
-          {sources.slice(0, 12).map((source) => {
+          {sources.map((source) => {
             const fact = facts[source.id] ?? {}
             const issues = itemIssues({
               title: source.title,

@@ -1,8 +1,9 @@
 # 13.233 Image alt text display (detailed entries)
 
-Header: repo checked at commit c356620. Template: `../00-entry-template.md`. Entry ids: ZPT-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: ZPT-001, ZPT-002, ZPT-003, ZPT-004, ZPT-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the ZPT block: whether image descriptions show beside pictures. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### ZPT-001 Alt text display choice
 

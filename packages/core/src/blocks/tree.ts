@@ -24,7 +24,7 @@ import {
   sortSiblings,
 } from './order'
 import { normalizeRuns, type Runs } from './text'
-import { runsSchema } from './text-schema.schema'
+import { parseStoredRuns } from './runs-validate'
 
 
 
@@ -72,7 +72,7 @@ export function parseBlock(registry: BlockRegistry, raw: unknown, fallbackPageId
   const row = isRecord(raw) ? raw : {}
   const rawType = typeof row.type === 'string' ? row.type : ''
   const spec = registry.get(rawType)
-  const text = runsSchema.safeParse(row.text)
+  const runs = parseStoredRuns(row.text)
   const base = {
     id: typeof row.id === 'string' ? row.id : '',
     pageId: typeof row.pageId === 'string' ? row.pageId : fallbackPageId,
@@ -92,7 +92,7 @@ export function parseBlock(registry: BlockRegistry, raw: unknown, fallbackPageId
         originalProps: isRecord(row.props) ? row.props : {},
         originalText: row.text ?? [],
       },
-      text: text.success ? normalizeRuns(text.data) : [],
+      text: runs ? normalizeRuns(runs) : [],
     }
   }
   const dir = readDirection(row.dir)
@@ -100,7 +100,7 @@ export function parseBlock(registry: BlockRegistry, raw: unknown, fallbackPageId
     ...base,
     type: spec.type,
     props: parseProps(spec, row.props),
-    text: spec.holdsText && text.success ? normalizeRuns(text.data) : [],
+    text: spec.holdsText && runs ? normalizeRuns(runs) : [],
     ...(dir === undefined ? {} : { dir }),
   }
 }

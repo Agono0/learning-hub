@@ -258,7 +258,7 @@ export function CourseLifecyclePanel({
         `/api/curriculum/course-lifecycle?courseId=${courseId}`,
         'DELETE',
       )
-      setDeleteMessage(t.t('l9.del.deleted'))
+      setDeleteMessage(t.t('l9.del.deleted', { enrolments: 0, certificates: 0, submissions: 0, attempts: 0 }))
       setDeleted(true)
       setLifecycle(null)
       setDeleteStage('idle')

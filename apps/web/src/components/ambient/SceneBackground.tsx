@@ -4,9 +4,9 @@
  * Scene background layer (AMB-001, AMB-010, AMB-011).
  *
  * Renders the scene's background union and crossfades between scenes. The duration and whether
- * there is a fade at all come from the core transition rule (`transitionPlan`): 600 ms, instant
- * under reduced motion, no fade on a low battery. Pure
- * rendering: the parent owns scene selection; this component owns the fade.
+ * there is a fade at all come from the motion law (`motionDecision`, core/ambient/motion): a fade
+ * at the law's floor, shorter under reduced motion, and none at all on a hidden tab or a low
+ * battery. Pure rendering: the parent owns scene selection; this component owns the fade.
  *
  * Two kinds are gated behind the "Online scenes" opt-in (AMB-011.2, privacy
  * default off): video and youtube embeds stream from a host that receives
@@ -16,11 +16,12 @@
  * (AMB-010); until then unresolved hashes render a neutral fallback.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRandom } from '@learning-hub/core/audio/prng'
 import { type SceneBackground } from '@learning-hub/core/ambient/scene'
 import { resolvePresetParams } from '@learning-hub/core/ambient/generated-presets'
-import { transitionPlan } from '@learning-hub/core/motion/transitions'
+import { MOTION_LIMITS, motionDecision } from '@learning-hub/core/ambient/motion'
 import { useStillness } from '@/motion/capability'
 import { useEmbedAllowed } from '@/lib/embed-policy'
 import { useScenePower } from './useScenePower'
@@ -28,9 +29,12 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './ambient-lane-catalogs'
 
+/** One scene crossfade. The law refuses a fade shorter than its floor, so the scene uses that. */
+const SCENE_FADE_MS = MOTION_LIMITS.fadeMinMs
+
 /** CSS gradient string for the gradient kind. */
 function gradientCss(background: Extract<SceneBackground, { kind: 'gradient' }>): string {
-  const stops = background.stops.map((s) => `${s.color} ${Math.round(s.at * 100)}%`).join(', ')
+  const stops = background.stops.map((s) => `${s.color} ${formatAppPercent(s.at)}`).join(', ')
   return `linear-gradient(${background.angleDeg}deg, ${stops})`
 }
 
@@ -46,7 +50,7 @@ function meshCss(background: Extract<SceneBackground, { kind: 'mesh' }>): {
   for (const blob of background.blobs) {
     images.push(`radial-gradient(circle, ${blob.color} 0%, transparent 70%)`)
     sizes.push(`${Math.round(blob.radius * 200)}% ${Math.round(blob.radius * 200)}%`)
-    positions.push(`${Math.round(blob.x * 100)}% ${Math.round(blob.y * 100)}%`)
+    positions.push(`${formatAppPercent(blob.x)} ${formatAppPercent(blob.y)}`)
   }
   return {
     backgroundImage: images.join(', '),
@@ -205,7 +209,12 @@ function BackgroundLayer({
               backgroundColor: `hsl(${hue} 45% ${5 + params.intensity * 4}%)`,
               backgroundImage: `linear-gradient(105deg, transparent 8%, hsl(${hue} 75% 52% / ${0.16 + params.intensity * 0.34}) 34%, hsl(${(hue + 80) % 360} 75% 55% / ${0.12 + params.intensity * 0.3}) 58%, transparent 84%)`,
               filter: 'blur(12px)',
-              animation: reducedMotion ? undefined : `scene-hue-rotate ${seconds}s linear infinite`,
+              // Longhands, not the `animation` shorthand: React warns when a shorthand is written
+              // beside one of its longhands (animationPlayState) during a rerender.
+              animationName: reducedMotion ? undefined : 'scene-hue-rotate',
+              animationDuration: reducedMotion ? undefined : `${seconds}s`,
+              animationTimingFunction: reducedMotion ? undefined : 'linear',
+              animationIterationCount: reducedMotion ? undefined : 'infinite',
               animationPlayState: reducedMotion ? undefined : paused ? 'paused' : undefined,
             }}
           />
@@ -216,19 +225,22 @@ function BackgroundLayer({
       const rand = createRandom(background.seed)
       const hue = (Math.floor(rand() * 360) + params.hueShift + 360) % 360
       const seconds = Math.round(60 - params.speed * 40)
-      const animation = reducedMotion
-        ? undefined
-        : `scene-drift ${seconds + 12}s ease-in-out infinite alternate`
+      const animated = !reducedMotion
       return (
         <div
           className="absolute inset-0"
           style={{
             backgroundImage: `radial-gradient(at 20% 30%, hsl(${hue} 60% 35%) 0%, transparent 55%), radial-gradient(at 75% 65%, hsl(${(hue + 60) % 360} 55% 28%) 0%, transparent 55%), radial-gradient(at 50% 90%, hsl(${(hue + 180) % 360} 50% 22%) 0%, transparent 60%)`,
             backgroundColor: '#0a0d18',
-            animation,
+            // Longhands, not the `animation` shorthand, so it never sits beside animationPlayState.
+            animationName: animated ? 'scene-drift' : undefined,
+            animationDuration: animated ? `${seconds + 12}s` : undefined,
+            animationTimingFunction: animated ? 'ease-in-out' : undefined,
+            animationIterationCount: animated ? 'infinite' : undefined,
+            animationDirection: animated ? 'alternate' : undefined,
             // Keep the layer exactly where it is instead of animating frames
             // nobody is looking at (AMB-002.4).
-            animationPlayState: animation && paused ? 'paused' : undefined,
+            animationPlayState: animated && paused ? 'paused' : undefined,
           }}
         />
       )
@@ -320,12 +332,18 @@ export function SceneBackgroundView({
 }) {
   const reducedMotion = useStillness()
   const power = useScenePower()
-  // One rule for a scene change. A low battery defers the fade (no fade is drawn now).
-  const plan = transitionPlan({
+  // One rule for a scene change (AMB-1101): the motion law decides whether the fade runs and for
+  // how long. Reduced motion shortens it to the law's cap; a hidden tab, or a low battery that is
+  // not charging, drops it and the new layer is drawn immediately.
+  const decision = motionDecision({
+    kind: 'fade',
+    durationMs: SCENE_FADE_MS,
     reducedMotion,
+    hidden: power.reason === 'tab-hidden',
     lowBattery: power.reason === 'low-battery',
+    animatedElements: 0,
   })
-  const fadeMs = plan.kind === 'crossfade' ? plan.durationMs : 0
+  const fadeMs = decision.animate ? decision.durationMs : 0
   const [layers, setLayers] = useState<Array<{ key: number; background: SceneBackground }>>([
     { key: 0, background },
   ])

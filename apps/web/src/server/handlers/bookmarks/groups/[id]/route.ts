@@ -5,7 +5,7 @@
  * the group's bookmarks to the top level; ?keep=0 tombstones them with the
  * group. The group itself is always a tombstone so sync carries the delete.
  */
-import { bookmarksRepo } from '@learning-hub/db'
+import * as bookmarksRepo from '@learning-hub/db/repos/bookmarks'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../pages/route'
@@ -13,7 +13,7 @@ import { pageScope } from '../../../pages/route'
 type IdContext = { params: Promise<{ id: string }> }
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   const id = (await ctx.params).id
   const keep = new URL(req.url).searchParams.get('keep') !== '0'

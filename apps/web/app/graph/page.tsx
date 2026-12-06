@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 /**
@@ -25,7 +26,8 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, EmptyState, PageHeader, Skeleton, Bidi } from '@/ui'
+import { Bidi, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
   AlertDialog,
@@ -184,7 +186,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
             .map((p) =>
               p.masteryPct == null
                 ? `${p.name} (no data)`
-                : `${p.name} ${Math.round(p.masteryPct * 100)}%`,
+                : `${p.name} ${formatAppPercent(p.masteryPct)}`,
             )
             .join(' · ')}
         </p>
@@ -205,7 +207,12 @@ export default function GraphPage() {
   }, [])
 
   // Full graph data
-  const { data } = useQuery<{ nodes: GraphNode[]; edges: GraphEdge[] }>({
+  const {
+    data,
+    isError: graphFailed,
+    error: graphError,
+    refetch: refetchGraph,
+  } = useQuery<{ nodes: GraphNode[]; edges: GraphEdge[] }>({
     queryKey: ['graph'],
     queryFn: () => apiGet<{ nodes: GraphNode[]; edges: GraphEdge[] }>('/api/graph'),
   })
@@ -351,7 +358,15 @@ export default function GraphPage() {
           </div>
 
           <div className="panel h-[65vh] overflow-hidden">
-            {data === undefined ? (
+            {graphFailed ? (
+              <div className="grid h-full place-items-center p-6">
+                <LoadFailure
+                  error={graphError}
+                  what="the graph"
+                  onRetry={() => void refetchGraph()}
+                />
+              </div>
+            ) : data === undefined ? (
               <div className="grid h-full place-items-center" aria-hidden="true">
                 <Skeleton className="h-full w-full" />
               </div>
@@ -447,7 +462,13 @@ export default function GraphPage() {
                 Registered Concept Prerequisite Chains ({deps.length})
               </h3>
 
-              {prereqQuery.isPending ? (
+              {prereqQuery.isError ? (
+                <LoadFailure
+                  error={prereqQuery.error}
+                  what="your prerequisite chains"
+                  onRetry={() => void prereqQuery.refetch()}
+                />
+              ) : prereqQuery.isPending ? (
                 <div className="grid gap-2 sm:grid-cols-2" aria-hidden="true">
                   <Skeleton className="h-12 w-full" />
                   <Skeleton className="h-12 w-full" />
@@ -508,6 +529,9 @@ export default function GraphPage() {
             <AlertDialogCancel>Keep chain</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
+              // A slow delete could be fired twice from this dialog; the mutation owns the state,
+              // so the control that starts it has to show it (issue #2347).
+              disabled={deleteEdgeMutation.isPending}
               onClick={() => {
                 if (edgeToRemove) deleteEdgeMutation.mutate(edgeToRemove.id)
               }}

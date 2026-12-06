@@ -19,6 +19,7 @@ import { CalendarClock, GraduationCap, Lock, Sparkles, Timer, Unlock, Wand2 } fr
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
 import { BLOOM_VERBS } from '@learning-hub/core/curriculum'
 import type { PublicMockExam } from '@learning-hub/core/curriculum'
+import type { WeaknessRadar } from '@learning-hub/core/weakness'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { RemedialPanel } from '@/components/RemedialPanel'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -26,6 +27,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import Link from 'next/link'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppFormatters } from '@/lib/format'
 import { skillGraphLocale, skillGraphText } from '@/lib/skill-graph-copy'
 import { Badge, PageHeader, Skeleton, useToast } from '@/ui'
 import { MotionSurface } from '@/motion'
@@ -35,6 +37,7 @@ import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import { MockClock } from '@/components/MockClock'
+import { WeaknessRadarPanel } from './weakness-radar-panel'
 
 interface Lesson {
   id: number
@@ -76,12 +79,6 @@ interface Skill {
   dependants: number[]
   elo: number
 }
-interface Radar {
-  skills: { skillId: number; name: string; pKnown: number; attempts: number }[]
-  leeches: { cardId: number; lapses: number; preview: string | null }[]
-  overconfidentCards: number
-  summary: string
-}
 interface Rec {
   skillId: number
   name: string
@@ -117,6 +114,17 @@ interface BuilderUnit {
   lessons: BuilderLesson[]
 }
 
+/**
+ * A plan day is a calendar day ("YYYY-MM-DD"), not an instant: parse it at local midnight so the
+ * app's formatter prints that same day in every timezone. Anything that is not that shape comes
+ * back as null, so a malformed value is printed as it arrived instead of throwing inside Intl.
+ */
+function parseIsoDay(iso: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  if (!match) return null
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+}
+
 export default function CurriculumPage() {
   const qc = useQueryClient()
   const { toast } = useToast()
@@ -129,10 +137,16 @@ export default function CurriculumPage() {
     queryKey: ['curriculum'],
     queryFn: () => apiGet<{ tracks: Track[] }>('/api/curriculum'),
   })
-  const { data: skillData } = useQuery<{ skills: Skill[]; radar: Radar; recommendations: Rec[] }>({
+  const { data: skillData } = useQuery<{
+    skills: Skill[]
+    radar: WeaknessRadar
+    recommendations: Rec[]
+  }>({
     queryKey: ['skills'],
     queryFn: () =>
-      apiGet<{ skills: Skill[]; radar: Radar; recommendations: Rec[] }>('/api/curriculum/skills'),
+      apiGet<{ skills: Skill[]; radar: WeaknessRadar; recommendations: Rec[] }>(
+        '/api/curriculum/skills',
+      ),
   })
   const examQuery = useQuery<{
     exam: { id: number; title: string; date: string } | null
@@ -153,6 +167,13 @@ export default function CurriculumPage() {
   const [courseId, setCourseId] = useState<number | null>(null)
   const { t: tFail } = useAppTranslator()
   const storedLocale = useStoredSetting<string>('language.locale')
+  const fmt = useAppFormatters()
+  // One date formatter for the two places this page shows a day: the exam date the person picked
+  // and the plan rows below it.
+  const formatDay = (iso: string): string => {
+    const parsed = parseIsoDay(iso)
+    return parsed ? fmt.date(parsed) : iso
+  }
   const [genOpen, setGenOpen] = useState(false)
   // A refused AI request (plan limit) is its own named state in the generator, not a toast.
   const [genLimit, setGenLimit] = useState<unknown>(null)
@@ -693,56 +714,7 @@ export default function CurriculumPage() {
           {/* Weakness radar */}
           {skillData?.radar &&
             (skillData.radar.skills.length > 0 || skillData.radar.leeches.length > 0) && (
-              <div id="weakness-radar" className="panel space-y-2">
-                <h2 className="text-sm font-semibold">{t.t('cls.mock.weakness')}</h2>
-                <p className="text-xs text-tertiary">{skillData.radar.summary}</p>
-                {skillData.radar.skills.length > 0 && (
-                  <div className="space-y-1.5">
-                    {skillData.radar.skills.map((s) => (
-                      <div key={s.skillId} className="flex items-center gap-2 text-xs">
-                        <span dir="auto" className="w-40 min-w-0 flex-1 truncate">
-                          {s.name}
-                        </span>
-                        <div className="h-1.5 w-24 rounded-full bg-neutral-200 dark:bg-(--hub-border)">
-                          <div
-                            className="h-full rounded-full bg-rose-400"
-                            style={{ width: `${Math.round(s.pKnown * 100)}%` }}
-                          />
-                        </div>
-                        <span className="w-10 text-end tabular-nums text-tertiary">
-                          {Math.round(s.pKnown * 100)}%
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {skillData.radar.leeches.length > 0 && (
-                  <div>
-                    <p className="label mt-2">{t.t('cls.mock.leeches')}</p>
-                    <ul className="space-y-1 text-xs">
-                      {skillData.radar.leeches.map((l) => (
-                        <li key={l.cardId} className="flex items-center gap-2">
-                          <span className="min-w-0 flex-1 truncate">
-                            {l.preview ?? `card #${l.cardId}`}
-                          </span>
-                          <span className="shrink-0 text-status-warning-text">
-                            {t.t('cls.mock.lapses', { count: l.lapses })}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {skillData.radar.overconfidentCards > 0 && (
-                  <p className="text-xs text-status-warning-text">
-                    {t.t('cls.mock.overconf', { count: skillData.radar.overconfidentCards })}{' '}
-                    <a href="/analytics" className="underline underline-offset-2">
-                      {t.t('cls.mock.drill')}
-                    </a>
-                    .
-                  </p>
-                )}
-              </div>
+              <WeaknessRadarPanel radar={skillData.radar} t={t} />
             )}
 
           {/* Skill tree */}
@@ -820,7 +792,7 @@ export default function CurriculumPage() {
                 <div className="mt-2 space-y-1">
                   {plan.days.slice(0, 7).map((d) => (
                     <div key={d.date} className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="w-24 text-tertiary">{d.date}</span>
+                      <span className="w-24 text-tertiary">{formatDay(d.date)}</span>
                       {d.mockExam && (
                         <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-status-warning-text">
                           {t.t('cls.mock.chipMock')}
@@ -856,13 +828,24 @@ export default function CurriculumPage() {
                   value={examTitle}
                   onChange={(e) => setExamTitle(e.target.value)}
                 />
-                <input
-                  className="input w-40"
-                  type="date"
-                  aria-label={t.t('cls.mock.examDate')}
-                  value={examDate}
-                  onChange={(e) => setExamDate(e.target.value)}
-                />
+                <label className="flex flex-col gap-1">
+                  <span className="text-xs text-tertiary">{t.t('cls.mock.examDate')}</span>
+                  <input
+                    className="input w-40"
+                    type="date"
+                    aria-label={t.t('cls.mock.examDate')}
+                    value={examDate}
+                    onChange={(e) => setExamDate(e.target.value)}
+                  />
+                </label>
+                {examDate && (
+                  // A native date input takes its placeholder and its digit order from the browser
+                  // locale, never from the page, so on an Arabic page an English browser paints
+                  // mm/dd/yyyy. This is the same day in the app's own language and numerals.
+                  <span dir="auto" className="pb-2 text-xs text-tertiary">
+                    {formatDay(examDate)}
+                  </span>
+                )}
                 <button
                   className="btn"
                   onClick={() => setExam.mutate()}

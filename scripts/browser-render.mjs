@@ -41,6 +41,11 @@
  * `check(condition, message)` records a failure and keeps going, so one run reports every broken
  * assertion instead of the first. Screenshots land in <out>/<spec>/<step>.png (default out:
  * .artifacts/browser-render) whether the step passed or failed.
+ *
+ * `waitFor(page, { read, ok, expected })` waits for a state and, when the page never reaches it,
+ * throws with the value it did reach. A bare `page.waitForFunction` throws `Timeout 15000ms
+ * exceeded`, which names nothing, and the `check` calls that carry the real wording sit after the
+ * wait, so a red from one of those reads as a hang rather than as the behaviour it lost (#5165).
  */
 import { createServer } from 'node:http'
 import { copyFileSync, mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs'
@@ -52,13 +57,43 @@ import { build } from 'esbuild'
 import { BROWSER_BUNDLE } from '../apps/web/render-preview/bundle-contract.mjs'
 import { chromium } from '@playwright/test'
 
+/**
+ * Wait for the page to reach a state, and on timeout say what it reached instead.
+ *
+ * `read` runs in the page and returns the observed value; `ok` says whether that value is the state
+ * the step waits for. `read` is serialised into the page, so it may not close over a variable
+ * here; `ok` runs in this process.
+ */
+async function waitFor(page, { read, ok, expected, timeout = 15_000 }) {
+  const deadline = Date.now() + timeout
+  let observed
+  for (;;) {
+    observed = await page.evaluate(read)
+    if (ok(observed)) return observed
+    if (Date.now() >= deadline) break
+    await page.waitForTimeout(100)
+  }
+  throw new Error(
+    `waited ${timeout}ms for ${expected}; the page reports ${JSON.stringify(observed)}`,
+  )
+}
+
 const repoRoot = path.resolve(import.meta.dirname, '..')
 const args = process.argv.slice(2)
-const specs = args.filter((a) => !a.startsWith('--'))
+// `--out` takes a value, and the spec filter below drops flags but keeps whatever follows one. So the
+// output directory was landing in the spec list and being imported as a module: the boards run died
+// with ERR_UNSUPPORTED_DIR_IMPORT on `.artifacts/boards-shell` before a page ever loaded. Keep the
+// flag's value out of the spec list, and refuse a flag with nothing after it.
 const outFlag = args.indexOf('--out')
+const outValueIndex = outFlag >= 0 ? outFlag + 1 : -1
+if (outFlag >= 0 && (args[outValueIndex] === undefined || args[outValueIndex].startsWith('--'))) {
+  console.error('--out needs a directory')
+  process.exit(2)
+}
+const specs = args.filter((a, i) => !a.startsWith('--') && i !== outValueIndex)
 const outRoot =
   outFlag >= 0
-    ? path.resolve(args[outFlag + 1])
+    ? path.resolve(args[outValueIndex])
     : path.join(repoRoot, '.artifacts', 'browser-render')
 const headed = args.includes('--headed')
 
@@ -241,7 +276,7 @@ try {
         if (!condition) problems.push(message)
       }
       try {
-        await step.run({ page: stepPage, check, outDir })
+        await step.run({ page: stepPage, check, outDir, waitFor })
       } catch (error) {
         problems.push(`threw: ${error instanceof Error ? error.message : String(error)}`)
       }

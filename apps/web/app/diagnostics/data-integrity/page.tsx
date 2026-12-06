@@ -283,6 +283,11 @@ export default function DataIntegrityPage() {
               <h2 className="text-sm font-semibold text-strong">
                 {t('diagnostics.integrity.fixed')}
               </h2>
+              <Badge tone="neutral">
+                {t('diagnostics.integrity.checkedAt', {
+                  when: measuredAtText(locale, done.checkedAt),
+                })}
+              </Badge>
               <p className="text-xs text-secondary">
                 {t('diagnostics.integrity.fixed.body', {
                   rows: done.cleared,
@@ -293,7 +298,12 @@ export default function DataIntegrityPage() {
               <ul className="flex flex-col gap-1 rounded-2xl border border-neutral-200 p-2 text-xs dark:border-(--hub-border)">
                 {done.outcomes.map((outcome) => (
                   <li key={outcome.check} className="flex flex-wrap items-baseline gap-2">
-                    <span className="font-mono text-11 text-strong">{outcome.check}</span>
+                    <span className="text-strong">
+                      {t(`diagnostics.integrity.check.${CHECK_KEY[outcome.check]}.title`)}
+                    </span>
+                    {/* The id stays, as secondary text: a receipt is quoted in support, and the
+                        catalog label alone would not say which check ran. */}
+                    <span className="font-mono text-10 text-tertiary">{outcome.check}</span>
                     <span className="text-secondary">
                       {outcome.refused === 'report-only'
                         ? t('diagnostics.integrity.outcome.reportOnly')

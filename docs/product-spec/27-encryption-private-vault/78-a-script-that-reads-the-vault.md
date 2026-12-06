@@ -1,5 +1,7 @@
 # 27.78 A script that reads the vault
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/identity-crypto.ts` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
 
 Automation needs data without a person at the keyboard. These entries say how a script gets access to encrypted items and what it can never do.
@@ -61,7 +63,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The overwrite limit is stated.
 - **Test plan:** a level test, a delete test, a notification test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: there is no grant model for a script. `packages/core/src/permissions/` covers roles and capability names for people, and nothing there names a service identity.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/script-grant.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: there is no grant model for a script. `packages/core/src/permissions/` covers roles and capability names for people, and nothing there names a service identity.
 - **Arabic and RTL:** The level labels are Arabic.
 
 ### ENC-772 A grant that is withdrawn
@@ -91,7 +93,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The permission versus crypto limit is stated.
 - **Test plan:** a withdrawal test, a cached key test, a rotation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no grant exists to withdraw, and no item key rotation exists to make a held wrap useless.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/script-grant.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no grant exists to withdraw, and no item key rotation exists to make a held wrap useless.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-773 A script that reads a whole folder
@@ -121,7 +123,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The lag limit is stated.
 - **Test plan:** a coverage test, a future item test, a change test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no folder grant and no per-folder wrapping exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/script-grant.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no folder grant and no per-folder wrapping exists.
 - **Arabic and RTL:** The choices are Arabic.
 
 ### ENC-774 A script on a machine someone else controls
@@ -151,7 +153,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The copied key limit is stated.
 - **Test plan:** an origin test, a grant test, a rate limit test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no grant screen exists, so the sentence about the machine's security has nowhere to be written.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/script-grant.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no grant screen exists, so the sentence about the machine's security has nowhere to be written.
 - **Arabic and RTL:** The line is Arabic and the origin stays Latin.
 
 ### ENC-775 What the record says about a script
@@ -181,7 +183,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The granularity limit is stated.
 - **Test plan:** a record test, a count test, a retention test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no identity-signed read or write record exists; `packages/core/src/private-vault/access-log.ts` records vault actions, not script calls.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/script-grant.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no identity-signed read or write record exists; `packages/core/src/private-vault/access-log.ts` records vault actions, not script calls.
 - **Arabic and RTL:** The activity view is Arabic.
 
 ### ENC-776 A script that fails to unwrap
@@ -211,7 +213,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The hard stop limit is stated.
 - **Test plan:** a code test, a pause test, a clear test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no unwrap path exists for a script, so there is no code to separate a missing grant from a wrong key.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/script-grant.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no unwrap path exists for a script, so there is no code to separate a missing grant from a wrong key.
 - **Arabic and RTL:** The notice is Arabic.
 
 ### ENC-777 A person who leaves and leaves a script behind
@@ -241,7 +243,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The fetched key limit is stated.
 - **Test plan:** a departure test, a takeover test, a withdrawal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no grants exist to adopt or withdraw on a departure.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/script-grant.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no grants exist to adopt or withdraw on a departure.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-778 A script and a person editing the same item
@@ -271,7 +273,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The no reasoning limit is stated.
 - **Test plan:** a conflict test, a refusal test, a notice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no version rule exists for anyone yet (see 76), so a script write cannot follow one.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/script-grant.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no version rule exists for anyone yet (see 76), so a script write cannot follow one.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-779 What a script grant cannot promise

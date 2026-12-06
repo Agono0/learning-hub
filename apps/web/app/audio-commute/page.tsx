@@ -300,6 +300,9 @@ export default function AudioCommutePage() {
     const graded = inputsRef.current
     if (graded.length === 0) return
     postedRef.current = true
+    // The round POST holds the shared gate until it settles: `sentCountRef` only advances on
+    // success, so without this a pagehide during the save flushes the same cards again (#2953).
+    flushingRef.current = true
     saveSession.mutate(graded, {
       onSuccess: () => {
         sentCountRef.current = graded.length
@@ -307,6 +310,9 @@ export default function AudioCommutePage() {
       onError: () => {
         // Let the retry button post the same round again.
         postedRef.current = false
+      },
+      onSettled: () => {
+        flushingRef.current = false
       },
     })
   }, [saveSession])
@@ -332,7 +338,10 @@ export default function AudioCommutePage() {
   // used to lose all three; the route already accepts a partial list, so an abandoned round now sends
   // only the grades no POST has carried. A grade is never sent twice: the server grades each input.
   const flushPartial = useCallback(() => {
-    if (flushingRef.current) return
+    // A whole-round POST in flight already carries these grades and `sentCountRef` only advances in
+    // its onSuccess, so a flush taken now would send the same cards a second time. The phone
+    // locking on the last card is enough to reach this (#2953, item 2).
+    if (flushingRef.current || saveSession.isPending) return
     const durationSeconds = sessionStartRef.current
       ? (Date.now() - sessionStartRef.current) / 1000
       : 0
@@ -360,7 +369,7 @@ export default function AudioCommutePage() {
       .finally(() => {
         flushingRef.current = false
       })
-  }, [binauralMode])
+  }, [binauralMode, saveSession.isPending])
 
   useEffect(() => {
     const onHide = () => {
@@ -417,7 +426,14 @@ export default function AudioCommutePage() {
       // A flush is in flight and carries the earlier grades. flushPartial would refuse, so send the
       // grades after it here; they are disjoint from that request, so nothing is graded twice.
       const tail = partialRoundBody(inputsRef.current, sentCountRef.current, 0, binauralMode)
-      if (tail) void apiSend('/api/audio/circadian/commute', 'POST', tail).catch(() => {})
+      if (tail) {
+        // The round is cleared below, so this POST is the tail's only carrier: give it one more
+        // attempt before the grades go with the round that was abandoned (#2953).
+        const sendTail = () => apiSend('/api/audio/circadian/commute', 'POST', tail)
+        void sendTail().catch(() => {
+          void sendTail().catch(() => {})
+        })
+      }
     } else {
       flushPartial()
     }

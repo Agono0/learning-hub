@@ -11,20 +11,18 @@ import {
   resolveDeckRetention,
   validateDeckRetention,
 } from '@learning-hub/core/deck-options/retention'
+import { db } from '@learning-hub/db/client'
+import { logDeletion } from '@learning-hub/db/deletion-log'
+import { recordDeckChange } from '@learning-hub/db/repos/deck-change-log'
+import { clearNoteBulletCardLinksForDeck } from '@learning-hub/db/repos/note-card-links'
 import {
   closeHostedChannelsForDeck,
-  computeRecordNaturalKey,
-  recordDeckChange,
-  db,
-  userSettings,
-  cards,
-  decks,
   hostedChannelsForDeck,
-  clearNoteBulletCardLinksForDeck,
-  logDeletion,
-  recordDeletionTombstone,
-  withTransaction,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/share-channel-host'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import { computeRecordNaturalKey, recordDeletionTombstone } from '@learning-hub/db/sync'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { createAppTranslator } from '@/lib/app-translator'
@@ -59,7 +57,7 @@ function parseId(id: string): number {
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const { id } = await ctx.params
   const deckId = parseId(id)
   const body = await readJson(req, patchDeckSchema)
@@ -162,7 +160,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const deckId = parseId(id)
 

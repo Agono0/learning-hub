@@ -74,6 +74,20 @@ export function VaultHealthStudio() {
     setWorkspaceId((cur) => cur || (sharedWorkspaces[0]?.id ?? ''))
   }, [sharedWorkspaces])
 
+  // The pasted list is plaintext the vault was protecting. Like the private vault, drop it (and the
+  // report built from it) when the tab goes to the background, and stop a run still in flight.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState !== 'hidden') return
+      signal.current.aborted = true
+      setRunning(false)
+      setText('')
+      setReport(clearedReport())
+    }
+    document.addEventListener('visibilitychange', onHide)
+    return () => document.removeEventListener('visibilitychange', onHide)
+  }, [])
+
   const [marksAttempt, setMarksAttempt] = useState(0)
   const reloadMarks = useCallback(() => setMarksAttempt((n) => n + 1), [])
 

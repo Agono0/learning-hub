@@ -14,12 +14,17 @@
  *   unknown-tag      the tag has no `packages/core/src/i18n/catalogs/lanes/<tag>.ts`
  *   mismatched-map   the tag and the module it is registered from name different lanes
  *
+ * Two spellings of one module are one source: `@learning-hub/core/i18n/catalogs/lanes/x` and a
+ * relative `../../../packages/core/src/i18n/catalogs/lanes/x` resolve to the same file, so a test
+ * that imports a lane by path is not a second source for the tag. Comparing the resolved module is
+ * what keeps that rule about divergence rather than about how the import was written.
+ *
  * Usage: node scripts/check-lane-registrations.mjs [--json]
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 
-const ROOT = process.cwd()
+const ROOT = process.env.LH_GATE_ROOT ? resolve(process.env.LH_GATE_ROOT) : process.cwd()
 const LANES = 'packages/core/src/i18n/catalogs/lanes'
 const SCAN = ['apps/web', 'packages']
 const SKIP = new Set(['node_modules', '.next', 'dist', 'build', '.git', 'coverage'])
@@ -112,9 +117,24 @@ function importsOf(src) {
   return map
 }
 
+/**
+ * The module a specifier names, as a repo-relative path without an extension, so two spellings of
+ * one file compare equal. `@learning-hub/core/*` maps to `packages/core/src/*` (the package exports
+ * map), a relative specifier resolves against the file that wrote it, and anything else is left as
+ * written: a bare package name is the same source wherever it appears.
+ */
+function resolveSpecifier(spec, fromFile) {
+  let path
+  if (spec.startsWith('@learning-hub/core/'))
+    path = join('packages/core/src', spec.slice('@learning-hub/core/'.length))
+  else if (spec.startsWith('.')) path = relative(ROOT, resolve(dirname(fromFile), spec))
+  else return spec
+  return path.replace(/\.(tsx?|mts|cts)$/, '')
+}
+
 const laneFiles = new Set(
   readdirSync(join(ROOT, LANES))
-    .filter((f) => f.endsWith('.ts') && !f.endsWith('.ar.ts') && f !== 'index.ts' && f !== 'ar.ts' && f !== 'files.ts' && f !== 'lane-loaders.ts' && f !== 'en-lanes.ts' && f !== 'ar-lanes.ts')
+    .filter((f) => f.endsWith('.ts') && !f.endsWith('.ar.ts') && !f.endsWith('.d.ts') && f !== 'index.ts' && f !== 'ar.ts' && f !== 'files.ts' && f !== 'lane-loaders.ts' && f !== 'en-lanes.ts' && f !== 'ar-lanes.ts')
     .map((f) => f.slice(0, -3)),
 )
 
@@ -132,13 +152,13 @@ for (const file of SCAN.flatMap((d) => walk(join(ROOT, d)))) {
     const where = relative(ROOT, file)
     if (!laneFiles.has(tag)) findings.push({ kind: 'unknown-tag', where, tag })
     if (spec) {
-      const moduleName = spec.split('/').pop()
+      const moduleName = spec.split('/').pop()?.replace(/\.(tsx?|mts|cts)$/, '')
       if (moduleName && moduleName !== tag) {
         findings.push({ kind: 'mismatched-map', where, tag, module: spec })
       }
     }
     const seen = byTag.get(tag) ?? []
-    seen.push({ where, from: spec ?? 'inline' })
+    seen.push({ where, from: spec ? resolveSpecifier(spec, file) : 'inline' })
     byTag.set(tag, seen)
   }
 }

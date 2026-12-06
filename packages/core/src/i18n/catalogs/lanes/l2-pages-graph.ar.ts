@@ -24,7 +24,8 @@ export const ar: Record<string, string> = {
   'share.level.comment.description': 'قراءة الصفحة وكتابة التعليقات والاقتراحات.',
   'share.level.view': 'يمكنه العرض',
   'share.level.view.description': 'قراءة الصفحة دون تغييرها.',
-  'share.rows.count': 'الأشخاص الذين لديهم صلاحية ({count})',
+  'share.rows.count':
+    'الأشخاص الذين لديهم صلاحية ({count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}})',
   'share.source.direct': 'مباشرة',
   'share.source.inherited': 'موروثة من {title}',
   'share.row.unknown': 'هذا الشخص لم يعد في القائمة.',
@@ -83,6 +84,12 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا روابط} one {رابط واحد} two {رابطان} few {# روابط} many {# رابطًا} other {# رابط}}',
   'graph.local.depth-label': '{title}: عمق {depth}',
   'graph.filter.title': 'مرشح',
+  'graph.orphans': 'الصفحات اليتيمة',
+  'graph.count':
+    '{shown} من {total, plural, zero {صفر صفحات} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}، {links, plural, zero {لا روابط} one {رابط واحد} two {رابطان} few {# روابط} many {# رابطًا} other {# رابط}}',
+  'graph.failed': 'لم نستطع تحميل الرسم.',
+  'graph.empty': 'لا صفحات بعد. أنشئ واحدة لتبدأ الرسم.',
+  'graph.retry': 'حاول مرة أخرى',
   'graph.filter.field': 'الحقل',
   'graph.filter.operator': 'المعامل',
   'graph.filter.value': 'القيمة',
@@ -191,8 +198,10 @@ export const ar: Record<string, string> = {
   'search.filters.unsupported': 'لم يطبقها هذا الفهرس بعد: {list}.',
   'search.page.title': 'ابحث في كل شيء',
   'search.page.subtitle':
-    'بحث نصي كامل في 17 سطحًا معرفيًا إضافة إلى مهامك — الملاحظات والبطاقات والدروس والمفكرة والاقتباسات والقراءة وخرائط الذهن واللوحات وقصور الذاكرة والأهداف والعادات والالتقاطات ومحادثات المعلّم.',
+    'بحث نصي كامل في {n, plural, zero {صفر أسطح} one {سطح واحد} two {سطحين} few {# أسطح} many {# سطحًا} other {# سطح}} معرفي إضافة إلى مهامك — الملاحظات والبطاقات والدروس والمفكرة والاقتباسات والقراءة وخرائط الذهن واللوحات وقصور الذاكرة والأهداف والعادات والالتقاطات ومحادثات المعلّم.',
   'search.help.title': 'معاملات البحث',
+  'search.nl.disclosure':
+    'السؤال يُرسل إلى مزوّد الذكاء الاصطناعي المهيّأ في الإعدادات ليحوّله إلى كلمات بحث. النتائج تأتي من مكتبتك؛ النموذج لا يجيب ولا يراها.',
   'search.help.supported': 'المرشحات العاملة الآن: {list}',
   'search.help.syntax':
     'ضع القيمة بين علامتي تنصيص لتبقى كما هي. OR تفصل بين بدائل؛ و - قبل الكلمة تستبعدها؛ و tag: تطابق الوسم وأبناءه، والنص العادي #bio لا يفعل.',
@@ -208,13 +217,13 @@ export const ar: Record<string, string> = {
     '\u0645\u0644\u0627\u0621\u0645\u0629 \u0627\u0644\u0645\u062d\u062a\u0648\u0649',
   'canvas.find.placeholder': '\u0627\u0628\u062d\u062b \u0639\u0646 \u0639\u0646\u0635\u0631\u2026',
   'canvas.find.aria': '\u0627\u0628\u062d\u062b \u0639\u0646 \u0639\u0646\u0635\u0631',
-  'canvas.views.save': '\u062d\u0641\u0638 \u0627\u0644\u0639\u0631\u0636',
-  'canvas.views.name-taken':
-    '\u064a\u0648\u062c\u062f \u0639\u0631\u0636 \u0628\u0647\u0630\u0627 \u0627\u0644\u0627\u0633\u0645 \u0628\u0627\u0644\u0641\u0639\u0644.',
+  'canvas.node.label':
+    '\u0639\u0646\u0635\u0631 \u0641\u064a \u0627\u0644\u0644\u0648\u062d\u0629: {text}',
+  'canvas.node.untitled': '\u0628\u0644\u0627 \u0646\u0635',
+  'canvas.node.hint':
+    '\u062d\u0631\u0651\u0643 \u0627\u0644\u0639\u0646\u0635\u0631 \u0628\u0645\u0641\u0627\u062a\u064a\u062d \u0627\u0644\u0623\u0633\u0647\u0645\u060c \u0648\u0645\u0639 \u0645\u0641\u062a\u0627\u062d \u0627\u0644\u062a\u062d\u0648\u064a\u0644 \u062e\u0637\u0648\u0629 \u0623\u0643\u0628\u0631.',
   'canvas.views.cap':
     '\u064a\u0645\u0643\u0646\u0643 \u062d\u0641\u0638 \u0645\u0627 \u064a\u0635\u0644 \u0625\u0644\u0649 {cap} \u0639\u0631\u0648\u0636 \u0644\u0643\u0644 \u0644\u0648\u062d\u0629.',
-  'canvas.views.bad-name':
-    '\u0623\u062f\u062e\u0644 \u0627\u0633\u0645\u0627 \u0644\u0644\u0639\u0631\u0636 (\u0645\u0646 1 \u0625\u0644\u0649 40 \u062d\u0631\u0641\u0627).',
   'tags.title': 'الوسوم',
   'tags.empty': 'لا وسوم بعد. أنشئ أول وسم.',
   'tags.create.name': 'اسم الوسم',
@@ -301,7 +310,6 @@ export const ar: Record<string, string> = {
   'bookmarks.group.delete.all': 'حذف الإشارات أيضا',
   'bookmarks.group.delete.cancel': 'إلغاء',
   'bookmarks.broken': 'غير متاح',
-  'bookmarks.broken.hint': 'حُذف هذا الهدف أو نُقل إلى المهملات. يعود من تلقاء نفسه إذا استُعيد.',
   'bookmarks.remove': 'إزالة الإشارة',
   'bookmarks.removed': 'أُزيلت {title}.',
   'bookmarks.removed.undo': 'تراجع',
@@ -311,7 +319,9 @@ export const ar: Record<string, string> = {
   'bookmarks.error': 'تعذر تحميل الإشارات المرجعية.',
   'bookmarks.retry': 'إعادة المحاولة',
   'bookmarks.drag.hint': 'اسحب لإعادة الترتيب أو الإفلات في مجموعة',
-  'bookmarks.open': 'فتح',
+  'bookmarks.move.up': 'نقل لأعلى',
+  'bookmarks.move.down': 'نقل لأسفل',
+  'bookmarks.group.picker': 'المجموعة',
   'status.default.none': 'بلا حالة',
   'status.default.draft': 'مسودة',
   'status.default.in-review': 'قيد المراجعة',
@@ -350,12 +360,10 @@ export const ar: Record<string, string> = {
   'workflow.freshness.renew': 'تجديد',
   'workflow.freshness.outdated':
     '{count, plural, zero {تجاوزت موعد مراجعتها الآن.} one {تجاوزت موعد مراجعتها بيوم واحد.} two {تجاوزت موعد مراجعتها بيومين.} few {تجاوزت موعد مراجعتها بـ # أيام.} many {تجاوزت موعد مراجعتها بـ # يومًا.} other {تجاوزت موعد مراجعتها بـ # يوم.}}',
-  'collections.add-note.button': 'أضف ملاحظة',
   'collections.add-note.full': 'هذه المجموعة ممتلئة ({limit} ملاحظة).',
   'collections.add-note.invalid': 'لا يمكن إضافة هذه الملاحظة: إنها مفقودة أو في المهملات.',
   'collections.add-note.placeholder': 'ابحث عن ملاحظة لإضافتها…',
   'collections.cancel': 'إلغاء',
-  'collections.chips.more': '+{count} أخرى',
   'collections.cleanup': 'تنظيف الملاحظات المحذوفة',
   'collections.cleanup.done': 'أُزيلت {removed}؛ وبقيت {kept} ملاحظة في المهملات.',
   'collections.count':
@@ -363,7 +371,6 @@ export const ar: Record<string, string> = {
   'collections.count.one': 'ملاحظة واحدة',
   'collections.delete': 'حذف المجموعة',
   'collections.delete.confirm': 'حذف',
-  'collections.delete.prompt': 'أتحذف هذه المجموعة؟ ملاحظاتها تبقى في مكانها.',
   'collections.description.too-long': 'الوصف {limit} حرفا كحد أقصى.',
   'collections.drag.hint': 'اسحب لإعادة ترتيب القائمة',
   'collections.empty': 'لا مجموعات بعد',
@@ -375,13 +382,10 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا ملاحظات مخفية} one {ملاحظة واحدة لا يمكنك قراءتها} two {ملاحظتان لا يمكنك قراءتهما} few {# ملاحظات لا يمكنك قراءتها} many {# ملاحظة لا يمكنك قراءتها} other {# ملاحظة لا يمكنك قراءتها}}',
   'collections.loading': 'جار تحميل المجموعات…',
   'collections.name.empty': 'أعط المجموعة اسما.',
-  'collections.name.exists': 'لديك مجموعة بهذا الاسم بالفعل.',
   'collections.name.too-long': 'الاسم {limit} حرفا كحد أقصى.',
   'collections.new.button': 'مجموعة جديدة',
   'collections.new.description': 'الوصف (اختياري)',
-  'collections.new.icon': 'الأيقونة',
   'collections.new.placeholder': 'اسم مجموعة جديدة…',
-  'collections.open': 'فتح',
   'collections.remove': 'إزالة من المجموعة',
   'collections.removed':
     '{count, plural, zero {لا ملاحظات محذوفة} one {ملاحظة واحدة لم تعد موجودة} two {ملاحظتان لم تعودا موجودتين} few {# ملاحظات لم تعد موجودة} many {# ملاحظة لم تعد موجودة} other {# ملاحظة لم تعد موجودة}}',
@@ -401,13 +405,15 @@ export const ar: Record<string, string> = {
   'collections.trashed': 'في المهملات',
   'collections.trashed.hint': 'استعد الملاحظة فتعود إلى القائمة.',
   'related.collapse': 'طي {section}',
-  'related.duplicates': '{count} أخرى ظاهرة في قسم سابق',
+  'related.duplicates':
+    '{count, plural, zero {لا عناصر أخرى ظاهرة في قسم سابق} one {عنصر آخر ظاهر في قسم سابق} two {عنصران آخران ظاهران في قسم سابق} few {# عناصر أخرى ظاهرة في قسم سابق} many {# عنصرًا آخر ظاهرًا في قسم سابق} other {# عنصر آخر ظاهر في قسم سابق}}',
   'related.empty': 'لا شيء مرتبطا بهذه الصفحة بعد.',
   'related.error': 'تعذر تحميل الصفحات ذات الصلة.',
   'related.expand': 'توسيع {section}',
   'related.hidden.empty': 'لم تخف أي صلة في هذه الصفحة.',
   'related.hidden.restore': 'استعادة',
-  'related.hidden.title': 'الصلات المخفية ({count})',
+  'related.hidden.title':
+    'الصلات المخفية ({count, plural, zero {لا شيء} one {صلة واحدة} two {صلتان} few {# صلات} many {# صلة} other {# صلة}})',
   'related.hide': 'إخفاء هذه الصلة',
   'related.loading': 'جار تحميل الصفحات ذات الصلة…',
   'related.no-access': 'لا وصول',
@@ -516,7 +522,7 @@ export const ar: Record<string, string> = {
   'insights.count.blocks': 'الكتل',
   'insights.count.reading': 'وقت القراءة',
   'insights.reading.under-1': 'أقل من دقيقة',
-  'insights.reading.minutes': '{count} د',
+  'insights.reading.minutes': '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'insights.code-note': 'كتل الشيفرة تُحسب في الأحرف ({count}) ولا تُحسب في الكلمات ولا وقت القراءة.',
   'insights.health.run': 'تشغيل فحوص الصحة',
   'insights.health.stale-days': 'قديم بعد (أيام)',
@@ -527,7 +533,8 @@ export const ar: Record<string, string> = {
   'insights.health.none': 'لم يُعثر على شيء.',
   'insights.health.jump': 'انتقال إلى',
   'insights.health.dismiss': 'تجاهل',
-  'insights.health.more': '{count} أخرى غير معروضة.',
+  'insights.health.more':
+    '{count, plural, zero {لا عناصر أخرى غير معروضة.} one {عنصر آخر غير معروض.} two {عنصران آخران غير معروضين.} few {# عناصر أخرى غير معروضة.} many {# عنصرًا آخر غير معروض.} other {# عنصر آخر غير معروض.}}',
   // /search page chrome (#2573)
   'search.nl.failed.title': 'فشل تخطيط السؤال',
   'search.nl.note': 'الأسئلة تُخطَّط إلى كلمات مفتاحية، وليست إجابة ولا مجموعة نتائج مدمجة كاملة.',

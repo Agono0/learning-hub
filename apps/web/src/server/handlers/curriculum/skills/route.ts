@@ -3,10 +3,15 @@
  * plus the weakness radar and learning-path recommendations.
  */
 import { and, eq, gte, sql } from 'drizzle-orm'
-import { db } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
 import { LEECH_LAPSE_THRESHOLD } from '@learning-hub/core/doctor'
 import { cardPreviewText } from '@learning-hub/core/cards'
-import { masteryLevel, recommendNextSkills, unlockedSkills, type MasteryInput } from '@learning-hub/core/curriculum/pedagogy'
+import {
+  masteryLevel,
+  recommendNextSkills,
+  unlockedSkills,
+  type MasteryInput,
+} from '@learning-hub/core/curriculum/pedagogy'
 import { weaknessRadar } from '@learning-hub/core/weakness'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -14,11 +19,32 @@ import { requirePrincipal } from '@/lib/auth'
 const WEEK_MS = 7 * 86_400_000
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { cards, mastery, revlog, skills, skillEdges } = await import('@learning-hub/db')
-  const skillRows = await db.select().from(skills)
-  const edgeRows = await db.select().from(skillEdges)
-  const masteryRows = await db.select().from(mastery)
+  // Three independent reads, started together, each carrying only the columns this page renders:
+  // the catalog and the mastery table are read whole, but not with every column they carry.
+  const [skillRows, edgeRows, masteryRows] = await Promise.all([
+    db
+      .select({
+        id: skills.id,
+        name: skills.name,
+        description: skills.description,
+        trackId: skills.trackId,
+      })
+      .from(skills),
+    db
+      .select({ fromSkillId: skillEdges.fromSkillId, toSkillId: skillEdges.toSkillId })
+      .from(skillEdges),
+    db
+      .select({
+        skillId: mastery.skillId,
+        pKnown: mastery.pKnown,
+        attempts: mastery.attempts,
+        correct: mastery.correct,
+        elo: mastery.elo,
+      })
+      .from(mastery),
+  ])
   const masteryInputs = masteryRows.map((m): MasteryInput => ({
     skillId: m.skillId,
     pKnown: m.pKnown,

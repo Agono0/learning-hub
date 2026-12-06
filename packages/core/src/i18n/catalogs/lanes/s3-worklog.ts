@@ -21,7 +21,6 @@ export const en: Record<string, string> = {
   'worklog.perDay': 'Per day',
   'worklog.perTask': 'Per task',
   'worklog.taskFallback': 'Task {id}',
-  'worklog.sessions.label': 'Tracked sessions',
   'worklog.sessions.help':
     "Logged something twice? Delete the wrong session and the task's per-day time is recalculated.",
   'worklog.session.started': 'started {time}',
@@ -35,4 +34,5 @@ export const en: Record<string, string> = {
   'worklog.source.manual': 'Manual',
   'worklog.source.focus': 'Focus',
   'worklog.source.idle': 'Idle',
+  'worklog.delete.retry': 'Try again',
 }

@@ -1,8 +1,9 @@
 # 13.201 Markdown quick format display (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: MRT-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: MRT-001, MRT-002, MRT-003, MRT-004, MRT-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the MRT block: typing markdown-style shortcuts (like a hash for a heading or a dash for a list) that convert inline while typing, their scope, undo and display rules. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### MRT-001 Quick format trigger set
 

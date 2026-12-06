@@ -10,6 +10,7 @@
  * - Karpicke & Roediger (2008) Testing Effect & Cognitive Effort Index.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import { lit } from '../lib/lane-literal'
 import React from 'react'
 import {
@@ -219,7 +220,7 @@ export function DesirableDifficultyHUD({
                     {t('s4h.desirabledifficultyhud.13')}
                   </span>
                   <span className="font-mono font-semibold text-strong">
-                    {Math.round(retrievalStrength * 100)}%
+                    {formatAppPercent(retrievalStrength)}
                   </span>
                 </div>
                 <ProgressBar value={retrievalStrength} />

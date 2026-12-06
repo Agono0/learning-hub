@@ -297,17 +297,17 @@ describe('draft token binding (#3518)', () => {
   it('refuses a token that already belongs to another form and leaves its answers alone', () => {
     const a = makeForm()
     const b = makeForm()
-    expect(saveFormDraft(a.id, 'shared-draft-token', { p1: 'a' }, 30, db)).toBe(true)
-    expect(saveFormDraft(b.id, 'shared-draft-token', { p1: 'b' }, 30, db)).toBe(false)
+    expect(saveFormDraft(a.id, 'shared-draft-token', { p1: 'a' }, 30, db).ok).toBe(true)
+    expect(saveFormDraft(b.id, 'shared-draft-token', { p1: 'b' }, 30, db).ok).toBe(false)
     const row = getFormDraft('shared-draft-token', new Date().toISOString(), db)
     expect(row?.formId).toBe(a.id)
     expect(row?.answers).toEqual({ p1: 'a' })
-    expect(saveFormDraft(a.id, 'shared-draft-token', { p1: 'a2' }, 30, db)).toBe(true)
+    expect(saveFormDraft(a.id, 'shared-draft-token', { p1: 'a2' }, 30, db).ok).toBe(true)
   })
   it('deletes only the draft of the form the token was minted for', () => {
     const a = makeForm()
     const b = makeForm()
-    expect(saveFormDraft(a.id, 'form-a-draft-token', { p1: 'a' }, 30, db)).toBe(true)
+    expect(saveFormDraft(a.id, 'form-a-draft-token', { p1: 'a' }, 30, db).ok).toBe(true)
     const now = new Date().toISOString()
     // A submit on form B that carries a token minted for form A leaves A's draft alone. Nothing
     // happens to it: there is no refusal to report, and A's draft is still resumable afterwards.

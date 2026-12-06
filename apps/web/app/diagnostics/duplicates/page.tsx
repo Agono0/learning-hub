@@ -82,7 +82,18 @@ export default function DuplicatesPage() {
     queryFn: () => apiGet<DuplicateReport>('/api/diagnostics/duplicates'),
   })
 
-  const dirty = (report.data?.findings.length ?? 0) > 0
+  // A 200 is not a payload: the page prints `findings`, `unchecked`, `uncheckedIndexes` and
+  // `liveConstraints` off this read, so a body without them (a proxy, a partial deploy, a handler
+  // answering `{}`) is the failure state below - the one that already has a retry - and not a throw
+  // on `findings.length`.
+  const shapeOk =
+    report.data === undefined ||
+    (Array.isArray(report.data?.findings) &&
+      Array.isArray(report.data?.unchecked) &&
+      Array.isArray(report.data?.uncheckedIndexes) &&
+      Array.isArray(report.data?.liveConstraints))
+
+  const dirty = (report.data?.findings?.length ?? 0) > 0
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 py-6 sm:px-6">
@@ -93,9 +104,20 @@ export default function DuplicatesPage() {
       />
 
       {report.isLoading && <Skeleton className="h-32 w-full" />}
-      {report.isError && <Callout tone="warning">{t('diagnostics.duplicates.error')}</Callout>}
+      {(report.isError || !shapeOk) && (
+        <div className="flex flex-wrap items-center gap-2" data-testid="duplicates-failed">
+          <Callout tone="warning">{t('diagnostics.duplicates.error')}</Callout>
+          <Button
+            variant="secondary"
+            disabled={report.isFetching}
+            onClick={() => void report.refetch()}
+          >
+            {t('diagnostics.duplicates.retry')}
+          </Button>
+        </div>
+      )}
 
-      {report.data && (
+      {shapeOk && report.data && (
         <>
           <div className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
             <Badge tone={dirty ? 'warning' : 'success'}>
@@ -178,6 +200,7 @@ export default function DuplicatesPage() {
 
           <p className="text-xs text-tertiary">{t('diagnostics.duplicates.why')}</p>
 
+          {(report.data.unchecked.length > 0 || report.data.uncheckedIndexes.length > 0) && (
           <section className="flex flex-col gap-2" data-testid="duplicates-unchecked">
             <h2 className="text-sm font-semibold text-strong">
               {t('diagnostics.duplicates.unchecked.title')}
@@ -195,6 +218,7 @@ export default function DuplicatesPage() {
               ))}
             </ul>
           </section>
+          )}
         </>
       )}
     </div>

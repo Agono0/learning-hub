@@ -8,7 +8,6 @@ export const en: Record<string, string> = {
   'a16.state.off': 'Off',
   'a16.state.unsaved':
     '{count, plural, one {# change is not saved} other {# changes are not saved}}',
-  'a16.state.save': 'Save changes',
   'a16.state.reset': 'Reset to the saved values',
   'a16.state.revertCountdown':
     '{seconds, plural, one {Undoing in # second} other {Undoing in # seconds}}',

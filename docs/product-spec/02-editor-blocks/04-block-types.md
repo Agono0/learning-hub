@@ -84,7 +84,7 @@ Acceptance:
 
 Source: Notion (toggle, toggle heading), AppFlowy (toggle list with revamped UI, toggle headings on mobile, verified)
 Priority: P1 Effort: M Depends on: BLK-040, BLK-041
-Existing code: none
+Existing code: `ToggleBlock` in `apps/web/src/components/pages/editor/renderers/ToggleBlock.tsx`; `splitSegments`, `parseToggle`, `setToggleOpen` in `packages/core/src/blocks/live-preview.ts`. Built in the toggle slice: carrier line plus indented children, chevron, shared `open` flip, per-user override on read-only pages (localStorage, keyed by title and ordinal, not by page id). Not built: toggle heading, auto-expand on find and permalink, animation, Cmd/Ctrl+Enter.
 Summary: A block whose children hide behind a chevron. Collapsed state is stored per block (shared) with an optional per-user override so reading another person's page does not change their view.
 Data model: `toggle.props = { collapsed: boolean }`; per-user `block_view_state(user_id, block_id, collapsed)` local table for overrides.
 UX: Click the chevron or press Cmd/Ctrl+Enter on the text. Collapsing animates height (skipped under reduced motion). Typing `> ` at the start of a paragraph creates a toggle.
@@ -94,9 +94,9 @@ Acceptance:
 - Per-user override survives reload and does not sync to others.
 - A link to a block inside a collapsed toggle expands its ancestors on open.
   Sub-features:
-- [ ] BLK-044.1 Toggle block and chevron.
+- [x] BLK-044.1 Toggle block and chevron.
 - [ ] BLK-044.2 Toggle heading (heading with `toggle: true`).
-- [ ] BLK-044.3 Per-user view state table.
+- [~] BLK-044.3 Per-user view state table (device-local override only; no table, not keyed by page).
 - [ ] BLK-044.4 Auto-expand on find and on permalink.
 
 ### BLK-045 [ ] Code block with languages and Mermaid
@@ -151,7 +151,7 @@ Sub-features:
 
 Source: Notion (simple table), Obsidian (Markdown tables), AppFlowy (Simple Table 2.0: cells hold lists, images, quotes, callouts, code; draggable rows and columns; header row and column toggles; distribute columns; resize; table to page, verified)
 Priority: P1 Effort: L Depends on: BLK-001, BLK-034
-Existing code: `components/tasks/TaskSummaryTable.tsx` is a fixed task table, not reusable here.
+Existing code: `TableEditor` (`apps/web/src/components/pages/editor/renderers/TableEditor.tsx`), `packages/core/src/blocks/table-edit.ts`, the pure grid in `table.ts`. Baseline: the live preview edits a Markdown table in place; the block-model `table` type (cells in props) is separate and has no editor UI here. Header row and column toggles, column resize, selection, paste and mobile are not built.
 Summary: A grid block, separate from databases (DBS area). Cells are containers of child blocks. Good for small tables in a note. A "Convert to database" action upgrades it (DBS-090).
 Data model: `table.props = { headerRow: boolean, headerCol: boolean, colWidths: number[], align: ('start'|'center'|'end')[] }`; children are `table_row` blocks, whose children are `table_cell` blocks, whose children are content blocks.
 UX: drag handles on rows and columns, insert at hover points, Tab moves between cells and adds a row at the end, arrow keys move between cells at text boundaries. Pasted spreadsheet data fills cells.
@@ -163,12 +163,12 @@ Acceptance:
 - Keyboard-only users can create a 3 by 3 table and fill it without the mouse.
   Sub-features:
 - [ ] BLK-048.1 Table, row and cell block types.
-- [ ] BLK-048.2 Row and column insert, delete, move and duplicate.
+- [~] BLK-048.2 Row and column insert, delete, move and duplicate.
 - [ ] BLK-048.3 Column resize and distribute evenly, fit to page width.
 - [ ] BLK-048.4 Header row and column toggles.
 - [ ] BLK-048.5 Paste TSV and Markdown table.
 - [ ] BLK-048.6 Mobile: long-press resize and a `+` toolbar to add content to a cell.
-- [ ] BLK-048.7 Markdown import and export (GFM), with a lossy-cell warning when a cell holds block content GFM cannot express.
+- [~] BLK-048.7 Markdown import and export (GFM), with a lossy-cell warning when a cell holds block content GFM cannot express.
 
 ### BLK-049 [ ] Page break, spacer and placeholder blocks
 
@@ -189,7 +189,7 @@ Sub-features:
 
 Source: Notion, Obsidian (embedded images `![[img.png]]`), AppFlowy (caption, link target so the image acts as a button, replace, save, upload progress, retry on failure, links without extension, WebP and BMP, verified)
 Priority: P0 Effort: M Depends on: BLK-056
-Existing code: none
+Existing code: `MediaBlock` (`apps/web/src/components/pages/editor/renderers/MediaBlock.tsx`); `packages/core/src/blocks/media.ts` (address checks, carrier parsing, host consent list, missing-alt list); segment kind `media`. Baseline: own-line `![alt](src)` and carrier plus image line draw with alt, caption, width, align and link; external hosts wait for a one-time per-host choice kept on this device; unit and render tests pass; not run in a browser. NOT built: upload and progress, drag resize, lightbox, alt field in a menu, retry, replace, save-as, format-specific handling, the page accessibility check wiring (`imagesMissingAlt` is the rule only), and the asset store (BLK-056).
 Summary: An image from an upload or an external URL, with caption, alt text, width, alignment and optional link.
 Data model: `image.props = { src: AssetRef | { url }, alt?: string, caption?: string, width?: number | 'full', align?: 'start' | 'center' | 'end', href?: string }`.
 UX: drag to resize, caption below, alt text field in the menu with a nudge when empty. Failed load shows a retry button and the alt text.
@@ -200,9 +200,9 @@ Acceptance:
 - Alt text is exported to Markdown and used for screen readers. Images without alt are listed in the page accessibility check (PGS area).
 - External image URLs are loaded only after a one-time per-host consent (privacy default) or proxied.
   Sub-features:
-- [ ] BLK-050.1 Block, upload and display.
-- [ ] BLK-050.2 Resize, align, caption, alt text.
-- [ ] BLK-050.3 Link target and lightbox.
+- [~] BLK-050.1 Block, upload and display.
+- [~] BLK-050.2 Resize, align, caption, alt text.
+- [~] BLK-050.3 Link target and lightbox.
 - [ ] BLK-050.4 Retry, replace and save-as actions.
 - [ ] BLK-050.5 Format support: PNG, JPEG, WebP, GIF, BMP, SVG (sanitized, never inline scripts).
 
@@ -210,7 +210,7 @@ Acceptance:
 
 Source: Notion (bookmark), AppFlowy (`/bookmark` fetches title, description and favicon; convertible from mention, verified)
 Priority: P1 Effort: M Depends on: BLK-023
-Existing code: guarded fetch pattern (`apps/web/src/lib/host-guard.ts`, `net-host.ts`).
+Existing code: `BookmarkBlock` (`apps/web/src/components/pages/editor/renderers/BookmarkBlock.tsx`); `packages/core/src/blocks/bookmark.ts` (carrier line, http and https only, host fallback, link to bookmark conversion); segment kind `bookmark`. Baseline: card draws from the carrier line with a plain host card when no title was fetched; unit and render tests pass; not run in a browser. NOT built: the metadata fetch endpoint with private-range and DNS-rebinding guards (BLK-051.2), icon and image, refresh action, the slash menu item, and registry registration of the `bookmark` type.
 Summary: A card showing site title, description, favicon and image for a URL. Metadata is fetched through the server-side guarded fetcher and cached in props.
 Data model: `bookmark.props = { url, title?, description?, icon?: AssetRef, image?: AssetRef, fetchedAt? }`.
 Acceptance:
@@ -219,15 +219,15 @@ Acceptance:
 - The fetcher refuses private and loopback addresses, follows at most 3 redirects, caps body size at 1 MB and times out at 5 seconds.
 - Refresh action re-fetches.
   Sub-features:
-- [ ] BLK-051.1 Block, card UI, and graceful failure state.
+- [~] BLK-051.1 Block, card UI, and graceful failure state.
 - [ ] BLK-051.2 Metadata fetch endpoint using the guarded fetcher with tests for private ranges and DNS rebinding.
-- [ ] BLK-051.3 Convert between link, mention and bookmark.
+- [~] BLK-051.3 Convert between link, mention and bookmark.
 
 ### BLK-052 [ ] Video, audio and PDF blocks
 
 Source: Notion, Obsidian (embedded media and PDFs), AppFlowy (upload or embed video, audio and PDF to play in place, verified)
 Priority: P1 Effort: M Depends on: BLK-056
-Existing code: `packages/core/src/media.ts`, audio engine in `apps/web/src/lib/audio-engine.ts`.
+Existing code: Same `MediaBlock`: video (start time), audio and PDF (link at a page) draw from carrier lines. Baseline: native controls only; no poster, no transcript link, no inline PDF rendering or page navigation; video remembers its position on this device; not run in a browser.
 Summary: Playable media in the page. PDF renders inline with page navigation and optional page-range embedding.
 Data model: `video.props = { src, poster?, startAt?, caption? }`, `audio.props = { src, caption?, transcript?: pageId }`, `pdf.props = { src, page?, height?, caption? }`.
 UX: audio blocks can link a transcript page (learning feature, LRN area). Video remembers position per user.
@@ -237,16 +237,16 @@ Acceptance:
 - PDF rendering uses a worker and a page limit for preview so a 500 page file does not freeze the tab.
 - Captions and transcripts are reachable by keyboard.
   Sub-features:
-- [ ] BLK-052.1 Video block with poster and start time.
-- [ ] BLK-052.2 Audio block with transcript link.
-- [ ] BLK-052.3 PDF block with page navigation.
-- [ ] BLK-052.4 Playback position memory per user.
+- [~] BLK-052.1 Video block with poster and start time.
+- [~] BLK-052.2 Audio block with transcript link.
+- [~] BLK-052.3 PDF block with page navigation.
+- [~] BLK-052.4 Playback position memory per user: the position is kept for this device (`lh.editor.playback-positions`, rules in `core/blocks/playback.ts`), because per-user storage waits on the settings sync; a shared browser shares positions until then.
 
-### BLK-053 [ ] Embed block (allowlisted)
+### BLK-053 [~] Embed block (allowlisted)
 
 Source: Notion (embed), Obsidian (iframe embeds), AppFlowy (Google Drive link or account browse, verified)
 Priority: P2 Effort: M Depends on: BLK-051
-Existing code: none
+Existing code: `packages/core/src/blocks/embeds.ts` (provider registry, URL builders, allowlist, frame-src data), registered `embed` type, live-preview frame (`renderers/EmbedBlock.tsx`), Reader and print branches
 Summary: Embeds for YouTube, Vimeo, Google Drive, Figma, Spotify and similar, through an explicit host allowlist rendered in a sandboxed iframe with no top navigation and no script access to the app.
 Data model: `embed.props = { url, provider, height?, aspect? }`.
 Acceptance:
@@ -255,22 +255,22 @@ Acceptance:
 - The iframe uses `sandbox` with the minimum flags per provider and `referrerpolicy="no-referrer"`.
 - The CSP allows frames only from the allowlist.
   Sub-features:
-- [ ] BLK-053.1 Provider registry with URL patterns and embed URL builders.
-- [ ] BLK-053.2 Sandboxed render and CSP update.
+- [~] BLK-053.1 Provider registry with URL patterns and embed URL builders.
+- [~] BLK-053.2 Sandboxed render and CSP update.
 - [ ] BLK-053.3 Google Drive preview card path (link paste). Account browse is optional and needs an OAuth decision record (COL area).
 
 ### BLK-054 [ ] File attachment block
 
 Source: Notion (file), AppFlowy (upload with progress, verified)
 Priority: P1 Effort: S Depends on: BLK-056
-Existing code: none
+Existing code: Same `MediaBlock`: a file carrier draws as a download link with name and size; `fileTooLarge` and `formatFileSize` in `media.ts`. Baseline: no upload, progress, cancel or size cap setting; the 50 MB cap is a helper, not enforced.
 Summary: Any file as a downloadable attachment with name, size and type icon.
 Data model: `file.props = { src: AssetRef, name, size, mime }`.
 Acceptance: size cap per file (default 50 MB, configurable), progress and cancel, virus-scan hook point documented (none shipped).
 Sub-features:
 
 - [ ] BLK-054.1 Block, progress, cancel.
-- [ ] BLK-054.2 Size cap setting and error text.
+- [~] BLK-054.2 Size cap setting and error text.
 
 ### BLK-055 [ ] Gallery and image grid
 
@@ -310,7 +310,7 @@ Acceptance:
 
 Source: Notion (columns), AppFlowy (side by side via drag or slash; match editor width; lists and outline work inside, verified)
 Priority: P1 Effort: M Depends on: BLK-033
-Existing code: none
+Existing code: `ColumnsBlock` (`apps/web/src/components/pages/editor/renderers/ColumnsBlock.tsx`); `packages/core/src/blocks/columns.ts` (ratios, resize, parse, rewrite); segment kind `columns` in `live-preview.ts`. Baseline: the editor draws a column list from its carrier lines, resizes by keyboard and pointer, and stacks under 600 px; unit and render tests pass; not run in a browser. The `column_list` and `column` types are NOT registered in the block registry (a carrier is kept as an unsupported block), the slash menu has no columns item, and drop-to-create and dissolve-on-delete are not wired (`shouldDissolve` is the rule only).
 Summary: A `column_list` holding 2 to 6 `column` blocks, each holding any blocks. Dragging a block next to another creates the pair.
 Data model: `column_list` has no props. `column.props = { ratio: number }`, the ratios sum to 1 per list.
 UX: drop at a block's side to make columns; drag the divider to resize; on narrow screens columns stack in order (reading order is the DOM order, also for RTL).
@@ -320,10 +320,10 @@ Acceptance:
 - Resizing persists ratios and never goes below 15 percent per column.
 - RTL mirrors the visual order but keeps the logical order, tested.
   Sub-features:
-- [ ] BLK-060.1 Column list and column types.
+- [~] BLK-060.1 Column list and column types.
 - [ ] BLK-060.2 Drop-to-create and dissolve rules.
-- [ ] BLK-060.3 Resize handles.
-- [ ] BLK-060.4 Responsive stacking breakpoint (600 px) and touch behavior.
+- [~] BLK-060.3 Resize handles.
+- [~] BLK-060.4 Responsive stacking breakpoint (600 px) and touch behavior.
 
 ### BLK-061 [ ] Synced block
 
@@ -339,17 +339,17 @@ Sub-features:
 - [ ] BLK-061.2 Unsync and delete flow.
 - [ ] BLK-061.3 Permission-safe rendering.
 
-### BLK-062 [ ] Tabs block
+### BLK-062 [~] Tabs block
 
 Source: Notion (tabs), Obsidian (community tabs plugins)
 Priority: P3 Effort: M Depends on: BLK-060
-Existing code: none
+Existing code: `packages/core/src/blocks/tabs.ts` (label, active-tab and ARIA key rules), registered `tabs` and `tab` types, live-preview tab bar (`renderers/TabsBlock.tsx`), Reader and print branches
 Summary: Several labeled panes in one block, each holding blocks.
 Acceptance: arrow-key navigation per ARIA tabs pattern; the active tab is a per-user view state, not stored in the document.
 Sub-features:
 
-- [ ] BLK-062.1 Tabs and tab-panel types.
-- [ ] BLK-062.2 ARIA tabs behavior.
+- [~] BLK-062.1 Tabs and tab-panel types.
+- [~] BLK-062.2 ARIA tabs behavior.
 
 ## Reference and navigation
 

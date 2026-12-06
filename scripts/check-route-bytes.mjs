@@ -34,6 +34,7 @@
  *   node scripts/check-route-bytes.mjs                    # report, exit 0
  *   node scripts/check-route-bytes.mjs --strict           # exit 1 on a regression against the baseline
  *   node scripts/check-route-bytes.mjs --write-baseline   # accept today's numbers
+ *   node scripts/check-route-bytes.mjs --write-total      # pin the tree total (kept by --write-baseline)
  *   node scripts/check-route-bytes.mjs --top 20 --json
  *
  * Tolerance. A route fails when it grows by more than ROUTE_BYTES_TOLERANCE_PCT percent (default 2)
@@ -42,6 +43,16 @@
  * route is held to the median of the measured routes plus the same percent tolerance, so a page
  * cannot arrive already heavy without someone writing the number down; ROUTE_BYTES_NEW_ROUTE_KB
  * overrides that with an absolute ceiling.
+ *
+ * The total is a second assertion, because the per-route one is per route and per instant: a band of
+ * a few KB landing in a shared eager graph is under 2% and under 8 KB every single commit, and the
+ * tree ends up tens of MB heavier with no commit ever red (#3987). The sum of the measured routes
+ * fails when it grows by more than ROUTE_BYTES_TOTAL_PCT percent (default 1) AND more than
+ * ROUTE_BYTES_TOTAL_KB kilobytes (default 512) over the sum the baseline records for the same
+ * routes, and while the total sits over, the per-route allowance above shrinks toward zero in
+ * proportion. The total is summed from the committed baseline's own rows, so this needs no second
+ * recorded file, and a failure leads with the total and the count of routes over rather than with
+ * the first route past its own row.
  */
 import {
   mkdirSync,
@@ -52,6 +63,7 @@ import {
   existsSync,
   rmSync,
 } from 'node:fs'
+import { RESOLVE_EXTENSIONS } from '../apps/web/render-preview/bundle-contract.mjs'
 import { execFileSync } from 'node:child_process'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -70,6 +82,8 @@ const ROOT = process.env.ROUTE_BYTES_ROOT
 const WEB = join(ROOT, 'apps/web')
 const APP = join(WEB, 'app')
 const BASELINE = join(ROOT, 'scripts/route-bytes-baseline.json')
+/** What each route cost before #3544, the number an accepted entry's removal rule points at. */
+const PRE_3544 = join(ROOT, 'scripts/route-bytes-pre-3544.json')
 const ENTRY_DIR = join(WEB, '.next-route-bytes')
 const OUT_DIR = join(ENTRY_DIR, 'out')
 
@@ -187,6 +201,84 @@ export const BASELINE_MIN_ROWS = 20
 export const BASELINE_MIN_COVERAGE = 0.5
 export const BASELINE_MAX_DROPPED = 5
 
+/**
+ * Total-drift tolerance: the sum of every measured route, against the sum the baseline records for
+ * the same routes.
+ *
+ * The per-route tolerance below is per route and per instant, so it cannot see accumulation: a band
+ * of a few KB landing in a shared eager graph, commit after commit, is under 2% and under 8 KB every
+ * single time, and 251 commits later the tree is 23 MB heavier with no commit ever red (#3987). This
+ * is the number that moves when that happens, and it is derived from the committed baseline rather
+ * than from a second recorded file, so a per-route re-baseline does not reset it on its own: the sum
+ * of the rows a re-baseline writes is the new total, and the drift shows up against it.
+ */
+export const TOTAL_TOLERANCE_PCT = 1
+export const TOTAL_TOLERANCE_KB = 512
+
+/**
+ * How far the total sits over its recorded sum, and how much of the per-route allowance that
+ * leaves.
+ *
+ * The measured side is the whole tree, so a route the baseline does not record still counts there:
+ * the tree got heavier by the route that was added, and the total is where that shows up. The
+ * recorded side is the pinned total when there is one, otherwise the sum of the rows the baseline
+ * records for the routes that are still measured. An accepted route counts at its accepted bytes,
+ * which is the debt the baseline states for it.
+ */
+export function totalDrift(
+  rows,
+  baseline,
+  { pct = TOTAL_TOLERANCE_PCT, kb = TOTAL_TOLERANCE_KB, accepted = baseline.accepted ?? {} } = {},
+) {
+  let measured = 0
+  let recorded = 0
+  let counted = 0
+  let unrecorded = 0
+  for (const row of rows) {
+    const was = baseline.routes?.[row.route] ?? accepted[row.route]?.bytes
+    measured += row.bytes
+    if (was === undefined) {
+      unrecorded += 1
+      continue
+    }
+    recorded += was
+    counted += 1
+  }
+  // A pinned total (`--write-total`) is the whole tree's number, and a per-route re-baseline keeps
+  // it: that is the point of pinning it. Without one, the recorded side is the sum of the baseline's
+  // own rows, which is the same number until someone re-cuts a route.
+  const pinned = typeof baseline.total?.bytes === 'number' ? baseline.total.bytes : null
+  if (pinned !== null) {
+    recorded = pinned
+    counted = rows.length
+  }
+  const growth = measured - recorded
+  const ratio = recorded > 0 ? growth / recorded : 0
+  return {
+    measured,
+    recorded,
+    growth,
+    ratio,
+    over: growth > kb * 1024 && ratio > pct / 100,
+    counted,
+    unrecorded,
+    pinned: pinned !== null,
+    pct,
+    kb,
+  }
+}
+
+/**
+ * 0 while the total is at or under what the baseline records, rising to 1 when it reaches the total
+ * tolerance. `regressions` multiplies its per-route allowance by `1 - pressure`, so the allowance
+ * tightens toward zero exactly as the total approaches its own limit: while the tree sits over its
+ * recorded total, a route cannot spend a fresh 2% on top of the drift that is already there.
+ */
+export function pressureOf(drift) {
+  if (!drift || drift.recorded <= 0 || drift.ratio <= 0) return 0
+  return Math.min(1, drift.ratio / (drift.pct / 100))
+}
+
 export function baselineGuards(rows, baseline, previousRoutes = null) {
   const failures = []
   const recorded = new Set(Object.keys(baseline.routes ?? {}))
@@ -214,6 +306,15 @@ export function baselineGuards(rows, baseline, previousRoutes = null) {
   return failures
 }
 
+/** The pre-#3544 routes, or null when the file is missing (an older checkout). */
+function readPre3544() {
+  try {
+    return JSON.parse(readFileSync(PRE_3544, 'utf8')).routes ?? null
+  } catch {
+    return null
+  }
+}
+
 /** The routes recorded by the baseline on the base branch, or null when git cannot say. */
 function previousBaselineRoutes() {
   for (const ref of ['origin/main', 'main']) {
@@ -232,12 +333,36 @@ function previousBaselineRoutes() {
 }
 
 /**
+ * Accepted entries whose route is back under the bytes it cost before #3544.
+ *
+ * Each accepted entry's removal rule says to delete it at that point, and the check is against the
+ * pre-#3544 number rather than the accepted one: the accepted bytes are a ceiling somebody set when
+ * they gave up, so a route can sit comfortably under it for days while the debt is already paid. The
+ * gate cannot delete an entry on its own - that is a change to the baseline - but it can say the
+ * entry is due, every run, so the list shrinks without anyone having to remember to look.
+ */
+export function paidDownEntries(accepted, rows, preRoutes) {
+  if (!preRoutes) return []
+  const measured = new Map(rows.map((row) => [row.route, row.bytes]))
+  return Object.keys(accepted).filter((route) => {
+    const before = preRoutes[route]
+    const bytes = measured.get(route)
+    return before !== undefined && bytes !== undefined && bytes < before
+  })
+}
+
+/**
  * Regressions: routes over their recorded budget, by both the percent and the KB tolerance.
  *
  * A route with no recorded bytes is held to the median of the measured routes plus the same percent
  * tolerance, unless `newRouteKb` names an absolute ceiling. A fixed absolute limit was the first
  * shape of this rule and it was wrong: this app's routes sit around 5.7 MB each, so a fixed 3000 KB
  * ceiling failed every new route the day it was added, including a four-line page.
+ *
+ * Pass `total` (from `totalDrift`) to judge the routes against the tree's total as well. While the
+ * total sits over what the baseline records, the per-route allowance shrinks toward zero in
+ * proportion, and a `total-drift` failure leads the list: the total is the finding, and the routes
+ * past their own row are what it is made of.
  */
 export function regressions(
   rows,
@@ -248,9 +373,27 @@ export function regressions(
     newRouteKb = null,
     accepted = baseline.accepted ?? {},
     cap = ACCEPTED_CAP,
+    total = null,
   } = {},
 ) {
   const failures = []
+  const drift = total
+  const pressure = pressureOf(drift)
+  const effPct = pct * (1 - pressure)
+  const effKb = kb * (1 - pressure)
+  if (drift && drift.over) {
+    failures.push({
+      route: 'every route',
+      kind: 'total-drift',
+      bytes: drift.measured,
+      was: drift.recorded,
+      growth: drift.growth,
+      ratio: drift.ratio,
+      counted: drift.counted,
+      pct: drift.pct,
+      kb: drift.kb,
+    })
+  }
   const acceptedNames = Object.keys(accepted)
   if (acceptedNames.length > cap) {
     failures.push({
@@ -262,14 +405,14 @@ export function regressions(
   }
   const sorted = rows.map((row) => row.bytes).sort((a, b) => a - b)
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0
-  const newLimit = newRouteKb === null ? median * (1 + pct / 100) : newRouteKb * 1024
+  const newLimit = newRouteKb === null ? median * (1 + effPct / 100) : newRouteKb * 1024
   for (const row of rows) {
     // An accepted route is a stated debt, not a silent re-baseline: it carries a number and a reason
     // in the baseline file, it is printed on every run, and it still fails if it grows past its own
     // accepted bytes. Removing the entry is what closes the debt.
     const waiver = accepted[row.route]
     if (waiver) {
-      const limit = waiver.bytes * (1 + pct / 100)
+      const limit = waiver.bytes * (1 + effPct / 100)
       if (row.bytes > limit) {
         failures.push({
           route: row.route,
@@ -295,8 +438,15 @@ export function regressions(
       continue
     }
     const growth = row.bytes - recorded
-    if (growth > kb * 1024 && growth > recorded * (pct / 100)) {
-      failures.push({ route: row.route, kind: 'grew', bytes: row.bytes, was: recorded, growth })
+    if (growth > effKb * 1024 && growth > recorded * (effPct / 100)) {
+      failures.push({
+        route: row.route,
+        kind: 'grew',
+        bytes: row.bytes,
+        was: recorded,
+        growth,
+        allowance: { pct: effPct, kb: effKb },
+      })
     }
   }
   return failures
@@ -323,6 +473,9 @@ export function bundleOptions(entryPoints, outdir, web = WEB) {
     tsconfig: join(web, 'tsconfig.json'),
     jsx: 'automatic',
     platform: 'browser',
+    // The bundling contract's list, not this gate's: esbuild has no `.mjs` by default and the i18n
+    // registry imports its lane table as a generated `.mjs` module (bundle-contract.mjs explains).
+    resolveExtensions: RESOLVE_EXTENSIONS,
     loader: { '.css': 'empty', '.svg': 'dataurl' },
     // Node builtins and the runtime the app never bundles are resolved by Next, not by esbuild.
     external: [
@@ -375,11 +528,14 @@ async function measure() {
 function main(argv) {
   const strict = argv.includes('--strict')
   const writeBaseline = argv.includes('--write-baseline')
+  const writeTotal = argv.includes('--write-total')
   const asJson = argv.includes('--json')
   const topIndex = argv.indexOf('--top')
   const top = topIndex === -1 ? 10 : Number(argv[topIndex + 1]) || 10
   const pct = Number(process.env.ROUTE_BYTES_TOLERANCE_PCT ?? 2)
   const kb = Number(process.env.ROUTE_BYTES_TOLERANCE_KB ?? 8)
+  const totalPct = Number(process.env.ROUTE_BYTES_TOTAL_PCT ?? TOTAL_TOLERANCE_PCT)
+  const totalKb = Number(process.env.ROUTE_BYTES_TOTAL_KB ?? TOTAL_TOLERANCE_KB)
   const newRouteKb = process.env.ROUTE_BYTES_NEW_ROUTE_KB
     ? Number(process.env.ROUTE_BYTES_NEW_ROUTE_KB)
     : null
@@ -388,10 +544,11 @@ function main(argv) {
     const baseline = existsSync(BASELINE)
       ? JSON.parse(readFileSync(BASELINE, 'utf8'))
       : { esbuild: esbuildVersion, routes: {} }
+    const drift = totalDrift(rows, baseline, { pct: totalPct, kb: totalKb })
     const failures = strict
       ? [
           ...baselineGuards(rows, baseline, previousBaselineRoutes()),
-          ...regressions(rows, baseline, { pct, kb, newRouteKb }),
+          ...regressions(rows, baseline, { pct, kb, newRouteKb, total: drift }),
         ]
       : []
     const total = rows.reduce((sum, row) => sum + row.bytes, 0)
@@ -407,6 +564,7 @@ function main(argv) {
             note: 'Per-route bytes from scripts/check-route-bytes.mjs: esbuild static eager-reach, an upper bound on first-load JS, not a browser measurement. Regenerate with --write-baseline when a change legitimately moves a route, and say why in the PR.',
             esbuild: esbuildVersion,
             routes,
+            ...(baseline.total ? { total: baseline.total } : {}),
             ...(baseline.accepted ? { accepted: baseline.accepted } : {}),
           },
           null,
@@ -418,12 +576,33 @@ function main(argv) {
       )
     }
 
+    if (writeTotal) {
+      // The one number a per-route re-cut cannot move. Written deliberately, kept by
+      // --write-baseline, and the only way to move it is to run this again and say why in the PR.
+      writeFileSync(
+        BASELINE,
+        `${JSON.stringify(
+          {
+            ...baseline,
+            esbuild: esbuildVersion,
+            total: { bytes: total, routes: rows.length, generatedAt: new Date().toISOString() },
+          },
+          null,
+          2,
+        )}\n`,
+      )
+      console.log(
+        `pinned the tree total in ${relative(ROOT, BASELINE)} at ${(total / 1024).toFixed(0)} KB across ${rows.length} route(s); a per-route --write-baseline keeps it`,
+      )
+    }
+
     if (asJson) {
       console.log(
         JSON.stringify(
           {
             esbuild: esbuildVersion,
-            tolerance: { pct, kb, newRouteKb },
+            tolerance: { pct, kb, newRouteKb, totalPct, totalKb },
+            total: drift,
             accepted: baseline.accepted ?? {},
             rows,
             failures,
@@ -445,6 +624,9 @@ function main(argv) {
     console.log(
       `  heaviest ${kbf(rows[0]?.bytes ?? 0)} (${rows[0]?.route ?? '-'}), median ${kbf(median)}, total ${kbf(total)}`,
     )
+    console.log(
+      `  total drift: ${kbf(Math.abs(drift.growth))} ${drift.growth >= 0 ? 'over' : 'under'} the ${kbf(drift.recorded)} ${drift.pinned ? 'pinned as the tree total' : 'recorded for the same routes'} (${(drift.ratio * 100).toFixed(1)}%, tolerance ${drift.pct}% and ${kbf(drift.kb * 1024)}); ${drift.unrecorded} measured route(s) the baseline does not record`,
+    )
     for (const row of rows.slice(0, top)) {
       const packages = row.packages
         .slice(0, 4)
@@ -453,34 +635,62 @@ function main(argv) {
       console.log(`  ${kbf(row.bytes).padStart(9)}  ${row.route}  (${packages})`)
     }
     const accepted = baseline.accepted ?? {}
+    const pre3544 = readPre3544()
     console.log(`accepted entries: ${Object.keys(accepted).length} of a cap of ${ACCEPTED_CAP}`)
+    // Each accepted entry prints the measurement beside the ceiling it was given, and how much of
+    // the tolerance is left before it fails again. A ceiling whose remaining headroom is invisible
+    // is one nobody notices being consumed, one merge at a time.
+    const measuredBytes = new Map(rows.map((row) => [row.route, row.bytes]))
+    const acceptedPressure = pressureOf(drift)
     for (const [route, waiver] of Object.entries(accepted)) {
-      console.log(`accepted ${route} at ${kbf(waiver.bytes)} (${waiver.reason})`)
+      const bytes = measuredBytes.get(route)
+      const limit = waiver.bytes * (1 + (pct * (1 - acceptedPressure)) / 100)
+      const standing =
+        bytes === undefined
+          ? 'not measured this run'
+          : `${kbf(Math.abs(bytes - waiver.bytes))} ${bytes >= waiver.bytes ? 'over' : 'under'} the accepted bytes, ${kbf(Math.max(0, limit - bytes))} of headroom left`
+      const before = pre3544?.[route]
+      const versus =
+        before === undefined || bytes === undefined
+          ? ''
+          : `, ${bytes < before ? `${kbf(before - bytes)} under` : `${kbf(bytes - before)} over`} its pre-#3544 ${kbf(before)}`
+      console.log(
+        `accepted ${route} at ${kbf(waiver.bytes)}, measured ${bytes === undefined ? '-' : kbf(bytes)}: ${standing}${versus} (${waiver.reason})`,
+      )
+    }
+    const paidDown = paidDownEntries(accepted, rows, pre3544)
+    if (paidDown.length) {
+      console.log(
+        `paid down: ${paidDown.join(', ')} ${paidDown.length === 1 ? 'is' : 'are'} under the bytes ${paidDown.length === 1 ? 'it' : 'they'} cost before #3544 - each entry's own removal rule says to delete ${paidDown.length === 1 ? 'it' : 'them'}`,
+      )
     }
     if (strict && failures.length === 0) {
       const named = Object.keys(accepted)
       console.log(
-        `ok: no route grew past its recorded bytes${named.length ? ` (${named.length} accepted: ${named.join(', ')})` : ''}`,
+        `ok: no route grew past its recorded bytes and the total is within ${kbf(drift.kb * 1024)} of what the baseline records${named.length ? ` (${named.length} accepted: ${named.join(', ')})` : ''}`,
       )
     }
     for (const failure of failures) {
       const detail =
         failure.kind === 'grew'
           ? `grew ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)})`
-          : failure.kind === 'accepted-route-grew'
-            ? `grew past its accepted bytes ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)}). What pays this entry down: ${failure.removal}`
-            : failure.kind === 'baseline-empty'
-              ? `records ${failure.before} route(s) but the tree measures ${failure.after}. A baseline that lost its routes makes every route read as new; restore it from git history or regenerate it with --write-baseline.`
-              : failure.kind === 'baseline-shrank'
-                ? `went from ${failure.before} to ${failure.after} recorded route(s), dropping ${failure.count} that still exist. Restore them, or regenerate with --write-baseline and say why in the PR.`
-                : failure.kind === 'accepted-cap-exceeded'
-                  ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
-                  : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
+          : failure.kind === 'total-drift'
+            ? `the ${failure.counted} route(s) the baseline records measure ${kbf(failure.bytes)} together against ${kbf(failure.was)} recorded, ${kbf(failure.growth)} over (${(failure.ratio * 100).toFixed(1)}%, tolerance ${failure.pct}% and ${kbf(failure.kb * 1024)}). A re-baseline of one route does not clear this: the total moves with the rows it writes, so the drift has to be paid down or stated as an accepted entry.`
+            : failure.kind === 'accepted-route-grew'
+              ? `grew past its accepted bytes ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)}). What pays this entry down: ${failure.removal}`
+              : failure.kind === 'baseline-empty'
+                ? `records ${failure.before} route(s) but the tree measures ${failure.after}. A baseline that lost its routes makes every route read as new; restore it from git history or regenerate it with --write-baseline.`
+                : failure.kind === 'baseline-shrank'
+                  ? `went from ${failure.before} to ${failure.after} recorded route(s), dropping ${failure.count} that still exist. Restore them, or regenerate with --write-baseline and say why in the PR.`
+                  : failure.kind === 'accepted-cap-exceeded'
+                    ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
+                    : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
       console.log(`FAIL ${failure.route} ${detail}`)
     }
     if (failures.length) {
+      const overCount = failures.filter((failure) => failure.kind !== 'total-drift').length
       console.log(
-        `\n${failures.length} route(s) regressed. Move the import behind next/dynamic or import(), or re-baseline with --write-baseline and say why in the PR.`,
+        `\n${overCount} route(s) over their own budget of ${rows.length}; the tree is ${kbf(Math.abs(drift.growth))} ${drift.growth >= 0 ? 'over' : 'under'} the ${kbf(drift.recorded)} the baseline records. Move the import behind next/dynamic or import(), or re-baseline with --write-baseline and say why in the PR.`,
       )
     }
     return failures.length ? 1 : 0

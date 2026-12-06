@@ -13,7 +13,7 @@
  * the security lane lands it; no caller-supplied identity is read here.
  */
 import { z } from 'zod'
-import { captureRulesRepo } from '@learning-hub/db'
+import * as captureRulesRepo from '@learning-hub/db/repos/capture-rules'
 import { detectCaptureConflicts } from '@learning-hub/core/capture/rules'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

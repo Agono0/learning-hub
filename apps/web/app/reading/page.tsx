@@ -36,11 +36,20 @@ import {
 } from 'lucide-react'
 import { readingGlossList } from '@/lib/reading-gloss'
 import { ReadingSubNav } from '@/components/reading/ReadingSubNav'
+import { ReadingTypographyPanel } from '@/components/reading/ReadingTypographyPanel'
+import { useKeepScreenOn } from '@/components/reading/use-keep-screen-on'
 import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
 import { useReadingAppearance } from '@/components/reading/use-reading-appearance'
 import { ReadingDeviceData } from '@/components/reading/ReadingDeviceData'
 
-import { IDLE_ANSWER_TIMEOUT_MS, noteReaderActivity, readingSessionSummary, resolveReadingGap, startReadingSession, tickReadingSession } from '@learning-hub/core/reading-session'
+import {
+  IDLE_ANSWER_TIMEOUT_MS,
+  noteReaderActivity,
+  readingSessionSummary,
+  resolveReadingGap,
+  startReadingSession,
+  tickReadingSession,
+} from '@learning-hub/core/reading-session'
 import { type IdleClassification } from '@learning-hub/core/tasks/idle'
 import { type ReadingSession } from '@learning-hub/core'
 import {
@@ -490,7 +499,7 @@ export default function ReadingPage() {
         'POST',
         {
           mode: 'markdown',
-          title: titleInput.trim() || 'Untitled Note',
+          title: titleInput.trim() || tIdle('l6.rpage.untitledNote'),
           content: markdownInput.trim(),
           priority: priorityInput,
         },
@@ -695,6 +704,9 @@ export default function ReadingPage() {
 
   const source = detail?.source
   const fragment = detail?.fragment
+  // While a text is open, the screen stays awake if the reader asked for that (settings >
+  // appearance). The hook reads the stored value and does nothing when it is off.
+  useKeepScreenOn(Boolean(source && fragment))
   const surveyHeadings = sq3rQuery.data?.session.surveyHeadings ?? []
 
   // `?direction=a|b|c` renders a redesign direction in place of the shipped body. Absent, nothing
@@ -731,6 +743,9 @@ export default function ReadingPage() {
           Reveal render the final state server-side and animate client-side only
           when motionOK() allows. */}
       <ReadingSubNav current="/reading" />
+      {/* The reader's controls sit with the reading, not only in settings: same stored values,
+          applied by the same resolver, previewed on the sample line inside the panel. */}
+      <ReadingTypographyPanel />
       <MotionSurface id="reading.page">
         <PageHeader
           title={tIdle('l6.rpage.title')}
@@ -780,7 +795,7 @@ export default function ReadingPage() {
       <ReadingDeviceData />
       {/* WLC-006: an empty library says what to do next, with one action, instead of leaving the
           queue and the reading pane blank under their own controls. */}
-      {!library.isPending && librarySources.length === 0 ? (
+      {!library.isPending && !library.isError && librarySources.length === 0 ? (
         <ReadingEmptyState kind="library" />
       ) : null}
       {idleSummary && (idleSummary.countedMin > 0 || idleSummary.removedMin > 0) && (
@@ -1141,7 +1156,7 @@ export default function ReadingPage() {
                         <div className="flex gap-2">
                           <input
                             className="input flex-1"
-                            placeholder={tIdle('l6.rpage.questionPlaceholder')}
+                            placeholder={tIdle('l6.rpage.questionPlaceholder', { days: 7 })}
                             value={newQuestion}
                             onChange={(e) => setNewQuestion(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && addGuidingQuestion(newQuestion)}

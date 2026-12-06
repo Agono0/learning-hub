@@ -30,6 +30,7 @@ const KEYS = [
   'l6.rpage.markSeen',
   'l6.rpage.surveyHint',
   'l6.rpage.surveyHeading',
+  'l6.rpage.untitledNote',
   'l6.rpage.answerQuestions',
   'l6.rpage.reciteHint',
   'l6.rpage.mineCards',

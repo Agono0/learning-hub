@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { queryStoredTimeline } from '@learning-hub/db'
+import { queryStoredTimeline } from '@learning-hub/db/repos/database-timeline'
 import type { ViewConfig } from '@learning-hub/core/databases/index'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

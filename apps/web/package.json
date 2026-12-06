@@ -14,15 +14,15 @@
     "url": "git+https://github.com/Agono0/learning-hub.git"
   },
   "scripts": {
-    "predev": "node ../../scripts/build-hub-worker.mjs",
+    "predev": "node ../../scripts/build-hub-worker.mjs --only-tauri",
     "dev": "next dev",
-    "prebuild": "node ../../scripts/build-hub-worker.mjs",
+    "prebuild": "node ../../scripts/build-hub-worker.mjs --only-tauri",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "bash ../../scripts/typecheck-web.sh",
     "test": "vitest run",
-    "test:dom": "vitest run --config vitest.dom.config.ts",
+    "test:dom": "node ../../scripts/check-test-collection.mjs --config vitest.dom.config.ts",
     "test:ui": "playwright test"
   },
   "dependencies": {
@@ -67,7 +67,8 @@
     "three": "^0.187.0",
     "unpdf": "^2.2.0",
     "yaml": "^2.9.1",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -81,6 +82,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "happy-dom": "21.0.4",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "@types/web-push": "^3.6.4"
   }
 }

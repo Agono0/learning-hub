@@ -1,15 +1,2 @@
 export const ar: Record<string, string> = {
-  'exam.arabic.mode.transliteration': 'اكتب العربية بحروف لاتينية',
-  'exam.arabic.mode.onScreen': 'لوحة مفاتيح عربية على الشاشة',
-  'exam.arabic.mode.off': 'استخدم تخطيط لوحة المفاتيح لدي',
-  'exam.arabic.hint.latinRun': 'أنت تكتب حروفًا لاتينية في إجابة عربية.',
-  'exam.arabic.candidates.title': 'اختر الكلمة',
-  'exam.arabic.tashkeel.show': 'إظهار التشكيل',
-  'exam.arabic.tashkeel.hide': 'إخفاء التشكيل',
-  'exam.arabic.tashkeel.author': 'كما كتبها المؤلف',
-  'exam.arabic.search.placeholder': 'ابحث في الأسئلة بالعربية',
-  'exam.arabic.search.empty': 'لا يوجد سؤال بهذا الإملاء',
-  'exam.arabic.numerals.western': 'أرقام غربية',
-  'exam.arabic.numerals.arabicIndic': 'أرقام عربية هندية',
-  'exam.arabic.direction.rtl': 'من اليمين إلى اليسار',
 }

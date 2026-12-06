@@ -1,6 +1,8 @@
 'use client'
 
 import React, { useCallback, useMemo, useState } from 'react'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   AlertCircle,
   AlertTriangle,
@@ -32,7 +34,11 @@ import {
   type DeepDialecticCase,
   type ExpandedFallacy,
   type GeneratedToulminFlashcard,
+  type LakatosFeedbackCode,
   type LakatosTactic,
+  type ProtegeResponse,
+  type VerdictAssessment,
+  type VerdictFeedbackCode,
   type ToulminArgumentGraph,
   type ToulminNode,
   type ToulminNodeType,
@@ -42,6 +48,156 @@ import { hapticLight, hapticMedium } from '../platform/haptics'
 import { ToulminArgumentHUD } from '../ui/ToulminArgumentHUD'
 import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
+
+// Static key maps (no computed keys), so the key gates can see every call. The catalog's
+// English stays the fallback for a fallacy key the lane lacks.
+type Tr = ReturnType<typeof useAppTranslator>['t']
+
+function fallacyWords(tr: Tr, key: ExpandedFallacy) {
+  const base = COMPREHENSIVE_FALLACY_CATALOG[key]
+  const map: Record<string, { label: string; description: string; trap: string }> = {
+    straw_man: {
+      label: tr('debate.studio.fallacy.straw_man.label'),
+      description: tr('debate.studio.fallacy.straw_man.description'),
+      trap: tr('debate.studio.fallacy.straw_man.trap'),
+    },
+    ad_hominem: {
+      label: tr('debate.studio.fallacy.ad_hominem.label'),
+      description: tr('debate.studio.fallacy.ad_hominem.description'),
+      trap: tr('debate.studio.fallacy.ad_hominem.trap'),
+    },
+    false_dichotomy: {
+      label: tr('debate.studio.fallacy.false_dichotomy.label'),
+      description: tr('debate.studio.fallacy.false_dichotomy.description'),
+      trap: tr('debate.studio.fallacy.false_dichotomy.trap'),
+    },
+    circular_reasoning: {
+      label: tr('debate.studio.fallacy.circular_reasoning.label'),
+      description: tr('debate.studio.fallacy.circular_reasoning.description'),
+      trap: tr('debate.studio.fallacy.circular_reasoning.trap'),
+    },
+    appeal_to_authority: {
+      label: tr('debate.studio.fallacy.appeal_to_authority.label'),
+      description: tr('debate.studio.fallacy.appeal_to_authority.description'),
+      trap: tr('debate.studio.fallacy.appeal_to_authority.trap'),
+    },
+    slippery_slope: {
+      label: tr('debate.studio.fallacy.slippery_slope.label'),
+      description: tr('debate.studio.fallacy.slippery_slope.description'),
+      trap: tr('debate.studio.fallacy.slippery_slope.trap'),
+    },
+    post_hoc_ergo_propter_hoc: {
+      label: tr('debate.studio.fallacy.post_hoc_ergo_propter_hoc.label'),
+      description: tr('debate.studio.fallacy.post_hoc_ergo_propter_hoc.description'),
+      trap: tr('debate.studio.fallacy.post_hoc_ergo_propter_hoc.trap'),
+    },
+    equivocation: {
+      label: tr('debate.studio.fallacy.equivocation.label'),
+      description: tr('debate.studio.fallacy.equivocation.description'),
+      trap: tr('debate.studio.fallacy.equivocation.trap'),
+    },
+    red_herring: {
+      label: tr('debate.studio.fallacy.red_herring.label'),
+      description: tr('debate.studio.fallacy.red_herring.description'),
+      trap: tr('debate.studio.fallacy.red_herring.trap'),
+    },
+    tu_quoque: {
+      label: tr('debate.studio.fallacy.tu_quoque.label'),
+      description: tr('debate.studio.fallacy.tu_quoque.description'),
+      trap: tr('debate.studio.fallacy.tu_quoque.trap'),
+    },
+    no_true_scotsman: {
+      label: tr('debate.studio.fallacy.no_true_scotsman.label'),
+      description: tr('debate.studio.fallacy.no_true_scotsman.description'),
+      trap: tr('debate.studio.fallacy.no_true_scotsman.trap'),
+    },
+    hasty_generalization: {
+      label: tr('debate.studio.fallacy.hasty_generalization.label'),
+      description: tr('debate.studio.fallacy.hasty_generalization.description'),
+      trap: tr('debate.studio.fallacy.hasty_generalization.trap'),
+    },
+  }
+  const hit = map[key]
+  if (!hit || hit.label.startsWith('debate.studio.')) {
+    return { label: base.label, description: base.description, trap: base.cognitiveTrap }
+  }
+  return hit
+}
+
+function tacticWords(tr: Tr, tactic: LakatosTactic) {
+  const map: Partial<Record<LakatosTactic, { name: string; value: string }>> = {
+    monster_barring: {
+      name: tr('debate.studio.tactic.monster_barring.name'),
+      value: tr('debate.studio.tactic.monster_barring.value'),
+    },
+    exception_incorporation: {
+      name: tr('debate.studio.tactic.exception_incorporation.name'),
+      value: tr('debate.studio.tactic.exception_incorporation.value'),
+    },
+    lemma_incorporation: {
+      name: tr('debate.studio.tactic.lemma_incorporation.name'),
+      value: tr('debate.studio.tactic.lemma_incorporation.value'),
+    },
+  }
+  const meta = LAKATOS_TACTIC_DEFINITIONS[tactic]
+  return map[tactic] ?? { name: meta.label.split(' ')[0] ?? '', value: meta.heuristicValue }
+}
+
+function nodeTypeWord(tr: Tr, type: ToulminNodeType): string {
+  const map: Record<ToulminNodeType, string> = {
+    claim: tr('debate.studio.toulmin.type.claim'),
+    ground: tr('debate.studio.toulmin.type.ground'),
+    warrant: tr('debate.studio.toulmin.type.warrant'),
+    backing: tr('debate.studio.toulmin.type.backing'),
+    qualifier: tr('debate.studio.toulmin.type.qualifier'),
+    rebuttal: tr('debate.studio.toulmin.type.rebuttal'),
+  }
+  return map[type]
+}
+
+export function verdictFeedback(
+  tr: Tr,
+  res: Pick<VerdictAssessment, 'feedbackCodes' | 'missingConcepts'>,
+): string {
+  if (res.feedbackCodes.length === 0) return tr('debate.studio.feedback.verdict.ok')
+  const part: Record<VerdictFeedbackCode, string> = {
+    state_conditions: tr('debate.studio.feedback.verdict.stateConditions'),
+    consider_also: tr('debate.studio.feedback.verdict.considerAlso', {
+      list: res.missingConcepts.join(', '),
+    }),
+    add_justification: tr('debate.studio.feedback.verdict.addJustification'),
+  }
+  return tr('debate.studio.feedback.verdict.prefix', {
+    parts: res.feedbackCodes.map((c) => part[c]).join(' '),
+  })
+}
+
+export function protegeReplyText(
+  tr: Tr,
+  res: Pick<ProtegeResponse, 'replyCode' | 'replyConcept'>,
+  title: string,
+): string {
+  if (res.replyCode === 'understood')
+    return tr('debate.studio.feedback.protege.understood', { title })
+  if (res.replyCode === 'unsure_about_concept') {
+    return tr('debate.studio.feedback.protege.unsure', { concept: res.replyConcept ?? '', title })
+  }
+  return tr('debate.studio.feedback.protege.walkThrough')
+}
+
+function lakatosFeedbackText(tr: Tr, code: LakatosFeedbackCode): string {
+  const map: Record<LakatosFeedbackCode, string> = {
+    too_brief: tr('debate.studio.feedback.lakatos.tooBrief'),
+    lemma_strong: tr('debate.studio.feedback.lakatos.lemmaStrong'),
+    lemma_weak: tr('debate.studio.feedback.lakatos.lemmaWeak'),
+    exception_strong: tr('debate.studio.feedback.lakatos.exceptionStrong'),
+    exception_weak: tr('debate.studio.feedback.lakatos.exceptionWeak'),
+    monster_strong: tr('debate.studio.feedback.lakatos.monsterStrong'),
+    monster_weak: tr('debate.studio.feedback.lakatos.monsterWeak'),
+    surrender: tr('debate.studio.feedback.lakatos.surrender'),
+  }
+  return map[code]
+}
 
 export interface SocraticDialecticStudioProps {
   initialCaseSlug?: string
@@ -56,6 +212,9 @@ export function SocraticDialecticStudio({
   onExportToDeck,
   className,
 }: SocraticDialecticStudioProps) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
+  const tr = t
   // Case selection
   const [selectedCaseSlug, setSelectedCaseSlug] = useState<string>(initialCaseSlug)
   const activeCase: DeepDialecticCase = useMemo(() => {
@@ -144,14 +303,17 @@ export function SocraticDialecticStudio({
   const handleEvaluateFallacyFlag = () => {
     if (!flaggedFallacyKey) return
     const isCorrect = activeTurn.fallacy === flaggedFallacyKey
-    const meta = COMPREHENSIVE_FALLACY_CATALOG[flaggedFallacyKey]
+    const meta = fallacyWords(tr, flaggedFallacyKey)
 
     if (isCorrect) {
       const xp = 35
       setUserXp((x) => x + xp)
       setFallacyFlagFeedback({
         correct: true,
-        explanation: `Bullseye! You identified ${meta.label}: ${meta.description}`,
+        explanation: tr('debate.studio.radar.bullseye', {
+          label: meta.label,
+          description: meta.description,
+        }),
         awardedXp: xp,
       })
       playDialecticEarcon('correct')
@@ -161,7 +323,10 @@ export function SocraticDialecticStudio({
       setUserXp((x) => x + xp)
       setFallacyFlagFeedback({
         correct: false,
-        explanation: `Not quite. ${meta.label} involves: ${meta.description}. Re-examine the speaker's warrant.`,
+        explanation: tr('debate.studio.radar.notQuite', {
+          label: meta.label,
+          description: meta.description,
+        }),
         awardedXp: xp,
       })
       playDialecticEarcon('counter')
@@ -229,7 +394,7 @@ export function SocraticDialecticStudio({
       chosenLakatosTactic,
       lakatosRefinement,
     )
-    setLakatosFeedback(res)
+    setLakatosFeedback({ ...res, feedback: lakatosFeedbackText(tr, res.feedbackCode) })
     setUserXp((x) => x + res.awardedXp)
     if (res.valid) {
       playDialecticEarcon('correct')
@@ -252,7 +417,7 @@ export function SocraticDialecticStudio({
   const handleSendToProtege = () => {
     if (!protegeText.trim()) return
     const res = respondAsProtege(protegeText, activeCase.title, activeCase.coreConcepts)
-    setProtegeReply(res)
+    setProtegeReply({ ...res, reply: protegeReplyText(tr, res, activeCase.title) })
     if (res.understood) {
       setUserXp((x) => x + 40)
       playDialecticEarcon('correct')
@@ -275,7 +440,7 @@ export function SocraticDialecticStudio({
 
   const handleAssessVerdict = () => {
     const res = assessDebateVerdict(learnerVerdict, activeCase.coreConcepts)
-    setVerdictResult(res)
+    setVerdictResult({ ...res, feedback: verdictFeedback(tr, res) })
     const xp = Math.round(res.score * 0.5)
     setUserXp((x) => x + xp)
     if (onSaveVerdict) {
@@ -290,7 +455,7 @@ export function SocraticDialecticStudio({
     if (onExportToDeck) {
       onExportToDeck(cards)
     }
-    setExportNotice(`Exported ${cards.length} high-yield Toulmin retrieval cards to your deck!`)
+    setExportNotice(tr('debate.studio.verdict.exported', { count: cards.length }))
     playDialecticEarcon('chime')
     hapticMedium()
     setTimeout(() => setExportNotice(null), 4000)
@@ -321,15 +486,14 @@ export function SocraticDialecticStudio({
                 {activeCase.domain}
               </span>
             </div>
-            <p className="text-11 text-faint">
-              Socratic Dialectic Arena & Toulmin Argumentation Model (Lakatos Heuristic Lifecycle)
-            </p>
+            <p className="text-11 text-faint">{tr('debate.studio.subtitle')}</p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 max-w-full">
           {/* Case Selector */}
           <select
+            aria-label={t('studio.dialectic.case')}
             value={selectedCaseSlug}
             onChange={(e) => handleCaseChange(e.target.value)}
             className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
@@ -344,12 +508,12 @@ export function SocraticDialecticStudio({
           {/* XP Pill */}
           <div className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-status-warning-text">
             <Award className="h-3.5 w-3.5 text-status-warning-text" />
-            <span>{userXp} XP</span>
+            <span>{tr('debate.studio.xp', { xp: userXp })}</span>
           </div>
 
           {/* Sound Toggle */}
           <IconButton
-            label="Toggle Audio Cues"
+            label={tr('debate.studio.audioToggle')}
             size="sm"
             onClick={() => setSoundEnabled((p) => !p)}
             className="rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white"
@@ -376,7 +540,7 @@ export function SocraticDialecticStudio({
           )}
         >
           <MessageSquare className="h-3.5 w-3.5" />
-          <span>Arena Transcript & Fallacy Spotter</span>
+          <span>{tr('debate.studio.tab.arena')}</span>
         </button>
         <button
           type="button"
@@ -389,7 +553,7 @@ export function SocraticDialecticStudio({
           )}
         >
           <Layers className="h-3.5 w-3.5" />
-          <span>Toulmin Argument HUD & Graph</span>
+          <span>{tr('debate.studio.tab.toulmin')}</span>
         </button>
         <button
           type="button"
@@ -402,7 +566,7 @@ export function SocraticDialecticStudio({
           )}
         >
           <Flame className="h-3.5 w-3.5" />
-          <span>Lakatos Socratic Lab</span>
+          <span>{tr('debate.studio.tab.lakatos')}</span>
         </button>
         <button
           type="button"
@@ -415,7 +579,7 @@ export function SocraticDialecticStudio({
           )}
         >
           <User className="h-3.5 w-3.5" />
-          <span>Protégé Peer (Alex)</span>
+          <span>{tr('debate.studio.tab.protege')}</span>
         </button>
       </div>
 
@@ -428,11 +592,9 @@ export function SocraticDialecticStudio({
             <div className="space-y-4 lg:col-span-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-faint">
-                  Dialectic Turns ({activeCase.plantedFallacies.length})
+                  {tr('debate.studio.turns', { count: activeCase.plantedFallacies.length })}
                 </span>
-                <span className="text-11 text-tertiary">
-                  Select a turn to inspect argumentation warrants and flag logical fallacies
-                </span>
+                <span className="text-11 text-tertiary">{tr('debate.studio.turnsHint')}</span>
               </div>
 
               <div className="space-y-3">
@@ -441,6 +603,14 @@ export function SocraticDialecticStudio({
                   const isThesis = turn.speaker === 'thesis'
                   return (
                     <div
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault()
+                          e.currentTarget.click()
+                        }
+                      }}
                       key={turn.turnId}
                       onClick={() => {
                         setSelectedTurnIndex(i)
@@ -475,7 +645,9 @@ export function SocraticDialecticStudio({
                               : activeCase.antithesisAgent.role}
                           </span>
                         </div>
-                        <span className="text-10 font-mono text-tertiary">Turn #{i + 1}</span>
+                        <span className="text-10 font-mono text-tertiary">
+                          {tr('debate.studio.turnNumber', { n: i + 1 })}
+                        </span>
                       </div>
 
                       <p className="text-sm font-medium text-slate-200 leading-relaxed">
@@ -493,25 +665,30 @@ export function SocraticDialecticStudio({
                 <div className="flex items-center gap-2">
                   <AlertCircle className="h-4 w-4 text-status-warning-text" />
                   <h3 className="text-sm font-bold text-white tracking-tight">
-                    Fallacy Spotter Radar
+                    {tr('debate.studio.radar.title')}
                   </h3>
                 </div>
-                <span className="text-10 font-semibold text-faint">12 Formal Types</span>
+                <span className="text-10 font-semibold text-faint">
+                  {tr('debate.studio.radar.types', {
+                    count: Object.keys(COMPREHENSIVE_FALLACY_CATALOG).length,
+                  })}
+                </span>
               </div>
 
               <p className="text-xs text-secondary">
-                Identify the logical fallacy embedded in Turn #{selectedTurnIndex + 1}:
+                {tr('debate.studio.radar.identify', { n: selectedTurnIndex + 1 })}
               </p>
 
               <select
+                aria-label={t('studio.dialectic.fallacy')}
                 value={flaggedFallacyKey}
                 onChange={(e) => setFlaggedFallacyKey(e.target.value as ExpandedFallacy)}
                 className="w-full rounded-xl border border-white/10 bg-slate-950 p-2.5 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
               >
-                <option value="">Select suspected fallacy...</option>
+                <option value="">{tr('debate.studio.radar.select')}</option>
                 {Object.values(COMPREHENSIVE_FALLACY_CATALOG).map((def) => (
                   <option key={def.key} value={def.key}>
-                    {def.label} {def.latinName ? `(${def.latinName})` : ''}
+                    {fallacyWords(tr, def.key).label} {def.latinName ? `(${def.latinName})` : ''}
                   </option>
                 ))}
               </select>
@@ -519,13 +696,15 @@ export function SocraticDialecticStudio({
               {flaggedFallacyKey && (
                 <div className="rounded-xl border border-white/5 bg-slate-950/70 p-3 text-xs space-y-1.5 animate-fade-in">
                   <span className="text-10 font-bold uppercase tracking-wider text-indigo-400 block">
-                    Fallacy Definition
+                    {tr('debate.studio.radar.definition')}
                   </span>
                   <p className="text-secondary">
-                    {COMPREHENSIVE_FALLACY_CATALOG[flaggedFallacyKey].description}
+                    {fallacyWords(tr, flaggedFallacyKey).description}
                   </p>
                   <p className="text-11 text-faint italic">
-                    Trap: {COMPREHENSIVE_FALLACY_CATALOG[flaggedFallacyKey].cognitiveTrap}
+                    {tr('debate.studio.radar.trap', {
+                      trap: fallacyWords(tr, flaggedFallacyKey).trap,
+                    })}
                   </p>
                 </div>
               )}
@@ -537,7 +716,7 @@ export function SocraticDialecticStudio({
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               >
                 <Gavel className="h-4 w-4 text-indigo-300" />
-                <span>Flag Fallacy & Score (+35 XP)</span>
+                <span>{tr('debate.studio.radar.flag', { xp: 35 })}</span>
               </button>
 
               {fallacyFlagFeedback && (
@@ -545,8 +724,8 @@ export function SocraticDialecticStudio({
                   className={cx(
                     'rounded-xl border p-3.5 text-xs space-y-1 animate-fade-in',
                     fallacyFlagFeedback.correct
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
-                      : 'border-rose-500/30 bg-rose-500/10 text-rose-200',
+                      ? 'border-emerald-500/30 bg-emerald-500/10 text-status-success-text'
+                      : 'border-rose-500/30 bg-rose-500/10 text-danger-text',
                   )}
                 >
                   <div className="flex items-center gap-1.5 font-bold">
@@ -556,8 +735,10 @@ export function SocraticDialecticStudio({
                       <XCircle className="h-4 w-4 text-danger-text" />
                     )}
                     <span>
-                      {fallacyFlagFeedback.correct ? 'Correct Diagnosis!' : 'Diagnosis Disputed'} (+
-                      {fallacyFlagFeedback.awardedXp} XP)
+                      {fallacyFlagFeedback.correct
+                        ? tr('debate.studio.radar.correct')
+                        : tr('debate.studio.radar.disputed')}{' '}
+                      {tr('debate.studio.radar.awarded', { xp: fallacyFlagFeedback.awardedXp })}
                     </span>
                   </div>
                   <p className="text-11 leading-relaxed opacity-90">
@@ -579,7 +760,9 @@ export function SocraticDialecticStudio({
                 const node = graph.nodes.find((n) => n.id === id)
                 if (node) {
                   setActiveTab('lakatos')
-                  setLakatosRefinement(`Refining ${node.type}: `)
+                  setLakatosRefinement(
+                    tr('debate.studio.toulmin.refining', { type: nodeTypeWord(tr, node.type) }),
+                  )
                 }
               }}
               onExportCards={handleExportFlashcards}
@@ -588,25 +771,27 @@ export function SocraticDialecticStudio({
             {/* Quick Add Node Form */}
             <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-5 space-y-3">
               <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                Attach New Toulmin Element
+                {tr('debate.studio.toulmin.attachTitle')}
               </span>
 
               <div className="flex flex-wrap items-center gap-3">
                 <select
+                  aria-label={t('studio.dialectic.toulminType')}
                   value={newNodeType}
                   onChange={(e) => setNewNodeType(e.target.value as ToulminNodeType)}
                   className="rounded-xl border border-white/10 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-200 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
                 >
-                  <option value="ground">Grounds (Empirical Evidence)</option>
-                  <option value="warrant">Warrant (Inferential Bridge)</option>
-                  <option value="backing">Backing (Scientific Theory)</option>
-                  <option value="qualifier">Qualifier (Certainty Bounds)</option>
-                  <option value="rebuttal">Rebuttal (Boundary Exception)</option>
+                  <option value="ground">{tr('debate.studio.toulmin.ground')}</option>
+                  <option value="warrant">{tr('debate.studio.toulmin.warrant')}</option>
+                  <option value="backing">{tr('debate.studio.toulmin.backing')}</option>
+                  <option value="qualifier">{tr('debate.studio.toulmin.qualifier')}</option>
+                  <option value="rebuttal">{tr('debate.studio.toulmin.rebuttal')}</option>
                 </select>
 
                 <input
                   type="text"
-                  placeholder="Articulate the element text..."
+                  aria-label={t('studio.dialectic.toulminText')}
+                  placeholder={tr('debate.studio.toulmin.placeholder')}
                   value={newNodeText}
                   onChange={(e) => setNewNodeText(e.target.value)}
                   onKeyDown={(e) => {
@@ -621,7 +806,7 @@ export function SocraticDialecticStudio({
                   className="flex items-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-600/50 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>Attach Node</span>
+                  <span>{tr('debate.studio.toulmin.attach')}</span>
                 </button>
               </div>
             </div>
@@ -635,15 +820,22 @@ export function SocraticDialecticStudio({
               <div className="flex items-center gap-2">
                 <Flame className="h-5 w-5 text-status-warning-text" />
                 <h3 className="text-sm font-bold text-white tracking-tight">
-                  Imre Lakatos Proofs & Refutations Crucible (1976)
+                  {tr('debate.studio.lakatos.title')}
                 </h3>
               </div>
               <p className="text-xs text-secondary leading-relaxed">
-                When a conjecture faces a counterexample, dogmatic thinkers surrender or dodge.
-                Lakatosian dialecticians systematically refine theorems via{' '}
-                <strong className="text-status-warning-text">Monster-Barring</strong>,{' '}
-                <strong className="text-status-warning-text">Exception-Incorporation</strong>, or{' '}
-                <strong className="text-status-warning-text">Lemma-Incorporation</strong>.
+                {tr('debate.studio.lakatos.intro')}{' '}
+                <strong className="text-status-warning-text">
+                  {tr('debate.studio.lakatos.monster')}
+                </strong>
+                {tr('debate.studio.lakatos.sep')}
+                <strong className="text-status-warning-text">
+                  {tr('debate.studio.lakatos.exception')}
+                </strong>{' '}
+                {tr('debate.studio.lakatos.or')}{' '}
+                <strong className="text-status-warning-text">
+                  {tr('debate.studio.lakatos.lemma')}
+                </strong>
               </p>
             </div>
 
@@ -651,16 +843,16 @@ export function SocraticDialecticStudio({
               {/* Challenge Box */}
               <div className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/60 p-5">
                 <span className="text-10 font-bold uppercase tracking-wider text-faint block">
-                  Step 1: Primitive Conjecture
+                  {tr('debate.studio.lakatos.step1', { step: 1 })}
                 </span>
                 <div className="rounded-xl border border-white/5 bg-slate-950 p-4 text-xs font-semibold text-slate-200">
                   "{activeCase.lakatosChallenge.primitiveConjecture}"
                 </div>
 
                 <span className="text-10 font-bold uppercase tracking-wider text-danger-text block">
-                  Step 2: The Socratic Refutation (Counterexample)
+                  {tr('debate.studio.lakatos.step2', { step: 2 })}
                 </span>
-                <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 text-xs text-rose-200 leading-relaxed">
+                <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 text-xs text-danger-text leading-relaxed">
                   <div className="flex items-start gap-2">
                     <AlertTriangle className="h-4 w-4 text-danger-text shrink-0 mt-0.5" />
                     <span>{activeCase.lakatosChallenge.counterexample}</span>
@@ -668,7 +860,9 @@ export function SocraticDialecticStudio({
                 </div>
 
                 <div className="panel-inset p-3 text-11 text-faint space-y-1">
-                  <span className="font-bold text-secondary">Implicit Target Lemmas:</span>
+                  <span className="font-bold text-secondary">
+                    {tr('debate.studio.lakatos.lemmas')}
+                  </span>
                   <ul className="list-disc list-inside space-y-0.5 text-faint">
                     {activeCase.lakatosChallenge.targetLemmas.map((l, idx) => (
                       <li key={idx}>{l}</li>
@@ -680,7 +874,7 @@ export function SocraticDialecticStudio({
               {/* Tactic & Refinement Box */}
               <div className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/60 p-5">
                 <span className="text-10 font-bold uppercase tracking-wider text-faint block">
-                  Step 3: Select Your Dialectical Tactic
+                  {tr('debate.studio.lakatos.step3', { step: 3 })}
                 </span>
 
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -691,7 +885,7 @@ export function SocraticDialecticStudio({
                       'monster_barring',
                     ] as LakatosTactic[]
                   ).map((tactic) => {
-                    const meta = LAKATOS_TACTIC_DEFINITIONS[tactic]
+                    const meta = tacticWords(tr, tactic)
                     const isSelected = chosenLakatosTactic === tactic
                     return (
                       <button
@@ -709,9 +903,9 @@ export function SocraticDialecticStudio({
                         )}
                       >
                         <span className="text-10 font-bold uppercase tracking-wider block mb-1">
-                          {meta.label.split(' ')[0]}
+                          {meta.name}
                         </span>
-                        <p className="text-10 line-clamp-2">{meta.heuristicValue}</p>
+                        <p className="text-10 line-clamp-2">{meta.value}</p>
                       </button>
                     )
                   })}
@@ -719,11 +913,12 @@ export function SocraticDialecticStudio({
 
                 <div className="space-y-1.5">
                   <span className="text-10 font-bold uppercase tracking-wider text-faint block">
-                    Step 4: Formulate Your Refined Conjecture
+                    {tr('debate.studio.lakatos.step4', { step: 4 })}
                   </span>
                   <textarea
+                    aria-label={t('studio.dialectic.refinedConjecture')}
                     rows={3}
-                    placeholder="Provided that... / Except when... / By strict definition of..."
+                    placeholder={tr('debate.studio.lakatos.placeholder')}
                     value={lakatosRefinement}
                     onChange={(e) => setLakatosRefinement(e.target.value)}
                     className="w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-xs text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
@@ -734,10 +929,10 @@ export function SocraticDialecticStudio({
                   type="button"
                   disabled={!lakatosRefinement.trim()}
                   onClick={handleEvaluateLakatos}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-600/30 py-2.5 text-xs font-bold text-amber-200 hover:bg-amber-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-600/30 py-2.5 text-xs font-bold text-status-warning-text hover:bg-amber-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
                 >
                   <Award className="h-4 w-4" />
-                  <span>Submit Heuristic Refinement (+XP)</span>
+                  <span>{tr('debate.studio.lakatos.submit')}</span>
                 </button>
 
                 {lakatosFeedback && (
@@ -745,13 +940,17 @@ export function SocraticDialecticStudio({
                     className={cx(
                       'rounded-xl border p-3.5 text-xs space-y-1 animate-fade-in',
                       lakatosFeedback.valid
-                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
-                        : 'border-amber-500/30 bg-amber-500/10 text-amber-200',
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-status-success-text'
+                        : 'border-amber-500/30 bg-amber-500/10 text-status-warning-text',
                     )}
                   >
                     <div className="flex items-center justify-between font-bold">
-                      <span>Score: {lakatosFeedback.score}%</span>
-                      <span>+{lakatosFeedback.awardedXp} XP</span>
+                      <span>
+                        {tr('debate.studio.lakatos.score', { score: lakatosFeedback.score })}
+                      </span>
+                      <span>
+                        {tr('debate.studio.lakatos.xp', { xp: lakatosFeedback.awardedXp })}
+                      </span>
                     </div>
                     <p className="text-11 leading-relaxed">{lakatosFeedback.feedback}</p>
                   </div>
@@ -770,31 +969,28 @@ export function SocraticDialecticStudio({
               </div>
               <div className="space-y-0.5">
                 <h3 className="text-sm font-bold text-white tracking-tight">
-                  Teach Alex (The Protégé Effect, Chase et al. 2009)
+                  {tr('debate.studio.protege.title')}
                 </h3>
-                <p className="text-xs text-secondary">
-                  Alex is your curious study partner. When you explain a concept to teach someone
-                  else, your own neural consolidation increases by up to 34%.
-                </p>
+                <p className="text-xs text-secondary">{tr('debate.studio.protege.blurb')}</p>
               </div>
             </div>
 
             <div className="space-y-3 rounded-2xl border border-white/10 bg-slate-900/60 p-5">
               <span className="text-11 font-bold uppercase tracking-wider text-faint block">
-                Alex's Inquiry:
+                {tr('debate.studio.protege.inquiry')}
               </span>
               <div className="rounded-xl border border-white/5 bg-slate-950 p-4 text-xs font-semibold text-status-info-text leading-relaxed">
-                "Hey! I'm trying to prepare for our dialectics exam on '{activeCase.title}'. Can you
-                explain the core mechanism and why the opposing side pushes back?"
+                “{tr('debate.studio.protege.question', { title: activeCase.title })}”
               </div>
 
               <div className="space-y-1.5 pt-2">
                 <span className="text-10 font-bold uppercase tracking-wider text-faint block">
-                  Your Explanation to Alex:
+                  {tr('debate.studio.protege.yourExplanation')}
                 </span>
                 <textarea
+                  aria-label={t('studio.dialectic.explanationToAlex')}
                   rows={4}
-                  placeholder="Explain clearly in plain English, touching on key concepts..."
+                  placeholder={tr('debate.studio.protege.placeholder')}
                   value={protegeText}
                   onChange={(e) => setProtegeText(e.target.value)}
                   className="w-full rounded-xl border border-white/10 bg-slate-950 p-3 text-xs text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
@@ -805,24 +1001,30 @@ export function SocraticDialecticStudio({
                 type="button"
                 disabled={!protegeText.trim()}
                 onClick={handleSendToProtege}
-                className="flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-600/30 px-5 py-2.5 text-xs font-bold text-sky-200 hover:bg-sky-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+                className="flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-600/30 px-5 py-2.5 text-xs font-bold text-status-info-text hover:bg-sky-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               >
                 <Send className="h-3.5 w-3.5" />
-                <span>Teach Alex</span>
+                <span>{tr('debate.studio.protege.send')}</span>
               </button>
 
               {protegeReply && (
                 <div className="mt-4 rounded-xl border border-sky-500/30 bg-slate-950 p-4 space-y-2 animate-fade-in text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-status-info-text">Alex's Reaction:</span>
+                    <span className="font-bold text-status-info-text">
+                      {tr('debate.studio.protege.reaction')}
+                    </span>
                     <span className="font-mono text-11 text-faint">
-                      Concept Coverage: {Math.round(protegeReply.coverage * 100)}%
+                      {tr('debate.studio.protege.coverage', {
+                        pct: Math.round(protegeReply.coverage * 100),
+                      })}
                     </span>
                   </div>
                   <p className="text-slate-200 leading-relaxed">"{protegeReply.reply}"</p>
                   {protegeReply.missingConcepts.length > 0 && (
                     <p className="text-11 text-faint">
-                      Unaddressed core ideas: {protegeReply.missingConcepts.join(', ')}
+                      {tr('debate.studio.protege.missing', {
+                        list: protegeReply.missingConcepts.join(', '),
+                      })}
                     </p>
                   )}
                 </div>
@@ -837,7 +1039,7 @@ export function SocraticDialecticStudio({
             <div className="flex items-center gap-2">
               <Gavel className="h-4 w-4 text-indigo-400" />
               <h3 className="text-sm font-bold text-white tracking-tight">
-                Learner Closing Verdict (Bloom Level 6 Synthesis)
+                {tr('debate.studio.verdict.title')}
               </h3>
             </div>
             {exportNotice && (
@@ -849,8 +1051,9 @@ export function SocraticDialecticStudio({
 
           <div className="flex flex-col gap-3 sm:flex-row">
             <textarea
+              aria-label={t('studio.dialectic.conditionalSynthesis')}
               rows={2}
-              placeholder="State the conditional synthesis under which each side is right (e.g. 'Thesis holds when..., whereas Antithesis holds unless...')"
+              placeholder={tr('debate.studio.verdict.placeholder')}
               value={learnerVerdict}
               onChange={(e) => setLearnerVerdict(e.target.value)}
               className="flex-1 rounded-xl border border-white/10 bg-slate-900/80 p-3 text-xs text-white placeholder-slate-500 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-strong)"
@@ -863,17 +1066,17 @@ export function SocraticDialecticStudio({
                 className="flex items-center justify-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               >
                 <Sparkles className="h-3.5 w-3.5 text-indigo-300" />
-                <span>Evaluate Verdict</span>
+                <span>{tr('debate.studio.verdict.evaluate')}</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleExportFlashcards}
                 className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
-                title="Convert into FSRS Spaced Repetition Cards"
+                title={tr('debate.studio.verdict.bridgeTitle')}
               >
                 <Download className="h-3.5 w-3.5 text-status-success-text" />
-                <span>Deck Bridge</span>
+                <span>{tr('debate.studio.verdict.bridge')}</span>
               </button>
             </div>
           </div>
@@ -881,11 +1084,11 @@ export function SocraticDialecticStudio({
           {verdictResult && (
             <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/10 p-4 text-xs space-y-1.5 animate-fade-in">
               <div className="flex items-center justify-between font-bold text-indigo-300">
-                <span>Epistemic Synthesis Score: {verdictResult.score}/100</span>
+                <span>{tr('debate.studio.verdict.score', { score: verdictResult.score })}</span>
                 <span>
                   {verdictResult.isConditional
-                    ? 'Conditional Synthesis (+20)'
-                    : 'One-Sided Verdict'}
+                    ? tr('debate.studio.verdict.conditional')
+                    : tr('debate.studio.verdict.oneSided')}
                 </span>
               </div>
               <p className="text-slate-200">{verdictResult.feedback}</p>

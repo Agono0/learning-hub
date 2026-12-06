@@ -55,7 +55,16 @@ const KEY_AWARE_HELPERS = [
  * existed the generator read the routes as `refuse` - a key admitted on identity alone - which is
  * the opposite of what the code does with a key that lacks the capability.
  */
-const CAPABILITY_CALLS = ['sourceFor']
+const CAPABILITY_CALLS = [
+  'sourceFor',
+  // The LMS identity helpers take the capability as their trailing argument, the same shape as
+  // `requirePrincipal(req, { capability })` one layer down: `courseActor(req, 'exam.sit')` and
+  // `readCourseJson(req, schema, 'content.create')` hand it straight to `requirePrincipal`, so a
+  // curriculum route that names one is `capability:<name>` and not a key admitted on identity.
+  'courseActor',
+  'readCourseJson',
+  'bindCourseActor',
+]
 
 /**
  * The capability a method names through one of {@link CAPABILITY_CALLS}, or null.
@@ -310,8 +319,34 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
   return { routes, counts, unresolved }
 }
 
+/** Order-insensitive stringify, so a comparison is about the content and not about key order. */
+function stable(value) {
+  if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${stable(value[k])}`)
+      .join(',')}}`
+  }
+  return JSON.stringify(value)
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const write = process.argv.includes('--write')
+  const args = process.argv.slice(2)
+  const known = new Set(['--write', '--check'])
+  const unknown = args.filter((arg) => !known.has(arg))
+  if (unknown.length > 0) {
+    console.error(
+      `gen-key-route-policy: unknown flag ${unknown.join(' ')}. This script knows --write and --check, and nothing else: it used to ignore the rest and exit 0, so a "policy check rc=0" line could be a report about a flag nobody implemented.`,
+    )
+    process.exit(2)
+  }
+  const write = args.includes('--write')
+  const check = args.includes('--check')
+  if (write && check) {
+    console.error('gen-key-route-policy: --write and --check are different jobs; ask for one.')
+    process.exit(2)
+  }
   const { routes, counts, unresolved } = buildKeyRoutePolicy()
   const body = {
     $comment:
@@ -319,10 +354,28 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     counts,
     routes,
   }
+  const out = resolve(defaultRoot, 'apps/web/src/lib/key-route-policy.json')
   if (write) {
-    const out = resolve(defaultRoot, 'apps/web/src/lib/key-route-policy.json')
     writeFileSync(out, `${JSON.stringify(body, null, 2)}\n`)
     console.log(`wrote ${out}`)
+  }
+  if (check) {
+    let current
+    try {
+      current = JSON.parse(readFileSync(out, 'utf8'))
+    } catch {
+      console.error(`gen-key-route-policy: ${out} is missing or not JSON. Run: --write`)
+      process.exit(1)
+    }
+    const same =
+      stable(current.counts) === stable(counts) && stable(current.routes) === stable(routes)
+    if (!same) {
+      console.error(
+        `gen-key-route-policy: ${out} is not what the handlers say. Run: node scripts/gen-key-route-policy.mjs --write`,
+      )
+      process.exit(1)
+    }
+    console.log('gen-key-route-policy: the table matches the handlers')
   }
   console.log(JSON.stringify(counts))
   console.log(`unresolved handlers: ${unresolved.length} ${unresolved.slice(0, 5).join(' ')}`)

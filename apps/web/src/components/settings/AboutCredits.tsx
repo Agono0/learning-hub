@@ -19,7 +19,6 @@ import {
   type BundledAsset,
 } from '@learning-hub/core/assets/bundled'
 import type { NoticeRow } from '@learning-hub/core/assets/licences'
-import { formatNumber } from '@learning-hub/core'
 import { Info } from 'lucide-react'
 import { PageHeader } from '@/ui'
 import './settings-lane-catalogs'
@@ -34,6 +33,21 @@ export interface AboutCreditsProps {
   data: CreditsData
   locale: string
   t: (key: string, params?: Record<string, string | number>) => string
+}
+
+/** The two scopes the manifest generator emits, and the words the catalogs carry for them. */
+const NOTICE_SCOPE_KEYS: Record<string, string> = {
+  prod: 'about.notices.scope.prod',
+  dev: 'about.notices.scope.dev',
+}
+
+/**
+ * The scope word for a notice row. A scope the catalogs do not carry is the manifest's own token,
+ * isolated so it cannot reorder the sentence around it - never a key path printed on screen.
+ */
+function scopeLabel(scope: string, t: AboutCreditsProps['t']): React.ReactNode {
+  const key = NOTICE_SCOPE_KEYS[scope]
+  return key ? t(key) : <bdi dir="ltr">{scope}</bdi>
 }
 
 function LicenceLink({
@@ -67,9 +81,8 @@ function LicenceLink({
   )
 }
 
-export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.ReactElement {
+export function AboutCredits({ data, t }: AboutCreditsProps): React.ReactElement {
   const groups = creditGroups(data.assets)
-  const count = (n: number) => formatNumber(n, locale)
 
   return (
     <div className="mx-auto max-w-2xl space-y-8 p-4 sm:p-6" data-testid="about-credits">
@@ -85,7 +98,7 @@ export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.Reac
             {t('about.assets.title')}
           </h2>
           <p className="text-xs text-tertiary">
-            {t('about.assets.count', { count: count(data.assets.length) })}
+            {t('about.assets.count', { count: data.assets.length })}
           </p>
         </div>
         {groups.length === 0 && <p className="text-sm text-tertiary">{t('about.assets.empty')}</p>}
@@ -112,7 +125,7 @@ export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.Reac
                   </p>
                   {item.count > 1 && (
                     <p className="text-xs text-tertiary">
-                      {t('about.assets.folder', { count: count(item.count) })}
+                      {t('about.assets.folder', { count: item.count })}
                     </p>
                   )}
                   {item.row.attribution && (
@@ -148,7 +161,7 @@ export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.Reac
           {t('about.notices.title')}
         </h2>
         <p className="text-sm text-tertiary">
-          {t('about.notices.intro', { count: count(data.noticesEntryCount) })}
+          {t('about.notices.intro', { count: data.noticesEntryCount })}
         </p>
         {data.notices.length === 0 && (
           <p className="text-sm text-tertiary">{t('about.notices.empty')}</p>
@@ -164,7 +177,7 @@ export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.Reac
               <p className="text-xs text-tertiary">
                 <bdi dir="ltr">{t('about.notices.version', { version: row.version })}</bdi>
                 {' · '}
-                {t(`about.notices.scope.${row.scope}`)}
+                {scopeLabel(row.scope, t)}
               </p>
               <p className="text-xs">
                 <bdi dir="ltr" className="break-words">

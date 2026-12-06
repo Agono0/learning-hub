@@ -68,7 +68,7 @@ export function ChecklistBlock({
     error === null
       ? null
       : error === 'full'
-        ? t('designer.checklist.full', { max: String(max) })
+        ? t('designer.checklist.full', { max })
         : error === 'load'
           ? t('designer.checklist.loadFailed')
           : t('designer.checklist.writeFailed')
@@ -129,7 +129,7 @@ export function ChecklistBlock({
 
       {!loading && full && (
         <p className="mt-1 px-2 py-1 text-xs text-secondary">
-          {t('designer.checklist.full', { max: String(max) })}
+          {t('designer.checklist.full', { max })}
         </p>
       )}
       {readOnly && items.length > 0 && (
@@ -198,7 +198,7 @@ function ChecklistRow({ item, index, readOnly, onToggle, onText, onEnter, onMove
         type="button"
         role="checkbox"
         aria-checked={item.checked}
-        aria-label={t('designer.checklist.toggleLabel', { n: String(index + 1) })}
+        aria-label={t('designer.checklist.toggleLabel', { n: index + 1 })}
         disabled={readOnly}
         onClick={() => onToggle?.(item.id, !item.checked)}
         className="grid h-11 w-11 shrink-0 place-items-center rounded-xl focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none disabled:cursor-default sm:h-9 sm:w-9"
@@ -220,7 +220,7 @@ function ChecklistRow({ item, index, readOnly, onToggle, onText, onEnter, onMove
         type="text"
         value={draft}
         readOnly={readOnly}
-        aria-label={t('designer.checklist.itemLabel', { n: String(index + 1) })}
+        aria-label={t('designer.checklist.itemLabel', { n: index + 1 })}
         placeholder={t('designer.checklist.itemPlaceholder')}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={commit}

@@ -17,6 +17,7 @@ registerLaneCatalogs({
     "l7.admin.common.noSeat": "Your account holds no seat in this workspace, so nothing here can be changed.",
     "l7.admin.common.noWorkspace.body": "Create a workspace first, then its members and limits appear here.",
     "l7.admin.common.noWorkspace.title": "No workspace yet",
+    "l7.admin.common.retry": "Try again",
     "l7.admin.common.workspace": "Workspace",
     "l7.admin.danger.delete.body": "Deleting the workspace is two steps with a {days}-day grace period: it goes read-only now, and it is only deleted after you confirm again at the end of the period.",
     "l7.admin.danger.delete.cancel": "Cancel the delete",

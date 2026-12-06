@@ -3,7 +3,7 @@
  * HTTP method exports). The restore route and the company route read the same presence rows through
  * this one function, so the prompt the owner sees and the check the server runs cannot disagree.
  */
-import { pagePresenceRepo } from '@learning-hub/db'
+import * as pagePresenceRepo from '@learning-hub/db/repos/page-presence'
 import { collapseParticipants, type TabRow } from '@learning-hub/core/collab-presence'
 import { restoreCompany, type RestoreCompany } from '@learning-hub/core/history/index'
 

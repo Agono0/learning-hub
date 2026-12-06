@@ -10,6 +10,7 @@
  * - Overconfidence Bias & Epistemic Rigidity Detection
  */
 
+import { formatAppPercent } from '@/lib/format'
 import { lit } from '../lib/lane-literal'
 import React from 'react'
 import {
@@ -106,7 +107,7 @@ export function ReflectiveEquilibriumHUD({
           </div>
           <ProgressBar value={evaluation.brierMetrics.brierCalibrationIndex} />
           <span className="text-10 text-tertiary">
-            {t('s4q.eq.score', { n: evaluation.brierMetrics.brierScore.toFixed(3) })}
+            {t('s4q.eq.score', { n: evaluation.brierMetrics.brierScore })}
           </span>
         </div>
 
@@ -120,7 +121,7 @@ export function ReflectiveEquilibriumHUD({
             <span
               className={`font-mono ${isOverconfident ? 'text-danger-text' : 'text-status-success-text'}`}
             >
-              {(evaluation.brierMetrics.overconfidenceGap * 100).toFixed(0)}%
+              {formatAppPercent(evaluation.brierMetrics.overconfidenceGap)}
             </span>
           </div>
           <ProgressBar

@@ -9,6 +9,7 @@ import {
   serializeDrafts,
   upsertDraft,
   addRelease,
+  replaceRelease,
   type StoredRelease,
   type DraftsStatus,
   type StarterId,
@@ -21,7 +22,8 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { TemplateEditor } from './TemplateEditor'
 import { InstalledPanel } from './InstalledPanel'
 import { InstallSheet, type InstallSheetStatus } from '@/components/template-runtime/InstallSheet'
-import { HubApiError } from '@/lib/transport'
+import type { DeckOption } from '@/components/template-runtime/NeedsMapping'
+import { HubApiError, apiGet } from '@/lib/transport'
 import {
   installFromRelease,
   loadInstalls,
@@ -30,6 +32,9 @@ import {
   withUpdate,
   type RecipientChoice,
   type StoredInstall,
+  computeNeeds,
+  pruneMapping,
+  type ContentMapping,
 } from '@learning-hub/core/template-package'
 import {
   applyServerUpdate,
@@ -38,6 +43,7 @@ import {
   saveServerDraft,
   saveServerInstall,
   saveServerRelease,
+  confirmServerReleaseRights,
   mergeSyncedDrafts,
   syncTemplateStoreFromServer,
 } from '@/lib/templates-api'
@@ -97,6 +103,9 @@ export function TemplateStudio() {
     existingId: string | null
   } | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
+  /** The learner's choice per deck or plan the pending release names (VTB-420). */
+  const [mapping, setMapping] = useState<ContentMapping>({})
+  const [deckOptions, setDeckOptions] = useState<DeckOption[]>([])
   const [picking, setPicking] = useState(false)
   /** The device store routes answered once; from then on every change is mirrored there. */
   const serverOk = useRef(false)
@@ -143,7 +152,8 @@ export function TemplateStudio() {
         const merged = mergeSyncedDrafts(synced.drafts, r.drafts, latest.current)
         for (const d of merged.toUpload) {
           void saveServerDraft(d.doc).catch(() => setServerFailure('save'))
-          for (const rel of d.releases ?? []) void saveServerRelease(rel).catch(() => {})
+          for (const rel of d.releases ?? [])
+            void saveServerRelease(rel).catch(() => setServerFailure('save'))
         }
         latest.current = merged.drafts
         setDrafts(merged.drafts)
@@ -231,14 +241,23 @@ export function TemplateStudio() {
   )
   /** Installing a release opens the sheet first; nothing is saved until the recipient confirms. */
   const onInstall = useCallback((release: StoredRelease) => {
+    setMapping({})
     setPendingInstall({ release, status: 'idle', existingId: null })
+    // The deck list is read when the sheet opens, so a deck made a minute ago is offered.
+    void apiGet<{ decks?: { id: number | string; name: string }[] }>('/api/decks')
+      .then((r) => setDeckOptions((r.decks ?? []).map((d) => ({ id: String(d.id), name: d.name }))))
+      .catch(() => setDeckOptions([]))
   }, [])
 
   const confirmInstall = useCallback(() => {
     if (!pendingInstall) return
     const { release } = pendingInstall
     const id = `${release.doc.templateId}`
-    const install = installFromRelease(release.doc, release.version)
+    const install = installFromRelease(
+      release.doc,
+      release.version,
+      pruneMapping(computeNeeds(release.doc).needs, mapping),
+    )
     const twin = installs.find((x) => x.install.templateId === install.templateId)
     if (twin) {
       setPendingInstall({ ...pendingInstall, status: 'duplicate', existingId: twin.id })
@@ -266,7 +285,7 @@ export function TemplateStudio() {
         setPendingInstall({ ...pendingInstall, status: 'duplicate', existingId })
       else setPendingInstall({ ...pendingInstall, status: 'error' })
     })
-  }, [pendingInstall, installs, saveInstalls])
+  }, [pendingInstall, installs, saveInstalls, mapping])
 
   const installSheet = pendingInstall && (
     <InstallSheet
@@ -275,6 +294,10 @@ export function TemplateStudio() {
       licence={null}
       status={pendingInstall.status}
       existingId={pendingInstall.existingId}
+      needs={computeNeeds(pendingInstall.release.doc).needs}
+      decks={deckOptions}
+      mapping={mapping}
+      onMappingChange={setMapping}
       onConfirm={confirmInstall}
       onCancel={() => setPendingInstall(null)}
       onOpenExisting={() => {
@@ -313,6 +336,24 @@ export function TemplateStudio() {
       const existing = latest.current.find((d) => d.id === release.doc.templateId)
       if (existing) commit(upsertDraft(latest.current, addRelease(existing, release)), true)
       if (serverOk.current) void saveServerRelease(release).catch(() => setServerFailure('save'))
+    },
+    [commit],
+  )
+
+  /** A publish adds its rights confirmation to the release it published. Nothing else changes. */
+  const onReleaseUpdate = useCallback(
+    (release: StoredRelease) => {
+      const existing = latest.current.find((d) => d.id === release.doc.templateId)
+      if (existing) commit(upsertDraft(latest.current, replaceRelease(existing, release)), true)
+      // The server keeps the same confirmation, set once. A release the server already has answers
+      // 409 on save, which is fine: the confirmation is the part that matters here.
+      if (serverOk.current && release.rightsConfirmedAt !== undefined) {
+        const at = release.rightsConfirmedAt
+        void saveServerRelease(release)
+          .catch(() => undefined)
+          .then(() => confirmServerReleaseRights(release, at))
+          .catch(() => setServerFailure('save'))
+      }
     },
     [commit],
   )
@@ -370,6 +411,7 @@ export function TemplateStudio() {
           doc={open.doc}
           releases={open.releases}
           onRelease={onRelease}
+          onReleaseUpdate={onReleaseUpdate}
           onInstall={onInstall}
           locale={locale}
           t={t}

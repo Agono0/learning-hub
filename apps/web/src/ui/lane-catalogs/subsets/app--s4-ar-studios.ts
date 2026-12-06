@@ -112,6 +112,9 @@ registerLaneCatalogs({
     "s4r.tags.05": "Delete",
     "s4r.tags.06": "No tasks carry this tag yet — add",
     "s4r.tags.07": "in the Tasks add-bar.",
+    "s4r.tags.08": "Delete the tag \"{name}\"?",
+    "s4r.tags.10": "Delete tag",
+    "s4r.tags.11": "Keep it",
     "s4r.tags.nameTaken": "Another tag already uses this name.",
   },
 })

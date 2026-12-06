@@ -17,13 +17,17 @@ import { type createTranslator } from '@learning-hub/core/i18n'
 import Link from 'next/link'
 import {
   ArrowRight,
+  Activity,
   Copy,
   FileWarning,
+  Flag,
   Gauge,
   HardDriveDownload,
+  Languages,
   Link2Off,
   ListChecks,
   MonitorSmartphone,
+  Server,
   ShieldAlert,
 } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
@@ -81,33 +85,47 @@ export default function DiagnosticsPage() {
   // the hub must not start one. The card says so until its own screen runs the check.
   const integrityLine = t('diagnostics.hub.unmeasured')
 
-  const honestyLine = honesty.data
+  // A 200 is not a payload: each card prints fields off its own read, so a body without them (a
+  // proxy, a partial deploy, a handler answering `{}`) is read as unmeasured rather than thrown on.
+  const honestyPayload =
+    honesty.data && honesty.data.counts && typeof honesty.data.commit === 'string'
+      ? honesty.data
+      : undefined
+  const capacityPayload =
+    capacity.data &&
+    Array.isArray(capacity.data.measurements) &&
+    Array.isArray(capacity.data.flags)
+      ? capacity.data
+      : undefined
+  const linksPayload = links.data?.summary ? links.data : undefined
+
+  const honestyLine = honestyPayload
     ? t('diagnostics.hub.summary.specHonesty', {
-        dangling: honesty.data.counts.dangling,
-        duplicates: honesty.data.counts.duplicates,
-        when: ago(honesty.data.measuredAt, t),
-        commit: honesty.data.commit.slice(0, 7),
+        dangling: honestyPayload.counts.dangling,
+        duplicates: honestyPayload.counts.duplicates,
+        when: ago(honestyPayload.measuredAt, t),
+        commit: honestyPayload.commit.slice(0, 7),
       })
-    : honesty.isError
+    : honesty.isError || honesty.data
       ? t('diagnostics.hub.unmeasured')
       : t('diagnostics.hub.reading')
 
-  const capacityLine = capacity.data
+  const capacityLine = capacityPayload
     ? t('diagnostics.hub.summary.capacity', {
-        tables: capacity.data.measurements.length,
-        growing: capacity.data.flags.length,
-        when: ago(capacity.data.measuredAt, t),
-      }) + (capacity.data.source === 'fixture' ? t('diagnostics.hub.summary.fixture') : '')
-    : capacity.isError
+        tables: capacityPayload.measurements.length,
+        growing: capacityPayload.flags.length,
+        when: ago(capacityPayload.measuredAt, t),
+      }) + (capacityPayload.source === 'fixture' ? t('diagnostics.hub.summary.fixture') : '')
+    : capacity.isError || capacity.data
       ? t('diagnostics.hub.unmeasured')
       : t('diagnostics.hub.reading')
 
-  const linksLine = links.data
+  const linksLine = linksPayload
     ? t('diagnostics.hub.summary.links', {
-        cards: links.data.summary.cards,
-        bullets: links.data.summary.bullets,
+        cards: linksPayload.summary.cards,
+        bullets: linksPayload.summary.bullets,
       })
-    : links.isError
+    : links.isError || links.data
       ? t('diagnostics.hub.unmeasured')
       : t('diagnostics.hub.reading')
 
@@ -232,6 +250,123 @@ export default function DiagnosticsPage() {
           </Link>
         </li>
       </ul>
+
+      {/* The six screens below were reachable only by typing their URL; each group says what they answer. */}
+      <section className="flex flex-col gap-3">
+        <h2 className="text-sm font-semibold text-strong">
+          {t('diagnostics.hub.group.interface')}
+        </h2>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          <li>
+            <Link
+              className="flex h-full flex-col gap-2 rounded-2xl border border-neutral-200 p-4 hover:border-neutral-300 dark:border-(--hub-border)"
+              href="/diagnostics/direction"
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold text-strong">
+                <Languages className="h-4 w-4 text-ac-text" aria-hidden />
+                {t('diagnostics.hub.direction.title')}
+                <ArrowRight
+                  className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100"
+                  aria-hidden
+                />
+              </span>
+              <span className="text-sm text-secondary">{t('diagnostics.hub.direction.body')}</span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              className="flex h-full flex-col gap-2 rounded-2xl border border-neutral-200 p-4 hover:border-neutral-300 dark:border-(--hub-border)"
+              href="/diagnostics/quality"
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold text-strong">
+                <ListChecks className="h-4 w-4 text-ac-text" aria-hidden />
+                {t('diagnostics.hub.quality.title')}
+                <ArrowRight
+                  className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100"
+                  aria-hidden
+                />
+              </span>
+              <span className="text-sm text-secondary">{t('diagnostics.hub.quality.body')}</span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              className="flex h-full flex-col gap-2 rounded-2xl border border-neutral-200 p-4 hover:border-neutral-300 dark:border-(--hub-border)"
+              href="/diagnostics/translations"
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold text-strong">
+                <Languages className="h-4 w-4 text-ac-text" aria-hidden />
+                {t('diagnostics.hub.translations.title')}
+                <ArrowRight
+                  className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100"
+                  aria-hidden
+                />
+              </span>
+              <span className="text-sm text-secondary">
+                {t('diagnostics.hub.translations.body')}
+              </span>
+            </Link>
+          </li>
+        </ul>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-sm font-semibold text-strong">{t('diagnostics.hub.group.service')}</h2>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          <li>
+            <Link
+              className="flex h-full flex-col gap-2 rounded-2xl border border-neutral-200 p-4 hover:border-neutral-300 dark:border-(--hub-border)"
+              href="/diagnostics/flags"
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold text-strong">
+                <Flag className="h-4 w-4 text-ac-text" aria-hidden />
+                {t('diagnostics.hub.flags.title')}
+                <ArrowRight
+                  className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100"
+                  aria-hidden
+                />
+              </span>
+              <span className="text-sm text-secondary">{t('diagnostics.hub.flags.body')}</span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              className="flex h-full flex-col gap-2 rounded-2xl border border-neutral-200 p-4 hover:border-neutral-300 dark:border-(--hub-border)"
+              href="/diagnostics/reliability"
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold text-strong">
+                <Activity className="h-4 w-4 text-ac-text" aria-hidden />
+                {t('diagnostics.hub.reliability.title')}
+                <ArrowRight
+                  className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100"
+                  aria-hidden
+                />
+              </span>
+              <span className="text-sm text-secondary">
+                {t('diagnostics.hub.reliability.body')}
+              </span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              className="flex h-full flex-col gap-2 rounded-2xl border border-neutral-200 p-4 hover:border-neutral-300 dark:border-(--hub-border)"
+              href="/diagnostics/platform-server"
+            >
+              <span className="flex items-center gap-2 text-sm font-semibold text-strong">
+                <Server className="h-4 w-4 text-ac-text" aria-hidden />
+                {t('diagnostics.hub.platformServer.title')}
+                <ArrowRight
+                  className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100"
+                  aria-hidden
+                />
+              </span>
+              <span className="text-sm text-secondary">
+                {t('diagnostics.hub.platformServer.body')}
+              </span>
+            </Link>
+          </li>
+        </ul>
+      </section>
 
       <p className="text-xs text-tertiary">{t('diagnostics.hub.note')}</p>
 

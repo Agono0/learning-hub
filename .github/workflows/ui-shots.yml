@@ -9,24 +9,34 @@
 # result, the dates studio or the packs screen existed anywhere. The specs in tests/ui that these
 # runs drive are the ones that produce them.
 #
-# Triggered by hand, on a push to main, on a push to a section or slice branch, and on a pull request
-# that touches what the specs drive. main and pull_request were missing until #1458: the shards were
-# reported red on main while this file listened only to section and slice branches, so nothing ever
-# ran there - and the workflow itself was disabled on top of that. A check nobody can reach reports
-# nothing, and "unmeasurable" is not "green".
+# Triggered by hand, on a push to main, and on a pull request that touches what the specs drive and
+# either changes the specs themselves or carries the `ui-shots` label. main and pull_request were
+# missing until #1458: the shards were reported red on main while this file listened only to section
+# and slice branches, so nothing ever ran there - and the workflow itself was disabled on top of
+# that. A check nobody can reach reports nothing, and "unmeasurable" is not "green".
+#
+# Why the label gate (2026-12-05): the paths filter alone was not a gate. Nearly every lane touches
+# apps/web/src, so the render job ran on nearly every pull request, and by 12:25Z it held 27 of the
+# 32 jobs GitHub would run at once for this repository - 148 runs were waiting behind it and CI's
+# own jobs sat queued for half an hour. Cancelling the 49 non-main shots runs moved 51 runs off the
+# queue in under two minutes, which is the measurement that settled it. Evidence that blocks every
+# merge is not evidence, it is a queue.
 name: UI shots
 
 on:
   workflow_dispatch:
   push:
+    # main only. A section or slice branch used to fire its own 60-minute render on every push, and
+    # the same branch's pull request fires one too; the artifact is worth having on main, not twice
+    # per branch. A branch that wants shots asks for them with the label on its pull request.
     branches:
       - main
-      - 'feat/section-*'
-      - 'slice/**'
-  # A pull request runs it only when it touches what the specs drive, so the shots stay evidence
-  # rather than a 60-minute tax on every pull request.
+  # A pull request is considered only when it touches what the specs drive - docs and test-only
+  # changes get no run at all - and then `decide` below asks for the label or a change to the specs.
+  # `labeled` is in the list on purpose: applying the label after the pull request opens has to
+  # start the render, otherwise the only way to ask for shots is to push a commit.
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     paths:
       - 'apps/web/src/**'
       - 'apps/web/tests/ui/**'
@@ -42,9 +52,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The gate for pull requests, and the only cheap thing here: a few seconds on a stock runner with
+  # no install, no build and no browser. Every other trigger skips it and runs the shots unchanged.
+  decide:
+    name: Are these shots wanted
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      wanted: ${{ steps.what.outputs.wanted }}
+    steps:
+      - name: The label, or the specs that produce the shots
+        id: what
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          case ",${LABELS}," in
+            *,ui-shots,*) echo "wanted=true" >> "$GITHUB_OUTPUT"; echo "the ui-shots label asks for them"; exit 0 ;;
+          esac
+          gh api --paginate "repos/${{ github.repository }}/pulls/${PR}/files" --jq '.[].filename' > "$RUNNER_TEMP/changed.txt"
+          if grep -qE '^(apps/web/tests/ui/|apps/web/playwright\.shots\.config\.ts|\.github/workflows/ui-shots\.yml)' "$RUNNER_TEMP/changed.txt"; then
+            echo "wanted=true" >> "$GITHUB_OUTPUT"
+            echo "the specs or the shots config changed"
+          else
+            echo "wanted=false" >> "$GITHUB_OUTPUT"
+            echo "no label, and nothing that produces a shot changed"
+          fi
+
   shots:
     name: Render the section's screens
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    needs: [decide]
+    # `always()` because `decide` is skipped on every non-pull-request trigger, and a push to main
+    # must not be skipped by a gate that did not run. Main's draft rule stays: a draft renders no
+    # shots, and the label gate decides the rest.
+    if: >-
+      always() && (github.event_name != 'pull_request' ||
+      (github.event.pull_request.draft == false && needs.decide.outputs.wanted == 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -127,7 +173,8 @@ jobs:
         run: |
           set -o pipefail
           (
-            node scripts/build-hub-worker.mjs
+            # Web target: nothing here fetches the worker (usesHubWorker is false), so it is skipped.
+            node scripts/build-hub-worker.mjs --only-tauri
             node scripts/flatten-barrels.mjs
             cd apps/web && bun run next build
           ) 2>&1 | tee "$RUNNER_TEMP/next-build.log"

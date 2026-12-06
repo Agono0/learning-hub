@@ -38,6 +38,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { LessonDiscussion } from './LessonDiscussion'
+import { UnitFeedbackAction } from '@/components/UnitFeedbackAction'
 import { MotionSurface } from '@/motion'
 import { useCoursesT } from '../use-courses-t'
 
@@ -164,7 +165,7 @@ function PracticeSection({
   const t = useCoursesT()
   return (
     <section ref={revealRef} className="space-y-3" aria-label={t.t('cls.lesson.practice')}>
-      <div className="flex items-baseline justify-between">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 className="text-lg font-semibold">{t.t('cls.lesson.practice')}</h2>
         <span className="text-xs text-tertiary">
           {t.t('cls.lesson.answered', { done: answered, total: exercises.length })}
@@ -257,9 +258,11 @@ function Lesson() {
         >
           {course.emoji} {course.title}
         </Link>
-        <span aria-hidden>/</span>
-        <span dir="auto" className="min-w-0 truncate">
-          {module.title}
+        <span className="inline-flex min-w-0 max-w-full items-center gap-1">
+          <span aria-hidden>/</span>
+          <span dir="auto" className="min-w-0 truncate">
+            {module.title}
+          </span>
         </span>
       </nav>
 
@@ -281,23 +284,28 @@ function Lesson() {
           </span>
         </div>
         {data.track.length > 0 && (
-          <ol aria-label={t.t('cls.lesson.trackLabel')} className="flex gap-1">
-            {data.track.map((step) => (
-              <li key={step.id} className="min-w-0 flex-1">
-                <Link
-                  href={`/courses/lesson?id=${step.id}`}
-                  title={step.title}
-                  aria-label={`${step.title} · ${t.t(STATUS_KEY[step.status])}`}
-                  aria-current={step.current ? 'step' : undefined}
-                  className={`block h-2 rounded-full [@media(pointer:coarse)]:h-3 ${
-                    step.status === 'completed'
-                      ? 'bg-indigo-500 dark:bg-indigo-400'
-                      : 'bg-surface-elevated'
-                  } ${step.current ? 'ring-2 ring-ac-text ring-offset-1 ring-offset-surface' : ''}`}
-                />
-              </li>
-            ))}
-          </ol>
+          <Link
+            href={`/courses/course?id=${course.id}`}
+            aria-label={t.t('cls.lesson.trackLabel')}
+            className="flex min-w-0 items-center rounded-md [@media(pointer:coarse)]:min-h-11"
+          >
+            {/* The dots are decoration: where the learner is in the course, at a glance. The
+                target is this one link to the course's lesson list. Per-dot links were 8px tall,
+                and widening them would have overlapped their neighbours' taps. */}
+            <ol aria-hidden className="flex w-full gap-1">
+              {data.track.map((step) => (
+                <li key={step.id} className="min-w-0 flex-1">
+                  <span
+                    className={`block h-2 rounded-full [@media(pointer:coarse)]:h-3 ${
+                      step.status === 'completed'
+                        ? 'bg-indigo-500 dark:bg-indigo-400'
+                        : 'bg-surface-elevated'
+                    } ${step.current ? 'ring-2 ring-ac-text ring-offset-1 ring-offset-surface' : ''}`}
+                  />
+                </li>
+              ))}
+            </ol>
+          </Link>
         )}
       </div>
 
@@ -569,7 +577,9 @@ function Lesson() {
               count: data.exam.questions,
               pass: Math.round(data.exam.passScore * 100),
             })}
-            {data.exam.minutes ? ` · ${t.t('cls.exam.aboutMinutes', { n: data.exam.minutes })}` : ''}
+            {data.exam.minutes
+              ? ` · ${t.t('cls.exam.aboutMinutes', { n: data.exam.minutes })}`
+              : ''}
           </p>
           <p className="text-sm">
             {data.courseProgress.total > 0 &&
@@ -597,14 +607,12 @@ function Lesson() {
       {/* Questions under the lesson (spec 20.9): the panel reads the threads the server lets this
           viewer read, and every action is checked again there. */}
       <LessonDiscussion courseId={course.id} lessonId={lesson.id} locale={locale} />
+
+      {/* Notes to the author of this unit (spec 20.22 LMS-216): the unit is fixed by the page, so
+          the learner writes where the confusion happened instead of naming a unit id elsewhere. */}
+      <UnitFeedbackAction courseId={String(course.id)} unitId={String(lesson.id)} locale={locale} />
     </div>
   )
-}
-
-const STATUS_KEY: Record<string, string> = {
-  completed: 'cls.course.status.completed',
-  in_progress: 'cls.course.status.in_progress',
-  not_started: 'cls.course.status.not_started',
 }
 
 const LESSON_TYPE_KEY: Record<string, string> = {
