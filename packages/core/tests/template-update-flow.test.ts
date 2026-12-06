@@ -3,6 +3,8 @@
  * checking, snapshots and rollback, conflict review and the apply gate. Each block holds one rule
  * from the spec, so reverting the module it covers fails here rather than somewhere downstream.
  */
+import { en as l9CoursesSocialEn } from '../src/i18n/catalogs/lanes/l9-courses-social'
+import { en as s6mInboxEn } from '../src/i18n/catalogs/lanes/s6m-inbox'
 import { describe, expect, it } from 'vitest'
 import { parseTemplateDocument, type TemplateDocument } from '../src/template-doc'
 import { diffReleases } from '../src/template-package/diff'
@@ -70,7 +72,7 @@ function doc(overrides: Partial<TemplateDocument> = {}): TemplateDocument {
     nodes: {
       [R]: { id: R, kind: 'stack', children: [N1, N2] },
       [N1]: { id: N1, kind: 'text', lock: 'open', label: 'Intro', props: { text: 'hello' } },
-      [N2]: { id: N2, kind: 'shortText', lock: 'input', label: 'Answer' },
+      [N2]: { id: N2, kind: 'shortText', lock: 'input', label: l9CoursesSocialEn['l9.buddies.check.answer'] },
     },
     breakpoints: [{ id: 'base', label: 'b', condition: { type: 'none' } }],
     ...overrides,
@@ -87,7 +89,7 @@ function installed(): { stored: StoredInstall; next: TemplateDocument } {
   install.doc.nodes[N1].props.text = 'mine'
   const next = doc()
   next.nodes[N1].props.text = 'theirs'
-  next.nodes[N3] = { id: N3, kind: 'text', lock: 'locked', label: 'New', props: {}, children: [], styleRefs: [], hidden: {} } as never
+  next.nodes[N3] = { id: N3, kind: 'text', lock: 'locked', label: s6mInboxEn['s6m.inbox.tabNew'], props: {}, children: [], styleRefs: [], hidden: {} } as never
   next.nodes[R].children.push(N3)
   return { stored: { id: 'copy-1', installedAt: 0, install, updates: [] }, next }
 }
@@ -145,7 +147,7 @@ describe('change log (VTB-520 rules 1-3)', () => {
           props: { text: 'hello' },
           styleRefs: ['l1'],
         },
-        [N2]: { id: N2, kind: 'shortText', lock: 'input', label: 'Answer' },
+        [N2]: { id: N2, kind: 'shortText', lock: 'input', label: l9CoursesSocialEn['l9.buddies.check.answer'] },
       },
       styleLayers: {
         l1: {
