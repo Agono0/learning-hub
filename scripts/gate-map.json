@@ -132,6 +132,7 @@
         "next",
         "test:conflict-markers",
         "test:dom",
+        "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
         "typecheck",
@@ -327,6 +328,7 @@
         "test",
         "test:conflict-markers",
         "test:dom",
+        "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
         "typecheck",
@@ -573,7 +575,7 @@
     },
     {
       "path": "scripts/check-key-route-ratchet.mjs",
-      "sha256": "8c32efda8dce6028b8ba43fd7414ae393b88ddaf71e7909d6e535f2f4c728dad",
+      "sha256": "b05d46ccfef83746dc4a6728790af32bf88167c64bda48cceedf42d376b0a615",
       "directScriptReferences": [
         "check:key-routes"
       ]
@@ -2040,6 +2042,18 @@
     {
       "name": "test:conflict-markers",
       "command": "node --test scripts/check-conflict-markers.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "test:perf-budget",
+      "command": "node --test scripts/check-perf-budget.test.mjs",
       "groups": [
         "members"
       ],
