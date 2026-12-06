@@ -62,7 +62,7 @@ export type FetchResult<T> =
   | { kind: 'error'; status: number | null; message: string; detail?: string }
 
 /** The base URL this page reads, trimmed of a trailing slash. */
-export function platformServerUrl(): string {
+function platformServerUrl(): string {
   return (process.env.LEARNING_HUB_SERVER_URL ?? DEFAULT_SERVER_URL).replace(/\/$/, '')
 }
 

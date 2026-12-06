@@ -14,10 +14,10 @@
 
 import { normalizeFocusGoalSettings, type FocusGoalSettings } from '@learning-hub/core/focus-goal'
 
-export const FOCUS_GOAL_STORAGE_KEY = 'focus.goal.settings'
+const FOCUS_GOAL_STORAGE_KEY = 'focus.goal.settings'
 
 /** Broadcast on every write, so a second card on screen re-reads the same goal. */
-export const FOCUS_GOAL_CHANGED_EVENT = 'lh-focus-goal-changed'
+const FOCUS_GOAL_CHANGED_EVENT = 'lh-focus-goal-changed'
 
 export function readFocusGoalSettings(): FocusGoalSettings {
   if (typeof window === 'undefined') return normalizeFocusGoalSettings(null)

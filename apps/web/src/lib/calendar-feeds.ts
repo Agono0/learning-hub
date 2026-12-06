@@ -333,7 +333,7 @@ export function loadFeedCache(): CalendarFeedCache[] {
 }
 
 /** Persist feed snapshots (invalid entries dropped; silent on storage errors). */
-export function saveFeedCache(entries: CalendarFeedCache[]): void {
+function saveFeedCache(entries: CalendarFeedCache[]): void {
   if (typeof window === 'undefined') return
   const valid: CalendarFeedCache[] = []
   for (const entry of entries) {

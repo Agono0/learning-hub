@@ -13,7 +13,7 @@
  */
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 
-export const FREE_RECALL_DRAFT_KEY = 'lh.free-recall.draft.v1'
+const FREE_RECALL_DRAFT_KEY = 'lh.free-recall.draft.v1'
 
 export interface FreeRecallDraft {
   passage: string
