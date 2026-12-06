@@ -16,16 +16,11 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
-import { restrictedBearerHeaders, restrictedPrincipalLookup } from './helpers/restricted-principal'
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ws-delete-cap-')), 'api.db')
-
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db')>()
-  return { ...real, principalLookup: () => restrictedPrincipalLookup(real.principalLookup()) }
-})
 
 const ORIGIN = 'http://localhost:3000'
 const WS = 'ws-test'
@@ -36,12 +31,14 @@ type Mod = typeof import('@/server/handlers/admin/workspace/delete/route')
 
 let route: Mod
 let owner: TestOwner
+/** A real key for the owner, pinned to WS and holding `page:read`: no scope grants the danger one. */
+let key: RestrictedKey
 
 /** A bearer request: no cookie, so the session branch cannot answer for the key. */
 const keyed = (path: string, method = 'GET', body?: unknown) =>
   new Request(new URL(path, ORIGIN), {
     method,
-    headers: { ...restrictedBearerHeaders(ORIGIN), 'content-type': 'application/json' },
+    headers: { ...key.headers, 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 
@@ -75,6 +72,10 @@ beforeAll(async () => {
       removedAt: null,
     })
     .run()
+  // Minted after the workspace exists and after the owner is paired: the key's workspace must be
+  // live (or `principalActive` refuses it as `principal_removed`) and its principal must be the
+  // owner, so the refusal under test is the capability check and not the seat in front of it.
+  key = mintRestrictedKey(owner, { scopes: ['page:read'], workspaceId: WS })
   route = await import('@/server/handlers/admin/workspace/delete/route')
 })
 
