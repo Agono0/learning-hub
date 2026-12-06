@@ -50,7 +50,7 @@ export interface LogRow {
 export function AuditResultView({
   audit,
   t,
-  locale = 'en',
+  locale,
 }: {
   audit: AuditRow | null
   t: Translator
@@ -99,7 +99,7 @@ export function AuditResultView({
 
 export function CompletionAuditPanel({
   courseId,
-  locale = 'en',
+  locale,
 }: {
   courseId: number
   locale?: string

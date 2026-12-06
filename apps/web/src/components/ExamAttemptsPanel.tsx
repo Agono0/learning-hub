@@ -61,7 +61,7 @@ export function AttemptList({
   attempts,
   passMark,
   t,
-  locale = 'en',
+  locale,
   onReview,
 }: {
   attempts: AttemptRow[]
@@ -76,7 +76,7 @@ export function AttemptList({
       {attempts.map((a) => (
         <li key={a.id} className="space-y-1 rounded-2xl border border-white/10 p-3 text-sm">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="font-semibold">{percent(a.score, locale)}</span>
+            <span className="font-semibold">{percent(a.score, t.locale)}</span>
             <time className="text-xs text-faint" dateTime={a.takenAt}>
               {new Date(a.takenAt).toLocaleDateString(locale, { timeZone: 'UTC' })}
             </time>
@@ -84,7 +84,7 @@ export function AttemptList({
           <p className="text-xs text-faint">
             {passMark === null
               ? t.t('l9.exam.scoreOnly')
-              : `${a.passed ? t.t('l9.exam.passed') : t.t('l9.exam.notPassed')} · ${t.t('l9.exam.passMark')} ${percent(passMark, locale)}`}
+              : `${a.passed ? t.t('l9.exam.passed') : t.t('l9.exam.notPassed')} · ${t.t('l9.exam.passMark')} ${percent(passMark, t.locale)}`}
             {a.label ? ` · ${t.t(`l9.exam.label.${a.label}`)}` : ''}
           </p>
           {onReview && a.reviewAvailable ? (
@@ -107,7 +107,7 @@ export function AttemptList({
 export function ReviewList({
   lines,
   t,
-  locale = 'en',
+  locale,
 }: {
   lines: ReviewLineRow[]
   t: Translator
@@ -119,7 +119,7 @@ export function ReviewList({
         <li key={l.index}>
           {t.t('l9.exam.question')} {l.index + 1}: {t.t(`l9.exam.status.${l.status}`)}
           {l.status === 'partial' && l.fraction !== undefined
-            ? ` (${percent(l.fraction, locale)})`
+            ? ` (${percent(l.fraction, t.locale)})`
             : ''}
         </li>
       ))}
@@ -129,7 +129,7 @@ export function ReviewList({
 
 export function ExamAttemptsPanel({
   courseId,
-  locale = 'en',
+  locale,
 }: {
   courseId: number
   locale?: string

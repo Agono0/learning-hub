@@ -18,7 +18,7 @@ import './shared-lane-catalogs'
 export function VerifyResult({
   check,
   t,
-  locale = 'en',
+  locale,
 }: {
   check: PublicVerifyBody
   t: Translator
@@ -48,7 +48,7 @@ export function VerifyResult({
   )
 }
 
-export function CertificateVerify({ locale = 'en' }: { locale?: string }) {
+export function CertificateVerify({ locale }: { locale?: string }) {
   const t = useAppTranslator(locale)
   const [code, setCode] = useState('')
   const [check, setCheck] = useState<PublicVerifyBody | null>(null)

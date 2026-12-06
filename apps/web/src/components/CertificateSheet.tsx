@@ -16,7 +16,7 @@ import './shared-lane-catalogs'
 export function CertificateSheet({
   facts,
   t,
-  locale = 'en',
+  locale,
 }: {
   facts: SheetFacts
   t: Translator

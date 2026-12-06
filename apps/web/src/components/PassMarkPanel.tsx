@@ -31,7 +31,7 @@ export const pct = (f: number, _locale?: string) =>
 export function PassMarkSummary({
   v,
   t,
-  locale = 'en',
+  locale,
 }: {
   v: PassMarkData
   t: Translator
@@ -57,7 +57,7 @@ export function PassMarkSummary({
 export function PassMarkHistory({
   rows,
   t,
-  locale = 'en',
+  locale,
 }: {
   rows: PassMarkData['history']
   t: Translator
@@ -80,7 +80,7 @@ export function PassMarkHistory({
   )
 }
 
-export function PassMarkPanel({ courseId, locale = 'en' }: { courseId: number; locale?: string }) {
+export function PassMarkPanel({ courseId, locale }: { courseId: number; locale?: string }) {
   const t = useAppTranslator(locale)
   const [data, setData] = useState<PassMarkData | null>(null)
   const [staff, setStaff] = useState(false)
