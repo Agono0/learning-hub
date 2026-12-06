@@ -1,5 +1,7 @@
 /** Arabic half of lane `are-sitting` (spec 24/15, 24/18, 24/72). Same keys, same order. */
 export const ar: Record<string, string> = {
+  // ── المهلة: إجابة وصلت بعد انتهاء الجلسة ──────────────────────────────────
+  'exam.sitting.deadlinePassed': 'انتهى وقت هذه الجلسة. لم تُحفظ إجابتك.',
   // ── Integrity ────────────────────────────────────────────────────────────
   'exam.integrity.sheet.title': 'قبل أن تبدأ: ما يُسجَّل في هذه الجلسة',
   'exam.integrity.mode.allow': 'هذا الاختبار لا يسجّل شيئًا عن طريقة أدائك له.',

@@ -50,7 +50,7 @@ import * as examRules from '@learning-hub/core/exam-rules'
 import type { ExamAnswerRecord, PaperScore } from '@learning-hub/core/exam-profiles'
 import { plainMathText } from '@learning-hub/core/notation'
 import { leaveFromTimestamps, oralSurfaceState } from '@learning-hub/core/exam-profiles'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { isSpeechAvailable, speak } from '@/lib/speech'
 import { useStoredSetting } from '@/lib/settings-store'
 import { readAidPrefs, writeAidPrefs } from '@/lib/exam-a11y-prefs'
@@ -254,6 +254,8 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const [consentBusy, setConsentBusy] = useState(false)
   const [oral, setOral] = useState<OralResponse | null>(null)
   const [oralGradeError, setOralGradeError] = useState(false)
+  /** Why the last oral save did not land: the sitting ran out of time, in the one case we can name. */
+  const [oralSaveNotice, setOralSaveNotice] = useState<string | null>(null)
   const [oralDraft, setOralDraft] = useState<{
     transcript: string
     retention: 'keep' | 'after_grading' | 'days'
@@ -479,6 +481,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
       const cardId = current.cardId
       const sectionId = current.sectionId
       setOralDraft((prev) => ({ ...prev, saved: true }))
+      setOralSaveNotice(null)
       setOral((prev) =>
         prev
           ? {
@@ -503,8 +506,12 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
             }
           : prev,
       )
-    } catch {
-      /* the box keeps what was typed: a save that failed must not look saved */
+    } catch (err) {
+      // The box keeps what was typed: a save that failed must not look saved. When the sitting has
+      // run out of time the learner has to hear it - a silent failure at that moment reads as a
+      // lost answer with no reason, which is worse than the refusal itself.
+      const key = oralSaveNoticeKey(err instanceof HubApiError ? err.code : undefined)
+      setOralSaveNotice(key ? t(key) : null)
     }
   }
 
@@ -1283,6 +1290,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
               retention={oralDraft.retention}
               mediaAvailable={oralDraft.hasTake}
               saved={oralDraft.saved}
+              notice={oralSaveNotice}
               onStart={() => void startRecording()}
               onStop={stopRecording}
               onTranscript={(value) =>
@@ -1572,6 +1580,18 @@ const RETENTION_OPTIONS: ReadonlyArray<{
 ]
 
 /** The answer box for one question of an oral section. */
+/**
+ * The message a failed oral save shows, from the error code the route answered with.
+ *
+ * `sitting_expired` and `sitting_closed` are different states and say different things: a learner
+ * who ran out of time needs to hear that, and "this sitting is over" is the answer for every other
+ * closed case. An unmapped code returns null, and the box keeps what was typed without a claim.
+ */
+export function oralSaveNoticeKey(code: string | undefined): string | null {
+  if (code === 'sitting_expired') return 'exam.sitting.deadlinePassed'
+  return null
+}
+
 export function OralAnswerBox({
   question,
   state,
@@ -1579,6 +1599,7 @@ export function OralAnswerBox({
   retention,
   mediaAvailable,
   saved,
+  notice,
   onStart,
   onStop,
   onTranscript,
@@ -1592,6 +1613,8 @@ export function OralAnswerBox({
   retention: 'keep' | 'after_grading' | 'days'
   mediaAvailable: boolean
   saved: boolean
+  /** Why the last save did not land, when it did not. Rendered above the controls. */
+  notice?: string | null
   onStart: () => void
   onStop: () => void
   onTranscript: (value: string) => void
@@ -1614,6 +1637,12 @@ export function OralAnswerBox({
           {t('exam.oral.speakQuestion')}
         </Button>
       </div>
+
+      {notice ? (
+        <p className="text-sm text-status-danger-text" role="status" data-testid="exam-oral-notice">
+          {notice}
+        </p>
+      ) : null}
 
       {state === 'unavailable' ? (
         <p className="text-sm text-secondary" data-testid="exam-oral-unavailable">
