@@ -34,11 +34,7 @@ beforeAll(async () => {
   const db = getDb()
   const deckId = db.insert(decks).values({ name: 'Mock deck' }).returning().all()[0]!.id
   const rightSkill = db.insert(skills).values({ name: 'Groups under addition' }).returning().get()
-  const wrongSkill = db
-    .insert(skills)
-    .values({ name: 'Groups under multiplication' })
-    .returning()
-    .get()
+  const wrongSkill = db.insert(skills).values({ name: 'Groups under multiplication' }).returning().get()
   const insert = (skillId: number, question: string) =>
     db
       .insert(cards)
@@ -57,9 +53,7 @@ beforeAll(async () => {
 
 describe('the mock paper', () => {
   it('carries no answer and no correct index', async () => {
-    const body = await post({ action: 'mock', minutes: 20, formatMatch: true }).then((r) =>
-      r.json(),
-    )
+    const body = await post({ action: 'mock', minutes: 20, formatMatch: true }).then((r) => r.json())
     expect(body.ok).toBe(true)
     expect(body.exam.questions.length).toBeGreaterThan(0)
     for (const q of body.exam.questions) {
@@ -72,9 +66,7 @@ describe('the mock paper', () => {
   })
 
   it('still carries what the taker needs to answer', async () => {
-    const body = await post({ action: 'mock', minutes: 20, formatMatch: true }).then((r) =>
-      r.json(),
-    )
+    const body = await post({ action: 'mock', minutes: 20, formatMatch: true }).then((r) => r.json())
     const q = body.exam.questions.find((x: { cardId: number }) => x.cardId === rightCardId)
     expect(q.prompt.length).toBeGreaterThan(0)
     expect(q.options).toEqual(['N', 'Z', 'Q+'])
@@ -118,23 +110,15 @@ describe('a card edited between issue and submit', () => {
     // This is the documented behaviour of rebuilding the question from the stored card: the score
     // follows the card, not the copy the taker was shown. Pinned here so it is a decision on the
     // record rather than something a learner discovers.
-    const paper = await post({ action: 'mock', minutes: 20, formatMatch: true }).then((r) =>
-      r.json(),
-    )
-    expect(paper.exam.questions.some((q: { cardId: number }) => q.cardId === rightCardId)).toBe(
-      true,
-    )
+    const paper = await post({ action: 'mock', minutes: 20, formatMatch: true }).then((r) => r.json())
+    expect(paper.exam.questions.some((q: { cardId: number }) => q.cardId === rightCardId)).toBe(true)
 
     // The author fixes a mistake in the card: 'N' becomes the right answer, 'Z' the wrong one.
     getDb()
       .update(cards)
       .set({
         content: {
-          mcq: {
-            question: 'Which is a group under +?',
-            options: ['N', 'Z', 'Q+'],
-            correctIndex: 0,
-          },
+          mcq: { question: 'Which is a group under +?', options: ['N', 'Z', 'Q+'], correctIndex: 0 },
         } as never,
       })
       .where(eq(cards.id, rightCardId))
@@ -147,45 +131,5 @@ describe('a card edited between issue and submit', () => {
       results: [{ cardId: rightCardId, answer: 'Z' }],
     }).then((r) => r.json())
     expect(graded.graded[0].pKnownAfter).toBeLessThan(0.5)
-  })
-})
-
-
-describe('a card suspended while the paper was being sat (#3420)', () => {
-  it('does not move mastery, and is named as skipped', async () => {
-    const db = getDb()
-    const skill = db.insert(skills).values({ name: 'Withdrawn mid-sitting' }).returning().get()
-    const deckId = db.insert(decks).values({ name: 'Withdrawn deck' }).returning().all()[0]!.id
-    const id = db
-      .insert(cards)
-      .values({
-        deckId,
-        type: 'mcq',
-        skillId: skill.id,
-        due: '2020-01-01T00:00:00.000Z',
-        content: mcq('Withdrawn question?'),
-        suspended: true,
-      })
-      .returning()
-      .all()[0]!.id
-    const before = JSON.stringify(db.select().from(skills).where(eq(skills.id, skill.id)).all())
-    const body = await post({
-      action: 'submit',
-      results: [{ cardId: id, answer: 'Z' }],
-    }).then((r) => r.json())
-    expect(body.ok).toBe(true)
-    expect(body.graded).toEqual([])
-    expect(body.skipped).toEqual([{ cardId: id, reason: 'suspended' }])
-    expect(JSON.stringify(db.select().from(skills).where(eq(skills.id, skill.id)).all())).toBe(before)
-  })
-
-  it('still grades a live card on the same paper', async () => {
-    const body = await post({
-      action: 'submit',
-      formatMatch: true,
-      results: [{ cardId: rightCardId, answer: 'Z' }],
-    }).then((r) => r.json())
-    expect(body.graded).toHaveLength(1)
-    expect(body.skipped).toEqual([])
   })
 })

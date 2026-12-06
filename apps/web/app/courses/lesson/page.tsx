@@ -238,7 +238,7 @@ function Lesson() {
       </div>
     )
   if (error) return <LoadFailure error={error} what="this lesson" onRetry={() => void refetch()} />
-  if (!data) return <Callout tone="danger">Lesson not found</Callout>
+  if (!data) return <Callout tone="danger">{t.t('cls.lesson.notFound')}</Callout>
 
   const { lesson, course, module, exercises } = data
   const content = lesson.content ?? { body: '' }
@@ -307,6 +307,11 @@ function Lesson() {
           final state server-side and animates client-side only when motionOK(). */}
       <MotionSurface id="courses.lesson.page">
         <header className="space-y-2">
+          {data.position.total > 0 && (
+            <p className="text-xs text-tertiary">
+              {t.t('cls.lesson.position', { n: data.position.index, total: data.position.total })}
+            </p>
+          )}
           <h1 dir="auto" className="text-2xl font-bold tracking-tight">
             {lesson.title}
           </h1>
