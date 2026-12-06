@@ -84,6 +84,7 @@ import { en as en_s6e_workspace_rules } from '@learning-hub/core/i18n/catalogs/l
 import { en as en_s6f_operator_console } from '@learning-hub/core/i18n/catalogs/lanes/s6f-operator-console'
 import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from '@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot'
+import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
 import { en as en_wiring_S6_AE } from '@learning-hub/core/i18n/catalogs/lanes/wiring-S6-AE'
 import { en as en_wgt_home_widgets } from '@learning-hub/core/i18n/catalogs/lanes/wgt-home-widgets'
 import { en as en_release_readiness } from '@learning-hub/core/i18n/catalogs/lanes/release-readiness'
