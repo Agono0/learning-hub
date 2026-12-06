@@ -6,11 +6,12 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { HelpCircle, Mic, MicOff, RefreshCw, Send, Volume2, VolumeX } from 'lucide-react'
-import { countSocraticAttempts } from '@learning-hub/core'
+import { countSocraticAttempts } from '@learning-hub/core/socratic-ladder'
 import { apiGet, apiSend } from '@/lib/transport'
 import { hapticLight, hapticWarning } from '@/platform/haptics'
 import { listenForSpeech, playChime, speakText, stopSpeaking } from '@/lib/audio-engine'
 import { Button, Callout, IconButton, PageHeader, Panel, Skeleton, useToast } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Markdown } from '@/ui/Markdown'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -32,6 +33,7 @@ const RUNGS = [
 ]
 
 function VoiceTutorContent() {
+  const { t } = useAppTranslator()
   const { toast } = useToast()
   const searchParams = useSearchParams()
   const queryTopic = searchParams.get('topic')
@@ -217,18 +219,16 @@ function VoiceTutorContent() {
           server-side and animates client-side only when motionOK() allows. */}
       <MotionSurface id="voice-tutor.page">
         <PageHeader
-          title="Socratic Voice Tutor"
-          subtitle="Oral retrieval practice and voice dialogue guided by the 4-rung Socratic escalation ladder."
+          title={t('s4.page.voice-tutor.title')}
+          subtitle={t('s4.page.voice-tutor.subtitle')}
         />
       </MotionSurface>
 
       {!sessionActive ? (
         <MotionSurface id="voice-tutor.page" delayS={staggerDelay(1)}>
           <Panel className="p-6 space-y-6">
-            <Callout tone="accent" title="The Generation Effect & Oral Retrieval">
-              Speaking an explanation aloud engages distinct motor and linguistic retrieval pathways
-              compared to silent recognition. The Socratic ladder never gives answers away
-              prematurely: it guides you step-by-step through verbal prompts.
+            <Callout tone="accent" title={t('s4.page.voice-tutor.callout.title')}>
+              {t('s4.page.voice-tutor.callout.body')}
             </Callout>
 
             <div className="space-y-4">

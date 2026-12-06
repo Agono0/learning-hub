@@ -7,7 +7,7 @@
  * (AEX-003): it goes in through the same insert as every other audit event, after the file
  * is built, so the file reflects the log as of run time and the next export lists this one.
  */
-import { and, asc, eq, gte, inArray, isNull, lt } from 'drizzle-orm'
+import { and, asc, eq, gte, inArray, isNotNull, isNull, lt } from 'drizzle-orm'
 import {
   AUDIT_MAX_ROWS,
   AdminExportError,
@@ -244,6 +244,7 @@ export function listExportContext(
       and(
         isNull(workspaceMembers.removedAt),
         eq(workspaceMembers.state, 'active'),
+        isNotNull(workspaceMembers.actorId),
         inArray(
           workspaceMembers.workspaceId,
           rows.map((r) => r.id),

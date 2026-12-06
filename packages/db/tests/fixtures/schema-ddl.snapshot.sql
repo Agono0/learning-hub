@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 607 CREATE TABLE, 613 CREATE INDEX
+-- schema-ddl snapshot: 607 CREATE TABLE, 614 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -4121,6 +4121,7 @@ CREATE TABLE IF NOT EXISTS `palaces` (
 CREATE TABLE IF NOT EXISTS `party_raids` (
   `id` text PRIMARY KEY NOT NULL,
   `event_id` text,
+  `workspace_id` text NOT NULL DEFAULT 'local',
   `state_json` text NOT NULL,
   `target` integer NOT NULL,
   `ends_at` text,
@@ -6431,6 +6432,7 @@ CREATE TABLE IF NOT EXISTS `xp_events` (
   `source` text NOT NULL,
   `amount` integer NOT NULL,
   `meta` text,
+  `dedupe_key` text,
   `created_at` text NOT NULL
 );
 CREATE UNIQUE INDEX IF NOT EXISTS `academic_calendar_versions_calendar_version_uq` ON `academic_calendar_versions` (`calendar_id`, `version`);
@@ -7046,3 +7048,4 @@ CREATE UNIQUE INDEX IF NOT EXISTS `workspace_terms_acc_member_idx` ON `workspace
 CREATE UNIQUE INDEX IF NOT EXISTS `workspace_vault_epochs_ws_epoch_uq` ON `workspace_vault_epochs` (`workspace_id`, `epoch`);
 CREATE UNIQUE INDEX IF NOT EXISTS `workspaces_slug_idx` ON `workspaces` (`slug`);
 CREATE INDEX IF NOT EXISTS `xp_created_idx` ON `xp_events` (`created_at`);
+CREATE UNIQUE INDEX IF NOT EXISTS `xp_events_dedupe_idx` ON `xp_events` (`source`, `dedupe_key`) WHERE "xp_events"."dedupe_key" is not null;

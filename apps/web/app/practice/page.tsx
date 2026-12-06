@@ -25,8 +25,10 @@ import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Check, Eye, Layers, RotateCcw, Sparkles } from 'lucide-react'
 import type { Grade } from '@learning-hub/core/types'
+import type { IntervalParts } from '@learning-hub/core'
 import { PRACTICE_CHROME } from '@learning-hub/core/cards/practice'
 import { useStoredSetting } from '@/lib/settings-store'
+import { formatIntervalParts } from '@/lib/interval-label'
 import { apiGet } from '@/lib/transport'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Badge, Button, EmptyState, PageHeader, Skeleton } from '@/ui'
@@ -39,6 +41,8 @@ interface PracticeInterval {
   scheduledDays: number
   label: string
   pretend: true
+  /** The same interval as data, so the badge follows the reader's locale (#3222). */
+  interval?: IntervalParts
 }
 
 interface PracticeResponse {
@@ -80,7 +84,10 @@ export default function PracticePage() {
 
 function PracticeSession() {
   const searchParams = useSearchParams()
-  const ids = useMemo(() => parseIds(searchParams.get('cardIds')), [searchParams])
+  const rawCardIds = searchParams.get('cardIds')
+  const ids = useMemo(() => parseIds(rawCardIds), [rawCardIds])
+  // A link that carries a card list which does not parse is broken, not empty: say so.
+  const brokenLink = ids.length === 0 && !!rawCardIds
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
   const [index, setIndex] = useState(0)
@@ -121,7 +128,7 @@ function PracticeSession() {
         />
         <EmptyState
           icon={<Layers size={20} />}
-          title={t('l6.practice.empty.title')}
+          title={brokenLink ? t('l6.practice.badLink.title') : t('l6.practice.empty.title')}
           action={
             <Link
               href="/search"
@@ -131,7 +138,7 @@ function PracticeSession() {
             </Link>
           }
         >
-          {t('l6.practice.empty.body')}
+          {brokenLink ? t('l6.practice.badLink.body') : t('l6.practice.empty.body')}
         </EmptyState>
       </div>
     )
@@ -229,7 +236,11 @@ function PracticeSession() {
                       grades[data.card.id] === interval.grade ? 'ring-2 ring-(--ac-mid)' : '',
                     ].join(' ')}
                   >
-                    <span className="block font-medium tabular-nums">{interval.label}</span>
+                    <span className="block font-medium tabular-nums">
+                      {interval.interval
+                        ? formatIntervalParts(interval.interval, t)
+                        : interval.label}
+                    </span>
                     {/* Every pretend number carries its marker (PRC-002 rule 2). */}
                     <span className="block text-11 text-tertiary">{t('l6.practice.pretend')}</span>
                   </button>

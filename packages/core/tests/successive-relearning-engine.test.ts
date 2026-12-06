@@ -1,20 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import {
-  CALIBRATED_SUCCESSIVE_SUITES,
-  advancePlanToNextSession,
-  calculateDeceleratedLambda,
-  calculateEbbinghausSavings,
-  calibrateFSRSDifficulty,
-  calibrateFSRSStability,
-  computeQueueState,
-  createRelearningItem,
-  flagHighAttritionItems,
-  generateRelearningAudit,
-  predictRetentionAtDays,
-  recordItemTrial,
-  relearningPlanSchema,
-  synthesizeFSRSDeckCards,
-} from '../src/successive-relearning'
+import { CALIBRATED_SUCCESSIVE_SUITES, calculateDeceleratedLambda, calculateEbbinghausSavings, calibrateFSRSDifficulty, calibrateFSRSStability, predictRetentionAtDays } from '../src/successive-relearning'
+import { advancePlanToNextSession, computeQueueState, createRelearningItem, flagHighAttritionItems, generateRelearningAudit, recordItemTrial, relearningPlanSchema, synthesizeFSRSDeckCards } from '../src/successive-relearning/successive-relearning-engine.schema'
+
+
 
 describe('Successive Relearning & Ebbinghaus Savings Engine (Rawson & Dunlosky 2011, 2012)', () => {
   it('calculates Ebbinghaus Savings percentage accurately across edge cases', () => {

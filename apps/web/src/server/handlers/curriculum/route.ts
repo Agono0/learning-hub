@@ -8,15 +8,12 @@ import { safeMessage } from '../errors'
 import { desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { awardXp, db, courses, getSource, lessons, tracks, units } from '@learning-hub/db'
-import {
-  generateCoursePrompt,
-  generatedCourseSchema,
-  parseGeneratedCourse,
-} from '@learning-hub/core'
+import { generateCoursePrompt, generatedCourseSchema, parseGeneratedCourse } from '@learning-hub/core/curriculum/pedagogy'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../reading/_workspace'
 
 const generateSchema = z.object({
   topic: z.string().trim().max(500).optional(),
@@ -83,7 +80,7 @@ export const POST = withRoute(async (req: Request) => {
   }
   let pdfText: string | undefined
   if (body.pdfId) {
-    const src = getSource(body.pdfId)
+    const src = getSource(body.pdfId, { workspaceId })
     if (!src) return Response.json({ error: 'source not found' }, { status: 404 })
     pdfText = src.content
   }

@@ -25,10 +25,17 @@ describe('GET /api/telemetry/policy', () => {
     ])
     const analytics = body.paths.find((p: { path: string }) => p.path === 'analytics')
     expect(analytics.allows).toEqual(['action'])
+    // What the crash redactor removes from crash text before it leaves the page, so a longer list
+    // means more is scrubbed, never less. `email` and `queryUrl` came in with `scrub.ts` itself
+    // (037daa6f0) and `redactCrashText` applies both, replacing an address with
+    // `[redacted:email]` and any URL carrying a query with `[redacted:url]`; the core suite pins
+    // the same five.
     expect(body.redaction.map((r: { field: string }) => r.field)).toEqual([
       'itemId',
       'title',
       'longBase64',
+      'email',
+      'queryUrl',
     ])
     expect(body.sample).toEqual({ traces: 1, crashReports: 1, analyticsEvents: 50 })
   })

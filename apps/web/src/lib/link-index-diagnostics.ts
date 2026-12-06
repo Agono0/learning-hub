@@ -20,7 +20,7 @@ import {
   type ValuesTable,
 } from '@learning-hub/core/link-index/diagnostics-a11y'
 import type { DiagnosticsAction, DiagnosticsValue } from '@learning-hub/core/link-index/diagnostics'
-import './lib-lane-catalogs'
+import '../ui/lane-catalogs/subsets/src-lib--l2-pages-collab'
 
 /** A value as the panel receives it from the route: the core shape without the note. */
 export interface PanelValue {

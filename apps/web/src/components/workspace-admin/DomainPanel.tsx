@@ -102,7 +102,7 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
       )
       await load()
     } catch (error) {
-      setServerError(writeFailureText(error, 'that change'))
+      setServerError(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -129,7 +129,7 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
       setNotice(ok ? t('l7.admin.domain.verify.recorded') : t('l7.admin.domain.verify.failed'))
       await load()
     } catch (error) {
-      setServerError(writeFailureText(error, 'that change'))
+      setServerError(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -157,7 +157,7 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
       setNotice(enable ? t('l7.admin.domain.switch.on') : t('l7.admin.domain.switch.offNotice'))
       await load()
     } catch (error) {
-      setServerError(writeFailureText(error, 'that change'))
+      setServerError(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
