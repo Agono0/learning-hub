@@ -60,7 +60,7 @@ Continues `07-filter-operators-a.md`. Same shared rules: operator ids are stable
 - **What it does:** filters a date-range property (DBS-014) by how its range relates to the operand day or window.
 - **Rules and edge cases:**
   1. Match modes: `overlaps` (any shared day), `starts within`, `ends within`, `contains` (the row's range fully covers the operand window). Mode is part of the clause and defaults to `overlaps` when it is absent, so a clause saved before the modes existed matches as it did.
-  2. A range with an open end (start only) is treated as that single day, for every mode. Treating it as unbounded for `contains` stays a proposal: the built behaviour reads an open end as one day, so `contains` on a start-only row matches only a one-day window on that day.
+  2. A range with an open end (start only) is treated as that single day, in every mode.
   3. A range whose end is before its start is a data issue (badge), matches nothing, and is not a filter error (proposal).
   4. Boundary inclusivity follows DBS-113 rule 2 per operator.
   5. Empty ranges never match (DBS-124).
