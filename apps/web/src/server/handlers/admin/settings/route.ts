@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { getWorkspaceSettings, setWorkspaceSetting } from '@learning-hub/db/repos/workspace-admin'
 import { WORKSPACE_SETTINGS } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { assertMemberClaim, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -27,7 +27,6 @@ const patchSchema = z.object({
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
-  requireWorkspaceMember(principal, workspaceId)
   // The registry and the workspace's current values are a settings read, so it asks the PRINCIPAL for
   // `settings.workspace` (#4881). Membership alone was the only check here, and a key minted by the
   // owner is a member.
