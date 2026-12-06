@@ -289,12 +289,16 @@ function Lesson() {
                   title={step.title}
                   aria-label={`${step.title} · ${t.t(STATUS_KEY[step.status])}`}
                   aria-current={step.current ? 'step' : undefined}
-                  className={`block h-2 rounded-full [@media(pointer:coarse)]:h-3 ${
-                    step.status === 'completed'
-                      ? 'bg-indigo-500 dark:bg-indigo-400'
-                      : 'bg-surface-elevated'
-                  } ${step.current ? 'ring-2 ring-ac-text ring-offset-1 ring-offset-surface' : ''}`}
-                />
+                  className="flex items-center [@media(pointer:coarse)]:min-h-11"
+                >
+                  <span
+                    className={`block h-2 w-full rounded-full ${
+                      step.status === 'completed'
+                        ? 'bg-indigo-500 dark:bg-indigo-400'
+                        : 'bg-surface-elevated'
+                    } ${step.current ? 'ring-2 ring-ac-text ring-offset-1 ring-offset-surface' : ''}`}
+                  />
+                </Link>
               </li>
             ))}
           </ol>
