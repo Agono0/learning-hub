@@ -351,6 +351,19 @@ const DRIVEN: Row[] = [
     },
   },
   {
+    id: 'admin/audit/summary',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/summary/route')
+      return m.GET(
+        req(
+          c,
+          `/api/admin/audit/summary?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`,
+        ),
+      )
+    },
+  },
+  {
     id: 'admin/audit-export',
     method: 'GET',
     run: async (c) => {
@@ -397,8 +410,6 @@ const DRIVEN: Row[] = [
 const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/audit/export': 'gate in review: #4941 / PR #4943 — add the row when it lands',
   'admin/audit/filters': 'gate in review: #4944 / PR #4945 — add the row when it lands',
-  'admin/audit/summary':
-    'driven and open: a page:read key reads the denial summary (#4975) — add the row when that is fixed',
   'admin/audit/verify':
     'driven and open: a page:read key runs the verification (#4976) — add the row when that is fixed',
   'admin/flags':
