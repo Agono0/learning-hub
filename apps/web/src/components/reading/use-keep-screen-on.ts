@@ -9,7 +9,7 @@
  * whether or not the reader asked for that.
  */
 import { useEffect } from 'react'
-import { readStoredSetting } from '@/lib/settings-store'
+import { useStoredSetting } from '@/lib/settings-store'
 
 interface WakeLockSentinel {
   release(): Promise<void>
@@ -26,9 +26,9 @@ function wakeLock(): WakeLockLike | null {
 }
 
 export function useKeepScreenOn(active: boolean): void {
+  const enabled = useStoredSetting<boolean>('appearance.keep-screen-on-while-reading')
   useEffect(() => {
-    if (!active) return
-    if (readStoredSetting<boolean>('appearance.keep-screen-on-while-reading') !== true) return
+    if (!active || !enabled) return
     const api = wakeLock()
     if (!api) return
 
@@ -56,5 +56,5 @@ export function useKeepScreenOn(active: boolean): void {
       document.removeEventListener('visibilitychange', onVisibility)
       if (sentinel) void sentinel.release().catch(() => {})
     }
-  }, [active])
+  }, [active, enabled])
 }

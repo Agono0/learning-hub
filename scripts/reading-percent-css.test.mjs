@@ -34,3 +34,32 @@ for (const path of paths)
     walk(source)
     assert.ok(styles > 0)
   })
+
+test('ambient CSS builders never format machine percentages for display', () => {
+  const path = 'apps/web/src/components/ambient/SceneBackground.tsx'
+  const source = ts.createSourceFile(
+    path,
+    readFileSync(resolve(root, path), 'utf8'),
+    ts.ScriptTarget.Latest,
+    true,
+  )
+  const checked = []
+  function walk(node) {
+    if (ts.isFunctionDeclaration(node) && ['gradientCss', 'meshCss'].includes(node.name?.text)) {
+      checked.push(node.name.text)
+      assert.doesNotMatch(node.getText(source), /formatAppPercent\s*\(/)
+    }
+    ts.forEachChild(node, walk)
+  }
+  walk(source)
+  assert.deepEqual(checked, ['gradientCss', 'meshCss'])
+})
+
+test('reading image dimming is scoped to the dark theme', () => {
+  const css = readFileSync(resolve(root, 'apps/web/app/globals.css'), 'utf8')
+  assert.match(
+    css,
+    /\.dark\s+\.lh-reading-text\s+img\s*\{\s*filter:\s*brightness\(var\(--lh-image-dim,\s*1\)\)/,
+  )
+  assert.doesNotMatch(css, /(?:^|\})\s*\.lh-reading-text\s+img\s*\{\s*filter:/)
+})

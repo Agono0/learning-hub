@@ -2221,6 +2221,6 @@ html[data-lh-contrast='more'] :focus-visible {
 
 /* Images inside reading text, in a dark theme: the dimming setting is a brightness factor, 1 by
  * default, so nothing changes until a reader asks for it. */
-.lh-reading-text img {
+.dark .lh-reading-text img {
   filter: brightness(var(--lh-image-dim, 1));
 }

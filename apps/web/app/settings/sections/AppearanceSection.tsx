@@ -44,6 +44,8 @@ const ROWS = [
   'appearance.reduced-transparency',
   'appearance.increased-contrast',
   'appearance.landing-page',
+  'appearance.numeric-keypad-type',
+  'appearance.dark-image-dimming',
 ] as const
 
 function EnumRow({ id }: { id: (typeof ROWS)[number] }) {
@@ -109,6 +111,7 @@ function GpuAccelerationRow() {
 export function AppearanceSection() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  const keepScreenOn = useStoredSetting<boolean>('appearance.keep-screen-on-while-reading')
   return (
     <section id="settings-appearance-lane" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
       <SectionHeader
@@ -121,6 +124,12 @@ export function AppearanceSection() {
           {id === 'appearance.font-scale' && <ArabicFontPicker />}
         </React.Fragment>
       ))}
+      <ToggleFrame
+        id="appearance.keep-screen-on-while-reading"
+        label={t('settings.appearance.keepScreenOn.label')}
+        checked={keepScreenOn}
+        onChange={(value) => writeStoredSetting('appearance.keep-screen-on-while-reading', value)}
+      />
       {/* The floor under every size on screen: the resolver writes --lh-min-font-size and the
           reading text and the root font size both stop there. */}
       <WholeNumberRow
