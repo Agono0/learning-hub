@@ -39,7 +39,7 @@ At main `a576c0cbf`:
 | `scopes:<helper>`   |             285 | a helper reads the key's scopes, or refuses a key outright              |
 | `seat:<helper>`     |              78 | a helper checks a seat or the key's workspace pin, and never its scopes |
 | `refuse`            |             989 | a bare `requirePrincipal`: the key is admitted on identity alone        |
-| `none`              |             174 | no identity is resolved at all (public route, or its own credential)    |
+| `unrecognised`      |             174 | no identity call was found: **not** a verdict that the route is public  |
 | **total**           |        **1688** | across 1057 app routes                                                  |
 
 **1067 of 1688 method handlers - 63% - answer a key on identity alone** (`refuse` plus `seat`). The

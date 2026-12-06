@@ -42,7 +42,7 @@ describe('the generated key-route policy is current', () => {
       expect(path.startsWith('/'), path).toBe(true)
       expect(Object.keys(methods).length, path).toBeGreaterThan(0)
       for (const verdict of Object.values(methods)) {
-        expect(['capability', 'scopes', 'seat', 'refuse', 'none']).toContain(verdict.split(':')[0])
+        expect(['capability', 'scopes', 'seat', 'refuse', 'unrecognised']).toContain(verdict.split(':')[0])
       }
     }
   })

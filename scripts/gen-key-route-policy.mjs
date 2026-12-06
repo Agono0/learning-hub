@@ -20,7 +20,9 @@
  *   'capability' - the method calls `requirePrincipal` with a capability, so the key's scopes are read
  *   'bounded'    - the method calls a helper that reads the key's scopes or refuses the key
  *   'refuse'     - the method resolves an identity and nothing reads the key's scopes
- *   'none'       - the method resolves no identity at all (public, or its own credential)
+ *   'unrecognised' - no identity call was found in the method. This is a statement about the
+ *                  generator, not about the route: a handler that authenticates through a helper
+ *                  the lists below do not name lands here, so it must never be read as "public".
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
@@ -90,6 +92,17 @@ const IDENTITY_CALLS = [
   'resolvePrincipal(',
   'requireSessionPrincipal(',
   'principalRefusal(',
+  // The classroom family's identity door (apps/web/src/server/classroom.ts): it reads the caller and
+  // throws when there is none, then `classroomStaff` checks the course roster. Without this the
+  // gradebook, queue, guardian-preview and overview routes were counted as `unrecognised`, which
+  // read as public.
+  'classroomCaller(',
+  // The curriculum family's other identity door: `courseActor(req)` and `readCourseJson(req, schema)`
+  // call `requirePrincipal` themselves, and only when a call site passes a capability do they bound
+  // the key - which `capabilityNamedByCall` reads first. Called bare, they resolve identity and
+  // nothing more, so the route is `refuse`, not `unrecognised`.
+  'courseActor(',
+  'readCourseJson(',
 ]
 
 function walk(dir, out = []) {
@@ -137,7 +150,13 @@ const SCOPE_BOUND_HELPERS = [
 ]
 
 /** Helpers that check the caller's seat or the key's workspace pin, and never the key's scopes. */
-const SEAT_BOUND_HELPERS = ['requireWorkspaceMember(', 'requireWorkspaceWriteSeat(']
+const SEAT_BOUND_HELPERS = [
+  'requireWorkspaceMember(',
+  'requireWorkspaceWriteSeat(',
+  // A course roster row, not a workspace seat, but the same shape: it answers for the caller and
+  // never reads the key's scopes, so a key inherits the role of whoever owns it.
+  'classroomStaff(',
+]
 
 /**
  * What a body does with a key: 'scopes' when it reads the key's own scopes or refuses a key,
@@ -247,7 +266,7 @@ function sameFileBounds(handlerFile, body) {
 
 /** The policy one method's body declares. */
 export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
-  if (body === undefined) return 'none'
+  if (body === undefined) return 'unrecognised'
   const calls = body.match(/requirePrincipal\([\s\S]*?\)/g) ?? []
   const capability = calls.map((call) => /capability:\s*'([^']+)'/.exec(call)?.[1]).find(Boolean)
   if (capability) return `capability:${capability}`
@@ -261,7 +280,7 @@ export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
     if (helper) return `${helper.kind}:${helper.reason}`
   }
   if (IDENTITY_CALLS.some((call) => body.includes(call))) return 'refuse'
-  return 'none'
+  return 'unrecognised'
 }
 
 /** The handler module an app route re-exports, resolved to a file, or null. */
@@ -295,7 +314,15 @@ function pathFor(root, appRoute) {
 export function buildKeyRoutePolicy(root = defaultRoot) {
   const appRoutes = walk(join(root, 'apps/web/app')).sort()
   const routes = {}
-  const counts = { routes: 0, methods: 0, refuse: 0, scopes: 0, seat: 0, capability: 0, none: 0 }
+  const counts = {
+    routes: 0,
+    methods: 0,
+    refuse: 0,
+    scopes: 0,
+    seat: 0,
+    capability: 0,
+    unrecognised: 0,
+  }
   const unresolved = []
   for (const appRoute of appRoutes) {
     const path = pathFor(root, appRoute)
