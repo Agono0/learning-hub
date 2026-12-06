@@ -1,10 +1,10 @@
 import type { Migration } from './runner'
 
 /**
- * 723, account deletion (spec 22.17). Number 723 and not 717: the lanes in flight tonight took 717
- * to 722 (#3716 renumbered to 721 for row templates, #3741 took 722), and the ids must stay strictly
- * increasing for `assertMigrationOrder`. That check covered those two pull requests and not every
- * open one, so the merger reassigns this number at merge if anything else landed first.
+ * 732, account deletion (spec 22.17). The number moved: this migration was 723, and #3763 pushed a
+ * 723 of its own first, so 723 belongs to it. 724 to 728 are taken on main or by open lanes, 729 is
+ * #4363, 730 is #4407 and 731 is #3763's second number, so this is 732, the first free id above them.
+ * The ids must stay strictly increasing for `assertMigrationOrder`.
  *
  * Four new tables, nothing existing changes shape:
  *
@@ -18,7 +18,7 @@ import type { Migration } from './runner'
  * predates this layer.
  */
 export const accountDeletionMigration: Migration = {
-  id: 723,
+  id: 732,
   name: 'account-deletion',
   up(ctx) {
     ctx.raw.exec(`
