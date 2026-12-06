@@ -151,7 +151,7 @@ export function PracticeSection() {
               <p className="label">
                 {t('habits.practice.today', { city: t(`habits.practice.city.${city.id}`) })}
               </p>
-              <ul className="flex flex-wrap gap-3 text-sm tabular-nums" dir="ltr">
+              <ul className="flex flex-wrap gap-3 text-sm tabular-nums">
                 {times.map((x) => (
                   <li key={x.name}>
                     {x.name} {x.value}
