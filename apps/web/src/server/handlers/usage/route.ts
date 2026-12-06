@@ -12,7 +12,14 @@
  */
 import { getLimit, serializeLimitValue } from '@learning-hub/core/plans'
 import { METERS, meterReading, windowFor } from '@learning-hub/core/usage'
-import { readMeter, resolveWorkspaceEntitlements } from '@learning-hub/db'
+import {
+  AUTOMATION_RUNS_LIMIT_KEY,
+  LOCAL_WORKSPACE_ID,
+  automationsRepo,
+  readMeter,
+  resolveWorkspaceEntitlements,
+  workspaceRunQuota,
+} from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -35,13 +42,26 @@ export const GET = withRoute(async (req: Request) => {
   const resolved = resolveWorkspaceEntitlements(now)
   const plan = resolved.set.plan
 
+  // The automation run cap is the one meter the engine enforces from the run rows themselves, and
+  // nothing writes its meter row, so this endpoint reads the same figure the engine refuses on
+  // (#2890). A quota that cannot be read leaves the row exactly as the meter table had it.
+  const quota = workspaceRunQuota(LOCAL_WORKSPACE_ID, Date.parse(now))
+  const automationUsed = quota.unreadable
+    ? null
+    : automationsRepo.countRunsSince(LOCAL_WORKSPACE_ID, Date.parse(quota.periodStart))
+
   const rows = METERS.map((spec) => {
     const window = windowFor({ kind: spec.window, rollingDays: spec.rollingDays }, tz, now)
     const stored = readMeter({
       limitKey: spec.limitKey,
       windowStart: window.start,
     })
-    const reading = meterReading(spec, stored?.value ?? null, plan, window)
+    const reading = meterReading(
+      spec,
+      spec.limitKey === AUTOMATION_RUNS_LIMIT_KEY ? automationUsed : (stored?.value ?? null),
+      plan,
+      window,
+    )
     const limit = getLimit(spec.limitKey)
     return {
       limitKey: spec.limitKey,
