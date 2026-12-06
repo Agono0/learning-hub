@@ -4,6 +4,8 @@
  * catalog. Keys must be unique across the whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'settings.study.readingTypography.open': 'Reading text',
+
   'settings.study.readingLeading.option.default': 'Default',
   'settings.study.readingMeasure.option.full': 'Full width',
   'settings.study.paragraphSpacing.option.default': 'Default',
