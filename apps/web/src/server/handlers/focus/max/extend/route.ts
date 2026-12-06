@@ -13,7 +13,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, maxSessionExtendSchema)
   try {
     const result = extendMaxFocusSession(body.extraMinutes)
