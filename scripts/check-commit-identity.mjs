@@ -5,7 +5,9 @@
  *
  * Every lane commits as the repository owner, `Abdelrhman Mohamed <100796146+Agono0@users.noreply.github.com>`,
  * the identity on the owner's own commits. Any other identity, including the sandbox ones such as
- * `agent@instinct.local`, is refused. Two different things
+ * `agent@instinct.local`, is refused. The one exception is a dependabot commit: {@link DEPENDABOT} may
+ * be the author when GitHub is the committer, because a dependency bump is not a claim about who
+ * wrote the code and nobody can rewrite it. Two different things
  * get that wrong, and they need different answers:
  *
  * - a clone that never ran `git config` picks up the box's system identity, so `user.name` and
@@ -54,6 +56,19 @@ export const OWNER_EMAILS = [REQUIRED.email, 'Agono0@users.noreply.github.com']
  * main has the owner as author and this as committer, so a range that holds one must not fail on it.
  */
 export const GITHUB_COMMITTER = { name: 'GitHub', email: 'noreply@github.com' }
+
+/**
+ * The one bot identity this repo admits, as an author only, and only when GitHub is the committer.
+ *
+ * A dependency bump is not a claim about who wrote the code, and dependabot's commit cannot be
+ * rewritten by anyone, so refusing it leaves the gate red on a commit nobody can fix. It is one
+ * exact name-and-address pair rather than a `[bot]` pattern: a second bot, or this one carrying any
+ * other committer, is refused, so the exception cannot widen by accident.
+ */
+export const DEPENDABOT = {
+  name: 'dependabot[bot]',
+  email: '49699333+dependabot[bot]@users.noreply.github.com',
+}
 
 /**
  * Emails that belong to a sandbox or a placeholder, never to a person. Listed on purpose: the exact
@@ -187,8 +202,10 @@ export function effectiveIdent(kind, cwd = process.cwd()) {
 /**
  * What is wrong with one commit already in a range, as a list of reasons (empty when it is fine).
  * The author must be the owner's exact name and one of the two addresses GitHub writes for the
- * owner's account. The committer must be that same pair or GitHub's own squash-merge committer. A placeholder email on either side is its own reason,
- * checked on its own so it keeps failing if the accepted set ever grows.
+ * owner's account, or {@link DEPENDABOT}. The committer must be that same pair or GitHub's own
+ * squash-merge committer; a dependabot author must carry GitHub as the committer and nothing else, so
+ * the bot exception cannot cover a commit somebody else put through. A placeholder email on either
+ * side is its own reason, checked on its own so it keeps failing if the accepted set grows.
  */
 export function commitProblems(commit) {
   const reasons = []
@@ -199,8 +216,16 @@ export function commitProblems(commit) {
       reasons.push(`${kind} email ${JSON.stringify(commit[kind].email)} is a placeholder`)
     }
   }
-  if (!isOwner(commit.author)) reasons.push('author is not the owner')
-  if (!isOwner(commit.committer) && !same(commit.committer, GITHUB_COMMITTER)) {
+  if (!isOwner(commit.author) && !same(commit.author, DEPENDABOT)) {
+    reasons.push('author is not the owner')
+  }
+  if (same(commit.author, DEPENDABOT)) {
+    if (!same(commit.committer, GITHUB_COMMITTER)) {
+      reasons.push(
+        `a ${DEPENDABOT.name} commit must be committed by "${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>"`,
+      )
+    }
+  } else if (!isOwner(commit.committer) && !same(commit.committer, GITHUB_COMMITTER)) {
     reasons.push(
       `committer is neither the owner nor "${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>"`,
     )
