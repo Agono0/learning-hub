@@ -171,6 +171,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'l2-pages-collab': () => import('./l2-pages-collab'),
   'l2-pages-graph': () => import('./l2-pages-graph'),
   'l20-billing': () => import('./l20-billing'),
+  'l23-original-ideas': () => import('./l23-original-ideas'),
   'l24-exam-profiles-S6-I': () => import('./l24-exam-profiles-S6-I'),
   'l26-timezone': () => import('./l26-timezone'),
   'l3-design-marketplace': () => import('./l3-design-marketplace'),
