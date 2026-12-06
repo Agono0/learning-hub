@@ -42,6 +42,17 @@
  * result against main - exactly the tree this script builds and prints. Read that file list, and
  * compare it to what the pull request says it does before the merge goes in.
  *
+ * ## A tree you read a moment ago
+ *
+ * Two refusals in this script exist for the same mistake: landing against a tree that was true when
+ * it was read and is not true now. One is `main` - it moves under every lane, so a failed merge is
+ * fetched once more and retried before the error stands (#4942). The other is the pull request's own
+ * head - a push updates `refs/heads/<branch>` immediately and `refs/pull/<n>/head` a beat later, so
+ * a landing started in the same second can merge a ref that is already one commit old; on
+ * 2026-12-06 that dropped a regeneration from its own landing and the generated table landed stale.
+ * Both are fixed by reading again rather than trusting the read, and neither is a loop: one
+ * re-fetch, then the error says what it saw.
+ *
  * ## A conflict that is semantic, not textual
  *
  * When the head no longer merges into main, do not hand it to `-X ours` or `-X theirs` and do not
@@ -169,6 +180,22 @@ export function assertNotDraft(pr, { allowDraft = false } = {}) {
   )
 }
 
+/**
+ * The head the lander fetched has to be the head the pull request now has.
+ *
+ * A push updates `refs/heads/<branch>` at once and `refs/pull/<n>/head` a beat later, so a landing
+ * started in the same second can merge a ref that is already one commit old - on 2026-12-06 a
+ * regeneration pushed to a branch was left out of its own landing that way, and the table it
+ * regenerated landed stale. The API's `head.sha` is the answer to "what is the branch now"; the
+ * fetched ref is what would actually be merged. When they differ, fetch again and look once more.
+ */
+export function assertHeadIsFetched(fetched, apiHead) {
+  if (!apiHead || fetched === apiHead) return
+  throw new Error(
+    `the pull request head moved while landing: the fetched head is ${String(fetched).slice(0, 10)} and the pull request now says ${String(apiHead).slice(0, 10)}. Run the landing again.`,
+  )
+}
+
 export function assertSameTree(first, second) {
   if (first !== second) {
     throw new Error(
@@ -291,6 +318,14 @@ export async function land({
 
   fetchRefs()
   let { mainSha, headSha } = readShas()
+  // The branch can move between the API read above and this fetch. One re-fetch, then the refusal.
+  if (pr.head?.sha && headSha !== pr.head.sha) {
+    log(`fetched head ${headSha.slice(0, 10)} is not the pull request head ${pr.head.sha.slice(0, 10)}; fetching again`)
+    fetchRefs()
+    ;({ mainSha, headSha } = readShas())
+    const now = await call(token, `/repos/${REPO}/pulls/${number}`)
+    assertHeadIsFetched(headSha, now.head?.sha)
+  }
   let tree
   try {
     tree = buildMergeTree({ repo, mainSha, headSha, log })
