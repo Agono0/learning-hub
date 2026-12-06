@@ -3,9 +3,9 @@
  * and one placement routine for the glowing mushrooms, so a mushroom can no
  * longer stand in the water.
  */
-export const POND_CENTER = { x: -10.5, z: 7.5 }
+const POND_CENTER = { x: -10.5, z: 7.5 }
 /** Half side of the square flowers and tufts already avoided. */
-export const POND_KEEP_OUT = 5
+const POND_KEEP_OUT = 5
 
 export function inPondKeepOut(x: number, z: number): boolean {
   return Math.abs(x - POND_CENTER.x) < POND_KEEP_OUT && Math.abs(z - POND_CENTER.z) < POND_KEEP_OUT

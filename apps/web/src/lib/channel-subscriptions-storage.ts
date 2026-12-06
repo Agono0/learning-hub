@@ -40,8 +40,8 @@ export interface LegacySubscription {
   inviteToken?: string
 }
 
-export const LEGACY_SUBSCRIPTIONS_KEY = 'lh-share-channels-v1'
-export const LEGACY_MIGRATION_MARKER = 'lh-share-channels-migrated-v2'
+const LEGACY_SUBSCRIPTIONS_KEY = 'lh-share-channels-v1'
+const LEGACY_MIGRATION_MARKER = 'lh-share-channels-migrated-v2'
 
 export function readLegacySubscriptions(): LegacySubscription[] {
   try {

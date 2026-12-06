@@ -15,7 +15,7 @@
 import type { FlushResult, QueuedWrite } from './offline-queue'
 
 /** A due entry is sent on the next turn of the event loop, not synchronously. */
-export const PUMP_IMMEDIATE_MS = 0
+const PUMP_IMMEDIATE_MS = 0
 /** Upper bound between attempts, matching the queue's own backoff cap. */
 export const PUMP_MAX_DELAY_MS = 60_000
 

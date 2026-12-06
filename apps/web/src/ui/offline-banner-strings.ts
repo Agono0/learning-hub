@@ -32,7 +32,7 @@ export const offlineBannerAr: Record<string, string> = {
   'offlineBanner.serverDismiss': 'إغلاق تنبيه الخادم',
 }
 
-export function offlineBannerTranslator(locale: string, numerals: string): Translator {
+function offlineBannerTranslator(locale: string, numerals: string): Translator {
   return createAppTranslator(locale, numerals, {
     catalogs: layerCatalogs({ en: offlineBannerEn, ar: offlineBannerAr }),
   })

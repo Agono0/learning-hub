@@ -48,7 +48,7 @@ export function readCapabilities(scope?: {
 }
 
 /** The plan for one copy, without touching the browser. */
-export function planFor(kind: CopyKind, capabilities: CopyCapabilities): CopyPlan {
+function planFor(kind: CopyKind, capabilities: CopyCapabilities): CopyPlan {
   return planClipboardWrite(kind, capabilities)
 }
 

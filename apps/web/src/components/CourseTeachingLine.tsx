@@ -45,7 +45,7 @@ export function unstaffedNoteKey(line: TeachingLine): string | null {
 }
 
 /** A teacher's row: their name and their role in words, never as an icon (LMS-205, RTL). */
-export function TeachingMemberRow({
+function TeachingMemberRow({
   name,
   role,
   t,

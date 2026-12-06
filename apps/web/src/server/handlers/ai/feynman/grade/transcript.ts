@@ -1,5 +1,5 @@
 /** The most transcript characters sent to the grader. */
-export const FEYNMAN_TRANSCRIPT_LIMIT = 16000
+const FEYNMAN_TRANSCRIPT_LIMIT = 16000
 
 export interface FeynmanMessage {
   role: string

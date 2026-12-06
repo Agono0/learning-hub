@@ -68,7 +68,7 @@ type Tool =
   'quick' | 'clip' | 'selection' | 'templates' | 'structure' | 'voice' | 'scan' | 'extras' | 'queue'
 
 /** How often an open page checks whether the quiet-hours summary is due. */
-export const SUMMARY_CHECK_MS = 5 * 60_000
+const SUMMARY_CHECK_MS = 5 * 60_000
 
 export function CaptureTools() {
   const { t } = useAppTranslator()

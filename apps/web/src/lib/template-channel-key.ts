@@ -5,7 +5,7 @@
  */
 import { generateChannelKey } from '@learning-hub/core/template-package'
 
-export const TEMPLATE_CHANNEL_KEY = 'learning-hub.template-channel-key.v1'
+const TEMPLATE_CHANNEL_KEY = 'learning-hub.template-channel-key.v1'
 
 export function getTemplateChannelKey(): string | null {
   if (typeof window === 'undefined') return null

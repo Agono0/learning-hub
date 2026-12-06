@@ -27,13 +27,13 @@ import { homeWidgetsSupported, publishHomeWidgetSnapshot } from '@/platform/widg
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 
 /** How often an open session re-reads the dashboard for the widget, in milliseconds. */
-export const WIDGET_REPUBLISH_MS = 15 * 60 * 1000
+const WIDGET_REPUBLISH_MS = 15 * 60 * 1000
 
 /**
  * The facts a widget draws, as one string. Two payloads with the same signature would paint the
  * same widget, so the second one is not worth a preferences write.
  */
-export function widgetSnapshotSignature(data: DashboardData): string {
+function widgetSnapshotSignature(data: DashboardData): string {
   return [
     data.dateKey,
     data.dueCount,

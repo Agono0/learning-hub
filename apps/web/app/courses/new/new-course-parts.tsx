@@ -60,11 +60,11 @@ const FIELD_LABEL: Record<string, string> = {
 }
 
 /** The bounds the hours field accepts. The input and the message read the same numbers. */
-export const HOURS_PER_WEEK_MIN = 0.5
-export const HOURS_PER_WEEK_MAX = 80
+const HOURS_PER_WEEK_MIN = 0.5
+const HOURS_PER_WEEK_MAX = 80
 /** The bounds the weeks field accepts, same rule. */
-export const WEEKS_MIN = 1
-export const WEEKS_MAX = 104
+const WEEKS_MIN = 1
+const WEEKS_MAX = 104
 
 /** One problem found before the request, in the reader's language. */
 export function problemText(t: Translate, p: PromptProblem): string {
@@ -306,7 +306,7 @@ export function PromptBuilder() {
 }
 
 /** The failure list: at most {@link IMPORT_ERRORS_SHOWN} entries, then how many were left out. */
-export function ImportErrors({ checked }: { checked: ImportResponse & { ok: false } }) {
+function ImportErrors({ checked }: { checked: ImportResponse & { ok: false } }) {
   const { t } = useAppTranslator()
   const { shown, hidden } = windowed(checked.errors, IMPORT_ERRORS_SHOWN)
   return (

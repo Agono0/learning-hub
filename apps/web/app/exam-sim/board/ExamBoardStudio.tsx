@@ -63,7 +63,7 @@ const examName = (p: { nameEn: string; nameAr: string }, arabic: boolean): strin
 const seconds = (ms: number | null): string => (ms === null ? '—' : `${Math.round(ms / 1000)}s`)
 
 /** The tiles. Pure: everything arrives in `data`; `onOpen` is the only action. */
-export function ExamBoardView({
+function ExamBoardView({
   data,
   t,
   arabic = false,
@@ -174,7 +174,7 @@ function QuestionRow({ q, t }: { q: ItemAnalysisQuestion; t: T }) {
 }
 
 /** One exam's per-question results. Pure. */
-export function ItemAnalysisView({ data, t }: { data: ItemAnalysis; t: T }) {
+function ItemAnalysisView({ data, t }: { data: ItemAnalysis; t: T }) {
   return (
     <div className="space-y-3" data-testid="exam-items">
       <p className="text-sm text-tertiary">{t('exam.items.hint')}</p>

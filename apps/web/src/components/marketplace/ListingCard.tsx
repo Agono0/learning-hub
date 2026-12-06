@@ -10,7 +10,7 @@ import './marketplace-lane-catalogs'
 type T = (key: string, params?: Record<string, string | number>) => string
 
 /** A small two-mode colour chip built from the design's own seeds: a real preview, no image needed. */
-export function SwatchChip({ item }: { item: Pick<BrowseItem, 'swatch' | 'name'> }) {
+function SwatchChip({ item }: { item: Pick<BrowseItem, 'swatch' | 'name'> }) {
   return (
     <div
       className="grid grid-cols-2 overflow-hidden rounded-[14px] border border-black/5 dark:border-white/10"

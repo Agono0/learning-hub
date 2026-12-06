@@ -58,7 +58,7 @@ async function fetchPrefs(): Promise<{ prefs: NotificationPrefs; deliveredToday:
 }
 
 /** One poll. Exported so a test can drive it without timers. */
-export async function pollFormNotices(now = new Date()): Promise<number> {
+async function pollFormNotices(now = new Date()): Promise<number> {
   const since = localStorage.getItem(SINCE_KEY)
   if (!since) {
     // First run: start from now so old responses are never announced.
@@ -105,7 +105,7 @@ export async function pollFormNotices(now = new Date()): Promise<number> {
   return delivered
 }
 
-export function useFormNotifier(): null {
+function useFormNotifier(): null {
   useEffect(() => {
     // A submitter on the public page is not the owner: never poll there.
     if (window.location.pathname === '/f' || window.location.pathname.startsWith('/f/')) return

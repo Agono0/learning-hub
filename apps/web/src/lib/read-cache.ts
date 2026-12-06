@@ -21,7 +21,7 @@ export interface ReadStorage {
   removeItem(key: string): void
 }
 
-export const READ_CACHE_KEY = 'lh.read-cache.v1'
+const READ_CACHE_KEY = 'lh.read-cache.v1'
 /** Bounded so a long session cannot fill storage with every page ever visited. */
 export const MAX_CACHED_READS = 60
 /** Past this age an entry is still shown, but labelled as old. */

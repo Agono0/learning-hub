@@ -26,7 +26,7 @@ import {
 } from '@learning-hub/core/firstread/apply'
 
 /** Broadcast after the welcome screens save a choice, so a surface already on screen re-reads it. */
-export const READING_APPEARANCE_EVENT = 'lh-reading-appearance'
+const READING_APPEARANCE_EVENT = 'lh-reading-appearance'
 
 /**
  * The system's values, read from the browser (WLC-003 rule 1).
@@ -60,7 +60,7 @@ export function announceReadingAppearance(): void {
  * Resolve the stored choice and write it where the surface reads it. Returns null on the server, so
  * a caller can render the same thing it rendered before.
  */
-export function applyReadingAppearance(): ReaderAppearance | null {
+function applyReadingAppearance(): ReaderAppearance | null {
   if (typeof window === 'undefined' || typeof document === 'undefined') return null
   const state = parseFirstRead(readDeviceStorage(FIRST_READ_KEY))
   const appearance = resolveReaderAppearance(state.a11y, systemDefaults(readSystemValues()))

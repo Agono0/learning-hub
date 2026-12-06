@@ -22,7 +22,7 @@ export function isClientError(error: unknown): boolean {
 }
 
 /** True when the error came from the network leg, not from the server's answer. */
-export function isNetworkError(error: unknown): boolean {
+function isNetworkError(error: unknown): boolean {
   if (error instanceof HubApiError) return false
   if (error instanceof Error) {
     return error.name === 'TypeError' || error.name === 'AbortError' || 'cause' in error

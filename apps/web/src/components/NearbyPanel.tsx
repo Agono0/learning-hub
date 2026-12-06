@@ -556,7 +556,7 @@ interface ConflictRow {
  * gone with it. Here the person can see which table and fields disagreed, which side the merge took,
  * and choose which side to keep.
  */
-export function ConflictsSection({
+function ConflictsSection({
   t,
   formatTime,
 }: {

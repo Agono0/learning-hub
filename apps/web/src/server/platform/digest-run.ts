@@ -42,7 +42,7 @@ import { evaluateDelivery } from '@learning-hub/core/notification-center'
 import { appendRecords, readLedger, dueRetries, type DeliveryRecord } from './ledger'
 
 /** The channel the weekly digest is filed under: it is the weekly review, arriving on time. */
-export const DIGEST_CHANNEL = 'review_due' as const
+const DIGEST_CHANNEL = 'review_due' as const
 
 /**
  * The week's numbers, read the way the job reads them.
@@ -51,7 +51,7 @@ export const DIGEST_CHANNEL = 'review_due' as const
  * digest with the numbers it does have, and names the read that failed rather than reporting a zero
  * that looks like a real week of nothing.
  */
-export function weeklyNumbers(now: Date = new Date()): {
+function weeklyNumbers(now: Date = new Date()): {
   week: WeeklyNumbers
   failed: string[]
 } {
@@ -108,7 +108,7 @@ export function weeklyNumbers(now: Date = new Date()): {
  * A malformed entry is dropped, and the drop is counted rather than echoed: the entry may hold a
  * secret, so the message says how many were ignored and never which.
  */
-export function parseTargets(spec: string | undefined): {
+function parseTargets(spec: string | undefined): {
   targets: WebhookTarget[]
   ignored: number
 } {

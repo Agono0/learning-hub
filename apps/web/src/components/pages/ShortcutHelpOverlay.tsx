@@ -60,7 +60,7 @@ export function shortcutSheetText(overlay: HelpOverlay, t: Translate = t0): stri
  * received where a keyboard is, so the phone shell is not in its shells; an unbound action stays
  * reachable from the menu in every shell.
  */
-export function shellShortcutMap(entries: readonly HelpEntry[]): Shortcut[] {
+function shellShortcutMap(entries: readonly HelpEntry[]): Shortcut[] {
   return entries.map((entry) => ({
     action: entry.id,
     keys: entry.chord ?? '',
