@@ -348,6 +348,7 @@ import { digestRunsMigration } from './526-digest-runs'
 import { digestDeliveriesMigration } from './529-digest-deliveries'
 import { readingBookPagesMigration } from './532-reading-book-pages'
 import { oneResponsePerMigration } from './493-one-response-per'
+import { formKeyUniqueMigration } from './717-form-key-unique'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
@@ -1012,6 +1013,9 @@ export const MIGRATIONS: readonly Migration[] = [
   teachingSystemsMigration,
   // The workspace a reading source belongs to. Number 716: one defaulted column on `sources`.
   sourcesWorkspaceMigration,
+  // The two form indexes become unique (FRS-004 rule 2, ORP-001). Number 717: de-duplicates
+  // first, oldest row per key survives, then recreates both indexes as unique.
+  formKeyUniqueMigration,
   // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
   partyRaidsWorkspaceMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
