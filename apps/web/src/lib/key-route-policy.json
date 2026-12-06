@@ -3,9 +3,9 @@
   "counts": {
     "routes": 1058,
     "methods": 1691,
-    "refuse": 973,
+    "refuse": 972,
     "scopes": 288,
-    "seat": 83,
+    "seat": 84,
     "capability": 176,
     "none": 171
   },
@@ -3029,7 +3029,7 @@
       "POST": "refuse"
     },
     "/api/share/plan/copy": {
-      "GET": "refuse",
+      "GET": "seat:requireWorkspaceMember",
       "POST": "refuse"
     },
     "/api/share/plan/invite/accept": {
