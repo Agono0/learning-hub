@@ -309,7 +309,6 @@ const SILENT_COPY = [
   ["apps/web/src/components/OntologicalShiftStudio.tsx", "Micro: Stochastic independent components · Macro: Statistical steady-state pattern"],
   ["apps/web/src/components/pages/LinksPanel.tsx", "Links could not be loaded."],
   ["apps/web/src/components/pages/LinksPanel.tsx", "Create page"],
-  ["apps/web/src/components/settings/PermissionSummaryLine.tsx", "Permission status unavailable on this device — open the Permission Center for details."],
   ["apps/web/src/components/tasks/TaskPlannerBoard.tsx", "The planner could not be loaded — try again."],
   ["apps/web/src/ui/CognitiveLoadFlowHUD.tsx", "Sweller-Paas-Csikszentmihalyi Engine"],
   ["apps/web/src/ui/CollaborativeScriptsHUD.tsx", "Berkowitz & Gibbs (1983) Transactive Ratio"],
