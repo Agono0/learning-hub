@@ -10,6 +10,14 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "vault-items": {
+    "vaultitems.compare.changed": "Changed",
+    "vaultitems.compare.confirmLarge": "These two versions are {size} together. Show the whole difference?",
+    "vaultitems.compare.copy": "Copy",
+    "vaultitems.compare.copyConfirm": "Copy this comparison? It holds the values of {fields}.",
+    "vaultitems.compare.reveal": "Reveal",
+    "vaultitems.compare.showDiff": "Show the difference",
+    "vaultitems.compare.title": "Compare versions",
+    "vaultitems.compare.unavailable": "One side of this comparison cannot be opened",
     "vaultitems.csv.choose": "Choose a CSV file",
     "vaultitems.csv.column": "Column {n}: {name}",
     "vaultitems.csv.confirm": "Import {n} items",
@@ -21,6 +29,13 @@ registerLaneCatalogs({
     "vaultitems.csv.skipMissingTitle": "Line {line}: no title.",
     "vaultitems.csv.sourceFile": "The CSV file is still on your device. Delete it once you have checked the items.",
     "vaultitems.expiry.label": "Delete this item",
+    "vaultitems.history.cancel": "Cancel",
+    "vaultitems.history.count": "{n, plural, one {# version} other {# versions}}",
+    "vaultitems.history.limit": "Keeping the last {n} versions",
+    "vaultitems.history.pinned": "Pinned, so the count never removes it",
+    "vaultitems.history.restoreAction": "Restore this version",
+    "vaultitems.history.restored": "Restored version {n} as the newest version",
+    "vaultitems.history.title": "Version history",
     "vaultitems.totp.code": "Code {code}, {seconds} seconds left",
     "vaultitems.totp.heading": "Authenticator code",
     "vaultitems.totp.hint": "Add a line to this note that starts with totp: and your setup key, or paste the otpauth link. The code is worked out on this device and is never copied by itself.",

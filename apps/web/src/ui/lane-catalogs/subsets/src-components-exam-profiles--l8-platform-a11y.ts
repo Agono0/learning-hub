@@ -167,7 +167,7 @@ registerLaneCatalogs({
     "exam.profiles.new": "New paper",
     "exam.profiles.presets.title": "Starting points",
     "exam.profiles.presets.use": "Use this",
-    "exam.profiles.questions": "{count} questions",
+    "exam.profiles.questions": "{count, plural, one {# question} other {# questions}}",
     "exam.profiles.referenced": "Kept because it has history, so it can only be archived.",
     "exam.profiles.restore": "Restore",
     "exam.profiles.restore.failed": "The paper could not be restored. Try again.",
