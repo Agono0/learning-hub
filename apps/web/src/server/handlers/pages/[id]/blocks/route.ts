@@ -152,7 +152,7 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
   // LH-AUTH: a reader with any page role reads the blocks; pageScope decides.
   requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   return pageAction(() => {
     // Scope first: a page outside this workspace answers 404 and never reveals its blocks.
     const detail = getStoredPage(id, workspaceId)

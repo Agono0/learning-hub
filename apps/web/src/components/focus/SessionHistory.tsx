@@ -138,7 +138,7 @@ export function SessionHistory({ locale }: { locale: string }) {
           {week.sessions === 0
             ? t('focus.history.weekEmpty')
             : t('focus.history.week', {
-                minutes: n(minutesOf(week.focusedSeconds)),
+                minutes: minutesOf(week.focusedSeconds),
                 count: week.sessions,
               })}
         </p>

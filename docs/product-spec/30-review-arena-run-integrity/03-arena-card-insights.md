@@ -123,8 +123,8 @@ Header: read at head of `docs/product-spec-1` (core files fetched at that ref). 
 - **Acceptance:**
   - [ ] A card never seen in the arena returns 404.
   - [ ] Times 10, 10, 6, 6 give faster and times 5, 5, 9, 9 give slower.
-  - [ ] The route and the nemesis route use the same run window, or the difference is documented.
+  - [x] The route and the nemesis route use the same run window (`ARENA_GRADE_LOG_WINDOW`).
 - **Test plan:** Unit tests for the trend dead band at exactly 15 percent and for the 404.
 - **Sources:** read at head: `packages/core/src/arena/card-timeline.ts` and `apps/web/src/server/handlers/arena/card/[id]/route.ts`.
-- **Baseline:** `[~]` implemented. The window mismatch is a real defect against the stated rule.
+- **Baseline:** `[x]` implemented. Re-verified at 02520e00: both routes read `ARENA_GRADE_LOG_WINDOW`, so the window mismatch recorded in rule 4 no longer exists.
 - **Arabic and RTL:** Front text may be Arabic. The attempt strip reads right to left and the oldest attempt is on the right in an Arabic page.

@@ -35,4 +35,5 @@ export const en: Record<string, string> = {
   'worklog.source.manual': 'Manual',
   'worklog.source.focus': 'Focus',
   'worklog.source.idle': 'Idle',
+  'worklog.delete.retry': 'Try again',
 }

@@ -9,6 +9,7 @@ import {
   annotationFocusStops,
   annotationsForPage,
 } from '../src/reading/annotation-a11y'
+import { createTranslator } from '../src/i18n/index'
 
 describe('annotation list entries', () => {
   it('exposes quote, note and author as text', () => {
@@ -53,12 +54,26 @@ describe('keyboard reach', () => {
 
 describe('announcements', () => {
   it('names the count when the list opens, and the undo when one is deleted', () => {
-    expect(annotationCountKey(3)).toEqual({ key: 'l6.reader.a11y.count', count: 3 })
+    expect(annotationCountKey(3)).toEqual({ key: 'l6.reader.a11y.count', n: 3 })
     const deleted = annotationDeletedKey()
     expect(deleted.key).toBe('l6.reader.a11y.deleted')
     expect(deleted.undoKey).toBe('l6.reader.a11y.undoDelete')
     for (const key of Object.values(ANNOTATION_ACTION_KEYS))
       expect(key).toMatch(/^l6\.reader\.a11y\./)
+  })
+
+  /**
+   * The line is a plural message, and the plural formatter throws when the count it reads is
+   * missing. The helper used to name its field `count` while the message reads `n`, so the panel
+   * handed it nothing and the whole annotations panel threw on any page with annotations. This
+   * formats the message with exactly what the helper returns, which is what the panel does.
+   */
+  it('hands the count message the parameter it reads', () => {
+    const { key, ...vars } = annotationCountKey(2)
+    const en = createTranslator('en')
+    expect(en.t(key, vars)).toContain('2')
+    const ar = createTranslator('ar')
+    expect(() => ar.t(key, vars)).not.toThrow()
   })
 })
 

@@ -59,7 +59,7 @@ function parseId(id: string): number {
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const { id } = await ctx.params
   const deckId = parseId(id)
   const body = await readJson(req, patchDeckSchema)
@@ -162,7 +162,7 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await ctx.params
   const deckId = parseId(id)
 

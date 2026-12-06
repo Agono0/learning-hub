@@ -14,7 +14,7 @@ import { requirePrincipal } from '@/lib/auth'
 type Context = { params: Promise<{ id: string }> }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const raw = (await ctx.params).id
   const deckId = Number(raw)
   if (!Number.isInteger(deckId) || deckId <= 0) {

@@ -35,6 +35,7 @@ import {
   replaceRange,
   segmentIndexAt,
   splitSegments,
+  parseToggle,
   takeBlockIdToken,
   textDirection,
   toggleWrap,
@@ -81,6 +82,17 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const segments = useMemo(() => splitSegments(value), [value])
+  const toggleOrdinals = useMemo(() => {
+    const seen = new Map<string, number>()
+    const out = new Map<number, number>()
+    for (const seg of segments) {
+      if (seg.kind !== 'toggle') continue
+      const title = (parseToggle(seg.text)?.title ?? '').trim().toLowerCase()
+      out.set(seg.index, seen.get(title) ?? 0)
+      seen.set(title, (seen.get(title) ?? 0) + 1)
+    }
+    return out
+  }, [segments])
   const [caret, setCaret] = useState(0)
   const composing = useRef(false)
   const areaRef = useRef<HTMLTextAreaElement | null>(null)
@@ -441,6 +453,7 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
             readOnly
             placeholder=""
             taskLabel={t('editor.core.task.toggle')}
+            toggleOrdinal={toggleOrdinals.get(s.index)}
             activate={() => {}}
             setText={() => {}}
           />
@@ -518,6 +531,7 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
               readOnly={false}
               placeholder=""
               taskLabel={t('editor.core.task.toggle')}
+              toggleOrdinal={toggleOrdinals.get(s.index)}
               activate={() => {
                 pendingCaret.current = s.end
                 setCaret(s.end)

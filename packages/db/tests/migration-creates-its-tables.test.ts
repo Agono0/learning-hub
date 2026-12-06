@@ -48,7 +48,13 @@ function claimedTables(source: string): string[] {
     if (/^(IF|NOT|EXISTS|TABLE)$/i.test(m[1]!)) continue
     found.push(m[1]!)
   }
-  return found
+  // A table a migration builds and then renames into place does not survive the run: 742 rebuilds
+  // `course_exam_attempts` through `course_exam_attempts_rebuilt` and renames it back.
+  const renamedAway = new Set<string>()
+  const rename = /ALTER\s+TABLE\s+\\?[`"]?([A-Za-z_][A-Za-z0-9_]*)[`"]?\s+RENAME\s+TO/gi
+  let r: RegExpExecArray | null
+  while ((r = rename.exec(code)) !== null) renamedAway.add(r[1]!)
+  return found.filter((t) => !renamedAway.has(t))
 }
 
 describe('a migration creates the tables it claims', () => {

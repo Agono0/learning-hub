@@ -1,31 +1,9 @@
 # 13.328 Popover placement (detailed entries)
 
-Header: repo checked at commit 7b9de55. Template: `../00-entry-template.md`. Entry ids: MBQ-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: MBQ-002, MBQ-003, MBQ-004. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the MBQ block: where small floating panels open. Every entry follows the entry template.
-
-### MBQ-001 Style choices
-
-- **Parent / sub-features:** Settings -> Interface -> Popovers
-- **What it does:** popovers open above, below or where there is room.
-- **Rules and edge cases:**
-  1. Where there is room is the default, tested.
-  2. The choice persists per device, tested.
-  3. A preview shows each, tested.
-  4. Every choice works by keyboard, tested.
-  5. Values are proposals [unverified], tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Interface; layout.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Layout follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### MBQ-002 Direction
 
@@ -41,7 +19,7 @@ This file details the MBQ block: where small floating panels open. Every entry f
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; layout.
-- **Dependencies:** MBQ-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Direction behavior (unit tests).
   - [ ] Direction display (UI test).
@@ -64,7 +42,7 @@ This file details the MBQ block: where small floating panels open. Every entry f
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; layout.
-- **Dependencies:** MBQ-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Dismissal behavior (unit tests).
   - [ ] Dismissal display (UI test).
@@ -87,7 +65,7 @@ This file details the MBQ block: where small floating panels open. Every entry f
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; layout.
-- **Dependencies:** MBQ-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Popover keyboard use behavior (unit tests).
   - [ ] Popover keyboard use display (UI test).
@@ -95,26 +73,3 @@ This file details the MBQ block: where small floating panels open. Every entry f
 - **Sources:** Platform and typography knowledge.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Tab order follows the reading direction.
-
-### MBQ-005 Reset
-
-- **Parent / sub-features:** Settings -> Interface -> Popovers
-- **What it does:** one action restores defaults.
-- **Rules and edge cases:**
-  1. Reset is a labeled button, tested.
-  2. It needs no confirmation, tested.
-  3. Other options stay unchanged, tested.
-  4. Reset is local, tested.
-  5. The preview updates, tested.
-- **Data:** Defaults.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Button.
-- **Repo placement:** Settings -> Interface; layout.
-- **Dependencies:** MBQ-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Label localizes.

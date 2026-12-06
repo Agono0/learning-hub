@@ -8,14 +8,17 @@
  * Adheres to AGENTS.md Rule 1 (apiGet/apiSend only), Rule 7 (only modifies card due dates),
  * and mobile-first design (works at 360px).
  */
-import React, { useState } from 'react'
+import React, { useId, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Calendar, CheckCircle2, Flame, Sliders, Sparkles, X } from 'lucide-react'
 import { IconButton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 
 interface ForecastItem {
   day: string
@@ -40,12 +43,24 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalancerModalProps) {
   const queryClient = useQueryClient()
+  const titleId = useId()
+  const panelRef = useRef<HTMLDivElement | null>(null)
+  // The kit's overlay wiring, the same two pieces Modal composes: the trap keeps Tab and Escape
+  // inside the dialog and returns focus to the opener, and the overlay hook makes the page behind
+  // it inert and stops the body scrolling under it.
+  useModalOverlay(panelRef, isOpen)
   const [easyDays, setEasyDays] = useState<number[]>([0, 6]) // Default weekends
   const [maxPerDay, setMaxPerDay] = useState<number>(50)
   const [dailyBacklogCap, setDailyBacklogCap] = useState<number>(30)
   const [feedback, setFeedback] = useState<string | null>(null)
 
-  const { data, isLoading } = useQuery<WorkloadResponse>({
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery<WorkloadResponse>({
     queryKey: queryKeys.workload.forDeck(deckId),
     queryFn: () => {
       const qs = new URLSearchParams({ days: '30' })
@@ -107,11 +122,21 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
       id="studio.workload-balancer"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
     >
-      <div className="w-full max-w-2xl rounded-2xl border border-neutral-700 bg-neutral-900 p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <FocusTrap
+        active={isOpen}
+        onEscape={onClose}
+        nodeRef={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="w-full max-w-2xl rounded-2xl border border-neutral-700 bg-neutral-900 p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto"
+      >
         <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
           <div className="flex items-center gap-2">
             <Sliders className="h-5 w-5 text-indigo-400" />
-            <h2 className="text-lg font-bold text-neutral-100">Spaced Review Workload Balancer</h2>
+            <h2 id={titleId} className="text-lg font-bold text-neutral-100">
+              Spaced Review Workload Balancer
+            </h2>
           </div>
           <IconButton
             label="Close dialog"
@@ -125,7 +150,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
         {feedback && (
           <div className="flex items-center gap-2 rounded-lg bg-emerald-950/60 border border-emerald-700/50 p-3 text-xs text-status-success-text">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>{feedback}</span>
+            <span role="status">{feedback}</span>
           </div>
         )}
 
@@ -133,8 +158,8 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs text-faint">
             <span className="flex items-center gap-1.5 font-medium">
-              <Calendar className="h-4 w-4" /> 30-Day Due Forecast ({data?.totalCards ?? 0} total
-              active cards)
+              <Calendar className="h-4 w-4" /> 30-Day Due Forecast
+              {isError ? null : ` (${data?.totalCards ?? 0} total active cards)`}
             </span>
             {overdueCount > 0 && (
               <span className="flex items-center gap-1 font-semibold text-danger-text">
@@ -143,7 +168,13 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
             )}
           </div>
 
-          {isLoading ? (
+          {isError ? (
+            <LoadFailure
+              error={error}
+              what="your workload forecast"
+              onRetry={() => void refetch()}
+            />
+          ) : isLoading ? (
             <div className="h-28 flex items-center justify-center text-xs text-tertiary">
               Calculating load distribution...
             </div>
@@ -298,7 +329,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
             Done
           </button>
         </div>
-      </div>
+      </FocusTrap>
     </MotionSurface>
   )
 }

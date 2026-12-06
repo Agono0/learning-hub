@@ -1,31 +1,9 @@
 # 13.671 Scroll bar visibility (detailed entries)
 
-Header: repo checked at commit f0c77b6. Template: `../00-entry-template.md`. Entry ids: KVI-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: KVI-002, KVI-003, KVI-004. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the KVI block: when scroll bars show. Every entry follows the entry template.
-
-### KVI-001 Style choices
-
-- **Parent / sub-features:** Settings -> Accessibility -> Scroll bar visibility
-- **What it does:** always, when scrolling or hidden.
-- **Rules and edge cases:**
-  1. When scrolling is the default, tested.
-  2. The choice persists per device, tested.
-  3. A preview shows each, tested.
-  4. Every choice works by keyboard, tested.
-  5. Values are proposals [unverified], tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Accessibility; scrolling.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Layout follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### KVI-002 Access
 
@@ -41,7 +19,7 @@ This file details the KVI block: when scroll bars show. Every entry follows the 
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Accessibility; scrolling.
-- **Dependencies:** KVI-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Access behavior (unit tests).
   - [ ] Access display (UI test).
@@ -64,7 +42,7 @@ This file details the KVI block: when scroll bars show. Every entry follows the 
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Accessibility; scrolling.
-- **Dependencies:** KVI-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Touch behavior (unit tests).
   - [ ] Touch display (UI test).
@@ -87,7 +65,7 @@ This file details the KVI block: when scroll bars show. Every entry follows the 
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Accessibility; scrolling.
-- **Dependencies:** KVI-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Mirroring behavior (unit tests).
   - [ ] Mirroring display (UI test).
@@ -95,26 +73,3 @@ This file details the KVI block: when scroll bars show. Every entry follows the 
 - **Sources:** Platform and typography knowledge.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Bar sits on the reading end side.
-
-### KVI-005 Reset
-
-- **Parent / sub-features:** Settings -> Accessibility -> Scroll bar visibility
-- **What it does:** one action restores defaults.
-- **Rules and edge cases:**
-  1. Reset is a labeled button, tested.
-  2. It needs no confirmation, tested.
-  3. Other options stay unchanged, tested.
-  4. Reset is local, tested.
-  5. The preview updates, tested.
-- **Data:** Defaults.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Button.
-- **Repo placement:** Settings -> Accessibility; scrolling.
-- **Dependencies:** KVI-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Label localizes.

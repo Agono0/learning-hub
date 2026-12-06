@@ -15,17 +15,17 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { PageHeader } from '@/ui'
 import { FeedbackStudio } from '@/components/FeedbackStudio'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './feedback-studio-lane-catalogs'
 
 export default function FeedbackStudioPage() {
   // GSAP reveal (per-page motion mandate): the studio rises in on scroll —
   // motionOK-gated; SSR/tests keep the static content.
+  const { t } = useAppTranslator()
   const studioRef = useGsapReveal<HTMLDivElement>({ y: 12 })
   return (
     <MotionSurface id="feedback-studio.page" as="div" className="space-y-5">
-      <PageHeader
-        title="Feedback Studio"
-        subtitle="Learn to give and receive feedback that teaches — task, process, and self-regulation, never the person."
-      />
+      <PageHeader title={t('fbStudio.page.title')} subtitle={t('fbStudio.page.subtitle')} />
       <div ref={studioRef}>
         <FeedbackStudio />
       </div>

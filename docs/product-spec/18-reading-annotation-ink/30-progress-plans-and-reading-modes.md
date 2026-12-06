@@ -1,5 +1,7 @@
 # 18.30 Progress, plans and reading modes
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/server/handlers/reading/[id]/route.ts` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover library progress, pace, plans, lists, skim and study modes, focus, minimap and export. Core reading is 18.4.
@@ -27,7 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Syncs.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/app/reading/page.tsx`, `apps/web/src/components/reading/LibraryProgressPanel.tsx`, `packages/core/src/reading/library-progress.ts`. 2 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** bars fill from the leading side.
 
 ### PRG-002 Reading time estimates
@@ -53,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Local.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/ReaderBook.tsx`, `apps/web/src/components/reading/ReaderPaceLine.tsx`, `packages/core/src/reading/pace.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRG-003 Reading plans for a document
@@ -131,7 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Keyboard.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/ReaderBook.tsx`, `packages/core/src/reading/modes.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRG-006 Focus mode for reading
@@ -157,7 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Restores.
 - **Test plan:** UI test.
 - **Sources:** OS focus integration is unverified.
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/focus.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRG-007 Annotation counts and density view
@@ -183,7 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Keyboard.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/ReaderBook.tsx`, `apps/web/src/components/reading/ReaderNavigator.tsx`, `packages/core/src/reading/library-view.ts`. 2 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** the strip sits on the trailing side in RTL.
 
 ### PRG-008 Progress data export
@@ -217,5 +219,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A source deleted before the export is absent.
 - **Test plan:** Tests (repo function and route, new; none exist for reading export): `csv_exact_13_columns`, `csv_no_content_column`, `csv_empty_last_read_cell`, `csv_unknown_status_noted_not_changed`, `csv_done_at_position_40_kept_as_is`, `csv_title_comma_quote_lf_roundtrip`, `csv_arabic_title_roundtrip`, `csv_formula_title_prefixed`, `json_numbers_are_numbers`, `words_count_whitespace_split`, `highlight_counts_total_and_kept`, `deleted_source_absent`, `export_pages_of_200_by_priority_then_id`, `file_name_uses_user_time_zone_date`, `export_does_not_select_content` (query inspection).
 - **Sources:** `packages/db/src/schema.ts` (`sources`, lines 258 to 275, `highlights`, lines 277 to 296), `packages/db/src/repos/reading.ts` (`listSources`, lines 74 to 88, `updateSource`, lines 155 to 193, `deleteSource`, lines 195 to 207), `apps/web/src/server/handlers/reading/route.ts` and `apps/web/src/server/handlers/reading/[id]/route.ts`, and `apps/web/src/server/handlers/tasks-worklog/export/route.ts` (the one CSV export read, a text/csv attachment); all of it by reading, none run.
-- **Baseline:** `[ ]` no reading export exists (read); progress is a snapshot (integer percent, status, two dates), there is no session history and no content hash, and the list route returns full content for up to 200 sources.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/app/reading/page.tsx`, `apps/web/src/components/reading/LibraryProgressPanel.tsx`, `packages/core/src/reading/progress-export.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no reading export exists (read); progress is a snapshot (integer percent, status, two dates), there is no session history and no content hash, and the list route returns full content for up to 200 sources.
 - **Arabic and RTL:** Arabic titles are written as stored in UTF-8; a byte order mark for spreadsheet tools is proposed and needs a test (unverified).
