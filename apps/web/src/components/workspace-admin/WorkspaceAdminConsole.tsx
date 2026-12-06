@@ -77,6 +77,9 @@ export function WorkspaceAdminConsole() {
 
   useEffect(() => {
     let alive = true
+    // The attempt counter is the trigger for this read, not a value it uses: a retry is the only
+    // thing that changes it, and naming it here is what says so to the hooks rule.
+    void workspacesAttempt
     setWorkspacesFailed(false)
     apiGet<{ workspaces?: WorkspaceRow[] }>('/api/admin/workspaces')
       .then((body) => {

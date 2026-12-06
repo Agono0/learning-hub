@@ -170,12 +170,14 @@ export function LearnerFeedbackPanel({ locale }: { locale?: string }) {
   }, [refresh])
   useEffect(() => {
     if (!workspaceId) return
-    void flush(queue)
-    const onOnline = () => void flush(restoreQueue(window.localStorage.getItem(QUEUE_KEY)).queue)
+    // The queue is read from storage, which is where the reconnect handler reads it too: a change to
+    // the queue state must not re-run this effect, so it is not a dependency.
+    const stored = () => restoreQueue(window.localStorage.getItem(QUEUE_KEY)).queue
+    void flush(stored())
+    const onOnline = () => void flush(stored())
     window.addEventListener('online', onOnline)
     return () => window.removeEventListener('online', onOnline)
-    // The queue is read fresh from storage on reconnect; mounting once with it is enough.
-  }, [workspaceId])
+  }, [workspaceId, flush])
 
   const refusalText = (reason: string) => {
     const key = reason.replace(/^feedback\./, '')
