@@ -49,6 +49,16 @@ export function BreathingCoherenceStudio({
   const [soundEnabled, setSoundEnabled] = useState(true)
   const [isFullScreen, setIsFullScreen] = useState(false)
   const [elapsedMs, setElapsedMs] = useState(0)
+  // The animation loop reads and writes the elapsed time every frame. It lives in a ref as well as
+  // in state so the effect can start from it without depending on it: with `elapsedMs` in the
+  // dependency array, each frame's `setElapsedMs` re-rendered the studio, the effect tore down and
+  // re-armed `requestAnimationFrame`, and the loop was rebuilt on every frame instead of being
+  // armed once when the session starts (#2205).
+  const elapsedMsRef = useRef(0)
+  const setElapsed = useCallback((ms: number) => {
+    elapsedMsRef.current = ms
+    setElapsedMs(ms)
+  }, [])
 
   // Taps are the only input a person gives beyond following the pacer, so they are counted and
   // kept as intervals — never converted into a figure about the heart.
@@ -104,15 +114,19 @@ export function BreathingCoherenceStudio({
   // Animation frame loop
   useEffect(() => {
     if (!isRunning) {
-      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current)
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current)
+        animationFrameRef.current = null
+      }
       return
     }
 
-    startTimeRef.current = Date.now() - elapsedMs
+    startTimeRef.current = Date.now() - elapsedMsRef.current
 
     const tick = () => {
       const now = Date.now()
       const currentElapsed = now - (startTimeRef.current ?? now)
+      elapsedMsRef.current = currentElapsed
       setElapsedMs(currentElapsed)
 
       const state = evaluateBreathCycle(protocol, currentElapsed)
@@ -135,9 +149,14 @@ export function BreathingCoherenceStudio({
 
     animationFrameRef.current = requestAnimationFrame(tick)
     return () => {
-      if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current)
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current)
+        // Cleared so the branch above does not cancel the same frame a second time when the
+        // effect re-runs for `isRunning === false`.
+        animationFrameRef.current = null
+      }
     }
-  }, [isRunning, protocol, targetDurationSeconds, playPhaseChime, elapsedMs])
+  }, [isRunning, protocol, targetDurationSeconds, playPhaseChime])
 
   // Tap Pulse Handler (manual beat input to calibrate live coherence)
   const handlePulseTap = () => {
@@ -155,7 +174,7 @@ export function BreathingCoherenceStudio({
 
   const toggleRun = () => {
     if (isCompleted) {
-      setElapsedMs(0)
+      setElapsed(0)
       setIsCompleted(false)
       setIsRunning(true)
     } else {
@@ -166,7 +185,7 @@ export function BreathingCoherenceStudio({
   const resetSession = () => {
     setIsRunning(false)
     setIsCompleted(false)
-    setElapsedMs(0)
+    setElapsed(0)
     previousPhaseRef.current = null
   }
 
@@ -309,7 +328,7 @@ export function BreathingCoherenceStudio({
                 disabled={isRunning}
                 onClick={() => {
                   setProtocol(key)
-                  setElapsedMs(0)
+                  setElapsed(0)
                 }}
                 className={cx(
                   'flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
