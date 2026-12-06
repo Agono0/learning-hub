@@ -15,7 +15,7 @@ registerLaneCatalogs({
     "tomorrowplan.heading": "Plan for tomorrow",
     "tomorrowplan.hint": "Lands due tomorrow — the short-syntax fields still apply.",
     "tomorrowplan.moveToday": "Move {title} back to today",
-    "tomorrowplan.placeholder": "Review PRs #work 30m p2",
+    "tomorrowplan.placeholder": "Review PRs #work p2",
     "tomorrowplan.submit": "Plan",
     "tomorrowplan.today": "Today",
   },

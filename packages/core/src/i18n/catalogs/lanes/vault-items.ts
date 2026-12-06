@@ -50,10 +50,10 @@ const EN = {
   'vaultitems.csv.noteField.url': 'Website',
   'vaultitems.history.count': '{n, plural, one {# version} other {# versions}}',
   'vaultitems.history.limit': 'Keeping the last {n} versions',
-  'vaultitems.history.limitRange': 'Choose between 10 and 200 versions',
+  'vaultitems.history.limitRange': 'Choose between {min} and {max} versions',
   'vaultitems.history.dropped': 'An old version was removed so the newest ones fit',
   'vaultitems.history.pinned': 'Pinned, so the count never removes it',
-  'vaultitems.history.pinLimit': 'You can pin up to 10 versions',
+  'vaultitems.history.pinLimit': 'You can pin up to {max} versions',
   'vaultitems.history.quota':
     'History is using {percent}% of its space. Lower the number kept, or pin fewer versions.',
   'vaultitems.history.restored': 'Restored version {n} as the newest version',

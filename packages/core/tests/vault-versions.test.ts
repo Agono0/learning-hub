@@ -149,6 +149,7 @@ describe('ENC-381 and ENC-1079 how many versions are kept', () => {
       defaulted: false,
       clamped: true,
       key: 'vaultitems.history.limitRange',
+      params: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
     })
     expect(normalizeVersionLimit(900).limit).toBe(MAX_VERSIONS_PER_ITEM)
     expect(normalizeVersionLimit(40).limit).toBe(40)
@@ -207,6 +208,7 @@ describe('ENC-381 and ENC-1079 how many versions are kept', () => {
     )
     expect(pinVersion({ versions, version: 1 }).pinned).toBe(false)
     expect(pinVersion({ versions, version: 1 }).key).toBe('vaultitems.history.pinLimit')
+    expect(pinVersion({ versions, version: 1 }).params).toEqual({ max: PINNED_VERSIONS_LIMIT })
     expect(pinVersion({ versions: [record()], version: 1 }).pinned).toBe(true)
   })
 
