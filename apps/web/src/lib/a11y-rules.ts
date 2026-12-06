@@ -133,6 +133,19 @@ export const A11Y_RULES: readonly A11yRule[] = [
       return out
     },
   },
+  {
+    id: 'modal-needs-trap',
+    summary:
+      'A file that claims aria-modal="true" also renders the kit FocusTrap or calls useModalOverlay: a modal promise without a trap leaves the page reachable by Tab, so the screen reader is told the page is gone while the keyboard can still walk it.',
+    check: (s) => {
+      const out: number[] = []
+      const re = /aria-modal\s*=\s*["']true["']/g
+      let m: RegExpExecArray | null
+      while ((m = re.exec(s))) out.push(lineOf(s, m.index))
+      if (out.length === 0) return []
+      return /FocusTrap|useModalOverlay/.test(s) ? [] : out
+    },
+  },
 ]
 
 export interface KnownException {
