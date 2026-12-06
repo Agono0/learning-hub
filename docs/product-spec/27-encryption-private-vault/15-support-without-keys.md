@@ -1,5 +1,7 @@
 # 27.15 Support without keys
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/app/vault-health/page.tsx` exists and the import graph reaches it; `packages/core/tests/support-log-scrub.test.ts` imports it; not driven in a browser.
 
 Support helps people with encrypted data every day. These entries define what support can see, what it must never ask for, and how a guided recovery works when nobody can read the data.
@@ -29,7 +31,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] The monthly grant check exists.
 - **Test plan:** the grant check as a scheduled query, manual script (open a support session and read the console).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no support console and no support role. `GuardRole` (`packages/core/src/permissions/guard.ts:9`) is `'owner' | 'admin' | 'editor' | 'commenter' | 'viewer' | 'none'`; the nearest console is the admin handler set (`apps/web/src/server/handlers/admin/roles/route.ts`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/support/session.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no support console and no support role. `GuardRole` (`packages/core/src/permissions/guard.ts:9`) is `'owner' | 'admin' | 'editor' | 'commenter' | 'viewer' | 'none'`; the nearest console is the admin handler set (`apps/web/src/server/handlers/admin/roles/route.ts`).
 - **Arabic and RTL:** The console labels are Arabic and the account facts are values, not sentences.
 
 ### ENC-141 A diagnostics bundle
@@ -85,7 +87,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] The bundle is offered afterward.
 - **Test plan:** manual script with a fixture account, review of the support script copy.
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no reset route. Nearest are the admin delete flow with its own confirm and cancel (`apps/web/src/server/handlers/admin/workspace/delete/route.ts`, `apps/web/src/server/handlers/admin/workspace/delete/confirm/route.ts`, `apps/web/src/server/handlers/admin/workspace/delete/cancel/route.ts`) and `ShredScope = 'vault_reset'` (`packages/core/src/private-vault/shred.ts:13`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/support/recovery.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no reset route. Nearest are the admin delete flow with its own confirm and cancel (`apps/web/src/server/handlers/admin/workspace/delete/route.ts`, `apps/web/src/server/handlers/admin/workspace/delete/confirm/route.ts`, `apps/web/src/server/handlers/admin/workspace/delete/cancel/route.ts`) and `ShredScope = 'vault_reset'` (`packages/core/src/private-vault/shred.ts:13`).
 - **Arabic and RTL:** The statement sentence is Arabic and appears above the confirmation field.
 
 ### ENC-143 Support cannot impersonate
@@ -113,7 +115,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] Legal process is a separate role.
 - **Test plan:** the header test in CI, manual script (attempt an acting-user parameter).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no support role, so nothing can impersonate and nothing records an attempt. Nearest are `GuardRole` (`packages/core/src/permissions/guard.ts:9`) and `assertCanMint` (`packages/core/src/publicapi/keys.ts:103`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/support/session.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no support role, so nothing can impersonate and nothing records an attempt. Nearest are `GuardRole` (`packages/core/src/permissions/guard.ts:9`) and `assertCanMint` (`packages/core/src/publicapi/keys.ts:103`).
 - **Arabic and RTL:** The two console sections are headed in Arabic with a one-line explanation under each.
 
 ### ENC-144 Reading a support log without secrets
@@ -169,7 +171,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] The session records the step only.
 - **Test plan:** review of the script copy, manual script (walk the flow with a fixture).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no script. Nearest are `decodeCrockford` and `normalizeRecoveryInput` (`packages/core/src/private-vault/recovery-key.ts:46`, 68) and the security copy lane (`packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/support/recovery.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no script. Nearest are `decodeCrockford` and `normalizeRecoveryInput` (`packages/core/src/private-vault/recovery-key.ts:46`, 68) and the security copy lane (`packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts`).
 - **Arabic and RTL:** The script is Arabic and the four places are a bulleted list of short nouns.
 
 ### ENC-146 Supporting a device that will not unlock
@@ -253,7 +255,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] Orphan scripts fail the test.
 - **Test plan:** the coverage test in CI, manual script (rename a code and watch the test fail).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no scripts in the repo. Nearest is the copy that does ship with the app (`packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/support/scripts/index.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no scripts in the repo. Nearest is the copy that does ship with the app (`packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts`).
 - **Arabic and RTL:** The script version is a number and a date, both direction neutral.
 
 ### ENC-149 What support may never be asked to do
@@ -281,5 +283,5 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] Repeated requests are recorded.
 - **Test plan:** review of the handbook copy, manual script (open the console footer link).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no policy. Nearest is `GuardRole` (`packages/core/src/permissions/guard.ts:9`), which has no support value to grant.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/support/session.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no policy. Nearest is `GuardRole` (`packages/core/src/permissions/guard.ts:9`), which has no support value to grant.
 - **Arabic and RTL:** The refusal sentence is Arabic and does not vary by role.

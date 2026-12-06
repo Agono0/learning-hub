@@ -1,8 +1,9 @@
 # 13.150 Toolbox and utility strip (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: TBX-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: TBX-001, TBX-002, TBX-003, TBX-004, TBX-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the TBX block: the in-app utility strip (calculator, scratch pad, quick dictionary, unit notes) available during study and exam-practice surfaces. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### TBX-001 Toolbox contents and ordering
 

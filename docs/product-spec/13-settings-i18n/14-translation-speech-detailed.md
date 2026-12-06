@@ -4,6 +4,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Expands I18N-008 into per-feature entries and covers the speech-text helper settings. Anchors: `apps/web/src/lib/speech-text.ts` (verified to exist, the only file matching Arabic or Hijri terms). Research: `../research/crowdin-inventory-l10n-01.md` and `../research/weblate-inventory-l10n-02.md` (workflow behavior, ideas only).
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### TWF-001 Product glossary
 
 - **Parent / sub-features:** I18N-008.
@@ -22,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Exp
   - [ ] A fixture string using a non-glossary synonym fails the drift check.
 - **Test plan:** Script unit test.
 - **Sources:** Research `weblate-inventory-l10n-02.md` (glossaries as shared components, ideas only).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a none of  exist.
 - **Arabic and RTL:** The glossary is the Arabic term authority.
 
 ### TWF-002 Pseudo-locales for layout testing
@@ -44,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Exp
   - [ ] A hardcoded English literal appears unbracketed and is caught (test).
 - **Test plan:** Visual suite; unit generator.
 - **Sources:** Our design; pseudo-localization is standard practice, no vendor claim.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/i18n/pseudo.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** Simulates Arabic layout stress.
 
 ### TWF-003 Catalog parity CI
@@ -66,7 +68,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Exp
   - [ ] Each rule has a failing and passing fixture.
 - **Test plan:** Script unit tests; CI wiring.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/platform-server/parity.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** Guards the Arabic catalog.
 
 ### TWF-004 Missing-string fallback and logging
@@ -88,7 +90,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Exp
   - [ ] Repeat misses log once (test).
 - **Test plan:** Unit; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a none of  exist.
 - **Arabic and RTL:** Keeps Arabic UX correct under incomplete translation.
 
 ### TWF-005 Machine translation flag and review states
@@ -109,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Exp
   - [ ] An unreviewed machine string blocks an approved-only release (test).
 - **Test plan:** Unit; handler.
 - **Sources:** Research `crowdin-inventory-l10n-01.md` (review and approval concepts, proprietary, ideas only).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a none of  exist.
 - **Arabic and RTL:** Guards Arabic quality.
 
 ### TWF-006 Translator context and screenshots
@@ -130,7 +132,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Exp
   - [ ] A short string without description fails the lint (test).
 - **Test plan:** Lint test; UI.
 - **Sources:** Research `crowdin-inventory-l10n-01.md` (context in match calculation, ideas only).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a none of  exist.
 - **Arabic and RTL:** Plural previews cover the six categories.
 
 ### TWF-007 Speech and TTS settings
@@ -153,7 +155,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Exp
   - [ ] Master off removes play buttons (UI test).
 - **Test plan:** Unit with voice stub; UI.
 - **Sources:** Repo code (speech-text.ts verified).
-- **Baseline:** [~] helper exists; settings are new.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Arabic voice selection is a first-class setting.
 
 ### TWF-008 Voice input (dictation-to-text) settings
@@ -174,5 +176,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Exp
   - [ ] Unavailable recognition shows the fallback, not a dead mic (test).
 - **Test plan:** UI with platform stub; manual.
 - **Sources:** Our design; platform support unverified.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Arabic dictation input is a core use case.

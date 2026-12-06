@@ -25,7 +25,7 @@ Repo facts checked at commit 37105ab by reading packages/db/src/sync.ts lines 78
   - [ ] Each rule is one case.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] ['[x] the order is in the code.', '[x] each step is separate.']
+- **Baseline:** [x] `packages/db/src/sync.ts` matches by natural key, then a shared key pair, then a unique index, then same id and created time; the first match stops the search. Checked at commit 02520e00; the earlier mark line was malformed.
 - **Arabic and RTL:** [x] sync.ts 806 to 880 read.
 
 ### HIS-1161 Match by a unique index
@@ -49,7 +49,7 @@ Repo facts checked at commit 37105ab by reading packages/db/src/sync.ts lines 78
   - [ ] Each rule is one case.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] ['[x] uniqueIndexesFor and the loop are read.', '[x] empty columns skip the index.']
+- **Baseline:** [x] `uniqueIndexesFor` in `packages/db/src/sync.ts` reads the unique indexes and skips an index when a column is empty. Checked at commit 02520e00; the earlier mark line was malformed.
 - **Arabic and RTL:** [x] both read.
 
 ### HIS-1162 Match by id and created time
@@ -73,7 +73,7 @@ Repo facts checked at commit 37105ab by reading packages/db/src/sync.ts lines 78
   - [ ] Each rule is one case.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] ['[x] the guard has all four conditions.', '[x] append only is excluded.']
+- **Baseline:** [x] `packages/db/src/sync.ts` matches by id only for a single integer key table with equal non-empty `created_at`, never for append-only tables. Checked at commit 02520e00; the earlier mark line was malformed.
 - **Arabic and RTL:** [x] the block read.
 
 ### HIS-1163 Adding a row that matched nothing
@@ -97,7 +97,7 @@ Repo facts checked at commit 37105ab by reading packages/db/src/sync.ts lines 78
   - [ ] Each rule is one case.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] ['[x] both insert paths are read.', '[x] the maps are updated.']
+- **Baseline:** [x] `packages/db/src/sync.ts` has both insert paths (keep the id if free, else auto id) and updates the id and key maps. Checked at commit 02520e00; the earlier mark line was malformed.
 - **Arabic and RTL:** [x] the block 4c read.
 
 ### HIS-1164 Tables with a composite or text key
@@ -121,7 +121,7 @@ Repo facts checked at commit 37105ab by reading packages/db/src/sync.ts lines 78
   - [ ] Each rule is one case.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] ['[x] the else branch is read.', '[x] changes zero is not counted.']
+- **Baseline:** [x] `packages/db/src/sync.ts` inserts composite and text key rows with INSERT OR IGNORE and counts only changes above zero. Checked at commit 02520e00; the earlier mark line was malformed.
 - **Arabic and RTL:** [x] block 4c read.
 
 ### HIS-1165 Review log ids
@@ -145,5 +145,5 @@ Repo facts checked at commit 37105ab by reading packages/db/src/sync.ts lines 78
   - [ ] Each rule is one case.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] ['[x] the revlog branch is read.', '[x] touchedCardIds is set in both cases.']
+- **Baseline:** [x] `packages/db/src/sync.ts` keeps a review log id unless taken, then adds 1 until free, records the id map for a present review and marks the card for replay on a new review or an undo row. Checked at commit 02520e00; the earlier mark line was malformed.
 - **Arabic and RTL:** [x] block 4a read.

@@ -1,5 +1,7 @@
 # 27.48 Checking that stored ciphertext is intact
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/sync-crypto.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
 
 A vault can be intact and still be corrupt. These entries define the checks that find damage before a person needs the item.
@@ -61,7 +63,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] The schedule is per device.
 - **Test plan:** a fake clock schedule test, a resume test, a background stop test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: nothing schedules or triggers an integrity check.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/integrity-check.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: nothing schedules or triggers an integrity check.
 - **Arabic and RTL:** The last check time renders in the reader's timezone with the date written out.
 
 ### ENC-472 Repairing a damaged record
@@ -91,7 +93,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] A hold does not block repair.
 - **Test plan:** a repair fixture per outcome, a quarantine retention test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no repair path for a damaged record.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/integrity-check.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no repair path for a damaged record.
 - **Arabic and RTL:** The three offers are short Arabic phrases and the save time renders in the reader's timezone.
 
 ### ENC-473 Telling the person about damage
@@ -121,7 +123,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] The state clears on repair and history keeps it.
 - **Test plan:** a copy review, a summary test, a state clearing test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `apps/web/src/components/vault/damaged-item.tsx` is absent and `apps/web/src/components/vault/` is not a directory.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/integrity-check.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: `apps/web/src/components/vault/damaged-item.tsx` is absent and `apps/web/src/components/vault/` is not a directory.
 - **Arabic and RTL:** Each of the three parts is a separate Arabic sentence.
 
 ### ENC-474 Damage in a shared vault
@@ -151,7 +153,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] Label and access are unchanged.
 - **Test plan:** a two device fixture test, a service bad copy test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared vault exists in the tree, so damage cannot be found there.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/integrity-check.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no shared vault exists in the tree, so damage cannot be found there.
 - **Arabic and RTL:** The marker is a short Arabic phrase and the history line names the person as stored.
 
 ### ENC-475 Damage and the version chain
@@ -181,7 +183,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] The current version stays readable.
 - **Test plan:** a chain fixture test per case, a repeated check test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no version chain to check.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/integrity-check.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no version chain to check.
 - **Arabic and RTL:** The gap line is one Arabic sentence with the number in Arabic digits.
 
 ### ENC-476 What the check costs
@@ -211,7 +213,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] No check under thermal throttling.
 - **Test plan:** a benchmark test on a generated store, a deferral test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no measurement of what a check would cost.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/integrity-check.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no measurement of what a check would cost.
 - **Arabic and RTL:** The next check time renders in the reader's timezone.
 
 ### ENC-477 A check the person runs themselves
@@ -241,7 +243,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] It needs an unlocked vault.
 - **Test plan:** a manual run test, a stop and resume test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `apps/web/src/components/vault/` is not a directory and `apps/web/app/settings/` has no vault integrity page. The health check that does exist (`packages/core/src/vault/health.ts`) reports weak or reused secrets, which is a different question.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/integrity-check.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: `apps/web/src/components/vault/` is not a directory and `apps/web/app/settings/` has no vault integrity page. The health check that does exist (`packages/core/src/vault/health.ts`) reports weak or reused secrets, which is a different question.
 - **Arabic and RTL:** The duration is shown in Arabic with the unit spelled out.
 
 ### ENC-478 Integrity and a device that was offline
@@ -271,7 +273,7 @@ A vault can be intact and still be corrupt. These entries define the checks that
   - [ ] The summary carries the line.
 - **Test plan:** a return fixture test, a schedule interaction test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no integrity state for a device that was offline.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/integrity-check.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no integrity state for a device that was offline.
 - **Arabic and RTL:** The summary line gives counts in Arabic digits with the plural form.
 
 ### ENC-479 What an integrity check cannot do

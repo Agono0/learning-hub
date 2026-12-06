@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 717, the reading inbox (spec 18/06 RWF-009).
+ * 720, the reading inbox (spec 18/06 RWF-009).
  *
  * One new table and its two indexes; nothing existing changes shape. `packages/core/src/reading/inbox.ts`
  * owns the ordering and the four reasons, and `repos/reading-inbox.ts` moves the rows.

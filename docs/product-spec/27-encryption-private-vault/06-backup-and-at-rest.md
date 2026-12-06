@@ -1,5 +1,7 @@
 # 27.6 Backup and at-rest storage
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 3 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/app/settings/storage/page.tsx` exists and the import graph reaches it; `packages/core/tests/crypto-sync.test.ts` imports it; not driven in a browser.
 
 Backup is implemented in `packages/db/src/backup.ts`: `BACKUP_VERSION = 1`, `backupFileSchema`, `DEVICE_LOCAL_TABLES`, `KNOWN_TABLES`, `foreignKeyParents`, `topologicalOrder`, `backupAll`, `restoreAll` and `normalizeBackupValue`. The entries here fix the rules that keep a restore from importing someone else's device state.
@@ -160,7 +162,7 @@ Backup is implemented in `packages/db/src/backup.ts`: `BACKUP_VERSION = 1`, `bac
   - [ ] Both limit sentences are present.
 - **Test plan:** unit (key derivation), manual script (copy the database file, try to open it), UI (switch and limits).
 - **Sources:** our design; research `../research/encryption-local-first-E1.md` section 8 records page-level encryption mechanics and that a paid tier exists, which is why rule 1 excludes it. The research file is provisional and its numbers are not adopted.
-- **Baseline:** `[ ]` no at-rest encryption; `getRawDb` is used in `packages/db/src/backup.ts`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/app/settings/storage/page.tsx`, `apps/web/src/components/VaultAtRestPanel.tsx`, `apps/web/src/lib/vault-at-rest.ts`. 2 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no at-rest encryption; `getRawDb` is used in `packages/db/src/backup.ts`.
 - **Arabic and RTL:** The two limit sentences are authored in Arabic; the switch label is translated and the passphrase fields are LTR.
 
 ### ENC-056 Backup manifest and integrity
@@ -186,7 +188,7 @@ Backup is implemented in `packages/db/src/backup.ts`: `BACKUP_VERSION = 1`, `bac
   - [ ] The UI never calls the checksum a signature.
 - **Test plan:** unit (checksum, tamper), handler (truncated file), UI (integrity line), manual script (edit a row and restore).
 - **Sources:** our design; `sha256Hex` and `canonicalJson` in `packages/core/src/crypto-sync.ts` provide the pieces.
-- **Baseline:** `[ ]` no manifest or checksum in `packages/db/src/backup.ts`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/db/src/backup-manifest.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no manifest or checksum in `packages/db/src/backup.ts`.
 - **Arabic and RTL:** The integrity line is translated and the two checksum values in a mismatch render as LTR monospace spans.
 
 ### ENC-057 On-device backup rotation
@@ -212,7 +214,7 @@ Backup is implemented in `packages/db/src/backup.ts`: `BACKUP_VERSION = 1`, `bac
   - [ ] The size cap is enforced.
 - **Test plan:** unit (rotation with a fake clock and fake filesystem), worker test (cap), UI (counts), manual script (run four days of starts in a fixture).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no automatic backup.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/db/src/backup-rotation.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no automatic backup.
 - **Arabic and RTL:** The folder size uses locale digits and a translated unit; the delete action label sits at the leading edge in RTL.
 
 ### ENC-058 What a backup never contains
