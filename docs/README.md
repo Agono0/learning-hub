@@ -41,6 +41,7 @@ they go stale.
 | [decisions/DECISIONS.md](decisions/DECISIONS.md)                   | The append-only decision record both sides write to                                                     |
 | [guards-not-in-the-merge-path.md](guards-not-in-the-merge-path.md) | The night a feature shipped past every guard, and the rule that follows                                 |
 | [known-red-baseline.md](known-red-baseline.md)                     | The failures one full run recorded, so a new one can be told apart                                      |
+| [import-graph-reachability.md](import-graph-reachability.md)       | Whether a backlog is in code a user can reach: the method, its tiers, and what it cannot claim          |
 
 ## Plans
 
