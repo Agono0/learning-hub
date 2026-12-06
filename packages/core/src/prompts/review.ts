@@ -5,7 +5,7 @@
 export interface ReviewSuggestion {
   show: boolean
   key: string | null
-  params: Record<string, string>
+  params: Record<string, string | number>
   /** Rule 4: what the button opens. */
   action: 'start_review' | null
 }
@@ -22,7 +22,7 @@ export function reviewSuggestion(
   return {
     show: true,
     key: 'l7a.prompts.review',
-    params: { count: String(dueCount) },
+    params: { count: dueCount },
     action: 'start_review',
   }
 }
