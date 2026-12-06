@@ -6,7 +6,6 @@ export const ar: Record<string, string> = {
   'c8.workspace.pick': 'مساحة العمل',
   'c8.workspace.acting': 'هذه اللوحة تعمل على',
   'c8.saved': 'تم الحفظ.',
-  'c8.refused': 'مرفوض',
 
   'c8.ann.title': 'إعلان للجميع',
   'c8.ann.body':

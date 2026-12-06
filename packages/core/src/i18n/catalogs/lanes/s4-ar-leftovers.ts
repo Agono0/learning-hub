@@ -185,7 +185,6 @@ export const en: Record<string, string> = {
   's4l.difficulty.subtitle':
     'Dunlosky et al. (2013) technique utility vs what you actually did: measured where possible, self-reported where not, and honest about the difference.',
   's4l.difficulty.stale': 'Showing the audit from your last visit while it refreshes.',
-  's4l.difficulty.errTitle': 'Could not load telemetry',
   's4l.difficulty.errBody':
     'The measured audit failed to load. Review some cards and reload. The audit needs review-log telemetry for spacing and interleaving.',
   's4l.difficulty.reading': 'Reading your review log…',
@@ -199,7 +198,6 @@ export const en: Record<string, string> = {
   's4l.tasks-detail.projectDeleteTitle': 'Delete this project?',
   's4l.tasks-detail.projectDeleteBody':
     'The project is removed. Its {n} tasks move to the inbox, and time logs and history stay. This cannot be undone.',
-  's4l.tasks-detail.tagDeleteTitle': 'Delete this tag?',
   's4l.tasks-detail.tagDeleteBody':
     'The tag is removed from its {n} tasks. The tasks themselves are not deleted. This cannot be undone.',
   's4l.tasks-detail.projectEmptyLead': 'No tasks in this project yet. Add them from the',

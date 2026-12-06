@@ -90,9 +90,7 @@ export const en: Record<string, string> = {
   'outbound.rule.keepalive': 'No keep-alive pooling: every request resolves and validates afresh.',
 
   'nav.diagnostics': 'Diagnostics',
-  'nav.diagnostics.short': 'Diag',
   'nav.ideas': 'Ideas',
-  'nav.group.learn': 'Learn',
 
   'shell.nav.study-session-timer': 'Study timer',
   'shell.navShort.study-session-timer': 'Timer',

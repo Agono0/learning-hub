@@ -21,9 +21,6 @@ export const en: Record<string, string> = {
   'cls.mock.worryReady': 'Ready. The timer starts when you press the button.',
   'cls.mock.worryStart': 'Dump done, start the timer',
   'cls.mock.paperTitle': '{title}: {count, plural, one {# question} other {# questions}}',
-  'cls.mock.timeLeft': 'Time left',
-  'cls.mock.answerLetter': 'answer letter (a/b/c…)',
-  'cls.mock.answerText': 'your answer…',
   'cls.mock.submit': 'Submit paper',
   'cls.mock.toastGraded': 'Mock exam graded',
   'cls.mock.result':

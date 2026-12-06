@@ -48,8 +48,6 @@ export const ar: Record<string, string> = {
   'consistency.empty.title': 'لا تسجيل في هذه الفترة',
   'consistency.empty.body':
     'يبدأ احتساب اليوم بمراجعة واحدة أو جلسة تركيز واحدة أو عادة. يمتلئ التقويم من هناك.',
-  'consistency.error': 'تعذّر تحميل بيانات الانتظام',
-  'consistency.retry': 'حاول مرة أخرى',
   'consistency.loading': 'جارٍ تحميل الانتظام',
   'consistency.weekday.1': 'الاثنين',
   'consistency.weekday.2': 'الثلاثاء',
@@ -58,5 +56,4 @@ export const ar: Record<string, string> = {
   'consistency.weekday.5': 'الجمعة',
   'consistency.weekday.6': 'السبت',
   'consistency.weekday.7': 'الأحد',
-  'consistency.month': '{month}',
 }

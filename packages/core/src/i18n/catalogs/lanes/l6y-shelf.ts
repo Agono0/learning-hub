@@ -10,6 +10,4 @@ export const en: Record<string, string> = {
     'Remove {count, plural, zero {no documents} one {# document} two {# documents} few {# documents} many {# documents} other {# documents}} ({bytes} bytes)? {annotations, plural, zero {no notes} one {# note} two {# notes} few {# notes} many {# notes} other {# notes}} are kept for 30 days.',
   'l6y.shelf.duplicates':
     '{count, plural, zero {no copies} one {# copy} two {# copies} few {# copies} many {# copies} other {# copies}} of the same file, {annotations, plural, zero {no notes} one {# note} two {# notes} few {# notes} many {# notes} other {# notes}} between them.',
-  'l6y.shelf.unknownAuthor': 'Unknown author',
-  'l6y.shelf.noMatches': 'No matches for {query}',
 }

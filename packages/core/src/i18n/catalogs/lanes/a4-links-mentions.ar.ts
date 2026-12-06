@@ -17,9 +17,6 @@ export const ar: Record<string, string> = {
   'links.mentions.ignoreTitleLabel': 'تجاهل كل إشارة إلى {title} في هذه الصفحة',
   'links.mentions.result': 'تم ربط {linked} وتخطي {skipped}',
   'links.mentions.resultWithIgnored': 'تم ربط {linked} وتخطي {skipped} وتجاهل {ignored}',
-  'links.mentions.skip.locked': 'الصفحة مقفلة',
-  'links.mentions.skip.stale': 'تغيّر النص',
-  'links.mentions.skip.read_only_snapshot': 'الملاحظات المستوردة للقراءة فقط',
   'links.mentions.failed': 'تعذر ربط هذا النص. ربما تغيّر أو أن الصفحة مقفلة.',
   'links.outgoing':
     'الروابط الصادرة ({count, plural, zero {لا شيء} one {رابط واحد} two {رابطان} few {# روابط} many {# رابطًا} other {# رابط}})',

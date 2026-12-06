@@ -10,7 +10,6 @@ export const ar: Record<string, string> = {
   'l9.lifecycle.err.notTutor': 'لا يوجد ملف مدرّس على هذا الحساب بعد.',
   'l9.lifecycle.err.noWindows': 'اضبط وقت توفّر واحدًا على الأقل قبل العودة.',
   'l9.lifecycle.err.generic': 'لم يكتمل ذلك. حاول بعد قليل.',
-  'l9.lifecycle.history': 'توقّف {stopped}، ورُفض {count}',
   'l9.lifecycle.blockTitle': 'متعلمون لا تستقبلهم',
   'l9.lifecycle.blockHint':
     'المتعلم المحجوب لا يُبلَّغ. يرى الجواب نفسه الذي يراه عند الرفض، ويمكنك رفع الحجب في أي وقت.',

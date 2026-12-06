@@ -1,7 +1,6 @@
 export const ar: Record<string, string> = {
   'capture.provenance.unknownApp': 'تطبيق غير معروف',
   'capture.privacy.notSaved': 'لم يُحفظ. تعذّر إرسال هذا الالتقاط وأُزيل.',
-  'capture.privacy.queueFull': 'قائمة الانتظار ممتلئة. لم يُحفظ هذا الالتقاط.',
   'capture.device.guestWarning': 'العناصر الملتقطة كزائر تُزال عند تسجيل الخروج.',
   'capture.device.notice': 'هذا جهاز مشترك.',
   'capture.device.noticeGuest': 'يمكن للزائر الالتقاط، وتغادر العناصر عند انتهاء الجلسة.',

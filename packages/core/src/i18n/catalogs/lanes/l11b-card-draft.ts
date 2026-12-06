@@ -8,6 +8,4 @@ export const en: Record<string, string> = {
   'l11b.draft.discard': 'Discard it',
   'l11b.draft.conflict':
     'This card changed elsewhere since this draft was taken, so choose which words to keep.',
-  'l11b.draft.expired':
-    'A draft older than a month is dropped quietly, so nothing stale comes back.',
 }

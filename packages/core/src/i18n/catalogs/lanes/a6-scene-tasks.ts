@@ -12,7 +12,6 @@ export const en: Record<string, string> = {
   'ambient.tasks.cancel': 'Cancel',
   'ambient.tasks.complete': 'Mark {title} done',
   'ambient.tasks.setCurrent': 'Work on {title}',
-  'ambient.tasks.current': 'Working on',
   'ambient.tasks.hidden':
     '{count, plural, zero {nothing more waiting} one {# more waiting} two {# more waiting} few {# more waiting} many {# more waiting} other {# more waiting}}',
   'ambient.tasks.progress': '{done} done, {open} open',

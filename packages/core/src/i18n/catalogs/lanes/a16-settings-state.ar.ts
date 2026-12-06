@@ -3,7 +3,6 @@ export const ar: Record<string, string> = {
   'a16.state.off': 'متوقف',
   'a16.state.unsaved':
     '{count, plural, zero {لا تغييرات غير محفوظة} one {تغيير واحد غير محفوظ} two {تغييران غير محفوظين} few {# تغييرات غير محفوظة} many {# تغييرًا غير محفوظ} other {# تغيير غير محفوظ}}',
-  'a16.state.save': 'حفظ التغييرات',
   'a16.state.reset': 'إرجاع إلى القيم المحفوظة',
   'a16.state.revertCountdown':
     '{seconds, plural, zero {سيُلغى الآن} one {سيُلغى بعد ثانية واحدة} two {سيُلغى بعد ثانيتين} few {سيُلغى بعد # ثوانٍ} many {سيُلغى بعد # ثانية} other {سيُلغى بعد # ثانية}}',

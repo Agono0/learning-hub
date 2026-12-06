@@ -398,7 +398,6 @@ export const en: Record<string, string> = {
   'studios.proto.classifyTitle': 'Classification Trials (old + transfer)',
   'studios.proto.mapTitle': 'Category map',
   'studios.proto.planTitle': 'Diagnostic Trial Planner',
-  'studios.proto.scheduleTitle': 'Study Schedule (next 7 days)',
   'studios.proto.deckTitle': 'FSRS Review Deck',
   'studios.proto.diagnosticsTitle': 'Model diagnostics',
   'studios.proto.historyEmptyTitle': 'No sessions recorded yet',

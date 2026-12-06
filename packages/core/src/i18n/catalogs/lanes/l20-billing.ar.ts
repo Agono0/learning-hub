@@ -29,8 +29,6 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا فواتير مستحقة} one {فاتورة واحدة مستحقة} two {فاتورتان مستحقتان} few {# فواتير مستحقة} many {# فاتورة مستحقة} other {# فاتورة مستحقة}}',
   'billing.count.overdue':
     '{count, plural, zero {لا فواتير متأخرة} one {فاتورة واحدة متأخرة} two {فاتورتان متأخرتان} few {# فواتير متأخرة} many {# فاتورة متأخرة} other {# فاتورة متأخرة}}',
-  'billing.count.paid':
-    '{count, plural, zero {لا فواتير مدفوعة} one {فاتورة واحدة مدفوعة} two {فاتورتان مدفوعتان} few {# فواتير مدفوعة} many {# فاتورة مدفوعة} other {# فاتورة مدفوعة}}',
   'billing.empty': 'لم تُسجَّل أي فاتورة بعد',
   'billing.empty.hint': 'حين تُسجَّل فاتورة لهذه المساحة تظهر هنا مع بنودها.',
   'billing.filtered-empty': 'لا فاتورة تطابق هذه المرشّحات',
@@ -210,10 +208,6 @@ export const ar: Record<string, string> = {
   'billing.records.delivery.complained-resend':
     'صنّف المستلم هذه الرسالة كبريد مزعج؛ غيّر جهة اتصال الفوترة بدل إعادة الإرسال.',
   'billing.records.delivery.only-billing-contact': 'تُرسل الفاتورة إلى جهة اتصال الفوترة.',
-  'billing.records.delivery.bounce.mailbox-full': 'صندوق البريد ممتلئ',
-  'billing.records.delivery.bounce.address-not-found': 'العنوان غير موجود',
-  'billing.records.delivery.bounce.blocked': 'خادم الاستقبال حجب الرسالة',
-  'billing.records.delivery.bounce.unknown': 'ارتدّت الرسالة لسبب غير معروف',
   'billing.records.delivery.state.sending': 'قيد الإرسال',
   'billing.records.delivery.state.sent': 'أُرسلت',
   'billing.records.delivery.state.delivered': 'سُلّمت',
@@ -229,7 +223,6 @@ export const ar: Record<string, string> = {
   'billing.records.archive.preset.this-quarter': 'هذا الربع',
   'billing.records.archive.preset.last-quarter': 'الربع الماضي',
   'billing.records.archive.preset.all': 'كل الفترات',
-  'billing.records.archive.presets': 'إعدادات الأرشيف: {presets}',
   'stepup.unavailable':
     'إثبات الهوية غير متاح في هذا الإصدار بعد، فلم يُسجَّل شيء ولم تُحسب أي محاولة.',
 }

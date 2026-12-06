@@ -16,7 +16,6 @@ export const en: Record<string, string> = {
   'c4b.long.overtimeValue':
     '{n, plural, zero {no min} one {# min} two {# min} few {# min} many {# min} other {# min}} past the planned end',
   'c4b.long.capped': 'Over 16 hours',
-  'c4b.long.extend': 'Extend',
   'c4b.long.pause': 'Pause',
   'c4b.long.resume': 'Resume',
   'c4b.long.end': 'End session',
@@ -29,7 +28,6 @@ export const en: Record<string, string> = {
   'c4b.long.noSync': 'The timer is shared. The wall clock is not synchronised.',
   'c4b.long.noAdvice': 'No advice about when to work or sleep is written here.',
   'c4b.long.labelClaim': 'A display label does not claim a benefit.',
-  'c4b.long.timeSetting': 'Time of day display setting',
   'c4b.long.recorded': 'Recorded: the session start and end.',
   'c4b.long.report': 'Session report',
   'c4b.long.planned': 'Planned',

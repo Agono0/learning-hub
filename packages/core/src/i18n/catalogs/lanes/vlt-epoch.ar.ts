@@ -2,7 +2,6 @@ export const ar: Record<string, string> = {
   'vaultepoch.title': 'عصر خزنة مساحة العمل',
   'vaultepoch.description':
     'إزالة شخص تبدأ عصرًا جديدًا: تُحذف أغلفة مفاتيحه، وينتقل الجميع إلى العصر الجديد، ولا يمكن فتح ما يُكتب بعد ذلك بغلاف أقدم. لا يُعاد تشفير أي شيء.',
-  'vaultepoch.loading': 'جارٍ قراءة سجل العصور…',
   'vaultepoch.readFailed': 'تعذّرت قراءة سجل العصور.',
   'vaultepoch.readFailedNote': 'ما دام غير مقروء، لا تدّعي هذه الشاشة شيئًا عن عصر مساحة العمل.',
   'vaultepoch.reveal.behind':
@@ -18,10 +17,7 @@ export const ar: Record<string, string> = {
   'vaultepoch.wraps.description':
     'صف لكل شخص وجهاز. يكتب الجهاز غلافه عند فتح الخزنة، فيظهر هنا الجهاز الذي لم يعد.',
   'vaultepoch.wraps.empty': 'لم يسجّل أي جهاز غلافًا بعد. يكتب الجهاز غلافه عند فتح الخزنة.',
-  'vaultepoch.wraps.custodian': 'الأمين',
-  'vaultepoch.wraps.device': 'الجهاز',
   'vaultepoch.wraps.epoch': 'العصر',
-  'vaultepoch.wraps.state': 'الحال',
   'vaultepoch.wraps.current': 'سارٍ',
   'vaultepoch.wraps.behind': 'متأخر',
   'vaultepoch.wraps.pending': 'معلّق',

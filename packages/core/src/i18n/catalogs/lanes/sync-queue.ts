@@ -56,11 +56,9 @@ export const en: Record<string, string> = {
   'syncQueue.copyCode': 'Copy the code',
   'syncQueue.copied': 'Copied',
   'syncQueue.copyFailed': 'Could not copy. Select the code and copy it by hand',
-  'syncQueue.codeLabel': 'Error code',
   'syncQueue.stuck':
     '{count, plural, one {# change has been waiting more than a day} other {# changes have been waiting more than a day}}',
   'syncQueue.stuckHint': 'The oldest one is first in the list.',
   'syncQueue.actionFor': 'Action for this change: {action}',
   'syncQueue.oneRowOnly': 'A retry sends this change alone; the others keep their place.',
-  'syncQueue.size': '{size}',
 }

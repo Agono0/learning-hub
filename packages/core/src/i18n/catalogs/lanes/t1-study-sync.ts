@@ -28,7 +28,6 @@ export const en: Record<string, string> = {
     'This plan is too large to save to the server. It stays on this device.',
   'studysync.status.conflictLoop':
     'Another device keeps changing this plan, so it could not be saved. Try again in a moment.',
-  'studysync.saveNow': 'Save now',
 
   'chunks.title': 'Chunks',
   'chunks.subtitle': 'Read one long document as parts you can finish',
@@ -89,14 +88,9 @@ export const en: Record<string, string> = {
   'resurface.undo.expired': 'The undo window has passed; the excerpt stays discarded.',
   'resurface.empty.body':
     'Add an excerpt, or come back tomorrow: each item is shown once a day at most.',
-  'resurface.queue.line':
-    '{count, plural, =0 {Today’s queue: 0 items} one {Today’s queue: # item} other {Today’s queue: # items}}',
-  'resurface.empty.source':
-    'The queue is built once a day from the excerpts you kept while reading.',
   'resurface.item.heading': 'Today’s item: {why}',
   'resurface.item.line':
     '{left} left today, strength {strength}, counts as seen after {seconds}s on screen',
-  'resurface.item.line.unseen': '{left} left today, counts as seen after {seconds}s on screen',
   'resurface.keep': 'Keep',
   'resurface.discard': 'Discard',
   'resurface.suggest.label': '{label}: {count}',

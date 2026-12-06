@@ -18,10 +18,4 @@ export const ar: Record<string, string> = {
   'bil-integrity.settle.proof.body':
     'تسجيل سداد فاتورة، أو إزالة هذا التسجيل، يغيّر ما تقوله الفاتورة عن المال، لذا يحتاج إثباتًا جديدًا لهذا الإجراء وحده. والإثبات صالح خمس دقائق.',
   'bil-integrity.settle.proof.needed': 'لم يُسجَّل شيء: هذا الإجراء يحتاج إثباتًا جديدًا.',
-  'bil-integrity.settle.proof.session':
-    'لا توجد جلسة مسجّلة على هذا الجهاز، فلا يمكن طلب الإثبات من هنا. افتح هذه الشاشة من المتصفح.',
-  'stepup.action.billing.settle': 'تسجيل سداد فاتورة يدويًا',
-  'stepup.action.billing.reverse': 'إزالة تسجيل سداد يدوي',
-  'stepup.action.billing.void': 'إلغاء فاتورة',
-  'stepup.action.billing.correct': 'تصحيح فاتورة',
 }

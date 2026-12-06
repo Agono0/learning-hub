@@ -12,5 +12,4 @@ export const ar: Record<string, string> = {
   'pagesWs.workspace': 'مساحة العمل',
   'pagesWs.unarchive': 'استعادة من الأرشيف',
   'pagesWs.unarchived': 'عادت الصفحة إلى الشجرة.',
-  'blocks.addBlock': 'أضف كتلة',
 }

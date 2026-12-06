@@ -35,8 +35,6 @@ export const en: Record<string, string> = {
     '{count, plural, zero {none due} one {# due} two {# due} few {# due} many {# due} other {# due}}',
   'billing.count.overdue':
     '{count, plural, zero {none overdue} one {# overdue} two {# overdue} few {# overdue} many {# overdue} other {# overdue}}',
-  'billing.count.paid':
-    '{count, plural, zero {none paid} one {# paid} two {# paid} few {# paid} many {# paid} other {# paid}}',
   'billing.empty': 'No invoice has been recorded yet',
   'billing.empty.hint':
     'When an invoice is recorded for this workspace it appears here with its lines.',
@@ -227,10 +225,6 @@ export const en: Record<string, string> = {
   'billing.records.delivery.complained-resend':
     'The recipient marked this mail as spam; change the billing contact instead of resending.',
   'billing.records.delivery.only-billing-contact': 'An invoice is sent to the billing contact.',
-  'billing.records.delivery.bounce.mailbox-full': 'the mailbox is full',
-  'billing.records.delivery.bounce.address-not-found': 'the address does not exist',
-  'billing.records.delivery.bounce.blocked': 'the receiving server blocked the message',
-  'billing.records.delivery.bounce.unknown': 'the message bounced for an unknown reason',
   'billing.records.delivery.state.sending': 'sending',
   'billing.records.delivery.state.sent': 'sent',
   'billing.records.delivery.state.delivered': 'delivered',
@@ -246,7 +240,6 @@ export const en: Record<string, string> = {
   'billing.records.archive.preset.this-quarter': 'this quarter',
   'billing.records.archive.preset.last-quarter': 'last quarter',
   'billing.records.archive.preset.all': 'all time',
-  'billing.records.archive.presets': 'Archive presets: {presets}',
   'stepup.unavailable':
     'Proving it is you is not available in this build yet, so nothing was recorded and no attempt was counted.',
 }

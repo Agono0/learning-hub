@@ -20,7 +20,6 @@ export const ar: Record<string, string> = {
   'studysync.status.tooLarge': 'هذه الخطة أكبر من أن تُحفظ على الخادم. تبقى على هذا الجهاز.',
   'studysync.status.conflictLoop':
     'جهاز آخر يواصل تعديل هذه الخطة، فتعذّر حفظها. حاول مرة أخرى بعد قليل.',
-  'studysync.saveNow': 'احفظ الآن',
 
   'chunks.title': 'مقاطع القراءة',
   'chunks.subtitle': 'اقرأ مستندًا طويلًا على شكل أجزاء يمكنك إنهاؤها',
@@ -80,13 +79,9 @@ export const ar: Record<string, string> = {
   'resurface.undo.restored': 'تمت الاستعادة.',
   'resurface.undo.expired': 'انتهت مهلة التراجع، ويبقى المقتطف مستبعدًا.',
   'resurface.empty.body': 'أضف مقتطفًا، أو عُد غدًا: يظهر كل عنصر مرة واحدة في اليوم على الأكثر.',
-  'resurface.queue.line':
-    '{count, plural, zero {قائمة اليوم: لا عناصر} one {قائمة اليوم: عنصر واحد} two {قائمة اليوم: عنصران} few {قائمة اليوم: # عناصر} many {قائمة اليوم: # عنصرًا} other {قائمة اليوم: # عنصر}}',
-  'resurface.empty.source': 'تُبنى القائمة مرة كل يوم من المقتطفات التي احتفظت بها أثناء القراءة.',
   'resurface.item.heading': 'عنصر اليوم: {why}',
   'resurface.item.line':
     'تبقّى {left} اليوم، القوة {strength}، يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
-  'resurface.item.line.unseen': 'تبقّى {left} اليوم، يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
   'resurface.keep': 'احتفظ',
   'resurface.discard': 'استبعد',
   'resurface.suggest.label': '{label}: {count}',

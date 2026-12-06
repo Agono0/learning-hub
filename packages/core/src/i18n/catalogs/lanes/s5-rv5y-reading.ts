@@ -84,21 +84,6 @@ export const en = {
   's5rv5y.export.json': 'JSON',
 
   // The reader-tools page's own words.
-  's5rv5y.tools.subtitle':
-    'What the reading core actually does: ink regions in reading order, footnotes and quotes taken from the passage, and the fragment library.',
-  's5rv5y.tools.region': 'Region {index}',
   's5rv5y.tools.regionPage': 'p. 4',
-  's5rv5y.tools.footnotes': 'Footnotes in the passage',
-  's5rv5y.tools.quote': 'A quote taken from the passage',
-  's5rv5y.tools.endnotes':
-    '{count, plural, zero {no notes would move} one {# note would move} two {# notes would move} few {# notes would move} many {# notes would move} other {# notes would move}} to the end of the document.',
-  's5rv5y.tools.library': 'Fragment library',
-  's5rv5y.tools.libraryCounts':
-    '{count, plural, zero {no fragments} one {# fragment} two {# fragments} few {# fragments} many {# fragments} other {# fragments}}: {breakdown}',
-  's5rv5y.tools.nothingSaved': 'Nothing saved yet.',
-  's5rv5y.tools.libraryEmptyHint':
-    'Save a highlight, a diagram or an ink selection and it lands here with its tags.',
-  's5rv5y.tools.noQuoteHint':
-    'Select text in the reader and choose Quote to keep it with its source.',
   's5rv5y.tools.fragmentKinds': '{count} {kind}',
 } as const

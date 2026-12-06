@@ -73,19 +73,6 @@ export const ar = {
   's5rv5y.export.csv': 'CSV',
   's5rv5y.export.json': 'JSON',
 
-  's5rv5y.tools.subtitle':
-    'ما يفعله نواة القراءة فعلاً: مناطق الحبر بترتيب القراءة، والحواشي والاقتباسات المأخوذة من المقطع، ومكتبة الشذرات.',
-  's5rv5y.tools.region': 'المنطقة {index}',
   's5rv5y.tools.regionPage': 'ص. 4',
-  's5rv5y.tools.footnotes': 'الحواشي في المقطع',
-  's5rv5y.tools.quote': 'اقتباس من المقطع',
-  's5rv5y.tools.endnotes':
-    '{count, plural, zero {لا حواشٍ} one {حاشية واحدة} two {حاشيتان} few {# حواشٍ} many {# حاشية} other {# حاشية}} ستنتقل إلى آخر المستند.',
-  's5rv5y.tools.library': 'مكتبة الشذرات',
-  's5rv5y.tools.libraryCounts':
-    '{count, plural, zero {لا شذرات} one {شذرة واحدة} two {شذرتان} few {# شذرات} many {# شذرة} other {# شذرة}}: {breakdown}',
-  's5rv5y.tools.nothingSaved': 'لم يُحفظ شيء بعد.',
-  's5rv5y.tools.libraryEmptyHint': 'احفظ ملاحظة أو رسماً أو تحديد حبر، وسيصل إلى هنا بوسومه.',
-  's5rv5y.tools.noQuoteHint': 'حدد نصاً في القارئ واختر «اقتباس» لتحفظه مع مصدره.',
   's5rv5y.tools.fragmentKinds': '{count} {kind}',
 } as const

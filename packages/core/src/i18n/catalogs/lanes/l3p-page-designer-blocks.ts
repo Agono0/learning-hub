@@ -34,7 +34,6 @@ export const en: Record<string, string> = {
   'designer.blocks.deleteShort': 'Delete',
   'designer.blocks.cancel': 'Cancel',
   'designer.cover.address': 'Picture address for the cover',
-  'designer.selection.delete': 'Delete selected',
   'designer.selection.count': '{count} selected',
   'designer.outline.title': 'Outline',
   'designer.footnotes.title': 'Footnotes',

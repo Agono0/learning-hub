@@ -26,7 +26,6 @@ export const en: Record<string, string> = {
   'billing.usage.title': 'Usage and limits',
   'billing.usage.subtitle':
     'What this plan allows and how much has been used. The figures come from the same meters the limits are enforced on.',
-  'billing.usage.loading': 'Loading usage.',
   'billing.usage.error': 'Usage could not be loaded.',
   'billing.usage.retry': 'Try again',
   'billing.usage.empty': 'No meters apply to this plan.',

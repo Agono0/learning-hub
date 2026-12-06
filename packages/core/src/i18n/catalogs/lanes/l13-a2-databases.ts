@@ -107,6 +107,5 @@ export const en: Record<string, string> = {
   'database.merge.notApplied':
     'Nothing was merged. The rows changed since the preview, so look for duplicates again.',
   'database.button.unavailable': 'This button action is not available yet',
-  'database.button.unsafe': 'This button has no usable web address',
   'database.filters.either': 'Either',
 }

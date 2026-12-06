@@ -49,7 +49,6 @@ export const ar: Record<string, string> = {
   'capture.intake.source.mail': 'البريد',
   'capture.intake.source.audio': 'الصوت',
   'capture.intake.source.drop': 'الإفلات',
-  'capture.camera.heading': 'امسح صفحة',
   'capture.camera.hint': 'تبقى الصور على هذا الجهاز ما لم تشغّل الرفع. وتحتفظ الصفحات بترتيبها.',
   'capture.camera.add': 'أضف صورًا',
   'capture.camera.page': 'صفحة {index}',
@@ -59,8 +58,6 @@ export const ar: Record<string, string> = {
   'capture.camera.moveDown': 'أخّرها',
   'capture.camera.remove': 'أزل',
   'capture.camera.engineDevice': 'التعرّف يعمل على هذا الجهاز، فلا تغادر الصورة الجهاز أبداً.',
-  'capture.camera.engineNone':
-    'لا يوجد في هذا المتصفح تعرّف على الجهاز، لذلك لا يُتعرَّف على شيء هنا. الصورة تُحفظ رغم ذلك ويمكنك كتابة النص.',
   'capture.camera.text': 'لغة الصفحة',
   'capture.camera.textHint': 'صحّح ما أخطأ فيه التعرّف. النسخة الآلية محفوظة، فيمكن قياس الفرق.',
   'capture.camera.save': 'احفظ هذه الصفحات',
@@ -71,7 +68,6 @@ export const ar: Record<string, string> = {
   'capture.handwriting.hint':
     'تبقى الصورة هي الالتقاط. النص اقتراح يمكنك اعتماده، والنص المعتمد وحده يكون قابلًا للبحث.',
   'capture.handwriting.promote': 'استخدم هذا النص',
-  'capture.files.heading': 'استيراد مجلد',
   'capture.files.hint': 'ملفات النص وMarkdown تصبح التقاطات. تُنسخ الملفات ولا تُنقل ولا تُغيَّر.',
   'capture.files.choose': 'اختر مجلدًا',
   'capture.files.preview':

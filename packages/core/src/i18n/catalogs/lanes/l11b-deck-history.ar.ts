@@ -1,7 +1,6 @@
 export const ar: Record<string, string> = {
   'l11b.history.title': 'ما الذي تغيّر في هذه المجموعة',
   'l11b.history.empty': 'لم يتغيّر شيء في هذه المجموعة بعد.',
-  'l11b.history.emptyImported': 'تبدأ هذه المجموعة هنا، بالاستيراد الذي أنشأها.',
   'l11b.history.retention':
     'يحتفظ السجل بـ {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. تُحذف السطور الأقدم.',
   'l11b.history.import':
@@ -27,10 +26,7 @@ export const ar: Record<string, string> = {
   'l11b.history.actorLabel': 'بواسطة {actor}',
   'l11b.history.open': 'السجل',
   'l11b.history.loadMore': 'حمّل التغييرات الأقدم',
-  'l11b.history.loading': 'يُحمَّل سجل المجموعة',
   'l11b.history.err': 'لم يُحمَّل السجل. لم يتغيّر شيء.',
-  'l11b.history.countLine':
-    '{n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'l11b.history.field.retention': 'نسبة الاحتفاظ المستهدفة',
   'l11b.history.field.fsrsWeights': 'أوزان الجدولة',
   'l11b.history.field.delayedFeedback': 'التغذية الراجعة المؤجلة',
