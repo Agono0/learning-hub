@@ -166,11 +166,11 @@ export function TaskRow({
       )}
     >
       {/*
-        Two lines at phone width (#3198). On one line the title shared 328px with four 44px
-        controls and measured about 102px - twelve characters - and the metadata chips wrapped
-        inside that same column, one per line. The first line is the title and the two controls
-        that have to sit beside it; the metadata and the reorder controls move underneath, where
-        they can lay out sideways.
+        Three lines at phone width (#3198). On one line the title shared 328px with four 44px
+        controls and measured 102px - twelve characters. A two-line version that kept the controls
+        beside the title only reached 138px, because the controls and their gaps are most of the
+        row. So the controls take the first line, the title gets a full-width line of its own, and
+        the metadata sits under it. The measured widths are in the PR body.
       */}
       <div className="flex items-center gap-1">
         <button
@@ -201,26 +201,52 @@ export function TaskRow({
           <Check className="size-4" aria-hidden />
         </IconButton>
 
-        <button
-          type="button"
-          onClick={() => onOpen(task.id)}
-          className="min-w-0 flex-1 rounded-lg px-1 py-2 text-start"
-        >
-          <span dir="auto" className="block truncate text-sm font-medium text-strong">
-            {task.title}
-          </span>
-        </button>
-
-        <Menu
-          label={t('taskspanels.row-actions', { title: task.title })}
-          items={menuItems}
-          className="shrink-0"
-        >
-          <MoreVertical className="size-3.5" aria-hidden />
-        </Menu>
+        <span className="ms-auto flex shrink-0 items-center gap-1">
+          {onUnsection !== undefined && (
+            <IconButton
+              label={t('taskspanels.row-unsection', { title: task.title })}
+              size="sm"
+              onClick={() => onUnsection(task.id)}
+              className="text-tertiary"
+            >
+              <ListMinus className="size-3.5" aria-hidden />
+            </IconButton>
+          )}
+          <IconButton
+            label={t('taskspanels.row-up', { title: task.title })}
+            size="sm"
+            onClick={() => onMove(task.id, -1)}
+          >
+            <ArrowUp className="size-3.5" aria-hidden />
+          </IconButton>
+          <IconButton
+            label={t('taskspanels.row-down', { title: task.title })}
+            size="sm"
+            onClick={() => onMove(task.id, 1)}
+          >
+            <ArrowDown className="size-3.5" aria-hidden />
+          </IconButton>
+          <Menu
+            label={t('taskspanels.row-actions', { title: task.title })}
+            items={menuItems}
+            className="shrink-0"
+          >
+            <MoreVertical className="size-3.5" aria-hidden />
+          </Menu>
+        </span>
       </div>
 
-      <div className="mt-0.5 flex flex-wrap items-center gap-1 ps-1">
+      <button
+        type="button"
+        onClick={() => onOpen(task.id)}
+        className="mt-0.5 block w-full rounded-lg px-1 py-1 text-start"
+      >
+        <span dir="auto" className="block truncate text-sm font-medium text-strong">
+          {task.title}
+        </span>
+      </button>
+
+      <div className="mt-0.5 flex flex-wrap items-center gap-1 px-1">
         <span className="flex flex-wrap items-center gap-1">
           {task.tagIds.map((id) => (
             <Badge key={id} tone="neutral">
@@ -255,33 +281,6 @@ export function TaskRow({
           )}
           <PriorityBadge priority={task.priority} />
           {hasTime && <EstimateSpentBadge estimateMs={task.estimateMs} spentMs={tracked} />}
-        </span>
-
-        <span className="ms-auto flex shrink-0 items-center gap-1">
-          {onUnsection !== undefined && (
-            <IconButton
-              label={t('taskspanels.row-unsection', { title: task.title })}
-              size="sm"
-              onClick={() => onUnsection(task.id)}
-              className="text-tertiary"
-            >
-              <ListMinus className="size-3.5" aria-hidden />
-            </IconButton>
-          )}
-          <IconButton
-            label={t('taskspanels.row-up', { title: task.title })}
-            size="sm"
-            onClick={() => onMove(task.id, -1)}
-          >
-            <ArrowUp className="size-3.5" aria-hidden />
-          </IconButton>
-          <IconButton
-            label={t('taskspanels.row-down', { title: task.title })}
-            size="sm"
-            onClick={() => onMove(task.id, 1)}
-          >
-            <ArrowDown className="size-3.5" aria-hidden />
-          </IconButton>
         </span>
       </div>
     </li>
