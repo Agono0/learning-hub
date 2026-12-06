@@ -1077,8 +1077,6 @@ export const en: Record<string, string> = {
   's4m.categorization.authors': 'Rosch (1975) · Rosch & Mervis (1975) · Nosofsky (1986)',
   's4m.categorization.intro':
     'Categories have internal structure: a robin is a better bird than a penguin, an unseen center can be abstracted from distorted patterns, and stored exceptions can outpredict a category average (Rosch 1975; Posner & Keele 1970; Medin & Schaffer 1978). Study the exemplars, rate typicality, classify old and never-seen items — the engine then fits both formal representations to YOUR responses.',
-  's4m.categorization.nothingSubmitted':
-    'Nothing submitted yet — rate at least three items in Phase 2 and classify a few in Phase 3, then run the evaluation.',
   's4m.categorization.phase.study': '{phase} · Study',
   's4m.categorization.phase.rate': '{phase} · Rate Typicality',
   's4m.categorization.phase.classify': '{phase} · Classify',
@@ -1123,12 +1121,9 @@ export const en: Record<string, string> = {
   's4m.categorization.stress.fair': 'fair',
   's4m.categorization.stress.poor': 'poor',
   's4m.categorization.planner.title': 'Diagnostic Trial Planner',
-  's4m.categorization.planner.plan': 'Plan 6 Trials',
   's4m.categorization.planner.planning': 'Planning…',
   's4m.categorization.planner.help':
     'Trials where the prototype and exemplar models disagree are the only ones that can discriminate which representation you use (Medin & Schaffer 1978 designed the 5-4 structure exactly for this). Classify these first.',
-  's4m.categorization.planner.failed':
-    'Trial planning failed — try again, or classify the transfer items directly in Phase 3.',
   's4m.categorization.schedule.title':
     'Study Schedule (next {count, plural, one {# day} other {# days}})',
   's4m.categorization.schedule.help':
