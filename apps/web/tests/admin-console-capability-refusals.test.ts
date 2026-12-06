@@ -255,6 +255,36 @@ const DRIVEN: Row[] = [
       )
     },
   },
+  {
+    id: 'admin/agreements',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/agreements/route')
+      return m.GET(
+        req(c, `/api/admin/agreements?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/limit-warnings',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/limit-warnings/route')
+      return m.GET(
+        req(c, `/api/admin/limit-warnings?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/workspace-rules',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/workspace-rules/route')
+      return m.GET(
+        req(c, `/api/admin/workspace-rules?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
 ]
 
 /**
@@ -263,7 +293,6 @@ const DRIVEN: Row[] = [
  * purpose, with its reason, before it can land.
  */
 const NOT_COVERED: Readonly<Record<string, string>> = {
-  'admin/agreements': 'not yet driven: no fixture written; #4958 lists what the sweep measured',
   'admin/audit': 'not yet driven: no fixture written',
   'admin/audit-export': 'not yet driven: no fixture written',
   'admin/audit/export': 'gate in review: #4941 / PR #4943 — add the row when it lands',
@@ -277,7 +306,6 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/invite-mail': 'covered by admin-member-invite-capability.test.ts',
   'admin/invite-mail/events':
     'not principal-authenticated: shared-secret header, 503 when unset and 401 when wrong (driven, held in #4829)',
-  'admin/limit-warnings': 'not yet driven: no fixture written',
   'admin/members': 'covered by admin-member-invite-capability.test.ts',
   'admin/members/import': 'covered by admin-member-invite-capability.test.ts',
   'admin/members/import/commit': 'covered by admin-member-invite-capability.test.ts',
@@ -286,7 +314,6 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/runtime': 'open, needs a capability name: #4957 — the handler asks for none at all',
   'admin/settings': 'gate in review: #4952 / PR #4953 — add the row when it lands',
   'admin/storage': 'not yet driven: no fixture written',
-  'admin/workspace-rules': 'not yet driven: no fixture written',
   'admin/workspace/delete': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/delete/cancel': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/delete/confirm': 'covered by admin-danger-delete-steps-capability.test.ts',
