@@ -306,7 +306,7 @@ export default function IdeasPage() {
 
       <div className="panel flex flex-wrap gap-2">
         <input
-          aria-label="Capture an idea"
+          aria-label={tr('ideas.capture.label')}
           className="input flex-1"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
