@@ -179,3 +179,11 @@ describe('tag detail', () => {
     expect((await screen.findByRole('alertdialog')).textContent).toContain('حذف هذا الوسم؟')
   })
 })
+
+it('keeps the Arabic project deletion consequence explicit', () => {
+  const sentence = leftAr['s4l.tasks-detail.projectDeleteBody']!
+  expect(sentence).toContain('سيُزال المشروع')
+  expect(sentence).toContain('وتنتقل مهامه')
+  expect(sentence).toContain('إلى صندوق الوارد')
+  expect(sentence).toContain('لا يمكن التراجع')
+})
