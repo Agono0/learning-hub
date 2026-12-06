@@ -4,6 +4,14 @@
  * (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'route.title.anchored': 'Anchored Instruction Studio',
+  'route.title.argumentation': 'Epistemic Argumentation Studio',
+  'route.title.courses.dependencies': 'Course dependencies',
+  'route.title.inquiry': 'Scientific Inquiry Studio',
+  'route.title.reciprocal-teaching': 'Reciprocal Teaching Studio',
+  'route.title.review-ahead': 'Review ahead',
+  'route.title.settings.account': 'Account settings',
+
   'route.title.blueprints': 'Blueprints',
   'route.title.card-schedule': 'Card schedule',
   'route.title.categorization': 'Categorization',
