@@ -6,7 +6,7 @@
  * DELETE /api/tasks-tags/[id] — unlinks every task, then removes the row.
  */
 import { z } from 'zod'
-import { deleteTaskTag, updateTaskTag } from '@learning-hub/db'
+import { deleteTaskTag, updateTaskTag } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'
@@ -18,7 +18,7 @@ const patchSchema = z.object({
 
 /** PATCH /api/tasks-tags/[id]. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   try {
@@ -33,7 +33,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** DELETE /api/tasks-tags/[id]. */
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const deleted = deleteTaskTag(id)

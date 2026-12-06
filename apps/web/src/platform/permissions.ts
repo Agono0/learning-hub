@@ -11,20 +11,10 @@
  * never a fabricated "granted".
  */
 import { isTauri } from '@/lib/transport'
-import {
-  PERMISSION_CATALOG,
-  PERMISSION_IDS,
-  emptySnapshot,
-  parsePermissionPrefs,
-  withDecision,
-  claimManualPermission,
-  type PermissionDecision,
-  type PermissionId,
-  type PermissionPromptPrefs,
-  type PermissionPromptDecision,
-  type PermissionSnapshot,
-  type PermissionStatus,
-} from '@learning-hub/core/permissions'
+import { PERMISSION_CATALOG, PERMISSION_IDS, emptySnapshot, claimManualPermission, type PermissionDecision, type PermissionId, type PermissionPromptPrefs, type PermissionPromptDecision, type PermissionSnapshot, type PermissionStatus } from '@learning-hub/core/permissions'
+import { parsePermissionPrefs, withDecision } from '@learning-hub/core/permissions/permissions.schema'
+
+
 
 /** localStorage key for the device-local ask preferences (never synced). */
 const PREFS_STORAGE_KEY = 'lh-permission-prefs'
@@ -188,7 +178,7 @@ export async function deliverLocalNotification(
     try {
       new Notification(title, {
         body,
-        icon: '/icons/icon-192.png',
+        icon: '/icon-192.png',
         tag: opts?.tag,
         requireInteraction: opts?.requireInteraction,
       })
@@ -227,7 +217,7 @@ export async function sendTestNotification(): Promise<boolean> {
     try {
       const notif = new Notification('Learning HUB — notifications work', {
         body: 'This is how review reminders and timer alerts will reach you.',
-        icon: '/icons/icon-192.png',
+        icon: '/icon-192.png',
       })
       notif.onclick = () => window.focus()
       return true

@@ -1,5 +1,7 @@
 # 18.66 Document shelf
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 7 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/shelf/covers.ts` exists and the import graph reaches it; `packages/core/tests/shelf-covers.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover the shelf of documents: sorting, covers, metadata and storage. Core reading is 18.4.
@@ -23,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Both views work.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/shelf/views.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SHL-002 Sorting and filtering documents
@@ -45,7 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Arabic order right.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/shelf/sort.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SHL-003 Document metadata editing
@@ -67,7 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Language sets direction.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/shelf/metadata.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SHL-004 Covers and thumbnails
@@ -89,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Alt text title.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/shelf/covers.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SHL-005 Storage management
@@ -111,7 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Notes kept on remove.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/shelf/storage.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SHL-006 Duplicates on the shelf
@@ -133,7 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Annotations kept.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/shelf/dupes.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### SHL-007 Shelf search
@@ -188,5 +190,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Row order is identical in ltr and rtl pages.
 - **Test plan:** Vitest `packages/core/tests/shelf-sort.test.ts`: `sort_title_mixed_scripts`, `sort_last_opened_never_last`, `sort_added_stable_by_id`, `missing_author_unknown_sorts_last`, `long_title_stored_whole_shown_80`, `remove_keeps_annotations_30d`, `zero_byte_rejected`, `merge_by_hash_one_row`, `rtl_order_same`.
 - **Sources:** our design
-- **Baseline:** `[ ]` none of these functions exist; sorting and tie break style follows `packages/core/src/tasks/search.ts` (read).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/shelf/dupes.ts`, `packages/core/src/shelf/metadata.ts`, `packages/core/src/shelf/sort.ts`. 4 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: none of these functions exist; sorting and tie break style follows `packages/core/src/tasks/search.ts` (read).
 - **Arabic and RTL:** no direction-specific behavior.

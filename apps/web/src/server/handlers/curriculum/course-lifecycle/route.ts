@@ -4,6 +4,7 @@
  * DELETE is the one delete path (LMS-183): it refuses a course with records and names the reason.
  */
 import { z } from 'zod'
+import { announceRetirement } from '@learning-hub/db/repos/announcements'
 import {
   cancelNoticesFor,
   courseLanguage,
@@ -23,7 +24,7 @@ import {
   trackCourses,
   trackSummary,
   unretireCourse,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/lifecycle'
 import {
   NO_COURSE_OPERATIONS,
   languageState,
@@ -101,7 +102,7 @@ export const GET = withRoute(async (req: Request) => {
   // Every branch of this read sits behind a principal, the learner ones included: without this a
   // caller with no credential could name any learner and read their extension and certificate
   // state. `learnerIdFor` is the other half: naming somebody else is a staff read.
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   /**
    * The learner a read is about. A request may name itself; naming somebody else needs course
    * staff. There is no default id: an unnamed learner is the caller, never a magic string.
@@ -174,7 +175,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema)
+  const body = await readCourseJson(req, bodySchema, 'content.read')
   const refusal = callerRefusal(req)
   if (refusal) return refusal
   const fail = (error: { code: string; detail?: string }) =>
@@ -189,14 +190,25 @@ export const POST = withRoute(async (req: Request) => {
         note: body.note,
         by: body.by,
       })
-      return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
+      if (!res.ok) return fail(res)
+      // LMS-195: the learners hear about it where they hear everything else about the course. The
+      // notice is built from this retirement, and a course nobody is enrolled in sends nothing.
+      const notice = announceRetirement(body.courseId, body.by)
+      return Response.json({
+        ...res,
+        ok: true,
+        notice: notice.ok ? { announced: notice.announcement !== null } : { announced: false },
+      })
     }
     case 'unretire': {
       const res = unretireCourse(body.courseId, undefined, body.by)
       return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
     }
     case 'copy': {
-      const res = copyCourse(body.courseId, { by: body.by })
+      const res = copyCourse(body.courseId, {
+        by: body.by,
+        actorId: (await courseActor(req, 'content.read')).actorId,
+      })
       return 'ok' in res && res.ok ? Response.json({ ...res, ok: true }) : fail(res as never)
     }
     case 'slug': {

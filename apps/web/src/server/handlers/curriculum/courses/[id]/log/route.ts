@@ -12,7 +12,7 @@ import {
   authoringLogLine,
   groupAuthoringLog,
 } from '@learning-hub/core/authoring/log'
-import { listAuthoringLog } from '@learning-hub/db'
+import { listAuthoringLog } from '@learning-hub/db/repos/authoring-log'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -19,7 +19,7 @@ import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cachedPlaceholder } from '@/lib/query-cache-persist'
-import type { DifficultyAuditReport } from '@learning-hub/core'
+import { type DifficultyAuditReport } from '@learning-hub/core/difficulty-audit'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -85,6 +85,7 @@ export default function DifficultyPage() {
           <LocalizedLoadFailure
             error={q.error ?? new Error('The audit answer had no measured block.')}
             what={t('s4.failure.what.telemetry')}
+            remedy={t('s4.failure.remedy.difficulty')}
             onRetry={() => void q.refetch()}
           />
           <p className="text-xs text-tertiary">{t('s4l.difficulty.errBody')}</p>

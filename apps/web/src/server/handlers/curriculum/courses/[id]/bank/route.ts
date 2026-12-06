@@ -16,7 +16,7 @@ import {
   getBank,
   pinCourseBank,
   unpinCourseBank,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/question-banks'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { notFound, routeId, type IdContext } from '../../../_shared'
@@ -50,15 +50,15 @@ function view(courseId: number) {
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
-  await courseActor(req)
+  await courseActor(req, 'content.read')
   if (!id) return notFound('course')
   return Response.json({ ok: true, pin: view(id) })
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
-  const body = await readCourseJson(req, pinSchema)
-  const actor = await courseActor(req)
+  const body = await readCourseJson(req, pinSchema, 'courses.staff')
+  const actor = await courseActor(req, 'courses.staff')
   if (!id) return notFound('course')
   if (actor.role === 'learner') {
     throw new ApiError(403, 'Course staff only', undefined, 'staff_only')
@@ -75,7 +75,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'courses.staff')
   if (!id) return notFound('course')
   if (actor.role === 'learner') {
     throw new ApiError(403, 'Course staff only', undefined, 'staff_only')

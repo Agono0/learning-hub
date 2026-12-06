@@ -5,7 +5,7 @@
  */
 import { z } from 'zod'
 import { INBOX_FILTERS, inboxCounts } from '@learning-hub/core/comments/index'
-import { listAllInboxEntries, listCommentInbox } from '@learning-hub/db'
+import { listAllInboxEntries, listCommentInbox } from '@learning-hub/db/repos/comment-inbox'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/_collab'
@@ -21,7 +21,7 @@ const querySchema = z
 export const GET = withRoute(async (req: Request) => {
   // LH-AUTH: a member's inbox is their own mentions and replies, not the local user's.
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   const viewerId = principal.actorId
   const inbox = listCommentInbox({

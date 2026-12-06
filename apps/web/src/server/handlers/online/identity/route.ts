@@ -9,16 +9,12 @@ import {
   setOnlineServer,
   updateOnlineIdentity,
   updateOnlinePrefs,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/online'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
-import {
-  generateIdentityKeyPair,
-  identityChallenge,
-  identitySigningPayload,
-  signIdentityPayload,
-} from '@learning-hub/core'
+import { identityChallenge, identitySigningPayload } from '@learning-hub/core/identity-crypto'
+import { generateIdentityKeyPair, signIdentityPayload } from '@learning-hub/core/identity-crypto'
 
 const updateIdentitySchema = z.object({
   mode: z.enum(['device_key', 'magic_link', 'offline']).optional(),

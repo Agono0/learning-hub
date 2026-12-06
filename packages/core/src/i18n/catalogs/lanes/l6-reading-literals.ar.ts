@@ -14,6 +14,7 @@ export const ar: Record<string, string> = {
   'l6x.lib.moreError': 'تعذّر تحميل المزيد. المصادر المحمّلة لم تتغيّر.',
   'l6x.lib.end': 'نهاية المصادر المطابقة.',
   'l6x.lib.rowSummary': '{kind} · {percent}% · الأولوية {priority} · {status}',
+  'l6x.lib.rowSummaryDone': '{kind} · الأولوية {priority} · {status}',
   'l6x.kind.pdf': 'PDF',
   'l6x.kind.epub': 'EPUB',
   'l6x.kind.article': 'مقال',

@@ -47,6 +47,12 @@ export type AheadPanelState =
       days: { day: string; count: number }[]
       cards: AheadCardRow[]
       price: { count: number; windowDays: number; shortestPull: number; longestPull: number }
+      /**
+       * Every card in the window, and how many of them this response carries. Absent when the caller
+       * did not say; present, they are what the cap note and the "too many" count are read from.
+       */
+      windowTotal?: number
+      shown?: number
     }
 
 export interface AheadPanelProps {
@@ -132,6 +138,13 @@ export function AheadPanel({ state, dir, t, onWindowChange, startHref }: AheadPa
                 windowDays: state.price.windowDays,
               })}
             </p>
+            {state.shown !== undefined &&
+              state.windowTotal !== undefined &&
+              state.shown < state.windowTotal && (
+                <p className="mt-1 text-xs text-secondary">
+                  {t('l6x.ahead.capped', { shown: state.shown, total: state.windowTotal })}
+                </p>
+              )}
           </Callout>
 
           <section aria-labelledby="ahead-days" className="space-y-2">
@@ -157,7 +170,9 @@ export function AheadPanel({ state, dir, t, onWindowChange, startHref }: AheadPa
               <>
                 <Button disabled>{t('l6x.ahead.start')}</Button>
                 <p className="text-xs text-secondary">
-                  {t('l6x.ahead.tooMany', { count: state.cards.length })}
+                  {t('l6x.ahead.tooMany', {
+                    count: state.windowTotal ?? state.cards.length,
+                  })}
                 </p>
               </>
             )}
@@ -187,6 +202,8 @@ export function ReviewAheadOffer({ locale }: { locale?: string }): React.ReactEl
       days?: { day: string; count: number }[]
       price?: { count: number; windowDays: number; shortestPull: number; longestPull: number }
       cards?: AheadCardRow[]
+      windowTotal?: number
+      shown?: number
     }>(`/api/review/ahead?days=${windowDays}`)
       .then((res) => {
         if (cancelled) return
@@ -208,6 +225,8 @@ export function ReviewAheadOffer({ locale }: { locale?: string }): React.ReactEl
           days: res.days ?? [],
           cards: res.cards ?? [],
           price: res.price ?? { count: 0, windowDays, shortestPull: 0, longestPull: 0 },
+          windowTotal: res.windowTotal,
+          shown: res.shown,
         })
       })
       .catch(() => {

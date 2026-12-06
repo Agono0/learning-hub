@@ -165,7 +165,7 @@ function TestPad({
               r={preview.size / 2 + 2}
               fill="none"
               stroke="currentColor"
-              className={preview.animated ? 'transition-all' : undefined}
+              className={preview.animated ? 'transition-[cx,cy,r]' : undefined}
             />
           ) : null}
         </svg>

@@ -82,3 +82,7 @@ Existing coverage: PLAT-entries in `25-platform-specific/211-api-handlers-d.md` 
 - **Sources:** `packages/core/src/complex-problem-solving/complex-problem-solving-engine.ts` (read, lines 524 to 557), `apps/web/src/server/handlers/complex-problem-solving/route.ts` (read).
 - **Baseline:** [x] `generateCPSFSRSDeck` in `complex-problem-solving-engine.ts`.
 - **Arabic and RTL:** Card text is English; the back uses asterisk markers for emphasis.
+
+### CPX-104 CLOSED: engine sentences in Arabic (Dec 5)
+
+`simulateMicroWorldStep` and `evaluateCPSSession` take an optional trailing `locale` (`en` default, `ar`). The route reads it from `Accept-Language` through `resolveCPSLocale`. Step feedback, the collapse warning, the four tier descriptions and the four Dörner pathology texts (title, evidence, mitigation) come back in Arabic; numbers, ids, tiers and pathology keys are identical in both languages. Scenario content (policy and variable names, delay descriptions) stays as authored in `content.ts` and is not translated. Digits stay Western; the surface shapes them. Pinned by `packages/core/tests/complex-problem-solving-arabic.test.ts` and the route test in `apps/web/tests/complex-problem-solving-studio-integration.test.ts`. CPX-101 unknown scenario, CPX-102 FMR filter and encapsulation text, and the CPX-103 evaluation check were already on main before this change.

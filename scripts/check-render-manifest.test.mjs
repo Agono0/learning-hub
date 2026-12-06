@@ -5,7 +5,18 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { baseOf, blobSha, isPageFile, run, staleRoutes } from './check-render-manifest.mjs'
+import {
+  baseOf,
+  blobSha,
+  canShoot,
+  isPageFile,
+  normalizePath,
+  KNOWN_VERDICTS,
+  run,
+  staleRoutes,
+  unknownVerdicts,
+  visitedPaths,
+} from './check-render-manifest.mjs'
 
 const ROWS = [
   { route: '/', name: 'dashboard', sha: 'a', verdict: 'unrun' },
@@ -27,15 +38,30 @@ test('the changed pages are counted from the later of the manifest commit and th
   const point = 'p'.repeat(40)
   // The manifest is older than the branch point: count from the branch point, so main (where the
   // point is HEAD) judges nothing and a branch judges only its own pages.
-  assert.equal(baseOf(manifest, point, () => true), point)
+  assert.equal(
+    baseOf(manifest, point, () => true),
+    point,
+  )
   // The manifest was refreshed on the branch: it is the later commit, so count from it.
-  assert.equal(baseOf(manifest, point, () => false), manifest)
+  assert.equal(
+    baseOf(manifest, point, () => false),
+    manifest,
+  )
   // No branch point (shallow clone, no origin/main): keep the manifest commit.
-  assert.equal(baseOf(manifest, '', () => true), manifest)
+  assert.equal(
+    baseOf(manifest, '', () => true),
+    manifest,
+  )
   // No manifest commit (never committed): count from the branch point.
-  assert.equal(baseOf('', point, () => true), point)
+  assert.equal(
+    baseOf('', point, () => true),
+    point,
+  )
   // The same commit twice is one commit.
-  assert.equal(baseOf(point, point, () => true), point)
+  assert.equal(
+    baseOf(point, point, () => true),
+    point,
+  )
 })
 
 test('isPageFile matches app page files only', () => {
@@ -172,4 +198,62 @@ test('a missing manifest is a check error, not a pass', () => {
   const root = mkdtempSync(join(tmpdir(), 'render-manifest-empty-'))
   assert.throws(() => run({ root }), /render manifest not found/)
   rmSync(root, { recursive: true, force: true })
+})
+
+test('a route is gateable only when a spec can visit it', () => {
+  const visited = visitedPaths([
+    "await page.goto('/exam-dates')\nawait page.goto('/courses/abc?tab=1')\nawait page.goto('/')",
+  ])
+  assert.ok(visited.has('/exam-dates'))
+  assert.ok(visited.has('/courses/abc'), 'the query string is not part of the route')
+  assert.ok(canShoot('exam-dates', visited))
+  assert.ok(
+    canShoot('courses/[slug]', visited),
+    'a dynamic route is shootable when a visited path fits its shape',
+  )
+  assert.ok(!canShoot('retrieval-forgetting', visited), 'no spec visits this route')
+  assert.equal(normalizePath('/notes/?x=1'), '/notes')
+})
+
+test('the gate demands only what a spec can shoot, and names the rest', () => {
+  const changed = [
+    'apps/web/app/page.tsx',
+    'apps/web/app/decks/page.tsx',
+    'apps/web/app/tasks/page.tsx',
+  ]
+  // No predicate: the gate as it was, where every changed page is a demand.
+  assert.deepEqual(
+    staleRoutes(ROWS, ROUTE_FILES, changed).map((s) => [s.route, s.shootable]),
+    [
+      ['/', true],
+      ['decks', true],
+      ['tasks', true],
+    ],
+  )
+  // One spec visits decks: decks is a demand, the other two are a count.
+  assert.deepEqual(
+    staleRoutes(ROWS, ROUTE_FILES, changed, (route) => route === 'decks').map((s) => [
+      s.route,
+      s.shootable,
+    ]),
+    [
+      ['/', false],
+      ['decks', true],
+      ['tasks', false],
+    ],
+  )
+})
+
+test('a verdict the gate does not know is refused, not counted as unseen', () => {
+  // "seen" lived in the manifest 37 times. It read to a person as though someone had looked, and to
+  // this gate as nothing at all, because SEEN_VERDICTS has two members and anything else fell
+  // through. An unknown word is a data error: it fails the gate rather than passing quietly.
+  assert.deepEqual(
+    unknownVerdicts([{ route: 'analytics', verdict: 'seen' }]).map((row) => row.route),
+    ['analytics'],
+  )
+  assert.equal(unknownVerdicts([{ route: 'x' }]).length, 1, 'a missing verdict is unknown too')
+  for (const verdict of KNOWN_VERDICTS) {
+    assert.deepEqual(unknownVerdicts([{ route: 'x', verdict }]), [], `${verdict} is known`)
+  }
 })

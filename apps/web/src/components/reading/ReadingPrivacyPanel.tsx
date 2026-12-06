@@ -19,6 +19,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiGet } from '@/lib/transport'
+import { type LibrarySourceRow } from '@/lib/reading-library-query'
 import {
   SHARED_NUMBERS,
   defaultStats,
@@ -65,13 +66,6 @@ const DAY_KEYS: Record<string, string> = {
   '365': 'l6b.retention.days.365',
 }
 
-interface LibrarySource {
-  id: number
-  title: string
-  lastReadAt?: string | null
-  addedAt?: string
-}
-
 function readJson<T>(key: string, fallback: T): T {
   if (typeof window === 'undefined') return fallback
   try {
@@ -88,11 +82,23 @@ function writeJson(key: string, value: unknown): void {
   window.localStorage.setItem(key, JSON.stringify(value))
 }
 
-export function ReadingPrivacyPanel({ className }: { className?: string }) {
+export function ReadingPrivacyPanel({
+  className,
+  sources: handed,
+}: {
+  className?: string
+  /**
+   * The library rows the page already read, or `null` while that read is in flight. Undefined keeps
+   * this panel's own read, for a caller with no library of its own to hand over: `/reading` mounts
+   * three surfaces over one list, and each of them asking for it was three reads per page open
+   * (#2373).
+   */
+  sources?: LibrarySourceRow[] | null
+}) {
   const { t } = useReadingTranslator()
   const [stats, setStats] = useState<StatsSettings>(() => defaultStats())
   const [retention, setRetention] = useState<RetentionPrefs>(() => defaultRetention())
-  const [sources, setSources] = useState<LibrarySource[]>([])
+  const [sources, setSources] = useState<LibrarySourceRow[]>(handed ?? [])
   const [notice, setNotice] = useState<string | null>(null)
 
   useEffect(() => {
@@ -101,10 +107,14 @@ export function ReadingPrivacyPanel({ className }: { className?: string }) {
   }, [])
 
   useEffect(() => {
+    if (handed !== undefined) {
+      setSources(handed ?? [])
+      return
+    }
     let alive = true
     void (async () => {
       try {
-        const library = await apiGet<{ sources?: LibrarySource[] }>('/api/reading')
+        const library = await apiGet<{ sources?: LibrarySourceRow[] }>('/api/reading')
         if (alive) setSources(library.sources ?? [])
       } catch {
         if (alive) setSources([])
@@ -113,7 +123,7 @@ export function ReadingPrivacyPanel({ className }: { className?: string }) {
     return () => {
       alive = false
     }
-  }, [])
+  }, [handed])
 
   const saveStats = useCallback((next: StatsSettings) => {
     setStats(next)

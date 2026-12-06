@@ -29,6 +29,10 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { IdeaLinksPanel } from '@/components/ideas/IdeaLinksPanel'
 import { PromotedProjects, type PromotedProjectView } from '@/components/ideas/PromotedProjects'
 import { useAppTranslator } from '@/lib/use-app-translator'
+// Registers this surface's lane catalogs in the route's own module graph: without it the keys
+// below are words in the served HTML but render as keys again once the client hydrates, until
+// `ensureAllLanes` resolves (#3797).
+import './ideas-lane-catalogs'
 import { MotionSurface } from '@/motion'
 import { writeFailureText } from '@/lib/write-failure'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
@@ -302,7 +306,7 @@ export default function IdeasPage() {
 
       <div className="panel flex flex-wrap gap-2">
         <input
-          aria-label="Capture an idea"
+          aria-label={tr('ideas.capture.label')}
           className="input flex-1"
           value={title}
           onChange={(e) => setTitle(e.target.value)}

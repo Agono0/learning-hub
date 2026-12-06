@@ -11,9 +11,19 @@
  *     reference (`ReturnType<typeof createTranslator>`) is not a call, and `import type` or an
  *     `import { type createTranslator }` specifier is a type position, so both are fine.
  *  2. No call to `localeNumberingSystem` in apps/web: a call site never picks its own digits.
- *  3. Server code (apps/web/src/server) has no source for the preference, so it passes the string
- *     literal 'latn' as createAppTranslator's second argument, never a variable, and never uses
- *     the hook.
+ *  3. Server code (apps/web/src/server) has no settings store, so it passes the string literal
+ *     'latn' as createAppTranslator's second argument, never a bare variable, and never uses the
+ *     hook. The one other shape allowed is the factory's own sanitizer applied to a value the route
+ *     was given (`numeralsPreference(record.numerals)`): the runtime route is told the reader's
+ *     numerals in the request body, and answering that reader in digits they did not choose is the
+ *     same mistake as answering in the wrong language. See {@link numeralsArgument}.
+ *  4. A component that calls `t(...)` binds `t` in the file. `FormFieldsEditor` and
+ *     `FormSettingsPanel` both bound only `tr` (`const tr = useAppTranslator(locale)`) and called a
+ *     bare `t(...)`, so mounting either one threw `ReferenceError: t is not defined` in English as
+ *     well as Arabic, and nothing caught it because the only test that mounted the workspace mocked
+ *     the component to `null`. A bound name here is any declaration the AST can see: a destructured
+ *     `{ t }` (including a props parameter), `const t =`, an import, a function parameter. This is a
+ *     file-level rule on purpose - a call that resolves to an outer scope is still bound.
  *
  * Parse-driven (TypeScript AST), so comments and strings that mention these names do not count.
  */
@@ -34,6 +44,48 @@ function* walk(dir) {
     if (e.isDirectory()) yield* walk(p)
     else if (/\.(ts|tsx)$/.test(e.name)) yield p
   }
+}
+
+/**
+ * What a server may hand `createAppTranslator` as its numerals argument.
+ *
+ * The literal `'latn'` is the ordinary answer: server code has no settings store, so it says which
+ * digits it writes. The second shape is the factory's own sanitizer applied to a value the route was
+ * given - `numeralsPreference(record.numerals)`. The runtime route is told the reader's preference in
+ * the request body and answers that reader, so forcing `'latn'` there would print digits the reader
+ * did not choose; the sanitizer is the single place that decides which of those values a translator
+ * can act on.
+ *
+ * The allowance is by callee name and nothing else. A bare variable is still a finding, because that
+ * is the shape that hands an unchecked request field straight into copy, and any other call is a
+ * finding too.
+ */
+export function numeralsArgument(arg) {
+  if (!arg) return false
+  if (ts.isStringLiteralLike(arg)) return arg.text === 'latn'
+  return (
+    ts.isCallExpression(arg) &&
+    ts.isIdentifier(arg.expression) &&
+    arg.expression.text === 'numeralsPreference'
+  )
+}
+
+/** Every name the file declares: destructured bindings, parameters, variables, imports. */
+export function boundNames(sf) {
+  const bound = new Set()
+  const visit = (n) => {
+    if (ts.isBindingElement(n) && ts.isIdentifier(n.name)) bound.add(n.name.text)
+    else if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name)) bound.add(n.name.text)
+    else if (ts.isParameter(n) && ts.isIdentifier(n.name)) bound.add(n.name.text)
+    else if (ts.isImportSpecifier(n)) bound.add((n.propertyName ?? n.name).text)
+    else if (ts.isImportClause(n) && n.name) bound.add(n.name.text)
+    else if (ts.isNamespaceImport(n)) bound.add(n.name.text)
+    else if ((ts.isFunctionDeclaration(n) || ts.isClassDeclaration(n)) && n.name)
+      bound.add(n.name.text)
+    ts.forEachChild(n, visit)
+  }
+  visit(sf)
+  return bound
 }
 
 const calleeName = (call) =>
@@ -61,6 +113,7 @@ export function scan(rootDir = root) {
         file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
       )
       const server = rel.startsWith('apps/web/src/server/')
+      const bound = boundNames(sf)
       const at = (n) => `${rel}:${sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1}`
       const visit = (n) => {
         if (
@@ -82,11 +135,12 @@ export function scan(rootDir = root) {
             findings.push({ rule: 'direct-construction', at: at(n) })
           if (name === 'localeNumberingSystem')
             findings.push({ rule: 'own-numbering-system', at: at(n) })
+          if (ts.isIdentifier(n.expression) && n.expression.text === 't' && !bound.has('t'))
+            findings.push({ rule: 'unbound-translator-call', at: at(n) })
           if (server && name === 'useAppTranslator')
             findings.push({ rule: 'hook-on-server', at: at(n) })
           if (server && name === 'createAppTranslator') {
-            const arg = n.arguments[1]
-            if (!arg || !ts.isStringLiteralLike(arg) || arg.text !== 'latn')
+            if (!numeralsArgument(n.arguments[1]))
               findings.push({ rule: 'server-numerals-not-latn-literal', at: at(n) })
           }
         }

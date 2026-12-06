@@ -7,6 +7,7 @@
  * summary otherwise, plus the prompt-transport envelope (copy into any
  * chatbot → paste the reply → validated via /api/ai/transport).
  */
+import { formatAppPercent } from '@/lib/format'
 import { useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery } from '@tanstack/react-query'
@@ -23,7 +24,8 @@ import {
   TrendingDown,
   Zap,
 } from 'lucide-react'
-import { LoadFailure, PageHeader, StatCard, Skeleton } from '@/ui'
+import { PageHeader, StatCard, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -75,7 +77,7 @@ interface WeeklyResponse {
 }
 
 function pct(x: number | null): string {
-  return x == null ? '—' : `${Math.round(x * 100)}%`
+  return x == null ? '—' : `${formatAppPercent(x)}`
 }
 
 function dayLabel(date: string): string {
@@ -182,15 +184,15 @@ export default function WeeklyPage() {
         title={t('s4l.weekly.01')}
         subtitle={
           m
-            ? t('s4l.weekly.range', { start: m.weekStart, end: m.weekEnd })
+            ? t('s4l.weekly.range', { days: 7, start: m.weekStart, end: m.weekEnd })
             : q.isError
-              ? t('s4l.weekly.rangeShort')
+              ? t('s4l.weekly.rangeShort', { n: 7 })
               : t('s4l.weekly.loading')
         }
       />
 
       {q.isError ? (
-        <LoadFailure error={q.error} what="your week" onRetry={() => void q.refetch()} />
+        <LoadFailure error={q.error} what="failure.what.week" onRetry={() => void q.refetch()} />
       ) : null}
 
       {/* metric tiles */}
@@ -200,13 +202,13 @@ export default function WeeklyPage() {
             k: 'reviews' as const,
             label: t('s4l.weekly.07'),
             value: m?.totals.reviews ?? '—',
-            sub: t('s4l.weekly.passed', { n: m?.totals.correct ?? 0 }),
+            sub: m ? t('s4l.weekly.passed', { n: m.totals.correct }) : '',
           },
           {
             k: 'retention' as const,
             label: t('s4l.weekly.08'),
             value: m?.trueRetention.pct != null ? `${m.trueRetention.pct}%` : '—',
-            sub: t('s4l.weekly.mature', { n: m?.trueRetention.total ?? 0 }),
+            sub: t('s4l.weekly.mature', { target: 90, n: m?.trueRetention.total ?? 0 }),
           },
           {
             k: 'focus' as const,
@@ -230,7 +232,7 @@ export default function WeeklyPage() {
           },
           {
             k: 'upcoming' as const,
-            label: t('s4l.weekly.14'),
+            label: t('s4l.weekly.14', { days: 7 }),
             value: m?.upcomingTotal ?? '—',
             sub: t('s4l.weekly.15'),
           },
@@ -459,7 +461,11 @@ export default function WeeklyPage() {
                 {t('s4l.weekly.29')} <code>{s.envelope.schema}</code>
               </p>
             )}
+            <label className="text-xs font-medium text-faint" htmlFor="weekly-pasted-reply">
+              {t('s4l.weekly.pasteLabel')}
+            </label>
             <textarea
+              id="weekly-pasted-reply"
               className="input min-h-20 text-xs"
               placeholder={t('s4l.weekly.06')}
               value={pasted}
@@ -474,9 +480,7 @@ export default function WeeklyPage() {
                 <ClipboardPaste className="h-3.5 w-3.5" />{' '}
                 {validate.isPending ? t('s4n.weekly.validating') : t('s4n.weekly.validate')}
               </button>
-              <span className="text-xs text-tertiary">
-                POSTs <code>{'{ feature: "coach", result }'}</code> to /api/ai/transport
-              </span>
+              <span className="text-xs text-tertiary">{t('s4l.weekly.validateHint')}</span>
             </div>
           </div>
         )}

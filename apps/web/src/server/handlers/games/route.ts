@@ -11,8 +11,10 @@
 import { queryId, queryInt } from '@/lib/query-params'
 import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, executeBatchReview } from '@learning-hub/db'
-import { generateMatchingPairs, gradeForAccuracy } from '@learning-hub/core'
+import { db } from '@learning-hub/db/client'
+import { executeBatchReview } from '@learning-hub/db/review-service'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { generateMatchingPairs, gradeForAccuracy } from '@learning-hub/core/games'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

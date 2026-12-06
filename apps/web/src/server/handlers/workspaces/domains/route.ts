@@ -4,9 +4,9 @@
  * join switch stays off until the domain verifies (rule 2).
  */
 import { z } from 'zod'
-import { listWorkspaceDomains, registerDomain } from '@learning-hub/db'
+import { listWorkspaceDomains, registerDomain } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
+import { assertMemberClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -20,6 +20,7 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   assertMemberClaim(principal, body.workspaceId, body.actorId)
+  requireKeyHolds(principal, 'settings.domains')
   return Response.json(registerDomain(body), { status: 201 })
 })
 

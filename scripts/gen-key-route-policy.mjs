@@ -1,0 +1,393 @@
+#!/usr/bin/env node
+/**
+ * Which routes an API key may reach at all, and what bounds it there.
+ *
+ * A key is admitted by `requirePrincipal` on identity alone: the call reads the caller and, when no
+ * capability is named, asks nothing about the key's scopes. Routes that name a capability, or that
+ * call a helper which reads the key's scopes or refuses it (`pageScope`, `requireKeyHolds`,
+ * `requireSessionPrincipal`, `requireWorkspaceMember`, `requireLearner`, ...), bound the key
+ * themselves. Every other route answers a key on identity alone, and the key's owner's seat decides
+ * the rest.
+ *
+ * This file derives that split from the code rather than from a list someone keeps by hand: for
+ * every app route it reads the handler the route re-exports, and classifies each method by what the
+ * handler's own body does - including one level of local helper, because `requireLearner` and
+ * `requireSessionOnly` are where two routes really do their bounding. `apps/web/src/lib/
+ * key-route-policy.json` is the generated result and `apps/web/tests/key-route-policy.test.ts`
+ * regenerates it and compares, so a route added without a policy fails the gate instead of shipping.
+ *
+ * Policies, per route and method:
+ *   'capability' - the method calls `requirePrincipal` with a capability, so the key's scopes are read
+ *   'bounded'    - the method calls a helper that reads the key's scopes or refuses the key
+ *   'refuse'     - the method resolves an identity and nothing reads the key's scopes
+ *   'none'       - the method resolves no identity at all (public, or its own credential)
+ */
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const here = dirname(fileURLToPath(import.meta.url))
+const defaultRoot = resolve(here, '..')
+
+export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
+
+/** Helpers that bound a key themselves, or refuse it outright, wherever they are imported from. */
+const KEY_AWARE_HELPERS = [
+  'pageScope(',
+  'requireKeyHolds(',
+  'requireKeyCapability(',
+  'requirePageAccess(',
+  'requireWorkspaceWriteSeat(',
+  'requireWorkspaceMember(',
+  'requireSessionPrincipal(',
+  'principalRefusal(',
+]
+
+/**
+ * Helpers that take the capability the caller must hold as a string argument, so a method that calls
+ * one is `capability:<name>` for the same reason `requirePrincipal(req, { capability })` is: the
+ * key's own capabilities are read, not only its identity.
+ *
+ * `sourceFor` (`server/handlers/reading/guard.ts`) is the reading family's per-row door. It is a
+ * helper rather than a `requirePrincipal` argument because the workspace it checks is the row's,
+ * not the request's: it 404s a key pinned to another workspace with the same answer a missing row
+ * gets, then asks `mayDo` -> `hasCapability` for the name the call site hands it. Before this list
+ * existed the generator read the routes as `refuse` - a key admitted on identity alone - which is
+ * the opposite of what the code does with a key that lacks the capability.
+ */
+const CAPABILITY_CALLS = [
+  'sourceFor',
+  // The LMS identity helpers take the capability as their trailing argument, the same shape as
+  // `requirePrincipal(req, { capability })` one layer down: `courseActor(req, 'exam.sit')` and
+  // `readCourseJson(req, schema, 'content.create')` hand it straight to `requirePrincipal`, so a
+  // curriculum route that names one is `capability:<name>` and not a key admitted on identity.
+  'courseActor',
+  'readCourseJson',
+  'bindCourseActor',
+]
+
+/**
+ * The capability a method names through one of {@link CAPABILITY_CALLS}, or null.
+ *
+ * Only a quoted literal in the argument list counts, and the last one wins, because the capability
+ * is the trailing argument: `sourceFor(principal, id, 'content.read')`. A call that hands the name
+ * in as a variable says nothing this file can read, and is left to the other rules.
+ */
+function capabilityNamedByCall(body) {
+  for (const name of CAPABILITY_CALLS) {
+    const re = new RegExp(`(?:^|[^.\\w])${name}\\(([^)]*)\\)`, 'g')
+    for (const call of body.matchAll(re)) {
+      const quoted = [...call[1].matchAll(/'([a-z][\w]*(?:\.[\w]+)+)'/g)].map((m) => m[1])
+      if (quoted.length > 0) return quoted[quoted.length - 1]
+    }
+  }
+  return null
+}
+
+/** Calls that resolve who is asking. */
+const IDENTITY_CALLS = [
+  'requirePrincipal(',
+  'resolvePrincipal(',
+  'requireSessionPrincipal(',
+  'principalRefusal(',
+]
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    if (name === 'node_modules' || name === '.next') continue
+    const full = join(dir, name)
+    const st = statSync(full)
+    if (st.isDirectory()) walk(full, out)
+    else if (name === 'route.ts') out.push(full)
+  }
+  return out
+}
+
+/** Split a module into its exported top-level functions. */
+function exportedBodies(source) {
+  const re = /^(?:export\s+)?(?:async\s+)?(?:function|const)\s+([A-Za-z0-9_]+)/gm
+  const marks = []
+  let m
+  while ((m = re.exec(source))) marks.push({ name: m[1], start: m.index })
+  const bodies = new Map()
+  for (let i = 0; i < marks.length; i += 1) {
+    const end = i + 1 < marks.length ? marks[i + 1].start : source.length
+    bodies.set(marks[i].name, source.slice(marks[i].start, end))
+  }
+  return bodies
+}
+
+/** Split a handler module into its exported method bodies. */
+function methodBlocks(source) {
+  const bodies = exportedBodies(source)
+  const blocks = new Map()
+  for (const method of METHODS) if (bodies.has(method)) blocks.set(method, bodies.get(method))
+  return blocks
+}
+
+/** Helpers that read the key's own scopes, or refuse a key outright. */
+const SCOPE_BOUND_HELPERS = [
+  'pageScope(',
+  'requireKeyHolds(',
+  'requireKeyCapability(',
+  'requirePageAccess(',
+  'requireWorkspaceWriteSeat(',
+  'requireSessionPrincipal(',
+  'requireSessionOnly(',
+]
+
+/** Helpers that check the caller's seat or the key's workspace pin, and never the key's scopes. */
+const SEAT_BOUND_HELPERS = ['requireWorkspaceMember(', 'requireWorkspaceWriteSeat(']
+
+/**
+ * What a body does with a key: 'scopes' when it reads the key's own scopes or refuses a key,
+ * 'seat' when it only checks a seat or the workspace pin, null when it does neither.
+ *
+ * The difference is the whole finding: a seat check answers for the key's OWNER, so a key inherits
+ * everything its owner may do and its scopes bound nothing. A seat-only route is therefore not a
+ * bound at all, and the generated table says so instead of counting it as safe.
+ */
+function keyBoundReason(body) {
+  const scopeHelper = SCOPE_BOUND_HELPERS.find((name) => body.includes(name))
+  if (scopeHelper) return { kind: 'scopes', reason: scopeHelper.slice(0, -1) }
+  if (body.includes("via === 'api_key'") && body.includes('hasCapability('))
+    return { kind: 'scopes', reason: 'key-scope-check' }
+  const seatHelper = SEAT_BOUND_HELPERS.find((name) => body.includes(name))
+  if (seatHelper) return { kind: 'seat', reason: seatHelper.slice(0, -1) }
+  if (body.includes("via === 'api_key'")) return { kind: 'seat', reason: 'key-pin-check' }
+  return null
+}
+
+/** The local module a handler imports `name` from, resolved to a file, or null. */
+function definingModule(root, handlerFile, name) {
+  const source = readFileSync(handlerFile, 'utf8')
+  const re = new RegExp(`import\\s*\\{([^}]*)\\}\\s*from\\s*'([^']+)'`, 'g')
+  let m
+  while ((m = re.exec(source))) {
+    const names = m[1].split(',').map((n) =>
+      n
+        .trim()
+        .split(/\s+as\s+/)
+        .pop(),
+    )
+    if (!names.includes(name)) continue
+    const spec = m[2]
+    let base = null
+    if (spec.startsWith('@/')) base = join(root, 'apps/web/src', spec.slice(2))
+    else if (spec.startsWith('.')) base = resolve(dirname(handlerFile), spec)
+    if (!base) return null
+    for (const candidate of [`${base}.ts`, join(base, 'index.ts'), join(base, 'route.ts')]) {
+      try {
+        if (statSync(candidate).isFile()) return candidate
+      } catch {
+        // try the next shape
+      }
+    }
+  }
+  return null
+}
+
+/** Calls that resolve identity rather than bounding a key. A bound is something else. */
+const IDENTITY_NAMES = new Set([
+  'requirePrincipal',
+  'resolvePrincipal',
+  'principalRefusal',
+  'isInProcess',
+])
+
+/** True when the method calls `name` as a function, not as a constructor. */
+function callsHelper(body, name) {
+  return new RegExp(`(?:^|[^.\\w])${name}\\(`).test(body)
+}
+
+/** The name of a helper the method calls that bounds the key, looking one import deep. */
+function helperBounds(root, handlerFile, body) {
+  let seat = null
+  const source = readFileSync(handlerFile, 'utf8')
+  const imported = [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'[^']+'/g)]
+    .flatMap((m) =>
+      m[1].split(',').map((n) =>
+        n
+          .trim()
+          .split(/\s+as\s+/)
+          .pop(),
+      ),
+    )
+    .filter(Boolean)
+  for (const name of imported) {
+    if (IDENTITY_NAMES.has(name)) continue
+    if (!callsHelper(body, name)) continue
+    const module = definingModule(root, handlerFile, name)
+    if (!module) continue
+    const helperBody = exportedBodies(readFileSync(module, 'utf8')).get(name)
+    // Only a helper whose OWN body bounds the key counts. A module that merely contains a bound
+    // somewhere (lib/api.ts holds `ApiError` next to other helpers) is not a bound on this call.
+    if (helperBody) {
+      const bound = keyBoundReason(helperBody)
+      if (bound?.kind === 'scopes') return { kind: 'scopes', reason: name }
+      if (bound?.kind === 'seat') seat = { kind: 'seat', reason: name }
+    }
+  }
+  return seat
+}
+
+/** True when a helper defined in the same file as the handler bounds the key. */
+function sameFileBounds(handlerFile, body) {
+  let seat = null
+  const bodies = exportedBodies(readFileSync(handlerFile, 'utf8'))
+  for (const [name, helperBody] of bodies) {
+    if (METHODS.includes(name) || IDENTITY_NAMES.has(name)) continue
+    if (!callsHelper(body, name)) continue
+    const bound = keyBoundReason(helperBody)
+    if (bound?.kind === 'scopes') return { kind: 'scopes', reason: name }
+    if (bound?.kind === 'seat') seat = { kind: 'seat', reason: name }
+  }
+  return seat
+}
+
+/** The policy one method's body declares. */
+export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
+  if (body === undefined) return 'none'
+  const calls = body.match(/requirePrincipal\([\s\S]*?\)/g) ?? []
+  const capability = calls.map((call) => /capability:\s*'([^']+)'/.exec(call)?.[1]).find(Boolean)
+  if (capability) return `capability:${capability}`
+  if (calls.some((call) => call.includes('capability:'))) return 'capability'
+  const named = capabilityNamedByCall(body)
+  if (named) return `capability:${named}`
+  const direct = keyBoundReason(body)
+  if (direct) return `${direct.kind}:${direct.reason}`
+  if (handlerFile) {
+    const helper = helperBounds(root, handlerFile, body) ?? sameFileBounds(handlerFile, body)
+    if (helper) return `${helper.kind}:${helper.reason}`
+  }
+  if (IDENTITY_CALLS.some((call) => body.includes(call))) return 'refuse'
+  return 'none'
+}
+
+/** The handler module an app route re-exports, resolved to a file, or null. */
+function handlerFileFor(root, appRoute) {
+  const source = readFileSync(appRoute, 'utf8')
+  const m = /from\s+'@\/server\/handlers\/([^']+)'/.exec(source)
+  if (!m) return null
+  const base = join(root, 'apps/web/src/server/handlers', m[1])
+  for (const candidate of [`${base}.ts`, join(base, 'route.ts'), `${base}/route.ts`]) {
+    try {
+      if (statSync(candidate).isFile()) return candidate
+    } catch {
+      // try the next shape
+    }
+  }
+  return null
+}
+
+/** `/api/pages/[id]` for `apps/web/app/api/pages/[id]/route.ts`. */
+function pathFor(root, appRoute) {
+  const rel = relative(join(root, 'apps/web/app'), appRoute).replace(/\/route\.ts$/, '')
+  return `/${rel}`
+}
+
+/**
+ * Build the policy for every app route under `apps/web/app`.
+ *
+ * A route whose handler cannot be resolved is classified `refuse` rather than skipped: a route the
+ * generator cannot read is a route it cannot vouch for, and a key must not reach it by default.
+ */
+export function buildKeyRoutePolicy(root = defaultRoot) {
+  const appRoutes = walk(join(root, 'apps/web/app')).sort()
+  const routes = {}
+  const counts = { routes: 0, methods: 0, refuse: 0, scopes: 0, seat: 0, capability: 0, none: 0 }
+  const unresolved = []
+  for (const appRoute of appRoutes) {
+    const path = pathFor(root, appRoute)
+    const shim = readFileSync(appRoute, 'utf8')
+    const exported = METHODS.filter((method) =>
+      new RegExp(`\\b${method}\\b`).test(shim.split('export const runtime')[0]),
+    )
+    const handler = handlerFileFor(root, appRoute)
+    if (!handler) unresolved.push(path)
+    const blocks = handler ? methodBlocks(readFileSync(handler, 'utf8')) : new Map()
+    const policy = {}
+    for (const method of exported.length > 0 ? exported : METHODS) {
+      const verdict = handler ? policyOfBody(blocks.get(method), root, handler) : 'refuse'
+      policy[method] = verdict
+      counts[verdict.split(':')[0]] += 1
+      counts.methods += 1
+    }
+    routes[path] = policy
+    counts.routes += 1
+  }
+  return { routes, counts, unresolved }
+}
+
+/** Order-insensitive stringify, so a comparison is about the content and not about key order. */
+function stable(value) {
+  if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${stable(value[k])}`)
+      .join(',')}}`
+  }
+  return JSON.stringify(value)
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2)
+  const known = new Set(['--write', '--check'])
+  const unknown = args.filter((arg) => !known.has(arg))
+  if (unknown.length > 0) {
+    console.error(
+      `gen-key-route-policy: unknown flag ${unknown.join(' ')}. This script knows --write and --check, and nothing else: it used to ignore the rest and exit 0, so a "policy check rc=0" line could be a report about a flag nobody implemented.`,
+    )
+    process.exit(2)
+  }
+  const write = args.includes('--write')
+  const check = args.includes('--check')
+  if (write && check) {
+    console.error('gen-key-route-policy: --write and --check are different jobs; ask for one.')
+    process.exit(2)
+  }
+  const { routes, counts, unresolved } = buildKeyRoutePolicy()
+  const body = {
+    $comment:
+      'Generated by scripts/gen-key-route-policy.mjs. Do not edit by hand: run the script with --write.',
+    counts,
+    routes,
+  }
+  const out = resolve(defaultRoot, 'apps/web/src/lib/key-route-policy.json')
+  if (write) {
+    writeFileSync(out, `${JSON.stringify(body, null, 2)}\n`)
+    console.log(`wrote ${out}`)
+  }
+  if (check) {
+    let current
+    try {
+      current = JSON.parse(readFileSync(out, 'utf8'))
+    } catch {
+      console.error(`gen-key-route-policy: ${out} is missing or not JSON. Run: --write`)
+      process.exit(1)
+    }
+    const same =
+      stable(current.counts) === stable(counts) && stable(current.routes) === stable(routes)
+    if (!same) {
+      console.error(
+        `gen-key-route-policy: ${out} is not what the handlers say. Run: node scripts/gen-key-route-policy.mjs --write`,
+      )
+      process.exit(1)
+    }
+    console.log('gen-key-route-policy: the table matches the handlers')
+  }
+  console.log(JSON.stringify(counts))
+  console.log(`unresolved handlers: ${unresolved.length} ${unresolved.slice(0, 5).join(' ')}`)
+  for (const path of [
+    '/api/pages',
+    '/api/decks',
+    '/api/focus',
+    '/api/admin/audit/retention',
+    '/api/access/links',
+    '/api/chunks',
+    '/api/resurface',
+  ]) {
+    console.log(path, JSON.stringify(routes[path]))
+  }
+}

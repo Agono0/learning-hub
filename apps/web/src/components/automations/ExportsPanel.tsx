@@ -40,13 +40,19 @@ export function ExportsPanel({ t }: { t: Translator['t'] }) {
   useEffect(() => {
     l7.exportContext().then(
       (list) => {
+        // A 200 is not a payload: the cards below render `ctx` as a list of workspaces, so a body
+        // that is not that list (a proxy, a partial deploy, a handler answering `{}`) is a failed
+        // read and takes the error card, not `ctx.length` on an object.
+        if (!Array.isArray(list)) {
+          setError(true)
+          return
+        }
         setCtx(list)
         const first = list[0]
         if (first) {
           setWorkspaceId(first.id)
-          setActorId(
-            first.members.find((m) => m.role === 'owner')?.id ?? first.members[0]?.id ?? '',
-          )
+          const members = Array.isArray(first.members) ? first.members : []
+          setActorId(members.find((m) => m.role === 'owner')?.id ?? members[0]?.id ?? '')
         }
       },
       () => setError(true),

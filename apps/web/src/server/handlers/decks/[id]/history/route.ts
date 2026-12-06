@@ -20,7 +20,10 @@ import {
   retentionFooter,
   shouldShowActor,
 } from '@learning-hub/core/decks/change-log'
-import { db, decks, listDeckChanges, pruneDeckChanges, workspaceMembers } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { listDeckChanges, pruneDeckChanges } from '@learning-hub/db/repos/deck-change-log'
+import { decks } from '@learning-hub/db/schema/01-content'
+import { workspaceMembers } from '@learning-hub/db/schema/26-workspace-tenancy-and-admin-bundle-9-slice-9'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -43,7 +46,7 @@ function memberNames(): { count: number; nameOf: Map<string, string> } {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = await ctx.params
   const deckId = parseId(id)
 

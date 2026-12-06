@@ -207,7 +207,8 @@ export function TodayBlocksCard() {
                 )}
               </span>
               <SelectField
-                label={t('pln.blocks.moveTo', { label: b.label })}
+                label={t('pln.blocks.startAt')}
+                aria-label={t('pln.blocks.moveTo', { label: b.label })}
                 className="w-32"
                 value={String(b.startMinute)}
                 disabled={run.isPending}

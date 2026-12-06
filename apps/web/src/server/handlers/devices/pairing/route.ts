@@ -12,7 +12,7 @@
  * this table. The table is device-local and on the sync skip list.
  */
 import { z } from 'zod'
-import { pairedDevicesRepo } from '@learning-hub/db'
+import * as pairedDevicesRepo from '@learning-hub/db/repos/paired-devices'
 import {
   deviceDescriptorSchema,
   deviceIdSchema,

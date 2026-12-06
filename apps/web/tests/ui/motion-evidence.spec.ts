@@ -1,6 +1,9 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
+
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /**
  * Motion and loading-state evidence on the real app (`next dev`/`next start`, seeded fixture DB).
@@ -12,7 +15,7 @@ import { expect, test } from '@playwright/test'
  * Files land in VISUAL_OUT (default visual-out). Pass/fail asserts that things rendered and, in
  * reduced motion, that the last-staggered block (Review loop) is already fully opaque at attach.
  */
-const OUT = path.resolve(process.cwd(), process.env.VISUAL_OUT ?? 'visual-out')
+const OUT = path.resolve(WEB, process.env.VISUAL_OUT ?? 'visual-out')
 mkdirSync(OUT, { recursive: true })
 
 test.beforeEach(async ({ context }) => {

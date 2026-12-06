@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
   analyse,
+  fixedEntries,
   pluralisedCount,
   pluralisedCounts,
   regressions,
@@ -128,4 +129,18 @@ it('a key with two counts is checked for both, not just the one Arabic happens t
   const found = scanValue('cls.courses.starterCounts', ar, en)
   const args = found.map((f) => f.arg).sort()
   assert.deepEqual(args, ['exercises', 'lessons'])
+})
+
+describe('fixedEntries', () => {
+  it('names an entry whose finding is gone', () => {
+    assert.deepEqual(fixedEntries({ a: 'why', b: 'why' }, { a: 'why' }), ['b'])
+  })
+
+  it('names an entry the allowlist now covers, because that is allowance twice over', () => {
+    assert.deepEqual(fixedEntries({ a: 'why' }, { a: 'why' }, { a: 'a reason' }), ['a'])
+  })
+
+  it('names nothing when every entry still earns its place', () => {
+    assert.deepEqual(fixedEntries({ a: 'why' }, { a: 'why' }), [])
+  })
 })

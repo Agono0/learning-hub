@@ -190,6 +190,8 @@ export default function WorldPage() {
 
   // Fetch world state & catalog
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void reloadKey
     let mounted = true
     async function loadData() {
       setLoadError(false)
@@ -451,7 +453,7 @@ export default function WorldPage() {
         title: `Could not save your ${label}`,
         description: `${rollback ? 'Your previous choice is back.' : 'It applies for this session only.'} ${writeFailureText(
           err,
-          'that change',
+          'failure.what.change',
         )}`,
         tone: 'danger',
       })
@@ -811,7 +813,7 @@ export default function WorldPage() {
                   <span className="text-faint">Companion:</span>
                   {worldState?.avatar.equippedCompanion ? (
                     <button
-                      className="font-semibold text-status-success-text capitalize hover:text-emerald-200"
+                      className="font-semibold text-status-success-text capitalize"
                       onClick={() => handleEquipCompanion(null)}
                       title="Dismiss companion"
                     >

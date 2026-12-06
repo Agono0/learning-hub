@@ -1,5 +1,7 @@
 # 27.72 A name that is also secret
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/sync-crypto.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
 
 A file's name leaks as much as its contents. These entries say what the vault encrypts about a name, what it keeps readable, and why.
@@ -61,7 +63,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The counting limit is stated.
 - **Test plan:** an index test, a rebuild test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: there is no index value and no help copy about what an index would reveal.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/encrypted-name.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: there is no index value and no help copy about what an index would reveal.
 - **Arabic and RTL:** The help text is Arabic.
 
 ### ENC-712 A name with a person in it
@@ -91,7 +93,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The pattern limit is stated.
 - **Test plan:** a pattern test, a client check test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: nothing inspects a name for a person's name or an identity number.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/encrypted-name.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: nothing inspects a name for a person's name or an identity number.
 - **Arabic and RTL:** The warning is Arabic and the suggested name is Arabic.
 
 ### ENC-713 A rename that hides what it was
@@ -121,7 +123,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The size limit is stated.
 - **Test plan:** a rename scan test, an activity test, a permission test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: there is no item history in the tree and no rename path, so there is nothing that could keep an old name.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/encrypted-name.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: there is no item history in the tree and no rename path, so there is nothing that could keep an old name.
 - **Arabic and RTL:** The activity line is Arabic.
 
 ### ENC-714 Two items with the same name
@@ -151,7 +153,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The list limit is stated.
 - **Test plan:** a duplicate test, a copy test, a delete test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: `packages/core/src/vault/types.ts` carries plain page ids, and nothing distinguishes two items with the same name by an encrypted id and a version.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/encrypted-name.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: `packages/core/src/vault/types.ts` carries plain page ids, and nothing distinguishes two items with the same name by an encrypted id and a version.
 - **Arabic and RTL:** The list is Arabic and names keep their direction.
 
 ### ENC-715 Searching names without decrypting everything
@@ -181,7 +183,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The page limit is stated.
 - **Test plan:** an exact test, a partial test, a no send test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: there is no search module in `packages/core/src/vault` (no `search.ts`), so neither the exact-match index path nor the bounded decrypt page exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/encrypted-name.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: there is no search module in `packages/core/src/vault` (no `search.ts`), so neither the exact-match index path nor the bounded decrypt page exists.
 - **Arabic and RTL:** The result line is Arabic.
 
 ### ENC-716 A name in an attachment
@@ -241,7 +243,7 @@ A file's name leaks as much as its contents. These entries say what the vault en
   - [ ] The near match limit is stated.
 - **Test plan:** a duplicate check test, a client test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: nothing compares a new name against existing ones, so a near-duplicate name produces no warning.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/encrypted-name.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: nothing compares a new name against existing ones, so a near-duplicate name produces no warning.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-718 A name on an exported file

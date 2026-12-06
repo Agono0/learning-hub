@@ -11,6 +11,27 @@ import { pathToFileURL } from 'node:url'
 
 export const PYTHON_ALLOWLIST = ['.claude/skills/ui-ux-pro-max/']
 
+/**
+ * The one Python file this repo keeps outside the vendored tree, by exact path.
+ *
+ * `scripts/spec-status-census.py` is the classifier behind every status mark in
+ * `docs/product-spec/00-remaining-work.md` (that document names it and its re-run command at
+ * lines 3 and 1384). It is a reading tool, not lane tooling: it touches no app code and its
+ * output is the document's counts. Allowing the directory would be the wrong shape - a second
+ * script dropped beside it would pass - so this is one path, matched exactly, and a `.pyc` or a
+ * `-v2` neighbour still fails.
+ */
+/**
+ * `scripts/spec-13-manifest.py` is the second tool of the same shape: it reads the settings spec
+ * folder and writes its countable form (`docs/product-spec/13-settings-i18n/`), it touches no app
+ * code, and `check:spec-13-manifest` runs it. Exact path again, so a `.pyc`, a `-v2` neighbour or a
+ * second script dropped beside it still fails.
+ */
+export const PYTHON_ALLOWED_FILES = [
+  'scripts/spec-status-census.py',
+  'scripts/spec-13-manifest.py',
+]
+
 // Python by name: any case, and the stub, windowed and compiled variants.
 const PYTHON_NAME = /\.(py|pyw|pyi|pyc|pyo)$/i
 // Even inside the vendored tree, a file named like a one-off lane script is not vendored code.
@@ -19,6 +40,7 @@ const LANE_SCRIPT_NAME = /^(patch|fix|tmp|temp)[_-]/i
 export function strayPython(paths) {
   return paths.filter((p) => {
     if (!PYTHON_NAME.test(p)) return false
+    if (PYTHON_ALLOWED_FILES.includes(p)) return false
     if (!PYTHON_ALLOWLIST.some((prefix) => p.startsWith(prefix))) return true
     return LANE_SCRIPT_NAME.test(p.slice(p.lastIndexOf('/') + 1))
   })

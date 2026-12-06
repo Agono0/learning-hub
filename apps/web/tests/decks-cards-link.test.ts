@@ -5,7 +5,7 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('next/navigation', () => ({

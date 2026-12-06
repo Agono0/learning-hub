@@ -1,8 +1,8 @@
 # 22.17 Deletion requests and the deletion run
 
-**Status:** reachable - `packages/core/src/deletion/registry.ts` exists and the import graph reaches it; `packages/core/tests/deletion-registry.test.ts` imports it; not driven in a browser.
+**Status:** reachable - `packages/core/src/deletion/` holds the registry, the request, the run, the confirmation, the pauses and the restore rule; `packages/db/src/repos/account-deletion.ts` is the store, `apps/web/app/settings/account-deletion/` is the screen, and the sweep for due requests is one implementation in `packages/core/src/deletion/sweep.ts`, started by `apps/server/src/deletion-runtime.ts` and by the web app's `instrumentation.ts`. Corrected at commit 73d9b78d: the baselines below said `[ ]` for a policy layer that existed, and the registry they described named tables that do not exist. Not driven in a browser.
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-601..608 and REL-1501..1508. Grounded in the retention entries in this folder (REL-604 deletion, REL-605 logs), the account deletion order set out in PLN-236, the room record rule in SOC-1307, and the identifier replacement in LMS-136 for audit rows. The repo has no deletion request model and no deletion job, so this file is new work. A deletion is described here as a run with a record, not as a promise that data disappears from every copy instantly.
+Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Builds on REL-601..608 and REL-1501..1508. Grounded in the retention entries in this folder (REL-604 deletion, REL-605 logs), the account deletion order set out in PLN-236, the room record rule in SOC-1307, and the identifier replacement in LMS-136 for audit rows. Corrected at commit 73d9b78d: a request model and a run exist now. The earlier sentence here, that the repo had no deletion request model, was true of the tables and false of `packages/core`, which had the request, the grace period and the shared-record rules with tests and no caller outside core. A deletion is described here as a run with a record, not as a promise that data disappears from every copy instantly.
 
 ### REL-1901 A deletion request with a stated scope and a stated date
 
@@ -29,7 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The request requires an authenticated session.
 - **Test plan:** a count-versus-account test; a duplicate-request test; an unauthenticated-refusal test.
 - **Sources:** our design; the retention rules are REL-604 and REL-605.
-- **Baseline:** `[ ]` no deletion request model.
+- **Baseline:** `[~]` `packages/core/src/deletion/request.ts` (scope, refusals, date) plus `packages/db/src/repos/account-deletion.ts`, the `deletion_requests` table (migration 723), `POST /api/deletion-requests` and the screen at `apps/web/app/settings/account-deletion/`. Not built: the per-table reason sentences are English in both locales.
 - **Arabic and RTL:** The screen mirrors; counts use the user's numerals and the date is shown in the user's format with the zone named.
 
 ### REL-1902 What is deleted, and what is kept as a total
@@ -57,7 +57,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A missing table fails a test.
 - **Test plan:** a deleted-set-emptiness test; a totals-unchanged test; a registry-completeness test.
 - **Sources:** the identifier replacement follows LMS-136 and the totals rule follows REL-1608.
-- **Baseline:** `[ ]` no registry and no run.
+- **Baseline:** `[~]` the registry is data over the real schema: `packages/db/src/deletion-inventory.ts` lists the 62 tables that carry a `user_id`, `owner_id` or `account_id` column, each with its key, action and reason, and `packages/db/tests/deletion-inventory.test.ts` fails by name when a table grows a personal key without a decision. The version this file was written against named thirteen tables that do not exist (`profiles`, `review_history`, `audit_log`, `guild_scores` and nine more) and was corrected. Not built: no `keep_total` table exists here, because every aggregate in this tree either carries an account column or no row at all.
 - **Arabic and RTL:** The lists mirror and each kept item states its reason as a short sentence.
 
 ### REL-1903 The grace period, and cancelling inside it
@@ -85,7 +85,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] One reminder is sent before the date.
 - **Test plan:** a cancel-on-day-29 test; a reminder-count test; a re-request test.
 - **Sources:** our design; the run is REL-1905.
-- **Baseline:** `[ ]` no grace period.
+- **Baseline:** `[~]` the period, the cancel and the single reminder are `packages/core/src/deletion/request.ts` with the store in `packages/db/src/repos/account-deletion.ts`; the scheduled line is on the screen. Built since the first pass: `deletionRemindersDue` in the same repo claims the reminder (it raises `reminders_sent` before anything is sent, so two sweeping hosts cannot send it twice), `packages/core/src/deletion/notify.ts` renders the copy, and the sweep hands it to the host's notifier. Both hosts send it through web-push: `apps/server/src/push.ts` and `apps/web/src/server/push.ts`, with one delivery loop and one pruning rule in `packages/core/src/platform-server/push.ts` (`deliverPush`), and `apps/web/tests/deletion-push-notifier.test.ts` proves a next-start-only deployment delivers a due reminder to every stored subscription. Not built, and left unmarked on purpose: a person who has not enabled push notifications in Settings receives no reminder on any host, there is no mail transport in this install to reach them another way, and nothing retries a reminder that was claimed and failed to send.
 - **Arabic and RTL:** The scheduled line mirrors and the date uses the user's format with the zone named.
 
 ### REL-1904 A deletion that touches other people's records
@@ -113,7 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The list appears before confirmation.
 - **Test plan:** the owner-with-co-author case; a group-without-co-leader case; a plan-share withdrawal test.
 - **Sources:** our design; plan share withdrawal is PLN-236 and room replies are SOC-1702.
-- **Baseline:** `[ ]` no transfer rules.
+- **Baseline:** `[~]` `packages/core/src/deletion/shared.ts` decides the course, group, message, share and certificate outcomes, with tests. Built for the share case: the run takes an optional `revokeAccount` on `DeletionStore`, calls it first inside each account's transaction, and records `plan_shares_withdrawn` and `plan_invites_voided` in the run record and the audit row (`packages/core/src/deletion/run.ts`, `packages/db/tests/account-deletion-revoke.test.ts` proves the account's own rows are still there when the revocation runs). The revocation function itself lands with the spec 19 lane (`revokePlanAccessForDeletedAccount`). Not built: nothing reads the course and group outcomes at run time, because `courses` has no owner column in this schema (only `retired_by`), so course ownership cannot be established from a row; and the request screen does not yet list shared things. General point this entry is the first instance of: a registry over personal key columns cannot see a row that keys on someone else's object. `plan_share_invites` names a share and a handle, so no inventory line can match it and nothing deletes it; any other table of that shape is invisible the same way, and the inventory cannot tell us how many there are.
 - **Arabic and RTL:** The shared-things list mirrors and each item reads as a sentence with the outcome named.
 
 ### REL-1905 The deletion run and the record it leaves
@@ -130,9 +130,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - 7. A run that stops part way reports the accounts completed and the accounts pending, and the pending ones keep their scheduled date.
   - 8. A test runs the job twice and asserts the second run reports zero counts for the same account.
 - **Data:** `deletion_runs` (`new`): id, started_at, finished_at, accounts_completed, accounts_failed, counts_json.
-- **API and events:** a worker job. Events: `deletion.run.completed`, `deletion.run.failed` (`new`).
+- **API and events:** a scheduled job in a Node host, not in the worker. Events: `deletion.run.completed`, `deletion.run.failed` (`new`). The Node host arrives with PR #3745, and the run is not in the worker because the sweep needs `packages/db/src/client.ts` while the worker's only binding is D1, which `apps/worker/wrangler.toml:15-20` has commented out.
 - **UI:** none in the learner app; an internal run list.
-- **Repo placement:** `packages/core/src/deletion/run.ts` (`new`), job in `apps/worker/src/` (`new` work).
+- **Repo placement:** `packages/core/src/deletion/run.ts` (`new`, with PR #3745), run by the Node host that PR adds. Not `apps/worker/src/`: the worker cannot host it, for the reason on the API line above.
 - **Dependencies:** REL-1903, REL-1902, REL-1504.
 - **Acceptance:**
   - [ ] One transaction per account.
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Totals are unchanged after a run.
 - **Test plan:** a double-run test; a forced-failure test with one account in a batch of three; a totals-unchanged test.
 - **Sources:** our design; the worker job host is `apps/worker/src/index.ts` and the review is REL-1504.
-- **Baseline:** `[ ]` no deletion job.
+- **Baseline:** `[~]` `packages/core/src/deletion/run.ts` (one transaction per account, bounded retries, idempotency, the audit row inside the transaction), `packages/db/src/repos/account-deletion.ts` (the SQL), `deletion_runs` and `deletion_audit` (migration 723), and one sweep implementation in `packages/core/src/deletion/sweep.ts` (`startDeletionSweepTimer`), started by `apps/server/src/deletion-runtime.ts` and by the web app's `apps/web/instrumentation.ts` `register()`, which is the process that serves the settings screen. Not built: the Cloudflare worker has no `scheduled` handler, and it cannot run this sweep without a second SQL implementation, because the database client here is better-sqlite3/sqlite-wasm and the worker's D1 binding is a different client. A cron that fires and cannot delete would be a second unenforceable promise, so it was not added. Left unmarked on purpose: the spec's `apps/worker/src/` placement for this job, because the worker's database is D1 and this sweep is written against better-sqlite3/sqlite-wasm, so that placement needs a second SQL implementation before it can be honest; and the `deletion.run.completed` / `deletion.run.failed` events, which are not emitted to any webhook.
 - **Arabic and RTL:** Not applicable to the learner app; the internal run list is English.
 
 ### REL-1906 A backup that still holds deleted data
@@ -169,7 +169,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The run records the backup generation.
 - **Test plan:** a restore-after-deletion test; a configuration-versus-statement test; a refusal test.
 - **Sources:** the backup window and retention are REL-601 and REL-605.
-- **Baseline:** `[ ]` no statement and no restore rule.
+- **Baseline:** `[~]` `packages/core/src/deletion/restore.ts` generates the statement from the configured window, decides what a restore must re-apply and refuses with the accounts named; the run records the backup generation. Not built: the restore path itself does not call it, so the rule is a decision nothing enforces yet.
 - **Arabic and RTL:** The backup line mirrors and the day count uses the user's numerals.
 
 ### REL-1907 Telling the person the deletion happened
@@ -197,6 +197,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] No re-engagement content appears.
 - **Test plan:** a kept-list-versus-registry test; a failed-account message test; a copy test.
 - **Sources:** our design; the support path is REL-1507 and the kept list is REL-1902.
+- **Baseline:** `[~]` `packages/core/src/deletion/confirm.ts` builds the confirmation and the failed-account message from the registry, and `GET /api/deletion-requests/record` serves it as a download. Not built: no sender, and the downloaded record is English only while the screen is in both languages.
 - **Arabic and RTL:** The message is written in both languages and states the date in the user's format.
 
 ### REL-1908 A deletion the app cannot complete on its own
@@ -224,4 +225,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The fallback after the maximum is applied and tested.
 - **Test plan:** the three case tests; a maximum-pause test with a fake clock; a fallback test.
 - **Sources:** our design; the shared ownership rules are REL-1904.
+- **Baseline:** `[~]` `packages/core/src/deletion/pauses.ts` (three cases, the 14-day maximum, the fallback) and the run raises a pause from `accountHoldings` in `packages/db/src/repos/account-deletion.ts`. Not built: only two of the three cases are detectable, because the course case has no owner column to read, so it is declared and never raised, which the statement on the screen says.
 - **Arabic and RTL:** The statement mirrors and each case reads as a sentence with its outcome named.

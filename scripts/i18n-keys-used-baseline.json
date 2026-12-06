@@ -1,5 +1,5 @@
 {
-  "_why": "Only test fixtures remain. A translator test builds `k.count`/`k.name`/`k.page`, a catalog test asks for `missing.key`, a pseudo-locale test asks for `no.such.key` - each names its own key on purpose. Every key the product's source asks for is defined in the catalogs. Shrink this list; never grow it without saying why in the commit.",
+  "_why": "Only test fixtures remain. A translator test builds `k.count`/`k.name`/`k.page`, a catalog test asks for `missing.key`, a pseudo-locale test asks for `no.such.key` - each names its own key on purpose. Every key the product's source asks for is defined in the catalogs. Shrink this list; never grow it without saying why in the commit. The bidi isolation fixtures in packages/core/tests/i18n-bidi-isolation.test.ts are the same shape and are here for the same reason: each names a construct the translator has to treat differently, and no catalog key exists for a test's private sentence. `ratio.plural` and `range.plural` are the numeric pairs it folds into one run, `names.dash` and `of.plural` are the pairs it must leave as two, and `ratio.percent` is a folded pair with the sign attached to it. A sixth, `range.plain`, was dropped rather than baselined: its Arabic value was byte-identical to `range.plural`, so the case now reads that key.",
   "keys": [
     "accuracy.line",
     "cards.left",
@@ -9,8 +9,14 @@
     "k.plain",
     "k.wait",
     "missing.key",
+    "names.dash",
     "no.such.key",
+    "of.plural",
     "path.line",
-    "plural.cards"
+    "percent.plural",
+    "plural.cards",
+    "range.plural",
+    "ratio.percent",
+    "ratio.plural"
   ]
 }

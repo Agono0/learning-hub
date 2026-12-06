@@ -9,11 +9,8 @@
  * diagnostics buffer, which prunes at 24 hours and is never synced.
  */
 
-import {
-  DIAGNOSTICS_RETENTION_HOURS,
-  type FocusSessionSnapshot,
-  type SessionDraft,
-} from '@learning-hub/core'
+import { DIAGNOSTICS_RETENTION_HOURS } from '@learning-hub/core/focus/interruption'
+import { type FocusSessionSnapshot, type SessionDraft } from '@learning-hub/core/focus/session'
 
 export interface StorageLike {
   getItem(key: string): string | null

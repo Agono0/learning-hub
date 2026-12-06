@@ -7,7 +7,7 @@
  *          deletion; the captures attached to it are untouched.
  */
 import { z } from 'zod'
-import { captureOrganizeRepo } from '@learning-hub/db'
+import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -33,7 +33,7 @@ async function readId(ctx: Ctx): Promise<number | null> {
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'capture.sources' })
+  requirePrincipal(req, { capability: 'capture.rules' })
   const id = await readId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const input = await readJson(req, sourceSchema)
@@ -43,7 +43,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'capture.sources' })
+  requirePrincipal(req, { capability: 'capture.rules' })
   const id = await readId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!captureOrganizeRepo.removeSource(id)) {

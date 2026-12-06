@@ -6,7 +6,7 @@
  * POST { ids } -> { ok, restored }: bring the listed captures back to the inbox.
  */
 import { z } from 'zod'
-import { captureOrganizeRepo } from '@learning-hub/db'
+import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

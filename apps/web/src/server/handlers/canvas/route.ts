@@ -2,7 +2,7 @@
  * /api/canvas — freeform JSON canvases (items + edges), full CRUD.
  */
 import { z } from 'zod'
-import { createCanvas, listCanvases } from '@learning-hub/db'
+import { createCanvas, listCanvases } from '@learning-hub/db/repos/canvas'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

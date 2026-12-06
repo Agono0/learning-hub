@@ -9,7 +9,7 @@
  * another window on this profile reaches the same entry through the browser `storage` event, so the
  * shell has a real second writer to resolve today.
  */
-import { SETTINGS_REGISTRY } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import type { SettingWrite } from '@learning-hub/core/state/sync'
 
 export const REMOTE_WRITES_EVENT = 'lh-settings-remote-writes'

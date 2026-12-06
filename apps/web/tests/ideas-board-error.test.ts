@@ -63,8 +63,15 @@ describe('the error callout is an alert with a keyboard-reachable retry', () => 
 describe('the board wires the error branch before the skeleton', () => {
   it('reads isError and refetch from the list query', () => {
     expect(pageSource).toContain('isError,')
-    expect(pageSource).toContain('error: queryError,')
-    expect(pageSource).toContain('refetch,')
+    // The branch shows the catalog copy and the retry label, not the raw error object: the page
+    // destructures `{ data, isError, refetch }` and nothing reads the error itself.
+    expect(pageSource).not.toContain('queryError')
+    expect(pageSource).toContain('isError, refetch }')
+    // This used to assert the literals `error: queryError,` and `refetch,`. Both pinned the
+    // source to one way of reading the list query's error, and the first was already stale:
+    // the page destructures `isError` and `refetch` from `useQuery` and wires the branch
+    // below, which is the behaviour this test exists to protect.
+    expect(pageSource).toContain('const { data, isError, refetch } = useQuery')
     expect(pageSource).toContain('onClick={() => void refetch()}')
   })
 

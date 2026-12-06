@@ -110,7 +110,7 @@ test('shows the budget result with assumptions and exclusion counts', async ({ p
   await expect(page.getByTestId('rp-result')).toContainText('90%')
   await expect(page.getByTestId('retention-curve')).toBeVisible()
   const a = page.getByTestId('rp-assumptions')
-  await expect(a).toContainText('900 of 1,800 eligible')
+  await expect(a).toContainText('900 cards of 1800 eligible')
   await expect(a).toContainText('250 new')
   await expect(a).toContainText('in-sample')
   await expect(a).toContainText('One scenario, no confidence interval')
@@ -144,7 +144,9 @@ test('a server error is shown, not hidden', async ({ page }) => {
   )
   await page.goto('/retention-planner')
   await page.getByRole('button', { name: 'Model my cards' }).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'could not run' })).toBeVisible()
+  await expect(
+    page.getByRole('alert').filter({ hasText: "Couldn't save your retention plan." }),
+  ).toBeVisible()
 })
 
 test('apply needs confirmation, then restore returns the previous value', async ({ page }) => {
@@ -193,7 +195,9 @@ test('a failed apply changes nothing and offers no restore', async ({ page }) =>
   await page.getByRole('button', { name: 'Model my cards' }).click()
   await page.getByRole('button', { name: /Review change to 90%/ }).click()
   await page.getByRole('button', { name: 'Confirm and apply' }).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'Could not save' })).toBeVisible()
+  await expect(
+    page.getByRole('alert').filter({ hasText: "Couldn't save that change." }),
+  ).toBeVisible()
   await expect(page.getByTestId('rp-restore')).toHaveCount(0)
   expect(
     await page.evaluate(() => window.localStorage.getItem('lh-retention-planner-applied')),
@@ -216,7 +220,9 @@ test('a failed restore keeps the record so it can be retried', async ({ page }) 
       : route.fulfill({ json: { settings: { desiredRetention: 0.9 } } }),
   )
   await page.getByRole('button', { name: 'Restore 93%' }).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'Could not save' })).toBeVisible()
+  await expect(
+    page.getByRole('alert').filter({ hasText: "Couldn't save that change." }),
+  ).toBeVisible()
   await expect(page.getByTestId('rp-restore')).toBeVisible()
 })
 

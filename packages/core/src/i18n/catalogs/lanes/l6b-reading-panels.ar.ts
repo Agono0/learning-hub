@@ -17,7 +17,8 @@ export const ar: Record<string, string> = {
   'l6b.progress.markUnread': 'وسم كغير مقروء',
   'l6b.progress.notice.finished': 'وُسم «{title}» كمنتهٍ.',
   'l6b.progress.notice.unread': 'وُسم «{title}» كغير مقروء.',
-  'l6b.progress.notice.exported': '{n, plural, zero {لم يُصدَّر أي مصدر إلى {name}.} one {صُدّر مصدر واحد إلى {name}.} two {صُدّر مصدران إلى {name}.} few {صُدّرت # مصادر إلى {name}.} many {صُدّر # مصدرًا إلى {name}.} other {صُدّر # مصدر إلى {name}.}}',
+  'l6b.progress.notice.exported':
+    '{n, plural, zero {لم يُصدَّر أي مصدر إلى {name}.} one {صُدّر مصدر واحد إلى {name}.} two {صُدّر مصدران إلى {name}.} few {صُدّرت # مصادر إلى {name}.} many {صُدّر # مصدرًا إلى {name}.} other {صُدّر # مصدر إلى {name}.}}',
   'l6b.progress.exportNote':
     'يكتب التصدير النسبة والحالة المخزنتين لكل مصدر، ويشير إلى أي حالة لا يعرفها هذا الإصدار بدلًا من تغييرها.',
 
@@ -47,7 +48,8 @@ export const ar: Record<string, string> = {
   'l6b.retention.days.30': '٣٠ يومًا',
   'l6b.retention.days.90': '٩٠ يومًا',
   'l6b.retention.days.365': 'سنة',
-  'l6b.retention.skipped': '{n, plural, zero {لم يُتجاوز أي عنصر.} one {تم تجاوز عنصر واحد لأن كتابة ما زالت معلّقة.} two {تم تجاوز عنصرين لأن كتابة ما زالت معلّقة.} few {تم تجاوز # عناصر لأن كتابة ما زالت معلّقة.} many {تم تجاوز # عنصرًا لأن كتابة ما زالت معلّقة.} other {تم تجاوز # عنصر لأن كتابة ما زالت معلّقة.}}',
+  'l6b.retention.skipped':
+    '{n, plural, zero {لم يُتجاوز أي عنصر.} one {تم تجاوز عنصر واحد لأن كتابة ما زالت معلّقة.} two {تم تجاوز عنصرين لأن كتابة ما زالت معلّقة.} few {تم تجاوز # عناصر لأن كتابة ما زالت معلّقة.} many {تم تجاوز # عنصرًا لأن كتابة ما زالت معلّقة.} other {تم تجاوز # عنصر لأن كتابة ما زالت معلّقة.}}',
   'l6b.retention.offLine': 'إيقاف الاحتفاظ يوقف التشغيلات القادمة. {note}',
   'l6b.retention.turnOff': 'إيقاف الاحتفاظ بالنصوص المنسوخة',
 
@@ -59,7 +61,8 @@ export const ar: Record<string, string> = {
     'ملف Markdown، مجمّع حسب الصفحة، وكل ملاحظة تحت اقتباسها. هذا العدد من الملاحظات يُبنى في الخلفية.',
   'l6b.notes.keptOnly': 'المحفوظة فقط',
   'l6b.notes.loadError': 'تعذر تحميل الملاحظات.',
-  'l6b.notes.notice.exported': '{n, plural, zero {لم تُصدَّر أي ملاحظة.} one {صُدّرت ملاحظة واحدة.} two {صُدّرت ملاحظتان.} few {صُدّرت # ملاحظات.} many {صُدّرت # ملاحظة.} other {صُدّرت # ملاحظة.}}',
+  'l6b.notes.notice.exported':
+    '{n, plural, zero {لم تُصدَّر أي ملاحظة.} one {صُدّرت ملاحظة واحدة.} two {صُدّرت ملاحظتان.} few {صُدّرت # ملاحظات.} many {صُدّرت # ملاحظة.} other {صُدّرت # ملاحظة.}}',
   'l6b.notes.background': 'عدد الملاحظات {n} يتجاوز {max}؛ يُبنى الملف في الخلفية.',
   'l6b.notes.fileTitle': 'القراءة',
   'l6b.notes.filterKept': 'التظليلات المحفوظة فقط',
@@ -99,11 +102,11 @@ export const ar: Record<string, string> = {
   // المتصفح داخل المستند.
   'l6b.nav.marksLabel': 'أين توجد العلامات في هذا المستند',
   'l6b.nav.slot.none': 'الموضع {n}: لا علامات',
-  'l6b.nav.slot.marks': 'الموضع {n}: {count, plural, zero {لا علامات} one {علامة واحدة، أغلبها {kind}} two {علامتان، أغلبها {kind}} few {# علامات، أغلبها {kind}} many {# علامة، أغلبها {kind}} other {# علامة، أغلبها {kind}}}',
+  'l6b.nav.slot.marks':
+    'الموضع {n}: {count, plural, zero {لا علامات} one {علامة واحدة، أغلبها {kind}} two {علامتان، أغلبها {kind}} few {# علامات، أغلبها {kind}} many {# علامة، أغلبها {kind}} other {# علامة، أغلبها {kind}}}',
   'l6b.nav.of': '{label} من {count}',
   'l6b.nav.pageNumber': 'رقم الصفحة',
   'l6b.nav.position': 'موضع القراءة',
-  'l6b.nav.goTo': 'انتقل إلى',
   'l6b.nav.go': 'انتقال',
 
   // نافذة المشاركة.
@@ -123,8 +126,10 @@ export const ar: Record<string, string> = {
 
   // شريط التحديد.
   'l6b.selection.label': 'النص المحدد',
-  'l6b.selection.characters': '{count, plural, zero {لا أحرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}}',
-  'l6b.selection.pieces': '{n, plural, zero {لا قطع} one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}}',
+  'l6b.selection.characters':
+    '{count, plural, zero {لا أحرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}}',
+  'l6b.selection.pieces':
+    '{n, plural, zero {لا قطع} one {قطعة واحدة} two {قطعتان} few {# قطع} many {# قطعة} other {# قطعة}}',
   'l6b.selection.copy': 'نسخ',
   'l6b.selection.highlight': 'تظليل',
   'l6b.selection.notice.copied': 'نُسخ النص، لا شكل السطر.',

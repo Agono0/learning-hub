@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NO_OS_PREFERENCES } from '@learning-hub/core'
+import { NO_OS_PREFERENCES } from '@learning-hub/core/settings/appearance'
 import { applyAppearance, clearAppearance, type RootLike } from '../src/lib/appearance-dom'
 
 function fakeRoot() {

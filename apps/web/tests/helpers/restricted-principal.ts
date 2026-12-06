@@ -1,79 +1,95 @@
 /**
- * Test helper: a principal that holds some capabilities and not others, so a route's capability
- * gate can be seen refusing.
+ * Test helper: a real API key with chosen scopes, so a route's capability gate can be seen refusing.
  *
  * The gate is `requirePrincipal` in `apps/web/src/lib/auth.ts` (the capability check is the
- * `hasCapability` line near the end). Nothing in the repo could reach it before this helper: the
- * only principal a test could build was the owner, whose session carries `*`, so every gated route
- * answered 200 and a handler that dropped its capability passed every test.
+ * `hasCapability` line near the end). Before this helper the only principal a test could build was
+ * the owner, whose session carries `*`, so every gated route answered 200 and a handler that
+ * dropped its capability passed every test.
  *
- * This does not construct a Principal and does not mock the gate. It replaces the one function that
- * decides what a credential carries (`authenticateKey`), and leaves `resolvePrincipal`,
- * `hasCapability` and `requirePrincipal` running for real. A test using it gets a genuine 403
- * `capability_missing` from the handler.
+ * A key is minted through `createApiKey` and sent as `Authorization: Bearer`, so the whole path
+ * runs for real: `parseKey`, the prefix lookup, the constant-time hash compare, the revocation and
+ * expiry reads, `principalActive`'s seat check, `capabilitiesForScopes` and `hasCapability`. The
+ * refusal a test sees is therefore a real refusal of a real credential, not a stub answering.
  *
- * It takes the real lookup rather than importing one, because the test that uses it mocks
- * `@learning-hub/db`; a helper that imported the module itself would receive the mock and recurse.
+ * It used to replace `principalLookup` through `vi.mock('@learning-hub/db')` instead. That seam
+ * broke silently-ish when #4814 moved `lib/auth.ts` onto `@learning-hub/db/repos/owner-auth`: the
+ * package-index mock no longer intercepted the import the route actually used, so every suite built
+ * on it authenticated nothing and saw a 401 where it asserted a 403. A key that is really in the
+ * database cannot go out of date that way.
  *
- *   vi.mock('@learning-hub/db', async (importOriginal) => {
- *     const real = await importOriginal<typeof import('@learning-hub/db')>()
- *     return { ...real, principalLookup: () => restrictedPrincipalLookup(real.principalLookup()) }
- *   })
+ *   const key = mintRestrictedKey(owner)                       // page:write, its own workspace
+ *   const key = mintRestrictedKey(owner, { workspaceId })      // pinned to a workspace the suite made
+ *   const key = mintRestrictedKey(owner, { scopes: ['deck:read'] })
+ *
+ * `key.headers` is what a request carries; it reads the key's value once, at mint time.
  */
-import type { PrincipalLookup } from '@learning-hub/core/auth/index'
-
-/** The bearer value the stub authenticates. Any other bearer is refused as an unknown key. */
-export const RESTRICTED_BEARER = 'test-restricted-key'
+import { apiKeysRepo, createWorkspace } from '@learning-hub/db'
+import type { TestOwner } from './principal'
 
 export interface RestrictedKeyOptions {
   /**
-   * Scopes the key carries. Defaults to `page:write`, which grants content capabilities and no
-   * capture ones, so the capture automation routes refuse it. Note that `SCOPE_CAPABILITIES` in
-   * `packages/core/src/publicapi/scopes.ts` has no capture entries at all, so no scope string can
-   * give a key `capture.organize`; only the owner's session holds it.
+   * Scopes the key carries. Defaults to `page:write`, which grants the content capabilities and no
+   * capture, danger or admin ones, so those routes refuse it. Note that `SCOPE_CAPABILITIES` in
+   * `packages/core/src/publicapi/scopes.ts` has no entry for capabilities such as `capture.organize`
+   * or `backup.restore`, so no scope string can give a key one; only the owner's session holds them.
    */
   scopes?: readonly string[]
+  /** Workspace the key is pinned to. A live one is created for the owner when this is omitted. */
   workspaceId?: string
-  /** Actor the key speaks for. Defaults to the paired owner, so the member check does not fire first. */
-  actorId?: string
+  label?: string
+  /** Origin the returned headers describe. Only the host is taken from it. */
+  origin?: string
 }
+
+export interface RestrictedKey {
+  /** The key value, shown once by `createApiKey` and never readable again. */
+  value: string
+  /** The workspace the key is pinned to: `requirePrincipal` refuses it anywhere else. */
+  workspaceId: string
+  /** Headers for a request authenticated by this key. No cookie, so no session can answer for it. */
+  headers: Record<string, string>
+}
+
+let made = 0
 
 /**
- * The real lookup, with authentication replaced by a key of known scopes.
+ * Create a live workspace owned by the test's owner.
  *
- * `actorOwnsOrBelongs` answers true: this helper is about capabilities, and a seat check failing
- * first would hide the refusal under test.
+ * The owner holds a seat in every live workspace, which is what `principalActive` asks before it
+ * accepts a key; a workspace that does not exist answers `principal_removed`, and the suite would
+ * then be about the seat rather than about the capability.
  */
-export function restrictedPrincipalLookup(
-  real: PrincipalLookup,
-  opts: RestrictedKeyOptions = {},
-): PrincipalLookup {
-  return {
-    sessionByTokenHash: (hash) => real.sessionByTokenHash(hash),
-    touchSession: (id, nowIso) => real.touchSession(id, nowIso),
-    ownerActorId: () => real.ownerActorId(),
-    actorOwnsOrBelongs: () => true,
-    authenticateKey: (presented) =>
-      presented === RESTRICTED_BEARER
-        ? {
-            ok: true,
-            // Resolved at request time, not at construction: the lookup is built before the owner
-            // is paired in some suites, and a stale null here reads as a member and the seat check
-            // fires before the capability check.
-            actorId: opts.actorId ?? real.ownerActorId() ?? 'actor-test',
-            workspaceId: opts.workspaceId ?? 'ws-test',
-            scopes: opts.scopes ?? ['page:write'],
-            keyId: 'key-test',
-          }
-        : { ok: false, reason: 'unknown_key' },
-  }
+export function keyWorkspace(owner: TestOwner, name = 'Key gate'): string {
+  made += 1
+  return createWorkspace({
+    name,
+    slug: `key-gate-${process.pid}-${made}`,
+    creatorId: owner.actorId,
+    creatorEmail: 'owner@example.test',
+    creatorLanguage: 'en',
+  }).workspaceId
 }
 
-/** Headers for a request that authenticates as the restricted key. */
-export function restrictedBearerHeaders(origin = 'http://localhost:3000'): Record<string, string> {
+/** Mint a real key for the owner, with the scopes the caller names. */
+export function mintRestrictedKey(
+  owner: TestOwner,
+  opts: RestrictedKeyOptions = {},
+): RestrictedKey {
+  const workspaceId = opts.workspaceId ?? keyWorkspace(owner)
+  const value = apiKeysRepo.createApiKey({
+    workspaceId,
+    principalId: owner.actorId,
+    label: opts.label ?? 'restricted key',
+    scopes: [...(opts.scopes ?? ['page:write'])],
+  }).value
+  const origin = opts.origin ?? 'http://localhost:3000'
   return {
-    authorization: `Bearer ${RESTRICTED_BEARER}`,
-    host: new URL(origin).host,
-    'sec-fetch-site': 'same-origin',
+    value,
+    workspaceId,
+    headers: {
+      authorization: `Bearer ${value}`,
+      host: new URL(origin).host,
+      'sec-fetch-site': 'same-origin',
+    },
   }
 }

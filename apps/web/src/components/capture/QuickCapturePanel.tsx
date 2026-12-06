@@ -264,6 +264,8 @@ export function QuickCapturePanel({
   // QCP-009: a link's details are fetched once the URL stops changing, at most three times, and a
   // failure keeps the raw URL rather than blocking the capture.
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void retryToken
     const url = view.sourceUrl
     if (url === null) {
       setFacts(null)

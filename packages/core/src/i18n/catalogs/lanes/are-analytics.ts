@@ -6,10 +6,8 @@ export const en: Record<string, string> = {
   'exam.statistics.title': 'Exam statistics',
   'exam.statistics.subtitle': 'What your sittings say about your weak topics',
   'exam.statistics.profile': 'Exam',
+  'exam.statistics.retry': 'Try again',
   'exam.statistics.failed': "We couldn't read your statistics. Try again.",
-  'exam.statistics.failedProfiles':
-    "We couldn't load your exam profiles, so there is nothing to measure.",
-  'exam.statistics.failedRead': "We couldn't read the statistics for this profile.",
   'exam.statistics.empty.title': 'No closed sittings yet',
   'exam.statistics.empty.body':
     'Finish a sitting and this page fills in: accuracy per topic, your trend across sittings, and the questions you keep missing.',

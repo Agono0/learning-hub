@@ -13,10 +13,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Link2, Share2 } from 'lucide-react'
-import { Button, Callout, Skeleton } from '@/ui'
+import { Button, Skeleton } from '@/ui'
 import { apiSend } from '@/lib/transport'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface LinkAction {
   action: string
@@ -45,7 +45,7 @@ interface ShareInspection {
 export function PlatformLinksPanel() {
   const router = useRouter()
   const [actions, setActions] = useState<LinkAction[] | null>(null)
-  const [actionsError, setActionsError] = useState<string | null>(null)
+  const [actionsError, setActionsError] = useState<{ cause: unknown } | null>(null)
   const [link, setLink] = useState('learninghub://focus')
   const [inspection, setInspection] = useState<LinkInspection | null>(null)
   const [linkError, setLinkError] = useState<string | null>(null)
@@ -68,7 +68,7 @@ export function PlatformLinksPanel() {
         if (live) setActions(result.actions)
       } catch (err) {
         if (live) {
-          setActionsError(loadFailureText(err, 'this'))
+          setActionsError({ cause: err })
         }
       }
     })()
@@ -88,7 +88,7 @@ export function PlatformLinksPanel() {
       setInspection(result.link)
     } catch (err) {
       setInspection(null)
-      setLinkError(writeFailureText(err, 'that change'))
+      setLinkError(writeFailureText(err, 'failure.what.change'))
     }
   }, [link])
 
@@ -110,7 +110,7 @@ export function PlatformLinksPanel() {
       setShare(result.share)
     } catch (err) {
       setShare(null)
-      setShareError(writeFailureText(err, 'that change'))
+      setShareError(writeFailureText(err, 'failure.what.change'))
     }
   }, [kind, mime, size, sample])
 
@@ -127,13 +127,7 @@ export function PlatformLinksPanel() {
         </p>
       </div>
 
-      {actionsError ? (
-        <Callout tone="warning" title="The link registry is not available">
-          <p dir="auto" className="text-sm">
-            {actionsError}
-          </p>
-        </Callout>
-      ) : null}
+      {actionsError ? <LoadFailure error={actionsError.cause} what="failure.what.this" /> : null}
 
       {!actions && !actionsError ? <Skeleton className="h-24 w-full" /> : null}
 

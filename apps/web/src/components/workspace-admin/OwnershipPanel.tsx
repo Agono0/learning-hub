@@ -66,7 +66,7 @@ export function OwnershipPanel({ workspaceId, members, selfMemberId, t, reload }
       setTargetId('')
       reload()
     } catch (error) {
-      setServerError(writeFailureText(error, 'that change'))
+      setServerError(writeFailureText(error, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

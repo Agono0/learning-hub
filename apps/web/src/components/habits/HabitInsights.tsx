@@ -18,10 +18,11 @@
  */
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../shared-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 interface Window {
   windowDays: number
@@ -72,7 +73,7 @@ export function HabitInsights({ habitId, locale }: { habitId: number; locale: st
   if (q.isError) return <p className="text-sm text-tertiary">{t('habits.insights.error')}</p>
   const data = q.data
   if (!data) return null
-  const n = (v: number) => formatNumber(v, locale)
+  const n = (v: number) => formatNumber(v, locale, undefined, currentNumerals())
 
   /** Letter mark and label for one day of the strip. */
   const mark = (d: Insights['days'][number]): { letter: string; label: string; cls: string } => {
@@ -120,7 +121,7 @@ export function HabitInsights({ habitId, locale }: { habitId: number; locale: st
       <div className="grid gap-2 sm:grid-cols-3">
         {data.stats.windows.map((w) => (
           <div key={w.windowDays} className="panel space-y-1">
-            <p className="label">{t('habits.insights.window', { days: n(w.windowDays) })}</p>
+            <p className="label">{t('habits.insights.window', { days: w.windowDays })}</p>
             <p className="text-xl font-semibold">
               {w.notEnoughData || w.percent === null
                 ? t('habits.insights.notEnough')
@@ -178,7 +179,7 @@ export function HabitInsights({ habitId, locale }: { habitId: number; locale: st
           onClick={() => act.mutate('repair')}
         >
           {data.repair.available
-            ? t('habits.insights.repair', { count: n(data.repair.days.length) })
+            ? t('habits.insights.repair', { count: data.repair.days.length })
             : t('habits.insights.repairNone')}
         </button>
       </div>

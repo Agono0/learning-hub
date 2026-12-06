@@ -20,6 +20,8 @@ export const en: Record<string, string> = {
   'l6x.ahead.total':
     '{count, plural, one {# card} other {# cards}} in the next {windowDays, plural, one {# day} other {# days}}',
   'l6x.ahead.none': 'Nothing is due in the next {windowDays, plural, one {# day} other {# days}}.',
+  'l6x.ahead.capped':
+    'Showing {shown} of {total} cards in this window. The price above counts the cards shown.',
   'l6x.ahead.loading': 'Checking today\u2019s queue',
   'l6x.ahead.error': 'The queue did not load. Nothing was changed.',
   'l6x.ahead.refused.queue_not_empty': 'Today\u2019s queue still has cards.',
@@ -27,7 +29,7 @@ export const en: Record<string, string> = {
   'l6x.ahead.refused.nothing_ahead': 'Nothing sits in that window.',
   'l6x.ahead.start': 'Start the ahead session',
   'l6x.ahead.tooMany':
-    'This window holds {count} cards, more than one session takes. Narrow the window to start.',
+    'This window holds {count, plural, zero {no cards} one {# card} two {# cards} few {# cards} many {# cards} other {# cards}}, more than one session takes. Narrow the window to start.',
   'l6x.ahead.startNote':
     'The session itself is the ordinary review screen; this page chooses the cards and states the price first.',
 }

@@ -609,6 +609,43 @@ describe('/api/curriculum/skills/weakness-v2', () => {
     const [refetched] = db.select().from(cards).where(eq(cards.id, leech.id)).all()
     expect(refetched.suspended).toBe(true)
   })
+
+  it('POST does not claim the original was suspended when every candidate already existed', async () => {
+    const { db, cards } = M.db
+    const [leech] = db
+      .insert(cards)
+      .values({
+        deckId,
+        type: 'basic',
+        due: new Date().toISOString(),
+        lapses: 8,
+        content: { basic: { front: 'Dup front', back: 'Dup 1. Dup 2.' } },
+      })
+      .returning()
+      .all()
+    const apply = () =>
+      M.weaknessV2.POST(
+        post('/api/curriculum/skills/weakness-v2', {
+          action: 'apply_decomposition',
+          originalCardId: leech.id,
+          candidates: [
+            { front: 'Dup front (Part 1/2)', back: 'Dup 1', format: 'basic' },
+            { front: 'Dup front (Part 2/2)', back: 'Dup 2', format: 'basic' },
+          ],
+        }),
+      )
+    expect((await (await apply()).json()).originalSuspended).toBe(true)
+
+    // The learner un-suspends the leech; the same split is offered and applied again.
+    db.update(cards).set({ suspended: false }).where(eq(cards.id, leech.id)).run()
+    const second = await (await apply()).json()
+
+    expect(second.createdCount).toBe(0)
+    expect(second.skippedDuplicateCount).toBe(2)
+    const [after] = db.select().from(cards).where(eq(cards.id, leech.id)).all()
+    expect(after.suspended).toBe(false)
+    expect(second.originalSuspended).toBe(false)
+  })
 })
 
 describe('/api/tutor/voice-session', () => {
@@ -935,7 +972,12 @@ describe('/api/curriculum/exam/simulator', () => {
       expect(data.words.some((w: { normalized: string }) => w.normalized === 'synaptic')).toBe(true)
       expect(data.coverageAnalysis).toBeDefined()
       expect(typeof data.coverageAnalysis.coveragePercent).toBe('number')
-      expect(['optimal', 'frustration', 'effortless']).toContain(data.coverageAnalysis.zone)
+      // Four zones, not three: `CoverageZone` (`packages/core/src/exposure.ts:16`) is
+      // optimal | frustration | effortless | too_short, and the sample analyzed here is five
+      // words, under `minTokens`, so `too_short` is the honest answer for it.
+      expect(['optimal', 'frustration', 'effortless', 'too_short']).toContain(
+        data.coverageAnalysis.zone,
+      )
     })
 
     it('promotes an encountered ambient word into an active flashcard', async () => {

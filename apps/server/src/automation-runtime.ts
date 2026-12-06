@@ -58,6 +58,23 @@ export interface AutomationRuntime {
   stop: () => void
 }
 
+/**
+ * One sweep at a time: a call that lands while the previous one is still running returns at once.
+ * Exported so the guard can be tested without a timer.
+ */
+export function serialSweep(run: () => Promise<void>): () => Promise<void> {
+  let running = false
+  return async () => {
+    if (running) return
+    running = true
+    try {
+      await run()
+    } finally {
+      running = false
+    }
+  }
+}
+
 /** Wire the bus and start the sweeps. Returns a handle to stop them (tests, shutdown). */
 export function setupAutomations(
   opts: { sweepMs?: number; send?: Sender; executor?: ActionExecutor } = {},
@@ -91,26 +108,32 @@ export function setupAutomations(
     n += 1
   }
 
-  const sweep = setInterval(() => {
-    void tickSchedules({ executor, runQuota: workspaceRunQuota }).catch((e) =>
-      console.error('[automations] schedule tick failed:', e),
-    )
-    void tickDateWatchers({ executor, runQuota: workspaceRunQuota }).catch((e) =>
-      console.error('[automations] date watcher tick failed:', e),
-    )
+  // One sweep at a time. Both retry sweeps await work that can outlast the tick, so a tick that
+  // started while the last one was still running would read the same rows again. The claim in the
+  // repositories is what makes that harmless; this is what keeps it from happening.
+  const sweepOnce = serialSweep(async () => {
+    await Promise.all([
+      tickSchedules({ executor, runQuota: workspaceRunQuota }).catch((e) =>
+        console.error('[automations] schedule tick failed:', e),
+      ),
+      tickDateWatchers({ executor, runQuota: workspaceRunQuota }).catch((e) =>
+        console.error('[automations] date watcher tick failed:', e),
+      ),
+      retryDueRuns({ executor, runQuota: workspaceRunQuota }).catch((e) =>
+        console.error('[automations] run retry failed:', e),
+      ),
+      retryDeliveries({ send }).catch((e) =>
+        console.error('[automations] delivery retry failed:', e),
+      ),
+    ])
     // Scheduled owner exports (SCX-003): due slots build a bundle, failures pause the schedule.
     try {
       exportBundlesRepo.tickExportSchedules()
     } catch (e) {
       console.error('[automations] export schedule tick failed:', e)
     }
-    void retryDueRuns({ executor, runQuota: workspaceRunQuota }).catch((e) =>
-      console.error('[automations] run retry failed:', e),
-    )
-    void retryDeliveries({ send }).catch((e) =>
-      console.error('[automations] delivery retry failed:', e),
-    )
-  }, opts.sweepMs ?? 30_000)
+  })
+  const sweep = setInterval(() => void sweepOnce(), opts.sweepMs ?? 30_000)
   sweep.unref()
 
   return {

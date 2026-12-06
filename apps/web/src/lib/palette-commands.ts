@@ -5,14 +5,10 @@
  * `>` at the start of the query switches the palette to commands-only mode
  * (like VS Code); the prefix is stripped before matching.
  */
-import {
-  COMMAND_GROUP_ORDER,
-  commandGroupKey,
-  formatHotkey,
-  fuzzyMatch,
-  type CommandDefinition,
-  type HotkeyPlatform,
-} from '@learning-hub/core'
+import { COMMAND_GROUP_ORDER, commandGroupKey } from '@learning-hub/core/commands/catalog'
+import { formatHotkey, type HotkeyPlatform } from '@learning-hub/core/commands/hotkeys'
+import { fuzzyMatch } from '@learning-hub/core/commands/fuzzy'
+import { type CommandDefinition } from '@learning-hub/core/commands/registry'
 
 export interface PaletteCommandRow {
   def: CommandDefinition

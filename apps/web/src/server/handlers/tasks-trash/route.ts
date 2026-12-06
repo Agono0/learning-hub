@@ -13,8 +13,8 @@
  * so it declares a caller even though the older routes around it declare none. The capability
  * argument is a later job; the identity check is not.
  */
-import { trashEntrySchema } from '@learning-hub/core'
-import { restoreTrashedTask } from '@learning-hub/db'
+import { trashEntrySchema } from '@learning-hub/core/tasks/trash'
+import { restoreTrashedTask } from '@learning-hub/db/repos/tasks'
 import { z } from 'zod'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -22,7 +22,7 @@ import { requirePrincipal } from '@/lib/auth'
 const bodySchema = z.object({ entry: trashEntrySchema })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const restored = restoreTrashedTask(body.entry)
   if (!restored) {

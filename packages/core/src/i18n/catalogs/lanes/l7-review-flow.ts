@@ -13,12 +13,9 @@ export const en: Record<string, string> = {
   'l7.review.reveal': 'Reveal',
   'l7.review.dismiss': 'Dismiss',
   'l7.review.generationPractice': 'Generation practice',
-  'l7.review.empty.body':
-    'Nothing in this deck is due right now. Practice ahead from the setup screen, or pick another deck.',
   'l7.review.meta.reps': '{count, plural, one {# recall} other {# recalls}}',
   'l7.review.meta.stability': 'stability {days} d',
-  'l7.review.summary.insights': 'Session insights',
-  'l7.review.hypercorrection.cite': 'Butterfield & Metcalfe, 2008',
+  'l7.review.hypercorrection.cite': 'Butterfield & Metcalfe, {year}',
   'l7.review.setup.criterion': 'Retrieval criterion',
   'l7.review.setup.criterion.hint': '(correct recalls after a mistake)',
   'l7.review.setup.criterion.one': 'one verification recall',
@@ -28,6 +25,7 @@ export const en: Record<string, string> = {
   'l7.review.speedDrill.body':
     'Timed retrieval sprints (Kornell 2009): forces rapid active recall before surface cues take over.',
   'l7.review.speedDrill.banner': 'Speed drill sprint',
+  'l7.review.speedDrill.seconds': '{secs}s',
   'l7.review.workload': 'Workload & easy days',
   'l7.review.commute.speak': 'Speak',
   'l7.review.format.basic': 'Question & answer',
@@ -106,7 +104,7 @@ export const en: Record<string, string> = {
   'l7.review.load.optimal':
     'High schema integration achieved. Your working memory was in an optimal consolidation window.',
   'l7.review.load.overload':
-    'High cognitive friction detected. Consider taking a 10-minute restorative pause before continuing.',
+    'High cognitive friction detected. Consider taking a {n}-minute restorative pause before continuing.',
   'l7.review.load.moderate':
     'Moderate friction. Target retrieval cues for lapsed cards in your next session.',
   'l7.review.session.building': 'Building session',
@@ -120,6 +118,13 @@ export const en: Record<string, string> = {
   'l7.review.commute.ready': 'Prompt spoken & voice evaluation ready.',
   'l7.review.commute.pause': 'Pause Loop',
   'l7.review.commute.resume': 'Resume Loop',
+  'l7.review.voice.reading': 'Reading prompt…',
+  'l7.review.voice.listening': 'Listening for your answer…',
+  'l7.review.voice.noAnswer': 'No answer heard. Tap a grade or speak.',
+  'l7.review.voice.heard': 'Heard: “{answer}”. Evaluating…',
+  'l7.review.voice.correct': 'Correct!',
+  'l7.review.voice.answerIs': 'Answer is: {answer}',
+  'l7.review.voice.error': 'Voice recognition error. You can answer manually.',
   'l7.review.flowPacing': 'Flow Pacing Intervention',
   'l7.review.hypercorrection': 'Metacognitive hypercorrection',
   'l7.review.oral.title': 'Speak your answer aloud (Oral retrieval practice, generation effect)',
@@ -129,7 +134,7 @@ export const en: Record<string, string> = {
   'l7.review.blind.title':
     'Delayed feedback (Butler & Roediger 2008): committing a grade before seeing the answer beat immediate feedback on a final test. Your misses (rating 1–2) surface for restudy at the start of the next session.',
   'l7.review.blind.chip': 'graded blind — corrections at your next session',
-  'l7.review.ladder.title': 'Practice 4-tier active generation ladder (Slamecka & Graf 1978)',
+  'l7.review.ladder.title': 'Practice {tiers}-tier active generation ladder (Slamecka & Graf {year})',
   'l7.review.keys.blind': 'keys: 1-4 grade blind · e undo (delayed feedback — no reveal)',
   'l7.review.keys.normal': 'keys: 1-4 grade · space reveal/Good · e undo',
   'l7.review.undo': 'Undo',
@@ -181,8 +186,6 @@ export const en: Record<string, string> = {
   'l7.review.grade.good': 'Good',
   'l7.review.grade.easy': 'Easy',
   'l7.decks.title': 'Decks & Cards',
-  'l7.decks.loadError': "Couldn't load decks",
-  'l7.decks.retry': 'Try again',
   'l7.decks.loading': 'Loading decks',
   'l7.decks.newCard': 'New card',
   'l7.decks.aiGenerate': 'AI generate',
@@ -258,10 +261,10 @@ export const en: Record<string, string> = {
   'l7.decks.box.5': 'Mastered (Permanent)',
   'l7.decks.box.chipTitle': 'Leitner box {box} ({label})',
   'l7.decks.interval.d1': '1 day',
-  'l7.decks.interval.d3': '3 days',
-  'l7.decks.interval.d7': '7 days',
-  'l7.decks.interval.d14': '14 days',
-  'l7.decks.interval.d30': '30+ days',
+  'l7.decks.interval.d3': '{days} days',
+  'l7.decks.interval.d7': '{days} days',
+  'l7.decks.interval.d14': '{days} days',
+  'l7.decks.interval.d30': '{n}+ days',
   'l7.decks.field.front': 'front (question)',
   'l7.decks.field.back': 'back (answer)',
   'l7.decks.field.variantsBasic':
@@ -305,8 +308,7 @@ export const en: Record<string, string> = {
   'l7.study.chooseCards': 'Choose cards',
   'l7.study.deck': 'Deck',
   'l7.study.allDecks': 'All decks',
-  'l7.study.decks.failed':
-    'The deck list did not load, so this session can only search all decks.',
+  'l7.study.decks.failed': 'The deck list did not load, so this session can only search all decks.',
   'l7.study.decks.retry': 'Try again',
   'l7.study.decks.none': 'You have no decks yet, so this session can only search every card.',
   'l7.study.decks.manage': 'Make a deck',
@@ -327,9 +329,11 @@ export const en: Record<string, string> = {
     'Suspended and buried cards are never picked. Previewing changes nothing.',
   'l7.study.empty.title': 'Choose what to study',
   'l7.study.empty.body':
-    'Pick filters and preview the cards. Nothing starts until you press Start.',
+    'Pick filters and preview the cards; the session starts from the preview.',
   'l7.study.buildError':
     'Could not build the session. If you have a very large collection, choose one deck.',
+  'l7.study.startError':
+    'Could not check the list again. The cards may have changed since the preview: preview again to see the current list.',
   'l7.study.yourSession': 'Your session',
   'l7.study.matching': '{selected} of {matched} matching',
   'l7.study.changed':
@@ -351,10 +355,14 @@ export const en: Record<string, string> = {
   'l7.study.howToRead': 'How to read this',
   'l7.study.due.any': 'Any due date',
   'l7.study.due.now': 'Due now or overdue',
-  'l7.study.due.d7': 'Due within 7 days',
-  'l7.study.due.d30': 'Due within 30 days',
+  'l7.study.due.d7': 'Due within {days} days',
+  'l7.study.due.d30': 'Due within {days} days',
   'l7.study.sort.overdue': 'Most overdue first',
   'l7.study.sort.recall': 'Lowest estimated recall first',
   'l7.study.sort.lapses': 'Most lapses first',
   'l7.study.sort.newest': 'Newest cards first',
+  'l7.decks.error.upload': 'The upload failed. Check the file and your connection, then try again.',
+  'l7.decks.error.network': "Couldn't reach the server. Check your connection and try again.",
+  'l7.decks.error.generate': "Couldn't generate cards from that text. Try again.",
+  'l7.decks.error.save': "The card wasn't saved. Try again.",
 }

@@ -15,9 +15,10 @@ import {
   type Answers,
   type GovernanceFacts,
 } from '@learning-hub/core/online/governance'
-import { auditRetentionDays, getActiveDesign } from '@learning-hub/db'
+import { getActiveDesign } from '@learning-hub/db/repos/designs'
+import { auditRetentionDays } from '@learning-hub/db/repos/workspace-audit-trail'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 /** Nothing declared yet: the starting state, so a first visit shows what is left. */
 const NOTHING_DECLARED: Answers = {
@@ -51,16 +52,21 @@ function factsFor(workspaceId: string): GovernanceFacts {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const workspaceId = new URL(req.url).searchParams.get('workspace') ?? 'default'
+  const principal = requirePrincipal(req)
+  const named = new URL(req.url).searchParams.get('workspace')
+  const workspaceId = named ?? 'default'
+  // `default` is this route's sentinel for "no workspace named", not a workspace a caller can be
+  // seated in; a name the caller supplies is checked like any other.
+  if (named !== null) requireSeat(principal, named)
   const facts = factsFor(workspaceId)
   const result = checklist(facts, NOTHING_DECLARED)
   return Response.json({ ok: true, workspaceId, facts, ...result })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  if (body.workspaceId !== 'default') requireSeat(principal, body.workspaceId)
   const facts = factsFor(body.workspaceId)
   const result = checklist(facts, body.answers)
 

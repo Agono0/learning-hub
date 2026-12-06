@@ -2,7 +2,7 @@
  * Bridges a study room's server state to the core shared-timer rules, and
  * formats what the chip shows. Plain functions so they are unit tested.
  */
-import { IDLE_TIMER, type SharedTimer } from '@learning-hub/core'
+import { IDLE_TIMER, type SharedTimer } from '@learning-hub/core/ambient/shared-timer'
 import { formatAppNumber } from '@/lib/format'
 
 interface RoomTimerFields {

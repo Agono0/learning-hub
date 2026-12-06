@@ -7,5 +7,4 @@ export const ar: Record<string, string> = {
   'collab.search.link.gone.search': 'ابحث مرة أخرى',
   'collab.search.link.revoked': 'لم يعد لديك وصول إلى «{title}».',
   'collab.search.link.revoked.request': 'اطلب الوصول',
-  'collab.search.link.revoked.requestSent': 'أُرسل الطلب. يقرّر أحد مالكي الصفحة.',
 }

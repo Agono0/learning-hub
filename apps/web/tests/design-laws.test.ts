@@ -49,6 +49,20 @@ function stripComments(src: string): string {
   return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
 }
 
+/**
+ * The same comments, blanked instead of removed: a comment becomes spaces and its newlines stay, so
+ * every line after it keeps its number. A law that reports a position has to read this, not
+ * `stripComments`, or its line is as many rows too high as there are comment lines above the call.
+ */
+function blankComments(src: string): string {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '))
+    .replace(
+      /^([ \t]*)\/\/.*$/gm,
+      (comment, indent: string) => indent + ' '.repeat(comment.length - indent.length),
+    )
+}
+
 // --- animation law (§3.5) -------------------------------------------------------------------
 
 /** Classes written as intent that were never defined anywhere. */
@@ -111,6 +125,24 @@ function alertConfirmOffenders(line: string): string[] {
     hits.push(m[0])
   }
   return hits
+}
+
+/**
+ * Every alert/confirm call in these sources, with the line it is actually on and the text as
+ * written. The report is a line number, so it comes from the raw source; the matcher runs on the
+ * comment-blanked copy of the same line, which keeps every line where it was.
+ */
+function alertConfirmHits(sources: Map<string, string>): { where: string; text: string }[] {
+  const found: { where: string; text: string }[] = []
+  for (const [file, raw] of sources) {
+    const blanked = blankComments(raw).split('\n')
+    raw.split('\n').forEach((line, i) => {
+      if (alertConfirmOffenders(blanked[i] ?? '').length > 0) {
+        found.push({ where: `${file.startsWith(WEB) ? rel(file) : file}:${i + 1}`, text: line })
+      }
+    })
+  }
+  return found
 }
 
 /**
@@ -203,17 +235,7 @@ describe('design laws (ui-design-signature §3.4-3.6)', () => {
   })
 
   it('never calls window.alert or window.confirm (§2 law 4 — calm surfaces only)', () => {
-    const found: { where: string; text: string }[] = []
-    for (const [file, src] of sourceOf) {
-      // strip comments so prose about the law doesn't trip the gate
-      stripComments(src)
-        .split('\n')
-        .forEach((line, i) => {
-          if (alertConfirmOffenders(line).length > 0) {
-            found.push({ where: `${rel(file)}:${i + 1}`, text: line })
-          }
-        })
-    }
+    const found = alertConfirmHits(sourceOf)
     const used = new Set<number>()
     const offenders = found
       .filter((hit) => {
@@ -257,6 +279,28 @@ describe('design laws (ui-design-signature §3.4-3.6)', () => {
     expect(unknownAnimations('animate-spin')).toEqual([])
     expect(unknownAnimations('animate-wiggle')).toEqual(['animate-wiggle'])
     expect(unknownAnimations('animate-in fade-in-0')).toEqual(['animate-in'])
+  })
+
+  it('reports the line the call is on, not the line a comment-stripped copy leaves it at', () => {
+    // The number in the report is what a person opens the file to find. This plant has five comment
+    // lines above the call, which is the shape that used to shift it: the law named
+    // TabsBlock.tsx:139 for a call at :147.
+    const planted = new Map([
+      [
+        'src/planted.tsx',
+        [
+          '/**',
+          ' * Three comment lines',
+          ' * above the call.',
+          ' */',
+          '// and one line comment',
+          "if (!window.confirm('Delete?')) return",
+        ].join('\n'),
+      ],
+    ])
+    const hits = alertConfirmHits(planted)
+    expect(hits.map((hit) => hit.where)).toEqual(['src/planted.tsx:6'])
+    expect(hits[0]!.text).toContain('window.confirm')
   })
 })
 
@@ -303,6 +347,48 @@ function definedCustomProperties(): Set<string> {
   return defined
 }
 
+/**
+ * The body of every `style={{ ... }}` expression container in a file, braces balanced. A class list
+ * is not the only place a component sets a custom property: `style={{ '--col-grow': ... }}` on
+ * ColumnsBlock.tsx is the same declaration written the other way, and it resolves at runtime.
+ */
+function styleObjectBodies(src: string): string[] {
+  const bodies: string[] = []
+  const open = 'style={{'
+  for (let i = src.indexOf(open); i !== -1; i = src.indexOf(open, i + open.length)) {
+    const first = i + 'style='.length
+    let depth = 0
+    let j = first
+    for (; j < src.length; j++) {
+      if (src[j] === '{') depth++
+      else if (src[j] === '}' && --depth === 0) break
+    }
+    if (j < src.length) bodies.push(src.slice(first + 1, j))
+  }
+  return bodies
+}
+
+/**
+ * Custom properties a component defines on itself: in its class list, `[--nav-row:34px]`, or in a
+ * `style={{...}}` object, `'--col-grow': c.ratio * 1000`. Tailwind emits the first as a real
+ * declaration and React sets the second on the element, so `var(--x)` beside either resolves; a
+ * scan of CSS files alone cannot see them and reports a property defined where it is used.
+ *
+ * Only the `style` prop counts. A bare object literal with a `--x` key says nothing about the
+ * element that consumes the property, so it is not evidence of a definition.
+ */
+function arbitraryPropertyDefinitions(sources: Map<string, string>): Set<string> {
+  const defined = new Set<string>()
+  for (const [, raw] of sources) {
+    const src = stripComments(raw)
+    for (const m of src.matchAll(/\[\s*(--[a-zA-Z0-9-]+)\s*:/g)) defined.add(m[1])
+    for (const body of styleObjectBodies(src)) {
+      for (const m of body.matchAll(/['"]?(--[a-zA-Z0-9-]+)['"]?\s*:/g)) defined.add(m[1])
+    }
+  }
+  return defined
+}
+
 /** Every `var(--x)` a component uses that no CSS file defines, with one site for each. */
 function undefinedTokenUses(sources: Map<string, string>, defined: Set<string>): string[] {
   const sites = new Map<string, string>()
@@ -321,9 +407,33 @@ function undefinedTokenUses(sources: Map<string, string>, defined: Set<string>):
   return [...sites].map(([name, file]) => `${name} (first at ${file})`).sort()
 }
 
+/**
+ * Custom properties next/font declares on the document. `app/layout.tsx` loads the faces with
+ * `Noto_Naskh_Arabic({ variable: '--font-arabic-naskh' })`, so the property exists at runtime while
+ * no CSS file names it; a scan of stylesheets alone reports the component that uses it as a hole.
+ * Read from the app tree rather than listed by hand, so a face added or removed there is accounted
+ * for the same way.
+ */
+function nextFontDefinitions(): Set<string> {
+  const defined = new Set<string>()
+  for (const file of walk(join(WEB, 'app'))) {
+    if (!/\.(ts|tsx)$/.test(file)) continue
+    for (const m of stripComments(readFileSync(file, 'utf8')).matchAll(
+      /variable:\s*'(--[a-zA-Z0-9-]+)'/g,
+    ))
+      defined.add(m[1])
+  }
+  return defined
+}
+
 describe('design laws: custom properties resolve', () => {
   it('every var(--token) in a component is defined by the app CSS or the Tailwind theme', () => {
-    const missing = undefinedTokenUses(sourceOf, definedCustomProperties())
+    const defined = new Set([
+      ...definedCustomProperties(),
+      ...arbitraryPropertyDefinitions(sourceOf),
+      ...nextFontDefinitions(),
+    ])
+    const missing = undefinedTokenUses(sourceOf, defined)
     expect(missing, `var() names nothing defines:\n${missing.join('\n')}`).toEqual([])
   })
 
@@ -342,6 +452,43 @@ describe('design laws: custom properties resolve', () => {
       ['src/planted.tsx', '<div className="text-[var(--color-amber-600)]" />'],
     ])
     expect(undefinedTokenUses(planted, definedCustomProperties())).toEqual([])
+  })
+
+  it('a property set through a style object resolves, and an unset one on the same element does not', () => {
+    const definedFrom = (sources: Map<string, string>) =>
+      new Set([...definedCustomProperties(), ...arbitraryPropertyDefinitions(sources)])
+
+    // The shape ColumnsBlock.tsx uses: set on the element, consumed on the element.
+    const set = new Map([
+      [
+        'src/planted.tsx',
+        '<div style={{ \'--col-grow\': 400 } as React.CSSProperties} className="flex-[var(--col-grow)_1_0%]" />',
+      ],
+    ])
+    expect(undefinedTokenUses(set, definedFrom(set))).toEqual([])
+
+    // One property set, a different one consumed. The set one must not vouch for the other, or
+    // accepting style objects would switch the law off for every file that sets any property.
+    const mixed = new Map([
+      [
+        'src/planted.tsx',
+        '<div style={{ \'--col-grow\': 40 }} className="flex-[var(--col-grow)_1_0%] w-[var(--not-set)]" />',
+      ],
+    ])
+    expect(undefinedTokenUses(mixed, definedFrom(mixed))).toEqual([
+      '--not-set (first at src/planted.tsx)',
+    ])
+  })
+
+  it('a property set in an object that is not a style prop does not count as defined', () => {
+    const planted = new Map([
+      [
+        'src/planted.tsx',
+        "const cfg = { '--ghost': 1 }\n<div className=\"w-[var(--ghost)]\" />",
+      ],
+    ])
+    const defined = new Set([...definedCustomProperties(), ...arbitraryPropertyDefinitions(planted)])
+    expect(undefinedTokenUses(planted, defined)).toEqual(['--ghost (first at src/planted.tsx)'])
   })
 })
 

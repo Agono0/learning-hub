@@ -15,13 +15,9 @@ import {
   verifyReportText,
   verifyWorkspaceArchive,
 } from '@learning-hub/core/pages/index'
-import {
-  createStoredPage,
-  getStoredPage,
-  listStoredPages,
-  markBackupRestored,
-  storedLinkGraph,
-} from '@learning-hub/db'
+import { markBackupRestored } from '@learning-hub/db/repos/backup-schedule'
+import { storedLinkGraph } from '@learning-hub/db/repos/page-graph'
+import { createStoredPage, getStoredPage, listStoredPages } from '@learning-hub/db/repos/pages'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
 import { readableForCaller, requireWorkspaceOwner } from '../../pages/route'
@@ -29,17 +25,22 @@ import { readableForCaller, requireWorkspaceOwner } from '../../pages/route'
 /** The schema number a backup records: bump when a restore would need a migration. */
 export const BACKUP_SCHEMA_VERSION = 1
 
-const archive = z
-  .string()
-  .min(1)
-  .max(64 * 1024 * 1024)
+/**
+ * The archive travels base64 in the body, so this is the archive size the schema declares, not
+ * bytes on disk: 64 MiB of base64 is about 48 MiB of zip, a large but real workspace.
+ */
+const MAX_ARCHIVE_BASE64 = 64 * 1024 * 1024
+/** Reader cap: the archive above plus the JSON wrapper around it. */
+const MAX_ARCHIVE_BODY_BYTES = MAX_ARCHIVE_BASE64 + 64 * 1024
+
+const archive = z.string().min(1).max(MAX_ARCHIVE_BASE64)
 const body = z.discriminatedUnion('action', [
   z.object({ action: z.literal('verify'), archive }).strict(),
   z.object({ action: z.literal('restore'), archive, mode: z.literal('merge').optional() }).strict(),
 ])
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   requireWorkspaceOwner(req, workspaceId)
   // Only the pages this caller may open go in the archive (the page resolver's answer).
   const all = listStoredPages(workspaceId)
@@ -84,8 +85,8 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
-  const input = await readJson(req, body)
+  const workspaceId = pageScope(req, 'settings.workspace')
+  const input = await readJson(req, body, { maxBytes: MAX_ARCHIVE_BODY_BYTES })
   const bytes = Uint8Array.from(Buffer.from(input.archive, 'base64'))
   if (input.action === 'restore') {
     // A restore refuses an archive it cannot verify: nothing is written on a failed check.

@@ -21,8 +21,10 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l10b_inbox_insights } from '@learning-hub/core/i18n/catalogs/lanes/l10b-inbox-insights'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { en as en_l3_page_designer_layout } from '@learning-hub/core/i18n/catalogs/lanes/l3-page-designer-layout'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'l10b-inbox-insights': en_l10b_inbox_insights,
   'l3-designer-settings': en_l3_designer_settings,
   'l3-page-designer-layout': en_l3_page_designer_layout,

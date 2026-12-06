@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 
@@ -87,7 +88,7 @@ export function AuthoringLogPanel({
 
 /** Loads the log for one course. A refusal is a plain line, never an empty log pretending to be real. */
 export function AuthoringLogSection({ courseId }: { courseId: number }) {
-  const t = useAppTranslator('en')
+  const t = useAppTranslator()
   const [groups, setGroups] = useState<AuthoringLogGroupView[] | null>(null)
   const [error, setError] = useState(false)
 

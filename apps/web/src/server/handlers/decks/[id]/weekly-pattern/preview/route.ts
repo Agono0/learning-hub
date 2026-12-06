@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { parseWeeklyPattern, previewPatternChange } from '@learning-hub/core/decks/weekly-pattern'
-import { readDeckWeeklyPattern } from '@learning-hub/db'
+import { readDeckWeeklyPattern } from '@learning-hub/db/repos/deck-weekly-pattern'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { dayKeyFrom, deckIdOf } from '../route'
@@ -19,7 +19,7 @@ const previewSchema = z.object({ pattern: z.array(z.unknown()).max(14) }).strict
 type Context = { params: Promise<{ id: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const deckId = deckIdOf((await ctx.params).id)
   const body = await readJson(req, previewSchema)
   const proposed = parseWeeklyPattern(body.pattern)

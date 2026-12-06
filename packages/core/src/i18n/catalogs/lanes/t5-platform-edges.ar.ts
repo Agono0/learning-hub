@@ -1,6 +1,8 @@
 export const ar: Record<string, string> = {
-  't5.edges.find.count': '{count} صف يطابق',
-  't5.edges.find.idle': '{count} صف في التقرير',
+  't5.edges.find.count':
+    '{count, plural, zero {لا صفوف مطابقة} one {صف واحد مطابق} two {صفان مطابقان} few {# صفوف مطابقة} many {# صفًا مطابقًا} other {# صف مطابق}}',
+  't5.edges.find.idle':
+    '{count, plural, zero {لا صفوف في التقرير} one {صف واحد في التقرير} two {صفان في التقرير} few {# صفوف في التقرير} many {# صفًا في التقرير} other {# صف في التقرير}}',
   't5.edges.fact.shell': 'الغلاف: {value}',
   'platform.device.section.connection.title': 'الاتصال',
   'platform.device.section.connection.subtitle':
@@ -36,7 +38,6 @@ export const ar: Record<string, string> = {
   'diagnostics.hub.platformEdges.line': 'مقيسة من هذا الجهاز، قاعدة بقاعدة',
   't5.edges.title': 'حدود المنصّة',
   't5.edges.subtitle': 'ما هذا الجهاز، وأي قاعدة منصّة يطبّقها التطبيق عليه الآن.',
-  't5.edges.error': 'تعذّرت قراءة تقرير الحدود. لا شيء في هذه الشاشة قياس حتى يتم التحميل.',
   't5.edges.loading': 'جارٍ قراءة هذا الجهاز…',
   't5.edges.empty.title': 'لا نتائج',
   't5.edges.empty.body': 'لا صف على هذا الجهاز يطابق ما كتبت. امسح البحث لترى كل الحدود.',
@@ -44,21 +45,8 @@ export const ar: Record<string, string> = {
   't5.edges.find.placeholder': 'إيماءة، انهيار، تصدير…',
   't5.edges.find.previous': 'السابق',
   't5.edges.find.next': 'التالي',
-  't5.edges.fact.os': 'النظام: {value}',
   't5.edges.fact.form': 'الشكل: {value}',
-  't5.edges.fact.pointer': 'المؤشر: {value}',
   't5.edges.fact.direction': 'الاتجاه: {value}',
-  't5.edges.fact.rows': '{count} قاعدة',
-  't5.edges.section.os': 'نظام التشغيل',
-  't5.edges.section.form': 'الشكل والشاشة',
-  't5.edges.section.input': 'حدود الإدخال',
-  't5.edges.section.a11y': 'التركيز والإعلانات',
-  't5.edges.section.type': 'الخطوط والأرقام',
-  't5.edges.section.failure': 'الفشل والاستعادة',
-  't5.edges.section.files': 'الملفات والتخزين',
-  't5.edges.section.install': 'التثبيت والترقية',
-  't5.edges.section.automation': 'الأتمتة وMCP',
-  't5.edges.section.cli': 'سطر الأوامر',
-  't5.edges.section.device': 'الجهاز والخزنة',
-  't5.edges.section.dev': 'حدود المطوّر',
+  't5.edges.fact.rows':
+    '{count, plural, zero {لا قواعد} one {قاعدة واحدة} two {قاعدتان} few {# قواعد} many {# قاعدة} other {# قاعدة}}',
 }

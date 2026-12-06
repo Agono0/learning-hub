@@ -6,14 +6,9 @@
  * call reports that it changed nothing.
  */
 import { undoImportBatch } from '@learning-hub/core/import/tasks'
-import {
-  deleteTaskItem,
-  getImportBatch,
-  listTaskItems,
-  markImportBatchUndone,
-  updateTaskItem,
-  withTransaction,
-} from '@learning-hub/db'
+import { getImportBatch, markImportBatchUndone } from '@learning-hub/db/repos/import-batches'
+import { deleteTaskItem, listTaskItems, updateTaskItem } from '@learning-hub/db/repos/tasks'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'
@@ -25,7 +20,7 @@ const EXISTING_LIMIT = 5000
 
 /** POST /api/tasks/import/:batchId/undo */
 export const POST = withRoute(async (req: Request, ctx: BatchContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { batchId } = await ctx.params
   const batch = getImportBatch(batchId)
   if (!batch) return errorJson({ error: 'not-found', code: 'not-found' }, 404)

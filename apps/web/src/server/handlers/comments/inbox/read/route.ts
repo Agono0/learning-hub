@@ -6,12 +6,9 @@
  */
 import { z } from 'zod'
 import { and, eq, inArray, isNull } from 'drizzle-orm'
-import {
-  commentThreads,
-  getDb,
-  markCommentInboxRead,
-  markCommentThreadsRead,
-} from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { markCommentInboxRead, markCommentThreadsRead } from '@learning-hub/db/repos/comment-inbox'
+import { commentThreads } from '@learning-hub/db/schema/29-vault-attachments-canvases-and-import-runs-p'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageScope } from '../../../pages/_collab'
@@ -29,7 +26,7 @@ const bodySchema = z
 export const POST = withRoute(async (req: Request) => {
   // LH-AUTH: marking read is per person; the person is the principal.
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const body = await readJson(req, bodySchema)
   if (body.all === true) {
     const marked = markCommentInboxRead(principal.actorId, workspaceId)

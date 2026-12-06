@@ -82,12 +82,14 @@ export const catalog: Record<string, string> = {
 
 export function scaffold(args, base = root) {
   const [code, englishName, nativeName, dir] = args
-  if (!CODE.test(code ?? '')) throw new Error('code must be 2 or 3 lowercase letters, like fr or fil')
+  if (!CODE.test(code ?? ''))
+    throw new Error('code must be 2 or 3 lowercase letters, like fr or fil')
   if (!englishName || !NAME.test(englishName)) throw new Error('give the English name, no quotes')
   if (!nativeName || !NAME.test(nativeName)) throw new Error('give the native name, no quotes')
   if (dir !== 'ltr' && dir !== 'rtl') throw new Error('direction must be ltr or rtl')
   const manifest = readFileSync(join(base, 'packages/core/src/i18n/locales.ts'), 'utf8')
-  if (new RegExp(`code: '${code}'`).test(manifest)) throw new Error(`${code} is already in the manifest`)
+  if (new RegExp(`code: '${code}'`).test(manifest))
+    throw new Error(`${code} is already in the manifest`)
   const file = join(base, `packages/core/src/i18n/catalogs/${code}.ts`)
   if (existsSync(file)) throw new Error(`${file} already exists`)
   const info = { code, englishName, nativeName, dir }

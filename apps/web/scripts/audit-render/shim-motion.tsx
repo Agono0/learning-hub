@@ -9,5 +9,8 @@ export function MotionItem({ children, className }: any) {
   return <div className={className}>{children}</div>
 }
 export function useSurfaceMotion() {
-  return { animate: false, capability: { tier: 'off', reduced: true, coarse: false, saveData: false } }
+  return {
+    animate: false,
+    capability: { tier: 'off', reduced: true, coarse: false, saveData: false },
+  }
 }

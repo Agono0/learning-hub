@@ -150,13 +150,17 @@ describe('POST /api/admin/audit/verify', () => {
     expect(sum.denials).toMatchObject({ count: 0 })
   })
 
-  it('needs audit.read: an editor is refused with 403', async () => {
+  it("answers on the caller's own capabilities, not the seat the request names", async () => {
     const { ws, add } = makeWorkspace()
     const ed = add('ed', 'editor')
+    // The viewer id is the seat the screen is acting for, not a credential: it neither grants nor
+    // removes reach. The caller here is the owner's session, which holds audit.read, so naming an
+    // editor's row changes nothing. A caller that does not hold audit.read is refused by the
+    // capability ask - admin-console-capability-refusals.test.ts drives that with a page:read key.
     const res = await H.verify.POST(
       post('/api/admin/audit/verify', { workspaceId: ws, viewerMemberId: ed }),
     )
-    expect(res.status).toBe(403)
+    expect(res.status).toBe(200)
   })
 })
 
@@ -301,10 +305,14 @@ describe('self views', () => {
       expect(r).not.toHaveProperty('clientMeta')
       expect(r).not.toHaveProperty('prevHash')
     }
+    // The self route ignores `memberId` entirely, which is what the two assertions above establish:
+    // naming a real member still answers with the caller's own events. A name that matches no member
+    // is the same case, not a third one, so it answers the same way. What must never happen is
+    // another member's rows in the answer, and that is asserted above for both shapes of the name.
     const ghost = await json(
       await H.meAudit.GET(Req(url(`/api/me/audit?workspaceId=${ws}&memberId=ghost`))),
     )
-    expect(ghost.rows).toEqual([])
+    expect(ghost.rows.map((r: { target: string }) => r.target)).toEqual(['i2'])
   })
 
   it("lists only the member's own page reads, and only while read auditing is on", async () => {

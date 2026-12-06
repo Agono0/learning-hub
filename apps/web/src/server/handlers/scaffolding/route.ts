@@ -241,7 +241,7 @@ export const POST = withRoute(async (req: Request) => {
   if (body.action === 'hint') {
     requireProblem(body.state.problemId)
     const session = hydrateSession(body.state)
-    const hint = session.useHint()
+    const hint = session.takeHint()
     return Response.json({ ok: true, hint, state: session.getState() })
   }
 

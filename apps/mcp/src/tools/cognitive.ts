@@ -8,6 +8,10 @@
  * (repos/cards, repos/workload, repos/cognitive-trials) — the same queries the
  * CLI commands and web handlers run.
  */
+import {
+  tzOffsetQueryValueSchema,
+  tzOffsetValueSchema,
+} from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import {
   applyWorkloadShifts,
@@ -34,18 +38,21 @@ import {
   evaluateFeynmanExplanation,
   buildTonightPlan,
   evaluateGenerationTrial,
-  evaluateHypercorrection,
-  evaluateMetacognitiveCalibrationProfile,
-  evaluateMetacognitiveProfile,
-  judgmentOfLearningFromRevlogRows,
-  toTrialMetacognitiveRecords,
   forecastWorkload,
   fragilityScore,
-  prioritizeRelearningQueue,
   sleepProfileSchema,
   toConsolidationCandidates,
   generationTierEnum,
   pretestRelatedness,
+} from '@learning-hub/core'
+import {
+  evaluateHypercorrection,
+  evaluateMetacognitiveProfile,
+  judgmentOfLearningFromRevlogRows,
+  toTrialMetacognitiveRecords,
+  prioritizeRelearningQueue,
+} from '@learning-hub/core/metacognition'
+import {
   CALIBRATED_INVARIANCE_CATEGORIES,
   CALIBRATED_INVARIANCE_PROBLEMS,
   computeCategoryContrastMatrix,
@@ -53,16 +60,23 @@ import {
   computeSequenceMetrics,
   exportFSRSInterleavingDeck,
   generateContrastSchedule,
+} from '@learning-hub/core/interleaving'
+import {
   CALIBRATED_FLEXIBILITY_SUITES,
   evaluateCognitiveFlexibility,
   exportFlexibilityToFSRSCards,
+} from '@learning-hub/core/flexibility'
+import {
   CALIBRATED_INTERACTIVITY_SUITES,
+  analyzeElementInteractivity,
+  calculateInstructionalEfficiency,
+} from '@learning-hub/core/interactivity'
+import {
   CALIBRATED_EQUILIBRIUM_SUITES,
   evaluateReflectiveEquilibrium,
   exportEquilibriumToFSRSCards as exportEquilibriumCards,
-  analyzeElementInteractivity,
-  calculateInstructionalEfficiency,
-} from '@learning-hub/core'
+} from '@learning-hub/core/equilibrium'
+
 import {
   CALIBRATED_ANALOGICAL_SUITES,
   analogySuiteKeys,
@@ -77,6 +91,7 @@ import {
   determineParticipationLevel,
 } from '@learning-hub/core/apprenticeship'
 import { json, tool, type RegisteredTool } from '../tool-kit'
+import { evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition/hypercorrection-engine.schema'
 
 export const cognitiveTools: RegisteredTool[] = [
   tool(
@@ -403,7 +418,7 @@ export const cognitiveTools: RegisteredTool[] = [
         .describe(
           'Self-reported minutes per technique id (practice_testing, rereading, …); telemetry cannot see these',
         ),
-      tzOffset: z.number().int().min(-720).max(840).default(0),
+      tzOffset: tzOffsetValueSchema.default(0),
     },
     async ({ windowDays, minutesByTechnique, tzOffset }) => {
       const measured = deriveMeasuredBehavior(tzOffset, windowDays)

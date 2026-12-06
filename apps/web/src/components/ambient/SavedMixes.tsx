@@ -11,7 +11,9 @@
 
 import { useEffect, useState } from 'react'
 import { BookmarkPlus, Trash2 } from 'lucide-react'
-import { SOUND_GENERATORS, formatNumber, type MixerState } from '@learning-hub/core'
+import { SOUND_GENERATORS } from '@learning-hub/core/audio/generators'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { type MixerState } from '@learning-hub/core/audio/mixer'
 import { MAX_SAVED_MIXES, type SavedMix } from '@learning-hub/core/audio/layering/presets'
 import {
   addSavedMix,
@@ -22,6 +24,7 @@ import {
 } from '@learning-hub/core/audio/layering/saved-mixes'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import type { Translator } from '@learning-hub/core/i18n'
+import { currentNumerals } from '@/lib/format'
 
 const MIXES_KEY = 'ambient.mixes.v1'
 
@@ -107,7 +110,7 @@ export function SavedMixes({
         <p className="text-11 text-tertiary">
           {t('l6.mix.count', {
             count: mixes.length,
-            max: formatNumber(MAX_SAVED_MIXES, locale),
+            max: formatNumber(MAX_SAVED_MIXES, locale, undefined, currentNumerals()),
           })}
         </p>
         {mixes.length === 0 ? (

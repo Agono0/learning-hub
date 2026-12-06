@@ -19,13 +19,20 @@
  *       onto the kit: TextField/TextArea, Toggle, Slider.
  * - C6  The five hand-rolled choose-one patterns use ChipPicker (palette
  *       swatches survive as the chip's icon slot).
- * - M3  Sub-44px chips carry a `[@media(pointer:coarse)]:min-h-11` guard.
+ * - M3  Sub-44px chips carry a `[@media(pointer:coarse)]:min-h-11` guard. Measured in a
+ *       real coarse-pointer context (Playwright Pixel 7), the guard covers the chips this
+ *       page draws itself plus ChipPicker, the motion-style chips (MotionSection), the
+ *       accent swatches and their save button (AccentPicker), the sync-queue filters
+ *       (SyncQueue), the microphone consent buttons (PrivacySection) and the detox
+ *       disclosure. It does NOT cover native checkboxes, range inputs, selects, text
+ *       inputs or inline text links; those are not chips and keep their own sizes.
  * - Motion: the framer `Reveal` pass stays the owner of every top-level
  *   mount; `useGsapReveal` complements it ONLY on inner plain-DOM grids the
  *   framer pass never covered (jump chips, preset row, reminder grids) —
  *   one animation owner per element, transform/opacity only.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -72,8 +79,7 @@ import {
   type ThemePreference,
 } from '@/components/ThemeSync'
 import { deliverNotification } from '@/platform/reminders'
-import { usePermissionSnapshot } from '@/lib/use-permissions'
-import { permissionSummaryLine } from '@learning-hub/core/permissions'
+import { PermissionSummaryLine } from '@/components/settings/PermissionSummaryLine'
 import { effectiveIntegrationMode } from '@learning-hub/core/world'
 import Link from 'next/link'
 import { SemanticIndexPanel } from '@/components/SemanticIndexPanel'
@@ -88,7 +94,6 @@ import {
   Callout,
   EmptyState,
   PageHeader,
-  PermissionGate,
   ProgressBar,
   Sheet,
   Slider,
@@ -97,6 +102,8 @@ import {
   Toggle,
   useToast,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
+import { PermissionGate } from '@/ui/PermissionGate'
 import { motionOK } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import {
@@ -121,10 +128,13 @@ import { IconTile } from '@/components/ui/icon-tile'
 import { MotionSurface } from '@/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { AmbientSection } from './sections/AmbientSection'
+import { SubScreensSection } from './sections/SubScreensSection'
 import { LanguageSection } from './sections/LanguageSection'
 import { HotkeysSection } from '@/components/settings/HotkeysSection'
 import { DiagnosticsSection } from '@/components/settings/DiagnosticsSection'
+import { SyncQueue } from '@/components/settings/SyncQueue'
 import { PracticeSection } from './sections/PracticeSection'
 import { OfflineQueueSection } from './sections/OfflineQueueSection'
 import { PerformanceSection } from './sections/PerformanceSection'
@@ -155,19 +165,6 @@ import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './settings-lane-catalogs'
-
-/** One-line live summary of device permission status (linked center holds the detail). */
-function PermissionSummaryLine() {
-  const snapshot = usePermissionSnapshot()
-  if (snapshot.isError || !snapshot.data) {
-    return (
-      <p className="text-xs text-tertiary">
-        Permission status unavailable on this device — open the Permission Center for details.
-      </p>
-    )
-  }
-  return <p className="text-sm text-body">{permissionSummaryLine(snapshot.data)}</p>
-}
 
 const PROVIDERS: {
   key: AIProvider
@@ -589,6 +586,7 @@ export default function SettingsPage() {
         setFsrsMessage({
           ok: true,
           text: t('settings.fsrs.msg.saved', {
+            weights: 21,
             suffix: res.rescheduledCards
               ? t('settings.fsrs.msg.rescheduled', { count: res.rescheduledCards })
               : '',
@@ -611,6 +609,7 @@ export default function SettingsPage() {
         setFsrsMessage({
           ok: true,
           text: t('settings.fsrs.msg.personalized', {
+            weights: 21,
             suffix: res.rescheduledCards
               ? t('settings.fsrs.msg.personalizedRescheduled', { count: res.rescheduledCards })
               : '',
@@ -737,6 +736,10 @@ export default function SettingsPage() {
         onJump={prepareSearchJump}
       />
 
+      {/* The screens that live on their own route. The sidebar links most of them; these eight had
+          no row anywhere, so this is where they are reachable. */}
+      <SubScreensSection />
+
       <MotionSurface id="settings.page" when="view">
         <section id="settings-ai" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
           <SectionHeader title={t('settings.ai.heading')} />
@@ -757,6 +760,7 @@ export default function SettingsPage() {
               <a
                 href="https://github.com/Agono0/learning-hub/blob/main/docs/ai-providers.md"
                 target="_blank"
+                rel="noreferrer"
                 className="underline"
               >
                 {t('settings.ai.endpoint.contract')}
@@ -887,7 +891,7 @@ export default function SettingsPage() {
           />
           {retention > 0.95 && (
             <p className="text-xs text-status-warning-text">
-              {t('settings.scheduler.retentionWarning')}
+              {t('settings.scheduler.retentionWarning', { high: 95, sweet: 90 })}
             </p>
           )}
           <Slider
@@ -908,7 +912,9 @@ export default function SettingsPage() {
             onChange={setReviewTarget}
             format={(v) => t('settings.scheduler.format.reviews', { count: v })}
           />
-          <p className="mt-1 text-xs text-tertiary">{t('settings.scheduler.reviewTargetHint')}</p>
+          <p className="mt-1 text-xs text-tertiary">
+            {t('settings.scheduler.reviewTargetHint', { target: 20 })}
+          </p>
         </section>
       </MotionSurface>
 
@@ -1048,6 +1054,14 @@ export default function SettingsPage() {
         <HotkeysSection />
       </MotionSurface>
 
+      {/* What is waiting to sync: the offline queue as rows, with why a row is stuck and the one
+          action that clears it (spec 12.22 HIS-280 to HIS-282). */}
+      <MotionSurface id="settings.page" when="view">
+        <section id="settings-sync-queue" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+          <SyncQueue />
+        </section>
+      </MotionSurface>
+
       {/* Diagnostics: local log and the support bundle (spec 22/01). */}
       <MotionSurface id="settings.page" when="view">
         <section className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
@@ -1085,7 +1099,9 @@ export default function SettingsPage() {
               </Badge>
             }
           />
-          <p className="text-xs text-tertiary">{t('settings.fsrs.intro')}</p>
+          <p className="text-xs text-tertiary">
+            {t('settings.fsrs.intro', { weights: 21, minReviews: 50 })}
+          </p>
 
           {fsrsQuery.data?.active && fsrsQuery.data.baseline && (
             <KeyMetricRow
@@ -1113,7 +1129,7 @@ export default function SettingsPage() {
                   label: t('settings.fsrs.metric.calibrationRmse'),
                   value:
                     fsrsQuery.data.active.rmse !== null
-                      ? `${(fsrsQuery.data.active.rmse * 100).toFixed(2)}%`
+                      ? `${formatAppPercent(fsrsQuery.data.active.rmse, { fractionDigits: 2 })}`
                       : '—',
                 },
               ]}
@@ -1122,7 +1138,7 @@ export default function SettingsPage() {
 
           <TextArea
             className="[&_textarea]:min-h-16 [&_textarea]:font-mono [&_textarea]:text-xs"
-            label={t('settings.fsrs.weights.label')}
+            label={t('settings.fsrs.weights.label', { weights: 21 })}
             value={weightsDraft}
             onChange={(e) => setWeightsDraft(e.target.value)}
             placeholder={FSRS6_DEFAULT_WEIGHTS.join(', ')}
@@ -1175,7 +1191,7 @@ export default function SettingsPage() {
               <AlertDialogHeader>
                 <AlertDialogTitle>{t('settings.fsrs.resetDialog.title')}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  {t('settings.fsrs.resetDialog.body')}
+                  {t('settings.fsrs.resetDialog.body', { weights: 21 })}
                   {rescheduleOnSave ? t('settings.fsrs.resetDialog.rescheduleNote') : ''}
                 </AlertDialogDescription>
               </AlertDialogHeader>
@@ -1222,7 +1238,10 @@ export default function SettingsPage() {
             }
           />
           <p className="text-xs text-tertiary">{t('settings.reminders.intro')}</p>
-          <PermissionGate permission="notifications" reason="delivery of every reminder below" />
+          <PermissionGate
+            permission="notifications"
+            reason={t('settings.reminders.permissionReason')}
+          />
 
           <Toggle
             checked={remindersEnabled}
@@ -1265,7 +1284,10 @@ export default function SettingsPage() {
                   {[
                     { id: 'daily_review', label: t('settings.reminders.kind.daily_review') },
                     { id: 'streak_saver', label: t('settings.reminders.kind.streak_saver') },
-                    { id: 'break_reminder', label: t('settings.reminders.kind.break_reminder') },
+                    {
+                      id: 'break_reminder',
+                      label: t('settings.reminders.kind.break_reminder', { minutes: 50 }),
+                    },
                     {
                       id: 'curriculum_nudge',
                       label: t('settings.reminders.kind.curriculum_nudge'),
@@ -1451,6 +1473,9 @@ function LearnerProfileSection() {
   const profile = s?.learnerProfile ?? null
   const [presetOpen, setPresetOpen] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  // Removing the profile overwrites the traits in place, so there is nothing to
+  // restore from afterwards: the question is the last chance to stop (spec 16.55).
+  const { ask, confirmDialog } = useConfirm()
 
   const applyPreset = useMutation({
     mutationFn: async (presetId: string) => {
@@ -1595,7 +1620,7 @@ function LearnerProfileSection() {
                 <div className="mb-1 flex items-center justify-between text-xs">
                   <span className="text-secondary">{t(bar.labelKey)}</span>
                   <span className="tabular-nums text-tertiary">
-                    {Math.round(profile.traits[bar.key] * 100)}%
+                    {formatAppPercent(profile.traits[bar.key])}
                   </span>
                 </div>
                 <ProgressBar value={profile.traits[bar.key]} label={t(bar.labelKey)} />
@@ -1609,7 +1634,16 @@ function LearnerProfileSection() {
             <Button
               variant="ghost"
               loading={removeProfile.isPending}
-              onClick={() => removeProfile.mutate()}
+              onClick={async () => {
+                const ok = await ask({
+                  title: t('settings.profile.removeConfirm.title'),
+                  description: t('settings.profile.removeConfirm.body'),
+                  confirmLabel: t('settings.profile.remove'),
+                  cancelLabel: t('destructive.confirm.cancel'),
+                  destructive: true,
+                })
+                if (ok) removeProfile.mutate()
+              }}
             >
               {t('settings.profile.remove')}
             </Button>
@@ -1629,8 +1663,13 @@ function LearnerProfileSection() {
         </EmptyState>
       )}
 
-      {message && <p className="text-xs text-danger-text">{message}</p>}
+      {message && (
+        <p role="alert" className="text-xs text-danger-text">
+          {message}
+        </p>
+      )}
       {presetSheet}
+      {confirmDialog}
     </section>
   )
 }
@@ -1803,7 +1842,7 @@ function OnlineIdentitySection() {
       </AccordionTrigger>
       <AccordionContent>
         <div className="space-y-4 pt-3">
-          <p className="text-xs text-faint">{t('settings.online.intro')}</p>
+          <p className="text-xs text-faint">{t('settings.online.intro', { percent: 100 })}</p>
 
           <div className="space-y-3 pt-2">
             {/* Choose-one via ChipPicker (audit C6) — hints carry the mode copy. */}
@@ -2043,9 +2082,17 @@ function AnkiConnectSection() {
                 <RefreshCw className={`h-3.5 w-3.5 ${isTesting ? 'animate-spin' : ''}`} />
                 {isTesting ? t('settings.anki.test.pending') : t('settings.anki.test.idle')}
               </button>
-              <span className="text-xs text-faint">
-                {t('settings.anki.mapped', { count: ankiQuery.data?.count ?? 0 })}
-              </span>
+              {ankiQuery.isError ? (
+                <LoadFailure
+                  error={ankiQuery.error}
+                  what="the Anki mapping"
+                  onRetry={() => void ankiQuery.refetch()}
+                />
+              ) : (
+                <span className="text-xs text-faint">
+                  {t('settings.anki.mapped', { count: ankiQuery.data?.count ?? 0 })}
+                </span>
+              )}
               {testStatus && <span className="text-xs text-secondary">{testStatus}</span>}
             </div>
           </div>

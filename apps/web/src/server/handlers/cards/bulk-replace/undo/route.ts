@@ -7,14 +7,14 @@
  * Access: requirePrincipal is the first call.
  */
 import { z } from 'zod'
-import { undoCardReplace } from '@learning-hub/db'
+import { undoCardReplace } from '@learning-hub/db/repos/card-replace'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const undoSchema = z.object({ undoId: z.number().int().positive() }).strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, undoSchema)
   const result = undoCardReplace(body.undoId)
   if (!result.ok) throw new ApiError(404, 'Nothing to undo', undefined, 'undo_not_found')

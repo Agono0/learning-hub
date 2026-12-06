@@ -4,6 +4,16 @@
 
 Machine access is the easiest place to lose control: a token that outlives its purpose, a webhook nobody verifies, an integration that keeps a copy after it is disconnected. These entries fix the rules for all three. PRM-009 introduces the token principal; this file extends it.
 
+> **Removal note (2026-12-06).** The personal API token system these first entries specify was removed
+> in section S56: a token authenticated nothing. `packages/core/src/permissions/tokens.ts` and its
+> test were deleted in #2148, `packages/db/src/repos/api-tokens.ts` went with the table, migration
+> 642 drops `api_tokens`, and `apps/web/tests/tokens-removed.test.ts` fails if the route, the
+> handlers, the studio or a caller comes back. The credential system that exists is `api_keys`, with
+> its own entries. PRM-125 and PRM-126 are kept below as the record of what was built and then
+> removed, not as a description of the tree; their baseline markers are `[ ]` for that reason. The
+> webhook and integration entries (PRM-127 to PRM-133) are unaffected: `packages/core/src/permissions/webhooks.ts`
+> is still there.
+
 ### PRM-125 Token scopes and lifetime
 
 - **Parent / sub-features:** children PRM-126 (rotation), PRM-134 (rate limits), PRM-135 (activity)
@@ -18,7 +28,7 @@ Machine access is the easiest place to lose control: a token that outlives its p
 - **Data:** `api_tokens` from PRM-009 with `salt`, `expires_at`, `capabilities text[]`, migration `097`.
 - **API and events:** `POST /api/workspace/tokens` (PRM-009), `GET /api/workspace/tokens`. Events `token.created`, `token.expired`.
 - **UI:** Creation dialog with the capability checkboxes limited to the creator's set, the expiry select and the one-time secret panel.
-- **Repo placement:** core `packages/core/src/permissions/tokens.ts`, handler `apps/web/src/server/handlers/workspace/tokens/route.ts` (new), page `apps/web/app/settings/developer/page.tsx` (new).
+- **Repo placement:** core `packages/core/src/permissions/tokens.ts` (deleted in #2148), handler `apps/web/src/server/handlers/workspace/tokens/route.ts` (deleted), page `apps/web/app/settings/developer/page.tsx` (deleted).
 - **Dependencies:** PRM-009, PRM-112, PRM-003.
 - **Acceptance:**
   - [x] A superset of the creator's capabilities is refused.
@@ -27,7 +37,7 @@ Machine access is the easiest place to lose control: a token that outlives its p
   - [x] Account deletion revokes the creator's tokens.
 - **Test plan:** unit (scope subset, lifetime cap), handler (create with a broad scope), UI (checkbox set), manual script (use a token after its expiry).
 - **Sources:** our design; PRM-009 sets the principal and this entry tightens it.
-- **Baseline:** `[x]` `packages/core/src/permissions/tokens.ts` (the scope subset, the reserved four, the expiry cap, the 32 byte secret, the salted SHA-256, the state, the rotation window, the last-use throttle), migration 097 (`api_tokens`), `packages/db/src/repos/api-tokens.ts`, `GET/POST /api/workspace/tokens` with rotate and revoke, and the `/settings/developer` screen. As built: the creator's capabilities are resolved from their membership on the server, never taken from the request; `revokeTokensForCreator` exists and is tested but the account-deletion route does not call it yet, and no audit event is emitted because there is no auth audit writer.
+- **Baseline:** `[ ]` removed in S56, deleted in #2148 - what was built and then deleted: `packages/core/src/permissions/tokens.ts` (the scope subset, the reserved four, the expiry cap, the 32 byte secret, the salted SHA-256, the state, the rotation window, the last-use throttle), migration 097 (`api_tokens`), `packages/db/src/repos/api-tokens.ts`, `GET/POST /api/workspace/tokens` with rotate and revoke, and the `/settings/developer` screen. As built: the creator's capabilities are resolved from their membership on the server, never taken from the request; `revokeTokensForCreator` exists and is tested but the account-deletion route does not call it yet, and no audit event is emitted because there is no auth audit writer.
 - **Arabic and RTL:** The label may be Arabic; the secret is LTR and the copy action keeps the whole value.
 
 ### PRM-126 Token rotation and last use
@@ -44,7 +54,7 @@ Machine access is the easiest place to lose control: a token that outlives its p
 - **Data:** `api_tokens.rotated_from`, `api_tokens.overlap_ends_at`, `api_tokens.last_used_at`, migration `097`.
 - **API and events:** `POST /api/workspace/tokens/:id/rotate`. Events `token.rotated`, `token.overlap_ended`.
 - **UI:** Row menu `Rotate` with the overlap notice and the new secret panel; the list shows last used as a relative time.
-- **Repo placement:** core `packages/core/src/permissions/tokens.ts`, handler `apps/web/src/server/handlers/workspace/tokens/route.ts`, page `apps/web/app/settings/developer/page.tsx`.
+- **Repo placement:** core `packages/core/src/permissions/tokens.ts` (deleted in #2148), handler `apps/web/src/server/handlers/workspace/tokens/route.ts` (deleted), page `apps/web/app/settings/developer/page.tsx` (deleted).
 - **Dependencies:** PRM-125, PRM-009, PRM-040.
 - **Acceptance:**
   - [x] The overlap is 24 hours and ends automatically.
@@ -53,7 +63,7 @@ Machine access is the easiest place to lose control: a token that outlives its p
   - [x] A second rotation is refused.
 - **Test plan:** unit (overlap timing, last-used throttle), handler (rotate, use old inside overlap, use old after), UI (relative time), manual script (rotate and switch a script).
 - **Sources:** our design.
-- **Baseline:** `[x]` rotation creates a token with the same scope and a 24 hour overlap, `endFinishedOverlaps` revokes the old one when the window passes, a second rotation inside an overlap is refused with `rotation_in_progress`, `last_used_at` is written at most once a minute, and a token unused for 30 days is flagged rather than revoked. As built: nothing presents a token yet, so `touchTokenLastUsed` and `verifyApiToken` are what a middleware calls.
+- **Baseline:** `[ ]` removed in S56 with the table it rotated - what was built and then deleted: rotation created a token with the same scope and a 24 hour overlap, `endFinishedOverlaps` revokes the old one when the window passes, a second rotation inside an overlap is refused with `rotation_in_progress`, `last_used_at` is written at most once a minute, and a token unused for 30 days is flagged rather than revoked. As built: nothing presents a token yet, so `touchTokenLastUsed` and `verifyApiToken` are what a middleware calls.
 - **Arabic and RTL:** The relative time uses the format from 13; the overlap end date follows the locale calendar.
 
 ### PRM-127 Webhook payloads are signed
@@ -278,7 +288,7 @@ Machine access is the easiest place to lose control: a token that outlives its p
 - **Data:** `token_activity(token_id, minute, route, status, count)`, migration `101`.
 - **API and events:** `GET /api/workspace/tokens/:id/activity`.
 - **UI:** Token detail drawer with an activity table and a status filter.
-- **Repo placement:** core `packages/core/src/permissions/tokens.ts`, handler `apps/web/src/server/handlers/workspace/tokens/route.ts`, page `apps/web/app/settings/developer/page.tsx`.
+- **Repo placement:** core `packages/core/src/permissions/tokens.ts` (deleted in #2148), handler `apps/web/src/server/handlers/workspace/tokens/route.ts` (deleted), page `apps/web/app/settings/developer/page.tsx` (deleted).
 - **Dependencies:** PRM-125, PRM-047, PRM-045.
 - **Acceptance:**
   - [ ] Only the five fields are stored.

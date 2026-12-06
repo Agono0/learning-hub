@@ -45,6 +45,7 @@ const properties: FormulaPropertyLike[] = [
 ]
 
 const row = {
+  id: 'row-invoice',
   title: 'Invoice',
   values: {
     'p-amount': 12.5,
@@ -499,5 +500,18 @@ describe('evaluateFormula with a prebuilt AST', () => {
     expect(parsed.ok).toBe(true)
     if (!parsed.ok) return
     expect(referencesOf(parsed.formula.ast)).toEqual(['Amount', 'Notes'])
+  })
+})
+
+describe('reduce and id', () => {
+  it('folds a list with a two-name lambda, with and without a start value', () => {
+    // The lambda form is `(acc, x) => ...`: the parser reads the parenthesis, the evaluator binds
+    // both names, and each step costs a step against the same budget as any other node.
+    expect(valueOf('reduce([1, 2, 3], (acc, x) => acc + x, 0)')).toBe(6)
+    expect(valueOf('reduce([1, 2, 3], (acc, x) => acc + x)')).toBe(6)
+  })
+
+  it('returns the id of the row the context carries', () => {
+    expect(valueOf('id()')).toBe('row-invoice')
   })
 })

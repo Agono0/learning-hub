@@ -35,5 +35,4 @@ export const en: Record<string, string> = {
   'capture.permission.allSites':
     'Read and change all your data on all websites. The blocker needs this to block any site you list.',
   'capture.permission.blockedPage': 'The blocked page can be opened from any site.',
-  'highlight.pageChanged': 'Page changed since you highlighted this.',
 }

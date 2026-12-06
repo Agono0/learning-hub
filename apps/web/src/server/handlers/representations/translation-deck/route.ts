@@ -10,15 +10,18 @@
  */
 import { eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, decks, withTransaction } from '@learning-hub/db'
-import {
-  CALIBRATED_REPRESENTATIONAL_PROBLEMS,
-  eventBus,
-  generateFSRSTranslationDeck,
-  validateCardContent,
-} from '@learning-hub/core'
+import { db } from '@learning-hub/db/client'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { withTransaction } from '@learning-hub/db/transaction'
+
+import { eventBus } from '@learning-hub/core/events'
+import { validateCardContent } from '@learning-hub/core/cards'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import {
+  CALIBRATED_REPRESENTATIONAL_PROBLEMS,
+  generateFSRSTranslationDeck,
+} from '@learning-hub/core/representation/representational-fluency-engine.schema'
 
 const DECK_NAME = 'Representational Fluency'
 

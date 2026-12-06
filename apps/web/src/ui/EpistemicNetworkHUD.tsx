@@ -3,7 +3,7 @@ import { Network, GitGraph, Compass, Activity, CheckCircle2, Layers } from 'luci
 import { Badge } from './Feedback'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s4-ar-studios'
+import './lane-catalogs/subsets/src-ui--s4-ar-studios'
 
 export interface EpistemicNetworkHUDProps {
   networkDensity: number // 0 to 1.0 (or percentage 0-100)

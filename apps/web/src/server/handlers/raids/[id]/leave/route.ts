@@ -4,7 +4,7 @@
  * Only the caller's own place: the member id is the principal's, so leaving on someone's behalf is not
  * an operation this route has.
  */
-import { leavePartyRaid } from '@learning-hub/db'
+import { leavePartyRaid } from '@learning-hub/db/repos/party-raids'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

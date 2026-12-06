@@ -8,7 +8,8 @@
  * would land on the wrong weeks for anyone reading it tomorrow. Identity comes from the session.
  */
 import { z } from 'zod'
-import { getCourseOverview, latestPlacement } from '@learning-hub/db'
+import { getCourseOverview } from '@learning-hub/db/repos/learning'
+import { latestPlacement } from '@learning-hub/db/repos/placement'
 import {
   allocateStudyMinutes,
   buildCourseOutline,
@@ -27,7 +28,7 @@ const querySchema = z.object({
 const csvQuerySchema = querySchema.pick({ minutesPerWeek: true })
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   const overview = id ? getCourseOverview(id, principal.actorId) : null
   if (!overview) return notFound('course')

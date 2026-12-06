@@ -46,8 +46,18 @@ const LESSON = {
 }
 
 const COURSES = [
-  { title: 'Learning Science Essentials', meta: 'Foundations · 12 lessons · ~6 h', done: 4, total: 12 },
-  { title: 'Statistics for Decisions', meta: 'Quantitative · 14 lessons · ~9 h', done: 0, total: 14 },
+  {
+    title: 'Learning Science Essentials',
+    meta: 'Foundations · 12 lessons · ~6 h',
+    done: 4,
+    total: 12,
+  },
+  {
+    title: 'Statistics for Decisions',
+    meta: 'Quantitative · 14 lessons · ~9 h',
+    done: 0,
+    total: 14,
+  },
   { title: 'Systems Thinking', meta: 'Quantitative · 18 lessons · ~11 h', done: 0, total: 18 },
   { title: 'النحو العربي التطبيقي', meta: 'Languages · 14 lessons · ~7 h', done: 14, total: 14 },
 ]
@@ -56,7 +66,10 @@ const COURSES = [
 function Ledger() {
   return (
     <MotionSurface id="courses.lesson.page" className="mx-auto max-w-2xl px-4 pb-10 pt-5">
-      <header className="flex items-baseline justify-between gap-3 border-b pb-3" style={{ borderColor: 'var(--hub-border)' }}>
+      <header
+        className="flex items-baseline justify-between gap-3 border-b pb-3"
+        style={{ borderColor: 'var(--hub-border)' }}
+      >
         <span className="text-xs text-faint">
           {LESSON.course} · lesson {LESSON.position} of {LESSON.of}
         </span>
@@ -74,13 +87,23 @@ function Ledger() {
       <p className="mt-1 text-sm text-secondary">{LESSON.summary}</p>
       <div className="mt-4 flex items-center gap-3">
         <Badge tone="accent">Beat 1 · guess first</Badge>
-        <Button size="sm" variant="secondary">Try it</Button>
+        <Button size="sm" variant="secondary">
+          Try it
+        </Button>
       </div>
       <ol className="mt-6 space-y-6">
         {[
           ['01', 'In a nutshell', LESSON.summary],
-          ['02', 'Why a wrong guess helps', 'Retrieval attempts that fail still change the memory trace: the gap between what you tried and what is true makes the correction stick.'],
-          ['03', 'What it does not do', 'Pretesting is not a test. It does not rank you, it does not touch your Elo, and it does not decide whether you can continue.'],
+          [
+            '02',
+            'Why a wrong guess helps',
+            'Retrieval attempts that fail still change the memory trace: the gap between what you tried and what is true makes the correction stick.',
+          ],
+          [
+            '03',
+            'What it does not do',
+            'Pretesting is not a test. It does not rank you, it does not touch your Elo, and it does not decide whether you can continue.',
+          ],
         ].map(([n, h, body]) => (
           <li key={n} className="border-t pt-4" style={{ borderColor: 'var(--hub-border)' }}>
             <p className="text-xs font-semibold uppercase tracking-wider text-faint">
@@ -105,7 +128,10 @@ function Desk() {
   const [tab, setTab] = useState<'learn' | 'practice'>('learn')
   return (
     <div className="mx-auto max-w-2xl pb-28">
-      <MotionSurface id="courses.lesson.page" className="sticky top-0 z-10 border-b border-[color:var(--hub-border)] px-4 py-3 backdrop-blur">
+      <MotionSurface
+        id="courses.lesson.page"
+        className="sticky top-0 z-10 border-b border-[color:var(--hub-border)] px-4 py-3 backdrop-blur"
+      >
         <div className="flex items-center justify-between gap-2 text-xs text-faint">
           <span>‹ {LESSON.course}</span>
           <span className="tabular-nums">
@@ -129,7 +155,8 @@ function Desk() {
           <>
             <Panel title="In a nutshell">{LESSON.summary}</Panel>
             <Panel title="Why a wrong guess helps">
-              Retrieval attempts that fail still change the memory trace: the gap between what you tried and what is true makes the correction stick.
+              Retrieval attempts that fail still change the memory trace: the gap between what you
+              tried and what is true makes the correction stick.
             </Panel>
             <Panel
               title="Warm-up: guess first"
@@ -150,7 +177,10 @@ function Desk() {
           </Panel>
         )}
       </div>
-      <div className="mt-6 border-t bg-white/85 px-4 py-3 backdrop-blur dark:bg-(--hub-panel)/90" style={{ borderColor: 'var(--hub-border)' }}>
+      <div
+        className="mt-6 border-t bg-white/85 px-4 py-3 backdrop-blur dark:bg-(--hub-panel)/90"
+        style={{ borderColor: 'var(--hub-border)' }}
+      >
         <Button className="w-full">Next: Spacing and interleaving ›</Button>
       </div>
     </div>
@@ -174,7 +204,9 @@ function Passage() {
       </header>
       <h1 className="mt-3 text-2xl font-bold tracking-tight">{LESSON.title}</h1>
       <Panel className="mt-4" title="Beat 1 · guess, then read">
-        <p className="text-sm font-medium">What happens to your recall when you test yourself instead of re-reading?</p>
+        <p className="text-sm font-medium">
+          What happens to your recall when you test yourself instead of re-reading?
+        </p>
         <div className="mt-2 space-y-2">
           {LESSON.options.map((o) => (
             <Button
@@ -188,19 +220,30 @@ function Passage() {
           ))}
         </div>
         {picked && (
-          <div className="mt-3 rounded-xl border p-3 text-sm" style={{ borderColor: 'var(--hub-border)' }}>
+          <div
+            className="mt-3 rounded-xl border p-3 text-sm"
+            style={{ borderColor: 'var(--hub-border)' }}
+          >
             <TextEffect per="word" preset="fade-in-blur" as="p">
               {`You picked "${picked}". The answer: recall gets better, because a failed guess makes the correction stick.`}
             </TextEffect>
           </div>
         )}
-        <p className="mt-2 text-xs text-faint">You can be wrong here. Nothing is scored, and the guess is what makes the answer stick.</p>
+        <p className="mt-2 text-xs text-faint">
+          You can be wrong here. Nothing is scored, and the guess is what makes the answer stick.
+        </p>
       </Panel>
       <ol ref={ref} className="mt-6 space-y-5">
         {[
           ['Beat 2 · the answer', LESSON.answer],
-          ['Beat 3 · why a wrong guess helps', 'Retrieval attempts that fail still change the memory trace: the gap between what you tried and what is true makes the correction stick.'],
-          ['Beat 4 · what it does not do', 'Pretesting is not a test. It does not rank you, it does not touch your Elo, and it does not decide whether you can continue.'],
+          [
+            'Beat 3 · why a wrong guess helps',
+            'Retrieval attempts that fail still change the memory trace: the gap between what you tried and what is true makes the correction stick.',
+          ],
+          [
+            'Beat 4 · what it does not do',
+            'Pretesting is not a test. It does not rank you, it does not touch your Elo, and it does not decide whether you can continue.',
+          ],
         ].map(([h, body]) => (
           <li key={h} className="border-s-2 ps-3" style={{ borderColor: 'var(--hub-border)' }}>
             <p className="text-xs font-semibold uppercase tracking-wider text-faint">{h}</p>
@@ -208,7 +251,10 @@ function Passage() {
           </li>
         ))}
       </ol>
-      <div className="mt-6 border-t bg-white/85 px-4 py-3 backdrop-blur dark:bg-(--hub-panel)/90" style={{ borderColor: 'var(--hub-border)' }}>
+      <div
+        className="mt-6 border-t bg-white/85 px-4 py-3 backdrop-blur dark:bg-(--hub-panel)/90"
+        style={{ borderColor: 'var(--hub-border)' }}
+      >
         <Button className="w-full">Next: Spacing and interleaving ›</Button>
       </div>
     </MotionSurface>
@@ -224,17 +270,28 @@ function IndexLedger() {
       <div className="mt-6 border-t pt-4" style={{ borderColor: 'var(--hub-border)' }}>
         <p className="text-xs uppercase tracking-wider text-faint">Continue</p>
         <p className="mt-1 text-lg font-semibold">{LESSON.title}</p>
-        <p className="text-xs text-faint">{LESSON.course} · lesson {LESSON.position} of {LESSON.of}</p>
+        <p className="text-xs text-faint">
+          {LESSON.course} · lesson {LESSON.position} of {LESSON.of}
+        </p>
         <Button className="mt-3">Resume</Button>
       </div>
       <ul className="mt-6">
         {COURSES.map((c, i) => (
-          <li key={c.title} dir="ltr" className="flex items-baseline justify-between gap-3 border-t py-3" style={{ borderColor: 'var(--hub-border)' }}>
+          <li
+            key={c.title}
+            dir="ltr"
+            className="flex items-baseline justify-between gap-3 border-t py-3"
+            style={{ borderColor: 'var(--hub-border)' }}
+          >
             <div className="min-w-0 flex-1 text-start">
-              <p className="truncate text-sm font-medium" dir="auto">{c.title}</p>
+              <p className="truncate text-sm font-medium" dir="auto">
+                {c.title}
+              </p>
               <p className="text-xs text-faint">{c.meta}</p>
             </div>
-            <span className="shrink-0 text-sm font-semibold tabular-nums">{Math.round((c.done / c.total) * 100)}%</span>
+            <span className="shrink-0 text-sm font-semibold tabular-nums">
+              {Math.round((c.done / c.total) * 100)}%
+            </span>
           </li>
         ))}
       </ul>
@@ -247,9 +304,15 @@ function IndexDesk() {
     <MotionSurface id="courses.page" className="mx-auto max-w-2xl space-y-4 px-4 py-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold tracking-tight">Courses</h1>
-        <Button size="sm" variant="ghost">Create with AI</Button>
+        <Button size="sm" variant="ghost">
+          Create with AI
+        </Button>
       </div>
-      <Panel title="Next up" description={`${LESSON.course} · lesson ${LESSON.position} of ${LESSON.of}`} actions={<Button size="sm">Resume</Button>}>
+      <Panel
+        title="Next up"
+        description={`${LESSON.course} · lesson ${LESSON.position} of ${LESSON.of}`}
+        actions={<Button size="sm">Resume</Button>}
+      >
         <p className="text-lg font-semibold">{LESSON.title}</p>
       </Panel>
       <div className="grid grid-cols-2 gap-3">
@@ -257,9 +320,20 @@ function IndexDesk() {
         <StatCard label="In progress" value="1 of 4" />
       </div>
       {COURSES.slice(0, 3).map((c) => (
-        <Panel key={c.title} title={<span dir="auto">{c.title}</span>} description={c.meta} actions={<Badge>{Math.round((c.done / c.total) * 100)}%</Badge>}>
-          <div className="h-1.5 overflow-hidden rounded-full" style={{ background: 'var(--hub-border)' }}>
-            <div className="h-full rounded-full" style={{ width: `${(c.done / c.total) * 100}%`, background: 'var(--ac-text)' }} />
+        <Panel
+          key={c.title}
+          title={<span dir="auto">{c.title}</span>}
+          description={c.meta}
+          actions={<Badge>{Math.round((c.done / c.total) * 100)}%</Badge>}
+        >
+          <div
+            className="h-1.5 overflow-hidden rounded-full"
+            style={{ background: 'var(--hub-border)' }}
+          >
+            <div
+              className="h-full rounded-full"
+              style={{ width: `${(c.done / c.total) * 100}%`, background: 'var(--ac-text)' }}
+            />
           </div>
         </Panel>
       ))}
@@ -268,7 +342,11 @@ function IndexDesk() {
 }
 
 /** The catalog the app expects: dozens of courses, so the shelf is a long scrolling surface. */
-const SHELF = [...COURSES, ...COURSES.map((c) => ({ ...c, title: `${c.title} · advanced` })), ...COURSES.map((c) => ({ ...c, title: `${c.title} · review` }))]
+const SHELF = [
+  ...COURSES,
+  ...COURSES.map((c) => ({ ...c, title: `${c.title} · advanced` })),
+  ...COURSES.map((c) => ({ ...c, title: `${c.title} · review` })),
+]
 
 function IndexPassage() {
   useShelfSmoothScroll(true)
@@ -276,9 +354,15 @@ function IndexPassage() {
     <MotionSurface id="courses.page" className="mx-auto max-w-2xl px-4 py-6">
       <h1 className="text-2xl font-bold tracking-tight">Courses</h1>
       <p className="mt-1 text-sm text-secondary">Pick up where you stopped, or open a new shelf.</p>
-      <Panel className="mt-4" title="Open course" actions={<Badge tone="accent">In progress</Badge>}>
+      <Panel
+        className="mt-4"
+        title="Open course"
+        actions={<Badge tone="accent">In progress</Badge>}
+      >
         <p className="text-lg font-semibold">{LESSON.course}</p>
-        <p className="text-xs text-faint">You stopped at beat {LESSON.done} · {LESSON.title}</p>
+        <p className="text-xs text-faint">
+          You stopped at beat {LESSON.done} · {LESSON.title}
+        </p>
         <Button className="mt-3 w-full">Continue at beat 5</Button>
       </Panel>
       <p className="mt-6 text-xs font-semibold uppercase tracking-wider text-faint">Shelf</p>
@@ -286,7 +370,9 @@ function IndexPassage() {
         {SHELF.map((c, i) => (
           <BlurFade key={c.title} delay={0.06 * i} inView>
             <Panel as="div" title={<span dir="auto">{c.title}</span>}>
-              <p className="text-xs text-faint">{c.done}/{c.total} lessons</p>
+              <p className="text-xs text-faint">
+                {c.done}/{c.total} lessons
+              </p>
             </Panel>
           </BlurFade>
         ))}

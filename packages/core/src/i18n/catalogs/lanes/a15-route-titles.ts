@@ -4,6 +4,14 @@
  * (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
+  'route.title.anchored': 'Anchored Instruction Studio',
+  'route.title.argumentation': 'Epistemic Argumentation Studio',
+  'route.title.courses.dependencies': 'Course dependencies',
+  'route.title.inquiry': 'Scientific Inquiry Studio',
+  'route.title.reciprocal-teaching': 'Reciprocal Teaching Studio',
+  'route.title.review-ahead': 'Review ahead',
+  'route.title.settings.account': 'Account settings',
+
   'route.title.blueprints': 'Blueprints',
   'route.title.card-schedule': 'Card schedule',
   'route.title.categorization': 'Categorization',
@@ -43,6 +51,7 @@ export const en: Record<string, string> = {
   'route.title.settings.capture': 'Capture settings',
   'route.title.shared.detail': 'Shared item',
   'route.title.shared.join': 'Join a shared item',
+  'route.title.pages.trash': 'Page trash',
   'route.title.tags': 'Tags',
   'route.title.tasks.finish-day': 'Finish the day',
   'route.title.tasks.projects': 'Projects',
@@ -110,4 +119,9 @@ export const en: Record<string, string> = {
   'route.title.share.plan.accept': 'Accept a plan invite',
   'route.title.shared.welcome': 'Welcome to the workspace',
   'route.title.skill-graph': 'Skill graph',
+  'route.title.courses.feedback': 'Course feedback',
+  'route.title.reading.inbox': 'Reading inbox',
+  'route.title.reading.review': 'Reading review',
+  'route.title.settings.account-deletion': 'Delete account data',
+  'route.title.templates.updates': 'Template updates',
 }

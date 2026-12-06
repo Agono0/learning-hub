@@ -372,11 +372,20 @@ describe('rendering', () => {
 })
 
 describe('mobile layout', () => {
-  it('renders every tab as a wrapping tab list, not a clipped strip', () => {
+  it('renders the five tabs as one scrolling strip, and every tab is reachable', () => {
     const html = renderToString(React.createElement(CourseAuthoringStudio))
     for (const label of ['Review', 'Alignment', 'Restructure', 'Compare', 'Export'])
       expect(html).toContain(`>${label}</button>`)
+    // Wrapped, not scrolled: #3644 reversed the scrolling strip, because the strip hides its own
+    // scrollbar and the tabs past the fold were invisible with nothing on screen saying they exist.
+    // One strip, every tab reachable, and the tabs still never shrink.
     expect(html).toMatch(/role="tablist"[^>]*class="[^"]*flex-wrap/)
-    expect(html).not.toContain('scroll-x')
+    expect(html).not.toMatch(/role="tablist"[^>]*class="[^"]*overflow-x-auto/)
+    expect(html).toMatch(/class="shrink-0[^"]*whitespace-nowrap/)
+    // Reachable with a keyboard from one tab stop: the selected tab is 0 and the rest are -1,
+    // and the strip's ArrowLeft/ArrowRight/Home/End handler moves focus between them.
+    expect(html.match(/role="tab"[^>]*tabindex="0"/g) ?? []).toHaveLength(1)
+    expect(html.match(/role="tab"[^>]*tabindex="-1"/g) ?? []).toHaveLength(4)
+    expect(html.match(/role="tab"[^>]*aria-selected="true"/g) ?? []).toHaveLength(1)
   })
 })

@@ -8,7 +8,7 @@
  */
 import { z } from 'zod'
 import { describeSelection } from '@learning-hub/core/study-session/saved-selection'
-import { deleteSavedSelection, updateSavedSelection } from '@learning-hub/db'
+import { deleteSavedSelection, updateSavedSelection } from '@learning-hub/db/repos/saved-selections'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -1,17 +1,15 @@
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { CATALOGS } from '@learning-hub/core/i18n/index'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 import { findInBlocks } from '@learning-hub/core/search/page-find'
 import { PageFindBar } from '../src/components/search/PageFindBar'
+import { copy } from './support/copy'
 
-const make =
-  (locale: 'en' | 'ar') =>
-  (key: string, params: Record<string, string | number> = {}) =>
-    Object.entries(params).reduce(
-      (text, [name, value]) => text.replaceAll(`{${name}}`, String(value)),
-      CATALOGS[locale][key] ?? key,
-    )
+// The app's own translator, not a stub that replaces `{name}`: the count line is a plural block in
+// Arabic, and a stub that cannot select a form renders the ICU text itself onto the screen.
+const make = (locale: 'en' | 'ar') => createTranslator(locale).t
 const noop = () => {}
 const blocks = [
   { id: 'b1', text: 'plan one plan two' },
@@ -39,7 +37,7 @@ const render = (
 describe('the find bar', () => {
   it('states the count, the position and the collapsed note', () => {
     const html = render('plan', { current: 1 })
-    expect(html).toContain('3 matches in this page, including collapsed blocks')
+    expect(html).toContain(copy('collab.find.countCollapsed', { count: 3 }))
     expect(html).toContain('(2 / 3)')
     expect(html).toContain('dir="auto"')
   })
@@ -52,6 +50,10 @@ describe('the find bar', () => {
     expect(html.match(/disabled=""/g)?.length).toBe(2)
   })
   it('localizes to Arabic', () => {
-    expect(render('plan', { locale: 'ar' })).toContain('نتيجة في هذه الصفحة')
+    // Three matches in a page with collapsed blocks: the few form, then the collapsed note. The
+    // isolates around the number are the product's, so they come off before the words are compared.
+    const html = stripIsolates(render('plan', { locale: 'ar' }))
+    expect(html).toContain('3 نتائج في هذه الصفحة، بما فيها الكتل المطوية')
+    expect(html).not.toMatch(/\{[a-zA-Z]+\s*,/)
   })
 })

@@ -6,7 +6,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { ownerHeaders, ownerActorId, type TestOwner } from './helpers/principal'
+import { mintRestrictedKey } from './helpers/restricted-principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -31,6 +33,8 @@ type Handlers = {
 let H: Handlers
 
 beforeAll(async () => {
+  seatWorkspace('ws-1')
+  seatWorkspace('ws-2')
   H = {
     quarantine: await import('@/server/handlers/security/quarantine/route'),
     queue: await import('@/server/handlers/security/quarantine/queue/route'),
@@ -97,6 +101,34 @@ describe('results', () => {
     )
     expect(res.status).toBe(400)
     expect((await readJson(res)).error).toMatch(/already finished/)
+  })
+
+  it("refuses a key minted in another workspace, and leaves the row alone", async () => {
+    await H.queue.POST(
+      Req(url('/api/security/quarantine/queue'), post({ fileId: 'file-key', workspaceId: 'ws-1' })),
+    )
+    // A key pinned to ws-2, asking to mark ws-1's held file clean: the row is addressed by file id,
+    // so without a check on the row's own workspace this call would un-hold another workspace's file.
+    const key = mintRestrictedKey({ actorId: ownerActorId() } as TestOwner, {
+      scopes: ['page:read'],
+      workspaceId: 'ws-2',
+      origin: 'http://localhost',
+    })
+    const res = await H.quarantine.POST(
+      new Request(url('/api/security/quarantine'), {
+        method: 'POST',
+        headers: { ...key.headers, 'content-type': 'application/json' },
+        body: JSON.stringify({ fileId: 'file-key', state: 'clean' }),
+      }),
+    )
+    expect(res.status).toBe(403)
+    const listed = await readJson(
+      await H.quarantine.GET(Req(url('/api/security/quarantine?workspaceId=ws-1'))),
+    )
+    const row = (listed.scans as { fileId: string; state: string }[]).find(
+      (scan) => scan.fileId === 'file-key',
+    )
+    expect(row?.state).toBe('pending')
   })
 
   it('refuses a file that was never queued', async () => {

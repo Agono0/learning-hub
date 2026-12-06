@@ -337,13 +337,27 @@ export function announceQueueChange(): void {
   if (typeof window !== 'undefined') window.dispatchEvent(new Event(QUEUE_CHANGED_EVENT))
 }
 
-/** Human age of a queued write, for the settings list. */
-export function describeAge(createdAt: number, now: number = Date.now()): string {
+/**
+ * The age of a queued write as a unit and a count, so a screen can translate the unit
+ * (and pluralise the count) instead of printing the English sentence below.
+ */
+export type QueueAge = { unit: 'now' } | { unit: 'min' | 'hour' | 'day'; count: number }
+
+export function queueAge(createdAt: number, now: number = Date.now()): QueueAge {
   const seconds = Math.max(0, Math.round((now - createdAt) / 1000))
-  if (seconds < 60) return 'just now'
+  if (seconds < 60) return { unit: 'now' }
   const minutes = Math.round(seconds / 60)
-  if (minutes < 60) return `${minutes} min ago`
+  if (minutes < 60) return { unit: 'min', count: minutes }
   const hours = Math.round(minutes / 60)
-  if (hours < 24) return `${hours} h ago`
-  return `${Math.round(hours / 24)} d ago`
+  if (hours < 24) return { unit: 'hour', count: hours }
+  return { unit: 'day', count: Math.round(hours / 24) }
+}
+
+/** Human age of a queued write, for the settings list (English; the list translates `queueAge`). */
+export function describeAge(createdAt: number, now: number = Date.now()): string {
+  const age = queueAge(createdAt, now)
+  if (age.unit === 'now') return 'just now'
+  if (age.unit === 'min') return `${age.count} min ago`
+  if (age.unit === 'hour') return `${age.count} h ago`
+  return `${age.count} d ago`
 }

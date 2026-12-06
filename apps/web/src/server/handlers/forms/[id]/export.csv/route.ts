@@ -8,7 +8,12 @@
  * in both the header comment and the filename (rule 5).
  */
 import { z } from 'zod'
-import { countSubmissions, getForm, listFormFields, listSubmissions } from '@learning-hub/db'
+import {
+  countSubmissions,
+  getForm,
+  listFormFields,
+  listSubmissions,
+} from '@learning-hub/db/repos/forms'
 import { responsesToCsv, type ExportRow } from '@learning-hub/core/forms'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -23,7 +28,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = formParams(req)
   const form = getForm(id)
   if (!form) return notFound()

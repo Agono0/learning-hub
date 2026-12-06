@@ -29,6 +29,7 @@ import {
   type FormulaError,
   type FormulaNode,
   type FormulaProperty,
+  type FormulaRow,
   type FormulaType,
   type FormulaValue,
   type Position,
@@ -51,6 +52,9 @@ function optionsOf(ctx: FormulaContext): RuntimeOptions {
     timeZone: ctx.timeZone || 'UTC',
     weekStart: ctx.weekStart ?? 'monday',
     locale: ctx.locale ?? 'en',
+    rowId: ctx.row.id,
+    relations: ctx.relations,
+    row: ctx.row,
   }
 }
 
@@ -86,6 +90,56 @@ function dateFromCell(value: unknown): FormulaValue {
   }
   if (typeof candidate.end === 'string') date.end = candidate.end
   return date
+}
+
+/**
+ * One stored cell as a formula value. Shared with the bridge's relation resolver
+ * so `lookup` reads a related row exactly as the row itself would (FN-085).
+ */
+export function storedCellValue(row: FormulaRow, property: FormulaProperty): FormulaValue {
+  if (property.type === 'title') return row.title
+  if (property.type === 'created_time') {
+    return { kind: 'date', start: new Date(row.createdAt).toISOString(), hasTime: true }
+  }
+  if (property.type === 'edited_time') {
+    return { kind: 'date', start: new Date(row.updatedAt).toISOString(), hasTime: true }
+  }
+  if (property.type === 'formula') return null
+  return storedValueOf(row.values[property.id] ?? null, property)
+}
+
+function storedValueOf(raw: unknown, property: FormulaProperty): FormulaValue {
+  if (raw === null || raw === undefined) return null
+  switch (property.type) {
+    case 'number':
+      return typeof raw === 'number' ? raw : Number.isFinite(Number(raw)) ? Number(raw) : null
+    case 'checkbox':
+      return raw === true
+    case 'select': {
+      const option = property.config?.options?.find((entry) => entry.id === raw)
+      return option ? option.label : String(raw)
+    }
+    case 'multi_select': {
+      const ids = Array.isArray(raw) ? raw : [raw]
+      return {
+        kind: 'list',
+        items: ids.map((id) => {
+          const option = property.config?.options?.find((entry) => entry.id === id)
+          return option ? option.label : String(id)
+        }),
+      }
+    }
+    case 'date':
+      return dateFromCell(raw)
+    default:
+      return typeof raw === 'string'
+        ? raw
+        : typeof raw === 'number'
+          ? raw
+          : typeof raw === 'boolean'
+            ? raw
+            : null
+  }
 }
 
 function cellOf(ctx: FormulaContext, property: FormulaProperty): FormulaValue {
@@ -284,6 +338,10 @@ class Evaluator {
   private evaluateCall(node: Extract<FormulaNode, { kind: 'call' }>): FormulaValue {
     const name = node.name
 
+    // reduce is dispatched here rather than in the function library, because its second argument is
+    // a lambda and only the evaluator can run a body with that lambda's names bound.
+    if (name === 'reduce') return this.evaluateReduce(node)
+
     if (name === 'if') {
       if (node.args.length !== 3)
         fail('value_error', 'if takes a condition, a then value and an else value')
@@ -315,12 +373,16 @@ class Evaluator {
       return wants
     }
 
+    if (name === 'sort' && node.args[1]?.kind === 'lambda')
+      return this.evaluateListLambda(name, node.args[0], node.args[1])
+
     if (
       name === 'map' ||
       name === 'filter' ||
       name === 'find' ||
       name === 'some' ||
-      name === 'every'
+      name === 'every' ||
+      name === 'countif'
     ) {
       return this.evaluateListLambda(name, node.args[0], node.args[1])
     }
@@ -329,15 +391,66 @@ class Evaluator {
     return callFunction(name, args, this.options)
   }
 
+  /**
+   * `reduce(list, (acc, item) => ..., start?)` folds a list. Each step counts against the same step
+   * budget as any other node, so a long list with a cheap body still stops at the limit.
+   */
+  private evaluateReduce(node: Extract<FormulaNode, { kind: 'call' }>): FormulaValue {
+    if (node.args.length < 2 || node.args.length > 3)
+      fail('value_error', 'reduce takes a list, a lambda and an optional start value')
+    const source = toList(this.evaluate(node.args[0] as FormulaNode))
+    const lambda = node.args[1] as FormulaNode
+    if (lambda.kind !== 'lambda')
+      fail('type_error', 'reduce needs a lambda such as (acc, x) => acc + x')
+    if (lambda.params.length !== 2)
+      fail('value_error', 'reduce needs a lambda with two names, the accumulator and the item')
+    const start = node.args.length === 3 ? this.evaluate(node.args[2] as FormulaNode) : undefined
+    let accumulator: FormulaValue = start === undefined ? (source[0] ?? null) : start
+    const rest = start === undefined ? source.slice(1) : source
+    for (const item of rest) {
+      this.tick(node)
+      accumulator = this.bindNames(lambda.params, [accumulator, item], () =>
+        this.evaluate(lambda.body),
+      )
+    }
+    return accumulator
+  }
+
+  /**
+   * Binds a lambda's names to values for one body evaluation and restores whatever each name meant
+   * before, so a nested lambda cannot leak a name into its caller's scope.
+   */
+  private bindNames(
+    names: readonly string[],
+    values: readonly FormulaValue[],
+    run: () => FormulaValue,
+  ): FormulaValue {
+    const previous = names.map((name) => this.state.scope.get(name))
+    names.forEach((name, index) => this.state.scope.set(name, values[index] ?? null))
+    try {
+      return run()
+    } finally {
+      names.forEach((name, index) => {
+        const before = previous[index]
+        if (before === undefined) this.state.scope.delete(name)
+        else this.state.scope.set(name, before)
+      })
+    }
+  }
+
   private evaluateMethod(node: Extract<FormulaNode, { kind: 'method' }>): FormulaValue {
     const receiver = this.evaluate(node.receiver)
     const name = node.name
+    if (name === 'sort' && node.args[0]?.kind === 'lambda')
+      return this.evaluateListLambda(name, node.receiver, node.args[0])
+
     if (
       name === 'map' ||
       name === 'filter' ||
       name === 'find' ||
       name === 'some' ||
-      name === 'every'
+      name === 'every' ||
+      name === 'countif'
     ) {
       return this.evaluateListLambda(name, node.receiver, node.args[0])
     }
@@ -355,30 +468,30 @@ class Evaluator {
     const lambda = lambdaNode as FormulaNode
     if (lambda.kind !== 'lambda') fail('type_error', `${name} needs a lambda such as x => x + 1`)
 
-    const run = (item: FormulaValue, index: number): FormulaValue => {
-      const previous = this.state.scope.get(lambda.param)
-      this.state.scope.set(lambda.param, item)
-      try {
-        void index
-        return this.evaluate(lambda.body)
-      } finally {
-        if (previous === undefined) this.state.scope.delete(lambda.param)
-        else this.state.scope.set(lambda.param, previous)
-      }
-    }
+    // Every name the lambda declares is bound in order: a one-name lambda binds the item, and a
+    // two-name lambda also gets the index, which is what a fold's accumulator slot reuses.
+    const run = (values: FormulaValue[]): FormulaValue =>
+      this.bindNames(lambda.params, values, () => this.evaluate(lambda.body))
 
-    if (name === 'map') return listOf(source.map((item, index) => run(item, index)))
+    if (name === 'sort') {
+      const keyed = source.map((item, index) => ({ item, index, key: run([item, index]) }))
+      keyed.sort((a, b) => compareValues(a.key, b.key, this.options) || a.index - b.index)
+      return listOf(keyed.map(({ item }) => item))
+    }
+    if (name === 'map') return listOf(source.map((item, index) => run([item, index])))
     if (name === 'filter') {
-      return listOf(source.filter((item, index) => toBoolean(run(item, index))))
+      return listOf(source.filter((item, index) => toBoolean(run([item, index]))))
     }
     if (name === 'find') {
       for (const [index, item] of source.entries()) {
-        if (toBoolean(run(item, index))) return item
+        if (toBoolean(run([item, index]))) return item
       }
       return null
     }
-    if (name === 'some') return source.some((item, index) => toBoolean(run(item, index)))
-    return source.every((item, index) => toBoolean(run(item, index)))
+    if (name === 'some') return source.some((item, index) => toBoolean(run([item, index])))
+    if (name === 'countif')
+      return source.filter((item, index) => toBoolean(run([item, index]))).length
+    return source.every((item, index) => toBoolean(run([item, index])))
   }
 }
 

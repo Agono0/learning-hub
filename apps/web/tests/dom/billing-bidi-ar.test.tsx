@@ -21,6 +21,14 @@ vi.mock('../../src/lib/transport', async (importOriginal) => {
   }
 })
 
+// The screen navigates on a successful checkout; a DOM render has no app router, so it provides the
+// one piece the component reaches for instead of dying on next/navigation's mount invariant.
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: () => {}, replace: () => {}, back: () => {}, refresh: () => {} }),
+  usePathname: () => '/settings/billing',
+  useSearchParams: () => new URLSearchParams(''),
+}))
+
 import { BillingScreen } from '../../src/components/BillingScreen'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 

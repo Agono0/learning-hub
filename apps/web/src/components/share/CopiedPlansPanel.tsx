@@ -13,6 +13,7 @@ import type { CopiedPlan } from '@learning-hub/core/share/plan-view'
 import { Badge, Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 export function CopiedPlansList({
   plans,
@@ -55,9 +56,19 @@ export function CopiedPlansList({
 }
 
 export function CopiedPlansPanel() {
-  const { data } = useQuery<{ plans: CopiedPlan[] }>({
+  const { t } = useAppTranslator()
+  const { data, isError, error, refetch } = useQuery<{ plans: CopiedPlan[] }>({
     queryKey: ['plan-copies'],
     queryFn: () => apiGet<{ plans: CopiedPlan[] }>('/api/share/plan/copy'),
   })
+  if (isError) {
+    return (
+      <LocalizedLoadFailure
+        error={error}
+        what={t('failure.what.copiedPlans')}
+        onRetry={() => void refetch()}
+      />
+    )
+  }
   return data ? <CopiedPlansList plans={data.plans} /> : null
 }

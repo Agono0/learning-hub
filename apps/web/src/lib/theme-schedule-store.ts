@@ -14,14 +14,7 @@
  * defaults, so the tests exercise them without a browser.
  */
 
-import {
-  DEFAULT_DARK_SCHEDULE,
-  normalizeSchedule,
-  resolveScheduledTheme,
-  type DarkSchedule,
-  type ScheduledTheme,
-  type ThemeOverride,
-} from '@learning-hub/core'
+import { DEFAULT_DARK_SCHEDULE, normalizeSchedule, resolveScheduledTheme, type DarkSchedule, type ScheduledTheme, type ThemeOverride } from '@learning-hub/core/settings/theme-schedule'
 
 export const THEME_SCHEDULE_KEY = 'lh-theme-schedule'
 export const THEME_OVERRIDE_KEY = 'lh-theme-override'

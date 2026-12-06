@@ -1,8 +1,9 @@
 # 13.137 Chapter markers in notes (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: CHP-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: CHP-001, CHP-002, CHP-003, CHP-004, CHP-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the CHP block: how chapter and heading markers behave in notes surfaces (display, navigation, collapse). Content lives in `notes.ts`; these entries govern marker presentation and interaction preferences. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### CHP-001 Marker display density
 

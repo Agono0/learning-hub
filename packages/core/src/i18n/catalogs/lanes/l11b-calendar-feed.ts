@@ -14,7 +14,6 @@ export const en: Record<string, string> = {
     '{count, plural, one {# setting will change.} other {# settings will change.}}',
   'l11b.sectionReset.confirm': 'Reset section',
   'l11b.sectionReset.cancel': 'Keep my settings',
-  'l11b.sectionReset.done': 'Section reset to its defaults.',
   'l11b.feed.title': 'Subscribe to your calendar',
   'l11b.feed.hint':
     'Paste this address into Google Calendar, Apple Calendar or Outlook and your exams, study blocks and due cards appear there. Anyone who has the address can read those dates, so treat it like a password: make a new one whenever you need to.',

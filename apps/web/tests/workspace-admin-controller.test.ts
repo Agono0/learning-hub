@@ -57,18 +57,21 @@ const invited = member({ id: 'i1', role: 'viewer', state: 'invited', displayName
 
 describe('the console surface', () => {
   /**
-   * Six sections, and the sixth is deliberate: `policy` arrived with the policy lane's merge, after
-   * the package named five. An owner looking at who is in the workspace should be one scroll from
-   * who is allowed in, so the surface is right and the older five-section assertion was stale. If
-   * the package's own list still says five, that list is stale by the same argument.
+   * Eight sections, and the last two are deliberate: `announcements` and `handover` arrived with the
+   * c8 workspace-admin lane, after this assertion was written for six. Each one has its own branch
+   * and its own mounted panel in WorkspaceAdminConsole.tsx, so the surface is right and the
+   * assertion was stale. The console is the thing an owner sees: if the constant and the console
+   * disagree again, the console is the one to read.
    */
-  it('carries the six sections the console renders, the policy tab last but one', () => {
+  it('carries the eight sections the console renders, the danger zone last', () => {
     expect(ADMIN_TABS.map((tab) => tab.key)).toEqual([
       'members',
       'ownership',
       'domain',
       'plan',
       'policy',
+      'announcements',
+      'handover',
       'danger',
     ])
   })

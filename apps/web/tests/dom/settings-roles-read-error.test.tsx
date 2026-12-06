@@ -65,16 +65,18 @@ describe('the custom roles screen when the read fails', () => {
   it('retries the read and shows the roles when it succeeds', async () => {
     render(<WorkspaceRolesStudio />)
     await screen.findByText('The roles did not load.')
-    const before = apiGet.mock.calls.filter(([url]) => String(url).startsWith('/api/admin/roles'))
-      .length
+    const before = apiGet.mock.calls.filter(([url]) =>
+      String(url).startsWith('/api/admin/roles'),
+    ).length
 
     rolesFail = false
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
     await screen.findByText('Reviewer')
     expect(screen.queryByText('The roles did not load.')).toBeNull()
-    const after = apiGet.mock.calls.filter(([url]) => String(url).startsWith('/api/admin/roles'))
-      .length
+    const after = apiGet.mock.calls.filter(([url]) =>
+      String(url).startsWith('/api/admin/roles'),
+    ).length
     expect(after).toBe(before + 1)
   })
 })

@@ -122,7 +122,7 @@ export function TrackingReminderDialog({
 
         {tap.isError && (
           <p className="text-xs text-danger-text" role="alert">
-            {writeFailureText(tap.error, 'that change')}
+            {writeFailureText(tap.error, 'failure.what.change')}
           </p>
         )}
 

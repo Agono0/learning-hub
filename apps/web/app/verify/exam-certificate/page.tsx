@@ -10,6 +10,8 @@
  * without it.
  */
 import React, { Suspense, useState } from 'react'
+import { tKnown } from '@/lib/t-known'
+import { CERTIFICATE_REASON_KEYS, CERTIFICATE_RULE_KEYS } from '@/components/diagnostic-copy-keys'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import type { VerificationAnswer } from '@learning-hub/core/exam-profiles'
@@ -68,14 +70,6 @@ function Answer({
   t: (key: string, vars?: Record<string, string | number>) => string
   locale: string
 }) {
-  if (answer.state === 'not_valid') {
-    return (
-      <Panel className="space-y-2 p-5" data-testid="exam-verify-not-valid">
-        <p className="text-sm font-semibold">{t('exam.verify.notValid')}</p>
-        <p className="text-xs text-tertiary">{t('exam.verify.limits')}</p>
-      </Panel>
-    )
-  }
   if (answer.state === 'revoked') {
     const date = new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', {
       dateStyle: 'medium',
@@ -86,14 +80,29 @@ function Answer({
         <p className="text-xs text-secondary">
           {t('exam.verify.revokedOn', {
             date,
-            reason: t(`exam.verify.reason.${answer.revocationClass}`),
+            reason: tKnown(
+              t,
+              CERTIFICATE_REASON_KEYS,
+              answer.revocationClass,
+              'exam.verify.revoked',
+            ),
           })}
         </p>
         <p className="text-xs text-tertiary">{t('exam.verify.limits')}</p>
       </Panel>
     )
   }
-  const a = answer.attestation
+  // Only an explicit `valid` answer with an attestation shows the valid panel. Anything else,
+  // including an unknown state or a missing attestation, shows the same short not-valid copy.
+  const a = answer.state === 'valid' ? answer.attestation : null
+  if (answer.state !== 'valid' || !a) {
+    return (
+      <Panel className="space-y-2 p-5" data-testid="exam-verify-not-valid">
+        <p className="text-sm font-semibold">{t('exam.verify.notValid')}</p>
+        <p className="text-xs text-tertiary">{t('exam.verify.limits')}</p>
+      </Panel>
+    )
+  }
   const date = new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', {
     dateStyle: 'medium',
   }).format(new Date(a.issuedAtMs))
@@ -110,7 +119,10 @@ function Answer({
           label={t('exam.verify.attested.score')}
           value={t('exam.result.scoreLine', { points: a.points, max: a.maxPoints })}
         />
-        <Row label={t('exam.verify.attested.rule')} value={t(`exam.verify.rule.${a.rule}`)} />
+        <Row
+          label={t('exam.verify.attested.rule')}
+          value={tKnown(t, CERTIFICATE_RULE_KEYS, a.rule, 'exam.verify.attested.rule')}
+        />
         <Row label={t('exam.verify.attested.date')} value={date} />
       </dl>
       <p className="text-xs text-tertiary">{t('exam.verify.limits')}</p>

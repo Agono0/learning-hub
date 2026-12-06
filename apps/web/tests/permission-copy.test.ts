@@ -5,8 +5,11 @@
  */
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { PERMISSION_CATALOG, PERMISSION_IDS } from '@learning-hub/core/permissions/index'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const COMPONENTS = [
   'apps/web/src/components/PermissionCenter.tsx',
@@ -15,7 +18,7 @@ const COMPONENTS = [
 /** Components read catalog copy through this helper, which falls back to PERMISSION_CATALOG. */
 const COPY_HELPER = 'apps/web/src/lib/permission-copy.ts'
 
-const read = (path: string) => readFileSync(join(process.cwd(), '..', '..', path), 'utf8')
+const read = (path: string) => readFileSync(join(WEB, '..', '..', path), 'utf8')
 
 describe('permission copy', () => {
   it('is read from the catalog, not written into a component', () => {

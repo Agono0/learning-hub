@@ -16,6 +16,13 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { Badge, Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import {
+  profileCopyKey,
+  rejectedCopyKey,
+  resolvedValueKey,
+  systemCopyKey,
+} from '@learning-hub/core/teaching-systems/copy-keys'
+import { teachingCopy } from './teaching-copy'
 import './shared-lane-catalogs'
 
 const API = '/api/courses/teaching'
@@ -77,6 +84,12 @@ export function CourseTeachingSystemPanel({
   canEditCourse?: boolean
 }) {
   const t = useAppTranslator(locale)
+  // Registry words are English data; the catalog holds the Arabic and English under keys.
+  const copy = (key: string, fallback: string) => teachingCopy((k, p) => t.t(k, p), key, fallback)
+  const valueText = (value: unknown) => {
+    const key = resolvedValueKey(value)
+    return key ? copy(key, String(value)) : String(value)
+  }
   const [view, setView] = useState<TeachingView | null>(null)
   const [failed, setFailed] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -159,7 +172,7 @@ export function CourseTeachingSystemPanel({
     }
   }
 
-  const useProfile = async (profileId: string) => {
+  const applyProfile = async (profileId: string) => {
     if (courseId == null) return
     setSaving(true)
     setSaved(false)
@@ -208,7 +221,7 @@ export function CourseTeachingSystemPanel({
   if (failed) {
     return (
       <Panel className="space-y-3 rounded-3xl" dir={t.dir}>
-        <p className="text-sm text-rose-700">{t.t('tch.error')}</p>
+        <p role="alert" className="text-sm text-danger-text">{t.t('tch.error')}</p>
         <Button onClick={() => void load()}>{t.t('tch.error')}</Button>
       </Panel>
     )
@@ -244,25 +257,25 @@ export function CourseTeachingSystemPanel({
           <option value="">{t.t('tch.default')}</option>
           {view.systems.map((system) => (
             <option key={system.id} value={system.id}>
-              {system.label}
+              {copy(systemCopyKey(system.id, 'label'), system.label)}
             </option>
           ))}
         </select>
         {chosen ? (
           <div className="space-y-2 rounded-2xl bg-neutral-50 p-3 text-sm">
-            <p>{chosen.blurb}</p>
+            <p>{copy(systemCopyKey(chosen.id, 'blurb'), chosen.blurb)}</p>
             <p>
               <span className="font-medium">{t.t('tch.changes')}: </span>
-              {chosen.changes}
+              {copy(systemCopyKey(chosen.id, 'changes'), chosen.changes)}
             </p>
             <p className="text-neutral-600">
               <span className="font-medium">{t.t('tch.evidence')}: </span>
-              {chosen.evidence}
+              {copy(systemCopyKey(chosen.id, 'evidence'), chosen.evidence)}
             </p>
             {chosen.caveat ? (
               <p className="text-amber-800">
                 <span className="font-medium">{t.t('tch.caveat')}: </span>
-                {chosen.caveat}
+                {copy(systemCopyKey(chosen.id, 'caveat'), chosen.caveat)}
               </p>
             ) : null}
           </div>
@@ -279,7 +292,7 @@ export function CourseTeachingSystemPanel({
             return (
               <li key={field.key} className="flex flex-wrap items-baseline gap-2">
                 <span className="font-medium">{t.t(field.label)}:</span>
-                <span>{String(entry.value)}</span>
+                <span>{valueText(entry.value)}</span>
                 <Badge tone="neutral">
                   {t.t(layerKey)} · {t.t('tch.why')}
                 </Badge>
@@ -298,9 +311,17 @@ export function CourseTeachingSystemPanel({
           <div className="space-y-2">
             {(view.profiles ?? []).map((profile) => (
               <div key={profile.id} className="rounded-2xl bg-neutral-50 p-3 text-sm">
-                <p className="font-medium">{profile.label}</p>
-                <p className="text-neutral-600">{profile.blurb}</p>
-                <Button className="mt-2" disabled={saving} onClick={() => void useProfile(profile.id)}>
+                <p className="font-medium">
+                  {copy(profileCopyKey(profile.id, 'label'), profile.label)}
+                </p>
+                <p className="text-neutral-600">
+                  {copy(profileCopyKey(profile.id, 'blurb'), profile.blurb)}
+                </p>
+                <Button
+                  className="mt-2"
+                  disabled={saving}
+                  onClick={() => void applyProfile(profile.id)}
+                >
                   {t.t('tch.mine.applyProfile')}
                 </Button>
               </div>
@@ -338,8 +359,10 @@ export function CourseTeachingSystemPanel({
               onChange={(event) => setOrder(event.target.value)}
             >
               <option value="">{t.t('tch.mine.order.default')}</option>
-              <option value="interleaved">interleaved</option>
-              <option value="blocked">blocked</option>
+              <option value="interleaved">
+                {copy('tch.value.interleaved', 'Mixed (interleaved)')}
+              </option>
+              <option value="blocked">{copy('tch.value.blocked', 'Blocked')}</option>
             </select>
           </label>
           <label className="flex items-center gap-2 self-end text-sm">
@@ -368,8 +391,10 @@ export function CourseTeachingSystemPanel({
         <ul className="space-y-1 text-xs text-neutral-600">
           {view.rejected.map((entry) => (
             <li key={entry.id}>
-              <span className="font-medium">{entry.label}: </span>
-              {entry.reason}
+              <span className="font-medium">
+                {copy(rejectedCopyKey(entry.id, 'label'), entry.label)}:{' '}
+              </span>
+              {copy(rejectedCopyKey(entry.id, 'reason'), entry.reason)}
             </li>
           ))}
         </ul>

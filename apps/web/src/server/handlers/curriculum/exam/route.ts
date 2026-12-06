@@ -8,16 +8,19 @@
  */
 import { and, desc, eq, inArray, lte } from 'drizzle-orm'
 import { z } from 'zod'
+import { db } from '@learning-hub/db/client'
+import { applySkillResponse } from '@learning-hub/db/mastery-service'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { examDates, mastery, skills } from '@learning-hub/db/schema/04-curriculum'
+import { withTransaction } from '@learning-hub/db/transaction'
 import {
-  db,
-  cards,
-  examDates,
-  mastery,
-  skills,
-  withTransaction,
-  applySkillResponse,
-} from '@learning-hub/db'
-import { buildMockExam, examCountdownPlan, outcomeFrom, type MockCard } from '@learning-hub/core'
+  buildMockExam,
+  examCountdownPlan,
+  gradeMockAnswer,
+  publicMockExam,
+  type MockCard,
+} from '@learning-hub/core/curriculum/pedagogy'
+import { outcomeFrom } from '@learning-hub/core/elo'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -34,6 +37,8 @@ const examPostSchema = z.object({
     .array(
       z.object({
         cardId: z.number().int().positive(),
+        /** The answer the taker gave. When present the server scores it and ignores `outcome`. */
+        answer: z.string().max(2000).optional(),
         outcome: z.number().min(0).max(1).optional(),
         grade: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
         confidence: z.union([z.literal(0), z.literal(1)]).optional(),
@@ -43,7 +48,7 @@ const examPostSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'exam.read' })
   const [exam] = await db.select().from(examDates).orderBy(desc(examDates.date)).limit(1)
   const plan = exam ? await buildPlan(exam) : null
   return Response.json({ exam: exam ?? null, plan })
@@ -74,7 +79,7 @@ async function buildPlan(exam: { date: string; title: string }) {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'exam.sit' })
   const body = await readJson(req, examPostSchema)
   const action = body.action
 
@@ -117,7 +122,9 @@ export const POST = withRoute(async (req: Request) => {
       minutes: body.minutes ?? 30,
       formatMatch: body.formatMatch ?? true,
     })
-    return Response.json({ ok: true, exam })
+    // The paper leaves without its grading keys: the page sends the answers back and the submit
+    // path below scores them from the stored cards.
+    return Response.json({ ok: true, exam: publicMockExam(exam) })
   }
 
   if (action === 'submit') {
@@ -134,23 +141,57 @@ export const POST = withRoute(async (req: Request) => {
       const rows = await db.select().from(cards).where(inArray(cards.id, wantedIds))
       for (const card of rows) cardsById.set(card.id, card)
     }
+    // A card an author suspended while the learner was sitting the paper is withdrawn: it does not
+    // move mastery and it is named in `skipped`, so the page leaves it out of the average (#3420).
+    const skipped: { cardId: number; reason: 'suspended' }[] = []
     const graded = withTransaction((tx) => {
-      const out: { cardId: number; skillId: number | null; pKnownAfter: number }[] = []
+      const out: {
+        cardId: number
+        skillId: number | null
+        pKnownAfter: number
+        correct: boolean
+      }[] = []
       for (const r of results) {
         const card = cardsById.get(r.cardId)
         if (!card) continue
-        const outcome = r.outcome ?? (r.grade ? outcomeFrom(r.grade, r.confidence ?? 1) : 0)
+        if (card.suspended) {
+          if (!skipped.some((x) => x.cardId === card.id)) {
+            skipped.push({ cardId: card.id, reason: 'suspended' })
+          }
+          continue
+        }
+        // A submitted answer is scored here, from the stored card. The client's own `outcome` is
+        // not consulted when it sent an answer: the browser does not decide a score.
+        const outcome =
+          r.answer !== undefined
+            ? gradeMockAnswer(card as unknown as MockCard, r.answer, body.formatMatch ?? true)
+              ? 1
+              : 0
+            : (r.outcome ?? (r.grade ? outcomeFrom(r.grade, r.confidence ?? 1) : 0))
         const correct = outcome >= 0.5
         if (card.skillId) {
           const applied = applySkillResponse(tx, { skillId: card.skillId, outcome, correct })
-          out.push({ cardId: card.id, skillId: card.skillId, pKnownAfter: applied.pKnownAfter })
+          out.push({
+            cardId: card.id,
+            skillId: card.skillId,
+            pKnownAfter: applied.pKnownAfter,
+            correct,
+          })
         } else {
-          out.push({ cardId: card.id, skillId: null, pKnownAfter: 0 })
+          out.push({ cardId: card.id, skillId: null, pKnownAfter: 0, correct })
         }
       }
       return out
     })
-    return Response.json({ ok: true, graded })
+    // Totals come from the rows the server graded, so the result screen never counts the client's
+    // own claims: `scored` is how many were graded, `correct` how many of those were right.
+    return Response.json({
+      ok: true,
+      graded,
+      skipped,
+      scored: graded.length,
+      correct: graded.filter((g) => g.correct).length,
+    })
   }
 
   // unreachable with the zod enum above — kept as a defensive fallback

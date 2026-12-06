@@ -16,4 +16,5 @@
 export const COMPONENT_TEMPLATE_RUNTIME_LANES = [
   'l11-template-builder',
   'l11c-template-links',
+  'l11d-template-publish',
 ] as const

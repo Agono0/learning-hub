@@ -1,9 +1,13 @@
+'use client'
+
 import type { ReactNode } from 'react'
 import { Brain, Zap } from 'lucide-react'
 import { Badge } from './Feedback'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { formatMetric } from '@/lib/studio-a11y'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './lane-catalogs/ui-kit-telemetry'
 
 export interface CognitiveLoadMeterProps {
   /** Overall cognitive load percentage (0 to 100) */
@@ -21,27 +25,34 @@ export interface CognitiveLoadMeterProps {
   className?: string
 }
 
+/**
+ * The zone's words live in the `ui-kit-telemetry` lane, not here: a module-level map cannot call
+ * the translator hook, so it holds the keys and the render resolves them.
+ */
+/** The restorative interval the overload note names: one number, one place. */
+const RESTORATIVE_INTERVAL_MIN = 5
+
 const ZONE_CONFIG = {
   optimal_flow: {
-    label: 'Optimal Flow Zone',
+    labelKey: 'ui.kit.cognitive-load.zone-optimal',
+    noteKey: 'ui.kit.cognitive-load.zone-optimal-note',
     badgeTone: 'success' as const,
     barColor: 'bg-emerald-500',
     dotColor: 'bg-emerald-500',
-    description: 'Working memory bandwidth is primed for long-term schema acquisition.',
   },
   underload: {
-    label: 'Low Challenge / Underload',
+    labelKey: 'ui.kit.cognitive-load.zone-underload',
+    noteKey: 'ui.kit.cognitive-load.zone-underload-note',
     badgeTone: 'cyan' as const,
     barColor: 'bg-sky-500',
     dotColor: 'bg-sky-500',
-    description: 'Material lacks sufficient friction; consider escalating drill difficulty.',
   },
   overload: {
-    label: 'Cognitive Overload',
+    labelKey: 'ui.kit.cognitive-load.zone-overload',
+    noteKey: 'ui.kit.cognitive-load.zone-overload-note',
     badgeTone: 'danger' as const,
     barColor: 'bg-rose-500',
     dotColor: 'bg-rose-500',
-    description: 'Working memory capacity saturated; consider a 5-minute restorative interval.',
   },
 }
 
@@ -59,6 +70,7 @@ export function CognitiveLoadMeter({
   variant = 'glass',
   className,
 }: CognitiveLoadMeterProps): ReactNode {
+  const { t } = useAppTranslator()
   const clampedTotal = Math.min(100, Math.max(0, Math.round(totalLoad)))
   const cfg = ZONE_CONFIG[zone] ?? ZONE_CONFIG.optimal_flow
 
@@ -74,13 +86,13 @@ export function CognitiveLoadMeter({
           </div>
           <div>
             <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-              Cognitive Load Telemetry
+              {t('ui.kit.cognitive-load.title')}
               <Badge tone={cfg.badgeTone} pulse={zone === 'optimal_flow'}>
-                {cfg.label}
+                {t(cfg.labelKey)}
               </Badge>
             </h3>
             <p className="text-xs text-tertiary dark:text-faint">
-              Sweller working memory capacity index
+              {t('ui.kit.cognitive-load.subtitle')}
             </p>
           </div>
         </div>
@@ -89,7 +101,7 @@ export function CognitiveLoadMeter({
           <div className="text-lg font-bold font-mono text-neutral-900 dark:text-neutral-100">
             {clampedTotal}%
           </div>
-          <div className="text-11 text-faint">Total Bandwidth</div>
+          <div className="text-11 text-faint">{t('ui.kit.cognitive-load.total-bandwidth')}</div>
         </div>
       </div>
 
@@ -99,17 +111,17 @@ export function CognitiveLoadMeter({
           <div
             style={{ width: `${Math.min(100, germaneLoad)}%` }}
             className="h-full bg-emerald-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500"
-            title={formatMetric('Germane Load', germaneLoad, '%').text}
+            title={formatMetric(t('ui.kit.cognitive-load.germane'), germaneLoad, '%').text}
           />
           <div
             style={{ width: `${Math.min(100, intrinsicLoad)}%` }}
             className="h-full bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500"
-            title={formatMetric('Intrinsic Load', intrinsicLoad, '%').text}
+            title={formatMetric(t('ui.kit.cognitive-load.intrinsic'), intrinsicLoad, '%').text}
           />
           <div
             style={{ width: `${Math.min(100, extraneousLoad)}%` }}
             className="h-full bg-rose-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500"
-            title={formatMetric('Extraneous Load', extraneousLoad, '%').text}
+            title={formatMetric(t('ui.kit.cognitive-load.extraneous'), extraneousLoad, '%').text}
           />
         </div>
 
@@ -118,19 +130,19 @@ export function CognitiveLoadMeter({
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             <span>
-              Germane <bdi dir="ltr">({germaneLoad}%)</bdi>
+              {t('ui.kit.cognitive-load.germane-short')} <bdi dir="ltr">({germaneLoad}%)</bdi>
             </span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-indigo-500" />
             <span>
-              Intrinsic <bdi dir="ltr">({intrinsicLoad}%)</bdi>
+              {t('ui.kit.cognitive-load.intrinsic-short')} <bdi dir="ltr">({intrinsicLoad}%)</bdi>
             </span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-rose-500" />
             <span>
-              Extraneous <bdi dir="ltr">({extraneousLoad}%)</bdi>
+              {t('ui.kit.cognitive-load.extraneous-short')} <bdi dir="ltr">({extraneousLoad}%)</bdi>
             </span>
           </div>
         </div>
@@ -140,8 +152,10 @@ export function CognitiveLoadMeter({
       <div className="rounded-lg bg-neutral-500/5 border border-neutral-200/50 dark:border-neutral-800/60 p-3 text-xs flex items-start gap-2.5">
         <Zap className="h-4 w-4 text-status-warning-text shrink-0 mt-0.5" />
         <div className="text-neutral-600 dark:text-secondary">
-          <span className="font-semibold text-neutral-900 dark:text-neutral-100">Advisory: </span>
-          {recommendation || cfg.description}
+          <span className="font-semibold text-neutral-900 dark:text-neutral-100">
+            {t('ui.kit.cognitive-load.advisory')}{' '}
+          </span>
+          {recommendation || t(cfg.noteKey, { minutes: RESTORATIVE_INTERVAL_MIN })}
         </div>
       </div>
     </MotionSurface>

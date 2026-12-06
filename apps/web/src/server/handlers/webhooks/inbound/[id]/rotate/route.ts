@@ -4,15 +4,16 @@
  * sender must be updated, because unlike an outgoing rotation there is no overlap to bridge.
  */
 import { z } from 'zod'
-import { inboundWebhooksRepo } from '@learning-hub/db'
+import * as inboundWebhooksRepo from '@learning-hub/db/repos/inbound-webhooks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../../../l7-errors'
 
 const schema = z.object({ workspaceId: z.string().trim().min(1).max(200).optional() })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'settings.workspace')
   const body = await readJson(req, schema)
   const workspace = principal.workspaceId ?? body.workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')

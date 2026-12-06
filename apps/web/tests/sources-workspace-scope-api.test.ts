@@ -1,0 +1,218 @@
+/**
+ * A reading source is read and written only from the workspace the request acts in.
+ *
+ * The same rule on both sides: `sourcesWorkspace` (623's exam rule) resolves the workspace once per
+ * request, and the db functions take it as a required argument, so there is no call that reads a
+ * source without naming the workspace it read it in. A key pinned to one workspace cannot list,
+ * open, patch or delete another's source, and what it creates lands in its own. A foreign row is
+ * not found, never forbidden: its existence does not leak.
+ *
+ * The search and the "read but never tested" panel are here too, because both read `sources`, and a
+ * search that can return another workspace's source is a cross-workspace read like any other.
+ */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { makeTestOwner, type TestOwner } from './helpers/principal'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-sources-ws-')), 'r.db')
+
+let owner: TestOwner
+let HOME: string
+let OTHER: string
+let homeKey: string
+let otherKey: string
+let homeSourceId: number
+let otherSourceId: number
+let dbm: typeof import('@learning-hub/db')
+let READING: typeof import('../src/server/handlers/reading/route')
+let SOURCE: typeof import('../src/server/handlers/reading/[id]/route')
+let LIBRARY: typeof import('../src/server/handlers/search/library/route')
+let UNTESTED: typeof import('../src/server/handlers/insights/untested/route')
+
+const ctx = (id: number) => ({ params: Promise.resolve({ id: String(id) }) })
+
+/** A request carrying one workspace's key. */
+function keyRequest(key: string, path: string, init: RequestInit = {}): Request {
+  return new Request(`http://localhost:3000${path}`, {
+    ...init,
+    headers: { ...owner.bearer(key), ...(init.headers as Record<string, string>) },
+  })
+}
+
+const json = (body: unknown): RequestInit => ({
+  method: 'PATCH',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(body),
+})
+
+beforeAll(async () => {
+  dbm = await import('@learning-hub/db')
+  owner = await makeTestOwner()
+
+  const tenant = (name: string) =>
+    dbm.createWorkspace({
+      name,
+      creatorId: owner.actorId,
+      creatorEmail: 'owner@example.test',
+      creatorLanguage: 'en',
+    }).workspaceId
+  HOME = tenant('Home')
+  OTHER = tenant('Other')
+
+  const key = (workspaceId: string, label: string) =>
+    dbm.apiKeysRepo.createApiKey({
+      workspaceId,
+      principalId: owner.actorId,
+      label,
+      scopes: ['page:write'],
+    }).value
+  homeKey = key(HOME, 'home')
+  otherKey = key(OTHER, 'other')
+
+  homeSourceId = dbm.createSource({
+    title: 'Alpha notes',
+    content: 'the quick brown fox',
+    workspaceId: HOME,
+  }).id
+  // A different body: the other workspace's own source must not be what the foreign search finds.
+  otherSourceId = dbm.createSource({
+    title: 'Beta notes',
+    content: 'gamma delta epsilon',
+    workspaceId: OTHER,
+  }).id
+  dbm.createManualHighlight(
+    { sourceId: homeSourceId, text: 'brown fox highlight' },
+    { workspaceId: HOME },
+  )
+
+  READING = await import('../src/server/handlers/reading/route')
+  SOURCE = await import('../src/server/handlers/reading/[id]/route')
+  LIBRARY = await import('../src/server/handlers/search/library/route')
+  UNTESTED = await import('../src/server/handlers/insights/untested/route')
+})
+
+describe('a source read', () => {
+  it('opens its own workspace source and not another workspace one', async () => {
+    const mine = await SOURCE.GET(
+      keyRequest(homeKey, `/api/reading/${homeSourceId}`),
+      ctx(homeSourceId),
+    )
+    expect(mine.status).toBe(200)
+    const foreign = await SOURCE.GET(
+      keyRequest(otherKey, `/api/reading/${homeSourceId}`),
+      ctx(homeSourceId),
+    )
+    expect(foreign.status).toBe(404)
+  })
+
+  it('lists only the sources of the workspace it acts in', async () => {
+    const home = (await (await READING.GET(keyRequest(homeKey, '/api/reading'))).json()) as {
+      sources: { id: number }[]
+    }
+    expect(home.sources.map((s) => s.id)).toEqual([homeSourceId])
+
+    const other = (await (await READING.GET(keyRequest(otherKey, '/api/reading'))).json()) as {
+      sources: { id: number }[]
+    }
+    expect(other.sources.map((s) => s.id)).toEqual([otherSourceId])
+  })
+
+  it('gives the unpinned install owner the install own sources and no tenant rows', async () => {
+    const own = (await (await READING.GET(owner.request('/api/reading'))).json()) as {
+      sources: { id: number }[]
+    }
+    expect(own.sources).toEqual([])
+  })
+})
+
+describe('a source written', () => {
+  it('patches only its own workspace source', async () => {
+    const refused = await SOURCE.PATCH(
+      keyRequest(otherKey, `/api/reading/${homeSourceId}`, json({ position: 90 })),
+      ctx(homeSourceId),
+    )
+    expect(refused.status).toBe(404)
+    expect(dbm.getSource(homeSourceId, { workspaceId: HOME })?.position).toBe(0)
+
+    const saved = await SOURCE.PATCH(
+      keyRequest(homeKey, `/api/reading/${homeSourceId}`, json({ position: 42 })),
+      ctx(homeSourceId),
+    )
+    expect(saved.status).toBe(200)
+    expect(dbm.getSource(homeSourceId, { workspaceId: HOME })?.position).toBe(42)
+  })
+
+  it('creates a source in the workspace the key is pinned to', async () => {
+    const res = await READING.POST(
+      keyRequest(otherKey, '/api/reading', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ title: 'Pasted by the other key', content: 'body text' }),
+      }),
+    )
+    expect(res.status).toBe(200)
+    const created = (await res.json()) as { source: { id: number } }
+    expect(dbm.getSource(created.source.id, { workspaceId: OTHER })?.title).toBe(
+      'Pasted by the other key',
+    )
+    expect(dbm.getSource(created.source.id, { workspaceId: HOME })).toBeNull()
+  })
+
+  it('deletes only its own workspace source', async () => {
+    // The caller has to be one that genuinely cannot act in the row's workspace. The owner's own
+    // session is not such a caller: HOME is created with the owner's id as its creator, so the
+    // owner is a member of it and deleting a source there is their right, not a cross-workspace
+    // write. A key pinned to OTHER has no seat in HOME, and the answer is the same 404 a missing
+    // row gets, so the refusal cannot be used to learn that the row exists.
+    const foreign = await SOURCE.DELETE(
+      keyRequest(otherKey, `/api/reading/${homeSourceId}`, { method: 'DELETE' }),
+      ctx(homeSourceId),
+    )
+    expect(foreign.status).toBe(404)
+    expect(dbm.getSource(homeSourceId, { workspaceId: HOME })).not.toBeNull()
+
+    const local = dbm.createSource({ title: 'Local note', content: 'the install own row' })
+    const own = await SOURCE.DELETE(
+      owner.request(`/api/reading/${local.id}`, { method: 'DELETE' }),
+      ctx(local.id),
+    )
+    expect(own.status).toBe(200)
+    expect(dbm.getSource(local.id, { workspaceId: 'local' })).toBeNull()
+  })
+})
+
+describe('a search over sources', () => {
+  const search = async (key: string) =>
+    (await (await LIBRARY.GET(keyRequest(key, '/api/search/library?q=brown'))).json()) as {
+      groups: { kind: string }[]
+    }
+
+  it('finds the source and its highlight in their own workspace', async () => {
+    const mine = await search(homeKey)
+    expect(mine.groups.map((g) => g.kind)).toContain('document')
+    expect(mine.groups.map((g) => g.kind)).toContain('highlight')
+  })
+
+  it('finds nothing from another workspace', async () => {
+    const foreign = await search(otherKey)
+    expect(foreign.groups).toEqual([])
+  })
+})
+
+describe('the read but never tested panel', () => {
+  it('lists the source only in its own workspace', async () => {
+    const mine = (await (
+      await UNTESTED.GET(keyRequest(homeKey, '/api/insights/untested'))
+    ).json()) as { items: { kind: string; id: number }[] }
+    expect(mine.items.filter((i) => i.kind === 'source').map((i) => i.id)).toContain(homeSourceId)
+
+    const foreign = (await (
+      await UNTESTED.GET(keyRequest(otherKey, '/api/insights/untested'))
+    ).json()) as { items: { kind: string; id: number }[] }
+    expect(foreign.items.filter((i) => i.kind === 'source').map((i) => i.id)).not.toContain(
+      homeSourceId,
+    )
+  })
+})

@@ -21,6 +21,7 @@ import { Callout, PageHeader } from '@/ui'
 import { formatNumber } from '@learning-hub/core/i18n/index'
 import { useConsistencyCopy } from './copy'
 import './consistency-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 /** The screen's translate function (the translator's `t`, not the translator). */
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -238,7 +239,7 @@ export function ConsistencyView({
   const combined = report.combined.ledger
   const empty = combined.days.every((d) => !d.active) && report.combined.activeDays === 0
 
-  const fmt = (n: number) => formatNumber(n, locale ?? 'en')
+  const fmt = (n: number) => formatNumber(n, locale ?? 'en', undefined, currentNumerals())
 
   const reconcileText =
     report.reconciliation.kind === 'record-ahead'

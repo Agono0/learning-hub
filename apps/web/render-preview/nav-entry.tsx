@@ -11,7 +11,7 @@ import path from 'node:path'
 import React from 'react'
 import Link from 'next/link'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { BranchedNav } from '@/components/nav/BranchedNav'
 import { NAV, PRIMARY_NAV_ITEMS, navItemShortLabel } from '@/components/nav'
 

@@ -42,8 +42,12 @@ permissions:
 # by the next push, so the tree that lands is the tree that gets checked.
 concurrency:
   group: native-check-${{ github.ref }}
-  # true: a wedged run must not hold the group (see release-ci.yml)
-  cancel-in-progress: true
+  # false, which is what the paragraph above asks for: the running run finishes, and a newer push
+  # replaces the pending one. A run that wedges is bounded by the job's own timeout-minutes (30) and
+  # not by cancellation. The one case this does not cover is a run that never starts a job at all and
+  # holds the group - the case release-ci.yml sets true for - and if it happens here the run has to be
+  # cancelled by hand or superseded by a dispatch.
+  cancel-in-progress: false
 
 jobs:
   rust-tests:
@@ -81,3 +85,54 @@ jobs:
       # inline module in src/, there is no tests/ directory.
       - name: Rust unit tests
         run: cargo test --manifest-path apps/native/src-tauri/Cargo.toml --lib
+
+  android-compile:
+    # The gap this closes: native.yml's android job runs only on a version tag or a
+    # manual dispatch, so Kotlin can reach main that no build has ever read - the GPU
+    # acceleration plugin is exactly that kind of code. This compiles the module and
+    # nothing else: no keystore secret, no APK, no publish, no web export.
+    #
+    # It runs on the main push, not on a pull request, because CI here is main-push and
+    # manual-dispatch only. ci.yml's header records that rule and the three named
+    # exceptions; a fourth is the owner's to add. The cost is that a Kotlin error is
+    # caught just after merge instead of before it, and the alternative - a
+    # pull_request trigger - is a policy change, not a workflow edit.
+    name: Android Kotlin compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      # 17 is the floor the Android Gradle plugin requires.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: |
+            apps/native/src-tauri/gen/android/**/*.gradle*
+            apps/native/src-tauri/gen/android/**/gradle-wrapper.properties
+
+      # The runner image carries the SDK and sets ANDROID_HOME; Gradle reads it from
+      # there, so no local.properties and no sdkmanager install.
+      - name: Compile the Android module
+        working-directory: apps/native/src-tauri/gen/android
+        run: ./gradlew :app:compileDebugKotlin --no-daemon --stacktrace
+
+      # A compile gate that can pass without compiling is the same hole as a test suite
+      # whose selection is empty. Gradle answers UP-TO-DATE and exits 0 when there is
+      # nothing to do, so this counts what actually came out.
+      - name: Prove the compile produced classes
+        working-directory: apps/native/src-tauri/gen/android
+        run: |
+          count=$(find . -path '*/kotlin-classes/*' -name '*.class' | wc -l)
+          echo "kotlin classes produced: $count"
+          if [ "$count" -lt 1 ]; then
+            echo "::error::compileDebugKotlin exited 0 but produced no classes - nothing was compiled"
+            exit 1
+          fi

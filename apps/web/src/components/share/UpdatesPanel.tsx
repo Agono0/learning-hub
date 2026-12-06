@@ -57,7 +57,7 @@ export function UpdatesPanel() {
       })
       setRows(res.subscriptions ?? [])
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     }
   }, [])
 
@@ -94,7 +94,7 @@ export function UpdatesPanel() {
         })
       }
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(null)
     }
@@ -123,7 +123,7 @@ export function UpdatesPanel() {
       await load()
       await loadRecords(row.channelId)
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(null)
     }

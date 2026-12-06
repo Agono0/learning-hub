@@ -1,12 +1,15 @@
 import { isCalendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { listJournalReflections, saveJournalReflection } from '@learning-hub/db'
 import {
-  dayKey,
+  listJournalReflections,
+  saveJournalReflection,
+} from '@learning-hub/db/repos/journal-reflections'
+import { dayKey } from '@learning-hub/core/streaks'
+import {
   REFLECTION_PROMPTS_PER_WEEK,
   validateReflectionAnswer,
   weeklyPrompts,
-} from '@learning-hub/core'
+} from '@learning-hub/core/journal'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

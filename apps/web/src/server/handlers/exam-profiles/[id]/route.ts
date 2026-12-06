@@ -7,7 +7,7 @@
  *        when the paper changed).
  * DELETE /api/exam-profiles/[id] - archive; attempts stay readable.
  */
-import { examProfilesRepo } from '@learning-hub/db'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { validateExamProfile } from '@learning-hub/core/exam-profiles'
 import { readJson, withRoute } from '@/lib/api'
 import { examProfileId, examRequest, type IdContext } from '../_shared'

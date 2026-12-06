@@ -71,10 +71,25 @@ export const ADMIN_ONLY_SCOPES = ['billing:write'] as const
  * capability named here exists in `@learning-hub/core/workspace/capabilities` (rule: the
  * catalog is the one source), and the table test in
  * `packages/core/tests/publicapi-scopes.test.ts` enumerates that in both directions.
+ *
+ * FOUR CAPABILITIES NO SCOPE HERE GRANTS, ON PURPOSE. `study.state`, `exam.sit`, `content.delete`
+ * and `audit.read` are asked by routes across the personal-learning core and the admin surface, and
+ * nothing in this table stands for any of them, so a key cannot hold one however it was minted:
+ * `study.state` because a grade, an undo or a schedule change is a learner's own state and a
+ * standing credential must not move it while nobody is present; `exam.sit` because an attempt is
+ * recorded against a person and a pass issues a certificate; `content.delete` because a delete is
+ * the one content write nobody can review afterwards; `audit.read` because the log is the record of
+ * what every credential did, so what reads it is a person's session. Adding a scope for one of these
+ * is a product decision, not a cleanup: it widens every key minted with it, and the route gates are
+ * written expecting the refusal.
  */
 export const SCOPE_CAPABILITIES: Readonly<Record<string, readonly string[]>> = {
-  'page:read': ['content.read'],
-  'page:write': ['content.create', 'content.edit'],
+  // A capture rule reads and rewrites the owner's own captured items, which is content: the rule's
+  // effect lands on tags and filing, not on an automation definition. `capture.organize` arranges
+  // the same items - reversible arrangement that destroys nothing, commits no money and grants
+  // nothing - so it rides the write scope the way `page:write` does.
+  'page:read': ['content.read', 'capture.read'],
+  'page:write': ['content.create', 'content.edit', 'capture.organize'],
   'row:read': ['content.read'],
   'row:write': ['content.create', 'content.edit'],
   'deck:read': ['content.read'],

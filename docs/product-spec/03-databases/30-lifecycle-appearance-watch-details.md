@@ -25,7 +25,7 @@ These entries cover the database as an object: creating it, naming and dressing 
   - [ ] Permission test.
 - **Test plan:** unit; UI.
 - **Sources:** creation paths per `notion-inventory-01-databases.md` (ideas); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] creating a database writes the `databases` row and its page (`packages/db/src/repos/databases.ts`, `packages/db/src/migrations/047-databases.ts`); covered by `packages/db/tests/databases-repo.test.ts`.
 - **Arabic and RTL:** default names localize.
 
 ### DBS-385 Database appearance: icon, cover and description
@@ -49,7 +49,7 @@ These entries cover the database as an object: creating it, naming and dressing 
   - [ ] Focal-point persistence test.
 - **Test plan:** unit; visual.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] the database row carries `title` and `icon` (`047-databases.ts`) and the workspace edits them; a cover image and a description field were not found.
 - **Arabic and RTL:** the header mirrors; Arabic descriptions are a fixture.
 
 ### DBS-386 Watching a database or row
@@ -73,7 +73,7 @@ These entries cover the database as an object: creating it, naming and dressing 
   - [ ] Privacy test (watch lists never render).
 - **Test plan:** unit; integration.
 - **Sources:** watch concepts per `appflowy-inventory-02-databases-views.md` (ideas); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no watching a database or row: nothing in `packages/core/src/databases` or the handlers records a watcher.
 - **Arabic and RTL:** bell states and labels localize.
 
 ### DBS-387 Watch notifications and digests
@@ -97,7 +97,7 @@ These entries cover the database as an object: creating it, naming and dressing 
   - [ ] Automation attribution test.
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no watch notifications or digests: there is no watch model.
 - **Arabic and RTL:** summaries localize with proper plural rules (Arabic has six plural categories; fixture with 0, 1, 2, 3, 11, 100).
 
 ### DBS-388 Renaming and title behavior
@@ -121,7 +121,7 @@ These entries cover the database as an object: creating it, naming and dressing 
   - [ ] Activity log entry test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] renaming is a database write and a property rename rewrites formula references (`renameFormulaReferences` in `packages/core/src/databases/formula-bridge.ts`); covered by `packages/db/tests/databases-repo.test.ts`.
 - **Arabic and RTL:** Arabic titles with diacritics are a fixture; bidi per BLK-117.
 
 ### DBS-389 Moving a database within the workspace
@@ -145,7 +145,7 @@ These entries cover the database as an object: creating it, naming and dressing 
   - [ ] Linked-view survival test.
 - **Test plan:** integration; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] a database is bound to a page in a workspace (`databases.page_id` and `workspace_id` in `047-databases.ts`); moving it to another workspace was not found.
 - **Arabic and RTL:** the dialog localizes and mirrors.
 
 ### DBS-390 Archiving a database
@@ -169,7 +169,7 @@ These entries cover the database as an object: creating it, naming and dressing 
   - [ ] Round-trip test (archive, unarchive, byte-compare state).
 - **Test plan:** unit; integration.
 - **Sources:** archive concepts per `notion-inventory-01-databases.md` (ideas); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] archiving is the trash path: `apps/web/src/components/databases/DatabaseTrash.tsx` over the `deleted_at` column on `db_properties` and the page trash in `047-databases.ts`.
 - **Arabic and RTL:** banners and section names localize.
 
 ### DBS-391 Row count and size indicators
@@ -193,7 +193,7 @@ These entries cover the database as an object: creating it, naming and dressing 
   - [ ] Non-blocking posture test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `queryDatabase` returns `total` for the filtered set (`packages/core/src/databases/query.ts`), so a row count is available; a size indicator is not.
 - **Arabic and RTL:** rule 5 fixture.
 
 ### DBS-392 Empty database states
@@ -217,7 +217,7 @@ These entries cover the database as an object: creating it, naming and dressing 
   - [ ] RTL mirror visual test.
 - **Test plan:** visual tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] an empty view renders its headers with no rows (`apps/web/src/components/databases/DatabaseTable.tsx`); a dedicated empty state with guidance was not found.
 - **Arabic and RTL:** rule 5 is the RTL test.
 
 ### DBS-393 Database onboarding hints
@@ -241,5 +241,5 @@ These entries cover the database as an object: creating it, naming and dressing 
   - [ ] Non-covering placement test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no onboarding hints: nothing in `apps/web/src/components/databases` shows a first-run hint for a new database.
 - **Arabic and RTL:** hint text localizes and mirrors.

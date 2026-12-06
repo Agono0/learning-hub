@@ -197,14 +197,16 @@ export function CourseAuthoringStudio() {
         </EmptyState>
       )}
 
-      {/* One row, scrolled rather than wrapped: a five-item set that wraps costs two rows of height
-          and hides that anything sits past the first row. */}
+      {/* Wrapped, not scrolled. This reverses an earlier decision to keep one row and scroll: the
+          strip hides its own scrollbar, so on a phone the tabs past the fold are invisible and
+          nothing on screen says they exist. Two rows of height is cheaper than four destinations a
+          person never discovers. */}
       <div
         ref={tabListRef}
         role="tablist"
         aria-label="Authoring tools"
         data-testid="authoring-tabs"
-        className="flex gap-1 overflow-x-auto rounded-xl p-1 [scrollbar-width:none]"
+        className="flex flex-wrap gap-1 rounded-xl p-1"
         onKeyDown={(e) => {
           const i = TAB_ITEMS.findIndex((t) => t.key === state.tab)
           const next =

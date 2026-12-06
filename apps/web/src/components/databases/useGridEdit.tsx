@@ -82,7 +82,7 @@ export function useGridEdit({
       setStatus({ message: parts.join(' '), undoToken: done.undoToken, issues: done.plan.issues })
       changed()
     } catch (e) {
-      setStatus({ message: writeFailureText(e, 'that change'), error: true })
+      setStatus({ message: writeFailureText(e, 'failure.what.change'), error: true })
     } finally {
       setBusy(false)
     }
@@ -95,7 +95,7 @@ export function useGridEdit({
       setStatus({ message: t('database.grid.undone') })
       changed?.()
     } catch (e) {
-      setStatus({ message: writeFailureText(e, 'that change'), error: true })
+      setStatus({ message: writeFailureText(e, 'failure.what.change'), error: true })
     } finally {
       setBusy(false)
     }

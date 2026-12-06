@@ -26,6 +26,9 @@ import {
 import { listTombstones } from '../src/repos/sync-meta'
 import { SKIP_TABLES } from '../src/sync'
 
+/** The install's own workspace: every row these tests write is 'local' (716's default). */
+const WS = 'local'
+
 let db: LearningHubDB
 beforeEach(async () => {
   db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'rh-')), 'db.sqlite') })
@@ -64,7 +67,10 @@ describe('migrations 511 to 514', () => {
 describe('annotation log', () => {
   it('logs create and a note edit with the text before, and nothing for an unchanged note', () => {
     const s = src()
-    const h = createManualHighlight({ sourceId: s.id, text: 'a highlight', note: 'first' }, { db })!
+    const h = createManualHighlight(
+      { sourceId: s.id, text: 'a highlight', note: 'first' },
+      { workspaceId: WS, db },
+    )!
     updateHighlightLink(h.id, { note: 'second' }, { db })
     updateHighlightLink(h.id, { note: 'second' }, { db })
     const log = listAnnotationLog(h.id, { db })
@@ -75,7 +81,7 @@ describe('annotation log', () => {
 
   it('keeps 50 lines per annotation, dropping the oldest', () => {
     const s = src()
-    const h = createManualHighlight({ sourceId: s.id, text: 'x' }, { db })!
+    const h = createManualHighlight({ sourceId: s.id, text: 'x' }, { workspaceId: WS, db })!
     for (let i = 0; i < 55; i++) updateHighlightLink(h.id, { note: `n${i}` }, { db })
     const log = listAnnotationLog(h.id, { db })
     expect(log).toHaveLength(50)
@@ -86,7 +92,7 @@ describe('annotation log', () => {
 describe('delete, trash and restore', () => {
   it('delete writes a tombstone, a trash row and a log line', () => {
     const s = src()
-    const h = createManualHighlight({ sourceId: s.id, text: 'gone soon' }, { db })!
+    const h = createManualHighlight({ sourceId: s.id, text: 'gone soon' }, { workspaceId: WS, db })!
     const trash = deleteHighlight(h.id, { now: NOW, db })!
     expect(trash.expiresAt).toBe('2026-12-01T10:00:00.000Z')
     expect(listHighlights({ db })).toEqual([])
@@ -101,7 +107,7 @@ describe('delete, trash and restore', () => {
     const s = src()
     const h = createManualHighlight(
       { sourceId: s.id, text: 'back again', note: 'keep me' },
-      { db },
+      { workspaceId: WS, db },
     )!
     const trash = deleteHighlight(h.id, { now: NOW, db })!
     const day29 = new Date(NOW.getTime() + 29 * 86_400_000)
@@ -119,7 +125,7 @@ describe('delete, trash and restore', () => {
 
   it('refuses day 31, a missing source and a duplicate, and the purge keeps the tombstone', () => {
     const s = src()
-    const a = createManualHighlight({ sourceId: s.id, text: 'one' }, { db })!
+    const a = createManualHighlight({ sourceId: s.id, text: 'one' }, { workspaceId: WS, db })!
     const ta = deleteHighlight(a.id, { now: NOW, db })!
     const day31 = new Date(NOW.getTime() + 31 * 86_400_000)
     expect(restoreHighlight(ta.id, { now: day31, db })).toEqual({ ok: false, reason: 'expired' })
@@ -127,12 +133,12 @@ describe('delete, trash and restore', () => {
     expect(listTombstones({ tableName: 'highlights', database: db.$client })).toHaveLength(1)
     expect(restoreHighlight(ta.id, { now: NOW, db })).toEqual({ ok: false, reason: 'not-found' })
 
-    const b = createManualHighlight({ sourceId: s.id, text: 'two' }, { db })!
+    const b = createManualHighlight({ sourceId: s.id, text: 'two' }, { workspaceId: WS, db })!
     const tb = deleteHighlight(b.id, { now: NOW, db })!
-    createManualHighlight({ sourceId: s.id, text: 'two' }, { db })
+    createManualHighlight({ sourceId: s.id, text: 'two' }, { workspaceId: WS, db })
     expect(restoreHighlight(tb.id, { now: NOW, db })).toEqual({ ok: false, reason: 'duplicate' })
 
-    const c = createManualHighlight({ sourceId: s.id, text: 'three' }, { db })!
+    const c = createManualHighlight({ sourceId: s.id, text: 'three' }, { workspaceId: WS, db })!
     const tc = deleteHighlight(c.id, { now: NOW, db })!
     db.$client.prepare('DELETE FROM sources WHERE id = ?').run(s.id)
     expect(restoreHighlight(tc.id, { now: NOW, db })).toEqual({ ok: false, reason: 'source-gone' })
@@ -142,25 +148,32 @@ describe('delete, trash and restore', () => {
 describe('resurfacing columns', () => {
   it('a highlight marked seen today is not offered again today, and a snooze keeps it out', () => {
     const s = src()
-    const a = createManualHighlight({ sourceId: s.id, text: 'first one' }, { db })!
-    const b = createManualHighlight({ sourceId: s.id, text: 'second one' }, { db })!
+    const a = createManualHighlight({ sourceId: s.id, text: 'first one' }, { workspaceId: WS, db })!
+    const b = createManualHighlight(
+      { sourceId: s.id, text: 'second one' },
+      { workspaceId: WS, db },
+    )!
     markHighlightsSeen([a.id], { now: NOW, db })
-    expect(resurfaceHighlightsQuery({ now: NOW, db }).map((h) => h.id)).toEqual([b.id])
+    expect(resurfaceHighlightsQuery({ workspaceId: WS, now: NOW, db }).map((h) => h.id)).toEqual([
+      b.id,
+    ])
     const next = new Date(NOW.getTime() + 86_400_000)
     expect(
-      resurfaceHighlightsQuery({ now: next, db })
+      resurfaceHighlightsQuery({ workspaceId: WS, now: next, db })
         .map((h) => h.id)
         .sort(),
     ).toEqual([a.id, b.id].sort())
     expect(snoozeHighlight(b.id, 7, { now: NOW, db })).toMatchObject({ snoozedUntil: '2026-11-08' })
     expect(snoozeHighlight(b.id, 5, { now: NOW, db })).toBe('bad-days')
     expect(snoozeHighlight(999, 7, { now: NOW, db })).toBe('not-found')
-    expect(resurfaceHighlightsQuery({ now: next, db }).map((h) => h.id)).toEqual([a.id])
+    expect(resurfaceHighlightsQuery({ workspaceId: WS, now: next, db }).map((h) => h.id)).toEqual([
+      a.id,
+    ])
   })
 
   it('the seen bump counts once a day', () => {
     const s = src()
-    const a = createManualHighlight({ sourceId: s.id, text: 'bump me' }, { db })!
+    const a = createManualHighlight({ sourceId: s.id, text: 'bump me' }, { workspaceId: WS, db })!
     markHighlightsSeen([a.id], { now: NOW, db })
     markHighlightsSeen([a.id], { now: NOW, db })
     expect(listHighlights({ db })[0]?.strength).toBeCloseTo(0.55, 5)
@@ -184,14 +197,17 @@ describe('extraction and the exact position', () => {
 
   it('saves and clears the exact word position', () => {
     const s = src()
-    expect(updateSource(s.id, { position: 40, positionWord: 783 }, { db })?.positionWord).toBe(783)
-    expect(updateSource(s.id, { position: 41 }, { db })?.positionWord).toBeNull()
+    expect(
+      updateSource(s.id, { position: 40, positionWord: 783 }, { workspaceId: WS, db })
+        ?.positionWord,
+    ).toBe(783)
+    expect(updateSource(s.id, { position: 41 }, { workspaceId: WS, db })?.positionWord).toBeNull()
   })
 
   it('saves the exact position alone, without a percent, and keeps the percent', () => {
     const s = src()
-    updateSource(s.id, { position: 40, positionWord: 10 }, { db })
-    const saved = updateSource(s.id, { positionWord: 120 }, { db })
+    updateSource(s.id, { position: 40, positionWord: 10 }, { workspaceId: WS, db })
+    const saved = updateSource(s.id, { positionWord: 120 }, { workspaceId: WS, db })
     expect(saved?.positionWord).toBe(120)
     expect(saved?.position).toBe(40)
     expect(saved?.lastReadAt).toEqual(expect.any(String))

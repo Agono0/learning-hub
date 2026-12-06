@@ -3,7 +3,8 @@ import { CATALOGS } from '../src/i18n/index'
 
 /** The vault UI strings must exist in both languages with the same {placeholders}. */
 // A plural or select block names its argument too: `{count, plural, ...}` carries `count`.
-const names = (v: string) => [...new Set([...v.matchAll(/\{(\w+)(?=[,}])/g)].map((m) => m[1]))].sort()
+const names = (v: string) =>
+  [...new Set([...v.matchAll(/\{(\w+)(?=[,}])/g)].map((m) => m[1]))].sort()
 
 describe('vault i18n', () => {
   const en = CATALOGS.en as Record<string, string>

@@ -14,21 +14,7 @@ import {
 } from 'lucide-react'
 import { Panel, Button, Badge, Tabs } from '@/ui'
 import { CounterfactualHUD } from '@/ui/CounterfactualHUD'
-import {
-  createStandardEducationSCM,
-  simulateIntervention,
-  evaluateCounterfactual,
-  checkDSeparation,
-  evaluateBackdoorAdmissibility,
-  getStandardDiagnosticProblems,
-  evaluateDiagnosticResponses,
-  bridgeCausalToCurriculum,
-  type StructuralCausalModel,
-  type CounterfactualResult,
-  type CausalLadderLevel,
-  type CausalReasoningAssessment,
-  type CausalCurriculumBridge,
-} from '@learning-hub/core'
+import { createStandardEducationSCM, simulateIntervention, evaluateCounterfactual, checkDSeparation, evaluateBackdoorAdmissibility, getStandardDiagnosticProblems, evaluateDiagnosticResponses, bridgeCausalToCurriculum, type StructuralCausalModel, type CounterfactualResult, type CausalLadderLevel, type CausalReasoningAssessment, type CausalCurriculumBridge } from '@learning-hub/core/causal/counterfactual-engine'
 import { MotionSurface } from '@/motion'
 
 export function CounterfactualStudio() {
@@ -662,6 +648,14 @@ export function CounterfactualStudio() {
                         const isSelected = selectedOption === opt.id
                         return (
                           <div
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                e.currentTarget.click()
+                              }
+                            }}
                             key={opt.id}
                             onClick={() => handleSelectDiagnosticOption(prob.id, opt.id)}
                             className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${

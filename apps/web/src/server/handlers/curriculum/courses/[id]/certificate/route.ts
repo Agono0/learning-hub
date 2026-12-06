@@ -4,13 +4,13 @@
  * POST → issue it when the course rules are met (idempotent: re-posting returns
  *        the same certificate). Not yet eligible → 409 with what is missing.
  */
-import { getCourseOverview, issueCertificate } from '@learning-hub/db'
+import { getCourseOverview, issueCertificate } from '@learning-hub/db/repos/learning'
 import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'exam.read' })
   const id = await routeId(ctx)
   const overview = id ? getCourseOverview(id, actorId) : null
   if (!overview) return notFound('course')
@@ -21,7 +21,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'exam.sit' })
   const id = await routeId(ctx)
   if (!id) return notFound('course')
   const result = issueCertificate(id, actorId)

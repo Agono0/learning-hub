@@ -8,10 +8,11 @@ import {
   convertSq3rToCards,
   getOrCreateSq3rSession,
   upsertSq3rSession,
-  type Sq3rQuestionItem,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/reading'
+import type { Sq3rQuestionItem } from '@learning-hub/db/schema/03-reading-pipeline'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../_workspace'
 
 const questionItemSchema = z.object({
   id: z.string().trim().min(1).max(80),
@@ -34,39 +35,46 @@ const convertCardsSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const sourceId = queryId(new URL(req.url).searchParams, 'sourceId')
   if (sourceId === null) {
     throw new ApiError(400, 'sourceId query parameter required', undefined, 'source_id_required')
   }
 
-  const session = getOrCreateSq3rSession(sourceId)
+  const session = getOrCreateSq3rSession(sourceId, { workspaceId })
   if (!session) throw new ApiError(404, 'source not found', undefined, 'source_not_found')
 
   return Response.json({ ok: true, session })
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.edit' }))
   const body = await readJson(req, upsertSq3rSchema)
-  const session = upsertSq3rSession(body.sourceId, {
-    surveyHeadings: body.surveyHeadings,
-    questions: body.questions as Sq3rQuestionItem[] | undefined,
-    reciteNotes: body.reciteNotes,
-    completedSteps: body.completedSteps,
-  })
+  const session = upsertSq3rSession(
+    body.sourceId,
+    {
+      surveyHeadings: body.surveyHeadings,
+      questions: body.questions as Sq3rQuestionItem[] | undefined,
+      reciteNotes: body.reciteNotes,
+      completedSteps: body.completedSteps,
+    },
+    { workspaceId },
+  )
   if (!session) throw new ApiError(404, 'source not found', undefined, 'source_not_found')
 
   return Response.json({ ok: true, session })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.create' }))
   const body = await readJson(req, convertCardsSchema)
-  const outcome = convertSq3rToCards({
-    sourceId: body.sourceId,
-    deckId: body.deckId,
-  })
+  const outcome = convertSq3rToCards(
+    {
+      sourceId: body.sourceId,
+      deckId: body.deckId,
+    },
+    { workspaceId },
+  )
 
   if (!outcome.success) {
     if (outcome.error === 'source_not_found')

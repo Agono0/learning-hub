@@ -13,7 +13,10 @@ import { describe, expect, it, vi } from 'vitest'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 vi.mock('@/lib/use-app-translator', async () => {
   const en = await import('@learning-hub/core/i18n/catalogs/en')
@@ -175,7 +178,7 @@ describe('the break panel', () => {
 })
 
 describe('the /focus page mounts the lifecycle that renders both panels', () => {
-  const page = readFileSync(join(process.cwd(), 'app', 'focus', 'page.tsx'), 'utf8')
+  const page = readFileSync(join(WEB, 'app', 'focus', 'page.tsx'), 'utf8')
 
   it('imports and renders FocusLifecycle', () => {
     expect(page).toContain("from '@/components/focus/FocusLifecycle'")
@@ -184,7 +187,7 @@ describe('the /focus page mounts the lifecycle that renders both panels', () => 
 
   it('the lifecycle renders both panels', () => {
     const lifecycle = readFileSync(
-      join(process.cwd(), 'src', 'components', 'focus', 'FocusLifecycle.tsx'),
+      join(WEB, 'src', 'components', 'focus', 'FocusLifecycle.tsx'),
       'utf8',
     )
     expect(lifecycle).toContain('<BreakPanel')

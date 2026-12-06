@@ -46,7 +46,7 @@ export interface RaidPanelProps {
   onJoin: () => void
   onLeave: () => void
   /** The translator from @learning-hub/core/i18n; the panel calls its `t`. */
-  t: { t: (key: string, vars?: Record<string, string>) => string }
+  t: { t: (key: string, vars?: Record<string, string | number>) => string }
 }
 
 export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: RaidPanelProps) {
@@ -74,13 +74,13 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
         <section className="mt-6 rounded border p-4" aria-label={t.t('l9.raid.resultTitle')}>
           <h2 className="font-medium">{t.t('l9.raid.resultTitle')}</h2>
           <p className="mt-2">
-            {t.t('l9.raid.resultTotal', { total: String(result.total), goal: String(result.goal) })}
+            {t.t('l9.raid.resultTotal', { total: result.total, goal: result.goal })}
           </p>
           <p className="mt-1">
             {result.met ? t.t('l9.raid.resultMet') : t.t('l9.raid.resultMissed')}
           </p>
           <p className="mt-1 text-sm opacity-70">
-            {t.t('l9.raid.resultMembers', { count: String(result.membersJoined) })}
+            {t.t('l9.raid.resultMembers', { count: result.membersJoined })}
           </p>
           <p className="mt-1 text-sm opacity-70">
             {t.t('l9.raid.resultBonus', {
@@ -93,7 +93,7 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
         <section className="mt-6" aria-label={t.t('l9.raid.targetTitle')}>
           <h2 className="font-medium">{t.t('l9.raid.targetTitle')}</h2>
           <p className="mt-2">
-            {t.t('l9.raid.target', { total: String(raid.total), target: String(raid.target) })}
+            {t.t('l9.raid.target', { total: raid.total, target: raid.target })}
           </p>
           <div
             className="mt-2 h-2 w-full rounded bg-black/10"
@@ -112,7 +112,7 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
             <p className="mt-2 text-sm opacity-70">{t.t('l9.raid.ended')}</p>
           ) : (
             <p className="mt-2 text-sm opacity-70">
-              {t.t('l9.raid.remaining', { n: String(raid.remaining) })}
+              {t.t('l9.raid.remaining', { n: raid.remaining })}
             </p>
           )}
         </section>

@@ -187,7 +187,7 @@ export function GroupMessagesPanel({
           {view.thread ? (
             <section className="space-y-2">
               <h3 className="text-sm font-medium">
-                {t.t('l9.messages.thread').replace('{n}', String(view.thread.count))}
+                {t.t('l9.messages.thread', { n: view.thread.count })}
               </h3>
               {view.thread.parentState === 'deleted' ? (
                 <p className="text-xs text-faint">{t.t('l9.messages.parentDeleted')}</p>

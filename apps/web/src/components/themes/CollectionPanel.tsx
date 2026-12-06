@@ -23,7 +23,7 @@ export interface CollectionPanelProps {
   collections: CollectionRowView[]
   busy: boolean
   onInstall: (collectionId: string, themeId: string) => void
-  t: { t: (key: string, vars?: Record<string, string>) => string }
+  t: { t: (key: string, vars?: Record<string, string | number>) => string }
 }
 
 export function CollectionPanel({ collections, busy, onInstall, t }: CollectionPanelProps) {
@@ -44,8 +44,8 @@ export function CollectionPanel({ collections, busy, onInstall, t }: CollectionP
           ) : null}
           <p className="mt-1 text-sm opacity-70">
             {t.t('l9.collections.count', {
-              n: String(collection.itemCount),
-              installs: String(collection.installs),
+              n: collection.itemCount,
+              installs: collection.installs,
             })}
           </p>
           <ol className="mt-3 space-y-1">

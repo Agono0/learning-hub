@@ -18,14 +18,11 @@
  */
 import { LIMIT_REFUSAL_CODE, checkHostedWrite } from '@learning-hub/core/plans'
 import { isPubliclyVisible } from '@learning-hub/core/forms'
-import {
-  listFormsByWorkspace,
-  listLivePublishedPages,
-  resolveWorkspaceEntitlements,
-  setLevelMeter,
-  sitesRepo,
-  workspaceStorageBytes,
-} from '@learning-hub/db'
+import { listFormsByWorkspace } from '@learning-hub/db/repos/forms'
+import { resolveWorkspaceEntitlements, setLevelMeter } from '@learning-hub/db/repos/plans-usage'
+import { listLivePublishedPages } from '@learning-hub/db/repos/published-pages'
+import { workspaceStorageBytes } from '@learning-hub/db/repos/storage-usage'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { ApiError } from '@/lib/api'
 import { currentCycleByLimit } from '@/server/usage-readings'
 

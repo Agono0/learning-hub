@@ -22,7 +22,7 @@ describe('checkState', () => {
 
 describe('SafeguardingPanel', () => {
   it('says age is not verified and shows a real loading state', () => {
-    const out = html(React.createElement(SafeguardingPanel, { alias: 'tutor' }))
+    const out = html(React.createElement(SafeguardingPanel, {}))
     expect(out).toContain(en('l9.safety.age'))
     expect(out).toContain('Loading safeguarding')
   })
@@ -30,7 +30,7 @@ describe('SafeguardingPanel', () => {
   it('mirrors in Arabic', () => {
     const t = createTranslator('ar')
     const out = renderToString(
-      React.createElement(SafeguardingPanel, { alias: 'tutor', locale: 'ar' }),
+      React.createElement(SafeguardingPanel, { locale: 'ar' }),
     )
     expect(out).toContain('dir="rtl"')
     expect(out).toContain(t.t('l9.safety.title'))

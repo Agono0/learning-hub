@@ -37,6 +37,7 @@
  */
 
 import { z } from 'zod'
+import { normalizeArabic } from '../i18n/arabic-text'
 import {
   AUTOMATICITY_CURVE_DEFAULTS,
   CANONICAL_PLAN_TEMPLATES,
@@ -138,6 +139,8 @@ export const II_META_EFFECT_SIZE = 0.65
 
 /** Lally et al. (2009): median days to 95% automaticity asymptote. */
 export const LALLY_MEDIAN_DAYS = 66
+/** Lally et al. (2009): the plateau the curve is fitted to, as a percent of asymptote. */
+export const LALLY_PLATEAU_PCT = 95
 /** Lally et al. (2009): observed range. */
 export const LALLY_RANGE_DAYS = { min: 18, max: 254 } as const
 
@@ -193,6 +196,54 @@ function containsStem(text: string, stem: string): boolean {
  */
 const TIME_MARKER_PATTERN = /:|\b(?:am|pm|noon|midnight|morning|evening|afternoon)\b/
 
+/**
+ * Arabic markers (IMI-101 rule 6). The English lists above never match Arabic, so an
+ * Arabic trigger could score at most 60 on specificity and an Arabic action never earned or
+ * lost operationality. These are the same ideas in Modern Standard Arabic, written folded
+ * (no marks, bare alef) and matched as whole words after the plan text is folded the same way.
+ */
+const TIME_MARKERS_AR = [
+  'صباحا',
+  'مساء',
+  'ظهرا',
+  'عصرا',
+  'فجرا',
+  'ليلا',
+  'الصباح',
+  'المساء',
+  'الظهر',
+  'العصر',
+  'الفجر',
+  'منتصف الليل',
+]
+const EVENT_MARKERS_AR = ['بعد', 'قبل', 'عندما', 'حين', 'بمجرد', 'فور']
+const VAGUE_ACTION_WORDS_AR = ['احاول', 'ربما', 'بطريقة ما', 'اعمل على', 'افكر في', 'اتحسن']
+const SPECIFIC_ACTION_MARKERS_AR = [
+  'افتح',
+  'اكتب',
+  'اقرا',
+  'احل',
+  'امش',
+  'اركض',
+  'راجع',
+  'اكمل',
+  'ابدا',
+  'اغلق',
+  'ضع',
+  'اضبط',
+]
+
+/** Whole-word match for a folded Arabic phrase: a letter or digit on either side is a different word. */
+function containsArabicPhrase(foldedText: string, phrase: string): boolean {
+  return new RegExp(`(?<![\\p{L}\\p{N}_])${escapeRegExp(phrase)}(?![\\p{L}\\p{N}_])`, 'u').test(
+    foldedText,
+  )
+}
+
+function anyArabicPhrase(foldedText: string, phrases: readonly string[]): boolean {
+  return phrases.some((p) => containsArabicPhrase(foldedText, p))
+}
+
 function clamp100(n: number): number {
   return Math.max(0, Math.min(100, Math.round(n)))
 }
@@ -208,14 +259,23 @@ function clamp100(n: number): number {
 export function evaluatePlanQuality(plan: IfThenPlan): PlanQuality {
   const trigger = plan.trigger.toLowerCase()
   const action = plan.action.toLowerCase()
+  const triggerAr = normalizeArabic(plan.trigger)
+  const actionAr = normalizeArabic(plan.action)
   const rationales: string[] = []
 
   // Trigger specificity: length + presence of concrete markers.
   let triggerSpecificity = 30
   if (trigger.length >= 15) triggerSpecificity += 20
   if (trigger.length >= 35) triggerSpecificity += 10
-  if (TIME_MARKER_PATTERN.test(trigger)) triggerSpecificity += 20
-  if (EVENT_MARKERS.some((m) => containsPhrase(trigger, m))) triggerSpecificity += 20
+  if (TIME_MARKER_PATTERN.test(trigger) || anyArabicPhrase(triggerAr, TIME_MARKERS_AR)) {
+    triggerSpecificity += 20
+  }
+  if (
+    EVENT_MARKERS.some((m) => containsPhrase(trigger, m)) ||
+    anyArabicPhrase(triggerAr, EVENT_MARKERS_AR)
+  ) {
+    triggerSpecificity += 20
+  }
   triggerSpecificity = clamp100(triggerSpecificity)
   rationales.push(
     triggerSpecificity >= 70
@@ -225,8 +285,18 @@ export function evaluatePlanQuality(plan: IfThenPlan): PlanQuality {
 
   // Action operationality: penalize vague verbs, reward concrete ones.
   let actionOperationality = 50
-  if (VAGUE_ACTION_WORDS.some((m) => containsStem(action, m))) actionOperationality -= 30
-  if (SPECIFIC_ACTION_MARKERS.some((m) => containsStem(action, m))) actionOperationality += 30
+  if (
+    VAGUE_ACTION_WORDS.some((m) => containsStem(action, m)) ||
+    anyArabicPhrase(actionAr, VAGUE_ACTION_WORDS_AR)
+  ) {
+    actionOperationality -= 30
+  }
+  if (
+    SPECIFIC_ACTION_MARKERS.some((m) => containsStem(action, m)) ||
+    anyArabicPhrase(actionAr, SPECIFIC_ACTION_MARKERS_AR)
+  ) {
+    actionOperationality += 30
+  }
   if (action.length >= 20) actionOperationality += 10
   actionOperationality = clamp100(actionOperationality)
   rationales.push(
@@ -307,7 +377,7 @@ export function projectAutomaticity(
   const uniqueDays = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date))
   // k chosen so that perfect adherence hits 95% at LALLY_MEDIAN_DAYS:
   // 95 = 100 * (1 - e^{-k*66})  =>  k = -ln(0.05)/66
-  const baseK = -Math.log(1 - 0.95) / LALLY_MEDIAN_DAYS
+  const baseK = -Math.log(1 - LALLY_PLATEAU_PCT / 100) / LALLY_MEDIAN_DAYS
   const k = baseK / Math.max(0.25, complexityFactor)
 
   let performed = 0

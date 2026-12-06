@@ -9,7 +9,7 @@ import {
   type HelpScope,
 } from '@learning-hub/core/pages/shortcut-help'
 import type { CommandContext } from '@learning-hub/core/commands/registry'
-import type { HotkeyPlatform } from '@learning-hub/core'
+import { type HotkeyPlatform } from '@learning-hub/core/commands/hotkeys'
 import { SHELLS, type Shell } from '@learning-hub/core/shells/shells'
 import {
   forShell,

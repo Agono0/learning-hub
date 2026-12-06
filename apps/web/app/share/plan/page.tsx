@@ -8,14 +8,16 @@
  * all in view. The planner stays a planning screen.
  */
 import { PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { PlanSharePanel } from '@/components/share/PlanSharePanel'
 
 export default function SharePlanPage() {
+  const { t } = useAppTranslator()
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Share a study plan"
-        subtitle="One saved plan, one link. You choose what it shows, and you can withdraw it whenever you like."
+        title={t('planShare.title')}
+        subtitle={t('planShare.intro')}
       />
       <PlanSharePanel />
     </div>

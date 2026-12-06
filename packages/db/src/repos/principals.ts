@@ -33,7 +33,7 @@ import {
   type PrincipalState,
 } from '@learning-hub/core/workspace'
 import { getDb, type LearningHubDB } from '../client'
-import { ValidationError } from '../review-service'
+import { ValidationError, refusalCodeFor } from '../review-service'
 import { pageShareGrants, workspaceAuditLog, workspaceInvites, workspaceMembers } from '../schema'
 import { EmailTakenError, HandleTakenError, MergeRefusedError } from './principal-errors'
 
@@ -271,7 +271,10 @@ export function suspendPrincipal(
       target.role === 'owner' &&
       ownerCount(tx as unknown as LearningHubDB, input.workspaceId) <= 1
     ) {
-      throw new ValidationError('this is the last owner; transfer ownership first')
+      throw new ValidationError(
+        'this is the last owner; transfer ownership first',
+        refusalCodeFor('this is the last owner; transfer ownership first'),
+      )
     }
     if (principalStateOf(target) === 'suspended')
       return { memberId: input.memberId, state: 'suspended' as const }

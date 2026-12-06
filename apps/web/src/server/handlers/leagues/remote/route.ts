@@ -17,13 +17,14 @@ import { z } from 'zod'
 import {
   LeagueRemoteInputError,
   enqueueLeagueMutation,
-  getOnlineIdentity,
   loadLeagueQueue,
   getRemoteLink,
   linkRemoteLeague,
   listRemoteLinks,
   recordRemoteOutcome,
   reserveNextSeq,
+} from '@learning-hub/db/repos/league-remote'
+import {
   fetchRemoteState,
   AUTHORITY_REDIRECT_MESSAGE,
   isRedirectReply,
@@ -32,14 +33,11 @@ import {
   syncRemoteLeague,
   REMOTE_REQUEST_TIMEOUT_MS,
   remoteBase,
-} from '@learning-hub/db'
-import {
-  LeagueMutationSchema,
-  SyncQueueFullError,
-  leagueSignerFromStoredKey,
-  signLeagueMutation,
-  summarizeQueue,
-} from '@learning-hub/core'
+} from '@learning-hub/db/repos/league-remote-sync'
+import { getOnlineIdentity } from '@learning-hub/db/repos/online'
+import { LeagueMutationSchema } from '@learning-hub/core/leagues/signed-schemas'
+import { SyncQueueFullError, summarizeQueue } from '@learning-hub/core/leagues/sync-queue'
+import { leagueSignerFromStoredKey, signLeagueMutation } from '@learning-hub/core/leagues/signed'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'

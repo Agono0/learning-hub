@@ -15,14 +15,14 @@
 import { z } from 'zod'
 import { operatorAreas } from '@learning-hub/core/operator/areas'
 import type { BackupRun } from '@learning-hub/core/admin/backups'
-import { getWorkspaceSettings } from '@learning-hub/db'
+import { getWorkspaceSettings } from '@learning-hub/db/repos/workspace-admin'
 import {
   recordBackupRunCompletion,
   recordRestoreDrillCompletion,
   writeWorkspaceRetentionSettings,
 } from '@/server/operator-area-state'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -47,8 +47,9 @@ function backupRuns(workspaceId: string): BackupRun[] {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
+  requireSeat(principal, workspaceId)
   const lastDrillAt = setting(workspaceId, 'admin.lastDrillAt')
   const storedRetention = setting(workspaceId, 'retention.settings')
   const rehearsalMonths = setting(workspaceId, 'operator.monthsSinceRotationRehearsal')

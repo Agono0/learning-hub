@@ -15,13 +15,23 @@
  */
 export const APP_SHELL_LANES = [
   'a11-weakness-radar',
+  'a15-route-focus',
+  'a6f-focus-goal',
+  'bulk-share-S6-U',
   'c1-capture-intake',
+  'context-variability-page',
+  'failure-what',
+  'foc-week',
   'interference-page',
   'l3-designer-settings',
   'l3-page-designer-layout',
+  'l6-learning-capture',
   's4-ar-leftovers',
   's4-ar-studios',
   's4-english-leftovers',
   's4-page-titles',
   's4-s50',
+  's6j-product-areas',
+  't2-plan-sharing',
+  'tutor-page',
 ] as const

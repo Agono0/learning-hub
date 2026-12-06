@@ -108,4 +108,19 @@ describe('findSmallTouchTargets', () => {
     const src = `<button className="h-6">a</button>\n<Link href="/x" className="size-5">b</Link>`
     expect(findSmallTouchTargets(src).map((f) => f.tag)).toEqual(['button', 'Link'])
   })
+  it('does not read quotes inside a comment between attributes as part of the tag', () => {
+    // The apostrophe in "heading's" opens a quote the scanner then closes on a later apostrophe in
+    // the button's own text, so the opening tag used to run on to the next "/>" and borrow the
+    // icon's h-3.5. The button itself has no fixed height and grows on a coarse pointer.
+    const src = [
+      '<button',
+      "  /* widening it eats into the heading's 227px */",
+      '  className="relative [@media(pointer:coarse)]:min-h-11"',
+      '>',
+      "  it's here",
+      '  <Zap className="h-3.5 w-3.5" />',
+      '</button>',
+    ].join('\n')
+    expect(findSmallTouchTargets(src)).toEqual([])
+  })
 })

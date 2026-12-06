@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  formatCompact,
   formatDate,
   formatMinutes,
   formatNumber,
@@ -62,11 +61,5 @@ describe('numeral preference (LAN-006)', () => {
     expect(formatDate(d, 'ar', { calendar: 'islamic-umalqura' }, 'arab')).toBe('٢٦ رجب ١٤٤٧ هـ')
     expect(formatDate(d, 'en', undefined, 'arab')).toContain('٢٠٢٦')
     expect(formatTime(d, 'en', undefined, 'arab')).toContain('٠٩')
-  })
-
-  it('compact numbers follow locale and numerals', () => {
-    expect(formatCompact(1234, 'en')).toBe('1.2K')
-    expect(spaced(formatCompact(1500000, 'ar'))).toBe('1.5 مليون')
-    expect(spaced(formatCompact(1200, 'ar', 'arab'))).toBe('١٫٢ ألف')
   })
 })

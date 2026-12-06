@@ -5,7 +5,7 @@
  * list was loaded. The owner comes from the session, never from the body.
  */
 import { z } from 'zod'
-import { bindStoredAmbiguousLink } from '@learning-hub/db'
+import { bindStoredAmbiguousLink } from '@learning-hub/db/repos/link-ambiguity'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../../pages/_collab'

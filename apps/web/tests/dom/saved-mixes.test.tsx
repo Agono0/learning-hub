@@ -6,7 +6,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { createMixerState, type MixerState } from '@learning-hub/core'
+import { createMixerState, type MixerState } from '@learning-hub/core/audio/mixer'
 import { CATALOGS } from '@learning-hub/core/i18n/catalogs/registry'
 import { LAYERING_STATEMENT } from '@learning-hub/core/audio/layering/layering-statement'
 import { en as enMix } from '@learning-hub/core/i18n/catalogs/lanes/l6-mix-layering-S6-N'

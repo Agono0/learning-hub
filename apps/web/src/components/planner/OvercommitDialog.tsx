@@ -6,7 +6,7 @@
  * each one produces. Dismissing it is the same as Cancel: nothing changes.
  */
 import React from 'react'
-import type { OvercommitAction } from '@learning-hub/core'
+import { type OvercommitAction } from '@learning-hub/core/planner/overcommit'
 import {
   AlertDialog,
   AlertDialogContent,

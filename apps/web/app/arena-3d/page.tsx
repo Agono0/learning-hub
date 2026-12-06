@@ -16,10 +16,12 @@
  * law). The guardian's HP bar is the session queue rendered as progress —
  * the arena never invents a separate economy.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import dynamic from 'next/dynamic'
 import { Coins, Flame, Heart, RotateCcw, Shield, Swords, Trophy } from 'lucide-react'
+import type { IntervalParts } from '@learning-hub/core'
 import {
   ARENA_FORMAT_INFO,
   ARENA_MODIFIER_INFO,
@@ -37,9 +39,10 @@ import {
   type ArenaModifier,
   type ArenaState,
   type GuardianArchetype,
-} from '@learning-hub/core'
+} from '@learning-hub/core/arena'
 import type { CardContent, CardFormat, Grade } from '@learning-hub/core/types'
 import { type Translator } from '@learning-hub/core/i18n/index'
+import { formatIntervalParts } from '@/lib/interval-label'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import {
@@ -84,6 +87,8 @@ interface ArenaCard {
   tags: string[]
   due: string
   previews?: Record<Grade, string>
+  /** The same intervals as data, so the badge follows the reader's locale (#3222). */
+  intervals?: Partial<Record<Grade, IntervalParts>>
 }
 
 interface DeckInfo {
@@ -471,7 +476,7 @@ export default function Arena3DPage() {
         : `limit=${challengeCount}`
       const payload = await apiGet<SessionPayload>(`/api/arena?${query}`)
       if (!payload.cards.length) {
-        setLoadError('No due cards found for that selection — try another deck or a longer run.')
+        setLoadError(tr('arena.setup.noDueCards'))
         setPhase('setup')
         return
       }
@@ -507,7 +512,7 @@ export default function Arena3DPage() {
         setGhostSeries(null)
       }
     } catch {
-      setLoadError('The arena could not be reached. Check the connection and try again.')
+      setLoadError(tr('arena.setup.unreachable'))
       setPhase('setup')
     }
   }
@@ -530,7 +535,7 @@ export default function Arena3DPage() {
       if (last.dodged) {
         setFloater({
           id: Date.now(),
-          text: 'Dodged — the strike lands half',
+          text: tr('arena.hud.dodged'),
           tone: 'counter',
         })
       } else if (last.counterTaken > 0) {
@@ -540,7 +545,7 @@ export default function Arena3DPage() {
           tone: 'counter',
         })
       } else if (last.counterShielded > 0) {
-        setFloater({ id: Date.now(), text: 'Shield held', tone: 'shield' })
+        setFloater({ id: Date.now(), text: tr('arena.hud.shieldHeld'), tone: 'shield' })
       } else if (lastGrade >= 3) {
         setFloater({
           id: Date.now(),
@@ -649,9 +654,7 @@ export default function Arena3DPage() {
       )
       if (payload.drillEmpty || !payload.cards.length || !payload.runId) {
         setLoadError(
-          source === 'nemesis'
-            ? 'No nemesis cards yet — finish a few runs first.'
-            : 'No weak cards left from that run — nothing to drill.',
+          tr(source === 'nemesis' ? 'arena.setup.nemesisEmpty' : 'arena.setup.drillEmpty'),
         )
         setPhase('setup')
         return
@@ -680,7 +683,7 @@ export default function Arena3DPage() {
       setShownAt(performance.now())
       arenaHandle.current?.reset()
     } catch {
-      setLoadError('The drill could not be started. Check the connection and try again.')
+      setLoadError(tr('arena.setup.drillUnreachable'))
       setPhase('setup')
     }
   }
@@ -954,13 +957,13 @@ export default function Arena3DPage() {
             <div>
               <p className="text-xs text-faint">{tr('arena.record.winRate')}</p>
               <p className="mt-0.5 text-base font-semibold" data-testid="record-winrate">
-                {Math.round(record.stats.winRate * 100)}%
+                {formatAppPercent(record.stats.winRate)}
               </p>
             </div>
             <div>
               <p className="text-xs text-faint">{tr('arena.record.accuracy')}</p>
               <p className="mt-0.5 text-base font-semibold" data-testid="record-accuracy">
-                {Math.round(record.stats.accuracy * 100)}%
+                {formatAppPercent(record.stats.accuracy)}
               </p>
             </div>
             <div>
@@ -1182,7 +1185,7 @@ export default function Arena3DPage() {
                   className="mt-1 text-sm font-semibold text-secondary"
                   data-testid="arena-combo"
                 >
-                  ×{arena.combo}
+                  <bdi dir="ltr">×{arena.combo}</bdi>
                 </div>
               </Panel>
               <Panel className="p-3">
@@ -1193,7 +1196,7 @@ export default function Arena3DPage() {
                   className="mt-1 text-sm font-semibold text-secondary"
                   data-testid="arena-score"
                 >
-                  {arena.score}
+                  <bdi dir="ltr">{arena.score}</bdi>
                 </div>
                 {ghostSeries && ghostSeries.length > 0 ? (
                   <p className="mt-1 text-xs text-faint" data-testid="arena-ghost">
@@ -1348,9 +1351,11 @@ export default function Arena3DPage() {
                       disabled={phase === 'settling'}
                     >
                       {tr(g.labelKey)}
-                      {currentCard.previews?.[g.grade] ? (
+                      {currentCard.intervals?.[g.grade] || currentCard.previews?.[g.grade] ? (
                         <span className="ms-2 text-xs opacity-70">
-                          {currentCard.previews[g.grade]}
+                          {currentCard.intervals?.[g.grade]
+                            ? formatIntervalParts(currentCard.intervals[g.grade]!, tr)
+                            : currentCard.previews?.[g.grade]}
                         </span>
                       ) : null}
                     </Button>

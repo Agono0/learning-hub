@@ -76,6 +76,15 @@ export const ar: Record<string, string> = {
   'cards.browser.applied':
     '{n, plural, zero {لم تتغيّر أي بطاقة.} one {تم تغيير بطاقة واحدة.} two {تم تغيير بطاقتين.} few {تم تغيير # بطاقات.} many {تم تغيير # بطاقة.} other {تم تغيير # بطاقة.}}',
   'cards.browser.undo': 'تراجع',
+  'cards.browser.pagePrev': 'الصفحة السابقة',
+  'cards.browser.pageNext': 'الصفحة التالية',
+  'cards.browser.sort': 'ترتيب حسب',
+  'cards.browser.sort.created': 'أحدث إضافة',
+  'cards.browser.sort.due': 'تاريخ الاستحقاق',
+  'cards.browser.sort.text': 'نص البطاقة',
+  'cards.browser.sort.dir': 'اتجاه الترتيب',
+  'cards.browser.sort.asc': 'تصاعدي',
+  'cards.browser.sort.desc': 'تنازلي',
   'cards.browser.undone':
     '{n, plural, zero {لم تُعَد أي بطاقة.} one {أُعيدت بطاقة واحدة.} two {أُعيدت بطاقتان.} few {أُعيدت # بطاقات.} many {أُعيدت # بطاقة.} other {أُعيدت # بطاقة.}}',
   'cards.browser.undo.refused.reviewed-since':
@@ -90,13 +99,17 @@ export const ar: Record<string, string> = {
   'cards.browser.targetDeck': 'المجموعة',
   'cards.browser.awaitFilter': 'لا ترشيح بعد.',
   'cards.browser.awaitFilterHint': 'اختر مجموعة أو حالة أو وسمًا أو بحثًا في الأعلى لعرض البطاقات.',
-  'cards.browser.selectedHidden': '{n} منها في صفحة أخرى.',
-  'cards.browser.selectionLimit': 'يمكن تحديد {n} بطاقة كحد أقصى في المرة الواحدة.',
+  'cards.browser.selectedHidden':
+    '{n, plural, zero {لا شيء منها في صفحة أخرى.} one {واحدة منها في صفحة أخرى.} two {اثنتان منها في صفحة أخرى.} few {# منها في صفحة أخرى.} many {# منها في صفحة أخرى.} other {# منها في صفحة أخرى.}}',
+  'cards.browser.selectionLimit':
+    '{n, plural, zero {لا يمكن تحديد أي بطاقة في المرة الواحدة.} one {يمكن تحديد بطاقة واحدة كحد أقصى في المرة الواحدة.} two {يمكن تحديد بطاقتين كحد أقصى في المرة الواحدة.} few {يمكن تحديد # بطاقات كحد أقصى في المرة الواحدة.} many {يمكن تحديد # بطاقة كحد أقصى في المرة الواحدة.} other {يمكن تحديد # بطاقة كحد أقصى في المرة الواحدة.}}',
   'cards.browser.bulkBar': 'إجراءات جماعية للبطاقات المحددة',
-  'cards.browser.bulkScopeSelection': 'تُنفَّذ هذه الإجراءات على البطاقات الـ{n} التي حددتها.',
+  'cards.browser.bulkScopeSelection':
+    '{n, plural, zero {لا تُنفَّذ هذه الإجراءات على أي بطاقة.} one {تُنفَّذ هذه الإجراءات على البطاقة التي حددتها.} two {تُنفَّذ هذه الإجراءات على البطاقتين اللتين حددتهما.} few {تُنفَّذ هذه الإجراءات على # بطاقات حددتها.} many {تُنفَّذ هذه الإجراءات على # بطاقة حددتها.} other {تُنفَّذ هذه الإجراءات على # بطاقة حددتها.}}',
   'cards.browser.bulkScopeFilter':
-    'تُنفَّذ هذه الإجراءات على كل البطاقات المطابقة لهذا الترشيح ({n})، لا على الصفحة المعروضة وحدها.',
+    '{n, plural, zero {لا بطاقات مطابقة لهذا الترشيح، فلا شيء لتعمل عليه.} one {تُنفَّذ هذه الإجراءات على البطاقة المطابقة لهذا الترشيح، لا على الصفحة المعروضة وحدها.} two {تُنفَّذ هذه الإجراءات على البطاقتين المطابقتين لهذا الترشيح، لا على الصفحة المعروضة وحدها.} few {تُنفَّذ هذه الإجراءات على # بطاقات مطابقة لهذا الترشيح، لا على الصفحة المعروضة وحدها.} many {تُنفَّذ هذه الإجراءات على # بطاقة مطابقة لهذا الترشيح، لا على الصفحة المعروضة وحدها.} other {تُنفَّذ هذه الإجراءات على # بطاقة مطابقة لهذا الترشيح، لا على الصفحة المعروضة وحدها.}}',
   'cards.browser.bulkScopeNone': 'لا شيء مطابق بعد، فلا شيء لتعمل عليه.',
+  'cards.browser.moreActions': 'مزيد من الإجراءات',
   'cards.browser.addCard': 'إضافة بطاقة',
   'cards.browser.addCard.front': 'الوجه',
   'cards.browser.addCard.back': 'الظهر',

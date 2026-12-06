@@ -6,7 +6,7 @@
  * something changed.
  */
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { decideAccessChange } from '@learning-hub/core/permissions/downgrade'
 import { downgradeCopy, roleLabelKey } from '@/components/permissions/AccessDowngradeNotice'
 

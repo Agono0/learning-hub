@@ -1,8 +1,9 @@
 # 13.145 Recent items and recall lists (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: RCL-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: RCL-001, RCL-002, RCL-003, RCL-004, RCL-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the RCL block: recent-items lists across the app (home, search, palette), their retention and clearing behavior. Related: sidebar recent section (SBR-004). Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### RCL-001 Recent-items retention
 

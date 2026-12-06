@@ -30,5 +30,5 @@ export const en: Record<string, string> = {
   's5ink.scan.pageMark': 'No text',
   's5ink.scan.dismiss': 'Dismiss',
   's5ink.ink.heavy':
-    'This page has {count} strokes. Ink is shown as a picture here so the page stays quick.',
+    'This page has {count, plural, zero {no strokes} one {# stroke} two {# strokes} few {# strokes} many {# strokes} other {# strokes}}. Ink is shown as a picture here so the page stays quick.',
 }

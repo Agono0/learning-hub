@@ -1,0 +1,4 @@
+{
+  "note": "A t() call that hands a plural message something other than a number, named file|key|arg. One-way ratchet: entries may only be removed. `npm run check:plural-args -- --write-baseline` records the current set; a run fails only on a name that is not here.",
+  "entries": []
+}

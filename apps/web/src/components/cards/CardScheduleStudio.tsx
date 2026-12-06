@@ -227,6 +227,8 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
   }, [offsetMinutes])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void reload
     if (deckId === null) return
     let live = true
     setCards(null)

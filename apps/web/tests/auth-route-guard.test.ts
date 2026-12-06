@@ -16,7 +16,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { PUBLIC_ROUTES } from '@learning-hub/core'
+import { PUBLIC_ROUTES } from '@learning-hub/core/permissions/guard'
 
 const SRC = resolve(__dirname, '../src')
 const ROOT = join(SRC, 'server/handlers')
@@ -197,6 +197,22 @@ const publicHandlers = new Map(
   ]),
 )
 
+/**
+ * A declared public route is not always a handler: `capture/share-target` is a standalone app route
+ * (the installed app's OS share target) that re-exports no handler, so it has no entry under
+ * `src/server/handlers` and no handler method to be guarded. The declaration is still right - it
+ * answers without a principal, and it says why - so the existence check accepts either place, and
+ * the "public means public" check only applies where there is a handler to look at.
+ */
+const APP = resolve(SRC, '../app')
+const isStandaloneRoute = (file: string) => {
+  try {
+    return statSync(join(APP, file)).isFile()
+  } catch {
+    return false
+  }
+}
+
 const FILES = walk(ROOT)
   .map((p) => relative(ROOT, p).split('\\').join('/'))
   .sort()
@@ -208,7 +224,10 @@ describe('route guard enumeration, whole tree', () => {
 
   it('every declared public route exists and says why', () => {
     for (const [f, why] of publicHandlers) {
-      expect(FILES, `${f} is declared public but is not a handler`).toContain(f)
+      expect(
+        FILES.includes(f) || isStandaloneRoute(f),
+        `${f} is declared public but is neither a handler nor an app route`,
+      ).toBe(true)
       expect(why.length, `${f} needs a reason`).toBeGreaterThan(40)
     }
   })
@@ -234,6 +253,7 @@ describe('route guard enumeration, whole tree', () => {
 
   it('a public route has no guard to hide behind: public means public', () => {
     const both = [...publicHandlers.keys()].filter((f) => {
+      if (!FILES.includes(f)) return false
       const methods = methodsOf(join(ROOT, f))
       return Object.keys(methods).length > 0 && Object.values(methods).every(Boolean)
     })

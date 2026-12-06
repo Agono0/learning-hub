@@ -7,7 +7,11 @@
  *      five defaults stay, 8 values at most (400 with a code otherwise).
  */
 import { z } from 'zod'
-import { countPagesByStatus, listStatuses, saveStatuses } from '@learning-hub/db'
+import {
+  countPagesByStatus,
+  listStatuses,
+  saveStatuses,
+} from '@learning-hub/db/repos/page-workflow'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../route'
@@ -26,7 +30,7 @@ const schema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   requirePrincipal(req, { workspaceId })
   return Response.json({
     statuses: listStatuses(workspaceId),
@@ -35,7 +39,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'settings.workspace')
   requirePrincipal(req, { workspaceId })
   const body = await readJson(req, schema)
   const result = saveStatuses(workspaceId, body.statuses)

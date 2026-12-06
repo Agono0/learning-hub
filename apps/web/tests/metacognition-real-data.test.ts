@@ -5,7 +5,7 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import type { MetacognitiveCalibrationProfile } from '@learning-hub/core'
+import { type MetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition/hypercorrection-engine'
 import {
   hasCalibrationEvidence,
   MetacognitionRealDataView,

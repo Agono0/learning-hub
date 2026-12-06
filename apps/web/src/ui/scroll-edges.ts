@@ -20,16 +20,26 @@ export interface ScrollEdges {
 
 /** Width of the faded band. */
 const EDGE = '1.5rem'
+/**
+ * A wider band for a strip of pills or tabs. At 1.5rem the fade covers the tail of one short word,
+ * which on a phone reads as a clipped letter rather than as "there is more this way"; a strip of
+ * tab pills needs the cue to be unmistakable, because what it hides is another tab.
+ */
+export const STRIP_EDGE = '2.5rem'
 
 /**
  * The mask for these edges, or `undefined` when nothing overflows. Direction comes from the
  * element, so an Arabic screen fades the edge the reader has not reached yet.
  */
-export function scrollEdgeMask({ start, end }: ScrollEdges, rtl: boolean): string | undefined {
+export function scrollEdgeMask(
+  { start, end }: ScrollEdges,
+  rtl: boolean,
+  edge: string = EDGE,
+): string | undefined {
   if (!start && !end) return undefined
   const toward = rtl ? 'to left' : 'to right'
-  const head = `transparent 0, #000 ${EDGE}`
-  const tail = `#000 calc(100% - ${EDGE}), transparent 100%`
+  const head = `transparent 0, #000 ${edge}`
+  const tail = `#000 calc(100% - ${edge}), transparent 100%`
   if (start && end) return `linear-gradient(${toward}, ${head}, ${tail})`
   if (start) return `linear-gradient(${toward}, ${head})`
   return `linear-gradient(${toward}, ${tail})`
@@ -42,7 +52,22 @@ export function scrollEdgeMask({ start, end }: ScrollEdges, rtl: boolean): strin
  * The returned mask goes on the scrolling element itself: a mask, not an overlay, so it works over
  * every surface the panel sits on and needs no colour of its own.
  */
-export function useScrollEdges(ref: RefObject<HTMLElement | null>): string | undefined {
+export function useScrollEdges(
+  ref: RefObject<HTMLElement | null>,
+  edge: string = EDGE,
+): string | undefined {
+  return useScrollState(ref, edge).mask
+}
+
+/**
+ * The same measurement, for callers that need to know which edges are live and not only what to
+ * fade: a mask can hint that a strip scrolls, but a strip whose next item is cut needs something a
+ * reader can also press. Returns the mask plus the two booleans behind it.
+ */
+export function useScrollState(
+  ref: RefObject<HTMLElement | null>,
+  edge: string = EDGE,
+): ScrollEdges & { mask: string | undefined } {
   const [state, setState] = useState<ScrollEdges & { rtl: boolean }>({
     start: false,
     end: false,
@@ -63,6 +88,11 @@ export function useScrollEdges(ref: RefObject<HTMLElement | null>): string | und
       )
     }
     measure()
+    // A webfont that lands after the first paint widens the labels without resizing the scroller,
+    // so neither the resize observer nor the mutation observer fires and the cue never appears.
+    // One measurement when the fonts settle is enough.
+    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts
+    void fonts?.ready.then(measure)
     el.addEventListener('scroll', measure, { passive: true })
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
     ro?.observe(el)
@@ -73,7 +103,13 @@ export function useScrollEdges(ref: RefObject<HTMLElement | null>): string | und
       ro?.disconnect()
       mo?.disconnect()
     }
+    // `edge` is not read here: it only feeds the mask computed below, so it is not a dependency
+    // of this effect. Listing it re-ran the measurement on a width change it does not use.
   }, [ref])
 
-  return scrollEdgeMask(state, state.rtl)
+  return {
+    start: state.start,
+    end: state.end,
+    mask: scrollEdgeMask(state, state.rtl, edge),
+  }
 }

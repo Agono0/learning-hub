@@ -9,7 +9,7 @@
  * The voter is the principal, never a body field.
  */
 import { z } from 'zod'
-import { cancelReview, snoozeReview, voteReview } from '@learning-hub/db'
+import { cancelReview, snoozeReview, voteReview } from '@learning-hub/db/repos/page-workflow'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../route'
@@ -29,7 +29,7 @@ const VOTE_STATUS = {
 } as const
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { reviewId } = await ctx.params
   const body = await readJson(req, schema)
@@ -49,7 +49,7 @@ export const POST = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { reviewId } = await ctx.params
   const result = cancelReview({ workspaceId, reviewId, actorId: principal.actorId })

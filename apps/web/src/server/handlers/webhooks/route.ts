@@ -4,9 +4,9 @@
  */
 import { z } from 'zod'
 import { manageHealth, orderForManage } from '@learning-hub/core/webhooks'
-import { webhooksRepo } from '@learning-hub/db'
+import * as webhooksRepo from '@learning-hub/db/repos/webhooks'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal, requireSeat } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
@@ -18,8 +18,10 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
+  requireSeat(principal, workspaceId)
+  requireKeyHolds(principal, 'settings.workspace')
   // Failing and dead-lettered endpoints sort first, each with its derived health, so the
   // subscriptions screen shows what needs attention on top (WMG-001 rules 1 to 3).
   const endpoints = orderForManage(webhooksRepo.listEndpoints(workspaceId)).map((e) => ({
@@ -30,8 +32,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, postSchema)
+  requireSeat(principal, body.workspaceId)
+  requireKeyHolds(principal, 'settings.workspace')
   // Our own public host is refused so an endpoint cannot loop through our API (rule 10).
   const ownHost = new URL(req.url).hostname
   const out = l7Guard(() =>

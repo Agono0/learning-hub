@@ -1,7 +1,8 @@
 import { desc } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/lib/db'
-import { focusSessions, getOpenFocusSession } from '@learning-hub/db'
+import { getOpenFocusSession } from '@learning-hub/db/repos/focus-lock'
+import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -26,6 +27,8 @@ const startSessionSchema = z.object({
     .max(600, 'plannedMinutes must be between 1 and 600'),
   type: z.enum(['pomodoro', 'deep', 'custom']).optional(),
   task: z.string().optional(),
+  /** #2311: the phone-protocol ticks, recorded with the session. Unknown ids are dropped. */
+  protocol: z.record(z.string(), z.boolean()).optional(),
 })
 
 /** POST /api/focus { plannedMinutes, type?, task? } — start a session. */
@@ -41,6 +44,7 @@ export const POST = withRoute(async (req: Request) => {
       plannedMinutes: body.plannedMinutes,
       type: body.type ?? 'pomodoro',
       task,
+      protocol: body.protocol ?? null,
     })
     .returning()
     .all()

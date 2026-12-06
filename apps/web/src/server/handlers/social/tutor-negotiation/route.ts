@@ -11,7 +11,7 @@ import {
   counterRequest,
   listRequestCounters,
   setWeeklyCap,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/tutor-attendance'
 import { SESSION_MINUTES } from '@learning-hub/core/tutoring'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

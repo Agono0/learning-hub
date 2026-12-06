@@ -3,7 +3,8 @@
  * indexing on (spec 14.4 SIT-006 rule 3). A site that is not indexable answers not-found, because
  * a sitemap that exists while the pages say noindex would be a contradiction.
  */
-import { sitesRepo } from '@learning-hub/db'
+import '../public-site-lane-catalogs'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { sitemapXml } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { notFound, publicSiteIdParam } from '@/server/handlers/sites/guard'

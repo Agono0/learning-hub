@@ -8,9 +8,9 @@
  */
 import { z } from 'zod'
 import { evaluateFlag } from '@learning-hub/core/flags/evaluate'
-import { flipFlag, readFlagStore } from '@learning-hub/db'
+import { flipFlag, readFlagStore } from '@learning-hub/db/repos/feature-flags'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -21,8 +21,14 @@ const patchSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
+  requireSeat(principal, workspaceId)
+  // Which features this workspace is running, and by their absence which are being withheld, is
+  // workspace configuration: the same capability this file's PATCH asks for, and the one every
+  // tenant setting uses. The seat above only says the caller belongs here, so a key minted by the
+  // owner was served the flag list whatever scopes it was issued with (#4977).
+  requirePrincipal(req, { capability: 'settings.workspace', workspaceId })
   const store = readFlagStore()
   const flags = Object.values(store.snapshot).map((flag) => ({
     name: flag.name,

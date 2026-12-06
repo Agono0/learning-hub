@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import { createTranslator, evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
+
 import {
   MIN_CALIBRATION_SAMPLE,
   calibrationViewState,
   type MetacognitionResponse,
 } from '../src/lib/metacognition-view'
 import { CalibrationView } from '../src/components/MetacognitionCalibrationPanel'
+import { evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition/hypercorrection-engine.schema'
 
 const emptyProfile = evaluateMetacognitiveCalibrationProfile([])
 

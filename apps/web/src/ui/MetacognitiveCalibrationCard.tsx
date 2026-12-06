@@ -10,6 +10,7 @@
  * against Empirical Accuracy, real-time Brier score calculations, and an interactive
  * mini-drill to test and calibrate learner intuition.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useId, useMemo, useState } from 'react'
 import {
   Brain,
@@ -31,6 +32,53 @@ import {
 import { Badge } from './Feedback'
 import { cx } from './cx'
 import { hapticLight, hapticMedium, hapticWarning } from '@/platform/haptics'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './lane-catalogs/a11-metacognition'
+
+/**
+ * The guidance sentence for a report, in the reader's language.
+ *
+ * `has` first, because a host or a lane that does not carry these keys must print the sentence core
+ * wrote rather than a raw key. The cases stay literal so the keys-used check can see them.
+ */
+function guidanceText(
+  report: { guidanceKey: string; guidance: string },
+  t: (key: string) => string,
+  has: (key: string) => boolean,
+): string {
+  if (!has(report.guidanceKey)) return report.guidance
+  switch (report.guidanceKey) {
+    case 'mtc.calib.guidance.empty':
+      return t('mtc.calib.guidance.empty')
+    case 'mtc.calib.guidance.aligned':
+      return t('mtc.calib.guidance.aligned')
+    case 'mtc.calib.guidance.fluency-illusion':
+      return t('mtc.calib.guidance.fluency-illusion')
+    case 'mtc.calib.guidance.mild-overconfidence':
+      return t('mtc.calib.guidance.mild-overconfidence')
+    case 'mtc.calib.guidance.underconfident':
+      return t('mtc.calib.guidance.underconfident')
+    default:
+      return report.guidance
+  }
+}
+
+/** The recommended difficulty mode, in the reader's language, with the engine's value as fallback. */
+function modeText(
+  mode: MetacognitiveReport['difficultyAdjustment'],
+  t: (key: string) => string,
+): string {
+  switch (mode) {
+    case 'maintain_standard_spacing':
+      return t('mtc.calib.mode.maintain_standard_spacing')
+    case 'escalate_to_free_production':
+      return t('mtc.calib.mode.escalate_to_free_production')
+    case 'support_with_cues':
+      return t('mtc.calib.mode.support_with_cues')
+    default:
+      return mode
+  }
+}
 
 export interface MetacognitiveCalibrationCardProps {
   initialJudgments?: JudgmentOfLearning[]
@@ -54,6 +102,7 @@ export function MetacognitiveCalibrationCard({
   className,
   deckName,
 }: MetacognitiveCalibrationCardProps) {
+  const { t, has } = useAppTranslator()
   const gradientId = useId()
   const [trials, setTrials] = useState<JudgmentOfLearning[]>(initialJudgments)
 
@@ -159,25 +208,25 @@ export function MetacognitiveCalibrationCard({
     expertly_calibrated: {
       tone: 'success' as const,
       icon: Sparkles,
-      title: 'Expert Calibration',
+      titleKey: 'mtc.calib.status.expertly_calibrated',
       color: 'text-status-success-text',
     },
     mild_overconfidence: {
       tone: 'warning' as const,
       icon: TrendingUp,
-      title: 'Mild Overconfidence',
+      titleKey: 'mtc.calib.status.mild_overconfidence',
       color: 'text-status-warning-text',
     },
     fluency_illusion: {
       tone: 'danger' as const,
       icon: ShieldAlert,
-      title: 'Fluency Illusion (Dunning-Kruger)',
+      titleKey: 'mtc.calib.status.fluency_illusion',
       color: 'text-danger-text',
     },
     underconfident: {
       tone: 'cyan' as const,
       icon: TrendingDown,
-      title: 'Underconfidence Bias',
+      titleKey: 'mtc.calib.status.underconfident',
       color: 'text-status-info-text',
     },
   }[report.status]
@@ -198,15 +247,15 @@ export function MetacognitiveCalibrationCard({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
-                Metacognitive Calibration Studio
+                {t('mtc.calib.title')}
               </h3>
               <Badge tone={statusConfig.tone} pulse={report.status === 'fluency_illusion'}>
-                {statusConfig.title}
+                {t(statusConfig.titleKey)}
               </Badge>
             </div>
             <p className="text-xs text-tertiary dark:text-faint">
-              Koriat &amp; Bjork (2005) · {report.sampleSize} Judgments of Learning evaluated{' '}
-              {deckName && `in ${deckName}`}
+              {t('mtc.calib.subtitle', { count: report.sampleSize })}
+              {deckName ? ` ${t('mtc.calib.subtitle.deck', { deck: deckName })}` : ''}
             </p>
           </div>
         </div>
@@ -218,7 +267,7 @@ export function MetacognitiveCalibrationCard({
             className="text-xs text-tertiary hover:text-neutral-700 dark:hover:text-secondary flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-800/50 transition"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset Cohort</span>
+            <span>{t('mtc.calib.reset')}</span>
           </button>
         </div>
       </div>
@@ -228,21 +277,21 @@ export function MetacognitiveCalibrationCard({
         {/* Brier Score */}
         <div className="panel-inset p-3.5">
           <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint flex items-center justify-between">
-            <span>Brier Score</span>
-            <span className="text-10 text-faint">0.0 = Perfect</span>
+            <span>{t('mtc.calib.brier.label')}</span>
+            <span className="text-10 text-faint">{t('mtc.calib.brier.scale')}</span>
           </div>
           <div className="mt-1 text-2xl font-mono font-bold text-neutral-900 dark:text-neutral-100">
             {report.brierScore.toFixed(3)}
           </div>
           <div className="mt-0.5 text-xs text-tertiary">
-            {report.brierScore <= 0.15 ? 'Superior accuracy' : 'Calibration drift'}
+            {report.brierScore <= 0.15 ? t('mtc.calib.brier.good') : t('mtc.calib.brier.drift')}
           </div>
         </div>
 
         {/* Metacognitive Bias */}
         <div className="panel-inset p-3.5">
           <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
-            Introspection Bias
+            {t('mtc.calib.bias.label')}
           </div>
           <div
             className={cx(
@@ -255,38 +304,38 @@ export function MetacognitiveCalibrationCard({
             )}
           >
             {report.bias > 0
-              ? `+${(report.bias * 100).toFixed(1)}%`
-              : `${(report.bias * 100).toFixed(1)}%`}
+              ? `+${formatAppPercent(report.bias, { fractionDigits: 1 })}`
+              : `${formatAppPercent(report.bias, { fractionDigits: 1 })}`}
           </div>
           <div className="mt-0.5 text-xs text-tertiary">
             {report.bias > 0.08
-              ? 'Overconfident'
+              ? t('mtc.calib.bias.over')
               : report.bias < -0.08
-                ? 'Underconfident'
-                : 'Well calibrated'}
+                ? t('mtc.calib.bias.under')
+                : t('mtc.calib.bias.aligned')}
           </div>
         </div>
 
         {/* Average Confidence */}
         <div className="panel-inset p-3.5">
           <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
-            Mean JOL Estimate
+            {t('mtc.calib.confidence.label')}
           </div>
           <div className="mt-1 text-2xl font-mono font-bold text-ac-text dark:text-indigo-400">
-            {Math.round(report.averageConfidence * 100)}%
+            {formatAppPercent(report.averageConfidence)}
           </div>
-          <div className="mt-0.5 text-xs text-tertiary">Predicted retention</div>
+          <div className="mt-0.5 text-xs text-tertiary">{t('mtc.calib.confidence.note')}</div>
         </div>
 
         {/* Actual Recall */}
         <div className="panel-inset p-3.5">
           <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
-            Empirical Recall
+            {t('mtc.calib.recall.label')}
           </div>
           <div className="mt-1 text-2xl font-mono font-bold text-status-success-text dark:text-status-success-text">
-            {Math.round(report.accuracy * 100)}%
+            {formatAppPercent(report.accuracy)}
           </div>
-          <div className="mt-0.5 text-xs text-tertiary">Actual score</div>
+          <div className="mt-0.5 text-xs text-tertiary">{t('mtc.calib.recall.note')}</div>
         </div>
       </div>
 
@@ -296,9 +345,9 @@ export function MetacognitiveCalibrationCard({
         <div className="panel-inset p-4">
           <div className="flex items-center justify-between mb-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-700 dark:text-secondary">
-              Calibration Curve (Confidence vs. Recall)
+              {t('mtc.calib.chart.title')}
             </h4>
-            <span className="text-11 text-faint">Ideal = 45° Dashed Line</span>
+            <span className="text-11 text-faint">{t('mtc.calib.chart.ideal')}</span>
           </div>
 
           <div className="relative aspect-4/3 w-full">
@@ -349,7 +398,7 @@ export function MetacognitiveCalibrationCard({
                       textAnchor="end"
                       className="text-9 fill-neutral-400 font-mono"
                     >
-                      {Math.round(step * 100)}%
+                      {formatAppPercent(step)}
                     </text>
                     <text
                       x={x}
@@ -357,7 +406,7 @@ export function MetacognitiveCalibrationCard({
                       textAnchor="middle"
                       className="text-9 fill-neutral-400 font-mono"
                     >
-                      {Math.round(step * 100)}%
+                      {formatAppPercent(step)}
                     </text>
                   </g>
                 )
@@ -376,7 +425,7 @@ export function MetacognitiveCalibrationCard({
                 className="text-9 fill-rose-500/70 font-semibold"
                 textAnchor="middle"
               >
-                Overconfident (Fluency Illusion)
+                {t('mtc.calib.chart.overconfident')}
               </text>
               <text
                 x="110"
@@ -384,7 +433,7 @@ export function MetacognitiveCalibrationCard({
                 className="text-9 fill-sky-500/70 font-semibold"
                 textAnchor="middle"
               >
-                Underconfident (Hidden Mastery)
+                {t('mtc.calib.chart.underconfident')}
               </text>
 
               {/* 45-degree Perfect Calibration Line */}
@@ -432,7 +481,7 @@ export function MetacognitiveCalibrationCard({
                       textAnchor="middle"
                       className="text-9 font-bold fill-neutral-800 dark:fill-neutral-200 font-mono"
                     >
-                      {Math.round(b.avgAccuracy * 100)}%
+                      {formatAppPercent(b.avgAccuracy)}
                     </text>
                   </g>
                 )
@@ -441,8 +490,8 @@ export function MetacognitiveCalibrationCard({
           </div>
 
           <div className="flex items-center justify-between text-11 text-tertiary mt-2 px-1">
-            <span>X: Predicted Confidence (JOL)</span>
-            <span>Y: Actual Recall Accuracy</span>
+            <span>{t('mtc.calib.chart.x')}</span>
+            <span>{t('mtc.calib.chart.y')}</span>
           </div>
         </div>
 
@@ -463,12 +512,17 @@ export function MetacognitiveCalibrationCard({
               <Brain className="h-5 w-5 shrink-0 mt-0.5" />
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider">
-                  Desirable Difficulty Protocol
+                  {t('mtc.calib.protocol.title')}
                 </h4>
-                <p className="mt-1 text-xs leading-relaxed opacity-90">{report.guidance}</p>
+                {/* The key, not the sentence: core assembles the English text and no translator can
+                    reach it (#3351). `guidanceKey` is chosen where the sentence is chosen. */}
+                <p className="mt-1 text-xs leading-relaxed opacity-90">
+                  {guidanceText(report, t, has)}
+                </p>
                 <div className="mt-2 text-11 font-mono">
-                  Recommended Mode:{' '}
-                  <span className="font-semibold">{report.difficultyAdjustment}</span>
+                  {t('mtc.calib.protocol.mode', {
+                    mode: modeText(report.difficultyAdjustment, t),
+                  })}
                 </div>
               </div>
             </div>
@@ -479,9 +533,11 @@ export function MetacognitiveCalibrationCard({
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-faint flex items-center gap-1.5">
                 <Play className="h-3.5 w-3.5 text-ac-text fill-indigo-500" />
-                Live Calibration Check
+                {t('mtc.calib.drill.title')}
               </span>
-              <span className="text-11 text-faint font-mono">Card #{currentPromptIdx + 1}</span>
+              <span className="text-11 text-faint font-mono">
+                {t('mtc.calib.drill.card', { number: currentPromptIdx + 1 })}
+              </span>
             </div>
 
             <div>
@@ -498,10 +554,10 @@ export function MetacognitiveCalibrationCard({
                 <div>
                   <div className="flex items-center justify-between text-xs mb-1">
                     <span className="text-neutral-600 dark:text-faint">
-                      Pre-Recall Confidence (JOL):
+                      {t('mtc.calib.drill.confidence')}
                     </span>
                     <span className="font-mono font-bold text-ac-text dark:text-indigo-400">
-                      {Math.round(drillConfidence * 100)}%
+                      {formatAppPercent(drillConfidence)}
                     </span>
                   </div>
                   <input
@@ -514,9 +570,8 @@ export function MetacognitiveCalibrationCard({
                     className="w-full accent-indigo-600 cursor-pointer"
                   />
                   <div className="flex justify-between text-10 text-faint font-mono">
-                    <span>0% Guess</span>
-                    <span>50% Probable</span>
-                    <span>100% Certain</span>
+                    <span>{t('mtc.calib.drill.scale.low')}</span>
+                    <span>{t('mtc.calib.drill.scale.high')}</span>
                   </div>
                 </div>
 
@@ -528,7 +583,7 @@ export function MetacognitiveCalibrationCard({
                   }}
                   className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-white dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 border border-neutral-300 dark:border-neutral-700 hover:border-indigo-500 transition shadow-2xs"
                 >
-                  Reveal Canon Answer &amp; Calibrate
+                  {t('mtc.calib.drill.reveal')}
                 </button>
               </div>
             ) : (
@@ -538,7 +593,7 @@ export function MetacognitiveCalibrationCard({
                 </div>
 
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-tertiary">How did you perform?</span>
+                  <span className="text-xs text-tertiary">{t('mtc.calib.drill.grade')}</span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -546,7 +601,7 @@ export function MetacognitiveCalibrationCard({
                       className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-danger-text dark:bg-rose-950/40 dark:text-danger-text border border-rose-200 dark:border-rose-900/50 flex items-center gap-1 transition"
                     >
                       <XCircle className="h-3.5 w-3.5" />
-                      <span>Missed (0)</span>
+                      <span>{t('mtc.calib.drill.missed')}</span>
                     </button>
                     <button
                       type="button"
@@ -554,7 +609,7 @@ export function MetacognitiveCalibrationCard({
                       className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-status-success-text dark:bg-emerald-950/40 dark:text-status-success-text border border-emerald-200 dark:border-emerald-900/50 flex items-center gap-1 transition"
                     >
                       <CheckCircle className="h-3.5 w-3.5" />
-                      <span>Recalled (1)</span>
+                      <span>{t('mtc.calib.drill.recalled')}</span>
                     </button>
                   </div>
                 </div>

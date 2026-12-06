@@ -255,6 +255,15 @@ export const HUB_TOKEN_REGISTRY: readonly TokenSpec[] = [
     note: 'Alias of --text-tertiary for muted labels and metadata.',
   },
 
+  {
+    name: '--text-disabled',
+    family: 'text',
+    type: 'color',
+    themeable: true,
+    definedInCss: true,
+    note: 'The label of a disabled flat control: --text-secondary mixed 55% toward transparent, so it dims against any surface in both modes.',
+  },
+
   // -- Status ---------------------------------------------------------------
   {
     name: '--status-success-text',

@@ -18,8 +18,13 @@ const page = fs.readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8'
 
 describe('the Customize button', () => {
   it('renders the editor whenever customize mode is on, not only when a layout exists', () => {
-    expect(page).toContain('{customizing ? (')
-    expect(page).not.toContain('customizing && layout.doc')
+    // The state is `editing` since the four-systems refactor (`b17bb28066`); the property is the
+    // same one, so the assertion follows the name rather than the old string.
+    expect(page).toContain('{editing ? (')
+    expect(page).not.toContain('editing && layout.doc')
+    // The saved-document gate now belongs to the reading branch, which is what keeps the editor
+    // out of it.
+    expect(page).toContain('layout.persisted && layout.doc')
   })
 
   it('starts the editor from the document the learner is looking at', () => {

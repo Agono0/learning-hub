@@ -6,6 +6,8 @@
  * server and device. Nothing here touches storage, the network or the DOM, which
  * is what makes untrusted formulas safe to evaluate (DBS-062).
  */
+import { normalizeArabic } from '../../i18n/arabic-text'
+import { slugFor } from '../../knowledge/anchors'
 import {
   FormulaRuntimeError,
   isFormulaDate,
@@ -13,6 +15,8 @@ import {
   type FormulaDate,
   type FormulaList,
   type FormulaValue,
+  type FormulaRelationResolver,
+  type FormulaRelatedRow,
 } from './types'
 
 export interface RuntimeOptions {
@@ -20,6 +24,15 @@ export interface RuntimeOptions {
   timeZone: string
   weekStart: 'monday' | 'sunday' | 'saturday'
   locale: string
+  /** Row timestamps, so `created()` and `edited()` stay pure (FN-082, FN-083). */
+  row?: { createdAt?: number; updatedAt?: number }
+  /**
+   * The row being evaluated, for `id()`. Required, because a formula that names its own row needs a
+   * row to name: a caller with none passes the id it is evaluating for, rather than a default that
+   * would make `id()` answer with a row nobody asked about.
+   */
+  relations?: FormulaRelationResolver
+  rowId: string
 }
 
 const DATE_UNITS = ['minutes', 'hours', 'days', 'weeks', 'months', 'years'] as const
@@ -133,6 +146,13 @@ function zonedParts(stamp: number, timeZone: string) {
     minute: read('minute'),
     second: read('second'),
   }
+}
+
+/** A row timestamp as a date-time value, for `created()` and `edited()` (FN-082, FN-083). */
+function rowDate(stamp: number | undefined, name: string): FormulaDate {
+  if (typeof stamp !== 'number' || !Number.isFinite(stamp))
+    throw new FormulaRuntimeError('value_error', `${name}() needs a row timestamp`)
+  return { kind: 'date', start: new Date(stamp).toISOString(), hasTime: true }
 }
 
 function pad(value: number, width = 2): string {
@@ -326,6 +346,105 @@ function placesOf(value: FormulaValue | undefined): number {
 
 export type FunctionImpl = (args: FormulaValue[], options: RuntimeOptions) => FormulaValue
 
+/** Extended grapheme clusters (FN-004): what a reader calls one character, marks included. */
+function graphemeCount(text: string): number {
+  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
+    const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+    let count = 0
+    for (const _ of segmenter.segment(text)) count += 1
+    return count
+  }
+  // Every engine this ships on has Segmenter; code points are the honest fallback, not graphemes.
+  return Array.from(text).length
+}
+
+/** The longest pattern a formula may carry (FN-010). Length is the cheap ReDoS guard. */
+const MAX_PATTERN_LENGTH = 500
+/** The longest text `repeat` will build (FN-017), so one formula cannot fill memory. */
+const MAX_REPEAT_CHARS = 100_000
+const MAX_REPEAT_TIMES = 1000
+
+export function assertSafePattern(pattern: string): void {
+  if (pattern.length > MAX_PATTERN_LENGTH) {
+    throw new FormulaRuntimeError(
+      'value_error',
+      `A pattern may be at most ${MAX_PATTERN_LENGTH} characters`,
+    )
+  }
+  if (/\\[1-9]/.test(pattern)) {
+    throw new FormulaRuntimeError(
+      'value_error',
+      'regexReplace does not allow backreferences: they need backtracking',
+    )
+  }
+  if (/\(\?<[=!]/.test(pattern)) {
+    throw new FormulaRuntimeError(
+      'value_error',
+      'regexReplace does not allow lookbehind: it needs backtracking',
+    )
+  }
+  if (/\([^()]*[*+][^()]*\)\s*[*+{]/.test(pattern)) {
+    throw new FormulaRuntimeError(
+      'value_error',
+      'regexReplace does not allow a repeated group that already repeats: it needs backtracking',
+    )
+  }
+}
+
+function regexReplace(text: string, pattern: string, replacement: string): string {
+  assertSafePattern(pattern)
+  if (pattern.length > MAX_PATTERN_LENGTH) {
+    throw new FormulaRuntimeError(
+      'value_error',
+      `A pattern may be at most ${MAX_PATTERN_LENGTH} characters`,
+    )
+  }
+  let compiled: RegExp
+  try {
+    compiled = new RegExp(pattern, 'gu')
+  } catch {
+    throw new FormulaRuntimeError('value_error', `Not a usable pattern: ${pattern}`)
+  }
+  return text.replace(compiled, replacement)
+}
+
+function repeatText(text: string, times: number): string {
+  const n = Math.trunc(times)
+  if (n < 0) throw new FormulaRuntimeError('value_error', 'repeat takes a count of 0 or more')
+  if (n > MAX_REPEAT_TIMES) {
+    throw new FormulaRuntimeError('value_error', `repeat is capped at ${MAX_REPEAT_TIMES} times`)
+  }
+  const out = text.repeat(n)
+  if (out.length > MAX_REPEAT_CHARS) {
+    throw new FormulaRuntimeError(
+      'value_error',
+      `repeat is capped at ${MAX_REPEAT_CHARS} characters`,
+    )
+  }
+  return out
+}
+
+function padStartText(text: string, length: number, pad: string): string {
+  if (pad === '') throw new FormulaRuntimeError('value_error', 'padStart needs a pad character')
+  const width = Math.max(0, Math.trunc(length))
+  if (width > MAX_REPEAT_CHARS) {
+    throw new FormulaRuntimeError('value_error', `padStart is capped at ${MAX_REPEAT_CHARS}`)
+  }
+  return text.padStart(width, pad)
+}
+
+/** Whole calendar days from today to a date, negative when the date has passed (FN-057). */
+function daysUntil(target: FormulaDate, options: RuntimeOptions): number {
+  const today = dayStart(
+    { kind: 'date', start: new Date(options.now).toISOString(), hasTime: true },
+    options,
+  )
+  const day = dayStart(target, options)
+  const from = Date.parse(`${today}T00:00:00Z`)
+  const to = Date.parse(`${day}T00:00:00Z`)
+  return Math.round((to - from) / 86_400_000)
+}
+
 function textFn(name: string, run: (text: string) => string): FunctionImpl {
   return (args) => {
     if (args.length !== 1) throw new FormulaRuntimeError('value_error', `${name} takes one value`)
@@ -333,7 +452,271 @@ function textFn(name: string, run: (text: string) => string): FunctionImpl {
   }
 }
 
+const HIJRI_MIN_YEAR = 1300
+const HIJRI_MAX_YEAR = 1600
+
+/**
+ * Umm al-Qura parts for a date (FN-058), from the ICU calendar table. The spec
+ * pins the table to 1300-1600 AH; outside it the answer would be a different
+ * calendar, so it is an error instead.
+ */
+function hijriOf(value: FormulaValue): FormulaValue {
+  const stamp = Date.parse(toDate(value).start)
+  if (!Number.isFinite(stamp)) {
+    throw new FormulaRuntimeError('value_error', 'hijri needs a date')
+  }
+  const date = new Date(stamp)
+  const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(date)
+  const read = (type: string) =>
+    Number.parseInt(parts.find((part) => part.type === type)?.value ?? '', 10)
+  const year = read('year')
+  const month = read('month')
+  const day = read('day')
+  if (![year, month, day].every((part) => Number.isFinite(part))) {
+    throw new FormulaRuntimeError('value_error', 'hijri could not read a Hijri date')
+  }
+  if (year < HIJRI_MIN_YEAR || year > HIJRI_MAX_YEAR) {
+    throw new FormulaRuntimeError(
+      'value_error',
+      `hijri covers ${HIJRI_MIN_YEAR} to ${HIJRI_MAX_YEAR} AH; ${year} is outside the Umm al-Qura table`,
+    )
+  }
+  const monthName = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+    timeZone: 'UTC',
+    month: 'long',
+  }).format(date)
+  // The value model has no record type, so the four fields come back as a list
+  // in the order the entry names them: year, month, day, monthName.
+  return { kind: 'list', items: [year, month, day, monthName] }
+}
+
+function relatedOf(options: RuntimeOptions, relation: FormulaValue): FormulaRelatedRow[] {
+  const name = toText(relation, options).trim()
+  if (!name) throw new FormulaRuntimeError('value_error', 'A relation needs a property name')
+  if (!options.relations) return []
+  return options.relations(name)
+}
+
+function aggregateRelated(
+  aggregation: string,
+  items: FormulaValue[],
+  options: RuntimeOptions,
+): FormulaValue {
+  const numbers = items.filter(
+    (item): item is number => typeof item === 'number' && Number.isFinite(item),
+  )
+  const present = items.filter((item) => item !== null)
+  switch (aggregation) {
+    case 'sum':
+      return numbers.reduce((total, item) => total + item, 0)
+    case 'mean':
+      return numbers.length ? numbers.reduce((total, item) => total + item, 0) / numbers.length : 0
+    case 'count':
+      return present.length
+    case 'min':
+    case 'max': {
+      if (!present.length) return null
+      const [first, ...rest] = present
+      return rest.reduce((best, item) => {
+        const delta = compareValues(item, best as FormulaValue, options)
+        return (aggregation === 'min' ? delta < 0 : delta > 0) ? item : best
+      }, first as FormulaValue)
+    }
+    case 'earliest':
+    case 'latest': {
+      const dates = present.filter(isFormulaDate)
+      if (!dates.length) return null
+      const [first, ...rest] = dates
+      return rest.reduce((best, item) => {
+        const delta = Date.parse(item.start) - Date.parse((best as FormulaDate).start)
+        return (aggregation === 'earliest' ? delta < 0 : delta > 0) ? item : best
+      }, first as FormulaValue)
+    }
+    case 'unique':
+      return new Set(present.map((item) => canonicalKey(item, options))).size
+    case 'percentchecked':
+      return present.length
+        ? (present.filter((item) => item === true).length / present.length) * 100
+        : 0
+    default:
+      throw new FormulaRuntimeError(
+        'value_error',
+        `rollup does not know the aggregation ${aggregation}`,
+      )
+  }
+}
+
+const THEME_COLORS = new Set([
+  'default',
+  'gray',
+  'brown',
+  'orange',
+  'yellow',
+  'green',
+  'blue',
+  'purple',
+  'pink',
+  'red',
+])
+const THEME_WEIGHTS = new Set(['normal', 'medium', 'semibold', 'bold'])
+const BAR_CELLS = 10
+
+/** Registry stub for a function the evaluator runs itself because it takes a lambda. */
+function lambdaOnly(name: string): FunctionImpl {
+  return () => {
+    throw new FormulaRuntimeError('type_error', `${name} needs a lambda such as x => x + 1`)
+  }
+}
+
 const REGISTRY: Record<string, { min: number; max: number; call: FunctionImpl }> = {
+  every: { min: 2, max: 2, call: lambdaOnly('every') },
+
+  some: { min: 2, max: 2, call: lambdaOnly('some') },
+
+  find: { min: 2, max: 2, call: lambdaOnly('find') },
+
+  filter: { min: 2, max: 2, call: lambdaOnly('filter') },
+
+  map: { min: 2, max: 2, call: lambdaOnly('map') },
+
+  bar: {
+    min: 2,
+    max: 2,
+    call: (args) => {
+      const value = toNumber(args[0] ?? null)
+      const max = toNumber(args[1] ?? null)
+      if (!Number.isFinite(value) || !Number.isFinite(max)) {
+        throw new FormulaRuntimeError('value_error', 'bar needs two numbers')
+      }
+      if (max <= 0) return ''
+      const ratio = Math.min(1, Math.max(0, value / max))
+      const filled = Math.round(ratio * BAR_CELLS)
+      return '\u2588'.repeat(filled) + '\u2591'.repeat(BAR_CELLS - filled)
+    },
+  },
+
+  style: {
+    min: 1,
+    max: 3,
+    call: (args, options) => {
+      const text = toText(args[0] ?? null, options)
+      if (args.length > 1 && args[1] !== null) {
+        const color = toText(args[1], options).trim().toLowerCase()
+        if (!THEME_COLORS.has(color)) {
+          throw new FormulaRuntimeError(
+            'value_error',
+            `style does not accept the colour ${JSON.stringify(color)}; use a theme token`,
+          )
+        }
+      }
+      if (args.length > 2 && args[2] !== null) {
+        const weight = toText(args[2], options).trim().toLowerCase()
+        if (!THEME_WEIGHTS.has(weight)) {
+          throw new FormulaRuntimeError(
+            'value_error',
+            `style does not accept the weight ${JSON.stringify(weight)}; use normal, medium, semibold or bold`,
+          )
+        }
+      }
+      return text
+    },
+  },
+
+  url: {
+    min: 1,
+    max: 1,
+    call: (args, options) => {
+      const text = toText(args[0] ?? null, options).trim()
+      let parsed: URL
+      try {
+        parsed = new URL(text)
+      } catch {
+        throw new FormulaRuntimeError('value_error', `${JSON.stringify(text)} is not a URL`)
+      }
+      if (
+        parsed.protocol !== 'http:' &&
+        parsed.protocol !== 'https:' &&
+        parsed.protocol !== 'mailto:'
+      ) {
+        throw new FormulaRuntimeError('value_error', 'A URL starts with http, https or mailto')
+      }
+      return text
+    },
+  },
+
+  link: {
+    min: 1,
+    max: 1,
+    call: (args, options) => {
+      const page = toText(args[0] ?? null, options).trim()
+      if (!page) throw new FormulaRuntimeError('value_error', 'link needs a page')
+      return page
+    },
+  },
+
+  rollup: {
+    min: 3,
+    max: 3,
+    call: (args, options) => {
+      const property = toText(args[1] ?? null, options).trim()
+      if (!property) throw new FormulaRuntimeError('value_error', 'rollup needs a property name')
+      const aggregation = toText(args[2] ?? null, options)
+        .trim()
+        .toLowerCase()
+      const items = relatedOf(options, args[0] ?? null).map((row) => row.value(property))
+      return aggregateRelated(aggregation, items, options)
+    },
+  },
+
+  lookup: {
+    min: 2,
+    max: 2,
+    call: (args, options) => {
+      const property = toText(args[1] ?? null, options).trim()
+      if (!property) throw new FormulaRuntimeError('value_error', 'lookup needs a property name')
+      return {
+        kind: 'list',
+        items: relatedOf(options, args[0] ?? null).map((row) => row.value(property)),
+      }
+    },
+  },
+
+  rel: {
+    min: 1,
+    max: 1,
+    call: (args, options) => ({
+      kind: 'list',
+      items: relatedOf(options, args[0] ?? null).map((row) => row.id),
+    }),
+  },
+
+  hijri: { min: 1, max: 1, call: (args) => hijriOf(args[0] ?? null) },
+
+  // Logic: first value that is not empty (FN-065)
+
+  /**
+   * `reduce` is dispatched by the evaluator, which is the only place that can run a lambda body with
+   * its names bound. This entry makes the name known and pins its arity, so `hasFunction('reduce')`
+   * is true and a wrong count is the registry's error rather than a name error. Reached only if
+   * something calls it with already-evaluated arguments, which cannot carry a lambda.
+   */
+  reduce: {
+    min: 2,
+    max: 3,
+    call: () => {
+      throw new FormulaRuntimeError(
+        'value_error',
+        'reduce needs a list, a lambda and an optional start value',
+      )
+    },
+  },
+  /** The id of the row this formula is computed for. */
+  id: { min: 0, max: 0, call: (_args, options) => options.rowId },
   // Text
   concat: {
     min: 0,
@@ -757,6 +1140,123 @@ const REGISTRY: Record<string, { min: number; max: number; call: FunctionImpl }>
       return { kind: 'list', items: out } satisfies FormulaList
     },
   },
+  // ── The rest of the text reference (FN-004, 010, 013, 014, 017, 018, 020, 022) ─────────────
+  graphemes: {
+    min: 1,
+    max: 1,
+    call: (args) => graphemeCount(toText(args[0] ?? null)),
+  },
+  regexreplace: {
+    min: 3,
+    max: 3,
+    call: (args) =>
+      regexReplace(toText(args[0] ?? null), toText(args[1] ?? null), toText(args[2] ?? null)),
+  },
+  startswith: {
+    min: 2,
+    max: 2,
+    call: (args) => toText(args[0] ?? null).startsWith(toText(args[1] ?? null)),
+  },
+  endswith: {
+    min: 2,
+    max: 2,
+    call: (args) => toText(args[0] ?? null).endsWith(toText(args[1] ?? null)),
+  },
+  repeat: {
+    min: 2,
+    max: 2,
+    call: (args) => repeatText(toText(args[0] ?? null), toNumber(args[1] ?? null)),
+  },
+  padstart: {
+    min: 3,
+    max: 3,
+    call: (args) =>
+      padStartText(toText(args[0] ?? null), toNumber(args[1] ?? null), toText(args[2] ?? null)),
+  },
+  /** Arabic search folding (FN-020). Ta marbuta folds to ha here because the spec says so. */
+  normalizear: {
+    min: 1,
+    max: 1,
+    call: (args) => normalizeArabic(toText(args[0] ?? null), { foldTaMarbuta: true }),
+  },
+  /** The same slug heading anchors use (FN-022), so a formula cannot invent a second one. */
+  slug: {
+    min: 1,
+    max: 1,
+    call: (args) => slugFor(toText(args[0] ?? null)),
+  },
+
+  // ── Logic (FN-065) ─────────────────────────────────────────────────────────────────────────
+  // `if`, `ifs`, `and` and `or` live in the evaluator, which must short-circuit and can only do
+  // that before the arguments are evaluated. They are not registry entries.
+  /** First non-empty argument, where empty is null or blank text (FN-065). */
+  coalesce: {
+    min: 1,
+    max: Number.POSITIVE_INFINITY,
+    call: (args) =>
+      args.find(
+        (value) =>
+          value !== null &&
+          !(typeof value === 'string' && value.trim() === '') &&
+          !(isFormulaList(value) && value.items.length === 0),
+      ) ?? null,
+  },
+
+  // ── Number (FN-041) ────────────────────────────────────────────────────────────────────────
+  /** [0,1). The "only on request" rule is storage's: the cell keeps the value until refreshed. */
+  random: {
+    min: 0,
+    max: 0,
+    call: () => Math.random(),
+  },
+
+  // ── Dates (FN-056, 057) ────────────────────────────────────────────────────────────────────
+  timestamp: {
+    min: 1,
+    max: 1,
+    call: (args) => Date.parse(toDate(args[0] ?? null).start),
+  },
+  daysuntil: {
+    min: 1,
+    max: 1,
+    call: (args, options) => daysUntil(toDate(args[0] ?? null), options),
+  },
+
+  // Builds a date from parts; an impossible day is an error, never rolled over (FN-044).
+  date: {
+    min: 3,
+    max: 3,
+    call: (args) => {
+      const year = Math.trunc(toNumber(args[0] ?? null))
+      const month = Math.trunc(toNumber(args[1] ?? null))
+      const day = Math.trunc(toNumber(args[2] ?? null))
+      const iso = `${String(year).padStart(4, '0')}-${pad(month)}-${pad(day)}`
+      const stamp = Date.parse(`${iso}T00:00:00Z`)
+      if (!Number.isFinite(stamp) || new Date(stamp).toISOString().slice(0, 10) !== iso) {
+        throw new FormulaRuntimeError('value_error', `${iso} is not a real date`)
+      }
+      return { kind: 'date', start: iso, hasTime: false } satisfies FormulaDate
+    },
+  },
+
+  /** Number of items in a list (FN-077). A scalar counts as one item; null counts as zero. */
+  count: {
+    min: 1,
+    max: 1,
+    call: (args) => toList(args[0] ?? null).length,
+  },
+
+  // Row timestamps (FN-082, FN-083). Pure: the clock comes from the context row, not `Date.now()`.
+  created: {
+    min: 0,
+    max: 0,
+    call: (_args, options) => rowDate(options.row?.createdAt, 'created'),
+  },
+  edited: {
+    min: 0,
+    max: 0,
+    call: (_args, options) => rowDate(options.row?.updatedAt, 'edited'),
+  },
 }
 
 /** Canonical comparison key so unique() and equality agree on lists and dates. */
@@ -801,11 +1301,18 @@ export const CANONICAL_NAMES: Record<string, string> = {
   tonumber: 'toNumber',
   dateadd: 'dateAdd',
   datesubtract: 'dateSubtract',
+  countif: 'countIf',
   datebetween: 'dateBetween',
   formatdate: 'formatDate',
   parsedate: 'parseDate',
   startof: 'startOf',
   endof: 'endOf',
+  regexreplace: 'regexReplace',
+  startswith: 'startsWith',
+  endswith: 'endsWith',
+  padstart: 'padStart',
+  normalizear: 'normalizeAr',
+  daysuntil: 'daysUntil',
 }
 
 export function canonicalName(name: string): string {

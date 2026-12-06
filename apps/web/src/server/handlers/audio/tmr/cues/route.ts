@@ -11,15 +11,15 @@
  * 401 and nothing is minted or written for it.
  */
 import { z } from 'zod'
-import { generateTmrEarcon } from '@learning-hub/core'
+import { generateTmrEarcon } from '@learning-hub/core/circadian'
 import {
   cardExists,
   getTmrCuesForSleepReplay,
   mintTmrCuesForRecentReviews,
   recordSleepTmrPlayback,
   upsertTmrCue,
-} from '@learning-hub/db'
-import { recordCircadianAudioSession } from '@learning-hub/db'
+} from '@learning-hub/db/repos/circadian'
+import { recordCircadianAudioSession } from '@learning-hub/db/repos/circadian'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

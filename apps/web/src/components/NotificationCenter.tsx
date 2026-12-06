@@ -27,13 +27,24 @@ import {
   type NotificationChannelId,
   type NotificationPrefs,
 } from '@learning-hub/core/notification-center'
-import { Badge, Button, Callout, PermissionGate, SelectField, TextField, Toggle } from '@/ui'
+import {
+  Badge,
+  Button,
+  Callout,
+  Panel,
+  SelectField,
+  TextField,
+  Toggle,
+  useAnnounce,
+} from '@/ui'
+import { PermissionGate } from '@/ui/PermissionGate'
 import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { ChannelDetails, SuppressionFeed } from './NotificationExtras'
 import { SnoozeButtons, SnoozedPanel } from './NotificationSnooze'
 import { DigestPanel } from './NotificationDigest'
-import { detectDeviceZone, type NotificationLogEntry } from '@learning-hub/core'
+import { detectDeviceZone } from '@learning-hub/core/time-prefs/zone'
+import { type NotificationLogEntry } from '@learning-hub/core/notification-center'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
@@ -136,7 +147,12 @@ export function NotificationCenter() {
   }
 
   const [draft, setDraft] = useState<NotificationPrefs | null>(null)
-  const [announce, setAnnounce] = useState('')
+  // The app's own live region, not a local one. A local `role="status"` string cannot re-announce
+  // an outcome the reader has already heard: setting the same text twice leaves the DOM unchanged,
+  // so a second save or a second test send to the same channel reached nobody. The app announcer
+  // clears its region before each message and dedupes a repeat inside 1500 ms, which is the rule
+  // this screen wants - a repeat a minute later is news, a repeat inside the same gesture is not.
+  const announce = useAnnounce()
   const [now, setNow] = useState(() => new Date())
 
   // Sync draft when server state arrives; tick a 1-minute clock for the DND countdown.
@@ -151,11 +167,11 @@ export function NotificationCenter() {
   const save = useMutation({
     mutationFn: (prefs: NotificationPrefs) => apiSend('/api/notifications/prefs', 'PUT', prefs),
     onSuccess: () => {
-      setAnnounce(t('notif.announce.saved'))
+      announce(t('notif.announce.saved'))
       void queryClient.invalidateQueries({ queryKey: ['notifications', 'prefs'] })
       void queryClient.invalidateQueries({ queryKey: ['notifications', 'log'] })
     },
-    onError: () => setAnnounce(t('notif.announce.saveFailed')),
+    onError: () => announce(t('notif.announce.saveFailed')),
   })
 
   const prefs = draft ?? prefsQ.data?.prefs ?? null
@@ -207,7 +223,7 @@ export function NotificationCenter() {
       name,
       t('notif.test.body', { description: channelDescription(id) }),
     )
-    setAnnounce(t(ok ? 'notif.announce.testSent' : 'notif.announce.testFailed', { name }))
+    announce(t(ok ? 'notif.announce.testSent' : 'notif.announce.testFailed', { name }))
   }
 
   if (prefsQ.isError) {
@@ -230,14 +246,10 @@ export function NotificationCenter() {
 
   return (
     <div className="space-y-4">
-      <p aria-live="polite" role="status" className="sr-only">
-        {announce}
-      </p>
-
       <PermissionGate permission="notifications" reason={t('notif.gate.reason')} />
 
       {/* Master switch + daily status */}
-      <div className="panel space-y-3">
+      <Panel title={t('notif.master.title')}>
         <Toggle
           checked={prefs.masterEnabled}
           onChange={(v) => patch({ masterEnabled: v })}
@@ -247,19 +259,20 @@ export function NotificationCenter() {
         <p className="text-xs text-tertiary">
           {t('notif.usedToday', { used: prefsQ.data?.deliveredToday ?? 0, cap: prefs.dailyCap })}
         </p>
-      </div>
+      </Panel>
 
       {/* Do not disturb */}
-      <div className="panel space-y-3">
-        <div className="flex items-center gap-2">
-          <Moon className="h-4 w-4 text-indigo-400" aria-hidden />
-          <h3 className="text-sm font-semibold">{t('notif.dnd.title')}</h3>
-          {dndActive && (
+      <Panel
+        title={t('notif.dnd.title')}
+        icon={<Moon className="h-4 w-4 text-indigo-400" aria-hidden />}
+        actions={
+          dndActive ? (
             <Badge tone="warning" dot pulse>
               {t('notif.dnd.active', { left: formatRemaining(dndMsLeft) })}
             </Badge>
-          )}
-        </div>
+          ) : undefined
+        }
+      >
         {dndActive ? (
           <Button variant="secondary" onClick={wake} loading={save.isPending}>
             {t('notif.dnd.off')}
@@ -273,7 +286,7 @@ export function NotificationCenter() {
                 onClick={() => silence(preset)}
                 loading={save.isPending}
               >
-                {t(`notif.dnd.${preset}`)}
+                {t(`notif.dnd.${preset}`, preset === '3h' ? { hours: 3 } : undefined)}
               </Button>
             ))}
           </div>
@@ -316,7 +329,7 @@ export function NotificationCenter() {
             if (Number.isInteger(n) && n >= 1 && n <= 30) patch({ dailyCap: n })
           }}
         />
-      </div>
+      </Panel>
 
       {/* Channels grouped by category */}
       {NOTIFICATION_CATEGORIES.map((category) => {
@@ -325,10 +338,7 @@ export function NotificationCenter() {
         )
         if (channels.length === 0) return null
         return (
-          <div key={category} className="panel space-y-4">
-            <h3 className="text-sm font-semibold capitalize">
-              {copy(`notif.cat.${category}`, category)}
-            </h3>
+          <Panel key={category} title={copy(`notif.cat.${category}`, category)}>
             {channels.map((id) => {
               const def = NOTIFICATION_CHANNELS[id]
               const cp = prefs.channels[id] ?? {
@@ -371,7 +381,7 @@ export function NotificationCenter() {
                 </div>
               )
             })}
-          </div>
+          </Panel>
         )
       })}
 
@@ -398,15 +408,14 @@ export function NotificationCenter() {
       </div>
 
       {/* History */}
-      <div className="panel space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Timer className="h-4 w-4 text-indigo-400" aria-hidden />
-          <h3 className="text-sm font-semibold">{t('notif.history.title')}</h3>
-          <span className="text-xs text-tertiary">{t('notif.history.sub')}</span>
-          {countsLine && (
-            <span className="basis-full text-xs text-tertiary sm:basis-auto">{countsLine}</span>
-          )}
-        </div>
+      <Panel
+        title={t('notif.history.title')}
+        icon={<Timer className="h-4 w-4 text-indigo-400" aria-hidden />}
+        description={t('notif.history.sub')}
+        actions={
+          countsLine ? <span className="text-xs text-tertiary">{countsLine}</span> : undefined
+        }
+      >
         {logQ.isLoading ? (
           <div aria-hidden className="animate-pulse space-y-2">
             <div className="h-8 rounded bg-neutral-200/80 dark:bg-(--hub-panel-2)" />
@@ -451,7 +460,7 @@ export function NotificationCenter() {
             {t('notif.history.note')}
           </p>
         )}
-      </div>
+      </Panel>
       {prefs ? <DigestPanel prefs={prefs} onChange={(digest) => patch({ digest })} /> : null}
       {prefs ? (
         <ChannelDetails

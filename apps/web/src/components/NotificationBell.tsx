@@ -7,7 +7,7 @@
  * adapter (`@/platform/permissions`), state kept in localStorage. The plugin
  * import stays DYNAMIC: browser bundles never load it.
  */
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { Bell, BellOff } from 'lucide-react'
@@ -34,6 +34,7 @@ import { writeDeviceStorage } from '@/lib/device-storage'
 import { dismissFocusIndex } from '@/lib/dismiss-focus'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { readerTodayKey } from '@/lib/reader-day'
 
 const REMINDERS_KEY = 'lh-reminders-enabled'
 const DISMISSED_KEY = 'lh-notifications-dismissed'
@@ -64,7 +65,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   const panelId = useId()
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
-  const today = new Date().toISOString().slice(0, 10)
+  const today = readerTodayKey()
 
   const { data, isPending, isError, refetch } = useQuery<DashboardData>({
     queryKey: queryKeys.dashboard,
@@ -79,9 +80,17 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
     staleTime: 60 * 1000,
   })
   const all = data?.notifications ?? []
-  const items = showDismissed ? all : applyDismissed(all, dismissed)
-  const hiddenCount = all.length - applyDismissed(all, dismissed).length
-  const count = applyDismissed(all, dismissed).filter((n) => n.tone !== 'info').length
+  // One filtered pass feeds all three readings. This component re-renders on every poll, every
+  // dismiss and every open/close, and each of the three lines below used to filter the whole list
+  // on its own. The inputs are the payload and the dismissed ids; nothing else can change the
+  // answer, so a re-render from `open` or `reminders` reuses the pass instead of repeating it.
+  const kept = useMemo(
+    () => applyDismissed(data?.notifications ?? [], dismissed),
+    [data?.notifications, dismissed],
+  )
+  const items = showDismissed ? all : kept
+  const hiddenCount = all.length - kept.length
+  const count = useMemo(() => kept.filter((n) => n.tone !== 'info').length, [kept])
   const title = (n: NotificationItem) => (n.titleKey ? t(n.titleKey, n.titleParams) : n.title)
   const detail = (n: NotificationItem) =>
     n.detailKey ? t(n.detailKey, n.detailParams) : (n.detail ?? '')
@@ -111,16 +120,14 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   // load the reminder opt-in once
   useEffect(() => {
     setReminders(localStorage.getItem(REMINDERS_KEY) === '1')
-    setDismissed(
-      readDismissed(localStorage.getItem(DISMISSED_KEY), new Date().toISOString().slice(0, 10)),
-    )
+    setDismissed(readDismissed(localStorage.getItem(DISMISSED_KEY), readerTodayKey()))
   }, [])
 
   // One local reminder per day, only when enabled AND the OS permission is
   // granted (checked at fire time, so a revoked permission can't spam).
   useEffect(() => {
     if (!reminders || !data) return
-    const today = new Date().toISOString().slice(0, 10)
+    const today = readerTodayKey()
     const due = data.dueCount
     const exam = data.notifications.find((n) => n.id.startsWith('exam:'))
     if (due === 0 && !exam) return
@@ -268,6 +275,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
               {items.map((n, index) => (
                 <li key={n.id} className="flex items-start gap-1">
                   <Link
+                    prefetch={false}
                     href={n.href}
                     onClick={() => setOpen(false)}
                     className="block min-w-0 flex-1 rounded-lg px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"

@@ -21,7 +21,7 @@
  * wildcard.
  */
 import { z } from 'zod'
-import { examProfilesRepo } from '@learning-hub/db'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import { buildItemAnalysis } from '@learning-hub/core/exam-profiles'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

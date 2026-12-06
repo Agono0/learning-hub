@@ -1,5 +1,7 @@
 # 18.9 Reading data, retention and privacy
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/reading/data-map.ts` exists and the import graph reaches it; `packages/core/tests/data-map.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover what reading surfaces store, how long, who can see it and how it leaves the app. Encryption itself is owned by area 27. Research: `../research/onenote-inventory-01-ink-audio-search-ocr.md` (docs only).
@@ -26,7 +28,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Statistics can be deleted alone.
 - **Test plan:** unit comparing the model to the list, manual deletion per category.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no data map exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/ReadingSourceTools.tsx`, `packages/core/src/reading/data-map.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no data map exists.
 - **Arabic and RTL:** the page is translated and sizes use locale units.
 
 ### RDX-002 Retention for transcripts and extracted text
@@ -51,7 +53,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Queued items are skipped.
 - **Test plan:** unit with a fake clock, manual run, review of the summary.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no retention exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/app/reading/page.tsx`, `apps/web/src/components/reading/ReadingPrivacyPanel.tsx`, `packages/core/src/reading/retention.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no retention exists.
 - **Arabic and RTL:** the summary is translated and dates use locale format.
 
 ### RDX-003 Deleting a reading item and its annotations
@@ -76,7 +78,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A remembered choice lasts one session.
 - **Test plan:** e2e delete and restore, handler test, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no delete flow exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/ReadingSourceTools.tsx`, `packages/core/src/reading/delete.ts`. 2 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no delete flow exists.
 - **Arabic and RTL:** the dialog mirrors and counts use locale digits.
 
 ### RDX-004 Sharing a reading item without leaking annotations
@@ -101,7 +103,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The summary line is accurate.
 - **Test plan:** two account test, handler test, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no reading share exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/ReaderBook.tsx`, `apps/web/src/components/reading/ReaderShareDialog.tsx`, `packages/core/src/reading/share.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no reading share exists.
 - **Arabic and RTL:** the summary sentence is translated with correct plural forms.
 
 ### RDX-005 Reading statistics privacy and aggregation
@@ -126,7 +128,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No third party analytics receives events.
 - **Test plan:** unit on the default, e2e opt in, manual.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no statistics privacy exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/app/reading/page.tsx`, `apps/web/src/components/reading/ReadingPrivacyPanel.tsx`, `packages/core/src/reading/stats-privacy.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no statistics privacy exists.
 - **Arabic and RTL:** the preview sentence is translated.
 
 ### RDX-006 Import from another reader without breaking anchors
@@ -201,5 +203,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The sign-in screen states the rule.
 - **Test plan:** guest session test, manual sign-out, storage inspection.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no guest reading exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/GuestSessionBar.tsx`, `apps/web/src/components/reading/ReaderBook.tsx`, `apps/web/src/lib/reading-guest.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no guest reading exists.
 - **Arabic and RTL:** the guest banner is translated and the reader follows the document language.

@@ -123,7 +123,7 @@ export function PageDesigner() {
     const fromUrl = q.get('workspaceId')
     if (fromUrl) setWorkspaceId(fromUrl)
     setPageId(q.get('pageId') ?? '')
-  }, [])
+  }, [setWorkspaceId])
 
   useEffect(() => {
     if (!workspaceId) return
@@ -133,7 +133,7 @@ export function PageDesigner() {
         setPages(live)
         setPageId((current) => current || (live[0]?.id ?? ''))
       })
-      .catch((e) => setError(loadFailureText(e, 'the page')))
+      .catch((e) => setError(loadFailureText(e, 'failure.what.page')))
   }, [workspaceId])
 
   useEffect(() => {
@@ -151,7 +151,7 @@ export function PageDesigner() {
         setBlocks(tree)
         setLoaded(true)
       })
-      .catch((e) => alive && setError(loadFailureText(e, 'the page')))
+      .catch((e) => alive && setError(loadFailureText(e, 'failure.what.page')))
     return () => {
       alive = false
     }
@@ -166,7 +166,7 @@ export function PageDesigner() {
         setBlocks(next)
         setError(null)
       } catch (e) {
-        setError(writeFailureText(e, 'that design change'))
+        setError(writeFailureText(e, 'failure.what.designChange'))
       } finally {
         setSaving(false)
       }
@@ -192,7 +192,7 @@ export function PageDesigner() {
         }
         setError(null)
       } catch (e) {
-        setError(writeFailureText(e, 'that design change'))
+        setError(writeFailureText(e, 'failure.what.designChange'))
       } finally {
         setSaving(false)
       }

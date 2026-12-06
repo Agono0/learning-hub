@@ -10,7 +10,7 @@
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 
 const apiGet = vi.fn(async (_path: string, _query?: unknown) => ({}) as Record<string, unknown>)
 

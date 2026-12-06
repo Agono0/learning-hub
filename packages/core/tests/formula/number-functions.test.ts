@@ -11,7 +11,7 @@ import {
 function context(): FormulaContext {
   const now = Date.parse('2026-10-31T23:30:00Z')
   return {
-    row: { title: 'Row', values: {}, createdAt: now, updatedAt: now },
+    row: { id: 'row-1', title: 'Row', values: {}, createdAt: now, updatedAt: now },
     properties: [],
     now,
     timeZone: 'Africa/Cairo',

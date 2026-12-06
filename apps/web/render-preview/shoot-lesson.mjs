@@ -23,7 +23,9 @@ for (const lang of ['en', 'ar'])
         t,
       )
       await p.goto(
-        'file://' + path.join(import.meta.dirname, 'lesson.html') + `?id=1&lang=${lang}&state=${state}`,
+        'file://' +
+          path.join(import.meta.dirname, 'lesson.html') +
+          `?id=1&lang=${lang}&state=${state}`,
       )
       await p.waitForTimeout(1400)
       if (state === 'saved') {
@@ -55,9 +57,11 @@ for (const lang of ['en', 'ar'])
           if (last.path !== '/api/curriculum/lessons/1') problems.push(`POST went to ${last.path}`)
           if (last.status !== 200) problems.push(`POST was refused with ${last.status}`)
           if (last.body?.action !== 'reflect') problems.push(`action was ${last.body?.action}`)
-          if (last.body?.reflections?.[0] !== typed) problems.push('the POST did not carry the typed text')
+          if (last.body?.reflections?.[0] !== typed)
+            problems.push('the POST did not carry the typed text')
         }
-        if (!held || held[0] !== typed) problems.push(`the server holds ${JSON.stringify(held)}, not the typed text`)
+        if (!held || held[0] !== typed)
+          problems.push(`the server holds ${JSON.stringify(held)}, not the typed text`)
         if (problems.length) {
           console.error(`lesson-${state}-${lang}-${t}: ${problems.join('; ')}`)
           process.exitCode = 1

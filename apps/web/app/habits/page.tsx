@@ -3,11 +3,12 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarCheck, Coffee, Link2, PartyPopper, Plus, Trash2 } from 'lucide-react'
-import { DOPAMINE_MENU, type DopamineType } from '@learning-hub/core/src/habits'
-import { dayKey } from '@learning-hub/core/src/streaks'
+import { DOPAMINE_MENU, type DopamineType } from '@learning-hub/core/habits'
+import { dayKey } from '@learning-hub/core/streaks'
 import { getHabitLink, offerSession } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import {
   Callout,
   EmptyState,
@@ -17,7 +18,9 @@ import {
   Bidi,
   SelectField,
   TextField,
+  useToast,
 } from '@/ui'
+import { HABIT_DELETE_BODY, habitDeleteResult } from '@/lib/habit-delete-copy'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
@@ -89,6 +92,7 @@ const EMPTY_FORM = {
 
 export default function HabitsPage() {
   const qc = useQueryClient()
+  const { toast } = useToast()
   const [form, setForm] = useState(EMPTY_FORM)
   const [formError, setFormError] = useState<string | null>(null)
   const [celebrated, setCelebrated] = useState<number | null>(null)
@@ -161,8 +165,12 @@ export default function HabitsPage() {
 
   const removeHabit = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.habit'),
-    mutationFn: (habitId: number) => apiSend(`/api/habits/${habitId}`, 'DELETE'),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['habits'] }),
+    mutationFn: (habitId: number) =>
+      apiSend<{ ok: boolean; archived: boolean }>(`/api/habits/${habitId}`, 'DELETE'),
+    onSuccess: (res) => {
+      toast({ title: habitDeleteResult(res) })
+      void qc.invalidateQueries({ queryKey: ['habits'] })
+    },
   })
 
   // 90-day column dates (oldest → today)
@@ -208,9 +216,11 @@ export default function HabitsPage() {
             <Skeleton className="h-10" />
           </div>
         ) : habitsQ.isError ? (
-          <Callout tone="danger" title="Couldn't load habits">
-            {loadFailureText(habitsQ.error, 'failure.what.habits')}
-          </Callout>
+          <LoadFailure
+            error={habitsQ.error}
+            what="failure.what.habits"
+            onRetry={() => void habitsQ.refetch()}
+          />
         ) : habits.length === 0 ? (
           <EmptyState
             icon={<CalendarCheck className="h-6 w-6" aria-hidden />}
@@ -453,9 +463,7 @@ export default function HabitsPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this habit?</AlertDialogTitle>
-            <AlertDialogDescription>
-              The habit and its 90-day log are permanently removed. This cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogDescription>{HABIT_DELETE_BODY}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep habit</AlertDialogCancel>

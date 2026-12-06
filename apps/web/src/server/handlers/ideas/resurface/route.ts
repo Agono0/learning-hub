@@ -7,8 +7,8 @@
  * returns up to `limit` (1-20, default 5) ideas with their live score.
  */
 import { z } from 'zod'
-import { incubatorScore } from '@learning-hub/core'
-import { listIdeasToResurface } from '@learning-hub/db'
+import { incubatorScore } from '@learning-hub/core/ideas'
+import { listIdeasToResurface } from '@learning-hub/db/repos/ideas'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

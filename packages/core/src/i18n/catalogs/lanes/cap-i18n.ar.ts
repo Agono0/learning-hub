@@ -4,7 +4,8 @@
  */
 export const ar: Record<string, string> = {
   'capture.i18n.quick.title': 'التقاط سريع',
-  'capture.i18n.quick.openBudget': 'فُتح خلال {ms} مللي ثانية',
+  'capture.i18n.quick.openBudget':
+    'فُتح خلال {ms, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}',
   'capture.i18n.quick.captured': 'تم الالتقاط',
   'capture.i18n.quick.field': 'الالتقاط',
   'capture.i18n.quick.placeholder': 'اكتب ثم اضغط Enter. زر Escape يحفظه كمسودة.',
@@ -29,14 +30,16 @@ export const ar: Record<string, string> = {
   'capture.i18n.tools.voice': 'الصوت',
   'capture.i18n.tools.queue': 'قائمة الانتظار',
   'capture.i18n.share.title': 'ورقة المشاركة',
-  'capture.i18n.share.openBudget': 'فُتحت خلال {ms} مللي ثانية (الهدف {target})',
+  'capture.i18n.share.openBudget':
+    'فُتحت خلال {ms, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}} (الهدف {target})',
   'capture.i18n.share.nothingShared':
     'لم يُشارَك شيء مع هذه الشاشة. شارك رابطًا أو نصًا أو ملفًا من تطبيق آخر وسيظهر هنا.',
   'capture.i18n.share.whatSaved': 'ما الذي سيُحفظ',
   'capture.i18n.share.whatSavedHint': 'يُحفظ كما وصل: لا يتغير سوى نهايات الأسطر.',
   'capture.i18n.share.mixesDirection':
     'يجمع هذا النص بين حروف عربية ولاتينية، فيحتفظ كل مقطع باتجاهه.',
-  'capture.i18n.share.titleCut': 'قُصّ العنوان عند 300 حرف، والقصّ لا يشطر أي حرف.',
+  'capture.i18n.share.titleCut':
+    'قُصّ العنوان عند {characters, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}، والقصّ لا يشطر أي حرف.',
   'capture.i18n.share.lastDecks':
     'آخر المجموعات التي استخدمتها. تحصل المجموعة على ملاحظة إلا إذا طلبت بطاقة.',
   'capture.i18n.share.readOnlyChip': '(للقراءة فقط)',
@@ -60,11 +63,13 @@ export const ar: Record<string, string> = {
   'capture.i18n.share.noLockPreview': 'لا تظهر معاينة على شاشة القفل.',
   'capture.i18n.share.nextAttempt': 'المحاولة التلقائية التالية بعد {seconds} ثانية.',
   'capture.i18n.share.attemptsSpent': 'انتهت المحاولات التلقائية؛ يبقى العنصر هنا كعنصر فاشل.',
-  'capture.i18n.share.payloadKept': 'يُحتفظ بالمحتوى {days} أيام بعد الفشل.',
+  'capture.i18n.share.payloadKept':
+    'يُحتفظ بالمحتوى {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} بعد الفشل.',
   'capture.i18n.share.payloadPassed': 'تجاوز المحتوى مهلة الأيام السبعة ويُحذف مع إشعار واحد.',
   'capture.i18n.share.retry': 'أعد محاولة هذه المشاركة',
   'capture.i18n.share.openInInbox': 'افتحه في صندوق الوارد',
-  'capture.i18n.share.removedAfter': 'حُذفت مشاركة فاشلة بعد {days} أيام.',
+  'capture.i18n.share.removedAfter':
+    'حُذفت مشاركة فاشلة بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'capture.i18n.share.sizeNeverRetried':
     'لا تُعاد محاولة مشاركة رُفضت لحجمها، لأن الانتظار لا يصغّرها.',
   'capture.i18n.share.lockPrivacy': 'يشمل إعداد خصوصية شاشة القفل إشعارات المشاركة أيضًا.',
@@ -73,13 +78,13 @@ export const ar: Record<string, string> = {
   'capture.i18n.share.recoveredDropped':
     '{count, plural, zero {لم تُرفض أي مشاركة أخرى بسبب حدّ الحاوية.} one {رُفضت مشاركة أخرى بسبب حدّ الحاوية.} two {رُفضت مشاركتان أخريان بسبب حدّ الحاوية.} few {رُفضت # مشاركات أخرى بسبب حدّ الحاوية.} many {رُفضت # مشاركة أخرى بسبب حدّ الحاوية.} other {رُفضت # مشاركة أخرى بسبب حدّ الحاوية.}}',
   'capture.i18n.share.handoff':
-    'لا ينتظر التسليم التطبيق الرئيسي: تتسع الحاوية لعشر مشاركات و20 ميغابايت، وتُرفض أي مشاركة تتجاوز أيًّا من الحدّين مع عرض العدد هنا. الحاوية الآن: {used} من {max}.',
+    'لا ينتظر التسليم التطبيق الرئيسي: تتسع الحاوية لعشر مشاركات و{mb} ميغابايت، وتُرفض أي مشاركة تتجاوز أيًّا من الحدّين مع عرض العدد هنا. الحاوية الآن: {used} من {max}.',
   'capture.i18n.share.refuseUnsupported': 'شارك هذا التطبيق نوع ملف لا تقبله وجهة الالتقاط.',
   'capture.i18n.share.refuseEmpty': 'لم تحمل المشاركة شيئًا ليُحفظ.',
   'capture.i18n.share.refusalFull':
     'حاوية التسليم ممتلئة ({limit})، فرُفضت هذه المشاركة. عدد المرفوض حتى الآن: {dropped}.',
   'capture.i18n.share.limitItems': 'عشر مشاركات',
-  'capture.i18n.share.limitBytes': '20 ميغابايت',
+  'capture.i18n.share.limitBytes': '{mb} ميغابايت',
   'capture.i18n.share.fileGone': 'الملف المشارَك لم يعد موجودًا. شاركه مرة أخرى من التطبيق الآخر.',
   'capture.i18n.share.emptyTrimmed': 'لا شيء لحفظه: كانت المشاركة فارغة بعد إزالة الفراغات.',
   'capture.i18n.share.badAddress': 'هذا العنوان لا يستطيع التطبيق فتحه، لذلك لم يُحفظ.',
@@ -208,7 +213,8 @@ export const ar: Record<string, string> = {
   'capture.i18n.templates.unknownAt': '{name} عند الموضع {index}',
   'capture.i18n.templates.preview': 'معاينة',
   'capture.i18n.templates.previewFresh': 'المعاينة محدّثة.',
-  'capture.i18n.templates.previewWait': 'المعاينة التالية بعد {ms} مللي ثانية.',
+  'capture.i18n.templates.previewWait':
+    'المعاينة التالية بعد {ms, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}.',
   'capture.i18n.templates.direction': 'اتجاه المحتوى: {direction} {source}',
   'capture.i18n.templates.dirRtl': 'من اليمين إلى اليسار',
   'capture.i18n.templates.dirLtr': 'من اليسار إلى اليمين',

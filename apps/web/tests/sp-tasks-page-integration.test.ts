@@ -16,8 +16,9 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { moveTo, parseShortSyntax, suggestAt } from '@learning-hub/core'
-import type { TaskItem } from '@learning-hub/core'
+import { parseShortSyntax, suggestAt } from '@learning-hub/core/tasks/short-syntax'
+import { moveTo } from '@learning-hub/core/tasks'
+import { type TaskItem } from '@learning-hub/core/tasks/shared'
 import TasksPage from '../app/tasks/page'
 import { AddTaskBar } from '../src/components/tasks/AddTaskBar'
 import { TaskRow } from '../src/components/tasks/TaskRow'
@@ -128,6 +129,8 @@ describe('TaskRow indicators — S3-63/S3-45 semantics', () => {
         tagNames: new Map([[7, 'work']]),
         selected: false,
         today,
+        locale: 'en',
+        numerals: null,
         onToggleSelect: () => {},
         onComplete: () => {},
         onOpen: () => {},
@@ -145,7 +148,7 @@ describe('TaskRow indicators — S3-63/S3-45 semantics', () => {
     const html = visible(renderRow(base, '2026-03-10'))
     expect(html).toContain('Overdue')
     // S3-45 shared DeadlineBadge copy ("passed" now leads the label).
-    expect(html).toContain('Deadline passed 2026-03-08')
+    expect(html).toContain('Deadline passed Mar 8, 2026')
   })
 
   it('shows estimate-vs-tracked and tag names on the row', () => {

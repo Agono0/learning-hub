@@ -1,13 +1,10 @@
 /** The scene share flow end to end through the core codec, as the sheet drives it. */
 import { describe, expect, it } from 'vitest'
-import {
-  applyImport,
-  soundIds,
-  buildShareString,
-  createDefaultScene,
-  readShareString,
-  reviewImport,
-} from '@learning-hub/core'
+import { soundIds } from '@learning-hub/core/audio/generators'
+import { buildShareString, readShareString } from '@learning-hub/core/ambient/scene-codec'
+import { createDefaultScene } from '@learning-hub/core/ambient/scene'
+import { reviewImport } from '@learning-hub/core/ambient/import-review'
+import { applyImport } from '@learning-hub/core'
 
 describe('share then import', () => {
   it('a copied share text reads back, reviews, and saves with limits applied and nothing playing', () => {

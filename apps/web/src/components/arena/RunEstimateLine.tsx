@@ -8,12 +8,18 @@
  * the real queue can be shorter when fewer cards are due.
  */
 import { BOSS_CHALLENGE_THRESHOLD, estimateRunMinutes, type PaceStats } from '@learning-hub/core'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '../shared-lane-catalogs'
 
-export function runEstimateText(cards: number, pace: PaceStats): string {
+/** The translator shape these helpers need: a key and its params, nothing else. */
+type Translate = (key: string, params?: Record<string, string | number>) => string
+
+export function runEstimateText(cards: number, pace: PaceStats, t: Translate): string {
   const e = estimateRunMinutes(cards, pace, BOSS_CHALLENGE_THRESHOLD)
-  const basis = e.personal ? `your pace over ${pace.sampleRuns} runs` : 'a typical pace'
-  const boss = e.boss ? ' A boss guardian joins at this length.' : ''
-  return `About ${e.minutes} min at ${basis}.${boss}`
+  const line = e.personal
+    ? t('arena.estimate.personal', { minutes: e.minutes, runs: pace.sampleRuns })
+    : t('arena.estimate.typical', { minutes: e.minutes })
+  return e.boss ? `${line} ${t('arena.estimate.boss')}` : line
 }
 
 export function RunEstimateLine({
@@ -23,9 +29,10 @@ export function RunEstimateLine({
   cards: number
   pace: PaceStats
 }): React.ReactElement {
+  const { t } = useAppTranslator()
   return (
     <p className="w-full text-xs text-faint" data-testid="arena-run-estimate">
-      {runEstimateText(cards, pace)} Fewer cards may be dealt when fewer are due.
+      {runEstimateText(cards, pace, t)} {t('arena.estimate.caveat')}
     </p>
   )
 }

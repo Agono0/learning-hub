@@ -35,7 +35,10 @@ describe('Cognitive Load & Worked-Example Scaffolding Web Surfaces', () => {
       expect(html).toContain('Working Memory Budget')
       expect(html).toContain('Stage 1: Expert Model')
       expect(html).toContain('Stage 2: Backward Faded')
-      expect(html).toContain('Backward (Atkinson)')
+      // The switcher names what each button does: it is offered only in stage 2, where the strategy
+      // is what decides which step fades.
+      expect(html).toContain('Fade the last step')
+      expect(html).toContain('Fade the first step')
     })
 
     it('renders cognitive overload warning when total load exceeds working memory capacity', () => {
@@ -91,7 +94,12 @@ describe('Cognitive Load & Worked-Example Scaffolding Web Surfaces', () => {
         }),
       )
 
-      expect(html).toContain('dark flex flex-col gap-6 rounded-2xl bg-(--hub-bg)')
+      // The wrapper carries an opaque dark backdrop in BOTH themes (`WorkedExampleStudio.tsx:707-716`):
+      // the `dark` class scopes the token ramp and `bg-neutral-900 dark:bg-(--hub-bg)` paints it,
+      // because the panels inside assume an opaque dark surface and measured 1.03-2.54:1 without one.
+      expect(html).toContain(
+        'dark flex flex-col gap-6 rounded-2xl bg-neutral-900 dark:bg-(--hub-bg)',
+      )
     })
   })
 })

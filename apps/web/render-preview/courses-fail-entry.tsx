@@ -1,0 +1,26 @@
+/** RV-courses: mount `/courses` with the catalog read answering a non-JSON 5xx.
+ *
+ * The state this exists for (#3317): the page used to print the transport's `error.message` in a
+ * Callout, and the transport builds that message from the response body - so a 5xx whose body is an
+ * HTML error page put a fragment of that page on the screen. The shell answers the catalog read with
+ * exactly that shape, which is the only way to see the difference between the old banner and the
+ * classified one.
+ */
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ToastProvider } from '@/ui/Toast'
+import CoursesPage from '../app/courses/page'
+
+document.documentElement.lang = 'en'
+document.documentElement.dir = 'ltr'
+
+createRoot(document.getElementById('root') as HTMLElement).render(
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <ToastProvider>
+      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
+        <CoursesPage />
+      </div>
+    </ToastProvider>
+  </QueryClientProvider>,
+)

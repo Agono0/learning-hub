@@ -14,13 +14,17 @@
  * screen, and the read is three indexed lookups capped at NOTE_CARD_LINK_LIMIT ids.
  */
 import { z } from 'zod'
-import { db, findDanglingNoteCardLinks, repairDanglingNoteCardLinks } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import {
+  findDanglingNoteCardLinks,
+  repairDanglingNoteCardLinks,
+} from '@learning-hub/db/repos/note-card-links'
 import { NOTE_CARD_LINK_LIMIT, summarizeNoteCardLinks } from '@learning-hub/core/integrity'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const findings = findDanglingNoteCardLinks(db)
   return Response.json({
     ok: true,
@@ -35,7 +39,7 @@ export const GET = withRoute(async (req: Request) => {
 const repairSchema = z.object({ confirm: z.literal(true) })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   await readJson(req, repairSchema)
   const result = repairDanglingNoteCardLinks(db)
   return Response.json({

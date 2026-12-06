@@ -12,7 +12,7 @@ export const ar: Record<string, string> = {
   'a11.weaknessHistory.unknown': 'لا مقارنة بعد',
   'a11.weaknessHistory.needTwo': 'يظهر الاتجاه عندما يتوفر يومان للمقارنة.',
   'a11.weaknessHistory.days':
-    '{count, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}} مسجّلة',
+    '{count, plural, zero {لا أيام مسجّلة} one {يوم واحد مسجّل} two {يومان مسجّلان} few {# أيام مسجّلة} many {# يومًا مسجّلًا} other {# يوم مسجّل}}',
   'a11.weaknessHistory.threshold': 'تُحتسب البطاقة متعثرة عند {threshold} تعثّرات.',
   'a11.weaknessHistory.checkToday': 'افحص اليوم',
   'a11.weaknessHistory.failed': 'لم يتم تحميل التاريخ. حاول مرة أخرى.',
