@@ -322,7 +322,7 @@ export function ReliabilityPanel() {
             </select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-tertiary">{t('reliability.minutesBudget')}</span>
+            <span className="text-tertiary">{t('reliability.minutesBudget', { days: 30 })}</span>
             <input
               className={FIELD}
               type="number"

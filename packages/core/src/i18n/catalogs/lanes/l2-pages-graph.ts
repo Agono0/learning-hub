@@ -192,7 +192,7 @@ export const en: Record<string, string> = {
   'search.filters.unsupported': 'Not applied by this index yet: {list}.',
   'search.page.title': 'Search Everything',
   'search.page.subtitle':
-    'Full-text search across all 17 knowledge surfaces plus your tasks — notes, cards, lessons, journal, quotes, reading, mind maps, canvases, palaces, goals, habits, captures and tutor chats.',
+    'Full-text search across all {n} knowledge surfaces plus your tasks — notes, cards, lessons, journal, quotes, reading, mind maps, canvases, palaces, goals, habits, captures and tutor chats.',
   'search.help.title': 'Search operators',
   'search.help.supported': 'Filters that work today: {list}',
   'search.help.syntax':

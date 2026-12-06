@@ -192,7 +192,7 @@ export const en: Record<string, string> = {
   'l7.hooks.secret.title': 'Your signing secret',
   'l7.hooks.secret.body': 'Copy it now. It is shown once and cannot be read again.',
   'l7.hooks.rotate': 'Rotate secret',
-  'l7.hooks.rotating': 'Old secret still works for 24 hours',
+  'l7.hooks.rotating': 'Old secret still works for {hours} hours',
   'l7.hooks.disable': 'Turn off',
   'l7.hooks.enable': 'Turn on',
   'l7.hooks.disabled':
@@ -301,7 +301,7 @@ export const en: Record<string, string> = {
   'l7.ov.paused.owner-left': 'Paused: its owner left',
   'l7.export.bundle.title': 'Full export',
   'l7.export.bundle.body':
-    'One zip with the member list, the audit log and a manifest. Charges are not included. Files are kept for 7 days.',
+    'One zip with the member list, the audit log and a manifest. Charges are not included. Files are kept for {days} days.',
   'l7.export.bundle.run': 'Run an export now',
   'l7.export.bundle.running': 'Building the export',
   'l7.export.bundle.empty': 'No exports yet. Run one, or turn on a schedule below.',
@@ -328,7 +328,7 @@ export const en: Record<string, string> = {
   'l7.export.sched.day': 'Day of the month (1 to 28)',
   'l7.export.sched.hour': 'Hour (0 to 23)',
   'l7.export.sched.zone': 'Time zone: {zone}. The hour is a starting point, not a promise.',
-  'l7.export.sched.storage': 'Each export is stored for 7 days, and the 20 newest are listed.',
+  'l7.export.sched.storage': 'Each export is stored for {days} days, and the {count} newest are listed.',
   'l7.export.sched.save': 'Turn on schedule',
   'l7.export.sched.update': 'Save schedule',
   'l7.export.sched.clear': 'Turn off',
