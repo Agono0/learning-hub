@@ -613,8 +613,17 @@ export default function FocusPage() {
   // The start the lifecycle asks for. It goes to the one timer, which creates the server session
   // and keeps the block on this device, so the immersive screen opens on the same block (F2: the
   // timer, the record and the summary carry one length).
+  // #2311: the ticks ride the start request so the session row records what was true when the
+  // block began. Nothing gates on them: a person can start with none ticked.
+  const protocolTicks = () =>
+    Object.fromEntries(phoneProtocolChecklist.map((item) => [item.id, protocol[item.id] === true]))
+
   const startSession = {
-    mutate: (start: { plannedMinutes: number; task?: string }) => {
+    mutate: (start: {
+      plannedMinutes: number
+      task?: string
+      protocol?: Record<string, boolean>
+    }) => {
       planAtStart.current = planSignature(planQuery.data?.blocks ?? [])
       const minutes = Math.max(1, Math.min(180, Math.round(start.plannedMinutes)))
       void timer
@@ -622,6 +631,7 @@ export default function FocusPage() {
           plannedMinutes: minutes,
           type: minutes <= 25 ? 'pomodoro' : minutes <= 50 ? 'deep' : 'custom',
           task: start.task ?? null,
+          protocol: start.protocol ?? protocolTicks(),
         })
         .catch((err: unknown) => reportWriteFailure(err, 'failure.what.focusSession'))
     },
@@ -901,7 +911,11 @@ export default function FocusPage() {
           task={task}
           onTask={setTask}
           onStart={() =>
-            startSession.mutate({ plannedMinutes: minutes, task: task.trim() || undefined })
+            startSession.mutate({
+              plannedMinutes: minutes,
+              task: task.trim() || undefined,
+              protocol: protocolTicks(),
+            })
           }
           starting={startSession.isPending}
           locale={locale}
@@ -1026,6 +1040,7 @@ export default function FocusPage() {
                   startSession.mutate({
                     plannedMinutes: draft.plannedMinutes,
                     task: draft.taskLabel,
+                    protocol: protocolTicks(),
                   })
                 }
                 onRequestLegacyEnd={() => void endSession(false, leaks)}

@@ -349,6 +349,7 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
           plannedMinutes: cfg.plannedMinutes,
           type: cfg.type,
           task: cfg.task ?? undefined,
+          protocol: cfg.protocol ?? undefined,
         })
         serverSessionId = created?.session?.id ?? null
       } catch {
