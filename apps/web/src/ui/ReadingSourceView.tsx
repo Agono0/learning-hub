@@ -9,12 +9,14 @@
  * needs for its dynamic segment.
  */
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { MotionSurface } from '@/motion'
 import { EpubReader } from '@/ui/EpubReader'
 import { PdfReader } from '@/ui/PdfReader'
+import { LiteratureNoteBar } from '@/components/reading/LiteratureNoteBar'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './lane-catalogs/subsets/src-ui--l6-learning-capture'
 
@@ -58,12 +60,16 @@ export function ReadingSourceView() {
         <p className="text-sm opacity-70" data-testid="reader-missing">
           {t('l6.reader.notFound')}
         </p>
+        <Link href="/reading" className="btn mt-3 inline-flex min-h-11 items-center">
+          {t('l6.reader.backToLibrary')}
+        </Link>
       </div>
     )
   }
 
   return (
     <div className="mx-auto flex min-h-screen max-w-5xl flex-col p-4 md:p-6">
+      <LiteratureNoteBar sourceId={documentId} />
       <MotionSurface id="reading.reader" as="section" className="flex min-h-0 flex-col">
         {title === null ? (
           <p className="text-sm opacity-70">{t('l6.reader.loading')}</p>

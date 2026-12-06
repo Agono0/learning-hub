@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
@@ -9,8 +9,10 @@ import {
   ACCEPTED_CAP,
   baselineGuards,
   firstLoadBytes,
+  pressureOf,
   regressions,
   routePathOf,
+  totalDrift,
 } from './check-route-bytes.mjs'
 
 const GATE = join(dirname(fileURLToPath(import.meta.url)), 'check-route-bytes.mjs')
@@ -207,6 +209,127 @@ test('a route that outgrows its accepted bytes names what pays the entry down', 
   assert.equal(failure.removal, 'the i18n split')
 })
 
+test('totalDrift sums only the routes the baseline records, and states the drift it sees', () => {
+  const rows = [
+    { route: '/a', bytes: 1_100_000 },
+    { route: '/b', bytes: 900_000 },
+    { route: '/new', bytes: 500_000 },
+  ]
+  const baseline = { routes: { '/a': 1_000_000, '/b': 1_000_000 } }
+  const drift = totalDrift(rows, baseline, { pct: 1, kb: 512 })
+  assert.equal(drift.counted, 2)
+  assert.equal(drift.unrecorded, 1)
+  assert.equal(drift.recorded, 2_000_000)
+  // Measured is the tree, so the route the baseline does not record is in it: the tree did get
+  // heavier by the route that was added, and the total is where that shows up.
+  assert.equal(drift.measured, 2_500_000)
+  assert.equal(drift.growth, 500_000)
+  assert.ok(Math.abs(drift.ratio - 0.25) < 1e-9)
+  // 500 KB of a 2 MB recorded total is past the percent leg and under the 512 KB leg.
+  assert.equal(drift.over, false)
+})
+
+test('a total is over only past both of its legs, like a route', () => {
+  const baseline = { routes: { '/a': 1_000_000 } }
+  // 5% over but 50 KB: the percent leg is exceeded and the KB leg is not.
+  assert.equal(
+    totalDrift([{ route: '/a', bytes: 1_050_000 }], baseline, { pct: 1, kb: 512 }).over,
+    false,
+  )
+  // 600 KB over on the same route: both legs, and the ratio is reported as the drift.
+  const big = totalDrift([{ route: '/a', bytes: 1_600_000 }], baseline, { pct: 1, kb: 512 })
+  assert.equal(big.over, true)
+  assert.ok(Math.abs(big.ratio - 0.6) < 1e-9)
+})
+
+test('an accepted route counts at its accepted bytes, not as drift', () => {
+  const rows = [{ route: '/chunks', bytes: 2_000_000 }]
+  const baseline = { routes: {}, accepted: { '/chunks': { bytes: 2_000_000 } } }
+  assert.equal(totalDrift(rows, baseline).growth, 0)
+})
+
+test('pressureOf is 0 at or under the recorded total and 1 at the total tolerance', () => {
+  assert.equal(pressureOf(null), 0)
+  assert.equal(pressureOf({ recorded: 100, ratio: -0.1, pct: 1 }), 0)
+  assert.equal(pressureOf({ recorded: 100, ratio: 0.005, pct: 1 }), 0.5)
+  assert.equal(pressureOf({ recorded: 100, ratio: 0.02, pct: 1 }), 1)
+})
+
+test('while the total is over, the per-route allowance shrinks toward zero', () => {
+  const recorded = 1_000_000
+  const baseline = { routes: { '/a': recorded } }
+  const rows = [{ route: '/a', bytes: recorded + 11 * 1024 }]
+  // Flat tolerance: 11 KB is past the 8 KB leg and under 2% of 1 MB, so the route passes.
+  assert.deepEqual(regressions(rows, baseline, { pct: 2, kb: 8 }), [])
+  // Half way to the total tolerance: the 8 KB leg is now 4 KB, so the same growth fails.
+  const half = {
+    measured: 2_010_000,
+    recorded: 2_000_000,
+    growth: 10_000,
+    ratio: 0.005,
+    over: false,
+    counted: 2,
+    unrecorded: 0,
+    pct: 1,
+    kb: 512,
+  }
+  const [finding] = regressions(rows, baseline, { pct: 2, kb: 8, total: half })
+  assert.equal(finding.kind, 'grew')
+  assert.deepEqual(finding.allowance, { pct: 1, kb: 4 })
+})
+
+test('a total over its tolerance leads the failures, before the routes that make it up', () => {
+  const baseline = { routes: { '/a': 1_000_000, '/b': 1_000_000 } }
+  const rows = [
+    { route: '/a', bytes: 1_200_000 },
+    { route: '/b', bytes: 1_000_000 },
+  ]
+  const drift = totalDrift(rows, baseline, { pct: 1, kb: 0 })
+  assert.equal(drift.over, true)
+  const failures = regressions(rows, baseline, { pct: 2, kb: 8, total: drift })
+  assert.equal(failures[0].kind, 'total-drift')
+  assert.equal(failures[0].growth, 200_000)
+  assert.equal(failures[0].counted, 2)
+  // /a also fails on its own row: 200 KB is past both legs of a 1 MB route.
+  assert.deepEqual(
+    failures.slice(1).map((failure) => [failure.kind, failure.route]),
+    [['grew', '/a']],
+  )
+})
+
+test('a pinned total is the recorded side, and a per-route re-baseline keeps it', () => {
+  const rows = [{ route: '/a', bytes: 1_200_000 }]
+  const baseline = { routes: { '/a': 1_000_000 }, total: { bytes: 900_000, routes: 1 } }
+  const drift = totalDrift(rows, baseline, { pct: 1, kb: 0 })
+  assert.equal(drift.pinned, true)
+  assert.equal(drift.recorded, 900_000)
+  assert.equal(drift.growth, 300_000)
+  assert.equal(drift.over, true)
+})
+
+test('--write-total pins the tree total, and --write-baseline keeps it', () => {
+  const { root, weights } = fixtureApp()
+  try {
+    writeWeights(weights, 1)
+    assert.equal(runGate(root, '--write-baseline').status, 0)
+    const pinned = runGate(root, '--write-total')
+    assert.equal(pinned.status, 0, pinned.stderr)
+    assert.match(pinned.stdout, /pinned the tree total/)
+    const baselinePath = join(root, 'scripts', 'route-bytes-baseline.json')
+    const after = JSON.parse(readFileSync(baselinePath, 'utf8'))
+    assert.equal(after.total.routes, 2)
+    assert.ok(after.total.bytes > 0)
+
+    // A per-route re-baseline rewrites the rows and keeps the pinned total: that is what makes the
+    // total the one number a re-cut cannot reset.
+    assert.equal(runGate(root, '--write-baseline').status, 0)
+    const again = JSON.parse(readFileSync(baselinePath, 'utf8'))
+    assert.deepEqual(again.total, after.total)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
 /**
  * The gate has to be seen to fail. Every case above tests `regressions()` as a pure function, and a
  * pure function returning a list says nothing about whether the script exits non-zero, names the
@@ -248,6 +371,19 @@ function runGate(root, ...args) {
   })
 }
 
+/**
+ * The same gate with one tolerance moved. A 2-route fixture can only drift by a few KB, and the
+ * total's default 512 KB leg exists so a rounding-level band is not a finding on the real tree, so
+ * the cases about the total move its legs themselves instead of pretending the fixture is a repo.
+ */
+function runGateWith(root, env, ...args) {
+  return spawnSync(process.execPath, [GATE, ...args], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, ROUTE_BYTES_ROOT: root, ...env },
+  })
+}
+
 test('the gate goes red on a route that grows past its recorded bytes, and green when it is restored', () => {
   const { root, weights } = fixtureApp()
   try {
@@ -261,7 +397,18 @@ test('the gate goes red on a route that grows past its recorded bytes, and green
     const red = runGate(root, '--strict')
     assert.equal(red.status, 1, `expected the gate to fail\n${red.stdout}`)
     assert.match(red.stdout, /FAIL \/heavy grew/)
-    assert.match(red.stdout, /1 route\(s\) regressed/)
+    assert.match(red.stdout, /1 route\(s\) over their own budget of 2/)
+
+    // The total is a second assertion on the same run. The fixture is 47 KB over on 1 KB recorded,
+    // which the total's 512 KB leg hides on purpose, so its legs are moved to see it named.
+    const total = runGateWith(
+      root,
+      { ROUTE_BYTES_TOTAL_KB: '0', ROUTE_BYTES_TOTAL_PCT: '0' },
+      '--strict',
+    )
+    assert.equal(total.status, 1, total.stdout)
+    assert.match(total.stdout, /FAIL every route the 2 route\(s\) the baseline records measure/)
+    assert.match(total.stdout, /total drift: 47 KB over the 1 KB recorded for the same routes/)
 
     // The fixture restored: same command, same baseline, must pass.
     writeWeights(weights, 1)

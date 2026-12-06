@@ -1,8 +1,9 @@
 # 13.161 Migration and what's-new banners (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: MGB-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: MGB-001, MGB-002, MGB-003, MGB-004, MGB-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the MGB block: post-update surfaces (what's-new banners, migration notices) and how the learner controls them. Upgrade mechanics live in `update/index.ts`; this file covers presentation. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### MGB-001 What's-new banner behavior
 

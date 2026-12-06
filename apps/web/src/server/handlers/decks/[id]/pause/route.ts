@@ -43,7 +43,7 @@ function todayFrom(req: Request, given?: string): string {
 }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const deckId = deckIdOf((await ctx.params).id)
   const body = await readJson(req, pauseSchema)
   const today = todayFrom(req, body.today)
@@ -61,7 +61,7 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const deckId = deckIdOf((await ctx.params).id)
   const ended = unpauseDeck(deckId)
   if (!ended) throw new ApiError(404, 'No such deck', undefined, 'deck_not_found')

@@ -55,7 +55,7 @@ describe('readiness components', () => {
     expect(html).not.toContain('not counted as forgotten')
   })
 
-  it('gauge widths are clamped to the rendered percentage', () => {
+  it('gauge widths are clamped to the rendered percentage, and the marker mirrors', () => {
     const html = renderToStaticMarkup(
       createElement(ReadinessGauge, {
         baseline: 0.333,
@@ -67,9 +67,10 @@ describe('readiness components', () => {
     )
     expect(html).toContain('width:33%')
     expect(html).toContain('width:100%')
-    // The marker moved from a physical `left` to the logical inset: in an RTL page a physical
-    // `left` put the target at the wrong end of the bar.
+    // The tick is placed with the logical property, so it sits at the reading end of the bar in
+    // both directions. Asserting the physical `left` pinned it to the left edge in Arabic.
     expect(html).toContain('inset-inline-start:90%')
+    expect(html).not.toContain('left:90%')
   })
 
   it('table renders one row per group and nothing when empty', () => {

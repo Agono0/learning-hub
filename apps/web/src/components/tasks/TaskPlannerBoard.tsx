@@ -27,7 +27,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 
 import { useStoredSetting } from '@/lib/settings-store'
 import { loadFeedCache, loadSubscriptions, type CalendarFeedCache } from '@/lib/calendar-feeds'
-import { Badge, Button, Skeleton } from '@/ui'
+import { Badge, Button, LoadingStatus, Skeleton } from '@/ui'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -219,7 +219,7 @@ export function TaskPlannerBoard() {
   }
 
   return (
-    <div className="mt-8">
+    <div className="mt-8" aria-busy={loading}>
       <SectionHeader
         icon={CalendarDays}
         title={t('pln.page.tasksTitle')}
@@ -312,10 +312,8 @@ export function TaskPlannerBoard() {
       </div>
 
       {loading ? (
-        <div
-          className="mt-3 flex gap-2 overflow-hidden pb-2 lg:grid lg:grid-cols-[repeat(7,minmax(0,1fr))]"
-          aria-hidden
-        >
+        <div className="mt-3 flex gap-2 overflow-hidden pb-2 lg:grid lg:grid-cols-[repeat(7,minmax(0,1fr))]">
+          <LoadingStatus label="Loading the planner board…" />
           {Array.from({ length: 7 }, (_, i) => (
             <Skeleton
               key={i}

@@ -467,7 +467,7 @@ export const en: Record<string, string> = {
 
   // ---- Complex-problem-solving and self-regulated-learning studios ----
   'studios.cps.title': 'Dietrich Dörner Complex Problem Solving (CPS) Micro-World Studio',
-  'studios.cps.groundingOpen': 'Grounded in Dörner (1996',
+  'studios.cps.groundingOpen': 'Grounded in Dörner ({year}',
   'studios.cps.groundingRest':
     ') and Jens Rasmussen (1983 SRK framework). Manage complex dynamic systems with delayed non-linear side effects, avoiding ballistic action, thematic vagabonding, and repair-service traps.',
   'studios.cps.remediation': 'Dörner Remediation Principle:',

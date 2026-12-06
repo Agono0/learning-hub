@@ -8,7 +8,18 @@ import { dayKey } from '@learning-hub/core/streaks'
 import { getHabitLink, offerSession } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadFailureText } from '@/lib/load-failure'
-import { Callout, EmptyState, IconButton, PageHeader, Skeleton, Bidi } from '@/ui'
+import {
+  Callout,
+  EmptyState,
+  IconButton,
+  PageHeader,
+  Skeleton,
+  Bidi,
+  SelectField,
+  TextField,
+  useToast,
+} from '@/ui'
+import { HABIT_DELETE_BODY, habitDeleteResult } from '@/lib/habit-delete-copy'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
@@ -80,6 +91,7 @@ const EMPTY_FORM = {
 
 export default function HabitsPage() {
   const qc = useQueryClient()
+  const { toast } = useToast()
   const [form, setForm] = useState(EMPTY_FORM)
   const [formError, setFormError] = useState<string | null>(null)
   const [celebrated, setCelebrated] = useState<number | null>(null)
@@ -152,8 +164,12 @@ export default function HabitsPage() {
 
   const removeHabit = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.habit'),
-    mutationFn: (habitId: number) => apiSend(`/api/habits/${habitId}`, 'DELETE'),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['habits'] }),
+    mutationFn: (habitId: number) =>
+      apiSend<{ ok: boolean; archived: boolean }>(`/api/habits/${habitId}`, 'DELETE'),
+    onSuccess: (res) => {
+      toast({ title: habitDeleteResult(res) })
+      void qc.invalidateQueries({ queryKey: ['habits'] })
+    },
   })
 
   // 90-day column dates (oldest → today)
@@ -340,14 +356,14 @@ export default function HabitsPage() {
       <div className="panel space-y-3">
         <SectionHeader icon={Plus} title="New habit (the full loop)" />
         <div className="grid gap-2 sm:grid-cols-2">
-          <input
-            className="input"
+          <TextField
+            label="Name"
             placeholder="Name — e.g. Read 1 page"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
           />
-          <select
-            className="input"
+          <SelectField
+            label="Cue type"
             value={form.cueType}
             onChange={(e) => setForm({ ...form, cueType: e.target.value })}
           >
@@ -356,33 +372,36 @@ export default function HabitsPage() {
                 {t} cue
               </option>
             ))}
-          </select>
-          <input
-            className="input"
+          </SelectField>
+          <TextField
+            label="Cue"
+            required
             placeholder="Cue — when/where (required)"
             value={form.cue}
             onChange={(e) => setForm({ ...form, cue: e.target.value })}
           />
-          <input
-            className="input"
+          <TextField
+            label="Craving"
             placeholder="Craving — the feeling you want"
             value={form.craving}
             onChange={(e) => setForm({ ...form, craving: e.target.value })}
           />
-          <input
-            className="input"
+          <TextField
+            label="Response"
+            required
             placeholder="Response — the two-minute version (required)"
             value={form.response}
             onChange={(e) => setForm({ ...form, response: e.target.value })}
           />
-          <input
-            className="input"
+          <TextField
+            label="Reward"
             placeholder="Reward — immediate satisfaction"
             value={form.reward}
             onChange={(e) => setForm({ ...form, reward: e.target.value })}
           />
-          <input
-            className="input sm:col-span-2"
+          <TextField
+            label="Anchor"
+            className="sm:col-span-2"
             placeholder="Anchor — 'After [existing habit]' for stacking"
             value={form.anchor}
             onChange={(e) => setForm({ ...form, anchor: e.target.value })}
@@ -441,9 +460,7 @@ export default function HabitsPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this habit?</AlertDialogTitle>
-            <AlertDialogDescription>
-              The habit and its 90-day log are permanently removed. This cannot be undone.
-            </AlertDialogDescription>
+            <AlertDialogDescription>{HABIT_DELETE_BODY}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep habit</AlertDialogCancel>

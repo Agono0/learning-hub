@@ -242,7 +242,9 @@ export function LayoutPanel({
                   checked={contentsOpen}
                   onChange={(next) => {
                     setContentsOpen(next)
-                    setCloseReason(next ? 'toggle' : 'toggle')
+                    // A close reason is only recorded when the pane closes (#2845): opening it is
+                    // not a close, and the sentence below reads the last reason.
+                    if (!next) setCloseReason('toggle')
                   }}
                 />
               ) : null}

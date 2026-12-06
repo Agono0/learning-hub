@@ -19,7 +19,7 @@ const schema = z
 
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   const principal = requirePrincipal(req)
-  pageScope(req)
+  pageScope(req, 'content.edit')
   const { id } = await ctx.params
   if (!id) notFound('Review request')
   const input = await readJson(req, schema)

@@ -17,7 +17,7 @@ const DAY = 24 * HOUR
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const now = Date.now()
   const results = []
   for (const settings of listDigestSubscribers()) {

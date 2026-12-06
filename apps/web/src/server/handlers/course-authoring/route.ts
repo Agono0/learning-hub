@@ -31,6 +31,11 @@
  * Every rule is `@learning-hub/core/courses`; this file reads the workspace, checks who may act and
  * stores what the rules returned. A learner's note moves no mark and a report moves no mark by
  * itself, which is why no branch here writes a grade.
+ *
+ * A learner is a member of the workspace, not its owner, so the learner actions above are the only
+ * ones that pass `allowMember` to the gate; every author action keeps the owner-only default, which
+ * refuses a member before the switch runs. `allowMember` widens the identity gate alone: the seat
+ * check in `requestScope` still runs, so a member of another workspace reaches nothing here.
  */
 import { z } from 'zod'
 import {
@@ -41,11 +46,14 @@ import {
   authoredCourses,
   bankOfItem,
   closeCourseFeedbackIssue,
+  courseAttemptResults,
   declineItemReport,
   editCourseReleaseNote,
+  examItemsForCourse,
   getCourseFeedbackNote,
   getCourseFeedbackReply,
   getCourseReleaseNote,
+  getItemReport,
   listCourseChangelog,
   listCourseFeedback,
   listCourseFeedbackIssues,
@@ -72,6 +80,10 @@ import {
   noteCounts,
   type Issue,
 } from '@learning-hub/core/courses/feedback'
+import { buildFeedbackInsight } from '@learning-hub/core/courses/feedback-insight'
+import { itemAnalysis } from '@learning-hub/core/courses/item-analysis'
+import { examEligible } from '@learning-hub/core/courses/placement'
+import { isClientId, storeFeedbackOnce } from '@learning-hub/core/courses/feedback-queue'
 import {
   createNote as createReleaseNote,
   checkReleaseNote,
@@ -105,6 +117,17 @@ const ENTITIES = [
   'exam',
 ] as const
 const KINDS_OF_CHANGE = ['added', 'removed', 'changed', 'moved', 'reordered'] as const
+
+/**
+ * The actions a workspace member may take: the learner's side of this route, and nothing else.
+ * Everything else here is the author's and keeps the owner-only default of `requirePrincipal`.
+ */
+const MEMBER_ACTIONS: ReadonlySet<string> = new Set([
+  'feedback.send',
+  'feedback.withdraw',
+  'itemReport.send',
+  'itemReport.seen',
+])
 
 const changeSchema = z
   .object({
@@ -183,6 +206,8 @@ const bodySchema = z.discriminatedUnion('action', [
       kind: z.enum(KINDS),
       body: z.string().min(1).max(1000),
       shareName: z.boolean().optional(),
+      /** The id the learner's device made when it queued the note, so a retry stores one note. */
+      clientId: z.string().max(60).optional(),
     })
     .strict(),
   z
@@ -256,8 +281,11 @@ const bodySchema = z.discriminatedUnion('action', [
     .strict(),
 ])
 
-function requestScope(req: Request): { workspaceId: string; actorId: string; isOwner: boolean } {
-  const principal = requirePrincipal(req)
+function requestScope(
+  req: Request,
+  opts: { allowMember?: boolean } = {},
+): { workspaceId: string; actorId: string; isOwner: boolean } {
+  const principal = requirePrincipal(req, opts)
   const workspaceId = new URL(req.url).searchParams.get('workspaceId') ?? ''
   if (!WORKSPACE_ID.test(workspaceId)) throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, workspaceId)
@@ -367,8 +395,15 @@ function issueFrom(input: {
   }
 }
 
+/** The window the author's unit view counts notes over, stated on the screen in days. */
+const INSIGHT_WINDOW_DAYS = 90
+
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId, actorId, isOwner } = requestScope(req)
+  // `view=learner` is the member's side of this route; every other view here is the author's. The
+  // raw parameter is read before the schema so an anonymous caller is still refused for its
+  // identity (401) before its parameters are judged (400).
+  const learnerView = new URL(req.url).searchParams.get('view') === 'learner'
+  const { workspaceId, actorId, isOwner } = requestScope(req, { allowMember: learnerView })
   const query = readQuery(req, querySchema)
   const locale = localeOf(req)
 
@@ -401,6 +436,22 @@ export const GET = withRoute(async (req: Request) => {
       return reply ? [{ noteId: note.id, reply }] : []
     }),
   )
+  // Item analysis (LMS-052) for the same view (LMS-222). Only the attempts graded against the bank
+  // version this course pins now are attributable to an item key, and an item belongs to the course
+  // rather than to a unit, so its figure sits beside the unit notes instead of under one unit. The
+  // items are filtered exactly as the exam draws them: a placement item is left out of the graded
+  // exam, and counting it here would shift every later item onto the wrong key.
+  const courseRowId = Number(courseId)
+  const pinned =
+    Number.isSafeInteger(courseRowId) && courseRowId > 0 ? examItemsForCourse(courseRowId) : null
+  const analysis = pinned
+    ? itemAnalysis({
+        items: examEligible(pinned.items),
+        attempts: courseAttemptResults(courseRowId),
+        bankId: pinned.bankId,
+        bankVersion: pinned.bankVersion,
+      })
+    : null
   return Response.json({
     courseId,
     edition,
@@ -414,13 +465,29 @@ export const GET = withRoute(async (req: Request) => {
     issues: listCourseFeedbackIssues(workspaceId, courseId),
     replies,
     noteCounts: noteCounts(notes),
+    insight: {
+      ...buildFeedbackInsight({
+        unitIds: [...new Set(notes.map((n) => n.unitId))],
+        notes,
+        items: {},
+        examItems: analysis?.items ?? [],
+        attemptsCounted: analysis?.counted ?? 0,
+        attemptsOtherVersion: analysis?.otherVersion ?? 0,
+        windowDays: INSIGHT_WINDOW_DAYS,
+        now: Date.now(),
+      }),
+      // True only when this course pins a bank, so the view never claims figures it cannot attribute.
+      itemsConnected: analysis !== null,
+    },
     locale,
   })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  // Before the body is parsed: an anonymous caller gets 401, not a 400 describing the body.
-  requirePrincipal(req)
+  // Before the body is parsed: an anonymous caller gets 401, not a 400 describing the body. A
+  // member is let through here because the learner's actions below are theirs to take; the action
+  // then decides, in `requestScope`, whether a member may take it.
+  requirePrincipal(req, { allowMember: true })
   const input = await readJson(req, bodySchema)
 
   // The two publish checks read nothing in a workspace and write nothing, so they are answered
@@ -447,7 +514,9 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ report, external })
   }
 
-  const { workspaceId, actorId, isOwner } = requestScope(req)
+  const { workspaceId, actorId, isOwner } = requestScope(req, {
+    allowMember: MEMBER_ACTIONS.has(input.action),
+  })
   const now = Date.now()
 
   switch (input.action) {
@@ -504,10 +573,39 @@ export const POST = withRoute(async (req: Request) => {
     case 'feedback.send': {
       const refusal = checkFeedbackNote({ kind: input.kind, body: input.body })
       if (refusal) throw new ApiError(400, 'The note was refused', undefined, `feedback.${refusal}`)
+      if (input.clientId !== undefined && !isClientId(input.clientId)) {
+        throw new ApiError(400, 'The note id is not valid', undefined, 'feedback.bad-id')
+      }
+      // A note queued offline carries the id its device made. The same id from the same learner is
+      // the same note, so a retry after a timeout returns what is stored and changes nothing; the
+      // same id from another learner is refused, because the write below is an upsert by id.
+      if (input.clientId !== undefined) {
+        const decision = storeFeedbackOnce(getCourseFeedbackNote(workspaceId, input.clientId), {
+          clientId: input.clientId,
+          unitId: input.unitId,
+          edition: input.edition,
+          learnerId: actorId,
+          kind: input.kind,
+          body: input.body,
+          at: now,
+          shareName: input.shareName,
+        })
+        if (decision.action === 'conflict') {
+          throw new ApiError(
+            409,
+            'That note id belongs to another note',
+            undefined,
+            'feedback.id-taken',
+          )
+        }
+        if (decision.action === 'duplicate') {
+          return Response.json({ note: decision.note, duplicate: true }, { status: 200 })
+        }
+      }
       const note = addCourseFeedbackNote({
         workspaceId,
         courseId: input.courseId,
-        id: crypto.randomUUID(),
+        id: input.clientId ?? crypto.randomUUID(),
         unitId: input.unitId,
         edition: input.edition,
         learnerId: actorId,
@@ -610,8 +708,16 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json({ report })
     }
     case 'itemReport.seen': {
-      const seen = markItemReportOutcomeSeen({ workspaceId, id: input.id, at: now })
-      if (!seen) throw new ApiError(404, 'Report not found')
+      // The one member action that names a row the caller did not create. The learner hears an
+      // outcome once, so without this check any seated member could mark another learner's report
+      // seen and silence what they were owed. `accept` and `decline` need no such check: they never
+      // pass `allowMember`, so the gate keeps them to the owner.
+      const report = getItemReport(workspaceId, input.id)
+      if (!report) throw new ApiError(404, 'Report not found')
+      if (!isOwner && report.learnerId !== actorId) {
+        throw new ApiError(403, 'That report is not yours', undefined, 'not_report_learner')
+      }
+      markItemReportOutcomeSeen({ workspaceId, id: input.id, at: now })
       return Response.json({ seen: true })
     }
   }

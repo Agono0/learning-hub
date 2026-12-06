@@ -54,3 +54,5 @@ Existing coverage: DISC-747 (engine tests), PLAT-1498 (route contract), PLAT-123
 - **Sources:** `packages/core/src/scaffolding/worked-example-engine.ts` (read, lines 340 to 700), `apps/web/src/server/handlers/scaffolding/route.ts` (read).
 - **Baseline:** [x] corrected Dec 2: `packages/core/src/scaffolding/worked-example-engine.ts:665` and `:675` clamp `hintsRemaining` with `Math.max(0, 2 - hintsUsed)` in both branches, and `:652` applies the 0.3 expertise boost from Stage 2 up.
 - **Arabic and RTL:** Cloze and free-text matching lowercases with the default locale and does no Arabic normalization (no tashkeel or alef folding), so an Arabic answer must match exactly.
+
+**Dec 5 acceptance update:** CLO-106: acceptance lines pinned in `packages/core/tests/load-scaffolding-spec43.test.ts` (5 versus 6 character free text, Stage 4 expertise with and without a miss). Arabic: `foldAnswerText` in `worked-example-engine.ts` now folds tashkeel, tatweel, alef and ya variants and Arabic-Indic digits for cloze and free-text matching.

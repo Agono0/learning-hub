@@ -21,7 +21,7 @@ export const SAFETY_STRINGS: Record<SafetyLocale, Record<string, string>> = {
     cancel: 'Cancel',
     working: 'Restoring',
     done: 'The copy was put back. Your current data was kept as a new safety copy first.',
-    keep: 'The newest 3 copies are kept.',
+    keep: 'The newest {n} copies are kept.',
   },
   ar: {
     title: 'النسخ الاحتياطية الآمنة',
@@ -42,7 +42,7 @@ export const SAFETY_STRINGS: Record<SafetyLocale, Record<string, string>> = {
     cancel: 'إلغاء',
     working: 'جارٍ الاستعادة',
     done: 'أُعيدت النسخة. حُفظت بياناتك الحالية أولاً كنسخة آمنة جديدة.',
-    keep: 'نحتفظ بأحدث 3 نسخ.',
+    keep: 'نحتفظ بأحدث {n} نسخ.',
   },
 }
 

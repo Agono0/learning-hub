@@ -22,19 +22,67 @@ export interface ShareRunInput {
   rankName?: string | null
 }
 
-export function formatRunShareText(run: ShareRunInput): string {
-  const verdict = run.result === 'victory' ? 'Victory' : 'Defeat'
-  const foe = run.boss ? `${run.guardianName} (boss)` : run.guardianName
+/**
+ * Translates one share-text key. The app translator fits this shape; pass it with
+ * `isolate: false` semantics handled here, so no invisible mark lands in a place the
+ * caller did not choose.
+ */
+export type ShareTranslate = (
+  key: string,
+  params?: Record<string, string | number>,
+  options?: { isolate?: boolean },
+) => string
+
+export interface ShareTextLocale {
+  t: ShareTranslate
+  dir: 'ltr' | 'rtl'
+}
+
+const FSI = '\u2068'
+const PDI = '\u2069'
+
+/** Names the player did not write in this locale (guardian, twist, rank) sit in isolates on a right-to-left page. */
+function named(value: string, dir: 'ltr' | 'rtl'): string {
+  return dir === 'rtl' ? `${FSI}${value}${PDI}` : value
+}
+
+export function formatRunShareText(run: ShareRunInput, locale?: ShareTextLocale): string {
   const pct = Math.round(Math.min(1, Math.max(0, run.accuracy)) * 100)
+  if (!locale) {
+    const verdict = run.result === 'victory' ? 'Victory' : 'Defeat'
+    const foe = run.boss ? `${run.guardianName} (boss)` : run.guardianName
+    const lines = [
+      `Review Arena practice run: ${verdict} vs ${foe}`,
+      `${run.correct}/${run.rounds} correct (${pct}%) · best combo ${run.bestCombo} · ${run.crits} ${run.crits === 1 ? 'crit' : 'crits'} · score ${run.score}`,
+    ]
+    const extras: string[] = []
+    if (run.modifierName) extras.push(`Twist: ${run.modifierName}`)
+    if (run.rankName) extras.push(`Practice rank: ${run.rankName}`)
+    if (extras.length) lines.push(extras.join(' · '))
+    lines.push('Self-reported practice log.')
+    return lines.join('\n')
+  }
+  const { t, dir } = locale
+  const tt = (key: string, params?: Record<string, string | number>): string =>
+    t(key, params, { isolate: false })
+  const guardian = named(run.guardianName, dir)
+  const foe = run.boss ? tt('arena.share.boss', { name: guardian }) : guardian
   const lines = [
-    `Review Arena practice run: ${verdict} vs ${foe}`,
-    `${run.correct}/${run.rounds} correct (${pct}%) · best combo ${run.bestCombo} · ${run.crits} ${run.crits === 1 ? 'crit' : 'crits'} · score ${run.score}`,
+    tt(run.result === 'victory' ? 'arena.share.victory' : 'arena.share.defeat', { foe }),
+    tt('arena.share.stats', {
+      correct: run.correct,
+      rounds: run.rounds,
+      percent: pct,
+      combo: run.bestCombo,
+      crits: run.crits,
+      score: run.score,
+    }),
   ]
   const extras: string[] = []
-  if (run.modifierName) extras.push(`Twist: ${run.modifierName}`)
-  if (run.rankName) extras.push(`Practice rank: ${run.rankName}`)
+  if (run.modifierName) extras.push(tt('arena.share.twist', { name: named(run.modifierName, dir) }))
+  if (run.rankName) extras.push(tt('arena.share.rank', { name: named(run.rankName, dir) }))
   if (extras.length) lines.push(extras.join(' · '))
-  lines.push('Self-reported practice log.')
+  lines.push(tt('arena.share.selfReported'))
   return lines.join('\n')
 }
 
