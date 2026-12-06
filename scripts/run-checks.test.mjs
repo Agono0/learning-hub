@@ -35,13 +35,14 @@ test('a timeout is a failure', () => {
   assert.equal(classify({ timedOut: true, exitCode: null, output: '' }), 'FAIL')
 })
 
-test('the table counts the three states apart', () => {
+test('the table counts the states apart', () => {
   const t = renderTable([
     { name: 'a', state: 'pass', exitCode: 0, ms: 1000 },
     { name: 'b', state: 'FAIL', exitCode: 1, ms: 1000 },
     { name: 'c', state: 'NO-START', exitCode: 1, ms: 1000 },
+    { name: 'd', state: 'COULD-NOT-RUN', exitCode: 2, ms: 1000 },
   ])
-  assert.match(t, /3 steps: 1 pass, 1 FAIL, 1 NO-START/)
+  assert.match(t, /4 steps: 1 pass, 1 FAIL, 1 COULD-NOT-RUN, 1 NO-START/)
 })
 
 test('firstLines drops blank lines and the bun echo line', () => {
@@ -135,6 +136,22 @@ test('the preflight requires bun only when bun is the runner', () => {
   assert.ok(names(npmRunner).includes('npm'), 'the runner that will actually run is required')
   assert.ok(names(bunRunner).includes('bun'), 'bun is required when bun runs the steps')
   assert.ok(!names(bunRunner).includes('npm'), 'npm is not required when bun runs the steps')
+})
+
+test('exit 2 is could-not-run, not a failed gate', () => {
+  // check-merge-reverts with no merge base, check-wiring when its own controls fail, spec-map when
+  // a control fails, check-scope-order when tsc is killed: each exits 2 and says it could not run.
+  // On 2026-12-06 the board reported a killed tsc (exit 2) as FAIL, which says a gate failed when
+  // nothing was checked - and a finding at exit 1 must still be a FAIL.
+  assert.equal(
+    classify({ exitCode: 2, output: 'merge-reverts: no merge base between origin/main and HEAD' }),
+    'COULD-NOT-RUN',
+  )
+  assert.equal(classify({ exitCode: 1, output: '3 findings' }), 'FAIL')
+  assert.equal(classify({ exitCode: 127, output: 'sh: 1: bun: not found' }), 'NO-TOOL')
+  const table = renderTable([{ name: 'check:x', state: 'COULD-NOT-RUN', exitCode: 2, ms: 1000 }])
+  assert.match(table, /1 COULD-NOT-RUN/)
+  assert.match(table, /check:x\s+COULD-NOT-RUN\s+2/)
 })
 
 test('a failing step prints every finding it has, not the first eight', () => {

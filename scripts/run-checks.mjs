@@ -7,6 +7,10 @@
  *
  *   pass      the npm script ran and exited 0
  *   FAIL      the npm script ran and exited nonzero (a finding, or a timeout)
+ *   COULD-NOT-RUN  the step ran and exited 2: its own contract says it could not run, so nothing
+ *             was checked. Neither a pass nor a finding - the run still fails, and the table says
+ *             which. Exit 2 is this repo's convention for it: no merge base, a missing entry file,
+ *             no token in CI, a gate whose own controls failed.
  *   NO-START  the npm script is missing, or it died before its own code ran (module not
  *             found, exit 126). The code is broken in a way no finding explains. A failure, never
  *             a skip.
@@ -199,6 +203,12 @@ export function classify({ spawnError, exitCode, timedOut, output }) {
   if (exitCode === 127 || NO_TOOL_OUTPUT.test(output)) return 'NO-TOOL'
   if (exitCode === 126) return 'NO-START'
   if (NO_START_OUTPUT.test(output)) return 'NO-START'
+  // Exit 2 is the repo's own convention for "this check could not run": check-merge-reverts with
+  // no merge base, check-client-graph with a missing entry, check-migration-collisions without a
+  // token, check-wiring and spec-map when their own controls fail. Reporting that as FAIL says a
+  // gate failed when nothing was checked - the same defect as a preflight that fails on a tool the
+  // runner does not need. It is not a pass either: the run still exits 1 and the table says which.
+  if (exitCode === 2) return 'COULD-NOT-RUN'
   return 'FAIL'
 }
 
@@ -337,17 +347,18 @@ function runStep(runner, name, root, timeoutMs, logDir) {
 
 export function renderTable(results) {
   const w = Math.max(4, ...results.map((r) => r.name.length))
+  const sw = Math.max(8, ...results.map((r) => r.state.length))
   const rows = results.map(
     (r) =>
-      `${r.name.padEnd(w)}  ${r.state.padEnd(8)}  ${String(r.exitCode ?? '-').padStart(4)}  ${(r.ms / 1000).toFixed(1).padStart(7)}s`,
+      `${r.name.padEnd(w)}  ${r.state.padEnd(sw)}  ${String(r.exitCode ?? '-').padStart(4)}  ${(r.ms / 1000).toFixed(1).padStart(7)}s`,
   )
   const count = (s) => results.filter((r) => r.state === s).length
   const total = results.reduce((a, r) => a + r.ms, 0) / 1000
   return [
-    `${'step'.padEnd(w)}  ${'state'.padEnd(8)}  ${'exit'.padStart(4)}  ${'time'.padStart(8)}`,
+    `${'step'.padEnd(w)}  ${'state'.padEnd(sw)}  ${'exit'.padStart(4)}  ${'time'.padStart(8)}`,
     ...rows,
     '',
-    `${results.length} steps: ${count('pass')} pass, ${count('FAIL')} FAIL, ${count('NO-START')} NO-START, ${count('NO-TOOL')} NO-TOOL, ${total.toFixed(0)}s total`,
+    `${results.length} steps: ${count('pass')} pass, ${count('FAIL')} FAIL, ${count('COULD-NOT-RUN')} COULD-NOT-RUN, ${count('NO-START')} NO-START, ${count('NO-TOOL')} NO-TOOL, ${total.toFixed(0)}s total`,
   ].join('\n')
 }
 
