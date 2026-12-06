@@ -30,7 +30,6 @@ const catalogs = {
     'percent.plural':
       '{percent}% of the trial ({covered} of {total, plural, one {# week} other {# weeks}})',
     'ratio.percent': '{done}/{total}% of {total, plural, one {lesson} other {lessons}}',
-    'range.plain': '{from}-{to} {to, plural, one {week} other {weeks}}',
   },
   ar: {
     'cards.left': 'بقي {count} بطاقة في {deck}',
@@ -50,8 +49,6 @@ const catalogs = {
       '{percent}% من التجربة ({covered} من {total, plural, zero {# أسابيع} one {# أسبوع} two {# أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}})',
     'ratio.percent':
       '{done}/{total}% من {total, plural, zero {دروس مكتملة} one {درس مكتمل} two {درسان مكتملان} few {دروس مكتملة} many {درسًا مكتملًا} other {درس مكتمل}}',
-    'range.plain':
-      '{from}-{to} في {to, plural, zero {أسابيع} one {أسبوع} two {أسبوعان} few {أسابيع} many {أسبوعًا} other {أسبوع}}',
   },
 }
 
@@ -120,8 +117,11 @@ describe('bidi isolation of interpolated values', () => {
     expect(out).not.toContain(`${FSI}3/12${PDI}%`)
   })
 
-  it('leaves a range with no percent folded, and nothing attached to it', () => {
-    const out = ar.t('range.plain', { from: 3, to: 12 })
+  it('folds a range with nothing attached to it', () => {
+    // The same Arabic shape as the case above, asserted for what is absent: a folded range must not
+    // pick up a sign or a second isolate. One fixture key covers both - a second key with a
+    // byte-identical Arabic value would have been a fixture for the gate to trip over, not a case.
+    const out = ar.t('range.plural', { from: 3, to: 12 })
     expect(out).toContain(`${FSI}3-12${PDI}`)
     expect(out).not.toContain('%')
   })
