@@ -8,7 +8,7 @@
  * page both accounts hold refuse it too, rather than picking a winner.
  */
 import { z } from 'zod'
-import { mergePrincipals } from '@learning-hub/db'
+import { memberIdForActor, mergePrincipals } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -22,5 +22,9 @@ const bodySchema = z.object({
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
-  return Response.json(mergePrincipals({ ...body, actorId: principal.actorId }))
+  // `mergePrincipals` names the acting principal by its member ROW, and a session carries the
+  // ACCOUNT id: the two are different strings in every row the product builds, so handing it the
+  // account id refused the merge with "no member <account> in workspace". Resolve the row first.
+  const selfMemberId = memberIdForActor(body.workspaceId, principal.actorId) ?? principal.actorId
+  return Response.json(mergePrincipals({ ...body, actorId: selfMemberId }))
 })

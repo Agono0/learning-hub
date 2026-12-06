@@ -89,14 +89,14 @@ describe('peer checks', () => {
 
 describe('StudyBuddiesPanel', () => {
   it('renders the intro, invite form and a loading state', () => {
-    const out = html(React.createElement(StudyBuddiesPanel, { alias: 'ann' }))
+    const out = html(React.createElement(StudyBuddiesPanel, {}))
     expect(out).toContain(en('l9.buddies.intro'))
     expect(out).toContain('Send invite')
     expect(out).toContain('Loading your buddies')
   })
   it('mirrors in Arabic', () => {
     const out = renderToString(
-      React.createElement(StudyBuddiesPanel, { alias: 'ann', locale: 'ar' }),
+      React.createElement(StudyBuddiesPanel, { locale: 'ar' }),
     )
     expect(out).toContain('dir="rtl"')
     expect(out).toContain('زميل الدراسة')

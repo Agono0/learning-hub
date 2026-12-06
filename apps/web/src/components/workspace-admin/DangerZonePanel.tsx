@@ -18,6 +18,7 @@ import { AlertTriangle, Plus, Trash2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { PanelProps } from './WorkspaceAdminConsole'
+import { dangerReasonKey } from '@/lib/failure-reason-keys'
 import {
   daysLeft,
   deleteScheduleCheck,
@@ -47,6 +48,10 @@ interface DeleteStateResponse {
   }
 }
 
+function dangerReasonText(reason: string, t: PanelProps['t']): string {
+  return t(dangerReasonKey(reason))
+}
+
 export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload }: PanelProps) {
   const self = members.find((m) => m.id === selfMemberId) ?? null
   const [state, setState] = useState<DeleteStateResponse | null>(null)
@@ -56,6 +61,7 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [loadFailed, setLoadFailed] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -65,8 +71,10 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
       ])
       setState(deleteState)
       setPages(pageList.workspaces ?? [])
+      setLoadFailed(false)
     } catch {
       setError(t('l7.admin.common.error'))
+      setLoadFailed(true)
       setState({})
       setPages([])
     }
@@ -93,6 +101,20 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
   }
 
   if (state === null || pages === null) return <Skeleton className="h-64 w-full" />
+
+  // A read that failed is not an empty workspace. The counts, the page list and the two delete
+  // controls all read from state that was never loaded, so none of them are drawn: an operator
+  // who cannot read the workspace is told so, and nothing offers to delete on that guess.
+  if (loadFailed) {
+    return (
+      <div className="space-y-4">
+        <Callout tone="danger">{error ?? t('l7.admin.common.error')}</Callout>
+        <Panel title={t('l7.admin.danger.workspace.title')}>
+          <Callout tone="warning">{t('l7.admin.danger.workspace.missing')}</Callout>
+        </Panel>
+      </div>
+    )
+  }
 
   const workspace = state.workspace ?? null
   const pending = state.pending ?? null
@@ -294,7 +316,7 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
                 hint={t('l7.admin.danger.delete.typedHint', { name: workspace?.name ?? '' })}
               />
               {typed.length > 0 && scheduleCheck.reason && (
-                <Callout tone="warning">{scheduleCheck.reason}</Callout>
+                <Callout tone="warning">{dangerReasonText(scheduleCheck.reason, t)}</Callout>
               )}
               <div className="flex flex-wrap gap-2">
                 <Button
@@ -343,7 +365,7 @@ export function DangerZonePanel({ workspaceId, members, selfMemberId, t, reload 
                 })}
               </p>
               {typed.length > 0 && emptyProblem && (
-                <p className="text-xs text-tertiary">{emptyProblem}</p>
+                <p className="text-xs text-tertiary">{dangerReasonText(emptyProblem, t)}</p>
               )}
             </>
           )}

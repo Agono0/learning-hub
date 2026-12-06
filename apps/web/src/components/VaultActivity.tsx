@@ -7,7 +7,7 @@
  * unlocked, and the controller answers with nothing when it is locked.
  */
 import { useCallback, useEffect, useState } from 'react'
-import type { AccessAction, AccessRow } from '@learning-hub/core'
+import { type AccessAction, type AccessRow } from '@learning-hub/core/private-vault/access-log'
 import { Skeleton } from '@/ui'
 import { useAppFormatters } from '@/lib/format'
 import type { PrivateVaultController } from '@/lib/private-vault-controller'

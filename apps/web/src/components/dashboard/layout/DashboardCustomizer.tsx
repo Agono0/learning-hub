@@ -267,7 +267,7 @@ export function DashboardCustomizer({
       toast({
         tone: 'danger',
         title: t('designer.layout.saveFailed'),
-        description: writeFailureText(e, 'that change'),
+        description: writeFailureText(e, 'failure.what.change'),
       })
     } finally {
       setSaving(false)

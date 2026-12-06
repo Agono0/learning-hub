@@ -4,7 +4,8 @@
  * device-local and single-user, so every row is readable by the caller; the "denied document"
  * rule has nothing to exclude until sharing exists.
  */
-import { ANNOTATION_EXPORT_TYPES, exportAnnotations, filterAnnotations } from '@learning-hub/core'
+import { ANNOTATION_EXPORT_TYPES, exportAnnotations } from '@learning-hub/core/annotations/export'
+import { filterAnnotations } from '@learning-hub/core/annotations/filter'
 import { listAnnotations } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

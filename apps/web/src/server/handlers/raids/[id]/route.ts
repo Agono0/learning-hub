@@ -5,16 +5,19 @@
  * raid total from damage, and a list ordered by contribution is the ranking the spec rules out. A
  * stored state that fails validation is refused as stored, not repaired on the way out.
  */
-import { getPartyRaid } from '@learning-hub/db'
+import { getPartyRaid, getPartyRaidWorkspace } from '@learning-hub/db'
 import { raidJoinRules, raidTargetPercent } from '@learning-hub/core/community'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  // A member reads with a seat in the workspace they joined; the owner already has one everywhere.
-  if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
   const { id } = await ctx.params
+  // The seat is checked in the workspace the raid lives in. Checking the caller's own workspace let a
+  // member of one workspace read another's raid by id.
+  const workspaceId = getPartyRaidWorkspace(id)
+  if (workspaceId === null) throw new ApiError(404, 'No such raid')
+  if (!principal.isOwner) requireWorkspaceMember(principal, workspaceId)
   const read = getPartyRaid(id)
   if (!read.ok) {
     if (read.error.code === 'not_found') throw new ApiError(404, 'No such raid')

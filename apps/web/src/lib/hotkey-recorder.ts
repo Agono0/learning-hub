@@ -8,12 +8,8 @@
  *    user presses Done (or reaches the 3-step cap, which commits).
  *  - Escape cancels (handled by the caller before it calls `recordKey`).
  */
-import {
-  MAX_CHORD_STEPS,
-  hotkeyFromEvent,
-  type HotkeyPlatform,
-  type KeyEventLike,
-} from '@learning-hub/core'
+import { MAX_CHORD_STEPS, hotkeyFromEvent, type HotkeyPlatform } from '@learning-hub/core/commands/hotkeys'
+import { type KeyEventLike } from '@learning-hub/core'
 
 export interface RecorderState {
   steps: string[]

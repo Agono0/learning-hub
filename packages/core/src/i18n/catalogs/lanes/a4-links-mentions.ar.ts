@@ -23,4 +23,5 @@ export const ar: Record<string, string> = {
   'links.localGraph': 'الرسم المحلي',
   'links.depth': 'العمق',
   'links.localGraph.empty': 'لا توجد صفحات مرتبطة لرسمها.',
+  'links.localGraphAria': 'الصفحات المرتبطة بهذه الصفحة',
 }

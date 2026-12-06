@@ -12,6 +12,8 @@
  */
 import React, { useEffect, useId, useRef } from 'react'
 import { Button, Callout } from '@/ui'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import type { Licence, RecipientLevel } from '@learning-hub/core/template-package'
 import './template-runtime-lane-catalogs'
 
@@ -49,14 +51,27 @@ export function InstallSheet({
   const headingId = useId()
   const sheetRef = useRef<HTMLElement>(null)
   const busy = status === 'saving'
+  // The sheet says it is modal, so it has to be: the trap keeps Tab inside it and the
+  // overlay effects mark the page behind it inert and stop it scrolling.
+  useModalOverlay(sheetRef, true)
   useEffect(() => {
     sheetRef.current?.focus()
   }, [])
   const canInstall = level !== 'view' && status !== 'duplicate'
 
+  // The sheet renders where the template was chosen, but it takes focus, keeps Tab inside, and
+  // marks the page behind it inert (`useModalOverlay` above), so it is a modal dialog and says so.
+  // Without `aria-modal` the page really is inert and a screen reader user is never told: their
+  // virtual cursor is free to walk into content they cannot reach. The trap is the dialog's root,
+  // so the attribute lands on the section (the same shape `FirstRunScreen` and `TagPane` use).
   return (
-    <section
-      ref={sheetRef}
+    <FocusTrap
+      as="section"
+      nodeRef={sheetRef}
+      active
+      onEscape={() => {
+        if (!busy) onCancel()
+      }}
       tabIndex={-1}
       role="dialog"
       aria-modal="true"
@@ -66,9 +81,6 @@ export function InstallSheet({
       data-level={level}
       data-status={status}
       className="space-y-4 rounded-[20px] border border-neutral-200 bg-white p-4 dark:border-(--hub-border) dark:bg-(--hub-panel)"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && !busy) onCancel()
-      }}
     >
       <h2 id={headingId} dir="auto" className="text-base font-semibold">
         {t('template.install.sheetTitle')}
@@ -129,6 +141,6 @@ export function InstallSheet({
           {t('template.install.close')}
         </Button>
       </div>
-    </section>
+    </FocusTrap>
   )
 }

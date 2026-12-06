@@ -1,0 +1,84 @@
+# What bounds an API key on a route
+
+A key is admitted by `requirePrincipal` on identity alone. The call resolves who is asking - in-process
+mark, session cookie, `Authorization: Bearer` - and then, unless the call names a `capability`, asks
+nothing about the key's scopes. A key's actor is its owner, so from that point every question the
+route asks about the caller's seat answers for the owner, and the scopes the key was minted with
+bound nothing.
+
+The class, in one sentence: **a key is bounded by the operation, and a route that asks only for a
+seat answers a key on identity alone.**
+
+Two commits have narrowed it:
+
+- `#3371` (`b49bef4b`, 2026-12-05 23:05) bounds the page routes by the operation rather than by the
+  page's declared need: `pageScope` derives `read`/`write` from the method and a mutating request
+  needs a key that may write, whatever the page asked for.
+- `#4006` (`fa48da6ff`, 2026-12-06 02:39) binds the two routes that decide by a member seat -
+  `access/links` and `admin/audit/retention` - to the key's own scopes, and makes a link name an
+  existing page (`404` otherwise).
+
+Both are proven by `apps/web/tests/key-scopes-bound-seat-routes.test.ts` and
+`apps/web/tests/page-scope-key-operation.test.ts`. Neither changes what a bare `requirePrincipal`
+call does, and that is the remaining half.
+
+## The measurement
+
+`scripts/gen-key-route-policy.mjs` reads every app route under `apps/web/app`, resolves the handler it
+re-exports, and classifies each method by what that handler's own body does - including one level of
+local helper, because `requireLearner` and `requireSessionOnly` are where two routes really do their
+bounding. The generated result is `apps/web/src/lib/key-route-policy.json`, and
+`apps/web/tests/key-route-policy.test.ts` regenerates it and compares, so the table cannot drift from
+the code.
+
+At main `a576c0cbf`:
+
+| policy              | method handlers | what it means                                                           |
+| ------------------- | --------------: | ----------------------------------------------------------------------- |
+| `capability:<name>` |             162 | the call names the capability, so the key's scopes are read             |
+| `scopes:<helper>`   |             285 | a helper reads the key's scopes, or refuses a key outright              |
+| `seat:<helper>`     |              78 | a helper checks a seat or the key's workspace pin, and never its scopes |
+| `refuse`            |             989 | a bare `requirePrincipal`: the key is admitted on identity alone        |
+| `none`              |             174 | no identity is resolved at all (public route, or its own credential)    |
+| **total**           |        **1688** | across 1057 app routes                                                  |
+
+**1067 of 1688 method handlers - 63% - answer a key on identity alone** (`refuse` plus `seat`). The
+`seat` class is the one to keep distinct: `requireWorkspaceMember` and `databaseScope` check that the
+key is pinned to the workspace the request names, which reads the key's _pin_ and not its _scopes_,
+so a `page:read` key reaches `/api/databases` exactly as its owner does.
+
+## Why the fail-closed default is not in this change
+
+A default in `requirePrincipal` that refuses a key when the call names no capability is the right
+fix, and it closes all 1067 sites at once. It cannot ship before two things exist, and neither is a
+guess that can be made at 3am:
+
+1. **A capability cannot separate two keys.** `SCOPE_CAPABILITIES` maps every read scope -
+   `page:read`, `row:read`, `deck:read`, `event:read`, `form:read` - to the same `content.read`, and
+   every write scope to `content.create`/`content.edit`. The principal carries capabilities, not
+   scopes. So a route that names `content.read` admits a `page:read` key, a `row:read` key and a
+   `deck:read` key alike: naming a capability bounds the _class_ of operation and not the resource.
+   A real per-route bound needs the key's scopes on the principal (or a capability per resource)
+   before a route can name what it actually needs.
+2. **The seat-only helpers must derive a capability from the method first.** `databaseScope` (33
+   method handlers) and `resolveBillingWorkspace` (12) are the two that carry the most, and they
+   check the pin only. They need the treatment `pageScope` got in `#3371` - the capability from the
+   method, not from the caller's seat - or their routes must refuse keys. Turning the default on
+   before that would refuse the row and billing routes, which are two of the resources keys exist
+   for.
+
+The order that follows from that: carry the scopes on the principal, give the seat-only helpers an
+operation, then turn on the default with every route that legitimately takes a key enumerated and
+given an explicit capability - not 849 hand-edited files, and not the required-argument type change,
+which the compiler cannot see through aliased or indirect calls.
+
+## What this change is
+
+- `scripts/gen-key-route-policy.mjs` - the generator, with the policy vocabulary in its header.
+- `apps/web/src/lib/key-route-policy.json` - the generated table, one entry per route and method.
+- `apps/web/tests/key-route-policy.test.ts` - the gate: regenerate, compare, and anchor the four
+  classifications that carry the finding (`capability`, `scopes`, `seat`, `refuse`).
+
+It changes no behaviour. It exists so that the next change - the default - is reviewed against a
+measured table instead of a count in a message, and so that a route added tomorrow is classified the
+moment it exists rather than when someone remembers to look.

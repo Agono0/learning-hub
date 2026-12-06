@@ -290,6 +290,8 @@ export function BlockEditor({
   const lastUrlChoice = useRef<UrlChoice | null>(null)
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void revision
     let live = true
     fetchPageBlocks(pageId, workspaceId)
       .then((next) => {
@@ -1000,18 +1002,11 @@ export function BlockEditor({
     }
   }
 
-  if (!enabled)
-    return (
-      <p role="status" className="text-sm text-tertiary">
-        {t('blocks.off')}
-      </p>
-    )
-
   const dir: 'ltr' | 'rtl' = readDirection()
   const iconButton =
     'inline-flex h-7 w-7 items-center justify-center rounded text-neutral-500 hover:bg-neutral-100 disabled:opacity-30 dark:text-neutral-400 dark:hover:bg-neutral-800'
 
-  const liveFlag = useLiveFlag(workspaceId)
+  const liveFlag = useLiveFlag(workspaceId, enabled)
   /** Pending merges from someone else's edit, one timer per row. */
   const persistTimers = useRef<Record<string, number>>({})
 
@@ -1083,13 +1078,13 @@ export function BlockEditor({
   const collab = useCollabSession({
     workspaceId,
     pageId,
-    enabled: liveFlag.live && loaded && !collabPaused,
+    enabled: enabled && liveFlag.live && loaded && !collabPaused,
     onRemoteText: receiveRemoteText,
   })
   const cursors = useRemoteCursors({
     workspaceId,
     pageId,
-    enabled: liveFlag.live && loaded && !collabPaused,
+    enabled: enabled && liveFlag.live && loaded && !collabPaused,
   })
   // Who else is in a row right now, as the soft hint COL-006 asks for. Advisory: it never blocks a
   // keystroke and it is empty unless live editing is on and someone else is in the row.
@@ -1121,6 +1116,16 @@ export function BlockEditor({
     },
     [cursors],
   )
+
+  // Every hook above runs on every render. The build switch is read once at the top and gates the
+  // live session and its flag read, so turning the editor off changes what they do, never how many
+  // hooks the component calls.
+  if (!enabled)
+    return (
+      <p role="status" className="text-sm text-tertiary">
+        {t('blocks.off')}
+      </p>
+    )
 
   const renderRow = (entry: { key: string; block: Block | null }) => {
     const block = entry.block
@@ -1333,18 +1338,20 @@ export function BlockEditor({
           } ${type === 'code' ? 'overflow-x-auto rounded bg-neutral-100 p-2 dark:bg-neutral-800/60' : ''}`}
         >
           {type === 'to_do' ? (
-            <input
-              type="checkbox"
-              checked={checked}
-              aria-label={t('blocks.editor.label')}
-              className="mt-2"
-              onChange={() => {
-                if (!block) return
-                void save([
-                  { kind: 'update', id: block.id, props: { ...props, checked: !checked } },
-                ])
-              }}
-            />
+            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+              <input
+                type="checkbox"
+                checked={checked}
+                aria-label={t('blocks.editor.label')}
+                className="mt-2"
+                onChange={() => {
+                  if (!block) return
+                  void save([
+                    { kind: 'update', id: block.id, props: { ...props, checked: !checked } },
+                  ])
+                }}
+              />
+            </label>
           ) : type === 'bulleted_list_item' ? (
             <span aria-hidden className="mt-2 select-none">
               •
@@ -1713,7 +1720,7 @@ export function BlockEditor({
                 firstRow.current = el
                 if (adopted) refs.current[adopted.id] = el
               }}
-              aria-label="paragraph block"
+              aria-label={t('editor.block.paragraph.aria')}
               rows={1}
               defaultValue={adoptedText}
               placeholder={adopted ? undefined : t('blocks.start')}
