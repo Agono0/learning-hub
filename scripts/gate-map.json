@@ -802,7 +802,7 @@
     },
     {
       "path": "scripts/check-translator-construction.mjs",
-      "sha256": "0c6bd6c3de200906d73bbb219baab81149b81d8f83db6b5deb892325cfa40640",
+      "sha256": "27e8655eedc62fefacf87a1ca34a8b5b799c17997422b59ff681f13c7ec3e61a",
       "directScriptReferences": [
         "check:translators"
       ]
