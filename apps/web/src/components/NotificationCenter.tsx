@@ -27,18 +27,13 @@ import {
   type NotificationChannelId,
   type NotificationPrefs,
 } from '@learning-hub/core/notification-center'
-import {
-  Badge,
-  Button,
-  Callout,
-  Panel,
-  SelectField,
-  TextField,
-  Toggle,
-  useAnnounce,
-} from '@/ui'
+import { Badge, Button, Callout, Panel, SelectField, TextField, Toggle, useAnnounce } from '@/ui'
 import { PermissionGate } from '@/ui/PermissionGate'
 import { apiGet, apiSend } from '@/lib/transport'
+import {
+  channelDescription as catalogChannelDescription,
+  channelTitle as catalogChannelTitle,
+} from '@/lib/notification-channel-copy'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { ChannelDetails, SuppressionFeed } from './NotificationExtras'
 import { SnoozeButtons, SnoozedPanel } from './NotificationSnooze'
@@ -85,10 +80,8 @@ export function NotificationCenter() {
     const v = t(key)
     return v === key ? fallback : v
   }
-  const channelTitle = (id: NotificationChannelId) =>
-    copy(`notif.channel.${id}.title`, NOTIFICATION_CHANNELS[id].title)
-  const channelDescription = (id: NotificationChannelId) =>
-    copy(`notif.channel.${id}.description`, NOTIFICATION_CHANNELS[id].description)
+  const channelTitle = (id: NotificationChannelId) => catalogChannelTitle(t, id)
+  const channelDescription = (id: NotificationChannelId) => catalogChannelDescription(t, id)
   const formatDecision = (decision: string): string => {
     const fromServer = reasonWords(decision)
     if (fromServer) return fromServer
