@@ -192,6 +192,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/settings/vault-erasure': 'shell.nav.vault-erasure',
   '/settings/vault-metadata': 'route.title.settings.vault-metadata',
   '/settings/capture': 'route.title.settings.capture',
+  '/settings/widgets': 'shell.nav.settings-widgets',
   '/settings/billing': 'route.title.settings.billing',
   '/shared': 'shell.nav.shared',
   '/shared/detail': 'route.title.shared.detail',

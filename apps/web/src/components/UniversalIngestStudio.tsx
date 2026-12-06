@@ -364,7 +364,7 @@ export function UniversalIngestStudio() {
 
           {ingestMutation.isError ? (
             <Callout tone="danger" title={t('studios.ingest.ingestFailed')}>
-              {writeFailureText(ingestMutation.error, 'this material')}
+              {writeFailureText(ingestMutation.error, 'failure.what.material')}
             </Callout>
           ) : null}
         </div>
@@ -452,7 +452,7 @@ export function UniversalIngestStudio() {
 
             {saveMutation.isError ? (
               <Callout tone="danger" title={t('studios.ingest.saveFailed')}>
-                {writeFailureText(saveMutation.error, 'these cards')}
+                {writeFailureText(saveMutation.error, 'failure.what.cards')}
               </Callout>
             ) : null}
 

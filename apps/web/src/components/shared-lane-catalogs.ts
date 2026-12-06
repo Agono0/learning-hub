@@ -81,6 +81,7 @@ import { en as en_s6f_operator_console } from '@learning-hub/core/i18n/catalogs/
 import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from '@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot'
 import { en as en_wiring_S6_AE } from '@learning-hub/core/i18n/catalogs/lanes/wiring-S6-AE'
+import { en as en_wgt_home_widgets } from '@learning-hub/core/i18n/catalogs/lanes/wgt-home-widgets'
 import { en as en_release_readiness } from '@learning-hub/core/i18n/catalogs/lanes/release-readiness'
 import { en as en_reliability_panel } from '@learning-hub/core/i18n/catalogs/lanes/reliability-panel'
 import { en as en_tch_teaching } from '@learning-hub/core/i18n/catalogs/lanes/tch-teaching'
@@ -98,8 +99,11 @@ import { en as en_s61_coherence_studio } from '@learning-hub/core/i18n/catalogs/
 import { en as en_s6ad_library_copy } from '@learning-hub/core/i18n/catalogs/lanes/s6ad-library-copy'
 import { en as en_s6an_placement } from '@learning-hub/core/i18n/catalogs/lanes/s6an-placement'
 import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
+import { en as en_pln_page } from '@learning-hub/core/i18n/catalogs/lanes/pln-page'
+import { en as en_a11_weakness_radar } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-radar'
 
 registerLaneCatalogs({
+  'pln-page': en_pln_page,
   'm1-state-messages': en_m1_state_messages,
   'a11-calibration-panel': en_a11_calibration_panel,
   'a16-capture-quick': en_a16_capture_quick,
@@ -168,6 +172,7 @@ registerLaneCatalogs({
   'reliability-panel': en_reliability_panel,
   'tch-teaching': en_tch_teaching,
   'vault-items': en_vault_items,
+  'wgt-home-widgets': en_wgt_home_widgets,
   'a11-metacognition': en_a11_metacognition,
   'a11-weakness-history': en_a11_weakness_history,
   'audio-packs-S6-AC': en_audio_packs_S6_AC,
@@ -180,4 +185,5 @@ registerLaneCatalogs({
   's6ad-library-copy': en_s6ad_library_copy,
   's6an-placement': en_s6an_placement,
   't2-plan-sharing': en_t2_plan_sharing,
+  'a11-weakness-radar': en_a11_weakness_radar,
 })

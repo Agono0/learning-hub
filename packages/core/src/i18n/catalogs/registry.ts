@@ -261,6 +261,8 @@ export function registerWholeEnglish(whole: Catalog): void {
 export function registerLaneCatalogs(entries: Record<string, Catalog>): void {
   for (const [tag, map] of Object.entries(entries)) {
     Object.assign(CATALOGS.en!, map)
-    lanes.markLoaded(tag)
+    // An empty map carries no words, so it must not stop ensureLanes from fetching the real chunk
+    // (#3802): the lane would read as present and every key in it would render as the key itself.
+    if (Object.keys(map).length > 0) lanes.markLoaded(tag)
   }
 }

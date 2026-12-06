@@ -9,11 +9,11 @@
 import { z } from 'zod'
 import {
   changePrincipalEmail,
+  listAuditableWorkspaces,
   listPrincipals,
-  listWorkspacesForAdmin,
   memberWorkspaces,
   setMemberHandle,
-  workspaceName,
+  workspaceForAdmin,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
@@ -50,11 +50,14 @@ export const GET = withRoute(async (req: Request) => {
   const memberships = seats.length
     ? seats.map((seat) => ({
         workspaceId: seat.workspaceId,
-        name: workspaceName(seat.workspaceId),
+        name: workspaceForAdmin(seat.workspaceId)?.name ?? '',
         role: seat.role,
       }))
     : principal.isOwner
-      ? listWorkspacesForAdmin().map((row) => ({
+      ? listAuditableWorkspaces({
+          actorId: principal.actorId,
+          isOwner: principal.isOwner,
+        }).map((row) => ({
           workspaceId: row.id,
           name: row.name,
           role: 'owner',
@@ -82,9 +85,12 @@ export const PATCH = withRoute(async (req: Request) => {
   requireWorkspaceMember(principal, body.workspaceId)
   const memberId = body.memberId ?? principal.actorId
   // The seat proves the caller may write here, not whose row. This route is `me`: it writes the
-  // caller's row and nobody else's, for every caller including the install owner. An owner editing
-  // someone else has the members surface; letting them through here would make this a second
+  // caller's row and nobody else's, for every caller including the install owner. The members routes
+  // merge, suspend and restore; none of them edits a handle or an address, so an owner who wants to
+  // change someone else's has no route today. Letting them through here would make this a second
   // members-write route under a name that contradicts it.
+  // `memberId` stays in the body schema so a foreign id is refused here, by name: dropping the field
+  // would let the schema strip it and silently write the caller's own row instead.
   if (memberId !== principal.actorId) {
     throw new ApiError(403, 'Not allowed', undefined, 'not_your_principal')
   }

@@ -83,10 +83,10 @@ import {
   MetacognitiveCalibrationCard,
   PageHeader,
   SelectField,
-  LoadFailure,
   Skeleton,
   useAnnounce,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { CardExplanation } from '@/components/cards/CardExplanation'
 import { resolveReviewKey, REVIEW_KEY_ROWS } from './keymap'
@@ -119,6 +119,8 @@ import {
 } from '@/motion'
 import { motionOK, staggerDelay } from '@/lib/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { teachingCopy } from '@/components/teaching-copy'
+import { systemCopyKey } from '@learning-hub/core/teaching-systems/copy-keys'
 import './review-lane-catalogs'
 
 /** Physics contract (blueprint §3): the signature moments read tokens, never ad-hoc numbers. */
@@ -242,6 +244,8 @@ interface SessionPayload {
   earlyCount?: number
   /** Due reviews held back today by deck review limits. */
   cappedRemainder?: number
+  /** The teaching system a course session runs under (course sessions only). */
+  teaching?: { systemId: string | null; systemLabel: string | null } | null
 }
 
 /** GET /api/settings response — only the learner profile's applied knobs are read here. */
@@ -929,7 +933,7 @@ function ReviewPageInner() {
           return
         }
 
-        setSpeechFeedback(`Heard: "${spoken}". Evaluating…`)
+        setSpeechFeedback(t('m1.review.speech.heard', { spoken }))
         const expectedText = getCardVoiceAnswer(card) || 'done'
 
         const evalRes = await apiSend<{
@@ -958,7 +962,9 @@ function ReviewPageInner() {
         setSpeechFeedback(t('m1.review.speech.error'))
       }
     },
-    [gradeMutation],
+    // Every line the loop speaks or shows comes from `t`, so the callback has to rebuild when the
+    // language does. Without it the feedback stayed in whatever language the loop started in.
+    [gradeMutation, t],
   )
 
   useEffect(() => {
@@ -1700,6 +1706,20 @@ function ReviewPageInner() {
           }
         />
       </MotionSurface>
+
+      {session.data?.course && session.data.teaching ? (
+        <p className="text-xs text-tertiary">
+          {session.data.teaching.systemId
+            ? t('tch.session.system', {
+                system: teachingCopy(
+                  t,
+                  systemCopyKey(session.data.teaching.systemId, 'label'),
+                  session.data.teaching.systemLabel ?? '',
+                ),
+              })
+            : t('tch.session.default')}
+        </p>
+      ) : null}
 
       <ReviewCapNotice remainder={session.data?.cappedRemainder} />
 

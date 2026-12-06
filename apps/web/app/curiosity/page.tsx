@@ -13,11 +13,13 @@
 import React from 'react'
 import { Brain, Compass, Sparkles, Zap } from 'lucide-react'
 import { PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { InformationGapStudio } from '@/components/InformationGapStudio'
 import { MotionSurface } from '@/motion'
 
 export default function EpistemicCuriosityPage() {
+  const { t } = useAppTranslator()
   // GSAP moment for this page: the studio workbench rises in with a capped
   // stagger when it scrolls into view (a different node from the ClayIn
   // container — one animation owner per element).
@@ -26,8 +28,8 @@ export default function EpistemicCuriosityPage() {
     <MotionSurface id="curiosity.page" as="div" className="space-y-6">
       {/* Page Header */}
       <PageHeader
-        title="Epistemic Curiosity & Information Gap Studio"
-        subtitle="Harness George Loewenstein's (1994) Information Gap Theory, Daniel Berlyne's (1960) Collative Arousal Dynamics, and Min Jeong Kang et al.'s (2009 Neuron) neuroimaging insights: confront genuine counter-intuitive paradoxes, stimulate anticipatory striatal dopamine release through progressive clues, resolve cognitive incongruity, and consolidate high-retention long-term schemas."
+        title={t('s4.page.curiosity.title')}
+        subtitle={t('s4.page.curiosity.subtitle')}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <div className="panel-inset flex items-center gap-1.5 px-2.5 py-1 text-xs text-tertiary">

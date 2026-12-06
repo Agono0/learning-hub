@@ -80,7 +80,10 @@ export default function PracticePage() {
 
 function PracticeSession() {
   const searchParams = useSearchParams()
-  const ids = useMemo(() => parseIds(searchParams.get('cardIds')), [searchParams])
+  const rawCardIds = searchParams.get('cardIds')
+  const ids = useMemo(() => parseIds(rawCardIds), [rawCardIds])
+  // A link that carries a card list which does not parse is broken, not empty: say so.
+  const brokenLink = ids.length === 0 && !!rawCardIds
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
   const [index, setIndex] = useState(0)
@@ -121,7 +124,7 @@ function PracticeSession() {
         />
         <EmptyState
           icon={<Layers size={20} />}
-          title={t('l6.practice.empty.title')}
+          title={brokenLink ? t('l6.practice.badLink.title') : t('l6.practice.empty.title')}
           action={
             <Link
               href="/search"
@@ -131,7 +134,7 @@ function PracticeSession() {
             </Link>
           }
         >
-          {t('l6.practice.empty.body')}
+          {brokenLink ? t('l6.practice.badLink.body') : t('l6.practice.empty.body')}
         </EmptyState>
       </div>
     )

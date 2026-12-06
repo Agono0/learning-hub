@@ -37,7 +37,8 @@
     "api/share/[token]",
     "api/share/plan/view",
     "api/verify/certificate",
-    "api/verify/exam-certificate"
+    "api/verify/exam-certificate",
+    "capture/share-target"
   ],
   "undeclared": [
     "api/academic-calendars",

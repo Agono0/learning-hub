@@ -17,6 +17,7 @@ export const SHARED_COMPONENT_LANES = [
   'a11-calibration-panel',
   'a11-metacognition',
   'a11-weakness-history',
+  'a11-weakness-radar',
   'a15-route-focus',
   'a16-capture-quick',
   'a16-privacy-lock',
@@ -68,6 +69,7 @@ export const SHARED_COMPONENT_LANES = [
   'l9d-tutor-lifecycle',
   'm1-state-messages',
   'onboarding-tips-S6-G',
+  'pln-page',
   'release-readiness',
   'reliability-panel',
   'remedial-panel',
@@ -93,5 +95,6 @@ export const SHARED_COMPONENT_LANES = [
   'tch-teaching',
   'transport-panel',
   'vault-items',
+  'wgt-home-widgets',
   'wiring-S6-AE',
 ] as const

@@ -50,9 +50,12 @@ describe('source check: no placeholder replaced by hand on a translated message'
 
 describe('the English forms of the three counted messages', () => {
   const t = createTranslator('en')
-  it.each(['l9.messages.thread', 'l9.community.cards'])('%s differs between one and many', (key) => {
-    expect(t.t(key, { n: 1 }).replace(/1/, 'N')).not.toBe(t.t(key, { n: 2 }).replace(/2/, 'N'))
-  })
+  it.each(['l9.messages.thread', 'l9.community.cards'])(
+    '%s differs between one and many',
+    (key) => {
+      expect(t.t(key, { n: 1 }).replace(/1/, 'N')).not.toBe(t.t(key, { n: 2 }).replace(/2/, 'N'))
+    },
+  )
 })
 
 describe('the no-script search page note in Arabic', () => {

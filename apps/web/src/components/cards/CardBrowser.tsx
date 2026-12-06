@@ -294,7 +294,7 @@ export function CardBrowser() {
       void queryClient.invalidateQueries({ queryKey: ['cards-browser'] })
       void queryClient.invalidateQueries({ queryKey: ['decks'] })
     },
-    onError: (err) => setAddIssues([writeFailureText(err, 'that card')]),
+    onError: (err) => setAddIssues([writeFailureText(err, 'failure.what.card')]),
   })
 
   /** The seven bulk actions in one place: the bar runs them on the selection, the row on the filter. */
@@ -812,6 +812,8 @@ export function CardBrowser() {
           className="btn-ghost"
           disabled={offset === 0}
           onClick={() => setOffset(previousOffset(offset, page.data?.pageSize ?? pageSize))}
+          // The glyph is the whole visible label, so a screen reader had nothing but "‹" to announce.
+          aria-label={t('cards.browser.pagePrev')}
         >
           ‹
         </button>
@@ -819,6 +821,7 @@ export function CardBrowser() {
           className="btn-ghost"
           disabled={(page.data?.total ?? 0) <= nextOffset(offset, page.data?.pageSize ?? pageSize)}
           onClick={() => setOffset(nextOffset(offset, page.data?.pageSize ?? pageSize))}
+          aria-label={t('cards.browser.pageNext')}
         >
           ›
         </button>

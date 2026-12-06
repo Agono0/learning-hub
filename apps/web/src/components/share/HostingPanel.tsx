@@ -71,7 +71,7 @@ export function HostingPanel() {
       })
       setHosted(res.channels ?? [])
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     }
   }, [])
 
@@ -164,7 +164,7 @@ export function HostingPanel() {
       setMode(null)
       await load()
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -229,7 +229,7 @@ export function HostingPanel() {
       setNote('')
       await load()
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

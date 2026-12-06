@@ -44,7 +44,7 @@ export function DatabaseTransferHistory({
         setRuns(r.runs)
         setExports(e.exports)
       })
-      .catch((e) => live && setMessage(writeFailureText(e, 'that change')))
+      .catch((e) => live && setMessage(writeFailureText(e, 'failure.what.change')))
     return () => {
       live = false
     }
@@ -62,7 +62,7 @@ export function DatabaseTransferHistory({
       changed()
       setReload((n) => n + 1)
     } catch (e) {
-      setMessage(writeFailureText(e, 'that change'))
+      setMessage(writeFailureText(e, 'failure.what.change'))
     }
   }
   const button =

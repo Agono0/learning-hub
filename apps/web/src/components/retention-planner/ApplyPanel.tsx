@@ -112,7 +112,7 @@ export function ApplyPanel({
         text: `Global retention is now ${pct(candidate)}. You can restore the previous value.`,
       })
     } catch (e) {
-      setMessage({ tone: 'danger', text: writeFailureText(e, 'that change') })
+      setMessage({ tone: 'danger', text: writeFailureText(e, 'failure.what.change') })
     } finally {
       setBusy(false)
     }
@@ -137,7 +137,7 @@ export function ApplyPanel({
       setNow(record.previous)
       setMessage({ tone: 'accent', text: `Restored global retention to ${pct(record.previous)}.` })
     } catch (e) {
-      setMessage({ tone: 'danger', text: writeFailureText(e, 'that change') })
+      setMessage({ tone: 'danger', text: writeFailureText(e, 'failure.what.change') })
     } finally {
       setBusy(false)
     }

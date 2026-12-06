@@ -53,12 +53,12 @@ export function PrintView() {
     if (fromUrl) setWorkspaceId(fromUrl)
     setRootId(q.get('pageId') ?? '')
     setWithSubpages(q.get('subpages') === '1')
-  }, [])
+  }, [setWorkspaceId])
   useEffect(() => {
     if (!workspaceId) return
     pagesRequest<{ pages: Page[] }>('pages', workspaceId)
       .then((r) => setPages(r.pages.filter((p) => p.deletedAt === null)))
-      .catch((e) => setError(loadFailureText(e, 'the print view')))
+      .catch((e) => setError(loadFailureText(e, 'failure.what.printView')))
   }, [workspaceId])
 
   const ids = useMemo(
@@ -90,7 +90,7 @@ export function PrintView() {
         setBlockBodies(Object.fromEntries(all.map((entry) => [entry.detail.id, entry.blocks])))
         setBlocksFailed(blocksFailedIds)
       })
-      .catch((e) => alive && setError(loadFailureText(e, 'the print view')))
+      .catch((e) => alive && setError(loadFailureText(e, 'failure.what.printView')))
     return () => {
       alive = false
     }

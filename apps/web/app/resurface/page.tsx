@@ -28,7 +28,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, RotateCcw, Sparkles, X } from 'lucide-react'
-import type { HighlightRow } from '@learning-hub/core/reading'
+import { triageUpdate } from '@learning-hub/core/reading'
 import { buildDailyQueue, explain } from '@learning-hub/core/resurface/queue'
 import {
   clozeAvailable,
@@ -135,6 +135,16 @@ export default function ResurfacePage() {
   )
   const current = queue.items[0] ?? null
   const currentRow = current ? (rows.find((row) => row.id === current.id) ?? null) : null
+  /**
+   * The strength to print, or null when the row records no review. A brand-new excerpt starts at a
+   * default (`addExcerpt` writes 0.3) and a kept one only carries a rule's nudge, so neither is a
+   * measurement: printing one to two decimals presents a default as a reading, which is what the
+   * count line used to do (#2370).
+   */
+  const measuredStrength =
+    currentRow && currentRow.lastReviewedAt && Number.isFinite(currentRow.strength)
+      ? currentRow.strength
+      : null
 
   // The queue is fixed for the day: store the first build so later opens return it untouched. Not
   // before the server has answered: another device may already have built today's queue, and two
@@ -156,14 +166,18 @@ export default function ResurfacePage() {
   const decide = (result: 'keep' | 'discard') => {
     if (!current || !currentRow) return
     const visibleMs = Date.now() - shownAt.current
+    // The strength and triage change is the domain rule in `triageUpdate`, the same one the library's
+    // triage buttons write. The page used to invent its own delta here (+0.2 on keep, 0 on discard),
+    // so the number it then printed was the page's guess and not the row's stored value (#2370).
+    const decision = triageUpdate(currentRow, result, new Date())
     const nextRows = rows.map((row) =>
       row.id === current.id
         ? {
             ...row,
-            strength: result === 'keep' ? Math.min(1, row.strength + 0.2) : 0,
-            triaged: (result === 'keep' ? 1 : 2) as HighlightRow['triaged'],
+            strength: decision.strength,
+            triaged: decision.triaged,
             lastReviewedAt: countsAsSeen(visibleMs)
-              ? new Date().toISOString()
+              ? decision.lastReviewedAt
               : (row.lastReviewedAt ?? null),
             lastShownOn: day,
           }
@@ -321,11 +335,16 @@ export default function ResurfacePage() {
                 {excerptCut(current.text)}
               </blockquote>
               <p className="mt-1 text-11 text-tertiary">
-                {t('resurface.item.line', {
-                  left: queue.items.length,
-                  strength: (currentRow?.strength ?? 0).toFixed(2),
-                  seconds: Math.round(SEEN_MIN_MS / 1000),
-                })}
+                {measuredStrength === null
+                  ? t('l7d.resurface.itemLineUnmeasured', {
+                      left: queue.items.length,
+                      seconds: Math.round(SEEN_MIN_MS / 1000),
+                    })
+                  : t('resurface.item.line', {
+                      left: queue.items.length,
+                      strength: measuredStrength.toFixed(2),
+                      seconds: Math.round(SEEN_MIN_MS / 1000),
+                    })}
               </p>
 
               <div className="mt-3 flex flex-wrap gap-2">

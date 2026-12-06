@@ -101,6 +101,10 @@ describe('every API route requires a principal or is declared public', () => {
     expect(declared.length, 'some routes are declared public').toBeGreaterThan(0)
     for (const [path, reason] of declared) {
       expect(reason.length, `${path} carries a reason`).toBeGreaterThan(40)
+      // The inventory this test walks is app/api. The capture lane's share target is the one public
+      // route outside it, because Next refuses a route handler and a page at the same path, so it
+      // lives at app/capture/share-target and is checked by its own route test instead.
+      if (!path.startsWith('api/')) continue
       expect(ROUTES, `${path} exists in the tree`).toContain(path)
     }
   })

@@ -149,18 +149,38 @@ export function createInboundRateTracker(
   const perToken = new Map<string, number[]>()
   let overall: number[] = []
   const recent = (times: number[], nowMs: number) => times.filter((t) => nowMs - t < RATE_WINDOW_MS)
+  /**
+   * The key is a value the caller chooses (a token that may not exist), so the map must not grow
+   * with every distinct one. Once it holds more than this many keys, a call first drops every key
+   * whose window has emptied. A key with live calls stays, so a real endpoint's count is exact.
+   */
+  const SWEEP_ABOVE = 1_024
+  const sweep = (nowMs: number) => {
+    for (const [key, times] of perToken) {
+      if (!times.some((t) => nowMs - t < RATE_WINDOW_MS)) perToken.delete(key)
+    }
+  }
   return {
+    /** How many token keys are held (a test seam and a leak gauge). */
+    size(): number {
+      return perToken.size
+    },
     /**
      * Decide and record one call. A refused call is not recorded, so a flood cannot keep the
      * window full by refusing forever; only accepted calls count against the minute.
      */
     check(tokenHash: string, nowMs: number): InboundRateVerdict {
       overall = recent(overall, nowMs)
+      if (perToken.size > SWEEP_ABOVE) sweep(nowMs)
       const mine = recent(perToken.get(tokenHash) ?? [], nowMs)
-      perToken.set(tokenHash, mine)
-      if (overall.length >= limits.overallPerMinute) return 'refuse'
-      if (mine.length >= limits.perTokenPerMinute) return 'refuse'
+      if (overall.length >= limits.overallPerMinute || mine.length >= limits.perTokenPerMinute) {
+        // A refusal records nothing, and a key with nothing in its window is not kept.
+        if (mine.length === 0) perToken.delete(tokenHash)
+        else perToken.set(tokenHash, mine)
+        return 'refuse'
+      }
       mine.push(nowMs)
+      perToken.set(tokenHash, mine)
       overall.push(nowMs)
       return 'allow'
     },

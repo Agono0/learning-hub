@@ -219,9 +219,11 @@ export const en: Record<string, string> = {
   'l7.keys.rotate': 'Replace key',
   'l7.keys.revoke.title': 'Revoke this key?',
   'l7.keys.revoke.body': 'Anything using it stops working on its next request.',
+  'l7.keys.rotate.title': 'Replace this key?',
+  'l7.keys.rotate.body': 'The current key stops working right away. Update anything that uses it.',
   'l7.export.page.title': 'Exports',
   'l7.export.page.subtitle':
-    'Take the member list or the audit log out as a file. Nothing here runs on a schedule.',
+    'Take the member list or the audit log out as a file, or run a full export now or on a weekly or monthly schedule.',
   'l7.export.ctx.workspace': 'Workspace',
   'l7.export.ctx.actor': 'Exporting as',
   'l7.export.ctx.empty.title': 'No workspace yet',
@@ -922,8 +924,10 @@ export const en: Record<string, string> = {
   'l7.forms.list.state.hint':
     'Each form shows its state, so a closed or archived form never looks open.',
   'l7.admin.danger.reason.owner': 'Only an owner can delete the workspace.',
-  'l7.admin.danger.reason.scheduled': 'A delete is already scheduled. Cancel it first or wait for the confirmation time.',
+  'l7.admin.danger.reason.scheduled':
+    'A delete is already scheduled. Cancel it first or wait for the confirmation time.',
   'l7.admin.danger.reason.typeName': 'Type the workspace name exactly to continue.',
-  'l7.admin.danger.reason.hasContent': 'This workspace has content or history. Use the scheduled delete with its grace period instead.',
+  'l7.admin.danger.reason.hasContent':
+    'This workspace has content or history. Use the scheduled delete with its grace period instead.',
   'l7.admin.danger.reason.generic': 'This delete is not available right now.',
 }

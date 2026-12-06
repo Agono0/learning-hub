@@ -137,7 +137,7 @@ export const ar: Record<string, string> = {
   'l6.deckOptions.errCap': 'أدخل عددًا صحيحًا من {min} إلى {max}، أو اتركه فارغًا.',
   'l6.deckOptions.errInterval':
     'أدخل {days, plural, zero {صفر يوم} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} على الأقل، أو اتركه فارغًا.',
-  'l6.deckOptions.errHold': 'أدخل عدداً صحيحاً من 0 إلى {max}.',
+  'l6.deckOptions.errHold': 'أدخل عدداً صحيحاً من {min} إلى {max}.',
   'l6.deckOptions.errEasy': 'أبقِ يوماً واحداً على الأقل في الأسبوع عادياً.',
   'l6.deckOptions.saveFailed': 'تعذّر حفظ الخيارات. حاول مرة أخرى.',
   'l6.explain.ratingAgain': 'قيّمت البطاقة بـ«أعد» في {reviewedAt}.',
@@ -563,6 +563,8 @@ export const ar: Record<string, string> = {
   'l6.practice.empty.title': 'لا بطاقات للتدريب',
   'l6.practice.empty.body': 'لا بطاقات في هذا الرابط. ابدأ من بحث محفوظ.',
   'l6.practice.empty.search': 'ابحث في بطاقاتك',
+  'l6.practice.badLink.title': 'رابط التدريب هذا معطّل',
+  'l6.practice.badLink.body': 'قائمة البطاقات في هذا الرابط غير صحيحة. ابدأ التدريب من جديد من بحث محفوظ.',
   'l6.practice.status.suspended': 'موقوفة. التدريب لا يغيّر ذلك.',
   'l6.practice.status.buried': 'مدفونة. التدريب لا يغيّر ذلك.',
   'l6.practice.status.retired': 'متقاعدة. التدريب لا يغيّر ذلك.',

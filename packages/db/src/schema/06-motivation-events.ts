@@ -1,6 +1,7 @@
 /** Split from schema.ts — // ─── Motivation events ────────────────────────────────────────────────────── */
 
 import { sqliteTable as table, index, integer, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import type { QuestItem, XPSource } from '@learning-hub/core/types'
 
 // ─── Motivation events ──────────────────────────────────────────────────────
 

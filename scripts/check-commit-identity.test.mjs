@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  DEPENDABOT,
   ENV_VARS,
   GITHUB_COMMITTER,
   REQUIRED,
@@ -369,4 +370,41 @@ test('fails an owner-authored commit whose committer is a placeholder', () => {
   const result = check(dir, {}, ['--range', `${base}..HEAD`])
   assert.equal(result.status, 1)
   assert.match(result.stderr, /committer email "agent@instinct\.com" is a placeholder/)
+})
+
+test('admits dependabot as an author only with GitHub as the committer', () => {
+  // A dependency bump is not a claim about who wrote the code, and its commit cannot be rewritten by
+  // anyone, so it is the one bot identity the gate admits. The exception is the exact pair and the
+  // GitHub committer: a second bot, this bot under another address, or this bot with any other
+  // committer still fails, so it cannot widen into "bots are allowed".
+  assert.deepEqual(commitProblems({ author: DEPENDABOT, committer: GITHUB_COMMITTER }), [])
+  for (const committer of [
+    { name: REQUIRED.name, email: REQUIRED.email },
+    { name: DEPENDABOT.name, email: DEPENDABOT.email },
+    { name: 'renovate[bot]', email: 'bot@renovateapp.com' },
+  ]) {
+    assert.notDeepEqual(commitProblems({ author: DEPENDABOT, committer }), [])
+  }
+  assert.notDeepEqual(
+    commitProblems({
+      author: { name: DEPENDABOT.name, email: '49699333+dependabot[bot]@users.noreply.example' },
+      committer: GITHUB_COMMITTER,
+    }),
+    [],
+  )
+  assert.notDeepEqual(
+    commitProblems({
+      author: { name: 'dependabot', email: DEPENDABOT.email },
+      committer: GITHUB_COMMITTER,
+    }),
+    [],
+  )
+  // The owner stays the rule: a normal commit is still judged exactly as before.
+  assert.deepEqual(
+    commitProblems({
+      author: { name: REQUIRED.name, email: REQUIRED.email },
+      committer: GITHUB_COMMITTER,
+    }),
+    [],
+  )
 })

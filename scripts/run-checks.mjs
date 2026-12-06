@@ -68,6 +68,10 @@ export const MEMBERS = [
   'check:numbers',
   'check:plural-args',
   'check:arabic',
+  // The gate's own test, which existed since the check did and was run by nothing - which is how a
+  // check that read 582 single-locale files and found nothing kept passing. It runs under tsx
+  // because it loads the lane modules themselves, not a fixture.
+  'check:arabic:test',
   'check:client-graph',
   'check:shim-exports',
   'check:touch-targets',
@@ -88,6 +92,7 @@ export const MEMBERS = [
   'check:assets',
   'check:conflict-markers',
   'test:conflict-markers',
+  'test:shot-manifest',
   'check:copy-literals',
   'check:deps',
   'check:hub-registry',
@@ -96,11 +101,16 @@ export const MEMBERS = [
   'check:perf',
   'check:plural',
   'check:plural:test',
+  'check:plural-args:test',
   'check:hooks',
   'check:hooks:test',
   'check:route-handlers',
   'check:spec-map',
   'check:tooling',
+  // The CI planner and the changed-file helper each shipped a test that nothing ran. Both pass in
+  // under two seconds together, so they are members rather than a stated exception.
+  'ci:changes:test',
+  'verify:changed:test',
   'check:translators',
   // The gate's own test (scripts/check-translator-construction.test.mjs), which existed but nothing
   // ran: a check with no test in the runner can stop checking, and this one's file was written

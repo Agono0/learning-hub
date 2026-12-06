@@ -20,6 +20,7 @@ import { z, ZodError } from 'zod'
 // `src/server/register-catalogs.ts`, which the Node server loads from `instrumentation.ts`; the
 // worker loads the same chunk on demand instead (see hub/worker.ts).
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
+import { TZ_OFFSET_MAX, TZ_OFFSET_MIN } from '@learning-hub/core/platform-api-envelope'
 import {
   CardNotFoundError,
   EmailTakenError,
@@ -49,8 +50,8 @@ import {
 export const tzOffsetSchema = z
   .number()
   .int()
-  .min(-720) // UTC-12
-  .max(840) // UTC+14
+  .min(TZ_OFFSET_MIN) // UTC+14, the widest real zone
+  .max(TZ_OFFSET_MAX) // UTC-12, the narrowest
   .optional()
   .default(0)
 
@@ -62,7 +63,7 @@ export const tzOffsetSchema = z
 export function tzOffsetFromQuery(req: Request, param = 'tzOffset'): number {
   const raw = new URL(req.url).searchParams.get(param)
   if (raw === null || raw === '') return 0
-  const parsed = z.coerce.number().int().min(-720).max(840).safeParse(raw)
+  const parsed = z.coerce.number().int().min(TZ_OFFSET_MIN).max(TZ_OFFSET_MAX).safeParse(raw)
   return parsed.success ? parsed.data : 0
 }
 
@@ -370,7 +371,10 @@ export function withRoute<C = unknown>(
       if (err instanceof ApiError)
         return finish(jsonError(err.status, err.message, err.detail, err.code))
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
-      if (err instanceof ValidationError) return finish(jsonError(400, err.message))
+      // The code is additive (#2901 follow-up): a ValidationError without one answers exactly as it
+      // always did, and the two refusals a members screen has to explain now carry one.
+      if (err instanceof ValidationError)
+        return finish(jsonError(400, err.message, undefined, err.code))
       // A handler that parses a query with `schema.parse` throws this. It is the caller's input,
       // not a fault, so it answers 400 like `readJson` does (the message names fields, not values).
       if (err instanceof ZodError) return finish(jsonError(400, 'Invalid request'))

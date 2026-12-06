@@ -205,7 +205,7 @@ export function MarketplaceDetail({
         return
       }
       setOffline(down)
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     }
   }, [id])
 
@@ -274,7 +274,7 @@ export function MarketplaceDetail({
       toast({
         tone: 'danger',
         title: t('marketplace.report.failed'),
-        description: writeFailureText(e, 'that change'),
+        description: writeFailureText(e, 'failure.what.change'),
       })
     } finally {
       setBusy(false)
@@ -294,7 +294,7 @@ export function MarketplaceDetail({
       toast({
         tone: 'danger',
         title: t('marketplace.action.failed'),
-        description: writeFailureText(e, 'that change'),
+        description: writeFailureText(e, 'failure.what.change'),
       })
       return false
     } finally {

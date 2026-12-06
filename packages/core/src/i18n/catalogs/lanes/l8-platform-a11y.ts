@@ -35,7 +35,7 @@ export const en: Record<string, string> = {
   'exam.profiles.presets.use': 'Use this',
   'exam.profile.presetDisclaimer':
     'These are editable starting points, not official exam formats. Check your exam board’s current published rules before relying on the numbers.',
-  'exam.profiles.questions': '{min}{count} questions',
+  'exam.profiles.questions': '{count} questions',
   'exam.profiles.minutes': '{minutes} min',
   'exam.profiles.sections': '{count, plural, one {# section} other {# sections}}',
   'exam.profiles.edit': 'Edit',
@@ -450,6 +450,10 @@ export const en: Record<string, string> = {
   'notes.paths.virtual':
     'No note has this path itself; it is a place derived from the notes below it.',
   'notes.paths.empty': 'Nothing here yet',
+  'notes.paths.noNotesYet': 'No notes yet',
+  'notes.paths.noNotesHint': 'Create a note and it will show up here, grouped by its path.',
+  'notes.paths.createNote': 'Create a note',
+  'notes.paths.previewOf': 'Preview for the note "{page}"',
   'notes.paths.deeper': '{count} deeper notes',
   'notes.paths.linkTitle': 'A link to a note',
   'notes.paths.targetLabel': 'Note title to link to',
