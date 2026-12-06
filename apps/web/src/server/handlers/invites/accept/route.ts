@@ -17,6 +17,7 @@ import { acceptInvite, writeAudit } from '@learning-hub/db/repos/workspace-admin
 import * as workspaceRulesRepo from '@learning-hub/db/repos/workspace-rules'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, sessionCookie } from '@/lib/auth'
+import { seatLimit } from '@/server/admin-console'
 
 const bodySchema = z.object({
   token: z.string().trim().min(10).max(300),
@@ -46,7 +47,13 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
   const { acceptTerms, timezone, ...accept } = body
-  const joined = acceptInvite({ ...accept, actorId: principal.actorId })
+  // The seat counts from acceptance (INV-002 rule 5), so the cap is read here, from the workspace
+  // the invite belongs to, and handed to the guard that runs inside the accept transaction. Before
+  // this the route passed no cap at all and the guard counted nothing (#2758).
+  const joined = acceptInvite(
+    { ...accept, actorId: principal.actorId },
+    { seatLimitOf: (workspaceId) => seatLimit(workspaceId, new Date().toISOString()) },
+  )
   if (gate) {
     workspaceRulesRepo.recordTermsAcceptance({
       workspaceId: gate.workspaceId,
