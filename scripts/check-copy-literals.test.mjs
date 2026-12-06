@@ -4,15 +4,46 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import {
   catalogStrings,
   literalsIn,
   motionCopyFindings,
   newFindings,
+  REPO,
 } from './check-copy-literals.mjs'
 
 const catalogs = catalogStrings()
 const baseline = { 'tests/a.test.ts:1|Already baselined': 'some.key' }
+test('the CLI refuses --base HEAD instead of claiming an empty comparison passed', () => {
+  const result = spawnSync(
+    process.execPath,
+    ['./scripts/check-copy-literals.mjs', '--base', 'HEAD'],
+    { cwd: REPO, encoding: 'utf8' },
+  )
+  assert.equal(result.status, 2)
+  assert.match(result.stderr, /cannot verify against HEAD: it resolves to HEAD, so the comparison range is empty/)
+})
+
+test('the CLI refuses --base HEAD when a test file is staged', () => {
+  const path = join(REPO, 'packages/core/tests', `.issue-3944-${process.pid}.test.ts`)
+  writeFileSync(path, "expect(screen.getByText('A live catalog sentence')).toBeTruthy()\\n")
+  try {
+    execFileSync('git', ['add', '--', path], { cwd: REPO })
+    const result = spawnSync(
+      process.execPath,
+      ['./scripts/check-copy-literals.mjs', '--base', 'HEAD'],
+      { cwd: REPO, encoding: 'utf8' },
+    )
+    assert.equal(result.status, 2)
+    assert.match(result.stderr, /cannot verify against HEAD: it resolves to HEAD, so the comparison range is empty/)
+  } finally {
+    execFileSync('git', ['reset', '-q', '--', path], { cwd: REPO })
+    rmSync(path, { force: true })
+  }
+})
 
 test('a literal that is a live catalog string is a finding', () => {
   const [first] = [...catalogs.entries()]

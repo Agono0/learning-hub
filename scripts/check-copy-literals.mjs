@@ -241,6 +241,30 @@ async function main(argv) {
   const baseFlag = argv.indexOf('--base')
   const base = baseFlag === -1 ? 'origin/main' : argv[baseFlag + 1]
   const quiet = argv.includes('--quiet')
+
+  // A three-dot diff against HEAD itself is an empty range, even when the caller has staged or
+  // edited a new test. Refuse that unverifiable comparison instead of reporting a clean gate.
+  let baseSha
+  let headSha
+  try {
+    baseSha = execFileSync('git', ['rev-parse', '--verify', `${base}^{commit}`], {
+      cwd: REPO,
+      encoding: 'utf8',
+    }).trim()
+    headSha = execFileSync('git', ['rev-parse', '--verify', 'HEAD^{commit}'], {
+      cwd: REPO,
+      encoding: 'utf8',
+    }).trim()
+    execFileSync('git', ['merge-base', base, 'HEAD'], { cwd: REPO, encoding: 'utf8' })
+  } catch {
+    console.error(`copy-literals: cannot verify against ${base}: no merge base with HEAD`)
+    return 2
+  }
+  if (baseSha === headSha) {
+    console.error(`copy-literals: cannot verify against ${base}: it resolves to HEAD, so the comparison range is empty`)
+    return 2
+  }
+
   const catalogs = catalogStrings()
   const baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
   const changed = changedTestLines(base)
