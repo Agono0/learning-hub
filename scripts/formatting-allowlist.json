@@ -341,5 +341,19 @@
       "max": 1,
       "reason": "reads the current year in the billing timezone to pick the plan year; the locale is how the year is read out of a zone, not how it is shown"
     }
+  ],
+  "apps/web/src/lib/form-strings.ts": [
+    {
+      "rule": "formatnumber-arity",
+      "max": 1,
+      "reason": "the en/ar form-string pair is fixed per language: enNum prints Latin digits for English and arNum already passes 'arab' for Arabic, so following the live numerals preference would let an English form string render Arabic-Indic digits"
+    }
+  ],
+  "apps/web/src/components/accessibility/ControlAccessibilityFixture.tsx": [
+    {
+      "rule": "formatnumber-arity",
+      "max": 1,
+      "reason": "renders the English and Arabic variants of one sentence side by side; its locale is the language being demonstrated, not the reader's numerals preference"
+    }
   ]
 }
