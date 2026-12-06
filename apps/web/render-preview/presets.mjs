@@ -1841,9 +1841,18 @@ export const PRESETS = {
       } catch {
         probe.skipPressed = false
       }
+      // The agenda array the read answers from is the harness's own; it loses the row the moment the
+      // POST is handled, which is before React has drawn anything. Waiting on it proved the request
+      // and not the card: the light shot caught the pre-skip card with the focus row still on it
+      // while this array already read `["review"]`. Wait for the card itself to stop drawing the
+      // row, and for the row that is next up to be named.
       await page
         .waitForFunction(
-          () => !(window.__dashboard?.agenda() || []).some((row) => row.kind === 'focus'),
+          () => {
+            const card = document.querySelector('section[aria-label="Next up"]')
+            const text = card?.textContent ?? ''
+            return text.length > 0 && !/One focus block/.test(text) && /Review 18 due cards/.test(text)
+          },
           null,
           { timeout: 15000 },
         )
