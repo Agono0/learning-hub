@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 502,
+    "refuse": 487,
     "scopes": 386,
-    "seat": 94,
-    "capability": 624,
+    "seat": 90,
+    "capability": 643,
     "none": 127
   },
   "routes": {
@@ -2172,53 +2172,53 @@
       "POST": "refuse"
     },
     "/api/online/buddies": {
-      "GET": "capability:online.manage",
-      "POST": "capability:online.manage"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/online/identity": {
-      "GET": "capability:online.manage",
-      "POST": "capability:online.manage"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/online/insights": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/online/library/bundle": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/online/library/governance": {
-      "GET": "seat:requireSeat",
-      "POST": "seat:requireSeat"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/online/library/manage": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/online/library/ratings": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/online/library": {
-      "GET": "seat:requireWorkspaceMember",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/online/raids": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/online/rooms": {
-      "GET": "seat:requireWorkspaceMember",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/online/status": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/online/themes": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/online/usage": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/operator/actions": {
       "GET": "seat:requireSeat",
