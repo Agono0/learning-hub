@@ -783,7 +783,9 @@
     {
       "path": "scripts/check-test-collection.mjs",
       "sha256": "7a6779ea9eb5e4e32d7d5d8914f37a54d752314b9704f83df014c60c0bdaf60a",
-      "directScriptReferences": []
+      "directScriptReferences": [
+        "test:e2e"
+      ]
     },
     {
       "path": "scripts/check-test-hygiene.mjs",

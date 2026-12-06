@@ -17,6 +17,13 @@ export const en: Record<string, string> = {
   'settings.appearance.imageDimming.option.strong': 'Strong',
 
   'settings.study.readingTypography.open': 'Reading text',
+  'settings.study.readingPreview.eyebrow': 'Live preview',
+  'settings.study.readingPreview.heading': 'Reading is a rhythm',
+  'settings.study.readingPreview.body':
+    'Reading has a rhythm: line after line, without noticing the road. The pace changes with each paragraph and settles once the text finds its own measure.',
+  'settings.study.readingPreview.body2':
+    'Good spacing is never noticed; it is only felt. When a line runs too long or sits too close, the eye walks back looking for a beginning it lost, and the page turns into work.',
+  'settings.study.readingPreview.hint': 'These six choices set every page of reading text in the app.',
 
   'settings.study.readingLeading.option.default': 'Default',
   'settings.study.readingMeasure.option.full': 'Full width',

@@ -45,7 +45,12 @@ import {
   Zap,
 } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+// The lane this studio paints, not the shared registry: `./shared-lane-catalogs` registers ninety
+// lanes at module scope, and this file uses two keys from one of them - `s4m.interleaving.category`
+// and `s4m.interleaving.targetDeck`, lane `s4-ar-studios`. Every page mounting the studio carried
+// every lane's English copy for the sake of those two. `@/ui/lane-catalogs/s4-ar-studios` is the
+// one-lane module, the same shape as `s57-hud-keys` next door.
+import '@/ui/lane-catalogs/s4-ar-studios'
 
 export interface InterleavingStudioProps {
   initialCategories?: ProblemCategory[]
