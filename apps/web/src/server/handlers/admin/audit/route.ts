@@ -1,5 +1,5 @@
 /**
- * GET /api/admin/audit?workspaceId=&viewerMemberId= — one page of the workspace audit log
+ * GET /api/admin/audit?workspaceId= — one page of the workspace audit log
  * (PRM-040, PRM-041, PRM-045, PRM-046).
  *
  * Filters combine with AND, values inside one filter with OR. Paging is keyset on (at, id), so
@@ -18,7 +18,7 @@ import {
 } from '@learning-hub/core/access/index'
 import { memberIdForActor, queryWorkspaceAudit } from '@learning-hub/db'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const csv = (v: string | undefined) =>
   v
@@ -54,6 +54,8 @@ export const GET = withRoute(async (req: Request) => {
   if (principal.via === 'api_key' && principal.workspaceId !== q.workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   }
+  // The workspace pin answers first; then the key must carry its own audit capability.
+  requireKeyHolds(principal, 'audit.read')
   const filter: AuditFilter = {
     actors: csv(q.actors),
     actions: csv(q.actions),
