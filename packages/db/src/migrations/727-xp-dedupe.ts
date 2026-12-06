@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 717, the key that makes an XP award idempotent.
+ * 727, the key that makes an XP award idempotent.
  *
  * `xp_events` is append-only (AGENTS.md rule 8) and had no way to say "this award is the same
  * award as that one", so a producer that can be replayed appended a second row and inflated the
@@ -17,7 +17,7 @@ import type { Migration } from './runner'
  * and a database with no `xp_events` table is left untouched.
  */
 export const xpDedupeMigration: Migration = {
-  id: 717,
+  id: 727,
   name: 'xp-dedupe',
   up(ctx) {
     if (!ctx.hasTable('xp_events')) return
