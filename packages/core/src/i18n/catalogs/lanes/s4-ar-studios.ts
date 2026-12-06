@@ -592,6 +592,7 @@ export const en: Record<string, string> = {
   's4r.tags.01': 'Name',
   's4r.tags.02': 'Delete tag (tasks are unlinked, not deleted)',
   's4r.tags.03': 'Color',
+  's4r.tags.nameTaken': 'Another tag already uses this name.',
   's4r.tags.04': 'Save',
   's4r.tags.05': 'Delete',
   's4r.tags.06': 'No tasks carry this tag yet — add',
