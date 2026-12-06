@@ -43,6 +43,12 @@ export default {
 
 Two examples ship with it: `apps/web/tests/browser/table-block-direction.mjs` (an Arabic cell's arrow keys in a right-to-left table) and `apps/web/tests/browser/windowed-list-keyboard.mjs` (the task list scrolling from the keyboard).
 
+## What a mutation proof must assert
+
+A mutation proof asserts the stub's row changed, not that the UI accepted a response.
+
+The stub holds rows. A write appends or merges by id, a later read returns what the write left behind, and the entry exposes those rows to the probe (`window.__timer.sessions()` and friends). A proof that only checks the toast, the spinner stopping or an `{ ok: true }` reply proves the request was accepted. It cannot tell "the request was right" from "the thing happened", and with canned ids it cannot tell two records apart at all. Where a page's writes matter, give its entry a row store and an id merge before writing the proof.
+
 ## What it does not prove
 
 - **Not how a page looks.** The harness does not load the app's Tailwind stylesheet. Layout, CSS direction and key handling are real; the styling is not. It is evidence about behaviour, not about appearance. Do not read a screenshot from it as a design review.
