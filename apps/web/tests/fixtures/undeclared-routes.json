@@ -70,7 +70,6 @@
     "api/admin/ownership/transfer",
     "api/admin/restore-points",
     "api/admin/roles",
-    "api/admin/runtime",
     "api/admin/settings",
     "api/admin/storage",
     "api/admin/workspace/delete",

@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 805,
+    "refuse": 804,
     "scopes": 292,
     "seat": 114,
-    "capability": 361,
+    "capability": 362,
     "none": 161
   },
   "routes": {
@@ -138,7 +138,7 @@
       "POST": "capability:settings.roles"
     },
     "/api/admin/runtime": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/admin/settings": {
       "GET": "capability:settings.workspace",

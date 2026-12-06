@@ -83,6 +83,16 @@ const params = (id: string) => ({ params: Promise.resolve({ id }) })
 
 const DRIVEN: Row[] = [
   {
+    // #4957: the install's schema, migration list, pending registry steps and the seed guard's
+    // answer. Install internals, not workspace content, and nothing about reading pages implies them.
+    id: 'admin/runtime',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/runtime/route')
+      return m.GET(req(c, '/api/admin/runtime'))
+    },
+  },
+  {
     id: 'admin/members/role',
     method: 'POST',
     run: async (c) => {
@@ -274,7 +284,6 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/members/import/commit': 'covered by admin-member-invite-capability.test.ts',
   'admin/restore-points': 'covered by backup-safety-restore-capability.test.ts',
   'admin/roles': 'gate in review: #4948 / PR #4949 — add the row when it lands',
-  'admin/runtime': 'open, needs a capability name: #4957 — the handler asks for none at all',
   'admin/settings': 'gate in review: #4952 / PR #4953 — add the row when it lands',
   'admin/storage': 'not yet driven: no fixture written',
   'admin/workspace-rules': 'not yet driven: no fixture written',

@@ -15,8 +15,14 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  // An anonymous caller is refused for its identity before anything about this install is read.
-  requirePrincipal(req)
+  // An anonymous caller is refused for its identity before anything about this install is read, and
+  // a key must hold the console capability that reads install state (#4957). Before this, mere
+  // authentication was the whole gate: a `page:read` key read the schema version, the applied
+  // migration list and the seed guard's answer, and a refused seed named the override variable and
+  // the value that would allow it. `settings.workspace` is the capability the other admin console
+  // reads ask for, and it is asked for without a workspace because this payload is the install's,
+  // not one workspace's.
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const schema = readSchemaStatus()
   // The same guard the seed itself calls, asked the same question: this process's target.
   const seed = seedGuard({
