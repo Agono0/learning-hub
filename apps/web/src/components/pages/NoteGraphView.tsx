@@ -83,6 +83,8 @@ export function NoteGraphView() {
   const [focusPageId, setFocusPageId] = useState<string | null>(null)
   const [graph, setGraph] = useState<{ nodes: GraphNode[]; edges: GraphEdge[] } | null>(null)
   const [failed, setFailed] = useState(false)
+  // Bumped by the retry control: the load effect runs again on the same workspace.
+  const [attempt, setAttempt] = useState(0)
   const [query, setQuery] = useState('')
   const [orphans, setOrphans] = useState(true)
   // The graph controls cluster (KNW-360/361/365): filter, groups and display options.
@@ -106,6 +108,7 @@ export function NoteGraphView() {
 
   useEffect(() => {
     let live = true
+    setFailed(false)
     resolveWorkspaceId(pagesRequest, window.localStorage.getItem(WORKSPACE_KEY))
       .then((id) => {
         if (!live) return
@@ -121,7 +124,7 @@ export function NoteGraphView() {
     return () => {
       live = false
     }
-  }, [])
+  }, [attempt])
 
   // One ranking per graph payload, read by both the default focus below and the drawn set. The
   // order is the same stable sort, so filtering it keeps the same ties in the same order as
@@ -232,17 +235,33 @@ export function NoteGraphView() {
         </label>
         <label className="flex min-h-11 items-center gap-2 text-sm">
           <input type="checkbox" checked={orphans} onChange={(e) => setOrphans(e.target.checked)} />
-          Orphans
+          {t('graph.orphans')}
         </label>
         {graph && (
           <p className="text-sm opacity-70" aria-live="polite">
-            {shown.nodes.length} of {shown.total} pages, {shown.edges.length} links
+            {t('graph.count', {
+              shown: shown.nodes.length,
+              total: shown.total,
+              links: shown.edges.length,
+            })}
           </p>
         )}
       </div>
-      {failed && <p className="mt-4 text-sm text-rose-600">The graph could not be loaded.</p>}
+      {failed && (
+        <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-rose-600">
+          {t('graph.failed')}
+          <button
+            type="button"
+            className="min-h-11 underline"
+            data-testid="graph-retry"
+            onClick={() => setAttempt((n) => n + 1)}
+          >
+            {t('graph.retry')}
+          </button>
+        </p>
+      )}
       {graph && graph.nodes.length === 0 && (
-        <p className="mt-4 text-sm opacity-70">No pages yet. Create one to start the graph.</p>
+        <p className="mt-4 text-sm opacity-70">{t('graph.empty')}</p>
       )}
 
       {/* The controls cluster: filter, groups and display (KNW-360/361/365). */}

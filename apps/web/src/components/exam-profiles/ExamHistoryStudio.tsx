@@ -150,6 +150,11 @@ export function ExamHistoryView({
           })}{' '}
           · {t('exam.history.total', { count: heatmap.total })}
         </p>
+        {kind !== 'all' && (
+          <p className="text-xs text-tertiary" data-testid="exam-heatmap-kind-note">
+            {t('exam.history.heatmapAllKinds')}
+          </p>
+        )}
       </Panel>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('exam.history.filter')}>
@@ -201,10 +206,15 @@ export function ExamHistoryView({
                     {actions && e.kind !== 'started' && (
                       <Button
                         variant="ghost"
-                        disabled={actions.makingId !== null}
+                        disabled={
+                          actions.makingId !== null && actions.makingId !== e.attemptId
+                        }
                         onClick={() => actions.onMakePaper(e.attemptId)}
+                        data-testid={`exam-history-paper-${e.attemptId}`}
                       >
-                        {t('exam.profiles.fromAttempt')}
+                        {actions.makingId === e.attemptId
+                          ? t('exam.profiles.fromAttempt.pending')
+                          : t('exam.profiles.fromAttempt')}
                       </Button>
                     )}
                   </span>

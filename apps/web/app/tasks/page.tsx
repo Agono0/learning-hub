@@ -394,7 +394,19 @@ export default function TasksPage() {
 
   const { t } = useAppTranslator()
   const loading = tasksQ.isLoading || tagsQ.isLoading || projectsQ.isLoading || sectionsQ.isLoading
-  const loadError = tasksQ.error ?? tagsQ.error ?? projectsQ.error ?? sectionsQ.error
+  // The read that builds the list is the only one whose failure makes "your list is empty" a lie, so
+  // it is the only one that may take the list's place. A failed label read is stated above the list
+  // instead: hiding a list that did load would be the same mistake the other way round.
+  const listError = tasksQ.error
+  const labelError = tagsQ.error ?? projectsQ.error ?? sectionsQ.error
+
+  /** Re-runs the four reads the list and its labels come from, after one of them failed. */
+  const retryReads = () => {
+    void tasksQ.refetch()
+    void tagsQ.refetch()
+    void projectsQ.refetch()
+    void sectionsQ.refetch()
+  }
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
@@ -444,10 +456,10 @@ export default function TasksPage() {
         }
       />
 
-      {loadError !== null && (
+      {labelError !== null && listError === null && !loading && (
         <div className="mb-4">
           <LocalizedLoadFailure
-            error={loadError}
+            error={listError}
             what={t('s4.failure.what.tasks')}
             onRetry={() =>
               void Promise.all([
@@ -479,7 +491,7 @@ export default function TasksPage() {
             </li>
           ))}
         </ul>
-      ) : readState({ isLoading: loading, error: loadError, isEmpty: tasks.length === 0 }) ===
+      ) : readState({ isLoading: loading, error: listError, isEmpty: tasks.length === 0 }) ===
         'empty' ? (
         <EmptyState
           icon={<ListChecks className="size-8" aria-hidden />}

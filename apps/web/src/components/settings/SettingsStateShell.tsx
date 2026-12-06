@@ -130,6 +130,8 @@ export function SettingsStateShell() {
       const previous = snapshot.current[id] ?? def.default
       const next = readStoredSetting(id)
       snapshot.current[id] = next
+      // A quiet write belongs to a batch the caller announces itself. Speaking for each one would
+      // bury that single sentence under one announcement per row.
       if (quiet.current || sameValue(previous, next)) return
       const text = tRef.current
       const at = Date.now()

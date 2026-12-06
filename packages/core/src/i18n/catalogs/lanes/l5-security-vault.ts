@@ -338,7 +338,7 @@ export const en: Record<string, string> = {
   'stepup.empty.body':
     'Once a session id is in, each of the eleven actions shows whether it is open, needs proof, or is locked.',
   'stepup.scope.note':
-    'As built: the window, the lock and the per-action rule are live, and the proof is recorded here. No sign-in checks the proof yet, so a route that needs one must call it.',
+    'As built: the window, the lock and the per-action rule are live, and the proof is recorded here. The billing routes that settle, reverse, void, correct or change a subscription check it before they act; any other route that needs one must call it.',
   'stepup.nav': 'Proof of identity',
   'privatevault.copy.action': 'Copy note',
   'privatevault.copy.done':

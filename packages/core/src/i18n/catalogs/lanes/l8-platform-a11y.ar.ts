@@ -53,6 +53,7 @@ export const ar: Record<string, string> = {
   'exam.profiles.retry': 'حاول مرة أخرى',
   'exam.profiles.cancel': 'إلغاء',
   'exam.profiles.fromAttempt': 'إنشاء ورقة من هذه المحاولة',
+  'exam.profiles.fromAttempt.pending': 'بنجهز الورقة…',
   'exam.profiles.fromAttempt.failed': 'تعذر إنشاء الورقة من هذه المحاولة. حاول مرة أخرى.',
   'exam.profiles.fromAttempt.done': 'تم إنشاء الورقة. أصبحت في قائمتك الآن.',
   'exam.profiles.fromAttempt.open': 'فتح أوراقك',
@@ -264,6 +265,7 @@ export const ar: Record<string, string> = {
   'exam.history.title': 'سجل الاختبارات',
   'exam.history.subtitle': 'كل جلسة فتحتها، الأحدث أولاً.',
   'exam.history.failed': 'تعذّر تحميل السجل. حاول مرة أخرى.',
+  'exam.history.retry': 'أعد تحميل السجل',
   'exam.history.empty': 'لا توجد جلسات بعد. افتح ورقة لتبدأ سجلك.',
   'exam.history.heatmap': 'النشاط خلال العام الأخير',
   'exam.history.showTable': 'عرض كجدول',
@@ -274,6 +276,8 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {# جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}}',
   'exam.history.examDay': 'يوم اختبار',
   'exam.history.scale': 'تتدرج الألوان عند {a} و{b} و{c} و{d} جلسات في اليوم.',
+  'exam.history.heatmapAllKinds':
+    'الخريطة بتعد كل أنواع الجلسات؛ الفلتر بيأثر على الجدول الزمني تحتها بس.',
   'exam.history.total':
     '{count, plural, zero {# جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}} في هذه الفترة',
   'exam.history.filter': 'تصفية الأحداث',

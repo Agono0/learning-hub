@@ -20,6 +20,7 @@ import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { citationRef } from '@/lib/spec-honesty-ref'
 import '../diagnostics-lane-catalogs'
 
 interface SpecHonesty {
@@ -59,7 +60,7 @@ function CitationLink({
   return (
     <a
       className="flex min-w-0 flex-wrap items-baseline gap-x-2 rounded-xl px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
-      href={`${GITHUB}/${commit}/docs/product-spec/${path}#L${line}`}
+      href={`${GITHUB}/${citationRef(commit)}/docs/product-spec/${path}#L${line}`}
       rel="noreferrer"
       target="_blank"
     >
@@ -184,12 +185,20 @@ export default function SpecHonestyPage() {
                   </EmptyState>
                 ) : (
                   <ul className="rounded-2xl border border-neutral-200 p-1 dark:border-(--hub-border)">
-                    {data.duplicates.map((row) => (
+                    {data.duplicates.slice(0, 200).map((row) => (
                       <li key={`${row.path}:${row.line}:${row.id}`}>
                         <CitationLink path={row.path} line={row.line} id={row.id} commit={data.commit} />
                       </li>
                     ))}
                   </ul>
+                )}
+                {data.duplicates.length > 200 && (
+                  <p className="text-xs text-tertiary">
+                    {t('diagnostics.common.showingFirst', {
+                      shown: 200,
+                      total: data.duplicates.length,
+                    })}
+                  </p>
                 )}
               </section>
 

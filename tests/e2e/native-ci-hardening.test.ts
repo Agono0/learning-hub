@@ -162,3 +162,18 @@ describe.skipIf(workflowsParked)('release workflow hardening', () => {
     expect(top![1]).not.toMatch(/:\s*write/)
   })
 })
+
+describe('Windows installer job (issue 2217)', () => {
+  const wf = read('.github/workflows/native.yml')
+  const start = wf.indexOf('\n  windows:')
+  const windows = wf.slice(start, wf.indexOf('\n  android:', start))
+
+  it('installs bun, at the version ci.yml pins, before the step that runs app:build', () => {
+    const setup = windows.indexOf('oven-sh/setup-bun@')
+    const build = windows.indexOf('npm run app:build')
+    expect(setup).toBeGreaterThan(-1)
+    expect(build).toBeGreaterThan(setup)
+    const pinned = read('.github/workflows/ci.yml').match(/bun-version:\s*([\d.]+)/)?.[1]
+    expect(windows).toMatch(new RegExp(`bun-version:\\s*${pinned?.replace(/\./g, '\\.')}`))
+  })
+})

@@ -23,6 +23,7 @@ export function AccessOverview() {
 
   const [data, setData] = useState<OverviewPayload | null>(null)
   const [failed, setFailed] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [selected, setSelected] = useState<string | null>(initialWorkspace)
   const [manageOnly, setManageOnly] = useState(false)
 
@@ -45,6 +46,7 @@ export function AccessOverview() {
           if (seq !== requestSeq.current) return
           setData(body)
           setFailed(false)
+          setLoading(false)
         })
         .catch(() => {
           if (seq === requestSeq.current) setFailed(true)
@@ -62,9 +64,11 @@ export function AccessOverview() {
       locale={locale}
       data={data}
       failed={failed}
+      loading={loading}
       forMember={forMember}
       selected={selected}
       manageOnly={manageOnly}
+      onRetry={() => load(selected)}
       onSelect={setSelected}
       onToggleManage={() => setManageOnly((v) => !v)}
     />

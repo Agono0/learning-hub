@@ -155,6 +155,15 @@ export function readStoredSetting<T extends SettingValue = SettingValue>(id: str
 }
 
 /**
+ * How one write is announced. A caller that marks a write `quiet` is announcing the whole batch
+ * itself, once, with a count (a group reset, a profile applied in one press): listeners that speak
+ * for a single change stay silent for it, so twenty writes are one sentence rather than twenty.
+ */
+export interface SettingWriteOptions {
+  quiet?: boolean
+}
+
+/**
  * Writes one setting after registry validation and notifies listeners.
  * Returns false (and stores nothing) when the value fails validation - the
  * caller should treat that as a bug, since the UI is generated from the
