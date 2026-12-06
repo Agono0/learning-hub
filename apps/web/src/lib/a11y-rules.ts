@@ -221,5 +221,4 @@ export const BASELINE: Readonly<Record<string, Readonly<Record<string, number>>>
   'src/components/designer/SettingsSearch.tsx': { 'click-needs-keyboard': 1 },
   'src/components/pages/designer/SelectableBlock.tsx': { 'click-needs-keyboard': 1 },
   'src/components/template-studio/TemplateEditor.tsx': { 'click-needs-keyboard': 1 },
-  'src/components/pages/designer/ChecklistBlock.tsx': { 'smooth-scroll-needs-guard': 1 },  'src/ui/DeliberatePracticeHUD.tsx': { 'error-text-needs-alert': 1 },
 }
