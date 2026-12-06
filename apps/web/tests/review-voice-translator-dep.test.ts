@@ -30,14 +30,16 @@ function voiceLoopDeps(): string {
 describe('the hands-free review loop and the translator', () => {
   it('lists the translator in the dependency list of the callback that reads it', () => {
     const deps = voiceLoopDeps()
-    expect(deps).toContain('t')
-    expect(deps).toMatch(/\[[^\]]*\bt\b[^\]]*\]/)
+    // The page reads its translator as `keys.t` now, so the object that has to be in the list is
+    // `keys`: naming `t` alone would be satisfied by nothing the callback actually reads.
+    expect(deps).toContain('keys')
+    expect(deps).toMatch(/\[[^\]]*\bkeys\b[^\]]*\]/)
   })
 
   it('still reads every spoken line through the translator', () => {
     const start = src.indexOf('const runVoiceReviewForCurrentCard = useCallback(')
     const block = src.slice(start, src.indexOf('\n  )', start))
-    expect(block).toContain("t('m1.review.speech.reading')")
-    expect(block).toContain("t('m1.review.speech.error')")
+    expect(block).toContain("keys.t('l7.review.voice.reading')")
+    expect(block).toContain("keys.t('l7.review.voice.error')")
   })
 })
