@@ -10,6 +10,9 @@
   "arena.settlement.coinsValue": "a multiplier (\"×{count}\") or a bare signed value; no counted noun",
   "arena.settlement.comboValue": "a multiplier (\"×{count}\") or a bare signed value; no counted noun",
   "audioPacks.form.errVersion": "a bare minimum with no counted noun after the number; the form shows the numeral 1",
+  "boards.caption.dueWithin": "dialect pocket; plural agreement needs a dialect mechanism, pending the register decision",
+  "boards.column.aria": "dialect pocket; plural agreement needs a dialect mechanism, pending the register decision",
+  "boards.offBoard": "dialect pocket; plural agreement needs a dialect mechanism, pending the register decision",
   "capture.a11y.sheet.arriving": "a count that follows a colon after a label; no counted noun in the sentence",
   "capture.console.badge": "a bare tally with no noun after the number",
   "capture.console.retrySelected": "a count in parentheses after a button label; no counted noun",
@@ -86,6 +89,9 @@
   "l11b.print.side.fronts": "a fraction or position (\"page {page} of {total}\"); no noun agrees with the number",
   "l11b.report.queue.range": "a range sentence (\"Showing cards {from}-{to} of {total}\"): the total bounds a position, no counted noun agrees with it",
   "l11b.selection.part.limit": "a bare limit (\"up to {count}\") with no noun after the number",
+  "l11d.check.dynamic-ref": "The number is not in the sentence: the placeholder is a deck id.",
+  "l11d.check.note-too-long": "Reports a character count that is always above the 500 limit, so it is always a plural form.",
+  "l11d.publish.noteHint": "A character count against a fixed limit, shown as \"n of m characters\"; the unit word stays plural at every value the limit allows.",
   "l6.automation.reviewShowing": "fraction \"Showing {n} of {total}\", no counted noun",
   "l6.ink.colourN": "an index label (\"Colour 3\"), a name and not a quantity",
   "l6.practice.progress": "fraction \"{done} of {total}\", no counted noun",
@@ -235,8 +241,5 @@
   "vault.erase.log.checked": "a bare tally after a verb (\"checked {n}\") with no noun",
   "vault.shred.proof.ciphertextStep": "a count that follows a colon after a label; no counted noun after the number",
   "vault.shred.proof.keyStep": "a count that follows a colon after a label; no counted noun after the number",
-  "vaultitems.csv.column": "an index label (\"Column {n}: name\"); no noun agrees with it",
-  "l11d.publish.noteHint": "A character count against a fixed limit, shown as \"n of m characters\"; the unit word stays plural at every value the limit allows.",
-  "l11d.check.note-too-long": "Reports a character count that is always above the 500 limit, so it is always a plural form.",
-  "l11d.check.dynamic-ref": "The number is not in the sentence: the placeholder is a deck id."
+  "vaultitems.csv.column": "an index label (\"Column {n}: name\"); no noun agrees with it"
 }
