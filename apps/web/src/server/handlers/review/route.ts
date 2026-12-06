@@ -18,7 +18,11 @@
  */
 import { queryLimit } from '@/lib/query-params'
 import { and, eq, inArray, lte, notInArray, sql } from 'drizzle-orm'
-import { tzOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
+import {
+  TZ_OFFSET_DEFAULT,
+  tzOffsetQueryValueSchema,
+  tzOffsetValueSchema,
+} from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import { db } from '@learning-hub/db/client'
 import {
@@ -258,8 +262,14 @@ export const GET = withRoute(async (req: Request) => {
       .where(inArray(decks.id, capDeckIds))
     const capped = capRows.filter((d) => d.cap != null)
     if (capped.length > 0) {
-      const tzOffset = Number(url.searchParams.get('tzOffset') ?? 0)
-      const off = Number.isFinite(tzOffset) ? Math.max(-720, Math.min(840, tzOffset)) : 0
+      // The one offset window, the same one the body schema uses: the widest real zone is UTC+14,
+      // which `Date#getTimezoneOffset()` writes as -840. The clamp here used to be -720..840, the
+      // inverted window, so a Kiribati or Samoa client was pinned to UTC+12 and its "today" came
+      // out a day off (#3142).
+      const parsed = tzOffsetQueryValueSchema.safeParse(
+        url.searchParams.get('tzOffset') ?? TZ_OFFSET_DEFAULT,
+      )
+      const off = parsed.success ? parsed.data : TZ_OFFSET_DEFAULT
       const localNow = now.getTime() - off * 60_000
       const dayStartIso = new Date(
         Math.floor(localNow / DAY_MS) * DAY_MS + off * 60_000,
