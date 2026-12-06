@@ -66,8 +66,12 @@ describe('route envelope (PLAT-984)', () => {
 
 describe('the bounds are the shipped ones', () => {
   it('offset range and default', () => {
-    expect(api).toContain('.min(-840)')
-    expect(api).toContain('.max(720)')
+    expect(api).toContain('.min(TZ_OFFSET_MIN)')
+    expect(api).toContain('.max(TZ_OFFSET_MAX)')
+    // A substring anywhere in the file is satisfied by a stale line two functions down, which is
+    // exactly how the inverted window survived: assert the inverted literals are gone from it.
+    expect(api).not.toContain('.min(-720)')
+    expect(api).not.toContain('.max(840)')
     expect(TZ_OFFSET_MIN).toBe(-840)
     expect(TZ_OFFSET_MAX).toBe(720)
     expect(TZ_OFFSET_DEFAULT).toBe(0)
