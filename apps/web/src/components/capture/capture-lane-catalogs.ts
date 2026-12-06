@@ -37,6 +37,7 @@ import { en as en_l6_capture_triage_S6 } from '@learning-hub/core/i18n/catalogs/
 import { en as en_a16_capture_ocr } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-ocr'
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
 import { en as en_s6l_billing_snapshot } from '@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'a16-capture-accessibility': en_a16_capture_accessibility,
@@ -58,4 +59,5 @@ registerLaneCatalogs({
   'a16-capture-ocr': en_a16_capture_ocr,
   'l6-learning-capture': en_l6_learning_capture,
   's6l-billing-snapshot': en_s6l_billing_snapshot,
+  'failure-what': en_failure_what,
 })

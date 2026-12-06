@@ -37,6 +37,7 @@ import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/l
 import { en as en_tutor_page } from '@learning-hub/core/i18n/catalogs/lanes/tutor-page'
 import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
 import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'a15-route-focus': en_a15_route_focus,
@@ -58,4 +59,5 @@ registerLaneCatalogs({
   'l6-learning-capture': en_l6_learning_capture,
   'tutor-page': en_tutor_page,
   't2-plan-sharing': en_t2_plan_sharing,
+  'failure-what': en_failure_what,
 })

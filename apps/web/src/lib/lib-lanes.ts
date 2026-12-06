@@ -23,6 +23,7 @@ export const LIB_HELPER_LANES = [
   'are-board',
   'are-disputes',
   'cap-capture-organize',
+  'failure-what',
   'interference-page',
   'l10c-studios',
   'l11b-consistency',
@@ -51,4 +52,5 @@ export const LIB_HELPER_LANES = [
   's4-english-leftovers',
   'transport-panel',
   'vlt-epoch',
+  'wgt-home-widgets',
 ] as const

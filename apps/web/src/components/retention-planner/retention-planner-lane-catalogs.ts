@@ -19,7 +19,9 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l6_retention_planner } from '@learning-hub/core/i18n/catalogs/lanes/l6-retention-planner'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'l6-retention-planner': en_l6_retention_planner,
+  'failure-what': en_failure_what,
 })

@@ -52,6 +52,11 @@ import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_remedial_panel } from '@learning-hub/core/i18n/catalogs/lanes/remedial-panel'
 import { en as en_transport_panel } from '@learning-hub/core/i18n/catalogs/lanes/transport-panel'
 import { en as en_vlt_epoch } from '@learning-hub/core/i18n/catalogs/lanes/vlt-epoch'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { en as en_l5_owner_auth } from '@learning-hub/core/i18n/catalogs/lanes/l5-owner-auth'
+import { en as en_l9b_tutor_attendance } from '@learning-hub/core/i18n/catalogs/lanes/l9b-tutor-attendance'
+import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
+import { en as en_wgt_home_widgets } from '@learning-hub/core/i18n/catalogs/lanes/wgt-home-widgets'
 
 registerLaneCatalogs({
   'a15-settings-a11y': en_a15_settings_a11y,
@@ -88,4 +93,9 @@ registerLaneCatalogs({
   'remedial-panel': en_remedial_panel,
   'transport-panel': en_transport_panel,
   'vlt-epoch': en_vlt_epoch,
+  'failure-what': en_failure_what,
+  'l5-owner-auth': en_l5_owner_auth,
+  'l9b-tutor-attendance': en_l9b_tutor_attendance,
+  's4-english-leftovers': en_s4_english_leftovers,
+  'wgt-home-widgets': en_wgt_home_widgets,
 })
