@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 607 CREATE TABLE, 613 CREATE INDEX
+-- schema-ddl snapshot: 608 CREATE TABLE, 616 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -5177,7 +5177,8 @@ CREATE TABLE IF NOT EXISTS `source_trash` (
   `snapshot_json` text NOT NULL,
   `highlight_count` integer NOT NULL DEFAULT 0,
   `deleted_at` text NOT NULL,
-  `expires_at` text NOT NULL
+  `expires_at` text NOT NULL,
+  `workspace_id` text NOT NULL DEFAULT 'local'
 );
 CREATE TABLE IF NOT EXISTS `sources` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -5989,6 +5990,24 @@ CREATE TABLE IF NOT EXISTS `vault_import_runs` (
   `undone_at` integer,
   FOREIGN KEY (`workspace_id`) REFERENCES `page_workspaces`(`id`)
 );
+CREATE TABLE IF NOT EXISTS `vault_item_versions` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `vault_id` text NOT NULL,
+  `item_id` text NOT NULL,
+  `version` integer NOT NULL,
+  `saved_at` integer NOT NULL,
+  `author_name` text,
+  `author_unverified` integer NOT NULL DEFAULT 0,
+  `pinned` integer NOT NULL DEFAULT 0,
+  `restored_from` integer,
+  `fingerprint` text NOT NULL,
+  `bytes` integer NOT NULL,
+  `iv` text NOT NULL,
+  `ciphertext` text NOT NULL,
+  `wrapped_key_iv` text NOT NULL,
+  `wrapped_key` text NOT NULL
+);
 CREATE TABLE IF NOT EXISTS `vault_key_records` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `vault_id` text NOT NULL,
@@ -6216,6 +6235,9 @@ CREATE TABLE IF NOT EXISTS `workspace_invites` (
   `expires_at` text NOT NULL,
   `accepted_at` text,
   `accepted_by` text,
+  `accepted_by_actor_id` text,
+  `accepted_member_id` text,
+  `accepted_by_source` text,
   `revoked_at` text,
   `resend_count` integer NOT NULL DEFAULT 0,
   `last_sent_at` text,
@@ -6944,6 +6966,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `skills_name_idx` ON `skills` (`name`);
 CREATE INDEX IF NOT EXISTS `social_limit_lifts_target_idx` ON `social_limit_lifts` (`target`, `until`);
 CREATE INDEX IF NOT EXISTS `source_trash_expires_idx` ON `source_trash` (`expires_at`);
 CREATE INDEX IF NOT EXISTS `source_trash_source_idx` ON `source_trash` (`source_id`);
+CREATE INDEX IF NOT EXISTS `source_trash_workspace_idx` ON `source_trash` (`workspace_id`);
 CREATE INDEX IF NOT EXISTS `sources_priority_idx` ON `sources` (`priority`);
 CREATE INDEX IF NOT EXISTS `spatial_attempts_created_idx` ON `spatial_attempts` (`created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `sq3r_sessions_source_idx` ON `sq3r_sessions` (`source_id`);
@@ -7008,6 +7031,8 @@ CREATE INDEX IF NOT EXISTS `user_sessions_actor_idx` ON `user_sessions` (`actor_
 CREATE UNIQUE INDEX IF NOT EXISTS `user_sessions_token_hash_uq` ON `user_sessions` (`token_hash`);
 CREATE INDEX IF NOT EXISTS `vault_at_rest_log_started_idx` ON `vault_at_rest_log` (`started_at`);
 CREATE INDEX IF NOT EXISTS `vault_health_marks_ws_idx` ON `vault_health_marks` (`workspace_id`, `group_key`);
+CREATE UNIQUE INDEX IF NOT EXISTS `vault_item_versions_item_version_uq` ON `vault_item_versions` (`item_id`, `version`);
+CREATE INDEX IF NOT EXISTS `vault_item_versions_ws_item_idx` ON `vault_item_versions` (`workspace_id`, `item_id`, `saved_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `vault_key_records_vault_method_uq` ON `vault_key_records` (`vault_id`, `method`);
 CREATE INDEX IF NOT EXISTS `vault_shred_log_at_idx` ON `vault_shred_log` (`at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `warning_dismissals_unique_idx` ON `warning_dismissals` (`workspace_id`, `member_id`, `limit_key`, `share`, `cycle`);
