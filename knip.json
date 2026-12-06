@@ -4,11 +4,14 @@
     "**/*.d.mts",
     "**/*.css.d.ts",
     "apps/web/src/lib/a11y-rules.ts",
-    "apps/web/src/lib/rtl-rules.ts"
+    "apps/web/src/lib/rtl-rules.ts",
+    "apps/web/src/ui/lane-catalogs/subsets/src-components--t1-schedule-sitting.ts",
+    "apps/web/src/components/FlowStatePanel.tsx"
   ],
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.{mjs,ts}!"],
+      "entry": ["scripts/*.{mjs,ts}!",
+        "scripts/pr-checks/*.cjs!"],
       "project": ["scripts/**!"],
       "ignoreDependencies": [
         "@playwright/test",

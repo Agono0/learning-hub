@@ -228,6 +228,20 @@ The rest of `knip.json` carries the same kind of reason, written here because JS
 - **`apps/web` ignores `**/*-lanes.ts`.** A surface manifest is found by file name and read as data
   by `scripts/check-surface-lanes.mjs` (its `MANIFEST` pattern is `-lanes.ts$`) and by the manifest
   tests, so no import reaches it. It is a class of file no specifier reaches, like the `.d.mts` above.
+- **`apps/web/src/components/FlowStatePanel.tsx`.** Deliberately orphaned: nothing routes to it, and
+  `apps/web/tests/orphaned-endpoints-wiring.test.ts:51` asserts that it stays that way until /focus
+  is wired. knip reporting it as an unused file is true, and the test is what keeps it honest, so the
+  ignore keeps the ratchet counting what it was built to count instead of re-reporting a known state.
+- **`apps/web/src/ui/lane-catalogs/subsets/src-components--t1-schedule-sitting.ts`.** Generator
+  output: `scripts/gen-surface-catalogs.mjs` writes that directory, and the lane it is named for is
+  registered in `packages/core/src/i18n/catalogs/lanes/files.ts:965`. No specifier reaches a subset,
+  so knip reports it. The ignore is one file rather than the directory on purpose: `subsets/**` would
+  take the unused-file count from 560 to 86 and hide 474 generated files from the ratchet, which is a
+  larger decision than this one. Whether the generator should emit this subset at all is open.
+- **Root entry gains `scripts/pr-checks/*.cjs`.** The five helpers there are run by
+  `.github/workflows/pr-checks.yml:107-137`, and `route-bytes-baseline.cjs` is also imported by
+  `scripts/check-route-bytes.mjs`. knip counts neither a workflow reference nor a `.cjs` under the
+  `scripts/*.{mjs,ts}` entry pattern, so all five were reported as unused files.
 - **Root `ignoreDependencies`** (`@playwright/test`, `playwright`, `postcss`, `@tailwindcss/postcss`,
   `tailwindcss`, `fflate`): the `scripts/` render, shots and manifest tools import
   them but the root package does not list them; they resolve from the workspaces' installs.
