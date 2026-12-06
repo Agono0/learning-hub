@@ -11,9 +11,9 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Network, Plus, Sparkles, FileText, Trash2, Save, Move3d, Layers } from 'lucide-react'
 import { parseMarkdownOutline, type MindmapData, type MindmapNode } from '@learning-hub/core/visual'
 import { apiGet, apiSend } from '@/lib/transport'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { InteractiveMindmapStudio } from '@/components/InteractiveMindmapStudio'
-import { Button, Callout, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
+import { Button, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import {
@@ -234,14 +234,11 @@ export default function MindmapPage() {
           title="Mind Maps"
           subtitle="Visualize concept structures, explore knowledge hierarchies, and generate flashcards directly into your review queue."
         />
-        <Callout tone="danger" title="Couldn't load mind maps">
-          <div className="mt-1 flex items-center gap-3">
-            <span>{loadFailureText(mindmaps.error, 'failure.what.mindMaps')}</span>
-            <Button variant="secondary" onClick={() => void mindmaps.refetch()}>
-              Try again
-            </Button>
-          </div>
-        </Callout>
+        <LoadFailure
+          error={mindmaps.error}
+          what="failure.what.mindMaps"
+          onRetry={() => void mindmaps.refetch()}
+        />
       </MotionSurface>
     )
   }
@@ -374,11 +371,7 @@ export default function MindmapPage() {
                   })
                   .catch((err) => reportWriteFailure(err, 'failure.what.change'))
               } else {
-                void apiSend<{ ok: boolean; mindmap: MindmapRow }>(
-                  '/api/mindmaps',
-                  'POST',
-                  payload,
-                )
+                void apiSend<{ ok: boolean; mindmap: MindmapRow }>('/api/mindmaps', 'POST', payload)
                   .then((res) => {
                     void qc.invalidateQueries({ queryKey: ['mindmaps'] })
                     if (res?.mindmap?.id) setSelectedId(res.mindmap.id)

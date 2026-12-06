@@ -14,9 +14,9 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Gauge, RefreshCw } from 'lucide-react'
-import { Badge, Button, Callout, Skeleton } from '@/ui'
+import { Badge, Button, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface CapabilityItem {
   id: string
@@ -109,7 +109,7 @@ function Field({
 
 export function PlatformCapabilitiesPanel() {
   const [data, setData] = useState<CapabilityEnvelope | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ cause: unknown } | null>(null)
   const [busy, setBusy] = useState(false)
 
   // Bench state, one row per section.
@@ -141,7 +141,7 @@ export function PlatformCapabilitiesPanel() {
       setData(result)
       setDue(String(result.input.dueCount))
     } catch (err) {
-      setError(loadFailureText(err, 'failure.what.this'))
+      setError({ cause: err })
       setData(null)
     } finally {
       setBusy(false)
@@ -172,20 +172,7 @@ export function PlatformCapabilitiesPanel() {
   const sections = useMemo(() => data?.report.sections ?? [], [data])
 
   if (error) {
-    return (
-      <Callout tone="warning" title="The capability report is not available">
-        <p dir="auto" className="text-sm">
-          {error}
-        </p>
-        <p className="mt-1 text-sm text-tertiary">
-          This is the report the screen reads from the app server. Nothing else on the page depends
-          on it, so the rest of Settings still works.
-        </p>
-        <Button size="sm" variant="secondary" className="mt-2" onClick={() => void load()}>
-          Try again
-        </Button>
-      </Callout>
-    )
+    return <LoadFailure error={error.cause} what="failure.what.this" onRetry={() => void load()} />
   }
 
   if (busy || !data) {

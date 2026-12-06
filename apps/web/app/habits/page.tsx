@@ -7,7 +7,7 @@ import { DOPAMINE_MENU, type DopamineType } from '@learning-hub/core/habits'
 import { dayKey } from '@learning-hub/core/streaks'
 import { getHabitLink, offerSession } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { Callout, EmptyState, IconButton, PageHeader, Skeleton, Bidi } from '@/ui'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -199,9 +199,11 @@ export default function HabitsPage() {
             <Skeleton className="h-10" />
           </div>
         ) : habitsQ.isError ? (
-          <Callout tone="danger" title="Couldn't load habits">
-            {loadFailureText(habitsQ.error, 'failure.what.habits')}
-          </Callout>
+          <LoadFailure
+            error={habitsQ.error}
+            what="failure.what.habits"
+            onRetry={() => void habitsQ.refetch()}
+          />
         ) : habits.length === 0 ? (
           <EmptyState
             icon={<CalendarCheck className="h-6 w-6" aria-hidden />}
