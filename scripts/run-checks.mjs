@@ -80,6 +80,12 @@ export const MEMBERS = [
   // lang="en", and nine translator shapes it must not report as defects.
   'check:a11y-labels:test',
   'check:surface-lanes',
+  // The subset half of the same question: a surface ships only the keys its committed subset
+  // under src/ui/lane-catalogs/subsets carries, and a missing key is a raw key on screen.
+  // gen-surface-catalogs --check has exited 1 on a stale subset since it shipped and no script
+  // named it, so twelve stale subsets accumulated across seven landings - including one made
+  // stale by a copy change alone. This is the entry that makes that drift fail a build.
+  'check:surface-catalogs',
   // check-surface-lanes checks each surface's manifest; this checks what the surface actually
   // registers, the half that was unguarded. The script shipped without an npm script, so nothing
   // ran it: seven findings sat in the tree, six of them one harness entry filling the English
