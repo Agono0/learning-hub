@@ -248,6 +248,8 @@ import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
 import { en as en_p4_page_trash } from './p4-page-trash'
 import { en as en_pln_page } from './pln-page'
+import { en as en_pln_export } from './pln-export'
+import { en as en_pln_import } from './pln-import'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
@@ -561,6 +563,8 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_p2_page_building,
   en_p4_page_trash,
   en_pln_page,
+  en_pln_export,
+  en_pln_import,
   en_pln_workload,
   en_pro_guest_reader,
   en_quotes_library,

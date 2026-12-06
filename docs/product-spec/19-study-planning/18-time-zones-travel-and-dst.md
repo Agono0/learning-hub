@@ -197,7 +197,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Both named zones are covered by tests.
 - **Test plan:** spring-forward and autumn-back tests in Africa/Cairo and Europe/London; a quiet-hours transition test.
 - **Sources:** the quiet hours rule is `isQuietHours` in `packages/core/src/reminders/index.ts`; the day key is `localDayKey` in `packages/core/src/streaks.ts`.
-- **Baseline:** `[ ]` no daylight-saving rule.
+- **Baseline:** `[~]` built in core: `packages/core/src/planner/dst.ts` (`resolveWall` naming `exact`, `gap` or `repeated` for a wall time, `reminderFires` firing a missing time at the jump instant and a repeated one once, `zonedDayLength`, `quietWindowLength`, `offsetLabel`, `examOffsetAt`, `zoneTransitions`, `transitionDayNote`), tested for Africa/Cairo and Europe/London in `packages/core/tests/planner-dst.test.ts`, with the same rules carried into the export's `VTIMEZONE` in `planner/ics.ts`. Not built: the transition dates in the settings screen (rule 6) and the day note on the planner screen; nothing calls `transitionDayNote` from a surface yet.
 - **Arabic and RTL:** The note and the transition dates mirror; dates use the user's format.
 
 ### PLN-277 What the app cannot know about where you are

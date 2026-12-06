@@ -132,6 +132,7 @@ import { pageAliasesMigration } from './711-page-aliases'
 import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
+import { planImportSourceUidMigration } from './724-plan-import-source-uid'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { vaultItemVersionsMigration } from './732-vault-item-versions'
 import { examAttemptLearnerMigration } from './741-exam-attempt-learner'
@@ -1029,6 +1030,8 @@ export const MIGRATIONS: readonly Migration[] = [
   partyRaidsWorkspaceMigration,
   // Template updates, the change log and the merge (spec 49.05). Number 722, from the ledger.
   templateUpdatesMigration,
+  // The UID an imported plan block came from, allocated to #3742.
+  planImportSourceUidMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
   // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
   inviteAcceptedIdentityMigration,

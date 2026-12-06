@@ -20,26 +20,38 @@ function esc(s: string): string {
   return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
 }
 
+const ICS_ENCODER = new TextEncoder()
+const icsOctets = (text: string): number => ICS_ENCODER.encode(text).length
+
 /**
- * Fold lines > 75 octets (RFC 5545 §3.1).
+ * Fold one content line at 75 octets (RFC 5545 section 3.1).
  *
- * Losslessness note: unfolding removes the CRLF AND the fold's single
- * leading space, so a break inserted directly BEFORE an original space
- * would consume it (…`was` ␍␊ ` folded` unfolds to `wasfolded`). The fold
- * therefore never cuts directly before a space — when the octet at the
- * boundary is a space it is kept at the END of the current part, so unfold
- * restores the exact original text.
+ * The limit is octets, not characters: the first line carries up to 75, each continuation starts
+ * with one space and carries up to 74 more. A multi-byte character counts as its UTF-8 bytes, so an
+ * Arabic title folds at a different place than an English one of the same character count, and a
+ * line measured in characters can be over the limit in a way that makes some clients refuse the
+ * whole file. A code point is never split.
+ *
+ * Losslessness note: unfolding removes the CRLF AND the fold's single leading space. The fold always
+ * writes its own space at the start of a continuation, so a break that lands next to an original
+ * space still restores it: the fold space comes first, the original second.
  */
 function fold(line: string): string {
-  if (line.length <= 75) return line
-  const parts: string[] = [line.slice(0, 75)]
-  let i = 75
-  while (i < line.length) {
-    let cut = Math.min(i + 74, line.length)
-    if (line[cut] === ' ') cut += 1
-    parts.push(' ' + line.slice(i, cut))
-    i = cut
+  if (icsOctets(line) <= 75) return line
+  const parts: string[] = []
+  let current = ''
+  let octets = 0
+  for (const ch of line) {
+    const n = icsOctets(ch)
+    if (octets + n > 75) {
+      parts.push(current)
+      current = ' '
+      octets = 1
+    }
+    current += ch
+    octets += n
   }
+  parts.push(current)
   return parts.join('\r\n')
 }
 
@@ -75,6 +87,16 @@ export function toICS(events: IcsEvent[], calendarName = 'Learning HUB'): string
   lines.push('END:VCALENDAR')
   return lines.map(fold).join('\r\n') + '\r\n'
 }
+
+/**
+ * The text helpers the planner's calendar file shares with this module, exported under names that
+ * say what they are so `planner/ics.ts` escapes, folds and reads exactly what `toICS` and the feed
+ * parser do.
+ */
+export const icsEscapeText = esc
+
+/** The one folding rule in this repo: 75 octets, counted in UTF-8 bytes, cut only between code points. */
+export const icsFoldLine = fold
 
 /** Next calendar day of a compact (YYYYMMDD) date, month/year aware. */
 export function nextDay(compact: string): string {
@@ -160,6 +182,10 @@ function unfoldLines(text: string): string[] {
   return out
 }
 
+/** Unfolded content lines and one split content line, exported for the planner's own file reader. */
+export const icsUnescapeText = unesc
+export const icsUnfoldLines = unfoldLines
+
 /**
  * Split `NAME;PARAM=V;PARAM=V:value` into name (uppercased), params and
  * value. Quoted parameter values may contain colons — the split uses the
@@ -181,6 +207,8 @@ function parseContentLine(line: string): { name: string; params: string; value: 
     ? { name: head.toUpperCase(), params: '', value }
     : { name: head.slice(0, semi).toUpperCase(), params: head.slice(semi + 1), value }
 }
+
+export const icsContentLine = parseContentLine
 
 /** True when the DTSTART/DTEND line declared `VALUE=DATE` (all-day). */
 function isDateOnly(params: string): boolean {

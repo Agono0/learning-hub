@@ -18,6 +18,8 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_pln_export } from '@learning-hub/core/i18n/catalogs/lanes/pln-export'
+import { en as en_pln_import } from '@learning-hub/core/i18n/catalogs/lanes/pln-import'
 import { en as en_pln_workload } from '@learning-hub/core/i18n/catalogs/lanes/pln-workload'
 import { en as en_l11b_planner_day } from '@learning-hub/core/i18n/catalogs/lanes/l11b-planner-day'
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
@@ -29,9 +31,11 @@ import { en as en_axs_planner_keyboard } from '@learning-hub/core/i18n/catalogs/
 registerLaneCatalogs({
   'axs-planner-keyboard': en_axs_planner_keyboard,
   'foc-block-start': en_foc_block_start,
-  'foc-week': en_foc_week,
-  'foc-writeback': en_foc_writeback,
+  'pln-export': en_pln_export,
+  'pln-import': en_pln_import,
+  'pln-workload': en_pln_workload,
   'l11b-planner-day': en_l11b_planner_day,
   'l6-learning-capture': en_l6_learning_capture,
-  'pln-workload': en_pln_workload,
+  'foc-week': en_foc_week,
+  'foc-writeback': en_foc_writeback,
 })
