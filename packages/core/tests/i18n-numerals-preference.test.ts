@@ -10,25 +10,25 @@ import { describe, expect, it } from 'vitest'
 import { createTranslator } from '../src/i18n/index'
 
 const catalogs = {
-  en: { 'test.count': 'Files credited: {count}' },
-  ar: { 'test.count': 'الملفات المعتمدة: {count}' },
+  en: { 'k.count': 'Files credited: {count}' },
+  ar: { 'k.count': 'الملفات المعتمدة: {count}' },
 }
 
 describe('translator numerals', () => {
   it('writes Arabic-Indic digits when the reader asked for them', () => {
     const t = createTranslator('ar', catalogs, { numerals: 'arab' })
-    expect(t.t('test.count', { count: 82 })).toContain('٨٢')
-    expect(t.t('test.count', { count: 82 })).not.toContain('82')
+    expect(t.t('k.count', { count: 82 })).toContain('٨٢')
+    expect(t.t('k.count', { count: 82 })).not.toContain('82')
   })
 
   it('writes Latin digits when the reader asked for them', () => {
     const t = createTranslator('ar', catalogs, { numerals: 'latn' })
-    expect(t.t('test.count', { count: 82 })).toContain('82')
-    expect(t.t('test.count', { count: 82 })).not.toContain('٨٢')
+    expect(t.t('k.count', { count: 82 })).toContain('82')
+    expect(t.t('k.count', { count: 82 })).not.toContain('٨٢')
   })
 
   it('leaves the digits as they were when no preference is set', () => {
     const t = createTranslator('ar', catalogs)
-    expect(t.t('test.count', { count: 82 })).toContain('82')
+    expect(t.t('k.count', { count: 82 })).toContain('82')
   })
 })
