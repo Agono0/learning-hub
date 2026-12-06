@@ -119,4 +119,9 @@ export const en: Record<string, string> = {
   'route.title.share.plan.accept': 'Accept a plan invite',
   'route.title.shared.welcome': 'Welcome to the workspace',
   'route.title.skill-graph': 'Skill graph',
+  'route.title.courses.feedback': 'Course feedback',
+  'route.title.reading.inbox': 'Reading inbox',
+  'route.title.reading.review': 'Reading review',
+  'route.title.settings.account-deletion': 'Delete account data',
+  'route.title.templates.updates': 'Template updates',
 }
