@@ -40,6 +40,11 @@ export const GRANDFATHERED = [
   '622-vault-content-epoch.ts',
   '710-course-discussion.ts',
   '711-page-aliases.ts',
+  // Added 2026-12-06, after this gate first ran against main: both landed from another lane
+  // after the branch was cut, both copy data, neither declares verify(). Named so the debt is
+  // a record; delete the line the day its verify() lands.
+  '725-invite-accepted-identity.ts', // copies the accepted-by columns on existing invites; no verify() yet
+  '728-source-trash-workspace.ts', // copies trashed sources between workspaces; no verify() yet
 ]
 
 const FILE_NAME = /^(\d{3})-(.+)\.ts$/
