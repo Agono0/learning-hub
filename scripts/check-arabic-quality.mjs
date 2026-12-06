@@ -376,8 +376,14 @@ export async function loadLanes(dir = LANES) {
   // returns nothing for every key in it. That is what made this gate report the baseline's own length
   // and nothing else: it read 582 files, found 0 findings and could not fail.
   const byLane = new Map()
+  // The aggregates (`ar-lanes.ts`, `en-lanes.ts`, ...) import every lane in the folder, and their
+  // specifiers are extensionless (`./a11-calibration-panel.ar` for a file named
+  // `a11-calibration-panel.ar.ts`): tsx resolves that, node and vitest do not, which is why this
+  // gate's own test died on it. They carry no lane of their own - every row below comes from a
+  // lane's own two files - so they are skipped rather than resolved.
+  const AGGREGATES = new Set(['ar-lanes.ts', 'en-lanes.ts', 'files.ts', 'ar.ts', 'lane-loaders.ts'])
   for (const f of readdirSync(dir)) {
-    if (!f.endsWith('.ts') || f === 'index.ts') continue
+    if (!f.endsWith('.ts') || f === 'index.ts' || AGGREGATES.has(f)) continue
     const mod = await import(pathToFileURL(join(dir, f)).href)
     const base = f.replace(/\.ar\.ts$/, '.ts')
     const row = byLane.get(base) ?? {
