@@ -17,8 +17,15 @@
  *   bun run check:surface-catalogs          # exit 1 when a committed subset is stale
  *
  * Run it through `tsx`, like the other catalog scripts: it imports LANE_FILES from the TypeScript
- * catalog, which plain node cannot resolve. `check:surface-catalogs` is part of `check:i18n`, so CI
- * proves the committed subsets under src/ui/lane-catalogs/subsets are current.
+ * catalog, which plain node cannot resolve. `check:surface-catalogs` is the npm script for
+ * `--check` and it is listed in `scripts/run-checks.mjs`, so the runner fails on a stale subset
+ * under src/ui/lane-catalogs/subsets.
+ *
+ * That sentence used to claim `check:surface-catalogs` was part of `check:i18n` and that CI proved
+ * the committed subsets current. It was not and CI did not: no package script named it, so twelve
+ * stale subsets accumulated behind a gate that was described in this header and never applied. A
+ * comment describing a guard that does not run is worse than no comment, because it stops the next
+ * reader from looking.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
