@@ -656,7 +656,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
             pageLayout(pageDirection, { inner: 24, outer: 12, top: 16, bottom: 16 }).binding
           }
           data-export-direction={exportDirection(pageDirection).pageDirection}
-          data-toolbar-direction={toolbarDirection(locale ?? 'en')}
+          data-toolbar-direction={toolbarDirection(locale)}
         >
           {!loaded ? (
             <p className="text-sm opacity-70">{t('l6.reader.loading')}</p>

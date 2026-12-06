@@ -53,7 +53,7 @@ export function StartHerePanel({
   locale?: string | null
   onHide?: () => void
 }) {
-  const { t, dir } = useAppTranslator(locale ?? 'en')
+  const { t, dir } = useAppTranslator(locale ?? undefined)
   if (!plan.show || plan.steps.length === 0) return null
 
   return (
@@ -95,7 +95,7 @@ function StepRow({
   locale?: string | null
   isNext: boolean
 }) {
-  const { t } = useAppTranslator(locale ?? 'en')
+  const { t } = useAppTranslator(locale ?? undefined)
   const title = t(`firstRun.step.${step.id}.title`, { target: step.target })
   const body = t(`firstRun.step.${step.id}.body`, { have: step.have, target: step.target })
 
