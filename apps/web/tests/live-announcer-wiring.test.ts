@@ -25,15 +25,6 @@ const queueCall = source.match(
   /queueAnnouncement\(\s*queueRef\.current,\s*([A-Za-z_$][\w$]*)\s*,\s*priority\s*,\s*Date\.now\(\)\s*\)/,
 )
 
-/**
- * The argument names are read out of the provider rather than pinned to literals: the provider
- * clamps the prop to `text` before queueing, and a rename must not be able to pass as a wiring
- * change (or a wiring change as a rename). What is pinned is the shape: the provider's own queue
- * ref, its priority and a timestamp.
- */
-const queueCall = source.match(
-  /queueAnnouncement\(\s*queueRef\.current,\s*([A-Za-z_$][\w$]*)\s*,\s*priority\s*,\s*Date\.now\(\)\s*\)/,
-)
 
 describe('LiveAnnouncerProvider wiring', () => {
   it('queues through the shared queue instead of announcing directly', () => {
