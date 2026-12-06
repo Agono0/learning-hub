@@ -107,7 +107,8 @@ try {
     .split('\n')
     .filter(Boolean)
 } catch {
-  note('git ls-files unavailable; tracked-file checks skipped')
+  // A note never fails the gate, so a skipped check read as a pass. Not running is a failure.
+  fail('git ls-files failed, so the tracked-file checks did not run')
 }
 const SIGNING_FILE = /\.(jks|keystore|p12|pfx)$|(^|\/)(keystore|key)\.properties$/
 for (const file of tracked.filter((f) => SIGNING_FILE.test(f))) {
