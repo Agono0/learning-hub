@@ -244,6 +244,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'online-hub': () => import('./online-hub'),
   'p1-designer-panels': () => import('./p1-designer-panels'),
   'p2-page-building': () => import('./p2-page-building'),
+  'pln-task-templates': () => import('./pln-task-templates'),
   'p4-page-trash': () => import('./p4-page-trash'),
   'pln-page': () => import('./pln-page'),
   'pln-workload': () => import('./pln-workload'),

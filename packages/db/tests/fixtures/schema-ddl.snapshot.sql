@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 607 CREATE TABLE, 613 CREATE INDEX
+-- schema-ddl snapshot: 608 CREATE TABLE, 615 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -5177,7 +5177,8 @@ CREATE TABLE IF NOT EXISTS `source_trash` (
   `snapshot_json` text NOT NULL,
   `highlight_count` integer NOT NULL DEFAULT 0,
   `deleted_at` text NOT NULL,
-  `expires_at` text NOT NULL
+  `expires_at` text NOT NULL,
+  `workspace_id` text NOT NULL DEFAULT 'local'
 );
 CREATE TABLE IF NOT EXISTS `sources` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -5582,6 +5583,17 @@ CREATE TABLE IF NOT EXISTS `task_tags` (
   `name` text UNIQUE NOT NULL,
   `color` text,
   `created_at` text NOT NULL
+);
+CREATE TABLE IF NOT EXISTS `task_templates` (
+  `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `title_pattern` text NOT NULL,
+  `estimate_ms` integer,
+  `checklist` text NOT NULL DEFAULT '[]',
+  `project_title` text,
+  `tags` text NOT NULL DEFAULT '[]',
+  `last_used_at` text,
+  `created_at` text NOT NULL,
+  `updated_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `task_time_logs` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -6216,6 +6228,9 @@ CREATE TABLE IF NOT EXISTS `workspace_invites` (
   `expires_at` text NOT NULL,
   `accepted_at` text,
   `accepted_by` text,
+  `accepted_by_actor_id` text,
+  `accepted_member_id` text,
+  `accepted_by_source` text,
   `revoked_at` text,
   `resend_count` integer NOT NULL DEFAULT 0,
   `last_sent_at` text,
@@ -6944,6 +6959,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `skills_name_idx` ON `skills` (`name`);
 CREATE INDEX IF NOT EXISTS `social_limit_lifts_target_idx` ON `social_limit_lifts` (`target`, `until`);
 CREATE INDEX IF NOT EXISTS `source_trash_expires_idx` ON `source_trash` (`expires_at`);
 CREATE INDEX IF NOT EXISTS `source_trash_source_idx` ON `source_trash` (`source_id`);
+CREATE INDEX IF NOT EXISTS `source_trash_workspace_idx` ON `source_trash` (`workspace_id`);
 CREATE INDEX IF NOT EXISTS `sources_priority_idx` ON `sources` (`priority`);
 CREATE INDEX IF NOT EXISTS `spatial_attempts_created_idx` ON `spatial_attempts` (`created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `sq3r_sessions_source_idx` ON `sq3r_sessions` (`source_id`);
@@ -6973,6 +6989,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `tag_links_natural_uq` ON `tag_links` (`tag_id
 CREATE INDEX IF NOT EXISTS `tag_links_target_idx` ON `tag_links` (`target_kind`, `target_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `tags_name_normalized_uq` ON `tags` (`name_normalized`);
 CREATE INDEX IF NOT EXISTS `tags_parent_idx` ON `tags` (`parent_id`);
+CREATE INDEX IF NOT EXISTS `task_templates_last_used_idx` ON `task_templates` (`last_used_at`);
 CREATE INDEX IF NOT EXISTS `tax_exemption_claims_workspace_idx` ON `tax_exemption_claims` (`workspace_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `template_drafts_updated_idx` ON `template_drafts` (`deleted_at`, `updated_at`);
 CREATE INDEX IF NOT EXISTS `template_install_updates_install_idx` ON `template_install_updates` (`install_id`, `applied_at`);
