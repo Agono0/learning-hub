@@ -41,6 +41,10 @@ beforeAll(async () => {
     .insert(dbm.workspaceMembers)
     .values({
       id: owner.actorId,
+      // The actor link is what `assertMemberClaim` reads: it looks the caller's row up by id and
+      // refuses when `actor_id` is NULL, and migration 431 backfills that column for owner rows
+      // only, so a fixture that omits it here is a fixture the product cannot produce.
+      actorId: owner.actorId,
       workspaceId: home.id,
       email: 'actor@studio.com',
       displayName: 'Actor',
