@@ -47,7 +47,6 @@ import {
   attachWordNote,
   exportWordNotes,
   noteMark,
-  notesAt,
   type WordNote,
 } from '@learning-hub/core/reading/word-note'
 import { planSpeak } from '@learning-hub/core/reading/word-speak'
@@ -542,7 +541,6 @@ export function WordsPanel({
                     {' '}
                     {t('l6d.words.at', { position: note.start })}
                   </span>
-                  {notesAt(notes, note.start)?.id === note.id ? null : null}
                 </li>
               )
             })}
