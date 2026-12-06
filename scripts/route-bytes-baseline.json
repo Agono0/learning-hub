@@ -297,11 +297,6 @@
       "reason": "temporary debt from #3544: eager English catalogs per lane, paid down by per-surface subset catalogs (#3627)",
       "removal": "#3627 per-surface subset catalogs; delete this entry when the route is back under its pre-#3544 bytes"
     },
-    "/courses/course/progress": {
-      "bytes": 1307648,
-      "reason": "temporary debt from #3544: eager English catalogs per lane, paid down by per-surface subset catalogs (#3627)",
-      "removal": "#3627 per-surface subset catalogs; delete this entry when the route is back under its pre-#3544 bytes"
-    },
     "/diagnostics": {
       "bytes": 2280448,
       "reason": "temporary debt from #3544: eager English catalogs per lane, paid down by per-surface subset catalogs (#3627)",
@@ -384,11 +379,6 @@
     },
     "/print": {
       "bytes": 700416,
-      "reason": "temporary debt from #3544: eager English catalogs per lane, paid down by per-surface subset catalogs (#3627)",
-      "removal": "#3627 per-surface subset catalogs; delete this entry when the route is back under its pre-#3544 bytes"
-    },
-    "/settings/updates": {
-      "bytes": 1442816,
       "reason": "temporary debt from #3544: eager English catalogs per lane, paid down by per-surface subset catalogs (#3627)",
       "removal": "#3627 per-surface subset catalogs; delete this entry when the route is back under its pre-#3544 bytes"
     },
