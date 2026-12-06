@@ -163,11 +163,6 @@ export const MEMBERS = [
   // plural argument - so both belong here rather than in the stated-exception list.
   'check:plural-calls',
   'check:plural-calls:test',
-  // Meta-tests of the runner's own guards live here: check:plural:test, check:hooks:test,
-  // check:upsert-scope:test and check:merge-reverts:test already did, and this one was the odd
-  // one out. scripts/check-plural-args.test.mjs is also in check:tooling's file list, and that
-  // duplication is the existing shape for these four.
-  'check:plural-args:test',
   'check:hooks',
   'check:hooks:test',
   'check:route-handlers',

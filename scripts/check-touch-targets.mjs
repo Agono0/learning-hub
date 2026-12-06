@@ -45,6 +45,11 @@ export function regressions(counts, baseline) {
     .map(([f, n]) => ({ file: f, now: n, was: baseline[f] ?? 0 }))
 }
 
+/** Files whose count fell below the baseline: allowance the tree no longer needs. */
+export function slack(counts, baseline) {
+  return slackCounts(baseline, counts)
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const found = scan()
   const counts = Object.fromEntries(Object.entries(found).map(([f, l]) => [f, l.length]))
@@ -77,7 +82,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   const slackFound = reportSlack({
     gate: 'touch targets',
-    entries: slackCounts(baseline, counts),
+    entries: slack(counts, baseline),
     command: 'node scripts/check-touch-targets.mjs --update',
     unit: 'baselined control(s)',
   })
