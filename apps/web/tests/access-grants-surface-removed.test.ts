@@ -46,7 +46,7 @@ describe('the removed surface', () => {
       'packages/db/src/repos/access-grants.ts', // the repo itself, unused by the web app
       'packages/db/src/repos/index.ts', // its export
       'packages/db/src/repos/workspace-admin.ts', // PRM-104 rule 2: delete on member removal
-      'packages/db/src/schema.ts', // the table definition
+      'packages/db/src/schema.ts', // the table definition, before the schema was split
       'packages/db/src/migrations/492-access-grants.ts', // the migration that created it
       'packages/db/src/migrations/index.ts', // the migration list
     ])
@@ -58,7 +58,10 @@ describe('the removed surface', () => {
         if (statSync(full).isDirectory()) walk(full)
         else if (/\.tsx?$/.test(name) && /accessGrants/.test(readFileSync(full, 'utf8'))) {
           const rel = full.slice(ROOT.length + 1)
-          if (!allowed.has(rel)) offenders.push(rel)
+          // The definition lives in the split schema now, one file per slice: that is the same
+          // allowance as schema.ts, not a new reach for the surface.
+          const definedInSchema = rel.startsWith('packages/db/src/schema/')
+          if (!allowed.has(rel) && !definedInSchema) offenders.push(rel)
         }
       }
     }
