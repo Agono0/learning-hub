@@ -26,14 +26,17 @@
         "src/hub/worker.ts!",
         "src/instrumentation.ts!",
         "proxy.ts!",
-        "next.config.ts!"
+        "next.config.ts!",
+        "render-preview/*-entry.tsx!",
+        ".render-preview/chrome-fixture.tsx!",
+        "scripts/render-c3-blocks.tsx!"
       ],
       "project": ["src/**!", "app/**!", "proxy.ts!"],
       "ignore": ["**/*-lanes.ts", "src/ui/lane-catalogs/subsets/**"]
     },
     "apps/server": { "entry": ["src/index.ts!", "src/digest.ts!"], "project": ["src/**!"] },
     "apps/mcp": { "entry": ["src/index.ts!"], "project": ["src/**!"] },
-    "apps/cli": { "entry": ["src/index.ts!"], "project": ["src/**!"] },
+    "apps/cli": { "entry": ["src/index.ts!", "scripts/manifest-source.ts!"], "project": ["src/**!"] },
     "apps/worker": { "entry": ["src/index.ts!"], "project": ["src/**!"] },
     "apps/extension": {
       "entry": [
