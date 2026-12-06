@@ -8,7 +8,7 @@
  * action only builds the draft list (capped at 50); it creates no card.
  */
 import { z } from 'zod'
-import { draftCardsFromAnnotations } from '@learning-hub/core'
+import { draftCardsFromAnnotations } from '@learning-hub/core/annotations/filter'
 import {
   MAX_BULK_IDS,
   bulkTriageAnnotations,

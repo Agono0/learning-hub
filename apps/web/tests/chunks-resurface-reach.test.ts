@@ -38,7 +38,15 @@ describe('the chunks and resurface screens are reachable from the navigation', (
   it('sits beside Reading, so the reader and its queue are found where reading is', () => {
     const hrefs = learn.items.map((i) => i.href)
     const reading = hrefs.indexOf('/reading')
-    expect(hrefs.indexOf('/chunks')).toBe(reading + 1)
-    expect(hrefs.indexOf('/resurface')).toBe(reading + 2)
+    const chunks = hrefs.indexOf('/chunks')
+    const resurface = hrefs.indexOf('/resurface')
+    // Beside, not immediately after: an index assertion broke twice when a real screen was given
+    // its entry point (#4077 added /bookmarks between them). What the screen needs is to be in the
+    // same group, after Reading, with the queue behind the chunks.
+    expect(reading).toBeGreaterThanOrEqual(0)
+    expect(chunks).toBeGreaterThan(reading)
+    expect(resurface).toBeGreaterThan(chunks)
+    expect(chunks - reading).toBeLessThanOrEqual(3)
+    expect(resurface - chunks).toBeLessThanOrEqual(3)
   })
 })

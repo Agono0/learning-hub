@@ -58,6 +58,19 @@ describe('the English forms of the three counted messages', () => {
   )
 })
 
+describe('the vault size sentence', () => {
+  it.each([
+    ['en', 'latn'],
+    ['ar', 'arab'],
+  ] as const)('resolves both numbers in %s', (locale, numerals) => {
+    const { t } = createAppTranslator(locale, numerals)
+    const line = t('metadata.sizes.line', { first: 4096, last: 1048576 })
+    expect(line).not.toMatch(/[{}]/)
+    expect(line).toContain(numerals === 'arab' ? '\u0664\u0660\u0669\u0666' : '4096')
+    expect(line).toContain(numerals === 'arab' ? '\u0661\u0660\u0664\u0668\u0665\u0667\u0666' : '1048576')
+  })
+})
+
 describe('the no-script search page note in Arabic', () => {
   it('formats the page cap instead of showing the plural template', () => {
     const { t } = createAppTranslator('ar', 'latn')
@@ -85,7 +98,7 @@ describe('source check: translator output replaced by hand', () => {
     'src/server/handlers/s/[publicId]/plain/search/route.ts': 0,
     // latent: no Arabic plural yet (l5-security-vault lane)
     'src/components/LogRedactionAudit.tsx': 1,
-    'src/components/VaultMetadataNote.tsx': 2,
+    'src/components/VaultMetadataNote.tsx': 0,
     'src/components/TelemetryPolicyNote.tsx': 1,
   }
   it.each(Object.entries(allowed))('%s has at most %i', (rel, max) => {

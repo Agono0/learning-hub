@@ -23,7 +23,8 @@
 
 import { useState } from 'react'
 import { Coffee, Play, X } from 'lucide-react'
-import { formatNumber, type WrapUpSummary } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { type WrapUpSummary } from '@learning-hub/core/focus/session'
 import {
   WRAP_UP_ACTIONS,
   type WrapUpAction,

@@ -6,6 +6,7 @@ export const ar: Record<string, string> = {
   'chunks.fold.gap': 'الصفحات من {from} إلى {to} ليست في أي جزء.',
   'chunks.fold.gapOne': 'الصفحة {page} ليست في أي جزء.',
   'chunks.fold.dueToday': 'مستحق اليوم',
-  'chunks.fold.overdue': 'متأخر {days} يومًا',
+  'chunks.fold.overdue':
+    'متأخر {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'chunks.fold.trimmedAway': 'أُزيل {name} لإفساح المجال للصفحات التي أبقيتها.',
 }

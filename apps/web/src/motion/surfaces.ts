@@ -879,6 +879,12 @@ export const MOTION_SURFACES = {
   'workload.page': {
     archetype: 'entrance',
   },
+  'workload.page.foundations': {
+    archetype: 'entrance',
+  },
+  'workload.page.header': {
+    archetype: 'entrance',
+  },
   'zpd.page': {
     archetype: 'entrance',
   },

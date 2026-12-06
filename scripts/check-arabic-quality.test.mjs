@@ -44,6 +44,14 @@ test('identifiers, versions and citations are not quantities', () => {
   assert.deepEqual(quantityDigits('نموذج بايفيو (1971) ثنائي القناة'), [])
   assert.deepEqual(quantityDigits('تنفّس 0.1 هرتز'), [])
   assert.deepEqual(quantityDigits('المفاتيح: 1-4 تقييم'), [])
+  // A product or version name is not a quantity: the digit run follows a Latin-script word.
+  assert.deepEqual(quantityDigits('ودجات Windows 11 تحتاج تطبيقًا محزمًا'), [])
+  assert.deepEqual(quantityDigits('HTTP 404 يعني أن الصفحة غير موجودة'), [])
+  // The exemption is the name, not the number: a digit beside an Arabic noun still reads as one.
+  assert.deepEqual(quantityDigits('3 عناصر في القائمة'), ['3'])
+  assert.deepEqual(quantityDigits('11'), ['11'])
+  // The status class the server answers with: the run is "3" and the class is "3xx".
+  assert.deepEqual(quantityDigits('تُعاد استجابة 3xx ويعيد المستدعي التحقق'), [])
   assert.deepEqual(quantityDigits('الساعة {hour}:00 بتوقيتك'), [])
   assert.deepEqual(quantityDigits('الرمز c1::answer'), [])
 })
@@ -167,4 +175,26 @@ test('a plural branch is text, not a placeholder', () => {
   )
   // And a real missing placeholder is still found.
   assert.equal(scanValue('k', 'Held for {days} days', 'محفوظ لمدة أيام')[0].rule, 'literal-digit')
+})
+
+test('a word in another script is untranslated prose, not only English', () => {
+  for (const [name, value] of [
+    ['Cyrillic', 'Сохранить колоду'],
+    ['Greek', 'Αποθήκευση τράπουλας'],
+    ['French', 'Enregistrer le paquet'],
+    ['Hebrew', 'שמור חפיסה'],
+  ]) {
+    const found = scanValue('k', 'Save the deck', value)
+    assert.equal(found[0]?.rule, 'untranslated', name)
+  }
+})
+
+test('digits, a count and Arabic copy are not reported as another script', () => {
+  assert.deepEqual(scanValue('k', '{count}', '{count}'), [])
+  // A bare number is the quantity rule's business, never the untranslated rule's.
+  assert.equal(
+    scanValue('k', '1234', '1234').some((f) => f.rule === 'untranslated'),
+    false,
+  )
+  assert.deepEqual(scanValue('k', 'Save the deck', 'احفظ المجموعة'), [])
 })

@@ -33,7 +33,11 @@ const BASELINE = join(root, 'scripts', 'arabic-quality-baseline.json')
 const LANES = join(root, 'packages', 'core', 'src', 'i18n', 'catalogs', 'lanes')
 
 const ARABIC = /[\u0600-\u06FF]/
-const LATIN_WORD = /[A-Za-z][A-Za-z0-9.+'-]{2,}/g
+/**
+ * A word of three or more characters starting with a letter of any script (the caller has already
+ * ruled out Arabic letters). Three, as the Latin rule always had, so a unit or an initial is not prose.
+ */
+const OTHER_SCRIPT_WORD = /\p{L}[\p{L}\p{N}.+'\u2019-]{2,}/gu
 
 /**
  * Latin tokens that are names, not untranslated prose. A product name stays in
@@ -179,6 +183,10 @@ export function quantityDigits(ar) {
     if (isIdentifierDigit(ar, i, len)) continue
     const before = ar.slice(0, i)
     const after = ar.slice(i + len)
+    // "Windows 11", "HTTP 404", "Safari 17": a digit run that immediately follows a Latin-script
+    // word is a product or version name, not a quantity. A digit run beside an Arabic noun, or one
+    // that agrees with a count, is still a finding - this exempts the name, not the number.
+    if (/[A-Za-z][A-Za-z0-9.+\-]*\s*$/.test(before)) continue
     // (1971), (d = 0.47): a citation or an aside, not a quantity.
     if (before.lastIndexOf('(') > before.lastIndexOf(')') && after.includes(')')) continue
     // "1. " opening a numbered list.
@@ -186,8 +194,10 @@ export function quantityDigits(ar) {
     if (/^\s*\d+\.\s/m.test(ar)) continue
     // 404: the HTTP status code the page answers with, a name and not a count.
     if (m[0] === '404') continue
-    // 3xx / 5xx: the status class the server answers with, a name and not a count.
-    if (/^[1-5]xx$/.test(m[0])) continue
+    // 3xx / 5xx: the status class the server answers with, a name and not a count. The digit
+    // regex takes "3" out of "3xx", so the class is read from what follows the run as well as
+    // from the run itself - the older test could never match, which left every 3xx a finding.
+    if (/^[1-5]xx$/.test(m[0]) || /^[1-5]xx\b/.test(m[0] + after.slice(0, 2))) continue
     // "Butterfield & Metcalfe, 2008" and "Dörner (1996": a year in a citation.
     if (/^(?:1[5-9]|20)\d\d$/.test(m[0]) && /[(,،]\s*$/.test(before)) continue
     // "Type - or 1. then a space": an enumeration marker, not a quantity.
@@ -234,7 +244,12 @@ export function scanValue(key, en, ar) {
   if (!ARABIC.test(ar) && !isInputSyntax(ar) && !isFormula(ar)) {
     // Placeholders are not prose: {title} must not read as the English word "title".
     const bare = ar.replace(PLACEHOLDER_ANY, ' ')
-    const prose = (bare.match(LATIN_WORD) ?? []).filter((w) => !PROPER_NOUNS.has(w.toLowerCase()))
+    // Any letter here is from a script other than Arabic: the value has no Arabic letters, so a
+    // French, Cyrillic, Greek, Han or Hebrew word is as untranslated as an English one. Digits and
+    // punctuation are not letters, so a count or a placeholder-only value is not reported.
+    const prose = (bare.match(OTHER_SCRIPT_WORD) ?? []).filter(
+      (w) => !PROPER_NOUNS.has(w.toLowerCase()),
+    )
     if (prose.length > 0) {
       found.push({ rule: 'untranslated', key, why: `no Arabic letters; carries "${prose[0]}"` })
     }

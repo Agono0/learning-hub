@@ -15,7 +15,7 @@ import { type CuriosityMetrics, type CollativeVariable } from '@learning-hub/cor
 import { Badge, Panel, ProgressBar } from '@/ui'
 import { Brain, HelpCircle, Sparkles, Zap, Flame, Compass } from 'lucide-react'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface InformationGapHUDProps {
   readonly metrics: CuriosityMetrics

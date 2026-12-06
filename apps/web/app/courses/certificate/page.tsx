@@ -13,7 +13,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award } from 'lucide-react'
 import { curriculumApi, curriculumKeys } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
-import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton, LoadFailure } from '@/ui'
+import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { staggerDelay } from '@/lib/motion'
 import { PartyPopper } from 'lucide-react'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -72,7 +73,7 @@ function Certificate() {
     )
   if (isLoading)
     return (
-      <div className="space-y-4" aria-busy="true" aria-label="Loading certificate">
+      <div className="space-y-4" aria-busy="true" aria-label={t.t('l9.cert.loading')}>
         <Skeleton className="h-9 w-56" />
         <Skeleton className="h-64 w-full" />
       </div>
@@ -146,6 +147,7 @@ function Certificate() {
                 You’ve met every requirement of <bdi dir="auto">{data.course.title}</bdi>.
               </span>
             </p>
+            <p className="text-xs text-tertiary">{t.t('l9.certificate.claimNote')}</p>
             <Button
               icon={<Award className="h-4 w-4" />}
               loading={claim.isPending}

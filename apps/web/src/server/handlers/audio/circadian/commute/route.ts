@@ -12,11 +12,7 @@
  * 401 and no review is graded for it.
  */
 import { z } from 'zod'
-import {
-  BINAURAL_PRESETS,
-  calculateAudioRecallPauseMs,
-  circadianAudioSessionPayloadSchema,
-} from '@learning-hub/core'
+import { BINAURAL_PRESETS, calculateAudioRecallPauseMs, circadianAudioSessionPayloadSchema } from '@learning-hub/core/circadian'
 import {
   executeReview,
   getDueCardsForAudio,

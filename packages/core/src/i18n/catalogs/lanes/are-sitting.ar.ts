@@ -1,5 +1,7 @@
 /** Arabic half of lane `are-sitting` (spec 24/15, 24/18, 24/72). Same keys, same order. */
 export const ar: Record<string, string> = {
+  // ── المهلة: إجابة وصلت بعد انتهاء الجلسة ──────────────────────────────────
+  'exam.sitting.deadlinePassed': 'انتهى وقت هذه الجلسة. لم تُحفظ إجابتك.',
   // ── Integrity ────────────────────────────────────────────────────────────
   'exam.integrity.sheet.title': 'قبل أن تبدأ: ما يُسجَّل في هذه الجلسة',
   'exam.integrity.mode.allow': 'هذا الاختبار لا يسجّل شيئًا عن طريقة أدائك له.',
@@ -42,7 +44,8 @@ export const ar: Record<string, string> = {
   'exam.oral.retention.title': 'احفظ هذا التسجيل',
   'exam.oral.retention.keep': 'حتى أحذفه',
   'exam.oral.retention.afterGrading': 'احذفه بعد التصحيح',
-  'exam.oral.retention.days': 'احذفه بعد {days} يومًا',
+  'exam.oral.retention.days':
+    'احذفه بعد {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'exam.oral.save': 'احفظ هذه الإجابة',
   'exam.oral.saved': 'تم حفظ الإجابة',
   'exam.oral.neverAudio':

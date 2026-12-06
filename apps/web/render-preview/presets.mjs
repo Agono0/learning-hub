@@ -143,12 +143,18 @@ function settingsPopulated(extra) {
 }
 
 /**
- * The drawn fill against aria-valuenow is the machine check. The numbers printed near a bar are in
- * the probe (`printed`) for the person reading the shot; an ancestor can hold other panels' numbers,
- * so they are read by eye, not failed on.
+ * The drawn fill against aria-valuenow is the machine check, and it is checked in the shape the bar
+ * is drawn in. A continuous bar has one child, the fill, and its width over the track must equal
+ * `aria-valuenow`. A step indicator has one mark per step with one of them current, so there is no
+ * fill fraction to measure: measuring its first mark instead reported the same 17% at every step,
+ * which is how the arena page carried a real announcement defect under a constant "drawn 17%" line.
+ * What is checked there is that one mark is current and that the announcement states the scale in
+ * words, which a bare number does not. The numbers printed near a bar are in the probe (`printed`)
+ * for the person reading the shot; an ancestor can hold other panels' numbers, so they are read by
+ * eye, not failed on.
  */
 /** Raw keys, direction, Latin words on an Arabic page, and every progress bar against its number. */
-const SCREEN_PROBE_SOURCE = () => {
+export const SCREEN_PROBE_SOURCE = () => {
   const text = document.getElementById('screen')?.innerText || ''
   const rawKeys = [
     ...new Set(text.match(/\b[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*){2,}\b/g) || []),
@@ -161,6 +167,17 @@ const SCREEN_PROBE_SOURCE = () => {
     const track = bar.getBoundingClientRect().width
     const drawn =
       fill && track > 0 ? Math.round((fill.getBoundingClientRect().width / track) * 100) : null
+    // A row of marks: the current one is the mark whose background differs from the rest.
+    const marks = [...bar.children]
+    const colours = marks.map((mark) => getComputedStyle(mark).backgroundColor)
+    const counts = colours.reduce((acc, colour) => {
+      acc[colour] = (acc[colour] || 0) + 1
+      return acc
+    }, {})
+    const rest = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]
+    const currentIndex = colours.length > 1 ? colours.findIndex((c) => c !== rest) : -1
+    const valuetext = bar.getAttribute('aria-valuetext') || ''
+    const said = (valuetext.match(/[0-9]+/g) || []).map(Number)
     let printed = []
     let node = bar.parentElement
     for (let i = 0; i < 4 && node && printed.length === 0; i++, node = node.parentElement) {
@@ -174,7 +191,19 @@ const SCREEN_PROBE_SOURCE = () => {
       ]
       if (node.id === 'screen') break
     }
-    return { now, drawn, printed: printed.slice(0, 6), label: bar.getAttribute('aria-label') || '' }
+    return {
+      now,
+      min: Number(bar.getAttribute('aria-valuemin')),
+      max: Number(bar.getAttribute('aria-valuemax')),
+      drawn,
+      marks: marks.length,
+      currentIndex,
+      valuetext,
+      announcedNow: said[0] ?? null,
+      announcedMax: said[1] ?? null,
+      printed: printed.slice(0, 6),
+      label: bar.getAttribute('aria-label') || '',
+    }
   })
   return {
     rootEmpty: text.trim().length === 0,
@@ -186,14 +215,29 @@ const SCREEN_PROBE_SOURCE = () => {
     bars,
   }
 }
+/** One bar, checked in the shape it is drawn in. */
+export const barChecks = (bar) => {
+  if (bar.marks > 1) {
+    if (!bar.valuetext) {
+      return [
+        `a ${bar.marks} mark step indicator says ${bar.now} of ${bar.max} with no aria-valuetext, so a screen reader reads the number without its scale`,
+      ]
+    }
+    if (bar.announcedNow !== bar.now || bar.announcedMax !== bar.max) {
+      return [
+        `step indicator announces "${bar.valuetext}" but its value is ${bar.now} of ${bar.max}`,
+      ]
+    }
+    return bar.currentIndex < 0 ? [`a ${bar.marks} mark step indicator draws no current step`] : []
+  }
+  return bar.drawn === null || Math.abs(bar.drawn - bar.now) > 1
+    ? [`bar drawn ${bar.drawn}% but aria-valuenow ${bar.now}`]
+    : []
+}
 const SCREEN_CHECK = (probe) => [
   ...(probe.rootEmpty ? ['screen rendered nothing'] : []),
   ...(probe.rawKeys.length ? [`raw keys visible: ${probe.rawKeys.join(', ')}`] : []),
-  ...probe.bars.flatMap((bar) => [
-    ...(bar.drawn === null || Math.abs(bar.drawn - bar.now) > 1
-      ? [`bar drawn ${bar.drawn}% but aria-valuenow ${bar.now}`]
-      : []),
-  ]),
+  ...probe.bars.flatMap(barChecks),
 ]
 
 export const PRESETS = {
@@ -1646,6 +1690,17 @@ export const PRESETS = {
     reducedMotion: true,
     waitFor: '#screen',
     name: 'arena-3d/{state}-{width}-{theme}.png',
+    // Finishing a run settles it: the page POSTs the exchanges to /api/arena
+    // (`app/arena-3d/page.tsx`, `apiSend('/api/arena', 'POST', …)`), and the entry drives the last
+    // card in the `summary` states, so those two send a write. A recorder run at 360 light shows one
+    // POST /api/arena in each summary state and none in setup or duel, which is why the declaration
+    // is those two states and that endpoint. The harness's wire recorder keeps the method and the
+    // path and not the body, so this asserts the endpoint and the state; a body predicate would need
+    // the entry to expose its own recorder.
+    writes: [
+      { state: 'summary-en', method: 'POST', path: '/api/arena' },
+      { state: 'summary-ar', method: 'POST', path: '/api/arena' },
+    ],
     probe: (page) => page.evaluate(SCREEN_PROBE_SOURCE),
     check: (probe) => SCREEN_CHECK(probe),
   },
@@ -2211,7 +2266,10 @@ export const PRESETS = {
    * meets above the fold, and how tall the page is.
    */
   planner: {
-    readOnly: true,
+    // Not readOnly: the page posts the day ledger on mount (/api/study-days), four times, before
+    // anything is clicked. Declaring that request is the honest statement - the preset asserts the
+    // page sends it - and it is what stops every planner run ending dirty on a write nobody named.
+    writes: [{ method: 'POST', path: '/api/study-days' }],
     page: 'planner.html',
     states: ['baseline', 'a', 'b', 'c'].flatMap((variant) =>
       ['en', 'ar'].map((locale) => ({
@@ -2499,5 +2557,46 @@ export const PRESETS = {
       }
       return problems
     },
+  },
+
+  /**
+   * `/forms` with a form open: the Embed and Abuse tabs, which are the two panels a forms PR keeps
+   * changing and no shot has ever shown.
+   *
+   * `forms-503.html` answers every read 503, so it can only show the page's failure state - no form
+   * exists to select and both panels take a `formId`. `forms-fixture.html` answers the four reads
+   * those panels make (workspaces, databases, the form list, and each panel's own payload), so these
+   * shots carry data rather than the empty state the 503 shell already proved.
+   *
+   * The tab comes from the page's own deep link (`?form=<id>&tab=<tab>`, read on mount by
+   * `FormsWorkspace`), which is the route a notice links to, so the shot lands on the panel under
+   * review without a click.
+   */
+  'forms-fixture': {
+    page: 'forms-fixture.html',
+    states: [
+      { label: 'embed', query: 'form=f1&tab=embed', vars: { tab: 'embed' } },
+      { label: 'embed-ar', query: 'form=f1&tab=embed&lang=ar', vars: { tab: 'embed' } },
+      { label: 'abuse', query: 'form=f1&tab=abuse', vars: { tab: 'abuse' } },
+      { label: 'abuse-ar', query: 'form=f1&tab=abuse&lang=ar', vars: { tab: 'abuse' } },
+    ],
+    widths: [
+      { width: 390, height: 844 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 1500,
+    name: 'forms/forms-{state}-{width}-{theme}.png',
+    // Which reads the page actually made, so a shot that shows a failure state says which call it
+    // failed on instead of leaving the reader to guess.
+    probe: (page) =>
+      page.evaluate(() => ({
+        fetches: window.__fetchLog || [],
+        alert: (document.querySelector('[role=alert]') || {}).textContent || '',
+        selects: [...document.querySelectorAll('select')].map((s) => s.value),
+        errors: window.__errors || [],
+        clicked: window.__clicked || null,
+      })),
   },
 }

@@ -314,7 +314,11 @@ export function TagPane() {
           ))}
         </p>
       ) : null}
-      {error ? <p className="text-sm text-danger-text">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="text-sm text-danger-text">
+          {error}
+        </p>
+      ) : null}
       {notice ? <p className="text-sm text-status-info-text">{notice}</p> : null}
 
       <div className="rounded-lg border border-border">

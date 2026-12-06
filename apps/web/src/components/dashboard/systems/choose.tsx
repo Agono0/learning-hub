@@ -35,7 +35,7 @@ function ChooseView({ data, order, hidden, edit, move, toggleHidden, pinned }: S
 
   return (
     <div>
-      <p className="-mt-1 mb-3 text-[13px] leading-relaxed text-secondary">
+      <p className="-mt-1 mb-3 text-13 leading-relaxed text-secondary">
         {c('dash.choose.lede', 'Three things you can start now. Everything else is below.')}
       </p>
 
@@ -62,16 +62,16 @@ function ChooseView({ data, order, hidden, edit, move, toggleHidden, pinned }: S
       <WeekStrip data={data} />
 
       <section className="mt-5" aria-label={c('dash.more.title', 'More')}>
-        <h2 className="px-1 text-[13px] font-medium text-secondary">
+        <h2 className="px-1 text-13 font-medium text-secondary">
           {c('dash.more.title', 'More')}
         </h2>
         <button
           type="button"
           onClick={() => setMore((v) => !v)}
           aria-expanded={more}
-          className="panel-inset mt-2 flex w-full items-center justify-between px-3.5 py-3 text-left"
+          className="panel-inset mt-2 flex w-full items-center justify-between px-3.5 py-3 text-start"
         >
-          <span className="text-[13px] text-secondary">
+          <span className="text-13 text-secondary">
             {c('dash.more.summary', 'Agenda, quote, momentum')}
           </span>
           <ChevronDown
@@ -98,7 +98,7 @@ function ChooseView({ data, order, hidden, edit, move, toggleHidden, pinned }: S
               </Editable>
             ))}
             {shown.length === 0 && !edit && (
-              <p className="px-1 text-[12px] text-tertiary">
+              <p className="px-1 text-12 text-tertiary">
                 {c(
                   'dash.more.empty',
                   'Everything else is hidden. Use the edit control to bring it back.',
