@@ -151,6 +151,20 @@ export function requirePrincipal(
 }
 
 /**
+ * The principal plus proof of a seat in the workspace the request names.
+ *
+ * A session is not pinned to a workspace, so the seat is the check; a key is pinned, and
+ * `requirePrincipal` already refuses a key pointed at another workspace before this runs.
+ * Call it after `requirePrincipal` and after the workspace id is parsed, so an anonymous
+ * request is refused for its identity (401) before its parameters are judged.
+ */
+export function requireWorkspaceMember(principal: Principal, workspaceId: string): Principal {
+  if (!principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId))
+    throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
+  return principal
+}
+
+/**
  * The transition rule: routes that still receive an identity field keep accepting it as a CLAIM,
  * and it must equal the verified principal. Throws 403 otherwise. Remove the field from the
  * schema once the clients stop sending it.

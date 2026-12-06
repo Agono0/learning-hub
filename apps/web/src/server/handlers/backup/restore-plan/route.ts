@@ -15,6 +15,7 @@ import {
 } from '@learning-hub/core/pages/backup-plan'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import {
   SCHEMA_VERSION,
   nodeFs,
@@ -25,7 +26,9 @@ import {
 const bodySchema = z.object({ source: z.string() }).strict()
 
 export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
+  requireWorkspaceMember(principal, workspaceId)
   const { source } = await readJson(req, bodySchema)
   const { readFile } = await nodeFs()
   const nodePath = await loadPath()
