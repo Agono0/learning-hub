@@ -38,7 +38,7 @@ const patchLessonSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const trackRows = await db.select().from(tracks).orderBy(desc(tracks.createdAt))
   const courseRows = await db.select().from(courses)
   const unitRows = await db.select().from(units).orderBy(units.order)
@@ -58,7 +58,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, generateSchema)
 
   // Manual path: { manual: GeneratedCourse } — no AI involved, same validation
@@ -114,7 +114,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, patchLessonSchema)
   const [lesson] = await db.select().from(lessons).where(eq(lessons.id, body.lessonId)).limit(1)
   if (!lesson) return Response.json({ error: 'lesson not found' }, { status: 404 })

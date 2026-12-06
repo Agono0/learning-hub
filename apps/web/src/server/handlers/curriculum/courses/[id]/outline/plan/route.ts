@@ -28,7 +28,7 @@ const querySchema = z.object({
 const csvQuerySchema = querySchema.pick({ minutesPerWeek: true })
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   const overview = id ? getCourseOverview(id, principal.actorId) : null
   if (!overview) return notFound('course')

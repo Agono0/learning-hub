@@ -35,13 +35,13 @@ const bodySchema = z.object({
 
 /** GET /api/curriculum/import/bundle — the recent import runs, newest first. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ ok: true, imports: listCourseImports({ limit: 20 }) })
 })
 
 /** POST /api/curriculum/import/bundle — preview, then commit on a second call. */
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, bodySchema, { maxBytes: MAX_BUNDLE_BODY_BYTES })
 
   const read = parseCourseBundle(body.files)

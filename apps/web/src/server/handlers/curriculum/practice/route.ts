@@ -30,7 +30,7 @@ const practiceSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, practiceSchema)
   const card = db.select().from(cards).where(eq(cards.id, body.cardId)).get()
   const exercise = card?.content.exercise

@@ -19,7 +19,7 @@ import { requirePrincipal } from '@/lib/auth'
 const WEEK_MS = 7 * 86_400_000
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { cards, mastery, revlog, skills, skillEdges } = await import('@learning-hub/db')
   const skillRows = await db.select().from(skills)
   const edgeRows = await db.select().from(skillEdges)

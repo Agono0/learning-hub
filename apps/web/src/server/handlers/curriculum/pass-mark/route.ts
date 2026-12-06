@@ -21,7 +21,7 @@ const bodySchema = z
 const STATUS: Record<string, number> = { unknown_course: 404, no_exam: 409, bad_mark: 400 }
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const q = new URL(req.url).searchParams
   if (q.has('userId') || q.has('actorId')) {
     throw new ApiError(403, 'The caller is always you', undefined, 'actor_mismatch')

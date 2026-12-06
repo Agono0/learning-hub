@@ -28,7 +28,7 @@ const checkRemedialSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const body = await readJson(req, checkRemedialSchema)
 
   const edges = listConceptDependencies().map((d) => ({
@@ -50,7 +50,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const conceptId = url.searchParams.get('conceptId')
   if (!conceptId) {

@@ -12,14 +12,14 @@ import { courseDeleteResponse } from '@/server/course-delete'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   const overview = id ? getCourseOverview(id, actorId) : null
   return overview ? Response.json(overview) : notFound('course')
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'courses.staff' })
   const id = await routeId(ctx)
   return courseDeleteResponse(req, Number(id ?? Number.NaN))
 })

@@ -13,7 +13,7 @@ import { courseActor } from '@/server/curriculum-identity'
 const recent = new Map<string, number[]>()
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'exam.read')
   const code = new URL(req.url).searchParams.get('code') ?? ''
   const now = Date.now()
   const mine = (recent.get(actor.actorId) ?? []).filter((t) => now - t < 60_000)
