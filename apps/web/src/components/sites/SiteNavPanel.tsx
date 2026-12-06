@@ -11,6 +11,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Button, Callout, SelectField, TextArea, TextField } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import {
   sitesApi,
   type SiteNavItemView,
@@ -56,20 +57,39 @@ export function SiteNavPanel({ t, site }: { t: Translator['t']; site: SiteView }
   const [items, setItems] = useState<Draft[]>([])
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const [error, setError] = useState<string | null>(null)
+  // Each read here can fail, and every one of them used to fail into an empty value the panel then
+  // drew as a fact: an empty menu, "No redirects. Renaming a published page adds one." for a read
+  // that never answered, an empty not-found field (#2854). Each now has a failure state and says so.
+  const [itemsError, setItemsError] = useState<unknown>(null)
+  const [redirectsError, setRedirectsError] = useState<unknown>(null)
+  const [notFoundError, setNotFoundError] = useState<unknown>(null)
   const [redirects, setRedirects] = useState<SiteRedirectView[]>([])
   const [notFoundText, setNotFoundText] = useState('')
 
   const load = useCallback(() => {
-    sitesApi.nav(site.id, language).then((r) => {
-      setItems(r.items.filter((i) => i.language === language).map(toDraft))
-      setHidden(new Set(r.hidden.map((i) => i.id)))
-    })
+    setItemsError(null)
+    sitesApi.nav(site.id, language).then(
+      (r) => {
+        setItems(r.items.filter((i) => i.language === language).map(toDraft))
+        setHidden(new Set(r.hidden.map((i) => i.id)))
+      },
+      (e: unknown) => setItemsError(e),
+    )
   }, [site.id, language])
   useEffect(load, [load])
-  useEffect(() => {
-    sitesApi.redirects(site.id).then(setRedirects)
-    sitesApi.notFoundText(site.id).then(setNotFoundText)
+
+  const loadRedirects = useCallback(() => {
+    setRedirectsError(null)
+    sitesApi.redirects(site.id).then(setRedirects, (e: unknown) => setRedirectsError(e))
   }, [site.id])
+  const loadNotFoundText = useCallback(() => {
+    setNotFoundError(null)
+    sitesApi.notFoundText(site.id).then(setNotFoundText, (e: unknown) => setNotFoundError(e))
+  }, [site.id])
+  useEffect(() => {
+    loadRedirects()
+    loadNotFoundText()
+  }, [loadRedirects, loadNotFoundText])
 
   const add = (kind: Draft['kind']) =>
     setItems((list) => [
@@ -115,7 +135,11 @@ export function SiteNavPanel({ t, site }: { t: Translator['t']; site: SiteView }
           <option value="ar">العربية</option>
         </SelectField>
         {error && <Callout tone="warning">{error}</Callout>}
-        {items.length === 0 && <p className="text-xs text-tertiary">{t('l7.nav.empty')}</p>}
+        {itemsError !== null ? (
+          <LocalizedLoadFailure error={itemsError} what={t('l7.nav.title')} onRetry={load} />
+        ) : (
+          items.length === 0 && <p className="text-xs text-tertiary">{t('l7.nav.empty')}</p>
+        )}
         <ol className="space-y-2">
           {items.map((item, index) => (
             <NavItemRow
@@ -140,8 +164,16 @@ export function SiteNavPanel({ t, site }: { t: Translator['t']; site: SiteView }
 
       <section className="space-y-2">
         <h3 className="text-sm font-medium">{t('l7.redirects.title')}</h3>
-        {redirects.length === 0 && (
-          <p className="text-xs text-tertiary">{t('l7.redirects.empty')}</p>
+        {redirectsError !== null ? (
+          <LocalizedLoadFailure
+            error={redirectsError}
+            what={t('l7.redirects.title')}
+            onRetry={loadRedirects}
+          />
+        ) : (
+          redirects.length === 0 && (
+            <p className="text-xs text-tertiary">{t('l7.redirects.empty')}</p>
+          )
         )}
         <ul className="space-y-1">
           {redirects.map((r) => (
@@ -154,7 +186,7 @@ export function SiteNavPanel({ t, site }: { t: Translator['t']; site: SiteView }
                 onClick={() =>
                   sitesApi
                     .deleteRedirect(site.id, r.fromPath)
-                    .then(() => sitesApi.redirects(site.id).then(setRedirects))
+                    .then(() => loadRedirects())
                 }
               >
                 {t('l7.redirects.delete')}
@@ -167,6 +199,13 @@ export function SiteNavPanel({ t, site }: { t: Translator['t']; site: SiteView }
       <section className="space-y-2">
         <h3 className="text-sm font-medium">{t('l7.notfound.title')}</h3>
         <p className="text-xs text-tertiary">{t('l7.notfound.hint')}</p>
+        {notFoundError !== null && (
+          <LocalizedLoadFailure
+            error={notFoundError}
+            what={t('l7.notfound.label')}
+            onRetry={loadNotFoundText}
+          />
+        )}
         <TextArea
           label={t('l7.notfound.label')}
           value={notFoundText}
