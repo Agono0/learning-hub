@@ -14,7 +14,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, Minus, Timer } from 'lucide-react'
-import { formatNumber, parseWholeNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { parseWholeNumber } from '@learning-hub/core/settings/study-defaults'
 import { numberingSystemFor } from '@learning-hub/core/i18n/widget-format'
 import {
   DEFAULT_FOCUS_GOAL_SETTINGS,

@@ -9,7 +9,7 @@
  * simply falls back to synthesized generators (AMB-102 rule 4).
  */
 
-import type { InstalledPackRecord } from '@learning-hub/core'
+import { type InstalledPackRecord } from '@learning-hub/core/audio/packs'
 import type { PackImportAdapters } from './pack-import'
 import { noteDeviceStorageFailure, writeDeviceStorage } from '@/lib/device-storage'
 

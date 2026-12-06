@@ -2,7 +2,7 @@
 import { z } from 'zod'
 import { exportBundlesRepo } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
-import { assertClaim, requirePrincipal } from '@/lib/auth'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../../../l7-errors'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -17,7 +17,7 @@ export const GET = withRoute(async (req: Request, ctx: Ctx) => {
   // claim and must match the principal; the principal must also belong to this workspace.
   const principal = requirePrincipal(req)
   requirePrincipal(req, { workspaceId: workspaceId })
-  assertClaim(principal, actorId)
+  assertMemberClaim(principal, workspaceId, actorId)
   const { bytes, row } = l7Guard(() => exportBundlesRepo.getBundleBytes(workspaceId, actorId, id))
   return new Response(bytes as BodyInit, {
     headers: {

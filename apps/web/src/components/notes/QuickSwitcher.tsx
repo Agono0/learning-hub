@@ -18,15 +18,7 @@ import { useRouter } from 'next/navigation'
 import { Command } from 'cmdk'
 import { useQuery } from '@tanstack/react-query'
 import { FilePlus2, FileText, CalendarDays, StickyNote } from 'lucide-react'
-import {
-  parseRecents,
-  parseSwitcherQuery,
-  pruneRecents,
-  pushRecent,
-  rankSwitcher,
-  type SwitcherItem,
-  type SwitcherResultRow,
-} from '@learning-hub/core'
+import { parseRecents, parseSwitcherQuery, pruneRecents, pushRecent, rankSwitcher, type SwitcherItem, type SwitcherResultRow } from '@learning-hub/core/commands/switcher'
 import { apiGet } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'

@@ -19,9 +19,9 @@ vi.mock('@/lib/use-app-translator', () => ({
 }))
 
 import { VoiceCapturePanel } from '@/components/capture/VoiceCapturePanel'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const ar = (key: string) => laneAr[`capture.i18n.voice.${key}`]!
-const strip = (s: string | null) => (s ?? '').replace(/[\u2066-\u2069]/g, '')
 
 /**
  * The English this panel used to print: its own keys read from the catalog, plus the sentences it
@@ -43,7 +43,7 @@ afterEach(cleanup)
 describe('VoiceCapturePanel in Arabic', () => {
   it('prints its title, buttons and transcription block in Arabic', () => {
     const { container } = render(<VoiceCapturePanel />)
-    const text = strip(container.textContent)
+    const text = stripIsolates(container.textContent)
     for (const key of [
       'title',
       'record',
@@ -67,7 +67,7 @@ describe('VoiceCapturePanel in Arabic', () => {
   it('shows the provider field and its Arabic label when cloud transcription is on', () => {
     const { container } = render(<VoiceCapturePanel />)
     fireEvent.click(screen.getByLabelText(ar('allowCloud')))
-    const text = strip(container.textContent)
+    const text = stripIsolates(container.textContent)
     expect(text).toContain(ar('providerLabel'))
     expect(text).toContain(ar('goesCloud').split('{provider}')[0])
     for (const english of OLD_ENGLISH) expect(text, english).not.toContain(english)
@@ -76,7 +76,7 @@ describe('VoiceCapturePanel in Arabic', () => {
   it('asks its own microphone question in Arabic before anything opens', () => {
     const { container } = render(<VoiceCapturePanel />)
     fireEvent.click(screen.getByText(ar('record')))
-    const text = strip(container.textContent)
+    const text = stripIsolates(container.textContent)
     expect(screen.getByTestId('microphone-consent')).toBeTruthy()
     expect(text).toContain(ar('title'))
   })

@@ -18,16 +18,8 @@
  */
 
 import { useMemo, useState } from 'react'
-import {
-  ACCENT_EXCLUDED,
-  ACCENT_MIN_RATIO,
-  ACCENT_PRESETS,
-  SETTINGS_REGISTRY,
-  accentPreset,
-  checkAccent,
-  normalizeAccent,
-  type SettingDef,
-} from '@learning-hub/core'
+import { ACCENT_EXCLUDED, ACCENT_MIN_RATIO, ACCENT_PRESETS, accentPreset, checkAccent, normalizeAccent } from '@learning-hub/core/settings/accent-choice'
+import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './settings-lane-catalogs'

@@ -170,7 +170,7 @@ export function SiteLanguagesPanel({ t, siteId }: { t: Translator['t']; siteId: 
                 .map((gap) => (
                   <li key={gap.language} className="text-xs text-secondary">
                     {gap.name}: {gap.titles.join(', ')} ·{' '}
-                    {t('l7.sites.lang.gaps.count', { count: String(gap.pages.length) })}
+                    {t('l7.sites.lang.gaps.count', { count: gap.pages.length })}
                   </li>
                 ))}
             </ul>

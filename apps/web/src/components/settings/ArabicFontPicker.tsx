@@ -17,16 +17,10 @@
  * settings registry as a device setting and never enters a sync payload.
  */
 
-import {
-  ARABIC_FACE_FAMILY,
-  ARABIC_FACES,
-  ARABIC_PREVIEW_SAMPLE,
-  ARABIC_PREVIEW_SCALE,
-  SETTINGS_REGISTRY,
-  fontAttribution,
-  optionKey,
-  type SettingDef,
-} from '@learning-hub/core'
+import { ARABIC_FACE_FAMILY, ARABIC_FACES, ARABIC_PREVIEW_SAMPLE, ARABIC_PREVIEW_SCALE } from '@learning-hub/core/settings/appearance'
+import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
+import { fontAttribution } from '@learning-hub/core/settings/font-assets'
+import { optionKey } from '@learning-hub/core/settings/l3-definitions'
 import { Button } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'

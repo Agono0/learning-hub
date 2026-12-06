@@ -13,7 +13,7 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { resolveCalendarPrefs } from '@learning-hub/core'
+import { resolveCalendarPrefs } from '@learning-hub/core/settings/calendar-prefs'
 import { ExamPaceLines } from '../src/components/planner/ExamPaceLines'
 
 const pace = {

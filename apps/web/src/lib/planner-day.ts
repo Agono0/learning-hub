@@ -17,8 +17,10 @@
  * Nothing here throws on bad JSON: a stored value that does not parse is treated as absent, so a
  * half-written key cannot break the planner page.
  */
-import type { FocusRating } from '@learning-hub/core'
-import { defaultEnergyCurve, type NightGuardPrefs, type PlanWindow } from '@learning-hub/core'
+import { type FocusRating } from '@learning-hub/core/planner/energy'
+import { defaultEnergyCurve } from '@learning-hub/core/planner/energy'
+import { type NightGuardPrefs } from '@learning-hub/core/planner/night-guard'
+import { type PlanWindow } from '@learning-hub/core/planner/windows'
 
 export const ENERGY_ENABLED_KEY = 'lh.planner.energy.enabled.v1'
 export const ENERGY_FIT_KEY = 'lh.planner.energy.fit.v1'

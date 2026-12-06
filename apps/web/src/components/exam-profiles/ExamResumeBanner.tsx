@@ -5,7 +5,8 @@
  * shows the time left on the server clock and two choices: resume, or discard.
  * Discard asks once, in words, before anything is removed. A sitting whose end
  * has passed says so and opens to submit what was saved. Renders nothing when
- * no sitting is open.
+ * no sitting is open. A read that failed is not "no sitting is open": it says so and offers a retry,
+ * because the sitting's clock keeps running on the server.
  */
 import React, { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -14,6 +15,7 @@ import type { ResumeOffer } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
 import './exam-profiles-lane-catalogs'
@@ -109,6 +111,15 @@ export function ExamResumeBanner() {
     mutationFn: (id: number) => apiSend(`/api/exam-attempts?id=${id}`, 'DELETE'),
     onSettled: () => void qc.invalidateQueries({ queryKey: ['exam-resume'] }),
   })
+  if (q.isError) {
+    return (
+      <LocalizedLoadFailure
+        error={q.error}
+        what={t('failure.what.exam')}
+        onRetry={() => void q.refetch()}
+      />
+    )
+  }
   if (!q.data) return null
   return (
     <ExamResumeView

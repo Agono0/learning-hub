@@ -10,7 +10,7 @@
  * shader code, because there is none to render.
  */
 import React, { useMemo, useState } from 'react'
-import { type Scene, type SceneBackground } from '@learning-hub/core'
+import { type Scene, type SceneBackground } from '@learning-hub/core/ambient/scene'
 import {
   GENERATED_PRESETS,
   animatedLayerBudget,
