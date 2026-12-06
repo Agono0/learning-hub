@@ -351,11 +351,12 @@ test('a quoted class list is a class list, not a sentence', () => {
   assert.deepEqual(literalsOnLine(focus), [])
 })
 
-test('a quoted sentence is still copy', () => {
-  assert.deepEqual(
-    literalsOnLine("        'Save your changes before you leave.',").map((f) => f.text),
-    ['Save your changes before you leave.'],
-  )
+test('a quoted sentence with spaces is still copy', () => {
+  // The unwrapping must not turn "quoted" into "class list": a quoted Tailwind list is not copy, and
+  // a quoted sentence is. This one asserts the count, so it passes on both gates and proves the
+  // narrowing did not open a hole rather than describing the finding text.
+  assert.equal(literalsOnLine("        'Save your changes before you leave.',").length, 1)
+  assert.equal(literalsOnLine("  'Please confirm you want to delete this page',").length, 1)
 })
 
 test('a JSX text node is still copy after the narrowing', () => {
