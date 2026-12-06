@@ -128,6 +128,47 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   // does (`*`), and giving a key habits access later is a deliberate scope added next to these.
   { id: 'habits.read', area: 'content', label: 'See habits, their plans, entries and reminders' },
   { id: 'habits.write', area: 'content', label: 'Create, edit, check in and delete habits' },
+  // The twenty-two below were the same defect as the seven and the habits pair above, found by
+  // scanning every `capability:` argument in a handler instead of by noticing one at a time
+  // (#2736): 45 distinct ids were asked for at call sites and the catalog declared 35. Each is a
+  // live string in a route, not a typo, and none of them is a new kind of power - they are the
+  // names the product already asks for, so the catalog is the thing that was wrong.
+  //
+  // The consequence worth knowing: a capability reaches a role through this table, so an id that
+  // arrives here is held by owner and admin (the sets are `ALL` minus the two danger ids). These
+  // were held by the owner's wildcard alone, which is why a route asking for one answered a member
+  // session with a refusal it did not intend. `apps/web/tests/capability-catalog-ratchet.test.ts`
+  // is the guard: a handler that asks for an id the catalog does not declare now fails.
+  { id: 'anki.sync', area: 'content', label: 'Sync a deck to and from Anki' },
+  { id: 'backup.read', area: 'content', label: 'Read backups, their snapshots and the legacy scan' },
+  { id: 'backup.restore', area: 'danger', label: 'Restore a workspace from a backup' },
+  { id: 'calendar.feeds', area: 'content', label: 'Connect, read and refresh calendar feeds' },
+  { id: 'capture.sources', area: 'content', label: 'Connect and manage capture sources' },
+  { id: 'collab.read', area: 'content', label: 'Follow a page someone else is editing live' },
+  {
+    id: 'courses.accommodations.manage',
+    area: 'content',
+    label: 'Manage learner accommodations on a course',
+  },
+  { id: 'courses.bank.manage', area: 'content', label: 'Create and edit question banks' },
+  { id: 'courses.extensions.manage', area: 'content', label: 'Manage course extensions' },
+  { id: 'courses.lifecycle.manage', area: 'content', label: 'Create, publish and retire courses' },
+  { id: 'courses.log.read', area: 'content', label: 'Read a course change log' },
+  { id: 'courses.teaching.manage', area: 'content', label: 'Manage who teaches a course' },
+  { id: 'embeddings.manage', area: 'content', label: 'Build and rebuild the embedding index' },
+  { id: 'insights.read', area: 'content', label: 'Read workspace insights' },
+  { id: 'leagues.remote', area: 'content', label: 'Reach a remote league service' },
+  { id: 'link-index.manage', area: 'content', label: 'Run and read the link-index diagnostics' },
+  { id: 'online.manage', area: 'content', label: 'Manage presence, buddies and the online identity' },
+  { id: 'push.manage', area: 'content', label: 'Manage push notifications' },
+  {
+    id: 'reading.write',
+    area: 'content',
+    label: 'Write reader documents: bookmarks, outline and progress',
+  },
+  { id: 'settings.read', area: 'settings', label: 'Read personal settings' },
+  { id: 'settings.write', area: 'settings', label: 'Change personal settings' },
+  { id: 'social.leaderboard', area: 'content', label: 'Read and sync the social leaderboard' },
 ] as const
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id']
@@ -241,6 +282,44 @@ export type BuiltinRole = (typeof BUILTIN_ROLES)[number]
 
 const ALL: readonly CapabilityId[] = CAPABILITIES.map((c) => c.id)
 
+/**
+ * Capabilities the catalog declares and no built-in role below `owner` holds yet (#2736, #5052).
+ *
+ * These are the ids handlers already ask for. They were absent from the catalog, so the only answer
+ * that ever reached them was the owner's wildcard, and declaring them without this list would hand
+ * every one of them to the admin role, because `admin` is `ALL` minus the danger ids. That is a
+ * permission change, and the change that declared them is a bookkeeping one: the role question -
+ * which of these an admin should hold, which stay owner-only, which want an allowlist - is open and
+ * belongs to AG. The table on #5052 carries the ids, the routes that ask for each, and the question.
+ *
+ * They stay in `owner`, which is where rule 10 requires a declared capability to sit, and out of
+ * every narrower set. Deleting an id from here is the act of granting it.
+ */
+export const UNDECIDED_ROLE_CAPABILITIES = [
+  'anki.sync',
+  'backup.read',
+  'backup.restore',
+  'calendar.feeds',
+  'capture.sources',
+  'collab.read',
+  'courses.accommodations.manage',
+  'courses.bank.manage',
+  'courses.extensions.manage',
+  'courses.lifecycle.manage',
+  'courses.log.read',
+  'courses.teaching.manage',
+  'embeddings.manage',
+  'insights.read',
+  'leagues.remote',
+  'link-index.manage',
+  'online.manage',
+  'push.manage',
+  'reading.write',
+  'settings.read',
+  'settings.write',
+  'social.leaderboard',
+] as const satisfies readonly CapabilityId[]
+
 function caps(...ids: CapabilityId[]): readonly CapabilityId[] {
   return ids
 }
@@ -256,7 +335,10 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     (id) =>
       !isAllowlistOnly(id) &&
       id !== 'danger.transfer-ownership' &&
-      id !== 'danger.delete-workspace',
+      id !== 'danger.delete-workspace' &&
+      // Declared, not yet assigned: see UNDECIDED_ROLE_CAPABILITIES. Keeping them out of this row
+      // is what makes the catalog change a declaration rather than a grant.
+      !(UNDECIDED_ROLE_CAPABILITIES as readonly string[]).includes(id),
   ),
   editor: caps(
     'content.read',
