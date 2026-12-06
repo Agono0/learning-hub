@@ -2211,7 +2211,10 @@ export const PRESETS = {
    * meets above the fold, and how tall the page is.
    */
   planner: {
-    readOnly: true,
+    // Not readOnly: the page posts the day ledger on mount (/api/study-days), four times, before
+    // anything is clicked. Declaring that request is the honest statement - the preset asserts the
+    // page sends it - and it is what stops every planner run ending dirty on a write nobody named.
+    writes: [{ method: 'POST', path: '/api/study-days' }],
     page: 'planner.html',
     states: ['baseline', 'a', 'b', 'c'].flatMap((variant) =>
       ['en', 'ar'].map((locale) => ({
