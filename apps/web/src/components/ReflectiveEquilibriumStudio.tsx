@@ -10,6 +10,7 @@
  * - FSRS-6 Epistemic Stability Bridge
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import {
   CALIBRATED_EQUILIBRIUM_SUITES,
@@ -528,7 +529,7 @@ export function ReflectiveEquilibriumStudio({
                   className="h-2 w-48 cursor-pointer rounded-lg bg-neutral-200 dark:bg-slate-800 accent-(--ac-strong)"
                 />
                 <span className="font-mono text-xs font-bold text-status-info-text">
-                  {Math.round(currentConfidenceInput * 100)}%
+                  {formatAppPercent(currentConfidenceInput)}
                 </span>
               </div>
             </div>
@@ -556,7 +557,7 @@ export function ReflectiveEquilibriumStudio({
                         }
                       >
                         {pred.actualOutcome ? t('s4q.refle.005') : t('s4q.refle.006')} (Your Conf:{' '}
-                        {Math.round(recorded.subjectiveConfidence * 100)}%)
+                        {formatAppPercent(recorded.subjectiveConfidence)})
                       </Badge>
                     )}
                   </div>

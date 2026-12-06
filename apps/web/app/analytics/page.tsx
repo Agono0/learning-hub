@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 import { useQuery } from '@tanstack/react-query'
@@ -90,7 +91,7 @@ interface AnalyticsResponse {
 }
 
 function pct(x: number | null): string {
-  return x == null ? '—' : `${Math.round(x * 100)}%`
+  return x == null ? '—' : `${formatAppPercent(x)}`
 }
 
 type T = ReturnType<typeof useAppTranslator>['t']
@@ -224,7 +225,10 @@ export default function AnalyticsPage() {
             {d?.trueRetention.retentionPct != null ? `${d.trueRetention.retentionPct}%` : '—'}
           </p>
           <p className="text-xs text-tertiary">
-            {t('s4.el.analytics.retention.footnote', { target: 90, count: d?.trueRetention.totalReviews ?? 0 })}
+            {t('s4.el.analytics.retention.footnote', {
+              target: 90,
+              count: d?.trueRetention.totalReviews ?? 0,
+            })}
           </p>
         </div>
         <div className="panel flex items-center gap-5">
@@ -245,8 +249,14 @@ export default function AnalyticsPage() {
                 k: t('s4.el.analytics.score.retention', { n: 40 }),
                 v: d?.learningScore.components.retention ?? 0,
               },
-              { k: t('s4.el.analytics.score.focus', { n: 30 }), v: d?.learningScore.components.focus ?? 0 },
-              { k: t('s4.el.analytics.score.volume', { n: 30 }), v: d?.learningScore.components.volume ?? 0 },
+              {
+                k: t('s4.el.analytics.score.focus', { n: 30 }),
+                v: d?.learningScore.components.focus ?? 0,
+              },
+              {
+                k: t('s4.el.analytics.score.volume', { n: 30 }),
+                v: d?.learningScore.components.volume ?? 0,
+              },
             ].map((c) => (
               <div key={c.k} className="flex items-center gap-2">
                 <span className="w-24 shrink-0 text-tertiary">{c.k}</span>
@@ -395,7 +405,7 @@ export default function AnalyticsPage() {
                         fontSize="8"
                         className="font-mono"
                       >
-                        {Math.round(c.actual * 100)}%
+                        {formatAppPercent(c.actual)}
                       </text>
                     </g>
                   )

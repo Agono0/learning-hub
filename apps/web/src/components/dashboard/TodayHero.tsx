@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { formatAppNumber } from '@/lib/format'
+import { formatAppNumber, formatAppPercent } from '@/lib/format'
 import Link from 'next/link'
 import { ArrowRight, Flame, Repeat2, Sparkles, Timer } from 'lucide-react'
 import { FOCUS_TARGET_MINUTES } from '@learning-hub/core/agenda'
@@ -183,7 +183,7 @@ export function TodayStatTiles({ data: d }: { data: DashboardData }) {
           className="mt-3"
         />
         <p className="mt-2 text-xs text-tertiary tnum">
-          {c('dash.stat.pctToLevel', `${Math.round(lvl * 100)}% to level ${level + 1}`, {
+          {c('dash.stat.pctToLevel', `${formatAppPercent(lvl)} to level ${level + 1}`, {
             pct: Math.round(lvl * 100),
             level: level + 1,
           })}

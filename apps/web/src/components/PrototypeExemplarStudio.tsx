@@ -17,6 +17,7 @@
  * rule 9). All transport goes through `@/lib/transport` only.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useMemo, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
@@ -918,8 +919,8 @@ export function CategorizationDiagnosticsPanel({
             </p>
             {diagnostics.dualSystem ? (
               <p className="mt-1 text-secondary">
-                Verbal {Math.round(diagnostics.dualSystem.verbalAccuracy * 100)}% · procedural{' '}
-                {Math.round(diagnostics.dualSystem.proceduralAccuracy * 100)}% ·{' '}
+                Verbal {formatAppPercent(diagnostics.dualSystem.verbalAccuracy)} · procedural{' '}
+                {formatAppPercent(diagnostics.dualSystem.proceduralAccuracy)} ·{' '}
                 {diagnostics.dualSystem.conflictTrialCount} conflict
                 {diagnostics.dualSystem.conflictTrialCount === 1 ? '' : 's'} · best fit{' '}
                 {diagnostics.dualSystem.bestFittingSystem.replace(/_/g, ' ')}.{' '}
@@ -1016,7 +1017,7 @@ export function CategoryMapChart({ map }: { map: CategorizationMap }) {
       </svg>
       <p className="text-11 text-tertiary">
         Stress {map.stress} ({map.stressCategory}) · variance explained{' '}
-        {Math.round(map.totalVarianceExplained * 100)}% · {map.points.length} items ·{' '}
+        {formatAppPercent(map.totalVarianceExplained)} · {map.points.length} items ·{' '}
         {map.dimensionLabels.join(' / ')}
       </p>
       <p className="flex flex-wrap items-center gap-3 text-11 text-tertiary">

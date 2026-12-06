@@ -11,6 +11,7 @@
  * - FSRS Spaced Repetition Generative Stability Scaling.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import {
   CALIBRATED_GENERATION_CHALLENGES,
@@ -495,7 +496,7 @@ export function DesirableDifficultyStudio({
                     </span>
                   </div>
                   <Badge tone={sessionState.lastTelemetry.isCorrect ? 'success' : 'warning'}>
-                    {Math.round(sessionState.lastTelemetry.similarityScore * 100)}% Match
+                    {formatAppPercent(sessionState.lastTelemetry.similarityScore)} Match
                   </Badge>
                 </div>
 
@@ -664,7 +665,7 @@ export function DesirableDifficultyStudio({
                         key={id}
                         role="button"
                         tabIndex={0}
-                        aria-label={`${item.title} (SS: ${mem.storageStrength}, RS: ${(decayedRS * 100).toFixed(0)}%)`}
+                        aria-label={`${item.title} (SS: ${mem.storageStrength}, RS: ${formatAppPercent(decayedRS)})`}
                         className="absolute -translate-x-1/2 translate-y-1/2 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500 ease-out"
                         style={{
                           left: `${Math.max(6, Math.min(94, decayedRS * 100))}%`,
@@ -676,7 +677,7 @@ export function DesirableDifficultyStudio({
                           e.preventDefault()
                           handleChallengeSelect(id)
                         }}
-                        title={`${item.title} (SS: ${mem.storageStrength}, RS: ${(decayedRS * 100).toFixed(0)}%)`}
+                        title={`${item.title} (SS: ${mem.storageStrength}, RS: ${formatAppPercent(decayedRS)})`}
                       >
                         <div className="group relative flex items-center justify-center">
                           <span
@@ -787,7 +788,7 @@ export function DesirableDifficultyStudio({
                   <div className="flex justify-between">
                     <span className="text-tertiary">{t('s4m.desirabledifficulty.46')}</span>
                     <span className="font-mono text-strong">
-                      {(currentMemory.retrievalStrength * 100).toFixed(0)}%
+                      {formatAppPercent(currentMemory.retrievalStrength)}
                     </span>
                   </div>
                   <div className="flex justify-between">

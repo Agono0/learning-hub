@@ -1,8 +1,12 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import { lit } from '../lib/lane-literal'
 import { useState } from 'react'
-import { type GenerationEvaluationResult, type GenerationLadder } from '@learning-hub/core/generation'
+import {
+  type GenerationEvaluationResult,
+  type GenerationLadder,
+} from '@learning-hub/core/generation'
 import { ArrowRight, Brain, CheckCircle2, HelpCircle, RotateCcw, Sparkles, Zap } from 'lucide-react'
 import { Badge } from './Feedback'
 import { StatCard } from './StatCard'
@@ -147,7 +151,7 @@ export function GenerationMatrixHUD({
         <StatCard
           label={t('s4h.generationmatrixhud.04')}
           value={
-            evaluationResult ? `${Math.round(evaluationResult.similarityScore * 100)}%` : 'Pending'
+            evaluationResult ? `${formatAppPercent(evaluationResult.similarityScore)}` : 'Pending'
           }
           hint={evaluationResult?.feedback ?? 'Enter your solution below'}
           accent={evaluationResult?.isCorrect ? 'emerald' : 'neutral'}

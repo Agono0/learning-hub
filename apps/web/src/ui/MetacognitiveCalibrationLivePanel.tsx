@@ -15,6 +15,7 @@
  * not-enough-data state and no score (MTC-203 acceptance, MTC-206 wiring).
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import {
   MetacognitiveCalibrationProfile,
@@ -63,7 +64,7 @@ const STATUS_TONES: Record<
 }
 
 function pct(value: number): string {
-  return `${Math.round(value * 100)}%`
+  return `${formatAppPercent(value)}`
 }
 
 export function MetacognitiveCalibrationLivePanel({

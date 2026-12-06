@@ -8,6 +8,7 @@
  * reader uses (the row's page holds the chapter number), so the shelf and a reload agree for both kinds.
  * Typography is the reader's own: text size, line height, line length and theme, all clamped by core.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Highlighter, List, Minus, Plus, Trash2 } from 'lucide-react'
 import {
@@ -284,7 +285,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           >
             <Minus className="h-3 w-3" aria-hidden />
           </button>
-          <span className="w-10 text-center text-xs">{Math.round(typo.fontScale * 100)}%</span>
+          <span className="w-10 text-center text-xs">{formatAppPercent(typo.fontScale)}</span>
           <button
             type="button"
             className="rounded border px-1"
@@ -404,7 +405,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
                     >
                       {entry.title}
                       <span className="ms-1 text-xs opacity-60">
-                        {Math.round(entry.share * 100)}%
+                        {formatAppPercent(entry.share)}
                       </span>
                     </button>
                   </li>

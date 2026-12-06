@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useEffect, useState, useRef } from 'react'
 import {
   Brain,
@@ -593,7 +594,7 @@ export function QuickHudModal() {
                       <div className="flex justify-between items-center text-faint">
                         <span className="font-medium text-strong">{m.front}</span>
                         <span className="rounded bg-indigo-600/10 px-1.5 py-0.5 text-10 text-ac-text font-mono">
-                          {Math.round(m.score * 100)}% match
+                          {formatAppPercent(m.score)} match
                         </span>
                       </div>
                       <div className="text-faint">{m.back}</div>

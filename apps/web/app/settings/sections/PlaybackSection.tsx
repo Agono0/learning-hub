@@ -1,4 +1,5 @@
 'use client'
+import { formatAppPercent } from '@/lib/format'
 
 /**
  * Settings > Audio and playback (spec 13.46 SND-001/002/004, 13.81 VLM-001/003).
@@ -86,7 +87,7 @@ function EnumRow({ id, t }: { id: string; t: (k: string) => string }) {
   )
 }
 
-const percent = (v: number) => `${Math.round(v * 100)}%`
+const percent = (v: number) => `${formatAppPercent(v)}`
 const speed = (v: number) => `${v.toFixed(2).replace(/0$/, '')}x`
 
 export function PlaybackSection() {

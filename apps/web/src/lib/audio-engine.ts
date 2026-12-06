@@ -4,13 +4,38 @@
  * Provides hands-free audio playback, microphone speech recognition,
  * screen wake-lock, and audio feedback beeps.
  */
+import { dictationLang } from '@learning-hub/core/capture/dictation'
 import { getMasterGain, getSharedAudioContext } from './audio-graph'
+import { readStoredSetting } from './settings-store'
 import { detectSpeechLang } from './speech-text'
 
 export interface SpeechSynthesisOptions {
   rate?: number
   pitch?: number
   lang?: string
+  /** Overrides the reader's own speech level, for a surface that knows better. */
+  volume?: number
+}
+
+/** The channels the reader can set a level for in settings > audio and playback. */
+export type AudioChannel = 'vlm.speech-volume' | 'vlm.ui-sounds-volume' | 'vlm.card-audio-volume'
+
+/**
+ * The level to play one channel at: the reader's own setting, held under their headphone safety
+ * ceiling.
+ *
+ * These three rows have been on the settings page since spec 13 and nothing read them, so moving a
+ * slider changed nothing. Every play path now asks here instead of using a constant, and the
+ * ceiling multiplies in at the same moment, so lowering it lowers what is already playing rather
+ * than only what starts next. The ceiling caps these three channels only; the ambient mixer has
+ * its own cap (AMB-2400, `clampToCeiling`).
+ */
+export function audioLevelFor(channel: AudioChannel): number {
+  const asked = Number(readStoredSetting<number>(channel))
+  const ceiling = Number(readStoredSetting<number>('vlm.safety-ceiling'))
+  const level = Number.isFinite(asked) ? Math.min(Math.max(asked, 0), 1) : 1
+  const cap = Number.isFinite(ceiling) && ceiling > 0 ? Math.min(ceiling, 1) : 1
+  return level * cap
 }
 
 /**
@@ -27,9 +52,12 @@ export function speakText(text: string, options?: SpeechSynthesisOptions): Promi
     window.speechSynthesis.cancel()
 
     const utterance = new SpeechSynthesisUtterance(text)
-    utterance.rate = options?.rate ?? 1.0
+    // The reader's playback speed applies to every spoken surface, not only the one with a speed
+    // picker on it, so the default comes from the setting rather than from the engine.
+    utterance.rate = options?.rate ?? Number(readStoredSetting<number>('audio.playback-speed'))
     utterance.pitch = options?.pitch ?? 1.0
     utterance.lang = options?.lang ?? detectSpeechLang(text)
+    utterance.volume = options?.volume ?? audioLevelFor('vlm.speech-volume')
 
     utterance.onend = () => resolve()
     utterance.onerror = () => resolve()
@@ -77,7 +105,15 @@ function speechRecognizerCtor(): SpeechRecognizerCtor | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
 }
 
-export function listenForSpeech(timeoutMs = 6000): Promise<string> {
+/**
+ * Opens the microphone and resolves with what was heard, or '' on silence, timeout or no engine.
+ *
+ * The recogniser language follows the interface language, the same way the capture box's dictation
+ * does (`dictationLang`): a voice-tutor answer or a review card spoken in Arabic has to be heard as
+ * Arabic. It was pinned to 'en-US' here, so an Arabic learner's spoken answer came back as English
+ * nonsense and was graded against words they never said.
+ */
+export function listenForSpeech(timeoutMs = 6000, uiLocale?: string): Promise<string> {
   return new Promise((resolve) => {
     if (typeof window === 'undefined') {
       resolve('')
@@ -93,7 +129,13 @@ export function listenForSpeech(timeoutMs = 6000): Promise<string> {
 
     try {
       const recognition = new SpeechRecognition()
-      recognition.lang = 'en-US'
+      // Read at every listen rather than once: the learner can switch the interface language
+      // between attempts, and the recogniser has to follow the language they will now speak.
+      const locale = uiLocale ?? (readStoredSetting<string>('language.locale') as string)
+      recognition.lang = dictationLang(
+        locale,
+        typeof navigator === 'undefined' ? 'en' : navigator.language,
+      )
       recognition.continuous = false
       recognition.interimResults = false
 
@@ -175,7 +217,9 @@ async function playChimeOnSharedGraph(
     osc.type = 'sine'
     osc.frequency.setValueAtTime(freq, ctx.currentTime)
 
-    gain.gain.setValueAtTime(0.15, ctx.currentTime)
+    // The UI-sound level multiplies the chime's own amplitude, so a reader who turned it down
+    // hears a quieter cue rather than none, and the safety ceiling still applies underneath.
+    gain.gain.setValueAtTime(0.15 * audioLevelFor('vlm.ui-sounds-volume'), ctx.currentTime)
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationMs / 1000)
 
     osc.connect(gain)

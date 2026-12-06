@@ -12,6 +12,7 @@
  * - FSRS interleaving deck exporter (identify-the-invariant cards)
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CALIBRATED_INVARIANCE_CATEGORIES,
@@ -463,7 +464,7 @@ export function InterleavingStudio({
                   <Zap className="h-5 w-5 text-ac-text" />
                   <h3 className="text-sm font-bold text-strong">Session Complete</h3>
                   <Badge tone={telemetry.accuracy >= 0.7 ? 'success' : 'warning'}>
-                    {Math.round(telemetry.accuracy * 100)}% discrimination accuracy
+                    {formatAppPercent(telemetry.accuracy)} discrimination accuracy
                   </Badge>
                 </div>
                 <p className="text-xs leading-relaxed text-tertiary">

@@ -17,6 +17,7 @@
  * computes byte-identical values, so the substitution is never visible.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useEffect, useMemo, useState } from 'react'
 import { loadAnalogyProgress, saveAnalogyProgress } from '@/lib/analogy-progress-api'
 import {
@@ -798,7 +799,7 @@ export function CognitiveApprenticeshipStudio() {
                               : 'bg-amber-500/10 text-status-warning-text border-amber-500/30'
                           }`}
                         >
-                          {Math.round(currentAnswer.score * 100)}% Alignment
+                          {formatAppPercent(currentAnswer.score)} Alignment
                         </Badge>
                       )}
                     </div>

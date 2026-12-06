@@ -9,6 +9,7 @@
 
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import { type SRLCyclicalPhase, type SRLSessionMetrics } from '@learning-hub/core/srl'
 import { Badge, Panel, ProgressBar } from '@/ui'
@@ -200,7 +201,7 @@ export function SelfRegulatedLearningHUD({
                 {t('s57.srlhud.21')}
               </span>
               <span className="font-mono text-strong">
-                {Math.round(metrics.forethoughtPlanningQuality * 100)}%
+                {formatAppPercent(metrics.forethoughtPlanningQuality)}
               </span>
             </div>
             <ProgressBar value={forethoughtFraction} />
@@ -215,7 +216,7 @@ export function SelfRegulatedLearningHUD({
                 {t('s57.srlhud.23')}
               </span>
               <span className="font-mono text-strong">
-                {Math.round(metrics.volitionalControlEfficiency * 100)}%
+                {formatAppPercent(metrics.volitionalControlEfficiency)}
               </span>
             </div>
             <ProgressBar value={volitionalFraction} />
@@ -230,7 +231,7 @@ export function SelfRegulatedLearningHUD({
                 {t('s57.srlhud.25')}
               </span>
               <span className="font-mono text-strong">
-                {Math.round(metrics.attributionalResilienceScore * 100)}%
+                {formatAppPercent(metrics.attributionalResilienceScore)}
               </span>
             </div>
             <ProgressBar value={attributionFraction} />

@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useState } from 'react'
 import type { Issue } from '@learning-hub/core/curriculum'
 import {
@@ -219,7 +220,7 @@ export function AlignmentTable({ matrix }: { matrix: AlignmentMatrix }) {
                         title={c.matched ? `matched by ${c.basis}` : 'no match'}
                         data-testid={c.matched ? 'cell-matched' : 'cell-unmatched'}
                       >
-                        {`#${i + 1} ${Math.round(c.score * 100)}%${c.matched ? '' : ' no match'}`}
+                        {`#${i + 1} ${formatAppPercent(c.score)}${c.matched ? '' : ' no match'}`}
                       </span>
                     ))}
                   </span>

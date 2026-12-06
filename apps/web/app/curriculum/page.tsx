@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 
 /**
@@ -729,7 +730,7 @@ export default function CurriculumPage() {
                           />
                         </div>
                         <span className="w-10 text-end tabular-nums text-tertiary">
-                          {Math.round(s.pKnown * 100)}%
+                          {formatAppPercent(s.pKnown)}
                         </span>
                       </div>
                     ))}
@@ -801,7 +802,7 @@ export default function CurriculumPage() {
                     </div>
                     <div className="mt-1 flex flex-wrap justify-between gap-x-2 text-xs text-tertiary">
                       <span className="whitespace-nowrap">
-                        {s.masteryLabel} · {Math.round(s.pKnown * 100)}%
+                        {s.masteryLabel} · {formatAppPercent(s.pKnown)}
                       </span>
                       <span className="whitespace-nowrap">
                         {t.t('cls.mock.eloN', { n: Math.round(s.elo) })}

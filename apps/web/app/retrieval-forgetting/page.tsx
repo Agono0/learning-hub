@@ -1,4 +1,5 @@
 'use client'
+import { formatAppPercent } from '@/lib/format'
 
 /**
  * Retrieval Forgetting Guard: practising some cards can make similar cards
@@ -282,7 +283,7 @@ export default function RetrievalForgettingPage() {
                         <span
                           className={`me-2 rounded px-1.5 py-0.5 text-xs ${BAND_STYLE[r.band] ?? ''}`}
                         >
-                          {bandLabels[r.band] ?? r.band} {Math.round(r.risk * 100)}%
+                          {bandLabels[r.band] ?? r.band} {formatAppPercent(r.risk)}
                         </span>
                         {cardText.get(r.cardId)?.cue ?? t('rfg.card', { id: r.cardId })}
                       </div>
@@ -330,7 +331,7 @@ export default function RetrievalForgettingPage() {
                       {cl.members.map((m) => (
                         <li key={m.cardId} className="flex items-center gap-2 text-xs">
                           <span className={`rounded px-1.5 py-0.5 ${BAND_STYLE[m.band] ?? ''}`}>
-                            {Math.round(m.risk * 100)}%
+                            {formatAppPercent(m.risk)}
                           </span>
                           <span className="flex-1">{m.cue}</span>
                           <span className="text-neutral-500">

@@ -8,6 +8,7 @@
 
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import {
   analyzeElementInteractivity,
@@ -378,7 +379,7 @@ export function ElementInteractivityStudio() {
                   edge to inspect.
                 </p>
               </div>
-              <Badge tone="cyan">Density: {Math.round(analysis.couplingDensity * 100)}%</Badge>
+              <Badge tone="cyan">Density: {formatAppPercent(analysis.couplingDensity)}</Badge>
             </div>
 
             {/* SVG Graph View */}

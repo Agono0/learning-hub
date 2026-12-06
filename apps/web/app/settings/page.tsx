@@ -26,6 +26,7 @@
  *   one animation owner per element, transform/opacity only.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -591,7 +592,8 @@ export default function SettingsPage() {
       } else if (res.mode === 'set') {
         setFsrsMessage({
           ok: true,
-          text: t('settings.fsrs.msg.saved', { weights: 21,
+          text: t('settings.fsrs.msg.saved', {
+            weights: 21,
             suffix: res.rescheduledCards
               ? t('settings.fsrs.msg.rescheduled', { count: res.rescheduledCards })
               : '',
@@ -613,7 +615,8 @@ export default function SettingsPage() {
       } else {
         setFsrsMessage({
           ok: true,
-          text: t('settings.fsrs.msg.personalized', { weights: 21,
+          text: t('settings.fsrs.msg.personalized', {
+            weights: 21,
             suffix: res.rescheduledCards
               ? t('settings.fsrs.msg.personalizedRescheduled', { count: res.rescheduledCards })
               : '',
@@ -912,7 +915,9 @@ export default function SettingsPage() {
             onChange={setReviewTarget}
             format={(v) => t('settings.scheduler.format.reviews', { count: v })}
           />
-          <p className="mt-1 text-xs text-tertiary">{t('settings.scheduler.reviewTargetHint', { target: 20 })}</p>
+          <p className="mt-1 text-xs text-tertiary">
+            {t('settings.scheduler.reviewTargetHint', { target: 20 })}
+          </p>
         </section>
       </MotionSurface>
 
@@ -1097,7 +1102,9 @@ export default function SettingsPage() {
               </Badge>
             }
           />
-          <p className="text-xs text-tertiary">{t('settings.fsrs.intro', { weights: 21, minReviews: 50 })}</p>
+          <p className="text-xs text-tertiary">
+            {t('settings.fsrs.intro', { weights: 21, minReviews: 50 })}
+          </p>
 
           {fsrsQuery.data?.active && fsrsQuery.data.baseline && (
             <KeyMetricRow
@@ -1125,7 +1132,7 @@ export default function SettingsPage() {
                   label: t('settings.fsrs.metric.calibrationRmse'),
                   value:
                     fsrsQuery.data.active.rmse !== null
-                      ? `${(fsrsQuery.data.active.rmse * 100).toFixed(2)}%`
+                      ? `${formatAppPercent(fsrsQuery.data.active.rmse, { fractionDigits: 2 })}`
                       : '—',
                 },
               ]}
@@ -1613,7 +1620,7 @@ function LearnerProfileSection() {
                 <div className="mb-1 flex items-center justify-between text-xs">
                   <span className="text-secondary">{t(bar.labelKey)}</span>
                   <span className="tabular-nums text-tertiary">
-                    {Math.round(profile.traits[bar.key] * 100)}%
+                    {formatAppPercent(profile.traits[bar.key])}
                   </span>
                 </div>
                 <ProgressBar value={profile.traits[bar.key]} label={t(bar.labelKey)} />

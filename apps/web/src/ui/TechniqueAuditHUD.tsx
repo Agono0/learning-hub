@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import { AlertTriangle, CheckCircle2, Gauge, Layers, Shuffle, TrendingUp } from 'lucide-react'
 import { type DifficultyAuditReport } from '@learning-hub/core/difficulty-audit'
@@ -184,7 +185,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
                     : 'text-status-success-text',
               )}
             >
-              {Math.round(risk.risk * 100)}%
+              {formatAppPercent(risk.risk)}
             </span>
             <span
               className={cx(

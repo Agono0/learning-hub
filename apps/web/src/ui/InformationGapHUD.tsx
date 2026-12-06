@@ -10,6 +10,7 @@
 
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import { type CuriosityMetrics, type CollativeVariable } from '@learning-hub/core/curiosity'
 import { Badge, Panel, ProgressBar } from '@/ui'
@@ -170,7 +171,7 @@ export function InformationGapHUD({
               {t('s57.informationgaphud.11')}
             </span>
             <span className="font-mono text-strong">
-              {Math.round(metrics.priorKnowledgeLevel * 100)}%
+              {formatAppPercent(metrics.priorKnowledgeLevel)}
             </span>
           </div>
           <ProgressBar value={metrics.priorKnowledgeLevel} />

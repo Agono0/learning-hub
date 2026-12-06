@@ -12,6 +12,7 @@
  * `/api/snapshots`, which reads the stored expiry; nothing is recomputed here, so the countdown and
  * the purge cannot disagree.
  */
+import { formatAppSize } from '@/lib/format'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { HardDrive } from 'lucide-react'
@@ -40,8 +41,7 @@ interface SnapshotsView {
 /** Bytes as a short readable size: the screen says what is stored without a six-digit number. */
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+  return formatAppSize(bytes)
 }
 
 export function SnapshotRetentionPanel({ workspaceId }: { workspaceId?: string }) {

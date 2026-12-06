@@ -5,6 +5,7 @@
  * place or time of day changes, and prepare for the place you must perform in.
  * Observational: the page says so. Data flows through @/lib/transport only.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useCallback, useEffect, useState } from 'react'
 import { MapPin } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -31,7 +32,7 @@ interface Response {
 
 type T = ReturnType<typeof useAppTranslator>['t']
 
-const pct = (n: number | null, na: string) => (n === null ? na : `${Math.round(n * 100)}%`)
+const pct = (n: number | null, na: string) => (n === null ? na : formatAppPercent(n))
 
 function RateTable({ t, title, rows }: { t: T; title: string; rows: GroupRate[] }) {
   const na = t('contextVariability.na')
@@ -254,9 +255,7 @@ export default function ContextVariabilityPage() {
           <Panel>
             <h2 className="text-sm font-semibold">{t('contextVariability.goals.heading')}</h2>
             {data.goals.length === 0 ? (
-              <p className="mt-1 text-sm text-neutral-500">
-                {t('contextVariability.goals.empty')}
-              </p>
+              <p className="mt-1 text-sm text-neutral-500">{t('contextVariability.goals.empty')}</p>
             ) : (
               <ul className="mt-2 space-y-3">
                 {data.audit.goals.map((g) => (

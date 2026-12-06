@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 
@@ -610,7 +611,7 @@ export default function DecksPage() {
                 </span>
                 {d.desiredRetention !== null && (
                   <span className="ms-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-ac-text dark:text-indigo-400">
-                    {Math.round(d.desiredRetention * 100)}%
+                    {formatAppPercent(d.desiredRetention)}
                   </span>
                 )}
                 {d.dailyGoal ? (
@@ -998,8 +999,7 @@ export default function DecksPage() {
                 className="panel-inset flex h-11 w-11 shrink-0 items-center justify-center"
                 onClick={() => {
                   const picker = pauseUntilPickerRef.current as
-                    | (HTMLInputElement & { showPicker?: () => void })
-                    | null
+                    (HTMLInputElement & { showPicker?: () => void }) | null
                   if (!picker) return
                   if (picker.showPicker) picker.showPicker()
                   else picker.click()

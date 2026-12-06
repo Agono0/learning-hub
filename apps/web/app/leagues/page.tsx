@@ -6,6 +6,7 @@
  * flows through /api/leagues (the shared leagues repository) via apiGet /
  * apiSend — never raw fetch.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Badge,
@@ -1286,8 +1287,8 @@ function HeadToHeadPanel({ detail, selected }: { detail: Detail; selected: strin
                 >
                   <div className="font-medium">{name}</div>
                   <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                    {wins} wins · {(acc * 100).toFixed(0)}% accuracy · {speed}ms avg correct ·{' '}
-                    streak {streak}
+                    {wins} wins · {formatAppPercent(acc)} accuracy · {speed}ms avg correct · streak{' '}
+                    {streak}
                   </p>
                 </div>
               )
@@ -1387,8 +1388,8 @@ function DuelsTab({
                   <td className="py-1 pe-2">
                     {st.wins}-{st.losses}-{st.draws}
                   </td>
-                  <td className="py-1 pe-2">{Math.round(st.winRate * 100)}%</td>
-                  <td className="py-1 pe-2">{Math.round(st.avgAccuracy * 100)}%</td>
+                  <td className="py-1 pe-2">{formatAppPercent(st.winRate)}</td>
+                  <td className="py-1 pe-2">{formatAppPercent(st.avgAccuracy)}</td>
                   <td className="py-1">
                     {st.currentStreak > 0 ? `${st.currentStreak}W` : '—'} (best {st.bestStreak})
                   </td>

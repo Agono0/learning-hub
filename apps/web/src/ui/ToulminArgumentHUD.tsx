@@ -1,5 +1,6 @@
 'use client'
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useState } from 'react'
 import {
   AlertTriangle,
@@ -171,7 +172,7 @@ export function ToulminArgumentHUD({
             {t('s57.toulminhud.21')}
           </span>
           <span className="font-mono text-sm font-bold text-neutral-800 dark:text-slate-200">
-            {Math.round(evaluation.groundingRatio * 100)}%
+            {formatAppPercent(evaluation.groundingRatio)}
           </span>
         </div>
         <div className="p-2.5">
@@ -179,7 +180,7 @@ export function ToulminArgumentHUD({
             {t('s57.toulminhud.22')}
           </span>
           <span className="font-mono text-sm font-bold text-neutral-800 dark:text-slate-200">
-            {Math.round(evaluation.warrantBackingRatio * 100)}%
+            {formatAppPercent(evaluation.warrantBackingRatio)}
           </span>
         </div>
         <div className="p-2.5">
@@ -187,7 +188,7 @@ export function ToulminArgumentHUD({
             {t('s57.toulminhud.23')}
           </span>
           <span className="font-mono text-sm font-bold text-neutral-800 dark:text-slate-200">
-            {Math.round(evaluation.rebuttalIntegrity * 100)}%
+            {formatAppPercent(evaluation.rebuttalIntegrity)}
           </span>
         </div>
       </div>
@@ -266,7 +267,7 @@ export function ToulminArgumentHUD({
                       </span>
                     )}
                     <span className="text-10 text-faint font-mono">
-                      {Math.round(node.confidence * 100)}%
+                      {formatAppPercent(node.confidence)}
                     </span>
                   </div>
                 </div>

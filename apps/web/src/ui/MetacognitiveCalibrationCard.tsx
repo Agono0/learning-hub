@@ -10,6 +10,7 @@
  * against Empirical Accuracy, real-time Brier score calculations, and an interactive
  * mini-drill to test and calibrate learner intuition.
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useId, useMemo, useState } from 'react'
 import {
   Brain,
@@ -303,8 +304,8 @@ export function MetacognitiveCalibrationCard({
             )}
           >
             {report.bias > 0
-              ? `+${(report.bias * 100).toFixed(1)}%`
-              : `${(report.bias * 100).toFixed(1)}%`}
+              ? `+${formatAppPercent(report.bias, { fractionDigits: 1 })}`
+              : `${formatAppPercent(report.bias, { fractionDigits: 1 })}`}
           </div>
           <div className="mt-0.5 text-xs text-tertiary">
             {report.bias > 0.08
@@ -321,7 +322,7 @@ export function MetacognitiveCalibrationCard({
             {t('mtc.calib.confidence.label')}
           </div>
           <div className="mt-1 text-2xl font-mono font-bold text-ac-text dark:text-indigo-400">
-            {Math.round(report.averageConfidence * 100)}%
+            {formatAppPercent(report.averageConfidence)}
           </div>
           <div className="mt-0.5 text-xs text-tertiary">{t('mtc.calib.confidence.note')}</div>
         </div>
@@ -332,7 +333,7 @@ export function MetacognitiveCalibrationCard({
             {t('mtc.calib.recall.label')}
           </div>
           <div className="mt-1 text-2xl font-mono font-bold text-status-success-text dark:text-status-success-text">
-            {Math.round(report.accuracy * 100)}%
+            {formatAppPercent(report.accuracy)}
           </div>
           <div className="mt-0.5 text-xs text-tertiary">{t('mtc.calib.recall.note')}</div>
         </div>
@@ -397,7 +398,7 @@ export function MetacognitiveCalibrationCard({
                       textAnchor="end"
                       className="text-9 fill-neutral-400 font-mono"
                     >
-                      {Math.round(step * 100)}%
+                      {formatAppPercent(step)}
                     </text>
                     <text
                       x={x}
@@ -405,7 +406,7 @@ export function MetacognitiveCalibrationCard({
                       textAnchor="middle"
                       className="text-9 fill-neutral-400 font-mono"
                     >
-                      {Math.round(step * 100)}%
+                      {formatAppPercent(step)}
                     </text>
                   </g>
                 )
@@ -480,7 +481,7 @@ export function MetacognitiveCalibrationCard({
                       textAnchor="middle"
                       className="text-9 font-bold fill-neutral-800 dark:fill-neutral-200 font-mono"
                     >
-                      {Math.round(b.avgAccuracy * 100)}%
+                      {formatAppPercent(b.avgAccuracy)}
                     </text>
                   </g>
                 )
@@ -556,7 +557,7 @@ export function MetacognitiveCalibrationCard({
                       {t('mtc.calib.drill.confidence')}
                     </span>
                     <span className="font-mono font-bold text-ac-text dark:text-indigo-400">
-                      {Math.round(drillConfidence * 100)}%
+                      {formatAppPercent(drillConfidence)}
                     </span>
                   </div>
                   <input

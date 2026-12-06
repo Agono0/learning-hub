@@ -8,6 +8,7 @@
  * subscribers pick it up on their next check. The merge rules never touch a
  * subscriber's notes, progress or schedule.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useCallback, useEffect, useState } from 'react'
 
 import { useStoredSetting } from '@/lib/settings-store'
@@ -414,7 +415,7 @@ export function HostingPanel() {
                         Lifetime: {analytics.lifetime.added} added, {analytics.lifetime.changed}{' '}
                         changed, {analytics.lifetime.removed} removed
                       </li>
-                      <li>Churn: {(analytics.churnRate * 100).toFixed(1)}%</li>
+                      <li>Churn: {formatAppPercent(analytics.churnRate, { fractionDigits: 1 })}</li>
                       <li>
                         Proposals: {analytics.proposals.open} open, {analytics.proposals.accepted}{' '}
                         accepted, {analytics.proposals.declined} declined

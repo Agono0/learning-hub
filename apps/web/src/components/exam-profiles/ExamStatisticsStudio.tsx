@@ -13,6 +13,7 @@
  * closed sitting at all, one closed sitting (a trend needs two), and a topic
  * with too few questions to trust (ARE-143 rule 2).
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
@@ -32,7 +33,7 @@ type T = (key: string, vars?: Record<string, string | number>) => string
 
 /** A fraction as a whole percent, or a dash when there is no number to show (FMT-001). */
 const pct = (fraction: number | null): string =>
-  fraction === null || !Number.isFinite(fraction) ? '—' : `${Math.round(fraction * 100)}%`
+  fraction === null || !Number.isFinite(fraction) ? '—' : `${formatAppPercent(fraction)}`
 
 /** A signed change, so "no change" and "went down" never look the same. */
 function signed(fraction: number): string {
