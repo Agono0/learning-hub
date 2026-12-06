@@ -90,6 +90,7 @@ import { en as en_release_readiness } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_reliability_panel } from '@learning-hub/core/i18n/catalogs/lanes/reliability-panel'
 import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
 import { en as en_tch_teaching } from '@learning-hub/core/i18n/catalogs/lanes/tch-teaching'
+import { en as en_vault_archive_S27 } from '@learning-hub/core/i18n/catalogs/lanes/vault-archive-S27'
 import { en as en_vault_items } from '@learning-hub/core/i18n/catalogs/lanes/vault-items'
 import { en as en_a11_metacognition } from '@learning-hub/core/i18n/catalogs/lanes/a11-metacognition'
 import { en as en_a11_weakness_history } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-history'
@@ -100,7 +101,7 @@ import { en as en_l5c_permissions_audit } from '@learning-hub/core/i18n/catalogs
 import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 
 import { en as en_s6an_placement } from '@learning-hub/core/i18n/catalogs/lanes/s6an-placement'
-
+import { en as en_audio_packs_s6_ac } from '@learning-hub/core/i18n/catalogs/lanes/audio-packs-S6-AC'
 import { en as en_pln_page } from '@learning-hub/core/i18n/catalogs/lanes/pln-page'
 import { en as en_a11_weakness_radar } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-radar'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
@@ -115,8 +116,10 @@ registerLaneCatalogs({
   'a16-shared-device': en_a16_shared_device,
   'a16-support-surface': en_a16_support_surface,
   'a17-shell-mobile': en_a17_shell_mobile,
+  'audio-packs-S6-AC': en_audio_packs_s6_ac,
+  's6ad-library-copy': en_s6ad_library_copy,
+  's61-coherence-studio': en_s61_coherence_studio,
   'a8-vault-keys': en_a8_vault_keys,
-  'audio-packs-S6-AC': en_audio_packs_S6_AC,
   'c1-capture-intake': en_c1_capture_intake,
   'c6-platform-server': en_c6_platform_server,
   'cognitive-prefs-S6-U': en_cognitive_prefs_S6_U,
@@ -161,8 +164,6 @@ registerLaneCatalogs({
   'l9d-tutor-lifecycle': en_l9d_tutor_lifecycle,
   'remedial-panel': en_remedial_panel,
   's4-ar-leftovers': en_s4_ar_leftovers,
-  's61-coherence-studio': en_s61_coherence_studio,
-  's6ad-library-copy': en_s6ad_library_copy,
   't7-ambient-resurface': en_t7_ambient_resurface,
   'transport-panel': en_transport_panel,
   'm1-state-messages': en_m1_state_messages,
@@ -186,10 +187,9 @@ registerLaneCatalogs({
   's6l-billing-snapshot': en_s6l_billing_snapshot,
   'wiring-S6-AE': en_wiring_S6_AE,
   'tch-teaching': en_tch_teaching,
+  'vault-archive-S27': en_vault_archive_S27,
   'vault-items': en_vault_items,
   'wgt-home-widgets': en_wgt_home_widgets,
-
-
   'a11-weakness-radar': en_a11_weakness_radar,
   't2-plan-sharing': en_t2_plan_sharing,
 })

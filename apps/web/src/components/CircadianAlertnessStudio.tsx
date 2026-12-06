@@ -25,7 +25,12 @@ import {
   VolumeX,
   Zap,
 } from 'lucide-react'
-import { simulateCircadianAlertness, simulateCaffeineDecay, type Chronotype, type CaffeineDose } from '@learning-hub/core/circadian/alertness'
+import {
+  simulateCircadianAlertness,
+  simulateCaffeineDecay,
+  type Chronotype,
+  type CaffeineDose,
+} from '@learning-hub/core/circadian/alertness'
 import { getBinauralFrequencies, type BinauralMode } from '@learning-hub/core/circadian'
 import { Badge, Button, Callout, Panel } from '@/ui'
 import { MotionSurface } from '@/motion'
@@ -620,7 +625,9 @@ export function CircadianAlertnessStudio({
 
             {/* Right Col: Add Dose */}
             <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/20 p-3.5 space-y-3">
-              <span className="text-xs font-semibold text-neutral-200">
+              {/* neutral-200 is an on-dark step: on this card's light background it measured
+                  1.07:1, which is text that is there and cannot be seen. */}
+              <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
                 Log Quick Caffeine Dose:
               </span>
 

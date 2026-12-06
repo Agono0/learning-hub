@@ -25,7 +25,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import './shared-lane-catalogs'
 
-type HandleState = 'idle' | 'checking' | 'available' | 'taken'
+type HandleState = 'idle' | 'checking' | 'available' | 'taken' | 'invalid'
 type Membership = { workspaceId: string; name: string; role: string }
 
 /** A 409 is the uniqueness rule; every other failure is a save that did not land. */
@@ -118,13 +118,29 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         setHandleState('idle')
         return
       }
+      // The route requires a workspace id, so a check without one is a request that can only fail.
+      // The workspace resolves after mount; the effect below runs the check once it exists.
+      if (!scope) {
+        setHandleState('idle')
+        return
+      }
       setHandleState('checking')
       // A short debounce keeps a typed word from becoming five requests.
       timer.current = setTimeout(() => {
-        void apiGet<{ available?: boolean }>(
+        void apiGet<{ available?: boolean; reason?: string }>(
           `/api/me/handle-available?handle=${encodeURIComponent(value)}&workspaceId=${encodeURIComponent(scope)}`,
         )
-          .then((body) => setHandleState(body.available === false ? 'taken' : 'available'))
+          .then((body) =>
+            setHandleState(
+              // The route answers `reason: 'invalid'` for a handle that breaks the rules, which is
+              // not the same answer as "someone else has it".
+              body.reason === 'invalid'
+                ? 'invalid'
+                : body.available === false
+                  ? 'taken'
+                  : 'available',
+            ),
+          )
           .catch((e) => {
             setHandleState('idle')
             setCheckError(e)
@@ -142,6 +158,13 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
   )
 
   const ready = Boolean(scope) && seeded
+  // A handle typed before the workspace resolved was never checked. When the scope arrives, check
+  // what is in the field now.
+  const latestHandle = useRef('')
+  latestHandle.current = handle
+  useEffect(() => {
+    if (scope && latestHandle.current.trim().length >= 3) check(latestHandle.current)
+  }, [scope, check])
 
   const saveHandle = async () => {
     setError(null)
@@ -222,6 +245,7 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         <TextField
           label={t('principal.handle.label')}
           hint={handleHint}
+          error={handleState === 'invalid' ? t('principal.handle.invalid') : undefined}
           value={handle}
           dir="ltr"
           style={{ unicodeBidi: 'isolate' }}
@@ -236,7 +260,13 @@ export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string 
         <div className="flex items-center gap-3">
           <Button
             onClick={() => void saveHandle()}
-            disabled={!ready || busy !== null || handleState === 'taken' || !handle}
+            disabled={
+              !ready ||
+              busy !== null ||
+              handleState === 'taken' ||
+              handleState === 'invalid' ||
+              !handle
+            }
           >
             {t('principal.handle.save')}
           </Button>

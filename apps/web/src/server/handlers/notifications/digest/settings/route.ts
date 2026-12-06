@@ -32,14 +32,14 @@ const view = (settings: ReturnType<typeof getDigestSettings>) => ({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
-  pageScope(req)
+  pageScope(req, 'content.read')
   readQuery(req, querySchema)
   return Response.json({ ok: true, settings: view(getDigestSettings(principal.actorId)) })
 })
 
 export const PUT = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
-  pageScope(req)
+  pageScope(req, 'content.read')
   const input = await readJson(req, settingsSchema)
   const settings = saveDigestSettings({ userId: principal.actorId, ...input })
   return Response.json({ ok: true, settings: view(settings) })

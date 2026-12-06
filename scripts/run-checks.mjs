@@ -50,6 +50,7 @@ export const MEMBERS = [
   'check:dupe-keys',
   'check:dupbind',
   'check:stray-python',
+  'check:backfill-verification',
   'check:handler-reachability',
   'check:route-wiring',
   'check:duplicate-exports',
@@ -74,6 +75,12 @@ export const MEMBERS = [
   // lang="en", and nine translator shapes it must not report as defects.
   'check:a11y-labels:test',
   'check:surface-lanes',
+  // check-surface-lanes checks each surface's manifest; this checks what the surface actually
+  // registers, the half that was unguarded. The script shipped without an npm script, so nothing
+  // ran it: seven findings sat in the tree, six of them one harness entry filling the English
+  // catalog with Arabic lane maps.
+  'check:lane-registrations',
+  'check:lane-registrations:test',
   'check:route-baseline',
   'check:honest-refusal',
   'check:anonymous-refusal',
@@ -105,6 +112,8 @@ export const MEMBERS = [
   'check:sweep-baseline',
   'check:supply-chain',
   'check:direction',
+  'check:upsert-scope',
+  'check:upsert-scope:test',
   'check:migration-order',
   // Migrations are numbered by hand on separate branches, so two open PRs can claim the same number
   // and no single PR's CI can see it (#3796). The script reads every open PR from the API, so it
@@ -177,7 +186,7 @@ export const GROUPS = { members: MEMBERS, build: BUILD }
  */
 export const NOT_IN_RUNNER = {
   'check:identity':
-    'checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request\'s own commits, which is the coverage',
+    "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
   check:
     'local alias: typecheck, lint, check:members, test:dom, test. Every check in it is a runner step or a separate CI job',
   'check:ci': 'alias: check:members then test:dom',
@@ -392,9 +401,9 @@ async function main() {
   const required = requiredTools(runner)
   const missing = missingTools(required, (tool) => hasTool(root, tool))
   if (missing.length) {
-    const why = required.filter((x) => missing.includes(x.name ?? x.bin)).map(
-      (x) => `${x.name ?? x.bin} (${x.why})`,
-    )
+    const why = required
+      .filter((x) => missing.includes(x.name ?? x.bin))
+      .map((x) => `${x.name ?? x.bin} (${x.why})`)
     console.log(`PREFLIGHT: tools missing: ${missing.join(', ')}\n  ${why.join('\n  ')}`)
   } else
     console.log(
