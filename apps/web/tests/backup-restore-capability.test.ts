@@ -7,25 +7,21 @@
  * owner is not refused (`tests/guard-tier1-principal.test.ts`), which cannot tell a route that asks
  * for `backup.restore` from one that lost the line.
  *
+ * The key is minted for real and sent as a bearer, so the refusal below is the route refusing a
+ * credential the database holds, not a stub refusing itself. It used to be a stubbed
+ * `principalLookup`, which #4814's move of `lib/auth.ts` onto `@learning-hub/db/repos/owner-auth`
+ * silently stopped intercepting; every case then answered 401 instead of 403.
+ *
  * Refs #3196 (row 4).
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
-import { restrictedBearerHeaders, restrictedPrincipalLookup } from './helpers/restricted-principal'
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-backup-cap-')), 'api.db')
-
-// The lookup is mocked where `apps/web/src/lib/auth.ts` imports it from. #4814 (5e81df2a2) moved
-// that import off the `@learning-hub/db` index and onto this deep module, so a mock on the index no
-// longer reaches the resolver: the real key authentication ran and refused the test bearer as
-// `key_refused`, which is why both keyed cases answered 401 instead of 403 on main.
-vi.mock('@learning-hub/db/repos/owner-auth', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db/repos/owner-auth')>()
-  return { ...real, principalLookup: () => restrictedPrincipalLookup(real.principalLookup()) }
-})
 
 const ORIGIN = 'http://localhost:3000'
 
@@ -33,11 +29,12 @@ type Mod = typeof import('@/server/handlers/backup/route')
 
 let route: Mod
 let owner: TestOwner
+let key: RestrictedKey
 
 const keyed = (path: string, method = 'GET', body?: unknown) =>
   new Request(new URL(path, ORIGIN), {
     method,
-    headers: { ...restrictedBearerHeaders(ORIGIN), 'content-type': 'application/json' },
+    headers: { ...key.headers, 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 
@@ -45,6 +42,7 @@ beforeAll(async () => {
   const db = await import('@learning-hub/db')
   db.initDb({ path: process.env.LEARNING_HUB_DB })
   owner = await makeTestOwner({ origin: ORIGIN })
+  key = mintRestrictedKey(owner, { label: 'backup gate' })
   route = await import('@/server/handlers/backup/route')
 })
 
