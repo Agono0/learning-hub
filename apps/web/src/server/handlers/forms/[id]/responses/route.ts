@@ -17,7 +17,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   const { status, cursor, limit } = readQuery(req, querySchema)
