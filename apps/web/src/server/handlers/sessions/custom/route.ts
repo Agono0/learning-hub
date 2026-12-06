@@ -29,7 +29,7 @@ const requestSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'session.manage' })
   const body = await readJson(req, requestSchema)
 
   const filters: SQL[] = []

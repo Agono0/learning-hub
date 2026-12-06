@@ -206,6 +206,28 @@ export const SURFACE_NOTES = {
     purpose: 'static',
     note: 'A form must not move while it is being filled.',
   },
+  'reading.sample': {
+    purpose: 'static',
+    note: 'The reading-text sample. It is text under the reader\'s own typesetting; any entrance would move the thing the settings are being judged on.',
+  },
+  'settings.readingSegmentStar': {
+    purpose: 'confirm interaction',
+    cue: 'pressed-state',
+    note: 'toggle-group.tsx (SegmentedPill): one light travels round the chosen segment only, as a masked conic ring so no segment box changes; it holds a fixed angle under reduced motion.',
+    implementedIn: 'src/components/ui/toggle-group.tsx',
+  },
+  'settings.resetMagnet': {
+    purpose: 'confirm interaction',
+    cue: 'content-in-place',
+    note: 'Magnet.tsx: the section Reset button leans a few pixels toward a pointer that comes close and springs back; the wrapper is inline-flex so the header does not reflow, and it does not lean at all under reduced motion.',
+    implementedIn: 'src/components/reactbits/Magnet/Magnet.tsx',
+  },
+  'settings.readingTypography': {
+    purpose: 'confirm interaction',
+    cue: 'pressed-state',
+    note: 'ReadingTypographyStudio.tsx: the selected pill morphs between the choices of one control (layoutId, duration.micro), the shared hint line crossfades, and the sample settles once per change rather than on every render.',
+    implementedIn: 'src/components/settings/ReadingTypographyStudio.tsx',
+  },
   'settings.shortcuts': {
     purpose: 'static',
     note: 'A key table is read row by row; a reveal would move the combo the user is comparing.',

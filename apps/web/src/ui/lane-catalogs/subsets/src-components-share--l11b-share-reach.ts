@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l11b-share-reach": {
+    "l11b.share.deckPicker": "Your decks",
     "l11b.share.reach": "A shared deck reaches people you give the link to. There is no public deck library, no browsing and no search across other people’s decks.",
   },
 })

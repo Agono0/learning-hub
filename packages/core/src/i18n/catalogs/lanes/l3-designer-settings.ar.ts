@@ -12,6 +12,13 @@ export const ar: Record<string, string> = {
   'settings.appearance.imageDimming.option.strong': 'قوي',
 
   'settings.study.readingTypography.open': 'نص القراءة',
+  'settings.study.readingPreview.eyebrow': 'معاينة حيّة',
+  'settings.study.readingPreview.heading': 'القراءة إيقاع',
+  'settings.study.readingPreview.body':
+    'للقراءة إيقاع: سطر بعد سطر، دون أن نلاحظ الطريق. يتغيّر الإيقاع مع كل فقرة، ويستقرّ حين يجد النصّ مساحته المناسبة.',
+  'settings.study.readingPreview.body2':
+    'التباعد الجيّد لا يُلاحَظ، بل يُشعَر به. وحين يطول السطر أو يتلاصق، تعود العين إلى الوراء بحثًا عن بداية ضاعت، فيصير النصّ عملًا.',
+  'settings.study.readingPreview.hint': 'هذه الخيارات الستة تضبط كل صفحة قراءة في التطبيق.',
 
   'settings.study.readingLeading.option.default': 'افتراضي',
   'settings.study.readingMeasure.option.full': 'عرض كامل',
@@ -1925,6 +1932,7 @@ export const ar: Record<string, string> = {
   'dash.untested.mine': 'استخرج بطاقات',
   'dash.untested.more':
     '{count, plural, zero {وهناك # عنصر آخر مقروء ولم يُختبر.} one {وهناك عنصر واحد آخر مقروء ولم يُختبر.} two {وهناك عنصران آخران مقروءان ولم يُختبرا.} few {وهناك # عناصر أخرى مقروءة ولم تُختبر.} many {وهناك # عنصرًا آخر مقروءًا ولم يُختبر.} other {وهناك # عنصر آخر مقروء ولم يُختبر.}}',
+  'dash.untested.notesExcluded': 'المصادر فقط: الملاحظات ليست جزءًا من عرض مساحة العمل بعد.',
   'dash.cat.title': 'التصنيف',
   'dash.cat.studio': 'الاستوديو ←',
   'dash.cat.error': 'تعذّر تحميل سجل التصنيف — {reason}',

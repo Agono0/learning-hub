@@ -235,6 +235,7 @@ import { ar as ar_l8_platform_a11y } from './l8-platform-a11y.ar'
 import { ar as ar_l8d_platform } from './l8d-platform.ar'
 import { ar as ar_l8e_perf } from './l8e-perf.ar'
 import { ar as ar_l9_courses_social } from './l9-courses-social.ar'
+import { ar as ar_l9_duels_local } from './l9-duels-local.ar'
 import { ar as ar_l9b_tutor_attendance } from './l9b-tutor-attendance.ar'
 import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
@@ -553,6 +554,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l8d_platform,
   ar_l8e_perf,
   ar_l9_courses_social,
+  ar_l9_duels_local,
   ar_l9b_tutor_attendance,
   ar_l9c_tutor_counter,
   ar_l9d_tutor_lifecycle,
