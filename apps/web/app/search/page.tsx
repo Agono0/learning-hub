@@ -40,7 +40,7 @@ import {
   type SearchPageState,
 } from '@/lib/scoped-search'
 import { staggerDelay } from '@/lib/motion'
-import type { createTranslator } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core/i18n'
 import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -486,7 +486,7 @@ function SearchPageInner() {
                   {data?.mode === 'like' ? ' · substring fallback (FTS unavailable)' : ''}
                   {isFetching ? ' · loading…' : ''}
                 </p>
-                {activeScope === 'all' && (
+                {activeScope === 'all' && search.offset === 0 && (
                   <Callout tone="neutral">
                     Capped overview: up to 24 knowledge hits plus 8 tasks, grouped by scope. Pick a
                     scope, or use See all, to reach the matches this overview leaves out.
@@ -642,6 +642,8 @@ function useSearch(q: string, kind: string) {
     }
   }
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void retry
     if (!q.trim()) {
       sequence.current++
       setState({ key, loading: false, error: null, offset: 0 })
@@ -658,6 +660,9 @@ function useSearch(q: string, kind: string) {
     data: visible.data,
     isFetching: visible.loading,
     error: visible.error,
+    // The offset of the last request, so the page can tell the first page from a list the reader
+    // has loaded more of.
+    offset: visible.offset,
     more: canLoadMore(visible),
     loadMore: () => {
       if (canLoadMore(visible)) void request(visible.data!.nextOffset!)

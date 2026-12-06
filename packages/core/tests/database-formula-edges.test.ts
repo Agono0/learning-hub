@@ -7,7 +7,7 @@ import {
 } from '../src/databases/formula/index'
 
 const ctx: FormulaContext = {
-  row: { title: 'T', values: {}, createdAt: 0, updatedAt: 0 },
+  row: { id: 'row-1', title: 'T', values: {}, createdAt: 0, updatedAt: 0 },
   properties: [{ id: 'p1', name: 'Amount', type: 'number' }],
   now: Date.parse('2026-11-01T00:00:00Z'),
   timeZone: 'UTC',

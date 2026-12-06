@@ -187,7 +187,7 @@ export function useInkRegions(opts: {
     void (async () => {
       try {
         const body = await apiGet<{ regions: Region[] }>(url, { page: pageNo })
-        if (alive) apply(body.regions)
+        if (alive) apply(Array.isArray(body.regions) ? body.regions : [])
       } catch {
         if (alive) setError(t('l6.ink.regions.loadError'))
       } finally {
@@ -806,9 +806,13 @@ function KindOptions({ t }: { t: Translate }) {
   )
 }
 
+const NO_REGIONS: Region[] = []
+
 export function RegionsPanel({ state, t }: { state: InkRegionsState; t: Translate }) {
   const [query, setQuery] = useState('')
-  const { regions, mode, filter, draft, selectedId } = state
+  const { mode, filter, draft, selectedId } = state
+  // A state without a list shows an empty panel instead of taking the whole page down.
+  const regions: Region[] = Array.isArray(state.regions) ? state.regions : NO_REGIONS
   const hits = useMemo(
     () => (query.trim() ? searchRegions(regions, query) : null),
     [regions, query],

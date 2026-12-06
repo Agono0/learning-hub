@@ -22,6 +22,11 @@ describe('strayPython', () => {
     assert.equal(strayPython(['.claude/skills/ui-ux-pro-max/patch_x.py']).length, 1)
     assert.deepEqual(strayPython(['.claude/skills/ui-ux-pro-max/scripts/core.py']), [])
   })
+  it('allows the spec-status census by exact path and nothing beside it', () => {
+    assert.deepEqual(strayPython(['scripts/spec-status-census.py']), [])
+    assert.equal(strayPython(['scripts/spec-status-census.pyc']).length, 1)
+    assert.equal(strayPython(['scripts/spec-status-census-v2.py']).length, 1)
+  })
   it('does not treat a lookalike directory as the vendored tree', () => {
     assert.equal(strayPython(['.claude/skills/ui-ux-pro-max-evil/x.py']).length, 1)
   })

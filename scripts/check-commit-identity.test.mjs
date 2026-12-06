@@ -11,12 +11,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  DEPENDABOT,
   ENV_VARS,
   GITHUB_COMMITTER,
   REQUIRED,
   commitProblems,
   identityProblem,
   isPlaceholderEmail,
+  looksLikePlaceholderAddress,
   identitySource,
   parseIdent,
 } from './check-commit-identity.mjs'
@@ -125,10 +127,15 @@ test('fails a GIT_COMMITTER_NAME override on its own, which the config check cou
   assert.match(result.stderr, /GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL are set in this shell/)
 })
 
-test('reports a commit already in the range, and passes a clean range', () => {
+test('passes a clean range and reports a wrong commit in the same range', () => {
   const dir = clone()
   execFileSync('git', ['commit', '-q', '--allow-empty', '-m', 'right'], { cwd: dir })
   const first = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim()
+  execFileSync('git', ['commit', '-q', '--allow-empty', '-m', 'right again'], { cwd: dir })
+  const second = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim()
+  const clean = check(dir, {}, ['--range', `${first}..${second}`])
+  assert.equal(clean.status, 0)
+  assert.match(clean.stdout, /1 commit\(s\) checked/)
   execFileSync(
     'git',
     [
@@ -144,12 +151,34 @@ test('reports a commit already in the range, and passes a clean range', () => {
     ],
     { cwd: dir },
   )
-  const clean = check(dir, {}, ['--range', `${first}..${first}`])
-  assert.equal(clean.status, 0)
   const dirty = check(dir, {}, ['--range', `${first}..HEAD`])
   assert.equal(dirty.status, 1)
-  assert.match(dirty.stderr, /1 of 1 commit\(s\) in .* fail/)
+  assert.match(dirty.stderr, /1 of 2 commit\(s\) in .* fail/)
   assert.match(dirty.stderr, /author "Ahmed <ahmed@users\.noreply\.github\.com>"/)
+})
+
+test('--no-merge-check skips the merge rule, and the default still refuses the merge', () => {
+  // The pull request path passes this flag: main is squash-only, so a branch's merge commit cannot
+  // reach main, and refusing it there failed 85 of the 93 newest open branches for merging main in.
+  // The pre-push hook does not pass it, because a push to main is not squashed.
+  const dir = clone()
+  execFileSync('git', ['commit', '-q', '--allow-empty', '-m', 'base'], { cwd: dir })
+  const base = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim()
+  const branch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
+    cwd: dir,
+    encoding: 'utf8',
+  }).trim()
+  execFileSync('git', ['checkout', '-q', '-b', 'side'], { cwd: dir })
+  execFileSync('git', ['commit', '-q', '--allow-empty', '-m', 'side'], { cwd: dir })
+  execFileSync('git', ['checkout', '-q', branch], { cwd: dir })
+  execFileSync('git', ['merge', '-q', '--no-ff', 'side', '-m', 'merge side'], { cwd: dir })
+
+  const refused = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(refused.status, 1)
+  assert.match(refused.stderr, /merge commit/)
+  const skipped = check(dir, {}, ['--range', `${base}..HEAD`, '--no-merge-check'])
+  assert.equal(skipped.status, 0)
+  assert.match(skipped.stdout, /merge commits not checked/)
 })
 
 test('refuses a wrong identity with no environment variable able to turn it off', () => {
@@ -264,12 +293,16 @@ test('passes a linear range of owner commits and says no merge commit is in it',
   assert.match(result.stdout, /no merge commit/)
 })
 
-test('an empty range says it checked nothing and claims nothing about identities', () => {
+test('an empty range fails, because a measurement of zero is not a clean branch', () => {
+  // This test used to assert the opposite: exit 0 with "0 commits checked", which made a base equal
+  // to the head - a failed fetch, a mis-specified range - a green for a check that verified nothing.
+  // The owner's rule for this gate is that an empty range fails.
   const dir = clone()
   commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
   const result = check(dir, {}, ['--range', 'HEAD..HEAD'])
-  assert.equal(result.status, 0)
-  assert.match(result.stdout, /0 commits checked in HEAD\.\.HEAD/)
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /0 commits checked in HEAD\.\.HEAD/)
+  assert.match(result.stderr, /empty range is a broken range/)
   assert.doesNotMatch(result.stdout, /author is|carries/)
 })
 
@@ -306,6 +339,29 @@ test('a placeholder email is its own reason, separate from the exact-pair mismat
 test('accepts GitHub as committer on an owner-authored commit, and nowhere else', () => {
   const owner = { name: REQUIRED.name, email: REQUIRED.email }
   assert.deepEqual(commitProblems({ author: owner, committer: GITHUB_COMMITTER }), [])
+  // GitHub writes the owner's account two ways; both credit the same account, and the name still
+  // has to be the owner's.
+  assert.deepEqual(
+    commitProblems({
+      author: { name: REQUIRED.name, email: 'Agono0@users.noreply.github.com' },
+      committer: owner,
+    }),
+    [],
+  )
+  assert.notDeepEqual(
+    commitProblems({
+      author: { name: REQUIRED.name, email: 'someone@users.noreply.github.com' },
+      committer: owner,
+    }),
+    [],
+  )
+  assert.notDeepEqual(
+    commitProblems({
+      author: { name: 'someone', email: 'Agono0@users.noreply.github.com' },
+      committer: owner,
+    }),
+    [],
+  )
   assert.notDeepEqual(commitProblems({ author: GITHUB_COMMITTER, committer: owner }), [])
 })
 
@@ -346,4 +402,65 @@ test('fails an owner-authored commit whose committer is a placeholder', () => {
   const result = check(dir, {}, ['--range', `${base}..HEAD`])
   assert.equal(result.status, 1)
   assert.match(result.stderr, /committer email "agent@instinct\.com" is a placeholder/)
+})
+
+test('names a placeholder committer by its shape, and keeps the generic reason for anyone else', () => {
+  // "committer is neither the owner nor GitHub" is true of x@a.b.c and of a real colleague alike,
+  // and the two need different fixes: one is a tool with no identity configured, the other is a
+  // person. The shaped address is named as a placeholder; a real one keeps the generic sentence.
+  const owner = { name: REQUIRED.name, email: REQUIRED.email }
+  const shaped = commitProblems({ author: owner, committer: { name: 'x', email: 'x@a.b.c' } })
+  assert.ok(shaped.some((reason) => /committer email "x@a\.b\.c" is a placeholder/.test(reason)))
+  assert.ok(shaped.some((reason) => /committer is neither the owner/.test(reason)))
+
+  const colleague = commitProblems({
+    author: owner,
+    committer: { name: 'Ahmed', email: 'ahmed@users.noreply.github.com' },
+  })
+  assert.ok(!colleague.some((reason) => /is a placeholder/.test(reason)))
+  assert.ok(colleague.some((reason) => /committer is neither the owner/.test(reason)))
+
+  // The shape is narrow on purpose: a one-character local part at a real domain is a person.
+  assert.equal(looksLikePlaceholderAddress('a@gmail.com'), false)
+  assert.equal(looksLikePlaceholderAddress('x@example.com'), false)
+  assert.equal(looksLikePlaceholderAddress('x@a.b.c'), true)
+  assert.equal(looksLikePlaceholderAddress('a@b.c'), true)
+  assert.equal(looksLikePlaceholderAddress('x@a.b.c.'), false)
+})
+
+test('admits dependabot as an author only with GitHub as the committer', () => {
+  // A dependency bump is not a claim about who wrote the code, and its commit cannot be rewritten by
+  // anyone, so it is the one bot identity the gate admits. The exception is the exact pair and the
+  // GitHub committer: a second bot, this bot under another address, or this bot with any other
+  // committer still fails, so it cannot widen into "bots are allowed".
+  assert.deepEqual(commitProblems({ author: DEPENDABOT, committer: GITHUB_COMMITTER }), [])
+  for (const committer of [
+    { name: REQUIRED.name, email: REQUIRED.email },
+    { name: DEPENDABOT.name, email: DEPENDABOT.email },
+    { name: 'renovate[bot]', email: 'bot@renovateapp.com' },
+  ]) {
+    assert.notDeepEqual(commitProblems({ author: DEPENDABOT, committer }), [])
+  }
+  assert.notDeepEqual(
+    commitProblems({
+      author: { name: DEPENDABOT.name, email: '49699333+dependabot[bot]@users.noreply.example' },
+      committer: GITHUB_COMMITTER,
+    }),
+    [],
+  )
+  assert.notDeepEqual(
+    commitProblems({
+      author: { name: 'dependabot', email: DEPENDABOT.email },
+      committer: GITHUB_COMMITTER,
+    }),
+    [],
+  )
+  // The owner stays the rule: a normal commit is still judged exactly as before.
+  assert.deepEqual(
+    commitProblems({
+      author: { name: REQUIRED.name, email: REQUIRED.email },
+      committer: GITHUB_COMMITTER,
+    }),
+    [],
+  )
 })

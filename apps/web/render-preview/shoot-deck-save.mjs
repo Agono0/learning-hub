@@ -8,7 +8,8 @@
  */
 import { chromium } from 'playwright'
 
-const url = 'file:///home/sandbox/lh/apps/web/render-preview/deck-save-failure.html?state=error&lang=en'
+const url =
+  'file:///home/sandbox/lh/apps/web/render-preview/deck-save-failure.html?state=error&lang=en'
 const browser = await chromium.launch({
   executablePath: process.env.BROWSER_RENDER_CHROME || '/usr/bin/google-chrome',
   args: ['--no-sandbox'],

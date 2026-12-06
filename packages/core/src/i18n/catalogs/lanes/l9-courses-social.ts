@@ -24,6 +24,7 @@ export const en: Record<string, string> = {
   'l9.raid.title': 'The raid',
   'l9.raid.loading': 'Loading the raid',
   'l9.raid.missing': 'That raid is not here. It may have been closed.',
+  'l9.raid.noId': 'No raid is selected. Open one from the community list.',
   'l9.raid.places': '{joined} of {limit} places taken, {left} left',
   'l9.raid.targetTitle': 'The target',
   'l9.raid.target': '{total} of {target} so far',
@@ -608,7 +609,7 @@ export const en: Record<string, string> = {
   'l9.messages.deleted': 'This message was deleted.',
   'l9.messages.reply': 'Reply',
   'l9.messages.inThread': 'In a thread',
-  'l9.messages.thread': 'Thread · {n} replies',
+  'l9.messages.thread': '{n, plural, one {Thread · # reply} other {Thread · # replies}}',
   'l9.messages.parentDeleted': 'The message this thread started from was deleted.',
   'l9.messages.replyingTo': 'Replying in this thread.',
   'l9.messages.cancelReply': 'Cancel',
@@ -666,7 +667,7 @@ export const en: Record<string, string> = {
   'l9.leaving.close': 'Close the group',
   'l9.leaving.closed': 'Closed.',
   'l9.leaving.closedNotice':
-    'This group is closed. {n} members were told once, messages stopped, and the history stays readable for 30 days.',
+    'This group is closed. {n, plural, one {# member was} other {# members were}} told once, messages stopped, and the history stays readable for 30 days.',
   'l9.leaving.err.leaderless': 'Promote someone first, so the group is not left without a leader.',
   'l9.leaving.err.successor': 'Pick who the group goes to.',
   'l9.leaving.err.confirm': 'Confirm what closing does to members first.',
@@ -688,7 +689,7 @@ export const en: Record<string, string> = {
   'l9.community.rights': 'This work is mine, or a licence I name covers it.',
   'l9.community.share': 'Share',
   'l9.community.shared': 'Shared. It waits for a review before it appears.',
-  'l9.community.cards': '{n} cards',
+  'l9.community.cards': '{n, plural, one {# card} other {# cards}}',
   'l9.community.library': 'In the library',
   'l9.community.empty': 'Nothing is listed yet.',
   'l9.community.unshare': 'Unshare',
@@ -1195,6 +1196,7 @@ export const en: Record<string, string> = {
   'l9.acc.percent25': 'A quarter more time',
   'l9.acc.percent50': 'Half more time',
   'l9.acc.minutes': 'Minutes',
+  'l9.acc.minutesCount': '{n, plural, one {# minute} other {# minutes}}',
   'l9.acc.grant': 'Grant extra time',
   'l9.acc.granted': 'Extra time is in place for that learner.',
   'l9.acc.withdraw': 'Withdraw',
@@ -1401,6 +1403,12 @@ export const en: Record<string, string> = {
   'l9.exam.status.removed': 'removed from the exam since',
   'l9.exam.limit.none': 'You can take this exam as many times as you like.',
   'l9.exam.limit.some': 'You have {n} attempts for this exam.',
+  'l9.exam.retake.limit':
+    '{n, plural, one {This exam allows # attempt and you have used it.} other {This exam allows # attempts and you have used them.}}',
+  'l9.exam.retake.cooldownMinutes':
+    'You can retake this exam in {n, plural, one {# minute} other {# minutes}}. The course asks for a gap between attempts.',
+  'l9.exam.retake.cooldownHours':
+    'You can retake this exam in {n, plural, one {# hour} other {# hours}}. The course asks for a gap between attempts.',
   'l9.exam.cooldownLabel': 'Minutes between attempts',
   'l9.exam.limitLabel': 'Most attempts',
   'l9.exam.rulesHint': 'Leave a box empty for no gap or no limit.',
@@ -1714,6 +1722,13 @@ export const en: Record<string, string> = {
   'l9.outline.import.diff.moved': '{count} moved',
   'l9.outline.import.diff.recounted': '{count} recounted',
   'l9.outline.import.diff.none': 'No change: it matches the course as it stands.',
+  // The kind on its own, for a row that lists one change: the diff.* keys above carry a count and
+  // are plural blocks in Arabic, so they cannot be called without one.
+  'l9.outline.import.change.added': 'Added',
+  'l9.outline.import.change.removed': 'Removed',
+  'l9.outline.import.change.renamed': 'Renamed',
+  'l9.outline.import.change.moved': 'Moved',
+  'l9.outline.import.change.recounted': 'Recounted',
   'l9.outline.import.health-link': 'Syllabus health across the catalog',
   'l9.outline.progresspage.title': 'Your progress',
   'l9.outline.progresspage.lead': 'Where you stand across the course, module by module.',
@@ -1723,6 +1738,9 @@ export const en: Record<string, string> = {
   'l9.outline.progresspage.open': 'Open the lesson',
   'l9.outline.progresspage.module.counts': '{done} of {total} done, {percent}%',
   'l9.outline.progresspage.module.remaining': '{minutes} minutes left here',
+  'l9.outline.health.retry': 'Try again',
+  'l9.certificate.claimNote':
+    'Claiming records this course on your certificate with its title, the issue date and a verification code. It is a personal record of completion, not an accredited credential.',
   'l9.bank.listTitle': 'Question banks',
   'l9.bank.title': 'Question bank',
   'l9.bank.intro':
@@ -1802,4 +1820,11 @@ export const en: Record<string, string> = {
   'l9.deps.track.clear': 'The order matches every prerequisite.',
   'l9.deps.track.learnerOrder': 'The order a learner walks',
   'l9.deps.error': 'Could not load this view. Try again in a moment.',
+  'l9.mod.blocker.first_mark': 'The first mark is outstanding.',
+  'l9.mod.blocker.second_mark': 'A second mark is outstanding.',
+  'l9.mod.blocker.adjudication':
+    'The two marks differ by more than one band; an adjudicator decides.',
+  'l9.mod.blocker.unmarked_criterion': 'A criterion is unmarked.',
+  'l9.mod.blocker.held': 'This learner is held.',
+  'l9.mod.blocker.unknown': 'Something is still outstanding before this can be released.',
 }

@@ -19,7 +19,9 @@ export const ar: Record<string, string> = {
   'privacy.lock.delay.off': 'إيقاف',
   'privacy.lock.delay.immediately': 'فورًا',
   'privacy.lock.delay.1m': 'بعد دقيقة',
-  'privacy.lock.delay.5m': 'بعد {minutes} دقائق',
-  'privacy.lock.delay.15m': 'بعد {minutes} دقيقة',
+  'privacy.lock.delay.5m':
+    'بعد {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'privacy.lock.delay.15m':
+    'بعد {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'privacy.lock.delay.never': 'أبدًا',
 }

@@ -35,6 +35,15 @@ describe('TZN-005 numbers and units', () => {
     expect(formatFileSize(-5, 'en')).toBe('0.0 MB')
   })
 
+  it('keeps a percent one unit inside Arabic text', () => {
+    // The isolate is what a caller gets: the formatted percent is one run, so the sign cannot
+    // drift away from its number in whatever sentence it is dropped into.
+    expect(formatPercent(0.41, 'ar')).toMatch(/^\u2068[^\u2069]*%[^\u2069]*\u2069$/)
+    expect(formatPercent(0.41, 'en')).toBe('41%')
+    // Arabic-Indic digits already carry their own mark, so they are left alone.
+    expect(formatPercent(0.41, 'ar', undefined, 'arab')).not.toContain('\u2068')
+  })
+
   it('keeps the locale marks and the numeral preference from the number owner', () => {
     expect(formatNumber(1234.5, 'en', { minimumFractionDigits: 1 })).toBe('1,234.5')
     expect(formatPercent(0.25, 'ar')).toContain('%')

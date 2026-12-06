@@ -41,6 +41,10 @@ beforeAll(async () => {
     .insert(dbm.workspaceMembers)
     .values({
       id: owner.actorId,
+      // The actor link is what `assertMemberClaim` reads: it looks the caller's row up by id and
+      // refuses when `actor_id` is NULL, and migration 431 backfills that column for owner rows
+      // only, so a fixture that omits it here is a fixture the product cannot produce.
+      actorId: owner.actorId,
       workspaceId: home.id,
       email: 'actor@studio.com',
       displayName: 'Actor',
@@ -119,7 +123,11 @@ it('refuses a workspace the caller cannot manage', async () => {
       reassignTo: member.id,
     }),
   )
-  expect(res.status).toBe(400)
+  // 403, not 400: the member id belongs to another workspace, so `assertMemberClaim` finds no row
+  // carrying it there and refuses the claim itself (actor_mismatch) before the removal is read. An
+  // id the caller cannot act as is a refusal, not a bad request; the assertion below proves the
+  // refusal happened before any write.
+  expect(res.status).toBe(403)
   const stillThere = dbm
     .getDb()
     .select()

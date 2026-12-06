@@ -320,13 +320,15 @@ test('empty, loading and error states say what they are', async ({ page }) => {
   await expect(page.getByText(EN.loading, { exact: true })).toBeHidden({ timeout: 20000 })
   await page.unroute('**/api/databases/*/query*')
 
-  // A refused query surfaces the server's message instead of an empty grid.
+  // A refused query shows the shared failure words instead of an empty grid.
   await page.route('**/api/databases/*/query*', (route) =>
     route.fulfill({ status: 500, json: { error: 'The rows could not be loaded.' } }),
   )
   await page.reload({ waitUntil: 'domcontentloaded' })
   // The app shell also has assertive live regions with role=alert; this one is the workspace's.
-  await expect(page.locator('main p[role="alert"]')).toContainText('The rows could not be loaded.')
+  await expect(page.locator('main div[role="alert"]')).toContainText(
+    "Couldn't load these rows. Nothing was changed. Wait a moment and try again. If it keeps failing, try again in a few minutes.",
+  )
   for (const theme of ['light', 'dark'] as const) {
     await paint(page, theme)
     await shot(page, `l1-database-table-error-${theme}`)

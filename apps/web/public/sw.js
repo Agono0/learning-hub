@@ -35,6 +35,7 @@ const MAX_API_AGE_MS = 24 * 60 * 60 * 1000
 // asserts the two are equal: a second list nobody checks drifts silently, and the drift would be
 // a tap that opens the wrong screen.
 const NOTIFICATION_ROUTES = [
+  '/billing',
   '/comments',
   '/curriculum',
   '/exam-prep',

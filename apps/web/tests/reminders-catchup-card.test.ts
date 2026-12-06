@@ -9,13 +9,14 @@
 import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createTranslator, formatDate, formatNumber, formatTime } from '@learning-hub/core'
+import { createTranslator, formatDate, formatTime } from '@learning-hub/core/i18n'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import {
   buildCatchup,
   reminderKey,
   type ReminderCatchupPlan,
 } from '@learning-hub/core/reminders/catchup'
-import { stripIsolates } from './helpers/strip-isolates'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 import { MissedRemindersList } from '../src/components/reminders/MissedRemindersCard'
 
 const h = React.createElement

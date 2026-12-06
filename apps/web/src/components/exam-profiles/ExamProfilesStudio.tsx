@@ -57,6 +57,7 @@ import {
   Toggle,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { ExamSelfCheck } from './ExamSelfCheck'
 import { ExamContentPanel } from './ExamContentPanel'
 import './exam-profiles-lane-catalogs'
@@ -349,10 +350,11 @@ export function ExamProfilesStudio() {
                     </p>
                     <p className="text-xs text-tertiary" dir="auto">
                       {t('exam.profiles.sections', { count: sections })} ·{' '}
-                      {t('exam.profiles.questions', {
-                        count: range.min === range.max ? range.min : `${range.min}-${range.max}`,
-                      })}{' '}
-                      ·{' '}
+                      {/* The plural selects on the high end and the low end rides along beside the
+                          message, so a range reads "3-5 أسئلة" and a single count "5 أسئلة". The
+                          count must stay a number: a string count selects no plural form. */}
+                      {range.min === range.max ? null : <span dir="ltr">{`${range.min}-`}</span>}
+                      {t('exam.profiles.questions', { count: range.max })} ·{' '}
                       {t('exam.profiles.minutes', { minutes: profile.config.timing.totalMinutes })}
                       {profile.regionTag && profile.regionTag !== 'any'
                         ? ` · ${profile.regionTag.toUpperCase()}`
@@ -873,6 +875,15 @@ export function ExamProfilesStudio() {
         <div className="space-y-3">
           <p className="text-sm font-medium">{t('exam.sitting.pickDecks')}</p>
           <p className="text-xs text-tertiary">{t('exam.sitting.pickDecksHint')}</p>
+          {/* A failed decks read is not "no decks": with nothing to pick, Start and Download stay
+              disabled, so the person must be told the list did not load and be able to retry (#2575). */}
+          {decksQ.isError && (
+            <LocalizedLoadFailure
+              error={decksQ.error}
+              what={t('failure.what.deckList')}
+              onRetry={() => void decksQ.refetch()}
+            />
+          )}
           {decksQ.data && decksQ.data.decks.length === 0 && (
             <Callout tone="warning">{t('exam.sitting.noDecks')}</Callout>
           )}

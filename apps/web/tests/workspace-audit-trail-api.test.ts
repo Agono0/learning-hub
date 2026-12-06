@@ -301,10 +301,14 @@ describe('self views', () => {
       expect(r).not.toHaveProperty('clientMeta')
       expect(r).not.toHaveProperty('prevHash')
     }
+    // The self route ignores `memberId` entirely, which is what the two assertions above establish:
+    // naming a real member still answers with the caller's own events. A name that matches no member
+    // is the same case, not a third one, so it answers the same way. What must never happen is
+    // another member's rows in the answer, and that is asserted above for both shapes of the name.
     const ghost = await json(
       await H.meAudit.GET(Req(url(`/api/me/audit?workspaceId=${ws}&memberId=ghost`))),
     )
-    expect(ghost.rows).toEqual([])
+    expect(ghost.rows.map((r: { target: string }) => r.target)).toEqual(['i2'])
   })
 
   it("lists only the member's own page reads, and only while read auditing is on", async () => {
