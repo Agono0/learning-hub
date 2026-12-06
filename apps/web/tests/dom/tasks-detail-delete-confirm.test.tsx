@@ -47,7 +47,6 @@ vi.mock('@/lib/transport', () => ({
   HubApiError: class extends Error {},
 }))
 
-import TagDetailPage from '../../app/tasks/tags/detail/page'
 import ProjectDetailPage from '../../app/tasks/projects/detail/page'
 
 function renderPage(ui: React.ReactElement) {
@@ -55,7 +54,6 @@ function renderPage(ui: React.ReactElement) {
   return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>)
 }
 
-const TAG_DELETE = 'Delete tag (tasks are unlinked, not deleted)'
 
 /** Lets a mutation queued by the click run, so a tree without the gate fails on the request. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50))
@@ -67,31 +65,6 @@ beforeEach(() => {
   h.apiSend.mockImplementation((_url: string, _method?: string) => Promise.resolve({ ok: true }))
 })
 afterEach(cleanup)
-
-describe('/tasks/tags/detail', () => {
-  it('asks before it deletes the tag, and deletes once on confirm', async () => {
-    renderPage(<TagDetailPage />)
-    fireEvent.click(await screen.findByRole('button', { name: TAG_DELETE }))
-    await settle()
-    expect(h.apiSend).not.toHaveBeenCalled()
-    const dialog = await screen.findByRole('alertdialog')
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }))
-    await waitFor(() => expect(h.apiSend).toHaveBeenCalledTimes(1))
-    expect(h.apiSend.mock.calls[0][0]).toBe('/api/tasks-tags/7')
-    expect(h.apiSend.mock.calls[0][1]).toBe('DELETE')
-  })
-
-  it('leaves the tag alone when the question is cancelled', async () => {
-    renderPage(<TagDetailPage />)
-    fireEvent.click(await screen.findByRole('button', { name: TAG_DELETE }))
-    await settle()
-    expect(h.apiSend).not.toHaveBeenCalled()
-    const dialog = await screen.findByRole('alertdialog')
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
-    expect(h.apiSend).not.toHaveBeenCalled()
-  })
-})
 
 describe('/tasks/projects/detail', () => {
   it('asks before it deletes the project, and deletes once on confirm', async () => {

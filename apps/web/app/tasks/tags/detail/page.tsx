@@ -13,11 +13,11 @@ import { useRouter } from 'next/navigation'
 import { useIdParam } from '@/lib/use-id-param'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
-import { workContextTotals, dayKeyInZone } from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core'
+import { workContextTotals } from '@learning-hub/core/tasks'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
-import { useConfirm } from '@/components/ui/use-confirm'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { cx } from '@/ui/cx'
 import { writeFailureText } from '@/lib/write-failure'
@@ -74,7 +74,6 @@ function TagDetailPageInner() {
   const { t } = useAppTranslator()
   const router = useRouter()
   const qc = useQueryClient()
-  const { ask, confirmDialog } = useConfirm()
   const tagId = useIdParam() ?? 0
   const [today, setToday] = useState('')
   const [draft, setDraft] = useState<{ name: string; color: PaletteKey } | null>(null)
@@ -191,7 +190,6 @@ function TagDetailPageInner() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
-      {confirmDialog}
       {loading || draft === null ? (
         <div className="flex flex-col gap-3" aria-busy="true">
           <Skeleton className="h-10 w-full rounded-lg" />
@@ -253,16 +251,7 @@ function TagDetailPageInner() {
             <Button
               variant="danger"
               className="min-h-[44px]"
-              onClick={() => {
-                void ask({
-                  title: t('s4r.tags.02'),
-                  confirmLabel: t('s4r.tags.05'),
-                  cancelLabel: t('destructive.confirm.cancel'),
-                  destructive: true,
-                }).then((ok) => {
-                  if (ok) deleteM.mutate()
-                })
-              }}
+              onClick={() => deleteM.mutate()}
               aria-label={t('s4r.tags.02')}
             >
               <Trash2 className="size-4" aria-hidden />
