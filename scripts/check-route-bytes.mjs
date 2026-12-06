@@ -607,8 +607,21 @@ function main(argv) {
     }
     const accepted = baseline.accepted ?? {}
     console.log(`accepted entries: ${Object.keys(accepted).length} of a cap of ${ACCEPTED_CAP}`)
+    // Each accepted entry prints the measurement beside the ceiling it was given, and how much of
+    // the tolerance is left before it fails again. A ceiling whose remaining headroom is invisible
+    // is one nobody notices being consumed, one merge at a time.
+    const measuredBytes = new Map(rows.map((row) => [row.route, row.bytes]))
+    const acceptedPressure = pressureOf(drift)
     for (const [route, waiver] of Object.entries(accepted)) {
-      console.log(`accepted ${route} at ${kbf(waiver.bytes)} (${waiver.reason})`)
+      const bytes = measuredBytes.get(route)
+      const limit = waiver.bytes * (1 + (pct * (1 - acceptedPressure)) / 100)
+      const standing =
+        bytes === undefined
+          ? 'not measured this run'
+          : `${kbf(Math.abs(bytes - waiver.bytes))} ${bytes >= waiver.bytes ? 'over' : 'under'} the accepted bytes, ${kbf(Math.max(0, limit - bytes))} of headroom left`
+      console.log(
+        `accepted ${route} at ${kbf(waiver.bytes)}, measured ${bytes === undefined ? '-' : kbf(bytes)}: ${standing} (${waiver.reason})`,
+      )
     }
     if (strict && failures.length === 0) {
       const named = Object.keys(accepted)
