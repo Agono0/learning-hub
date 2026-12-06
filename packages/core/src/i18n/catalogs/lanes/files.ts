@@ -251,6 +251,7 @@ import { en as en_release_readiness } from './release-readiness'
 import { en as en_reliability_panel } from './reliability-panel'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
+import { en as en_s3_worklog } from './s3-worklog'
 import { en as en_s39_settings_states } from './s39-settings-states'
 import { en as en_s4_ar_leftovers } from './s4-ar-leftovers'
 import { en as en_s4_ar_studios } from './s4-ar-studios'
@@ -548,6 +549,7 @@ import { ar as ar_release_readiness } from './release-readiness.ar'
 import { ar as ar_reliability_panel } from './reliability-panel.ar'
 import { ar as ar_remedial_panel } from './remedial-panel.ar'
 import { ar as ar_rfg_retrieval_page } from './rfg-retrieval-page.ar'
+import { ar as ar_s3_worklog } from './s3-worklog.ar'
 import { ar as ar_s39_settings_states } from './s39-settings-states.ar'
 import { ar as ar_s4_ar_leftovers } from './s4-ar-leftovers.ar'
 import { ar as ar_s4_ar_studios } from './s4-ar-studios.ar'
@@ -856,6 +858,7 @@ export const LANE_FILES: Record<
   'reliability-panel': { en: en_reliability_panel, ar: ar_reliability_panel },
   'remedial-panel': { en: en_remedial_panel, ar: ar_remedial_panel },
   'rfg-retrieval-page': { en: en_rfg_retrieval_page, ar: ar_rfg_retrieval_page },
+  's3-worklog': { en: en_s3_worklog, ar: ar_s3_worklog },
   's39-settings-states': { en: en_s39_settings_states, ar: ar_s39_settings_states },
   's4-ar-leftovers': { en: en_s4_ar_leftovers, ar: ar_s4_ar_leftovers },
   's4-ar-studios': { en: en_s4_ar_studios, ar: ar_s4_ar_studios },

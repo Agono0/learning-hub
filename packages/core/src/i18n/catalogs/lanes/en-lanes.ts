@@ -250,6 +250,7 @@ import { en as en_release_readiness } from './release-readiness'
 import { en as en_reliability_panel } from './reliability-panel'
 import { en as en_remedial_panel } from './remedial-panel'
 import { en as en_rfg_retrieval_page } from './rfg-retrieval-page'
+import { en as en_s3_worklog } from './s3-worklog'
 import { en as en_s39_settings_states } from './s39-settings-states'
 import { en as en_s4_ar_leftovers } from './s4-ar-leftovers'
 import { en as en_s4_ar_studios } from './s4-ar-studios'
@@ -549,6 +550,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_reliability_panel,
   en_remedial_panel,
   en_rfg_retrieval_page,
+  en_s3_worklog,
   en_s39_settings_states,
   en_s4_ar_leftovers,
   en_s4_ar_studios,

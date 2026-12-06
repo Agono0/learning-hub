@@ -253,6 +253,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'reliability-panel': () => import('./reliability-panel'),
   'remedial-panel': () => import('./remedial-panel'),
   'rfg-retrieval-page': () => import('./rfg-retrieval-page'),
+  's3-worklog': () => import('./s3-worklog'),
   's39-settings-states': () => import('./s39-settings-states'),
   's4-ar-leftovers': () => import('./s4-ar-leftovers'),
   's4-ar-studios': () => import('./s4-ar-studios'),
