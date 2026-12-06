@@ -190,8 +190,10 @@ export function quantityDigits(ar) {
     if (/^\s*\d+\.\s/m.test(ar)) continue
     // 404: the HTTP status code the page answers with, a name and not a count.
     if (m[0] === '404') continue
-    // 3xx / 5xx: the status class the server answers with, a name and not a count.
-    if (/^[1-5]xx$/.test(m[0])) continue
+    // 3xx / 5xx: the status class the server answers with, a name and not a count. The digit
+    // regex takes "3" out of "3xx", so the class is read from what follows the run as well as
+    // from the run itself - the older test could never match, which left every 3xx a finding.
+    if (/^[1-5]xx$/.test(m[0]) || /^[1-5]xx\b/.test(m[0] + after.slice(0, 2))) continue
     // "Butterfield & Metcalfe, 2008" and "Dörner (1996": a year in a citation.
     if (/^(?:1[5-9]|20)\d\d$/.test(m[0]) && /[(,،]\s*$/.test(before)) continue
     // "Type - or 1. then a space": an enumeration marker, not a quantity.

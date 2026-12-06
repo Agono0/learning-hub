@@ -50,6 +50,8 @@ test('identifiers, versions and citations are not quantities', () => {
   // The exemption is the name, not the number: a digit beside an Arabic noun still reads as one.
   assert.deepEqual(quantityDigits('3 عناصر في القائمة'), ['3'])
   assert.deepEqual(quantityDigits('11'), ['11'])
+  // The status class the server answers with: the run is "3" and the class is "3xx".
+  assert.deepEqual(quantityDigits('تُعاد استجابة 3xx ويعيد المستدعي التحقق'), [])
   assert.deepEqual(quantityDigits('الساعة {hour}:00 بتوقيتك'), [])
   assert.deepEqual(quantityDigits('الرمز c1::answer'), [])
 })
