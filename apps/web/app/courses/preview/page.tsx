@@ -18,6 +18,18 @@ import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../courses-lane-catalogs'
 
+/**
+ * The calendar day of an ISO timestamp in the reader's own timezone. Slicing the UTC
+ * string showed the previous or the next day for part of every day.
+ */
+function localIsoDate(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10)
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${month}-${day}`
+}
+
 function Preview() {
   const params = useSearchParams()
   const slug = params.get('slug') ?? ''
@@ -127,7 +139,7 @@ function Preview() {
                 : t.t('l9.preview.certificate.no')}
             </p>
             <p className="text-xs text-tertiary">
-              {t.t('l9.preview.updated', { date: preview.updatedAt.slice(0, 10) })}
+              {t.t('l9.preview.updated', { date: localIsoDate(preview.updatedAt) })}
             </p>
           </section>
 

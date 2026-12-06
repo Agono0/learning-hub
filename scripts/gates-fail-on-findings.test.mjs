@@ -71,6 +71,29 @@ const GATES = [
     },
     stale: 'apps/web/src/lib/does-not-exist.tsx|planner.day.blocksCount|count',
   },
+  {
+    name: 'check-component-mocks',
+    script: 'check-component-mocks.mjs',
+    baseline: [
+      'scripts/component-mocks-baseline.json',
+      (entries) =>
+        JSON.stringify({
+          note: 'harness',
+          entries: entries.map((key) => ({ key, why: 'planted by this harness' })),
+        }),
+    ],
+    clean: {
+      'apps/web/src/components/Ok.tsx': 'export function Ok() {\n  return null\n}\n',
+      'apps/web/tests/ok.test.tsx': "import { Ok } from '@/components/Ok'\n",
+    },
+    planted: {
+      'apps/web/src/components/Bad.tsx': 'export function Bad() {\n  return null\n}\n',
+      'apps/web/tests/bad.test.tsx':
+        "import { vi } from 'vitest'\nvi.mock('@/components/Bad', () => ({ Bad: () => null }))\n",
+    },
+    stale: 'apps/web/src/components/does-not-exist.tsx',
+  },
+
 ]
 
 for (const gate of GATES) {

@@ -1,5 +1,7 @@
 # 18.51 Annotation versions and history
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 4 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/ui/InkPad.tsx` exists and the import graph reaches it; `packages/core/tests/conflict.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover history of annotations and restoring earlier states. Core reading is 18.4.
@@ -23,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Edit adds log row.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/history/annotation-log.ts`, `packages/db/src/migrations/511-annotation-log.ts`, `packages/db/src/repos/reading.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VRS-002 Restore a deleted annotation
@@ -45,7 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Restore works.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/history/highlight-trash.ts`, `packages/db/src/migrations/512-highlight-trash.ts`, `packages/db/src/schema.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VRS-003 Version view for a document's notes
@@ -111,7 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [~] Both sides kept. Rule layer only: `packages/core/src/history/conflict.ts` keeps both sides for 14 days, lists kept conflicts newest first, restores either side, counts them and splits off the purged ones (`conflict.test.ts`). Not wired: writing the conflict when a sync resolves it, the purge job, the notice on conflict (rule 4), and the screen or setting.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/NearbyPanel.tsx`, `packages/core/src/history/conflict.ts`, `packages/core/src/history/highlight-trash.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VRS-006 Undo across sessions
@@ -161,7 +163,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [~] Oldest removed first. Rule layer only: `planHistoryCap` removes the oldest unpinned lines first and keeps pinned lines (`limits.test.ts`). The storage delete, the notice on screen, the export step and the stats screen are not wired yet.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/settings/HistoryRetentionSection.tsx`, `apps/web/src/lib/history-settings-api.ts`, `apps/web/src/server/handlers/settings/history/route.ts`. 3 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### VRS-008 History tests

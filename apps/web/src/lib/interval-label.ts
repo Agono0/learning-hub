@@ -25,6 +25,17 @@ export function formatIntervalParts(parts: IntervalParts, t: Translate): string 
   return t(UNIT_KEY[parts.unit], { count: parts.count })
 }
 
+/** A tracked or estimated duration, using the same units and numeral path as grade badges. */
+export function formatDurationMs(ms: number, t: Translate): string {
+  const minutes = Math.max(0, Math.round(Number.isFinite(ms) ? ms / 60_000 : 0))
+  const hours = Math.floor(minutes / 60)
+  const unit = (count: number, kind: 'hour' | 'minute') =>
+    formatIntervalParts({ count, unit: kind, lessThanOne: false }, t)
+  if (hours === 0) return unit(minutes, 'minute')
+  if (minutes % 60 === 0) return unit(hours, 'hour')
+  return `${unit(hours, 'hour')} ${unit(minutes % 60, 'minute')}`
+}
+
 /** The same intervals as a per-grade record, for a surface that draws one badge per grade. */
 export function intervalRecord(
   items: readonly { grade: Grade; interval: IntervalParts }[],

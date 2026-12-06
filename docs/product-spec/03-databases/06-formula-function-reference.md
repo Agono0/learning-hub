@@ -4,7 +4,7 @@ Notion publishes a documented formula language (version 2). This is Learning HUB
 
 Conventions used in every entry: `Type` is the return type, `Rule` describes the semantics, `Edge` records behavior that tests must pin. All functions are pure except `now`, `today` and `random`. Errors are values (`#error: message`) stored per cell, never exceptions that blank a view (DBS-061). Each entry is one checkbox; a function counts as done only when golden tests in `packages/core/tests/formula/` cover its edge cases.
 
-Baseline, audited against the code: 80 functions are implemented and named in a formula test (`packages/core/tests/formula/` or `packages/core/tests/database-formula.test.ts`), and 10 do not exist yet. `[x]` means implemented and tested, `[ ]` absent. Implementation is split between the registry in `packages/core/src/databases/formula/functions.ts` and the evaluator in `evaluate.ts`, which holds the forms that must not evaluate all their arguments (`if`, `ifs`, `and`, `or`, the list lambdas) and `prop`, which the parser turns into a property reference. Auditing only the registry therefore undercounts: five list functions and `prop` live outside it. The absent ones are the largest gap in this folder.
+Baseline, audited against the code: 90 functions are implemented and named in a formula test (`packages/core/tests/formula/` or `packages/core/tests/database-formula.test.ts`), and none remain absent from the function library. `[x]` means implemented and tested, `[ ]` absent. Implementation is split between the registry in `packages/core/src/databases/formula/functions.ts` and the evaluator in `evaluate.ts`, which holds the forms that must not evaluate all their arguments (`if`, `ifs`, `and`, `or`, the list lambdas) and `prop`, which the parser turns into a property reference. Auditing only the registry therefore undercounts: five list functions and `prop` live outside it. The value model still returns plain text for link/style and a list for Hijri fields.
 
 ## Text functions
 
@@ -348,7 +348,7 @@ Returns: number Priority: P1 Depends on: DBS-050
 Rule: Whole calendar days from today to d, negative if past.
 Edge cases and acceptance: Used by exam countdowns (LRN-003.2).
 
-### FN-058 [ ] `hijri(d)`
+### FN-058 [x] `hijri(d)`
 
 Returns: record Priority: P1 Depends on: DBS-050
 Rule: Returns {year, month, day, monthName} in the Umm al-Qura calendar.
@@ -493,44 +493,48 @@ Returns: date-time Priority: P1 Depends on: DBS-050
 Rule: Last edit time of the row.
 Edge cases and acceptance: Does not change when only formula results change. Reads the row's stored `updatedAt` from the formula context, so it is reproducible in tests.
 
-### FN-084 [ ] `rel('Course')`
+### FN-084 [x] `rel('Course')`
 
 Returns: list<row> Priority: P1 Depends on: DBS-050
 Rule: Rows referenced through a relation property.
 Edge cases and acceptance: Missing target page (deleted) is skipped and counted in a hidden 'missing' number.
 
-### FN-085 [ ] `lookup(relation, 'Property')`
+### FN-085 [x] `lookup(relation, 'Property')`
 
 Returns: list Priority: P1 Depends on: DBS-050
 Rule: Reads a property from each related row.
 
-### FN-086 [ ] `rollup(relation, 'Property', fn)`
+### FN-086 [x] `rollup(relation, 'Property', fn)`
 
 Returns: any Priority: P1 Depends on: DBS-050
 Rule: Aggregates a related property with fn: sum, mean, count, min, max, earliest, latest, unique, percentChecked.
 Edge cases and acceptance: Rollups form a dependency graph; cycles are rejected at save time.
 
-### FN-087 [ ] `link(page)`
+### FN-087 [x] `link(page)`
 
 Returns: page-ref Priority: P1 Depends on: DBS-050
 Rule: Makes a clickable page link value.
 
-### FN-088 [ ] `url(text)`
+### FN-088 [x] `url(text)`
 
 Returns: url Priority: P1 Depends on: DBS-050
 Rule: Validates and returns a URL value.
 Edge cases and acceptance: Only http, https and mailto are valid.
 
-### FN-089 [ ] `style(text, color?, weight?)`
+### FN-089 [x] `style(text, color?, weight?)`
 
 Returns: styled text Priority: P1 Depends on: DBS-050
 Rule: Renders text with limited styling for the cell.
 Edge cases and acceptance: No HTML; only theme tokens are accepted so dark mode stays readable.
 
-### FN-090 [ ] `bar(value, max)`
+### FN-090 [x] `bar(value, max)`
 
 Returns: visual Priority: P1 Depends on: DBS-050
 Rule: A progress bar cell.
 Edge cases and acceptance: Clamps between 0 and max; max=0 renders empty.
 
 Research inputs: `../research/coda-inventory-01-tables-formulas.md`, `../research/coda-inventory-02-automations-packs-pricing.md` and `../research/airtable-inventory-01-views-automations-interfaces.md`. A viewer-dependent filter is not row-level security, and a personal or locked view is not data isolation. Pack security docs were not retrieved, and pricing and quota are unsettled.
+
+## Completion audit for #3704
+
+Current-main integration preserves indexed lambdas, the required row id and heading-anchor slug behavior (accented letters stay intact). Added the missing Hijri, relation, URL, style-token and bar functions; key-lambda sort; malformed-lambda diagnostics; empty-list coalescing; and save-time pattern rejection. `database-formula-functions.test.ts` covers all 32 original cases, with the slug expectation aligned to main's deliberately shared heading-anchor implementation. The regex guard rejects the documented risky forms, not all possible expensive regular expressions. Cross-database lookup needs an injected resolver.

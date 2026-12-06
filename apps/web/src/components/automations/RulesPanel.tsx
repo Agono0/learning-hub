@@ -170,7 +170,7 @@ export function RulesPanel({
                 <div className="truncate font-medium" dir="auto">
                   {r.name}
                 </div>
-                <div className="text-xs text-tertiary" dir="ltr">
+                <div className="text-xs text-tertiary" dir="auto">
                   {r.triggerKind === 'date_field'
                     ? t('l7.date.kind.label')
                     : r.triggerEvent || r.triggerKind}

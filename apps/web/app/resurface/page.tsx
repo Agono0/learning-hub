@@ -221,6 +221,11 @@ export default function ResurfacePage() {
     setMessage(t('resurface.undo.restored'))
   }
 
+  // One value for the count line and for the button, so the two cannot disagree: at zero ticked the
+  // line says what to do and the button cannot be pressed. Before this the card offered "Save ticked"
+  // beside "0 ticked", an action that could not succeed and did not say why (issue #2971).
+  const tickedCount = selected(suggestionList).length
+
   const saveSuggestions = () => {
     const keep = toSave(suggestionList)
     if (keep.length === 0) {
@@ -356,7 +361,26 @@ export default function ResurfacePage() {
           )}
 
           {!current ? (
-            <EmptyState title={t('l7d.resurface.empty')} description={t('resurface.empty.body')} />
+            // The day's structure stays when the queue is empty: the card frame, the queue line
+            // with its count, and the empty sentence inside the frame. The old empty branch
+            // replaced all three with a bare box exactly when a new reader needs to see that a
+            // queue exists (#2371). `state.queue === null` is a queue that was never built, which
+            // is not the same as one that was built and finished; the count line is only true for
+            // the second.
+            <section className="panel rounded-xl p-4" aria-label={t('resurface.title')}>
+              {state.queue === null ? null : (
+                <p className="text-11 text-tertiary">
+                  {t('l7d.resurface.itemLineUnmeasured', {
+                    left: 0,
+                    seconds: Math.round(SEEN_MIN_MS / 1000),
+                  })}
+                </p>
+              )}
+              <EmptyState
+                title={t('l7d.resurface.empty')}
+                description={t('resurface.empty.body')}
+              />
+            </section>
           ) : (
             <section className="panel rounded-xl p-4" aria-labelledby="item-title">
               <h2
@@ -417,9 +441,16 @@ export default function ResurfacePage() {
                   ))}
                 </ul>
                 <p className="mt-1 text-11 text-tertiary">
-                  {t('resurface.suggest.ticked', { count: selected(suggestionList).length })}
+                  {tickedCount === 0
+                    ? t('resurface.suggest.none')
+                    : t('resurface.suggest.ticked', { count: tickedCount })}
                 </p>
-                <Button variant="secondary" className="mt-1" onClick={saveSuggestions}>
+                <Button
+                  variant="secondary"
+                  className="mt-1"
+                  onClick={saveSuggestions}
+                  disabled={tickedCount === 0}
+                >
                   {t('resurface.suggest.save')}
                 </Button>
               </div>

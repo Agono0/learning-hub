@@ -30,4 +30,5 @@ export const ar: Record<string, string> = {
   'worklog.source.manual': 'يدوي',
   'worklog.source.focus': 'تركيز',
   'worklog.source.idle': 'خمول',
+  'worklog.delete.retry': 'حاول مرة أخرى',
 }

@@ -29,7 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A cycle is refused with the path shown.
 - **Test plan:** the three-course cycle test; a refusal-wording test; a retired-prerequisite test.
 - **Sources:** `packages/db/src/schema.ts:355`, LMS-178, LMS-143.
-- **Baseline:** `[ ]` no cross-course prerequisite table.
+- **Baseline:** `[~]` built, and this baseline was wrong when it said otherwise: `packages/core/src/courses/dependencies.ts` (`validateNewPrerequisite`, `prerequisiteStatuses`, `canOpenCourse`, `refusalMessage`) and `packages/db/src/repos/course-dependencies.ts` (`listCoursePrerequisites`, `addCoursePrerequisite`, `removeCoursePrerequisite`) with `packages/core/tests/courses-dependencies.test.ts` behind them. Each of this entry's rules was not re-checked one by one here; what is recorded is that the module and the table exist and are tested.
 - **Arabic and RTL:** The state list mirrors and each state is a short sentence, not an icon alone.
 
 ### LMS-209 When the prerequisite course changes or closes
@@ -57,7 +57,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] One message per affected learner.
 - **Test plan:** the raise-with-five test; a delete-refusal test; a single-message test.
 - **Sources:** LMS-163, LMS-167, LMS-183.
-- **Baseline:** `[ ]` no dependency guard.
+- **Baseline:** `[~]` built: `previewConditionChange` and `applyConditionChange` in `course-dependencies.ts` report which enrolled learners a changed condition would affect, and `deleteCourseGuarded` refuses a delete that would strand a course that depends on it. `apps/web/tests/course-dependency-panels.test.ts` covers the panel side.
 - **Arabic and RTL:** The impact count uses the user's numerals and the message is written in both languages.
 
 ### LMS-210 A question bank shared between courses
@@ -85,7 +85,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A pinned course does not move with the bank.
 - **Test plan:** the pinned-versus-unpinned test; a remove-while-referenced refusal test; an awarded-mark test.
 - **Sources:** `packages/db/src/schema.ts:551` (`courseExamAttempts`), LMS-052.
-- **Baseline:** `[ ]` no bank version or pin.
+- **Baseline:** `[~]` built: `packages/core/src/courses/question-bank.ts` (`pinState`, `reachList`, `liveAttempts`, `itemEditDecision`, `itemRemovalDecision`) over `question_banks`, `question_bank_versions` and `course_question_bank_pins`, with `question-bank.test.ts`, `question-bank-api.test.ts` and `question-bank-panel.test.ts`. The exam reads the pinned version's snapshot, so a later edit does not reach a course until it accepts the pin.
 - **Arabic and RTL:** The reach list mirrors and each course title keeps its own direction.
 
 ### LMS-211 A deck that two courses use
@@ -113,7 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A shared deck states its language.
 - **Test plan:** the two-course deck test; a copy-default test; a removal-history test.
 - **Sources:** `packages/db/src/schema.ts:355` (`deckId`), PLN-101.
-- **Baseline:** `[~]` the column exists; no reach list and no archive rule.
+- **Baseline:** `[~]` the reach list now exists: `deckReachFor` in `course-dependencies.ts` returns which courses use a deck, and `reachList`/`liveAttempts` in `question-bank.ts` do the same for a bank. The archive rule that would stop a deck being deleted out from under a course was not verified, so this entry stays open.
 - **Arabic and RTL:** The reach list mirrors and the language line names the deck's language.
 
 ### LMS-212 A track that orders courses with dependencies
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Track prerequisites are separate from course prerequisites.
 - **Test plan:** the reversed-order test; a duplicate test; a progress-source test.
 - **Sources:** `packages/db/src/schema.ts` (`tracks`, `courses.order`), LMS-178.
-- **Baseline:** `[~]` the columns exist; no mismatch check.
+- **Baseline:** `[~]` `trackOrderView` in `course-dependencies.ts` orders a track's courses with their dependencies, so the view exists; the mismatch check this entry asks for was not found in it, so the entry stays open.
 - **Arabic and RTL:** The track page mirrors and the order reads top to bottom in both directions.
 
 ### LMS-213 Importing a course whose dependencies are missing
@@ -169,7 +169,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] No placeholder course is created.
 - **Test plan:** the missing-prerequisite test; a bank-copy test; an update-keeps-link test.
 - **Sources:** `packages/db/src/schema.ts:378` (`courses_slug_idx`), LMS-164, LMS-165.
-- **Baseline:** `[ ]` no dependency handling on import.
+- **Baseline:** `[~]` built: `apps/web/src/server/handlers/curriculum/import/route.ts` reports the prerequisites a document names and which of them this app does not have, through `importDependencyReport`, with `apps/web/tests/import-dependency-report.test.ts`.
 - **Arabic and RTL:** The report mirrors and the dependency names keep their own direction.
 
 ### LMS-214 What a dependency never does to a learner
@@ -197,7 +197,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Only the reader's state is shown.
 - **Test plan:** the unchanged-record test; a single-message test; a state-visibility test.
 - **Sources:** `packages/db/src/schema.ts:569` (`certificates`), LMS-132.
-- **Baseline:** `[ ]` no stated guarantee.
+- **Baseline:** `[~]` the guarantee is stated in the rules `canOpenCourse` and `refusalMessage` enforce in `dependencies.ts`: a missing prerequisite refuses the open and says why, and it never withdraws work already done. Whether every wording of it exists in the UI copy was not checked.
 - **Arabic and RTL:** The prerequisite list mirrors and shows only the reader's state.
 
 ### LMS-215 The dependency view an author can read
@@ -225,5 +225,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The refresh time is shown.
 - **Test plan:** the five-section test; an unowned-dependency test; a refresh-time test.
 - **Sources:** LMS-067, LMS-167.
-- **Baseline:** `[ ]` no dependency view.
+- **Baseline:** `[~]` built: `apps/web/app/courses/dependencies/page.tsx` with `apps/web/src/server/handlers/curriculum/graph/dependencies/route.ts` and `apps/web/tests/course-dependency-panels.test.ts`.
 - **Arabic and RTL:** The view mirrors and the refresh time names the zone.

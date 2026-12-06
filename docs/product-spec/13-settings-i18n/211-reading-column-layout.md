@@ -1,8 +1,9 @@
 # 13.211 Reading column layout display (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: GVQ-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: GVQ-001, GVQ-002, GVQ-003, GVQ-004, GVQ-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the GVQ block: single- and multi-column reading layouts for long documents, the width rules, and how columns interact with type scaling and RTL. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### GVQ-001 Column layout choices
 

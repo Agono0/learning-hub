@@ -1,8 +1,9 @@
 # 13.267 Mixed language labeling (detailed entries)
 
-Header: repo checked at commit 11828d1. Template: `../00-entry-template.md`. Entry ids: SCY-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: SCY-001, SCY-002, SCY-003, SCY-004, SCY-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the SCY block: how text in a second language is marked inside a page. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### SCY-001 Language tags in content
 

@@ -179,6 +179,34 @@ npm run test:ui
 
 ---
 
+## Rendering a component in another language
+
+An English render cannot reach an ICU plural block. English lanes register as plain strings with
+`{count}` interpolation, so any selector value renders; Arabic ships the same key as a plural
+selector, and `packages/core/src/i18n/plural.ts` throws unless the selector is a finite number.
+A component that hands a string to a plural key therefore renders fine in English and crashes for
+an Arabic reader, which is how `planner.day.closeFlagged` reached production (`CloseDaySheet`, fixed
+in #3713). Every test in `apps/web/tests` rendered in English, so none of them could see it.
+
+`apps/web/tests/support/render-in-locale.tsx` makes the first render happen in Arabic:
+
+```ts
+import { renderInLocale } from './support/render-in-locale'
+
+const out = renderInLocale('ar', React.createElement(CloseDaySheet, { items }))
+expect(out).toContain(createTranslator('ar').t('planner.day.closeFlagged', { count: 3 }))
+```
+
+It works on the server, with no DOM: the Arabic catalog is already registered for the suite
+(`tests/setup/i18n-catalogs.ts`), and the helper primes the stored-language map that
+`useStoredSetting` starts from, so the component's *first* render asks for Arabic. It resets to
+English afterwards, so it cannot leak into the next test.
+
+Assert against the catalog the component reads (`createTranslator('ar').t(...)`), never against a
+typed-out Arabic string. `scripts/plural-args-baseline.json` lists the call sites that still hand a
+plural message something other than a number; each one is a crash waiting for an Arabic reader, and
+each file that already has an SSR test can gain this assertion in three lines.
+
 ## UI Smoke Suite (Playwright)
 
 The browser-level UI smoke suite tests high-level page navigation, shell loading, and core interactive flows in a headless Chromium instance:

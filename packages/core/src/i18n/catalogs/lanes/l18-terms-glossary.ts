@@ -29,6 +29,10 @@ export const en: Record<string, string> = {
   'terms.exists': 'That term is already in this document; its definition was kept.',
   'terms.saved': 'Saved.',
   'terms.delete': 'Delete term',
+  'terms.delete.confirmTitle': 'Delete this term?',
+  'terms.delete.confirmBody':
+    'Its definition and the links that point at it are removed. There is no undo.',
+  'terms.delete.confirmAction': 'Delete the term',
   'terms.deleted': 'Term deleted, and the links that pointed at it are gone.',
   'terms.linked': 'Linked both ways.',
   'terms.link.refused.self': 'A term cannot link to itself.',

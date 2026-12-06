@@ -95,7 +95,7 @@ registerLaneCatalogs({
     "studios.cps.advanceHint": "Advance a decision cycle to inspect execution and delayed cascade resolution.",
     "studios.cps.deckNote": "Converts micro-world failures and systemic insights into calibrated FSRS spaced repetition cards.",
     "studios.cps.deckTitle": "Dörner Practice Deck (FSRS-6)",
-    "studios.cps.groundingOpen": "Grounded in Dörner (1996",
+    "studios.cps.groundingOpen": "Grounded in Dörner ({year}",
     "studios.cps.groundingRest": ") and Jens Rasmussen (1983 SRK framework). Manage complex dynamic systems with delayed non-linear side effects, avoiding ballistic action, thematic vagabonding, and repair-service traps.",
     "studios.cps.interventions": "Interventions have direct primary impacts and trigger delayed second-order side effects that cascade across subsequent cycles.",
     "studios.cps.noCascades": "No delayed cascades currently queued. Future policy side-effects will appear here.",

@@ -14,7 +14,7 @@ import { pageScope } from '../../route'
 type IdContext = { params: Promise<{ id: string }> }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const panel = storedRelatedPanel({ workspaceId, pageId: id, actorId: principal.actorId })

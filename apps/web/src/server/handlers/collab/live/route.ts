@@ -25,7 +25,7 @@ const putBody = z.object({ live: z.boolean() }).strict()
 type Caller = ReturnType<typeof requirePrincipal>
 
 function scoped(req: Request, principal: Caller): string {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   if (principal.workspaceId !== null && principal.workspaceId !== workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   }

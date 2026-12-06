@@ -176,7 +176,7 @@ export function UpdatesSettingsSection(): React.ReactElement {
         >
           {INTERVAL_OPTIONS.map((value) => (
             <option key={value} value={value}>
-              {t(`updates.interval.${value}`)}
+              {t(`updates.interval.${value}`, { hours: value, days: value / 24 })}
             </option>
           ))}
         </SelectField>

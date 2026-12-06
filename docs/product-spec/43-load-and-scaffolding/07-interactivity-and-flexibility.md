@@ -55,3 +55,5 @@ Neither theme has a web route: `apps/web/src/server/handlers` holds no interacti
 - **Sources:** `packages/core/src/flexibility/cognitive-flexibility-engine.ts` (read, lines 147 to 262 and 393 to 436), `apps/web/app/flexibility/page.tsx` (listed only, 90 lines, not read).
 - **Baseline:** [x] engine in `cognitive-flexibility-engine.ts`; no route.
 - **Arabic and RTL:** Feedback text is English literals in the engine.
+
+**Dec 5 acceptance update:** CLO-111: rigidity (white hat only, empty list) and the six-hat Exceptional case are pinned in `packages/core/tests/load-scaffolding-spec43.test.ts`. CLO-110 was already fixed on main (undirected pair count, step-budgeted DFS, germane floor at 0) and has tests in `element-interactivity-engine.test.ts`.

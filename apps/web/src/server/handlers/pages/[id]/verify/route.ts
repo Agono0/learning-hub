@@ -15,7 +15,7 @@ import { refusal, type IdContext } from '../../_workflow'
 const schema = z.object({ days: z.number().int() })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const body = await readJson(req, schema)
@@ -30,7 +30,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const removed = unverifyPage({ workspaceId, pageId: id, actorId: principal.actorId })

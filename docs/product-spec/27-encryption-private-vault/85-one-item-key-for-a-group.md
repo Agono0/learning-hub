@@ -1,5 +1,7 @@
 # 27.85 One item key for a group of people
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/groups/invites.ts` exists and the import graph reaches it; `packages/core/tests/groups-invites.test.ts` imports it; not driven in a browser.
 
 A group share needs the item key to reach many people. These entries say how that is done without one key per person holding everything.
@@ -121,7 +123,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The time limit is stated.
 - **Test plan:** a count test, a partial test, a duplicate test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no bound on wrapping for a large group. `MAX_ACTIVE_INVITES = 5` (`packages/core/src/groups/invites.ts:11`) bounds invites, not members.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/group-share.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no bound on wrapping for a large group. `MAX_ACTIVE_INVITES = 5` (`packages/core/src/groups/invites.ts:11`) bounds invites, not members.
 - **Arabic and RTL:** The count uses Arabic digits.
 
 ### ENC-844 A group share on an item under a hold
@@ -151,7 +153,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The membership limit is stated.
 - **Test plan:** a hold test, a defer test, a notice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: a hold does not meet a group share. The hold rules are outside these modules and nothing in `packages/core/src/groups/` reads a hold.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/group-share.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: a hold does not meet a group share. The hold rules are outside these modules and nothing in `packages/core/src/groups/` reads a hold.
 - **Arabic and RTL:** The note is Arabic.
 
 ### ENC-845 A wrap made for a member who then leaves the group
@@ -181,7 +183,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The queue limit is stated.
 - **Test plan:** a departure test, a queue test, a rejoin test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no wrap is invalidated when a member leaves. `hasGroupAccess` (`packages/core/src/groups/membership.ts:59`) decides access to the group, and no key path consults it.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/group-share.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no wrap is invalidated when a member leaves. `hasGroupAccess` (`packages/core/src/groups/membership.ts:59`) decides access to the group, and no key path consults it.
 - **Arabic and RTL:** The mark is Arabic.
 
 ### ENC-846 A group key that someone asks for
@@ -211,7 +213,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The storage limit is stated.
 - **Test plan:** a scan test, a copy review, a details test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: there is no group key to ask for. `allowedActions` (`packages/core/src/groups/roles.ts:39`) lists what a role may do and no action names a key.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/group-share.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: there is no group key to ask for. `allowedActions` (`packages/core/src/groups/roles.ts:39`) lists what a role may do and no action names a key.
 - **Arabic and RTL:** The sentence is Arabic.
 
 ### ENC-847 A group share and a member with no device
@@ -241,7 +243,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The permission versus wrap limit is stated.
 - **Test plan:** a waiting test, a key test, an expiry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no device-aware wrap. The nearest piece is `canRejoinWithoutInvite` (`packages/core/src/groups/membership.ts:76`), which answers about membership rather than about a device.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/group-share.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no device-aware wrap. The nearest piece is `canRejoinWithoutInvite` (`packages/core/src/groups/membership.ts:76`), which answers about membership rather than about a device.
 - **Arabic and RTL:** The state is Arabic.
 
 ### ENC-848 A wrap that fails for one member
@@ -271,7 +273,7 @@ A group share needs the item key to reach many people. These entries say how tha
   - [ ] The republish limit is stated.
 - **Test plan:** a failure test, a partial test, a report test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no per-member wrap, so no partial failure to report. Nothing in `packages/core/src/groups/` returns a wrap result.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/group-share.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no per-member wrap, so no partial failure to report. Nothing in `packages/core/src/groups/` returns a wrap result.
 - **Arabic and RTL:** The report is Arabic.
 
 ### ENC-849 What a group share cannot promise

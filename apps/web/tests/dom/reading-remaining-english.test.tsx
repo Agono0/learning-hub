@@ -142,8 +142,12 @@ describe('reading page: the last English literals are keyed (RV5q)', () => {
         b.textContent?.includes(AR_ALL['l6rs.sq3r.step.question']!),
       )!,
     )
+    // The question asks about spacing "after {days} days": the count is a plural block now, so the
+    // copy is compared up to the argument rather than up to a bare placeholder.
+    const questionCopy = AR_ALL['l6.rpage.questionPlaceholder']!
+    const questionStem = questionCopy.slice(0, questionCopy.indexOf('{days'))
     await waitFor(() =>
-      expect(placeholders(container)).toContain(AR_ALL['l6.rpage.questionPlaceholder']),
+      expect(placeholders(container).some((p) => p?.startsWith(questionStem))).toBe(true),
     )
     fireEvent.click(
       Array.from(container.querySelectorAll('button')).find((b) =>

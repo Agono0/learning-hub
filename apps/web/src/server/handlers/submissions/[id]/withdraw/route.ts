@@ -15,7 +15,7 @@ const bodySchema = z.object({ workspaceId: z.string().optional() }).strict()
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req)
   const submissionId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   readJson(req, bodySchema)
   return pageAction(() => {
     const row = getTurnIn(submissionId)

@@ -15,7 +15,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   })
   const { id } = await ctx.params
   return historyAction(() => {
-    pageScope(req)
+    pageScope(req, 'content.read')
     return Response.json(pageCompany(id, principal.actorId), {
       headers: { 'cache-control': 'no-store' },
     })

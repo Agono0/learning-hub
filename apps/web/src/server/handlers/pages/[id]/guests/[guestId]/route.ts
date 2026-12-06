@@ -12,7 +12,7 @@ type Context = { params: Promise<{ id: string; guestId: string }> }
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req)
   const { guestId } = await ctx.params
-  pageScope(req)
+  pageScope(req, 'sharing.invite')
   return pageAction(() => {
     if (!removePageGuest(guestId)) notFound('Guest')
     return Response.json({ removed: true })

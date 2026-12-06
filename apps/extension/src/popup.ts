@@ -107,8 +107,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (stale && staleCount > 0) {
     document.getElementById('stale-queue-text')!.textContent =
       staleCount === 1
-        ? text('capture.ext.popup.staleOne')
-        : text('capture.ext.popup.staleMany', { count: staleCount })
+        ? text('capture.ext.popup.staleOne', { days: 90 })
+        : text('capture.ext.popup.staleMany', { days: 90, count: staleCount })
     stale.style.display = 'block'
     document.getElementById('stale-queue-send')?.addEventListener('click', async () => {
       await chrome.storage.local.set({ confirmStaleQueue: true })

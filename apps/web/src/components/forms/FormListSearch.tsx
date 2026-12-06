@@ -43,7 +43,7 @@ function whenText(value: string | undefined, locale: string): string {
 
 export function FormListSearch({
   t,
-  locale = 'en',
+  locale,
   forms,
   total,
   query,
@@ -54,8 +54,8 @@ export function FormListSearch({
   onSelect,
 }: {
   t: Translator['t']
-  /** The reader's language, for dates. English until the workspace says otherwise. */
-  locale?: string
+  /** The reader's language, for dates. */
+  locale: string
   /** The forms that matched, already filtered and ordered by the server. */
   forms: FormListRowView[]
   /** How many forms the corpus holds before the query, for the count line. */

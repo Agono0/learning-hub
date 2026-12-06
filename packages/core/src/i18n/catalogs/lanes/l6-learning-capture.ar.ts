@@ -847,7 +847,8 @@ export const ar: Record<string, string> = {
   'l6.rpage.deleteQuestion': 'حذف السؤال',
   'l6.rpage.answerPlaceholder': 'اكتب الجواب المختصر بكلماتك…',
   'l6.rpage.mintPlaceholder': 'اكتب الجواب أو حسّنه قبل إنشاء البطاقة…',
-  'l6.rpage.questionPlaceholder': 'مثال: لماذا يتفوّق التعلّم المتباعد على الحفظ المكثّف بعد 7 أيام؟',
+  'l6.rpage.questionPlaceholder':
+    'مثال: لماذا يتفوّق التعلّم المتباعد على الحفظ المكثّف بعد {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}؟',
   'l6.rpage.recitePlaceholder': 'لخّص من الذاكرة الآليات الأساسية والأمثلة والروابط…',
   'l6.rpage.urlPlaceholder': 'https://example.com/essay',
   'l6.rpage.youtubeUrlPlaceholder': 'https://www.youtube.com/watch?v=...',
@@ -911,6 +912,7 @@ export const ar: Record<string, string> = {
   'l6.rpage.surveyHeading': 'عنوان المسح',
   'l6.rpage.guidingQuestion': 'كيف أو لماذا يعمل «{heading}»، وما خلاصته الأساسية؟',
   'l6.rpage.addQuestion': 'أضف سؤالًا',
+  'l6.rpage.untitledNote': 'ملاحظة بلا عنوان',
   'l6.rpage.noQuestions': 'لا أسئلة موجِّهة بعد — أضف سؤالًا أعلاه أو استخدم «{add}» على {heading}',
   'l6.rpage.cancel': 'إلغاء',
   'l6.rpage.answerQuestions': 'أجب عن أسئلتك الموجِّهة أثناء القراءة:',

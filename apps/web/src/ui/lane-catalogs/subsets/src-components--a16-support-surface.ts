@@ -27,7 +27,7 @@ registerLaneCatalogs({
     "support.case.noRemoteRead": "No endpoint returns a device log, and support cannot read one remotely.",
     "support.case.retention": "The case keeps it for {days} days and then deletes it.",
     "support.case.title": "If you send a file",
-    "support.crash.cap": "Capped at 256 KB and shortened from the middle, so the last events survive.",
+    "support.crash.cap": "Capped at {kb} KB and shortened from the middle, so the last events survive.",
     "support.crash.carries": "The app version, the platform, the event codes that led to the crash, and a stack trace filtered the same way as every other crash path.",
     "support.crash.intro": "If the app stops working, this is what a report can carry and what it never carries.",
     "support.crash.modeLabel": "When a crash happens",

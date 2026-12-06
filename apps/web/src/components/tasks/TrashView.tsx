@@ -21,6 +21,7 @@ import {
   removeTrashEntry,
 } from '@/lib/task-trash'
 import { Badge, Button, EmptyState, IconButton } from '@/ui'
+import { useTasksText } from './use-tasks-text'
 
 /** Days-left badge tone: ≤3 days warns, 0 days is the purge edge. */
 export function expiryTone(daysLeft: number): 'warning' | 'danger' | 'neutral' {
@@ -36,7 +37,15 @@ export interface TrashViewProps {
   onRestored?: (taskId: number) => void
 }
 
+const VIA_KEYS: Record<TrashEntry['deletedVia'], string> = {
+  'task-row': 'taskspanels.trash-via-task-row',
+  bulk: 'taskspanels.trash-via-bulk',
+  'context-menu': 'taskspanels.trash-via-context-menu',
+  'finish-day': 'taskspanels.trash-via-finish-day',
+}
+
 export function TrashView({ today, onRestored }: TrashViewProps) {
+  const { t } = useTasksText()
   const [entries, setEntries] = useState<TrashEntry[]>([])
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -63,7 +72,7 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
       setError(null)
       onRestored?.(entry.taskId)
     },
-    onError: (e) => setError('Could not restore — try again.'),
+    onError: (e) => setError(t('taskspanels.trash-restore-error')),
   })
 
   const purge = useMutation({
@@ -75,7 +84,7 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
       if (today !== null) setEntries(listTrashEntries(today))
       setError(null)
     },
-    onError: (e) => setError('Could not purge — try again.'),
+    onError: (e) => setError(t('taskspanels.trash-purge-error')),
   })
 
   if (today === null) return null // hydration-safe: clock not mounted yet
@@ -85,7 +94,7 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="label">Recently deleted (30 days)</p>
+        <p className="label">{t('taskspanels.trash-title')}</p>
         {expired.length > 0 && (
           <Button
             variant="ghost"
@@ -93,7 +102,8 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
             disabled={purge.isPending}
             onClick={() => purge.mutate()}
           >
-            <Trash2 className="size-3.5" aria-hidden /> Purge {expired.length} expired
+            <Trash2 className="size-3.5" aria-hidden />{' '}
+            {t('taskspanels.trash-purge', { count: expired.length })}
           </Button>
         )}
       </div>
@@ -105,10 +115,13 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
       )}
 
       {!loaded ? (
-        <p className="text-xs text-tertiary">Loading trash…</p>
+        <p className="text-xs text-tertiary">{t('taskspanels.trash-loading')}</p>
       ) : entries.length === 0 ? (
-        <EmptyState icon={<Trash2 className="h-6 w-6" aria-hidden />} title="Trash is empty">
-          Deleted tasks rest here for 30 days — restore them any time before that.
+        <EmptyState
+          icon={<Trash2 className="h-6 w-6" aria-hidden />}
+          title={t('taskspanels.trash-empty-title')}
+        >
+          {t('taskspanels.trash-empty-body')}
         </EmptyState>
       ) : (
         <ul className="divide-y divide-neutral-200 text-sm dark:divide-(--hub-border)">
@@ -126,13 +139,18 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
                     {e.title}
                   </p>
                   <p className="text-xs text-tertiary">
-                    deleted {e.deletedAt.slice(0, 10)} · via {e.deletedVia.replace('-', ' ')}
+                    {t('taskspanels.trash-row', {
+                      date: e.deletedAt.slice(0, 10),
+                      via: t(VIA_KEYS[e.deletedVia]),
+                    })}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <Badge tone={expiryTone(daysLeft)}>{daysLeft}d left</Badge>
+                  <Badge tone={expiryTone(daysLeft)}>
+                    {t('taskspanels.trash-left', { count: daysLeft })}
+                  </Badge>
                   <IconButton
-                    label={`Restore ${e.title}`}
+                    label={t('taskspanels.trash-restore', { title: e.title })}
                     size="sm"
                     className="text-status-success-text"
                     disabled={restore.isPending}
