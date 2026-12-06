@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { GenerationMatrixHUD } from '@/ui/GenerationMatrixHUD'
 import { KnowledgeSpaceHUD } from '@/ui/KnowledgeSpaceHUD'
 import { SystemDynamicsHUD } from '@/ui/SystemDynamicsHUD'
-import { createGenerationLadder, evaluateGenerationTrial } from '@learning-hub/core'
+import { createGenerationLadder, evaluateGenerationTrial } from '@learning-hub/core/generation'
 
 const ladder = createGenerationLadder(
   'Spaced Repetition',

@@ -12,7 +12,7 @@ import React from 'react'
 import { formatAppNumber } from '@/lib/format'
 import { useQuery } from '@tanstack/react-query'
 import { Database, Gauge, HardDrive } from 'lucide-react'
-import { type createTranslator } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core/i18n'
 import { apiGet } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -99,6 +99,11 @@ function bytes(value: number, t: Translate): string {
 export default function CapacityPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  const familyName = (family: string) => {
+    const key = `diagnostics.space.family.${family}`
+    const label = t(key)
+    return label === key ? family : label
+  }
   const { data, isLoading, isError } = useQuery({
     queryKey: ['diagnostics', 'capacity'],
     queryFn: () => apiGet<Capacity>('/api/diagnostics/capacity'),
@@ -376,7 +381,7 @@ export default function CapacityPage() {
                 {data.space.families.map((row) => (
                   <li key={row.family} className="px-1 py-1 text-secondary">
                     {t('diagnostics.space.family.row', {
-                      family: t(`diagnostics.space.family.${row.family}`),
+                      family: familyName(row.family),
                       size:
                         row.bytes === null
                           ? t('diagnostics.space.unavailable')

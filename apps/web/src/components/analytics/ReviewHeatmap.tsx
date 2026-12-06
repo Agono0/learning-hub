@@ -23,18 +23,26 @@
  * 53 legible columns need ~630px — so it scrolls inside `.scroll-x` and opens
  * scrolled to the newest week, the end a person looks at.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useAppFormatters } from '@/lib/format'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { cx, LoadFailure, Skeleton, Tabs } from '@/ui'
+import { cx, Skeleton, Tabs } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import {
   buildReviewHeatmap,
   reviewHeatmapRangeSchema,
   type ReviewHeatmapCell,
   type ReviewHeatmapRange,
 } from '@learning-hub/core/metrics'
+import {
+  newestScrollLeft,
+  stripEdges,
+  stripFadeSides,
+  stripMask,
+  type StripScrollMode,
+} from './review-heatmap-strip'
 
 /** Where the chosen range is remembered between visits. */
 const RANGE_STORAGE_KEY = 'lh-review-heatmap-range'
@@ -73,6 +81,18 @@ function shadeStyle(level: ReviewHeatmapCell['level']): { backgroundColor: strin
   return {
     backgroundColor: `color-mix(in oklab, var(--ac-strong) ${LEVEL_MIX[level]}%, transparent)`,
   }
+}
+
+/**
+ * Finds which sign convention this engine uses for scrollLeft in an RTL box. Setting a negative
+ * value and reading it back tells the two apart: a modern engine keeps it, an older one clamps it
+ * to 0. Called only when the strip is opened, never on scroll, so it never moves what the member
+ * is looking at.
+ */
+function probeRtlMode(el: HTMLElement, max: number): StripScrollMode {
+  if (max <= 0) return 'rtl-negative'
+  el.scrollLeft = -max
+  return el.scrollLeft < 0 ? 'rtl-negative' : 'rtl-positive'
 }
 
 export function ReviewHeatmap() {
@@ -132,30 +152,88 @@ export function ReviewHeatmap() {
   const dayOfMonth = (day: string) => day.slice(8)
 
   /**
-   * A day key as a person reads it: the ISO shape, with the digits from the numerals preference.
-   * A date on screen is read, not matched, so it follows the same preference the counts do; the
-   * catalog takes it as a string because the message is a sentence, not a number.
+   * A day key as a person reads it: the reader's date pattern, in the reader's calendar and digits.
+   * The key is ISO because that is how the server and the grid name a day, and that is the only
+   * place it should appear: a raw `2026-07-18` in the middle of an Arabic sentence is a database
+   * field read out loud, not a date.
+   *
+   * Built from the parts rather than from the string: `new Date('2026-07-18')` is UTC midnight and
+   * prints the day before for anyone west of Greenwich.
    */
   const shapeDay = (day: string) => {
-    const [year, month, date] = day.split('-')
-    const two = { minimumIntegerDigits: 2, useGrouping: false } as const
-    return [
-      fmt.number(Number(year), { useGrouping: false }),
-      fmt.number(Number(month), two),
-      fmt.number(Number(date), two),
-    ].join('-')
+    const [year, month, date] = day.split('-').map(Number)
+    return fmt.date(new Date(year, month - 1, date), {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    })
   }
+
+  // Which edges of the year strip still hide columns. The fade and the hint read this, so a phone
+  // at 390px shows that there is more to scroll to, on the side that has it.
+  const [strip, setStrip] = useState<{ left: boolean; right: boolean; hint: boolean }>({
+    left: false,
+    right: false,
+    hint: false,
+  })
+  // The engine's sign convention for scrollLeft, found once per open (see probeRtlMode).
+  const stripMode = useRef<StripScrollMode>('ltr')
+
+  const syncStrip = useCallback(() => {
+    const el = scroller.current
+    if (!el) return
+    const rtl = getComputedStyle(el).direction === 'rtl'
+    const edges = stripEdges(stripMode.current, el.scrollLeft, el.scrollWidth - el.clientWidth)
+    const sides = stripFadeSides(rtl, edges)
+    const hint = edges.hiddenOlder || edges.hiddenNewer
+    // A scroll event fires every frame; keep the same object when nothing changed so the panel
+    // does not re-render while the member scrolls.
+    setStrip((prev) =>
+      prev.left === sides.left && prev.right === sides.right && prev.hint === hint
+        ? prev
+        : { left: sides.left, right: sides.right, hint },
+    )
+  }, [])
+
+  /**
+   * What a screen reader hears for one day in the month and week grids: the date and the count.
+   * A future day has no count yet, so it is read as its date alone.
+   */
+  const cellLabel = (cell: ReviewHeatmapCell) =>
+    cell.future
+      ? shapeDay(cell.day)
+      : t('s4.el.rh.cell', { date: shapeDay(cell.day), count: cell.value })
 
   // Open the year grid at its newest end, whichever side that is in this direction. Scrolled all
   // the way, not just until the newest cell is visible: the last month's label is centred on that
-  // column and overflows it, and `scrollIntoView` stopped half a label short of it.
+  // column and overflows it, and `scrollIntoView` stopped half a label short of it. It runs after
+  // the frame is laid out, so the width it reads already includes the month labels.
   useEffect(() => {
     const el = scroller.current
     if (!el || grid?.range !== 'year') return
-    const max = el.scrollWidth - el.clientWidth
-    const rtl = getComputedStyle(el).direction === 'rtl'
-    el.scrollLeft = rtl ? -max : max
-  }, [grid])
+    const frame = requestAnimationFrame(() => {
+      const rtl = getComputedStyle(el).direction === 'rtl'
+      const max = el.scrollWidth - el.clientWidth
+      stripMode.current = rtl ? probeRtlMode(el, max) : 'ltr'
+      el.scrollLeft = newestScrollLeft(stripMode.current, max)
+      syncStrip()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [grid, syncStrip])
+
+  // Keeps the fade honest while the member scrolls, and when the box changes width (rotation,
+  // the side panel opening). The scroll position itself is never moved here.
+  useEffect(() => {
+    const el = scroller.current
+    if (!el || grid?.range !== 'year') return
+    el.addEventListener('scroll', syncStrip, { passive: true })
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(syncStrip)
+    observer?.observe(el)
+    return () => {
+      el.removeEventListener('scroll', syncStrip)
+      observer?.disconnect()
+    }
+  }, [grid, syncStrip])
 
   const summary = q.data?.summary
   const ariaKey =
@@ -165,9 +243,27 @@ export function ReviewHeatmap() {
         ? 's4.el.rh.aria.month'
         : 's4.el.rh.aria.week'
 
+  // One block per range. The year grid is a fixed 53 columns, so the card hugs its graph and the
+  // legend lands on the grid's right edge rather than the far edge of a wide card. Month and week
+  // are seven fluid columns, so they take a ceiling instead of a hug — a hug would size them by
+  // the digits inside the cells.
+  const widthClass =
+    range === 'year'
+      ? 'w-fit max-w-full'
+      : range === 'month'
+        ? 'w-full max-w-sm'
+        : 'w-full max-w-xl'
+  // The width of the year graph itself: 53 columns, the weekday axis, the gap between them and the
+  // room the last month's label needs. The card hugs its graph, so the cap goes on the stats line
+  // instead. Unclamped, that line is wider than the graph, it stretches the card, and the legend
+  // ends up at the far edge of the panel instead of under the grid it explains. Capping it also
+  // keeps the card off the scroll path, so the first column keeps its month label.
+  const graphWidth =
+    grid?.range === 'year' ? grid.columns * PITCH - GAP + 32 + 6 + MONTH_AXIS : undefined
+
   return (
     <section
-      className="panel space-y-3"
+      className={cx('panel space-y-3', widthClass)}
       aria-label={t('s4.el.rh.title')}
       data-testid="review-heatmap"
     >
@@ -194,7 +290,18 @@ export function ReviewHeatmap() {
         <Skeleton className="h-24 w-full" />
       ) : (
         <>
-          <div role="img" aria-label={t(ariaKey, { from: q.data.from, to: q.data.to })}>
+          {/* The year grid is one picture. Month and week hold a real list of days, so they are a
+              group whose cells stay reachable to assistive technology. */}
+          <div
+            role={range === 'year' ? 'img' : 'group'}
+            aria-label={t(ariaKey, {
+              from: shapeDay(q.data.from),
+              to: shapeDay(q.data.to),
+              // The year grid's column count is the number of weeks the picture covers. It goes in as
+              // a number so the plural block picks the form and writes the reader's digits.
+              ...(grid.range === 'year' ? { count: grid.columns } : {}),
+            })}
+          >
             {grid.range === 'year' ? (
               <div className="flex items-start gap-1.5">
                 <div className="flex w-8 shrink-0 flex-col" style={{ paddingTop: MONTH_AXIS }}>
@@ -208,7 +315,15 @@ export function ReviewHeatmap() {
                     </span>
                   ))}
                 </div>
-                <div className="scroll-x min-w-0 flex-1" ref={scroller}>
+                <div
+                  className="scroll-x min-w-0 flex-1"
+                  ref={scroller}
+                  data-testid="review-heatmap-strip"
+                  style={{
+                    maskImage: stripMask(strip),
+                    WebkitMaskImage: stripMask(strip),
+                  }}
+                >
                   {/* The trailing room is for the last month's label: it is centred on its column and
                       overflows the grid, and a scroll container clips what it does not measure. */}
                   <div style={{ width: grid.columns * PITCH - GAP, paddingInlineEnd: MONTH_AXIS }}>
@@ -299,10 +414,13 @@ export function ReviewHeatmap() {
                       )}
                       style={shadeStyle(cell.level)}
                     >
-                      {fmt.number(Number(dayOfMonth(cell.day)), {
-                        minimumIntegerDigits: 2,
-                        useGrouping: false,
-                      })}
+                      <span aria-hidden>
+                        {fmt.number(Number(dayOfMonth(cell.day)), {
+                          minimumIntegerDigits: 2,
+                          useGrouping: false,
+                        })}
+                      </span>
+                      <span className="sr-only">{cellLabel(cell)}</span>
                     </div>
                   ))}
                 </div>
@@ -330,25 +448,37 @@ export function ReviewHeatmap() {
                     )}
                     style={shadeStyle(cell.level)}
                   >
-                    <span className="text-xs leading-none text-tertiary">
-                      {weekdayName(cell.row)}
+                    <span aria-hidden className="flex flex-col items-center gap-0.5">
+                      <span className="text-xs leading-none text-tertiary">
+                        {weekdayName(cell.row)}
+                      </span>
+                      <span className="text-xs leading-none text-tertiary tabular-nums">
+                        {fmt.number(Number(dayOfMonth(cell.day)), {
+                          minimumIntegerDigits: 2,
+                          useGrouping: false,
+                        })}
+                      </span>
+                      <span className="text-sm font-semibold leading-tight text-strong tabular-nums">
+                        {cell.future ? '·' : t('s4.el.rh.count', { count: cell.value })}
+                      </span>
                     </span>
-                    <span className="text-xs leading-none text-tertiary tabular-nums">
-                      {fmt.number(Number(dayOfMonth(cell.day)), {
-                        minimumIntegerDigits: 2,
-                        useGrouping: false,
-                      })}
-                    </span>
-                    <span className="text-sm font-semibold leading-tight text-strong tabular-nums">
-                      {cell.future ? '·' : t('s4.el.rh.count', { count: cell.value })}
-                    </span>
+                    <span className="sr-only">{cellLabel(cell)}</span>
                   </div>
                 ))}
               </div>
             ) : null}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          {grid.range === 'year' && strip.hint ? (
+            <p className="text-xs text-tertiary" data-testid="review-heatmap-hint">
+              {t('s4.el.rh.scrollHint')}
+            </p>
+          ) : null}
+
+          <div
+            className="flex flex-wrap items-center justify-between gap-2"
+            style={graphWidth ? { maxWidth: graphWidth } : undefined}
+          >
             <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-secondary">
               <li>{t('s4.el.rh.summary.total', { count: summary.total })}</li>
               <li>{t('s4.el.rh.summary.activeDays', { count: summary.activeDays })}</li>

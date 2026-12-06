@@ -13,4 +13,10 @@
  * `apps/web/tests/surface-lane-manifests.test.ts` holds the other direction: a lane named here that
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
-export const COMPONENT_DESIGNER_LANES = ['l3-designer-settings', 't5-platform-edges'] as const
+export const COMPONENT_DESIGNER_LANES = [
+  'a15-route-focus',
+  'failure-what',
+  'l3-designer-settings',
+  'p1-designer-panels',
+  't5-platform-edges',
+] as const

@@ -15,7 +15,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
-import { secondsToDisplayMinutes } from '@learning-hub/core'
+import { secondsToDisplayMinutes } from '@learning-hub/core/focus/stats-rules'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
@@ -82,7 +82,7 @@ export function StudyLogPanel() {
       setEditingId(null)
       invalidate()
     },
-    onError: (e) => setError(writeFailureText(e, 'that change')),
+    onError: (e) => setError(writeFailureText(e, 'failure.what.change')),
   })
 
   const remove = useMutation({
@@ -112,7 +112,7 @@ export function StudyLogPanel() {
       setFRating(null)
       invalidate()
     },
-    onError: (e) => setError(writeFailureText(e, 'that change')),
+    onError: (e) => setError(writeFailureText(e, 'failure.what.change')),
   })
 
   const rows = sessionsQ.data?.sessions ?? []

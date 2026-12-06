@@ -1,4 +1,4 @@
-import type { PlannerResult } from '@learning-hub/core'
+import { type PlannerResult } from '@learning-hub/core/retention-planner/model'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { pct } from './types'
 import { useAppTranslator } from '@/lib/use-app-translator'

@@ -204,9 +204,38 @@ class Parser {
       const param = token.text
       this.next()
       this.next()
-      return { kind: 'lambda', param, body: this.parseOr(), at: token.at }
+      return { kind: 'lambda', params: [param], body: this.parseOr(), at: token.at }
+    }
+    const paren = this.parenthesizedNameList()
+    if (paren) {
+      // Consume `(`, the names with their commas, `)` and `=>`: two tokens per name plus two.
+      for (let i = 0; i < paren.names.length * 2 + 2; i++) this.next()
+      return { kind: 'lambda', params: paren.names, body: this.parseOr(), at: paren.at }
     }
     return this.parseOr()
+  }
+
+  /**
+   * `(a, b) =>` is a lambda with two names, which is what a fold needs: an accumulator and the
+   * item. Read without consuming, so a parenthesised expression that is not followed by `=>` stays
+   * the ordinary parenthesised argument `parsePrimary` already handles.
+   */
+  private parenthesizedNameList(): { names: string[]; at: FormulaNode['at'] } | null {
+    if (!this.atPunct('(')) return null
+    const names: string[] = []
+    for (let offset = 1; ; offset += 2) {
+      const name = this.peek(offset)
+      if (name.kind !== 'identifier') return null
+      names.push(name.text)
+      const after = this.peek(offset + 1)
+      if (after.kind === 'punct' && after.text === ',') continue
+      if (after.kind === 'punct' && after.text === ')') {
+        const arrow = this.peek(offset + 2)
+        if (arrow.kind === 'operator' && arrow.text === '=>') return { names, at: name.at }
+        return null
+      }
+      return null
+    }
   }
 
   private parsePrimary(): FormulaNode {

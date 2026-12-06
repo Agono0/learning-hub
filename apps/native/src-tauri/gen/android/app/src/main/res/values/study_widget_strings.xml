@@ -1,0 +1,43 @@
+<resources>
+    <!-- Home-screen widget (settings → Home screen widgets). These strings are the WIDGET's
+         words: it is drawn by the launcher through RemoteViews and never sees the web app's
+         message catalog, so they live here (and in values-ar) rather than in the i18n lanes.
+         The widget follows the DEVICE language, which is the right answer for a launcher
+         surface: a widget in the app's stored language but the phone's script reads as broken. -->
+    <string name="widget_description">"Today at a glance: reviews due, your streak, what is next and the focus you have done."</string>
+    <string name="widget_label_due">"Due now"</string>
+    <string name="widget_label_streak">"Streak"</string>
+    <string name="widget_label_next">"Next up"</string>
+    <string name="widget_label_focus">"Focus today"</string>
+    <string name="widget_kind_review">"Reviews"</string>
+    <string name="widget_kind_lesson">"Lesson"</string>
+    <string name="widget_kind_exam">"Exam"</string>
+    <string name="widget_kind_focus">"Focus"</string>
+    <string name="widget_kind_quest">"Daily quest"</string>
+    <string name="widget_kind_journal">"Journal"</string>
+    <string name="widget_reviewed_today">"%1$s of %2$s reviewed today"</string>
+    <string name="widget_xp_today">"%1$s XP today"</string>
+    <string name="widget_minutes">"%1$s min"</string>
+    <string name="widget_dash">"—"</string>
+    <string name="widget_could_not_load">"Could not load"</string>
+    <string name="widget_nothing_next">"Nothing queued"</string>
+    <string name="widget_open_today">"Open Today"</string>
+    <string name="widget_not_synced">"Open Learning HUB to sync"</string>
+    <string name="widget_no_rows">"Choose what to show in Learning HUB → Settings → Home screen widgets"</string>
+    <string name="widget_all_unavailable">"Could not load — open Learning HUB"</string>
+    <string name="widget_last_synced">"Last synced %1$s"</string>
+    <string name="widget_age_just_now">"just now"</string>
+
+    <plurals name="widget_age_minutes">
+        <item quantity="one">"%1$s minute ago"</item>
+        <item quantity="other">"%1$s minutes ago"</item>
+    </plurals>
+    <plurals name="widget_age_hours">
+        <item quantity="one">"%1$s hour ago"</item>
+        <item quantity="other">"%1$s hours ago"</item>
+    </plurals>
+    <plurals name="widget_age_days">
+        <item quantity="one">"%1$s day ago"</item>
+        <item quantity="other">"%1$s days ago"</item>
+    </plurals>
+</resources>

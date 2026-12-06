@@ -129,6 +129,11 @@ export function DatabaseGallery({
                         property={p}
                         t={t}
                         active
+                        /*
+                         * Deliberately false at every call site: a grid holds many editors at once, so
+                         * focus follows the click rather than the mount. DatabaseCellEditor defaults to
+                         * true for a lone editor.
+                         */
                         autoFocus={false}
                         commit={(value) => edit(row.id, p.id, value)}
                       />

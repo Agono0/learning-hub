@@ -30,17 +30,26 @@
  *
  * A step also receives `outDir`, the folder its screenshots go to, for files it writes itself.
  *
+ * Every screenshot a step takes through `page` is taken after the page stops moving: the step's
+ * `page` is the real page with `screenshot` waiting for running transitions and animations to end
+ * first. Without that wait, a step that switches theme and shoots in the next statement captures a
+ * frame of the colour transition, which reads as a contrast defect the product does not have.
+ *
+ * The page also wears the app's shell palette (see `shellPalette`): a dark render with no
+ * `data-theme` is the calm palette, not the app's atelier.
+ *
  * `check(condition, message)` records a failure and keeps going, so one run reports every broken
  * assertion instead of the first. Screenshots land in <out>/<spec>/<step>.png (default out:
  * .artifacts/browser-render) whether the step passed or failed.
  */
 import { createServer } from 'node:http'
-import { mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
+import { BROWSER_BUNDLE } from '../apps/web/render-preview/bundle-contract.mjs'
 import { chromium } from '@playwright/test'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
@@ -65,6 +74,16 @@ const MIME = {
   '.png': 'image/png',
 }
 
+/**
+ * The palette the page is rendered in. `apps/web/app/layout.tsx` renders `<html class="dark"
+ * data-theme="atelier">` and its pre-paint script leaves the stored palette (or `atelier`) there, so
+ * the app's own dark is atelier's terracotta `#a9583e`. A dark render with no `data-theme` is the
+ * *calm* palette, indigo `#4f46e5` - a real palette, but not the one the app shows, and a lane
+ * reconciling a computed token against it would be reconciling two different apps. A spec's
+ * `palette` overrides the default.
+ */
+let shellPalette = 'atelier'
+
 /** Bundles the spec's entry and serves it, so the page is a real origin and modules load. */
 async function serve(entry, options = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'browser-render-'))
@@ -76,22 +95,30 @@ async function serve(entry, options = {}) {
     entryPoints: [path.resolve(repoRoot, entry)],
     outfile: path.join(dir, 'bundle.js'),
     bundle: true,
-    jsx: 'automatic',
-    loader: { '.tsx': 'tsx', '.ts': 'ts' },
+    // The contract both render harnesses share (render-preview/bundle-contract.mjs): jsx, the
+    // `process` stub, the `.svg` loader. esbuild infers `.tsx`/`.ts` from the extension.
+    ...BROWSER_BUNDLE,
     alias,
     external: options.external ?? [],
-    define: { 'process.env.NODE_ENV': '"development"' },
-    // A page that reads `process.env.NEXT_PUBLIC_*` (the transport does) needs `process` to exist in
-    // the browser. The render-preview build has the same stub; without it the page throws
-    // "process is not defined" before React mounts and the run only shows a selector timeout.
-    banner: {
-      js: 'var process={env:{NODE_ENV:"development"},platform:"browser",version:"",cwd:function(){return "/"}};var global=globalThis;',
-    },
     logLevel: 'warning',
   })
-  // The entry renders into #root; this page is the smallest thing that can host it.
+  // The entry renders into #root; this page is the smallest thing that can host it, wearing the
+  // shell's own attributes so the tokens, the palette and `color-scheme` are the app's.
+  // A spec may name stylesheets to link. Without one the entry renders as unstyled DOM: the
+  // component classes are all Tailwind and tokens from app/globals.css, and a bundle of a
+  // component on its own carries none of them.
+  const links = (options.css ?? [])
+    .map((cssPath, index) => {
+      const name = `style-${index}.css`
+      copyFileSync(path.resolve(repoRoot, cssPath), path.join(dir, name))
+      return `<link rel="stylesheet" href="/${name}">`
+    })
+    .join('')
   const html =
-    '<!doctype html><html><head><meta charset="utf-8"><title>browser-render</title></head>' +
+    `<!doctype html><html class="dark" data-theme="${shellPalette}" style="color-scheme:dark">` +
+    '<head><meta charset="utf-8"><title>browser-render</title>' +
+    links +
+    '</head>' +
     '<body style="margin:0"><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>'
   const server = createServer((req, res) => {
     const name = (req.url ?? '/').split('?')[0]
@@ -126,6 +153,56 @@ async function serve(entry, options = {}) {
   }
 }
 
+/**
+ * Wait until the page stops moving, so a screenshot shows the colours the page settles at instead of
+ * one frame of a colour transition.
+ *
+ * Measured on apps/web/tests/browser/boards-shell.mjs: the step toggles `.dark` on <html> and shoots
+ * in the next statement. Every element carrying `transition-colors` was still interpolating its
+ * 150ms colour change, so the dark screenshot showed light-mode ink on a dark pill and looked like a
+ * contrast bug in the product. Read from the live page at that moment, the selected view tab
+ * computed `oklab(0.681 …)`; 600ms later, with the transition over, the same element computed
+ * `oklab(0.963 …)`. The tokens resolved to their dark values the whole time - the picture was a
+ * frame of the animation, and a render that shows one is a render that lies.
+ *
+ * Waiting is cheaper than asking every spec to sleep, and it costs one animation frame when nothing
+ * is animating. Capped at a second: a step may deliberately animate something long, and a stuck
+ * animation must not hang the run.
+ */
+async function settle(page) {
+  await page.evaluate(async () => {
+    const running = document.getAnimations().filter((animation) => {
+      const timing = animation.effect?.getComputedTiming()
+      return (
+        animation.playState === 'running' && timing !== undefined && timing.endTime !== Infinity
+      )
+    })
+    await Promise.race([
+      Promise.all(running.map((animation) => animation.finished.catch(() => undefined))),
+      new Promise((resolve) => setTimeout(resolve, 1000)),
+    ])
+  })
+}
+
+/**
+ * The page a step receives: the real one, except `screenshot` settles first. A step that writes its
+ * own screenshots therefore cannot capture a transition frame, and no spec has to know this exists.
+ */
+function settledPage(page) {
+  return new Proxy(page, {
+    get(target, property) {
+      if (property === 'screenshot') {
+        return async (options) => {
+          await settle(target)
+          return target.screenshot(options)
+        }
+      }
+      const value = Reflect.get(target, property)
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+  })
+}
+
 const slug = (s) =>
   s
     .toLowerCase()
@@ -144,51 +221,32 @@ try {
     const name = path.basename(specPath).replace(/\.mjs$/, '')
     const outDir = path.join(outRoot, name)
     mkdirSync(outDir, { recursive: true })
+    shellPalette = spec.palette ?? 'atelier'
     const site = await serve(spec.entry, spec)
     const page = await browser.newPage({ viewport: spec.viewport ?? { width: 1000, height: 900 } })
     const consoleErrors = []
-    const consoleWarnings = []
     page.on('console', (m) => {
       if (m.type() === 'error') consoleErrors.push(m.text())
-      if (m.type() === 'warning') consoleWarnings.push(m.text())
     })
     page.on('pageerror', (e) => consoleErrors.push(String(e)))
-    page.on('requestfailed', (r) =>
-      consoleErrors.push(`request failed: ${r.url()} ${r.failure()?.errorText ?? ''}`),
-    )
 
     console.log(`\n${name}  (${spec.entry})`)
     await page.goto(site.url, { waitUntil: 'load' })
-    try {
-      await page.waitForSelector('#root > *')
-    } catch (error) {
-      // A bare timeout says nothing about why the page did not mount, and the run that produced it is
-      // the only one that can see the reason. Report the page errors, the failed requests and the DOM
-      // as it stood at the timeout instead of a stack trace about a selector.
-      const dom = await page
-        .evaluate(() => ({
-          root: document.getElementById('root')?.innerHTML ?? '(no #root)',
-          body: document.body?.innerHTML?.slice(0, 2000) ?? '',
-        }))
-        .catch(() => ({ root: '(evaluate failed)', body: '' }))
-      console.log('  FAIL  the page never mounted (#root has no children)')
-      for (const line of [...consoleErrors, ...consoleWarnings]) console.log(`          ${line}`)
-      console.log(`          #root: ${dom.root.slice(0, 1200)}`)
-      console.log(`          body: ${dom.body.slice(0, 1200)}`)
-      throw error
-    }
+    await page.waitForSelector('#root > *')
 
+    const stepPage = settledPage(page)
     for (const step of spec.steps) {
       const problems = []
       const check = (condition, message) => {
         if (!condition) problems.push(message)
       }
       try {
-        await step.run({ page, check, outDir })
+        await step.run({ page: stepPage, check, outDir })
       } catch (error) {
         problems.push(`threw: ${error instanceof Error ? error.message : String(error)}`)
       }
       const file = path.join(outDir, `${slug(step.name)}.png`)
+      await settle(page)
       await page.screenshot({ path: file, fullPage: true })
       if (problems.length === 0) {
         console.log(`  ok    ${step.name}`)

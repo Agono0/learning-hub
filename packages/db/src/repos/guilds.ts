@@ -263,10 +263,13 @@ export interface GuildMembershipRow {
   xpContributed: number
 }
 
-/** The caller's guild membership (their alias), or null when guildless. */
-export function getMyGuildMembership(alias: string): GuildMembershipRow | null {
-  const db = getDb()
-  const row = db
+/**
+ * Every guild row for an alias, newest first. The rule is one guild per person, so this has one
+ * row; it exists so a caller (and a test) can see a second row if one ever gets in, instead of
+ * having an unordered `limit 1` hide it (#3804).
+ */
+export function listMyGuildMemberships(alias: string): GuildMembershipRow[] {
+  return getDb()
     .select({
       guildId: guildMembers.guildId,
       alias: guildMembers.alias,
@@ -275,7 +278,15 @@ export function getMyGuildMembership(alias: string): GuildMembershipRow | null {
     })
     .from(guildMembers)
     .where(eq(guildMembers.alias, alias))
-    .limit(1)
-    .get()
-  return row ?? null
+    .orderBy(desc(guildMembers.id))
+    .all()
+}
+
+/**
+ * The caller's guild membership (their alias), or null when guildless. One guild per person is the
+ * rule every join path keeps, so "which group am I in" has one answer; if two rows ever exist the
+ * newest is returned, deterministically, not whichever SQLite finds first.
+ */
+export function getMyGuildMembership(alias: string): GuildMembershipRow | null {
+  return listMyGuildMemberships(alias)[0] ?? null
 }

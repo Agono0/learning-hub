@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { NOTES_COMMANDS, CATALOGS, type CommandDefinition } from '@learning-hub/core'
+import { NOTES_COMMANDS } from '@learning-hub/core/commands/catalog'
+import { CATALOGS } from '@learning-hub/core/i18n/catalogs/registry'
+import { type CommandDefinition } from '@learning-hub/core/commands/registry'
 import { buildCommandGroups, parsePaletteQuery } from '../src/lib/palette-commands'
 
 const en = CATALOGS.en as Record<string, string>

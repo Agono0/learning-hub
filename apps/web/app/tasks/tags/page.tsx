@@ -14,7 +14,12 @@ import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, Tags as TagsIcon, Trash2 } from 'lucide-react'
-import { filterTasksByTags, workContextTotals, type TagFilterMode } from '@learning-hub/core'
+import {
+  filterTasksByTags,
+  workContextTotals,
+  type TagFilterMode,
+  dayKeyInZone,
+} from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cachedPlaceholder } from '@/lib/query-cache-persist'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
@@ -23,6 +28,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { writeFailureText } from '@/lib/write-failure'
 import { PALETTE, colorDot, type PaletteKey } from '@/lib/palette'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 
 interface TagRow {
   id: number
@@ -54,9 +60,11 @@ export default function TagsPage() {
   const [mode, setMode] = useState<TagFilterMode>('or')
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
+  const { zone } = useCalendarPrefs()
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), zone))
+  }, [zone])
 
   const tagsQ = useQuery({
     queryKey: ['tasks-tags'],

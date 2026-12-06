@@ -48,7 +48,7 @@ export function CollectionsPanel() {
       setCollections(list.collections ?? [])
       setHosted(host.channels ?? [])
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     }
   }, [])
 
@@ -107,7 +107,7 @@ export function CollectionsPanel() {
           await shareAction({ action: 'subscribe', manifest })
           joined += 1
         } catch (err) {
-          const text = writeFailureText(err, 'that change')
+          const text = writeFailureText(err, 'failure.what.change')
           if (text.toLowerCase().includes('already subscribed')) continue
           throw err
         }
@@ -118,7 +118,7 @@ export function CollectionsPanel() {
       setImportJson('')
       await load()
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     }
   }
 

@@ -8,11 +8,9 @@ import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { MetacognitiveCalibrationLivePanel } from '../src/ui/MetacognitiveCalibrationLivePanel'
-import {
-  evaluateMetacognitiveCalibrationProfile,
-  MIN_CALIBRATION_TRIALS,
-  TrialMetacognitiveRecord,
-} from '@learning-hub/core/metacognition'
+import { MIN_CALIBRATION_TRIALS, TrialMetacognitiveRecord } from '@learning-hub/core/metacognition'
+import { evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition/hypercorrection-engine.schema'
+
 
 const confidentMiss: TrialMetacognitiveRecord = {
   itemId: 'crucible_thermal_equilibrium',

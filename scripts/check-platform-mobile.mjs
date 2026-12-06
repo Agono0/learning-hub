@@ -103,11 +103,16 @@ for (const pattern of ['*.jks', '*.keystore', 'keystore.properties', '*.p12', '*
 }
 let tracked = []
 try {
-  tracked = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
+  tracked = execFileSync('git', ['ls-files'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  })
     .split('\n')
     .filter(Boolean)
 } catch {
-  note('git ls-files unavailable; tracked-file checks skipped')
+  // A note never fails the gate, so a skipped check read as a pass. Not running is a failure.
+  fail('git ls-files failed, so the tracked-file checks did not run')
 }
 const SIGNING_FILE = /\.(jks|keystore|p12|pfx)$|(^|\/)(keystore|key)\.properties$/
 for (const file of tracked.filter((f) => SIGNING_FILE.test(f))) {
