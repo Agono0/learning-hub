@@ -211,7 +211,7 @@ export const ar: Record<string, string> = {
   'l7.keys.revoke.title': 'إلغاء هذا المفتاح؟',
   'l7.keys.revoke.body': 'سيتوقف كل ما يستخدمه عند طلبه التالي.',
   'l7.export.page.title': 'التصدير',
-  'l7.export.page.subtitle': 'أخرج قائمة الأعضاء أو سجل التدقيق كملف. لا يعمل شيء هنا بجدول زمني.',
+  'l7.export.page.subtitle': 'أخرج قائمة الأعضاء أو سجل التدقيق كملف، أو شغّل تصديرًا كاملًا الآن أو وفق جدول أسبوعي أو شهري.',
   'l7.export.ctx.workspace': 'مساحة العمل',
   'l7.export.ctx.actor': 'التصدير باسم',
   'l7.export.ctx.empty.title': 'لا توجد مساحة عمل بعد',
