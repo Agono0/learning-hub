@@ -16,7 +16,7 @@ import {
   generateContrastSchedule,
   interleavingItemSchema,
   interleavingScheduleOptionsSchema,
-} from '@learning-hub/core'
+} from '@learning-hub/core/interleaving'
 import { sendJson, readJson, readQuery } from '../http'
 import type { Route } from './shared'
 
