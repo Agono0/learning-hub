@@ -483,6 +483,12 @@ import * as highlightsCards from '../server/handlers/highlights/cards/route'
 import * as highlightsExport from '../server/handlers/highlights/export/route'
 import * as highlightsSearch from '../server/handlers/highlights/search/route'
 import * as readingHighlights from '../server/handlers/reading/highlights/route'
+import * as readingInbox from '../server/handlers/reading/inbox/route'
+import * as readingInboxId from '../server/handlers/reading/inbox/[id]/route'
+import * as readingImportBookmarks from '../server/handlers/reading/import-bookmarks/route'
+import * as readingLiteratureNote from '../server/handlers/reading/[id]/literature-note/route'
+import * as readingNoteQuotes from '../server/handlers/reading/notes/[noteId]/quotes/route'
+import * as cardsFromNote from '../server/handlers/cards/from-note/route'
 import * as readingIngest from '../server/handlers/reading/ingest/route'
 // The reader's own routes: the book payload, the saved position and the reader settings. Registered here as well
 // as under app/api because the native targets serve the same handlers through this table, and a route that only
@@ -1191,6 +1197,12 @@ add('quotes/milestone', quotesMilestone)
 add('reading', reading)
 add('reading/[id]', readingId)
 add('reading/highlights', readingHighlights)
+add('reading/inbox', readingInbox)
+add('reading/inbox/[id]', readingInboxId)
+add('reading/import-bookmarks', readingImportBookmarks)
+add('reading/[id]/literature-note', readingLiteratureNote)
+add('reading/notes/[noteId]/quotes', readingNoteQuotes)
+add('cards/from-note', cardsFromNote)
 add('highlights', highlightsList)
 add('highlights/bulk', highlightsBulk)
 add('highlights/cards', highlightsCards)

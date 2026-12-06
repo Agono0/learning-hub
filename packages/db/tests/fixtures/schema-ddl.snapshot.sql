@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 610 CREATE TABLE, 621 CREATE INDEX
+-- schema-ddl snapshot: 611 CREATE TABLE, 623 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -4574,6 +4574,18 @@ CREATE TABLE IF NOT EXISTS `reading_prefs` (
   `settings` text NOT NULL DEFAULT '{}',
   `updated_at` text NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `reading_queue` (
+  `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `title` text NOT NULL,
+  `url` text,
+  `url_key` text,
+  `source_id` integer,
+  `reason` text,
+  `folder` text,
+  `added_at` text NOT NULL,
+  `read_at` text,
+  `workspace_id` text NOT NULL DEFAULT 'local'
+);
 CREATE TABLE IF NOT EXISTS `recertification_runs` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `course_id` integer,
@@ -6949,6 +6961,8 @@ CREATE INDEX IF NOT EXISTS `reading_books_updated_idx` ON `reading_books` (`upda
 CREATE UNIQUE INDEX IF NOT EXISTS `reading_doc_positions_doc_actor_uq` ON `reading_doc_positions` (`document_id`, `actor_id`);
 CREATE INDEX IF NOT EXISTS `reading_doc_positions_actor_updated_idx` ON `reading_doc_positions` (`actor_id`, `updated_at`);
 CREATE INDEX IF NOT EXISTS `reading_positions_source_updated_idx` ON `reading_positions` (`updated_at`);
+CREATE INDEX IF NOT EXISTS `reading_queue_reason_idx` ON `reading_queue` (`reason`);
+CREATE UNIQUE INDEX IF NOT EXISTS `reading_queue_url_key_idx` ON `reading_queue` (`url_key`);
 CREATE INDEX IF NOT EXISTS `recertification_runs_state_idx` ON `recertification_runs` (`state`, `started_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `regrade_requests_submission_idx` ON `regrade_requests` (`submission_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `reminder_catchup_acks_key_idx` ON `reminder_catchup_acks` (`reminder_key`, `due_at`);
