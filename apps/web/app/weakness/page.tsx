@@ -450,7 +450,7 @@ export default function WeaknessRadarPage() {
                                 cardId: leech.cardId,
                               })
                             }
-                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
+                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition [@media(pointer:coarse)]:min-h-11"
                             title={tr('a11.weakness.leeches.ladderTitle')}
                           >
                             <Sparkles className="h-3 w-3 inline me-1" />
@@ -465,7 +465,7 @@ export default function WeaknessRadarPage() {
                                 cardId: leech.cardId,
                               })
                             }
-                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
+                            className="px-2 py-1 text-xs rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-ac-text dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition [@media(pointer:coarse)]:min-h-11"
                             title={tr('a11.weakness.leeches.dualCodeTitle')}
                           >
                             <Layers className="h-3 w-3 inline me-1" />
