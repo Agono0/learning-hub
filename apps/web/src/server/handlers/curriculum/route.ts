@@ -109,6 +109,11 @@ export const POST = withRoute(async (req: Request) => {
   }
   let pdfText: string | undefined
   if (body.pdfId) {
+    // The source is read in the caller's own workspace, the way the reading routes resolve it. This
+    // used to pass a `workspaceId` that no line in the file defined, so the course-from-a-PDF path
+    // threw a ReferenceError instead of answering (#5056) - and a typecheck that cannot run here
+    // (#4467) is why nothing caught it before main did.
+    const workspaceId = sourcesWorkspace(principal)
     const src = getSource(body.pdfId, { workspaceId })
     if (!src) return Response.json({ error: 'source not found' }, { status: 404 })
     pdfText = src.content
