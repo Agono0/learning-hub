@@ -15,7 +15,7 @@
  * Locale comes from the app-level language.locale setting (slice 5d).
  */
 
-import { formatAppPercent } from '@/lib/format'
+import { formatAppPercent, currentNumerals } from '@/lib/format'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Plus, RotateCcw, Save, Volume2, VolumeX, Waves, X } from 'lucide-react'
@@ -178,7 +178,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
   }
 
   const marker = loudMarker(mixer.masterVolume)
-  const percentLabel = `${formatNumber(Math.round(mixer.masterVolume * 100), locale)}%`
+  const percentLabel = `${formatNumber(Math.round(mixer.masterVolume * 100), locale, undefined, currentNumerals())}%`
   const profileNote =
     outputKind === 'headphones'
       ? t('audio.volume.profileHeadphones')
@@ -218,7 +218,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
     }
   }
 
-  const volumePercent = (v: number) => `${formatNumber(Math.round(v * 100), locale)}%`
+  const volumePercent = (v: number) => `${formatNumber(Math.round(v * 100), locale, undefined, currentNumerals())}%`
 
   const generatorsByFamily = useMemo(() => {
     const grouped = new Map<SoundFamily, typeof SOUND_GENERATORS>()
@@ -250,7 +250,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           {activeCount > 0 && (
             <span className="inline-flex items-center rounded bg-emerald-100 px-1.5 py-0.5 text-10 font-medium text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text">
               <bdi dir="ltr">
-                {formatNumber(activeCount, locale)}/{formatNumber(MIXER_LIMITS.maxChannels, locale)}
+                {formatNumber(activeCount, locale, undefined, currentNumerals())}/{formatNumber(MIXER_LIMITS.maxChannels, locale, undefined, currentNumerals())}
               </bdi>
             </span>
           )}

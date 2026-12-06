@@ -14,6 +14,7 @@ import { parseWholeNumber } from '@learning-hub/core/settings/study-defaults'
 import { Toggle } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { SettingRowMeta, useParentValue } from '@/components/settings/SettingRowMeta'
+import { currentNumerals } from '@/lib/format'
 
 export type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -34,11 +35,11 @@ export function WholeNumberRow({
 }) {
   const def = SETTINGS_REGISTRY.get(id) as SettingDef
   const value = useStoredSetting<number>(id)
-  const fmt = (n: number) => formatNumber(n, locale, { useGrouping: false })
+  const fmt = (n: number) => formatNumber(n, locale, { useGrouping: false }, currentNumerals())
   const [text, setText] = useState(fmt(value))
   const [bad, setBad] = useState(false)
   useEffect(() => {
-    setText(formatNumber(value, locale, { useGrouping: false }))
+    setText(formatNumber(value, locale, { useGrouping: false }, currentNumerals()))
   }, [value, locale])
   const commit = () => {
     const n = parseWholeNumber(text)
