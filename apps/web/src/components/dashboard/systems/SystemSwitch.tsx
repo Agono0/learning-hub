@@ -79,7 +79,7 @@ export function SystemSwitch({
                     {current ? (
                       <Check className="h-3.5 w-3.5 text-ac-text" aria-hidden />
                     ) : (
-                      <span className="h-1.5 w-1.5 rounded-full bg-(--hub-border-strong)" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-neutral-300 dark:bg-(--hub-border-strong)" />
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -93,7 +93,7 @@ export function SystemSwitch({
                 </button>
               )
             })}
-            <p className="mt-1 border-t border-(--hub-border) px-2 pb-1 pt-2 text-[11px] leading-relaxed text-tertiary">
+            <p className="mt-1 border-t border-neutral-200 dark:border-(--hub-border) px-2 pb-1 pt-2 text-[11px] leading-relaxed text-tertiary">
               {c(
                 'dash.system.keeps',
                 'Each way of seeing today keeps its own arrangement. Switching never changes the others.',

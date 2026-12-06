@@ -47,10 +47,10 @@ function Stop({
         aria-hidden
         className={`absolute start-0 top-3.5 grid h-[17px] w-[17px] place-items-center rounded-full border ${
           open
-            ? 'border-[var(--ac-mid)] bg-[var(--ac-mid)] text-[var(--hub-bg)]'
+            ? 'border-[var(--ac-mid)] bg-[var(--ac-mid)] text-white dark:text-[var(--hub-bg)]'
             : done
-              ? 'border-[var(--hub-border-strong)] bg-neutral-100 text-status-success-text dark:bg-(--hub-panel-2)'
-              : 'border-(--hub-border-strong) bg-(--hub-bg) text-tertiary'
+              ? 'border-neutral-300 dark:border-[var(--hub-border-strong)] bg-neutral-100 text-status-success-text dark:bg-(--hub-panel-2)'
+              : 'border-neutral-300 dark:border-(--hub-border-strong) bg-white dark:bg-(--hub-bg) text-tertiary'
         }`}
       >
         <span className="h-1.5 w-1.5 rounded-full bg-current" />

@@ -129,7 +129,7 @@ export default function DuplicatesPage() {
                 return (
                   <li
                     key={`${finding.key}:${finding.groupValue}`}
-                    className="rounded-2xl border border-(--hub-border) p-4"
+                    className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) p-4"
                     data-testid={`duplicate-${finding.key}`}
                   >
                     <div className="flex flex-wrap items-center gap-2">

@@ -245,7 +245,7 @@ export function WidgetSettingsPanel({ locale: localeProp }: { locale?: string })
       <PageHeader
         title={t('widgets.title')}
         subtitle={t('widgets.description')}
-        icon={<LayoutGrid className="h-6 w-6 text-accent" aria-hidden />}
+        icon={<LayoutGrid className="h-6 w-6 text-indigo-400" aria-hidden />}
       />
 
       {!supported ? (
