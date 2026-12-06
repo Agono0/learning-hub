@@ -1,4 +1,4 @@
-import { pageMetadata } from '@/lib/route-titles'
+import { pageMetadata } from '@/lib/page-metadata'
 import { AccountPrincipalSection } from '@/components/AccountPrincipalSection'
 import { AccountSettingsHeader } from '@/components/AccountSettingsHeader'
 
