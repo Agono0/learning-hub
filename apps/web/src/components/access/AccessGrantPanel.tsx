@@ -171,6 +171,8 @@ export function AccessGrantPanel() {
   // nothing in the app writes that key, so an owner with a workspace was told there is none
   // (#2444).
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void lookupTry
     let alive = true
     setLookupFailed(false)
     setWorkspaceId(undefined)

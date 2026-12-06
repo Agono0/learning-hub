@@ -13,14 +13,9 @@
  * 30 day duration only, with no rate and no comparison.
  */
 import { useEffect, useState } from 'react'
-import {
-  BUILTIN_PRESETS,
-  BUILTIN_SCENES,
-  EMPTY_HABIT_LINK,
-  getHabitLink,
-  setHabitLink,
-  type HabitSceneLink,
-} from '@learning-hub/core'
+import { BUILTIN_PRESETS } from '@learning-hub/core/audio/presets'
+import { BUILTIN_SCENES } from '@learning-hub/core/ambient/builtin-scenes'
+import { EMPTY_HABIT_LINK, getHabitLink, setHabitLink, type HabitSceneLink } from '@learning-hub/core/habits/scene-link'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../shared-lane-catalogs'

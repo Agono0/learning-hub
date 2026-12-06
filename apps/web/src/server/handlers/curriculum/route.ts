@@ -8,11 +8,7 @@ import { safeMessage } from '../errors'
 import { desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { awardXp, db, courses, getSource, lessons, tracks, units } from '@learning-hub/db'
-import {
-  generateCoursePrompt,
-  generatedCourseSchema,
-  parseGeneratedCourse,
-} from '@learning-hub/core'
+import { generateCoursePrompt, generatedCourseSchema, parseGeneratedCourse } from '@learning-hub/core/curriculum/pedagogy'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'

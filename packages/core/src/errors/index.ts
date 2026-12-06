@@ -33,7 +33,7 @@ export interface ClassifiableError {
 }
 
 /** Copy per code — the single source of user-facing error language. */
-const COPY: Record<AppErrorCode, { title: string; recovery: string; canRetry: boolean }> = {
+export const COPY: Record<AppErrorCode, { title: string; recovery: string; canRetry: boolean }> = {
   offline: {
     title: "You're offline",
     recovery: 'Showing what was already loaded. Reconnect and retry — nothing was lost.',

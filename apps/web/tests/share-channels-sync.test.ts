@@ -8,7 +8,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { createChannel, publishUpdate, type ChannelManifest } from '@learning-hub/core'
+import { createChannel, publishUpdate, type ChannelManifest } from '@learning-hub/core/share-channels/engine'
 import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-sc-sync-')), 'a.db')

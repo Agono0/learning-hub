@@ -89,7 +89,8 @@ export const ar: Record<string, string> = {
   'l6.savedSearch.errLimit': 'وصلت إلى الحد الأقصى للبحوث المحفوظة. أزل واحداً أولاً.',
   'l6.savedSearch.errStorage': 'تعذّر على هذا الجهاز حفظ التغيير. حاول مرة أخرى.',
   'l6.pace.zone': 'تُحسب الأيام وفق {zone}.',
-  'l6.pace.dayLength': 'طول اليوم {h} ساعة.',
+  'l6.pace.dayLength':
+    'طول اليوم {h, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}.',
   'l6.pace.title': 'الوتيرة حتى امتحانك',
   'l6.pace.capacity': 'الدقائق التي يمكنك الدراسة بها يومياً',
   'l6.pace.capacityError': 'أدخل دقائق صحيحة من {min} إلى {max}.',
@@ -695,7 +696,8 @@ export const ar: Record<string, string> = {
   'l6.goal.unit.pages': 'صفحة',
   'l6.goal.unit.minutes': 'دقيقة',
   'l6.stats.title': 'قراءة هذا الأسبوع',
-  'l6.stats.weeks': 'آخر {weeks} أسبوعًا',
+  'l6.stats.weeks':
+    'آخر {weeks, plural, zero {صفر أسابيع} one {أسبوع واحد} two {أسبوعين} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}',
   'l6.motivation.seasonXp': '{xp} نقطة موسم',
   'l6.stats.minutes': 'دقائق القراءة',
   'l6.stats.pages': 'الصفحات المقروءة',

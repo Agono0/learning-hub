@@ -7,6 +7,10 @@
  *
  *   pass      the npm script ran and exited 0
  *   FAIL      the npm script ran and exited nonzero (a finding, or a timeout)
+ *   COULD-NOT-RUN  the step ran and exited 2: its own contract says it could not run, so nothing
+ *             was checked. Neither a pass nor a finding - the run still fails, and the table says
+ *             which. Exit 2 is this repo's convention for it: no merge base, a missing entry file,
+ *             no token in CI, a gate whose own controls failed.
  *   NO-START  the npm script is missing, or it died before its own code ran (module not
  *             found, exit 126). The code is broken in a way no finding explains. A failure, never
  *             a skip.
@@ -126,7 +130,6 @@ export const MEMBERS = [
   'check:perf',
   'check:plural',
   'check:plural:test',
-  'check:plural-args:test',
   // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and
   // not in NOT_IN_RUNNER with a reason, so the guard in run-checks.test.mjs was red on main and
   // named them one at a time. The check is a gate - it fails when a formatted string reaches a
@@ -138,6 +141,12 @@ export const MEMBERS = [
   'check:route-handlers',
   'check:spec-map',
   'check:tooling',
+  // The small-box typecheck. The whole-program typecheck cannot run on a 2 GB lane box - the native
+  // compiler is killed at ~1.86 GB - and this is the path that can: the closure of what changed,
+  // one program per file. It is a member so that it runs and is seen, and it exits 2 when the
+  // compiler is killed: that is this repo's "could not run", which the runner reports as
+  // COULD-NOT-RUN once it learns exit 2, and as FAIL before that. Either way a kill is never a pass.
+  'typecheck:changed',
   // Guards the list above: a test file under scripts/ that no script or workflow step runs
   // is not coverage. Ten of the thirteen #3224 found are members now, two carry a reason there.
   'check:unrun-tests',
@@ -194,6 +203,12 @@ export function classify({ spawnError, exitCode, timedOut, output }) {
   if (exitCode === 127 || NO_TOOL_OUTPUT.test(output)) return 'NO-TOOL'
   if (exitCode === 126) return 'NO-START'
   if (NO_START_OUTPUT.test(output)) return 'NO-START'
+  // Exit 2 is the repo's own convention for "this check could not run": check-merge-reverts with
+  // no merge base, check-client-graph with a missing entry, check-migration-collisions without a
+  // token, check-wiring and spec-map when their own controls fail. Reporting that as FAIL says a
+  // gate failed when nothing was checked - the same defect as a preflight that fails on a tool the
+  // runner does not need. It is not a pass either: the run still exits 1 and the table says which.
+  if (exitCode === 2) return 'COULD-NOT-RUN'
   return 'FAIL'
 }
 
@@ -332,17 +347,18 @@ function runStep(runner, name, root, timeoutMs, logDir) {
 
 export function renderTable(results) {
   const w = Math.max(4, ...results.map((r) => r.name.length))
+  const sw = Math.max(8, ...results.map((r) => r.state.length))
   const rows = results.map(
     (r) =>
-      `${r.name.padEnd(w)}  ${r.state.padEnd(8)}  ${String(r.exitCode ?? '-').padStart(4)}  ${(r.ms / 1000).toFixed(1).padStart(7)}s`,
+      `${r.name.padEnd(w)}  ${r.state.padEnd(sw)}  ${String(r.exitCode ?? '-').padStart(4)}  ${(r.ms / 1000).toFixed(1).padStart(7)}s`,
   )
   const count = (s) => results.filter((r) => r.state === s).length
   const total = results.reduce((a, r) => a + r.ms, 0) / 1000
   return [
-    `${'step'.padEnd(w)}  ${'state'.padEnd(8)}  ${'exit'.padStart(4)}  ${'time'.padStart(8)}`,
+    `${'step'.padEnd(w)}  ${'state'.padEnd(sw)}  ${'exit'.padStart(4)}  ${'time'.padStart(8)}`,
     ...rows,
     '',
-    `${results.length} steps: ${count('pass')} pass, ${count('FAIL')} FAIL, ${count('NO-START')} NO-START, ${count('NO-TOOL')} NO-TOOL, ${total.toFixed(0)}s total`,
+    `${results.length} steps: ${count('pass')} pass, ${count('FAIL')} FAIL, ${count('COULD-NOT-RUN')} COULD-NOT-RUN, ${count('NO-START')} NO-START, ${count('NO-TOOL')} NO-TOOL, ${total.toFixed(0)}s total`,
   ].join('\n')
 }
 

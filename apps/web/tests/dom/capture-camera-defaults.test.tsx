@@ -7,7 +7,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { writeStoredSetting } from '@/lib/settings-store'
 import { CameraScanPanel } from '../../src/components/capture/intake/CameraScanPanel'
 

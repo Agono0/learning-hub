@@ -963,7 +963,8 @@ export const ar: Record<string, string> = {
   'settings.calendar.pauses.problem.bad-date': 'اختر تواريخ صحيحة.',
   'settings.calendar.pauses.problem.ends-before-start': 'آخر يوم يسبق أول يوم.',
   'settings.calendar.pauses.problem.starts-in-past': 'لا يمكن أن يبدأ الإيقاف في الماضي.',
-  'settings.calendar.pauses.problem.too-long': 'أقصى مدة للإيقاف {max} يومًا.',
+  'settings.calendar.pauses.problem.too-long':
+    'أقصى مدة للإيقاف {max, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'settings.calendar.pauses.problem.overlaps': 'يتداخل هذا مع فترة إيقاف أخرى.',
   'settings.calendar.pauses.problem.too-many': 'وصلت إلى حد {max} فترات إيقاف.',
   'streak.paused': 'متوقفة حتى {date}',
@@ -1244,7 +1245,8 @@ export const ar: Record<string, string> = {
   'notifications.extras.channels.hoursClear': 'بدون حد',
   'notifications.extras.channels.hoursNote': 'يضيّق اليوم. تبقى ساعات الهدوء سارية.',
   'notifications.extras.history.title': 'لماذا لم يصلني؟',
-  'notifications.extras.history.retention': 'تُحفظ الإشعارات المحجوبة لمدة {days} يومًا.',
+  'notifications.extras.history.retention':
+    'تُحفظ الإشعارات المحجوبة لمدة {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'notifications.extras.history.empty': 'لم يُحجب شيء.',
   'notifications.extras.history.more': 'عرض المزيد',
   'designer.appearance.title': 'المظهر',
@@ -2034,7 +2036,7 @@ export const ar: Record<string, string> = {
   'dash.timeline.analytics': 'التحليلات ←',
   'dash.timeline.error': 'تعذّر تحميل نشاطك — {reason}',
   'dash.timeline.empty':
-    'لا نشاط مسجّلًا خلال آخر {days} أيام. ستظهر هنا مراجعاتك وجلسات تركيزك وأشجارك المزروعة.',
+    'لا نشاط مسجّلًا خلال آخر {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. ستظهر هنا مراجعاتك وجلسات تركيزك وأشجارك المزروعة.',
   'dash.timeline.showLess': 'عرض أقل',
   'dash.timeline.showAll': 'عرض الكل ({count})',
   'dash.time.justNow': 'الآن',
@@ -2221,4 +2223,6 @@ export const ar: Record<string, string> = {
   'dash.rail.also': 'كمان النهارده',
   'dash.mark.chosen': 'مختار',
   'dash.mark.suggested': 'مقترح',
+  'dash.systems.openNow': 'مفتوح الآن',
+  'dash.systems.hiddenOnThisPage': 'مخفي في هذه الصفحة.',
 }

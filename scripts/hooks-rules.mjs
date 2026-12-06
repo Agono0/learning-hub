@@ -44,14 +44,24 @@ export function regressions(current, baseline, allowlist = {}) {
 }
 
 /**
- * Baseline entries with nothing left to match. Either the violation was fixed (good: run `--update`
- * so the number goes down for good) or the file it named is gone (the entry is a blind spot). Both
- * need a human, so neither passes quietly.
+ * Baseline entries the tree no longer reaches, with both numbers. Two shapes, and the second one
+ * used to pass in silence:
+ *
+ *   now === 0   the violation is fixed, or the file it named is gone;
+ *   now < was   a partway fix. Three sites in one file carried the same message, two were fixed, and
+ *               the baseline still records 3 while the tree has 1. `regressions` only fails on an
+ *               increase, so nothing surfaced it and the entry stayed wrong for good.
+ *
+ * Both are reported because the recorded count is a claim about this tree, and a count the tree no
+ * longer reaches is a claim that is no longer true. The remedy is the same for both: run `--update`
+ * so the number goes down, which is the only way the baseline shrinks.
  */
 export function staleEntries(current, baseline, allowlist = {}) {
   return Object.keys(baseline)
-    .filter((key) => !(key in current) && !(key in allowlist))
-    .sort()
+    .filter((key) => !(key in allowlist))
+    .map((key) => ({ key, was: baseline[key], now: current[key] ?? 0 }))
+    .filter((entry) => entry.now < entry.was)
+    .sort((a, b) => a.key.localeCompare(b.key))
 }
 
 /** Human-readable form of an identity, for the failure output. */

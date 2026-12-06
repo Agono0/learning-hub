@@ -2266,4 +2266,6 @@ export const en: Record<string, string> = {
   'dash.rail.also': 'Also on today',
   'dash.mark.chosen': 'Chosen',
   'dash.mark.suggested': 'Suggested',
+  'dash.systems.openNow': 'Open now',
+  'dash.systems.hiddenOnThisPage': 'Hidden on this page.',
 }

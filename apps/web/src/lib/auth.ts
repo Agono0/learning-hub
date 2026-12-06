@@ -246,8 +246,15 @@ export function assertClaim(principal: Principal, claimed: string | null | undef
 /**
  * For the workspace-admin routes, whose `actorId` names a workspace MEMBER row, not an account:
  * the session may act as that row only when the row carries the session's actor id. A row with no
- * actor id cannot be assumed by any session (403). A row that does not exist is left to the
- * service, which answers its own not-found.
+ * actor id cannot be assumed by any session (403).
+ *
+ * A member id that resolves to no row is refused as well (403), and that is the check doing its
+ * job rather than an edge of it: an id that matches no member names nobody, so there is nothing
+ * for it to match, and letting it through let any caller satisfy the check by sending an id that
+ * does not exist. The not-found each service answers is about its own target - an invite, a member
+ * being removed, a workspace - never about the caller this claim names, so no caller loses a 404
+ * here. What does change: a client holding a stale member id (its row was removed, or its
+ * workspace deleted) now answers 403 `actor_mismatch` instead of acting as a row that is gone.
  */
 export function assertMemberClaim(
   principal: Principal,
@@ -256,8 +263,7 @@ export function assertMemberClaim(
 ): void {
   if (memberId == null) return
   const linked = memberActorId(workspaceId, memberId)
-  if (linked === undefined) return
-  if (linked === null || !claimMatches(principal, linked)) {
+  if (linked === undefined || linked === null || !claimMatches(principal, linked)) {
     throw new ApiError(403, 'Not allowed', undefined, 'actor_mismatch')
   }
 }

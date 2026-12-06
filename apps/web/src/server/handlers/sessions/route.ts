@@ -23,7 +23,7 @@ import {
   listSessionRecordsBetween,
   listSessionRecordsInRange,
 } from '@learning-hub/db'
-import { dayKey } from '@learning-hub/core'
+import { dayKey } from '@learning-hub/core/streaks'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

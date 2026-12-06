@@ -11,12 +11,7 @@
  * stops sync and says plainly that already-synced content stays on both devices.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  FailureStreak,
-  PAIRING_FAILURE_CODES,
-  guidanceFor,
-  type PairingFailureCode,
-} from '@learning-hub/core'
+import { FailureStreak, PAIRING_FAILURE_CODES, guidanceFor, type PairingFailureCode } from '@learning-hub/core/local-sync/pairing-failures'
 import {
   failureStageFor,
   isLocalSessionErrorCode,
