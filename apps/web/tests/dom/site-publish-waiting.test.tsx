@@ -22,10 +22,10 @@ describe('waitingPages', () => {
   it('reads a page whose stored version could not be read as waiting, with no count', () => {
     const err = new HubApiError(409, 'Publishing waits for approval', {
       messageId: 'approvals.publish.blocked',
-      pages: [{ pageId: 'p2', title: 'Unread', required: null, approved: 0, unread: true }],
+      pages: [{ pageId: 'p2', title: 'Handbook two', required: null, approved: 0, unread: true }],
     })
     expect(waitingPages(err)).toEqual([
-      { pageId: 'p2', title: 'Unread', required: null, approved: 0, unread: true },
+      { pageId: 'p2', title: 'Handbook two', required: null, approved: 0, unread: true },
     ])
   })
   it('ignores other refusals and other errors', () => {
