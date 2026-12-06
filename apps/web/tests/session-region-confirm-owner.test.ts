@@ -66,9 +66,11 @@ describe('answering a region check', () => {
       { db: db.getDb(), now: at(-40 * MIN) },
     )
     db.noteSessionRegion({ sessionId: id, ...cairo }, { db: db.getDb(), now: at(-30 * MIN) })
+    // Raised on the real clock, not the fixture's fixed NOW: a check may wait a quarter hour, and
+    // this one is answered immediately.
     const raised = db.noteSessionRegion(
       { sessionId: id, ...london },
-      { db: db.getDb(), now: at(-20 * MIN) },
+      { db: db.getDb(), now: new Date(Date.now() - 2 * MIN).toISOString() },
     ).challenge
     if (!raised) throw new Error('the fixture did not raise a check')
 
@@ -81,5 +83,33 @@ describe('answering a region check', () => {
     expect(res.status).toBe(200)
     expect(await res.json()).toMatchObject({ sessionEnds: true, revokedReason: 'suspicious' })
     expect(db.getSession(id, { db: db.getDb() })).toMatchObject({ revokedReason: 'suspicious' })
+  })
+
+  it('refuses a check that stopped waiting twenty minutes ago, and leaves the session alone', async () => {
+    const id = 'sess-stale'
+    db.startSession(
+      { id, actorId: owner.actorId, kind: 'browser', deviceLabel: 'probe' },
+      { db: db.getDb(), now: at(-40 * MIN) },
+    )
+    db.noteSessionRegion({ sessionId: id, ...cairo }, { db: db.getDb(), now: at(-30 * MIN) })
+    // The row stays `pending` past the quarter hour `challengeState()` allows, so the clock is what
+    // has to refuse it. `failed` would otherwise end the session a screen had stopped asking about.
+    const raised = db.noteSessionRegion(
+      { sessionId: id, ...london },
+      { db: db.getDb(), now: new Date(Date.now() - 20 * MIN).toISOString() },
+    ).challenge
+    if (!raised) throw new Error('the fixture did not raise a check')
+
+    const res = await H.confirm.POST(
+      owner.request('/api/auth/session-region/confirm', {
+        method: 'POST',
+        json: { challengeId: raised.id, outcome: 'failed' },
+      }),
+    )
+    expect(res.status).toBe(400)
+    const body = (await res.json()) as { error: string }
+    expect(body.error).toMatch(/expired/)
+    expect(db.getRegionChallenge(raised.id)!.state).toBe('expired')
+    expect(db.getSession(id, { db: db.getDb() })).not.toBeNull()
   })
 })
