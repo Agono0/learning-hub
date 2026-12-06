@@ -88,6 +88,15 @@ const roleCount = () =>
     .all()
     .filter((row) => row.workspaceId === workspaceId).length
 
+/** Saved audit filters on the owner's own seat; a refused save adds none (PRM-045 rule 5). */
+const savedFilterCount = () =>
+  store
+    .getDb()
+    .select()
+    .from(store.auditSavedFilters)
+    .all()
+    .filter((row) => row.workspaceId === workspaceId && row.principalId === ownerMemberId).length
+
 const workspaceName = () =>
   store
     .getDb()
@@ -469,6 +478,21 @@ const DRIVEN: Row[] = [
     },
     untouched: () => roleCount(),
   },
+  {
+    id: 'admin/audit/filters',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/filters/route')
+      return m.POST(
+        req(c, '/api/admin/audit/filters', 'POST', {
+          workspaceId: c.workspaceId,
+          name: 'Refused filter',
+          filter: { action: 'delete' },
+        }),
+      )
+    },
+    untouched: () => savedFilterCount(),
+  },
 ]
 
 /**
@@ -478,7 +502,6 @@ const DRIVEN: Row[] = [
  */
 const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/audit/export': 'gate in review: #4941 / PR #4943 — add the row when it lands',
-  'admin/audit/filters': 'gate in review: #4944 / PR #4945 — add the row when it lands',
   'admin/invite-mail': 'covered by admin-member-invite-capability.test.ts',
   'admin/invite-mail/events':
     'not principal-authenticated: shared-secret header, 503 when unset and 401 when wrong (driven, held in #4829)',
