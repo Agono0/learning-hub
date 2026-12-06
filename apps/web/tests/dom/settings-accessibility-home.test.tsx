@@ -36,11 +36,19 @@ describe('the accessibility home', () => {
     set('appearance.reduced-motion', 'reduce')
     set('appearance.editor-width', 'wide')
     const motion = document.getElementById('a11y-motion')!
+    // What the shell had already said, from the two writes above. The reset must not add to it.
+    const announcedBefore = document.querySelector('[data-settings-announcer]')?.textContent ?? ''
     fireEvent.click(within(motion).getByRole('button', { name: 'Reset Motion' }))
     expect(readStoredSetting('appearance.reduced-motion')).toBe('system')
     expect(readStoredSetting('appearance.editor-width')).toBe('wide')
     expect(document.querySelector('[data-a11y-home-status]')?.textContent).toBe(
       '1 setting in Motion reset',
+    )
+    // One live region says it, and it is this page's. The shell hears the same writes through the
+    // store; on main it announced the burst's last row in its own words as well, so a reader heard
+    // the reset twice, and the second sentence was about a row they had not chosen.
+    expect(document.querySelector('[data-settings-announcer]')?.textContent ?? '').toBe(
+      announcedBefore,
     )
   })
 })

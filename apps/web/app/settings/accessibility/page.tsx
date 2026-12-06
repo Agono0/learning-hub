@@ -30,7 +30,9 @@ export default function AccessibilitySettingsPage() {
     let changed = 0
     for (const [id, value] of Object.entries(resetGroup(SETTINGS_REGISTRY, group))) {
       if (sameValue(readStoredSetting(id), value)) continue
-      if (writeStoredSetting(id, value)) changed += 1
+      // The status line below says how many settings this reset changed, so the writes do not ask
+      // the shell to announce each row as well: one action, one sentence.
+      if (writeStoredSetting(id, value, { announce: false })) changed += 1
     }
     setStatus(t('s6a.home.groupResetDone', { count: changed, group: t(`a11y.group.${group}`) }))
   }
