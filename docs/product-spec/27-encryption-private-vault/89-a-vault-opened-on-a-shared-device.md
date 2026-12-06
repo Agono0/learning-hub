@@ -1,5 +1,7 @@
 # 27.89 A vault opened on a shared device
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 A family laptop or an office machine is not the person's own. These entries say what the vault does when the device is not the person's.
 
 ### ENC-880 A shared device is a stated setting
@@ -59,7 +61,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The manager limit is stated.
 - **Test plan:** a copy test, a marker test, a sync test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no shared setting to turn anything off. The nearest piece is `DEFAULT_RELOCK` (`packages/core/src/private-vault/relock.ts:20`), which sets timings rather than a mode.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/shared-device-setting.ts`, `packages/core/src/private-vault/shared-device.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no shared setting to turn anything off. The nearest piece is `DEFAULT_RELOCK` (`packages/core/src/private-vault/relock.ts:20`), which sets timings rather than a mode.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-882 A vault left open on a shared device
@@ -119,7 +121,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The two key limit is stated.
 - **Test plan:** a switch test, a cache test, a sign out test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: a second person unlocking on the same device is not a case. `MAX_FAILED_ATTEMPTS = 5` (`packages/core/src/platform-lock/attempts.ts:12`) counts failures, not people.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/shared-device-setting.ts`, `packages/core/src/private-vault/shared-device.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: a second person unlocking on the same device is not a case. `MAX_FAILED_ATTEMPTS = 5` (`packages/core/src/platform-lock/attempts.ts:12`) counts failures, not people.
 - **Arabic and RTL:** The switch screen is Arabic.
 
 ### ENC-884 A shared device that is signed into a browser
@@ -149,7 +151,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The browser history limit is stated.
 - **Test plan:** a storage scan test, a reload test, a hint test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no browser-sign-in case for a shared device. The nearest piece is `unlockInputAllowed` (`packages/core/src/platform-lock/attempts.ts:20`), which gates input after failures.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/shared-device-setting.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no browser-sign-in case for a shared device. The nearest piece is `unlockInputAllowed` (`packages/core/src/platform-lock/attempts.ts:20`), which gates input after failures.
 - **Arabic and RTL:** The sign in screen is Arabic.
 
 ### ENC-885 What the vault leaves on a shared device
@@ -179,7 +181,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The cache limit is stated.
 - **Test plan:** a clear test, a storage scan test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no statement of what the vault leaves behind on a shared device. The nearest piece is the relock settings above, which bound time rather than residue.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/shared-device-setting.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no statement of what the vault leaves behind on a shared device. The nearest piece is the relock settings above, which bound time rather than residue.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-886 A shared device that is lost
@@ -209,7 +211,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The disk limit is stated.
 - **Test plan:** a removal test, an audit test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no lost-shared-device path. The nearest piece is `FALLBACK_BACKOFF_STEPS_MS` (`packages/core/src/platform-lock/attempts.ts:31`) with `fallbackBackoffMs` (37), which slow repeated fallback attempts.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/shared-device-setting.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no lost-shared-device path. The nearest piece is `FALLBACK_BACKOFF_STEPS_MS` (`packages/core/src/platform-lock/attempts.ts:31`) with `fallbackBackoffMs` (37), which slow repeated fallback attempts.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-887 A shared device used for a recovery
@@ -239,7 +241,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The recovery risk limit is stated.
 - **Test plan:** a warning test, a default test, a storage scan test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no recovery on a shared device, distinct from recovery anywhere else.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/shared-device-setting.ts`, `packages/core/src/private-vault/shared-device.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no recovery on a shared device, distinct from recovery anywhere else.
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-888 A shared device with a second screen
@@ -269,7 +271,7 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] The recorder limit is stated.
 - **Test plan:** a mask test, a setting test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no second-screen case. `PICKER_HOLD_MS` (`packages/core/src/private-vault/relock.ts:11`) keeps a vault open during a picker and says nothing about a screen.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/shared-device-setting.ts`, `packages/core/src/private-vault/shared-device.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no second-screen case. `PICKER_HOLD_MS` (`packages/core/src/private-vault/relock.ts:11`) keeps a vault open during a picker and says nothing about a screen.
 - **Arabic and RTL:** The mask text is Arabic.
 
 ### ENC-889 What a shared device setting cannot promise
@@ -299,5 +301,5 @@ A family laptop or an office machine is not the person's own. These entries say 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no limits statement for a shared device. The nearest bounds are the relock timings (`packages/core/src/private-vault/relock.ts:7`-12).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/shared-device.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no limits statement for a shared device. The nearest bounds are the relock timings (`packages/core/src/private-vault/relock.ts:7`-12).
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

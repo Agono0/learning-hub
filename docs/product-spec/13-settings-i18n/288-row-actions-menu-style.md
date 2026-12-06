@@ -1,8 +1,9 @@
 # 13.288 Row actions menu style (detailed entries)
 
-Header: repo checked at commit dce52e5. Template: `../00-entry-template.md`. Entry ids: VZD-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: VZD-001, VZD-002, VZD-003, VZD-004, VZD-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the VZD block: how per-row actions show in lists. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### VZD-001 Action style
 

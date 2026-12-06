@@ -184,7 +184,7 @@ export function StudySessionStudio() {
             >
               {DUE_WINDOWS.map((w) => (
                 <option key={w.value} value={w.value}>
-                  {DUE_KEY[w.value] ? t(DUE_KEY[w.value]) : w.label}
+                  {DUE_KEY[w.value] ? t(DUE_KEY[w.value], { days: Number(w.value) }) : w.label}
                 </option>
               ))}
             </SelectField>

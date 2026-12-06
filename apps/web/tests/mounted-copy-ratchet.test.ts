@@ -34,7 +34,7 @@ const WEB = pathResolve(here, '..')
 const REPO = pathResolve(WEB, '../..')
 
 /** Pages under watch, relative to apps/web. Keep it to pages whose baseline is reviewable. */
-const PAGES = ['app/online/page.tsx']
+const PAGES = ['app/online/page.tsx', 'app/settings/page.tsx']
 
 const ATTRS = 'label|placeholder|title|aria-label|alt|description|hint|message|error|notice|reason'
 

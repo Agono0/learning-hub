@@ -2,7 +2,8 @@
 
 **Status:** reachable - `packages/core/src/media.ts` exists and the import graph reaches it; `packages/core/tests/media.test.ts` imports it; not driven in a browser.
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (MED block). Anchors: media pipeline (`packages/core/src/media.ts`, verified to exist), storage settings (BAK-005, DGN block).
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: MED-001, MED-002, MED-003, MED-004, MED-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### MED-001 Upload compression
 

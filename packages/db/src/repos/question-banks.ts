@@ -138,7 +138,7 @@ function attemptsByCourse(db: Db, bankId: number): Map<number, number> {
   const rows = db
     .select({ courseId: courseExamAttempts.courseId, n: sql<number>`count(*)` })
     .from(courseExamAttempts)
-    .where(eq(courseExamAttempts.bankId, bankId))
+    .where(and(eq(courseExamAttempts.bankId, bankId), isNull(courseExamAttempts.deletedAt)))
     .groupBy(courseExamAttempts.courseId)
     .all()
   return new Map(rows.map((r) => [r.courseId, Number(r.n)]))

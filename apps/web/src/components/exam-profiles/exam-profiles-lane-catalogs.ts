@@ -29,13 +29,13 @@ import { en as en_l24_exam_profiles_S6_I } from '@learning-hub/core/i18n/catalog
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'a16-exam-a11y': en_a16_exam_a11y,
   'are-analytics': en_are_analytics,
   'are-board': en_are_board,
   'are-content': en_are_content,
   'are-disputes': en_are_disputes,
   'are-sitting': en_are_sitting,
-  'failure-what': en_failure_what,
   'l24-exam-profiles-S6-I': en_l24_exam_profiles_S6_I,
   'l8-platform-a11y': en_l8_platform_a11y,
 })

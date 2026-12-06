@@ -39,6 +39,15 @@ const PATTERNS = [
   /(?<![\w-])(?:border|rounded)-[lr](?:-[\w[]+)?(?![\w-])/g,
 ]
 
+/**
+ * Strip catalog-key strings before counting. A key is a dotted identifier (`collab.search.export.left-out`)
+ * and a class list never is, so a quoted key whose token happens to look like a utility is not one.
+ * Class lists in quotes (`className="ml-2"`) have no dot and are still counted.
+ */
+export function stripCatalogKeys(text) {
+  return text.replace(/(['"])([a-z][\w]*(?:\.[\w-]+)+)\1/g, '$1$1')
+}
+
 /** Strip comments before counting: prose that says "left-to-right" is not a utility. */
 export function stripComments(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1')
@@ -54,7 +63,7 @@ export function countPhysical(dir = join(root, 'apps', 'web')) {
       const p = join(d, e.name)
       if (e.isDirectory()) walk(p)
       else if (EXTS.test(e.name) && include(p)) {
-        const text = stripComments(readFileSync(p, 'utf8'))
+        const text = stripCatalogKeys(stripComments(readFileSync(p, 'utf8')))
         const n = PATTERNS.reduce((a, re) => a + (text.match(re)?.length ?? 0), 0)
         if (n > 0) out[relative(root, p).split('\\').join('/')] = n
       }

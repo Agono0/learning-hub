@@ -14,7 +14,7 @@ registerLaneCatalogs({
     "s6m.inbox.acceptNote": "Accept as note",
     "s6m.inbox.back": "Back",
     "s6m.inbox.backOn": "back on {date}",
-    "s6m.inbox.bringBackHint": "Tomorrow up to 30 days from today.",
+    "s6m.inbox.bringBackHint": "Tomorrow up to {days} days from today.",
     "s6m.inbox.bringBackOn": "Bring it back on",
     "s6m.inbox.cancel": "Cancel",
     "s6m.inbox.chooseDeck": "Choose a deck",

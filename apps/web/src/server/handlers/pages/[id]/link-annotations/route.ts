@@ -26,7 +26,7 @@ type Context = { params: Promise<{ id: string }> }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  pageScope(req)
+  pageScope(req, 'content.read')
   return Response.json({ annotations: listLinkAnnotations(id) })
 })
 

@@ -5,6 +5,16 @@ import { TextField, TextArea, SelectField } from '@/ui/Field'
 import { Tabs } from '@/ui/Tabs'
 import { KeyboardNavGroup } from '@/ui/KeyboardNavGroup'
 import { ErrorSummary } from '@/ui/ErrorSummary'
+import { counted } from '@/components/diagnostics/counted'
+
+/** Bilingual summary title with a real plural per language, never `${n} errors`. */
+export function fixtureErrorTitle(n: number): string {
+  return `${counted('{n, plural, one {# error} other {# errors}}', 'en', n)} / ${counted(
+    '{n, plural, zero {لا أخطاء} one {خطأ واحد} two {خطآن} few {# أخطاء} many {# خطأً} other {# خطأ}}',
+    'ar',
+    n,
+  )}`
+}
 
 /** Deterministic, local-only test surface. It never reads or writes user records. */
 export function ControlAccessibilityFixture() {
@@ -86,7 +96,7 @@ export function ControlAccessibilityFixture() {
           setAttempt((previous) => previous + 1)
         }}
       >
-        <ErrorSummary attempt={attempt} errors={errors} title={`${errors.length} errors / أخطاء`} />
+        <ErrorSummary attempt={attempt} errors={errors} title={fixtureErrorTitle(errors.length)} />
         <p id="fixture-external">External description stays associated.</p>
         <TextField
           id="fixture-name"

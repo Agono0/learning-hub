@@ -1,5 +1,7 @@
 # 27.95 A secret a group of people share
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/groups/invites.ts` exists and the import graph reaches it; `packages/core/tests/groups-invites.test.ts` imports it; not driven in a browser.
 
 A team credential is one secret several people use. These entries say how it is held, rotated, and taken back.
@@ -91,7 +93,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The lockout limit is stated.
 - **Test plan:** a rewrap test, a version test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no member key changes, because no per-member wrap exists. The nearest piece is the key ring's AAD binding of the method (`packages/core/src/private-vault/key-ring.ts:80`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/group-secret.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no member key changes, because no per-member wrap exists. The nearest piece is the key ring's AAD binding of the method (`packages/core/src/private-vault/key-ring.ts:80`).
 - **Arabic and RTL:** The state is Arabic.
 
 ### ENC-943 Removing a member rotates the value
@@ -121,7 +123,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The copy at the service limit is stated.
 - **Test plan:** a rotation test, a stale key test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no rotation on removal. `leaveGroup` (`packages/core/src/groups/membership.ts:32`) changes membership and no key path follows it.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/group-secret.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no rotation on removal. `leaveGroup` (`packages/core/src/groups/membership.ts:32`) changes membership and no key path follows it.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-944 A group secret that nobody rotates
@@ -151,7 +153,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The useless alone limit is stated.
 - **Test plan:** a reminder test, a copy review, an open test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no group secret under a hold.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/group-secret.ts`, `packages/core/src/private-vault/script-secret.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no group secret under a hold.
 - **Arabic and RTL:** The reminder is Arabic.
 
 ### ENC-945 A group secret with one member
@@ -181,7 +183,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The extra steps limit is stated.
 - **Test plan:** an open test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no bound on a group secret for a large group. `MAX_ACTIVE_INVITES = 5` (`packages/core/src/groups/invites.ts:11`) bounds invites.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/group-secret.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no bound on a group secret for a large group. `MAX_ACTIVE_INVITES = 5` (`packages/core/src/groups/invites.ts:11`) bounds invites.
 - **Arabic and RTL:** The suggestion is Arabic.
 
 ### ENC-946 A group secret in a folder
@@ -211,7 +213,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The narrower by design limit is stated.
 - **Test plan:** a folder test, a name test, a move test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no group key to hand over.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/group-secret.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no group key to hand over.
 - **Arabic and RTL:** The audiences are Arabic.
 
 ### ENC-947 A group secret whose value a person reveals
@@ -241,7 +243,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The looked not used limit is stated.
 - **Test plan:** a reveal test, a visibility test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no case of a member with no device. The nearest piece is `canRejoinWithoutInvite` (`packages/core/src/groups/membership.ts:76`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/group-secret.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no case of a member with no device. The nearest piece is `canRejoinWithoutInvite` (`packages/core/src/groups/membership.ts:76`).
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-948 A group secret that a member leaves the workspace
@@ -271,7 +273,7 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] The copied value limit is stated.
 - **Test plan:** a leaver test, a rotation test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no partial wrap failure to report.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/group-secret.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no partial wrap failure to report.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-949 What a group secret cannot promise
@@ -301,5 +303,5 @@ A team credential is one secret several people use. These entries say how it is 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no limits statement for a group secret. The nearest bounds are the invite caps in `packages/core/src/groups/invites.ts`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/group-secret.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no limits statement for a group secret. The nearest bounds are the invite caps in `packages/core/src/groups/invites.ts`.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
