@@ -130,6 +130,7 @@
         "next",
         "test:conflict-markers",
         "test:dom",
+        "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
         "typecheck",
@@ -323,6 +324,7 @@
         "test",
         "test:conflict-markers",
         "test:dom",
+        "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
         "typecheck",
@@ -2005,6 +2007,18 @@
     {
       "name": "test:conflict-markers",
       "command": "node --test scripts/check-conflict-markers.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "test:perf-budget",
+      "command": "node --test scripts/check-perf-budget.test.mjs",
       "groups": [
         "members"
       ],
