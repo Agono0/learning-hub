@@ -16,7 +16,7 @@ registerLaneCatalogs({
     "vaultkeys.atrest.disableWord": "unencrypted",
     "vaultkeys.atrest.enable": "Turn on",
     "vaultkeys.atrest.error.mismatch": "The two passphrases do not match.",
-    "vaultkeys.atrest.error.short": "Use at least {n} characters.",
+    "vaultkeys.atrest.error.short": "Use at least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}.",
     "vaultkeys.atrest.error.typed": "Type the confirmation word exactly.",
     "vaultkeys.atrest.failed": "The conversion stopped. It will resume where it left off.",
     "vaultkeys.atrest.limit1": "This protects a copy of the database file taken without your passphrase.",

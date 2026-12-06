@@ -186,7 +186,8 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا خطوات} one {خطوة واحدة} two {خطوتان} few {# خطوات} many {# خطوة} other {# خطوة}}',
   'path.none': 'لا يوجد مسار متطلبات إلى هذه الصفحة بعد.',
   'path.none-recorded': 'لا توجد متطلبات مسجلة لهذه الصفحة.',
-  'path.skipped': '{count} متقنة سابقًا، مستبعدة',
+  'path.skipped':
+    '{count, plural, zero {لا صفحات متقنة سابقًا} one {صفحة واحدة متقنة سابقًا، مستبعدة} two {صفحتان متقنتان سابقًا، مستبعدتان} few {# صفحات متقنة سابقًا، مستبعدة} many {# صفحة متقنة سابقًا، مستبعدة} other {# صفحة متقنة سابقًا، مستبعدة}}',
   'path.prereq-unsatisfied': 'ما زال متطلب مفتوحًا',
   'path.effort-unknown': 'الجهد غير معروف',
   'path.effort': '{minutes} دقيقة',
@@ -261,7 +262,8 @@ export const ar: Record<string, string> = {
   'sync.error': 'لم يُحفظ',
   'sync.details': 'تفاصيل المزامنة',
   'sync.state': 'الحالة: {state}',
-  'sync.pending': '{count} في انتظار المزامنة',
+  'sync.pending':
+    '{count, plural, zero {لا شيء في انتظار المزامنة} one {عنصر واحد في انتظار المزامنة} two {عنصران في انتظار المزامنة} few {# عناصر في انتظار المزامنة} many {# عنصرًا في انتظار المزامنة} other {# عنصر في انتظار المزامنة}}',
   'sync.last-saved': 'آخر حفظ {when}',
   'sync.never': 'لم يُحفظ بعد',
   'sync.retry': 'أعد المحاولة',

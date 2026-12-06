@@ -28,7 +28,8 @@ export const ar: Record<string, string> = {
   'admin.sessions.endReason': 'السبب (يُرسل إلى العضو)',
   'admin.sessions.endGo': 'إنهاء جلسات {name}',
   'admin.sessions.endCancel': 'إلغاء',
-  'admin.sessions.ended': 'تم إنهاء {count} جلسة لـ {name}.',
+  'admin.sessions.ended':
+    'تم إنهاء {count, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} لـ {name}.',
   'admin.residency.changeable': 'يمكن نقل هذه المساحة إلى منطقة أخرى.',
   'admin.import.createNeedsCheck': 'افحص الملف أولًا؛ لا تُنشأ الدعوات إلا للصفوف التي يقبلها الفحص.',
   'admin.health.row.db': 'قاعدة البيانات',

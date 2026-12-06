@@ -24,7 +24,7 @@ registerLaneCatalogs({
     "s5.rv5a.searching": "Searching...",
     "s5.rv5a.stale": "{count, plural, one {# page is being updated and was left out.} other {# pages are being updated and were left out.}}",
     "s5.rv5a.title": "Find in this document",
-    "s5.rv5a.tooShort": "Type at least {count} characters to search.",
+    "s5.rv5a.tooShort": "Type at least {count, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}} to search.",
     "s5.rv5a.total": "{count, plural, one {# match} other {# matches}}",
   },
 })

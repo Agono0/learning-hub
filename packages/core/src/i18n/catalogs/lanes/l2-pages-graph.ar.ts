@@ -24,7 +24,8 @@ export const ar: Record<string, string> = {
   'share.level.comment.description': 'قراءة الصفحة وكتابة التعليقات والاقتراحات.',
   'share.level.view': 'يمكنه العرض',
   'share.level.view.description': 'قراءة الصفحة دون تغييرها.',
-  'share.rows.count': 'الأشخاص الذين لديهم صلاحية ({count})',
+  'share.rows.count':
+    'الأشخاص الذين لديهم صلاحية ({count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}})',
   'share.source.direct': 'مباشرة',
   'share.source.inherited': 'موروثة من {title}',
   'share.row.unknown': 'هذا الشخص لم يعد في القائمة.',
@@ -371,7 +372,8 @@ export const ar: Record<string, string> = {
   'collections.add-note.invalid': 'لا يمكن إضافة هذه الملاحظة: إنها مفقودة أو في المهملات.',
   'collections.add-note.placeholder': 'ابحث عن ملاحظة لإضافتها…',
   'collections.cancel': 'إلغاء',
-  'collections.chips.more': '+{count} أخرى',
+  'collections.chips.more':
+    '+{count, plural, zero {لا شيء آخر} one {عنصر آخر} two {عنصران آخران} few {# أخرى} many {# عنصرًا آخر} other {# عنصر آخر}}',
   'collections.cleanup': 'تنظيف الملاحظات المحذوفة',
   'collections.cleanup.done': 'أُزيلت {removed}؛ وبقيت {kept} ملاحظة في المهملات.',
   'collections.count':
@@ -417,13 +419,15 @@ export const ar: Record<string, string> = {
   'collections.trashed': 'في المهملات',
   'collections.trashed.hint': 'استعد الملاحظة فتعود إلى القائمة.',
   'related.collapse': 'طي {section}',
-  'related.duplicates': '{count} أخرى ظاهرة في قسم سابق',
+  'related.duplicates':
+    '{count, plural, zero {لا عناصر أخرى ظاهرة في قسم سابق} one {عنصر آخر ظاهر في قسم سابق} two {عنصران آخران ظاهران في قسم سابق} few {# عناصر أخرى ظاهرة في قسم سابق} many {# عنصرًا آخر ظاهرًا في قسم سابق} other {# عنصر آخر ظاهر في قسم سابق}}',
   'related.empty': 'لا شيء مرتبطا بهذه الصفحة بعد.',
   'related.error': 'تعذر تحميل الصفحات ذات الصلة.',
   'related.expand': 'توسيع {section}',
   'related.hidden.empty': 'لم تخف أي صلة في هذه الصفحة.',
   'related.hidden.restore': 'استعادة',
-  'related.hidden.title': 'الصلات المخفية ({count})',
+  'related.hidden.title':
+    'الصلات المخفية ({count, plural, zero {لا شيء} one {صلة واحدة} two {صلتان} few {# صلات} many {# صلة} other {# صلة}})',
   'related.hide': 'إخفاء هذه الصلة',
   'related.loading': 'جار تحميل الصفحات ذات الصلة…',
   'related.no-access': 'لا وصول',
@@ -543,7 +547,8 @@ export const ar: Record<string, string> = {
   'insights.health.none': 'لم يُعثر على شيء.',
   'insights.health.jump': 'انتقال إلى',
   'insights.health.dismiss': 'تجاهل',
-  'insights.health.more': '{count} أخرى غير معروضة.',
+  'insights.health.more':
+    '{count, plural, zero {لا عناصر أخرى غير معروضة.} one {عنصر آخر غير معروض.} two {عنصران آخران غير معروضين.} few {# عناصر أخرى غير معروضة.} many {# عنصرًا آخر غير معروض.} other {# عنصر آخر غير معروض.}}',
   // /search page chrome (#2573)
   'search.nl.failed.title': 'فشل تخطيط السؤال',
   'search.nl.note': 'الأسئلة تُخطَّط إلى كلمات مفتاحية، وليست إجابة ولا مجموعة نتائج مدمجة كاملة.',

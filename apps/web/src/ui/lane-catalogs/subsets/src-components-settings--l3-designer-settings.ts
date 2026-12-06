@@ -24,7 +24,7 @@ registerLaneCatalogs({
     "settings.appearance.contrastMarks.fails": "Fails {level}: {areas}",
     "settings.appearance.contrastMarks.passes": "Meets {level}",
     "settings.appearance.contrastMarks.summaryAll": "Every theme meets {level}.",
-    "settings.appearance.contrastMarks.summaryMixed": "Some themes miss {level} on {count} checks between them. The details are below.",
+    "settings.appearance.contrastMarks.summaryMixed": "Some themes miss {level} on {count, plural, zero {no checks} one {# check} two {# checks} few {# checks} many {# checks} other {# checks}} between them. The details are below.",
     "settings.appearance.contrastMarks.summaryShared": "Every theme misses {level} on the same things: {areas}. That is a palette decision, not a theme-by-theme one.",
     "settings.appearance.schedule.clearOverride": "Follow the schedule again",
     "settings.appearance.schedule.darkNow": "Dark now",

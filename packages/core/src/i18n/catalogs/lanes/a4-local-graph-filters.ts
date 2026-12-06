@@ -16,7 +16,8 @@ export const en: Record<string, string> = {
   'graph.local.filter.type.template': 'Template',
   'graph.local.filter.from': 'Updated on or after',
   'graph.local.filter.to': 'Updated on or before',
-  'graph.local.filter.matchCount': '{matched} of {total} notes match',
+  'graph.local.filter.matchCount':
+    '{matched} of {total, plural, zero {no notes match} one {# note matches} two {# notes match} few {# notes match} many {# notes match} other {# notes match}}',
   'graph.local.filter.dimmed': 'The other notes stay on the graph, dimmed.',
   'graph.local.filter.none': 'No note around this one matches the filter.',
   'graph.local.filter.pin': 'Keep this filter when I open another note',

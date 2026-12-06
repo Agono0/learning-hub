@@ -12,6 +12,6 @@ registerLaneCatalogs({
   "l2-pages-graph": {
     "canvas.minimap.hide": "Hide minimap",
     "canvas.minimap.show": "Show minimap",
-    "canvas.minimap.summary": "{count} items at {zoom}%",
+    "canvas.minimap.summary": "{count, plural, zero {no items} one {# item} two {# items} few {# items} many {# items} other {# items}} at {zoom}%",
   },
 })

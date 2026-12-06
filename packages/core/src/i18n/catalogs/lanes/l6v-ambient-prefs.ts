@@ -44,7 +44,7 @@ export const en: Record<string, string> = {
   'ambient.prefs.creditsOk':
     'Every bundled asset has a row: path, hash, license, author, source and date. They are listed under {where}.',
   'ambient.prefs.creditsErrors':
-    '{count} asset rows need attention before this build can ship them.',
+    '{count, plural, zero {no asset rows need} one {# asset row needs} two {# asset rows need} few {# asset rows need} many {# asset rows need} other {# asset rows need}} attention before this build can ship them.',
   'ambient.prefs.licenses': 'Licenses this build accepts: {list}.',
   'ambient.prefs.close': 'Done',
   'ambient.shortcuts.hint': 'Press ? for the shortcut list.',

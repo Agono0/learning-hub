@@ -14,7 +14,8 @@ export const en: Record<string, string> = {
   'comments.resolve.already': 'This thread is already resolved.',
   'comments.reopen.forbidden': 'You cannot reopen threads on this page.',
   'comments.reopen.not-resolved': 'This thread is not resolved.',
-  'comments.bulk.confirm': 'Resolve {count} threads?',
+  'comments.bulk.confirm':
+    'Resolve {count, plural, zero {no threads} one {# thread} two {# threads} few {# threads} many {# threads} other {# threads}}?',
   'comments.mentions.limit': 'A comment mentions at most {limit} people.',
   'comments.mentions.no-access': 'Some people you mentioned cannot see this page.',
   'suggestions.stale': 'This suggestion is out of date and needs a rebase.',
@@ -28,7 +29,8 @@ export const en: Record<string, string> = {
   'share.level.comment.description': 'Read the page and leave comments and suggestions.',
   'share.level.view': 'Can view',
   'share.level.view.description': 'Read the page without changing it.',
-  'share.rows.count': 'People with access ({count})',
+  'share.rows.count':
+    'People with access ({count, plural, zero {no one} one {# person} two {# people} few {# people} many {# people} other {# people}})',
   'share.source.direct': 'Direct',
   'share.source.inherited': 'Inherited from {title}',
   'share.row.unknown': 'That person is no longer in the list.',
@@ -36,7 +38,8 @@ export const en: Record<string, string> = {
   'share.undo.expired': 'Too late to undo that change.',
   'share.inheritance.forbidden': 'Only someone with full access can change inheritance.',
   'share.inheritance.already-broken': 'This page already ignores its parent.',
-  'share.inheritance.restore.confirm': 'Restore inheritance and change {count} rows?',
+  'share.inheritance.restore.confirm':
+    'Restore inheritance and change {count, plural, zero {no rows} one {# row} two {# rows} few {# rows} many {# rows} other {# rows}}?',
   'share.inheritance.broken-line': 'This page no longer follows its parent page.',
   'share.link.vault-blocks-anyone':
     'This page holds a private vault item, so it cannot be opened by link.',
@@ -49,7 +52,8 @@ export const en: Record<string, string> = {
   'access.request.cooldown': 'You can ask again 24 hours after a refusal.',
   'access.request.closed': 'Someone already decided this request.',
   'access.request.expired': 'This request expired after 14 days.',
-  'guest.badge': 'Guest, {count} pages',
+  'guest.badge':
+    'Guest, {count, plural, zero {no pages} one {# page} two {# pages} few {# pages} many {# pages} other {# pages}}',
   'guest.level-not-allowed':
     'A guest can view, comment or edit when the plan allows it, never more.',
   'guest.email-required': 'Enter an email address for the guest.',
@@ -208,7 +212,8 @@ export const en: Record<string, string> = {
   'search.help.not-applied': 'Recognized and reported, not applied yet: {list}',
   'canvas.minimap.show': 'Show minimap',
   'canvas.minimap.hide': 'Hide minimap',
-  'canvas.minimap.summary': '{count} items at {zoom}%',
+  'canvas.minimap.summary':
+    '{count, plural, zero {no items} one {# item} two {# items} few {# items} many {# items} other {# items}} at {zoom}%',
   'canvas.zoom.percent': 'Zoom percent',
   'canvas.zoom.fit': 'Fit to content',
   'canvas.find.placeholder': 'Find item…',
@@ -227,7 +232,8 @@ export const en: Record<string, string> = {
   'tags.create.parent': 'Parent tag (optional)',
   'tags.create.submit': 'Create tag',
   'tags.create.opened-existing': 'That tag already exists; opened it.',
-  'tags.count': '{count} uses',
+  'tags.count':
+    '{count, plural, zero {no uses} one {# use} two {# uses} few {# uses} many {# uses} other {# uses}}',
   'tags.rename': 'Rename',
   'tags.merge': 'Merge',
   'tags.delete': 'Delete',
@@ -240,7 +246,8 @@ export const en: Record<string, string> = {
     'That color is too faint on the {theme} theme (ratio {ratio}, needs {minimum}).',
   'tags.view.usages': 'Usages',
   'tags.view.more': 'Load more',
-  'tags.view.total': '{total} usages',
+  'tags.view.total':
+    '{total, plural, zero {no usages} one {# usage} two {# usages} few {# usages} many {# usages} other {# usages}}',
   'tags.cancel': 'Cancel',
   'tags.confirm': 'Confirm',
   'graph.history.title': 'Graph history',
@@ -339,7 +346,8 @@ export const en: Record<string, string> = {
   'workflow.review.state.changes': 'Changes requested',
   'workflow.review.state.canceled': 'Review canceled',
   'workflow.review.due-on': 'Due {date}',
-  'workflow.review.overdue': 'Was due {date}, {count} days overdue',
+  'workflow.review.overdue':
+    'Was due {date}, {count, plural, zero {no days overdue} one {# day overdue} two {# days overdue} few {# days overdue} many {# days overdue} other {# days overdue}}',
   'workflow.review.changed': 'The page changed after an approval. Check it again.',
   'workflow.vote.pending': 'Waiting',
   'workflow.vote.approve': 'Approved',
@@ -350,9 +358,11 @@ export const en: Record<string, string> = {
   'workflow.vote.snooze': 'Remind me tomorrow',
   'workflow.freshness.interval': 'Review every',
   'workflow.freshness.none': 'Never',
-  'workflow.freshness.days': '{count} days',
+  'workflow.freshness.days':
+    '{count, plural, zero {no days} one {# day} two {# days} few {# days} many {# days} other {# days}}',
   'workflow.freshness.renew': 'Renew',
-  'workflow.freshness.outdated': 'Past its review date by {count} days',
+  'workflow.freshness.outdated':
+    'Past its review date by {count, plural, zero {no days} one {# day} two {# days} few {# days} many {# days} other {# days}}',
   'workflow.verified.add': 'Verify page',
   'workflow.verified.remove': 'Remove verification',
   'workflow.verified.until': 'Verified until {date}',
@@ -394,7 +404,8 @@ export const en: Record<string, string> = {
   'duplicate.children': 'Include child pages',
   'duplicate.confirm': 'Duplicate page',
   'duplicate.cancel': 'Cancel',
-  'duplicate.done': 'Duplicated {count} pages.',
+  'duplicate.done':
+    'Duplicated {count, plural, zero {no pages} one {# page} two {# pages} few {# pages} many {# pages} other {# pages}}.',
   'duplicate.help.page':
     'A duplicate keeps the page as it is. A template fills in placeholders when you use it.',
   'duplicate.help.template':
@@ -430,7 +441,8 @@ export const en: Record<string, string> = {
   'insights.count.blocks': 'Blocks',
   'insights.count.reading': 'Reading time',
   'insights.reading.under-1': 'Under 1 minute',
-  'insights.reading.minutes': '{count} min',
+  'insights.reading.minutes':
+    '{count, plural, zero {0 min} one {# min} two {# min} few {# min} many {# min} other {# min}}',
   'insights.code-note':
     'Code blocks count in characters ({count}) but not in words or reading time.',
   'insights.health.run': 'Run health checks',
@@ -442,16 +454,19 @@ export const en: Record<string, string> = {
   'insights.health.none': 'Nothing found.',
   'insights.health.jump': 'Jump to',
   'insights.health.dismiss': 'Dismiss',
-  'insights.health.more': '{count} more not shown.',
+  'insights.health.more':
+    '{count, plural, zero {nothing more not shown.} one {# more not shown.} two {# more not shown.} few {# more not shown.} many {# more not shown.} other {# more not shown.}}',
   'collections.add-note.button': 'Add note',
   'collections.add-note.full': 'This collection is full ({limit} notes).',
   'collections.add-note.invalid': 'That note cannot be added: it is missing or in the trash.',
   'collections.add-note.placeholder': 'Search notes to add…',
   'collections.cancel': 'Cancel',
-  'collections.chips.more': '+{count} more',
+  'collections.chips.more':
+    '+{count, plural, zero {nothing more} one {# more} two {# more} few {# more} many {# more} other {# more}}',
   'collections.cleanup': 'Clean up removed notes',
   'collections.cleanup.done': 'Removed {removed}; kept {kept} trashed notes.',
-  'collections.count': '{count} notes',
+  'collections.count':
+    '{count, plural, zero {no notes} one {# note} two {# notes} few {# notes} many {# notes} other {# notes}}',
   'collections.count.one': '1 note',
   'collections.delete': 'Delete collection',
   'collections.delete.confirm': 'Delete',
@@ -463,7 +478,8 @@ export const en: Record<string, string> = {
   'collections.empty.items': 'This collection is empty',
   'collections.empty.items.hint': 'Add a note to start the list.',
   'collections.error': 'Collections could not be loaded.',
-  'collections.hidden': '{count} notes you cannot read',
+  'collections.hidden':
+    '{count, plural, zero {no notes you cannot read} one {# note you cannot read} two {# notes you cannot read} few {# notes you cannot read} many {# notes you cannot read} other {# notes you cannot read}}',
   'collections.loading': 'Loading collections…',
   'collections.name.empty': 'Give the collection a name.',
   'collections.name.exists': 'You already have a collection with that name.',
@@ -474,7 +490,8 @@ export const en: Record<string, string> = {
   'collections.new.placeholder': 'Name a new collection…',
   'collections.open': 'Open',
   'collections.remove': 'Remove from collection',
-  'collections.removed': '{count} notes no longer exist',
+  'collections.removed':
+    '{count, plural, zero {no notes} one {# note no longer exists} two {# notes no longer exist} few {# notes no longer exist} many {# notes no longer exist} other {# notes no longer exist}}',
   'collections.rename': 'Rename collection',
   'collections.retry': 'Retry',
   'collections.save': 'Save',
@@ -491,13 +508,15 @@ export const en: Record<string, string> = {
   'collections.trashed': 'In the trash',
   'collections.trashed.hint': 'Restore the note and it comes back to the list.',
   'related.collapse': 'Collapse {section}',
-  'related.duplicates': '{count} more shown in an earlier section',
+  'related.duplicates':
+    '{count, plural, zero {nothing more shown in an earlier section} one {# more shown in an earlier section} two {# more shown in an earlier section} few {# more shown in an earlier section} many {# more shown in an earlier section} other {# more shown in an earlier section}}',
   'related.empty': 'Nothing is related to this page yet.',
   'related.error': 'Could not load related pages.',
   'related.expand': 'Expand {section}',
   'related.hidden.empty': 'You have not hidden any relations on this page.',
   'related.hidden.restore': 'Restore',
-  'related.hidden.title': 'Hidden relations ({count})',
+  'related.hidden.title':
+    'Hidden relations ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'related.hide': 'Hide this relation',
   'related.loading': 'Loading related pages…',
   'related.no-access': 'No access',

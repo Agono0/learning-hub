@@ -58,14 +58,16 @@ export const ar: Record<string, string> = {
   'ambient.presets.apply': 'تطبيق',
   'ambient.presets.delete': 'حذف الإعداد',
   'ambient.presets.delete.confirm': 'حذف هذا الإعداد؟ المشاهد التي تستخدمه تحتفظ بأصواتها.',
-  'ambient.presets.limit': 'يمكنك الاحتفاظ بما يصل إلى {count} إعدادًا.',
+    'ambient.presets.limit':
+    'يمكنك الاحتفاظ بما يصل إلى {count, plural, zero {لا إعدادات} one {إعداد واحد} two {إعدادين} few {# إعدادات} many {# إعدادًا} other {# إعداد}}.',
   'ambient.presets.nameTooLong': 'استخدم 60 حرفًا أو أقل لاسم الإعداد.',
   'ambient.presets.noChannels': 'شغّل صوتًا واحدًا على الأقل قبل حفظ الإعداد.',
   'ambient.presets.saved': 'حُفظ الإعداد.',
   'ambient.presets.failed': 'لم يُحفظ الإعداد. لم يتغير شيء.',
   'ambient.presets.switched':
     'جارٍ تبديل المشهد. تخفت الأصوات خلال {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
-  'ambient.scenes.hidden.control': 'المشاهد المخفية ({count})',
+    'ambient.scenes.hidden.control':
+    'المشاهد المخفية ({count, plural, zero {لا شيء} one {مشهد واحد} two {مشهدان} few {# مشاهد} many {# مشهدًا} other {# مشهد}})',
   'ambient.scenes.hidden.show': 'أظهر {name} في القائمة',
   'ambient.scenes.hidden.failed': 'لم يُعَد المشهد إلى القائمة. حاول مرة أخرى.',
 }

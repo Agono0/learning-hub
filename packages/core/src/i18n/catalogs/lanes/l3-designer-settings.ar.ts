@@ -1401,8 +1401,10 @@ export const ar: Record<string, string> = {
   'pagesWs.trash': 'نقل إلى المهملات',
   'pagesWs.moveUnder': 'انقل تحت صفحة',
   'pagesWs.movePage': 'انقل الصفحة',
-  'pagesWs.trashCount': 'المهملات ({count})',
-  'pagesWs.backlinks': 'الروابط الواردة ({count})',
+  'pagesWs.trashCount':
+    'المهملات ({count, plural, zero {لا شيء} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}})',
+  'pagesWs.backlinks':
+    'الروابط الواردة ({count, plural, zero {لا شيء} one {رابط واحد} two {رابطان} few {# روابط} many {# رابطًا} other {# رابط}})',
   'pagesWs.snapshot': 'لقطة للقراءة فقط. تغييرات الملاحظات لا تحدّث هذه النسخة.',
   'pagesWs.bodyError': '{error}. البيانات الوصفية ما زالت متاحة.',
   'pagesWs.noBacklinks': 'لا توجد إشارات واردة إلى الصفحة.',
@@ -1573,7 +1575,8 @@ export const ar: Record<string, string> = {
   'rooms.code.label': 'رمز الغرفة',
   'rooms.code.copy': 'نسخ رمز الغرفة',
   'rooms.leave': 'مغادرة الغرفة',
-  'rooms.participants': 'المشاركون النشطون ({count})',
+  'rooms.participants':
+    'المشاركون النشطون ({count, plural, zero {لا أحد} one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}})',
   'rooms.participants.cards':
     '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'rooms.chat.title': 'دردشة الغرفة والتحفيز',
@@ -1759,7 +1762,8 @@ export const ar: Record<string, string> = {
   'settings.reminders.kind.break_reminder':
     'استراحة تركيز (بعد {minutes, plural, zero{صفر دقيقة} one{دقيقة واحدة} two{دقيقتين} few{{minutes} دقائق} many{{minutes} دقيقة} other{{minutes} دقيقة}} عمل)',
   'settings.reminders.kind.curriculum_nudge': 'تنبيه المنهج (خامل منذ يومين أو أكثر)',
-  'settings.reminders.format.perDay': '{count} / يوم',
+  'settings.reminders.format.perDay':
+    '{count, plural, zero {لا شيء} one {مرة واحدة} two {مرتان} few {# مرات} many {# مرة} other {# مرة}} / يوم',
   'settings.reminders.test.send': 'أرسل إشعارًا تجريبيًا',
   'settings.reminders.test.sending': 'جارٍ إرسال الإشعار التجريبي…',
   'settings.reminders.test.title': 'تذكير Learning HUB',
@@ -1866,7 +1870,8 @@ export const ar: Record<string, string> = {
   'settings.anki.test.unreachable': 'تعذّر الوصول إلى AnkiConnect على 127.0.0.1:8765.',
   'settings.anki.test.loopbackUnreachable':
     'الاتصال المحلي بتطبيق AnkiConnect غير متاح. تأكد أن Anki يعمل مع إضافة AnkiConnect (2055492159).',
-  'settings.anki.mapped': 'بطاقات مربوطة مُزامَنة: {count}',
+  'settings.anki.mapped':
+    'بطاقات مربوطة مُزامَنة: {count, plural, zero {لا شيء} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'settings.world.heading': 'غابة التركيز والمؤقتات ثلاثية الأبعاد',
   'settings.world.badge': 'Three.js Low-Poly',
   'settings.world.intro':
@@ -2072,10 +2077,13 @@ export const ar: Record<string, string> = {
   'dash.timeline.empty':
     'لا نشاط مسجّلًا خلال آخر {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. ستظهر هنا مراجعاتك وجلسات تركيزك وأشجارك المزروعة.',
   'dash.timeline.showLess': 'عرض أقل',
-  'dash.timeline.showAll': 'عرض الكل ({count})',
+  'dash.timeline.showAll':
+    'عرض الكل ({count, plural, zero {لا شيء} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}})',
   'dash.time.justNow': 'الآن',
-  'dash.time.minAgo': 'منذ {count} د',
-  'dash.time.hourAgo': 'منذ {count} س',
+  'dash.time.minAgo':
+    '{count, plural, zero {منذ لحظات} one {منذ دقيقة} two {منذ دقيقتين} few {منذ # دقائق} many {منذ # دقيقة} other {منذ # دقيقة}}',
+  'dash.time.hourAgo':
+    '{count, plural, zero {منذ لحظات} one {منذ ساعة} two {منذ ساعتين} few {منذ # ساعات} many {منذ # ساعة} other {منذ # ساعة}}',
   'dash.time.minutesAgo':
     '{count, plural, zero {منذ # دقيقة} one {منذ دقيقة} two {منذ دقيقتين} few {منذ # دقائق} many {منذ # دقيقة} other {منذ # دقيقة}}',
   'dash.time.hoursAgo':
@@ -2147,9 +2155,11 @@ export const ar: Record<string, string> = {
   'dash.glimpse.overdue': 'متأخرة',
   'dash.glimpse.overdueLower': 'متأخرة',
   'dash.glimpse.today': 'اليوم',
-  'dash.glimpse.plus7': '+{days} أيام',
+  'dash.glimpse.plus7':
+    '+{days, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'dash.quick.title': 'مراجعة في {seconds} ثانية',
-  'dash.quick.graded': 'تم تقييم {count}',
+  'dash.quick.graded':
+    'تم تقييم {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'dash.quick.error': 'تعذّر تحميل البطاقات المستحقة.',
   'dash.quick.allDone': 'انتهيت من هذه الدقيقة. عُد بعد جلستك القادمة.',
   'dash.quick.clear': 'لا شيء مستحق، والقائمة فارغة. عُد بعد جلستك القادمة.',

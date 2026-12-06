@@ -13,7 +13,8 @@ export const en: Record<string, string> = {
   'c4b.long.elapsed': 'Elapsed',
   'c4b.long.left': 'Left',
   'c4b.long.overtime': 'Overtime',
-  'c4b.long.overtimeValue': '{n} min past the planned end',
+  'c4b.long.overtimeValue':
+    '{n, plural, zero {no min} one {# min} two {# min} few {# min} many {# min} other {# min}} past the planned end',
   'c4b.long.capped': 'Over 16 hours',
   'c4b.long.extend': 'Extend',
   'c4b.long.pause': 'Pause',
@@ -40,5 +41,6 @@ export const en: Record<string, string> = {
   'c4b.long.exportJson': 'Download JSON',
   'c4b.long.exportWarn': 'This export is large, so it streams and warns before it starts.',
   'c4b.long.empty': 'No sessions yet.',
-  'c4b.long.minutes': '{n} min',
+  'c4b.long.minutes':
+    '{n, plural, zero {# min} one {# min} two {# min} few {# min} many {# min} other {# min}}',
 }

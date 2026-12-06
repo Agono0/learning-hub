@@ -232,8 +232,10 @@ export const ar: Record<string, string> = {
   'studios.dual.exportPending': 'جارٍ تصدير البطاقات...',
   'studios.dual.exportSuccess':
     '{count, plural, zero {لم تُصدَّر أي بطاقة مزدوجة الترميز إلى محرك المراجعة.} one {تم تصدير بطاقة واحدة مزدوجة الترميز إلى محرك المراجعة.} two {تم تصدير بطاقتين مزدوجتي الترميز إلى محرك المراجعة.} few {تم تصدير # بطاقات مزدوجة الترميز إلى محرك المراجعة.} many {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.} other {تم تصدير # بطاقة مزدوجة الترميز إلى محرك المراجعة.}}',
-  'studios.dual.cardsCount': 'بطاقات التكرار المتباعد ({count})',
-  'studios.dual.logogenCount': 'الوحدات اللفظية ({count})',
+    'studios.dual.cardsCount':
+    'بطاقات التكرار المتباعد ({count, plural, zero {لا شيء} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+    'studios.dual.logogenCount':
+    'الوحدات اللفظية ({count, plural, zero {لا شيء} one {وحدة لفظية واحدة} two {وحدتان لفظيتان} few {# وحدات لفظية} many {# وحدة لفظية} other {# وحدة لفظية}})',
   'studios.dual.tourStep': 'جولة مجزأة (الخطوة {step} من {total})',
   'studios.dual.selectStep': 'انتقل إلى الخطوة {step}',
   'studios.repr.saveFailed': 'تعذرت إضافة البطاقات. لم يتغير تدريبك. حاول مرة أخرى.',

@@ -35,7 +35,8 @@ export const en: Record<string, string> = {
   'admin.sessions.endReason': 'Reason (sent to the member)',
   'admin.sessions.endGo': 'End sessions for {name}',
   'admin.sessions.endCancel': 'Cancel',
-  'admin.sessions.ended': '{count} sessions ended for {name}.',
+  'admin.sessions.ended':
+    '{count, plural, zero {no sessions} one {# session} two {# sessions} few {# sessions} many {# sessions} other {# sessions}} ended for {name}.',
   'admin.residency.changeable': 'This workspace can be moved to another region.',
   'admin.import.createNeedsCheck':
     'Check the file first; invitations are created only for the rows the check would invite.',

@@ -15,7 +15,8 @@ export const ar: Record<string, string> = {
   'counter.undo': 'تراجع عن آخر نقرة على {label}',
   'counter.saveFailed': 'لم يُحفظ ذلك. حاول مرة أخرى.',
   'counter.skippedOne': 'تم تخطي إدخال واحد في المجاميع لأن البيانات بدت خاطئة.',
-  'counter.skippedMany': 'تم تخطي {count} إدخالات في المجاميع لأن البيانات بدت خاطئة.',
+    'counter.skippedMany':
+    'تم تخطي {count, plural, zero {لا إدخالات} one {إدخال واحد} two {إدخالين} few {# إدخالات} many {# إدخالًا} other {# إدخال}} في المجاميع لأن البيانات بدت خاطئة.',
   'exam.profiles.title': 'أوراق الامتحان',
   'exam.profiles.subtitle': 'صِف الورقة الحقيقية مرة واحدة، ثم تدرّب عليها كما تشاء.',
   'exam.profiles.empty.title': 'لا توجد ورقة امتحان بعد',
@@ -455,7 +456,8 @@ export const ar: Record<string, string> = {
   'notes.paths.noNotesHint': 'أنشئ ملاحظة وستظهر هنا مرتبة حسب مسارها.',
   'notes.paths.createNote': 'أنشئ ملاحظة',
   'notes.paths.previewOf': 'معاينة للملاحظة "{page}"',
-  'notes.paths.deeper': '{count} ملاحظة أعمق',
+    'notes.paths.deeper':
+    '{count, plural, zero {لا ملاحظات أعمق} one {ملاحظة أعمق واحدة} two {ملاحظتان أعمق} few {# ملاحظات أعمق} many {# ملاحظة أعمق} other {# ملاحظة أعمق}}',
   'notes.paths.linkTitle': 'رابط إلى ملاحظة',
   'notes.paths.targetLabel': 'عنوان الملاحظة المرتبطة',
   'notes.paths.needTarget': 'اكتب عنوان ملاحظة في الأعلى لترى كيف يُقرأ الرابط.',

@@ -143,8 +143,10 @@ export const en: Record<string, string> = {
   'synthesis.title': 'Pairs worth connecting',
   'synthesis.caveat': 'These come from the shape of the graph, and one may be wrong.',
   'synthesis.empty': 'No pair from different topics shares neighbours right now.',
-  'synthesis.count': '{count} pairs share neighbours without linking',
-  'synthesis.pair': '{a} and {b} share {count} pages',
+  'synthesis.count':
+    '{count, plural, zero {no pairs share neighbours without linking} one {# pair shares neighbours without linking} two {# pairs share neighbours without linking} few {# pairs share neighbours without linking} many {# pairs share neighbours without linking} other {# pairs share neighbours without linking}}',
+  'synthesis.pair':
+    '{a} and {b} share {count, plural, zero {no pages} one {# page} two {# pages} few {# pages} many {# pages} other {# pages}}',
   'synthesis.shared': 'Shared: {titles}',
   'synthesis.accept': 'Add the link',
   'synthesis.context': 'Why they connect',
@@ -183,10 +185,12 @@ export const en: Record<string, string> = {
   'path.title': 'Learning path',
   'path.target': 'Page to reach',
   'path.choose': 'Choose a page',
-  'path.steps': '{count} steps',
+  'path.steps':
+    '{count, plural, zero {no steps} one {# step} two {# steps} few {# steps} many {# steps} other {# steps}}',
   'path.none': 'No prerequisite path to this page yet.',
   'path.none-recorded': 'No prerequisites are recorded for this page.',
-  'path.skipped': '{count} already mastered, left out',
+  'path.skipped':
+    '{count, plural, zero {none already mastered} one {# already mastered, left out} two {# already mastered, left out} few {# already mastered, left out} many {# already mastered, left out} other {# already mastered, left out}}',
   'path.prereq-unsatisfied': 'a prerequisite is still open',
   'path.effort-unknown': 'effort unknown',
   'path.effort': '{minutes} min',
@@ -212,7 +216,8 @@ export const en: Record<string, string> = {
   'path.accept-nothing': 'Those steps are already in the plan.',
   'path.accept-locked': 'The plan is locked: {reason}',
   'path.accept-failed': 'The path could not be added to the plan.',
-  'path.mastered': '{count} pages have a mastery record',
+  'path.mastered':
+    '{count, plural, zero {no pages have a mastery record} one {# page has a mastery record} two {# pages have a mastery record} few {# pages have a mastery record} many {# pages have a mastery record} other {# pages have a mastery record}}',
   'path.plan-count': '{count} steps in the plan',
   'path.lock': 'Lock plan',
   'path.unlock': 'Unlock plan',
@@ -257,7 +262,8 @@ export const en: Record<string, string> = {
   'sync.error': 'Not saved',
   'sync.details': 'Sync details',
   'sync.state': 'State: {state}',
-  'sync.pending': '{count} waiting to sync',
+  'sync.pending':
+    '{count, plural, zero {nothing waiting to sync} one {# waiting to sync} two {# waiting to sync} few {# waiting to sync} many {# waiting to sync} other {# waiting to sync}}',
   'sync.last-saved': 'Last saved {when}',
   'sync.never': 'Not saved yet',
   'sync.retry': 'Try again',
@@ -268,15 +274,19 @@ export const en: Record<string, string> = {
   'sync.dismiss': 'Dismiss',
   'sync.clear-warning': 'Clearing site data now loses {count} unsent changes.',
   'metrics.title': 'Graph metrics',
-  'metrics.pages': '{count} pages, {linked} with links',
+  'metrics.pages':
+    '{count, plural, zero {no pages} one {# page} two {# pages} few {# pages} many {# pages} other {# pages}}, {linked} with links',
   'metrics.connections': '{connections} connections over {links} links',
   'metrics.density': 'Density {density}',
   'metrics.clustering': 'Clustering {value}',
-  'metrics.components': '{count} separate groups',
+  'metrics.components':
+    '{count, plural, zero {no separate groups} one {# separate group} two {# separate groups} few {# separate groups} many {# separate groups} other {# separate groups}}',
   'metrics.topics': 'Topics',
   'metrics.topic-row': '{name}: {count} pages',
-  'metrics.pairs': '{count} pairs',
-  'metrics.singletons': '{count} pages on their own',
+  'metrics.pairs':
+    '{count, plural, zero {no pairs} one {# pair} two {# pairs} few {# pairs} many {# pairs} other {# pairs}}',
+  'metrics.singletons':
+    '{count, plural, zero {no pages on their own} one {# page on its own} two {# pages on their own} few {# pages on their own} many {# pages on their own} other {# pages on their own}}',
   'metrics.bridges': 'Pages that hold the graph together',
   'metrics.bridges-definition':
     'A bridge page is one whose removal splits the graph into more separate groups.',
@@ -301,7 +311,8 @@ export const en: Record<string, string> = {
   'report.too-small': 'This report needs at least {min} pages.',
   'report.close': 'Close the report',
   'report.failed': 'The report could not be read.',
-  'report.pair': '{a} and {b} share {count} neighbours',
+  'report.pair':
+    '{a} and {b} share {count, plural, zero {no neighbours} one {# neighbour} two {# neighbours} few {# neighbours} many {# neighbours} other {# neighbours}}',
   'storage.title': 'Storage',
   'storage.usage': 'Using {used} of {quota}',
   'storage.unknown': 'The browser does not report its storage.',
@@ -456,7 +467,8 @@ export const en: Record<string, string> = {
   'a11y.panel.title': 'Accessibility checks',
   'a11y.panel.hint': 'Advisory only. Nothing here blocks saving.',
   'a11y.panel.clean': 'No accessibility problems found on this page.',
-  'a11y.panel.total': '{count} findings',
+  'a11y.panel.total':
+    '{count, plural, zero {no findings} one {# finding} two {# findings} few {# findings} many {# findings} other {# findings}}',
   'a11y.panel.truncated': 'Showing the first {shown} of {total}.',
   'a11y.panel.jump': 'Go to line {line}',
   'a11y.rule.image-alt': 'Image without alt text',

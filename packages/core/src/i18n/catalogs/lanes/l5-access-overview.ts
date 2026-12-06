@@ -13,7 +13,8 @@ export const en: Record<string, string> = {
   'access.overview.loading': 'Loading this workspace…',
   'access.overview.retry': 'Try again',
   'access.overview.rows.label': 'Your workspaces',
-  'access.overview.row.items': '{count} items you can read',
+  'access.overview.row.items':
+    '{count, plural, zero {no items you can read} one {# item you can read} two {# items you can read} few {# items you can read} many {# items you can read} other {# items you can read}}',
   'access.overview.row.items.hidden': 'Your access here is paused, so the count is hidden',
   'access.overview.row.open': 'Show items',
   'access.overview.row.close': 'Hide items',
@@ -36,7 +37,7 @@ export const en: Record<string, string> = {
   'access.overview.items.manage': 'You can change this',
   'access.overview.items.link': 'Reached by a link',
   'access.overview.items.truncated':
-    'Showing the first {shown} of {total} items. Search the workspace for the rest.',
+    'Showing the first {shown} of {total, plural, zero {no items} one {# item} two {# items} few {# items} many {# items} other {# items}}. Search the workspace for the rest.',
   'access.overview.export.action': 'Export my access',
   'access.overview.export.warning':
     'A plain text file, at most {cap} items per workspace. It is yours to keep.',

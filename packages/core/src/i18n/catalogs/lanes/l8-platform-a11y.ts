@@ -23,8 +23,8 @@ export const en: Record<string, string> = {
   'counter.undo': 'Undo the last tap on {label}',
   'counter.saveFailed': 'That did not save. Try again.',
   'counter.skippedOne': '1 entry was skipped in the totals because the data looked wrong.',
-  'counter.skippedMany':
-    '{count} entries were skipped in the totals because the data looked wrong.',
+    'counter.skippedMany':
+    '{count, plural, zero {no entries} one {# entry} two {# entries} few {# entries} many {# entries} other {# entries}} were skipped in the totals because the data looked wrong.',
   'exam.profiles.title': 'Exam papers',
   'exam.profiles.subtitle': 'Describe the real paper once, then practise it as often as you like.',
   'exam.profiles.empty.title': 'No exam paper yet',
@@ -458,7 +458,8 @@ export const en: Record<string, string> = {
   'notes.paths.noNotesHint': 'Create a note and it will show up here, grouped by its path.',
   'notes.paths.createNote': 'Create a note',
   'notes.paths.previewOf': 'Preview for the note "{page}"',
-  'notes.paths.deeper': '{count} deeper notes',
+    'notes.paths.deeper':
+    '{count, plural, zero {no deeper notes} one {# deeper note} two {# deeper notes} few {# deeper notes} many {# deeper notes} other {# deeper notes}}',
   'notes.paths.linkTitle': 'A link to a note',
   'notes.paths.targetLabel': 'Note title to link to',
   'notes.paths.needTarget': 'Type a note title above to see what the link reads like.',

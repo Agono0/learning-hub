@@ -64,13 +64,15 @@ export const en: Record<string, string> = {
   'ambient.presets.apply': 'Apply',
   'ambient.presets.delete': 'Delete preset',
   'ambient.presets.delete.confirm': 'Delete this preset? Scenes that use it keep their sounds.',
-  'ambient.presets.limit': 'You can keep up to {count} presets.',
+  'ambient.presets.limit':
+    'You can keep up to {count, plural, zero {no presets} one {# preset} two {# presets} few {# presets} many {# presets} other {# presets}}.',
   'ambient.presets.nameTooLong': 'Use 60 characters or fewer for the preset name.',
   'ambient.presets.noChannels': 'Turn on at least one sound before saving a preset.',
   'ambient.presets.saved': 'Preset saved.',
   'ambient.presets.failed': 'The preset was not saved. Nothing was changed.',
   'ambient.presets.switched': 'Switching scene. The sounds fade over {seconds} seconds.',
-  'ambient.scenes.hidden.control': 'Hidden scenes ({count})',
+  'ambient.scenes.hidden.control':
+    'Hidden scenes ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'ambient.scenes.hidden.show': 'Show {name} in the list',
   'ambient.scenes.hidden.failed': 'That scene was not brought back. Try again.',
 }
