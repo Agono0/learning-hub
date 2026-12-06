@@ -1924,6 +1924,7 @@ export const ar: Record<string, string> = {
   'dash.untested.mine': 'استخرج بطاقات',
   'dash.untested.more':
     '{count, plural, zero {وهناك # عنصر آخر مقروء ولم يُختبر.} one {وهناك عنصر واحد آخر مقروء ولم يُختبر.} two {وهناك عنصران آخران مقروءان ولم يُختبرا.} few {وهناك # عناصر أخرى مقروءة ولم تُختبر.} many {وهناك # عنصرًا آخر مقروءًا ولم يُختبر.} other {وهناك # عنصر آخر مقروء ولم يُختبر.}}',
+  'dash.untested.notesExcluded': 'المصادر فقط: الملاحظات ليست جزءًا من عرض مساحة العمل بعد.',
   'dash.cat.title': 'التصنيف',
   'dash.cat.studio': 'الاستوديو ←',
   'dash.cat.error': 'تعذّر تحميل سجل التصنيف — {reason}',
