@@ -132,10 +132,12 @@ export default function MetricsPage() {
   useEffect(() => {
     const now = new Date()
     const zone = detectDeviceZone()
-    setToday(localDayKey(now, zone))
     // Stepped on the day key, not by 24-hour slices: a slice count reaches the wrong calendar day
     // in the first hour of a daylight-change week (#2905).
-    setRangeStart(localDayKey(now, zone, -HEATMAP_WEEKS * 7))
+    const todayKey = localDayKey(now, zone)
+    const rangeStartKey = localDayKey(now, zone, -HEATMAP_WEEKS * 7)
+    setToday(todayKey)
+    setRangeStart(rangeStartKey)
     setTzOffset(now.getTimezoneOffset())
   }, [])
 
