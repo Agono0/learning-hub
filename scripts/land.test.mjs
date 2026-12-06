@@ -1,0 +1,73 @@
+/**
+ * The squash-message composer: what it writes, what it removes, and that it refuses rather than
+ * letting a `Co-authored-by` line reach main. No network here - `land()` is driven through
+ * `composeSquashMessage` and `assertNoTrailer`, which are the parts that decide the commit.
+ */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { assertNoTrailer, composeSquashMessage, stripCoAuthors } from './land.mjs'
+
+test('a trailer line is removed, whatever its case or indentation', () => {
+  const message = [
+    'feat(x): a subject',
+    '',
+    'A body line that stays.',
+    'Co-authored-by: Instinct Agent <agent@instinct.com>',
+    '  co-authored-by: Someone <someone@example.com>',
+    'CO-AUTHORED-BY: agent <agent@local>',
+    '',
+  ].join('\n')
+  const out = stripCoAuthors(message)
+  assert.equal(out, 'feat(x): a subject\n\nA body line that stays.')
+  assert.doesNotMatch(out, /co-authored-by/i)
+})
+
+test('a message with no trailer is returned as written', () => {
+  const message = 'fix(y): a subject\n\nThe reasoning, with "Co-authored-by" nowhere in it.'
+  assert.equal(stripCoAuthors(message), message)
+})
+
+test('the composed title names the pull request and the body joins its commits', () => {
+  const message = composeSquashMessage({
+    number: 4530,
+    title: 'feat(schedule): the sitting report crosses as keys',
+    commits: [{ commit: { message: 'one' } }, { commit: { message: 'two\n\nwith a body' } }],
+  })
+  assert.equal(message.title, 'feat(schedule): the sitting report crosses as keys (4530)')
+  assert.equal(message.body, 'one\n\ntwo\n\nwith a body')
+  assert.equal(message.stripped, 0)
+})
+
+test('stripped counts the commits that carried a trailer, not the trailer lines', () => {
+  const message = composeSquashMessage({
+    number: 1,
+    title: 't',
+    commits: [
+      { commit: { message: 'a\n\nCo-authored-by: x <x@example.com>\nCo-authored-by: y <y@example.com>' } },
+      { commit: { message: 'b' } },
+      { commit: { message: 'c\n\nCo-authored-by: agent <agent@local>' } },
+    ],
+  })
+  assert.equal(message.stripped, 2)
+  assert.equal(message.body, 'a\n\nb\n\nc')
+  assert.doesNotMatch(message.body, /co-authored-by/i)
+})
+
+test('a trailer that survives is refused, not merged', () => {
+  assert.throws(
+    () => assertNoTrailer('body\nCo-authored-by: agent <agent@local>', 'the body'),
+    /refusing to merge/,
+  )
+  assert.doesNotThrow(() => assertNoTrailer('body only', 'the body'))
+})
+
+test('a subject that is itself a trailer leaves nothing to commit but the title', () => {
+  const message = composeSquashMessage({
+    number: 7,
+    title: 'real title',
+    commits: [{ commit: { message: 'Co-authored-by: agent <agent@local>' } }],
+  })
+  assert.equal(message.body, '')
+  assert.equal(message.stripped, 1)
+  assert.equal(message.title, 'real title (7)')
+})
