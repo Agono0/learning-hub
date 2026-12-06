@@ -2009,7 +2009,13 @@ export function setDomainJoinEnabled(
  * written here, exactly like an invite acceptance.
  */
 export function joinViaDomain(
-  input: { workspaceId: string; email: string; confirmedByJoiner: boolean },
+  input: {
+    workspaceId: string
+    email: string
+    confirmedByJoiner: boolean
+    /** The account the seat belongs to. The route resolves it from the caller it verified. */
+    actorId?: string | null
+  },
   opts: { db?: LearningHubDB; now?: string; seatLimit?: number | null } = {},
 ) {
   const db = opts.db ?? getDb()
@@ -2068,6 +2074,11 @@ export function joinViaDomain(
         role: decision.role,
         state: 'active',
         joinedAt: now,
+        // The seat names the account that took it, exactly as an accepted invite does: a member row
+        // with no actor is a label with nobody behind it, so the session that joined could not act
+        // on the seat it had just taken. The route only reaches here with an address it has already
+        // matched to the caller, so the actor it passes is the owner of that address.
+        actorId: input.actorId ?? null,
         updatedAt: Date.now(),
       })
       .run()
@@ -2111,6 +2122,24 @@ export function listWorkspaceAudit(
  * they need this row rather than a "which member are you" picker: `null` means the actor holds no
  * live seat in this workspace, and every admin action will refuse.
  */
+/**
+ * The addresses an actor's own member rows carry, lowercased and de-duplicated.
+ *
+ * A principal carries an actor id and no address, and there is no account row to read one from: the
+ * only email-bearing identity row is the member row, which is per workspace. This is therefore the
+ * whole of what an actor's own address can be read from, and the caller decides what an empty list
+ * or a list of two means - `requireOwnAddress` in apps/web/src/lib/auth.ts refuses both.
+ */
+export function actorAddresses(actorId: string, opts: { db?: LearningHubDB } = {}): string[] {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .select({ email: workspaceMembers.email })
+    .from(workspaceMembers)
+    .where(eq(workspaceMembers.actorId, actorId))
+    .all()
+  return [...new Set(rows.map((r) => r.email.trim().toLowerCase()).filter((e) => e !== ''))]
+}
+
 export function memberIdForActor(
   workspaceId: string,
   actorId: string,

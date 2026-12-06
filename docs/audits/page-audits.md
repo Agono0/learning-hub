@@ -4,7 +4,7 @@ The page audits filed during the 5 December sweep, moved out of the issue tracke
 
 This is not a defect list. A concrete defect that was still present at the tip was taken out of its audit and filed as its own item, so it can be fixed and verified on its own. What is left here is design: what a page is for, what is wrong with how it presents itself, and which direction it should take. Where a direction is waiting on a decision, the section names the issue holding it.
 
-Pages: 265. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 2026. The 88 sections from #2562 to #2924 were compiled by the 321-640 lane at 02:12 and appended here on 6 December. Three of that range do not archive: #2733 stays open because its findings are behaviour rather than design, and #2738 and #2893 are carried by #3103 and #2854. Six more were written here on 6 December from their own issue bodies (#3467, #3480, #3494, #3543, #3554, #2936). Headline findings are quoted from the audit, not rewritten.
+Pages: 266. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 2026. The 88 sections from #2562 to #2924 were compiled by the 321-640 lane at 02:12 and appended here on 6 December. Three of that range do not archive: #2733 stays open because its findings are behaviour rather than design, and #2738 and #2893 are carried by #3103 and #2854. Six more were written here on 6 December from their own issue bodies (#3467, #3480, #3494, #3543, #3554, #2892, #2936). Headline findings are quoted from the audit, not rewritten.
 
 ## /courses/course (issue #2303)
 
@@ -2824,3 +2824,15 @@ Pages: 265. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 202
 - **Still open at the tip:** the uncalled GET, the secret field's missing attributes, the invisible submit gate and the error styling hold at `3241ab834`. The dead success line and the dropped lockout wait do not: both are fixed, cited above.
 - **Redesign it feeds:** not stated in the audit
 - **Full text:** #2936
+
+## /search (issue #2892)
+
+- **What the page is for:** the global search page, `apps/web/app/search/page.tsx` (680 lines at `3241ab834`): header, query box, Ask panel, scope chips, results. Every result is a link out; the page itself writes nothing.
+- **Headline findings:**
+  - **Every result is drawn twice in the default `All` scope, and the two copies behave differently.** The grouped overview renders at `:495-540` (`GROUP_ORDER` through `ResultList`, then a Tasks group), and the flat list then renders the same hits again at `:541-573` (`shown.map` at `:546`). The copies are not the same row: the grouped one goes through `SearchResultRow`, whose link is `resultHref(hit.href, query)` (`:131-135`, `:142`), which appends `?q=`, and which shows the engine's match count (`:139`); the flat copy links to `hit.href` with no query and shows no count. Which copy a person clicks decides whether the page they land on knows what they were looking for.
+  - **The query never reaches the URL.** `?q=` is read once, into initial state (`:183`, `:186-187`), and never written back: the file has no `router.replace`, no `history.replaceState` and no `history.pushState`. A search cannot be linked, reloaded or shared, and a reload returns the empty page.
+  - **The page is half translated.** The chrome goes through `t()` (`:248`, `:259`, `:270`, `:581`, `:593`), but the result furniture does not: `(untitled)` at `:147` and `:556`, the count line at `:484-487`, the capped-overview callout at `:491-492`, the `Tasks` group heading at `:531`, the `done` badge at `:148`/`:557`, and the browsing-limit line at `:576`. Kind labels come from `SEARCH_KIND_LABELS`, an English constant at `packages/core/src/platform-search-kinds/index.ts:58`.
+- **Basis:** code read at `3241ab834`: `apps/web/app/search/page.tsx` in full (680 lines), `packages/core/src/platform-search-kinds/index.ts:58`, `apps/web/src/lib/scoped-search.ts:81`, `:100`, `:102`. Not checked, because nothing was run: the page was never rendered at any width, in either theme or in Arabic, so the double render is read from the JSX branches and the two row components rather than seen; no search was executed against an index, so what the pages that open do with `?q=` is read from `resultHref` only; no test was written. The audit itself was code-read at `925a9e95`, labelled `code-reading`.
+- **Still open at the tip:** all three hold at `3241ab834`. The double list has an unmerged fix, branch `fix/lh-search-double-list` (`c4910ecd8`), which is not on main. Since the audit was written the chrome's literals were replaced with `t()` calls, which narrows the third finding to the lines named above; the remaining strings are catalog work.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2892

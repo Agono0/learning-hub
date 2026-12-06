@@ -100,6 +100,7 @@ import { en as en_cap_i18n_core } from './cap-i18n-core'
 import { en as en_cap_provenance } from './cap-provenance'
 import { en as en_cap_settings } from './cap-settings'
 import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
+import { en as en_courses_index } from './courses-index'
 import { en as en_courses_learner } from './courses-learner'
 import { en as en_curriculum_mock } from './curriculum-mock'
 import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
@@ -241,6 +242,7 @@ import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
+import { en as en_p4_page_trash } from './p4-page-trash'
 import { en as en_pln_page } from './pln-page'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
@@ -297,8 +299,8 @@ import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
 import { en as en_tch_teaching } from './tch-teaching'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
-import { en as en_ui_exercises } from './ui-exercises'
 import { en as en_u1_duration_units } from './u1-duration-units'
+import { en as en_ui_exercises } from './ui-exercises'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
 import { en as en_w2_diagnostics_space } from './w2-diagnostics-space'
@@ -399,6 +401,7 @@ import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
 import { ar as ar_cap_provenance } from './cap-provenance.ar'
 import { ar as ar_cap_settings } from './cap-settings.ar'
 import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
+import { ar as ar_courses_index } from './courses-index.ar'
 import { ar as ar_courses_learner } from './courses-learner.ar'
 import { ar as ar_curriculum_mock } from './curriculum-mock.ar'
 import { ar as ar_editor_mixed_S6_V } from './editor-mixed-S6-V.ar'
@@ -540,6 +543,7 @@ import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
+import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
 import { ar as ar_pln_page } from './pln-page.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
 import { ar as ar_pro_guest_reader } from './pro-guest-reader.ar'
@@ -596,8 +600,8 @@ import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
 import { ar as ar_tch_teaching } from './tch-teaching.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
-import { ar as ar_ui_exercises } from './ui-exercises.ar'
 import { ar as ar_u1_duration_units } from './u1-duration-units.ar'
+import { ar as ar_ui_exercises } from './ui-exercises.ar'
 import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
 import { ar as ar_w2_diagnostics_space } from './w2-diagnostics-space.ar'
@@ -709,6 +713,7 @@ export const LANE_FILES: Record<
   'cap-provenance': { en: en_cap_provenance, ar: ar_cap_provenance },
   'cap-settings': { en: en_cap_settings, ar: ar_cap_settings },
   'cognitive-prefs-S6-U': { en: en_cognitive_prefs_S6_U, ar: ar_cognitive_prefs_S6_U },
+  'courses-index': { en: en_courses_index, ar: ar_courses_index },
   'courses-learner': { en: en_courses_learner, ar: ar_courses_learner },
   'curriculum-mock': { en: en_curriculum_mock, ar: ar_curriculum_mock },
   'editor-mixed-S6-V': { en: en_editor_mixed_S6_V, ar: ar_editor_mixed_S6_V },
@@ -850,6 +855,7 @@ export const LANE_FILES: Record<
   'online-hub': { en: en_online_hub, ar: ar_online_hub },
   'p1-designer-panels': { en: en_p1_designer_panels, ar: ar_p1_designer_panels },
   'p2-page-building': { en: en_p2_page_building, ar: ar_p2_page_building },
+  'p4-page-trash': { en: en_p4_page_trash, ar: ar_p4_page_trash },
   'pln-page': { en: en_pln_page, ar: ar_pln_page },
   'pln-workload': { en: en_pln_workload, ar: ar_pln_workload },
   'pro-guest-reader': { en: en_pro_guest_reader, ar: ar_pro_guest_reader },
@@ -906,8 +912,8 @@ export const LANE_FILES: Record<
   'tch-teaching': { en: en_tch_teaching, ar: ar_tch_teaching },
   'transport-panel': { en: en_transport_panel, ar: ar_transport_panel },
   'tutor-page': { en: en_tutor_page, ar: ar_tutor_page },
-  'ui-exercises': { en: en_ui_exercises, ar: ar_ui_exercises },
   'u1-duration-units': { en: en_u1_duration_units, ar: ar_u1_duration_units },
+  'ui-exercises': { en: en_ui_exercises, ar: ar_ui_exercises },
   'vault-items': { en: en_vault_items, ar: ar_vault_items },
   'vlt-epoch': { en: en_vlt_epoch, ar: ar_vlt_epoch },
   'w2-diagnostics-space': { en: en_w2_diagnostics_space, ar: ar_w2_diagnostics_space },

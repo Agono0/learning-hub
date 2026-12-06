@@ -259,6 +259,18 @@ export default function DashboardPage() {
     }),
   )
 
+  /** One widget body, rendered the same way in reading mode and in customize mode. */
+  const renderWidget = (widgetId: string) => {
+    const w = widgets.find((x) => x.id === widgetId)
+    if (!w) return null
+    const Widget = w.component
+    return (
+      <ErrorBoundary key={w.id} label={c(`dash.widget.${w.id}`, w.title)} resetKey={dataUpdatedAt}>
+        <Widget data={d} />
+      </ErrorBoundary>
+    )
+  }
+
   return (
     <div className="space-y-5 overflow-x-clip">
       {/* The install offer: this page is the only place it appears, so it is
@@ -392,6 +404,7 @@ export default function DashboardPage() {
           {editing ? (
             <DashboardCustomizer
               initial={layout.editable}
+              renderPreview={renderWidget}
               widgets={widgets.map((w) => ({
                 id: w.id,
                 title: c(`dash.widget.${w.id}`, w.title),
@@ -414,20 +427,7 @@ export default function DashboardPage() {
               titles={Object.fromEntries(
                 widgets.map((w) => [w.id, c(`dash.widget.${w.id}`, w.title)]),
               )}
-              render={(widgetId) => {
-                const w = widgets.find((x) => x.id === widgetId)
-                if (!w) return null
-                const Widget = w.component
-                return (
-                  <ErrorBoundary
-                    key={w.id}
-                    label={c(`dash.widget.${w.id}`, w.title)}
-                    resetKey={dataUpdatedAt}
-                  >
-                    <Widget data={d} />
-                  </ErrorBoundary>
-                )
-              }}
+              render={renderWidget}
             />
           ) : (
             <>

@@ -40,10 +40,13 @@ beforeAll(async () => {
     .getDb()
     .insert(dbm.workspaceMembers)
     .values({
-      id: owner.actorId,
-      // The actor link is what `assertMemberClaim` reads: it looks the caller's row up by id and
-      // refuses when `actor_id` is NULL, and migration 431 backfills that column for owner rows
-      // only, so a fixture that omits it here is a fixture the product cannot produce.
+      // A member row id, not the account id: `createWorkspace` mints one for the owner row, and
+      // migration 431 backfills `actor_id` on owner rows only. Seeding `id` with the account id
+      // made this the one shape in which a route that handed the claim check an ACCOUNT id found a
+      // row, so the fixture hid the defect instead of covering it.
+      id: 'm-owner-home',
+      // The actor link is what `assertMemberClaim` reads: it resolves the caller's row by id and
+      // then requires the row's `actor_id` to be the session's actor.
       actorId: owner.actorId,
       workspaceId: home.id,
       email: 'actor@studio.com',

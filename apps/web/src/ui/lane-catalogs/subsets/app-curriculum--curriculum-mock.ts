@@ -12,6 +12,7 @@ registerLaneCatalogs({
   "curriculum-mock": {
     "cls.mock.addLesson": "+ lesson",
     "cls.mock.aiNote": "Requires AI configured in Settings. Every lesson gets one measurable Bloom-verb objective.",
+    "cls.mock.breakdown.title": "Per question",
     "cls.mock.buildManual": "Build manually instead",
     "cls.mock.cepeda": "Cepeda window: space reviews every {min}-{max} days (10-20% of the {days}-day interval). Every {rec} days is a good default.",
     "cls.mock.chipMock": "mock exam",
@@ -49,6 +50,7 @@ registerLaneCatalogs({
     "cls.mock.overconf": "{count, plural, one {# card} other {# cards}} you marked “sure” but failed.",
     "cls.mock.pageSubtitle": "Backward-designed courses, a gated skill DAG, and exam mode.",
     "cls.mock.pageTitle": "Curriculum",
+    "cls.mock.paperTitle": "{title}: {count, plural, one {# question} other {# questions}}",
     "cls.mock.question": "Question {n}",
     "cls.mock.removeLesson": "Remove lesson",
     "cls.mock.removeUnit": "remove unit",

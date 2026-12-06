@@ -9,8 +9,12 @@
  * (e.g. /graph 1,934,848 -> 1,326,024 B) and grew none.
  *
  * A component that registers a lane is imported by its own path: `@/ui/<Component>`, which is the
- * only place its catalog is paid for. `Toggle` is the one allowed exception (65 importers, a lane of about
- * 80 B in the bundle); a new entry here is a decision to ship that lane to every route.
+ * only place its catalog is paid for. Two exceptions are allowed. `Toggle` is one (65 importers, a
+ * lane of about 80 B in the bundle). `MetacognitiveCalibrationCard` is the other: it renders its
+ * guidance sentence from `mtc.calib.*` in the `a11-metacognition` lane, and the review route that
+ * shows it (`app/review/page.tsx`, whose manifest is `COMPONENT_REVIEW_LANES`) does not carry that
+ * lane, so the card has to register the lane in its own module graph or the sentence paints as its
+ * key. A new entry here is a decision to ship that lane to every route.
  */
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -18,7 +22,10 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const UI = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'ui')
-const ALLOWED: Record<string, string[]> = { Toggle: ['a15-settings-a11y'] }
+const ALLOWED: Record<string, string[]> = {
+  Toggle: ['a15-settings-a11y'],
+  MetacognitiveCalibrationCard: ['a11-metacognition'],
+}
 
 function barrelModules(): string[] {
   const source = readFileSync(join(UI, 'index.ts'), 'utf8')
