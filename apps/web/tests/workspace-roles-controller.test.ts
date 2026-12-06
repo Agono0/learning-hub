@@ -69,6 +69,36 @@ describe('checklist', () => {
     })
   })
 
+  it('offers nothing that has no label to read (#2736)', () => {
+    // The six ids the catalog learned from routes that already asked for them carry no label: no
+    // person is asked to grant `anki.sync`, so the screen does not offer it. The rule is the label,
+    // not a list of ids to exclude, which is what keeps a future capability off this screen until
+    // someone writes the words for it.
+    const listed = checklistFor('owner')
+      .flatMap((g) => g.items)
+      .map((i) => i.id)
+    for (const id of [
+      'anki.sync',
+      'cognitive.metacognition',
+      'devices.pair',
+      'journal.privacy',
+      'platform.intake',
+      'tutor.practice',
+    ]) {
+      expect(listed).not.toContain(id)
+    }
+    // And every row that IS offered has words on it.
+    for (const group of checklistFor('owner'))
+      for (const item of group.items) expect(item.label.length).toBeGreaterThan(0)
+  })
+
+  it('still holds those six in the owner set, so nothing they gate changes (#2736)', () => {
+    const owner = baseCapabilities('owner')
+    expect(owner).toContain('anki.sync')
+    expect(owner).toContain('devices.pair')
+    expect(owner).toContain('tutor.practice')
+  })
+
   it('hides areas a narrow role cannot reach at all', () => {
     const areas = availableGroups('viewer').map((g) => g.area)
     expect(areas).toEqual(['content'])

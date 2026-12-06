@@ -43,8 +43,15 @@ export interface CapabilityDef {
   /** Stable id, never reused for a different meaning (rule 9). */
   id: string
   area: CapabilityArea
-  /** Plain-words description generated onto the roles screen (rule 3). */
-  label: string
+  /**
+   * Plain-words description generated onto the roles screen (rule 3), and the thing that makes a
+   * capability a capability a person can be asked to grant. A capability with no label is one no
+   * human grants - it is held through `ALL` or by an allowlist row, and it is asked for by a route
+   * that decides for itself - so the roles screen and the effective-capabilities list filter on
+   * this being present rather than on a list of ids to exclude. A new capability earns its label
+   * before anyone is shown a checkbox for it.
+   */
+  label?: string
 }
 
 /**
@@ -162,20 +169,21 @@ export const CAPABILITIES = [
   // owner's wildcard, the roles screen could not show it, and no scope translated to it. It sits in
   // `content` beside the reading siblings for the same reason they do: syncing a deck is content
   // work, not a new kind of power.
-  { id: 'anki.sync', area: 'content', label: 'Sync an Anki deck in and out of the workspace' },
+  { id: 'anki.sync', area: 'content' },
   // Five more names a route asked for through a local constant rather than a literal, so they were
   // invisible to a grep for `capability: '...'` and to the catalog both (#2736). Each one is asked
   // for by an owner-only route today, so cataloguing it changes no answer: what it changes is that
   // the name is one the catalog knows, which is what typing the option requires.
-  {
-    id: 'cognitive.metacognition',
-    area: 'content',
-    label: "Read a learner's calibration profile from their own review history",
-  },
-  { id: 'devices.pair', area: 'settings', label: 'Pair a device with this install and revoke one' },
-  { id: 'journal.privacy', area: 'content', label: 'Put journal text into search results' },
-  { id: 'platform.intake', area: 'settings', label: 'Read and clear the platform intake log' },
-  { id: 'tutor.practice', area: 'content', label: 'Run a voice practice session with the tutor' },
+  { id: 'cognitive.metacognition', area: 'content' },
+  { id: 'devices.pair', area: 'settings' },
+  { id: 'journal.privacy', area: 'content' },
+  { id: 'platform.intake', area: 'settings' },
+  { id: 'tutor.practice', area: 'content' },
+  // None of those six carries a label, and that is the point: no person is asked to grant
+  // `anki.sync` or `devices.pair`, so no row for them belongs on a screen that exists to let an
+  // admin subtract powers from a role. They stay held by owner and admin through `ALL`, which is
+  // computed from the catalog rather than from labels, and they stay off the checklist because it
+  // filters on the label being present. The rule is in {@link CapabilityDef.label}.
   // The habits routes asked for no capability at all, so an API key reached them whatever its
   // scopes said (#2579, #3130). These two are the names they ask for now. No scope in
   // `SCOPE_CAPABILITIES` translates to either, so no key holds them today: the owner's session
