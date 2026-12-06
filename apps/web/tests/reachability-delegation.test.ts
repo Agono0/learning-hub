@@ -14,15 +14,15 @@ import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
-import { fileURLToPath } from 'node:url'
-
-const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
   bannerMessage,
   isDegraded,
   nextReachability,
   type Reachability,
   type ReachabilityEvent,
 } from '@/lib/reachability'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 /** The pill's words, resolved the way the component resolves them. */
 function said(state: Reachability, pending: number, locale = 'en') {

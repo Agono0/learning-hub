@@ -28,12 +28,12 @@ import {
   type ItemState,
 } from '@learning-hub/core/admin/compliance'
 import {
-import { fileURLToPath } from 'node:url'
-
-const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
   ENFORCEMENT_WIRING,
   enforcementWired,
 } from '@learning-hub/core/admin/enforcement-wiring.generated'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const en = createTranslator('en').t
 const ar = createTranslator('ar').t

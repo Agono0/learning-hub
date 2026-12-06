@@ -11,15 +11,15 @@ import { readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
-import { fileURLToPath } from 'node:url'
-
-const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
   INITIAL_CONNECTION,
   connectionBasisOf,
   connectionSignalsOf,
   observeConnection,
   shellSignals,
 } from '@/platform/connectivity'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const bannerSource = readFileSync(join(WEB, 'src/ui/OfflineBanner.tsx'), 'utf8')
 
