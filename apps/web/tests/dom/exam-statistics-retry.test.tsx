@@ -24,7 +24,12 @@ function mount() {
   )
 }
 
-beforeEach(() => apiGet.mockReset())
+// Braced, not `() => apiGet.mockReset()`: mockReset returns the mock, and vitest treats a
+// function returned from beforeEach as a teardown hook, so it called the mock itself with no
+// argument after every test.
+beforeEach(() => {
+  apiGet.mockReset()
+})
 afterEach(cleanup)
 
 describe('exam statistics failed reads', () => {
