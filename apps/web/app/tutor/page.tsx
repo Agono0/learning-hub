@@ -239,7 +239,9 @@ export default function TutorPage() {
     } catch (e) {
       // Fixed copy, never e.message: the transport builds that from the response body, which can
       // be a fragment of the server's HTML error page.
-      fail(e, 'The reply could not be loaded. Try sending again.')
+      // Translated here (this branch's job), and main's retry text kept: the retry chip and the
+      // message are two different behaviours and both belong.
+      fail(e, t('tutorChat.error.reply'))
       setRetryText(content)
     } finally {
       setStreaming(false)
@@ -274,7 +276,7 @@ export default function TutorPage() {
       setSessionsOpen(false)
     } catch (e) {
       // Fixed copy, never e.message: see the note in send() above.
-      fail(e, 'Could not open that session. Try again.')
+      fail(e, t('tutorChat.error.session'))
     }
   }
 
@@ -297,7 +299,7 @@ export default function TutorPage() {
         usedAI: data.usedAI,
       })
     },
-    onError: (e) => fail(e, 'Could not build the summary. Try again.'),
+    onError: (e) => fail(e, t('tutorChat.error.summary')),
     onSettled: () => setSummaryLoading(false),
   })
 
@@ -315,7 +317,7 @@ export default function TutorPage() {
       setSummary(null)
       void queryClient.invalidateQueries({ queryKey: queryKeys.decks })
     },
-    onError: (e) => fail(e, 'Could not save the cards. Try again.'),
+    onError: (e) => fail(e, t('tutorChat.error.cards')),
   })
 
   const climbLadder = (idx: number) => {

@@ -15,7 +15,8 @@ export const en: Record<string, string> = {
   'l7.review.generationPractice': 'Generation practice',
   'l7.review.meta.reps': '{count, plural, one {# recall} other {# recalls}}',
   'l7.review.meta.stability': 'stability {days} d',
-  'l7.review.hypercorrection.cite': 'Butterfield & Metcalfe, 2008',
+  'l7.review.hypercorrection.cite': 'Butterfield & Metcalfe, {year}',
+  'l7.review.summary.insights': 'Session insights',
   'l7.review.setup.criterion': 'Retrieval criterion',
   'l7.review.setup.criterion.hint': '(correct recalls after a mistake)',
   'l7.review.setup.criterion.one': 'one verification recall',
@@ -103,7 +104,7 @@ export const en: Record<string, string> = {
   'l7.review.load.optimal':
     'High schema integration achieved. Your working memory was in an optimal consolidation window.',
   'l7.review.load.overload':
-    'High cognitive friction detected. Consider taking a 10-minute restorative pause before continuing.',
+    'High cognitive friction detected. Consider taking a {n}-minute restorative pause before continuing.',
   'l7.review.load.moderate':
     'Moderate friction. Target retrieval cues for lapsed cards in your next session.',
   'l7.review.session.building': 'Building session',
@@ -133,7 +134,7 @@ export const en: Record<string, string> = {
   'l7.review.blind.title':
     'Delayed feedback (Butler & Roediger 2008): committing a grade before seeing the answer beat immediate feedback on a final test. Your misses (rating 1–2) surface for restudy at the start of the next session.',
   'l7.review.blind.chip': 'graded blind — corrections at your next session',
-  'l7.review.ladder.title': 'Practice 4-tier active generation ladder (Slamecka & Graf 1978)',
+  'l7.review.ladder.title': 'Practice {tiers}-tier active generation ladder (Slamecka & Graf {year})',
   'l7.review.keys.blind': 'keys: 1-4 grade blind · e undo (delayed feedback — no reveal)',
   'l7.review.keys.normal': 'keys: 1-4 grade · space reveal/Good · e undo',
   'l7.review.undo': 'Undo',
@@ -262,10 +263,10 @@ export const en: Record<string, string> = {
   'l7.decks.box.5': 'Mastered (Permanent)',
   'l7.decks.box.chipTitle': 'Leitner box {box} ({label})',
   'l7.decks.interval.d1': '1 day',
-  'l7.decks.interval.d3': '3 days',
-  'l7.decks.interval.d7': '7 days',
-  'l7.decks.interval.d14': '14 days',
-  'l7.decks.interval.d30': '30+ days',
+  'l7.decks.interval.d3': '{days} days',
+  'l7.decks.interval.d7': '{days} days',
+  'l7.decks.interval.d14': '{days} days',
+  'l7.decks.interval.d30': '{n}+ days',
   'l7.decks.field.front': 'front (question)',
   'l7.decks.field.back': 'back (answer)',
   'l7.decks.field.variantsBasic':
@@ -354,8 +355,8 @@ export const en: Record<string, string> = {
   'l7.study.howToRead': 'How to read this',
   'l7.study.due.any': 'Any due date',
   'l7.study.due.now': 'Due now or overdue',
-  'l7.study.due.d7': 'Due within 7 days',
-  'l7.study.due.d30': 'Due within 30 days',
+  'l7.study.due.d7': 'Due within {days} days',
+  'l7.study.due.d30': 'Due within {days} days',
   'l7.study.sort.overdue': 'Most overdue first',
   'l7.study.sort.recall': 'Lowest estimated recall first',
   'l7.study.sort.lapses': 'Most lapses first',

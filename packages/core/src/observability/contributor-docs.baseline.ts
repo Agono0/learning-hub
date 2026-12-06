@@ -24,8 +24,8 @@ export interface ContributorDocsBaseline {
 
 /** Measured on main; `commit` below names the exact commit. */
 export const CONTRIBUTOR_DOCS_BASELINE: ContributorDocsBaseline = {
-  measuredAt: '2026-12-06T06:21:54.175Z',
-  commit: 'fc073e4dbe368197f5330d1b3efe9fa8f3bdd267',
+  measuredAt: '2026-12-06T07:19:43.141Z',
+  commit: '62e59aa02',
   counts: {
     gateStated: 1,
     forbiddenTaught: 0,

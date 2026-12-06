@@ -30,12 +30,15 @@ export function attendErrorKey(code: unknown): string {
 }
 
 /** Empty means no limit. Otherwise a whole number from 1 to 50, as the route accepts. */
+const CAP_MIN = 1
+const CAP_MAX = 50
+
 export function parseCapInput(raw: string): { ok: true; cap: number | null } | { ok: false } {
   const text = raw.trim()
   if (text === '') return { ok: true, cap: null }
   if (!/^\d{1,2}$/.test(text)) return { ok: false }
   const n = Number(text)
-  return n >= 1 && n <= 50 ? { ok: true, cap: n } : { ok: false }
+  return n >= CAP_MIN && n <= CAP_MAX ? { ok: true, cap: n } : { ok: false }
 }
 
 /** Only a session that has not ended can still be joined or cancelled. */
@@ -165,7 +168,7 @@ export function TutorAttendancePanel({ alias, locale }: { alias: string; locale?
   const saveCap = async () => {
     const parsed = parseCapInput(capText)
     if (!parsed.ok) {
-      setCapLine(t.t('l9.cap.err.bad'))
+      setCapLine(t.t('l9.cap.err.bad', { min: CAP_MIN, max: CAP_MAX }))
       return
     }
     setBusy(true)

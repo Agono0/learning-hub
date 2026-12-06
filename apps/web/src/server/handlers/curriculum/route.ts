@@ -7,8 +7,23 @@
 import { safeMessage } from '../errors'
 import { desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { awardXp, db, courses, getSource, lessons, tracks, units } from '@learning-hub/db'
-import { generateCoursePrompt, generatedCourseSchema, parseGeneratedCourse } from '@learning-hub/core/curriculum/pedagogy'
+import {
+  awardXp,
+  completeLesson,
+  courses,
+  db,
+  getSource,
+  lessons,
+  reopenLesson,
+  tracks,
+  units,
+} from '@learning-hub/db'
+import {
+  generateCoursePrompt,
+  generatedCourseSchema,
+  parseGeneratedCourse,
+} from '@learning-hub/core/curriculum/pedagogy'
+import { XP_REWARDS } from '@learning-hub/core/xp'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'
@@ -105,26 +120,28 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const { actorId } = requirePrincipal(req)
   const body = await readJson(req, patchLessonSchema)
   const [lesson] = await db.select().from(lessons).where(eq(lessons.id, body.lessonId)).limit(1)
   if (!lesson) return Response.json({ error: 'lesson not found' }, { status: 404 })
+  // The checkbox on this page used to write only `lessons.completedAt`, the mirror the aggregate
+  // counters read, and never the learner's own `lesson_progress` row. The page that ticked it then
+  // disagreed with the page that studies the lesson, and a second tick earned nothing because
+  // `firstTime` read the mirror the first tick had set. Completion goes through the same two
+  // writers the lesson route uses, so the learner row is written and the mirror follows it.
   if (body.complete === false) {
-    await db.update(lessons).set({ completedAt: null }).where(eq(lessons.id, lesson.id))
+    reopenLesson(lesson.id, actorId)
     return Response.json({ ok: true, completed: false })
   }
-  if (!lesson.completedAt) {
-    await db
-      .update(lessons)
-      .set({ completedAt: new Date().toISOString() })
-      .where(eq(lessons.id, lesson.id))
-    // Rule 7: XP via the canonical awardXp path (repos/xp.ts). The key makes the award land once
-    // per lesson even when the completion flag is cleared and set again (`complete: false` below).
+  const firstTime = completeLesson(lesson.id, actorId)
+  if (firstTime) {
+    // Rule 7: XP via the canonical awardXp path (repos/xp.ts), keyed per lesson so a reopen and a
+    // second completion are still one award.
     awardXp(db, {
       source: 'lesson',
       meta: { lessonId: lesson.id, title: lesson.title },
       dedupeKey: `lesson:${lesson.id}`,
     })
   }
-  return Response.json({ ok: true, completed: true })
+  return Response.json({ ok: true, completed: true, xpEarned: firstTime ? XP_REWARDS.lesson : 0 })
 })
