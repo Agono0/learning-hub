@@ -268,6 +268,7 @@ function bundle(entry, slug) {
         '--external:url',
         '--external:better-sqlite3',
         '--loader:.svg=dataurl',
+        '--resolve-extensions=.tsx,.ts,.jsx,.js,.mjs,.css,.json',
         '--log-level=error',
       ],
       { cwd: web, stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 },
