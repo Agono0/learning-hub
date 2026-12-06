@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 613 CREATE TABLE, 626 CREATE INDEX
+-- schema-ddl snapshot: 617 CREATE TABLE, 631 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -1394,6 +1394,7 @@ CREATE TABLE IF NOT EXISTS `courses` (
   `retired_at` integer,
   `retired_reason` text,
   `retired_by` text,
+  `owner_actor_id` text,
   `copied_from_id` integer,
   `published_at` integer,
   `archived_at` integer,
@@ -1550,6 +1551,13 @@ CREATE TABLE IF NOT EXISTS `decks` (
   `color` text,
   `created_at` text NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `deletion_audit` (
+  `id` text PRIMARY KEY NOT NULL,
+  `account_ref` text NOT NULL,
+  `at` text NOT NULL,
+  `counts_json` text NOT NULL DEFAULT '{}',
+  `backup_generation` text NOT NULL DEFAULT 'none'
+);
 CREATE TABLE IF NOT EXISTS `deletion_log` (
   `id` text PRIMARY KEY NOT NULL,
   `item_type` text NOT NULL,
@@ -1558,6 +1566,39 @@ CREATE TABLE IF NOT EXISTS `deletion_log` (
   `deleted_at` integer NOT NULL,
   `trash_entry_id` text,
   `permanent` integer NOT NULL DEFAULT false
+);
+CREATE TABLE IF NOT EXISTS `deletion_pauses` (
+  `id` text PRIMARY KEY NOT NULL,
+  `request_id` text NOT NULL,
+  `reason` text NOT NULL,
+  `raised_at` text NOT NULL,
+  `resolve_after` text NOT NULL,
+  `resolved_at` text,
+  `resolution` text,
+  FOREIGN KEY (`request_id`) REFERENCES `deletion_requests`(`id`) ON DELETE cascade
+);
+CREATE TABLE IF NOT EXISTS `deletion_requests` (
+  `id` text PRIMARY KEY NOT NULL,
+  `account_id` text NOT NULL,
+  `scope` text NOT NULL,
+  `counts_json` text NOT NULL DEFAULT '{}',
+  `requested_at` text NOT NULL,
+  `scheduled_for` text NOT NULL,
+  `state` text NOT NULL DEFAULT 'scheduled',
+  `attempts` integer NOT NULL DEFAULT 0,
+  `reminders_sent` integer NOT NULL DEFAULT 0,
+  `last_error` text,
+  `cancelled_at` text,
+  `completed_at` text
+);
+CREATE TABLE IF NOT EXISTS `deletion_runs` (
+  `id` text PRIMARY KEY NOT NULL,
+  `started_at` text NOT NULL,
+  `finished_at` text NOT NULL,
+  `accounts_completed` integer NOT NULL DEFAULT 0,
+  `accounts_failed` integer NOT NULL DEFAULT 0,
+  `counts_json` text NOT NULL DEFAULT '{}',
+  `backup_generation` text NOT NULL DEFAULT 'none'
 );
 CREATE TABLE IF NOT EXISTS `design_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -6674,12 +6715,17 @@ CREATE INDEX IF NOT EXISTS `course_teachers_teacher_idx` ON `course_teachers` (`
 CREATE UNIQUE INDEX IF NOT EXISTS `course_teaching_adaptations_user_idx` ON `course_teaching_adaptations` (`course_id`, `user_id`);
 CREATE INDEX IF NOT EXISTS `courses_track_idx` ON `courses` (`track_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `courses_slug_idx` ON `courses` (`slug`);
+CREATE INDEX IF NOT EXISTS `courses_owner_idx` ON `courses` (`owner_actor_id`);
 CREATE INDEX IF NOT EXISTS `db_properties_collection_idx` ON `db_properties` (`database_id`, `position`);
 CREATE INDEX IF NOT EXISTS `db_rows_collection_idx` ON `db_rows` (`database_id`, `position`);
 CREATE INDEX IF NOT EXISTS `db_views_collection_idx` ON `db_views` (`database_id`, `position`);
 CREATE INDEX IF NOT EXISTS `deck_change_log_deck_idx` ON `deck_change_log` (`deck_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `deck_settings_undos_deck_idx` ON `deck_settings_undos` (`deck_id`, `created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `decks_name_idx` ON `decks` (`name`);
+CREATE INDEX IF NOT EXISTS `deletion_audit_ref_idx` ON `deletion_audit` (`account_ref`);
+CREATE INDEX IF NOT EXISTS `deletion_pauses_request_idx` ON `deletion_pauses` (`request_id`);
+CREATE INDEX IF NOT EXISTS `deletion_requests_account_idx` ON `deletion_requests` (`account_id`);
+CREATE INDEX IF NOT EXISTS `deletion_requests_state_idx` ON `deletion_requests` (`state`);
 CREATE UNIQUE INDEX IF NOT EXISTS `design_versions_design_version_uq` ON `design_versions` (`design_id`, `version`);
 CREATE UNIQUE INDEX IF NOT EXISTS `designer_layouts_layout_id_uq` ON `designer_layouts` (`layout_id`);
 CREATE INDEX IF NOT EXISTS `designer_layouts_surface_idx` ON `designer_layouts` (`surface`, `position`);

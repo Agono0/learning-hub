@@ -169,6 +169,7 @@ import { en as en_l1c_editor_ui } from './l1c-editor-ui'
 import { en as en_l2_pages_collab } from './l2-pages-collab'
 import { en as en_l2_pages_graph } from './l2-pages-graph'
 import { en as en_l20_billing } from './l20-billing'
+import { en as en_l22_account_deletion } from './l22-account-deletion'
 import { en as en_l23_original_ideas } from './l23-original-ideas'
 import { en as en_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I'
 import { en as en_l26_timezone } from './l26-timezone'
@@ -485,6 +486,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l2_pages_collab,
   en_l2_pages_graph,
   en_l20_billing,
+  en_l22_account_deletion,
   en_l23_original_ideas,
   en_l24_exam_profiles_S6_I,
   en_l26_timezone,

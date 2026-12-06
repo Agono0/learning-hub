@@ -64,6 +64,11 @@ export const courses = table(
     retiredAt: integer('retired_at'),
     retiredReason: text('retired_reason'),
     retiredBy: text('retired_by'),
+    /**
+     * The verified account that created the course (REL-1908). NULL means unowned and unresolved,
+     * never 'nobody': every course made before this column has NULL, and nothing guesses one.
+     */
+    ownerActorId: text('owner_actor_id'),
     /** The course this one was copied from, so a repeated run is visible (LMS-177). */
     copiedFromId: integer('copied_from_id'),
 
@@ -94,7 +99,11 @@ export const courses = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('courses_track_idx').on(t.trackId), uniqueIndex('courses_slug_idx').on(t.slug)],
+  (t) => [
+    index('courses_track_idx').on(t.trackId),
+    uniqueIndex('courses_slug_idx').on(t.slug),
+    index('courses_owner_idx').on(t.ownerActorId),
+  ],
 )
 
 /**

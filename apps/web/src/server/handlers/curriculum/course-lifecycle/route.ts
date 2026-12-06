@@ -205,7 +205,10 @@ export const POST = withRoute(async (req: Request) => {
       return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
     }
     case 'copy': {
-      const res = copyCourse(body.courseId, { by: body.by })
+      const res = copyCourse(body.courseId, {
+        by: body.by,
+        actorId: (await courseActor(req)).actorId,
+      })
       return 'ok' in res && res.ok ? Response.json({ ...res, ok: true }) : fail(res as never)
     }
     case 'slug': {
