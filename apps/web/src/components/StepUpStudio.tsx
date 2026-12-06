@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Proof of identity (PRM-351 to PRM-353). The six actions that need a fresh proof, each showing
+ * Proof of identity (PRM-351 to PRM-353). The eleven actions that need a fresh proof, each showing
  * whether it is open, needs proof or is locked, and one form to prove it with a passkey, a password
  * or an authenticator code.
  *
