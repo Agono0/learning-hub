@@ -161,6 +161,26 @@ export function listRegionChallenges(
 }
 
 /**
+ * One check by id, with an unanswered one already expired: the same answer the list gives, so a
+ * caller can tell a check that is waiting from one nobody is waiting on any more.
+ */
+export function getRegionChallenge(
+  challengeId: string,
+  opts: { db?: LearningHubDB; now?: string } = {},
+): RegionChallenge | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select()
+    .from(sessionRegionChallenges)
+    .where(eq(sessionRegionChallenges.id, challengeId))
+    .all()[0]
+  if (!row) return null
+  const challenge = toChallenge(row)
+  const state = challengeState(challenge, Date.parse(opts.now ?? new Date().toISOString()))
+  return state === challenge.state ? challenge : { ...challenge, state }
+}
+
+/**
  * Record the answer (PRM-352 rule 4). Confirming makes this region the confirmed one; refusing ends
  * the session and marks it suspicious. A check that was already answered is refused, so a late
  * answer cannot undo the other one.
@@ -178,7 +198,12 @@ export function resolveRegionChallenge(
     .all()[0]
   if (!row) throw new ValidationError('that check does not exist')
   const current = toChallenge(row)
-  if (current.state !== 'pending') throw new ValidationError('that check was already answered')
+  // The stored row stays `pending` after the quarter hour a check is allowed to wait, so an expired
+  // check has to be judged by the clock the reads use rather than by the row (#5040): a late answer
+  // would resolve a question the screen stopped asking, and `failed` ends a session.
+  const live = challengeState(current, nowMs)
+  if (live === 'expired') throw new ValidationError('that check expired')
+  if (live !== 'pending') throw new ValidationError('that check was already answered')
   const result = challengeOutcome({ outcome: input.outcome, nowMs })
   db.update(sessionRegionChallenges)
     .set({ state: result.state, resolvedAt: result.resolvedAt })
