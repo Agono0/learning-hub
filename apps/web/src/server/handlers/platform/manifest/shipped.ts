@@ -47,9 +47,31 @@ export const SHIPPED_MANIFEST: ShippedManifest = {
       purpose: 'any',
     },
   ],
+  // The share target the app actually implements (`app/capture/share-target/route.ts` takes a POST
+  // multipart body and the shared file): the shipped copy still advertised the GET route it replaced,
+  // so the manifest the route serves and the manifest the installed app got disagreed.
   share_target: {
-    action: '/capture/share',
-    method: 'GET',
-    params: { title: 'title', text: 'text', url: 'url' },
+    action: '/capture/share-target',
+    method: 'POST',
+    enctype: 'multipart/form-data',
+    params: {
+      title: 'title',
+      text: 'text',
+      url: 'url',
+      files: [
+        {
+          name: 'file',
+          accept: [
+            'image/*',
+            'application/pdf',
+            'application/*',
+            'text/plain',
+            '.pdf',
+            '.docx',
+            '.txt',
+          ],
+        },
+      ],
+    },
   },
 }

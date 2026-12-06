@@ -80,6 +80,8 @@ function useBattery(): {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     const nav = navigator as Navigator & { getBattery?: () => Promise<BatteryLike> }
     if (typeof nav.getBattery !== 'function') return
     let live = true
@@ -172,7 +174,7 @@ export function PlatformRuntimeSurfacePanel() {
       setReportError(null)
     } catch (error) {
       setReport(null)
-      setReportError(loadFailureText(error, 'this'))
+      setReportError(loadFailureText(error, 'failure.what.this'))
     } finally {
       setLoading(false)
     }
@@ -207,7 +209,7 @@ export function PlatformRuntimeSurfacePanel() {
       {battery.failed ? (
         <LocalizedLoadFailure
           error={battery.failed}
-          what="the battery reading"
+          what="failure.what.batteryReading"
           onRetry={battery.retry}
         />
       ) : null}

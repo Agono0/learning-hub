@@ -1,6 +1,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Theme.learning_hub" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your theme here. -->
+        <!-- Same item as values/themes.xml: a night style replaces the day style whole rather than
+             merging into it, so the window background has to be declared here too (#2278). -->
+        <item name="android:windowBackground">@color/hub_window_background</item>
     </style>
 </resources>

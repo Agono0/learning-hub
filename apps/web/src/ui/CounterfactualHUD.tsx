@@ -1,7 +1,7 @@
 import React from 'react'
 import { GitFork, ShieldCheck, Zap, AlertTriangle, Compass, Layers } from 'lucide-react'
 import { Badge } from './Feedback'
-import type { CausalLadderLevel } from '@learning-hub/core'
+import { type CausalLadderLevel } from '@learning-hub/core/causal/counterfactual-engine'
 import { MotionSurface } from '@/motion'
 
 export interface CounterfactualHUDProps {

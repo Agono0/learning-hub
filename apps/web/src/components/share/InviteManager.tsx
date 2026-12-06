@@ -37,7 +37,7 @@ export function InviteManager({ channelId }: { channelId: string }) {
       })
       setInvites(res.invites ?? [])
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     }
   }, [channelId])
 
@@ -72,7 +72,7 @@ export function InviteManager({ channelId }: { channelId: string }) {
       setLabel('')
       await load()
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

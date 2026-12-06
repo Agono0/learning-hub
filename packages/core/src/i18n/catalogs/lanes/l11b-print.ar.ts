@@ -17,7 +17,8 @@ export const ar: Record<string, string> = {
   'l11b.print.side.backs': 'الظهور · صفحة {page} من {total}',
   'l11b.print.sheet':
     '{pages, plural, zero {بلا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}} · {paper}',
-  'l11b.print.partial': 'أول {shown} من {total, plural, zero {0 بطاقة} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}؛ بقية المجموعة ليست على هذه الورقة',
+  'l11b.print.partial':
+    'أول {shown} من {total, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}؛ بقية المجموعة ليست على هذه الورقة',
   'l11b.print.longcard':
     '{count, plural, zero {لا بطاقات أطول من صفحة} one {بطاقة واحدة أطول من صفحة وتُطبع على صفحة خاصة} two {بطاقتان أطول من صفحة وتُطبعان على صفحتين خاصتين} few {# بطاقات أطول من صفحة وتُطبع كل واحدة على صفحة خاصة} many {# بطاقة أطول من صفحة وتُطبع كل واحدة على صفحة خاصة} other {# بطاقة أطول من صفحة وتُطبع كل واحدة على صفحة خاصة}}',
   'l11b.print.image': 'صورة',

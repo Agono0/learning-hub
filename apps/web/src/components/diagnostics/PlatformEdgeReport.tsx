@@ -12,7 +12,7 @@
  * Nothing here restates a rule, and no rule is computed twice: the snapshot comes from the same
  * reader `/settings/device` uses, and the sections come from the same builder.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   buildDeviceReport,
   deviceReportRowCount,
@@ -66,12 +66,23 @@ export function PlatformEdgeReport() {
   )
 
   const activeId = current >= 0 ? (found.matches[current]?.blockId ?? null) : null
+  const reportRef = useRef<HTMLDivElement>(null)
+  // Next and Previous move the highlight; scroll the active row into view so it is not off-screen.
+  useEffect(() => {
+    if (!activeId) return
+    reportRef.current
+      ?.querySelector('[aria-current="true"]')
+      ?.scrollIntoView?.({ block: 'center' })
+  }, [activeId])
   const rows = deviceReportRowCount(sections)
 
   const step = (delta: 1 | -1) => setCurrent(nextReportMatch(found.total, current, delta))
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6">
+    <div
+      ref={reportRef}
+      className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6"
+    >
       <PageHeader
         icon={<Search className="h-6 w-6 text-ac-text" aria-hidden />}
         title={t('t5.edges.title')}
@@ -131,6 +142,7 @@ export function PlatformEdgeReport() {
                 return (
                   <li
                     key={id}
+                    aria-current={id === activeId ? 'true' : undefined}
                     className={
                       'flex flex-wrap items-baseline gap-2 px-4 py-2 text-sm ' +
                       (id === activeId ? 'bg-hub-accent-soft' : '')

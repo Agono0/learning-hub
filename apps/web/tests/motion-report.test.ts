@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { MOTION_SURFACES } from '../src/motion/surfaces'
 
 const ROOT = resolve(import.meta.dirname, '../../..')
 
@@ -66,7 +67,26 @@ describe('motion report', () => {
     expect(report.declared).toBe(count('declared'))
     expect(report.unrendered).toHaveLength(count('unrendered'))
     expect(report.rendered + report.declared + report.unrendered.length).toBe(report.registered)
-    expect(report.registered).toBe(266)
+    // The registry's own size, which is what this pin is for: every key in `MOTION_SURFACES`,
+    // counted from the type itself rather than written down here. It said 266 while the report could
+    // only see 264 of them, because the id pattern in `scripts/motion-report.mjs` allowed one dot
+    // and every `.page` / `.list` surface has two. Nineteen surfaces were missing from the report
+    // and this number could not show it. A literal could not show the next drift either: it said 283
+    // while the registry had 286, so the pin was three short on the day it was written. Comparing
+    // against the type keeps the check and loses the miscount.
+    expect(report.registered).toBe(Object.keys(MOTION_SURFACES).length)
+  })
+
+  it('finds the render site of a surface id with two dots (#3491)', () => {
+    // The usage scan had the same one-dot pattern the registry scan had, so every `.page` and
+    // `.list` surface that is rendered was reported as "not rendered yet". These render through
+    // `<MotionSurface>` today; a one-dot pattern would put them back in `unrendered`.
+    for (const id of ['backup.safety.page', 'notes.transfer.page', 'courses.page.list']) {
+      const row = report.surfaces.find((s) => s.id === id)
+      expect(row?.bucket, id).toBe('rendered')
+      expect(row?.files.length, id).toBeGreaterThan(0)
+    }
+    expect(report.unrendered).toEqual([])
   })
 
   it('defines each bucket by its evidence', () => {

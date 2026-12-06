@@ -31,12 +31,34 @@ export function KeysPanel({
   const { ask, confirmDialog } = useConfirm()
 
   const load = useCallback(() => {
+    setError(false)
     l7.keys(workspaceId).then(setList, () => setError(true))
   }, [])
   useEffect(load, [load])
   useEffect(() => {
     l7.scopes(workspaceId).then(setScopes, () => setError(true))
   }, [])
+
+  const rotate = async (k: KeyView) => {
+    // Rotation ends the current secret at once, so it asks first, the same way revoke does.
+    if (
+      !(await ask({
+        title: t('l7.keys.rotate.title'),
+        description: t('l7.keys.rotate.body'),
+        confirmLabel: t('l7.keys.rotate'),
+        cancelLabel: t('l7.common.cancel'),
+        destructive: true,
+      }))
+    )
+      return
+    await l7.rotateKey(workspaceId, k.id).then(
+      (r) => {
+        setValue(r.value)
+        load()
+      },
+      () => setError(true),
+    )
+  }
 
   const revoke = async (k: KeyView) => {
     if (
@@ -94,18 +116,7 @@ export function KeysPanel({
             </div>
             {k.revokedAt === null && (
               <div className="mt-3 flex gap-2">
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    void l7.rotateKey(workspaceId, k.id).then(
-                      (r) => {
-                        setValue(r.value)
-                        load()
-                      },
-                      () => setError(true),
-                    )
-                  }
-                >
+                <Button variant="secondary" onClick={() => void rotate(k)}>
                   {t('l7.keys.rotate')}
                 </Button>
                 <Button variant="ghost" onClick={() => void revoke(k)}>
@@ -163,7 +174,7 @@ function KeySheet({
     try {
       onCreated((await l7.createKey(workspaceId, label, picked)).value)
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     }
   }
   return (
