@@ -35,31 +35,6 @@
     "text": "Move a task to"
   },
   {
-    "file": "apps/web/app/canvas/page.tsx",
-    "rule": "literal",
-    "text": "Zoom in"
-  },
-  {
-    "file": "apps/web/app/canvas/page.tsx",
-    "rule": "literal",
-    "text": "Zoom out"
-  },
-  {
-    "file": "apps/web/app/constellation/page.tsx",
-    "rule": "literal",
-    "text": "Close concept details"
-  },
-  {
-    "file": "apps/web/app/constellation/page.tsx",
-    "rule": "literal",
-    "text": "Concept graph. Use the concept list below to inspect concepts with a keyboard."
-  },
-  {
-    "file": "apps/web/app/courses/certificate/page.tsx",
-    "rule": "literal",
-    "text": "Loading certificate"
-  },
-  {
     "file": "apps/web/app/courses/new/page.tsx",
     "rule": "literal",
     "text": "Generated prompt"
@@ -108,21 +83,6 @@
     "file": "apps/web/app/exam-profiles/page.tsx",
     "rule": "template",
     "text": "Download   as a profile file"
-  },
-  {
-    "file": "apps/web/app/exam-sim/page.tsx",
-    "rule": "literal",
-    "text": "Exam questions"
-  },
-  {
-    "file": "apps/web/app/exam-sim/page.tsx",
-    "rule": "literal",
-    "text": "Loading exam simulator"
-  },
-  {
-    "file": "apps/web/app/exam-sim/page.tsx",
-    "rule": "literal",
-    "text": "Remaining time"
   },
   {
     "file": "apps/web/app/exam-sim/page.tsx",
@@ -640,16 +600,6 @@
     "text": "Reset micro-simulation"
   },
   {
-    "file": "apps/web/src/components/pages/blocks/BlockEditor.tsx",
-    "rule": "literal",
-    "text": "paragraph block"
-  },
-  {
-    "file": "apps/web/src/components/pages/LinksPanel.tsx",
-    "rule": "literal",
-    "text": "Pages linked to this page"
-  },
-  {
     "file": "apps/web/src/components/pages/LinksPanel.tsx",
     "rule": "template",
     "text": "Create page"
@@ -658,11 +608,6 @@
     "file": "apps/web/src/components/pages/MentionPicker.tsx",
     "rule": "literal",
     "text": "People you can mention"
-  },
-  {
-    "file": "apps/web/src/components/pages/NoteGraphView.tsx",
-    "rule": "literal",
-    "text": "Pages and the links between them"
   },
   {
     "file": "apps/web/src/components/pages/NoteGraphView.tsx",
@@ -940,21 +885,6 @@
     "text": "Remove reminder"
   },
   {
-    "file": "apps/web/src/components/tasks/TaskPlannerBoard.tsx",
-    "rule": "literal",
-    "text": "Daily capacity in minutes"
-  },
-  {
-    "file": "apps/web/src/components/tasks/TaskPlannerBoard.tsx",
-    "rule": "literal",
-    "text": "Planner days"
-  },
-  {
-    "file": "apps/web/src/components/tasks/TaskPlannerBoard.tsx",
-    "rule": "literal",
-    "text": "Unscheduled tasks — drag onto a day"
-  },
-  {
     "file": "apps/web/src/components/tasks/TaskRemindersDialog.tsx",
     "rule": "prop",
     "text": "Remove reminder"
@@ -1093,21 +1023,6 @@
     "file": "apps/web/src/ui/Toast.tsx",
     "rule": "prop",
     "text": "Dismiss notification"
-  },
-  {
-    "file": "apps/web/src/ui/VectorInkPad.tsx",
-    "rule": "literal",
-    "text": "Pen size"
-  },
-  {
-    "file": "apps/web/src/ui/VectorInkPad.tsx",
-    "rule": "literal",
-    "text": "Redo"
-  },
-  {
-    "file": "apps/web/src/ui/VectorInkPad.tsx",
-    "rule": "literal",
-    "text": "Undo"
   },
   {
     "file": "apps/web/src/ui/WorldCanvas.tsx",

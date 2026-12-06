@@ -312,7 +312,7 @@ export default function CanvasPage() {
               type="button"
               className="btn-ghost border px-2 py-1"
               onClick={() => setZoom((z) => stepZoom(z, -1))}
-              aria-label="Zoom out"
+              aria-label={t('vault.canvas.zoomOut')}
             >
               −
             </button>
@@ -333,7 +333,7 @@ export default function CanvasPage() {
               type="button"
               className="btn-ghost border px-2 py-1"
               onClick={() => setZoom((z) => stepZoom(z, 1))}
-              aria-label="Zoom in"
+              aria-label={t('vault.canvas.zoomIn')}
             >
               +
             </button>
