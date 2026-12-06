@@ -174,7 +174,17 @@ describe('GET and PUT /api/reading/prefs', () => {
 describe('EPUB import stores the book', () => {
   it('opens as a book right after a JSON ingest', async () => {
     const epub = await import('@learning-hub/core').then((core) => core)
-    expect(typeof epub.buildBook).toBe('function')
+    const built = epub.buildBook({
+      title: 'Imported book',
+      chapters: [
+        { id: 'one', title: '', content: '# Chapter one\n\nVisible body' },
+        { id: 'empty', title: '', content: '   ' },
+      ],
+    })
+    expect(built.chapters).toMatchObject([
+      { id: 'one', ordinal: 0, title: 'Chapter one', markdown: '# Chapter one\n\nVisible body' },
+    ])
+    expect(built.skipped).toBe(1)
     const source = db.createSource({ kind: 'epub', title: 'كتاب', content: ARABIC, priority: 50 })
     db.storeBook({
       sourceId: source.id,

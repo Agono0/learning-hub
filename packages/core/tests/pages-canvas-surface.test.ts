@@ -597,14 +597,42 @@ describe('single key shortcuts', () => {
 
 describe('the pages barrel the canvas imports', () => {
   it('answers for the page rules the canvas calls', () => {
-    expect(typeof pageRules.expandTemplate).toBe('function')
-    expect(typeof pageRules.rankSwitch).toBe('function')
-    expect(typeof pageRules.outlinePanelView).toBe('function')
-    expect(typeof pageRules.printSheetBlocks).toBe('function')
-    expect(typeof pageRules.availablePageActions).toBe('function')
-    expect(typeof pageRules.applyStarter).toBe('function')
-    expect(typeof pageRules.messageFor).toBe('function')
-    expect(typeof pageRules.publicRender).toBe('function')
+    expect(
+      pageRules.expandTemplate('Hello {{title}}{{cursor}}', { now: 0, title: 'Reader' }),
+    ).toEqual({ text: 'Hello Reader', cursor: 12, warnings: [] })
+    expect(
+      pageRules
+        .rankSwitch(
+          [{ id: 'one', title: 'Visible', parentTitles: [], openedAt: 1, canRead: true }],
+          { tabs: ['one'], favorites: [], recents: [] },
+          '',
+        )
+        .map((row) => row.id),
+    ).toEqual(['one'])
+    expect(pageRules.outlinePanelView({ blocks: [] })).toMatchObject({
+      shown: false,
+      printed: false,
+      counted: false,
+    })
+    expect(pageRules.printSheetBlocks([])).toEqual([])
+    expect(pageRules.availablePageActions({ rename: true, delete: true })).toEqual([
+      'rename',
+      'delete',
+    ])
+    const starter = HUB_STARTERS.en[0]!
+    expect(
+      pageRules.applyStarter({ id: 'hub', isHub: true, sections: [] }, starter).sections,
+    ).toHaveLength(starter.sections.length)
+    expect(pageRules.messageFor({ id: 'page.denied.view' })).toMatchObject({
+      action: 'Open this page',
+      reason: expect.any(String),
+      nextStep: expect.any(String),
+    })
+    expect(
+      pageRules
+        .publicRender([{ id: 'dueCounts' }, { id: 'quote' }], 'live')
+        .visible.map((row) => row.id),
+    ).toEqual(['quote'])
   })
 })
 
