@@ -19,6 +19,7 @@ export const ar: Record<string, string> = {
   'l7.review.speedDrill.body':
     'سباقات استدعاء بوقت (Kornell 2009): بتجبرك تستدعي بسرعة قبل ما الإشارات السطحية تغلب.',
   'l7.review.speedDrill.banner': 'سباق التمرين السريع',
+  'l7.review.speedDrill.seconds': '{secs} ث',
   'l7.review.workload': 'العبء والأيام السهلة',
   'l7.review.commute.speak': 'اتكلم',
   'l7.review.format.basic': 'سؤال وجواب',
