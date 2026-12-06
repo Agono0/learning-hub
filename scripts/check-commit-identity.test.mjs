@@ -127,10 +127,15 @@ test('fails a GIT_COMMITTER_NAME override on its own, which the config check cou
   assert.match(result.stderr, /GIT_COMMITTER_NAME and GIT_COMMITTER_EMAIL are set in this shell/)
 })
 
-test('reports a commit already in the range, and passes a clean range', () => {
+test('passes a clean range and reports a wrong commit in the same range', () => {
   const dir = clone()
   execFileSync('git', ['commit', '-q', '--allow-empty', '-m', 'right'], { cwd: dir })
   const first = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim()
+  execFileSync('git', ['commit', '-q', '--allow-empty', '-m', 'right again'], { cwd: dir })
+  const second = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim()
+  const clean = check(dir, {}, ['--range', `${first}..${second}`])
+  assert.equal(clean.status, 0)
+  assert.match(clean.stdout, /1 commit\(s\) checked/)
   execFileSync(
     'git',
     [
@@ -146,12 +151,34 @@ test('reports a commit already in the range, and passes a clean range', () => {
     ],
     { cwd: dir },
   )
-  const clean = check(dir, {}, ['--range', `${first}..${first}`])
-  assert.equal(clean.status, 0)
   const dirty = check(dir, {}, ['--range', `${first}..HEAD`])
   assert.equal(dirty.status, 1)
-  assert.match(dirty.stderr, /1 of 1 commit\(s\) in .* fail/)
+  assert.match(dirty.stderr, /1 of 2 commit\(s\) in .* fail/)
   assert.match(dirty.stderr, /author "Ahmed <ahmed@users\.noreply\.github\.com>"/)
+})
+
+test('--no-merge-check skips the merge rule, and the default still refuses the merge', () => {
+  // The pull request path passes this flag: main is squash-only, so a branch's merge commit cannot
+  // reach main, and refusing it there failed 85 of the 93 newest open branches for merging main in.
+  // The pre-push hook does not pass it, because a push to main is not squashed.
+  const dir = clone()
+  execFileSync('git', ['commit', '-q', '--allow-empty', '-m', 'base'], { cwd: dir })
+  const base = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: dir, encoding: 'utf8' }).trim()
+  const branch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
+    cwd: dir,
+    encoding: 'utf8',
+  }).trim()
+  execFileSync('git', ['checkout', '-q', '-b', 'side'], { cwd: dir })
+  execFileSync('git', ['commit', '-q', '--allow-empty', '-m', 'side'], { cwd: dir })
+  execFileSync('git', ['checkout', '-q', branch], { cwd: dir })
+  execFileSync('git', ['merge', '-q', '--no-ff', 'side', '-m', 'merge side'], { cwd: dir })
+
+  const refused = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(refused.status, 1)
+  assert.match(refused.stderr, /merge commit/)
+  const skipped = check(dir, {}, ['--range', `${base}..HEAD`, '--no-merge-check'])
+  assert.equal(skipped.status, 0)
+  assert.match(skipped.stdout, /merge commits not checked/)
 })
 
 test('refuses a wrong identity with no environment variable able to turn it off', () => {
@@ -266,12 +293,16 @@ test('passes a linear range of owner commits and says no merge commit is in it',
   assert.match(result.stdout, /no merge commit/)
 })
 
-test('an empty range says it checked nothing and claims nothing about identities', () => {
+test('an empty range fails, because a measurement of zero is not a clean branch', () => {
+  // This test used to assert the opposite: exit 0 with "0 commits checked", which made a base equal
+  // to the head - a failed fetch, a mis-specified range - a green for a check that verified nothing.
+  // The owner's rule for this gate is that an empty range fails.
   const dir = clone()
   commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
   const result = check(dir, {}, ['--range', 'HEAD..HEAD'])
-  assert.equal(result.status, 0)
-  assert.match(result.stdout, /0 commits checked in HEAD\.\.HEAD/)
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /0 commits checked in HEAD\.\.HEAD/)
+  assert.match(result.stderr, /empty range is a broken range/)
   assert.doesNotMatch(result.stdout, /author is|carries/)
 })
 

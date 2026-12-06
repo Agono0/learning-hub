@@ -1,1 +1,5 @@
+# Advisory, not coverage: this hook does not fire in CI, from a worktree, or where husky was never
+# installed. The enforcement is the identity step in .github/workflows/pr-checks.yml (#3082).
+# The merge rule lives here rather than there because a push is not squashed, so a merge commit
+# pushed to main carries its branch's identities with it.
 node scripts/check-commit-identity.mjs --range origin/main..HEAD

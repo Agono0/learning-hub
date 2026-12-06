@@ -234,12 +234,35 @@ jobs:
           cat /tmp/render.out
           { echo "### Render manifest"; echo ""; sed 's/^/    /' /tmp/render.out; } >> "$GITHUB_STEP_SUMMARY"
 
+      # The identity that reaches main is the squash author GitHub writes, so until this step nothing
+      # read what the branch itself carried (#3082). The hooks are advisory: they do not fire in CI,
+      # from a worktree, or where husky was never installed, and a rule that runs only where a person
+      # happens to have husky is not coverage.
+      #
+      # The range starts at the merge base, so it is this branch's own commits and nothing that was
+      # already on main. It is not origin/main..HEAD: on a pull_request event HEAD is GitHub's merge
+      # commit, which would be refused on every pull request. And --no-merge-check is deliberate:
+      # main is squash-only, so a branch's merge commit cannot reach main, while refusing it here
+      # failed 85 of the 100 newest open branches for merging main in (measured 2026-12-06 04:20 EET
+      # at origin/main 2255fdba; 94 of those 100 are drafts).
+      - name: Commit identity in this pull request's range
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          set +e
+          node scripts/check-commit-identity.mjs --range "$BASE..$PR_HEAD" --no-merge-check > /tmp/identity.out 2>&1
+          echo $? > /tmp/identity.exit
+          set -e
+          cat /tmp/identity.out
+          { echo "### Commit identity"; echo ""; sed 's/^/    /' /tmp/identity.out; } >> "$GITHUB_STEP_SUMMARY"
+
       # Every check runs even when an earlier one fails, so one push shows everything it broke.
       - name: Verdict
         run: |
           set -euo pipefail
           fail=0
-          for name in route-bytes plural render; do
+          for name in route-bytes plural render identity; do
             code=$(cat "/tmp/$name.exit")
             echo "== $name: exit $code"
             if [ "$code" != "0" ]; then fail=1; fi
