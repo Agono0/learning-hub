@@ -74,22 +74,22 @@ describe('the break field', () => {
     mount()
     await waitFor(() => expect(screen.getByText(HELP)).toBeTruthy())
     const described = document.querySelectorAll('[aria-describedby]')
-    const input = [...document.querySelectorAll('input')].find((el) =>
-      (el.getAttribute('aria-describedby') ?? '').length > 0,
+    const input = [...document.querySelectorAll('input')].find(
+      (el) => (el.getAttribute('aria-describedby') ?? '').length > 0,
     )
     expect(input).toBeTruthy()
     const ids = String(input?.getAttribute('aria-describedby')).split(/\s+/)
-    const text = ids
-      .map((id) => document.getElementById(id)?.textContent ?? '')
-      .join(' ')
+    const text = ids.map((id) => document.getElementById(id)?.textContent ?? '').join(' ')
     expect(text).toContain(HELP)
     expect(described.length).toBeGreaterThan(0)
   })
 
   it('exists in both catalogs, with the same words the field uses', () => {
-    expect(en[HELP]).toContain('not saved with the session')
+    expect(en[HELP]).toContain('is saved with the session')
+    expect(en[HELP]).not.toContain('not saved')
     expect(en[HELP]).toContain('every break this session runs')
-    expect(ar[HELP]).toContain('لا يُحفظ مع الجلسة')
+    expect(ar[HELP]).toContain('يُحفظ مع الجلسة')
+    expect(ar[HELP]).not.toContain('لا يُحفظ')
     expect(ar[HELP]).toContain('كل استراحة')
   })
 })

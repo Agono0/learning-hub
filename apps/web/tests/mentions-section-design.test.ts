@@ -42,6 +42,15 @@ const mention = (n: number) => ({
   index: n,
 })
 
+/**
+ * The buttons in the rendered section, as class-token lists. `Button` renders the variant class and a
+ * size class together (`btn-secondary btn-md`), so a class has to be matched as a token: an exact
+ * `class="btn"` stopped matching the moment the section moved onto the shared button.
+ */
+function buttons(html: string): string[][] {
+  return [...html.matchAll(/<button[^>]*class="([^"]*)"/g)].map((m) => m[1].split(/\s+/))
+}
+
 function render(over: Partial<React.ComponentProps<typeof MentionsSection>> = {}) {
   return renderToStaticMarkup(
     React.createElement(MentionsSection, {

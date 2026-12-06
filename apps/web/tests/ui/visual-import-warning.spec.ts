@@ -1,6 +1,9 @@
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
+
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /**
  * Actual-route visual check for the partial-import warning on /backup (real `next dev`, real
@@ -9,7 +12,7 @@ import { expect, test } from '@playwright/test'
  * a real partly-importable .apkg is not feasible in CI. Everything else on the page is real.
  * Screenshots land in visual-out/ and are uploaded as a CI artifact.
  */
-const OUT = path.resolve(process.cwd(), 'visual-out')
+const OUT = path.resolve(WEB, 'visual-out')
 mkdirSync(OUT, { recursive: true })
 
 const PARTIAL = {

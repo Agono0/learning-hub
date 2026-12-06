@@ -21,15 +21,21 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_bil_documents } from '@learning-hub/core/i18n/catalogs/lanes/bil-documents'
 import { en as en_l20_billing } from '@learning-hub/core/i18n/catalogs/lanes/l20-billing'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
-import { en as en_s6l_billing_snapshot } from '@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot'
 import { en as en_l5_security_vault } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
+import { en as en_s6l_billing_snapshot } from '@learning-hub/core/i18n/catalogs/lanes/s6l-billing-snapshot'
+
 import { en as en_s6al_pause_notes } from '@learning-hub/core/i18n/catalogs/lanes/s6al-pause-notes'
+import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'bil-documents': en_bil_documents,
+  'failure-what': en_failure_what,
   'l20-billing': en_l20_billing,
   'l3-designer-settings': en_l3_designer_settings,
-  's6l-billing-snapshot': en_s6l_billing_snapshot,
   'l5-security-vault': en_l5_security_vault,
+  's6l-billing-snapshot': en_s6l_billing_snapshot,
+
   's6al-pause-notes': en_s6al_pause_notes,
+  's4-english-leftovers': en_s4_english_leftovers,
 })

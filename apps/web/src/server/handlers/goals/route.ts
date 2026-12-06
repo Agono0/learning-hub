@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { createGoal, getGoal, listGoals, reconcileGoal } from '@learning-hub/db'
-import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core'
+import { createGoal, getGoal, listGoals, reconcileGoal } from '@learning-hub/db/repos/goals'
+import { MAX_IF_THEN_CHARS, validateWoopGoal } from '@learning-hub/core/motivation'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

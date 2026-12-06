@@ -106,6 +106,8 @@ export function publishHostedChannelVersion(
     now?: string
     /** The publisher's one-line update note (UPN-001), already prepared by the caller. */
     note?: string | null
+    /** Change who can subscribe, with the version (VTB-430). Omit to keep it. */
+    visibility?: ChannelManifest['visibility']
   },
   db: Db = getDb(),
 ): { ok: boolean; error?: string; manifest?: ChannelManifest } {
@@ -127,11 +129,12 @@ export function publishHostedChannelVersion(
       input.now,
       input.note ?? null,
     )
+    const next = input.visibility ? { ...updated, visibility: input.visibility } : updated
     tx.update(shareChannelManifests)
-      .set({ manifestJson: JSON.stringify(updated), updatedAt: new Date().toISOString() })
+      .set({ manifestJson: JSON.stringify(next), updatedAt: new Date().toISOString() })
       .where(eq(shareChannelManifests.channelId, input.channelId))
       .run()
-    return { ok: true, manifest: updated }
+    return { ok: true, manifest: next }
   })
 }
 

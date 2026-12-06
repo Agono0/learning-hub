@@ -5,14 +5,14 @@
  */
 import { z } from 'zod'
 import {
-  appendPageAudit,
-  deleteThreadComment,
   editCommentBody,
   getCommentPage,
   getCommentWorkspace,
   getModerateComment,
-  pageAccessFor,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/comment-moderation'
+import { deleteThreadComment } from '@learning-hub/db/repos/comments'
+import { pageAccessFor } from '@learning-hub/db/repos/page-access'
+import { appendPageAudit } from '@learning-hub/db/repos/page-audit'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageScope, refuse } from '../../pages/_collab'
@@ -22,7 +22,7 @@ type Context = { params: Promise<{ id: string }> }
 async function scopedCommentId(req: Request, ctx: Context): Promise<string> {
   const { id } = await ctx.params
   if (!id) notFound('Comment')
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.comment')
   if (getCommentWorkspace(id) !== workspaceId) notFound('Comment')
   return id
 }

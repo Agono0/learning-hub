@@ -1,6 +1,6 @@
 'use client'
 import { SectionHeader } from '@/components/ui/section-header'
-import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 
 import { ToggleFrame } from './rows'

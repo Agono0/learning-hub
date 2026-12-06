@@ -9,8 +9,8 @@
  */
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
-import { requireOwnerHandle, requirePrincipal } from '@/lib/auth'
-import { copySharedPlanIntoAccount, listPlanCopies } from '@learning-hub/db'
+import { requireOwnerHandle, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { copySharedPlanIntoAccount, listPlanCopies } from '@learning-hub/db/repos/plan-copies'
 
 const bodySchema = z.object({
   token: z.string().min(1).max(200),
@@ -45,6 +45,9 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
+  // A member lists the plans their own account copied, with a seat in the workspace they joined;
+  // the owner holds one everywhere. The list is read by actor id, so the seat is the whole check.
+  if (!principal.isOwner) requireWorkspaceMember(principal, principal.workspaceId ?? '')
   return Response.json({ plans: listPlanCopies(principal.actorId) })
 })

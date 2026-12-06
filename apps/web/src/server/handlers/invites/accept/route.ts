@@ -11,21 +11,18 @@
  * reaches every workspace, and replacing it with a workspace-bound one would narrow it.
  */
 import { z } from 'zod'
-import {
-  acceptInvite,
-  getDb,
-  issueMemberSession,
-  memberSeatLapsed,
-  workspaceRulesRepo,
-  writeAudit,
-} from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { issueMemberSession, memberSeatLapsed } from '@learning-hub/db/repos/member-sessions'
+import { acceptInvite, writeAudit } from '@learning-hub/db/repos/workspace-admin'
+import * as workspaceRulesRepo from '@learning-hub/db/repos/workspace-rules'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, sessionCookie } from '@/lib/auth'
 
 const bodySchema = z.object({
   token: z.string().trim().min(10).max(300),
   signedInEmail: z.string().trim().email().max(320).nullable().default(null),
-  acceptedBy: z.string().trim().min(1).max(320),
+  // `acceptedBy` is no longer read: an unknown key is stripped, so older clients keep working, and who
+  // accepted comes from the verified principal (#3934).
   /** TOU-001 rule 2: an explicit act on the terms shown in full; never pre-ticked, never implied. */
   acceptTerms: z.boolean().default(false),
   timezone: z.string().trim().min(1).max(60).default('UTC'),

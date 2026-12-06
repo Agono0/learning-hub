@@ -6,7 +6,9 @@
  * server-side principal, never from client-supplied owner ids.
  */
 import { z } from 'zod'
-import { getDb, workspacePages, backfillLinkEvents, storedGraphAt } from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { backfillLinkEvents, storedGraphAt } from '@learning-hub/db/repos/link-events'
+import { workspacePages } from '@learning-hub/db/schema/24-plans-and-usage-bundle-9-slice-9e-spec-15-2-'
 import { eq } from 'drizzle-orm'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -43,7 +45,7 @@ function pageTitles(workspaceId: string, at: number): Map<string, string> {
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   const at = parseDate(query.date)
   if (at === null) return Response.json({ error: 'Invalid date' }, { status: 400 })

@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { listStoredPages, openDailyStoredPage } from '@learning-hub/db'
+import { openDailyStoredPage } from '@learning-hub/db/repos/daily-notes'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
 import { dailyPagesInMonth } from '@learning-hub/core/pages/index'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

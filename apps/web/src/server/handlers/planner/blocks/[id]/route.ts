@@ -8,6 +8,12 @@
  *         previous status comes back so a second session on the same block is told apart from a
  *         first one by the write itself. Only the start is written here; ending a session is the
  *         write-back's. Times, partial seconds and actual seconds are never changed by it.
+ * DELETE → { ok, id, date }  removes this one block and nothing else. The day-level delete takes the
+ *         whole day and the range replace rebuilds it from the weekly template, so a single block
+ *         that was imported (or one the learner does not want) had no way out. Session records are
+ *         left alone: they keep `block_id`, so their seconds read as unassigned for that day, which
+ *         is the same rule the write-back below states for a deleted block. An unknown id answers
+ *         404 and writes nothing.
  * PATCH { writeBack: { recordId } } → { ok, block, key }  a session record writes itself back (F15).
  *         The seconds are read from the kept records that name this block, not added to it, so the
  *         same record twice changes nothing: the key is `session:<recordId>:write-back`. A normal
@@ -17,12 +23,13 @@
  *         as unassigned for the day.
  */
 import { z } from 'zod'
+import { removePlannedBlock } from '@learning-hub/db/repos/planned-block-removal'
 import {
   blockSessionTotals,
   getPlannedBlock,
-  getSessionRecord,
   setPlannedBlockStatus,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/planned-blocks'
+import { getSessionRecord } from '@learning-hub/db/repos/sessions'
 import { BLOCK_IN_PROGRESS } from '@learning-hub/core/focus/plan-handoff/block-mapper'
 import { writeBack, writeBackState } from '@learning-hub/core/focus/plan-handoff/write-back'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -78,6 +85,14 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
   const written = setPlannedBlockStatus(id, body.status)
   if (!written) throw new ApiError(404, 'Block not found')
   return Response.json({ ok: true, block: written.block, previousStatus: written.previousStatus })
+})
+
+/** DELETE /api/planner/blocks/:id — remove this one block, leaving the rest of its day alone. */
+export const DELETE = withRoute(async (req: Request, ctx?: unknown) => {
+  requirePrincipal(req)
+  const removed = removePlannedBlock(await blockId(ctx))
+  if (!removed) throw new ApiError(404, 'Block not found')
+  return Response.json({ ok: true, id: removed.id, date: removed.date })
 })
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */

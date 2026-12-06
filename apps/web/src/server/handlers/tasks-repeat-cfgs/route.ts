@@ -8,14 +8,14 @@
  */
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { createRepeatCfgRow, listRepeatCfgs } from '@learning-hub/db'
+import { createRepeatCfgRow, listRepeatCfgs } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { taskErrorResponse } from '../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/tasks-repeat-cfgs. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ repeatCfgs: listRepeatCfgs() })
 })
 
@@ -31,7 +31,7 @@ const createSchema = z.object({
 
 /** POST /api/tasks-repeat-cfgs — 201 with the row (title persisted, 034). */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, createSchema)
     const cfg = createRepeatCfgRow({

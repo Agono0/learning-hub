@@ -4,7 +4,7 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { registerCatalog, CATALOGS } from '@learning-hub/core/i18n/catalogs/registry'
 import { ar as arabicCatalog } from '@learning-hub/core/i18n/catalogs/ar'
 import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/s6aj-home-links'

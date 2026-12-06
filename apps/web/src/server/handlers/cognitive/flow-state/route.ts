@@ -5,7 +5,7 @@
  * POST → Evaluate session telemetry (accuracy, latency, strain) for flow zone & recommendations.
  */
 import { z } from 'zod'
-import { evaluateFlowState, sessionTelemetrySchema } from '@learning-hub/core'
+import { evaluateFlowState, sessionTelemetrySchema } from '@learning-hub/core/flow'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

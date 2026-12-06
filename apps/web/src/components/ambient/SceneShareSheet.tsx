@@ -17,7 +17,7 @@
  */
 import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
-import type { Scene } from '@learning-hub/core'
+import { type Scene } from '@learning-hub/core/ambient/scene'
 
 const SceneShareSheetBody = dynamic(
   () => import('./SceneShareSheetBody').then((m) => m.SceneShareSheetBody),

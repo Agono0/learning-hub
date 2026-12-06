@@ -17,6 +17,7 @@
  * computes byte-identical values, so the substitution is never visible.
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useEffect, useMemo, useState } from 'react'
 import { loadAnalogyProgress, saveAnalogyProgress } from '@/lib/analogy-progress-api'
 import {
@@ -29,7 +30,8 @@ import {
   determineParticipationLevel,
   type FSRSTacitHeuristicCard,
 } from '@learning-hub/core/apprenticeship'
-import { Badge, Button, CognitiveApprenticeshipHUD, Panel } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { CognitiveApprenticeshipHUD } from '@/ui/CognitiveApprenticeshipHUD'
 import { apiGet, apiSend } from '@/lib/transport'
 import { playStudioTone } from '@/lib/studio-tone'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
@@ -797,7 +799,7 @@ export function CognitiveApprenticeshipStudio() {
                               : 'bg-amber-500/10 text-status-warning-text border-amber-500/30'
                           }`}
                         >
-                          {Math.round(currentAnswer.score * 100)}% Alignment
+                          {formatAppPercent(currentAnswer.score)} Alignment
                         </Badge>
                       )}
                     </div>

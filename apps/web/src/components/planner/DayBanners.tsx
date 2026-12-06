@@ -11,22 +11,12 @@
  */
 import React, { useMemo } from 'react'
 import { CalendarClock, CalendarX2, TriangleAlert } from 'lucide-react'
-import {
-  applyWindow,
-  busyForDay,
-  capacitySplit,
-  mergeWindows,
-  resolveConflicts,
-  splitMinutes,
-  windowFor,
-  windowWarning,
-  type CalendarEvent,
-  type PlannerBlock,
-  type PlanWindow,
-  type WindowItem,
-} from '@learning-hub/core'
+import { applyWindow, capacitySplit, mergeWindows, splitMinutes, windowWarning, type PlanWindow, type WindowItem } from '@learning-hub/core/planner/windows'
+import { busyForDay, resolveConflicts } from '@learning-hub/core/planner/conflicts'
+import { windowFor, type CalendarEvent, type PlannerBlock } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatMinuteOfDay } from '@/lib/planner-day-blocks'
+import { currentAppLocale, formatCalendarDay } from '@/lib/app-locale'
 import { Badge } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
@@ -134,7 +124,10 @@ export function ExamWindowBanner({
         <CalendarClock aria-hidden className="h-4 w-4" />
         {t('planner.day.windowTitle')}
         <Badge tone="violet">
-          {t('planner.day.windowBadge', { name: active.name, date: active.to })}
+          {t('planner.day.windowBadge', {
+            name: active.name,
+            date: formatCalendarDay(active.to, currentAppLocale()),
+          })}
         </Badge>
         <span className="text-secondary">{`${Math.round(capacitySplit(active) * 100)}%`}</span>
       </p>

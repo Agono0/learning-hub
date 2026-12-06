@@ -26,7 +26,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { isPublicRoute } from '@learning-hub/core'
+import { isPublicRoute } from '@learning-hub/core/permissions/guard'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-honest-')), 'api.db')
 
@@ -123,6 +123,14 @@ describe('every route answers honestly for a thing that does not exist', () => {
         `${noMethod.length} whose handler exports no HTTP method${list(noMethod)}`,
     )
     expect(uncovered, 'routes the sweep cannot reach: no handler import it can resolve').toEqual([])
+    // A floor, so a sweep that walked nothing cannot pass: with no routes every list above is empty.
+    // Measured on main f3c48bfd3 (2026-12-06): 1054 routes, 1017 probed, 37 public. The floor sits
+    // below the probed count by about 7% so deleting a few routes does not trip it and losing the
+    // route tree does.
+    expect(
+      probedRoutes,
+      `probed ${probedRoutes} of ${ROUTES.length} routes`,
+    ).toBeGreaterThanOrEqual(950)
     // Known faults, written down so the list can only shrink. A route listed here that now
     // answers honestly must be removed from it (the next assertion says so).
     const known = Object.keys(KNOWN_FAULTS)
@@ -158,6 +166,20 @@ describe('every route answers honestly for a thing that does not exist', () => {
       creatorLanguage: 'en',
     })
     const ws = created.workspaceId
+    // One live invite, so "the ghost gets no rows" is about data that exists rather than an empty
+    // list that would read the same whether the ghost was refused or simply had nothing to see.
+    db.getDb()
+      .insert(db.workspaceInvites)
+      .values({
+        id: 'inv-ghost-fixture',
+        workspaceId: ws,
+        email: 'pending@invites.test',
+        role: 'editor',
+        tokenHash: 'fixture-hash-not-a-token',
+        invitedBy: 'fixture',
+        expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+      })
+      .run()
     const url = (viewer: string) => `/api/workspaces/invites?workspaceId=${ws}&viewerId=${viewer}`
     const anon = await GET(
       new Request(`http://localhost${url('anyone')}`, { headers: { origin: 'http://localhost' } }),
@@ -177,11 +199,30 @@ describe('every route answers honestly for a thing that does not exist', () => {
       .run()
     const forged = await GET(owner.request(url('m-not-mine')))
     expect(forged.status).toBe(403)
-    // A viewer that does not exist is the service's own refusal, never data.
+    // A viewer that names no member is the claim check's refusal, not the service's: the same 403
+    // the forged row above gets. #3244 refuses an id that resolves to no row rather than letting it
+    // pass, because an id that names nobody has nothing it could match. The 400 this used to pin
+    // was the service's own "no member X in workspace Y", which the claim check now answers first.
+    // 400-versus-403 on a ghost would be an existence oracle - a 400 tells the caller that member
+    // id does not exist, a 403 does not - so one answer for both cases is the honest one. The
+    // doctrine at the top of this file (a 403 on a GET of a missing row would say the row exists)
+    // is about the row the route is asked for; this 403 is about the claim the caller sent.
     const ghost = await GET(owner.request(url('nobody-here')))
-    expect(ghost.status).toBe(400)
+    expect(ghost.status).toBe(403)
+    const ghostBody = (await ghost.json()) as {
+      code?: string
+      pending?: unknown
+      expired?: unknown
+    }
+    expect(ghostBody.code).toBe('actor_mismatch')
+    // Teeth: the live invite above exists, and the ghost's answer carries none of it.
+    expect(ghostBody.pending).toBeUndefined()
+    expect(ghostBody.expired).toBeUndefined()
     const ownerRow = db.listMembers(ws).find((m) => m.role === 'owner')!
     const own = await GET(owner.request(url(ownerRow.id)))
     expect(own.status).toBe(200)
+    // The row the ghost did not get: the owner's own view carries it.
+    const ownBody = (await own.json()) as { pending: { id: string }[] }
+    expect(ownBody.pending.map((r) => r.id)).toContain('inv-ghost-fixture')
   })
 })

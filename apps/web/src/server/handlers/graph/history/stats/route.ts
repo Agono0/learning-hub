@@ -5,7 +5,7 @@
  */
 import { z } from 'zod'
 import { growthCsv } from '@learning-hub/core/knowledge-graph/index'
-import { backfillLinkEvents, storedGrowthStats } from '@learning-hub/db'
+import { backfillLinkEvents, storedGrowthStats } from '@learning-hub/db/repos/link-events'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../pages/_collab'
@@ -19,7 +19,7 @@ const querySchema = z
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   backfillLinkEvents(workspaceId, principal.actorId)
   const points = storedGrowthStats(workspaceId)

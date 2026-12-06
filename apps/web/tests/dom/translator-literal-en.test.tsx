@@ -31,7 +31,16 @@ afterEach(() => {
   window.localStorage.clear()
 })
 
-const result = { mark: 7, maximum: 10, band: null, releaseDate: null, passState: null, criteria: [], history: [], overallNote: null } as never
+const result = {
+  mark: 7,
+  maximum: 10,
+  band: null,
+  releaseDate: null,
+  passState: null,
+  criteria: [],
+  history: [],
+  overallNote: null,
+} as never
 const view = { weights: '100', warning: null } as never
 
 describe('ResultCard and WeightsLine follow the locale', () => {

@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { Menu } from '@/ui/Menu'
 import { Modal } from '@/ui/Modal'
 import { Sheet } from '@/ui/Sheet'
@@ -15,11 +15,17 @@ export function OverlayAccessibilityFixture() {
     [disabled, setDisabled] = useState(false)
   const [bare, setBare] = useState(false),
     [hideFirst, setHideFirst] = useState(false)
-  const actions = ['Alpha', 'Blocked', 'أَلْف / Arabic', 'Beta', 'Bravo'].map((label) => ({
-    label,
-    disabled: disabled || label === 'Blocked',
-    onSelect: () => setSelected(label.includes('Arabic') ? 'Arabic' : label),
-  }))
+  // Menu re-runs its focus effect when `items` changes identity, so the list is rebuilt only when
+  // one of the toggles that shapes it changes, never on an unrelated re-render.
+  const actions = useMemo(
+    () =>
+      ['Alpha', 'Blocked', 'أَلْف / Arabic', 'Beta', 'Bravo'].map((label) => ({
+        label,
+        disabled: disabled || label === 'Blocked',
+        onSelect: () => setSelected(label.includes('Arabic') ? 'Arabic' : label),
+      })),
+    [disabled],
+  )
   return (
     <div className="mx-auto max-w-4xl space-y-5 p-4 pb-28" dir={direction}>
       <h1 className="text-2xl font-semibold">Overlay accessibility fixtures</h1>
@@ -30,7 +36,7 @@ export function OverlayAccessibilityFixture() {
       >
         Switch direction
       </button>
-      <section className="panel space-y-4" aria-label="Menu fixture" lang="en">
+      <section className="panel space-y-4" lang="en" aria-label="Menu fixture">
         <button className="btn-ghost">Before menu</button>
         <Menu label="Fixture actions" items={empty ? [] : actions}>
           Actions / إجراءات

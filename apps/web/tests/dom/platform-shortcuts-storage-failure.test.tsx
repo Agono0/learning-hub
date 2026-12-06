@@ -3,12 +3,18 @@
  *
  * The T4 done row says a storage or network failure states its error instead of a blank. Before the
  * store fix, `readStoredSetting` called `localStorage.getItem` outside any try/catch, so a blocked
- * device threw `SecurityError` out of the mount effect and `/settings/shortcuts` rendered nothing at
- * all; `writeStoredSetting` called `setItem` outside any try/catch, so a full device threw
- * `QuotaExceededError` on the toggle and the choice was lost with no word.
+ * device threw `SecurityError` out of the mount effect and the screen rendered nothing at all;
+ * `writeStoredSetting` called `setItem` outside any try/catch, so a full device threw
+ * `QuotaExceededError` on a switch and the choice was lost with no word.
+ *
+ * The control under test is a device-scoped boolean drawn straight from the registry, which is how
+ * most settings screens write (`RegistryRow`). These cases used to drive the global-capture switch
+ * on `/settings/shortcuts`; that switch is gone because no shell registers a global hotkey, and the
+ * store behaviour it happened to exercise is what these cases are about, so they now drive a
+ * control that still exists.
  *
  * The disclosure lives once, mounted by the shell, not in each surface. These cases render the
- * notice and the panel together, so a notice that only existed inside the panel would fail here.
+ * notice and the control together, so a notice that only existed inside the surface would fail here.
  *
  * The storage stub replaces `window.localStorage` whole rather than patching `Storage.prototype`,
  * because the happy-dom instance keeps its own reference to the prototype method and would carry a
@@ -18,8 +24,11 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { StorageFailureNotice } from '../../src/components/StorageFailureNotice'
-import { PlatformShortcutsPanel } from '../../src/components/PlatformShortcutsPanel'
-import { clearSettingStorageFailures } from '../../src/lib/settings-store'
+import { RegistryRow } from '../../src/components/settings/RegistryRow'
+import { clearSettingStorageFailures, clearVisitOnlySettings } from '../../src/lib/settings-store'
+
+/** A device-scoped boolean the registry declares, so the row renders a switch that writes. */
+const SETTING_ID = 'capture.scan.handwriting'
 
 const realLocalStorage = window.localStorage
 
@@ -55,27 +64,24 @@ function pageText(): string {
 
 function renderSettings() {
   // The shell mounts the notice; this renders the same pair, so a notice that only lived inside the
-  // panel, or only read the settings store, would fail here.
+  // row, or only read the settings store, would fail here.
   return render(
     <>
       <StorageFailureNotice />
-      <PlatformShortcutsPanel />
+      <RegistryRow id={SETTING_ID} />
     </>,
   )
 }
 
 beforeEach(() => {
-  // The global-capture switch is disabled outside the native desktop shell, and a click on a
-  // disabled switch changes nothing. detectShell reads this marker, so setting it puts the panel
-  // in the desktop shell where the switch is live and the storage behaviour can be exercised.
-  Object.defineProperty(window, '__TAURI_INTERNALS__', { configurable: true, value: {} })
-  // The failure recorder is module state: one case must not see the previous case's failure.
+  // The failure recorder and the values kept for the visit are module state: one case must not see
+  // the previous case's failure or its unstored choice.
   clearSettingStorageFailures()
+  clearVisitOnlySettings()
 })
 
 afterEach(() => {
   cleanup()
-  delete (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__
   Object.defineProperty(window, 'localStorage', { configurable: true, value: realLocalStorage })
 })
 
@@ -85,7 +91,8 @@ describe('a settings screen when this device cannot store the setting', () => {
 
     expect(() => renderSettings()).not.toThrow()
 
-    expect(pageText()).toContain('Keyboard shortcuts')
+    // The row still renders: getByRole throws when the screen came back blank.
+    screen.getByRole('switch')
     expect(pageText()).toContain('This device is not saving changes')
     expect(pageText()).toMatch(/shows defaults rather than the values you saved/i)
   })

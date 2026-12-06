@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { stripBidi } from './helpers/bidi'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 import {
   activeAfterDelete,
   duplicateName,
@@ -41,11 +41,11 @@ describe('layout switcher model (DSG-007, DSG-008)', () => {
     const ar = createTranslator('ar').t
     expect(en('designer.layout.switcher.items', { n: 1 })).toBe('1 widget')
     expect(en('designer.layout.switcher.items', { n: 3 })).toBe('3 widgets')
-    expect(stripBidi(ar('designer.layout.switcher.items', { n: 0 }))).toBe('لا عناصر')
-    expect(stripBidi(ar('designer.layout.switcher.items', { n: 1 }))).toBe('عنصر واحد')
-    expect(stripBidi(ar('designer.layout.switcher.items', { n: 2 }))).toBe('عنصران')
-    expect(stripBidi(ar('designer.layout.switcher.items', { n: 5 }))).toBe('5 عناصر')
-    expect(stripBidi(ar('designer.layout.switcher.items', { n: 11 }))).toBe('11 عنصرًا')
+    expect(stripIsolates(ar('designer.layout.switcher.items', { n: 0 }))).toBe('لا عناصر')
+    expect(stripIsolates(ar('designer.layout.switcher.items', { n: 1 }))).toBe('عنصر واحد')
+    expect(stripIsolates(ar('designer.layout.switcher.items', { n: 2 }))).toBe('عنصران')
+    expect(stripIsolates(ar('designer.layout.switcher.items', { n: 5 }))).toBe('5 عناصر')
+    expect(stripIsolates(ar('designer.layout.switcher.items', { n: 11 }))).toBe('11 عنصرًا')
   })
 
   it('lists saved dashboards in switcher order and names the unnamed ones', () => {

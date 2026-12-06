@@ -14,6 +14,8 @@ Per Ag's instruction (Nov 29): the docs stay English only. The PRODUCT is Arabic
 - `apps/web/src/lib/speech-text.ts` is the only file that matched Arabic or Hijri terms.
 - `apps/web/app/layout.tsx` sets theme from localStorage in an inline script. A locale cookie must be read on the server instead, so the first paint has the right `lang` and `dir`.
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### I18N-001 Message catalog and extraction
 
 - **What it does:** every user-facing string comes from a keyed catalog. English is the source file. Arabic is a second file with the same keys.
@@ -34,7 +36,7 @@ Per Ag's instruction (Nov 29): the docs stay English only. The PRODUCT is Arabic
   - [ ] No literal user-facing string remains in a sample of 20 components (lint rule).
 - **Test plan:** unit tests for the parity script; lint rule test; snapshot of the Arabic page.
 - **Sources:** repo search above. No competitor claim made.
-- **Baseline:** [ ] none exists.
+- **Baseline:** [~] at 68a0b66a `apps/server`, `apps/mcp`, `apps/cli` exist; `packages/i18n/src/locales/en.json`, `packages/i18n` missing. (kept from the 37105ab pass)
 - **Arabic and RTL:** this entry carries the Arabic requirement.
 
 ### I18N-002 Locale resolution, `lang` and `dir`
@@ -52,7 +54,7 @@ Per Ag's instruction (Nov 29): the docs stay English only. The PRODUCT is Arabic
   - [ ] The inline theme script and locale cookie do not conflict.
   - [ ] Screen reader language announcements follow `lang`.
 - **Test plan:** e2e per resolution order; header tests.
-- **Baseline:** [ ] `lang="en"` is hardcoded.
+- **Baseline:** [~] at 68a0b66a `packages/db/src/schema.ts`, `apps/web/app/layout.tsx`, `apps/web` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** yes, the core.
 
 ### I18N-003 Arabic-capable fonts and typography
@@ -63,7 +65,7 @@ Per Ag's instruction (Nov 29): the docs stay English only. The PRODUCT is Arabic
   - [ ] Arabic body text renders with the chosen font and not a fallback (visual test).
   - [ ] Contrast tests still pass in the Arabic styles (`design-token-contrast.test.ts`).
   - [ ] No `letter-spacing` rule applies to `:lang(ar)`.
-- **Baseline:** [ ] Sora and Inter only.
+- **Baseline:** [~] at 68a0b66a `apps/web/app/layout.tsx`, `apps/web/app/globals.css` exist; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** yes.
 
 ### I18N-004 Logical layout and RTL audit
@@ -74,7 +76,7 @@ Per Ag's instruction (Nov 29): the docs stay English only. The PRODUCT is Arabic
   - [ ] A script counts physical-direction classes and the count only goes down in CI.
   - [ ] Screenshots of the 10 main pages in RTL are reviewed by a person. Overflows and clipped icons are filed as issues.
   - [ ] Canvas, whiteboard and graph views keep their own coordinate space and are not mirrored, only their chrome is.
-- **Baseline:** [ ] unaudited.
+- **Baseline:** [~] at 68a0b66a `apps/web/app/globals.css` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** yes.
 
 ### I18N-005 Plurals, gender and number formats
@@ -85,7 +87,7 @@ Per Ag's instruction (Nov 29): the docs stay English only. The PRODUCT is Arabic
   - [ ] The numeral setting (Western or Arabic-Indic) changes every number on a page, including charts and timers.
   - [ ] Stored data stays Western digits.
 - **Repo placement:** `packages/i18n/src/format.ts` (new), replacing ad hoc `Intl` calls found in `apps/web/src/components/dashboard/*`.
-- **Baseline:** [ ] ad hoc.
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `apps/web/src/lib/format.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** yes.
 
 ### I18N-006 Calendars, dates and Hijri
@@ -96,7 +98,7 @@ Per Ag's instruction (Nov 29): the docs stay English only. The PRODUCT is Arabic
   - [ ] Exam dates stored as Gregorian day keys show a Hijri label without changing the stored value.
   - [ ] A test covers a Hijri month boundary.
 - **Repo placement:** `packages/i18n/src/calendar.ts` (new), date inputs in `apps/web/src/components`.
-- **Baseline:** [ ] none.
+- **Baseline:** [~] at 68a0b66a `apps/web/src/components` exists; `packages/i18n/src/calendar.ts` missing. (kept from the 37105ab pass)
 - **Arabic and RTL:** yes.
 
 ### I18N-007 Arabic search and text normalization
@@ -107,7 +109,7 @@ Per Ag's instruction (Nov 29): the docs stay English only. The PRODUCT is Arabic
   - [ ] A table test of 30 pairs passes.
   - [ ] Search for a word without tashkeel finds the text with it.
   - [ ] Normalization never changes stored text, only the index key.
-- **Baseline:** [ ] none found in `tasks/search.ts`, `[unverified]` for other search code.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/tasks/search.ts`, `apps/web/src/server/handlers` exist; `packages/i18n/src/arabic-normalize.ts` missing. (kept from the 37105ab pass)
 - **Arabic and RTL:** yes.
 
 ### I18N-008 Translation workflow, glossary and fallback
@@ -123,7 +125,7 @@ Per Ag's instruction (Nov 29): the docs stay English only. The PRODUCT is Arabic
   - [ ] A missing key in `ar` renders English and logs once per key.
   - [ ] The pseudo-locale builds and the 10 main pages show no clipped text.
   - [ ] Every glossary term is used consistently (a script flags drift).
-- **Baseline:** [ ] none.
+- **Baseline:** [ ] at 68a0b66a none of  exist.
 - **Arabic and RTL:** yes.
 
 ### I18N-009 Content and feature parity rule
@@ -133,7 +135,7 @@ Per Ag's instruction (Nov 29): the docs stay English only. The PRODUCT is Arabic
 - **Acceptance:**
   - [ ] PR template has the four checks.
   - [ ] Built-in content files have an Arabic counterpart or an open issue.
-- **Baseline:** [ ] none.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** yes.
 
 Related original ideas: `../23-brainstorm-original-ideas/original-idea-06-product-i18n.md` (proposals, labeled, not baseline).
@@ -144,4 +146,4 @@ Related original ideas: `../23-brainstorm-original-ideas/original-idea-06-produc
 - **Acceptance:**
   - [ ] A table test covers 0, 1, 2, 3, 10, 11, 99, 100, 102, 103, 110, 111, 199 and 200 against the CLDR rules and passes.
   - [ ] MF2 message format is draft and is not used as a stable target. ICU message syntax stays the choice until a decision record says otherwise.
-- **Baseline:** [ ] none.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.

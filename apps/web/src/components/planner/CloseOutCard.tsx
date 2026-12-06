@@ -23,6 +23,7 @@ import { Button, TextArea } from '@/ui'
 import { useStudyDays } from './use-study-days'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
+import { currentAppLocale, formatCalendarDay } from '@/lib/app-locale'
 
 export function CloseOutCard() {
   const locale = useStoredSetting<string>('language.locale')
@@ -31,7 +32,12 @@ export function CloseOutCard() {
   const [answer, setAnswer] = useState('')
 
   const data = ledger.data
-  const pending = data ? pendingCloseOut(data.snapshots, data.records, data.today) : null
+  // The sweep's fetch stub can answer `{ data: {} }`: an envelope with no arrays in it. Guarding
+  // only `data` let `pendingCloseOut` call `.map` on undefined, which is the crash #2325 reports.
+  const pending =
+    data && data.snapshots && data.records
+      ? pendingCloseOut(data.snapshots, data.records, data.today)
+      : null
   const prompt = useMemo(() => nextPrompt(data?.records ?? []), [data?.records])
   if (!pending) return null
 
@@ -67,8 +73,8 @@ export function CloseOutCard() {
       </h2>
       <p className="mb-3 text-xs text-tertiary">
         {dayParts[0]}
-        {/* The ISO date keeps its own LTR order inside Arabic text. */}
-        <bdi dir="ltr">{pending.dayKey}</bdi>
+        {/* A calendar day, through the one rule that carries the Arabic order marks. */}
+        {formatCalendarDay(pending.dayKey, currentAppLocale())}
         {dayParts[1]}
       </p>
       <div className="mb-3 grid grid-cols-3 gap-2">

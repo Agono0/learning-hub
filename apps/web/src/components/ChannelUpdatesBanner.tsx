@@ -85,7 +85,7 @@ export function ChannelUpdatesBanner() {
       setPending({})
       await load()
     } catch (err) {
-      setNotice(writeFailureText(err, 'that change'))
+      setNotice(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

@@ -14,14 +14,15 @@ import React, { useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import { Button, SelectField, TextField, Toggle } from '@/ui'
 import type { TaskViewSettings } from '@/lib/task-view-settings'
+import { useTasksText } from './use-tasks-text'
 
 /** The show/hide keys the panel renders (stable order for the rows). */
 const SHOW_KEYS = [
-  { key: 'showEstimate', label: 'Estimate vs spent' },
-  { key: 'showPriority', label: 'Priority' },
-  { key: 'showDeadline', label: 'Deadline' },
-  { key: 'showTags', label: 'Tags' },
-  { key: 'showProject', label: 'Project' },
+  { key: 'showEstimate', label: 'taskspanels.cust-show-estimate' },
+  { key: 'showPriority', label: 'taskspanels.cust-show-priority' },
+  { key: 'showDeadline', label: 'taskspanels.cust-show-deadline' },
+  { key: 'showTags', label: 'taskspanels.cust-show-tags' },
+  { key: 'showProject', label: 'taskspanels.cust-show-project' },
 ] as const satisfies ReadonlyArray<{ key: keyof TaskViewSettings; label: string }>
 
 export interface TaskViewCustomizerProps {
@@ -42,6 +43,7 @@ export function TaskViewCustomizer({
   onSaveView,
   filter,
 }: TaskViewCustomizerProps) {
+  const { t } = useTasksText()
   const [saveOpen, setSaveOpen] = useState(false)
   const [saveName, setSaveName] = useState('')
   const [saved, setSaved] = useState(false)
@@ -54,7 +56,8 @@ export function TaskViewCustomizer({
   return (
     <div className="panel space-y-3">
       <p className="label flex items-center gap-2">
-        <SlidersHorizontal className="h-4 w-4 text-indigo-400" /> View options — {viewName}
+        <SlidersHorizontal className="h-4 w-4 text-indigo-400" />{' '}
+        {t('taskspanels.cust-title', { name: viewName })}
       </p>
 
       {/* Show/hide columns (S3-44). */}
@@ -62,7 +65,7 @@ export function TaskViewCustomizer({
         {SHOW_KEYS.map(({ key, label }) => (
           <Toggle
             key={key}
-            label={`Show ${label.toLowerCase()}`}
+            label={t(label)}
             checked={settings[key] === true}
             onChange={(next) => patch({ [key]: next } as Partial<TaskViewSettings>)}
           />
@@ -72,27 +75,27 @@ export function TaskViewCustomizer({
       {/* Sort + group (S3-44). */}
       <div className="grid gap-3 sm:grid-cols-2">
         <SelectField
-          label="Sort by"
+          label={t('taskspanels.cust-sort')}
           value={settings.sortBy}
           onChange={(e) => patch({ sortBy: e.target.value as TaskViewSettings['sortBy'] })}
         >
-          <option value="manual">Manual order</option>
-          <option value="due">Due date</option>
-          <option value="deadline">Deadline</option>
-          <option value="priority">Priority</option>
-          <option value="estimate">Estimate</option>
-          <option value="title">Title</option>
+          <option value="manual">{t('taskspanels.sort-manual')}</option>
+          <option value="due">{t('taskspanels.sort-due')}</option>
+          <option value="deadline">{t('taskspanels.sort-deadline')}</option>
+          <option value="priority">{t('taskspanels.sort-priority')}</option>
+          <option value="estimate">{t('taskspanels.sort-estimate')}</option>
+          <option value="title">{t('taskspanels.sort-title')}</option>
         </SelectField>
         <SelectField
-          label="Group by"
+          label={t('taskspanels.cust-group')}
           value={settings.groupBy}
           onChange={(e) => patch({ groupBy: e.target.value as TaskViewSettings['groupBy'] })}
         >
-          <option value="none">No grouping</option>
-          <option value="project">Project</option>
-          <option value="tag">Tag</option>
-          <option value="priority">Priority</option>
-          <option value="due">Due day</option>
+          <option value="none">{t('taskspanels.group-none')}</option>
+          <option value="project">{t('taskspanels.group-project')}</option>
+          <option value="tag">{t('taskspanels.group-tag')}</option>
+          <option value="priority">{t('taskspanels.group-priority')}</option>
+          <option value="due">{t('taskspanels.group-due')}</option>
         </SelectField>
       </div>
 
@@ -102,12 +105,11 @@ export function TaskViewCustomizer({
           <div className="flex flex-wrap items-end gap-2">
             <div className="min-w-[200px] flex-1">
               <TextField
-                label="View name"
+                label={t('taskspanels.view-name')}
                 value={saveName}
                 onChange={(e) => setSaveName(e.target.value)}
-                placeholder={`${viewName} copy`}
-                aria-label="Saved view name"
-                lang="en"
+                placeholder={t('taskspanels.view-copy', { name: viewName })}
+                aria-label={t('taskspanels.view-name-aria')}
               />
             </div>
             <Button
@@ -121,7 +123,7 @@ export function TaskViewCustomizer({
                 setSaveName('')
               }}
             >
-              Save view
+              {t('taskspanels.view-save')}
             </Button>
             <Button
               variant="ghost"
@@ -131,17 +133,17 @@ export function TaskViewCustomizer({
                 setSaveName('')
               }}
             >
-              Cancel
+              {t('taskspanels.view-cancel')}
             </Button>
           </div>
         ) : (
           <div className="flex items-center gap-3">
             <Button variant="secondary" className="text-xs" onClick={() => setSaveOpen(true)}>
-              Save as view
+              {t('taskspanels.view-save-as')}
             </Button>
             {saved && (
               <span className="text-xs text-status-success-text" role="status">
-                View saved
+                {t('taskspanels.view-saved')}
               </span>
             )}
           </div>

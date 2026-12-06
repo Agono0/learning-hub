@@ -1,0 +1,29 @@
+{
+  "note": "The accepted ceiling for `knip --production`, checked by scripts/check-unused-ratchet.mjs (check:unused). The counts are knip's own summary lines, so they are the numbers a reader of the report sees. A category above its ceiling fails check:members; a category under it is welcome and needs no change (run `node scripts/check-unused-ratchet.mjs --update` to tighten it, which prints every category it raises). This is a ratchet, not an exemption list: it exists so a standing backlog cannot grow while it is being burned down with features. Recorded here at the tree it ships on: 1518 unused exports and 560 unused files, the count on main on 2026-12-07. The ceiling sits above that tree by design only until the known removals land in their own PR - FlowStatePanel.tsx (#4982), the generated catalog subset, and the five programs in scripts/pr-checks that .github/workflows/pr-checks.yml runs by path - and the ratchet tightens to the count of that tree when they do.",
+  "measured": "2026-12-07, origin/main e49e6a271",
+  "testFacing": {
+    "apps/web/src/components/NotificationDigest.tsx::isWorkspaceId": "apps/web/tests/notification-digest-date.test.ts",
+    "apps/web/src/lib/theme-mode.ts::initialThemeChoice": "apps/web/tests/theme-palettes.test.ts"
+  },
+  "testFacingWhat": "Exports whose only reader is a test, one entry per symbol, keyed \"file::symbol\" with the one test file that imports it. check-unused-ratchet.mjs subtracts them from the count and fails when the named test stops importing the symbol. A directory or a glob is not an entry. Past five entries the list itself is the finding.",
+  "acceptedFiles": {},
+  "acceptedFilesWhat": "Known orphans: one unused file against the issue that tracks it. check-unused-ratchet.mjs subtracts them from the unused file count, prints them on every run, and fails when the named file is gone. The ceiling is not raised for these; an entry says the file is known, tracked and still wrong.",
+  "ceiling": {
+    "Duplicate exports": 46,
+    "Referenced optional peerDependencies": 1,
+    "Unlisted dependencies": 1,
+    "Unused dependencies": 9,
+    "Unused exported types": 442,
+    "Unused exports": 1518,
+    "Unused files": 560
+  },
+  "what": {
+    "Unused files": "Mostly the wiring backlog: modules written for a feature whose reader has not landed yet (docs/wiring-backlog.md, #1946). Burn it down with the features that reach them; do not delete a module to move this number.",
+    "Unused exports": "Exports of live modules that nothing imports yet, the same backlog one level down.",
+    "Unused exported types": "Type exports nothing references; the same backlog, and the cheapest part of it to remove with the code that stops needing them.",
+    "Duplicate exports": "Two names for one thing in one module. Each pair is either an alias to delete (keep the name with callers) or a real rename; #4735 removed five of these.",
+    "Unused dependencies": "Dependencies no source file imports. Removing one is a lockfile change; do it with the code that stopped using it.",
+    "Unlisted dependencies": "A package imported but not declared. Fix it where it is imported.",
+    "Referenced optional peerDependencies": "A peer dependency referenced without being declared optional; a manifest question, not a code one."
+  }
+}

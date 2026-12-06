@@ -5,12 +5,18 @@
  * providers come from @learning-hub/ai-adapters (imported via '@/lib/ai'),
  * so 'custom-endpoint' works end-to-end including the Test button.
  */
+import { fsrsWeightsSchema } from '@learning-hub/core/fsrs-weights-schema'
 import { safeMessage } from '../errors'
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { learnerProfileSchema } from '@learning-hub/core'
-import { cards, courses, db, getActiveFocusLock, userSettings } from '@learning-hub/db'
-import { fsrsWeightsSchema, getAIClient, type AIProvider } from '@learning-hub/core'
+import { learnerProfileSchema } from '@learning-hub/core/learner-profile/schemas'
+import { db } from '@learning-hub/db/client'
+import { getActiveFocusLock } from '@learning-hub/db/repos/focus-lock'
+import { cards } from '@learning-hub/db/schema/01-content'
+import { courses } from '@learning-hub/db/schema/04-curriculum'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import { getAIClient } from '@learning-hub/core/ai/registry'
+import type { AIProvider } from '@learning-hub/core/types'
 import '@/lib/ai'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

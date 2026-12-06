@@ -21,9 +21,11 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_aue_quota } from '@learning-hub/core/i18n/catalogs/lanes/aue-quota'
 import { en as en_aue_usage } from '@learning-hub/core/i18n/catalogs/lanes/aue-usage'
 import { en as en_l7_forms_export } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'aue-quota': en_aue_quota,
   'aue-usage': en_aue_usage,
+  'failure-what': en_failure_what,
   'l7-forms-export': en_l7_forms_export,
 })

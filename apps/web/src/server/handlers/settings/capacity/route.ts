@@ -11,8 +11,9 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { capacitySummary, normalizeCapacity } from '@learning-hub/core'
-import { db, userSettings } from '@learning-hub/db'
+import { capacitySummary, normalizeCapacity } from '@learning-hub/core/planner/capacity'
+import { db } from '@learning-hub/db/client'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
 import { requirePrincipal } from '@/lib/auth'
 import { readJson, withRoute } from '@/lib/api'
 

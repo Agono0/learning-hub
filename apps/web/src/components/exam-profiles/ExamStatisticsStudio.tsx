@@ -13,6 +13,7 @@
  * closed sitting at all, one closed sitting (a trend needs two), and a topic
  * with too few questions to trust (ARE-143 rule 2).
  */
+import { formatAppPercent } from '@/lib/format'
 import React, { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
@@ -20,7 +21,7 @@ import type { ExamStatistics, TopicAccuracy } from '@learning-hub/core/exam-prof
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { Callout, EmptyState, PageHeader, Panel, ProgressBar, Skeleton } from '@/ui'
+import { Button, Callout, EmptyState, PageHeader, Panel, ProgressBar, Skeleton } from '@/ui'
 import './exam-profiles-lane-catalogs'
 
 export interface StatisticsResponse {
@@ -32,7 +33,7 @@ type T = (key: string, vars?: Record<string, string | number>) => string
 
 /** A fraction as a whole percent, or a dash when there is no number to show (FMT-001). */
 const pct = (fraction: number | null): string =>
-  fraction === null || !Number.isFinite(fraction) ? '—' : `${Math.round(fraction * 100)}%`
+  fraction === null || !Number.isFinite(fraction) ? '—' : `${formatAppPercent(fraction)}`
 
 /** A signed change, so "no change" and "went down" never look the same. */
 function signed(fraction: number): string {
@@ -278,6 +279,7 @@ export function ExamStatisticsView({
                     <tr key={item.cardId} data-testid={`exam-statistics-miss-${item.cardId}`}>
                       <th scope="row" className="py-2 pe-3 text-start font-normal">
                         <Link
+                          prefetch={false}
                           href={`/exam-sim/sitting?attempt=${item.missedIn[item.missedIn.length - 1]}`}
                           className="text-ac-text underline"
                         >
@@ -345,7 +347,14 @@ export function ExamStatisticsStudio() {
   )
   if (profilesQ.isLoading) return frame(<Skeleton className="h-40" />)
   if (profilesQ.isError || !profilesQ.data) {
-    return frame(<Callout tone="warning">{t('exam.statistics.failedProfiles')}</Callout>)
+    return frame(
+      <Callout tone="warning">
+        <p>{t('exam.statistics.failed')}</p>
+        <Button variant="secondary" onClick={() => void profilesQ.refetch()}>
+          {t('exam.statistics.retry')}
+        </Button>
+      </Callout>,
+    )
   }
   if (profiles.length === 0) {
     return frame(
@@ -379,7 +388,14 @@ export function ExamStatisticsStudio() {
         </label>
       )}
       {q.isLoading && <Skeleton className="h-40" />}
-      {q.isError && <Callout tone="warning">{t('exam.statistics.failedRead')}</Callout>}
+      {q.isError && (
+        <Callout tone="warning">
+          <p>{t('exam.statistics.failed')}</p>
+          <Button variant="secondary" onClick={() => void q.refetch()}>
+            {t('exam.statistics.retry')}
+          </Button>
+        </Callout>
+      )}
       {q.data && <ExamStatisticsView data={q.data.statistics} t={t} arabic={arabic} />}
     </div>
   )

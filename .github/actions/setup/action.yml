@@ -1,0 +1,22 @@
+name: Set up the toolchain
+description: >-
+  Node 24, Bun 1.4.5 and the installed workspace tree, in one place.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+      with:
+        node-version: 24
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      with:
+        bun-version: 1.4.5
+    # Why this is not cached: bun install --frozen-lockfile takes 3.4s on a cold runner
+    # ("762 packages installed [3.38s]", run 47458319349), and the Bun binary itself is already
+    # cached by oven-sh/setup-bun ("Cache hit for: bun-bt+...", ~48 MB). Caching node_modules or
+    # ~/.bun/install/cache would move hundreds of megabytes to save under four seconds. The
+    # dependency tree is not where this pipeline spends its time; the measurements in the release
+    # job logs say where it does (typecheck ~3 min, prettier ~2.5 min, repo checks ~3.5 min,
+    # next build ~6 min, e2e ~6.5 min, route sweep the longest of all).
+    - name: Install dependencies
+      shell: bash
+      run: bun install --frozen-lockfile

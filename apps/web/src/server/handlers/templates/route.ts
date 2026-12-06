@@ -23,12 +23,10 @@ import { z } from 'zod'
 import {
   deletePageTemplate,
   getPageTemplate,
-  getStoredPage,
   listPageTemplates,
-  listStoredPages,
-  createStoredPage,
   savePageTemplate,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/page-templates'
+import { getStoredPage, listStoredPages, createStoredPage } from '@learning-hub/db/repos/pages'
 import {
   renderTemplate,
   templateFormVariables,
@@ -43,7 +41,8 @@ import {
 import { dedupeTemplateName } from '@learning-hub/core/pages/template-apply'
 import { fillTemplate } from '@learning-hub/core/templates/fill'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { pageScope } from '../pages/_collab'
+import { requirePrincipal } from '@/lib/auth'
+import { pageScope, requirePageAccess } from '../pages/_collab'
 
 /** A template from a page with more descendants than this is refused with the count. */
 export const MAX_TEMPLATE_DESCENDANTS = 200
@@ -116,7 +115,7 @@ function descendants(workspaceId: string, pageId: string): number {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   return Response.json({
     // The workspace's own templates first, then the starters (PGS-124 rule 1). The gallery ranks a
@@ -129,8 +128,12 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req)
   const input = await readJson(req, body)
+  // `fill` only renders a body and writes nothing, so it stays a read. Every other action saves a
+  // template or creates a page, which is a create rather than the read the default need allowed.
+  if (input.action !== 'fill') requirePageAccess(principal, workspaceId, null, 'content.create')
 
   if (input.action === 'fill') {
     // Pure: no row is written and no workspace state changes, so the designer's preview can call it
@@ -218,7 +221,9 @@ export const POST = withRoute(async (req: Request) => {
 const deleteQuery = z.object({ workspaceId: z.string().optional(), id: z.string().min(1) }).strict()
 
 export const DELETE = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  // Deleting a template removes workspace content. Edit is not enough: a custom role can hold
+  // content.edit without content.delete, and main's blanket edit gate let that seat delete.
+  const workspaceId = pageScope(req, 'content.delete')
   const query = readQuery(req, deleteQuery)
   // A starter has no row to delete. Answering "not found" would read as a bug in the list the
   // caller was just shown, so the refusal names the reason instead (PGS-124 rule 3, no silent no-op).

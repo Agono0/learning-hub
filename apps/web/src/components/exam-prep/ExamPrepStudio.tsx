@@ -22,7 +22,7 @@ export function ExamPrepStudio() {
   const [mode, setMode] = useState<'guided' | 'advanced'>('guided')
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Planning mode" lang="en">
+      <div className="flex flex-wrap gap-2" role="group" lang="en" aria-label="Planning mode">
         <Button
           variant={mode === 'guided' ? 'primary' : 'secondary'}
           aria-pressed={mode === 'guided'}
@@ -193,7 +193,16 @@ function AdvancedPrepStudio() {
 }
 
 function PrepPreview({ result }: { result: ExamPrepResponse }) {
-  const plan = result.plan
+  const plan = result?.plan
+  // The read's own guard. `/api/exam-prep` answers `{ plan, title }`, and the body reaches the
+  // schedule renderer directly. A 200 carrying `{}` (a proxy, a partial deploy) would otherwise
+  // throw on `plan.summary`, so a payload without a plan is treated as the same failure as a
+  // rejected request and says so with the page's own words.
+  if (!plan || !plan.summary || !Array.isArray(plan.days)) {
+    return (
+      <Callout tone="danger">Could not build the schedule. Check the date and try again.</Callout>
+    )
+  }
   const cram = cramLine(plan)
   const examDay = plan?.exam.slice(0, 10) ?? ''
   const todayKey = plan?.from ?? ''

@@ -26,7 +26,8 @@ import {
   type CalibratedAnchoredDeck,
 } from '@learning-hub/core/anchored'
 import { apiSend } from '@/lib/transport'
-import { AnchoredInstructionHUD, Badge, Button, Panel, Tabs } from '@/ui'
+import { Badge, Button, Panel, Tabs } from '@/ui'
+import { AnchoredInstructionHUD } from '@/ui/AnchoredInstructionHUD'
 import {
   Activity,
   Anchor,
@@ -182,9 +183,7 @@ export function AnchoredInstructionStudio() {
         {/* Case Selector Dropdown & Meta */}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <label className="text-xs font-medium text-secondary">
-              {t('s4m.anchored.01')}
-            </label>
+            <label className="text-xs font-medium text-secondary">{t('s4m.anchored.01')}</label>
             <select
               value={selectedCaseId}
               onChange={(e) => handleCaseSelect(e.target.value)}
@@ -271,15 +270,21 @@ export function AnchoredInstructionStudio() {
                   <Compass className="h-4 w-4 text-(--hub-success,#10b981)" />
                   {t('s4m.anchored.05')}
                 </h4>
-                <p className="text-11 text-secondary">
-                  {t('s4m.anchored.06')}
-                </p>
+                <p className="text-11 text-secondary">{t('s4m.anchored.06')}</p>
 
                 <div className="space-y-2 max-h-96 overflow-y-auto pe-1">
                   {activeCase.embeddedData.map((d) => {
                     const isExtracted = extractedValues[d.id] !== undefined
                     return (
                       <div
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            e.currentTarget.click()
+                          }
+                        }}
                         key={d.id}
                         onClick={() => {
                           setExtractedValues((prev) => {
@@ -476,9 +481,7 @@ export function AnchoredInstructionStudio() {
 
                 {/* Simulated Outputs Table */}
                 <div className="space-y-2 pt-3 border-t border-neutral-200 dark:border-(--hub-border)">
-                  <h5 className="text-xs font-semibold text-strong">
-                    {t('s4m.anchored.15')}
-                  </h5>
+                  <h5 className="text-xs font-semibold text-strong">{t('s4m.anchored.15')}</h5>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {Object.entries(sensitivityResult.simulatedOutputs).map(([key, val]) => (
                       <div
@@ -519,7 +522,10 @@ export function AnchoredInstructionStudio() {
                       </div>
                       <p className="text-11 text-secondary">Margin: {imp.margin}</p>
                       {imp.warningMessage && (
-                        <p className="text-11 font-medium text-danger-text dark:text-danger-text">
+                        <p
+                          role="alert"
+                          className="text-11 font-medium text-danger-text dark:text-danger-text"
+                        >
                           {imp.warningMessage}
                         </p>
                       )}
@@ -547,9 +553,7 @@ export function AnchoredInstructionStudio() {
                 </div>
 
                 <div className="space-y-3">
-                  <label className="text-xs font-medium text-strong">
-                    {t('s4m.anchored.18')}
-                  </label>
+                  <label className="text-xs font-medium text-strong">{t('s4m.anchored.18')}</label>
                   <input
                     type="text"
                     value={finalDecision}
@@ -626,9 +630,7 @@ export function AnchoredInstructionStudio() {
                 ) : (
                   <div className="text-center py-8 text-xs text-secondary space-y-2">
                     <Anchor className="h-8 w-8 mx-auto text-secondary/40" />
-                    <p>
-                      {t('s4m.anchored.21')}
-                    </p>
+                    <p>{t('s4m.anchored.21')}</p>
                   </div>
                 )}
               </Panel>

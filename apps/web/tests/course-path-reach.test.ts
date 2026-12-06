@@ -27,15 +27,19 @@ describe('the course screens are reachable from the navigation', () => {
     expect(existsSync(join(APP_DIR, 'courses', 'authoring', 'import', 'page.tsx'))).toBe(true)
   })
 
-  it('/course-path is exactly one entry, in the Learn group beside Courses', () => {
+  it('/course-path is exactly one entry, in the Learn group', () => {
     const entries = ALL_NAV_ITEMS.filter((i) => i.href === '/course-path')
     expect(entries).toHaveLength(1)
 
+    // The group is the property; the index is not. This asserted `indexOf('/course-path')` was
+    // `indexOf('/courses') + 1`, which broke the first time an entry was seated between them
+    // (audit #3125 put /verify after /courses) even though nothing about reachability changed.
     const learn = NAV.find((g) => g.group === 'Learn')!
     expect(learn.items.some((i) => i.href === '/course-path')).toBe(true)
 
+    // It still sits after Courses rather than before it, which is the order a learner reads.
     const hrefs = learn.items.map((i) => i.href)
-    expect(hrefs.indexOf('/course-path')).toBe(hrefs.indexOf('/courses') + 1)
+    expect(hrefs.indexOf('/course-path')).toBeGreaterThan(hrefs.indexOf('/courses'))
   })
 
   it('/courses/authoring/import is exactly one entry, in the Create & Analyze group', () => {

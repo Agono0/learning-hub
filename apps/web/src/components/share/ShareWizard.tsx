@@ -135,7 +135,7 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
       setStep(4)
       onPublished?.()
     } catch (err) {
-      setError(writeFailureText(err, 'that change'))
+      setError(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -144,8 +144,8 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
   const steps = ['Choose material', 'Describe it', 'Who can join', 'Share']
 
   return (
-    <Panel title="Share study materials">
-      <ol className="flex flex-wrap gap-2 text-xs" aria-label={t('share.wizard.stepsAria')}>
+    <Panel title={t('studios.share.title')}>
+      <ol className="flex flex-wrap gap-2 text-xs" aria-label={t('studios.share.publishSteps')}>
         {steps.map((label, index) => {
           const number = (index + 1) as 1 | 2 | 3 | 4
           const active = step === number
@@ -163,10 +163,7 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
 
       {step === 1 && (
         <div className="space-y-3">
-          <p className="text-sm text-secondary">
-            Pick the deck to share. Subscribers get a copy they can study, and your later updates
-            reach them without touching their notes, progress or schedule.
-          </p>
+          <p className="text-sm text-secondary">{t('studios.share.intro')}</p>
           {/* NDL-001.3: the sheet says what a share reaches, so nobody mistakes it for a directory. */}
           <p className="text-xs text-tertiary">{t('l11b.share.reach')}</p>
           <DeckPicker selectedId={deck?.id ?? null} onSelect={chooseDeck} />
@@ -182,13 +179,13 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
         <div className="space-y-3">
           <TextField label="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
           <TextField
-            label="Your public handle"
+            label={t('studios.share.handleLabel')}
             value={handle}
             onChange={(e) => setHandle(e.target.value)}
-            hint="A nickname subscribers see. Never your real name unless you type it."
+            hint={t('studios.share.handleHint')}
           />
           <TextArea
-            label="Description (optional)"
+            label={t('studios.share.descriptionLabel')}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={2}
@@ -197,7 +194,7 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
             label="Channel id"
             value={channelId}
             onChange={(e) => setChannelId(e.target.value)}
-            hint="Used in the share link. Changing it later means a new link."
+            hint={t('studios.share.descriptionHint')}
           />
           <div className="flex justify-between">
             <Button variant="secondary" onClick={() => setStep(1)}>
@@ -216,7 +213,7 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
       {step === 3 && (
         <div className="space-y-3">
           <fieldset className="space-y-2">
-            <legend className="text-sm font-medium">Who can join</legend>
+            <legend className="text-sm font-medium">{t('studios.share.whoCanJoin')}</legend>
             <label className="flex items-start gap-2 text-sm">
               <input
                 type="radio"
@@ -225,10 +222,8 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
                 onChange={() => setVisibility('link')}
               />
               <span>
-                <span className="font-medium">Anyone with the link</span>
-                <span className="block text-xs text-tertiary">
-                  Good for a class or a public deck. You can still stop hosting it later.
-                </span>
+                <span className="font-medium">{t('studios.share.anyone')}</span>
+                <span className="block text-xs text-tertiary">{t('studios.share.anyoneNote')}</span>
               </span>
             </label>
             <label className="flex items-start gap-2 text-sm">
@@ -239,11 +234,8 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
                 onChange={() => setVisibility('invite')}
               />
               <span>
-                <span className="font-medium">Invite only</span>
-                <span className="block text-xs text-tertiary">
-                  This hub checks every invite and refuses anyone without a live one. You can revoke
-                  a link at any time.
-                </span>
+                <span className="font-medium">{t('studios.share.inviteOnly')}</span>
+                <span className="block text-xs text-tertiary">{t('studios.share.inviteNote')}</span>
               </span>
             </label>
           </fieldset>
@@ -253,10 +245,10 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
             <span dir={dir}>{t('l6.share.linkOnly')}</span>
           </Callout>
           <TextField
-            label="Changelog for version 1 (optional)"
+            label={t('studios.share.changelogLabel')}
             value={changelog}
             onChange={(e) => setChangelog(e.target.value)}
-            placeholder="Initial publication"
+            placeholder={t('studios.share.changelogPlaceholder')}
           />
           <div className="flex justify-between">
             <Button variant="secondary" onClick={() => setStep(2)}>
@@ -283,14 +275,11 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
           />
           {result.manifest.visibility === 'invite' && (
             <div className="space-y-2 border-t border-neutral-100 pt-3 dark:border-(--hub-border)">
-              <h3 className="text-sm font-medium">Invite links</h3>
+              <h3 className="text-sm font-medium">{t('studios.share.inviteLinks')}</h3>
               <InviteManager channelId={result.manifest.channelId} />
             </div>
           )}
-          <p className="text-xs text-tertiary">
-            When the deck changes, publish the next version from Hosting. Subscribers see it the
-            next time they check.
-          </p>
+          <p className="text-xs text-tertiary">{t('studios.share.versionNote')}</p>
           <Button
             variant="secondary"
             onClick={() => {
@@ -303,7 +292,7 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
               setVisibility('link')
             }}
           >
-            Share another deck
+            {t('studios.share.another')}
           </Button>
         </div>
       )}

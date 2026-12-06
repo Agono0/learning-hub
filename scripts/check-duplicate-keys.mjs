@@ -60,3 +60,7 @@ for (const [file, list] of byFile) {
 console.log(
   `\nfiles scanned: ${files.length}, files with a duplicate key: ${byFile.size}, duplicates: ${hits.length}`,
 )
+
+// A gate that prints findings and exits 0 is a report. Two keys with one name in one object literal
+// mean the first is silently dropped; that is a failure, whatever the count.
+if (hits.length > 0) process.exitCode = 1

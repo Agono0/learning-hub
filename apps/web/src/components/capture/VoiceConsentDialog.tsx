@@ -29,6 +29,8 @@ export function VoiceConsentDialog({ engine, onAnswer }: VoiceConsentDialogProps
   // into the copy: whisperDownloadFacts() sums the model's own file listing.
   const facts = whisperDownloadFacts()
 
+  // Inline, not modal: the question renders in the panel that asked it and the rest of the page
+  // stays usable, so the modal attribute was a claim about the page that was not true.
   return (
     <div
       role="dialog"

@@ -8,10 +8,14 @@
  * counted as work. After an apply the undo stays on screen until it is used or the server refuses it.
  */
 import { nextOffset, previousOffset } from './pager'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
-import { CONFIRM_WORDS, type CardBulkAction } from '@learning-hub/core/browser/index'
+import { ChevronDown, Plus } from 'lucide-react'
+import {
+  CONFIRM_WORDS,
+  type BrowserSort,
+  type CardBulkAction,
+} from '@learning-hub/core/browser/index'
 import {
   MAX_SELECTED_ROWS,
   hiddenSelectedCount,
@@ -33,6 +37,14 @@ import './cards-lane-catalogs'
  */
 const STACK_CELL =
   'max-sm:col-start-2 max-sm:before:block max-sm:before:text-xs max-sm:before:text-neutral-500 max-sm:before:content-[attr(data-label)]'
+
+/**
+ * The tick inside a row's checkbox, drawn because the box is `appearance-none`: a native box paints
+ * itself in whatever colour scheme the browser was told about, and in dark that fills an unticked
+ * box with grey, the same weight as a ticked one.
+ */
+const TICK =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")"
 
 /**
  * The first three card names and a mark that there are more, so a confirm on a 390-wide screen says
@@ -145,8 +157,16 @@ export function CardBrowser() {
   const [draft, setDraft] = useState<ActionDraft | null>(null)
   const [typed, setTyped] = useState('')
   const [fingerprint, setFingerprint] = useState<string | null>(null)
+  // The server already parses `sort` and `dir` against a fixed allowlist and orders the candidates
+  // there; this page simply never asked. Defaults match the server's: newest first.
+  const [sort, setSort] = useState<BrowserSort>('created')
+  const [dir, setDir] = useState<'asc' | 'desc'>('desc')
   const [undo, setUndo] = useState<BulkUndo | null>(null)
   const [notice, setNotice] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null)
+  // The pinned bar shows Suspend, Delete and one disclosure; the other five actions are behind it.
+  // Open, it is the bar this page used to show always, at 322px of a 900px viewport.
+  const [moreOpen, setMoreOpen] = useState(false)
+  const moreId = useId()
   // Adding a card: the sheet's own fields, kept out of the filter state so opening the form never
   // changes what the list is showing.
   const [adding, setAdding] = useState(false)
@@ -156,6 +176,31 @@ export function CardBrowser() {
   const [addIssues, setAddIssues] = useState<string[]>([])
   const draftRef = useRef<HTMLElement | null>(null)
 
+  // A sorted view is linkable: the order is adopted from the address on arrival and written back
+  // when it changes. Nothing else on this page is in the URL yet, so only the order goes in.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const incomingSort = params.get('sort')
+    if (incomingSort === 'created' || incomingSort === 'due' || incomingSort === 'text')
+      setSort(incomingSort)
+    const incomingDir = params.get('dir')
+    if (incomingDir === 'asc' || incomingDir === 'desc') setDir(incomingDir)
+  }, [])
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    // The default order is left out of the address, so an unsorted view keeps a clean URL.
+    if (sort === 'created' && dir === 'desc') {
+      params.delete('sort')
+      params.delete('dir')
+    } else {
+      params.set('sort', sort)
+      params.set('dir', dir)
+    }
+    const search = params.toString()
+    window.history.replaceState(null, '', search ? `?${search}` : window.location.pathname)
+  }, [sort, dir])
+
   const filterParams = useMemo(
     () => ({
       deckId: deckId ?? undefined,
@@ -163,10 +208,12 @@ export function CardBrowser() {
       suspended: suspended === null ? undefined : suspended ? 'true' : 'false',
       tags: tag.trim() || undefined,
       q: q.trim() || undefined,
+      sort,
+      dir,
       pageSize,
       offset,
     }),
-    [deckId, state, suspended, tag, q, offset, pageSize],
+    [deckId, state, suspended, tag, q, sort, dir, offset, pageSize],
   )
 
   const decks = useQuery({
@@ -239,6 +286,7 @@ export function CardBrowser() {
       setUndo(result.undo)
       setNotice({ tone: 'ok', text: t('cards.browser.applied', { n: result.applied }) })
       setSelection({ ids: [], anchor: null })
+      setMoreOpen(false)
       void queryClient.invalidateQueries({ queryKey: ['cards-browser'] })
     },
     onError: () => setNotice({ tone: 'warn', text: t('cards.browser.actionFailed') }),
@@ -294,7 +342,7 @@ export function CardBrowser() {
       void queryClient.invalidateQueries({ queryKey: ['cards-browser'] })
       void queryClient.invalidateQueries({ queryKey: ['decks'] })
     },
-    onError: (err) => setAddIssues([writeFailureText(err, 'that card')]),
+    onError: (err) => setAddIssues([writeFailureText(err, 'failure.what.card')]),
   })
 
   /** The seven bulk actions in one place: the bar runs them on the selection, the row on the filter. */
@@ -334,6 +382,65 @@ export function CardBrowser() {
           {t('cards.browser.action.delete')}
         </button>
       </fieldset>
+    )
+  }
+
+  /**
+   * The pinned bar's own controls, on a selection. Suspend and Delete are the two a person reaches
+   * for; Unsuspend, Bury, Move, Add tag and Remove tag are behind one disclosure. All seven actions
+   * and three pickers were always open, which made the bar 322px tall at 390 - a third of the
+   * viewport - and it covered the rows it was acting on. The actions are the same and each still
+   * opens its own count-first preview; the disclosure only decides what is on screen.
+   */
+  function selectionActions() {
+    return (
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button className="btn" onClick={() => choose({ action: 'suspend' })}>
+            {t('cards.browser.action.suspend')}
+          </button>
+          {/* Suspend is reversible and Delete is not (bulk/route.ts:12, rule 7: the review history
+              leaves with the cards), so they cannot be two identical filled pills a thumb apart.
+              DESIGN.md §6 "danger" is unfilled on purpose: shape and the danger token carry the
+              signal, and the one filled button on the screen stays the reversible one. */}
+          <button className="btn btn-danger" onClick={() => choose({ action: 'delete' })}>
+            {t('cards.browser.action.delete')}
+          </button>
+          <button
+            className="btn-ghost"
+            aria-expanded={moreOpen}
+            aria-controls={moreId}
+            onClick={() => setMoreOpen((open) => !open)}
+          >
+            {t('cards.browser.moreActions')}
+            <ChevronDown className={`size-4 ${moreOpen ? 'rotate-180' : ''}`} aria-hidden />
+          </button>
+        </div>
+        {moreOpen && (
+          <fieldset id={moreId} className="m-0 flex flex-wrap items-center gap-2 border-0 p-0">
+            <button className="btn" onClick={() => choose({ action: 'unsuspend' })}>
+              {t('cards.browser.action.unsuspend')}
+            </button>
+            <BuryControl
+              label={t('cards.browser.action.bury')}
+              onPick={(until) => choose({ action: 'bury', until })}
+            />
+            <MoveControl
+              label={t('cards.browser.action.move-deck')}
+              decks={decks.data?.decks ?? []}
+              onPick={(target) => choose({ action: 'move-deck', deckId: target })}
+            />
+            <TagControl
+              label={t('cards.browser.action.add-tags')}
+              onPick={(value) => choose({ action: 'add-tags', tag: value })}
+            />
+            <TagControl
+              label={t('cards.browser.action.remove-tags')}
+              onPick={(value) => choose({ action: 'remove-tags', tag: value })}
+            />
+          </fieldset>
+        )}
+      </div>
     )
   }
 
@@ -404,7 +511,10 @@ export function CardBrowser() {
                   })}
             </p>
             {selectedNames.length > 1 && (
-              <p className="truncate" title={selectedNames.join(' · ')}>
+              // Two lines, not one clipped one: at 390 a single line showed "Selected: What does the
+              // mitochondrio…" on a two-card delete, so the second card's name never appeared on an
+              // action that cannot be undone.
+              <p className="line-clamp-2" title={selectedNames.join(' · ')}>
                 {t('cards.browser.preview.names', { names: nameList(selectedNames) })}
               </p>
             )}
@@ -563,6 +673,34 @@ export function CardBrowser() {
           />
         </label>
 
+        {/* The order the server already supports and the page never asked for. The field list is the
+            server's own allowlist, so a value the page can send is one the server will accept. */}
+        <label className="flex w-full flex-col gap-1 text-sm sm:w-auto">
+          <span>{t('cards.browser.sort')}</span>
+          <select
+            className="w-full rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600 sm:w-auto"
+            value={sort}
+            onChange={(event) => {
+              setOffset(0)
+              setSort(event.target.value as BrowserSort)
+            }}
+          >
+            <option value="created">{t('cards.browser.sort.created')}</option>
+            <option value="due">{t('cards.browser.sort.due')}</option>
+            <option value="text">{t('cards.browser.sort.text')}</option>
+          </select>
+        </label>
+        <button
+          className="btn-ghost"
+          onClick={() => {
+            setOffset(0)
+            setDir(dir === 'asc' ? 'desc' : 'asc')
+          }}
+          aria-label={t('cards.browser.sort.dir')}
+        >
+          {dir === 'asc' ? t('cards.browser.sort.asc') : t('cards.browser.sort.desc')}
+        </button>
+
         {/* The size is asked for, not assumed: a request above the read's own limit comes back
             clamped, and the number under the total says so rather than quietly showing fewer. */}
         <label className="flex w-full flex-col gap-1 text-sm sm:w-auto">
@@ -651,15 +789,28 @@ export function CardBrowser() {
                     bar that floats. */}
                 <button
                   className="btn-ghost shrink-0"
-                  onClick={() => setSelection({ ids: [], anchor: null })}
+                  onClick={() => {
+                    setSelection({ ids: [], anchor: null })
+                    setMoreOpen(false)
+                  }}
                 >
                   {t('cards.browser.clearSelection')}
                 </button>
               </div>
-              {draft ? previewPanel() : bulkActions(false)}
+              {draft ? previewPanel() : selectionActions()}
             </section>
           </MotionSurface>
         </div>
+      )}
+
+      {notice && (
+        <Callout tone={notice.tone === 'ok' ? 'info' : 'danger'} title={notice.text}>
+          {undo && (
+            <button className="btn" onClick={() => undoMutation.mutate(undo)}>
+              {t('cards.browser.undo')}
+            </button>
+          )}
+        </Callout>
       )}
 
       {/* At phone width the row stacks instead of a table that scrolls sideways inside its own
@@ -723,21 +874,51 @@ export function CardBrowser() {
                     key={row.id}
                     role="row"
                     data-suspended={row.suspended ? 'true' : 'false'}
-                    className={`border-t border-neutral-200/60 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:items-start max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-3 dark:border-neutral-800 ${checked ? 'bg-indigo-600/5' : ''}`}
+                    // The box is the state, the row is the target. At 390 the box is 16px and the
+                    // right half of every row is empty space, so most of the row looked tappable and
+                    // did nothing. A click on the box itself still goes through its own onChange; a
+                    // click on anything interactive inside the row is left alone.
+                    // A pointer shortcut, not the only way in: the checkbox in the row carries the
+                    // keyboard path and the same toggle, so the row adds a bigger tap target without
+                    // adding a control a keyboard cannot reach.
+                    data-a11y-pointer-shortcut="the checkbox in the row is the control"
+                    onClick={(event) => {
+                      if ((event.target as HTMLElement).closest('input, button, a, label')) return
+                      toggle(String(row.id), event.shiftKey)
+                    }}
+                    className={`cursor-pointer border-t border-neutral-200/60 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:items-start max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-3 dark:border-neutral-800 ${checked ? 'bg-indigo-600/5' : ''}`}
                   >
                     <td role="cell" className="max-sm:pt-1">
-                      <input
-                        type="checkbox"
-                        className="size-4"
-                        checked={checked}
-                        aria-label={t('cards.browser.selectRow')}
-                        onChange={(event) =>
-                          toggle(
-                            String(row.id),
-                            (event.nativeEvent as MouseEvent).shiftKey === true,
-                          )
-                        }
-                      />
+                      <label className="-my-1 inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:-my-3.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                        {/* The box is drawn rather than left native, for the reason `DatabaseCheckbox`
+                            gives: a native control paints in the scheme the browser is told about, and
+                            in dark that scheme fills an unticked box with grey - the same weight as a
+                            ticked one, which is the one thing a selection screen cannot afford.
+                            Ticking `color-scheme: dark` on the control only traded a white square for
+                            a grey one. Drawn here, unticked is a hollow outline in both themes and
+                            ticked is the accent fill with a white tick. */}
+                        <input
+                          type="checkbox"
+                          className="size-4 shrink-0 cursor-pointer appearance-none rounded-[4px] border border-neutral-400 bg-white bg-center bg-no-repeat align-middle dark:border-neutral-500 dark:bg-neutral-900"
+                          style={
+                            checked
+                              ? {
+                                  backgroundColor: 'var(--ac-strong, #4f46e5)',
+                                  borderColor: 'var(--ac-strong, #4f46e5)',
+                                  backgroundImage: TICK,
+                                }
+                              : undefined
+                          }
+                          checked={checked}
+                          aria-label={t('cards.browser.selectRow')}
+                          onChange={(event) =>
+                            toggle(
+                              String(row.id),
+                              (event.nativeEvent as MouseEvent).shiftKey === true,
+                            )
+                          }
+                        />
+                      </label>
                     </td>
                     <td
                       role="cell"
@@ -762,8 +943,12 @@ export function CardBrowser() {
                     </td>
                     <td
                       role="cell"
-                      data-label={t('cards.browser.column.tags')}
-                      className={`${STACK_CELL} max-w-[20ch] truncate max-sm:max-w-none max-sm:whitespace-normal`}
+                      // No tags, no label: the stacked row was printing "Tags" over an empty line
+                      // for every untagged card, which is a column name with nothing under it.
+                      data-label={
+                        (row.tags ?? []).length > 0 ? t('cards.browser.column.tags') : undefined
+                      }
+                      className={`${STACK_CELL} max-w-[20ch] truncate max-sm:max-w-none max-sm:whitespace-normal ${(row.tags ?? []).length === 0 ? 'max-sm:hidden' : ''}`}
                     >
                       {(row.tags ?? []).join(', ')}
                     </td>
@@ -797,21 +982,13 @@ export function CardBrowser() {
         </section>
       )}
 
-      {notice && (
-        <Callout tone={notice.tone === 'ok' ? 'info' : 'danger'} title={notice.text}>
-          {undo && (
-            <button className="btn" onClick={() => undoMutation.mutate(undo)}>
-              {t('cards.browser.undo')}
-            </button>
-          )}
-        </Callout>
-      )}
-
       <div className="flex gap-2">
         <button
           className="btn-ghost"
           disabled={offset === 0}
           onClick={() => setOffset(previousOffset(offset, page.data?.pageSize ?? pageSize))}
+          // The glyph is the whole visible label, so a screen reader had nothing but "‹" to announce.
+          aria-label={t('cards.browser.pagePrev')}
         >
           ‹
         </button>
@@ -819,6 +996,7 @@ export function CardBrowser() {
           className="btn-ghost"
           disabled={(page.data?.total ?? 0) <= nextOffset(offset, page.data?.pageSize ?? pageSize)}
           onClick={() => setOffset(nextOffset(offset, page.data?.pageSize ?? pageSize))}
+          aria-label={t('cards.browser.pageNext')}
         >
           ›
         </button>
@@ -830,7 +1008,10 @@ export function CardBrowser() {
           owns the bottom of the screen. */}
       {rows.length > 0 && selection.ids.length === 0 && (
         <div
-          className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-3xl border-t border-neutral-200/70 bg-neutral-50/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-bg)/95"
+          // Opaque, not 95% plus a blur: a card row scrolling under this rail showed through it
+          // as a line of ghost text (#3046). This is shell chrome pinned over a list, so it has
+          // to hide what it covers rather than tint it.
+          className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-3xl border-t border-neutral-200/70 bg-neutral-50 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 dark:border-(--hub-border) dark:bg-(--hub-bg)"
           style={{ marginBottom: 0 }}
         >
           <div className="flex justify-end">

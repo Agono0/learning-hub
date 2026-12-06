@@ -15,7 +15,7 @@ import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Flame, Timer } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { LoadFailure } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface FocusMetrics {
   range: number
@@ -83,7 +83,7 @@ export function FocusMetricsSection() {
   const cmp = data?.comparison
 
   return (
-    <section className="panel space-y-4" aria-label="Focus metrics" lang="en">
+    <section className="panel space-y-4" lang="en" aria-label="Focus metrics">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2 text-sm font-semibold text-strong">
           <Timer className="h-4 w-4" aria-hidden /> Focus time
@@ -94,7 +94,7 @@ export function FocusMetricsSection() {
       {focus.isError && (
         <LoadFailure
           error={focus.error}
-          what="your focus time"
+          what="failure.what.focusTime"
           onRetry={() => void focus.refetch()}
         />
       )}
@@ -112,8 +112,7 @@ export function FocusMetricsSection() {
             <div
               className="flex h-24 items-end gap-1"
               role="img"
-              aria-label="Focused minutes per day, last 7 days"
-              lang="en"
+              lang="en" aria-label="Focused minutes per day, last 7 days"
             >
               {(data?.series ?? []).map((p) => (
                 <div key={p.date} className="flex flex-1 flex-col items-center gap-1">
@@ -156,7 +155,7 @@ export function FocusMetricsSection() {
       {streak.isError && (
         <LoadFailure
           error={streak.error}
-          what="your streak"
+          what="failure.what.streak"
           onRetry={() => void streak.refetch()}
         />
       )}

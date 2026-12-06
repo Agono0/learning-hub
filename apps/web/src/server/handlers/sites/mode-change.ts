@@ -5,7 +5,7 @@
  * The write and its audit row commit together in the repo. The event goes out after the commit and
  * is best effort, like every other site event; it never carries the editor list.
  */
-import { sitesRepo } from '@learning-hub/db'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import {
   SiteError,
   modeChangedEventData,

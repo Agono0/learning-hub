@@ -21,14 +21,17 @@ import { z, ZodError } from 'zod'
 // worker loads the same chunk on demand instead (see hub/worker.ts).
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import {
-  CardNotFoundError,
+  TZ_OFFSET_DEFAULT,
+  tzOffsetQueryValueSchema,
+  tzOffsetValueSchema,
+} from '@learning-hub/core/platform-api-envelope'
+import { NoSeatError, RateLimitedError } from '@learning-hub/db/repos/invites'
+import {
   EmailTakenError,
   HandleTakenError,
   MergeRefusedError,
-  NoSeatError,
-  RateLimitedError,
-  ValidationError,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/principals'
+import { CardNotFoundError, ValidationError } from '@learning-hub/db/review-service'
 import { recordRouteTiming } from '@/server/route-timing'
 import { principalOf } from './request-principal'
 import {
@@ -46,13 +49,7 @@ import {
  * (negative east of UTC, e.g. -120 for UTC+2). Optional in bodies with 0 =
  * the UTC default; day-bucketing routes pass it straight to `dayKey`.
  */
-export const tzOffsetSchema = z
-  .number()
-  .int()
-  .min(-720) // UTC-12
-  .max(840) // UTC+14
-  .optional()
-  .default(0)
+export const tzOffsetSchema = tzOffsetValueSchema.optional().default(TZ_OFFSET_DEFAULT)
 
 /**
  * Read `tzOffset` from the query string of a GET request (same semantics as
@@ -62,7 +59,7 @@ export const tzOffsetSchema = z
 export function tzOffsetFromQuery(req: Request, param = 'tzOffset'): number {
   const raw = new URL(req.url).searchParams.get(param)
   if (raw === null || raw === '') return 0
-  const parsed = z.coerce.number().int().min(-720).max(840).safeParse(raw)
+  const parsed = tzOffsetQueryValueSchema.safeParse(raw)
   return parsed.success ? parsed.data : 0
 }
 
@@ -370,7 +367,10 @@ export function withRoute<C = unknown>(
       if (err instanceof ApiError)
         return finish(jsonError(err.status, err.message, err.detail, err.code))
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
-      if (err instanceof ValidationError) return finish(jsonError(400, err.message))
+      // The code is additive (#2901 follow-up): a ValidationError without one answers exactly as it
+      // always did, and the two refusals a members screen has to explain now carry one.
+      if (err instanceof ValidationError)
+        return finish(jsonError(400, err.message, undefined, err.code))
       // A handler that parses a query with `schema.parse` throws this. It is the caller's input,
       // not a fault, so it answers 400 like `readJson` does (the message names fields, not values).
       if (err instanceof ZodError) return finish(jsonError(400, 'Invalid request'))

@@ -14,7 +14,26 @@
 import React from 'react'
 import { Badge, Button, Panel } from '@/ui'
 import type { FirstEntryPlan } from '@learning-hub/core/workspace-onboarding'
+import type { Translator } from '@learning-hub/core/i18n'
 import { useAppTranslator } from '@/lib/use-app-translator'
+
+const BUILT_IN_ROLES = new Set([
+  'owner',
+  'admin',
+  'editor',
+  'member',
+  'commenter',
+  'viewer',
+  'guest',
+  'teacher',
+  'assistant',
+])
+
+/** A built-in role name in the reader's language; a custom role name is shown as stored. */
+function memberRoleLabel(t: Translator, role: string): string {
+  const name = role.trim().toLowerCase()
+  return BUILT_IN_ROLES.has(name) ? t(`workspaceWelcome.memberRole.${name}`) : role
+}
 
 export interface WorkspaceWelcomeView {
   workspaceId: string
@@ -45,7 +64,7 @@ export function WorkspaceWelcome({
   locale?: string | null
   onDismiss?: () => void
 }) {
-  const { t, dir } = useAppTranslator(locale ?? 'en')
+  const { t, dir } = useAppTranslator(locale ?? undefined)
   return (
     <div dir={dir} className="mx-auto max-w-xl space-y-4 p-4" data-testid="workspace-welcome">
       <a
@@ -61,7 +80,7 @@ export function WorkspaceWelcome({
         <p className="text-sm text-secondary" dir="auto">
           {t('workspaceWelcome.invitedBy', {
             inviter: view.inviterName,
-            role: view.member?.role ?? view.role,
+            role: memberRoleLabel(t, view.member?.role ?? view.role),
           })}
         </p>
       </header>
@@ -82,7 +101,7 @@ export function WorkspaceWelcome({
                 <li key={`${m.displayName}-${m.role}`}>
                   <Badge tone="neutral">
                     <span dir="auto">{m.displayName}</span>
-                    <span className="text-tertiary"> · {m.role}</span>
+                    <span className="text-tertiary"> · {memberRoleLabel(t, m.role)}</span>
                   </Badge>
                 </li>
               ))}

@@ -27,25 +27,11 @@
  */
 
 import { z } from 'zod'
-import {
-  CALIBRATED_MISCONCEPTION_SCENARIOS,
-  CANONICAL_ATTRIBUTE_CATALOG,
-  CANONICAL_PPRIM_CATALOG,
-  calculateConceptualChangeReadiness,
-  calculateOntologicalDiscrepancyGap,
-  detectSyntheticCompromiseRisk,
-  generateFSRSConceptualShiftCards,
-  OntologicalBranchSchema,
-  OntologicalDiagnosisResultSchema,
-  PosnerConditionsSchema,
-  ProcessAttributeCategorySchema,
-  ProcessAttributeSchema,
-  type ConceptualMisconceptionScenario,
-  type MentalModelStage,
-  type OntologicalDiagnosisResult,
-} from '@learning-hub/core/conceptual-change'
+import { CALIBRATED_MISCONCEPTION_SCENARIOS, CANONICAL_ATTRIBUTE_CATALOG, CANONICAL_PPRIM_CATALOG, calculateConceptualChangeReadiness, type ConceptualMisconceptionScenario, type MentalModelStage, type OntologicalDiagnosisResult } from '@learning-hub/core/conceptual-change'
+
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { OntologicalBranchSchema, OntologicalDiagnosisResultSchema, PosnerConditionsSchema, ProcessAttributeCategorySchema, ProcessAttributeSchema, calculateOntologicalDiscrepancyGap, detectSyntheticCompromiseRisk, generateFSRSConceptualShiftCards } from '@learning-hub/core/conceptual-change/ontological-shift-engine.schema'
 
 const postConceptualChangeBodySchema = z.discriminatedUnion('action', [
   z.object({

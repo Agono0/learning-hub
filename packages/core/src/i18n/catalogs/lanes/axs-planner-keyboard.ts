@@ -9,7 +9,4 @@ export const en: Record<string, string> = {
   'planner.board.trayItemAria': 'Select {title} to schedule it',
   'planner.board.dayButton': 'Schedule here',
   'planner.board.dayButtonAria': 'Schedule here: {title}, {day}',
-  'planner.board.capacityAria': 'Daily capacity in minutes',
-  'planner.board.trayAria': 'Unscheduled tasks — drag onto a day',
-  'planner.board.daysAria': 'Planner days',
 }

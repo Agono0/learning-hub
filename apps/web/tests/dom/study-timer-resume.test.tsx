@@ -118,7 +118,11 @@ describe('resumeStudyTimer', () => {
 
 describe('/study-session/timer on mount', () => {
   it('resumes a session opened five minutes ago instead of offering a second start', async () => {
-    stub.get.mockResolvedValue({ sessions: [rowAgo(5 * MIN)], totalMinutes: 0, correctedMinutes: 0 })
+    stub.get.mockResolvedValue({
+      sessions: [rowAgo(5 * MIN)],
+      totalMinutes: 0,
+      correctedMinutes: 0,
+    })
     mount()
     await waitFor(() => expect(screen.getByTestId('timer-bar')).toBeTruthy())
     expect(screen.getByText('20:00')).toBeTruthy()

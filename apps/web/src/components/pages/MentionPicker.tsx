@@ -91,8 +91,7 @@ export function MentionPicker({
   return (
     <ul
       role="listbox"
-      aria-label="People you can mention"
-      lang="en"
+      lang="en" aria-label="People you can mention"
       data-testid="mention-picker"
       className="max-h-64 overflow-y-auto rounded-xl border border-neutral-200/70 bg-white/85 p-1 shadow-sm backdrop-blur dark:border-neutral-700/70 dark:bg-neutral-900/80"
     >

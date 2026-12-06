@@ -1,6 +1,6 @@
 'use client'
 import React from 'react'
-import type { DailyTarget } from '@learning-hub/core'
+import { type DailyTarget } from '@learning-hub/core/planner/daily-target'
 import { dailyTargetView } from '@/lib/daily-target-view'
 
 /** Today's study target with a lesson and review split (PLN-130). */
@@ -10,7 +10,7 @@ export function DailyTargetCard({ target }: { target: DailyTarget | undefined })
   const lesson = Math.round(v.lessonShare * 100)
   const review = Math.round(v.reviewShare * 100)
   return (
-    <section aria-label="Daily target" lang="en" className="panel mb-4">
+    <section lang="en" aria-label="Daily target" className="panel mb-4">
       <div className="label mb-2">Daily target</div>
       <p dir="auto" className="text-sm">
         {v.title}

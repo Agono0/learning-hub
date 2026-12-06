@@ -46,7 +46,8 @@ beforeEach(() => {
   stub.get.mockImplementation((url: string) => {
     // The workspace list resolves, so each panel's own reads are the ones that fail: that is the
     // shape of a 500 on one endpoint, not a signed-out session.
-    if (url === '/api/workspaces') return Promise.resolve({ workspaces: [{ id: 'ws-1', name: 'W' }] })
+    if (url === '/api/workspaces')
+      return Promise.resolve({ workspaces: [{ id: 'ws-1', name: 'W' }] })
     return Promise.reject(new Error(FAILURE))
   })
 })
@@ -60,9 +61,7 @@ function renderWith(node: React.ReactElement) {
 describe('a failed read is not a refusal', () => {
   it('the health panel states what could not be read and offers the read again', async () => {
     renderWith(<AdminHealthPanel locale="en" />)
-    await waitFor(() =>
-      expect(screen.getByText(adminEn['admin.health.unreadable'])).toBeTruthy(),
-    )
+    await waitFor(() => expect(screen.getByText(adminEn['admin.health.unreadable'])).toBeTruthy())
     expect(screen.getByText(adminEn['admin.health.retry'])).toBeTruthy()
     // The sentence that told an admin the summary was not for them is gone from the catalog, so it
     // cannot come back by accident.
@@ -78,4 +77,3 @@ describe('a failed read is not a refusal', () => {
     expect(screen.queryByText(securityEn['security.adminOnly'])).toBeNull()
   })
 })
-

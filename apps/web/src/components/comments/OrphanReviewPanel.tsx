@@ -79,8 +79,7 @@ export function OrphanReviewPanel({
               <div
                 className="flex flex-col gap-2"
                 role="radiogroup"
-                aria-label="Where to put it back"
-                lang="en"
+                lang="en" aria-label="Where to put it back"
               >
                 {orphan.candidates.map((candidate) => {
                   const picked =

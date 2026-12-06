@@ -14,14 +14,9 @@
 
 import { describe, expect, it } from 'vitest'
 import { GET, POST } from '../src/server/handlers/prototype-exemplar/route'
-import {
-  BIRD_TYPICALITY_SET,
-  RULE_BOUNDARY_SET,
-  CANONICAL_CATEGORIZATION_SETS,
-  planCategorizationStudy,
-  type CategorizationSubmission,
-  type StudyPlanSession,
-} from '@learning-hub/core'
+import { BIRD_TYPICALITY_SET, RULE_BOUNDARY_SET, CANONICAL_CATEGORIZATION_SETS } from '@learning-hub/core/prototype-exemplar/content'
+import { planCategorizationStudy, type StudyPlanSession } from '@learning-hub/core/prototype-exemplar/study-plan'
+import { type CategorizationSubmission } from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

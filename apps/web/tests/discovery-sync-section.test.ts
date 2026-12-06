@@ -17,7 +17,9 @@ import path from 'node:path'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { LOCAL_SYNC_SETTING_DEFS, SETTINGS_REGISTRY, createTranslator } from '@learning-hub/core'
+import { LOCAL_SYNC_SETTING_DEFS } from '@learning-hub/core/settings/local-sync-defaults'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { DiscoverySyncSection } from '../app/settings/sections/DiscoverySyncSection'
 const en = createTranslator('en').t
 

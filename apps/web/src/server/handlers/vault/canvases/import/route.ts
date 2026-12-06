@@ -6,7 +6,7 @@
  * file is dropped, and the reader's skipped items come back in `issues`.
  */
 import { z } from 'zod'
-import { importStoredCanvas } from '@learning-hub/db'
+import { importStoredCanvas } from '@learning-hub/db/repos/vault'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../../pages/route'
@@ -21,5 +21,7 @@ const schema = z
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, schema, { maxBytes: MAX_CANVAS_BODY_BYTES })
-  return pageAction(() => Response.json(importStoredCanvas(pageScope(req), body), { status: 201 }))
+  return pageAction(() =>
+    Response.json(importStoredCanvas(pageScope(req, 'content.create'), body), { status: 201 }),
+  )
 })

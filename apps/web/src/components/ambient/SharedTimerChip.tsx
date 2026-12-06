@@ -8,7 +8,7 @@
 
 import { useEffect, useState } from 'react'
 import { correctDrift, displayedLeftMs, settleTimer } from '@learning-hub/core/ambient/shared-timer'
-import type { SharedTimer } from '@learning-hub/core'
+import { type SharedTimer } from '@learning-hub/core/ambient/shared-timer'
 import { Button } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatLeft } from '@/lib/shared-timer-view'

@@ -25,7 +25,7 @@ beforeAll(async () => {
 describe('/api/representations/translation-deck', () => {
   it('creates the cards once and skips them on a second post', async () => {
     const { CALIBRATED_REPRESENTATIONAL_PROBLEMS, generateFSRSTranslationDeck } =
-      await import('@learning-hub/core')
+      await import('@learning-hub/core/representation')
     const problem = CALIBRATED_REPRESENTATIONAL_PROBLEMS[0]!
     const n = generateFSRSTranslationDeck(problem).length
     const a = await post({ problemId: problem.id })

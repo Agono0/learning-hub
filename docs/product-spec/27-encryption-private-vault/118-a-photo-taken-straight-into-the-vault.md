@@ -1,5 +1,7 @@
 # 27.118 A photo taken straight into the vault
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/lib/stt-client.ts` exists and the import graph reaches it; `apps/web/tests/stt-client.test.ts` imports it; not driven in a browser.
 
 A photo taken for the vault should not pass through the camera roll. These entries say how it is kept out.
@@ -59,7 +61,7 @@ A photo taken for the vault should not pass through the camera roll. These entri
   - [ ] The picture limit is stated.
 - **Test plan:** a field test, a keep test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no image metadata handling anywhere in `apps/web/src` or `packages/core/src` (a grep for exif, createImageBitmap and Tesseract returns nothing outside the audio client).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/capture.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no image metadata handling anywhere in `apps/web/src` or `packages/core/src` (a grep for exif, createImageBitmap and Tesseract returns nothing outside the audio client).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1142 Documents scanned into the vault
@@ -87,7 +89,7 @@ A photo taken for the vault should not pass through the camera roll. These entri
   - [ ] The failure limit is stated.
 - **Test plan:** a page test, a detect test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no multi-page scan item.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/capture.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no multi-page scan item.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1143 Text found in a photo
@@ -115,7 +117,7 @@ A photo taken for the vault should not pass through the camera roll. These entri
   - [ ] The wrong limit is stated.
 - **Test plan:** a network test, a delete test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no text recognition in the tree.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/capture.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no text recognition in the tree.
 - **Arabic and RTL:** Recognition supports Arabic script.
 
 ### ENC-1144 Faces and people
@@ -143,7 +145,7 @@ A photo taken for the vault should not pass through the camera roll. These entri
   - [ ] The seen limit is stated.
 - **Test plan:** a model test, a tag test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no face grouping.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/capture.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no face grouping.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1145 Deleting the original
@@ -171,7 +173,7 @@ A photo taken for the vault should not pass through the camera roll. These entri
   - [ ] The cloud limit is stated.
 - **Test plan:** a move test, an ask test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no move-in flow and no original-deletion prompt.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/capture.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no move-in flow and no original-deletion prompt.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1146 Sharing a photo
@@ -199,7 +201,7 @@ A photo taken for the vault should not pass through the camera roll. These entri
   - [ ] The saved limit is stated.
 - **Test plan:** a library test, a share test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no photo sharing.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/capture.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no photo sharing.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1147 What this cannot promise

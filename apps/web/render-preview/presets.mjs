@@ -21,6 +21,21 @@
 import path from 'node:path'
 import { measureInPage } from './planner-probe.mjs'
 
+/** Await one step of a driver and, if it never happens, fail naming the step instead of a bare timeout. */
+async function step(label, promise, ms = 8000) {
+  let timer
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`driver step never happened: ${label}`)), ms)
+      }),
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /** The eight shells `entry.tsx` writes, four panels in two languages. */
 const DIAGNOSTIC_SHELLS = [
   'diagnostics-platform-server',
@@ -128,12 +143,18 @@ function settingsPopulated(extra) {
 }
 
 /**
- * The drawn fill against aria-valuenow is the machine check. The numbers printed near a bar are in
- * the probe (`printed`) for the person reading the shot; an ancestor can hold other panels' numbers,
- * so they are read by eye, not failed on.
+ * The drawn fill against aria-valuenow is the machine check, and it is checked in the shape the bar
+ * is drawn in. A continuous bar has one child, the fill, and its width over the track must equal
+ * `aria-valuenow`. A step indicator has one mark per step with one of them current, so there is no
+ * fill fraction to measure: measuring its first mark instead reported the same 17% at every step,
+ * which is how the arena page carried a real announcement defect under a constant "drawn 17%" line.
+ * What is checked there is that one mark is current and that the announcement states the scale in
+ * words, which a bare number does not. The numbers printed near a bar are in the probe (`printed`)
+ * for the person reading the shot; an ancestor can hold other panels' numbers, so they are read by
+ * eye, not failed on.
  */
 /** Raw keys, direction, Latin words on an Arabic page, and every progress bar against its number. */
-const SCREEN_PROBE_SOURCE = () => {
+export const SCREEN_PROBE_SOURCE = () => {
   const text = document.getElementById('screen')?.innerText || ''
   const rawKeys = [
     ...new Set(text.match(/\b[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*){2,}\b/g) || []),
@@ -146,6 +167,17 @@ const SCREEN_PROBE_SOURCE = () => {
     const track = bar.getBoundingClientRect().width
     const drawn =
       fill && track > 0 ? Math.round((fill.getBoundingClientRect().width / track) * 100) : null
+    // A row of marks: the current one is the mark whose background differs from the rest.
+    const marks = [...bar.children]
+    const colours = marks.map((mark) => getComputedStyle(mark).backgroundColor)
+    const counts = colours.reduce((acc, colour) => {
+      acc[colour] = (acc[colour] || 0) + 1
+      return acc
+    }, {})
+    const rest = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]
+    const currentIndex = colours.length > 1 ? colours.findIndex((c) => c !== rest) : -1
+    const valuetext = bar.getAttribute('aria-valuetext') || ''
+    const said = (valuetext.match(/[0-9]+/g) || []).map(Number)
     let printed = []
     let node = bar.parentElement
     for (let i = 0; i < 4 && node && printed.length === 0; i++, node = node.parentElement) {
@@ -159,7 +191,19 @@ const SCREEN_PROBE_SOURCE = () => {
       ]
       if (node.id === 'screen') break
     }
-    return { now, drawn, printed: printed.slice(0, 6), label: bar.getAttribute('aria-label') || '' }
+    return {
+      now,
+      min: Number(bar.getAttribute('aria-valuemin')),
+      max: Number(bar.getAttribute('aria-valuemax')),
+      drawn,
+      marks: marks.length,
+      currentIndex,
+      valuetext,
+      announcedNow: said[0] ?? null,
+      announcedMax: said[1] ?? null,
+      printed: printed.slice(0, 6),
+      label: bar.getAttribute('aria-label') || '',
+    }
   })
   return {
     rootEmpty: text.trim().length === 0,
@@ -171,15 +215,33 @@ const SCREEN_PROBE_SOURCE = () => {
     bars,
   }
 }
+/** One bar, checked in the shape it is drawn in. */
+export const barChecks = (bar) => {
+  if (bar.marks > 1) {
+    if (!bar.valuetext) {
+      return [
+        `a ${bar.marks} mark step indicator says ${bar.now} of ${bar.max} with no aria-valuetext, so a screen reader reads the number without its scale`,
+      ]
+    }
+    if (bar.announcedNow !== bar.now || bar.announcedMax !== bar.max) {
+      return [
+        `step indicator announces "${bar.valuetext}" but its value is ${bar.now} of ${bar.max}`,
+      ]
+    }
+    return bar.currentIndex < 0 ? [`a ${bar.marks} mark step indicator draws no current step`] : []
+  }
+  return bar.drawn === null || Math.abs(bar.drawn - bar.now) > 1
+    ? [`bar drawn ${bar.drawn}% but aria-valuenow ${bar.now}`]
+    : []
+}
 const SCREEN_CHECK = (probe) => [
   ...(probe.rootEmpty ? ['screen rendered nothing'] : []),
   ...(probe.rawKeys.length ? [`raw keys visible: ${probe.rawKeys.join(', ')}`] : []),
-  ...probe.bars.flatMap((bar) => [
-    ...(bar.drawn === null || Math.abs(bar.drawn - bar.now) > 1
-      ? [`bar drawn ${bar.drawn}% but aria-valuenow ${bar.now}`]
-      : []),
-  ]),
+  ...probe.bars.flatMap(barChecks),
 ]
+
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 export const PRESETS = {
   /** The two presets below shoot with `themeMode: 'both'`: `app/layout.tsx:117` sets `data-theme="atelier"`
@@ -1614,13 +1676,23 @@ export const PRESETS = {
   'arena-3d': {
     legacy: null,
     page: 'arena-3d.html',
-    states: ['en', 'ar'].flatMap((lang) =>
-      ['setup', 'duel', 'summary'].map((state) => ({
-        label: `${state}-${lang}`,
-        query: `state=${state}&lang=${lang}`,
+    states: [
+      ...['en', 'ar'].flatMap((lang) =>
+        ['setup', 'duel', 'summary'].map((state) => ({
+          label: `${state}-${lang}`,
+          query: `state=${state}&lang=${lang}`,
+          vars: { lang },
+        })),
+      ),
+      // #3274: two runs played through the page's own controls, so the settlement store holds two
+      // rows a probe can compare. One width is enough: the claim is about the numbers, not the frame.
+      ...['en', 'ar'].map((lang) => ({
+        label: `settle-twice-${lang}`,
+        query: `state=settle-twice&lang=${lang}`,
         vars: { lang },
+        widths: [{ width: 1280, height: 900 }],
       })),
-    ),
+    ],
     widths: [
       { width: 360, height: 800 },
       { width: 1280, height: 900 },
@@ -1631,9 +1703,185 @@ export const PRESETS = {
     reducedMotion: true,
     waitFor: '#screen',
     name: 'arena-3d/{state}-{width}-{theme}.png',
+    // Finishing a run settles it: the page POSTs the exchanges to /api/arena
+    // (`app/arena-3d/page.tsx`, `apiSend('/api/arena', 'POST', …)`), and the entry drives the last
+    // card in the `summary` states, so those two send a write. A recorder run at 360 light shows one
+    // POST /api/arena in each summary state and none in setup or duel, which is why the declaration
+    // is those two states and that endpoint. The harness's wire recorder keeps the method and the
+    // path and not the body, so this asserts the endpoint and the state; a body predicate would need
+    // the entry to expose its own recorder. `settle-twice` plays two runs to their ends, so it
+    // settles twice.
+    writes: [
+      { state: 'summary-en', method: 'POST', path: '/api/arena' },
+      { state: 'summary-ar', method: 'POST', path: '/api/arena' },
+      { state: 'settle-twice-en', method: 'POST', path: '/api/arena' },
+      { state: 'settle-twice-ar', method: 'POST', path: '/api/arena' },
+    ],
+    interact: async (page, ctx) => {
+      if (!ctx.state.label.startsWith('settle-twice')) return {}
+      const probe = { settleWait: 'ok' }
+      try {
+        await page.waitForFunction(() => (window.__arena?.settlements() || []).length >= 2, null, {
+          timeout: 60000,
+        })
+      } catch {
+        probe.settleWait = 'the second settlement never arrived'
+      }
+      const read = await page.evaluate(async () => {
+        const store = window.__arena
+        const later = await (await fetch('/api/arena/history')).json()
+        return {
+          settlements: (store?.settlements() || []).map((row) => ({
+            runId: row.runId,
+            rowId: row.rowId,
+            result: row.result,
+            rounds: row.rounds,
+            correct: row.correct,
+            accuracy: row.accuracy,
+            bestCombo: row.bestCombo,
+            score: row.score,
+            coins: row.coins,
+            xp: row.xp,
+          })),
+          historyRuns: (later.runs || []).map((run) => ({
+            id: run.id,
+            rounds: run.rounds,
+            correct: run.correct,
+            score: run.score,
+          })),
+          resultsScore: document.querySelector('[data-testid="results-score"]')?.textContent ?? null,
+        }
+      })
+      return { probe: { ...probe, ...read } }
+    },
     probe: (page) => page.evaluate(SCREEN_PROBE_SOURCE),
-    check: (probe) => SCREEN_CHECK(probe),
+    check: (probe, ctx) => {
+      const problems = [...SCREEN_CHECK(probe)]
+      if (!ctx.state.label.startsWith('settle-twice')) return problems
+      const settled = probe.settlements || []
+      if (probe.settleWait !== 'ok') problems.push(probe.settleWait)
+      if (settled.length < 2) {
+        problems.push(`the store holds ${settled.length} settlement(s), expected 2`)
+        return problems
+      }
+      const [first, second] = settled
+      if (first.runId === second.runId) problems.push('both settlements carry the same runId')
+      if (
+        first.rounds === second.rounds &&
+        first.correct === second.correct &&
+        first.score === second.score
+      )
+        problems.push(
+          'the two settlements are identical, so nothing distinguishes the rounds that were played',
+        )
+      // The write has to show up on a later read, not only in the answer that made it.
+      const runs = probe.historyRuns || []
+      for (const row of settled)
+        if (!runs.some((run) => run.id === row.rowId))
+          problems.push(`the history read does not hold the settled run ${row.runId}`)
+      // The page drew the score the store answered with, not a number the fixture picked. Read only
+      // where the digits are the ones this locale prints.
+      const last = settled[settled.length - 1]
+      if (last && ctx.state.label.endsWith('-en')) {
+        const shown = String(probe.resultsScore ?? '').replace(/[^0-9]/g, '')
+        if (shown !== String(last.score))
+          problems.push(
+            `the results screen shows ${probe.resultsScore}, the store settled ${last.score}`,
+          )
+      }
+      return problems
+    },
   },
+  /**
+   * The Today dashboard's agenda-skip (#3274). The entry's `agenda-skip` route answered `{ ok: true }`
+   * while the rest of that fixture held rows, so a shot could prove the request was sent and not that
+   * anything moved. The row it names now leaves the agenda `/api/dashboard` answers from, and this
+   * state asserts that: the focus row is next up, the card's own "Not today" hides it, and the card
+   * the read then draws is the review row.
+   *
+   * `system=grid` is load-bearing, not decoration: `NextUpCard` is drawn only by the grid system
+   * (apps/web/app/page.tsx:377-379, `system.kind === 'grid' ? <><NextUpCard data={d} />`), and every
+   * other system answers "what is next" with its own blocks (apps/web/app/page.tsx:467-468 mounts
+   * `SystemHost` in the other branch). Opened in `choose`, this state shot the "choose what is next"
+   * tiles with the agenda behind a collapsed section, so the control it means to press was never on
+   * the page. There is also no `/api/layouts` write to declare here: the only POST to that route is
+   * the arrangement seed in use-arrangement.ts:94-103, and `SystemHost` is the only caller, so the
+   * grid system sends none. Declaring one would fail as "no matching request was sent"
+   * (write-proofs.mjs:117-121).
+   */
+  dashboard: {
+    legacy: null,
+    page: 'dashboard.html',
+    states: [
+      {
+        label: 'agenda-skip',
+        query: 'system=grid&agenda=focus-first',
+        widths: [{ width: 390, height: 900 }],
+      },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 2000,
+    waitFor: '#root',
+    name: 'dashboard/{state}-{width}-{theme}.png',
+    writes: [
+      {
+        state: 'agenda-skip',
+        method: 'POST',
+        path: '/api/dashboard/agenda-skip',
+        where: (body) => body?.kind === 'focus',
+      },
+    ],
+    interact: async (page, ctx) => {
+      if (ctx.state.label !== 'agenda-skip') return {}
+      const probe = { skipPressed: false }
+      try {
+        await page
+          .getByRole('button', { name: 'Not today', exact: true })
+          .first()
+          .click({ timeout: 20000 })
+        probe.skipPressed = true
+      } catch {
+        probe.skipPressed = false
+      }
+      // The agenda array the read answers from is the harness's own; it loses the row the moment the
+      // POST is handled, which is before React has drawn anything. Waiting on it proved the request
+      // and not the card: the light shot caught the pre-skip card with the focus row still on it
+      // while this array already read `["review"]`. Wait for the card itself to stop drawing the
+      // row, and for the row that is next up to be named.
+      await page
+        .waitForFunction(
+          () => {
+            const card = document.querySelector('section[aria-label="Next up"]')
+            const text = card?.textContent ?? ''
+            return text.length > 0 && !/One focus block/.test(text) && /Review 18 due cards/.test(text)
+          },
+          null,
+          { timeout: 15000 },
+        )
+        .catch(() => {})
+      const read = await page.evaluate(() => ({
+        agendaKinds: (window.__dashboard?.agenda() || []).map((row) => row.kind),
+        cardText: document.querySelector('section[aria-label="Next up"]')?.textContent ?? null,
+      }))
+      return { probe: { ...probe, ...read } }
+    },
+    check: (probe, ctx) => {
+      if (ctx.state.label !== 'agenda-skip') return []
+      const problems = []
+      if (probe.skipPressed !== true)
+        problems.push('the "Not today" control was not there to press')
+      const kinds = probe.agendaKinds || []
+      if (kinds.includes('focus'))
+        problems.push(`the agenda the read answers from still holds the focus row: ${kinds.join(', ')}`)
+      if (!/Review 18 due cards/.test(String(probe.cardText)))
+        problems.push(`the card does not name the row that is now next up: ${probe.cardText}`)
+      if (/One focus block/.test(String(probe.cardText)))
+        problems.push('the card still draws the row the skip took out')
+      return problems
+    },
+  },
+
   /**
    * /cards (issue #2231): the list keeps its toolbar and its structure in every state, the bulk bar
    * appears on a selection and acts on it, and a card can be added from the page with the floating
@@ -2196,7 +2444,10 @@ export const PRESETS = {
    * meets above the fold, and how tall the page is.
    */
   planner: {
-    readOnly: true,
+    // Not readOnly: the page posts the day ledger on mount (/api/study-days), four times, before
+    // anything is clicked. Declaring that request is the honest statement - the preset asserts the
+    // page sends it - and it is what stops every planner run ending dirty on a write nobody named.
+    writes: [{ method: 'POST', path: '/api/study-days' }],
     page: 'planner.html',
     states: ['baseline', 'a', 'b', 'c'].flatMap((variant) =>
       ['en', 'ar'].map((locale) => ({
@@ -2215,5 +2466,407 @@ export const PRESETS = {
     reducedMotion: true,
     name: 'planner/planner-{state}-{width}-{theme}.png',
     probe: (page) => page.evaluate(measureInPage),
+  },
+
+  /**
+   * The lesson discussion's write paths, driven through the real panel (spec 20.9). Each action is a
+   * click on the page's own control; the fixture server (`discussion-entry.tsx`) keeps the questions,
+   * so the run asserts the requests the page sent AND the list the fixture holds afterwards.
+   *
+   * What a run can claim: the panel sent ask / answer / accept / remove-own with these bodies, the
+   * fixture changed its question list accordingly, an action it does not implement (report) came back
+   * 400 and changed nothing, and a route it does not stand in for (moderate) came back 404.
+   */
+  'discussion-write': {
+    page: 'discussion.html',
+    states: [
+      { label: 'learner', query: 'as=learner&lang=en' },
+      { label: 'teacher', query: 'as=teacher&lang=en' },
+    ],
+    widths: [{ width: 390, height: 900 }],
+    themes: ['light'],
+    themeMode: 'atelier',
+    settle: 900,
+    fullPage: false,
+    name: 'discussion-write/{state}-{width}-{theme}.png',
+    writes: [
+      {
+        state: 'learner',
+        method: 'POST',
+        path: '/api/curriculum/discussion',
+        where: (b) =>
+          b?.action === 'ask' &&
+          b?.body === 'Does the pretest effect work for maths?' &&
+          b?.lessonId === 41 &&
+          b?.courseId === 12,
+      },
+      {
+        state: 'learner',
+        method: 'POST',
+        path: '/api/curriculum/discussion',
+        where: (b) =>
+          b?.action === 'answer' &&
+          b?.body === 'Yes, if you check your guess against the worked answer.',
+      },
+      {
+        state: 'learner',
+        method: 'POST',
+        path: '/api/curriculum/discussion',
+        where: (b) => b?.action === 'accept' && typeof b?.answerId === 'string',
+      },
+      {
+        state: 'learner',
+        method: 'POST',
+        path: '/api/curriculum/discussion',
+        where: (b) => b?.action === 'remove-own',
+      },
+      {
+        state: 'learner',
+        method: 'POST',
+        path: '/api/curriculum/discussion',
+        expectStatus: 400,
+        where: (b) => b?.action === 'report',
+      },
+      {
+        state: 'teacher',
+        method: 'POST',
+        path: '/api/curriculum/discussion/moderate',
+        expectStatus: 404,
+        where: (b) => b?.action === 'remove',
+      },
+    ],
+    interact: async (page, ctx) => {
+      const probe = {}
+      const panel = page.locator('[data-testid="lesson-discussion"]')
+      await panel.waitFor()
+      const snapshot = () =>
+        page.evaluate(() => JSON.parse(JSON.stringify(window.discussionHarness.questions())))
+      if (ctx.state.label === 'learner') {
+        const ask = 'Does the pretest effect work for maths?'
+        await panel.getByLabel('Your question').fill(ask)
+        await panel.getByRole('button', { name: 'Post the question' }).click()
+        const thread = panel.locator('li', { hasText: ask }).first()
+        await step('the asked question appears in the list', thread.waitFor())
+        probe.afterAsk = await snapshot()
+        const answer = 'Yes, if you check your guess against the worked answer.'
+        await thread.getByLabel('Your answer').fill(answer)
+        await thread.getByRole('button', { name: 'Post the answer' }).click()
+        await step('the answer appears under the question', thread.getByText(answer).waitFor())
+        probe.afterAnswer = await snapshot()
+        await thread.getByRole('button', { name: 'Accept this answer' }).click()
+        await step(
+          'the answer is marked accepted',
+          thread
+            .getByText('Marked as the accepted answer.')
+            .or(panel.getByText('Marked as the accepted answer.'))
+            .first()
+            .waitFor(),
+        )
+        probe.afterAccept = await snapshot()
+        // An action the fixture does not implement: it must refuse, and change nothing.
+        const before = await snapshot()
+        await panel
+          .locator('li', { hasText: 'Why does the second worked example' })
+          .first()
+          .getByRole('button', { name: 'Report', exact: true })
+          .last()
+          .click()
+        await step(
+          'the report call was answered 400',
+          page.waitForFunction(() =>
+            window.discussionHarness.calls().some((c) => c.status === 400),
+          ),
+        )
+        probe.reportUnchanged = JSON.stringify(before) === JSON.stringify(await snapshot())
+        await thread.getByRole('button', { name: 'Delete my question' }).click()
+        await step(
+          'the own question is removed in the fixture',
+          page.waitForFunction(() =>
+            window.discussionHarness.questions().some((q) => q.removed && q.mine),
+          ),
+        )
+        probe.afterRemove = await snapshot()
+      } else {
+        const before = await snapshot()
+        await panel.getByRole('button', { name: 'Remove', exact: true }).first().click()
+        await step(
+          'the moderate call was answered 404',
+          page.waitForFunction(() =>
+            window.discussionHarness.calls().some((c) => c.status === 404),
+          ),
+        )
+        probe.moderateUnchanged = JSON.stringify(before) === JSON.stringify(await snapshot())
+      }
+      return { probe }
+    },
+    check: (probe, ctx) => {
+      const problems = []
+      if (ctx.state.label === 'learner') {
+        const ask = 'Does the pretest effect work for maths?'
+        const answer = 'Yes, if you check your guess against the worked answer.'
+        const q = probe.afterAsk?.find((x) => x.body === ask)
+        if (!q || q.mine !== true)
+          problems.push("the fixture did not gain the asked question as the viewer's own")
+        const a = probe.afterAnswer
+          ?.find((x) => x.body === ask)
+          ?.answers?.find((x) => x.body === answer)
+        if (!a) problems.push('the fixture did not hold the answer under the asked question')
+        const acc = probe.afterAccept?.find((x) => x.body === ask)
+        if (
+          !a ||
+          acc?.acceptedAnswerId !== a.id ||
+          !acc?.answers?.some((x) => x.id === a.id && x.accepted)
+        )
+          problems.push('accept did not mark that answer as the accepted one on the fixture')
+        if (probe.reportUnchanged !== true)
+          problems.push('the refused report changed the fixture list')
+        const gone = probe.afterRemove?.find((x) => x.id === q?.id)
+        if (!gone || gone.removed !== true || gone.body !== null)
+          problems.push('remove-own did not remove the question on the fixture')
+      } else if (probe.moderateUnchanged !== true)
+        problems.push('the 404 moderate call changed the fixture list')
+      return problems
+    },
+  },
+
+  /**
+   * The wrong-answer report panel's submit, driven through the real panel. The fixture server
+   * (`authoring-report-entry.tsx`) stores a sent report as pending and has no outcome for it: the only
+   * outcome on screen is the one report it already held at load, and `itemReport.seen` retires that.
+   *
+   * The 400 for a send with no item id is NOT reachable through the page (its Send button stays disabled
+   * until an id is typed), so that one is asserted by posting to the fixture directly from the page
+   * context. That checks the fixture, not the panel, and the run says so.
+   */
+  'authoring-report-submit': {
+    page: 'authoring-report.html',
+    states: [
+      { label: 'standalone', query: 'as=standalone&lang=en' },
+      { label: 'item', query: 'as=item&lang=en' },
+    ],
+    widths: [{ width: 390, height: 900 }],
+    themes: ['light'],
+    themeMode: 'atelier',
+    settle: 900,
+    fullPage: false,
+    name: 'authoring-report-submit/{state}-{width}-{theme}.png',
+    writes: [
+      {
+        state: 'standalone',
+        method: 'POST',
+        path: '/api/course-authoring',
+        where: (b) =>
+          b?.action === 'itemReport.send' &&
+          b?.itemId === 'bank-item-9' &&
+          b?.answer === 'B is correct, not C.',
+      },
+      {
+        state: 'item',
+        method: 'POST',
+        path: '/api/course-authoring',
+        where: (b) =>
+          b?.action === 'itemReport.send' &&
+          b?.itemId === 'bank-item-9' &&
+          b?.answer === 'B is correct, not C.',
+      },
+      {
+        method: 'POST',
+        path: '/api/course-authoring',
+        where: (b) => b?.action === 'itemReport.seen' && b?.id === 'report-1',
+      },
+      {
+        state: 'standalone',
+        method: 'POST',
+        path: '/api/course-authoring',
+        expectStatus: 400,
+        where: (b) => b?.action === 'itemReport.send' && String(b?.itemId ?? '').trim() === '',
+      },
+    ],
+    interact: async (page, ctx) => {
+      const probe = {}
+      await page
+        .getByText('Thank you. We checked this item and corrected its marked answer.')
+        .waitFor()
+      if (ctx.state.label === 'standalone') await page.getByLabel('Item id').fill('bank-item-9')
+      await page.getByLabel('The answer you think is right').fill('B is correct, not C.')
+      await page.getByRole('button', { name: 'Send the report' }).click()
+      await page.getByText('Report sent.', { exact: false }).waitFor()
+      probe.reports = await page.evaluate(() =>
+        JSON.parse(JSON.stringify(window.authoringReportHarness.reports())),
+      )
+      probe.outcomeRows = await page.locator('ul li').count()
+      probe.badges = await page.locator('ul li').allInnerTexts()
+      if (ctx.state.label === 'standalone') {
+        // Fixture-direct: the page cannot send this (the button is disabled with no id).
+        probe.noItemStatus = await page.evaluate(async () => {
+          const res = await fetch('/api/course-authoring?workspaceId=w', {
+            method: 'POST',
+            body: JSON.stringify({ action: 'itemReport.send', itemId: '  ', answer: 'x' }),
+          })
+          return res.status
+        })
+        probe.reportsAfterNoItem = await page.evaluate(
+          () => window.authoringReportHarness.reports().length,
+        )
+      }
+      return { probe }
+    },
+    check: (probe, ctx) => {
+      const problems = []
+      const sent = probe.reports?.find((r) => r.id !== 'report-1')
+      if (!sent) problems.push('the fixture did not store the sent report')
+      else {
+        if (sent.state !== 'pending')
+          problems.push(`the sent report is "${sent.state}", expected pending`)
+        if (sent.itemId !== 'bank-item-9' || sent.answer !== 'B is correct, not C.')
+          problems.push(`the stored report carries ${JSON.stringify(sent)}`)
+      }
+      if (probe.reports?.length !== 2)
+        problems.push(`the fixture holds ${probe.reports?.length} reports, expected 2`)
+      // The only outcome line is the report decided before load; nothing was decided for the new one.
+      if (probe.outcomeRows !== 1)
+        problems.push(`${probe.outcomeRows} outcome rows on screen, expected 1`)
+      if ((probe.badges ?? []).some((t) => /pending/i.test(t)))
+        problems.push('a pending report is shown as an outcome')
+      if (ctx.state.label === 'standalone') {
+        if (probe.noItemStatus !== 400)
+          problems.push(`a send with no item id answered ${probe.noItemStatus}, expected 400`)
+        if (probe.reportsAfterNoItem !== 2) problems.push('the refused send was stored')
+      }
+      return problems
+    },
+  },
+
+  /** Blocks nested inside a column and inside a tab (#3842): they must draw, not disappear. */
+  nested: {
+    page: 'nested.html',
+    // The shell loads `nested-bundle.js`; the runner builds it when it is not on disk.
+    bundles: ['nested'],
+    states: [{ label: 'nested', query: '', vars: {} }],
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light'],
+    themeMode: 'atelier',
+    settle: 600,
+    readOnly: true,
+    name: 'nested/nested-{state}-{width}-{theme}.png',
+  },
+
+  /**
+   * `/forms` with a form open: the Embed and Abuse tabs, which are the two panels a forms PR keeps
+   * changing and no shot has ever shown.
+   *
+   * `forms-503.html` answers every read 503, so it can only show the page's failure state - no form
+   * exists to select and both panels take a `formId`. `forms-fixture.html` answers the four reads
+   * those panels make (workspaces, databases, the form list, and each panel's own payload), so these
+   * shots carry data rather than the empty state the 503 shell already proved.
+   *
+   * The tab comes from the page's own deep link (`?form=<id>&tab=<tab>`, read on mount by
+   * `FormsWorkspace`), which is the route a notice links to, so the shot lands on the panel under
+   * review without a click.
+   */
+  /**
+   * The dashboard inside its real `AppShell` (#2207): what the owner sees, not a route in a column.
+   *
+   * The palette is set explicitly and the mode is the frame's own, so a palette whose character is
+   * light can be photographed light. Two steps the entry cannot know about are here rather than in
+   * it, both from SHELL-FRAMES.md: the shell's logo is an absolute `/icon.svg` that a `file://`
+   * document cannot resolve, and the first-run permission nudges queue over the header.
+   */
+  'dashboard-shell': {
+    page: 'dashboard-shell.html',
+    bundles: ['dashboard-shell'],
+    // The shell posts its layout state on mount; declaring it is the harness's accounting, not a
+    // claim that anything was saved - the page is a file:// document with no server behind it.
+    writes: [{ method: 'POST', path: '/api/layouts' }],
+    states: [{ label: 'atelier', query: '', vars: {} }],
+    widths: [
+      { width: 360, height: 900 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light'],
+    themeMode: 'palette',
+    palette: 'atelier',
+    // The phone frame is the viewport: the bottom tab bar is fixed, and a full-page capture pastes
+    // it into the middle of the image, which reads as a broken layout.
+    fullPage: false,
+    settle: 900,
+    name: 'shell/shell-{state}-{width}-{theme}.png',
+    interact: async (page, ctx) => {
+      const icon = readFileSync(join(import.meta.dirname, '..', 'public', 'icon.svg'))
+      // Carry the runner's palette into storage, then reload: the shell's own ThemeSync reads the
+      // palette and resolves the mode from it, so the frame is the app's resolution and not a class
+      // the harness painted on.
+      //
+      // `LH_SEED_THEME=0` photographs the nothing-stored path, where the palette alone decides the
+      // mode - the case #2207 is about. Otherwise the frame's mode is stored explicitly, because a
+      // dark-first palette cannot be shot light (nor a light-first one dark) any other way. The seed
+      // runs as an init script so it is in place before the reloaded document's own scripts read it.
+      const palette = await page.evaluate(() => document.documentElement.dataset.theme || 'atelier')
+      const seedTheme = process.env.LH_SEED_THEME === '0' ? null : ctx.theme
+      await page.addInitScript(
+        ({ name, theme }) => {
+          try {
+            localStorage.setItem('lh-palette', name)
+            if (theme) localStorage.setItem('lh-theme', theme)
+            else localStorage.removeItem('lh-theme')
+          } catch {
+            // storage restrictions are not this frame's subject
+          }
+        },
+        { name: palette, theme: seedTheme },
+      )
+      // The route has to exist before the document asks for the icon, so reload once with it in place.
+      await page.route('**/icon.svg', (route) =>
+        route.fulfill({ status: 200, contentType: 'image/svg+xml', body: icon }),
+      )
+      await page.reload({ waitUntil: 'load' })
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const later = page.getByRole('button', { name: 'Later' })
+        if ((await later.count()) === 0) break
+        await later.first().click({ timeout: 2000 }).catch(() => {})
+        await page.waitForTimeout(200)
+      }
+      return {}
+    },
+  },
+
+  'forms-fixture': {
+    page: 'forms-fixture.html',
+    // The shell picks its entry from the query: `forms-bundle.js` in English, `forms-ar-bundle.js`
+    // for `lang=ar`. Both have to exist or the Arabic states shoot a blank page, so the runner
+    // builds whichever is missing before the first shot.
+    bundles: ['forms', 'forms-ar'],
+    // The shell answers every read from a stub and the only click is the Embed chip, which is a tab
+    // and not a write control. A run's probe (`fetches`) shows GET only - workspaces, databases, the
+    // form list, the embed payload, the abuse payload, purge-burst - so this preset makes no claim
+    // about a write and says so rather than declaring an empty `writes` list.
+    readOnly: true,
+    states: [
+      { label: 'embed', query: 'form=f1&tab=embed', vars: { tab: 'embed' } },
+      { label: 'embed-ar', query: 'form=f1&tab=embed&lang=ar', vars: { tab: 'embed' } },
+      { label: 'abuse', query: 'form=f1&tab=abuse', vars: { tab: 'abuse' } },
+      { label: 'abuse-ar', query: 'form=f1&tab=abuse&lang=ar', vars: { tab: 'abuse' } },
+    ],
+    widths: [
+      { width: 390, height: 844 },
+      { width: 1280, height: 900 },
+    ],
+    themes: ['light', 'dark'],
+    themeMode: 'atelier',
+    settle: 1500,
+    name: 'forms/forms-{state}-{width}-{theme}.png',
+    // Which reads the page actually made, so a shot that shows a failure state says which call it
+    // failed on instead of leaving the reader to guess.
+    probe: (page) =>
+      page.evaluate(() => ({
+        fetches: window.__fetchLog || [],
+        alert: (document.querySelector('[role=alert]') || {}).textContent || '',
+        selects: [...document.querySelectorAll('select')].map((s) => s.value),
+        errors: window.__errors || [],
+        clicked: window.__clicked || null,
+      })),
   },
 }

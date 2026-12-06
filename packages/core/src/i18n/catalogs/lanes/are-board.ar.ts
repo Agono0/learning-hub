@@ -27,7 +27,6 @@ export const ar: Record<string, string> = {
   'exam.reminders.reason.suppress_channel': 'قناة العد التنازلي للاختبار متوقفة',
   'exam.reminders.reason.suppress_channel_hours': 'خارج ساعات القناة',
   'exam.reminders.reason.suppress_cap': 'بلغ الحد اليومي',
-  'exam.reminders.failed': 'لم نستطع حفظ تذكيراتك. حاول مرة أخرى.',
 
   'exam.board.title': 'لوحة الاختبارات',
   'exam.board.subtitle': 'كل اختبار في مساحة العمل هذه، مع جلساته وطابور التصحيح',
@@ -65,6 +64,8 @@ export const ar: Record<string, string> = {
   'exam.items.key': 'المفتاح',
   'exam.items.dead': 'لم يختره أحد',
   'exam.items.none': 'لا سؤال مصحح في أي جلسة مغلقة بعد.',
+  'exam.common.retry': 'حاول مرة أخرى',
+  'exam.history.profilesFailed': 'لم نستطع تحميل ملفاتك، لذلك لا يظهر مرشح الملفات.',
   'exam.items.sittings':
     '{count, plural, zero {لا جلسات مغلقة.} one {مقروءة من جلسة مغلقة واحدة.} two {مقروءة من جلستين مغلقتين.} few {مقروءة من # جلسات مغلقة.} many {مقروءة من # جلسة مغلقة.} other {مقروءة من # جلسة مغلقة.}}',
 }

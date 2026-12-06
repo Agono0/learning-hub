@@ -65,6 +65,8 @@ import { Button } from '@/ui/Button'
 import { Badge, Callout } from '@/ui/Feedback'
 import { TextArea, TextField } from '@/ui/Field'
 import { Panel } from '@/ui/Panel'
+import { recorderOptions } from '@learning-hub/core/audio/recording-quality'
+import { readStoredSetting } from '@/lib/settings-store'
 
 const CAPTURE_PATH = '/api/hud/capture'
 
@@ -143,7 +145,12 @@ export function VoiceCapturePanel() {
     }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const media = new MediaRecorder(stream)
+      // The recording quality row decides the encoder's rate; without options the browser picks
+      // one and the setting changes nothing.
+      const media = new MediaRecorder(
+        stream,
+        recorderOptions(readStoredSetting<string>('audio.recording-quality')),
+      )
       chunks.current = []
       media.ondataavailable = (event) => {
         if (event.data.size > 0) chunks.current.push(event.data)
@@ -276,7 +283,9 @@ export function VoiceCapturePanel() {
             })}
           </Badge>
         </div>
-        {/* Our own question, once per device, before anything opens (CAP-23). */}
+        {/* Our own question, once per device, before anything opens (CAP-23). Inline, not modal:
+            it sits in the flow next to the Record button and the rest of the page stays usable, so
+            aria-modal would have told assistive tech the opposite. */}
         {asking && (
           <div
             role="dialog"

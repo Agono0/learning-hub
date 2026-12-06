@@ -16,5 +16,4 @@ export const en: Record<string, string> = {
   'pagesWs.workspace': 'Workspace',
   'pagesWs.unarchive': 'Restore from archive',
   'pagesWs.unarchived': 'The page is back in the tree.',
-  'blocks.addBlock': 'Add a block',
 }

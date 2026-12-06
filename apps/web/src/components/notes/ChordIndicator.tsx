@@ -7,13 +7,9 @@
  * itself after the chord timeout or on any non-chord key.
  */
 import { useEffect, useState } from 'react'
-import {
-  CHORD_TIMEOUT_MS,
-  ChordMatcher,
-  effectiveKeymap,
-  formatHotkey,
-  type KeyEventLike,
-} from '@learning-hub/core'
+import { CHORD_TIMEOUT_MS, ChordMatcher, effectiveKeymap } from '@learning-hub/core/commands/keymap'
+import { formatHotkey } from '@learning-hub/core/commands/hotkeys'
+import { type KeyEventLike } from '@learning-hub/core'
 import { commandBus } from '@/lib/command-bus'
 import { isTypingTarget, useOverrides } from '@/lib/use-hotkeys'
 import { detectPlatform } from '@/lib/platform'

@@ -32,9 +32,11 @@ import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { ar as arabicCatalog } from '../packages/core/src/i18n/catalogs/ar.ts'
 import { en as englishCatalog } from '../packages/core/src/i18n/catalogs/en.ts'
+import { gateRoot, missingBaselinePaths } from './lib/baseline-paths.mjs'
 import { pluralArguments, scanText } from './plural-args-rules.mjs'
+import { reportSlack } from './lib/baseline-slack.mjs'
 
-const root = dirname(dirname(fileURLToPath(import.meta.url)))
+const root = gateRoot(dirname(dirname(fileURLToPath(import.meta.url))))
 const BASELINE = join(root, 'scripts', 'plural-args-baseline.json')
 const EXTS = /\.(ts|tsx)$/
 const SKIP = new Set(['node_modules', '.next', 'out', 'dist', '.git', 'tests', 'coverage'])
@@ -91,17 +93,27 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       `  ${baseline.has(f.name) ? 'inherited' : 'NEW'} ${f.where} ${f.key} ${f.arg}: ${f.value}`,
     )
   }
-  if (fixed.length > 0) {
-    console.log(
-      `\n${fixed.length} baselined finding(s) are gone; remove them so the ratchet stays down:`,
+  const stale = missingBaselinePaths(root, baseline)
+  if (stale.length > 0) {
+    console.error(
+      `\n${stale.length} baseline entr${stale.length === 1 ? 'y names a file that does' : 'ies name files that do'} not exist; a stale entry absorbs a future finding in that path. Remove from scripts/plural-args-baseline.json:`,
     )
-    for (const name of fixed) console.log(`  ${name}`)
+    for (const name of stale) console.error(`  ${name}`)
   }
+  const slackFound = reportSlack({
+    gate: 'plural-args',
+    entries: fixed,
+    command: 'node scripts/check-plural-args.mjs --write-baseline',
+  })
   if (fresh.length > 0) {
     console.error(
       `\n${fresh.length} plural argument(s) are not a number; a plural message throws on those at render`,
     )
-    process.exit(1)
   }
-  console.log('no new plural argument')
+  if (fresh.length > 0 || stale.length > 0 || slackFound) process.exit(1)
+  console.log(
+    fixed.length > 0
+      ? `no new plural argument (${fixed.length} baselined entries are gone: information above, not a pass)`
+      : 'no new plural argument',
+  )
 }

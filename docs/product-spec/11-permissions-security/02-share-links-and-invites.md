@@ -300,7 +300,7 @@ Every entry here assumes the principal model in `01-roles-sharing-privacy.md` (P
   - 4. An already accepted invite opens the page directly.
   - 5. Accepting twice from two browsers is idempotent; the second accept returns the same grant.
   - 6. An invite token is single use for acceptance but keeps the grant after acceptance.
-- **Data:** `workspace_invites.accepted_at`, `workspace_invites.accepted_by`.
+- **Data:** `workspace_invites.accepted_at`, `workspace_invites.accepted_by`, `accepted_by_actor_id`, `accepted_member_id`, `accepted_by_source`. `accepted_by` is the address the invite was issued to, written by the server, never a client string; `accepted_by_actor_id`, `accepted_member_id` and `accepted_by_source` (`verified`, `backfilled` or `unresolved`) record who accepted and how that was established.
 - **API and events:** `POST /api/invites/:token/accept`, `GET /api/invites/:token` (state only). Events `invite.accepted`, `invite.expired_viewed`.
 - **UI:** Invite page `apps/web/app/invite/[token]/page.tsx` (new) with four states; each state is a card with one primary action.
 - **Repo placement:** handler `apps/web/src/server/handlers/invites/route.ts` (new), page `apps/web/app/invite/[token]/page.tsx` (new), core `packages/core/src/permissions/invites.ts`.

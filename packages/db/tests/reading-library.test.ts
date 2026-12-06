@@ -1,6 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { initDb, sources, type LearningHubDB } from '../src/index'
 import { listSourceLibrary, listSources } from '../src/repos/reading'
+
+/** The install's own workspace: every row these tests write is 'local' (716's default). */
+const WS = 'local'
 let db: LearningHubDB
 beforeAll(async () => {
   db = await initDb({ path: ':memory:' })
@@ -26,8 +29,8 @@ beforeAll(async () => {
 })
 describe('Reading library scoped pages', () => {
   it('retains legacy list shape and cap while filtering reaches low-priority rows', () => {
-    expect(listSources({ db })).toHaveLength(200)
-    const result = listSourceLibrary({ db, kind: 'pdf', status: 'done' })
+    expect(listSources({ workspaceId: WS, db })).toHaveLength(200)
+    const result = listSourceLibrary({ workspaceId: WS, db, kind: 'pdf', status: 'done' })
     expect(result.sources).toHaveLength(1)
     expect(result.sources[0]?.title).toContain('Rare')
     expect(result.hasMore).toBe(false)
@@ -37,7 +40,7 @@ describe('Reading library scoped pages', () => {
     const ids: number[] = []
     let offset = 0
     for (;;) {
-      const page = listSourceLibrary({ db, kind: 'article', limit: 24, offset })
+      const page = listSourceLibrary({ workspaceId: WS, db, kind: 'article', limit: 24, offset })
       ids.push(...page.sources.map((source) => source.id))
       if (page.nextOffset === null) break
       offset = page.nextOffset
@@ -48,19 +51,31 @@ describe('Reading library scoped pages', () => {
   })
   it('matches literal percent, underscore and backslash in title only', () => {
     for (const query of ['100%', '%_', '\\title'])
-      expect(listSourceLibrary({ db, query }).sources).toHaveLength(1)
-    expect(listSourceLibrary({ db, query: 'not searched content' }).sources).toEqual([])
+      expect(listSourceLibrary({ workspaceId: WS, db, query }).sources).toHaveLength(1)
+    expect(
+      listSourceLibrary({ workspaceId: WS, db, query: 'not searched content' }).sources,
+    ).toEqual([])
   })
   it('combines kind/status/title before limits and handles empty tails', () => {
-    const result = listSourceLibrary({ db, query: 'Source', status: 'reading', limit: 3 })
+    const result = listSourceLibrary({
+      workspaceId: WS,
+      db,
+      query: 'Source',
+      status: 'reading',
+      limit: 3,
+    })
     expect(result.sources).toHaveLength(3)
     expect(result.sources.every((source) => source.status === 'reading')).toBe(true)
     expect(result.nextOffset).toBe(3)
-    expect(listSourceLibrary({ db, offset: 99999 }).sources).toEqual([])
+    expect(listSourceLibrary({ workspaceId: WS, db, offset: 99999 }).sources).toEqual([])
   })
   it('bounds raw repository limits and offsets without unbounded reads', () => {
-    expect(listSourceLibrary({ db, limit: Infinity, offset: NaN }).sources).toHaveLength(24)
-    expect(listSourceLibrary({ db, limit: 999999 }).sources).toHaveLength(100)
-    expect(listSourceLibrary({ db, limit: -1, offset: -5 }).sources).toHaveLength(24)
+    expect(
+      listSourceLibrary({ workspaceId: WS, db, limit: Infinity, offset: NaN }).sources,
+    ).toHaveLength(24)
+    expect(listSourceLibrary({ workspaceId: WS, db, limit: 999999 }).sources).toHaveLength(100)
+    expect(listSourceLibrary({ workspaceId: WS, db, limit: -1, offset: -5 }).sources).toHaveLength(
+      24,
+    )
   })
 })

@@ -112,8 +112,20 @@ export function decidePasswordPolicy(input: {
   }
 }
 
-export type PasswordCheck =
-  { ok: true } | { ok: false; failures: Array<{ rule: PasswordPolicyRuleId; message: string }> }
+/**
+ * One refusal: the rule, the catalog key and its params, and the English text for a caller with no
+ * catalog. The screen renders `key`; `message` is the fallback the way `retakeNoticeKey` keeps one.
+ */
+export interface PasswordFailure {
+  rule: PasswordPolicyRuleId
+  /** The catalog key the screen renders. Never a template built from `rule` at the call site. */
+  key: string
+  params: Record<string, number>
+  /** English, for callers with no catalog. */
+  message: string
+}
+
+export type PasswordCheck = { ok: true } | { ok: false; failures: PasswordFailure[] }
 
 /** Check a candidate password against the policy and the member's own history. */
 export function checkPassword(input: {
@@ -122,16 +134,20 @@ export function checkPassword(input: {
   previousPasswords: readonly string[]
   knownBreached: boolean
 }): PasswordCheck {
-  const failures: Array<{ rule: PasswordPolicyRuleId; message: string }> = []
+  const failures: PasswordFailure[] = []
   if (input.candidate.length < input.policy.minLength) {
     failures.push({
       rule: 'min-length',
+      key: 's39.pw.fail.min-length',
+      params: { n: input.policy.minLength },
       message: `Use at least ${input.policy.minLength} characters.`,
     })
   }
   if (input.policy.breachCheck && input.knownBreached) {
     failures.push({
       rule: 'breach-check',
+      key: 's39.pw.fail.breach-check',
+      params: {},
       message: 'That password appears in a known breach. Choose another.',
     })
   }
@@ -140,7 +156,11 @@ export function checkPassword(input: {
     if (recent.includes(input.candidate)) {
       failures.push({
         rule: 'reuse-horizon',
-        message: `Choose a password you have not used in your last ${input.policy.reuseHorizon}.`,
+        key: 's39.pw.fail.reuse-horizon',
+        params: { n: input.policy.reuseHorizon },
+        // Names the unit: the same sentence without it said "in your last 5" and nothing said five
+        // of what (#2982).
+        message: `Choose a password you have not used in your last ${input.policy.reuseHorizon} passwords.`,
       })
     }
   }

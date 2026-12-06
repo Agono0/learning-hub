@@ -65,7 +65,7 @@ export default function EpistemicNetworkPage() {
               <GitGraph className="h-4 w-4 text-status-info-text" />
               {t('s4l.epistemic.08')}
             </div>
-            <p className="text-secondary leading-relaxed">{t('s4l.epistemic.09')}</p>
+            <p className="text-secondary leading-relaxed">{t('s4l.epistemic.09', { min: 3, max: 5 })}</p>
           </div>
 
           <div className="panel-inset p-3">

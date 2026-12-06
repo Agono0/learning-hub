@@ -68,7 +68,7 @@ const browserPage = {
   offset: 0,
   warnings: [] as string[],
   query: 'deck=1',
-  described: 'deck 1',
+  described: 'deck Biology',
 }
 
 const bulkPreview = {
@@ -194,7 +194,11 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       lapses: 0,
       preview: body.content.basic.front,
     })
-    return answer(method, path, sent, 200, { ok: true, card: { id, deckId: body.deckId }, lint: [] })
+    return answer(method, path, sent, 200, {
+      ok: true,
+      card: { id, deckId: body.deckId },
+      lint: [],
+    })
   }
   // Anything else is a call the fixture does not stand in for: say so, loudly, and record it.
   console.error(`[cards-harness] unhandled ${method} ${path}`)

@@ -15,6 +15,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Award,
   CheckCircle2,
+  ChevronLeft,
   ChevronRight,
   Circle,
   CircleDot,
@@ -64,17 +65,32 @@ import {
   Skeleton,
   TextArea,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { Markdown } from '@/ui/Markdown'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
-import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import '../courses-lane-catalogs'
+import { useCoursesT } from '../use-courses-t'
 
 type Lesson = CourseOverview['modules'][number]['lessons'][number]
 
+/** Literal keys, so the catalog checks can see every one of them. */
+const LEVEL_KEY: Record<string, string> = {
+  beginner: 'cls.level.beginner',
+  intermediate: 'cls.level.intermediate',
+  advanced: 'cls.level.advanced',
+}
+
+const LESSON_STATUS_KEY = {
+  completed: 'cls.course.status.completed',
+  in_progress: 'cls.course.status.in_progress',
+  not_started: 'cls.course.status.not_started',
+} as const
+
 function LessonRow({ lesson }: { lesson: Lesson }) {
+  const t = useCoursesT()
   const Icon =
     lesson.status === 'completed'
       ? CheckCircle2
@@ -100,12 +116,12 @@ function LessonRow({ lesson }: { lesson: Lesson }) {
             {lesson.title}
           </span>
           <span className="block text-xs text-tertiary">
-            {lesson.estMinutes ? `${lesson.estMinutes} min · ` : ''}
-            {lesson.exercises} exercise{lesson.exercises === 1 ? '' : 's'}
-            {lesson.locked && ' · recommended after earlier skills'}
+            {lesson.estMinutes ? `${t.t('cls.course.minutes', { n: lesson.estMinutes })} · ` : ''}
+            {t.t('cls.course.exercises', { n: lesson.exercises })}
+            {lesson.locked && ` · ${t.t('cls.course.recommendedAfter')}`}
           </span>
         </span>
-        <span className="sr-only">{lesson.status.replace('_', ' ')}</span>
+        <span className="sr-only">{t.t(LESSON_STATUS_KEY[lesson.status])}</span>
         <ChevronRight className="h-4 w-4 text-faint rtl:-scale-x-100" aria-hidden />
       </Link>
     </li>
@@ -121,7 +137,7 @@ function ImproveSheet({
   open: boolean
   onClose: () => void
 }) {
-  const { t } = useAppTranslator()
+  const t = useCoursesT()
   const [request, setRequest] = useState('')
   const [copied, setCopied] = useState(false)
   const build = useMutation({
@@ -132,11 +148,11 @@ function ImproveSheet({
     <Sheet
       open={open}
       onClose={onClose}
-      title="Improve with AI"
+      title={t.t('cls.course.improve')}
       footer={
         build.data ? (
           <Link href="/courses/new?mode=import" className="btn">
-            Paste the reply
+            {t.t('cls.course.pasteReply')}
           </Link>
         ) : (
           <Button
@@ -144,19 +160,16 @@ function ImproveSheet({
             disabled={request.trim().length < 3}
             onClick={() => build.mutate()}
           >
-            Build prompt
+            {t.t('cls.course.buildPrompt')}
           </Button>
         )
       }
     >
       <div className="space-y-3">
-        <p className="text-sm text-tertiary">
-          Say what to change — the AI gets the full course and keeps every id, so re-importing
-          updates it in place and keeps your progress.
-        </p>
+        <p className="text-sm text-tertiary">{t.t('cls.course.improveHint')}</p>
         <TextArea
-          label="What should change?"
-          placeholder="e.g. add a module on window functions; more code exercises"
+          label={t.t('cls.course.changeLabel')}
+          placeholder={t.t('cls.course.changeExample')}
           value={request}
           onChange={(e) => setRequest(e.target.value)}
         />
@@ -170,11 +183,11 @@ function ImproveSheet({
                 setCopied(true)
               }}
             >
-              {copied ? 'Copied — paste it into any AI chat' : 'Copy prompt'}
+              {copied ? t.t('cls.course.copied') : t.t('cls.course.copyPrompt')}
             </Button>
             <textarea
               readOnly
-              aria-label={t('courses.improveAria')}
+              aria-label={t.t('cls.course.promptLabel')}
               className="input h-32 font-mono text-xs"
               value={build.data}
             />
@@ -188,10 +201,11 @@ function ImproveSheet({
 function Course() {
   const id = useIdParam()
   const locale = useStoredSetting<string>('language.locale')
-  const t = useAppTranslator(locale)
+  const t = useCoursesT()
   const qc = useQueryClient()
   const [improveOpen, setImproveOpen] = useState(false)
-  const { data, isLoading, error } = useQuery({
+  const [toolsOpen, setToolsOpen] = useState(false)
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: curriculumKeys.course(id ?? 0),
     queryFn: () => curriculumApi.course(id!),
     enabled: id !== null,
@@ -211,32 +225,37 @@ function Course() {
   if (id === null)
     return (
       <EmptyState
-        title="No course selected"
+        title={t.t('cls.exam.noCourse')}
         action={
           <Link className="btn" href="/courses">
-            All courses
+            {t.t('cls.exam.allCourses')}
           </Link>
         }
       />
     )
   if (isLoading)
     return (
-      <div className="space-y-4" aria-busy="true" aria-label={t('courses.loadingAria')}>
+      <div className="space-y-4" aria-busy="true" aria-label={t.t('cls.course.loading')}>
         <Skeleton className="h-9 w-56" />
         <Skeleton className="h-4 w-80" />
         <Skeleton className="h-40 w-full" />
         <Skeleton className="h-40 w-full" />
       </div>
     )
-  if (error || !data) return <Callout tone="danger">{error?.message ?? 'Course not found'}</Callout>
+  if (error) return <LoadFailure error={error} what="this course" onRetry={() => void refetch()} />
+  if (!data) return <Callout tone="danger">{t.t('cls.course.notFound')}</Callout>
 
   const { course, modules, projects, exam, certificate } = data
   const next = course.nextLesson
 
   return (
     <div className="space-y-5">
-      <Link href="/courses" className="text-sm text-tertiary hover:underline">
-        ← All courses
+      <Link
+        href="/courses"
+        className="inline-flex items-center [@media(pointer:coarse)]:min-h-11 text-sm text-tertiary hover:underline"
+      >
+        <ChevronLeft className="inline h-4 w-4 align-text-bottom rtl:-scale-x-100" aria-hidden />
+        {t.t('cls.exam.allCourses')}
       </Link>
       {/* Entrance beats: header first, progress panel second. SSR-safe — ClayIn
           renders the final state server-side and animates client-side only when
@@ -259,22 +278,35 @@ function Course() {
             <ProgressRing
               value={course.progress.fraction}
               size={64}
-              label={`${course.title}: ${Math.round(course.progress.fraction * 100)}% complete`}
+              label={t.t('cls.courses.ringLabel', {
+                title: course.title,
+                pct: Math.round(course.progress.fraction * 100),
+              })}
             />
             <div className="min-w-0 flex-1 space-y-1">
               <div className="text-sm">
-                {course.progress.completed} of {course.progress.total} lessons
+                {t.t('cls.course.progress', {
+                  done: course.progress.completed,
+                  total: course.progress.total,
+                })}
                 {course.estHours ? (
-                  <span className="text-tertiary"> · ~{course.estHours} h total</span>
+                  <span className="text-tertiary">
+                    {' '}
+                    · {t.t('cls.course.hoursTotal', { n: course.estHours })}
+                  </span>
                 ) : null}
               </div>
               <div className="flex flex-wrap gap-1">
-                {course.level && <Badge>{course.level}</Badge>}
+                {course.level && (
+                  <Badge>
+                    {LEVEL_KEY[course.level] ? t.t(LEVEL_KEY[course.level]) : course.level}
+                  </Badge>
+                )}
                 <Badge>{t.t(languageState(course.language).key)}</Badge>
                 <Badge>{course.track.title}</Badge>
                 {course.certified && (
                   <Badge tone="success">
-                    <Award className="h-3 w-3" /> Certified
+                    <Award className="h-3 w-3" /> {t.t('cls.courses.certified')}
                   </Badge>
                 )}
               </div>
@@ -282,81 +314,31 @@ function Course() {
           </div>
           {next && (
             <Link href={`/courses/lesson?id=${next.id}`} className="btn w-full justify-center">
-              <Play className="h-4 w-4" /> {course.progress.completed ? 'Continue' : 'Start'}:{' '}
-              {next.title}
+              <Play className="h-4 w-4 rtl:-scale-x-100" />{' '}
+              {t.t(course.progress.completed ? 'cls.course.continue' : 'cls.course.start', {
+                title: next.title,
+              })}
             </Link>
           )}
           <CourseLanguageLine language={course.language} appLanguage={locale} locale={locale} />
           <Link
             href={`/review?courseId=${course.id}`}
             className="btn-ghost mt-2 w-full justify-center"
-            title="Interleave exercises from every lesson of this course (Rohrer: mixed practice)"
+            title={t.t('cls.course.mixedHint')}
           >
-            <Shuffle className="h-4 w-4" /> Mixed practice
+            <Shuffle className="h-4 w-4" /> {t.t('cls.course.mixed')}
           </Link>
           <PlacementLink courseId={course.id} locale={locale} />
         </Panel>
       </MotionSurface>
 
-      {/* Below the fold the sections reveal on scroll (once) instead of
-          animating on mount — long-page choreography per the motion formula. */}
-      {/* Who teaches it now, and whether anybody is left (LMS-205). A learner reads this before the
-          syllabus; a departed teacher is never listed as current. */}
-      <MotionSurface id="courses.course.page" when="view">
-        <CourseTeachingLine courseId={course.id} locale={locale} />
-        {/* How this course teaches: the course's system and the learner's own adaptation. */}
-        <CourseTeachingSystemPanel courseId={course.id} locale={locale} />
-      </MotionSurface>
-
-      {course.description && (
-        <MotionSurface id="courses.course.page" when="view">
-          <Panel title="About this course">
-            <Markdown>{course.description}</Markdown>
-          </Panel>
-        </MotionSurface>
-      )}
-
-      {(course.outcomes.length > 0 || course.prerequisites.length > 0) && (
-        <MotionSurface id="courses.course.page" when="view">
-          <div className="grid gap-3 md:grid-cols-2">
-            {course.outcomes.length > 0 && (
-              <Panel title="What you’ll be able to do">
-                <ul className="space-y-1.5 text-sm">
-                  {course.outcomes.map((o, i) => (
-                    <li key={i} className="flex gap-2">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-status-success-text" />
-                      {o}
-                    </li>
-                  ))}
-                </ul>
-              </Panel>
-            )}
-            {course.prerequisites.length > 0 && (
-              <Panel title="Before you start">
-                <ul className="list-disc space-y-1 ps-5 text-sm">
-                  {course.prerequisites.map((p, i) => (
-                    <li key={i}>{p}</li>
-                  ))}
-                </ul>
-              </Panel>
-            )}
-          </div>
-        </MotionSurface>
-      )}
-
-      {id !== null && (
-        <MotionSurface id="courses.course.page" when="view">
-          <CoveragePaceCard courseId={id} />
-        </MotionSurface>
-      )}
-
       <MotionSurface id="courses.course.page" when="view">
         <section
           ref={syllabusRevealRef}
           className="space-y-3"
-          aria-label={t('courses.syllabusAria')}
+          aria-label={t.t('cls.course.syllabus')}
         >
-          <h2 className="text-lg font-semibold">Syllabus</h2>
+          <h2 className="text-lg font-semibold">{t.t('cls.course.syllabus')}</h2>
           {modules.map((m, i) => {
             const done = m.lessons.filter((l) => l.status === 'completed').length
             return (
@@ -364,7 +346,9 @@ function Course() {
                 key={m.id}
                 title={
                   <span>
-                    <span className="text-tertiary">Module {i + 1} · </span>
+                    <span className="text-tertiary">
+                      {t.t('cls.course.module', { n: i + 1 })} ·{' '}
+                    </span>
                     {m.title}
                   </span>
                 }
@@ -383,7 +367,7 @@ function Course() {
                 )}
                 <ProgressBar
                   value={m.lessons.length ? done / m.lessons.length : 0}
-                  label={`${m.title} progress`}
+                  label={t.t('cls.course.moduleProgress', { title: m.title })}
                 />
                 <ol className="-mx-2">
                   {m.lessons.map((l) => (
@@ -396,11 +380,119 @@ function Course() {
         </section>
       </MotionSurface>
 
+      {/* Below the fold the sections reveal on scroll (once) instead of
+          animating on mount — long-page choreography per the motion formula. */}
+      {/* Who teaches it now, and whether anybody is left (LMS-205). A learner reads this before the
+          syllabus; a departed teacher is never listed as current. */}
+      <MotionSurface id="courses.course.page" when="view">
+        <CourseTeachingLine courseId={course.id} locale={locale} />
+        {/* How this course teaches: the course's system and the learner's own adaptation. */}
+        <CourseTeachingSystemPanel courseId={course.id} locale={locale} />
+      </MotionSurface>
+
+      <MotionSurface id="courses.course.page" when="view">
+        <div className="grid gap-3 md:grid-cols-2">
+          {exam && (
+            <Panel
+              title={
+                <span className="flex items-center gap-2">
+                  <FileQuestion className="h-4 w-4" /> {t.t('cls.exam.title')}
+                </span>
+              }
+            >
+              <p className="text-sm text-tertiary">
+                {t.t('cls.course.examMeta', {
+                  count: exam.questions,
+                  pass: Math.round(exam.passScore * 100),
+                })}
+                {exam.minutes ? ` · ${t.t('cls.course.minutes', { n: exam.minutes })}` : ''}
+              </p>
+              {exam.bestScore !== null && (
+                <p className="text-sm">
+                  {t.t('cls.course.best', {
+                    score: Math.round(exam.bestScore * 100),
+                    count: exam.attempts,
+                  })}
+                </p>
+              )}
+              <Link href={`/courses/exam?id=${course.id}`} className="btn-ghost">
+                {exam.attempts ? t.t('cls.course.retakeExam') : t.t('cls.course.takeExam')}
+              </Link>
+            </Panel>
+          )}
+          <Panel
+            title={
+              <span className="flex items-center gap-2">
+                <Award className="h-4 w-4" /> {t.t('cls.course.certificate')}
+              </span>
+            }
+          >
+            {certificate.issued ? (
+              <Link href={`/courses/certificate?id=${course.id}`} className="btn">
+                {t.t('cls.course.viewCert')}
+              </Link>
+            ) : certificate.eligible ? (
+              <Link href={`/courses/certificate?id=${course.id}`} className="btn">
+                {t.t('cls.exam.claim')}
+              </Link>
+            ) : (
+              <ul className="list-disc space-y-1 ps-5 text-sm text-tertiary">
+                {certificate.missing.map((m, i) => (
+                  <li key={i}>{m}</li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+        </div>
+      </MotionSurface>
+
+      {course.description && (
+        <MotionSurface id="courses.course.page" when="view">
+          <Panel title={t.t('cls.course.about')}>
+            <Markdown>{course.description}</Markdown>
+          </Panel>
+        </MotionSurface>
+      )}
+
+      {(course.outcomes.length > 0 || course.prerequisites.length > 0) && (
+        <MotionSurface id="courses.course.page" when="view">
+          <div className="grid gap-3 md:grid-cols-2">
+            {course.outcomes.length > 0 && (
+              <Panel title={t.t('cls.course.outcomes')}>
+                <ul className="space-y-1.5 text-sm">
+                  {course.outcomes.map((o, i) => (
+                    <li key={i} className="flex gap-2">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-status-success-text" />
+                      {o}
+                    </li>
+                  ))}
+                </ul>
+              </Panel>
+            )}
+            {course.prerequisites.length > 0 && (
+              <Panel title={t.t('cls.course.prereq')}>
+                <ul className="list-disc space-y-1 ps-5 text-sm">
+                  {course.prerequisites.map((p, i) => (
+                    <li key={i}>{p}</li>
+                  ))}
+                </ul>
+              </Panel>
+            )}
+          </div>
+        </MotionSurface>
+      )}
+
+      {id !== null && (
+        <MotionSurface id="courses.course.page" when="view">
+          <CoveragePaceCard courseId={id} />
+        </MotionSurface>
+      )}
+
       {projects.length > 0 && (
         <MotionSurface id="courses.course.page" when="view">
-          <section className="space-y-3" aria-label={t('courses.projectsAria')}>
+          <section className="space-y-3" aria-label={t.t('cls.course.projects')}>
             <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Hammer className="h-5 w-5" /> Projects
+              <Hammer className="h-5 w-5" /> {t.t('cls.course.projects')}
             </h2>
             {projects.map((p) => (
               <Panel key={p.slug} title={p.title}>
@@ -414,7 +506,9 @@ function Course() {
                         {s.completedAt ? (
                           <CheckCircle2 className="h-4 w-4 text-status-success-text" />
                         ) : (
-                          <span className="text-xs text-tertiary">Stage {si + 1}</span>
+                          <span className="text-xs text-tertiary">
+                            {t.t('cls.course.stage', { n: si + 1 })}
+                          </span>
                         )}
                         {s.title}
                       </div>
@@ -451,56 +545,13 @@ function Course() {
         </MotionSurface>
       )}
 
-      <MotionSurface id="courses.course.page" when="view">
-        <div className="grid gap-3 md:grid-cols-2">
-          {exam && (
-            <Panel
-              title={
-                <span className="flex items-center gap-2">
-                  <FileQuestion className="h-4 w-4" /> Final exam
-                </span>
-              }
-            >
-              <p className="text-sm text-tertiary">
-                {exam.questions} questions{exam.minutes ? ` · ~${exam.minutes} min` : ''} · pass
-                with {Math.round(exam.passScore * 100)}%
-              </p>
-              {exam.bestScore !== null && (
-                <p className="text-sm">
-                  Best score: <strong>{Math.round(exam.bestScore * 100)}%</strong> ({exam.attempts}{' '}
-                  attempt{exam.attempts === 1 ? '' : 's'})
-                </p>
-              )}
-              <Link href={`/courses/exam?id=${course.id}`} className="btn-ghost">
-                {exam.attempts ? 'Retake exam' : 'Take the exam'}
-              </Link>
-            </Panel>
-          )}
-          <Panel
-            title={
-              <span className="flex items-center gap-2">
-                <Award className="h-4 w-4" /> Certificate
-              </span>
-            }
-          >
-            {certificate.issued ? (
-              <Link href={`/courses/certificate?id=${course.id}`} className="btn">
-                View certificate
-              </Link>
-            ) : certificate.eligible ? (
-              <Link href={`/courses/certificate?id=${course.id}`} className="btn">
-                Claim your certificate
-              </Link>
-            ) : (
-              <ul className="list-disc space-y-1 ps-5 text-sm text-tertiary">
-                {certificate.missing.map((m, i) => (
-                  <li key={i}>{m}</li>
-                ))}
-              </ul>
-            )}
-          </Panel>
-        </div>
-      </MotionSurface>
+      <CourseEnrolmentPanel courseId={course.id} locale={locale} />
+      <ExamAttemptsPanel courseId={course.id} locale={locale} />
+      <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
+      <CertificatePanel courseId={course.id} locale={locale} />
+      <RecertificationPanel locale={locale} />
+      <LearnerRecordPanel courseId={course.id} locale={locale} />
+      <LearnerExportPanel locale={locale} />
 
       {/* What this course never keeps (LMS-206): stated on the page, in one short section. */}
       <MotionSurface id="courses.course.page" when="view">
@@ -511,84 +562,94 @@ function Course() {
 
       <CourseMindMap courseId={course.id} />
 
-      <MotionSurface id="courses.course.page" when="view">
-        <Panel title="Manage">
-          <div className="flex flex-wrap gap-2">
-            {course.lhcf && (
-              <>
-                <Button
-                  variant="ghost"
-                  icon={<Sparkles className="h-4 w-4" />}
-                  onClick={() => setImproveOpen(true)}
-                >
-                  Improve with AI
-                </Button>
-                <Button
-                  variant="ghost"
-                  icon={<Download className="h-4 w-4" />}
-                  onClick={() =>
-                    void apiDownload(
-                      `/api/curriculum/courses/${course.id}/export`,
-                      `${course.slug ?? 'course'}.lhcf.json`,
-                    )
-                  }
-                >
-                  Export JSON
-                </Button>
-                <Button
-                  variant="ghost"
-                  icon={<Download className="h-4 w-4" />}
-                  onClick={() =>
-                    void apiDownload(
-                      `/api/curriculum/courses/${course.id}/export?format=yaml`,
-                      `${course.slug ?? 'course'}.lhcf.yaml`,
-                    )
-                  }
-                >
-                  Export YAML
-                </Button>
-              </>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              className="btn-ghost [@media(pointer:coarse)]:min-h-11"
-              href={`/courses/assignments?courseId=${course.id}`}
-            >
-              {t.t('l9.staff.assign.title')}
-            </Link>
-            <Link
-              className="btn-ghost [@media(pointer:coarse)]:min-h-11"
-              href={`/courses/gradebook?courseId=${course.id}`}
-            >
-              {t.t('l9.staff.gb.title')}
-            </Link>
-            <Link
-              className="btn-ghost [@media(pointer:coarse)]:min-h-11"
-              href={`/courses/moderation?courseId=${course.id}`}
-            >
-              {t.t('l9.staff.mod.title')}
-            </Link>
-            <Link className="btn-ghost [@media(pointer:coarse)]:min-h-11" href="/courses/banks">
-              {t.t('l9.bank.pin.manage')}
-            </Link>
-          </div>
-        </Panel>
-      </MotionSurface>
+      <details
+        className="panel"
+        data-testid="course-tools"
+        onToggle={(e) => setToolsOpen((e.currentTarget as HTMLDetailsElement).open)}
+      >
+        <summary className="flex min-h-11 cursor-pointer flex-col justify-center">
+          <span className="font-semibold">{t.t('cls.course.tools')}</span>
+          <span className="text-xs text-tertiary">{t.t('cls.course.toolsHint')}</span>
+        </summary>
+        {toolsOpen && (
+          <div className="mt-4 space-y-5">
+            <MotionSurface id="courses.course.page" when="view">
+              <Panel title={t.t('cls.course.manage')}>
+                <div className="flex flex-wrap gap-2">
+                  {course.lhcf && (
+                    <>
+                      <Button
+                        variant="ghost"
+                        icon={<Sparkles className="h-4 w-4" />}
+                        onClick={() => setImproveOpen(true)}
+                      >
+                        {t.t('cls.course.improve')}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        icon={<Download className="h-4 w-4" />}
+                        onClick={() =>
+                          void apiDownload(
+                            `/api/curriculum/courses/${course.id}/export`,
+                            `${course.slug ?? 'course'}.lhcf.json`,
+                          )
+                        }
+                      >
+                        {t.t('cls.course.exportJson')}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        icon={<Download className="h-4 w-4" />}
+                        onClick={() =>
+                          void apiDownload(
+                            `/api/curriculum/courses/${course.id}/export?format=yaml`,
+                            `${course.slug ?? 'course'}.lhcf.yaml`,
+                          )
+                        }
+                      >
+                        {t.t('cls.course.exportYaml')}
+                      </Button>
+                    </>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+                    href={`/courses/assignments?courseId=${course.id}`}
+                  >
+                    {t.t('l9.staff.assign.title')}
+                  </Link>
+                  <Link
+                    className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+                    href={`/courses/gradebook?courseId=${course.id}`}
+                  >
+                    {t.t('l9.staff.gb.title')}
+                  </Link>
+                  <Link
+                    className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+                    href={`/courses/moderation?courseId=${course.id}`}
+                  >
+                    {t.t('l9.staff.mod.title')}
+                  </Link>
+                  <Link
+                    className="btn-ghost [@media(pointer:coarse)]:min-h-11"
+                    href="/courses/banks"
+                  >
+                    {t.t('l9.bank.pin.manage')}
+                  </Link>
+                </div>
+              </Panel>
+            </MotionSurface>
 
-      <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
-      <ExamAttemptsPanel courseId={course.id} locale={locale} />
-      <CourseOutlinePanel courseId={course.id} locale={locale} />
-      <CourseBankPinPanel courseId={course.id} locale={locale} />
-      <PassMarkPanel courseId={course.id} locale={locale} />
-      <CompletionAuditPanel courseId={course.id} locale={locale} />
-      <CertificatePanel courseId={course.id} locale={locale} />
-      <RecertificationPanel locale={locale} />
-      <LearnerRecordPanel courseId={course.id} locale={locale} />
-      <LearnerExportPanel locale={locale} />
-      <CourseEnrolmentPanel courseId={course.id} locale={locale} />
-      <CourseLifecyclePanel courseId={course.id} locale={locale} />
-      <AuthoringLogSection courseId={course.id} />
+            <CourseOutlinePanel courseId={course.id} locale={locale} />
+            <CourseBankPinPanel courseId={course.id} locale={locale} />
+            <PassMarkPanel courseId={course.id} locale={locale} />
+            <CompletionAuditPanel courseId={course.id} locale={locale} />
+            <CourseLifecyclePanel courseId={course.id} locale={locale} />
+            <AuthoringLogSection courseId={course.id} />
+          </div>
+        )}
+      </details>
       <ImproveSheet courseId={course.id} open={improveOpen} onClose={() => setImproveOpen(false)} />
     </div>
   )
@@ -596,6 +657,7 @@ function Course() {
 
 /** Course glossary: key terms from every lesson, linked to lesson and card. */
 function GlossaryPanel({ courseId }: { courseId: number }) {
+  const t = useCoursesT()
   const { data } = useQuery<{
     ok: boolean
     entries: {
@@ -613,7 +675,7 @@ function GlossaryPanel({ courseId }: { courseId: number }) {
   if (entries.length === 0) return null
   return (
     <MotionSurface id="courses.course.page" when="view">
-      <Panel title={`Glossary — ${entries.length} key term${entries.length === 1 ? '' : 's'}`}>
+      <Panel title={t.t('cls.course.glossary', { count: entries.length })}>
         <dl className="space-y-2">
           {entries.map((e) => (
             <div key={`${e.term}-${e.lessonId}`} className="text-sm">
@@ -627,7 +689,7 @@ function GlossaryPanel({ courseId }: { courseId: number }) {
                     <>
                       {' · '}
                       <Link href="/decks" className="hover:underline">
-                        has a card →
+                        {t.t('cls.course.hasCard')}
                       </Link>
                     </>
                   )}
@@ -687,6 +749,7 @@ const MIND_COLOR: Record<string, string> = {
  * scoped to this course.
  */
 function CourseMindMap({ courseId }: { courseId: number }) {
+  const t = useCoursesT()
   const [open, setOpen] = useState(false)
   const { data } = useQuery<{ nodes: MindNode[]; edges: MindEdge[] }>({
     queryKey: ['mindmap', courseId],
@@ -697,10 +760,10 @@ function CourseMindMap({ courseId }: { courseId: number }) {
   return (
     <MotionSurface id="courses.course.page" when="view">
       <Panel
-        title="Mind map"
+        title={t.t('cls.course.mindMap')}
         actions={
           <Button variant="ghost" onClick={() => setOpen((o) => !o)}>
-            {open ? 'Hide map' : 'Show map'}
+            {open ? t.t('cls.course.hideMap') : t.t('cls.course.showMap')}
           </Button>
         }
       >
@@ -708,13 +771,9 @@ function CourseMindMap({ courseId }: { courseId: number }) {
           <MindMapGraph nodes={data!.nodes} edges={data!.edges} />
         )}
         {open && data && data.nodes.length === 0 && (
-          <p className="text-sm text-tertiary">No lessons to map yet.</p>
+          <p className="text-sm text-tertiary">{t.t('cls.course.noMap')}</p>
         )}
-        {!open && (
-          <p className="text-xs text-tertiary">
-            Modules → lessons → skills, with the prerequisite chain between skills.
-          </p>
-        )}
+        {!open && <p className="text-xs text-tertiary">{t.t('cls.course.mapHint')}</p>}
       </Panel>
     </MotionSurface>
   )

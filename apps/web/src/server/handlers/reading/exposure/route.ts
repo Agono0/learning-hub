@@ -12,7 +12,7 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { eventBus } from '@learning-hub/core'
+import { eventBus } from '@learning-hub/core/events'
 import {
   computeLexicalCoverage,
   exposureBatchSchema,
@@ -20,16 +20,15 @@ import {
   normalizeExposureToken,
   tokenizeText,
 } from '@learning-hub/core/exposure'
+import { db } from '@learning-hub/db/client'
 import {
-  cards,
-  db,
-  decks,
   findCardFronts,
   getKnownTokensSet,
   getWordExposureSummaries,
   recordExposure,
   recordExposureBatch,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/exposure'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -59,7 +58,7 @@ function analyze(text: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { limit, analyzeText } = readQuery(req, getQuerySchema)
   return Response.json({
     ok: true,
@@ -88,7 +87,7 @@ async function resolveDeckId(requested?: number): Promise<number | null> {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postBodySchema)
 
   switch (body.action) {

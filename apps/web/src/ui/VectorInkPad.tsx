@@ -73,7 +73,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/l6-learning-capture'
+import './lane-catalogs/subsets/src-ui--l6-learning-capture'
 
 /** The longest preset name; the input limit and the error message both read this one value. */
 const PRESET_NAME_MAX_CHARS = 40
@@ -107,6 +107,18 @@ export interface VectorInkPadProps {
   onPointerKind?: (kind: PointerKind) => void
   /** A layer drawn over the page, inside the same box as the drawing (ink regions, S6-Q). It owns its own pointer events. */
   overlay?: React.ReactNode
+  /**
+   * What the page may ask of the mounted pad. The pad owns the editor state and its history, so an
+   * action that belongs to the document as a whole - clearing the page, which has to be one undo step
+   * - goes through here rather than through a new stroke list the pad would treat as a fresh document.
+   */
+  apiRef?: React.RefObject<VectorInkPadHandle | null>
+}
+
+/** What a page can ask of a mounted pad. */
+export interface VectorInkPadHandle {
+  /** Remove every stroke as ONE history step, so the pad's own undo (toolbar button, Ctrl/Cmd+Z) restores them. */
+  clear: () => void
 }
 
 /** Which of the three input kinds a pointer event is. A pen, a finger and a mouse behave differently. */
@@ -212,10 +224,20 @@ export function VectorInkPad({
   reducedMotion = false,
   onPointerKind,
   overlay,
+  apiRef,
 }: VectorInkPadProps) {
   const [state, dispatch] = useReducer(inkReducer, initialStrokes ?? [], (s) =>
     initialInkState(s, { idPrefix: newInkIdPrefix() }),
   )
+
+  useEffect(() => {
+    if (!apiRef) return
+    apiRef.current = { clear: () => dispatch({ type: 'clear' }) }
+    return () => {
+      apiRef.current = null
+    }
+  }, [apiRef])
+
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
   const svgRef = useRef<SVGSVGElement | null>(null)
@@ -584,7 +606,7 @@ export function VectorInkPad({
       if (state.selection.length > 0) {
         e.preventDefault()
         dispatch({ type: 'delete-selection' })
-        setAnnounce('Selection deleted')
+        setAnnounce(t('l6.ink.selectionDeleted'))
       }
     } else if (k === 'escape') {
       dispatch({ type: 'clear-selection' })

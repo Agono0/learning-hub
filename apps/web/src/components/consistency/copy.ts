@@ -10,14 +10,10 @@
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
-export type ConsistencyCopy = ReturnType<typeof translator>
-
-function translator(locale: string) {
-  return useAppTranslator(locale)
-}
+export type ConsistencyCopy = ReturnType<typeof useAppTranslator>
 
 /** The screen's translator. `locale` overrides the stored setting (render tests). */
 export function useConsistencyCopy(locale?: string) {
   const stored = useStoredSetting<string>('language.locale')
-  return translator(locale ?? stored)
+  return useAppTranslator(locale ?? stored)
 }

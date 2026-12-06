@@ -8,7 +8,7 @@
  * the file still verifies. The durable fix is naming these tables in `DEVICE_LOCAL_TABLES`
  * (`packages/db/src/backup.ts`); once that lands this filter does nothing and can go.
  */
-import { backupAll, type BackupFile } from '@learning-hub/db'
+import { backupAll, type BackupFile } from '@learning-hub/db/backup'
 // Not re-exported from the db package index, which open PRs also edit, so reached by path.
 import { computeBackupChecksum } from '../../../../../../packages/db/src/backup-checksum'
 import { RESTORE_KEEPS_TABLES } from './keep-auth'

@@ -10,20 +10,18 @@
  */
 import { expect, test } from '@playwright/test'
 import { LOOKS, applyLook, fitsViewport, prepare, shotPath } from './studios-shots-helpers'
+import { SPEC_HONESTY_BASELINE } from '../../../../packages/core/src/observability/spec-honesty.baseline'
 
-const COUNTS = {
-  files: 7207,
-  pinned: 3956,
-  definitions: 31347,
-  citations: 126819,
-  dangling: 1104,
-  duplicates: 1,
-}
+// The counts, the commit and the instant come from the baseline the ratchet itself reads, so a
+// screenshot of this screen cannot show numbers the tree no longer has. Restating them here made the
+// fixture agree with the baseline on the day it was written and drift on the next landing, and these
+// screenshots are presented as evidence.
+const COUNTS = SPEC_HONESTY_BASELINE.counts
 
 const HONESTY = {
   ok: true,
-  measuredAt: '2026-12-02T02:03:11.574Z',
-  commit: '1d2c16a03',
+  measuredAt: SPEC_HONESTY_BASELINE.measuredAt,
+  commit: SPEC_HONESTY_BASELINE.commit,
   counts: COUNTS,
   listsAvailable: true,
   dangling: [
@@ -38,10 +36,13 @@ const HONESTY = {
   unpinned: [{ path: '22-observability-testing-release/25-health-checks.md' }],
 }
 
+// Capacity has no baseline: it is read from database statistics at request time, so there is no
+// recorded commit to derive. The field says so rather than carrying a plausible-looking sha that a
+// reader would take for a measurement of this tree.
 const CAPACITY = {
   ok: true,
   measuredAt: '2026-12-02T02:20:00.000Z',
-  commit: '1d2c16a03',
+  commit: 'read-at-runtime, no baseline',
   source: 'database-statistics',
   measurements: [
     { table: 'cards', rowEstimate: 412_000, sizeBytes: 190 * 1024 * 1024 },
@@ -118,7 +119,7 @@ for (const look of LOOKS) {
         page.getByRole('link', { name: new RegExp(words.capacity) }).first(),
       ).toHaveAttribute('href', '/diagnostics/capacity')
       // The cards carry the measurement, so the page is not blank while a reader waits.
-      await expect(page.getByText('1104', { exact: false }).first()).toBeVisible()
+      await expect(page.getByText(String(COUNTS.dangling), { exact: false }).first()).toBeVisible()
 
       await applyLook(page, look)
       expect(await fitsViewport(page)).toBe(true)

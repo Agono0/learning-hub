@@ -1,8 +1,9 @@
 'use client'
 import React from 'react'
 import Link from 'next/link'
-import type { CalendarPrefs, PaceResult } from '@learning-hub/core'
-import { formatDatePref } from '@learning-hub/core'
+import { type CalendarPrefs } from '@learning-hub/core/settings/calendar-prefs'
+import type { PaceResult } from '@learning-hub/core'
+import { formatDatePref } from '@learning-hub/core/settings/calendar-prefs'
 import { paceLine } from '@/lib/pace-line'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -38,7 +39,7 @@ export function ExamPaceLines({
   const locale = useStoredSetting<string>('language.locale')
   if (paces.length === 0) return null
   return (
-    <section aria-label="Coverage pace" lang="en" className="panel mb-4">
+    <section lang="en" aria-label="Coverage pace" className="panel mb-4">
       <div className="label mb-2">Coverage pace</div>
       <ul className="space-y-2">
         {paces.map((p) => {

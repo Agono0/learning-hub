@@ -13,7 +13,7 @@
  * Read only: nothing here vacuums, deletes or writes. Being near a limit is a state a screen shows,
  * not something this route acts on.
  */
-import { getRawDb, type RawSqliteHandle } from '@learning-hub/db'
+import { getRawDb, type RawSqliteHandle } from '@learning-hub/db/client'
 import { databaseSizeReport, lowSpaceAdvice, type TableSize } from '@learning-hub/core/capacity'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

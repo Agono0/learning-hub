@@ -1,8 +1,9 @@
 # 13.232 Letter spacing setting (detailed entries)
 
-Header: repo checked at commit c356620. Template: `../00-entry-template.md`. Entry ids: YHM-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: YHM-001, YHM-002, YHM-003, YHM-004, YHM-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the YHM block: the space between letters for easier reading. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### YHM-001 Spacing choices
 

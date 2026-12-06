@@ -79,6 +79,11 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
     retry: false,
   })
 
+  // A 200 is not a payload: the panel renders `data.shares`, so a body without that list (a proxy,
+  // a partial deploy, a handler answering `{}`) is the load failure below, not a throw on
+  // `data.shares.length`.
+  const shapeFailed = data !== undefined && !Array.isArray(data?.shares)
+
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ['plan-shares'] })
   }
@@ -136,7 +141,7 @@ export function PlanSharePanel({ locale }: { locale?: string | null }) {
     onError: () => setActionError(t('planShare.action.failed')),
   })
 
-  if (isError) {
+  if (isError || shapeFailed) {
     return (
       <Panel title={t('planShare.panel.title')}>
         <Callout tone="danger">{t('planShare.panel.loadFailed')}</Callout>

@@ -1,0 +1,23 @@
+{
+  "note": "Existing English copy in the files app/online/page.tsx and app/settings/page.tsx mount: debt recorded when each page joined the ratchet, not a clean bill. Shrink-only: fix a literal and delete its line; a new literal fails the test. Two settings/page.tsx lines are scanner false positives, not copy: the 'Ctrl+Shift+Space' shortcut and the workers.dev URL.",
+  "entries": {
+    "src/components/online/ConnectionChip.tsx": ["text: Reconnect"],
+    "src/components/OnlineIdentityLabel.tsx": ["attr: Not verified: anyone can pick this name"],
+    "app/settings/page.tsx": [
+      "attr: https://learning-hub-engagement.workers.dev",
+      "text: Ctrl+Shift+Space"
+    ],
+    "app/settings/sections/PerformanceSection.tsx": [
+      "text: Calls",
+      "text: Clear this list",
+      "text: Failed",
+      "text: Path",
+      "text: Typical",
+      "text: Worst"
+    ],
+    "app/settings/sections/CachedReadsSection.tsx": [
+      "text: Forget",
+      "text: Forget all saved answers"
+    ]
+  }
+}

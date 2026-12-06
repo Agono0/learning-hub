@@ -6,40 +6,8 @@
  * 2. Logical fallacy detection and scoring (Straw man, Ad hominem, False dichotomy, etc.).
  * 3. Protégé Effect AI peer simulator (Chase et al. 2009; Kobayashi 2019).
  */
-import { z } from 'zod'
-
-export const logicalFallacySchema = z.enum([
-  'straw_man',
-  'ad_hominem',
-  'false_dichotomy',
-  'circular_reasoning',
-  'appeal_to_authority',
-  'slippery_slope',
-])
-export type LogicalFallacy = z.infer<typeof logicalFallacySchema>
-
-export const debateTurnSchema = z.object({
-  id: z.string().min(1),
-  speaker: z.enum(['thesis_agent', 'antithesis_agent', 'human_judge']),
-  speakerName: z.string(),
-  // Trimmed like the request path's topic and role fields (DIA-506): a turn of
-  // spaces only is no longer accepted.
-  argumentText: z.string().trim().min(1),
-  fallaciesFlagged: z.array(logicalFallacySchema).default([]),
-  timestamp: z.string(),
-})
-export type DebateTurn = z.infer<typeof debateTurnSchema>
-
-export const debateTopicSchema = z.object({
-  topic: z.string().min(1),
-  domain: z.string().default('General'),
-  thesisRole: z.string(),
-  thesisStatement: z.string(),
-  antithesisRole: z.string(),
-  antithesisStatement: z.string(),
-  coreConcepts: z.array(z.string()).default([]),
-})
-export type DebateTopic = z.infer<typeof debateTopicSchema>
+import type { DebateTopic, DebateTurn, LogicalFallacy } from './dialectic.schema'
+export type { DebateTopic, DebateTurn, LogicalFallacy } from './dialectic.schema'
 
 export interface FallacyEvaluationResult {
   correct: boolean
@@ -288,8 +256,16 @@ export interface VerdictAssessment {
   coveredConcepts: string[]
   missingConcepts: string[]
   isConditional: boolean
+  /**
+   * The same feedback as structured data, so a surface can phrase it in the reader's language
+   * (`feedback` below stays the English prose for the server and existing callers). Empty means
+   * the verdict met every check. The missing concepts to name are `missingConcepts`.
+   */
+  feedbackCodes: VerdictFeedbackCode[]
   feedback: string
 }
+
+export type VerdictFeedbackCode = 'state_conditions' | 'consider_also' | 'add_justification'
 
 /**
  * Scores a learner's closing ruling without an AI. A good Bloom-6 verdict names the
@@ -306,6 +282,10 @@ export function assessDebateVerdict(
   const words = (verdict.match(/\S+/g) ?? []).length
   const score = Math.round(ratio * 70 + (isConditional ? 20 : 0) + Math.min(1, words / 25) * 10)
   const parts: string[] = []
+  const feedbackCodes: VerdictFeedbackCode[] = []
+  if (!isConditional) feedbackCodes.push('state_conditions')
+  if (missing.length) feedbackCodes.push('consider_also')
+  if (words < 25) feedbackCodes.push('add_justification')
   if (!isConditional)
     parts.push('State the conditions under which each side is right ("when…", "if…").')
   if (missing.length) parts.push(`Consider also: ${missing.join(', ')}.`)
@@ -315,6 +295,7 @@ export function assessDebateVerdict(
     coveredConcepts: covered,
     missingConcepts: missing,
     isConditional,
+    feedbackCodes,
     feedback: parts.length
       ? `Rule-based check (not AI grading): ${parts.join(' ')}`
       : 'Rule-based check (not AI grading): a conditional, well-grounded synthesis.',
@@ -328,7 +309,13 @@ export interface ProtegeResponse {
   missingConcepts: string[]
   /** True when the explanation covers ≥ 60 % of the concepts with ≥ 30 words. */
   understood: boolean
+  /** Which reply `reply` is, as data: a surface phrases it from this and `replyConcept`. */
+  replyCode: ProtegeReplyCode
+  /** The concept Alex asks about when `replyCode` is `unsure_about_concept`. */
+  replyConcept?: string
 }
+
+export type ProtegeReplyCode = 'understood' | 'unsure_about_concept' | 'walk_through'
 
 /**
  * Alex's reaction to an explanation (Protégé effect, Chase et al. 2009). Rule-based
@@ -344,14 +331,25 @@ export function respondAsProtege(
   const words = (explanation.match(/\S+/g) ?? []).length
   const understood = ratio >= 0.6 && words >= 30
   let reply: string
+  let replyCode: ProtegeReplyCode
   if (understood) {
+    replyCode = 'understood'
     reply = `Okay, I think I get "${conceptTitle}" now. Could you give me one concrete example to check myself?`
   } else if (missing.length > 0) {
+    replyCode = 'unsure_about_concept'
     reply = `Thanks! I'm still unsure how "${missing[0]}" fits into ${conceptTitle}. Can you explain that part?`
   } else {
+    replyCode = 'walk_through'
     reply = `That's a start — can you walk me through it step by step, in a bit more detail?`
   }
-  return { reply, coverage: Math.round(ratio * 100) / 100, missingConcepts: missing, understood }
+  return {
+    reply,
+    coverage: Math.round(ratio * 100) / 100,
+    missingConcepts: missing,
+    understood,
+    replyCode,
+    ...(replyCode === 'unsure_about_concept' ? { replyConcept: missing[0] } : {}),
+  }
 }
 
 // ─── Re-export Toulmin Argumentation & Lakatos Socratic Engine ──────────────

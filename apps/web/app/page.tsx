@@ -23,6 +23,10 @@ import { DEFAULT_ORDER, useDashboardWidgets } from '@/components/dashboard/widge
 import { DashboardGrid, useBreakpoint } from '@/components/dashboard/layout/DashboardGrid'
 import { DashboardCustomizer } from '@/components/dashboard/layout/DashboardCustomizer'
 import { LayoutSwitcher } from '@/components/dashboard/layout/LayoutSwitcher'
+import { SystemHost } from '@/components/dashboard/systems/SystemHost'
+import { SystemSwitch } from '@/components/dashboard/systems/SystemSwitch'
+import { systemControlLabel, systemRule } from '@/components/dashboard/systems/copy'
+import { useDashboardSystem } from '@/components/dashboard/systems/use-system'
 import { useDashboardLayout } from '@/lib/dashboard-layout'
 import { useStoredSetting } from '@/lib/settings-store'
 import { ErrorBoundary } from '@/ui'
@@ -106,10 +110,40 @@ function freshReason(label: string): 'new-year' | 'new-month' | 'new-week' {
   return 'new-week'
 }
 
+/**
+ * Is this the dashboard payload, or only a 200 that carried something else?
+ *
+ * A read that fails outright already lands in the error branch below. The case that killed the
+ * first screen is the other one: the request succeeds and the body is not the shape the page
+ * renders from - a proxy, a partial deploy, a handler answering `{}` - and the page then formats
+ * `undefined` as a date (`formatDate` throws `Invalid time value`) and takes the whole route down.
+ * `/world` answers this by checking the payload's own `ok` before trusting it; `/api/dashboard`
+ * carries no flag, so the guard is the fields this page reads. Anything else is a failed read, and
+ * the error branch offers the retry.
+ */
+function isDashboardData(value: unknown): value is DashboardData {
+  const v = value as Partial<DashboardData> | null | undefined
+  if (!v || typeof v !== 'object') return false
+  return (
+    // A string is not a date: `formatDate` is Intl.DateTimeFormat().format(date), which throws
+    // RangeError on an Invalid Date, so the day has to parse before the header may format it. This
+    // is the check the guard was missing - `{dateKey: 'unknown'}` passed a typeof test and still
+    // killed the first screen.
+    typeof v.dateKey === 'string' &&
+    !Number.isNaN(new Date(`${v.dateKey}T12:00:00`).getTime()) &&
+    typeof v.xpTotal === 'number' &&
+    typeof v.xpToday === 'number' &&
+    typeof v.freshStart === 'boolean' &&
+    Boolean(v.streak) &&
+    typeof v.streak === 'object' &&
+    Array.isArray(v.openLoops)
+  )
+}
+
 export default function DashboardPage() {
   const {
-    data: d,
-    isError,
+    data: payload,
+    isError: requestFailed,
     refetch,
     error: queryError,
     dataUpdatedAt,
@@ -124,24 +158,36 @@ export default function DashboardPage() {
     refetchOnWindowFocus: true,
   })
 
+  // The read's own guard: a resolved query is only data when it has the shape this page renders.
+  // A resolved-but-wrong payload is treated as a failed read, so the error branch shows instead of
+  // the date formatter throwing on `undefined`.
+  const d = isDashboardData(payload) ? payload : undefined
+  const isError = requestFailed || (payload !== undefined && d === undefined)
+
   const { widgets, order, setOrder } = useDashboardWidgets()
   const locale = useStoredSetting<string>('language.locale')
+  const numerals = useStoredSetting<string>('language.numerals')
   const { t: tr, dir: textDir } = useAppTranslator(locale)
   const cp = useDashCopy()
   const { c } = cp
   const bp = useBreakpoint()
   const layout = useDashboardLayout(widgets, order)
-  const [customizing, setCustomizing] = React.useState(false)
+  const { system, choose } = useDashboardSystem()
+  // One edit state for every system: the control that opens it is in the header and names what it
+  // does in the current system, so "customize" never means two different things on one page.
+  const [editingId, setEditingId] = React.useState<string | null>(null)
+  const editing = editingId === system.id
 
   // A dashboard switch is a change of document: the editor edits the one it opened with, so it
   // closes rather than letting the next save land on whichever dashboard just became active
   // (#2996). The draft stays with its own dashboard and is offered when that one is reopened.
+  const activeDashboard = React.useRef(layout.activeId)
   React.useEffect(() => {
-    // The active id is the trigger, not a value this effect reads: the editor closes because the
-    // dashboard changed, and the id is what changed. Naming it in the body is how the dependency
-    // says so out loud, instead of reading as an extra dependency nobody uses (check:hooks).
-    void layout.activeId
-    setCustomizing(false)
+    // The active dashboard is the key this reset turns on, so it is read here and not only listed:
+    // a change of dashboard closes the editor, a re-render of the same one does not.
+    if (activeDashboard.current === layout.activeId) return
+    activeDashboard.current = layout.activeId
+    setEditingId(null)
   }, [layout.activeId])
 
   function move(id: string, dir: -1 | 1) {
@@ -163,7 +209,8 @@ export default function DashboardPage() {
       <Callout tone="danger" title={c('dash.page.loadError', "Couldn't load today's dashboard")}>
         <div className="mt-1 space-y-2">
           <p>
-            <span className="font-medium">{err.title}.</span> {err.recovery}
+            <span className="font-medium">{c(`s4.el.failure.title.${err.code}`, err.title)}.</span>{' '}
+            {c(`s4.el.failure.recovery.${err.code}`, err.recovery)}
           </p>
           {err.canRetry && (
             <Button variant="secondary" onClick={() => void refetch()}>
@@ -209,8 +256,28 @@ export default function DashboardPage() {
   }
 
   const level = levelFromXp(d.xpTotal)
-  const freshDate = (loc: string) =>
-    formatDate(new Date(), loc, { weekday: 'long', month: 'long', day: 'numeric', year: undefined })
+  // The header used to print the raw `dateKey` ("2026-12-05"). Format the same day it names, at
+  // noon so no timezone can roll it back a date, and in the reader's own calendar words.
+  const dateLabel = formatDate(
+    new Date(`${d.dateKey}T12:00:00`),
+    cp.locale,
+    {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: undefined,
+    },
+    numerals,
+  )
+  // The digits follow the reader's `language.numerals`, which `formatDate` takes as its fourth
+  // argument; without it the banner printed Latin digits inside an Arabic sentence (#3189).
+  const freshDate = (loc: string, numerals: string = cp.numerals) =>
+    formatDate(
+      new Date(),
+      loc,
+      { weekday: 'long', month: 'long', day: 'numeric', year: undefined },
+      numerals,
+    )
 
   // Fresh-start nudge (Dai, Milkman & Riis 2014): after a streak breaks, the
   // next temporal landmark is a good reset day — but only while the break is
@@ -253,7 +320,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5 overflow-x-clip">
       {/* The install offer: this page is the only place it appears, so it is
           mounted here rather than in the shell and hidden there. */}
       <InstallAffordance />
@@ -263,49 +330,52 @@ export default function DashboardPage() {
         <PageHeader
           title={tr('dashboard.header.title')}
           subtitle={tr('dashboard.header.subtitle', {
-            date: d.dateKey,
+            date: dateLabel,
             level,
             xp: d.xpToday,
           })}
-          actions={
-            // The two controls take their own row on a phone: side by side in one row at 390 the
-            // switcher's label truncated to "Shipped dashbo...", and that label is the whole point
-            // of the control (#2240).
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
-              <button
-                type="button"
-                className="btn-ghost inline-flex min-h-[44px] items-center justify-center gap-1.5"
-                aria-pressed={customizing}
-                disabled={layout.loading}
-                onClick={() => setCustomizing((v) => !v)}
-              >
-                <LayoutGrid className="h-4 w-4" aria-hidden /> {tr('designer.layout.customize')}
-              </button>
-              <LayoutSwitcher
-                layouts={layout.layouts}
-                activeId={layout.activeId}
-                t={tr}
-                disabled={layout.loading}
-                error={layout.error}
-                onSwitch={(id) => void layout.switchTo(id)}
-                onTemplate={(templateId, name) => void layout.applyTemplate(templateId, name)}
-                onDuplicate={(name) => void layout.duplicate(name)}
-                onRename={(name) => void layout.rename(name)}
-                onDelete={() => void layout.remove()}
-                onReset={() => {
-                  setOrder(DEFAULT_ORDER)
-                  void layout.reset()
-                }}
-              />
-            </div>
-          }
         />
+        {/* The page controls sit on their own row under the title: at phone width the title and
+            two named controls cannot share a line without one of them losing its words. */}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="btn-ghost inline-flex min-h-[44px] items-center justify-center gap-1.5"
+            aria-pressed={editing}
+            disabled={system.kind === 'grid' && layout.loading}
+            onClick={() => setEditingId(editing ? null : system.id)}
+          >
+            <LayoutGrid className="h-4 w-4" aria-hidden />
+            {editing ? c('dash.edit.done', 'Done') : systemControlLabel(c, system)}
+          </button>
+          <SystemSwitch activeId={system.id} onChoose={choose} />
+          {system.kind === 'grid' && (
+            <LayoutSwitcher
+              layouts={layout.layouts}
+              activeId={layout.activeId}
+              t={tr}
+              disabled={layout.loading}
+              error={layout.error}
+              onSwitch={(id) => void layout.switchTo(id)}
+              onTemplate={(templateId, name) => void layout.applyTemplate(templateId, name)}
+              onDuplicate={(name) => void layout.duplicate(name)}
+              onRename={(name) => void layout.rename(name)}
+              onDelete={() => void layout.remove()}
+              onReset={() => {
+                setOrder(DEFAULT_ORDER)
+                void layout.reset()
+              }}
+            />
+          )}
+        </div>
       </Entrance>
+
+      {editing && <p className="text-xs leading-relaxed text-tertiary">{systemRule(c, system)}</p>}
 
       {/* First-run welcome list. Self-gating and deliberately outside the entrance choreography:
           it renders null for every account past its first week (and while the counts load), so
           wrapping it would leave a permanent empty div and shift the slots below it. */}
-      {!customizing && <FirstRunChecklist />}
+      <FirstRunChecklist />
 
       {view === 'ready-stale' && (
         <div role="status" className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
@@ -322,129 +392,143 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Customize mode is the page: the fixed hero, the banners and the next-up card would push
-          the editor below the fold, where a tap on Customize looks like it did nothing. */}
-      {!customizing && (
-        <>
-          <Entrance step={ENTRANCE_SLOT.quickReview}>
-            <BentoGrid>
-              <TodayHeroTile data={d} />
-              <TodayStatTiles data={d} />
-              <QuickReviewWidget className="bento-lg" />
-            </BentoGrid>
-          </Entrance>
-
-          {d.freshStart && (
-            <Entrance
-              step={ENTRANCE_SLOT.freshBanner}
-              className="panel border-indigo-400/40 bg-indigo-600/10"
-            >
-              <div className="flex items-center gap-2 text-sm font-medium text-indigo-300">
-                <Sparkles className="h-4 w-4" />
-                {c(
-                  'dash.page.freshStart',
-                  `Fresh start — ${freshDate('en-US')}. Today is a perfect day to begin again.`,
-                  { date: freshDate(cp.locale) },
-                )}
-              </div>
-            </Entrance>
-          )}
-
-          {nudge && (
-            <Entrance step={ENTRANCE_SLOT.nudge} className="panel">
-              <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-secondary">
-                <Sprout className="h-4 w-4 shrink-0 text-status-success-text" />
-                <span>
-                  {c('dash.page.nudge', `Fresh start: ${nudge.label}`, {
-                    label: c(`dash.fresh.${freshReason(nudge.label)}`, nudge.label),
-                  })}
-                </span>
-              </div>
-            </Entrance>
-          )}
-
-          {/* Learner-profile undo banner — self-gating (renders nothing without a
-              pending "lh-profile-applied" record); shown only once the page data
-              has loaded, above the widget grid. Deliberately left out of the
-              entrance choreography: it renders null on first render (localStorage
-              is read after mount), so wrapping it would add a permanent empty div
-              that shifts the space-y-5 rhythm. */}
-          <ProfileTunedBanner />
-
-          <NextUpCard data={d} />
-        </>
+      {/* The hero, the stat tiles and the quick-review strip are part of the box grid's own
+          composition, not the page's: the other systems answer "what do I do now" with their own
+          blocks, and rendering this above them repeated the same facts twice on one screen. */}
+      {system.kind === 'grid' && (
+        <Entrance step={ENTRANCE_SLOT.quickReview}>
+          <BentoGrid>
+            <TodayHeroTile data={d} />
+            <TodayStatTiles data={d} />
+            <QuickReviewWidget className="bento-lg" />
+          </BentoGrid>
+        </Entrance>
       )}
 
-      {/* Customize opens on the shipped dashboard too: the editor starts from the document the
-          learner is looking at, saved or not (see `editingDoc`). Keying this on a saved document
-          made the button do nothing until a layout existed, which is every first use. */}
-      {customizing ? (
-        <DashboardCustomizer
-          initial={layout.editable}
-          widgets={widgets.map((w) => ({
-            id: w.id,
-            title: c(`dash.widget.${w.id}`, w.title),
-            span: w.span,
-          }))}
-          bp={bp}
-          rtl={textDir === 'rtl'}
-          t={tr}
-          renderPreview={renderWidget}
-          onSave={async (next) => {
-            await layout.save(next)
-          }}
-          onClose={() => setCustomizing(false)}
-        />
-      ) : layout.persisted && layout.doc ? (
-        <DashboardGrid
-          doc={layout.doc}
-          bp={bp}
-          unsupportedLabel={tr('designer.layout.unsupported')}
-          direction={textDir === 'rtl' ? 'rtl' : 'ltr'}
-          titles={Object.fromEntries(widgets.map((w) => [w.id, c(`dash.widget.${w.id}`, w.title)]))}
-          render={renderWidget}
-        />
-      ) : (
+      {d.freshStart && (
+        <Entrance
+          step={ENTRANCE_SLOT.freshBanner}
+          className="panel border-indigo-400/40 bg-indigo-600/10"
+        >
+          <div className="flex items-center gap-2 text-sm font-medium text-indigo-300">
+            <Sparkles className="h-4 w-4" />
+            {c(
+              'dash.page.freshStart',
+              `Fresh start — ${freshDate('en-US', 'latn')}. Today is a perfect day to begin again.`,
+              { date: freshDate(cp.locale) },
+            )}
+          </div>
+        </Entrance>
+      )}
+
+      {nudge && (
+        <Entrance step={ENTRANCE_SLOT.nudge} className="panel">
+          <div className="flex items-center gap-2 text-sm text-neutral-600 dark:text-secondary">
+            <Sprout className="h-4 w-4 shrink-0 text-status-success-text" />
+            <span>
+              {c('dash.page.nudge', `Fresh start: ${nudge.label}`, {
+                label: c(`dash.fresh.${freshReason(nudge.label)}`, nudge.label),
+              })}
+            </span>
+          </div>
+        </Entrance>
+      )}
+
+      {/* Learner-profile undo banner — self-gating (renders nothing without a
+          pending "lh-profile-applied" record); shown only once the page data
+          has loaded, above the widget grid. Deliberately left out of the
+          entrance choreography: it renders null on first render (localStorage
+          is read after mount), so wrapping it would add a permanent empty div
+          that shifts the space-y-5 rhythm. */}
+      <ProfileTunedBanner />
+
+      {system.kind === 'grid' ? (
         <>
-          {rows.map((row, rowIdx) => (
-            <Entrance
-              key={rowKey(rowIdx)}
-              as="section"
-              step={ENTRANCE_SLOT.rowsBase + rowIdx}
-              className={rowClassName(row)}
-            >
-              {row.map((cell) => (
-                <div key={cell.id} className="group/widget relative">
-                  {cell.chrome && (
-                    <div className="absolute -top-2 end-2 z-10 hidden gap-1 group-hover/widget:flex [@media(pointer:coarse)]:flex">
-                      <IconButton
-                        label={c('dash.page.moveEarlier', `Move ${cell.title} earlier`, {
-                          title: cell.title,
-                        })}
-                        disabled={rowIdx === 0 && cell.id === order[0]}
-                        onClick={() => move(cell.id, -1)}
-                        className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
-                      >
-                        <ArrowUp className="h-3 w-3" />
-                      </IconButton>
-                      <IconButton
-                        label={c('dash.page.moveLater', `Move ${cell.title} later`, {
-                          title: cell.title,
-                        })}
-                        disabled={cell.id === order[order.length - 1]}
-                        onClick={() => move(cell.id, 1)}
-                        className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
-                      >
-                        <ArrowDown className="h-3 w-3" />
-                      </IconButton>
+          <NextUpCard data={d} />
+
+          {/* The editor opens on the shipped dashboard too: it starts from the document the learner
+              is looking at, saved or not (`layout.editable`). Keying this on a saved document made
+              the control do nothing until a layout existed, which is every first use (#2209). */}
+          {editing ? (
+            <DashboardCustomizer
+              initial={layout.editable}
+              renderPreview={renderWidget}
+              widgets={widgets.map((w) => ({
+                id: w.id,
+                title: c(`dash.widget.${w.id}`, w.title),
+                span: w.span,
+              }))}
+              bp={bp}
+              rtl={textDir === 'rtl'}
+              t={tr}
+              onSave={async (next) => {
+                await layout.save(next)
+              }}
+              onClose={() => setEditingId(null)}
+            />
+          ) : layout.persisted && layout.doc ? (
+            <DashboardGrid
+              doc={layout.doc}
+              bp={bp}
+              unsupportedLabel={tr('designer.layout.unsupported')}
+              direction={textDir === 'rtl' ? 'rtl' : 'ltr'}
+              titles={Object.fromEntries(
+                widgets.map((w) => [w.id, c(`dash.widget.${w.id}`, w.title)]),
+              )}
+              render={renderWidget}
+            />
+          ) : (
+            <>
+              {rows.map((row, rowIdx) => (
+                <Entrance
+                  key={rowKey(rowIdx)}
+                  as="section"
+                  step={ENTRANCE_SLOT.rowsBase + rowIdx}
+                  className={rowClassName(row)}
+                >
+                  {row.map((cell) => (
+                    <div key={cell.id} className="group/widget relative">
+                      {cell.chrome && (
+                        <div className="absolute -top-2 end-2 z-10 hidden gap-1 group-hover/widget:flex [@media(pointer:coarse)]:flex">
+                          <IconButton
+                            label={c('dash.page.moveEarlier', `Move ${cell.title} earlier`, {
+                              title: cell.title,
+                            })}
+                            disabled={rowIdx === 0 && cell.id === order[0]}
+                            onClick={() => move(cell.id, -1)}
+                            className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
+                          >
+                            <ArrowUp className="h-3 w-3" />
+                          </IconButton>
+                          <IconButton
+                            label={c('dash.page.moveLater', `Move ${cell.title} later`, {
+                              title: cell.title,
+                            })}
+                            disabled={cell.id === order[order.length - 1]}
+                            onClick={() => move(cell.id, 1)}
+                            className="rounded-md border border-neutral-200 bg-white p-1.5 text-faint shadow-xs hover:text-neutral-700 dark:border-(--hub-border) dark:bg-(--hub-panel) dark:hover:text-neutral-200"
+                          >
+                            <ArrowDown className="h-3 w-3" />
+                          </IconButton>
+                        </div>
+                      )}
+                      {cell.node}
                     </div>
-                  )}
-                  {cell.node}
-                </div>
+                  ))}
+                </Entrance>
               ))}
-            </Entrance>
-          ))}
+            </>
+          )}
         </>
+      ) : (
+        <SystemHost
+          key={system.id}
+          system={system}
+          data={d}
+          edit={editing}
+          done={() => setEditingId(null)}
+          onEdit={() => setEditingId(system.id)}
+        />
       )}
     </div>
   )

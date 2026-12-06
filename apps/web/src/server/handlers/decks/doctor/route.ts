@@ -7,15 +7,11 @@
  */
 import { and, eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { diagnoseDeck, type DoctorCardInput, type DoctorDeckInput } from '@learning-hub/core'
-import {
-  cards,
-  computeRecordNaturalKey,
-  db,
-  decks,
-  recordDeletionTombstone,
-  withTransaction,
-} from '@learning-hub/db'
+import { diagnoseDeck, type DoctorCardInput, type DoctorDeckInput } from '@learning-hub/core/doctor'
+import { db } from '@learning-hub/db/client'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { computeRecordNaturalKey, recordDeletionTombstone } from '@learning-hub/db/sync'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -55,7 +51,7 @@ const BodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { deckId } = readQuery(req, QuerySchema)
 
   const [deck] = await db
@@ -115,7 +111,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, BodySchema)
 
   const [deck] = await db.select().from(decks).where(eq(decks.id, body.deckId)).limit(1)

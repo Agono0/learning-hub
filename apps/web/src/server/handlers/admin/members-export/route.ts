@@ -4,7 +4,7 @@
  * their own row. Generated on request: at roster scale there is no job and no expiring link.
  */
 import { z } from 'zod'
-import { exportRoster } from '@learning-hub/db'
+import { exportRoster } from '@learning-hub/db/repos/admin-export'
 import { readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
@@ -17,6 +17,10 @@ const querySchema = z.object({
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { workspaceId, actorId } = readQuery(req, querySchema)
+  // The roster is every member's name, address, role and join state in one file, so it asks for
+  // `members.read` - the capability the member list itself asks for (#4872). The repo still decides
+  // how much of the roster this caller sees; the capability decides whether they see any of it.
+  requirePrincipal(req, { capability: 'members.read', workspaceId })
   assertMemberClaim(principal, workspaceId, actorId)
   const out = l7Guard(() => exportRoster(workspaceId, actorId))
   return new Response(out.csv, {

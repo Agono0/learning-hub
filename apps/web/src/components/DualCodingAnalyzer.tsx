@@ -6,10 +6,11 @@
  * canvas page: paste a concept's text, get the verbal/visual channel verdict,
  * composite retention forecast, and the concrete modality suggestion.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Eye, ImageIcon, ScanText, Sparkles } from 'lucide-react'
 import { useState } from 'react'
-import type { DualCodingAnalysis } from '@learning-hub/core'
+import { type DualCodingAnalysis } from '@learning-hub/core/dualcoding'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -66,8 +67,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
         onChange={(e) => setText(e.target.value)}
         rows={3}
         placeholder="Paste the concept text to analyze…"
-        aria-label="Text to analyze for dual-coding viability"
-        lang="en"
+        lang="en" aria-label="Text to analyze for dual-coding viability"
         className="w-full rounded-xl border border-neutral-300 bg-transparent p-3 text-sm text-neutral-800 dark:border-(--hub-border) dark:text-neutral-100"
       />
       <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-600 dark:text-secondary">
@@ -123,14 +123,14 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
           <div className="flex items-center justify-between">
             <span className="text-tertiary dark:text-faint">Verbal / visual retention</span>
             <span className="font-mono font-bold text-neutral-700 dark:text-neutral-200">
-              {Math.round(analysis.verbalRetention * 100)}% /{' '}
-              {Math.round(analysis.visualRetention * 100)}%
+              {formatAppPercent(analysis.verbalRetention)} /{' '}
+              {formatAppPercent(analysis.visualRetention)}
             </span>
           </div>
           <div className="flex items-center justify-between">
             <span className="text-tertiary dark:text-faint">Composite retention</span>
             <span className="font-mono font-bold text-ac-text dark:text-indigo-400">
-              {Math.round(analysis.compositeRetention * 100)}%
+              {formatAppPercent(analysis.compositeRetention)}
             </span>
           </div>
           <div className="flex items-center justify-between">

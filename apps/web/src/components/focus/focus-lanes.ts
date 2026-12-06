@@ -20,6 +20,7 @@ export const COMPONENT_FOCUS_LANES = [
   'c4-focus-scene',
   'c4b-focus-long',
   'c4c-focus-movement',
+  'failure-what',
   'foc-block-start',
   'foc-end',
   'foc-notes',

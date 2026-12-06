@@ -7,14 +7,12 @@
  * plan (`planGuestHome`). The core decides every rule; this route supplies the pages,
  * the pins, the note and the person's stored preferences.
  */
-import {
-  getHomePrefs,
-  getWorkspaceHomeNote,
-  listStoredPages,
-  navPinsRepo,
-  readStoredPageBlocks,
-  getDb,
-} from '@learning-hub/db'
+import { getDb } from '@learning-hub/db/client'
+import { getHomePrefs } from '@learning-hub/db/repos/home-prefs'
+import { readStoredPageBlocks } from '@learning-hub/db/repos/page-body'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
+import { getWorkspaceHomeNote } from '@learning-hub/db/repos/workspace-home-notes'
+import * as navPinsRepo from '@learning-hub/db/repos/nav-pins'
 import { toPlainText } from '@learning-hub/core/blocks/text'
 import { localDateKey } from '@learning-hub/core/pages/daily'
 import { buildHome } from '@learning-hub/core/pages/home'
@@ -30,7 +28,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../pages/route'
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const now = Date.now()
   const pages = listStoredPages(workspaceId).filter((p) => p.deletedAt === null)
   const todayKey = localDateKey(new Date(now))

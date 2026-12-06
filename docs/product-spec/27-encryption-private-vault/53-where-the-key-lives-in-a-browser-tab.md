@@ -1,5 +1,7 @@
 # 27.53 Where the key lives in a browser tab
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 4 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/public/sw.js` exists and the import graph reaches it; `apps/web/tests/hotkey-store.test.ts` imports it; not driven in a browser.
 
 The web client has no secure enclave and no native process. These entries say where the vault key sits in a browser and what the tab does when it reloads, sleeps, or is duplicated.
@@ -93,7 +95,7 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] The access log is never uploaded.
 - **Test plan:** an allowlist test, a storage scan after a full session, a cookie test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing enforces this today, and the web client does write vault state to browser storage: `apps/web/src/components/PrivateVaultStudio.tsx:60` appends access-log rows with `appendAccessRow(window.localStorage, ...)` and passes `window.localStorage` as the storage at line 69. No key material goes there; the access log does, as device-local state of the kind the rule now allows. Its only uses are local: `readAccessLog` and `appendAccessRow` against a local store (`apps/web/src/lib/private-vault-controller.ts:437`, `:442`, `:452`) and the same call at `apps/web/src/components/PrivateVaultStudio.tsx:60`, and no upload path for it exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/browser-tab-key.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing enforces this today, and the web client does write vault state to browser storage: `apps/web/src/components/PrivateVaultStudio.tsx:60` appends access-log rows with `appendAccessRow(window.localStorage, ...)` and passes `window.localStorage` as the storage at line 69. No key material goes there; the access log does, as device-local state of the kind the rule now allows. Its only uses are local: `readAccessLog` and `appendAccessRow` against a local store (`apps/web/src/lib/private-vault-controller.ts:437`, `:442`, `:452`) and the same call at `apps/web/src/components/PrivateVaultStudio.tsx:60`, and no upload path for it exists.
 - **Arabic and RTL:** The help line is one Arabic sentence.
 
 ### ENC-523 When the browser discards a background tab
@@ -153,7 +155,7 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] The message scan test exists.
 - **Test plan:** a two tab test, a deep link test, a conflict test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no cross-tab coordination for the vault. The only cross-tab listeners in apps/web are appearance (`apps/web/src/components/AppearanceApplier.tsx:57`) and hotkeys (`apps/web/src/lib/hotkey-store.ts:81`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/browser-tab-key.ts`, `packages/core/src/private-vault/session.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no cross-tab coordination for the vault. The only cross-tab listeners in apps/web are appearance (`apps/web/src/components/AppearanceApplier.tsx:57`) and hotkeys (`apps/web/src/lib/hotkey-store.ts:81`).
 - **Arabic and RTL:** The unlock prompt is Arabic.
 
 ### ENC-525 The back button cache
@@ -183,7 +185,7 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] A locked restore shows the lock screen, not a spinner.
 - **Test plan:** a back cache test per case, a paint order test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no `pageshow` or bfcache handler in apps/web, so a page restored from the back and forward cache is not re-checked today.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/browser-tab-key.ts`, `packages/core/src/private-vault/session.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no `pageshow` or bfcache handler in apps/web, so a page restored from the back and forward cache is not re-checked today.
 - **Arabic and RTL:** The lock screen text is Arabic.
 
 ### ENC-526 The service worker never holds a key
@@ -303,5 +305,5 @@ The web client has no secure enclave and no native process. These entries say wh
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no browser limits text and no session module at the named path.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/session.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no browser limits text and no session module at the named path.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

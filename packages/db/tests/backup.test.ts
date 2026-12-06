@@ -9,7 +9,14 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import Database from 'better-sqlite3'
 import { initDb, type RawSqliteHandle } from '../src/index'
-import { backupAll, restoreAll, BACKUP_VERSION, type BackupFile } from '../src/backup'
+import {
+  backupAll,
+  restoreAll,
+  BACKUP_EXCLUDED_TABLES,
+  BACKUP_VERSION,
+  KNOWN_TABLES,
+  type BackupFile,
+} from '../src/backup'
 import { ValidationError } from '../src/review-service'
 
 // Hermetic DDL source: the canonical schema bootstrapped in memory through the
@@ -41,20 +48,37 @@ function createTestDb(): Database.Database {
 }
 
 /**
+ * Tables that exist in the database but are deliberately not in a backup.
+ *
+ * `schema_ensure_stamp` records the shape the schema was last ensured at (client.ts). It is not a
+ * drizzle schema table, so `KNOWN_TABLES` leaves it out of a backup and a restore refuses a backup
+ * that names it. That is a decision, not an omission: backing it up would be harmless, but
+ * restoring a stamp from another database would tell the app the schema is already ensured when it
+ * is not, and a restore would then fail in a way nobody can diagnose.
+ */
+const NOT_BACKED_UP = ['schema_ensure_stamp']
+
+/**
  * The tables a backup is expected to carry: the schema's own tables.
  *
- * `schema_ensure_stamp` is left out on purpose. It is not data — client.ts (SCHEMA_STAMP_TABLE)
- * writes the shape it last ensured into that one row — and a restore re-ensures the schema rather
+ * `schema_ensure_stamp` is left out on purpose. It is not data - client.ts (SCHEMA_STAMP_TABLE)
+ * writes the shape it last ensured into that one row - and a restore re-ensures the schema rather
  * than trusting a stamp copied from another machine, so the backup does not carry it.
  */
 const TABLES = (db: Database.Database): string[] =>
   (
     db
       .prepare(
-        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name <> 'schema_ensure_stamp'",
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'fts_%'",
       )
       .all() as { name: string }[]
   ).map((r) => r.name)
+
+/** Every table in the database except the ones backups deliberately leave out. */
+const BACKED_UP_TABLES = (db: Database.Database): string[] =>
+  TABLES(db)
+    .filter((name) => !BACKUP_EXCLUDED_TABLES.includes(name))
+    .sort()
 
 /** Seed a representative slice: content tables, FK chain, append-only events. */
 function seed(db: Database.Database): void {
@@ -117,7 +141,7 @@ describe('backupAll', () => {
     const backup = backupAll(db)
     expect(backup.version).toBe(BACKUP_VERSION)
     expect(new Date(backup.exportedAt).toString()).not.toBe('Invalid Date')
-    expect(Object.keys(backup.tables).sort()).toEqual(TABLES(db).sort())
+    expect(Object.keys(backup.tables).sort()).toEqual(BACKED_UP_TABLES(db))
     expect(backup.tables['decks']).toHaveLength(1)
     expect(backup.tables['cards']).toHaveLength(2)
     // JSON columns come back as their stored TEXT — lossless for reinsertion
@@ -128,11 +152,40 @@ describe('backupAll', () => {
     db.close()
   })
 
+  it('leaves out the schema stamp, and a restore refuses a backup that names it', () => {
+    const db = createTestDb()
+    const backup = backupAll(db)
+    for (const name of NOT_BACKED_UP) {
+      expect(backup.tables).not.toHaveProperty(name)
+      expect(() => restoreAll({ ...backup, tables: { [name]: [] } }, db)).toThrow(ValidationError)
+    }
+    db.close()
+  })
+
   it('works on an empty database (all tables present, all empty)', () => {
     const db = createTestDb()
     const backup = backupAll(db)
-    expect(Object.keys(backup.tables).sort()).toEqual(TABLES(db).sort())
+    expect(Object.keys(backup.tables).sort()).toEqual(BACKED_UP_TABLES(db))
     expect(Object.values(backup.tables).every((rows) => rows.length === 0)).toBe(true)
+    db.close()
+  })
+
+  it('leaves out exactly the tables it names as bookkeeping, and nothing else', () => {
+    const db = createTestDb()
+    const backedUp = Object.keys(backupAll(db).tables)
+    const absent = TABLES(db)
+      .filter((name) => !backedUp.includes(name))
+      .sort()
+    expect(absent).toEqual([...BACKUP_EXCLUDED_TABLES].sort())
+    // Naming a schema table as bookkeeping would drop user data from every backup.
+    expect([...BACKUP_EXCLUDED_TABLES].filter((name) => KNOWN_TABLES.has(name))).toEqual([])
+    db.close()
+  })
+
+  it('refuses a database with a runtime table nothing classifies, instead of backing it up short', () => {
+    const db = createTestDb()
+    db.exec('CREATE TABLE runtime_only_thing (id integer primary key)')
+    expect(() => backupAll(db)).toThrow(/not classified for backup|nothing classifies/)
     db.close()
   })
 })

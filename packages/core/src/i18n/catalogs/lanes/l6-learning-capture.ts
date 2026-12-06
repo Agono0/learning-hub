@@ -137,7 +137,7 @@ export const en: Record<string, string> = {
     'Reviews that would land on these days move to a nearby normal day when possible.',
   'l6.deckOptions.errCap': 'Enter a whole number from {min} to {max}, or leave it empty.',
   'l6.deckOptions.errInterval': 'Enter at least {days} days, or leave it empty.',
-  'l6.deckOptions.errHold': 'Enter a whole number from 0 to {max}.',
+  'l6.deckOptions.errHold': 'Enter a whole number from {min} to {max}.',
   'l6.deckOptions.errEasy': 'Keep at least one weekday normal.',
   'l6.deckOptions.saveFailed': 'Could not save the options. Try again.',
   'l6.explain.ratingAgain': 'You graded it Again on {reviewedAt}.',
@@ -178,15 +178,11 @@ export const en: Record<string, string> = {
   'l6.reviewKeys.close': 'Close',
   'l6.share.linkOnly':
     "Decks reach people by link or channel only. There is no public library, no browse and no search of other people's decks.",
-  'l6.share.linkOnlyShort': 'Link only — nobody finds this deck by browsing.',
   'l6.ink.title': 'Ink',
   'l6.ink.subtitle':
     'Write or sketch with a pen. Strokes stay editable, and everything saves on this device.',
   'l6.ink.download': 'Download SVG',
   'l6.ink.clear': 'Clear page',
-  'l6.ink.readError': 'Your saved page could not be read, so you are starting with a blank one.',
-  'l6.ink.saveError':
-    'This device has no room left to save the page. Download it as SVG to keep it.',
   'l6.ink.pen': 'Pen',
   'l6.ink.highlighter': 'Highlighter',
   'l6.ink.strokeEraser': 'Erase whole stroke',
@@ -197,8 +193,6 @@ export const en: Record<string, string> = {
   'l6.ink.tools': 'Ink tools',
   'l6.ink.page': 'Ink page',
   'l6.ink.emptyPage': 'Empty ink page',
-  'l6.ink.emptyHint': 'Start writing or sketching here. Your strokes stay editable.',
-  'l6.ink.emptyReadOnly': 'Nothing drawn on this page.',
   'l6.ink.fine': 'Fine',
   'l6.ink.medium': 'Medium',
   'l6.ink.thick': 'Thick',
@@ -257,6 +251,7 @@ export const en: Record<string, string> = {
   'l6.ink.colourEarlier': 'Move this colour earlier',
   'l6.ink.colourLater': 'Move this colour later',
   'l6.ink.colorMoved': 'Colour moved',
+  'l6.ink.selectionDeleted': 'Selection deleted',
   'l6.ink.pattern': 'Line pattern',
   'l6.ink.pattern.solid': 'Solid',
   'l6.ink.pattern.dashed': 'Dashed',
@@ -360,11 +355,6 @@ export const en: Record<string, string> = {
   'l6.outline.jumped': 'Moved to {title}',
   'l6.outline.atStart': 'This is the first section.',
   'l6.outline.atEnd': 'This is the last section.',
-  'l6.outline.guessed': 'These headings were guessed from the text.',
-  'l6.outline.detected': 'Headings detected',
-  'l6.outline.progress': '{p}% read',
-  'l6.outline.hideProgress': 'Hide reading progress',
-  'l6.outline.resetProgress': 'Reset reading progress',
   'l6.search.matched.title': 'matched in the title',
   'l6.search.matched.author': 'matched in the author',
   'l6.search.matched.body': 'matched in the text',
@@ -413,22 +403,9 @@ export const en: Record<string, string> = {
   'l6.shelf.sort.progress': 'Progress',
   'l6.shelf.sort.size': 'Length',
   // Import preview before writing (spec 17.70 IRS-003)
-  'l6.importPreview.title': 'Check before importing',
-  'l6.importPreview.file': 'File: {name}',
-  'l6.importPreview.loading': 'Reading the file…',
-  'l6.importPreview.willImport':
-    '{n, plural, one {Will import # card} other {Will import # cards}}.',
-  'l6.importPreview.willReject':
-    '{n, plural, one {# card will be skipped because it fails validation.} other {# cards will be skipped because they fail validation.}}',
   'l6.importPreview.willSkipModels':
     '{n, plural, one {# note type is not supported} other {# note types are not supported}}: {names}.',
   'l6.importPreview.newDeck': 'A new deck will be created: {name}',
-  'l6.importPreview.samples': 'First cards in the file',
-  'l6.importPreview.noSamples': 'Nothing in this file can be imported.',
-  'l6.importPreview.confirm': 'Import',
-  'l6.importPreview.cancel': 'Cancel',
-  'l6.importPreview.errorTitle': 'This file cannot be imported',
-  'l6.importPreview.errorGeneric': 'Could not read this file. Check the file and try again.',
   // Study timer page (spec 18, PLN-131 and PLN-132)
   'l6.studyTimer.title': 'Study timer',
   'l6.studyTimer.subtitle':
@@ -436,7 +413,7 @@ export const en: Record<string, string> = {
   'l6.studyTimer.workField': 'Work minutes',
   'l6.studyTimer.breakField': 'Break minutes',
   'l6.studyTimer.breakHelp':
-    'Sets the length of every break this session runs. It is not saved with the session.',
+    'Sets the length of every break this session runs. It is saved with the session.',
   'l6.studyTimer.start': 'Start session',
   'l6.studyTimer.end': 'End session',
   'l6.studyTimer.skipBreak': 'Skip break',
@@ -464,6 +441,9 @@ export const en: Record<string, string> = {
     'Ending it records the session with no tracked work minutes, because the timer was lost.',
   'l6.studyTimer.stillOpen.end': 'End it now',
   'l6.studyTimer.stillOpen.fresh': 'Start fresh from here',
+  // Today's list: a row that has not ended has no tracked minutes, so it says what is true of it
+  // instead of printing the zero the server holds for an open session.
+  'l6.studyTimer.stillOpen.row': 'still open',
   'l6.studyTimer.openFor.minutes': '{n} min',
   'l6.studyTimer.openFor.hours': '{n} hours',
   'l6.studyTimer.openFor.days': '{n} days',
@@ -532,8 +512,6 @@ export const en: Record<string, string> = {
   'l6.arabicFonts.cacheFull': 'There is no room for another font. Remove one you do not use.',
   'l6.footnotes.empty': 'Note {label} has no text.',
   'l6.footnotes.missing': '{count} notes have no marker in the text.',
-  'l6.footnotes.brokenLink': 'This reference points at {href}, which is not in this document.',
-  'l6.footnotes.hit': 'Footnote {number}',
   // Spec 10.56 (PRC-001/002): practising a card without changing its schedule.
   'l6.practice.title': 'Practice',
   'l6.practice.subtitle': 'Run these cards for feedback only. Nothing is saved.',
@@ -554,6 +532,9 @@ export const en: Record<string, string> = {
   'l6.practice.empty.title': 'No cards to practise',
   'l6.practice.empty.body': 'This link has no cards. Start from a saved search.',
   'l6.practice.empty.search': 'Search your cards',
+  'l6.practice.badLink.title': 'This practice link is broken',
+  'l6.practice.badLink.body':
+    'The card list in this link is not valid. Open practice again from a saved search.',
   'l6.practice.status.suspended': 'Suspended. Practising does not change that.',
   'l6.practice.status.buried': 'Buried. Practising does not change that.',
   'l6.practice.status.retired': 'Retired. Practising does not change that.',
@@ -593,7 +574,6 @@ export const en: Record<string, string> = {
   'l6.searchSession.summary.practice': 'Nothing was recorded. This session is not in your stats.',
   'l6.reader.notBook': 'This source is not a book. Import an EPUB to read it here.',
   'l6.reader.backToLibrary': 'Back to the Reading library',
-  'l6.reader.openAsBook': 'Open as book',
   'l6.reader.chapterCount': '{count} chapters',
   'l6.reader.contents': 'Contents',
   'l6.reader.settings': 'Reader settings',
@@ -655,7 +635,6 @@ export const en: Record<string, string> = {
   'l6.cleanup.empty': 'Empty notes',
   'l6.cleanup.unanchored': 'Marks that lost their place',
   'l6.cleanup.clean': 'Nothing to clean up in this document.',
-  'l6.notes.export': 'Export notes',
   'l6.progress.finished': 'Finished',
   'l6.progress.reading': 'Reading',
   'l6.pace.default': 'About {minutes} min left at an average pace',
@@ -669,13 +648,8 @@ export const en: Record<string, string> = {
   'l6.bookmark.color.amber': 'Amber',
   'l6.bookmark.color.green': 'Green',
   'l6.bookmark.color.violet': 'Violet',
-  'l6.bookmark.added': 'Bookmark added',
-  'l6.bookmark.removed': 'Bookmark removed',
   'l6.bookmark.name': 'Name',
-  'l6.bookmark.nameHint': 'Leave empty to use the nearest heading',
   'l6.bookmark.estimated': 'This bookmark was placed by position, because the text has changed.',
-  'l6.bookmark.empty': 'No bookmarks in this document yet.',
-  'l6.bookmark.corner': 'Bookmark this page',
   'l6.goal.off': 'No reading goal set.',
   'l6.goal.part': '{done} of {target} {unit} this week.',
   'l6.goal.met': '{done} of {target} {unit} this week. That is the goal.',
@@ -691,12 +665,7 @@ export const en: Record<string, string> = {
   'l6.stats.finished': 'Documents finished',
   'l6.stats.export': 'Download as CSV',
   'l6.stats.private': 'These numbers are yours. They are not shared anywhere.',
-  'l6.spread.toggle': 'Show two pages',
   'l6.spread.single': 'Show one page',
-  'l6.spread.offset': 'First page stands alone',
-  'l6.split.notes': 'Notes',
-  'l6.split.document': 'Document',
-  'l6.split.side': 'Notes side',
   // 18.22 annotation review filters (ARV-002).
   'l6.annotations.state.new': 'New',
   'l6.annotations.state.kept': 'Kept',
@@ -829,6 +798,7 @@ export const en: Record<string, string> = {
 
   // Reading shelf, reader tools and highlight panels (slice S15): the copy those surfaces used to type in English.
   'l6.rpage.title': 'Library',
+  'l6.rpage.untitledNote': 'Untitled note',
   'l6.rpage.subtitle':
     'PDF, EPUB, Web Articles, YouTube transcripts & Markdown — incremental reading or guided SQ3R.',
   'l6.rpage.dismiss': 'Dismiss',
@@ -839,7 +809,7 @@ export const en: Record<string, string> = {
   'l6.rpage.deleteQuestion': 'Delete question',
   'l6.rpage.answerPlaceholder': 'Capture the concise answer in your own words…',
   'l6.rpage.mintPlaceholder': 'Write or refine the answer before minting card…',
-  'l6.rpage.questionPlaceholder': 'e.g. Why does spacing outperform massed practice after 7 days?',
+  'l6.rpage.questionPlaceholder': 'e.g. Why does spacing outperform massed practice after {days} days?',
   'l6.rpage.recitePlaceholder':
     'Summarize the core mechanisms, examples, and connections from memory…',
   'l6.rpage.urlPlaceholder': 'https://example.com/essay',
@@ -857,10 +827,6 @@ export const en: Record<string, string> = {
   'l6.rpage.addSource': 'Add Reading Source',
   'l6.rpage.importFormat': 'Import format',
   'l6.rpage.autoDetect': 'Auto-detected when left blank',
-  'l6.rtools.title': 'Reader tools',
-  'l6.rtools.noInk': 'No ink on this page yet',
-  'l6.rtools.noQuotes': 'No quotes from this document',
-  'l6.rtools.libraryEmpty': 'The library is empty',
   'l6.hlinks.note': 'Highlight note',
   'l6.hlinks.notePlaceholder': 'Note',
   'l6.hlinks.cardNumber': 'Linked card number',
@@ -1003,8 +969,6 @@ export const en: Record<string, string> = {
     'Frustration band (<{max}% known): density of novel terms may hinder comprehension. Consider checking gloss definitions.',
   'l6.rpage.zoneEffortlessNote':
     'Fluency band (>{min}% known): effortless extensive reading for consolidation.',
-  'l6.rtools.noInkHint':
-    'Draw or highlight in the reader and the regions appear here in reading order.',
   'l6.rcopy.hlKept': 'Highlights kept: {count}.',
   'l6.rcopy.hlDiscarded': 'Highlights discarded: {count}.',
   'l6.rcopy.hlRestored': 'Restored: {count}.',
@@ -1053,6 +1017,5 @@ export const en: Record<string, string> = {
   'l6.rcopy.err.unprocessable': 'The content could not be processed.',
   'l6.rcopy.err.rateLimited': 'Too many requests. Wait a moment and try again.',
   'l6.rcopy.err.server': 'The server had a problem. Try again in a moment.',
-  'l6.rcopy.err.unknown': 'Something went wrong. Try again.',
   'l6.ink.penSize': 'Pen size',
 }

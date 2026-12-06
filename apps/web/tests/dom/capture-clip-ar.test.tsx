@@ -22,9 +22,9 @@ vi.mock('@/lib/use-app-translator', () => ({
 }))
 
 import { CaptureClipStudio } from '@/components/capture/CaptureClipStudio'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const ar = (key: string) => laneAr[`capture.i18n.clip.${key}`]!
-const strip = (s: string | null) => (s ?? '').replace(/[\u2066-\u2069]/g, '')
 
 /**
  * The English this panel used to print: its own keys read from the catalog, plus the engine
@@ -70,7 +70,7 @@ afterEach(cleanup)
 describe('CaptureClipStudio in Arabic', () => {
   it('prints its title, labels, sections and checkboxes in Arabic', () => {
     const { container } = render(<CaptureClipStudio />)
-    const text = strip(container.textContent)
+    const text = stripIsolates(container.textContent)
     for (const key of [
       'capture.i18n.clip.title',
       'capture.i18n.clip.address',
@@ -100,9 +100,9 @@ describe('CaptureClipStudio in Arabic', () => {
     const address = screen.getByLabelText(laneAr['capture.i18n.clip.address'])
     fireEvent.change(address, { target: { value: 'ftp://example.com/x' } })
     fireEvent.click(screen.getByText(ar('clip')))
-    await waitFor(() => expect(strip(container.textContent)).toContain(ar('badAddress')))
+    await waitFor(() => expect(stripIsolates(container.textContent)).toContain(ar('badAddress')))
     for (const english of OLD_ENGLISH) {
-      expect(strip(container.textContent), english).not.toContain(english)
+      expect(stripIsolates(container.textContent), english).not.toContain(english)
     }
   })
 

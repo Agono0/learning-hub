@@ -15,11 +15,12 @@
  * session feature, not here.
  */
 
-import { SETTINGS_REGISTRY } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
+import { formatAppPercent } from '@/lib/format'
 
 /** One registry number rendered as a slider with a percent/x readout. */
 function NumberRow({
@@ -86,7 +87,7 @@ function EnumRow({ id, t }: { id: string; t: (k: string) => string }) {
   )
 }
 
-const percent = (v: number) => `${Math.round(v * 100)}%`
+const percent = (v: number) => `${formatAppPercent(v)}`
 const speed = (v: number) => `${v.toFixed(2).replace(/0$/, '')}x`
 
 export function PlaybackSection() {

@@ -15,6 +15,16 @@ import { ar } from '@learning-hub/core/i18n/catalogs/lanes/are-board.ar'
 
 const apiGet = vi.fn(async (_path: string) => ({}) as Record<string, unknown>)
 
+/**
+ * The board isolates bidi-sensitive figures (`isolate`, U+2068 FSI / U+2069 PDI) so a percentage
+ * does not reorder inside an Arabic sentence. That landed after this file was written and it is
+ * deliberate, so these assertions read the words a person sees and drop the isolate marks instead
+ * of pinning invisible code points.
+ */
+const shown = (text: string): string => text.replace(/[\u2068\u2069]/g, '')
+const byText = (exact: string) => (_content: string, element: Element | null) =>
+  shown(element?.textContent ?? '') === exact
+
 vi.mock('../../src/lib/transport', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../src/lib/transport')>()
   return { ...actual, apiGet: (...args: unknown[]) => apiGet(...(args as [string])) }
@@ -113,7 +123,7 @@ describe('the exam board', () => {
     await waitFor(() => expect(screen.getByText('Physics final')).toBeTruthy())
     expect(screen.getByTestId('exam-board-open-7').textContent).toBe('1 sitting open')
     expect(screen.getByTestId('exam-board-ungraded-7').textContent).toBe('2 waiting for grading')
-    expect(screen.getByText('Class average 62%')).toBeTruthy()
+    expect(screen.getByText(byText('Class average 62%'))).toBeTruthy()
     expect(screen.getByText('No sittings yet')).toBeTruthy()
   })
 
@@ -124,8 +134,10 @@ describe('the exam board', () => {
     wrap()
     fireEvent.click(await screen.findByText('Physics final'))
     await waitFor(() => expect(screen.getByText('What is force?')).toBeTruthy())
-    expect(screen.getByText('50% (2/4)')).toBeTruthy()
-    expect(screen.getByTestId('exam-items-options-1').textContent).toContain(
+    // The figure sits in a cell whose wrapper carries the same text, so presence is the claim:
+    // the count and the percent are rendered together, in that order.
+    expect(screen.getAllByText(byText('50% (2/4)')).length).toBeGreaterThan(0)
+    expect(shown(screen.getByTestId('exam-items-options-1').textContent ?? '')).toContain(
       'heat: 0 (0%) · Nobody picked this',
     )
     expect(screen.getByTestId('exam-items-options-1').textContent).toContain('Key')
@@ -141,9 +153,7 @@ describe('the exam board', () => {
   it('says a read failed rather than showing an empty board', async () => {
     apiGet.mockRejectedValue(new Error('offline'))
     wrap()
-    await waitFor(() =>
-      expect(screen.getByText(en['exam.board.failed'])).toBeTruthy(),
-    )
+    await waitFor(() => expect(screen.getByText(en['exam.board.failed'])).toBeTruthy())
   })
 
   it('names the exam’s own read when only the per-question read fails', async () => {
@@ -153,9 +163,31 @@ describe('the exam board', () => {
     })
     wrap()
     fireEvent.click(await screen.findByText('Physics final'))
-    await waitFor(() =>
-      expect(screen.getByText(en['exam.items.failed'])).toBeTruthy(),
-    )
+    await waitFor(() => expect(screen.getByText(en['exam.items.failed'])).toBeTruthy())
+    // The board read succeeded, so the board's own sentence is not the one on screen.
+    expect(screen.queryByText(en['exam.board.failed'])).toBeNull()
+  })
+
+  it('marks the tile’s name as the control that opens the exam', async () => {
+    apiGet.mockResolvedValue(board)
+    wrap()
+    const name = await screen.findByText('Physics final')
+    const button = name.closest('button')
+    expect(button).toBeTruthy()
+    // A resting underline and an arrow, so the name reads as the action without a pointer over it.
+    expect(button!.className).toContain('underline')
+    expect(button!.className).not.toContain('hover:underline')
+    expect(button!.querySelector('[data-testid="exam-board-open-arrow"]')).toBeTruthy()
+  })
+
+  it('names the exam’s own read when only the per-question read fails', async () => {
+    apiGet.mockImplementation(async (path: string) => {
+      if (path.includes('profileId=7')) throw new Error('offline')
+      return board
+    })
+    wrap()
+    fireEvent.click(await screen.findByText('Physics final'))
+    await waitFor(() => expect(screen.getByText(en['exam.items.failed'])).toBeTruthy())
     // The board read succeeded, so the board's own sentence is not the one on screen.
     expect(screen.queryByText(en['exam.board.failed'])).toBeNull()
   })

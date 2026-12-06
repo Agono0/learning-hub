@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { MIGRATIONS, assertMigrationOrder } from '../src/migrations'
+import { decideStart } from '../../core/src/study-session/start'
 import { initDb, setDb, studySessionsRepo as repo, type LearningHubDB } from '../src/index'
 
 let db: LearningHubDB
@@ -135,5 +136,36 @@ describe('325 and 326 study sessions', () => {
     )
     const after = db.$client.prepare('SELECT count(*) AS n FROM revlog').get() as { n: number }
     expect(after.n).toBe(before.n)
+  })
+})
+
+describe('727 the break rhythm a session was run at', () => {
+  it('registers once, in order', () => {
+    expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
+    expect(MIGRATIONS.filter((m) => m.id === 727)).toHaveLength(1)
+  })
+
+  it('keeps the rhythm the session started with after the setting changes', () => {
+    const first = decideStart({ breakMinutes: 12 })
+    const a = repo.startSession((first as { plan: ReturnType<typeof plan> }).plan, { db, now: at(8) })
+    expect(a.breakMinutes).toBe(12)
+    // The setting changes: a later session runs at 5 minutes.
+    const second = decideStart({ breakMinutes: 5 })
+    const b = repo.startSession((second as { plan: ReturnType<typeof plan> }).plan, { db, now: at(10) })
+    expect(b.breakMinutes).toBe(5)
+    // Ending, correcting and re-reading the first row never rewrite what it was run at.
+    repo.endSession(a.id, { workMinutes: 25, cardsDone: 3, intervalCount: 1 }, { db, now: at(9) })
+    expect(repo.getSession(a.id, { db })?.breakMinutes).toBe(12)
+  })
+
+  it('stores the default when none was sent, and NULL when the block was too short for a break', () => {
+    const dflt = decideStart({}) as { plan: ReturnType<typeof plan> }
+    expect(repo.startSession(dflt.plan, { db, now: at(8) }).breakMinutes).toBe(5)
+    const short = decideStart({
+      breakMinutes: 20,
+      block: { id: 'b-short', remainingMinutes: 10 },
+    }) as { plan: ReturnType<typeof plan> }
+    expect(short.plan.breaksOffered).toBe(false)
+    expect(repo.startSession(short.plan, { db, now: at(8) }).breakMinutes).toBeNull()
   })
 })

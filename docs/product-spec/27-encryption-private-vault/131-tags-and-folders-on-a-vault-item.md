@@ -1,5 +1,7 @@
 # 27.131 Tags and folders on a vault item
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 4 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/vault/export.ts` exists and the import graph reaches it; `packages/db/tests/tags.test.ts` imports it; not driven in a browser.
 
 Tags help find items and can leak what an item is about. These entries say how tags are kept.
@@ -59,7 +61,7 @@ Tags help find items and can leak what an item is about. These entries say how t
   - [ ] The size limit is stated.
 - **Test plan:** a tree test, a move test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no folder structure for vault items. `packages/core/src/vault/paths.ts:85` builds page paths, not folders.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/tags.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no folder structure for vault items. `packages/core/src/vault/paths.ts:85` builds page paths, not folders.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1246 Shared tags
@@ -87,7 +89,7 @@ Tags help find items and can leak what an item is about. These entries say how t
   - [ ] The topic limit is stated.
 - **Test plan:** a tag test, a kind test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no shared vault, so no shared tag.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/tags.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no shared vault, so no shared tag.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1247 Search by tag
@@ -143,7 +145,7 @@ Tags help find items and can leak what an item is about. These entries say how t
   - [ ] The time limit is stated.
 - **Test plan:** a rename test, a retry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no rename or merge of tags across items.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/tags.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no rename or merge of tags across items.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1249 Auto tags
@@ -171,7 +173,7 @@ Tags help find items and can leak what an item is about. These entries say how t
   - [ ] The kind limit is stated.
 - **Test plan:** a model test, a template test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no automatic tagging.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/tags.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no automatic tagging.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1250 Exporting with tags

@@ -60,7 +60,10 @@ describe('the s4-english-leftovers lane reaches the failure sentence', () => {
   beforeEach(() => {
     window.localStorage.clear()
     // A device that asks for Arabic: `readStoredSetting('language.locale')` falls back to it.
-    Object.defineProperty(window.navigator, 'languages', { value: ['ar-EG', 'ar'], configurable: true })
+    Object.defineProperty(window.navigator, 'languages', {
+      value: ['ar-EG', 'ar'],
+      configurable: true,
+    })
     Object.defineProperty(window.navigator, 'language', { value: 'ar-EG', configurable: true })
   })
   afterEach(() => {

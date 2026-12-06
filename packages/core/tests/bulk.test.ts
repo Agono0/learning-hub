@@ -31,8 +31,17 @@ describe('CNF-003 bulk actions safety', () => {
     expect(summary.sample).toHaveLength(BULK_SAMPLE_SIZE)
     expect(summary.sample[0]).toBe('Note 1')
     expect(summary.unnamed).toBe(7)
-    expect(summary.text).toBe('12 selected')
+    // The catalog's plural block picks its category from the number: twelve takes `other`.
+    expect(summary.text).toBe(en.t('destructive.bulk.summary', { count: 12 }))
     expect(summary.overLimit).toBe(false)
+  })
+
+  it("writes the count in the reader's numerals", () => {
+    // The count goes into the message as a number, so the plural block picks its category and the
+    // translator writes the digits the reader chose. A pre-formatted string does neither.
+    const arabic = createTranslator('ar-EG', undefined, { numerals: 'arab' })
+    const summary = bulkSummary(names(3), arabic)
+    expect(summary.text).toMatch(/[\u0660-\u0669]/)
   })
 
   it('names every item when the selection is small', () => {

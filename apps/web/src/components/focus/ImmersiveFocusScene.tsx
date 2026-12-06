@@ -20,13 +20,14 @@ import { useQuery } from '@tanstack/react-query'
 import { Monitor } from 'lucide-react'
 import { immersiveScenePlan } from '@learning-hub/core/focus/immersive-scene'
 import { contentName } from '@learning-hub/core/ambient/content-names'
-import type { Scene } from '@learning-hub/core'
+import { type Scene } from '@learning-hub/core/ambient/scene'
 import { restoreScene } from '@learning-hub/core/ambient/scene-states'
 import { useStillness } from '@/motion/capability'
 import { apiGet } from '@/lib/transport'
 import { useCurrentScene } from '@/lib/current-scene'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { ErrorBoundary } from '@/ui/ErrorBoundary'
 import { SceneBackgroundView } from '@/components/ambient/SceneBackground'
 import { SceneOverlays } from '@/components/ambient/SceneOverlays'
 import './focus-lane-catalogs'
@@ -41,7 +42,22 @@ interface SceneRow {
   builtIn: boolean
 }
 
+/**
+ * The scene is a crash-contained card: a failure inside the scene layers shows the boundary's
+ * "try again" card and the rest of the Focus Time page keeps running (the timer, the locked
+ * screen and the session controls do not depend on it).
+ */
 export function ImmersiveFocusScene({ running }: { running: boolean }) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
+  return (
+    <ErrorBoundary label={t('c4.immersive.title')}>
+      <ImmersiveFocusSceneCard running={running} />
+    </ErrorBoundary>
+  )
+}
+
+function ImmersiveFocusSceneCard({ running }: { running: boolean }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const enabled = useStoredSetting<boolean>('focus.scene.immersive') !== false

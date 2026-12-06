@@ -10,7 +10,7 @@ import { SHARE_MAX_TITLE } from './share-payload'
 import { normalizeCaptureUrl } from './url-normalize'
 
 /** Longest shared text kept, in characters. Longer text is cut and flagged, never dropped. */
-export const SHARE_MAX_TEXT = 20_000
+export const SHARE_INTAKE_MAX_TEXT = 20_000
 /** Article text limit of the ingest route, in bytes (spec 17.40 SNB-006 rule 5). */
 export const SHARE_ARTICLE_MAX_BYTES = 5_242_880
 
@@ -25,7 +25,7 @@ export interface ShareCapture {
   sourceUrl: string | null
   sourceTitle: string | null
   tags: string[]
-  /** True when the shared text was longer than {@link SHARE_MAX_TEXT} and was cut. */
+  /** True when the shared text was longer than {@link SHARE_INTAKE_MAX_TEXT} and was cut. */
   truncated: boolean
 }
 
@@ -69,11 +69,11 @@ export function parseShare(params: ShareParams): ShareIntake {
   if (!body && title) body = title
   if (!body) return { ok: false, reason: 'empty' }
 
-  const truncated = body.length > SHARE_MAX_TEXT
+  const truncated = body.length > SHARE_INTAKE_MAX_TEXT
   return {
     ok: true,
     capture: {
-      text: truncated ? body.slice(0, SHARE_MAX_TEXT) : body,
+      text: truncated ? body.slice(0, SHARE_INTAKE_MAX_TEXT) : body,
       sourceUrl,
       sourceTitle: title || null,
       tags: ['shared'],

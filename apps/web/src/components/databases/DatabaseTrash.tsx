@@ -23,6 +23,10 @@ export function DatabaseTrash({
     [error, setError] = useState(''),
     [refresh, setRefresh] = useState(0)
   useEffect(() => {
+    // Two triggers, neither an input: the `revision` prop and the local retry counter both re-run
+    // this read.
+    void revision
+    void refresh
     let alive = true
     databaseRequest<{ rows: typeof rows }>(`databases/${database.id}/bulk`, database.workspaceId)
       .then((r) => {
@@ -33,7 +37,7 @@ export function DatabaseTrash({
         }
       })
       .catch((e) => {
-        if (alive) setError(writeFailureText(e, 'that change'))
+        if (alive) setError(writeFailureText(e, 'failure.what.change'))
       })
     return () => {
       alive = false

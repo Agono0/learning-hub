@@ -15,7 +15,6 @@ export const en: Record<string, string> = {
   's39.sec.limit.phish': 'A password policy cannot stop a phished password; two-factor can.',
   's39.sec.limit.composition':
     'Composition rules are not offered because they push people toward predictable patterns.',
-  's39.dev.capCount': '{count, plural, one {# ability} other {# abilities}}',
   's39.field.required': 'required',
   's39.dev.perf.title': 'Performance',
   's39.dev.perf.body':
@@ -55,7 +54,8 @@ export const en: Record<string, string> = {
   's39.pw.reason.reuse-horizon': 'Reusing a recent password makes an old leak work again.',
   's39.pw.fail.min-length': 'Use at least {n} characters.',
   's39.pw.fail.breach-check': 'That password appears in a known breach. Choose another.',
-  's39.pw.fail.reuse-horizon': 'Choose a password you have not used in your last {n}.',
+  's39.pw.fail.reuse-horizon':
+    '{n, plural, one {Choose a password you have not used before.} other {Choose a password you have not used in your last # passwords.}}',
   's39.dfp.v.class.low': 'low-resource, under the {gb} GB floor',
   's39.dfp.v.class.withheld': 'standard (memory withheld; measured from {signals})',
   's39.dfp.v.class.standard': 'standard, {gb} GB reported',

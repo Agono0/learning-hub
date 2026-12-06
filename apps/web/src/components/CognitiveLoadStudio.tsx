@@ -18,7 +18,8 @@ import {
   type ComprehensiveCognitiveLoadEvaluation,
   type ElementScaffoldStage,
 } from '@learning-hub/core/cognitive-load'
-import { Badge, Button, CognitiveLoadFlowHUD, Panel, ProgressBar, Tabs } from '@/ui'
+import { Badge, Button, Panel, ProgressBar, Tabs } from '@/ui'
+import { CognitiveLoadFlowHUD } from '@/ui/CognitiveLoadFlowHUD'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { CognitiveLoadBannerCheck } from './CognitiveLoadBannerCheck'
 import {
@@ -153,7 +154,9 @@ export function CognitiveLoadStudio() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-secondary">{t('studios.clt.benchmarkDomain')}</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
+                {t('studios.clt.benchmarkDomain')}
+              </span>
               <span className="text-10 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
                 Sweller Element Interactivity: {scenario.elementInteractivityScore}/10
               </span>
@@ -223,7 +226,9 @@ export function CognitiveLoadStudio() {
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <div className="flex items-center gap-2">
                     <Sliders className="w-4 h-4 text-ac-text dark:text-indigo-400" />
-                    <h3 className="text-sm font-bold text-strong">{t('studios.clt.telemetryTitle')}</h3>
+                    <h3 className="text-sm font-bold text-strong">
+                      {t('studios.clt.telemetryTitle')}
+                    </h3>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 max-w-full">
                     <span className="text-11 text-secondary">{t('studios.clt.profiles')}</span>
@@ -231,12 +236,16 @@ export function CognitiveLoadStudio() {
                       variant="secondary"
                       className="text-xs px-2 py-0.5"
                       onClick={() => applyPreset('flow')}
-                    >{t('studios.clt.zoneOptimal')}</Button>
+                    >
+                      {t('studios.clt.zoneOptimal')}
+                    </Button>
                     <Button
                       variant="secondary"
                       className="text-xs px-2 py-0.5"
                       onClick={() => applyPreset('overload')}
-                    >{t('studios.clt.zoneOverload')}</Button>
+                    >
+                      {t('studios.clt.zoneOverload')}
+                    </Button>
                     <Button
                       variant="secondary"
                       className="text-xs px-2 py-0.5"
@@ -389,7 +398,9 @@ export function CognitiveLoadStudio() {
               <Panel className="p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-ac-text dark:text-indigo-400" />
-                  <h4 className="text-xs font-bold text-strong uppercase tracking-wider">{t('studios.clt.synthesisTitle')}</h4>
+                  <h4 className="text-xs font-bold text-strong uppercase tracking-wider">
+                    {t('studios.clt.synthesisTitle')}
+                  </h4>
                 </div>
 
                 <div className="space-y-2">
@@ -419,7 +430,9 @@ export function CognitiveLoadStudio() {
 
                   <div className="panel-inset p-3 space-y-2">
                     <div className="flex justify-between items-center">
-                      <span className="font-semibold text-strong">{t('studios.clt.currentZone')}</span>
+                      <span className="font-semibold text-strong">
+                        {t('studios.clt.currentZone')}
+                      </span>
                       <Badge
                         tone={
                           evaluation.flowEvaluation.isWithinFlowCorridor ? 'success' : 'warning'
@@ -452,7 +465,9 @@ export function CognitiveLoadStudio() {
                   </div>
 
                   <div className="p-3 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-indigo-50/30 dark:bg-indigo-950/20 text-xs space-y-1">
-                    <span className="font-bold text-ac-text dark:text-indigo-300">{t('studios.clt.guidance')}</span>
+                    <span className="font-bold text-ac-text dark:text-indigo-300">
+                      {t('studios.clt.guidance')}
+                    </span>
                     <p className="text-secondary">{evaluation.flowEvaluation.guidance}</p>
                   </div>
                 </div>
@@ -462,7 +477,9 @@ export function CognitiveLoadStudio() {
               <Panel className="p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <Lightbulb className="w-4 h-4 text-amber-500" />
-                  <h4 className="text-xs font-bold text-strong uppercase tracking-wider">{t('studios.clt.intervention')}</h4>
+                  <h4 className="text-xs font-bold text-strong uppercase tracking-wider">
+                    {t('studios.clt.intervention')}
+                  </h4>
                 </div>
 
                 <div className="panel-inset p-3 space-y-1.5">
@@ -568,7 +585,9 @@ export function CognitiveLoadStudio() {
                       : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/20 dark:bg-(--hub-panel-2)/20'
                   }`}
                 >
-                  <span className="font-bold text-emerald-700 dark:text-emerald-400 block mb-1">{t('studios.clt.q1Title')}</span>
+                  <span className="font-bold text-emerald-700 dark:text-emerald-400 block mb-1">
+                    {t('studios.clt.q1Title')}
+                  </span>
                   <p className="text-11 text-secondary">{t('studios.clt.q1Desc')}</p>
                 </div>
 
@@ -579,7 +598,9 @@ export function CognitiveLoadStudio() {
                       : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/20 dark:bg-(--hub-panel-2)/20'
                   }`}
                 >
-                  <span className="font-bold text-ac-text dark:text-indigo-400 block mb-1">{t('studios.clt.q2Title')}</span>
+                  <span className="font-bold text-ac-text dark:text-indigo-400 block mb-1">
+                    {t('studios.clt.q2Title')}
+                  </span>
                   <p className="text-11 text-secondary">{t('studios.clt.q2Desc')}</p>
                 </div>
 
@@ -590,7 +611,9 @@ export function CognitiveLoadStudio() {
                       : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/20 dark:bg-(--hub-panel-2)/20'
                   }`}
                 >
-                  <span className="font-bold text-status-warning-text dark:text-amber-400 block mb-1">{t('studios.clt.q3Title')}</span>
+                  <span className="font-bold text-status-warning-text dark:text-amber-400 block mb-1">
+                    {t('studios.clt.q3Title')}
+                  </span>
                   <p className="text-11 text-secondary">{t('studios.clt.q3Desc')}</p>
                 </div>
 
@@ -601,13 +624,17 @@ export function CognitiveLoadStudio() {
                       : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/20 dark:bg-(--hub-panel-2)/20'
                   }`}
                 >
-                  <span className="font-bold text-rose-700 dark:text-rose-400 block mb-1">{t('studios.clt.q4Title')}</span>
+                  <span className="font-bold text-rose-700 dark:text-rose-400 block mb-1">
+                    {t('studios.clt.q4Title')}
+                  </span>
                   <p className="text-11 text-secondary">{t('studios.clt.q4Desc')}</p>
                 </div>
               </div>
 
               <div className="panel-inset p-3 text-xs">
-                <span className="font-bold text-strong block mb-1">{t('studios.clt.clinical')}</span>
+                <span className="font-bold text-strong block mb-1">
+                  {t('studios.clt.clinical')}
+                </span>
                 <p className="text-secondary">{evaluation.paasEfficiency.interpretation}</p>
               </div>
             </Panel>
@@ -626,7 +653,9 @@ export function CognitiveLoadStudio() {
                 </Badge>
               </div>
 
-              <p className="text-xs text-secondary leading-relaxed">{t('studios.clt.yerkesDesc')}</p>
+              <p className="text-xs text-secondary leading-relaxed">
+                {t('studios.clt.yerkesDesc')}
+              </p>
 
               <div className="panel-inset p-4 space-y-3">
                 <div className="flex justify-between items-center text-xs">
@@ -684,7 +713,9 @@ export function CognitiveLoadStudio() {
               <div>
                 <div className="flex items-center gap-2">
                   <Workflow className="w-4 h-4 text-ac-text dark:text-indigo-400" />
-                  <h3 className="text-sm font-bold text-strong">{t('studios.clt.scaffoldTitle')}</h3>
+                  <h3 className="text-sm font-bold text-strong">
+                    {t('studios.clt.scaffoldTitle')}
+                  </h3>
                 </div>
                 <p className="text-xs text-secondary mt-0.5">{t('studios.clt.scaffoldDesc')}</p>
               </div>
@@ -730,7 +761,9 @@ export function CognitiveLoadStudio() {
               </div>
 
               <div className="panel-inset p-3 space-y-1">
-                <span className="text-xs font-semibold text-secondary uppercase tracking-wider">{t('studios.clt.instruction')}</span>
+                <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
+                  {t('studios.clt.instruction')}
+                </span>
                 <p className="text-xs text-strong leading-relaxed">{currentStage.instruction}</p>
               </div>
 
@@ -745,7 +778,9 @@ export function CognitiveLoadStudio() {
 
               {/* Learner Answer Input Box */}
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-secondary">{t('studios.clt.answerLabel')}</label>
+                <label className="text-xs font-semibold text-secondary">
+                  {t('studios.clt.answerLabel')}
+                </label>
                 <textarea
                   rows={3}
                   value={learnerAnswerInput}
@@ -776,7 +811,9 @@ export function CognitiveLoadStudio() {
                       setSolutionRevealed(true)
                     }}
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5 me-1" />{t('studios.clt.verify')}</Button>
+                    <CheckCircle2 className="w-3.5 h-3.5 me-1" />
+                    {t('studios.clt.verify')}
+                  </Button>
 
                   {activeStageIndex < 3 && (
                     <Button
@@ -787,7 +824,9 @@ export function CognitiveLoadStudio() {
                         setSolutionRevealed(false)
                         setLearnerAnswerInput('')
                       }}
-                    >{t('studios.clt.nextPhase')}<ChevronRight className="w-3.5 h-3.5 ms-1 rtl:-scale-x-100" />
+                    >
+                      {t('studios.clt.nextPhase')}
+                      <ChevronRight className="w-3.5 h-3.5 ms-1 rtl:-scale-x-100" />
                     </Button>
                   )}
                 </div>
@@ -830,7 +869,9 @@ export function CognitiveLoadStudio() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {/* Stability Multiplier Card */}
               <div className="panel-inset p-4 space-y-2">
-                <span className="text-xs font-semibold text-secondary">{t('studios.clt.stability')}</span>
+                <span className="text-xs font-semibold text-secondary">
+                  {t('studios.clt.stability')}
+                </span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-2xl font-bold font-mono text-strong">
                     {evaluation.fsrsModulation.stabilityMultiplier.toFixed(2)}x
@@ -847,7 +888,9 @@ export function CognitiveLoadStudio() {
 
               {/* Difficulty Delta Card */}
               <div className="panel-inset p-4 space-y-2">
-                <span className="text-xs font-semibold text-secondary">{t('studios.clt.difficultyDelta')}</span>
+                <span className="text-xs font-semibold text-secondary">
+                  {t('studios.clt.difficultyDelta')}
+                </span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-2xl font-bold font-mono text-strong">
                     {evaluation.fsrsModulation.difficultyDelta > 0 ? '+' : ''}
@@ -859,12 +902,16 @@ export function CognitiveLoadStudio() {
 
               {/* Next Interval Preview Card */}
               <div className="panel-inset p-4 space-y-2">
-                <span className="text-xs font-semibold text-secondary">{t('studios.clt.nextInterval')}</span>
+                <span className="text-xs font-semibold text-secondary">
+                  {t('studios.clt.nextInterval')}
+                </span>
                 <div className="flex items-baseline gap-1">
                   <span className="text-2xl font-bold font-mono text-success">
                     {Math.round(4.0 * evaluation.fsrsModulation.recommendedIntervalFactor)} days
                   </span>
-                  <span className="text-xs text-secondary">{t('studios.clt.nextIntervalBaseline')}</span>
+                  <span className="text-xs text-secondary">
+                    {t('studios.clt.nextIntervalBaseline')}
+                  </span>
                 </div>
                 <p className="text-11 text-secondary">{t('studios.clt.intervalNote')}</p>
               </div>
@@ -872,7 +919,9 @@ export function CognitiveLoadStudio() {
 
             {/* Interactive Flashcard Simulator */}
             <div className="panel-inset p-4 space-y-3">
-              <span className="text-xs font-bold text-strong uppercase tracking-wider block">{t('studios.clt.simTitle')}</span>
+              <span className="text-xs font-bold text-strong uppercase tracking-wider block">
+                {t('studios.clt.simTitle')}
+              </span>
 
               <div className="panel-inset p-4 space-y-3">
                 <div className="flex justify-between items-center text-xs">

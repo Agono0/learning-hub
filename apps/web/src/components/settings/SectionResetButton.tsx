@@ -11,12 +11,9 @@
  */
 import React, { useEffect, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
-import {
-  SETTINGS_REGISTRY,
-  sectionResetPlan,
-  type ResetPlan,
-  type SettingsSection,
-} from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type SettingsSection } from '@learning-hub/core/settings/registry'
+import { sectionResetPlan } from '@learning-hub/core/settings/reset'
+import { type ResetPlan } from '@learning-hub/core'
 import { Button, Modal } from '@/ui'
 import {
   SETTINGS_CHANGED_EVENT,

@@ -38,7 +38,8 @@ export const ar: Record<string, string> = {
   'ambient.prefs.credits': 'الحقوق',
   'ambient.prefs.creditsOk':
     'لكل أصل مضمّن سطر: المسار والبصمة والرخصة والمؤلف والمصدر والتاريخ. وهي مسرودة تحت {where}.',
-  'ambient.prefs.creditsErrors': '{count} من أسطر الأصول تحتاج مراجعة قبل أن يشحنها هذا البناء.',
+  'ambient.prefs.creditsErrors':
+    '{count, plural, zero {لا أسطر من الأصول} one {سطر واحد من الأصول} two {سطران من الأصول} few {# أسطر من الأصول} many {# سطرًا من الأصول} other {# سطر من الأصول}} تحتاج مراجعة قبل أن يشحنها هذا البناء.',
   'ambient.prefs.licenses': 'الرخص المقبولة في هذا البناء: {list}.',
   'ambient.prefs.close': 'تم',
   'ambient.shortcuts.hint': 'اضغط ؟ لقائمة الاختصارات.',
@@ -54,7 +55,6 @@ export const ar: Record<string, string> = {
   'ambient.quality.level.full': 'جودة كاملة',
   'ambient.quality.level.saver': 'توفير الطاقة',
   'ambient.quality.level.poster': 'ملصق ساكن',
-  'ambient.prefs.space': 'مسافة',
   'ambient.control.pause': 'إيقاف',
   'ambient.control.task': 'المهمة',
   'ambient.control.mixer': 'المازج',
@@ -74,7 +74,8 @@ export const ar: Record<string, string> = {
   'ambient.screen.session.remaining': 'الوقت المتبقي في هذه الجلسة',
   'ambient.screen.session.extend': 'مدّ الجلسة',
   'ambient.screen.session.extendBy': 'أضف {minutes} دقيقة',
-  'ambient.screen.session.extended': 'مُدّت الجلسة {minutes} دقيقة',
+  'ambient.screen.session.extended':
+    'مُدّت الجلسة {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'ambient.screen.session.extendRefused': 'لم تُمدّ: {reason}',
   'ambient.screen.session.end': 'أنهِ الجلسة',
   'ambient.screen.session.endConfirm': 'أنهِها الآن؟',

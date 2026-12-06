@@ -3,7 +3,7 @@
  * when (DBS-177 rule 3): format, row count and time, newest first. Locked
  * databases still export and still appear here.
  */
-import { listExportAudit } from '@learning-hub/db'
+import { listExportAudit } from '@learning-hub/db/repos/database-import-runs'
 import { withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, type DatabaseContext } from '../../route'
 

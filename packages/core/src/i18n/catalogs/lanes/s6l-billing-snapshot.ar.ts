@@ -24,10 +24,7 @@ export const ar: Record<string, string> = {
   's6l.billing.pauseThreePeriods': 'إيقاف لثلاث فترات',
   's6l.billing.pauseNote':
     'القراءة والتصدير لا يتوقفان أثناء الإيقاف. تتوقف الكتابة المخصّصة للخطة المدفوعة، ويتوقف كل ما يكلّف مالًا.',
-  's6l.billing.cancelConfirm':
-    'الإلغاء يوقف التجديد عند نهاية هذه الفترة. لا يُحذف شيء، وتبقى القراءة والتصدير متاحين.',
   's6l.billing.stepUp': 'أثبت أنك أنت قبل أن يتغيّر اشتراكك.',
-  's6l.billing.refused': 'لم يُنفَّذ التغيير: {reason}',
   's6l.billing.loadFailed': 'تعذّر تحميل الاشتراك.',
   's6l.billing.noticeTitle': 'مواعيد الاشتراك',
   's6l.billing.noticeRenewal': 'يتجدّد اشتراكك في {date}.',
@@ -35,7 +32,6 @@ export const ar: Record<string, string> = {
   's6l.billing.noticeTrialEnding': 'تنتهي تجربتك في {date}.',
   's6l.billing.noticeResume': 'تستأنف مساحتك الموقوفة العمل في {date}.',
   's6l.billing.noticeEnded': 'انتهى اشتراكك في {date}.',
-  'notifications.channel.billing_renewal.title': 'مواعيد الاشتراك',
 
   // ── النسخة المصدر المحفوظة (SNAP-1) ─────────────────────────────────────
   's6l.snapshot.settingTitle': 'الاحتفاظ بالنسخة النظيفة من الصفحة الملتقطة',
@@ -57,7 +53,6 @@ export const ar: Record<string, string> = {
   's6l.snapshot.notKeptGone': 'لم تبقَ النسخة النظيفة محفوظة.',
   's6l.snapshot.openSource': 'افتح النسخة المحفوظة',
   's6l.snapshot.deleteNow': 'احذفها الآن',
-  's6l.snapshot.deleted': 'حُذفت النسخة النظيفة.',
   's6l.snapshot.deleteFailed': 'تعذّر حذف النسخة النظيفة.',
   's6l.snapshot.totalBytes': 'المحفوظ على هذا الجهاز: {size}',
 }

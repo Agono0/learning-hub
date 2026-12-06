@@ -15,6 +15,7 @@
  * not-enough-data state and no score (MTC-203 acceptance, MTC-206 wiring).
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React from 'react'
 import {
   MetacognitiveCalibrationProfile,
@@ -63,7 +64,7 @@ const STATUS_TONES: Record<
 }
 
 function pct(value: number): string {
-  return `${Math.round(value * 100)}%`
+  return `${formatAppPercent(value)}`
 }
 
 export function MetacognitiveCalibrationLivePanel({
@@ -72,8 +73,7 @@ export function MetacognitiveCalibrationLivePanel({
 }: MetacognitiveCalibrationLivePanelProps) {
   return (
     <section
-      aria-label="Calibration from your review log"
-      lang="en"
+      lang="en" aria-label="Calibration from your review log"
       className="rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 p-4 backdrop-blur-md"
     >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -92,7 +92,6 @@ export function MetacognitiveCalibrationLivePanel({
             onClick={onRefresh}
             disabled={state.kind === 'loading'}
             aria-label="Reload the calibration profile"
-            lang="en"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>Reload</span>

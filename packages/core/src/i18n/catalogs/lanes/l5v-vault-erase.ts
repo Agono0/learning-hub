@@ -19,7 +19,6 @@ export const en: Record<string, string> = {
   'vault.erase.log.unnamed': 'Unnamed vault',
   'vault.erase.log.done': 'Erased',
   'vault.erase.log.failed': 'Failed',
-  'vault.erase.log.step': 'stopped at {step}',
   'vault.erase.error.title': 'Could not read the erase history',
   'vault.erase.error.body': 'Try again in a moment. Nothing changed in the meantime.',
 }

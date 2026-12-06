@@ -19,7 +19,7 @@ import {
   receiptFor,
   submissionByReference,
   versionsOf,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/submissions'
 import { readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 import { requirePrincipal } from '@/lib/auth'
@@ -51,8 +51,8 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const LEARNER = (await courseActor(req)).actorId
+  requirePrincipal(req, { capability: 'content.read' })
+  const LEARNER = (await courseActor(req, 'content.read')).actorId
   const url = new URL(req.url)
   const reference = url.searchParams.get('reference')
   if (reference !== null) {
@@ -112,8 +112,8 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const LEARNER = (await courseActor(req)).actorId
+  requirePrincipal(req, { capability: 'study.state' })
+  const LEARNER = (await courseActor(req, 'study.state')).actorId
   const body = await readJson(req, bodySchema)
   const res = createSubmission({
     assignmentId: body.assignmentId,

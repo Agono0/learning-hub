@@ -126,7 +126,9 @@ test('failure can retry, cancel does not restore, next file needs inspection', a
   fixture.failure(true)
   await page.getByRole('button', { name: 'Inspect backup', exact: true }).click()
   await expect(
-    page.getByRole('alert').filter({ hasText: 'Fixture incompatible backup' }),
+    page
+      .getByRole('alert')
+      .filter({ hasText: "Couldn't load this. Check the highlighted fields and try again." }),
   ).toBeVisible()
   await expect(page.getByRole('button', { name: 'Smart Merge', exact: true })).toBeDisabled()
   fixture.failure(false)

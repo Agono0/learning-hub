@@ -22,21 +22,25 @@ import { z } from 'zod'
 import {
   acceptAnswer,
   answerById,
-  appealRemoval,
-  askQuestion,
-  countCourseQuestions,
-  courseShowsSearch,
   editAnswer,
-  editQuestion,
+  postAnswer,
+  unansweredQuestions,
+} from '@learning-hub/db/repos/discussion-answers'
+import {
+  appealRemoval,
   discussionOpenAppeals,
   discussionOpenReports,
-  postAnswer,
+  reportItem,
+} from '@learning-hub/db/repos/discussion-moderation'
+import {
+  askQuestion,
+  countCourseQuestions,
+  editQuestion,
   questionById,
   readQuestions,
   removeOwnQuestion,
-  reportItem,
-  unansweredQuestions,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/discussion-questions'
+import { courseShowsSearch } from '@learning-hub/db/repos/discussion-search'
 import { REASONS } from '@learning-hub/core/discussion'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -116,7 +120,7 @@ function courseOfQuestion(questionId: string): number | null {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const rawCourse = url.searchParams.get('courseId')
   const courseId = Number(rawCourse)
@@ -158,7 +162,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.comment' })
   const body = await readJson(req, bodySchema)
   const viewer = await discussionViewer(req, body.courseId)
   if (!inCourse(viewer)) return fail('not-in-course')

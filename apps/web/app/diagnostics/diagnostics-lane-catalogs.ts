@@ -24,12 +24,14 @@ import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/
 import { en as en_w2_diagnostics_space } from '@learning-hub/core/i18n/catalogs/lanes/w2-diagnostics-space'
 import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 import { en as en_t5_platform_edges } from '@learning-hub/core/i18n/catalogs/lanes/t5-platform-edges'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'a16-destructive': en_a16_destructive,
   'a16-shared-device': en_a16_shared_device,
+  'failure-what': en_failure_what,
   'l3-designer-settings': en_l3_designer_settings,
-  'w2-diagnostics-space': en_w2_diagnostics_space,
   's4-english-leftovers': en_s4_english_leftovers,
   't5-platform-edges': en_t5_platform_edges,
+  'w2-diagnostics-space': en_w2_diagnostics_space,
 })

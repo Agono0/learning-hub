@@ -26,6 +26,10 @@ import { DailyGoalRow } from '@/components/decks/DailyGoalRow'
 import { DeckHistorySheet } from '@/components/decks/DeckHistorySheet'
 import { WeeklyPatternEditor } from '@/components/decks/WeeklyPatternEditor'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppNumber } from '@/lib/format'
+
+/** Lowest whole-number value the sibling hold field accepts (the upper bound is MAX_SIBLING_HOLD_DAYS). */
+const MIN_SIBLING_HOLD_DAYS = 0
 import './shared-lane-catalogs'
 
 export interface DeckOptionsSheetProps {
@@ -113,7 +117,10 @@ export function DeckOptionsSheet({
       return {
         bad: {
           field: 'siblingHoldDays',
-          message: t('l6.deckOptions.errHold', { max: MAX_SIBLING_HOLD_DAYS }),
+          message: t('l6.deckOptions.errHold', {
+            min: formatAppNumber(MIN_SIBLING_HOLD_DAYS),
+            max: formatAppNumber(MAX_SIBLING_HOLD_DAYS),
+          }),
         },
       }
     return {
@@ -303,7 +310,10 @@ function fieldMessage(
   if (field === 'maxIntervalDays')
     return t('l6.deckOptions.errInterval', { days: MIN_MAX_INTERVAL_DAYS })
   if (field === 'siblingHoldDays')
-    return t('l6.deckOptions.errHold', { max: MAX_SIBLING_HOLD_DAYS })
+    return t('l6.deckOptions.errHold', {
+      min: formatAppNumber(MIN_SIBLING_HOLD_DAYS),
+      max: formatAppNumber(MAX_SIBLING_HOLD_DAYS),
+    })
   if (field === 'easyWeekdays') return t('l6.deckOptions.errEasy')
   return fallback
 }

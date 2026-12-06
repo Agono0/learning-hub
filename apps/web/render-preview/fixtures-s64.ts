@@ -6,7 +6,11 @@
  * `qualifies` it, the rebuttal `rebuts` it). It is parsed through the engine's own zod schema, so a
  * fixture that drifts from the shape throws at load instead of rendering something the app never would.
  */
-import { toulminArgumentGraphSchema, type ToulminArgumentGraph } from '@learning-hub/core/dialectic'
+import { type ToulminArgumentGraph } from '@learning-hub/core/dialectic'
+import { toulminArgumentGraphSchema } from '@learning-hub/core/dialectic/toulmin-engine.schema'
+
+
+
 
 type Texts = {
   topic: string

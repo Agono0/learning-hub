@@ -102,7 +102,9 @@ describe('the dispute queue', () => {
   })
 
   it('does not offer a decision on a row that is already decided, and says why', async () => {
-    apiGet.mockResolvedValue({ queue: [dispute(3, { state: 'decided', decisions: [decision('upheld')] })] })
+    apiGet.mockResolvedValue({
+      queue: [dispute(3, { state: 'decided', decisions: [decision('upheld')] })],
+    })
     mount()
     await waitFor(() => expect(rows()).toHaveLength(1))
 

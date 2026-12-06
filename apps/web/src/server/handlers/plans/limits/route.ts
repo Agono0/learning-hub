@@ -13,7 +13,7 @@ import {
   RETIRED_LIMITS,
   serializeLimitValue,
 } from '@learning-hub/core/plans'
-import { listLimitChanges } from '@learning-hub/db'
+import { listLimitChanges } from '@learning-hub/db/repos/plans-usage'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -6,7 +6,7 @@
  * (S3-77) and inline worklog corrections (S3-28).
  */
 import { calendarDay } from '@/lib/query-params'
-import { listTimeLogs, sumTimeLogs } from '@learning-hub/db'
+import { listTimeLogs, sumTimeLogs } from '@learning-hub/db/repos/tasks'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { z } from 'zod'
@@ -19,7 +19,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const filter = { taskId: q.taskId, day: q.day, from: q.from, to: q.to }
   return Response.json({ logs: listTimeLogs(filter), totalMs: sumTimeLogs(filter) })

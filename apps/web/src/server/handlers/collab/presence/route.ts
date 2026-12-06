@@ -14,7 +14,7 @@
  * reports is clamped so it is never shown as editing. Rows are device-local and expire after 60 s.
  */
 import { z } from 'zod'
-import { pagePresenceRepo } from '@learning-hub/db'
+import * as pagePresenceRepo from '@learning-hub/db/repos/page-presence'
 import { hasCapability } from '@learning-hub/core/auth/index'
 import {
   COLLAB_PALETTE,

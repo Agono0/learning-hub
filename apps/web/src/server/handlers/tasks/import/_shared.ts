@@ -1,7 +1,7 @@
 /**
  * Helpers shared by the task-import handlers (19.08) — not a route.
  */
-import type { TaskItem } from '@learning-hub/core'
+import { type TaskItem } from '@learning-hub/core/tasks/shared'
 import type { ExistingTask } from '@learning-hub/core/import/tasks'
 
 /** Milliseconds per minute, for the one conversion between `task_items.estimate_ms` and a CSV's minutes. */

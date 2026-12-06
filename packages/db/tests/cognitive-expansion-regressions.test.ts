@@ -37,6 +37,9 @@ import {
   type LearningHubDB,
 } from '../src/index'
 
+/** The install's own workspace: every row these tests write is 'local' (716's default). */
+const WS = 'local'
+
 let db: LearningHubDB
 let deckId: number
 
@@ -245,7 +248,7 @@ describe('3D palace sources', () => {
 describe('listUntestedMaterial', () => {
   it('never returns a blank title (the response schema requires min 1)', () => {
     db.insert(notes).values({ title: '   ', content: 'Body text worth testing.' }).run()
-    const items = listUntestedMaterial(100, db)
+    const items = listUntestedMaterial({ workspaceId: WS, limit: 100, db: db })
     expect(items.length).toBeGreaterThan(0)
     expect(items.every((i) => i.title.trim().length > 0)).toBe(true)
     expect(items.some((i) => i.title === 'Untitled note')).toBe(true)

@@ -38,7 +38,8 @@ import {
   type MysteryResolutionResult,
 } from '@learning-hub/core/curiosity'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, InformationGapHUD, Panel } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { InformationGapHUD } from '@/ui/InformationGapHUD'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
@@ -362,7 +363,7 @@ export function InformationGapStudio() {
             ))}
           </select>
 
-          <Button variant="ghost" onClick={handleReset} title="Reset session">
+          <Button variant="ghost" onClick={handleReset} title={t('studios.igap.resetSession')}>
             <RotateCcw className="h-4 w-4" />
           </Button>
         </div>
@@ -488,10 +489,7 @@ export function InformationGapStudio() {
                   Progressive Clue Disclosures ({revealedClueIds.size}/{mystery.clues.length}{' '}
                   Disclosed)
                 </h3>
-                <p className="text-xs text-secondary">
-                  Each revealed clue sharpens the information gap and stimulates anticipatory
-                  dopamine release.
-                </p>
+                <p className="text-xs text-secondary">{t('studios.igap.clueNote')}</p>
               </div>
 
               {revealedClueIds.size < mystery.clues.length && (
@@ -561,8 +559,7 @@ export function InformationGapStudio() {
                       </div>
                     ) : (
                       <div className="py-2 text-center text-tertiary italic">
-                        Clue hidden. Click "Reveal Clue" to uncover empirical evidence narrowing the
-                        gap.
+                        {t('studios.igap.clueHidden')}
                       </div>
                     )}
                   </Panel>
@@ -582,10 +579,7 @@ export function InformationGapStudio() {
                 <Flame className="h-5 w-5 text-status-warning-text" />
                 Epistemic Incongruity Resolution Crucible
               </h3>
-              <p className="text-xs text-secondary mt-0.5">
-                Select the theoretical hypothesis that resolves the paradox without violating
-                structural physical laws.
-              </p>
+              <p className="text-xs text-secondary mt-0.5">{t('studios.igap.selectHypothesis')}</p>
             </div>
 
             {/* Burning Question Reminder */}
@@ -701,10 +695,7 @@ export function InformationGapStudio() {
               <Compass className="h-5 w-5 text-ac-text dark:text-indigo-400" />
               Daniel Berlyne’s 5 Collative Variables
             </h3>
-            <p className="text-secondary">
-              Berlyne (1960) established that exploratory epistemic curiosity is triggered by
-              perceived structural properties of stimuli.
-            </p>
+            <p className="text-secondary">{t('studios.igap.berlyne')}</p>
 
             <div className="space-y-3 pt-1">
               <div
@@ -720,10 +711,7 @@ export function InformationGapStudio() {
                     <Badge tone="accent">Active</Badge>
                   )}
                 </div>
-                <p className="text-secondary mt-1">
-                  Mismatch between prior conceptual schemas and empirical observation (e.g.,
-                  delayed-choice interference vs which-way path measurement).
-                </p>
+                <p className="text-secondary mt-1">{t('studios.igap.schemaMismatch')}</p>
               </div>
 
               <div
@@ -737,10 +725,7 @@ export function InformationGapStudio() {
                   <span>2. Surprise:</span>
                   {mystery.collativeVariable === 'surprise' && <Badge tone="warning">Active</Badge>}
                 </div>
-                <p className="text-secondary mt-1">
-                  Direct disconfirmation of an explicit expectation, generating sudden cognitive
-                  arousal and involuntary attentional capture.
-                </p>
+                <p className="text-secondary mt-1">{t('studios.igap.disconfirmation')}</p>
               </div>
 
               <div
@@ -756,10 +741,7 @@ export function InformationGapStudio() {
                     <Badge tone="violet">Active</Badge>
                   )}
                 </div>
-                <p className="text-secondary mt-1">
-                  High density of non-linear interconnections requiring systematic schema
-                  decomposition (e.g. antagonistic pleiotropy).
-                </p>
+                <p className="text-secondary mt-1">{t('studios.igap.nonlinearDensity')}</p>
               </div>
 
               <div
@@ -773,10 +755,7 @@ export function InformationGapStudio() {
                   <span>4. Ambiguity:</span>
                   {mystery.collativeVariable === 'ambiguity' && <Badge tone="cyan">Active</Badge>}
                 </div>
-                <p className="text-secondary mt-1">
-                  Equally plausible competing hypotheses with incomplete evidence (e.g. Fermi
-                  Paradox and Great Filter placement).
-                </p>
+                <p className="text-secondary mt-1">{t('studios.igap.competingHypotheses')}</p>
               </div>
 
               <div
@@ -790,10 +769,7 @@ export function InformationGapStudio() {
                   <span>5. Novelty:</span>
                   {mystery.collativeVariable === 'novelty' && <Badge tone="success">Active</Badge>}
                 </div>
-                <p className="text-secondary mt-1">
-                  Encounter with completely unprecedented stimuli that do not fit existing memory
-                  taxonomies.
-                </p>
+                <p className="text-secondary mt-1">{t('studios.igap.unprecedentedStimuli')}</p>
               </div>
             </div>
           </Panel>
@@ -804,8 +780,9 @@ export function InformationGapStudio() {
               Kang et al. (2009) Dopaminergic Striatum Model
             </h3>
             <p className="text-secondary">
-              fMRI discoveries published in <em>Neuron</em> revealing how epistemic curiosity acts
-              as "the wick in the candle of learning."
+              {t('studios.igap.fmriIntro')}
+              <em>Neuron</em>
+              {t('studios.igap.fmriQuote')}
             </p>
 
             <div className="panel-inset p-4 space-y-3">
@@ -813,11 +790,7 @@ export function InformationGapStudio() {
                 <span className="font-bold text-strong block">
                   1. Anticipatory Deprivation Phase:
                 </span>
-                <p className="text-secondary leading-relaxed">
-                  When a learner recognizes an information gap, the bilateral dorsal striatum
-                  (caudate nucleus and putamen) lights up, firing anticipatory dopamine even before
-                  the answer is provided.
-                </p>
+                <p className="text-secondary leading-relaxed">{t('studios.igap.striatum')}</p>
               </div>
 
               <div className="space-y-1">
@@ -827,8 +800,10 @@ export function InformationGapStudio() {
                 <p className="text-secondary leading-relaxed">
                   Striatal dopamine projects to the hippocampus and parahippocampal cortex.
                   Information revealed during peak curiosity is retained with up to{' '}
-                  <strong className="text-ac-text dark:text-indigo-400">85% higher fidelity</strong>
-                  , even on surprise delayed recall tests 2 weeks later.
+                  <strong className="text-ac-text dark:text-indigo-400">
+                    {t('studios.igap.fidelity')}
+                  </strong>
+                  {t('studios.igap.recallSuffix')}
                 </p>
               </div>
 
@@ -836,11 +811,7 @@ export function InformationGapStudio() {
                 <span className="font-bold text-strong block">
                   3. Incidental Knowledge Priming:
                 </span>
-                <p className="text-secondary leading-relaxed">
-                  Remarkably, the dopamine wash boosts memory not only for the answer to the
-                  paradox, but for completely unrelated incidental material presented during the
-                  arousal window.
-                </p>
+                <p className="text-secondary leading-relaxed">{t('studios.igap.dopamineWash')}</p>
               </div>
 
               <div className="rounded-lg bg-indigo-500/10 p-3 border border-indigo-500/20 text-ac-text dark:text-indigo-400">
@@ -861,10 +832,7 @@ export function InformationGapStudio() {
                 <Layers className="h-4 w-4 text-ac-text dark:text-indigo-400" />
                 {t('s4q.deckN', { p: t('s4q.deck.info'), n: exportedCards.length })}
               </h3>
-              <p className="text-xs text-secondary">
-                Curiosity-primed flashcards engineered with stability multiplier S₀ based on Kang et
-                al. (2009).
-              </p>
+              <p className="text-xs text-secondary">{t('studios.igap.flashcardsNote')}</p>
             </div>
 
             <Button variant="secondary" onClick={handleCopyDeck} className="px-2.5 py-1 text-xs">

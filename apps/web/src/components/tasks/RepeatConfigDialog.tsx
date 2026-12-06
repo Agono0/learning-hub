@@ -217,8 +217,7 @@ export function RepeatConfigDialog({
               className="input h-9 flex-1"
               value={skipInput}
               onChange={(e) => setSkipInput(e.target.value)}
-              aria-label="Add a skip date"
-              lang="en"
+              lang="en" aria-label="Add a skip date"
             />
             <Button variant="ghost" className="text-xs" onClick={addSkipDate}>
               Add
@@ -249,7 +248,7 @@ export function RepeatConfigDialog({
         </div>
         {save.isError && (
           <p className="text-xs text-danger-text" role="alert">
-            {writeFailureText(save.error, 'that change')}
+            {writeFailureText(save.error, 'failure.what.change')}
           </p>
         )}
       </div>

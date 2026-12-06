@@ -5,7 +5,12 @@
  * removes one field by id.
  */
 import { z } from 'zod'
-import { addFormField, deleteFormField, getForm, listFormFields } from '@learning-hub/db'
+import {
+  addFormField,
+  deleteFormField,
+  getForm,
+  listFormFields,
+} from '@learning-hub/db/repos/forms'
 import {
   assertValidCondition,
   assertValidField,
@@ -30,7 +35,7 @@ const addSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = formParams(req)
   const form = getForm(id)
   if (!form) return notFound()
@@ -72,7 +77,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = formParams(req)
   if (!getForm(id)) return notFound()
   const { fieldId } = readQuery(req, z.object({ fieldId: z.string().trim().min(1).max(100) }))

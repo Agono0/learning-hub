@@ -7,13 +7,14 @@
  * workspace id in localStorage.
  */
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ReportMarkedAnswer } from '@/components/course-authoring/ReportMarkedAnswer'
+import { fileURLToPath } from 'node:url'
 
-const WEB = join(process.cwd())
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const read = (p: string) => readFileSync(join(WEB, p), 'utf8')
 
 describe('ReportWrongAnswer mount point', () => {

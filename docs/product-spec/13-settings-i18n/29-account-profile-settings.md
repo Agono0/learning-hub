@@ -1,6 +1,7 @@
 # 13.29 Account and profile settings (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (PFL block). Anchors: identity module (verified `identity-crypto.ts`), settings storage (verified user_settings row usage in `ai/settings.ts`).
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: PFL-001, PFL-002, PFL-003, PFL-004, PFL-005, PFL-006. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### PFL-001 Display name and alias
 

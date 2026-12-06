@@ -5,7 +5,7 @@ import {
   RESUME_RAMP_MS,
   type AudioSessionEvent,
 } from '../src/lib/audio-session'
-import type { MixerState } from '@learning-hub/core'
+import { type MixerState } from '@learning-hub/core/audio/mixer'
 
 const MIXER: MixerState = { channels: [], masterVolume: 0.5, duckingEnabled: true }
 

@@ -12,8 +12,7 @@
  *    plural category, instead of an English sentence with a number dropped into it.
  */
 
-import { formatNumber } from '@learning-hub/core'
-import { currentLocale, currentNumerals } from './format'
+import { currentLocale, currentNumerals, formatNumber } from './format'
 
 /** The numeric form of a count, for a catalog placeholder. */
 export function countParam(value: number | null | undefined): number {

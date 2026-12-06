@@ -22,7 +22,7 @@ import {
   reviewHeatmapWindow,
 } from '@learning-hub/core/metrics'
 import { dayKey } from '@learning-hub/core/streaks'
-import { dailyReviewsBetween, reviewHistoryDepth } from '@learning-hub/db'
+import { dailyReviewsBetween, reviewHistoryDepth } from '@learning-hub/db/repos/stats'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -32,7 +32,7 @@ const querySchema = z.object({
 
 /** GET /api/review/heatmap?range=year|month|week — per-day review counts for the range. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { range } = readQuery(req, querySchema)
   const today = dayKey(new Date())
   const window = reviewHeatmapWindow(range, today)

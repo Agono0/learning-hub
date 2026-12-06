@@ -10,7 +10,6 @@ export const ar: Record<string, string> = {
   // ---- /analytics ----
   's4.el.analytics.title': 'التحليلات',
   's4.el.analytics.subtitle': 'كل شيء محسوب من سجل مراجعاتك وبيانات تركيزك وجسدك الفعلية.',
-  's4.el.analytics.loadError.title': 'تعذّر تحميل التحليلات',
   's4.el.analytics.loading': 'جارٍ تحميل التحليلات',
   's4.el.analytics.today.reviews': 'مراجعات اليوم',
   's4.el.analytics.today.correctPct': '٪ الصواب اليوم',
@@ -22,7 +21,7 @@ export const ar: Record<string, string> = {
   's4.el.analytics.hour.rate':
     '⁨{hour}:00⁩ — {pct}٪ صواب ({count, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}})',
   's4.el.analytics.bestHours.insufficient':
-    'لا بيانات كافية بعد — تظهر دقة الساعة بعد 10 مراجعات فيها.',
+    'لا بيانات كافية بعد — تظهر دقة الساعة بعد {n, plural, zero {صفر مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} فيها.',
   's4.el.analytics.bestHours.single':
     'حتى الآن ⁨{window}⁩ وحدها لديها مراجعات كافية ({pct}٪ صواب).',
   's4.el.analytics.bestHours.steady': 'استدعاؤك ثابت عبر ساعات نشاطك (نحو {pct}٪ صواب).',
@@ -30,18 +29,17 @@ export const ar: Record<string, string> = {
     'تستدعي بأفضل صورة نحو ⁨{bestWindow}⁩ ({bestPct}٪ صواب) وبأسوأ صورة نحو ⁨{worstWindow}⁩ ({worstPct}٪).',
   's4.el.analytics.retention.label': 'الاستبقاء الحقيقي (المراجعات التي اجتزتها)',
   's4.el.analytics.retention.footnote':
-    '{count, plural, zero {لا مراجعات ناضجة} one {مراجعة ناضجة واحدة} two {مراجعتان ناضجتان} few {# مراجعات ناضجة} many {# مراجعة ناضجة} other {# مراجعة ناضجة}} · الهدف 90٪',
+    '{count, plural, zero {لا مراجعات ناضجة} one {مراجعة ناضجة واحدة} two {مراجعتان ناضجتان} few {# مراجعات ناضجة} many {# مراجعة ناضجة} other {# مراجعة ناضجة}} · الهدف {target}٪',
   's4.el.analytics.score.label': 'درجة التعلم (هذا الأسبوع)',
-  's4.el.analytics.score.retention': 'الاستبقاء 40٪',
-  's4.el.analytics.score.focus': 'التركيز 30٪',
-  's4.el.analytics.score.volume': 'الحجم 30٪',
+  's4.el.analytics.score.retention': 'الاستبقاء {n}٪',
+  's4.el.analytics.score.focus': 'التركيز {n}٪',
+  's4.el.analytics.score.volume': 'الحجم {n}٪',
   's4.el.analytics.forecast.label': 'التوقع — البطاقات المستحقة في الثلاثين يومًا القادمة',
   's4.el.analytics.forecast.axisToday': 'اليوم',
   's4.el.analytics.forecast.axisLater': 'لاحقًا ←',
   's4.el.analytics.heatmap.label': 'خريطة المراجعات الحرارية — آخر 30 يومًا',
   's4.el.analytics.heatmap.cell':
     '⁨{date}⁩: {count, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}',
-  's4.el.analytics.heatmap.empty': 'لا مراجعات مسجلة بعد.',
 
   // ---- /analytics review heatmap, year / month / week (RH-001) ----
   's4.el.rh.title': 'نشاط المراجعة',
@@ -65,7 +63,8 @@ export const ar: Record<string, string> = {
   's4.el.rh.legend.less': 'أقل',
   's4.el.rh.legend.more': 'أكثر',
   's4.el.rh.empty': 'لا مراجعات في هذا النطاق بعد. تبقى الخلايا فارغة بدل تظليل نشاط لم يحدث.',
-  's4.el.rh.aria.year': 'نشاط المراجعة في آخر 53 أسبوعًا، عمود لكل أسبوع، من ⁨{from}⁩ إلى ⁨{to}⁩',
+  's4.el.rh.aria.year':
+    'نشاط المراجعة في آخر {count, plural, zero {لا أسابيع} one {أسبوع واحد} two {أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}}، عمود لكل أسبوع، من ⁨{from}⁩ إلى ⁨{to}⁩',
   's4.el.rh.aria.month': 'نشاط المراجعة في الشهر، من ⁨{from}⁩ إلى ⁨{to}⁩',
   's4.el.rh.aria.week': 'نشاط المراجعة في الأسبوع، من ⁨{from}⁩ إلى ⁨{to}⁩',
   's4.el.rh.scrollHint': 'مرّر جانبًا لرؤية أسابيع أقدم.',
@@ -95,7 +94,8 @@ export const ar: Record<string, string> = {
     '⁨{hour}:00⁩ — {count, plural, zero {# مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}، {pct} صواب',
   's4.el.analytics.timeOfDay.legend': 'ارتفاع العمود = معدل الصواب · الأخضر = ساعات ذروتك (≥90٪)',
   's4.el.analytics.bestHours.label': 'أفضل ساعاتك — دقة الاستدعاء حسب الساعة المحلية',
-  's4.el.analytics.bestHours.grey': 'الخانات الرمادية فيها أقل من 10 مراجعات — بيانات غير كافية',
+  's4.el.analytics.bestHours.grey':
+    'الخانات الرمادية فيها أقل من {n, plural, zero {صفر مراجعات} one {مراجعة واحدة} two {مراجعتين} few {# مراجعات} many {# مراجعة} other {# مراجعة}} — بيانات غير كافية',
   's4.el.analytics.leaks.label': 'تسريبات التركيز — تبديلات التبويب يوميًا (الصراحة أولًا)',
   's4.el.analytics.leaks.empty': 'لا جلسات تركيز بعد.',
   's4.el.analytics.leaks.cell': '⁨{date}⁩: {leaks} تسريبة في {sessions} جلسات',
@@ -309,8 +309,8 @@ export const ar: Record<string, string> = {
   's4.el.backup.sync.provider': 'المزود السحابي (بلا خادم 100٪)',
   's4.el.backup.sync.provider.none': 'معطَّل (ملفات محلية فقط)',
   's4.el.backup.sync.provider.github': 'GitHub — Gist سري مجاني أو مستودع خاص',
-  's4.el.backup.sync.provider.dropbox': 'Dropbox — مزامنة مجانية 2 ج.ب',
-  's4.el.backup.sync.provider.gdrive': 'Google Drive — مساحة مجانية 15 ج.ب',
+  's4.el.backup.sync.provider.dropbox': 'Dropbox — مزامنة مجانية {gb} ج.ب',
+  's4.el.backup.sync.provider.gdrive': 'Google Drive — مساحة مجانية {gb} ج.ب',
   's4.el.backup.sync.provider.webdav': '\u2068WebDAV — Nextcloud / Koofr / Fastmail / NAS\u2069',
   's4.el.backup.sync.encrypt': 'تشفير اللقطة من الطرف إلى الطرف (⁨AES-256-GCM⁩)',
   's4.el.backup.sync.passphrase.saved': '•••• عبارة المرور محفوظة محليًا (أدخلها للتغيير)',
@@ -378,8 +378,8 @@ export const ar: Record<string, string> = {
   's4.el.backup.import.reading': 'جارٍ قراءة الملف…',
   's4.el.backup.import.confirm': 'استورد',
   's4.el.backup.import.cancel': 'إلغاء',
-  's4.el.backup.import.apkgTooLarge': '⁨{name}⁩ يتجاوز حد ⁨.apkg⁩ البالغ 50 م.ب',
-  's4.el.backup.import.tooLarge': 'الملف يتجاوز حد النسخة الاحتياطية البالغ 64 م.ب',
+  's4.el.backup.import.apkgTooLarge': '⁨{name}⁩ يتجاوز حد ⁨.apkg⁩ البالغ {mb} م.ب',
+  's4.el.backup.import.tooLarge': 'الملف يتجاوز حد النسخة الاحتياطية البالغ {mb} م.ب',
   's4.el.backup.import.notJson': '⁨{name}⁩ ليس JSON صالحًا',
   's4.el.backup.import.failed': 'فشل الاستيراد',
   's4.el.backup.import.log': '{headline} في «{deck}».{warningSuffix}',
@@ -395,6 +395,8 @@ export const ar: Record<string, string> = {
   's4.el.backup.export.empty.link': 'المجموعات والبطاقات',
   's4.el.backup.export.empty.post': '.',
   's4.el.backup.restore.title': 'دمج ذكي أو استعادة نسخة كامل قاعدة البيانات',
+  's4.el.backup.link.safety': 'فتح نسخ الأمان الاحتياطية',
+  's4.el.backup.link.legacy': 'فحص ملف نسخة احتياطية أقدم',
   's4.el.backup.restore.body.pre': 'اختر أي نسخة احتياطية ',
   's4.el.backup.restore.body.mid':
     ' (صريحة أو مشفرة طرف-لطرف). الدمج الذكي يوحّد مراجعاتك دون اتصال ونقاط XP وملاحظاتك ومجموعاتك دون مسح التقدم المحلي؛ أما «استبدال الكل» فيجري استعادة إتلافية نظيفة.',
@@ -503,7 +505,11 @@ export const ar: Record<string, string> = {
     'نعرض ما جرى تحميله سابقًا. أعد الاتصال ثم أعد المحاولة، فلم يضِع شيء.',
   's4.el.failure.recovery.server':
     'انتظر قليلًا ثم أعد المحاولة. إن استمر الفشل فأعد المحاولة بعد بضع دقائق.',
-  's4.el.failure.recovery.not_found': 'ارجع وحدّث القائمة، فقد يكون الرابط قديمًا.',
+  's4.el.failure.recovery.not_found': 'أعد المحاولة بعد لحظة.',
+  's4.failure.remedy.motivation': 'لم يتغيّر شيء في هذه الصفحة، ولم يُرسل ما كتبته.',
+  's4.failure.remedy.projects': 'لم تتغيّر مشاريعك: لم يُنشأ أو يُعَدَّل أو يُحذف شيء.',
+  's4.failure.remedy.difficulty': 'لا تُعرض أرقام قبل أن يكتمل التحميل، ولم يتغيّر شيء.',
+  's4.failure.remedy.physiology': 'لم يتغيّر شيء في سجلك ولم يضِع منه شيء.',
   's4.el.failure.recovery.validation': 'راجع الحقول المحدَّدة ثم أعد المحاولة.',
   's4.el.failure.recovery.unauthorized': 'سجّل الدخول من جديد ثم تابع من حيث توقفت.',
   's4.el.failure.recovery.timeout': 'أعد المحاولة، فالمحاولة الثانية عادةً أسرع من الأولى.',
@@ -515,6 +521,23 @@ export const ar: Record<string, string> = {
   's4.el.failure.recovery.too_large':
     'صغّره أو قسّمه ثم أعد المحاولة. لن تفيد إعادة المحاولة كما هو.',
   's4.el.failure.recovery.unknown': 'أعد المحاولة. إن تكرر الأمر فانسخ التفاصيل أدناه وأبلغ عنه.',
+
+  // ---- عناوين الأخطاء نفسها: تنبيه العطل يسمّي الفشل لا الإجراء ----
+  's4.el.failure.title.offline': 'أنت غير متصل بالإنترنت',
+  's4.el.failure.title.server': 'حدثت مشكلة في الخادم',
+  's4.el.failure.title.not_found': 'هذا العنصر غير موجود (أو حُذف)',
+  's4.el.failure.title.validation': 'هذا الإدخال يحتاج تصحيحًا بسيطًا',
+  's4.el.failure.title.unauthorized': 'تحتاج إلى تسجيل الدخول لهذا',
+  's4.el.failure.title.timeout': 'استغرق هذا وقتًا طويلًا',
+  's4.el.failure.title.storage': 'تعذّر الحفظ على هذا الجهاز',
+  's4.el.failure.title.rate_limited': 'طلبات كثيرة في الوقت الحالي',
+  's4.el.failure.title.conflict': 'تغيّر هذا في مكان آخر',
+  's4.el.failure.title.too_large': 'هذا أكبر من أن يُرسَل',
+  's4.el.failure.title.unknown': 'حدث أمر غير متوقع',
+  's4.el.failure.reload': 'أعد تحميل الصفحة',
+  's4.el.failure.retry': 'حاول مرة أخرى',
+  's4.el.failure.problemCode': 'رمز المشكلة: ⁨{code}⁩',
+  's4.el.failure.reportIfRepeats': 'أبلغ عن هذا إن تكرر.',
 
   // ---- analytics units and the insights section ----
   's4.el.analytics.unit.seconds': '⁨{n}⁩ ث',
@@ -551,4 +574,33 @@ export const ar: Record<string, string> = {
   's4.el.platformServer.reason.rejected-by-filter': 'رفضه المرشح الخاص به',
   's4.el.probe.push.reason.prune': 'خدمة الدفع تقول إن نقطة الاتصال هذه لم تعد موجودة',
   's4.el.probe.push.reason.keep': 'فشل قد يزول، فيبقى الاشتراك',
+
+  // ---- /forms settings and fields editor ----
+  's4.el.forms.settings.notifications': 'الإشعارات والملفات',
+  's4.el.forms.settings.whenResponse': 'عند وصول رد',
+  's4.el.forms.settings.digest': 'في ملخّص يومي',
+  's4.el.forms.settings.asArrives': 'مع كل رد يصل',
+  's4.el.forms.settings.deliveryNote':
+    'يتبع التسليم إعدادات مركز الإشعارات لديك (القناة: ردود النماذج): تنطبق ساعات الهدوء وعدم الإزعاج والحد اليومي.',
+  's4.el.forms.settings.uploads': 'رفع الملفات',
+  's4.el.forms.settings.save': 'احفظ الإعدادات',
+  's4.el.forms.settings.digestHint':
+    'الملخّص رسالة واحدة يوميًا بالعدد. لا تحتوي الرسائل على إجابات أبدًا.',
+  's4.el.forms.settings.digestHour': 'ساعة الملخّص (من ٠ إلى ٢٣، بساعتك)',
+  's4.el.forms.settings.acceptFiles': 'اقبل الملفات',
+  's4.el.forms.settings.filesPerResponse': 'الملفات لكل رد',
+  's4.el.forms.settings.largestFile': 'أكبر ملف (ميغابايت)',
+  's4.el.forms.settings.dailyCap': 'الحد اليومي للتخزين لهذا النموذج (ميغابايت)',
+  's4.el.forms.fields.none': 'لا حقول بعد. أضف حقلًا أدناه.',
+  's4.el.forms.fields.save': 'احفظ الحقل',
+  's4.el.forms.fields.addOne': 'أضف حقلًا',
+  's4.el.forms.fields.allOnForm':
+    'كل خاصية قابلة للكتابة في قاعدة البيانات هذه موجودة على النموذج بالفعل.',
+  's4.el.forms.fields.add': 'أضف حقلًا',
+  's4.el.forms.fields.helpLabel': 'نص المساعدة',
+  's4.el.forms.fields.longest': 'أطول إجابة (أحرف)',
+  's4.el.forms.fields.smallest': 'أصغر قيمة',
+  's4.el.forms.fields.largest': 'أكبر قيمة',
+  's4.el.forms.fields.mostOptions': 'أقصى عدد خيارات يمكن اختياره',
+  's4.el.forms.fields.nameHint': 'اتركه فارغًا لاستخدام اسم الخاصية.',
 }

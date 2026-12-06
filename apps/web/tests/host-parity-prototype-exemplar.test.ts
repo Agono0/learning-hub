@@ -24,11 +24,8 @@ import { POST, GET } from '../src/server/handlers/prototype-exemplar/route'
 import { prototypeExemplarTools } from '../../mcp/src/tools/prototype-exemplar'
 import { prototypeExemplarCommand } from '../../cli/src/commands/prototype-exemplar'
 import { prototypeExemplarRouteJson, routes } from '../../server/src/routes'
-import {
-  BIRD_TYPICALITY_SET,
-  evaluateCategorizationSession,
-  type CategorizationSubmission,
-} from '@learning-hub/core'
+import { BIRD_TYPICALITY_SET } from '@learning-hub/core/prototype-exemplar/content'
+import { evaluateCategorizationSession, type CategorizationSubmission } from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
 import { ownerHeaders } from './helpers/principal'
 import { OwnerRequest as Request } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'pe-parity-')), 'db.sqlite')

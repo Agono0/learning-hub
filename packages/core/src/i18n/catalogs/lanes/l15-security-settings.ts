@@ -12,6 +12,8 @@ export const en: Record<string, string> = {
     'Only the workspace owner can change these policies. You can read them here, but the save buttons are disabled.',
   'security.policy.unreadable': 'The security policies could not be read.',
   'security.policy.retry': 'Try again',
+  'security.readFailed': 'This could not be read.',
+  'security.readFailed.retry': 'Try again',
   'security.saved': 'Saved.',
   'security.twoFactor.title': 'Two-factor sign-in',
   'security.twoFactor.body':

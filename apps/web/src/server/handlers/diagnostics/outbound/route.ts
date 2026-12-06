@@ -42,6 +42,15 @@ export function outboundPolicy() {
       'Only GET and HEAD without a body are supported; there is no fallback to the global fetch on refusal or error.',
       'No keep-alive pooling: every request resolves and validates afresh.',
     ],
+    // Catalog keys for the same rules, in the same order, so the page can show them in the reader's language.
+    ruleKeys: [
+      'outbound.rule.resolve',
+      'outbound.rule.socket',
+      'outbound.rule.redirects',
+      'outbound.rule.decompress',
+      'outbound.rule.methods',
+      'outbound.rule.keepalive',
+    ],
     addresses: SAMPLE_ADDRESSES.map((address) => ({
       address,
       verdict: classifyIp(address),
@@ -54,6 +63,6 @@ export function outboundPolicy() {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   return Response.json(outboundPolicy())
 })

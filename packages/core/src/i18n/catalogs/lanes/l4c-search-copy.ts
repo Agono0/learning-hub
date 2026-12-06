@@ -11,5 +11,4 @@ export const en: Record<string, string> = {
     'An owner has turned off copying this page. You can still copy a search snippet.',
   'collab.search.copy.not-current': 'That is an older version. Copy the current one instead.',
   'collab.search.copy.workspace-line': 'From {workspace}',
-  'collab.search.copy.no-copy-setting': 'Let people copy this page',
 }

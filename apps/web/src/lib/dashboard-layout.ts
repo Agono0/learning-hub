@@ -5,6 +5,7 @@
  * the stale-save token. Edit drafts live in localStorage only.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { SYSTEM_DOC_PREFIX } from '@/components/dashboard/systems/registry'
 import {
   DASHBOARD_LAYOUT_ID,
   addPlacement,
@@ -155,7 +156,10 @@ export function useDashboardLayout(
 
   const listLayouts = useCallback(async (): Promise<LayoutSummaryRow[]> => {
     const res = await apiGet<{ layouts: LayoutSummaryRow[] }>('/api/layouts?surface=dashboard')
-    return res.layouts ?? []
+    // The box grid shares this table with the other systems' own arrangements (`dashboard-<id>`,
+    // see components/dashboard/systems/use-arrangement.ts). They are not saved dashboards, so the
+    // switcher never lists them and never offers to rename or delete them from here.
+    return (res.layouts ?? []).filter((l) => !l.id.startsWith(SYSTEM_DOC_PREFIX))
   }, [])
 
   const loadOne = useCallback(
@@ -191,7 +195,8 @@ export function useDashboardLayout(
       live = false
     }
     // Loaded once: later reorders go through the layout itself, not through the legacy order.
-  }, [])
+    // `loadOne` is a useCallback with no dependencies, so listing it does not re-run the load.
+  }, [loadOne])
 
   const doc = active ? withMissingWidgets(active.doc, widgets) : null
   const editable = editingDoc(active, widgets, order)

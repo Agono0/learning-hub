@@ -11,8 +11,10 @@ import {
   canShoot,
   isPageFile,
   normalizePath,
+  KNOWN_VERDICTS,
   run,
   staleRoutes,
+  unknownVerdicts,
   visitedPaths,
 } from './check-render-manifest.mjs'
 
@@ -240,4 +242,18 @@ test('the gate demands only what a spec can shoot, and names the rest', () => {
       ['tasks', false],
     ],
   )
+})
+
+test('a verdict the gate does not know is refused, not counted as unseen', () => {
+  // "seen" lived in the manifest 37 times. It read to a person as though someone had looked, and to
+  // this gate as nothing at all, because SEEN_VERDICTS has two members and anything else fell
+  // through. An unknown word is a data error: it fails the gate rather than passing quietly.
+  assert.deepEqual(
+    unknownVerdicts([{ route: 'analytics', verdict: 'seen' }]).map((row) => row.route),
+    ['analytics'],
+  )
+  assert.equal(unknownVerdicts([{ route: 'x' }]).length, 1, 'a missing verdict is unknown too')
+  for (const verdict of KNOWN_VERDICTS) {
+    assert.deepEqual(unknownVerdicts([{ route: 'x', verdict }]), [], `${verdict} is known`)
+  }
 })

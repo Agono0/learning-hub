@@ -20,17 +20,17 @@
  */
 import { z } from 'zod'
 import { inArray } from 'drizzle-orm'
-import {
-  evaluateMetacognitiveCalibrationProfile,
-  evaluateMetacognitiveProfile,
-  judgmentOfLearningSchema,
-  toTrialMetacognitiveRecords,
-} from '@learning-hub/core'
-import { getRevlogTrialRows } from '@learning-hub/db'
+
+import { evaluateMetacognitiveProfile } from '@learning-hub/core/metacognition'
+
+import { toTrialMetacognitiveRecords } from '@learning-hub/core/metacognition/correction-crucible'
+import { getRevlogTrialRows } from '@learning-hub/db/repos/cognitive-trials'
 import { db } from '@/lib/db'
-import { cards } from '@learning-hub/db'
+import { cards } from '@learning-hub/db/schema/01-content'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition/hypercorrection-engine.schema'
+import { judgmentOfLearningSchema } from '@learning-hub/core/metacognition/metacognition.schema'
 
 const metacognitionInputSchema = z.object({
   trials: z.array(judgmentOfLearningSchema),

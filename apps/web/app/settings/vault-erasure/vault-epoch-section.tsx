@@ -3,14 +3,19 @@
 /**
  * The epoch section of the removal screen (spec 27 ENC-294, D2).
  *
- * The model names four honest limits, and one of them is "a device that never connects again keeps
- * its old wrap". That limit is only honest if someone can see it. This section states the epoch in
- * force, what moved it and when, every person and device that holds a wrap with the epoch it holds,
- * and how much content sits under each epoch. A device whose wrap is older than the epoch in force is
- * the visible version of "it has not come back yet".
+ * What the rows prove: an epoch moved, when and why; which person and device has reported a wrap
+ * since; and how many content rows sit under each epoch. A device whose wrap is older than the epoch
+ * in force is the visible version of "it has not come back yet".
  *
- * Nothing here decides access. It reports what the store holds; the refusal itself happens where
- * content is opened (`readableAtEpoch`), not on this screen.
+ * What they do not prove, and what this section must not say: that a removal reached the other
+ * devices, or that a wrap opens or refuses anything. No workspace key is ever created in this tree,
+ * workspace content is stored in plain text, and the bytes a device reports are its private vault's
+ * wrapped key (`vault-epoch-reporter.ts`). Revocation is authorization: the removal ends the person's
+ * sessions and deletes their page grants in its own transaction
+ * (`packages/db/src/repos/workspace-admin.ts`). Copy added to this screen stays inside what the rows
+ * prove, which is what the four limit lines under the table are for.
+ *
+ * Nothing here decides access.
  *
  * Nothing here claims a main landmark: the app shell owns the page's single main element, so this
  * section sits in the same column rather than opening a second one.

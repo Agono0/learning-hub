@@ -42,6 +42,7 @@ import { useConsoleWorkspace } from '@/lib/console-workspace'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
+import { readerTodayKey } from '@/lib/reader-day'
 
 interface RegistryEntry {
   key: string
@@ -80,7 +81,7 @@ interface MemberRow {
 }
 
 const SETTINGS_KEY = ['security', 'settings'] as const
-const today = () => new Date().toISOString().slice(0, 10)
+const today = () => readerTodayKey()
 
 /** A stored entry may be a bare CIDR from before labels existed; the rule wants both. */
 function asEntry(entry: string | AllowListEntry): AllowListEntry {
@@ -131,7 +132,7 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
     },
     onError: (error: unknown) => {
       setSaved(false)
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     },
   })
 
@@ -538,12 +539,9 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
           ) : (
             <ul className="space-y-1 text-sm">
               {passwordCheck.failures.map((failure) => (
-                <li key={failure.rule}>
-                  {t(`s39.pw.fail.${failure.rule}`, {
-                    n:
-                      failure.rule === 'reuse-horizon' ? password.reuseHorizon : password.minLength,
-                  })}
-                </li>
+                // The failure carries its key and params, so the screen does not rebuild the key
+                // from the rule name or guess which number belongs to it.
+                <li key={failure.rule}>{t(failure.key, failure.params)}</li>
               ))}
             </ul>
           )}

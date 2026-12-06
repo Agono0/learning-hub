@@ -16,7 +16,7 @@
  * same one the intake route uses for arriving links.
  */
 import { z } from 'zod'
-import { getDueCardCount } from '@learning-hub/db'
+import { getDueCardCount } from '@learning-hub/db/repos/stats'
 import {
   buildCapabilityReport,
   previewBadge,
@@ -100,7 +100,7 @@ function oneOf<T extends string>(value: string | null, allowed: readonly T[], fa
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const url = new URL(req.url)
   const device = deviceFromUserAgent(req.headers.get('user-agent') ?? '')
   const locale = localeFromHeader(req.headers.get('accept-language'))
@@ -156,7 +156,7 @@ function numberParam(raw: string | null): number | null {
 const MAX_BODY_BYTES = 64 * 1024
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   // The body is an arbitrary JSON object whose fields the switch below reads by action, so the
   // schema only says "any JSON value": the per-action checks are the validation, and the object
   // shape is what every one of them needs first.

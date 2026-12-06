@@ -11,18 +11,8 @@
  * claim of religious merit and no ruling, only a one minute tolerance note.
  */
 import { useEffect, useState } from 'react'
-import {
-  PRACTICE_CITIES,
-  PRACTICE_METHODS,
-  SETTINGS_REGISTRY,
-  findCity,
-  formatPrayerMinutes,
-  prayerTimes,
-  PRAYER_NAMES,
-  validatePracticeProfile,
-  type PracticeMethod,
-  type PracticeProfile,
-} from '@learning-hub/core'
+import { PRACTICE_CITIES, PRACTICE_METHODS, findCity, formatPrayerMinutes, prayerTimes, PRAYER_NAMES, validatePracticeProfile, type PracticeMethod, type PracticeProfile } from '@learning-hub/core/practices/prayer'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import { Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
@@ -161,7 +151,7 @@ export function PracticeSection() {
               <p className="label">
                 {t('habits.practice.today', { city: t(`habits.practice.city.${city.id}`) })}
               </p>
-              <ul className="flex flex-wrap gap-3 text-sm tabular-nums" dir="ltr">
+              <ul className="flex flex-wrap gap-3 text-sm tabular-nums">
                 {times.map((x) => (
                   <li key={x.name}>
                     {x.name} {x.value}

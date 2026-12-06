@@ -418,7 +418,11 @@ export default function StudyTimerPage() {
                         minute: '2-digit',
                       })}
                     </span>
-                    <span>{t('l6.studyTimer.minutes', { n: s.minutes })}</span>
+                    <span>
+                      {s.endedAt === null
+                        ? t('l6.studyTimer.stillOpen.row')
+                        : t('l6.studyTimer.minutes', { n: s.minutes })}
+                    </span>
                     {s.corrected && (
                       <span className="text-xs text-tertiary">{t('l6.studyTimer.edited')}</span>
                     )}

@@ -128,7 +128,7 @@ test('failed Save and continue preserves edits and does not create until retry s
   await page.getByLabel('Note title', { exact: true }).fill('Edited title')
   await page.getByRole('button', { name: 'New note', exact: true }).click()
   await page.getByRole('button', { name: 'Save and continue', exact: true }).click()
-  await expect(page.getByRole('alertdialog')).toContainText('Fixture offline')
+  await expect(page.getByRole('alertdialog')).toContainText("Couldn't save your note.")
   expect(fixture.created()).toBe(0)
   fixture.failSave(false)
   await page.getByRole('button', { name: 'Save and continue', exact: true }).click()

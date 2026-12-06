@@ -8,7 +8,7 @@
  * can show the parse first (PWR-008). 201 with { created, skipped, ignored }.
  */
 import { z } from 'zod'
-import { captureOrganizeRepo } from '@learning-hub/db'
+import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { parseLinkList } from '@learning-hub/core/capture/organize-bulk'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

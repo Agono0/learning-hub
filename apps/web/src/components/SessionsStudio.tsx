@@ -380,7 +380,11 @@ export function SessionsStudio() {
                       </Button>
                     </div>
                     {confirmRevokeId === row.id && (
-                      <Callout tone="warning" title={t('sessions.end.confirmTitle')} className="mt-3">
+                      <Callout
+                        tone="warning"
+                        title={t('sessions.end.confirmTitle')}
+                        className="mt-3"
+                      >
                         <p>{t('sessions.end.confirm', { device: row.deviceLabel })}</p>
                         <div className="mt-2 flex gap-2">
                           <Button

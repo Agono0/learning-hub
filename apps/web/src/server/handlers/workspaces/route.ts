@@ -10,19 +10,16 @@
  *   (rule 8).
  */
 import { z } from 'zod'
-import {
-  createPageWorkspace,
-  createWorkspace,
-  listPageWorkspaces,
-  projectLegacyNotes,
-} from '@learning-hub/db'
+import { projectLegacyNotes } from '@learning-hub/db/repos/page-note-bridge'
+import { createWorkspace } from '@learning-hub/db/repos/workspace-admin'
+import { createPageWorkspace, listPageWorkspaces } from '@learning-hub/db/repos/workspaces'
 import { pinRegion } from '@learning-hub/core/regions/index'
 import { readJson, withRoute } from '@/lib/api'
-import { assertClaim, requirePrincipal } from '@/lib/auth'
+import { assertClaim, requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { pageAction } from '../pages/route'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'members.read' })
   // The pages screen has to say whether a remembered workspace was deleted or is simply not
   // there, and those two answers differ by one row the live list leaves out.
   const includeDeleted = new URL(req.url).searchParams.get('includeDeleted') === '1'
@@ -41,6 +38,7 @@ const createTenantSchema = z.object({
 /** Projection is an explicit user action, never a mutating GET or automatic overwrite. */
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'settings.workspace')
   const body = await readJson(
     req,
     z.discriminatedUnion('action', [

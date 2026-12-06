@@ -15,6 +15,7 @@ import { outlineHealthToCsv, type OutlineHealth } from '@learning-hub/core/cours
 import { apiGet } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
 import '../../courses-lane-catalogs'
 
 interface HealthResponse {
@@ -23,12 +24,17 @@ interface HealthResponse {
 }
 
 function AuthoringOutlines() {
-  const lang = useSearchParams().get('lang') === 'ar' ? 'ar' : 'en'
+  const search = useSearchParams()
+  const stored = useStoredSetting<string>('language.locale')
+  const lang = (search.get('lang') ?? stored) === 'ar' ? 'ar' : 'en'
   const t = useAppTranslator(lang)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [data, setData] = useState<HealthResponse | null>(null)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     let alive = true
     setStatus('loading')
     apiGet<HealthResponse>('/api/curriculum/outlines/health')
@@ -43,7 +49,7 @@ function AuthoringOutlines() {
     return () => {
       alive = false
     }
-  }, [])
+  }, [attempt])
 
   const download = useCallback(() => {
     if (!data) return
@@ -70,9 +76,14 @@ function AuthoringOutlines() {
       ) : null}
 
       {status === 'error' ? (
-        <p className="text-sm text-secondary" data-testid="health-error">
-          {t.t('l9.outline.health.error')}
-        </p>
+        <div className="space-y-2">
+          <p className="text-sm text-secondary" data-testid="health-error">
+            {t.t('l9.outline.health.error')}
+          </p>
+          <Button onClick={() => setAttempt((n) => n + 1)} data-testid="health-retry">
+            {t.t('l9.outline.health.retry')}
+          </Button>
+        </div>
       ) : null}
 
       {status === 'ready' && data ? (
@@ -100,7 +111,7 @@ function AuthoringOutlines() {
               {data.health.rows.map((row) => (
                 <li
                   key={row.courseId}
-                  className="rounded border border-neutral-200 p-3 dark:border-(--hub-border)"
+                  className="rounded border border-neutral-200 dark:border-(--hub-border) p-3"
                   data-testid={`health-row-${row.courseId}`}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -114,7 +125,7 @@ function AuthoringOutlines() {
                       {t.t('l9.outline.health.counts', {
                         lessons: String(row.lessons),
                         cards: String(row.cards),
-                        minutes: String(row.minutes),
+                        minutes: row.minutes,
                       })}
                     </span>
                   </div>

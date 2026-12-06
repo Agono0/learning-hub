@@ -90,8 +90,8 @@ const files = [...walk(join(WEB, 'src')), ...walk(join(WEB, 'app')), ...walk(joi
  * (`id={variant === 'sheet' ? 'nav.sheet' : 'nav.sidebar'}`), so every quoted id-shaped token
  * in the tag counts. `motionSurfaceSpec('…')` lookups count too.
  */
-const ID_TOKEN = /['"]([a-z][A-Za-z0-9-]*\.[A-Za-z0-9-]+)['"]/g
-const SPEC_LOOKUP = /motionSurfaceSpec\(\s*['"]([a-z][A-Za-z0-9-]*\.[A-Za-z0-9-]+)['"]/g
+const ID_TOKEN = /['"]([a-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)+)['"]/g
+const SPEC_LOOKUP = /motionSurfaceSpec\(\s*['"]([a-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)+)['"]/g
 
 function surfaceTags(text) {
   const tags = []

@@ -83,22 +83,25 @@ Header: read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Template
 - **Parent / sub-features:** CDK. Parent CDK-101.
 - **What it does:** Deletes a comma list of card ids in one statement, used by the browser view's multi-select.
 - **Rules and edge cases:**
-  1. Id parsing drops junk silently: non-integers and non-positive numbers are filtered out. Only an effectively empty list throws `ApiError(400, 'ids required')`.
-  2. The delete runs `inArray(cards.id, ids)` with no existence check, and the response claims `deleted: ids.length` even when some ids matched no row. The number is the requested count, not the rowcount.
-  3. Unlike the single-card delete (CDK-105), this path records no deletion tombstone, so bulk-deleted cards can resurrect through sync as remote rows (the single-delete tombstone exists to prevent exactly that).
-  4. No event is emitted.
+  1. Id parsing drops junk: non-integers and non-positive numbers are filtered out, and an id named twice is collapsed to one, because only one row can go. Only an effectively empty list throws `ApiError(400, 'ids required')`.
+  2. The list is capped at `MAX_CARD_ID_LIST` (500, the same ceiling the read's page clamp uses). A longer list answers 400 with code `too_many_ids` and the ceiling in the message; it is refused, never truncated, because a cut on a delete leaves cards standing that the caller was told were gone.
+  3. The delete runs `inArray(cards.id, ids)` with `RETURNING id`, and the answer counts the rows the statement removed. An id that matched no row is reported in `missing`, never counted in `deleted`.
+  4. `deleted` stays a number so a reader that only takes it keeps working; `requested`, `deletedIds` and `missing` are additive.
+  5. Unlike the single-card delete (CDK-105), this path records no deletion tombstone and does not clear note-bullet card links, so bulk-deleted cards can resurrect through sync as remote rows and a bullet can keep naming a card that is gone. Open questions for the owner, not fixed here.
+  6. No event is emitted.
 - **Data:** deletes from `cards`.
-- **API and events:** `DELETE /api/cards?ids=1,2,3` returns `{ ok: true, deleted }`. No events.
-- **UI:** the decks page browser view.
+- **API and events:** `DELETE /api/cards?ids=1,2,3` returns `{ ok: true, deleted, requested, deletedIds, missing }`. No events.
+- **UI:** none in the app. The decks page browser view deletes through `POST /api/cards/bulk`, whose apply path already answers with the rows it changed. This endpoint is a public surface with no in-repo caller.
 - **Repo placement:** `cards/route.ts` DELETE.
 - **Dependencies:** CDK-105 (the tombstoned single delete).
 - **Acceptance:**
   - [ ] `ids=abc` answers 400.
   - [ ] `ids=5,abc,7` deletes 5 and 7 and answers `deleted: 2`.
-  - [ ] Deleting an id that does not exist still counts it in `deleted` (current behavior, flagged).
-- **Test plan:** handler tests for the parse branches; a test pinning the requested-vs-actual count gap so a future fix flips it deliberately.
+  - [ ] Deleting an id that does not exist does not count it in `deleted`; it is named in `missing`.
+  - [ ] A list of 501 ids answers 400 `too_many_ids` and deletes nothing.
+- **Test plan:** handler tests for the parse branches; `apps/web/tests/cards-bulk-delete-api.test.ts` pins the honest count (one real id plus one absent id answers `deleted: 1` of `requested: 2`), the all-gone selection, the duplicate collapse and the ceiling refusal.
 - **Sources:** `cards/route.ts` DELETE (read); the tombstone path in `cards/[id]/route.ts` DELETE (read).
-- **Baseline:** [~] works; the missing tombstones and the optimistic count are open questions for the owner, not enforced guarantees.
+- **Baseline:** [x] works as described; the missing tombstones and the note-bullet links remain open questions for the owner.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CDK-105 Single card: GET, PATCH and DELETE /api/cards/[id]

@@ -1,6 +1,10 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Theme.learning_hub" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your theme here. -->
+        <!-- The window is on screen before the webview paints its first frame, and on a cold start
+             that is the longest stretch of the launch. Without a background it draws the platform
+             default, so the launch flashes an unrelated colour and reads as a stalled app (#2278).
+             The colour is the light hub-bg custom property from apps/web/app/globals.css (:root). -->
+        <item name="android:windowBackground">@color/hub_window_background</item>
     </style>
 </resources>

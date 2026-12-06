@@ -1,8 +1,7 @@
 export const ar: Record<string, string> = {
   'vaultepoch.title': 'عصر خزنة مساحة العمل',
   'vaultepoch.description':
-    'إزالة شخص تبدأ عصرًا جديدًا: تُحذف أغلفة مفاتيحه، وينتقل الجميع إلى العصر الجديد، ولا يمكن فتح ما يُكتب بعد ذلك بغلاف أقدم. لا يُعاد تشفير أي شيء.',
-  'vaultepoch.loading': 'جارٍ قراءة سجل العصور…',
+    'إزالة شخص تبدأ عصرًا جديدًا: تُحذف أغلفة مفاتيحه، وينتقل كل جهاز باقٍ إلى العصر الجديد عند أول بلاغ بعده. يسجّل هذا القسم ما فعلته الإزالة وما كُتب بعدها. وهو لا يجعل المحتوى غير مقروء: محتوى مساحة العمل غير مشفّر بعد، والذي يمنع المحذوف من القراءة هو إنهاء جلساته وسحب وصوله إلى الصفحات.',
   'vaultepoch.readFailed': 'تعذّرت قراءة سجل العصور.',
   'vaultepoch.readFailedNote': 'ما دام غير مقروء، لا تدّعي هذه الشاشة شيئًا عن عصر مساحة العمل.',
   'vaultepoch.reveal.behind':
@@ -16,22 +15,18 @@ export const ar: Record<string, string> = {
   'vaultepoch.reason.rotation': 'مفتاح مساحة العمل دُوِّر',
   'vaultepoch.wraps.title': 'أغلفة المفاتيح',
   'vaultepoch.wraps.description':
-    'صف لكل شخص وجهاز. يكتب الجهاز غلافه عند فتح الخزنة، فيظهر هنا الجهاز الذي لم يعد.',
+    'صف لكل شخص وجهاز، يُكتب عند فتح الخزنة على الجهاز. الصف يسجّل أن الجهاز عاد، لا ما يستطيع فتحه.',
   'vaultepoch.wraps.empty': 'لم يسجّل أي جهاز غلافًا بعد. يكتب الجهاز غلافه عند فتح الخزنة.',
-  'vaultepoch.wraps.custodian': 'الأمين',
-  'vaultepoch.wraps.device': 'الجهاز',
   'vaultepoch.wraps.epoch': 'العصر',
-  'vaultepoch.wraps.state': 'الحال',
   'vaultepoch.wraps.current': 'سارٍ',
   'vaultepoch.wraps.behind': 'متأخر',
   'vaultepoch.wraps.pending': 'معلّق',
   'vaultepoch.wraps.behindNote':
     'الجهاز المتأخر لم يبلّغ منذ انتقال العصر، فغلافه القديم هو ما يحمله.',
   'vaultepoch.thisDevice.title': 'هذا الجهاز',
-  'vaultepoch.thisDevice.canRead':
-    'غلاف هذا الجهاز في العصر {epoch} ويفتح ما كُتب تحت العصر الساري.',
+  'vaultepoch.thisDevice.canRead': 'غلاف هذا الجهاز في العصر {epoch}، وهو العصر الساري.',
   'vaultepoch.thisDevice.cannotRead':
-    'غلاف هذا الجهاز في العصر {epoch} ولا يفتح ما كُتب تحت العصر {current}. افتح الخزنة على هذا الجهاز وهو متصل لينتقل غلافه.',
+    'غلاف هذا الجهاز في العصر {epoch}، والعصر الساري هو {current}. لم يبلّغ منذ انتقال العصر.',
   'vaultepoch.thisDevice.none': 'لم يسجّل هذا الجهاز غلافًا لمساحة العمل هذه.',
   'vaultepoch.content.title': 'المحتوى حسب العصر',
   'vaultepoch.content.description': 'أعداد فقط. العصر على الصف يقول متى كُتب، لا ماذا يحمل.',
@@ -39,12 +34,12 @@ export const ar: Record<string, string> = {
   'vaultepoch.content.epoch': 'العصر',
   'vaultepoch.content.items': 'الصفوف',
   'vaultepoch.limit.aPersonWhoKeptACopyOfTheKeyOutsideTheWrapsStillHoldsIt':
-    'من احتفظ بنسخة من المفتاح خارج الأغلفة يظل يحملها.',
+    'من احتفظ بنسخة من المحتوى نفسه يظل يملك تلك النسخة.',
   'vaultepoch.limit.contentTheyCouldAlreadyReadStaysReadableToThem':
     'المحتوى الذي كان يمكنهم قراءته يبقى مقروءًا لهم.',
   'vaultepoch.limit.aDeviceThatNeverConnectsAgainKeepsItsOldWrap':
     'الجهاز الذي لا يتصل مرة أخرى يحتفظ بغلافه القديم.',
   'vaultepoch.limit.rotatingTheWorkspaceKeyItselfIsASeparateApprovedDecision':
-    'تدوير مفتاح مساحة العمل نفسه قرار منفصل ومعتمد.',
+    'تدوير مفتاح مساحة العمل قرار منفصل ومعتمد، ولا يوجد مفتاح مساحة عمل بعد.',
   'vaultepoch.limits.title': 'ما لا تفعله الإزالة',
 }

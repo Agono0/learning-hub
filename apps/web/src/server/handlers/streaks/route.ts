@@ -1,7 +1,11 @@
 import { sql } from 'drizzle-orm'
 import { db } from '@/lib/db'
-import { streaks, xpEvents, withTransaction, updateStreakInTx } from '@learning-hub/db'
-import { computeLevel, isFreshStartMoment, dayKey } from '@learning-hub/core'
+import { updateStreakInTx } from '@learning-hub/db/review-service'
+import { streaks, xpEvents } from '@learning-hub/db/schema/06-motivation-events'
+import { withTransaction } from '@learning-hub/db/transaction'
+import { isFreshStartMoment } from '@learning-hub/core/motivation'
+import { dayKey } from '@learning-hub/core/streaks'
+import { computeLevel } from '@learning-hub/core/motivation'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

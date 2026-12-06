@@ -28,7 +28,8 @@ export const ar: Record<string, string> = {
   'admin.sessions.endReason': 'السبب (يُرسل إلى العضو)',
   'admin.sessions.endGo': 'إنهاء جلسات {name}',
   'admin.sessions.endCancel': 'إلغاء',
-  'admin.sessions.ended': 'تم إنهاء {count} جلسة لـ {name}.',
+  'admin.sessions.ended':
+    'تم إنهاء {count, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستين} few {# جلسات} many {# جلسة} other {# جلسة}} لـ {name}.',
   'admin.residency.changeable': 'يمكن نقل هذه المساحة إلى منطقة أخرى.',
   'admin.import.createNeedsCheck': 'افحص الملف أولًا؛ لا تُنشأ الدعوات إلا للصفوف التي يقبلها الفحص.',
   'admin.health.row.db': 'قاعدة البيانات',
@@ -44,7 +45,6 @@ export const ar: Record<string, string> = {
   'admin.residency.state.live': 'مباشرة',
   'admin.residency.state.planned': 'مخطّط لها',
   'admin.residency.fixed': 'المنطقة ثابتة طوال عمر مساحة العمل.',
-  'admin.residency.movePath': 'توجد طريقة نقل لهذه المساحة.',
   'admin.residency.noMovePath':
     'لا توجد طريقة نقل في هذا الإصدار، لذلك لا يمكن تغيير المنطقة من هنا.',
 
@@ -85,7 +85,6 @@ export const ar: Record<string, string> = {
   'admin.import.create': 'إنشاء الدعوات',
   'admin.import.noEmail':
     'تُنشأ الدعوات هنا ولا تُرسَل بالبريد. انسخ كل رابط وشاركه بنفسك؛ وإلى أن تُقبل الدعوة، يرى الشخص صفحة الدعوة لهذه المساحة.',
-  'admin.import.link': 'رابط الدعوة',
   'admin.import.copyHint': 'انسخ هذا الرابط وأرسله إلى:',
 
   'admin.health.row.plan_and_trial': 'الخطة والتجربة',
@@ -132,7 +131,8 @@ export const ar: Record<string, string> = {
   'admin.runtime.seed.allowed': 'سيعمل البذر على هذا الهدف.',
   'admin.runtime.seed.refused': 'سيُرفض البذر على هذا الهدف.',
   'admin.runtime.seed.refusedEnvironment': 'الخادم يعمل في وضع الإنتاج، لذا يُرفض البذر هنا.',
-  'admin.runtime.seed.refusedDatabase': 'مسار قاعدة البيانات يشير إلى هدف إنتاجي، لذا يُرفض البذر هنا.',
+  'admin.runtime.seed.refusedDatabase':
+    'مسار قاعدة البيانات يشير إلى هدف إنتاجي، لذا يُرفض البذر هنا.',
   'admin.runtime.seed.override': 'للسماح بالبذر على هذا الهدف، عيّن هذا المتغير:',
   'admin.runtime.unavailable': 'لم يُقرأ: تعذّر تحميل حالة قاعدة البيانات.',
   'admin.import.failedRefused': 'تعذرت دعوته',

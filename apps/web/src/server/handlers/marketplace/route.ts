@@ -10,7 +10,7 @@
  * its own cache for the stale banner).
  */
 import { z } from 'zod'
-import { redactValue } from '@learning-hub/core'
+import { redactValue } from '@learning-hub/core/permissions/redact'
 import {
   catalogEtag,
   docFingerprint,
@@ -37,10 +37,12 @@ import {
   DesignConflictError,
   DesignLimitError,
   DesignValidationError,
+  getDesign,
+} from '@learning-hub/db/repos/designs'
+import {
   MarketplaceGateError,
   MarketplaceStateError,
   designHistory,
-  getDesign,
   getInstall,
   getListing,
   installListing,
@@ -54,7 +56,7 @@ import {
   rollbackInstall,
   updateInstall,
   withdrawListing,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/marketplace'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { safeMessage } from '../errors'

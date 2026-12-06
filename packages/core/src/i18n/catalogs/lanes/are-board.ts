@@ -29,7 +29,6 @@ export const en: Record<string, string> = {
   'exam.reminders.reason.suppress_channel': 'the exam countdown channel is off',
   'exam.reminders.reason.suppress_channel_hours': 'outside the channel hours',
   'exam.reminders.reason.suppress_cap': 'the daily cap was reached',
-  'exam.reminders.failed': "We couldn't save your reminders. Try again.",
 
   // The teacher's board (ARE-216).
   'exam.board.title': 'Exam board',
@@ -70,6 +69,8 @@ export const en: Record<string, string> = {
   'exam.items.key': 'Key',
   'exam.items.dead': 'Nobody picked this',
   'exam.items.none': 'No closed sitting has a graded question yet.',
+  'exam.common.retry': 'Try again',
+  'exam.history.profilesFailed': 'We could not load your profiles, so the profile filter is not shown.',
   'exam.items.sittings':
     '{count, plural, one {Read from # closed sitting.} other {Read from # closed sittings.}}',
 }

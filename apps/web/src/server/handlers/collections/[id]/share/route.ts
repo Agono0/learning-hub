@@ -10,7 +10,7 @@
  *          (rule 4).
  */
 import { z } from 'zod'
-import { collectionsRepo } from '@learning-hub/db'
+import * as collectionsRepo from '@learning-hub/db/repos/collections'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../pages/route'
@@ -24,7 +24,7 @@ const putSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   const principal = requirePrincipal(req, { workspaceId })
   const id = (await ctx.params).id
   const scope = { workspaceId, ownerId: principal.actorId }
@@ -34,7 +34,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const PUT = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   const principal = requirePrincipal(req, { workspaceId })
   const id = (await ctx.params).id
   const body = await readJson(req, putSchema)
@@ -51,7 +51,7 @@ export const PUT = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   const principal = requirePrincipal(req, { workspaceId })
   const id = (await ctx.params).id
   const url = new URL(req.url)

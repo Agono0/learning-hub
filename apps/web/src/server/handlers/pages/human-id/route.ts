@@ -19,7 +19,7 @@ import {
   getHumanIdConfig,
   humanIdsInUse,
   setHumanIdFormat,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/human-ids'
 import {
   formatHumanId,
   isValidPrefix,
@@ -35,7 +35,7 @@ import { pageAction, pageScope, requireWorkspaceOwner } from '../route'
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { allowMember: true })
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    const workspaceId = pageScope(req, 'content.read')
     const { format, counter } = getHumanIdConfig(workspaceId)
     const inUse = humanIdsInUse(workspaceId)
     const resolve = new URL(req.url).searchParams.get('resolve')

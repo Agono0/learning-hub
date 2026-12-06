@@ -1,5 +1,7 @@
 # 27.139 A secret scanned from a QR code
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 7 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/lib/stt-client.ts` exists and the import graph reaches it; `apps/web/tests/stt-client.test.ts` imports it; not driven in a browser.
 
 A setup code on a screen or a page can be scanned by the camera. These entries say how a scanned secret is read, stored and kept from leaking.
@@ -29,7 +31,7 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] The onlooker limit is stated.
 - **Test plan:** a file test, a stop test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no camera path. The only capture code in the tree is audio (`apps/web/src/lib/stt-client.ts:89`) and no scannable-code library is present (a grep for qrcode and BarcodeDetector returns nothing).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scanned-code.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no camera path. The only capture code in the tree is audio (`apps/web/src/lib/stt-client.ts:89`) and no scannable-code library is present (a grep for qrcode and BarcodeDetector returns nothing).
 - **Arabic and RTL:** The camera help text is Arabic.
 
 ### ENC-1309 Checking what the code is
@@ -57,7 +59,7 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] The issuer limit is stated.
 - **Test plan:** a form test, a size test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no code form to check.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scanned-code.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no code form to check.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1310 Storing the scanned secret
@@ -85,7 +87,7 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] The title limit is stated.
 - **Test plan:** a seal test, a repeat test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no vault item created from a scan.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scanned-code.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no vault item created from a scan.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1311 Reading a code from a screenshot
@@ -113,7 +115,7 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] The library limit is stated.
 - **Test plan:** a picker test, a many test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no image picking for a scan.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scanned-code.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no image picking for a scan.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1312 Showing a code again later
@@ -141,7 +143,7 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] The camera limit is stated.
 - **Test plan:** a time test, a capture test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no code shown again for a new device.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scanned-code.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no code shown again for a new device.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1313 A code that has been used
@@ -169,7 +171,7 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] The issuer limit is stated.
 - **Test plan:** a mark test, a delete test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no used mark on a scanned code.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scanned-code.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no used mark on a scanned code.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1314 Scanning on a shared device
@@ -197,7 +199,7 @@ A setup code on a screen or a page can be scanned by the camera. These entries s
   - [ ] The signal limit is stated.
 - **Test plan:** a guest test, a camera test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no guest mode anywhere (a grep for guestMode returns nothing).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scanned-code.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no guest mode anywhere (a grep for guestMode returns nothing).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1315 What this cannot promise

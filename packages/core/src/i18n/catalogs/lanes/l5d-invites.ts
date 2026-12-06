@@ -11,9 +11,6 @@ export const en: Record<string, string> = {
   'invite.acceptable.body':
     'You join as {role}. Nothing in the workspace is shown before you accept.',
   'invite.acceptable.action': 'Accept invite',
-  'invite.acceptable.switchAccount': 'Switch account',
-  'invite.acceptable.wrongAccount':
-    'This invite is for {email}. Sign in with that address to accept it.',
   'invite.expired.title': 'This invite has expired',
   'invite.expired.body': '{inviter} sent it a while ago. Ask for a new one to join {workspace}.',
   'invite.expired.action': 'Back to the app',
@@ -24,16 +21,6 @@ export const en: Record<string, string> = {
   'invite.accepted.action': 'Open {workspace}',
   'invite.invalid.title': 'This invite link is not valid',
   // The pending list (PRM-022).
-  'invite.list.pending': 'Pending invites',
-  'invite.list.expired': 'Expired',
-  'invite.list.joined': 'Joined',
-  'invite.list.expires': 'Expires {date}',
-  'invite.list.expiresSoon': 'Expires soon',
-  'invite.list.extend': 'Extend',
-  'invite.list.resend': 'Resend',
-  'invite.list.revoke': 'Revoke',
-  'invite.form.placeholder': 'Email address',
-  'invite.form.action': 'Send invite',
   // The audience wording (PRM-020 rules 1, 3 and 4).
   'audience.only_you': 'only you',
   'audience.invited': 'people you invite',

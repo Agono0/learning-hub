@@ -7,7 +7,6 @@ export const en: Record<string, string> = {
   'privatevault.title': 'Private vault',
   'privatevault.subtitle':
     'Notes only you can open. They are sealed on this device with your passphrase.',
-  'privatevault.loading': 'Opening the vault',
   'privatevault.create.heading': 'Make your vault',
   'privatevault.create.intro':
     'Pick a passphrase. It never leaves this device, and nobody can reset it for you.',
@@ -22,14 +21,15 @@ export const en: Record<string, string> = {
   'privatevault.recovery.noSlot': 'This vault has no recovery key.',
   'privatevault.field.passphrase': 'Passphrase',
   'privatevault.field.confirm': 'Type it again',
-  'privatevault.field.passphraseHint': 'At least {n} characters. A few words in a row works well.',
+    'privatevault.field.passphraseHint':
+    'At least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}. A few words in a row works well.',
   'privatevault.create.action': 'Create vault',
-  'privatevault.error.short': 'Use at least {n} characters.',
+    'privatevault.error.short':
+    'Use at least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}.',
   'privatevault.error.mismatch': 'The two passphrases do not match.',
   'privatevault.error.exists': 'A vault already exists on this device.',
   'privatevault.unlock.heading': 'Vault is locked',
   'privatevault.unlock.action': 'Unlock',
-  'privatevault.unlock.working': 'Unlocking',
   'privatevault.unlock.wrong': 'That passphrase did not open the vault.',
   'privatevault.unlock.wait': 'Too many tries. You can try again in {time}.',
   'privatevault.unlock.waitShort': 'Try again in {time}',
@@ -37,7 +37,8 @@ export const en: Record<string, string> = {
     'The vault was erased from this device after too many wrong tries, as you chose.',
   'privatevault.unlock.unreadable':
     'The stored vault could not be read. Nothing was changed. Export a backup before you try anything else.',
-  'privatevault.unlock.notice': '{count} wrong tries since the last unlock, the latest at {time}.',
+    'privatevault.unlock.notice':
+    '{count, plural, zero {no wrong tries} one {# wrong try} two {# wrong tries} few {# wrong tries} many {# wrong tries} other {# wrong tries}} since the last unlock, the latest at {time}.',
   'privatevault.lock.idle': 'Locked after a while with no input.',
   'privatevault.lock.background': 'Locked when you left the app.',
   'privatevault.lock.manual': 'Locked.',
@@ -48,7 +49,8 @@ export const en: Record<string, string> = {
   'privatevault.list.emptyTitle': 'Nothing in the vault yet',
   'privatevault.list.emptyBody':
     'Add a note for anything private: a code, a recovery phrase, a few honest lines.',
-  'privatevault.list.damaged': '{count} sealed notes could not be opened and are hidden.',
+    'privatevault.list.damaged':
+    '{count, plural, zero {no sealed notes} one {# sealed note} two {# sealed notes} few {# sealed notes} many {# sealed notes} other {# sealed notes}} could not be opened and are hidden.',
   'privatevault.list.untitled': 'Untitled',
   'privatevault.editor.heading.new': 'New note',
   'privatevault.editor.heading.edit': 'Edit note',
@@ -71,11 +73,13 @@ export const en: Record<string, string> = {
   'privatevault.settings.heading': 'Vault settings',
   'privatevault.settings.idle': 'Lock after no input for',
   'privatevault.settings.background': 'Lock after leaving the app for',
-  'privatevault.settings.wipe': 'Erase this device copy after 15 wrong tries',
+  'privatevault.settings.wipe': 'Erase this device copy after {n} wrong tries',
   'privatevault.settings.wipeHint':
-    'Off by default. Anyone who types the wrong passphrase 15 times would erase it, a child included.',
-  'privatevault.settings.seconds': '{n} seconds',
-  'privatevault.settings.minutes': '{n} minutes',
+    'Off by default. Anyone who types the wrong passphrase {n} times would erase it, a child included.',
+    'privatevault.settings.seconds':
+    '{n, plural, zero {0 seconds} one {# second} two {# seconds} few {# seconds} many {# seconds} other {# seconds}}',
+    'privatevault.settings.minutes':
+    '{n, plural, zero {0 minutes} one {# minute} two {# minutes} few {# minutes} many {# minutes} other {# minutes}}',
   'privatevault.settings.immediately': 'Right away',
   'privatevault.settings.change': 'Change passphrase',
   'privatevault.settings.current': 'Current passphrase',
@@ -98,24 +102,20 @@ export const en: Record<string, string> = {
   'privatevault.limits.4': 'The number of notes and when they changed are not hidden.',
   'privatevault.limits.5':
     'While the vault is open, anything on the device that can see the screen can read it.',
-  'privatevault.nav': 'Private vault',
   'audit.title': 'Audit log',
   'audit.subtitle':
     'Who changed what in this workspace, newest first. Admin and owner read everything; everyone else sees only events about themselves.',
   'audit.pick.workspace': 'Workspace',
   'audit.pick.viewer': 'Read as',
   'audit.pick.viewerHint': 'The admin screens have no sign-in yet, so pick the member to read as.',
-  'audit.pick.member': 'Member',
   'audit.filter.heading': 'Filters',
   'audit.filter.actions': 'Actions',
-  'audit.filter.actors': 'Who did it',
   'audit.filter.target': 'What it happened to',
   'audit.filter.targetHint': 'A member id, invite id, setting key or the workspace id.',
   'audit.filter.from': 'From',
   'audit.filter.to': 'To',
   'audit.filter.apply': 'Apply',
   'audit.filter.clear': 'Clear filters',
-  'audit.filter.rangeInvalid': 'The start is after the end, so this range is empty.',
   'audit.loading': 'Reading the log',
   'audit.error.title': 'The log did not load',
   'audit.error.body': 'Nothing changed. Try again.',
@@ -126,12 +126,8 @@ export const en: Record<string, string> = {
   'audit.truncated': 'This range holds more than one page can carry. Export it to read all of it.',
   'audit.loadMore': 'Load older events',
   'audit.empty.none': 'Nothing in this range',
-  'audit.empty.noneBody': 'No events were recorded in the dates you picked.',
   'audit.empty.filtered': 'No events match these filters',
-  'audit.empty.filteredBody': 'The range has events, but none match the filters you chose.',
   'audit.empty.guest': 'Nothing to show here',
-  'audit.empty.guestBody':
-    'You are not an active member of this workspace, so it shows no events. That is also why it cannot tell you whether any exist.',
   'audit.export.csv': 'Export CSV',
   'audit.export.json': 'Export JSON',
   'audit.export.hint':
@@ -198,7 +194,6 @@ export const en: Record<string, string> = {
     'The role was not saved. Check that the member can manage roles, then try again.',
   'roles.error.load': 'The roles did not load.',
   'roles.error.retry': 'Try again',
-  'roles.nav': 'Roles',
   'sessions.title': 'Signed-in sessions',
   'sessions.subtitle':
     'Every device signed in to this account, when it was last used, and what it can be ended from.',
@@ -227,8 +222,7 @@ export const en: Record<string, string> = {
     '{device} is signed out on its next request. Nothing here can undo it; signing in again is how it comes back.',
   'sessions.end.confirmAction': 'End it',
   'sessions.end.cancel': 'Keep it',
-  'sessions.authority.note':
-    'Who may end a session is decided by the server, not by this screen.',
+  'sessions.authority.note': 'Who may end a session is decided by the server, not by this screen.',
   'sessions.endAll.action': 'End other sessions ({n})',
   'sessions.endAll.confirmTitle': 'End the other sessions?',
   'sessions.endAll.confirm':
@@ -246,14 +240,12 @@ export const en: Record<string, string> = {
   'sessions.error.load': 'The sessions did not load.',
   'sessions.scope.note':
     'As built: sessions are stored with the two clocks (30 days absolute, 14 days idle for a browser), the device label and a coarse region. Sign-in is not built yet, so nothing issues sessions on its own, and the region check is not wired.',
-  'sessions.nav': 'Sessions',
   'quarantine.title': 'Held files',
   'quarantine.subtitle':
     'Uploads are stored but not served until a scan says they are clean. An encrypted item cannot be scanned by the store, so no scan clears it and it stays held as could not be scanned.',
   'quarantine.pick.workspace': 'Workspace',
   'quarantine.summary':
     '{pending} waiting, {clean} clean, {blocked} blocked, {unscannable} could not be scanned.',
-  'quarantine.queue.heading': 'Put a file on hold',
   'quarantine.queue.field.fileId': 'File id',
   'quarantine.queue.field.fileIdHint':
     'Uploads do this in the same transaction that writes the file; until uploads exist, name the file here.',
@@ -271,6 +263,10 @@ export const en: Record<string, string> = {
   'quarantine.row.queued': 'queued {time}',
   'quarantine.row.transitions': '{n} recorded steps',
   'quarantine.action.clean': 'Mark clean',
+  'quarantine.verdict.confirmTitle': 'Apply a verdict to {id}?',
+  'quarantine.verdict.confirmBody':
+    'This records "{state}" for the file and changes whether it can be opened. There is no undo.',
+  'quarantine.verdict.confirmAction': 'Record the verdict',
   'quarantine.action.blocked': 'Mark blocked',
   'quarantine.action.unscannable': 'Mark unscannable',
   'quarantine.stuck.title': 'A check never reported',
@@ -291,7 +287,6 @@ export const en: Record<string, string> = {
   'quarantine.error.load': 'The held files did not load.',
   'quarantine.scope.note':
     'As built: the state, its recorded steps and the serve rule exist. No scanner runs yet and uploads do not call this on their own, so results are applied here by hand.',
-  'quarantine.nav': 'Held files',
   'stepup.title': 'Proof of identity',
   'stepup.subtitle':
     'Eleven actions ask you to prove it is you again, even while you are signed in. A proof lasts five minutes and covers the one action you gave it for.',
@@ -300,12 +295,7 @@ export const en: Record<string, string> = {
     'There is no sign-in yet, so paste the session id to check. Nothing else on this screen changes a session.',
   'stepup.pick.sessionPlaceholder': 'session id',
   'stepup.window': 'Five minutes, one action.',
-  'stepup.action.sign-in.change': 'Changing how you sign in',
-  'stepup.action.second-factor.change': 'Adding or removing a second factor',
-  'stepup.action.workspace.delete': 'Deleting a workspace',
   'stepup.action.data.export': 'Exporting all data',
-  'stepup.action.ownership.transfer': 'Transferring ownership',
-  'stepup.action.token.write': 'Creating a token that can write',
   'stepup.state.allowed': 'Proved, {n} minutes left',
   'stepup.state.needs': 'Needs proof',
   'stepup.state.stale': 'The last proof expired',
@@ -315,19 +305,10 @@ export const en: Record<string, string> = {
   'stepup.method.passkey': 'Passkey',
   'stepup.method.password': 'Password',
   'stepup.method.second-factor': 'Authenticator code',
-  'stepup.field.method': 'How do you want to prove it',
-  'stepup.field.code': 'Password or code',
-  'stepup.field.codePlaceholder': 'Type it here',
   'stepup.submit': 'Prove it is you',
-  'stepup.submit.busy': 'Checking',
-  'stepup.success': 'Proved. This action is open for the next five minutes.',
   'stepup.locked.title': 'This action is locked for 30 minutes',
   'stepup.locked.body':
     'Three wrong proofs inside ten minutes locked this one action. You stay signed in and everything else works; the lock lifts on its own.',
-  'stepup.error.code': 'That did not match. Try again.',
-  'stepup.error.session': 'Paste the session id first.',
-  'stepup.error.server': 'The proof was not recorded. Try again.',
-  'stepup.error.load': 'The proof state did not load.',
   'stepup.error.title': 'Nothing loaded',
   'stepup.error.body': 'The list of actions could not be read. Nothing changed.',
   'stepup.error.retry': 'Try again',
@@ -335,16 +316,15 @@ export const en: Record<string, string> = {
   'stepup.empty.body':
     'Once a session id is in, each of the eleven actions shows whether it is open, needs proof, or is locked.',
   'stepup.scope.note':
-    'As built: the window, the lock and the per-action rule are live, and the proof is recorded here. No sign-in checks the proof yet, so a route that needs one must call it.',
-  'stepup.nav': 'Proof of identity',
+    'As built: the window, the lock and the per-action rule are live, and the proof is recorded here. The billing routes that settle, reverse, void, correct or change a subscription check it before they act; any other route that needs one must call it.',
   'privatevault.copy.action': 'Copy note',
   'privatevault.copy.done':
-    'Copied. The clipboard is cleared in 30 seconds if it still holds this note.',
+    'Copied. The clipboard is cleared in {n} seconds if it still holds this note.',
   'privatevault.copy.note': 'Your clipboard history may keep a copy of this note.',
   'privatevault.copy.failed': 'The note could not be copied.',
   'privatevault.activity.heading': 'Recent activity',
   'privatevault.activity.retention':
-    'Kept on this device for 90 days. It is never synced or exported, and it holds no note contents.',
+    'Kept on this device for {days} days. It is never synced or exported, and it holds no note contents.',
   'privatevault.activity.empty': 'Nothing yet on this device.',
   'privatevault.activity.unlock': 'Vault unlocked',
   'privatevault.activity.unlockFailed': 'Wrong passphrase',
@@ -450,7 +430,7 @@ export const en: Record<string, string> = {
   'privatevault.capture.limit.5': 'A browser extension that captures the page.',
   'privatevault.capture.limit.6': 'Anything that can see the screen while the vault is open.',
   'privatevault.capture.clipboard':
-    'Copying a note is covered by the clipboard rule: it clears after 30 seconds when it still holds the note.',
+    'Copying a note is covered by the clipboard rule: it clears after {n} seconds when it still holds the note.',
   'privatevault.capture.print':
     'Printing a vault page shows dots where a note was. A copy you can keep comes from the reveal and the copy button.',
   'privatevault.mark.heading': 'Watermark a shown note',
@@ -499,64 +479,15 @@ export const en: Record<string, string> = {
   'tokens.title': 'API tokens',
   'tokens.subtitle':
     'A token lets a script act as you with only the abilities you tick, for a limited time. The secret is shown once, so copy it when it appears.',
-  'tokens.pick.workspace': 'Workspace',
-  'tokens.pick.member': 'Account',
-  'tokens.pick.hint': 'There is no sign-in yet, so pick the account whose tokens these are.',
-  'tokens.list.title': 'Tokens',
-  'tokens.create.action': 'New token',
-  'tokens.create.submit': 'Create token',
-  'tokens.create.busy': 'Creating',
-  'tokens.create.cancel': 'Cancel',
-  'tokens.field.label': 'Label',
   'tokens.field.labelPlaceholder': 'Nightly export',
-  'tokens.field.scope': 'Abilities',
-  'tokens.field.scopeHint':
-    'Only what this account holds is listed, and four abilities are never given to a token.',
-  'tokens.field.scopeNone': 'This account has no abilities it may hand to a token.',
   'tokens.field.expiry': 'Expires in',
   'tokens.field.expiryOption': '{n} days',
-  'tokens.field.expiryMax': 'A year at most.',
-  'tokens.area.content': 'Content',
-  'tokens.area.sharing': 'Sharing',
-  'tokens.area.members': 'Members',
-  'tokens.area.settings': 'Settings',
-  'tokens.area.billing': 'Billing',
-  'tokens.area.danger': 'Danger',
-  'tokens.state.active': 'Active',
-  'tokens.state.overlapping': 'Being replaced',
-  'tokens.state.revoked': 'Ended',
-  'tokens.state.expired': 'Expired',
-  'tokens.state.unused': 'Never used',
   'tokens.expiry.days': '{n} days left',
-  'tokens.expiry.today': 'Expires today',
-  'tokens.used.never': 'never used',
   'tokens.used.minutes': 'used {n} minutes ago',
   'tokens.used.hours': 'used {n} hours ago',
   'tokens.used.days': 'used {n} days ago',
   'tokens.capabilities': 'abilities',
-  'tokens.rotate.action': 'Replace',
-  'tokens.revoke.action': 'End',
   'tokens.overlap': 'The old secret works until {time}',
-  'tokens.secret.title': 'Copy this secret now',
-  'tokens.secret.body':
-    'It is shown once and only a hash is kept. If you lose it, replace the token.',
-  'tokens.secret.copy': 'Copy',
-  'tokens.secret.copied': 'Copied',
-  'tokens.secret.done': 'I saved it',
-  'tokens.error.create':
-    'The token was not created. Check the label, the abilities and the expiry.',
-  'tokens.error.rotate': 'The token was not replaced. Try again.',
-  'tokens.error.revoke': 'The token was not ended. Try again.',
-  'tokens.error.title': 'Nothing loaded',
-  'tokens.error.retry': 'Try again',
-  'tokens.empty.title': 'No tokens yet',
-  'tokens.empty.body':
-    'Create one when a script needs to act as you. It can never do more than you can.',
-  'tokens.keys.note':
-    'Keys for automations and outbound webhooks are made on the automations screen, not here.',
-  'tokens.keys.link': 'Open automations keys',
-  'tokens.scope.note':
-    'As built: the scope, the expiry, the one-time secret, rotation with a 24 hour overlap and last use are live and tested. Nothing checks a presented token yet, so a middleware has to call the verify step.',
   'tokens.nav': 'API tokens',
   'residency.title': 'Data residency',
   'residency.subtitle': "Where this workspace's content lives, and what cannot change.",
@@ -577,7 +508,6 @@ export const en: Record<string, string> = {
   'residency.region.eu': 'Europe',
   'residency.region.us': 'United States',
   'residency.region.mena': 'Middle East and North Africa',
-  'residency.nav': 'Data residency',
   'logs.title': 'What the logs hold',
   'logs.subtitle': 'The fields a log line may carry, and the fields it never carries.',
   'logs.allowed.title': 'Allowed',
@@ -602,7 +532,6 @@ export const en: Record<string, string> = {
   'logs.review.title': 'What a log without values is still good for',
   'logs.review.value':
     'It is a record of who did what and when, which is what a review needs. It cannot show the content that was open, and it never will.',
-  'logs.nav': 'Log contents',
   'logs.error.title': 'The policy could not be read',
   'logs.error.body': 'Try again in a moment. Nothing was written anywhere in the meantime.',
   'metadata.title': 'What the vault still shows',
@@ -626,14 +555,13 @@ export const en: Record<string, string> = {
     'Stored ciphertext is padded to buckets from {first} bytes up to {last}, and an item larger than that is split into parts of that size.',
   'metadata.timing.title': 'Timing of writes',
   'metadata.timing.line':
-    'Writes are batched at most every {batch} seconds, sent when the person pauses for {idle} seconds, with up to {jitter} seconds of random jitter.',
+    'Writes are batched at most every {batch, plural, one {# second} other {# seconds}}, sent when the person pauses for {idle, plural, one {# second} other {# seconds}}, with up to {jitter, plural, one {# second} other {# seconds}} of random jitter.',
   'metadata.timing.remainingTitle': 'What timing still shows',
   'metadata.timing.remaining':
     'The server still sees a batch count and a time, which is informative over a long period. A person who was offline sends everything at once on reconnect, and that burst is visible.',
   'metadata.timing.noCoverTitle': 'No cover traffic',
   'metadata.timing.noCover':
     'The app adds no cover traffic, because the cost would fall on the battery and the data plan for a small gain.',
-  'metadata.nav': 'Vault metadata',
   'metadata.error.title': 'The note could not be read',
   'metadata.error.body': 'Try again in a moment. Nothing about the vault changed.',
   'telemetry.title': 'What telemetry may carry',
@@ -657,7 +585,6 @@ export const en: Record<string, string> = {
   'telemetry.sample.title': 'The quarterly check',
   'telemetry.sample.body':
     'Every quarter {traces} trace, {crashes} crash report and {events} analytics events are sampled against these lists. A failure means a fix and a re-sample of the same size.',
-  'telemetry.nav': 'Telemetry',
   'telemetry.error.title': 'The policy could not be read',
   'telemetry.error.body': 'Try again in a moment. Nothing was sent anywhere in the meantime.',
   'residency.noWorkspace.title': 'No workspace on this device yet',
@@ -712,4 +639,7 @@ export const en: Record<string, string> = {
   'compliance.readAt': 'Read at {at}.',
   'compliance.error.title': 'The controls could not be read',
   'compliance.error.body': 'Try again in a moment. Nothing in the workspace changed.',
+  'compliance.error.retry': 'Try again',
+  'compliance.workspace.missing': 'Open a page first. The checklist reads the controls of a workspace.',
+  'compliance.action.label': 'Next step:',
 }

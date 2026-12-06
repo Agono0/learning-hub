@@ -17,14 +17,10 @@ import { buildSummary, correctionLines } from '@learning-hub/core/billing/annual
 import { mayReadInvoiceList } from '@learning-hub/core/billing/invoice-list'
 import { paymentState } from '@learning-hub/core/billing/invoice-state'
 import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
-import {
-  asSummaryInvoice,
-  getWorkspaceSettings,
-  handSettledDays,
-  listInvoicesForWorkspace,
-  listMembers,
-  resolveWorkspaceEntitlements,
-} from '@learning-hub/db'
+import { handSettledDays } from '@learning-hub/db/repos/invoice-settlements'
+import { asSummaryInvoice, listInvoicesForWorkspace } from '@learning-hub/db/repos/invoices'
+import { resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
+import { getWorkspaceSettings, listMembers } from '@learning-hub/db/repos/workspace-admin'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'
@@ -58,6 +54,14 @@ export const GET = withRoute(async (req: Request) => {
 
   const rows = decision.allowed ? listInvoicesForWorkspace(workspaceId) : []
   const year = query.year ?? new Date().getUTCFullYear()
+  // The screen's year list stopped four years back, so a workspace that has been paying longer
+  // could not reach its first invoices and nothing said the list was cut off (#2564). The oldest
+  // stored row sets the floor; no row means the screen keeps its own default window.
+  const earliestYear = rows.reduce<number | null>((min, row) => {
+    const rowYear = Number(String(row.issuedAt ?? row.dueAt ?? '').slice(0, 4))
+    if (!Number.isFinite(rowYear) || rowYear < 2000) return min
+    return min === null || rowYear < min ? rowYear : min
+  }, null)
   const summary = decision.allowed
     ? buildSummary({
         year,
@@ -93,6 +97,7 @@ export const GET = withRoute(async (req: Request) => {
   return Response.json({
     workspaceId,
     year,
+    earliestYear,
     role,
     canRead: decision.allowed,
     plan: resolved.set.plan,

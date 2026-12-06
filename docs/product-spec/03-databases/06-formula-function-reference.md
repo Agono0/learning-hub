@@ -4,135 +4,137 @@ Notion publishes a documented formula language (version 2). This is Learning HUB
 
 Conventions used in every entry: `Type` is the return type, `Rule` describes the semantics, `Edge` records behavior that tests must pin. All functions are pure except `now`, `today` and `random`. Errors are values (`#error: message`) stored per cell, never exceptions that blank a view (DBS-061). Each entry is one checkbox; a function counts as done only when golden tests in `packages/core/tests/formula/` cover its edge cases.
 
+Baseline, audited against the code: 90 functions are implemented and named in a formula test (`packages/core/tests/formula/` or `packages/core/tests/database-formula.test.ts`), and none remain absent from the function library. `[x]` means implemented and tested, `[ ]` absent. Implementation is split between the registry in `packages/core/src/databases/formula/functions.ts` and the evaluator in `evaluate.ts`, which holds the forms that must not evaluate all their arguments (`if`, `ifs`, `and`, `or`, the list lambdas) and `prop`, which the parser turns into a property reference. Auditing only the registry therefore undercounts: five list functions and `prop` live outside it. The value model still returns plain text for link/style and a list for Hijri fields.
+
 ## Text functions
 
-### FN-001 [ ] `concat(a, b, ...)`
+### FN-001 [x] `concat(a, b, ...)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Joins values as text. Numbers use the locale-independent canonical form (no thousands separator), dates ISO 8601.
 Edge cases and acceptance: Empty arguments are skipped, not rendered as 'null'. Zero arguments returns ''.
 
-### FN-002 [ ] `join(list, separator)`
+### FN-002 [x] `join(list, separator)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Joins list items with the separator after converting each to text.
 Edge cases and acceptance: An empty list returns ''. A single item returns it with no separator. Null items are dropped.
 
-### FN-003 [ ] `length(text|list)`
+### FN-003 [x] `length(text|list)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Code point count for text (not UTF-16 units) and item count for lists.
 Edge cases and acceptance: An emoji with a skin-tone modifier counts as 2 code points; document this and offer graphemes() for display length.
 
-### FN-004 [ ] `graphemes(text)`
+### FN-004 [x] `graphemes(text)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: User-perceived character count using Unicode extended grapheme clusters.
 Edge cases and acceptance: Arabic text with combining marks counts the base letter plus its marks as one.
 
-### FN-005 [ ] `lower(text)`
+### FN-005 [x] `lower(text)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Locale-neutral lowercase using Unicode simple case mapping.
 Edge cases and acceptance: Turkish dotted/dotless i is not special-cased unless a locale argument is given (lower(text, 'tr')).
 
-### FN-006 [ ] `upper(text)`
+### FN-006 [x] `upper(text)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Locale-neutral uppercase; the German sharp s maps to SS under full mapping.
 Edge cases and acceptance: Documented difference from lower(upper(x)).
 
-### FN-007 [ ] `trim(text)`
+### FN-007 [x] `trim(text)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Removes leading and trailing Unicode whitespace, including no-break space and the zero-width no-break space.
 Edge cases and acceptance: Does not remove zero-width joiners (they carry meaning in Arabic and Indic scripts).
 
-### FN-008 [ ] `replace(text, find, with)`
+### FN-008 [x] `replace(text, find, with)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Replaces the first literal occurrence.
 Edge cases and acceptance: find='' returns text unchanged (no infinite insertion).
 
-### FN-009 [ ] `replaceAll(text, find, with)`
+### FN-009 [x] `replaceAll(text, find, with)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Replaces every non-overlapping literal occurrence, left to right.
 Edge cases and acceptance: Replacing 'aa' in 'aaa' yields one replacement, leaving the last 'a'.
 
-### FN-010 [ ] `regexReplace(text, pattern, with)`
+### FN-010 [x] `regexReplace(text, pattern, with)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Replaces matches of an RE2-style pattern; capture groups are referenced as $1.
 Edge cases and acceptance: Patterns that need backtracking are rejected at save time, not at evaluation (ReDoS safety). Pattern length max 500.
 
-### FN-011 [ ] `test(text, pattern)`
+### FN-011 [x] `test(text, pattern)`
 
 Returns: boolean Priority: P0 Depends on: DBS-050
 Rule: True if the RE2-style pattern matches anywhere.
 Edge cases and acceptance: Invalid pattern is a formula error shown on the property, not a blank cell.
 
-### FN-012 [ ] `contains(text|list, needle)`
+### FN-012 [x] `contains(text|list, needle)`
 
 Returns: boolean Priority: P0 Depends on: DBS-050
 Rule: Substring test for text, membership test for lists.
 Edge cases and acceptance: Case-sensitive. A containsIgnoreCase helper exists for text; Arabic letter variants (alef forms) are NOT folded unless normalizeAr() is applied first.
 
-### FN-013 [ ] `startsWith(text, prefix)`
+### FN-013 [x] `startsWith(text, prefix)`
 
 Returns: boolean Priority: P0 Depends on: DBS-050
 Rule: Prefix test, case-sensitive.
 Edge cases and acceptance: Empty prefix returns true.
 
-### FN-014 [ ] `endsWith(text, suffix)`
+### FN-014 [x] `endsWith(text, suffix)`
 
 Returns: boolean Priority: P0 Depends on: DBS-050
 Rule: Suffix test, case-sensitive.
 Edge cases and acceptance: Empty suffix returns true.
 
-### FN-015 [ ] `slice(text|list, start, end?)`
+### FN-015 [x] `slice(text|list, start, end?)`
 
 Returns: text|list Priority: P0 Depends on: DBS-050
 Rule: Half-open range; negative indexes count from the end.
 Edge cases and acceptance: Out-of-range indexes clamp rather than error; slice('abc', 2, 1) returns ''.
 
-### FN-016 [ ] `split(text, separator)`
+### FN-016 [x] `split(text, separator)`
 
 Returns: list<text> Priority: P0 Depends on: DBS-050
 Rule: Splits on a literal separator.
 Edge cases and acceptance: split('', ',') returns an empty list, not a list with ''.
 
-### FN-017 [ ] `repeat(text, n)`
+### FN-017 [x] `repeat(text, n)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Repeats n times; n capped at 1000 and result capped at 100,000 characters.
 Edge cases and acceptance: Exceeding the cap is an error, never silent truncation.
 
-### FN-018 [ ] `padStart(text, length, pad)`
+### FN-018 [x] `padStart(text, length, pad)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Left-pads to length using the pad string.
 Edge cases and acceptance: pad='' is an error.
 
-### FN-019 [ ] `format(value, pattern)`
+### FN-019 [x] `format(value, pattern)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Formats numbers and dates with a pattern such as '0,0.00' or 'YYYY-MM-DD'.
 Edge cases and acceptance: The pattern language is documented in one table; unknown tokens are errors.
 
-### FN-020 [ ] `normalizeAr(text)`
+### FN-020 [x] `normalizeAr(text)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Arabic search normalization: unify alef forms, ya and alef maksura, ta marbuta and ha, strip tashkeel and tatweel, map Arabic-Indic digits to ASCII.
 Edge cases and acceptance: Used by search and by comparisons the user opts into. Idempotent.
 
-### FN-021 [ ] `toNumber(text)`
+### FN-021 [x] `toNumber(text)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Parses decimal text including Arabic-Indic and Persian digits and the Arabic decimal separator.
 Edge cases and acceptance: '1,234.5' parses; '1.234,5' parses only when locale is given; non-numeric returns an error value, not 0.
 
-### FN-022 [ ] `slug(text)`
+### FN-022 [x] `slug(text)`
 
 Returns: text Priority: P0 Depends on: DBS-050
 Rule: Lowercase, ASCII where transliteration is defined, hyphen separated, keeps Arabic letters.
@@ -140,114 +142,114 @@ Edge cases and acceptance: Used for page link anchors (BLK-023).
 
 ## Number functions
 
-### FN-023 [ ] `abs(n)`
+### FN-023 [x] `abs(n)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Absolute value.
 Edge cases and acceptance: abs(-0) is 0.
 
-### FN-024 [ ] `round(n, places?)`
+### FN-024 [x] `round(n, places?)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Round half away from zero to places (default 0).
 Edge cases and acceptance: round(2.5)=3, round(-2.5)=-3. Binary floating point artifacts are avoided by decimal arithmetic (see DBS-050.3).
 
-### FN-025 [ ] `roundEven(n, places?)`
+### FN-025 [x] `roundEven(n, places?)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Banker's rounding.
 Edge cases and acceptance: roundEven(2.5)=2, roundEven(3.5)=4.
 
-### FN-026 [ ] `floor(n)`
+### FN-026 [x] `floor(n)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Largest integer not greater than n.
 Edge cases and acceptance: floor(-1.1)=-2.
 
-### FN-027 [ ] `ceil(n)`
+### FN-027 [x] `ceil(n)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Smallest integer not less than n.
 Edge cases and acceptance: ceil(-1.9)=-1.
 
-### FN-028 [ ] `trunc(n)`
+### FN-028 [x] `trunc(n)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Removes the fractional part.
 Edge cases and acceptance: trunc(-1.9)=-1.
 
-### FN-029 [ ] `min(a, b, ...)`
+### FN-029 [x] `min(a, b, ...)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Smallest argument; also min(list).
 Edge cases and acceptance: Empty list returns null, not Infinity.
 
-### FN-030 [ ] `max(a, b, ...)`
+### FN-030 [x] `max(a, b, ...)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Largest argument; also max(list).
 Edge cases and acceptance: Empty list returns null.
 
-### FN-031 [ ] `sum(list)`
+### FN-031 [x] `sum(list)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Sum with decimal arithmetic.
 Edge cases and acceptance: Null items are skipped; non-numeric items are an error naming the index.
 
-### FN-032 [ ] `mean(list)`
+### FN-032 [x] `mean(list)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Arithmetic mean over numeric items.
 Edge cases and acceptance: Empty returns null.
 
-### FN-033 [ ] `median(list)`
+### FN-033 [x] `median(list)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Middle value; mean of the two middle values for even counts.
 Edge cases and acceptance: Empty returns null.
 
-### FN-034 [ ] `mod(a, b)`
+### FN-034 [x] `mod(a, b)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Remainder with the sign of the divisor (mathematical modulo).
 Edge cases and acceptance: mod(-1, 5)=4. b=0 is an error.
 
-### FN-035 [ ] `pow(a, b)`
+### FN-035 [x] `pow(a, b)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Exponentiation.
 Edge cases and acceptance: Results over 1e308 are an error, not Infinity.
 
-### FN-036 [ ] `sqrt(n)`
+### FN-036 [x] `sqrt(n)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Square root.
 Edge cases and acceptance: Negative input is an error.
 
-### FN-037 [ ] `log(n, base?)`
+### FN-037 [x] `log(n, base?)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Natural log by default.
 Edge cases and acceptance: n<=0 is an error.
 
-### FN-038 [ ] `clamp(n, lo, hi)`
+### FN-038 [x] `clamp(n, lo, hi)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Limits n to the range.
 Edge cases and acceptance: lo>hi is an error.
 
-### FN-039 [ ] `sign(n)`
+### FN-039 [x] `sign(n)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: -1, 0 or 1.
 
-### FN-040 [ ] `percent(part, whole)`
+### FN-040 [x] `percent(part, whole)`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: part/whole*100, null when whole is 0.
 Edge cases and acceptance: Avoids a division error in progress formulas.
 
-### FN-041 [ ] `random()`
+### FN-041 [x] `random()`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: A value in [0,1) re-evaluated only on user request.
@@ -255,98 +257,98 @@ Edge cases and acceptance: Never recomputed on load, so a page does not change b
 
 ## Date functions
 
-### FN-042 [ ] `now()`
+### FN-042 [x] `now()`
 
 Returns: date-time Priority: P1 Depends on: DBS-050
 Rule: The current instant.
 Edge cases and acceptance: Re-evaluates when the page opens, and at most once per minute while open. Not suitable for sort keys (DBS-062 warns).
 
-### FN-043 [ ] `today()`
+### FN-043 [x] `today()`
 
 Returns: date Priority: P1 Depends on: DBS-050
 Rule: The current local date in the workspace timezone.
 Edge cases and acceptance: Cairo has no fixed DST rule in some years; use IANA data, never fixed offsets.
 
-### FN-044 [ ] `date(y, m, d)`
+### FN-044 [x] `date(y, m, d)`
 
 Returns: date Priority: P1 Depends on: DBS-050
 Rule: Builds a date.
 Edge cases and acceptance: Invalid dates (Feb 30) are an error, not rolled over.
 
-### FN-045 [ ] `year(d)`
+### FN-045 [x] `year(d)`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: Calendar year.
 Edge cases and acceptance: Hijri year via hijri(d).year (DBS-065).
 
-### FN-046 [ ] `month(d)`
+### FN-046 [x] `month(d)`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: 1-12.
 
-### FN-047 [ ] `day(d)`
+### FN-047 [x] `day(d)`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: Day of month.
 
-### FN-048 [ ] `weekday(d)`
+### FN-048 [x] `weekday(d)`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: 1 (first day of the workspace week) to 7.
 Edge cases and acceptance: Respects the week-start setting (Saturday for many Arabic locales).
 
-### FN-049 [ ] `dateAdd(d, n, unit)`
+### FN-049 [x] `dateAdd(d, n, unit)`
 
 Returns: date Priority: P1 Depends on: DBS-050
 Rule: Adds n units: day, week, month, year, hour, minute.
 Edge cases and acceptance: Month addition clamps to the month end: Jan 31 + 1 month = Feb 28/29.
 
-### FN-050 [ ] `dateSub(d, n, unit)`
+### FN-050 [x] `dateSub(d, n, unit)`
 
 Returns: date Priority: P1 Depends on: DBS-050
-Rule: Subtracts n units, same clamping rules.
+Rule: Subtracts n units, same clamping rules. Implemented as `dateSubtract` (registry key `datesubtract`); `dateSub` is not a registered alias.
 
-### FN-051 [ ] `dateBetween(a, b, unit)`
+### FN-051 [x] `dateBetween(a, b, unit)`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: Whole units from b to a, truncated toward zero.
 Edge cases and acceptance: Documented sign: dateBetween(later, earlier, 'day') is positive.
 
-### FN-052 [ ] `startOf(d, unit)`
+### FN-052 [x] `startOf(d, unit)`
 
 Returns: date Priority: P1 Depends on: DBS-050
 Rule: Start of week, month, year or day.
 Edge cases and acceptance: Week uses the workspace week start.
 
-### FN-053 [ ] `endOf(d, unit)`
+### FN-053 [x] `endOf(d, unit)`
 
 Returns: date Priority: P1 Depends on: DBS-050
 Rule: Last instant of the unit.
 
-### FN-054 [ ] `formatDate(d, pattern)`
+### FN-054 [x] `formatDate(d, pattern)`
 
 Returns: text Priority: P1 Depends on: DBS-050
 Rule: Formats with locale names (Arabic month names available).
 Edge cases and acceptance: Digits follow the numeral-system setting.
 
-### FN-055 [ ] `parseDate(text, pattern?)`
+### FN-055 [x] `parseDate(text, pattern?)`
 
 Returns: date Priority: P1 Depends on: DBS-050
 Rule: Parses dates; without a pattern accepts ISO 8601 only.
 Edge cases and acceptance: Ambiguous 03/04/2026 is never guessed.
 
-### FN-056 [ ] `timestamp(d)`
+### FN-056 [x] `timestamp(d)`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: Milliseconds since epoch.
 
-### FN-057 [ ] `daysUntil(d)`
+### FN-057 [x] `daysUntil(d)`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: Whole calendar days from today to d, negative if past.
 Edge cases and acceptance: Used by exam countdowns (LRN-003.2).
 
-### FN-058 [ ] `hijri(d)`
+### FN-058 [x] `hijri(d)`
 
 Returns: record Priority: P1 Depends on: DBS-050
 Rule: Returns {year, month, day, monthName} in the Umm al-Qura calendar.
@@ -354,112 +356,112 @@ Edge cases and acceptance: Fixed table range 1300-1600 AH; outside the table is 
 
 ## Logic and list functions
 
-### FN-059 [ ] `if(cond, a, b)`
+### FN-059 [x] `if(cond, a, b)`
 
 Returns: any Priority: P1 Depends on: DBS-050
 Rule: Lazy: only the chosen branch is evaluated.
 Edge cases and acceptance: cond must be boolean; a non-boolean is an error, never truthy coercion.
 
-### FN-060 [ ] `ifs(c1, v1, c2, v2, ..., else)`
+### FN-060 [x] `ifs(c1, v1, c2, v2, ..., else)`
 
 Returns: any Priority: P1 Depends on: DBS-050
 Rule: First true condition wins.
 Edge cases and acceptance: Missing else with no match returns null.
 
-### FN-061 [ ] `and(a, b, ...)`
+### FN-061 [x] `and(a, b, ...)`
 
 Returns: boolean Priority: P1 Depends on: DBS-050
 Rule: Short-circuit conjunction.
 
-### FN-062 [ ] `or(a, b, ...)`
+### FN-062 [x] `or(a, b, ...)`
 
 Returns: boolean Priority: P1 Depends on: DBS-050
 Rule: Short-circuit disjunction.
 
-### FN-063 [ ] `not(a)`
+### FN-063 [x] `not(a)`
 
 Returns: boolean Priority: P1 Depends on: DBS-050
 Rule: Negation.
 
-### FN-064 [ ] `empty(v)`
+### FN-064 [x] `empty(v)`
 
 Returns: boolean Priority: P1 Depends on: DBS-050
 Rule: True for null, '', empty list.
 Edge cases and acceptance: 0 and false are not empty.
 
-### FN-065 [ ] `coalesce(a, b, ...)`
+### FN-065 [x] `coalesce(a, b, ...)`
 
 Returns: any Priority: P1 Depends on: DBS-050
 Rule: First non-empty argument.
 
-### FN-066 [ ] `map(list, x => expr)`
+### FN-066 [x] `map(list, x => expr)`
 
 Returns: list Priority: P1 Depends on: DBS-050
 Rule: Transforms each item.
 Edge cases and acceptance: Lambda sees only its parameter and read-only row properties.
 
-### FN-067 [ ] `filter(list, x => cond)`
+### FN-067 [x] `filter(list, x => cond)`
 
 Returns: list Priority: P1 Depends on: DBS-050
 Rule: Keeps matching items.
 
-### FN-068 [ ] `find(list, x => cond)`
+### FN-068 [x] `find(list, x => cond)`
 
 Returns: any Priority: P1 Depends on: DBS-050
 Rule: First match or null.
 
-### FN-069 [ ] `some(list, x => cond)`
+### FN-069 [x] `some(list, x => cond)`
 
 Returns: boolean Priority: P1 Depends on: DBS-050
 Rule: True if any item matches.
 
-### FN-070 [ ] `every(list, x => cond)`
+### FN-070 [x] `every(list, x => cond)`
 
 Returns: boolean Priority: P1 Depends on: DBS-050
 Rule: True if all items match; true for empty list.
 
-### FN-071 [ ] `sort(list, x => key?)`
+### FN-071 [x] `sort(list, x => key?)`
 
 Returns: list Priority: P1 Depends on: DBS-050
 Rule: Stable ascending sort; keys compared by type.
 Edge cases and acceptance: Mixed types sort by type order: number, text, date, boolean, null last.
 
-### FN-072 [ ] `unique(list)`
+### FN-072 [x] `unique(list)`
 
 Returns: list Priority: P1 Depends on: DBS-050
 Rule: Removes duplicates keeping first occurrence.
 Edge cases and acceptance: Equality is by value for text and numbers, by id for relations.
 
-### FN-073 [ ] `flat(list)`
+### FN-073 [x] `flat(list)`
 
 Returns: list Priority: P1 Depends on: DBS-050
 Rule: Flattens one level.
 
-### FN-074 [ ] `first(list)`
+### FN-074 [x] `first(list)`
 
 Returns: any Priority: P1 Depends on: DBS-050
 Rule: First item or null.
 
-### FN-075 [ ] `last(list)`
+### FN-075 [x] `last(list)`
 
 Returns: any Priority: P1 Depends on: DBS-050
 Rule: Last item or null.
 
-### FN-076 [ ] `at(list, i)`
+### FN-076 [x] `at(list, i)`
 
 Returns: any Priority: P1 Depends on: DBS-050
 Rule: Item at index; negative counts from the end.
 Edge cases and acceptance: Out-of-range returns null.
 
-### FN-077 [ ] `count(list)`
+### FN-077 [x] `count(list)`
 
 Returns: number Priority: P1 Depends on: DBS-050
-Rule: Number of items.
+Rule: Number of items. A scalar counts as one item and null counts as zero.
 
-### FN-078 [ ] `countIf(list, x => cond)`
+### FN-078 [x] `countIf(list, x => cond)`
 
 Returns: number Priority: P1 Depends on: DBS-050
-Rule: Items matching.
+Rule: Items matching. Runs through the same lambda runner as `filter`.
 
 ### FN-079 [ ] `reduce(list, (acc, x) => expr, init)`
 
@@ -469,10 +471,10 @@ Edge cases and acceptance: Step budget 100,000 per evaluation; over it is an err
 
 ## Row and database functions
 
-### FN-080 [ ] `prop('Name')`
+### FN-080 [x] `prop('Name')`
 
 Returns: any Priority: P1 Depends on: DBS-050
-Rule: Reads a property of this row by name.
+Rule: Reads a property of this row by name. Parsed as a property reference (`prop("Name")` becomes a `prop` node), not as a registry function.
 Edge cases and acceptance: Renaming a property rewrites formulas that reference it (DBS-064).
 
 ### FN-081 [ ] `id()`
@@ -480,55 +482,59 @@ Edge cases and acceptance: Renaming a property rewrites formulas that reference 
 Returns: text Priority: P1 Depends on: DBS-050
 Rule: The row's stable id.
 
-### FN-082 [ ] `created()`
+### FN-082 [x] `created()`
 
 Returns: date-time Priority: P1 Depends on: DBS-050
 Rule: Row creation time.
 
-### FN-083 [ ] `edited()`
+### FN-083 [x] `edited()`
 
 Returns: date-time Priority: P1 Depends on: DBS-050
 Rule: Last edit time of the row.
-Edge cases and acceptance: Does not change when only formula results change.
+Edge cases and acceptance: Does not change when only formula results change. Reads the row's stored `updatedAt` from the formula context, so it is reproducible in tests.
 
-### FN-084 [ ] `rel('Course')`
+### FN-084 [x] `rel('Course')`
 
 Returns: list<row> Priority: P1 Depends on: DBS-050
 Rule: Rows referenced through a relation property.
 Edge cases and acceptance: Missing target page (deleted) is skipped and counted in a hidden 'missing' number.
 
-### FN-085 [ ] `lookup(relation, 'Property')`
+### FN-085 [x] `lookup(relation, 'Property')`
 
 Returns: list Priority: P1 Depends on: DBS-050
 Rule: Reads a property from each related row.
 
-### FN-086 [ ] `rollup(relation, 'Property', fn)`
+### FN-086 [x] `rollup(relation, 'Property', fn)`
 
 Returns: any Priority: P1 Depends on: DBS-050
 Rule: Aggregates a related property with fn: sum, mean, count, min, max, earliest, latest, unique, percentChecked.
 Edge cases and acceptance: Rollups form a dependency graph; cycles are rejected at save time.
 
-### FN-087 [ ] `link(page)`
+### FN-087 [x] `link(page)`
 
 Returns: page-ref Priority: P1 Depends on: DBS-050
 Rule: Makes a clickable page link value.
 
-### FN-088 [ ] `url(text)`
+### FN-088 [x] `url(text)`
 
 Returns: url Priority: P1 Depends on: DBS-050
 Rule: Validates and returns a URL value.
 Edge cases and acceptance: Only http, https and mailto are valid.
 
-### FN-089 [ ] `style(text, color?, weight?)`
+### FN-089 [x] `style(text, color?, weight?)`
 
 Returns: styled text Priority: P1 Depends on: DBS-050
 Rule: Renders text with limited styling for the cell.
 Edge cases and acceptance: No HTML; only theme tokens are accepted so dark mode stays readable.
 
-### FN-090 [ ] `bar(value, max)`
+### FN-090 [x] `bar(value, max)`
 
 Returns: visual Priority: P1 Depends on: DBS-050
 Rule: A progress bar cell.
 Edge cases and acceptance: Clamps between 0 and max; max=0 renders empty.
 
 Research inputs: `../research/coda-inventory-01-tables-formulas.md`, `../research/coda-inventory-02-automations-packs-pricing.md` and `../research/airtable-inventory-01-views-automations-interfaces.md`. A viewer-dependent filter is not row-level security, and a personal or locked view is not data isolation. Pack security docs were not retrieved, and pricing and quota are unsettled.
+
+## Completion audit for #3704
+
+Current-main integration preserves indexed lambdas, the required row id and heading-anchor slug behavior (accented letters stay intact). Added the missing Hijri, relation, URL, style-token and bar functions; key-lambda sort; malformed-lambda diagnostics; empty-list coalescing; and save-time pattern rejection. `database-formula-functions.test.ts` covers all 32 original cases, with the slug expectation aligned to main's deliberately shared heading-anchor implementation. The regex guard rejects the documented risky forms, not all possible expensive regular expressions. Cross-database lookup needs an injected resolver.

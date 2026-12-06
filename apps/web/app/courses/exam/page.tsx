@@ -10,10 +10,11 @@ import React from 'react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Award, CheckCircle2, Clock, XCircle } from 'lucide-react'
+import { Award, CheckCircle2, ChevronLeft, Clock, XCircle } from 'lucide-react'
 import { curriculumApi, curriculumKeys, type ExamResult } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
-import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { Badge, Button, ButtonLink, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { Markdown } from '@/ui/Markdown'
 import {
   ExerciseInput,
@@ -26,6 +27,27 @@ import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { ReportMarkedAnswer } from '@/components/course-authoring/ReportMarkedAnswer'
+import { motionOK } from '@/lib/motion'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '../courses-lane-catalogs'
+
+/**
+ * A sentence with one live element in it (the counting-up score). The translator fills the slot with a
+ * marker, the sentence is cut there, and the element goes in between, so the word order is whatever
+ * the language's own template says.
+ */
+const SLOT = '\u0001'
+function withSlot(sentence: string, node: React.ReactNode): React.ReactNode {
+  const [before = '', after = ''] = sentence.split(SLOT)
+  return (
+    <>
+      {before}
+      {node}
+      {after}
+    </>
+  )
+}
 
 /**
  * GSAP moment for this page: the exam score counts up from the previous value
@@ -50,8 +72,10 @@ function ExamSkeleton() {
 
 function Exam() {
   const id = useIdParam()
+  const locale = useStoredSetting<string>('language.locale')
+  const t = useAppTranslator(locale)
   const qc = useQueryClient()
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: curriculumKeys.exam(id ?? 0),
     queryFn: () => curriculumApi.exam(id!),
     enabled: id !== null,
@@ -68,7 +92,7 @@ function Exam() {
     onSuccess: (r) => {
       setResult(r)
       void qc.invalidateQueries({ queryKey: curriculumKeys.all })
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      window.scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' })
     },
   })
 
@@ -87,23 +111,24 @@ function Exam() {
   const examIds = data?.examIds ?? []
   const examMatches = requestedExam !== null && examIds.includes(requestedExam)
   useEffect(() => {
-    if (examMatches) examRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    if (examMatches)
+      examRef.current?.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' })
   }, [examMatches])
 
   if (id === null)
     return (
       <EmptyState
-        title="No course selected"
+        title={t.t('cls.exam.noCourse')}
         action={
           <Link className="btn" href="/courses">
-            All courses
+            {t.t('cls.exam.allCourses')}
           </Link>
         }
       />
     )
   if (isLoading) return <ExamSkeleton />
-  if (error || !data)
-    return <Callout tone="danger">{error?.message ?? 'This course has no final exam.'}</Callout>
+  if (error) return <LoadFailure error={error} what="this exam" onRetry={() => void refetch()} />
+  if (!data) return <Callout tone="danger">{t.t('cls.exam.noExam')}</Callout>
 
   const unanswered = data.exercises.filter(
     (e, i) => !isAnswerReady(e, answers[i] ?? defaultAnswer(e)),
@@ -111,16 +136,20 @@ function Exam() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <Link href={`/courses/course?id=${id}`} className="text-sm text-tertiary hover:underline">
-        ← Back to course
+      <Link
+        href={`/courses/course?id=${id}`}
+        className="inline-flex items-center [@media(pointer:coarse)]:min-h-11 text-sm text-tertiary hover:underline"
+      >
+        <ChevronLeft className="inline h-4 w-4 align-text-bottom rtl:-scale-x-100" aria-hidden />
+        {t.t('cls.exam.back')}
       </Link>
       {/* Entrance beat: header first. SSR-safe — ClayIn renders the final state
           server-side and animates client-side only when motionOK() allows. */}
       {requestedExam !== null && !examMatches && (
-        <Callout tone="neutral" title="That exam is not on this page">
-          The reminder pointed at exam {requestedExam}, which is not this course&apos;s exam.{' '}
+        <Callout tone="neutral" title={t.t('cls.exam.wrongTitle')}>
+          {t.t('cls.exam.wrongBody', { n: requestedExam })}{' '}
           <Link className="underline" href={`/courses/course?id=${id}`}>
-            Open the course
+            {t.t('cls.exam.openCourse')}
           </Link>
         </Callout>
       )}
@@ -132,13 +161,21 @@ function Exam() {
           className={examMatches ? 'rounded-xl ring-2 ring-(--ac-strong) ring-offset-2' : undefined}
         >
           <PageHeader
-            title="Final exam"
-            subtitle={`${data.exercises.length} questions · pass with ${Math.round(data.passScore * 100)}%${data.bestScore !== null ? ` · your best so far: ${Math.round(data.bestScore * 100)}%` : ''}`}
+            title={t.t('cls.exam.title')}
+            subtitle={
+              t.t('cls.exam.subtitle', {
+                count: data.exercises.length,
+                pass: Math.round(data.passScore * 100),
+              }) +
+              (data.bestScore !== null
+                ? t.t('cls.exam.best', { best: Math.round(data.bestScore * 100) })
+                : '')
+            }
             icon={
               data.minutes ? (
                 <Clock
                   className="h-5 w-5 text-faint"
-                  aria-label={`about ${data.minutes} minutes`}
+                  aria-label={t.t('cls.exam.aboutMinutes', { n: data.minutes })}
                 />
               ) : undefined
             }
@@ -151,16 +188,18 @@ function Exam() {
           <Callout
             tone={result.passed ? 'success' : 'warning'}
             title={
-              result.passed ? (
-                <>
-                  Passed with <CountUp value={Math.round(result.score * 100)} />%
-                </>
-              ) : (
-                <>
-                  <CountUp value={Math.round(result.score * 100)} />% —{' '}
-                  {Math.round(result.passScore * 100)}% needed
-                </>
-              )
+              result.passed
+                ? withSlot(
+                    t.t('cls.exam.passed', { score: SLOT }),
+                    <CountUp value={Math.round(result.score * 100)} />,
+                  )
+                : withSlot(
+                    t.t('cls.exam.failed', {
+                      score: SLOT,
+                      need: Math.round(result.passScore * 100),
+                    }),
+                    <CountUp value={Math.round(result.score * 100)} />,
+                  )
             }
           >
             {result.passed ? (
@@ -169,26 +208,36 @@ function Exam() {
                   href={`/courses/certificate?id=${id}`}
                   className="mt-2 inline-flex items-center gap-1 font-medium underline"
                 >
-                  <Award className="h-4 w-4" /> Claim your certificate
+                  <Award className="h-4 w-4" /> {t.t('cls.exam.claim')}
                 </Link>
               ) : (
-                <p>To get the certificate: {result.certificate?.missing.join('; ')}</p>
+                <p>
+                  {t.t('cls.exam.certMissing', {
+                    missing: (result.certificate?.missing ?? []).join('; '),
+                  })}
+                </p>
               )
             ) : (
-              <p>
-                Review the explanations below, practise the weak lessons, and try again — retesting
-                after feedback is how this sticks.
-              </p>
+              <p>{t.t('cls.exam.retryAdvice')}</p>
             )}
           </Callout>
+          {/* A failed attempt asks the learner to practise and retry, so practice is the one primary
+              action and the way back stays quiet under it. A pass keeps only the quiet link. */}
+          <div className="mt-3 flex flex-col items-start gap-2" data-testid="exam-next-steps">
+            {!result.passed && (
+              <ButtonLink href={`/review?courseId=${id}`} data-testid="exam-next-practice">
+                {t.t('cls.exam.nextPractice')}
+              </ButtonLink>
+            )}
+            <ButtonLink href={`/courses/course?id=${id}`} variant="ghost">
+              {t.t('cls.exam.nextCourse')}
+            </ButtonLink>
+          </div>
         </MotionSurface>
       )}
 
       {data.minutes && !result && (
-        <p className="text-xs text-tertiary">
-          Suggested time: about {data.minutes} minutes. There is no countdown — take the time you
-          need.
-        </p>
+        <p className="text-xs text-tertiary">{t.t('cls.exam.suggested', { n: data.minutes })}</p>
       )}
 
       {/* Question panels reveal on scroll (once) — a calm exam reads section by
@@ -199,18 +248,27 @@ function Exam() {
         return (
           <MotionSurface id="courses.exam.page" when="view" key={i}>
             <Panel
-              title={<span className="text-tertiary">Question {i + 1}</span>}
+              title={
+                <span className="text-tertiary">{t.t('cls.exam.question', { n: i + 1 })}</span>
+              }
               actions={
-                r &&
-                (r.correct ? (
-                  <CheckCircle2
-                    className="h-5 w-5 text-status-success-text"
-                    aria-label="correct"
-                    lang="en"
-                  />
-                ) : (
-                  <XCircle className="h-5 w-5 text-danger-text" aria-label="incorrect" lang="en" />
-                ))
+                r ? (
+                  r.correct ? (
+                    <CheckCircle2
+                      className="h-5 w-5 text-status-success-text"
+                      aria-label={t.t('cls.exam.correct')}
+                    />
+                  ) : (
+                    <XCircle
+                      className="h-5 w-5 text-danger-text"
+                      aria-label={t.t('cls.exam.incorrect')}
+                    />
+                  )
+                ) : !isAnswerReady(exercise, answers[i] ?? defaultAnswer(exercise)) ? (
+                  <Badge tone="warning" data-testid="unanswered-marker">
+                    {t.t('cls.exam.unanswered')}
+                  </Badge>
+                ) : undefined
               }
             >
               <Markdown>{exercise.prompt}</Markdown>
@@ -243,11 +301,11 @@ function Exam() {
       {!result ? (
         <div className="flex flex-wrap items-center gap-3">
           <Button loading={submit.isPending} onClick={() => submit.mutate()}>
-            Submit exam
+            {t.t('cls.exam.submit')}
           </Button>
           {unanswered > 0 && (
-            <span className="text-xs text-tertiary">
-              {unanswered} question(s) unanswered — they count as wrong.
+            <span className="text-xs text-tertiary" data-testid="unanswered-summary">
+              {t.t('cls.exam.unansweredSummary', { n: unanswered })}
             </span>
           )}
         </div>
@@ -259,7 +317,7 @@ function Exam() {
             setAnswers([])
           }}
         >
-          Retake
+          {t.t('cls.exam.retake')}
         </Button>
       )}
     </div>

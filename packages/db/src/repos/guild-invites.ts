@@ -159,6 +159,29 @@ export type JoinByCodeResult =
  * Joins by a typed code. Every bad code, expired, used up or revoked invite returns the same
  * `not_found`. A guild that needs approval makes a request. A full guild makes a waiting entry.
  */
+/**
+ * Puts an alias in a guild. A person belongs to one guild: if they are in another, that row moves
+ * (as joinGuild and the request and waitlist paths do) instead of a second row being added, which
+ * left getMyGuildMembership to pick one of two (#3804).
+ */
+function placeMember(
+  tx: Parameters<Parameters<typeof withTransaction>[0]>[0],
+  guildId: number,
+  alias: string,
+  role: string,
+): void {
+  const elsewhere = tx.select().from(guildMembers).where(eq(guildMembers.alias, alias)).get()
+  if (elsewhere) {
+    if (elsewhere.guildId === guildId) return
+    tx.update(guildMembers)
+      .set({ guildId, role, xpContributed: 0 })
+      .where(eq(guildMembers.id, elsewhere.id))
+      .run()
+    return
+  }
+  tx.insert(guildMembers).values({ guildId, alias, role, xpContributed: 0 }).run()
+}
+
 export function joinGuildByCode(
   input: {
     alias: string
@@ -249,9 +272,7 @@ export function joinGuildByCode(
     if (decision.result === 'already_waiting') {
       return { result: 'waiting', position: decision.position } as const
     }
-    tx.insert(guildMembers)
-      .values({ guildId, alias: input.alias, role: inv.role, xpContributed: 0 })
-      .run()
+    placeMember(tx, guildId, input.alias, inv.role)
     useUp()
     return { result: 'joined', guildId } as const
   }, db)
@@ -302,9 +323,7 @@ export function decideGuildJoinRequest(
       .where(eq(guildJoinRequests.id, requestId))
       .run()
     if (decision === 'approved' && res.joinRole) {
-      tx.insert(guildMembers)
-        .values({ guildId: row.guildId, alias: row.alias, role: res.joinRole, xpContributed: 0 })
-        .run()
+      placeMember(tx, row.guildId, row.alias, res.joinRole)
     }
     return { ok: true, state: decision } as const
   }, db)

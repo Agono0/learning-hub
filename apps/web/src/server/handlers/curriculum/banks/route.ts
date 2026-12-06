@@ -9,7 +9,7 @@
  * `ownerId` in the body is a claim and is refused. Authoring a bank needs course staff.
  */
 import { z } from 'zod'
-import { createBank, listBanks } from '@learning-hub/db'
+import { createBank, listBanks } from '@learning-hub/db/repos/question-banks'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
@@ -22,13 +22,13 @@ const createSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'courses.staff')
   return Response.json({ ok: true, banks: listBanks(actor.actorId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, createSchema)
-  const actor = await courseActor(req)
+  const body = await readCourseJson(req, createSchema, 'courses.staff')
+  const actor = await courseActor(req, 'courses.staff')
   if (actor.role === 'learner') {
     throw new ApiError(403, 'Course staff only', undefined, 'staff_only')
   }

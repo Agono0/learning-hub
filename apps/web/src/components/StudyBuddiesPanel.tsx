@@ -163,11 +163,9 @@ export function PeerCheckList({
 
 function PairingDetail({
   pairing,
-  alias,
   t,
 }: {
   pairing: BuddyPairingView
-  alias: string
   t: Translator
 }) {
   const [share, setShare] = useState<ShareView | null>(null)
@@ -181,7 +179,7 @@ function PairingDetail({
     )
     setShare(res.share)
     setChecks(res.checks)
-  }, [alias, pairing.id])
+  }, [pairing.id])
 
   useEffect(() => {
     void load()
@@ -261,8 +259,9 @@ function PairingDetail({
   )
 }
 
-export function StudyBuddiesPanel({ alias, locale }: { alias: string; locale?: string }) {
-  const t = useAppTranslator(locale)
+export function StudyBuddiesPanel({ locale: requestedLocale }: { locale?: string }) {
+  const t = useAppTranslator(requestedLocale)
+  const locale = t.locale
   const [rows, setRows] = useState<BuddyPairingView[] | null>(null)
   const [error, setError] = useState(false)
   const [buddy, setBuddy] = useState('')
@@ -278,7 +277,7 @@ export function StudyBuddiesPanel({ alias, locale }: { alias: string; locale?: s
     } catch {
       setError(true)
     }
-  }, [alias])
+  }, [])
 
   useEffect(() => {
     void load()
@@ -386,7 +385,7 @@ export function StudyBuddiesPanel({ alias, locale }: { alias: string; locale?: s
                   </div>
                 </div>
                 {open === p.id && p.state === 'active' ? (
-                  <PairingDetail pairing={p} alias={alias} t={t} />
+                  <PairingDetail pairing={p} t={t} />
                 ) : null}
               </li>
             ))}

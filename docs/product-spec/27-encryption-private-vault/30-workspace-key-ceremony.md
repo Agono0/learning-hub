@@ -1,8 +1,48 @@
 # 27.30 A key that belongs to a workspace
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/identity-crypto.ts` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
 
 A workspace vault key is shared by several people who do not fully trust each other's devices. These entries cover how the key is established, how custody changes, and what the service is allowed to know about it.
+
+## What the code does today (verified 2026-12-06, main 3ceaafb)
+
+The entries below are the target. This section is the as-built state, so no reader takes a target
+for a description of the product.
+
+- **Revocation is authorization.** Removing a member revokes their sessions and deletes their page
+  grants inside the removal transaction (`packages/db/src/repos/workspace-admin.ts`), and every
+  route enforces a capability check after that. That is what stops a removed person reading.
+- **The epoch is a record.** `workspace_vault_epochs` says which epoch is in force, what moved it
+  and when. `workspace_key_wraps` says which member and device has reported a wrap, and at which
+  epoch. Content rows carry the epoch they were written under, stamped by the triggers migration
+  622 installs. The removal screen reads those rows and counts.
+- **There is no workspace key.** `packages/core/src/private-vault/workspace-key.ts` holds the
+  ceremony's state machine: it does no cryptography and nothing in the app calls it. No workspace
+  key is created, wrapped, rotated, or used to encrypt anything.
+- **A wrap from an older epoch does not open workspace content, and cannot**, because no key opens
+  workspace content. The bytes a device writes into `workspace_key_wraps` are its private vault's
+  wrapped key (`apps/web/src/lib/vault-epoch-reporter.ts`), which opens that device's own sealed
+  items and nothing in the workspace tables. `rewrapOthersToEpoch` relabels an epoch and never
+  re-wraps.
+- **The private-vault reveal gate cannot fire either.** `readableAtEpoch` refuses an item whose
+  epoch is newer than the device's wrap, but `save` stamps an item from that same device's own
+  reported epoch (`apps/web/src/lib/private-vault-controller.ts`) and items exist only on the device
+  that wrote them, so a wrap is never older than the item it is asked to open.
+  `vaultepoch.reveal.behind` is dead copy, not a fallback: no item can reach it.
+- **Workspace content is plaintext at rest.** A page body is a JSON column
+  (`workspace_page_bodies.blocks`), blocks are text columns (`workspace_blocks.props`, `.text`), a
+  canvas is a JSON column (`workspace_canvases.doc`), and an attachment is base64 in
+  `workspace_file_blobs.data_base64`. The database is a plain SQLite file with no cipher, and the
+  client seals nothing before it posts. The only encrypted content in the product is the private
+  vault's AES-GCM blobs in the browser's own storage.
+
+What would have to be true for the entries below to hold is a workspace key that content is sealed
+under on the client, a wrap per member and device, and a server that stores ciphertext and can no
+longer read or index it. That is a product decision before it is a code change, because twenty-one
+code files read workspace content server-side today (search index, link index and graph, exports,
+share links, duplicates, home feed, import and transfer, orphan blobs, page history).
 
 ### ENC-290 Why a workspace key is not a personal key
 
@@ -29,7 +69,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The non-custodian test exists.
 - **Test plan:** unit test over a fixture workspace, handler test for the wrap count.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no workspace key exists; the personal key ring is the only key model (`key-ring.ts:199` `createKeyRing`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-key.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no workspace key exists; the personal key ring is the only key model (`key-ring.ts:199` `createKeyRing`).
 - **Arabic and RTL:** The custodian list is Arabic with names as written, and the key id stays Latin.
 
 ### ENC-291 Establishing the key with two people
@@ -57,7 +97,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The inactive-key test exists.
 - **Test plan:** unit tests per state, manual script running the ceremony with two accounts.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `key-ring.ts:199` `createKeyRing` is one person's ceremony.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-key.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `key-ring.ts:199` `createKeyRing` is one person's ceremony.
 - **Arabic and RTL:** The two ceremony steps are Arabic instructions, each one sentence.
 
 ### ENC-292 How a wrap is made
@@ -113,13 +153,14 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The one-wrap test exists.
 - **Test plan:** handler test for the add path, unit test for the pending state.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; a role can be granted (`access/effective-role.ts`) and no custodian holds a wrap.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-epoch.ts`, `packages/core/src/private-vault/workspace-key.ts`, `packages/db/src/schema.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; a role can be granted (`access/effective-role.ts`) and no custodian holds a wrap.
 - **Arabic and RTL:** The pending label is one Arabic word next to the name.
 
 ### ENC-294 Removing a custodian rotates the key
 
 - **Parent / sub-features:** parent ENC-293; children ENC-295 (unavailable)
 - **What it does:** Removing a custodian starts a new key epoch, because the removed person still knows the old key.
+- **As built (2026-12-06):** a removal starts an epoch and deletes that person's wraps; it does not rotate a key, because no workspace key is ever created (see "What the code does today" at the top of this file). Rotation stays a separate, unbuilt decision.
 - **Rules and edge cases:**
   - 1. Removal marks the old epoch `retired` and starts a new key that is wrapped for the remaining custodians only.
   - 2. Content written under the retired epoch stays readable by custodians who can derive it, and new content goes under the new epoch.
@@ -141,7 +182,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The rotation test exists.
 - **Test plan:** unit test for the epoch move, handler test for the refusal.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; rotation exists for the owner's key (`key-ring.ts:324` `rotateRecoveryKey`) and nothing rotates on a custodian change.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/app/settings/vault-erasure/vault-epoch-section.tsx`, `apps/web/src/components/PrivateVaultStudio.tsx`, `apps/web/src/lib/private-vault-controller.ts`. 7 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; rotation exists for the owner's key (`key-ring.ts:324` `rotateRecoveryKey`) and nothing rotates on a custodian change.
 - **Arabic and RTL:** The rotation statement is two Arabic sentences, and the epoch number is a digit.
 
 ### ENC-295 When a custodian is unavailable
@@ -169,7 +210,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The threshold tests exist.
 - **Test plan:** unit tests with a fake clock, handler test for the notice.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; there is no custodian record to be unavailable.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-key.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; there is no custodian record to be unavailable.
 - **Arabic and RTL:** The warning names the number of missing confirmations in Arabic with a digit.
 
 ### ENC-296 Recovery when the ceremony fails
@@ -197,7 +238,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The one-share test exists.
 - **Test plan:** unit tests with a fake clock, manual script running a recovery on a test workspace.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `resetPassphraseWithRecovery` (`key-ring.ts:291`) is the only recovery and it is one person's.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-key.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `resetPassphraseWithRecovery` (`key-ring.ts:291`) is the only recovery and it is one person's.
 - **Arabic and RTL:** The countdown is Arabic text with hours and minutes.
 
 ### ENC-297 The ceremony is audited without key material
@@ -253,7 +294,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The request-shape test exists.
 - **Test plan:** handler schema tests for each ceremony route, manual read of the route list.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; no server path runs a ceremony.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-key.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; no server path runs a ceremony.
 - **Arabic and RTL:** The no-device state is one Arabic sentence naming the needed role.
 
 ### ENC-299 What the ceremony cannot protect
@@ -281,5 +322,5 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The limits test exists.
 - **Test plan:** unit test on the constant, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no limits copy for the ceremony.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-key.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no limits copy for the ceremony.
 - **Arabic and RTL:** The five limits are Arabic sentences, each naming the case.

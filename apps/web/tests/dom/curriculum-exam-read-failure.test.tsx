@@ -26,7 +26,14 @@ vi.mock('@/lib/transport', () => ({
         ? Promise.reject(new Error('HTTP 500: {"error":"boom"}'))
         : Promise.resolve({ exam: null, plan: null })
     }
-    return Promise.resolve({ tracks: [], courses: [], skills: [], radar: null, recommendations: [], sources: [] })
+    return Promise.resolve({
+      tracks: [],
+      courses: [],
+      skills: [],
+      radar: null,
+      recommendations: [],
+      sources: [],
+    })
   }),
   apiSend: (...a: unknown[]) => (apiSend as (...x: unknown[]) => unknown)(...a),
 }))

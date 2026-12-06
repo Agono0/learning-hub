@@ -15,8 +15,9 @@ import {
   type RecertPreview,
 } from '@learning-hub/core/courses'
 import { Button, Panel } from '@/ui'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from './LocalizedLoadFailure'
 import './shared-lane-catalogs'
 
 export interface RunRow {
@@ -97,7 +98,8 @@ export function RunStatus({ run, t }: { run: RunRow; t: Translator }) {
 export function RecertificationPanel({ locale }: { locale?: string }) {
   const t = useAppTranslator(locale)
   const [data, setData] = useState<Loaded | null>(null)
-  const [load, setLoad] = useState<'loading' | 'hidden' | 'ok'>('loading')
+  const [load, setLoad] = useState<'loading' | 'hidden' | 'failed' | 'ok'>('loading')
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -106,9 +108,17 @@ export function RecertificationPanel({ locale }: { locale?: string }) {
       const res = await apiGet<Loaded & { ok: boolean }>('/api/curriculum/recertification')
       setData({ preview: res.preview, run: res.run })
       setLoad('ok')
-    } catch {
-      // Not staff, or not available: the panel is not for this person.
-      setLoad('hidden')
+    } catch (err) {
+      // The route refuses a person who is not course staff with a 403 and an unknown route with a
+      // 404: the panel is not for this person and stays out of the page. Anything else (a dropped
+      // connection, a 500) is a read that failed for someone it is for, so say so and offer the read
+      // again instead of removing the panel.
+      if (err instanceof HubApiError && (err.status === 403 || err.status === 404)) {
+        setLoad('hidden')
+      } else {
+        setLoadError(err)
+        setLoad('failed')
+      }
     }
   }, [])
   useEffect(() => {
@@ -137,7 +147,16 @@ export function RecertificationPanel({ locale }: { locale?: string }) {
         <h2 className="text-base font-semibold">{t.t('l9.recert.title')}</h2>
         <p className="text-xs text-faint">{t.t('l9.recert.intro', { count: RECERT_BATCH })}</p>
       </div>
-      {load === 'loading' || !data ? (
+      {load === 'failed' ? (
+        <LocalizedLoadFailure
+          error={loadError}
+          what={t.t('l9.recert.title')}
+          onRetry={() => {
+            setLoad('loading')
+            void refresh()
+          }}
+        />
+      ) : load === 'loading' || !data ? (
         <p role="status" className="text-sm text-faint">
           {t.t('l9.recert.loading')}
         </p>

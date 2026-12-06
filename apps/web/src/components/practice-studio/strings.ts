@@ -4,7 +4,8 @@
  * over the shared catalogs, so a shared key still resolves and an Arabic miss falls back to English.
  * A parity test keeps both maps on the same keys.
  */
-import { layerCatalogs, type Translator } from '@learning-hub/core'
+import { layerCatalogs } from '@learning-hub/core/i18n/catalogs/registry'
+import { type Translator } from '@learning-hub/core/i18n'
 import { createAppTranslator } from '@/lib/app-translator'
 
 export const practiceStudioEn: Record<string, string> = {

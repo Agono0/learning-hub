@@ -14,7 +14,7 @@
  * for fields this app does not know, and its unknown keys are kept so that writing it
  * back does not strip data (BLK-005).
  */
-import { z } from 'zod'
+import type { Coercer } from './props-coercers'
 
 export const DEFAULT_MAX_DEPTH = 12
 export const MIN_MAX_DEPTH = 6
@@ -43,8 +43,11 @@ export interface BlockSpec {
   label: string
   icon: string
   keywords: readonly string[]
-  /** Zod object schema for the known props. Unknown keys are tolerated on read. */
-  propsSchema: z.ZodObject<z.ZodRawShape>
+  /**
+   * The known props, one coercer per field. Unknown keys are tolerated on read: `parseProps` copies
+   * the stored props and then coerces only the fields named here.
+   */
+  coerce: Readonly<Record<string, Coercer>>
   defaultProps: BlockProps
   /** `migrations[k]` upgrades props from version k+1 to k+2. */
   migrations?: ReadonlyArray<(props: BlockProps) => BlockProps>
@@ -95,10 +98,9 @@ export function parseProps(spec: BlockSpec, raw: unknown): BlockProps {
     version = current
   }
   const out: BlockProps = { ...working }
-  const shape = spec.propsSchema.shape as Record<string, z.ZodType>
-  for (const key of Object.keys(shape)) {
-    const parsed = shape[key].safeParse(working[key])
-    if (parsed.success && parsed.data !== undefined) out[key] = parsed.data
+  for (const [key, coerce] of Object.entries(spec.coerce)) {
+    const parsed = coerce(working[key])
+    if (parsed.ok && parsed.value !== undefined) out[key] = parsed.value
     else if (key in spec.defaultProps) out[key] = structuredClone(spec.defaultProps[key])
     else delete out[key]
   }

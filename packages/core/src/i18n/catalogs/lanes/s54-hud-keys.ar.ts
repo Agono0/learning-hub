@@ -14,7 +14,7 @@ export const ar: Record<string, string> = {
   's54.adaptive-exam.latent-ability': 'القدرة الكامنة (θ)',
   's54.adaptive-exam.percentile': 'الشريحة المئوية {n}',
   's54.adaptive-exam.sem': 'دقة القياس (SEM)',
-  's54.adaptive-exam.sem-target': '(الهدف ≤ {n})',
+  's54.adaptive-exam.sem-target': '(الهدف ≤ {n, number, 2})',
   's54.adaptive-exam.convergence': 'تقارب الثقة',
   's54.adaptive-exam.converged': 'نسبة التقارب {n}%',
   's54.adaptive-exam.item-difficulty': 'صعوبة الفقرة (b)',
@@ -101,10 +101,21 @@ export const ar: Record<string, string> = {
   's54.cardiac.readiness': 'درجة الجاهزية المعرفية:',
   's54.cardiac.bpm': 'نبض/د:',
   's54.cardiac.rmssd': 'RMSSD:',
-  's54.cardiac.milliseconds': '{value} مللي ثانية',
+  's54.cardiac.milliseconds':
+    '{value, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}',
   's54.cardiac.adjust-pacer': 'تعديل المنظّم',
   's54.cardiac.prime-focus': 'تهيئة التركيز (دقيقتان)',
   's54.cardiac.insight': 'رؤية ذاتية:',
+  's54.cardiac.recommend.no-signal':
+    'لا توجد إشارة لنبض القلب في هذه الصفحة، فلا يمكن قياس فترات النبض هنا. الاستوديو أدناه يضبط إيقاع تنفّسك ويحصي الدورات واللمسات التي تُدخلها.',
+  's54.cardiac.recommend.sympathetic-stress':
+    'سرعة القلب المرتفعة وتغيّر النبض المنخفض يدلّان على إجهاد في الجهاز العصبي الودّي. أكمل {minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقةً} other {# دقيقة}} من التنفّس بتردد {hz} هرتز قبل أي اختبار عالي المخاطر.',
+  's54.cardiac.recommend.deep-parasympathetic':
+    'رُصد نشاط نظير ودّي عميق. أنت هادئ ومتقبّل، الحالة المثلى لتثبيت الذاكرة طويلة المدى والدمج.',
+  's54.cardiac.recommend.fatigued':
+    'تباين منخفض في الجهاز العصبي الذاتي يدل على إجهاد معرفي أو استنفاد للطاقة. استرح {minutes, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقةً} other {# دقيقة}} أو جرّب استرجاعًا خفيفًا.',
+  's54.cardiac.recommend.balanced-readiness':
+    'اتزان ذاتي مستقر. سعة الذاكرة العاملة وتركيز الفص الجبهي في نطاق تشغيلي مثالي.',
 
   's54.apprenticeship.title': 'حالة التلمذة المعرفية',
   's54.apprenticeship.stage-modeling': '1. النمذجة',
@@ -152,20 +163,9 @@ export const ar: Record<string, string> = {
   's54.flexibility.lens-ecological-desc': 'حلقات التغذية الراجعة والمرونة البيئية',
   's54.flexibility.lens-ethical': 'أخلاقي',
   's54.flexibility.lens-ethical-desc': 'إنصاف أصحاب المصلحة والغاية والاتساق الأخلاقي',
-  's54.flexibility.entropy': 'الإنتروبيا (PDI)',
-  's54.flexibility.criss-cross': 'التشابك',
-  's54.flexibility.criss-cross-desc': 'تغطية العقد الموضوعية عبر الحالات',
-  's54.flexibility.trap-immunity': 'مناعة ضد المصائد',
-  's54.flexibility.trap-immunity-desc': 'مصائد التبسيط المفرط مدحوضة',
-  's54.flexibility.cft-score': 'درجة CFT',
   's54.flexibility.coverage': '{hats}/6 قبعات · {lenses}/4 عدسات',
-  's54.flexibility.rigidity-title': 'تحذير من الجمود المعرفي:',
   's54.flexibility.rigidity-body':
     'أنت تحلل هذه المشكلة غير المنظمة عبر نمط واحد في الأساس. فعّل قبعات معارضة (الأصفر/الأخضر أو الأسود/الأحمر) للخروج من هذا النفق المعرفي.',
-  's54.flexibility.hats-heading': 'أنماط التفكير المتوازي عند دي بونو (القبعات الست)',
-  's54.flexibility.hats-badge': 'وضع القبعة النشط',
-  's54.flexibility.lenses-heading': 'عدسات التفسير في CFT عند سبيرو',
-  's54.flexibility.lenses-badge': 'عدسات إعادة التمثيل',
 
   's54.loadflow.telemetry': 'تليمترية الحمل المعرفي وحالة التدفق',
   's54.loadflow.title': 'تشخيص حي للذاكرة العاملة والتدفق',

@@ -148,6 +148,14 @@ export const KEYBOARD_MAP: readonly AppShortcut[] = [
     dispatch: 'listener',
   },
   {
+    id: 'editor.vimKeys',
+    chord: null,
+    scope: 'surface',
+    title: 'The vim modal editor layer: motions, operators and its pending count.',
+    handledIn: ['src/lib/vim-keys.ts'],
+    dispatch: 'listener',
+  },
+  {
     id: 'designer.addBlock',
     chord: null,
     scope: 'surface',

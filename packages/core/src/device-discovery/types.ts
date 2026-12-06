@@ -7,11 +7,14 @@
  * they carry with these schemas.
  */
 import { z } from 'zod'
+import { DEVICE_NAME_MAX_LENGTH } from './device-name'
+
+export { DEVICE_NAME_MAX_LENGTH, normalizeDeviceName } from './device-name'
+export type { DevicePlatform } from './device-name'
 
 /** Every runtime Learning HUB ships to. Mirrors the native and web targets. */
 export const DEVICE_PLATFORMS = ['web', 'windows', 'android', 'macos', 'linux', 'ios'] as const
 export const devicePlatformSchema = z.enum(DEVICE_PLATFORMS)
-export type DevicePlatform = z.infer<typeof devicePlatformSchema>
 
 /**
  * How a peer was found, listed from most to least preferred. A LAN peer needs
@@ -24,7 +27,6 @@ export type DiscoveryTransport = z.infer<typeof discoveryTransportSchema>
 
 export const DEVICE_ID_MIN_LENGTH = 8
 export const DEVICE_ID_MAX_LENGTH = 64
-export const DEVICE_NAME_MAX_LENGTH = 64
 export const APP_VERSION_MAX_LENGTH = 32
 export const CAPABILITY_MAX_LENGTH = 48
 export const MAX_CAPABILITIES = 32

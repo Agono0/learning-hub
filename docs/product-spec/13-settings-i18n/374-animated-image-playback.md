@@ -1,31 +1,9 @@
 # 13.374 Animated image playback (detailed entries)
 
-Header: repo checked at commit f242682. Template: `../00-entry-template.md`. Entry ids: MPX-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: MPX-002, MPX-003, MPX-004. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the MPX block: how moving images behave. Every entry follows the entry template.
-
-### MPX-001 Style choices
-
-- **Parent / sub-features:** Settings -> Media -> Animated images
-- **What it does:** animations play, play once or stay still until chosen.
-- **Rules and edge cases:**
-  1. Play once is the default, tested.
-  2. The choice persists per device, tested.
-  3. A preview shows each, tested.
-  4. Every choice works by keyboard, tested.
-  5. Values are proposals [unverified], tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Media; images.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Layout follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### MPX-002 Controls
 
@@ -41,7 +19,7 @@ This file details the MPX block: how moving images behave. Every entry follows t
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Media; images.
-- **Dependencies:** MPX-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Controls behavior (unit tests).
   - [ ] Controls display (UI test).
@@ -64,7 +42,7 @@ This file details the MPX block: how moving images behave. Every entry follows t
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Media; images.
-- **Dependencies:** MPX-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Motion setting behavior (unit tests).
   - [ ] Motion setting display (UI test).
@@ -87,7 +65,7 @@ This file details the MPX block: how moving images behave. Every entry follows t
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Media; images.
-- **Dependencies:** MPX-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Flashing behavior (unit tests).
   - [ ] Flashing display (UI test).
@@ -95,26 +73,3 @@ This file details the MPX block: how moving images behave. Every entry follows t
 - **Sources:** Platform and typography knowledge.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Direction independent.
-
-### MPX-005 Reset
-
-- **Parent / sub-features:** Settings -> Media -> Animated images
-- **What it does:** one action restores defaults.
-- **Rules and edge cases:**
-  1. Reset is a labeled button, tested.
-  2. It needs no confirmation, tested.
-  3. Other options stay unchanged, tested.
-  4. Reset is local, tested.
-  5. The preview updates, tested.
-- **Data:** Defaults.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Button.
-- **Repo placement:** Settings -> Media; images.
-- **Dependencies:** MPX-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Label localizes.

@@ -28,7 +28,7 @@ export function DeckPicker({
         const res = await apiGet<{ decks: DeckOptionView[] }>('/api/decks')
         if (!cancelled) setDecks(res.decks ?? [])
       } catch (err) {
-        if (!cancelled) setError(writeFailureText(err, 'that change'))
+        if (!cancelled) setError(writeFailureText(err, 'failure.what.change'))
       }
     })()
     return () => {
@@ -61,7 +61,7 @@ export function DeckPicker({
         onChange={(e) => setFilter(e.target.value)}
         placeholder="Search by name"
       />
-      <ul className="space-y-2" role="listbox" aria-label="Your decks" lang="en">
+      <ul className="space-y-2" role="listbox" lang="en" aria-label="Your decks">
         {visible.map((deck) => {
           const active = deck.id === selectedId
           return (

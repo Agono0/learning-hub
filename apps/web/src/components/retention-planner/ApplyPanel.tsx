@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
-import type { CardCoverage } from '@learning-hub/core'
+import { type CardCoverage } from '@learning-hub/core/retention-planner/model'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -112,7 +112,7 @@ export function ApplyPanel({
         text: `Global retention is now ${pct(candidate)}. You can restore the previous value.`,
       })
     } catch (e) {
-      setMessage({ tone: 'danger', text: writeFailureText(e, 'that change') })
+      setMessage({ tone: 'danger', text: writeFailureText(e, 'failure.what.change') })
     } finally {
       setBusy(false)
     }
@@ -137,7 +137,7 @@ export function ApplyPanel({
       setNow(record.previous)
       setMessage({ tone: 'accent', text: `Restored global retention to ${pct(record.previous)}.` })
     } catch (e) {
-      setMessage({ tone: 'danger', text: writeFailureText(e, 'that change') })
+      setMessage({ tone: 'danger', text: writeFailureText(e, 'failure.what.change') })
     } finally {
       setBusy(false)
     }
@@ -146,15 +146,9 @@ export function ApplyPanel({
   return (
     <section aria-labelledby="rp-apply" className="space-y-3 text-sm" data-testid="rp-apply">
       <h2 id="rp-apply" className="text-base font-semibold">
-        Apply (optional)
+        {t('l6.retention.apply.toggle')}
       </h2>
-      <p className="text-tertiary">
-        Changes the global desired retention only, which affects how future intervals are
-        calculated. Cards already scheduled keep their due dates until their next review. A deck
-        with its own override keeps that override. A learner-profile preset can set this value again
-        later, and its saved snapshot will not match. Nothing here reschedules cards or touches
-        weights.
-      </p>
+      <p className="text-tertiary">{t('l6.retention.apply.what')}</p>
       <p data-testid="rp-apply-scope">
         {t('l6.retention.apply.coverage', {
           excluded: coverage.excludedOwnSettings,
@@ -170,36 +164,28 @@ export function ApplyPanel({
         Cards that have come due since then are not noticed, so if the model is old, run it again
         before applying.
       </p>
-      {truncated ? (
-        <Callout tone="warning">
-          Apply is off: the collection is larger than the read limit, so the model did not see every
-          card.
-        </Callout>
-      ) : null}
+      {truncated ? <Callout tone="warning">{t('l6.retention.apply.off')}</Callout> : null}
       <p className="text-tertiary" data-testid="rp-apply-atomic">
-        Before writing, this page rereads the setting and checks that your cards, weights and
-        retention are unchanged. Those checks and the write are separate requests, not one atomic
-        step, so a change made at the same moment elsewhere can still slip through. Restore works
-        the same way. The saved restore record lives in this browser only and stays until you
-        restore or the setting is changed by something else.
+        {t('l6.retention.apply.atomicity')}
       </p>
       {nowError ? (
         <LocalizedLoadFailure
           error={nowError}
-          what="your current retention setting"
+          what="failure.what.retentionSetting"
           onRetry={loadNow}
         />
       ) : (
         <p>
-          Global retention now: <strong>{now === null ? 'unknown' : pct(now)}</strong>
+          {/* `{' '}` on purpose: JSX drops whitespace that sits on a line of its own, so the label
+              and the value ran together as "Global retention now:90%" in both catalogs (the Arabic
+              one ends with its own colon and needs the same space). */}
+          {t('l6.retention.apply.globalNow')}{' '}
+          <strong>{now === null ? 'unknown' : pct(now)}</strong>
         </p>
       )}
       {candidate !== null && now !== null && Math.abs(now - baseline) > 1e-9 ? (
         record && Math.abs(now - record.applied) < 1e-9 ? (
-          <p data-testid="rp-apply-after">
-            The setting changed because of this apply. Run the model again to get another
-            recommendation from the new setting.
-          </p>
+          <p data-testid="rp-apply-after">{t('l6.retention.apply.changed')}</p>
         ) : (
           <Callout tone="warning">
             The live setting ({pct(now)}) differs from the {pct(baseline)} this model started from.
@@ -222,7 +208,7 @@ export function ApplyPanel({
         </Button>
       ) : null}
       {candidate !== null && confirming ? (
-        <div role="group" aria-label={t('retention.apply.confirmAria')} className="space-y-2">
+        <div role="group" aria-label={t('l6.retention.apply.confirmLabel')} className="space-y-2">
           <p>
             Change global desired retention from{' '}
             <strong>{now === null ? 'its current value' : pct(now)}</strong> to{' '}
@@ -230,7 +216,7 @@ export function ApplyPanel({
           </p>
           <div className="flex gap-2">
             <Button onClick={apply} disabled={busy}>
-              Confirm and apply
+              {t('l6.retention.apply.confirm')}
             </Button>
             <Button variant="ghost" onClick={() => setConfirming(false)} disabled={busy}>
               Cancel

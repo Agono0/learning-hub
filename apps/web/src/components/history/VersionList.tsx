@@ -93,19 +93,23 @@ export function VersionList({
   }, [pageId, workspaceId])
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void refreshKey
     let current = true
     setSelected(null)
     setPreview(null)
     setCompare(null)
     listHistory(pageId, workspaceId)
       .then((r) => current && setVersions(r.versions))
-      .catch((e) => current && setError(loadFailureText(e, 'this')))
+      .catch((e) => current && setError(loadFailureText(e, 'failure.what.this')))
     return () => {
       current = false
     }
   }, [pageId, workspaceId, refreshKey])
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void refreshKey
     if (selected === null) return
     let current = true
     setError('')
@@ -125,7 +129,7 @@ export function VersionList({
         setPreview(p)
         setCompare(d)
       })
-      .catch((e) => current && setError(loadFailureText(e, 'this')))
+      .catch((e) => current && setError(loadFailureText(e, 'failure.what.this')))
     return () => {
       current = false
     }
@@ -138,7 +142,7 @@ export function VersionList({
     try {
       await fn()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -176,8 +180,7 @@ export function VersionList({
 
   return (
     <section
-      aria-label="Page history"
-      lang="en"
+      lang="en" aria-label="Page history"
       className="mt-4 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"
     >
       {confirmDialog}

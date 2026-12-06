@@ -10,6 +10,11 @@
 import { useEffect, useState } from 'react'
 import { Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '../shared-lane-catalogs'
+
+/** The translator shape these helpers need: a key and its params, nothing else. */
+type Translate = (key: string, params?: Record<string, string | number>) => string
 
 export interface CardTimelinePayload {
   cardId: number
@@ -30,7 +35,13 @@ export interface CardTimelinePayload {
   bestCorrectStreak: number
 }
 
-const GRADE_LABEL: Record<number, string> = { 1: 'Again', 2: 'Hard', 3: 'Good', 4: 'Easy' }
+/** Grade names are catalog keys: the marker's title is read in the learner's language. */
+const GRADE_KEY: Record<number, string> = {
+  1: 'arena.timeline.grade.again',
+  2: 'arena.timeline.grade.hard',
+  3: 'arena.timeline.grade.good',
+  4: 'arena.timeline.grade.easy',
+}
 
 const GRADE_CLASS: Record<number, string> = {
   1: 'bg-rose-500',
@@ -39,25 +50,31 @@ const GRADE_CLASS: Record<number, string> = {
   4: 'bg-cyan-500',
 }
 
-export function speedTrendLabel(t: CardTimelinePayload['speedTrend']): string {
-  switch (t) {
+export function speedTrendLabel(trend: CardTimelinePayload['speedTrend'], t: Translate): string {
+  switch (trend) {
     case 'faster':
-      return 'Getting faster'
+      return t('arena.timeline.faster')
     case 'slower':
-      return 'Getting slower'
+      return t('arena.timeline.slower')
     case 'steady':
-      return 'Steady pace'
+      return t('arena.timeline.steady')
     default:
-      return 'Not enough attempts for a pace trend'
+      return t('arena.timeline.unknownTrend')
   }
 }
 
-export function attemptTitle(a: CardTimelinePayload['attempts'][number]): string {
-  const base = `Run ${a.run}, attempt ${a.attempt}: ${GRADE_LABEL[a.grade] ?? 'Unknown'} in ${(a.timeMs / 1000).toFixed(1)}s`
-  return a.overconfident ? `${base} (confident miss)` : base
+export function attemptTitle(a: CardTimelinePayload['attempts'][number], t: Translate): string {
+  const params = {
+    run: a.run,
+    attempt: a.attempt,
+    grade: a.grade in GRADE_KEY ? t(GRADE_KEY[a.grade]) : t('arena.timeline.unknown'),
+    seconds: (a.timeMs / 1000).toFixed(1),
+  }
+  return t(a.overconfident ? 'arena.timeline.attemptMiss' : 'arena.timeline.attempt', params)
 }
 
 export function CardTimeline({ cardId }: { cardId: number }): React.ReactElement {
+  const { t } = useAppTranslator()
   const [data, setData] = useState<CardTimelinePayload | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -80,7 +97,7 @@ export function CardTimeline({ cardId }: { cardId: number }): React.ReactElement
   if (failed) {
     return (
       <p className="mt-2 text-xs text-faint" data-testid="arena-card-timeline-error">
-        The card history could not be loaded.
+        {t('arena.timeline.loadFailed')}
       </p>
     )
   }
@@ -91,13 +108,12 @@ export function CardTimeline({ cardId }: { cardId: number }): React.ReactElement
       <div
         className="flex flex-wrap gap-1"
         role="img"
-        aria-label="Attempt history, oldest first"
-        lang="en"
+        aria-label={t('arena.timeline.attemptsAria')}
       >
         {data.attempts.map((a) => (
           <span
             key={a.attempt}
-            title={attemptTitle(a)}
+            title={attemptTitle(a, t)}
             className={`h-3 w-3 rounded-full ${GRADE_CLASS[a.grade] ?? 'bg-neutral-200'} ${
               a.overconfident ? 'ring-2 ring-rose-500/60 ring-offset-1' : ''
             }`}
@@ -107,11 +123,17 @@ export function CardTimeline({ cardId }: { cardId: number }): React.ReactElement
         ))}
       </div>
       <p className="text-xs text-faint">
-        {data.attempts.length} {data.attempts.length === 1 ? 'attempt' : 'attempts'} over{' '}
-        {data.runsSeen} {data.runsSeen === 1 ? 'run' : 'runs'} · best streak{' '}
-        {data.bestCorrectStreak} · {speedTrendLabel(data.speedTrend)}
+        {t('arena.timeline.facts', {
+          attempts: data.attempts.length,
+          runs: data.runsSeen,
+          streak: data.bestCorrectStreak,
+        })}{' '}
+        · {speedTrendLabel(data.speedTrend, t)}
         {data.fastestMs !== null && data.slowestMs !== null
-          ? ` · ${(data.fastestMs / 1000).toFixed(1)}s to ${(data.slowestMs / 1000).toFixed(1)}s`
+          ? ` · ${t('arena.timeline.range', {
+              fastest: (data.fastestMs / 1000).toFixed(1),
+              slowest: (data.slowestMs / 1000).toFixed(1),
+            })}`
           : ''}
       </p>
     </div>

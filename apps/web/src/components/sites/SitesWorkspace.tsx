@@ -59,7 +59,8 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
     apiGet<{ pages: { id: string; title?: string }[] }>(
       `/api/pages?workspaceId=${encodeURIComponent(workspaceId)}`,
     ).then(
-      (r) => setPages(r.pages.map((page) => ({ id: page.id, title: page.title?.trim() || page.id }))),
+      (r) =>
+        setPages(r.pages.map((page) => ({ id: page.id, title: page.title?.trim() || page.id }))),
       () => setPagesFailed(true),
     )
   }, [workspaceId])
@@ -68,9 +69,12 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   }, [creating, loadPages])
   // One confirmation surface for the sheet's irreversible actions (#2314): the copy already
   // shipped for each one, so the dialog only has to show it.
-  const [confirm, setConfirm] = useState<
-    { title: string; description: string; label: string; run: () => void } | null
-  >(null)
+  const [confirm, setConfirm] = useState<{
+    title: string
+    description: string
+    label: string
+    run: () => void
+  } | null>(null)
   // A switch from edit to view waits for the owner's confirmation (SIT-002 rule 5).
   const [pendingView, setPendingView] = useState(false)
   const [editorsText, setEditorsText] = useState('')
@@ -100,7 +104,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   // top-right button is not repeated above it. Loading and failed reads keep the top-right button.
   const isEmpty = list !== null && list.length === 0
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-empty-page={isEmpty ? '' : undefined}>
       {!isEmpty && (
         <div className="flex justify-end">
           <Button onClick={() => setCreating(true)}>{t('l7.sites.new')}</Button>
@@ -117,6 +121,10 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
       {isEmpty && (
         <EmptyState
           title={t('l7.sites.empty.title')}
+          // With the background scatter gone the page is only this panel, so the panel takes a
+          // share of the viewport and centres its content instead of leaving the rest of the
+          // screen blank under a thin band.
+          className="min-h-[min(58vh,460px)] justify-center"
           action={<Button onClick={() => setCreating(true)}>{t('l7.sites.empty.add')}</Button>}
         >
           {t('l7.sites.empty.body')}
@@ -661,7 +669,7 @@ function AssetsSection({ t, site, onSaved, onError }: SiteSectionProps) {
   const [refusal, setRefusal] = useState<string | null>(null)
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null)
   const reload = () => sitesApi.detail(site.id).then(onSaved, onError)
-  const fail = (err: unknown) => setRefusal(writeFailureText(err, 'that change'))
+  const fail = (err: unknown) => setRefusal(writeFailureText(err, 'failure.what.change'))
   return (
     <section className="space-y-2">
       <h3 className="text-sm font-medium">{t('l7.sites.assets.label')}</h3>

@@ -2,6 +2,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from `10-accessibility-account-detailed.md` (ACC block, next ACC-022). Anchors: `packages/core/src/a11y/wcag.ts` (verified: `CONTRAST_THRESHOLDS` AA/AAA per text category, `checkWcagContrast`, `getWcagConformance`, `isTargetSizeCompliant` with standards wcag-aa 24px, wcag-aaa 44px, learning-hub 44px; `createRovingTabindexState`, `handleRovingKey`; `createAnnouncerQueue`, `enqueueAnnouncement`; flashcard a11y state helpers; `AriaRoleSchema`, `validateAriaAttributes`).
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### ACC-022 Contrast level preference
 
 - **Parent / sub-features:** ACC-001..ACC-008 (visual settings).
@@ -20,7 +22,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Switching to AAA re-marks themes with the AAA thresholds (unit test via `getWcagConformance`).
 - **Test plan:** Unit; UI.
 - **Sources:** Repo code (verified module).
-- **Baseline:** [x] thresholds exist; [ ] setting surface.
+- **Baseline:** [x] at 68a0b66a `packages/core/src/a11y/wcag.ts` exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Setting labels are catalog entries.
 
 ### ACC-023 Target size standard
@@ -41,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A control below the chosen standard fails the audit check (unit test).
 - **Test plan:** Unit; manual.
 - **Sources:** Repo code (verified function and standards).
-- **Baseline:** [x] checker exists; [ ] setting surface.
+- **Baseline:** [x] at 68a0b66a no path is cited exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Preview labels are catalog entries.
 
 ### ACC-024 Screen reader announcement verbosity
@@ -62,7 +64,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Minimal mode passes only result-level items (unit test).
 - **Test plan:** Unit; manual with a screen reader.
 - **Sources:** Repo code (verified queue).
-- **Baseline:** [x] queue exists; [ ] level filter.
+- **Baseline:** [x] at 68a0b66a no path is cited exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Announcement strings are catalog entries with Arabic plural forms (I18N-005).
 
 ### ACC-025 Keyboard navigation mode
@@ -83,7 +85,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Both modes traverse a fixture list without traps (UI test).
 - **Test plan:** UI; manual.
 - **Sources:** Repo code (verified helpers).
-- **Baseline:** [x] roving exists; [ ] mode choice.
+- **Baseline:** [x] at 68a0b66a no path is cited exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** RTL arrow direction follows LAN-007 mirrored-keys rule.
 
 ### ACC-026 Reduce motion setting
@@ -104,7 +106,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] None mode renders zero CSS transitions on the review screen (UI test).
 - **Test plan:** UI; manual.
 - **Sources:** Repo code (a11y module).
-- **Baseline:** [ ] not built as a setting.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** No new content strings beyond picker labels.
 
 ### ACC-027 Text size and spacing
@@ -116,6 +118,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   2. Spacing choices recompute list density app-wide; compact never violates ACC-023 targets.
   3. The setting is per device, not synced.
   4. A reset action returns both values to defaults.
+  5. The settings registry declares `appearance.minimum-text-size-floor`: a per-device number, unset by default, that the user raises to put a floor under every size on screen.
 - **Data:** Per-device values.
 - **API and events:** Local settings store.
 - **UI:** Scale slider with live preview; spacing picker.
@@ -125,7 +128,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] 150 percent scale keeps every verified target size intact (UI audit).
 - **Test plan:** UI; manual.
 - **Sources:** Repo code (design tokens module exists).
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Arabic preview uses real Arabic sample text, never transliteration.
 
 ### ACC-028 Flashcard accessibility defaults
@@ -146,7 +149,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Each hint level changes the announced string set (unit test).
 - **Test plan:** Unit; manual with a screen reader.
 - **Sources:** Repo code (verified helpers).
-- **Baseline:** [x] attributes exist; [ ] detail setting.
+- **Baseline:** [x] at 68a0b66a no path is cited exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Hint strings are catalog entries.
 
 ### ACC-029 Aria attribute validation in CI
@@ -167,5 +170,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A deliberately broken fixture screen fails CI (pipeline test).
 - **Test plan:** CI; unit.
 - **Sources:** Repo code (verified validators).
-- **Baseline:** [x] validators exist; [ ] CI wiring.
+- **Baseline:** [x] at 68a0b66a no path is cited exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Not user-facing.

@@ -138,7 +138,7 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
       await qc.invalidateQueries()
       setAdded(true)
     } catch {
-      setError('type')
+      setError('save')
     } finally {
       setBusy(false)
     }
@@ -154,13 +154,14 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
       await qc.invalidateQueries()
       setAdded(true)
     } catch {
-      setError('url')
+      setError('save')
     } finally {
       setBusy(false)
     }
   }
 
   const keepSample = async () => {
+    setError(null)
     setBusy(true)
     try {
       await apiSend('/api/reading/ingest', 'POST', {
@@ -170,6 +171,8 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
       })
       await qc.invalidateQueries()
       setAdded(true)
+    } catch {
+      setError('save')
     } finally {
       setBusy(false)
     }

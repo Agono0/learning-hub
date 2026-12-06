@@ -46,7 +46,7 @@ export const en: Record<string, string> = {
   'c4.scene.extend.planned': 'Planned now: {minutes} min',
   'c4.scene.extend.list': 'Extensions so far: {list}',
   'c4.scene.extend.max':
-    'A session takes {count} extensions at most, and {minutes} minutes in all.',
+    'A session takes {count, plural, zero {no extensions} one {# extension} two {# extensions} few {# extensions} many {# extensions} other {# extensions}} at most, and {minutes, plural, zero {# minutes} one {# minute} two {# minutes} few {# minutes} many {# minutes} other {# minutes}} in all.',
   'c4.scene.extend.refused': 'Not added: {reason}',
   'c4.scene.extend.idle': 'Start a session and the extensions apply to it while it runs.',
   'c4.scene.daySplit.title': 'This session crosses midnight',
@@ -77,8 +77,10 @@ export const en: Record<string, string> = {
   'c4.lock.keepBoth':
     'Another device already has a session running. Both keep running, and their time is never added together.',
   'ambient.lock.exit-question': 'End this session?',
-  'ambient.lock.exit-end': 'End the session',
-  'ambient.lock.exit-keep': 'End it and keep the time so far',
+  // Both answers end the session; the difference is whether the time counts, so each
+  // answer says which it does instead of leaving the first one to imply it.
+  'ambient.lock.exit-end': 'End without keeping the time',
+  'ambient.lock.exit-keep': 'End and keep the time so far',
   'ambient.lock.other-device': 'A session is locked on {device}.',
   'ambient.lock.announce.start': 'Session started',
   'ambient.lock.announce.pause': 'Session paused',

@@ -17,12 +17,12 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Activity, RefreshCw } from 'lucide-react'
-import { Badge, Callout, Skeleton } from '@/ui/Feedback'
+import { Badge, Skeleton } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import dynamic from 'next/dynamic'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet } from '@/lib/transport'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 const PlatformOutboxSection = dynamic(
   () => import('@/components/PlatformOutboxSection').then((m) => m.PlatformOutboxSection),
@@ -80,6 +80,8 @@ function useBattery(): {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     const nav = navigator as Navigator & { getBattery?: () => Promise<BatteryLike> }
     if (typeof nav.getBattery !== 'function') return
     let live = true
@@ -152,7 +154,7 @@ export function PlatformRuntimeSurfacePanel() {
   const battery = useBattery()
   const online = useOnline()
   const [report, setReport] = useState<RuntimeEnvelope | null>(null)
-  const [reportError, setReportError] = useState<string | null>(null)
+  const [reportError, setReportError] = useState<{ cause: unknown } | null>(null)
   const [loading, setLoading] = useState(true)
 
   const query = useMemo(
@@ -172,7 +174,7 @@ export function PlatformRuntimeSurfacePanel() {
       setReportError(null)
     } catch (error) {
       setReport(null)
-      setReportError(loadFailureText(error, 'this'))
+      setReportError({ cause: error })
     } finally {
       setLoading(false)
     }
@@ -183,7 +185,7 @@ export function PlatformRuntimeSurfacePanel() {
   }, [loadReport])
 
   return (
-    <section className="space-y-4" aria-label="Platform runtime" lang="en">
+    <section className="space-y-4" lang="en" aria-label="Platform runtime">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="flex items-center gap-2 text-base font-semibold">
@@ -199,7 +201,6 @@ export function PlatformRuntimeSurfacePanel() {
           size="sm"
           onClick={() => void loadReport()}
           aria-label="Refresh report"
-          lang="en"
         >
           <RefreshCw className="size-4" aria-hidden /> Refresh
         </Button>
@@ -208,7 +209,7 @@ export function PlatformRuntimeSurfacePanel() {
       {battery.failed ? (
         <LocalizedLoadFailure
           error={battery.failed}
-          what="the battery reading"
+          what="failure.what.batteryReading"
           onRetry={battery.retry}
         />
       ) : null}
@@ -224,10 +225,11 @@ export function PlatformRuntimeSurfacePanel() {
       ) : null}
 
       {reportError ? (
-        <Callout tone="danger">
-          The runtime report could not be read: {reportError} The rules below are unchanged; this is
-          the request failing, not a capability being absent.
-        </Callout>
+        <LoadFailure
+          error={reportError.cause}
+          what="failure.what.this"
+          onRetry={() => void loadReport()}
+        />
       ) : null}
 
       {loading && !report ? (

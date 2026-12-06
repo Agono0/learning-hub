@@ -7,7 +7,7 @@ import {
   QUOTE_TAGS_MAX,
   isQuoteLanguage,
   normaliseQuoteTags,
-} from '@learning-hub/core'
+} from '@learning-hub/core/quotes'
 import {
   createQuote,
   findDuplicateQuote,
@@ -17,7 +17,7 @@ import {
   updateQuote,
   type QuoteLike,
   type QuoteRow,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/quotes'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

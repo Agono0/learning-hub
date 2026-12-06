@@ -4,7 +4,6 @@ export const ar: Record<string, string> = {
     'عدد دقائق التركيز التي تختارها لنفسك. الهدف هدفك أنت: تفويته لا يكسر شيئًا.',
   'focusGoal.todayHeading': 'اليوم',
   'focusGoal.progressLine': '{done} من {goal} دقيقة تركيز',
-  'focusGoal.remainingLine': 'يتبقى {minutes} دقيقة',
   'focusGoal.remainingBlocks':
     '{minutes, plural, zero {لا تتبقى دقائق} one {تتبقى {minutesText} دقيقة} two {تتبقى {minutesText} دقيقتان} few {تتبقى {minutesText} دقائق} many {تتبقى {minutesText} دقيقة} other {تتبقى {minutesText} دقيقة}} · {blocks, plural, zero {لا توجد كتلة كاملة} one {كتلة واحدة} two {كتلتان} few {{blocksText} كتل} many {{blocksText} كتلة} other {{blocksText} كتلة}} مدة كل كتلة {block} دقيقة',
   'focusGoal.nextBlock': 'الكتلة التالية: {minutes} دقيقة',
@@ -21,9 +20,6 @@ export const ar: Record<string, string> = {
   'focusGoal.weekSummary': '{met} من {days} أيام تحققت · {minutes} من {goal} دقيقة',
   'focusGoal.weekRest': 'راحة',
   'focusGoal.weekAhead': 'قادم',
-  'focusGoal.weekMet': 'تحقق',
-  'focusGoal.weekMissed': 'فائت',
-  'focusGoal.weekToday': 'اليوم',
   'focusGoal.formHeading': 'هدفك',
   'focusGoal.consequence': 'كل جلسة تركيز تُقاس بهذه الدقائق، والتقدم أعلاه هو هذا القياس.',
   'focusGoal.deviceNote': 'الهدف محفوظ على هذا الجهاز وحده. لكل جهاز هدفه، وقد يختلف الاثنان.',
@@ -44,5 +40,4 @@ export const ar: Record<string, string> = {
   'focusGoal.dayCell': '{day}: {minutes} من {goal} دقيقة',
   'focusGoal.dayCellRest': '{day}: يوم راحة',
   'focusGoal.dayCellOff': '{day}: لا يوجد هدف',
-  'focusGoal.goalOffShort': 'موقوف',
 }

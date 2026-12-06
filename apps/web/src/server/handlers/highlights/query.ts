@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { type AnnotationFilter, type AnnotationState } from '@learning-hub/core'
+import { type AnnotationState } from '@learning-hub/core/annotations/types'
+import type { AnnotationFilter } from '@learning-hub/core/annotations/filter'
 import { ApiError } from '@/lib/api'
 
 const STATES: AnnotationState[] = ['new', 'kept', 'discarded']

@@ -130,7 +130,7 @@ export function BlockTextLine({
       />
       {refused && (
         <p role="alert" className="px-1 text-xs text-secondary">
-          {t('designer.links.full', { max: String(MAX_LINKS_PER_BLOCK) })}
+          {t('designer.links.full', { max: MAX_LINKS_PER_BLOCK })}
         </p>
       )}
     </div>

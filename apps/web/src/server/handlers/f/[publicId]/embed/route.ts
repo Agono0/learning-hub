@@ -16,7 +16,8 @@
  * prompt is unreliable in a cross-origin frame (rule 7) — answers a page that
  * says so, not a blank frame (rule 6).
  */
-import { getFormByPublicId, readFormEmbed } from '@learning-hub/db'
+import '../public-form-lane-catalogs'
+import { getFormByPublicId, readFormEmbed } from '@learning-hub/db/repos/forms'
 import { createAppTranslator } from '@/lib/app-translator'
 import {
   embedDecision,

@@ -4,13 +4,13 @@
  * Shelving is idempotent; `archivedAt` records when (finish-day and the
  * trophy-reopen flow, S3-75, read it).
  */
-import { archiveTaskProjectRow } from '@learning-hub/db'
+import { archiveTaskProjectRow } from '@learning-hub/db/repos/tasks'
 import { withRoute } from '@/lib/api'
 import { routeId, type IdContext } from '../../../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const project = archiveTaskProjectRow(id)

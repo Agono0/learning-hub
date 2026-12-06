@@ -56,7 +56,7 @@ export async function deliverNotification(candidate: ReminderCandidate): Promise
     try {
       const notif = new Notification(candidate.title, {
         body: candidate.body,
-        icon: '/icons/icon-192.png',
+        icon: '/icon-192.png',
       })
       notif.onclick = () => {
         // Engagement telemetry (F-08④): fire-and-forget — the click must

@@ -13,6 +13,10 @@ import {
   THEMES,
   STATES,
   FIXTURES,
+  pageProblem,
+  parseSeeded,
+  ROUTE_FORBID,
+  seededQuery,
   discoverRoutes,
   routeSegments,
   selectRoutes,
@@ -186,7 +190,9 @@ test('state shots use their own context for media features and name files for th
                   return { status: 200 }
                 },
                 async waitForTimeout() {},
-                async evaluate() {},
+                async evaluate(fn) {
+                  return String(fn).includes('innerText') ? 'page text' : undefined
+                },
                 async screenshot({ path }) {
                   shots.push(path)
                 },
@@ -250,7 +256,9 @@ test('a theme-overriding state shoots once per width, not once per theme', async
                   return { status: 200 }
                 },
                 async waitForTimeout() {},
-                async evaluate() {},
+                async evaluate(fn) {
+                  return String(fn).includes('innerText') ? 'page text' : undefined
+                },
                 async screenshot({ path }) {
                   shots.push(path)
                 },
@@ -393,7 +401,9 @@ test('capture writes outside repo, sets each theme and closes every resource on 
                   return { status: 200 }
                 },
                 async waitForTimeout() {},
-                async evaluate() {},
+                async evaluate(fn) {
+                  return String(fn).includes('innerText') ? 'page text' : undefined
+                },
                 async screenshot({ path }) {
                   events.push(['screenshot', path])
                 },
@@ -551,7 +561,9 @@ test('a pdf state writes a PDF under print media next to the PNG, and a path sta
                   return { status: 200 }
                 },
                 async waitForTimeout() {},
-                async evaluate() {},
+                async evaluate(fn) {
+                  return String(fn).includes('innerText') ? 'page text' : undefined
+                },
                 async emulateMedia({ media: m }) {
                   media.push(m)
                 },
@@ -637,9 +649,103 @@ test('RV-7: the scroll-reveal routes carry reduced-motion, and palace-3d a scrol
   assert.equal(shotName('palace-3d', 360, 'dark', 'scrolled'), 'dark-palace-3d-360-scrolled')
 })
 
-test('the lesson player is shot with a seeded lesson, not the empty no-id page', () => {
-  assert.equal(STATES['courses-lesson'][0].query, 'id=1')
-  const rule = FIXTURES['courses-lesson'].fetch[0]
-  assert.equal(rule.match, '/api/curriculum/lessons/')
-  assert.ok(rule.body.lesson.title && rule.body.course.title && rule.body.position.total > 0)
+test('a seeded run carries the seeded ids and forbids the empty states the catalogs print', () => {
+  const seeded = parseSeeded('{"courseId":9001,"lessonId":9003}')
+  assert.equal(seededQuery('courses-lesson', seeded), 'id=9003')
+  assert.equal(seededQuery('courses-course', seeded), 'id=9001')
+  assert.equal(seededQuery('courses', seeded), '')
+  assert.equal(seededQuery('courses-lesson', undefined), '')
+  assert.throws(() => parseSeeded('{"courseId":9001}'), /lessonId/)
+  assert.ok(ROUTE_FORBID.courses.includes('Start in one click with the built-in starter library'))
+  assert.deepEqual(ROUTE_FORBID['courses-lesson'], ['No lesson selected'])
+  assert.deepEqual(ROUTE_FORBID['courses-course'], ['No course selected'])
+  assert.deepEqual(ROUTE_FORBID.curriculum, ['No courses yet. Generate one.'])
+})
+
+test('a shot of the pairing gate or an empty state is a problem, not a capture', () => {
+  assert.match(pageProblem('Pair this browser\nPairing code'), /Pair this browser/)
+  assert.match(pageProblem('   '), /empty/)
+  assert.match(
+    pageProblem('Lessons\nNo lesson selected', ['No lesson selected']),
+    /No lesson selected/,
+  )
+  assert.equal(pageProblem('Newton first law\nLesson 1 of 11', ['No lesson selected']), null)
+})
+
+function fakeChromium(bodyText, seen = {}) {
+  const page = {
+    goto: async (url) => {
+      ;(seen.urls ??= []).push(url)
+      return { status: 200 }
+    },
+    evaluate: async (fn) => {
+      const src = String(fn)
+      return src.includes('innerText') ? bodyText : undefined
+    },
+    waitForTimeout: async () => {},
+    screenshot: async ({ path }) => {
+      seen.shots = (seen.shots ?? 0) + 1
+      seen.last = path
+    },
+  }
+  return {
+    launch: async () => ({
+      newContext: async (options) => {
+        seen.storageState = options.storageState
+        return { addInitScript: async () => {}, newPage: async () => page, close: async () => {} }
+      },
+      close: async () => {},
+    }),
+  }
+}
+
+test('a run whose every page is the pairing gate fails its routes, and a real page captures', async () => {
+  const routes = [['courses', 'courses']]
+  const base = {
+    routes,
+    widths: [360],
+    themes: ['dark'],
+    statesTable: {},
+    fixtures: {},
+    waitForServer: async () => {},
+    validateRoutes: false,
+    out: '/tmp/ux-shots-gate-test',
+  }
+  const gate = await captureUxShots({ ...base, chromiumImpl: fakeChromium('Pair this browser') })
+  assert.equal(gate.results.courses, 'failed')
+  const seen = {}
+  const page = await captureUxShots({
+    ...base,
+    chromiumImpl: fakeChromium('Courses\nPhysics 101', seen),
+    storageState: '/tmp/owner.json',
+  })
+  assert.equal(page.results.courses, 'captured')
+  assert.equal(seen.storageState, '/tmp/owner.json')
+})
+
+test('a seeded run shoots the seeded ids, and fails a page that still says it has nothing', async () => {
+  const base = {
+    routes: [
+      ['courses/lesson', 'courses-lesson'],
+      ['courses/course', 'courses-course'],
+    ],
+    widths: [360],
+    themes: ['dark'],
+    statesTable: {},
+    fixtures: {},
+    waitForServer: async () => {},
+    validateRoutes: false,
+    out: '/tmp/ux-shots-seeded-test',
+    seeded: { courseId: 9001, lessonId: 9003 },
+  }
+  const empty = await captureUxShots({ ...base, chromiumImpl: fakeChromium('No lesson selected') })
+  assert.equal(empty.results['courses-lesson'], 'failed')
+  const seen = {}
+  const real = await captureUxShots({
+    ...base,
+    chromiumImpl: fakeChromium('Newton first law\nLesson 3 of 5', seen),
+  })
+  assert.equal(real.results['courses-lesson'], 'captured')
+  assert.ok(seen.urls.some((u) => u.endsWith('/courses/lesson?id=9003')))
+  assert.ok(seen.urls.some((u) => u.endsWith('/courses/course?id=9001')))
 })

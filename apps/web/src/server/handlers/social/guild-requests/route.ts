@@ -9,7 +9,7 @@ import {
   listJoinRequests,
   requestToJoin,
   setJoinApproval,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/guild-requests'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { guardWrite } from '@/server/social/write-guard'

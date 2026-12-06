@@ -13,7 +13,8 @@
  * action word typed in the reader's language (rule 4). Both are enforced here, not only in the UI.
  */
 import { z } from 'zod'
-import { cardPreviewText, eventBus } from '@learning-hub/core'
+import { cardPreviewText } from '@learning-hub/core/cards'
+import { eventBus } from '@learning-hub/core/events'
 import {
   BROWSER_READ_CEILING,
   CONFIRM_WORDS,
@@ -33,12 +34,15 @@ import {
   type BulkUndoRecord,
   type CardBulkRequest,
 } from '@learning-hub/core/browser/index'
+import { db } from '@learning-hub/db/client'
 import {
   applyCardBulk,
   browserRowsByIds,
   readBrowserCandidates,
   undoCardBulk,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/card-browser'
+import { decks } from '@learning-hub/db/schema/01-content'
+import { eq } from 'drizzle-orm'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -201,7 +205,7 @@ function resolveIds(
 }
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
 
   if (body.mode === 'undo') {
@@ -276,6 +280,18 @@ export const POST = withRoute(async (req: Request) => {
       throw new ApiError(400, `type ${CONFIRM_WORDS[locale]} to confirm`, {
         word: CONFIRM_WORDS[locale],
       })
+  }
+
+  // A move-deck names a deck, and the action schema only says the id is a positive integer. Without
+  // this the first check is the update's foreign key inside the transaction, which throws out of it
+  // and reaches the caller as `{"error":"Internal error"}` with a 500 (#2215's class, same table).
+  if (body.action.action === 'move-deck') {
+    const deck = db
+      .select({ id: decks.id })
+      .from(decks)
+      .where(eq(decks.id, body.action.deckId))
+      .get()
+    if (!deck) throw new ApiError(404, 'That deck does not exist', undefined, 'deck_not_found')
   }
 
   const written = applyCardBulk(resolved.ids, body.action as CardBulkRequest, {

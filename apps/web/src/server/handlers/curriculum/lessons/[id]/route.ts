@@ -11,16 +11,16 @@
  *      'complete' awards lesson XP exactly once (first completion).
  */
 import { z } from 'zod'
-import { XP_REWARDS } from '@learning-hub/core'
+import { XP_REWARDS } from '@learning-hub/core/xp'
+import { examShuffleKey } from '@learning-hub/db/repos/exam-shuffle'
 import {
-  awardXp,
   completeLesson,
-  examShuffleKey,
   getLessonView,
   reopenLesson,
   saveLessonReflections,
   startLesson,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/learning'
+import { awardXp } from '@learning-hub/db/repos/xp'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
@@ -28,7 +28,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { keyedRandom, publicExercise } from '@/server/exam-public'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   const view = id ? getLessonView(id, actorId) : null
   if (!view) return notFound('lesson')
@@ -56,7 +56,7 @@ const actionSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { actorId } = requirePrincipal(req)
+  const { actorId } = requirePrincipal(req, { capability: 'study.state' })
   const id = await routeId(ctx)
   const view = id ? getLessonView(id, actorId) : null
   if (!id || !view) return notFound('lesson')
@@ -76,8 +76,13 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   }
   const firstTime = completeLesson(id, actorId, { reflections: body.reflections })
   if (firstTime) {
-    // Rule 7: XP via the canonical awardXp path (repos/xp.ts).
-    awardXp(db, { source: 'lesson', meta: { lessonId: id, title: view.lesson.title } })
+    // Rule 7: XP via the canonical awardXp path (repos/xp.ts). Keyed per lesson, so a lesson
+    // reopened and completed again is still one award.
+    awardXp(db, {
+      source: 'lesson',
+      meta: { lessonId: id, title: view.lesson.title },
+      dedupeKey: `lesson:${id}`,
+    })
   }
   return Response.json({
     ok: true,

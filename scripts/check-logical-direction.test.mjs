@@ -54,3 +54,13 @@ test('a real utility, and a token that only starts like the direction names, sti
   assert.equal(countIn('<div className="right-to-left-x" />'), 1)
   assert.equal(countIn('<div className="left-1/2 right-to-left" />'), 1)
 })
+
+test('a catalog key that ends in a direction word is not a physical utility', () => {
+  // 'collab.search.export.left-out' was counted as `left-out` and put a generated catalog subset over
+  // its allowance of 0. A key is a dotted identifier; a class list never is.
+  assert.equal(countIn("t('collab.search.export.left-out')"), 0)
+  assert.equal(countIn('const key = "focusRoute.deviceOwner.copy"'), 0)
+  // A quoted class list is still a class list.
+  assert.equal(countIn('<div className="ml-2 text-right" />'), 2)
+  assert.equal(countIn("const cls = 'mr-1 pr-2'"), 2)
+})

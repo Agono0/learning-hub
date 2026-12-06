@@ -9,7 +9,7 @@
  * capability, writes the read record before the view is built, and returns the one line the person
  * is told; this screen only shows it.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
@@ -26,6 +26,10 @@ export function AccessOverview() {
   const [selected, setSelected] = useState<string | null>(initialWorkspace)
   const [manageOnly, setManageOnly] = useState(false)
 
+  // Each request takes a number; only the newest one may write, so a slower earlier response
+  // cannot replace the detail of the workspace the user has already moved to.
+  const requestSeq = useRef(0)
+
   const load = useCallback(
     (workspaceId: string | null) => {
       const query = new URLSearchParams()
@@ -33,14 +37,18 @@ export function AccessOverview() {
       if (forMember) query.set('forMember', forMember)
       if (manageOnly) query.set('manageOnly', '1')
       const suffix = query.toString()
+      const seq = ++requestSeq.current
       // The path literal ends at the '?', which is what the transport scan resolves against the
       // registered routes; the query is built separately and may be empty.
       apiGet<OverviewPayload>(`/api/access/overview?${suffix}`)
         .then((body) => {
+          if (seq !== requestSeq.current) return
           setData(body)
           setFailed(false)
         })
-        .catch(() => setFailed(true))
+        .catch(() => {
+          if (seq === requestSeq.current) setFailed(true)
+        })
     },
     [forMember, manageOnly],
   )

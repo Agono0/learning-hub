@@ -19,14 +19,16 @@
  * Query: `?cardIds=1,2,3` — the queue a search session resolved (`/api/review/search-session`). An
  * empty or malformed list shows the honest empty state rather than an empty session (RQS-001 rule 5).
  */
-import { Suspense, useCallback, useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Check, Eye, Layers, RotateCcw, Sparkles } from 'lucide-react'
 import type { Grade } from '@learning-hub/core/types'
+import type { IntervalParts } from '@learning-hub/core'
 import { PRACTICE_CHROME } from '@learning-hub/core/cards/practice'
 import { useStoredSetting } from '@/lib/settings-store'
+import { formatIntervalParts } from '@/lib/interval-label'
 import { apiGet } from '@/lib/transport'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Badge, Button, EmptyState, PageHeader, Skeleton } from '@/ui'
@@ -39,6 +41,8 @@ interface PracticeInterval {
   scheduledDays: number
   label: string
   pretend: true
+  /** The same interval as data, so the badge follows the reader's locale (#3222). */
+  interval?: IntervalParts
 }
 
 interface PracticeResponse {
@@ -80,11 +84,16 @@ export default function PracticePage() {
 
 function PracticeSession() {
   const searchParams = useSearchParams()
-  const ids = useMemo(() => parseIds(searchParams.get('cardIds')), [searchParams])
+  const rawCardIds = searchParams.get('cardIds')
+  const ids = useMemo(() => parseIds(rawCardIds), [rawCardIds])
+  // A link that carries a card list which does not parse is broken, not empty: say so.
+  const brokenLink = ids.length === 0 && !!rawCardIds
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
   const [index, setIndex] = useState(0)
   const [revealed, setRevealed] = useState(false)
+  /** The card surface takes focus when the learner advances, so focus is never dropped to the body. */
+  const cardRef = useRef<HTMLDivElement>(null)
   /** Self-grades live here and nowhere else: local, in memory, gone on unmount (PRC-001 rule 1). */
   const [grades, setGrades] = useState<Record<number, Grade>>({})
   const currentId = ids[index]
@@ -109,6 +118,15 @@ function PracticeSession() {
     setIndex((i) => i + 1)
   }, [])
 
+  /**
+   * Advancing unmounts the button that had focus, which drops a keyboard or screen-reader reader back
+   * on `body` after every card. The card surface is mounted across the change, so it takes focus and
+   * the new front is read from the top. Skipped on the first card: nothing moved, so nothing to move to.
+   */
+  useEffect(() => {
+    if (index > 0) cardRef.current?.focus()
+  }, [index])
+
   const done = ids.length > 0 && index >= ids.length
 
   if (ids.length === 0) {
@@ -121,7 +139,7 @@ function PracticeSession() {
         />
         <EmptyState
           icon={<Layers size={20} />}
-          title={t('l6.practice.empty.title')}
+          title={brokenLink ? t('l6.practice.badLink.title') : t('l6.practice.empty.title')}
           action={
             <Link
               href="/search"
@@ -131,7 +149,7 @@ function PracticeSession() {
             </Link>
           }
         >
-          {t('l6.practice.empty.body')}
+          {brokenLink ? t('l6.practice.badLink.body') : t('l6.practice.empty.body')}
         </EmptyState>
       </div>
     )
@@ -145,7 +163,7 @@ function PracticeSession() {
         subtitle={t('l6.practice.subtitle')}
         actions={
           <div className="flex items-center gap-2">
-            <Badge>{t('l6.practice.badge')}</Badge>
+            <Badge>{PRACTICE_CHROME.marker === 'practice' ? t('l6.practice.badge') : ''}</Badge>
             <span className="text-xs text-tertiary tabular-nums">
               {t('l6.practice.progress', { done: Math.min(index, ids.length), total: ids.length })}
             </span>
@@ -191,9 +209,13 @@ function PracticeSession() {
       ) : (
         <MotionSurface id="practice.session" className="mt-4 space-y-3">
           {/* The one stated chrome difference: a dashed surface, never the review panel. */}
-          <div className="rounded-[20px] border border-dashed border-neutral-300 bg-neutral-50/70 p-5 dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
+          <div
+            ref={cardRef}
+            tabIndex={-1}
+            className="rounded-[20px] border border-dashed border-neutral-300 bg-neutral-50/70 p-5 outline-none dark:border-(--hub-border) dark:bg-(--hub-panel)/40"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge>{PRACTICE_CHROME.marker === 'practice' ? t('l6.practice.badge') : ''}</Badge>
+              <Badge>{t('l6.practice.badge')}</Badge>
               {/* A suspended, buried or retired card is named once, and practice never changes it. */}
               {data.run.statusLine && (
                 <span className="text-xs text-tertiary">
@@ -224,12 +246,17 @@ function PracticeSession() {
                     onClick={() => grade(interval.grade)}
                     aria-pressed={grades[data.card.id] === interval.grade}
                     className={[
-                      'rounded-2xl border p-2 text-center text-sm transition',
+                      // 44px floor: this grid is the page's primary control and was ~36px tall at 390px.
+                      'min-h-11 rounded-2xl border p-2 text-center text-sm transition',
                       'border-neutral-200 bg-white/70 hover:border-(--ac-mid) dark:border-(--hub-border) dark:bg-(--hub-panel)/60',
                       grades[data.card.id] === interval.grade ? 'ring-2 ring-(--ac-mid)' : '',
                     ].join(' ')}
                   >
-                    <span className="block font-medium tabular-nums">{interval.label}</span>
+                    <span className="block font-medium tabular-nums">
+                      {interval.interval
+                        ? formatIntervalParts(interval.interval, t)
+                        : interval.label}
+                    </span>
                     {/* Every pretend number carries its marker (PRC-002 rule 2). */}
                     <span className="block text-11 text-tertiary">{t('l6.practice.pretend')}</span>
                   </button>

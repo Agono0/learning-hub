@@ -25,7 +25,7 @@ Every entry here refines DBS-031 (filters) and runs inside the query engine (DBS
   - [ ] Empty operand fails view config validation (test).
 - **Test plan:** unit table of pairs (value, operand, expected); fuzz test with random Unicode strings asserting no throw.
 - **Sources:** AppFlowy filter list in `appflowy-inventory-02-databases-views.md` (verified that AND/OR filters exist; operator semantics here are our design, proposal).
-- **Baseline:** [ ] no database filters exist; task rule chips in `packages/core/src/boards` are task-specific.
+- **Baseline:** [x] built: `text.is`, `text.is_not` in `packages/core/src/databases/operators.ts`; the per-family file this entry names was never created, the ids live in the shared registry.
 - **Arabic and RTL:** case folding does not affect Arabic; hamza and alef variants are distinct characters here (diacritic-insensitive matching is opt-in per DBS-125, not default).
 
 ### DBS-101 Text containment operators (contains, does not contain)
@@ -50,7 +50,7 @@ Every entry here refines DBS-031 (filters) and runs inside the query engine (DBS
   - [ ] Empty operand validation error tested.
 - **Test plan:** unit table; SQL/in-memory property test; fuzz.
 - **Sources:** AppFlowy filters verified in `appflowy-inventory-02-databases-views.md`; semantics proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] built: `text.contains`, `text.does_not_contain` in `packages/core/src/databases/operators.ts`; the per-family file this entry names was never created, the ids live in the shared registry.
 - **Arabic and RTL:** substring matching works on Arabic text without segmentation; tatweel is a real character, so "a word with tatweel" does not match the same word without it unless DBS-125's Arabic option is on.
 
 ### DBS-102 Text affix operators (starts with, ends with)
@@ -75,7 +75,7 @@ Every entry here refines DBS-031 (filters) and runs inside the query engine (DBS
   - [ ] Grapheme boundary case documented and tested with an Arabic diacritic fixture.
 - **Test plan:** unit table; plan test; fixture with Arabic diacritics.
 - **Sources:** proposal; operator existence in similar products per `notion-inventory-01-databases.md` (verified as concept).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] built: `text.ends_with`, `text.starts_with` in `packages/core/src/databases/operators.ts`; the per-family file this entry names was never created, the ids live in the shared registry.
 - **Arabic and RTL:** prefix and suffix are logical, not visual; `starts_with` means the first characters in reading order, which renders on the right in RTL.
 
 ### DBS-103 Text emptiness operators (is empty, is not empty)
@@ -98,7 +98,7 @@ Every entry here refines DBS-031 (filters) and runs inside the query engine (DBS
   - [ ] Missing cell matches `is_empty` (test).
 - **Test plan:** unit table over the empty-shape fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] built: `text.is_empty`, `text.is_not_empty` in `packages/core/src/databases/operators.ts`; the per-family file this entry names was never created, the ids live in the shared registry.
 - **Arabic and RTL:** the tatweel and zero-width rules exist for Arabic text correctness.
 
 ### DBS-104 Number equality operators (equals, does not equal)
@@ -123,7 +123,7 @@ Every entry here refines DBS-031 (filters) and runs inside the query engine (DBS
   - [ ] NaN and Infinity rejection tested.
 - **Test plan:** unit table; import-junk fixture test.
 - **Sources:** proposal; number formats per `notion-inventory-01-databases.md` (concept only).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] built: `number.eq`, `number.neq` in `packages/core/src/databases/operators.ts`; the per-family file this entry names was never created, the ids live in the shared registry.
 - **Arabic and RTL:** the operand input accepts both Western and Arabic-Indic digits and normalizes to the stored number (LAN-006).
 
 ### DBS-105 Number comparison operators (lt, lte, gt, gte)
@@ -148,7 +148,7 @@ Every entry here refines DBS-031 (filters) and runs inside the query engine (DBS
   - [ ] Empty and junk cases tested.
 - **Test plan:** unit boundary table; plan test; fuzz with random floats asserting no throw and total order.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] built: `number.gt`, `number.gte`, `number.lt`, `number.lte` in `packages/core/src/databases/operators.ts`; the per-family file this entry names was never created, the ids live in the shared registry.
 - **Arabic and RTL:** digit normalization as in DBS-104; comparison is on value, not display, so numeral display choice never changes results.
 
 ### DBS-106 Number range operators (between, not between)
@@ -172,7 +172,7 @@ Every entry here refines DBS-031 (filters) and runs inside the query engine (DBS
   - [ ] Decomposition to gte/lte asserted in plan tests.
 - **Test plan:** unit boundary table; validation test.
 - **Sources:** proposal; range filters as a concept in `notion-inventory-01-databases.md` (not verified as an operator there).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] built: `number.between`, `number.not_between` in `packages/core/src/databases/operators.ts`; the per-family file this entry names was never created, the ids live in the shared registry.
 - **Arabic and RTL:** from/to labels are translated; in RTL the from field renders on the right.
 
 ### DBS-107 Number emptiness operators (is empty, is not empty)
@@ -194,7 +194,7 @@ Every entry here refines DBS-031 (filters) and runs inside the query engine (DBS
   - [ ] Junk-counts-as-empty plus badge independence test.
 - **Test plan:** unit table.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] built: `number.is_empty`, `number.is_not_empty` in `packages/core/src/databases/operators.ts`; the per-family file this entry names was never created, the ids live in the shared registry.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DBS-108 Select equality operators (is, is not)
@@ -217,7 +217,7 @@ Every entry here refines DBS-031 (filters) and runs inside the query engine (DBS
   - [ ] Restore-revives-filter test.
 - **Test plan:** unit; lifecycle test across delete and restore.
 - **Sources:** AppFlowy select options with stable ids in `appflowy-inventory-02-databases-views.md` (verified as type options exist; id-stability is our design rule).
-- **Baseline:** [ ] new.
+- **Baseline:** [x] built: `select.is`, `select.is_not` in `packages/core/src/databases/operators.ts`; the per-family file this entry names was never created, the ids live in the shared registry.
 - **Arabic and RTL:** option labels are user text with `dir="auto"`; no comparison impact.
 
 ### DBS-109 Select set operators (is any of, is none of)
@@ -240,7 +240,7 @@ Every entry here refines DBS-031 (filters) and runs inside the query engine (DBS
   - [ ] Plan decomposition test.
 - **Test plan:** unit table; plan test.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] built: `select.is`, `select.is_any_of`, `select.is_none_of` in `packages/core/src/databases/operators.ts`; the per-family file this entry names was never created, the ids live in the shared registry.
 - **Arabic and RTL:** chips lay out in RTL order; no comparison impact.
 
 ### DBS-110 Select emptiness operators (is empty, is not empty)
@@ -261,7 +261,7 @@ Every entry here refines DBS-031 (filters) and runs inside the query engine (DBS
   - [ ] Missing cell test.
 - **Test plan:** unit table.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] built: `select.is_empty`, `select.is_not_empty` in `packages/core/src/databases/operators.ts`; the per-family file this entry names was never created, the ids live in the shared registry.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DBS-111 Multi-select containment operators (contains, does not contain)
@@ -283,7 +283,7 @@ Every entry here refines DBS-031 (filters) and runs inside the query engine (DBS
   - [ ] Deleted id behavior tested.
 - **Test plan:** unit table.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] absent: no operator id in this entry has no implementation in the code.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DBS-112 Multi-select set operators (contains all, contains any)
@@ -307,5 +307,5 @@ Every entry here refines DBS-031 (filters) and runs inside the query engine (DBS
   - [ ] Deleted id in a contains_all set tested.
 - **Test plan:** unit table; plan tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] absent: no operator id in this entry has no implementation in the code.
 - **Arabic and RTL:** no direction-specific behavior.

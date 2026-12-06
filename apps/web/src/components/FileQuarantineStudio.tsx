@@ -23,6 +23,7 @@ import {
   type ScanAction,
 } from '@/lib/file-quarantine-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useConfirm } from '@/components/ui/use-confirm'
 import './shared-lane-catalogs'
 
 interface WorkspaceRow {
@@ -34,6 +35,7 @@ interface WorkspaceRow {
 export function FileQuarantineStudio() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  const { ask, confirmDialog } = useConfirm()
   const fmt = useAppFormatters()
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
@@ -107,6 +109,15 @@ export function FileQuarantineStudio() {
   }
 
   const applyResult = async (scan: FileScan, state: ScanAction) => {
+    // Applying a verdict is the one act here that changes what a file is allowed to be, and the
+    // screen has no undo, so it asks first and names both the file and the verdict.
+    const ok = await ask({
+      title: t('quarantine.verdict.confirmTitle', { id: scan.fileId }),
+      description: t('quarantine.verdict.confirmBody', { state: t(`quarantine.action.${state}`) }),
+      confirmLabel: t('quarantine.verdict.confirmAction'),
+      destructive: true,
+    })
+    if (!ok) return
     setBusy(scan.fileId)
     setActionError(null)
     try {
@@ -264,6 +275,7 @@ export function FileQuarantineStudio() {
       </section>
 
       <p className="text-xs text-faint">{t('quarantine.scope.note')}</p>
+      {confirmDialog}
     </div>
   )
 }

@@ -108,14 +108,14 @@ describe('SessionRow', () => {
 
 describe('TutorSessionsPanel', () => {
   it('shows its intro and a real loading state', () => {
-    const out = html(React.createElement(TutorSessionsPanel, { alias: 'bob' }))
+    const out = html(React.createElement(TutorSessionsPanel, {}))
     expect(out).toContain(en('l9.sessions.intro'))
     expect(out).toContain('Loading your sessions')
   })
 
   it('mirrors in Arabic', () => {
     const out = renderToString(
-      React.createElement(TutorSessionsPanel, { alias: 'bob', locale: 'ar' }),
+      React.createElement(TutorSessionsPanel, { locale: 'ar' }),
     )
     expect(out).toContain('dir="rtl"')
     expect(out).toContain('جلساتك')

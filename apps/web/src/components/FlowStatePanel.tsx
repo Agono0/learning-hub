@@ -10,7 +10,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Activity, Battery, Waves, Zap } from 'lucide-react'
 import { useState } from 'react'
-import type { FlowStateEvaluation } from '@learning-hub/core'
+import { type FlowStateEvaluation } from '@learning-hub/core/flow'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -99,8 +99,7 @@ export function FlowStatePanel({
               value={minutes}
               onChange={(e) => setMinutes(Number(e.target.value))}
               className="mt-1 w-full accent-indigo-500"
-              aria-label="Focus minutes"
-              lang="en"
+              lang="en" aria-label="Focus minutes"
             />
             <span className="font-mono text-11 text-neutral-600 dark:text-secondary">
               {minutes} min
@@ -116,8 +115,7 @@ export function FlowStatePanel({
               value={lastAccuracy}
               onChange={(e) => setLastAccuracy(Number(e.target.value))}
               className="mt-1 w-full accent-(--ac-strong)"
-              aria-label="Accuracy percent"
-              lang="en"
+              lang="en" aria-label="Accuracy percent"
             />
             <span className="font-mono text-11 text-neutral-600 dark:text-secondary">
               {lastAccuracy}%

@@ -8,7 +8,7 @@
  * languages is unchanged.
  */
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 
 const en = () => createTranslator('en')
 const ar = () => createTranslator('ar')

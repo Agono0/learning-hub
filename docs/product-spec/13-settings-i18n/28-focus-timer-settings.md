@@ -2,7 +2,8 @@
 
 **Status:** reachable - `packages/core/src/focus-timer.ts` exists and the import graph reaches it; `packages/core/tests/focus-timer.test.ts` imports it; not driven in a browser.
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (FCS block). Anchors: `packages/core/src/focus-timer.ts` and `packages/core/src/focus.ts` (verified to exist), `packages/core/src/focus-soundscape.ts` (verified to exist). Folder 08 owns the focus feature; this file covers its settings surface.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: FCS-001, FCS-002, FCS-003, FCS-004, FCS-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### FCS-001 Timer duration presets
 

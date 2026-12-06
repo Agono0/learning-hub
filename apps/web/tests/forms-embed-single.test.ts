@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 const en = createTranslator('en').t
 
@@ -45,6 +46,7 @@ type H = {
   embed: typeof import('@/server/handlers/forms/[id]/embed/route')
   question: typeof import('@/server/handlers/f/[publicId]/q/[fieldId]/route')
   submitPlain: typeof import('@/server/handlers/f/[publicId]/submit-plain/route')
+  submit: typeof import('@/server/handlers/f/[publicId]/submit/route')
   responses: typeof import('@/server/handlers/forms/[id]/responses/route')
   exportCsv: typeof import('@/server/handlers/forms/[id]/export.csv/route')
 }
@@ -57,6 +59,9 @@ let emailField = ''
 let conditionalField = ''
 
 beforeAll(async () => {
+  // The route checks the caller's seat in the form's workspace, and an id with no row behind it
+  // answers the same 404 a missing form gets, so the id this file names is seated first.
+  seatWorkspace('ws-eq')
   h = {
     forms: await import('@/server/handlers/forms/route'),
     form: await import('@/server/handlers/forms/[id]/route'),
@@ -65,9 +70,13 @@ beforeAll(async () => {
     embed: await import('@/server/handlers/forms/[id]/embed/route'),
     question: await import('@/server/handlers/f/[publicId]/q/[fieldId]/route'),
     submitPlain: await import('@/server/handlers/f/[publicId]/submit-plain/route'),
+    submit: await import('@/server/handlers/f/[publicId]/submit/route'),
     responses: await import('@/server/handlers/forms/[id]/responses/route'),
     exportCsv: await import('@/server/handlers/forms/[id]/export.csv/route'),
   }
+  // The forms routes check the caller's seat in the workspace the body names, and this suite was
+  // written before that guard existed, so it answered 403/404 from a fixture with no row behind it.
+  seatWorkspace('ws-eq')
   const created = await h.forms.POST(
     owner('/api/forms', {
       databaseId: 'db-eq',
@@ -114,6 +123,9 @@ beforeAll(async () => {
   const pub = await h.publish.POST(
     owner(`/api/forms/${formId}/publish`, { actorId: ownerActorId() }),
   )
+  // A refusal here used to be silent: the suite read `.publicId` off the refusal body and failed
+  // twenty lines later on a 404 built from an empty id. The status is asserted where the call is.
+  expect(pub.status).toBe(200)
   publicId = ((await pub.json()) as { publicId: string }).publicId
   await h.embed.PATCH(
     patch(`/api/forms/${formId}/embed`, { mode: 'restricted', origins: ['https://a.example'] }),
@@ -254,6 +266,25 @@ describe('a single-question submission', () => {
       }),
     )
     expect(res.status).toBe(400)
+  })
+
+  it('refuses a partial marker that no plain post signed (rule 2)', async () => {
+    // The marker is the server's decision from the URL it rendered. Without the signature the
+    // plain post sends, it is just a field in a body: set it and every required question on the
+    // form is skipped, which is what this route did before the proof existed.
+    const res = await h.submit.POST(
+      new Request(url(`/api/f/${publicId}/submit`), {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          answers: { [nameField]: 'Ada' },
+          partialOnly: nameField,
+          idempotencyKey: 'key-unsigned-1',
+        }),
+      }),
+    )
+    expect(res.status).toBe(400)
+    expect(((await res.json()) as { code?: string }).code).toBe('partial_unproven')
   })
 
   it('answers a post that names a question the form no longer has', async () => {

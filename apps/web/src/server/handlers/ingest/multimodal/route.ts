@@ -7,15 +7,7 @@
  * ingestion never bypasses card validation or writes cards the learner didn't keep.
  */
 import { z } from 'zod'
-import {
-  extractMarkdownNotesAndClozes,
-  extractPaperFormulasAndDefinitions,
-  generateCodeClozeCards,
-  generateVideoCards,
-  ingestedCardToCardItem,
-  parseTranscriptSegments,
-  type IngestedCardOutput,
-} from '@learning-hub/core'
+import { extractMarkdownNotesAndClozes, extractPaperFormulasAndDefinitions, generateCodeClozeCards, generateVideoCards, ingestedCardToCardItem, parseTranscriptSegments, type IngestedCardOutput } from '@learning-hub/core/multimodal'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

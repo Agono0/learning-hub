@@ -115,7 +115,6 @@ export const en: Record<string, string> = {
   'l6b.nav.slot.none': 'Position {n}: no marks',
   'l6b.nav.slot.marks': 'Position {n}: {count} marks, mostly {kind}',
   'l6b.nav.of': '{label} of {count}',
-  'l6b.nav.goTo': 'Go to',
   'l6b.nav.pageNumber': 'Page number',
   'l6b.nav.position': 'Reading position',
   'l6b.nav.go': 'Go',

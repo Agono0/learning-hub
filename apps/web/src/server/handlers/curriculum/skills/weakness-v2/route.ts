@@ -6,18 +6,20 @@
  */
 import { desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { cards, db, decks, revlog, withTransaction } from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { cards, decks, revlog } from '@learning-hub/db/schema/01-content'
+import { withTransaction } from '@learning-hub/db/transaction'
+import { LEECH_LAPSE_THRESHOLD } from '@learning-hub/core/doctor'
 import {
-  LEECH_LAPSE_THRESHOLD,
   candidateKeys,
-  cardPreviewText,
   calculateTopicRetentionForecast,
   decomposeLeechCard,
   detectConfusionPairs,
   partitionDuplicateCandidates,
   type DecompositionCandidate,
   type LeechDecomposition,
-} from '@learning-hub/core'
+} from '@learning-hub/core/weakness'
+import { cardPreviewText } from '@learning-hub/core/cards'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -62,7 +64,7 @@ function extractCardQandA(c: { id: number; type: string; content: unknown }): {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const deckRows = await db.select({ id: decks.id, name: decks.name }).from(decks)
   const cardRows = await db
     .select({
@@ -151,7 +153,7 @@ const postSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, postSchema)
   let targetDeckId = body.deckId
 

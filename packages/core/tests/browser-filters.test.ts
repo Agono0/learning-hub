@@ -139,4 +139,12 @@ describe('a filter has one identity and one description', () => {
       'deck 7, state 2, matching "mitosis"',
     )
   })
+
+  it('names the deck instead of printing its id when the caller has the name', () => {
+    expect(describeFilter(filterOf('deckId=7&state=2&q=mitosis'), 'Biology')).toBe(
+      'deck Biology, state 2, matching "mitosis"',
+    )
+    // A name with a space in it is quoted, so it cannot read as two clauses.
+    expect(describeFilter(filterOf('deckId=7'), 'Spanish verbs')).toBe('deck "Spanish verbs"')
+  })
 })

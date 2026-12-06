@@ -9,6 +9,7 @@
  * cue playlist, per-card consolidation audits, an acoustic-safety audit, and
  * the modelling assumptions — all honest, all labelled as advisory.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useMutation } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import {
@@ -182,8 +183,7 @@ export function TonightConsolidationPanel({
               value={chronotype}
               onChange={(e) => setChronotype(Number(e.target.value))}
               className="mt-2 w-full accent-indigo-500"
-              aria-label="Chronotype"
-              lang="en"
+              lang="en" aria-label="Chronotype"
             />
             <span className="font-mono text-11 text-tertiary">{chronotype.toFixed(1)}</span>
           </label>
@@ -197,8 +197,7 @@ export function TonightConsolidationPanel({
               value={sleepDebtHours}
               onChange={(e) => setSleepDebtHours(Number(e.target.value))}
               className="mt-2 w-full accent-amber-500"
-              aria-label="Sleep debt hours"
-              lang="en"
+              lang="en" aria-label="Sleep debt hours"
             />
             <span className="font-mono text-11 text-tertiary">{sleepDebtHours}h</span>
           </label>
@@ -215,8 +214,7 @@ export function TonightConsolidationPanel({
               value={maxAcousticDba}
               onChange={(e) => setMaxAcousticDba(Number(e.target.value))}
               className="w-full accent-(--ac-strong)"
-              aria-label="Maximum acoustic dBa"
-              lang="en"
+              lang="en" aria-label="Maximum acoustic dBa"
             />
           </label>
         </div>
@@ -248,8 +246,8 @@ export function TonightConsolidationPanel({
                   {plan.hypnogram.cycleCount} cycles ·{' '}
                   {Math.floor(plan.hypnogram.totalOpportunityMinutes / 60)}h{' '}
                   {plan.hypnogram.totalOpportunityMinutes % 60}m window · SWS{' '}
-                  {Math.round(plan.hypnogram.swsShare * 100)}% · REM{' '}
-                  {Math.round(plan.hypnogram.remShare * 100)}%
+                  {formatAppPercent(plan.hypnogram.swsShare)} · REM{' '}
+                  {formatAppPercent(plan.hypnogram.remShare)}
                 </span>
                 <span className="flex flex-wrap gap-2">
                   {(Object.keys(STAGE_COLORS) as HypnogramSegment['stage'][]).map((s) => (

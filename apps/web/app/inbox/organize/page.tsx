@@ -25,6 +25,7 @@ import {
   useToast,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { tagKey } from '@learning-hub/core/capture/folders-tags'
 import {
   TAG_COUNT_REFRESH_MS,
@@ -409,13 +410,15 @@ export default function InboxOrganizePage() {
           <ul data-testid="organize-list" className="m-0 list-none space-y-2 p-0">
             {items.map((c) => (
               <li key={c.id} className={`flex items-start gap-2 p-3 ${GLASS}`}>
-                <input
-                  type="checkbox"
-                  className="mt-1"
-                  checked={selected.has(c.id)}
-                  onChange={() => toggle(c.id)}
-                  aria-label={`#${c.id}`}
-                />
+                <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={selected.has(c.id)}
+                    onChange={() => toggle(c.id)}
+                    aria-label={`#${c.id}`}
+                  />
+                </label>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm" dir="auto">
                     {c.text}
@@ -706,6 +709,13 @@ export default function InboxOrganizePage() {
         <h2 className="flex items-center gap-2 text-sm font-medium">
           <FolderTree className="h-4 w-4" aria-hidden /> {t('caporg.foldersTitle')}
         </h2>
+        {foldersQuery.isError && (
+          <LocalizedLoadFailure
+            error={foldersQuery.error}
+            what={t('failure.what.folders')}
+            onRetry={() => void foldersQuery.refetch()}
+          />
+        )}
         {foldersQuery.data && (
           <p className="text-xs text-tertiary">
             {t('caporg.unfiled')}: {foldersQuery.data.unfiled}

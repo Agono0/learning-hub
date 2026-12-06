@@ -6,7 +6,8 @@
  * Seen state is private: the route only ever reads the caller's own position, never another
  * member's, and a young member gets a count with no markers.
  */
-import { getPageTree, unreadForPage } from '@learning-hub/db'
+import { getPageTree } from '@learning-hub/db/repos/blocks'
+import { unreadForPage } from '@learning-hub/db/repos/page-unread'
 import { z } from 'zod'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -26,7 +27,7 @@ const querySchema = z
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   return pageAction(() => {
     const detail = scopedPage(pageId, workspaceId)

@@ -13,4 +13,13 @@
  * `apps/web/tests/surface-lane-manifests.test.ts` holds the other direction: a lane named here that
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
-export const COMPONENT_TASKS_LANES = ['axs-planner-keyboard', 'l8-platform-a11y'] as const
+export const COMPONENT_TASKS_LANES = [
+  'axs-planner-keyboard',
+  'failure-what',
+  'l8-platform-a11y',
+  'pln-page',
+  'pln-task-templates',
+  't2-plan-sharing',
+  'tasks-panels',
+  'tasks-plan-tomorrow',
+] as const

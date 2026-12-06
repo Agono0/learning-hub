@@ -28,7 +28,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, RotateCcw, Sparkles, X } from 'lucide-react'
-import type { HighlightRow } from '@learning-hub/core/reading'
+import { triageUpdate } from '@learning-hub/core/reading'
 import { buildDailyQueue, explain } from '@learning-hub/core/resurface/queue'
 import {
   clozeAvailable,
@@ -69,6 +69,9 @@ import { MotionSurface } from '@/motion'
 import { SyncStatusLine } from '@/components/study-sync/SyncStatusLine'
 import { useSurfaceSync } from '@/lib/use-surface-sync'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useDirectionParam } from '@/lib/direction-preview'
+import { ResurfaceDirections } from '@/components/reading/ResurfaceDirections'
 import './resurface-lane-catalogs'
 
 /** The key this screen kept its state under before it was saved to the server. */
@@ -118,6 +121,7 @@ const WRAP_LABEL = 'max-w-full whitespace-normal! text-start'
 
 export default function ResurfacePage() {
   const { t } = useAppTranslator()
+  const locale = useStoredSetting<string>('language.locale')
   const { state, status, hydrated, update, retry } = useSurfaceSync<Saved>(SYNC)
   const [draft, setDraft] = useState('')
   const [offer, setOffer] = useState<UndoOffer | null>(null)
@@ -135,6 +139,16 @@ export default function ResurfacePage() {
   )
   const current = queue.items[0] ?? null
   const currentRow = current ? (rows.find((row) => row.id === current.id) ?? null) : null
+  /**
+   * The strength to print, or null when the row records no review. A brand-new excerpt starts at a
+   * default (`addExcerpt` writes 0.3) and a kept one only carries a rule's nudge, so neither is a
+   * measurement: printing one to two decimals presents a default as a reading, which is what the
+   * count line used to do (#2370).
+   */
+  const measuredStrength =
+    currentRow && currentRow.lastReviewedAt && Number.isFinite(currentRow.strength)
+      ? currentRow.strength
+      : null
 
   // The queue is fixed for the day: store the first build so later opens return it untouched. Not
   // before the server has answered: another device may already have built today's queue, and two
@@ -156,14 +170,18 @@ export default function ResurfacePage() {
   const decide = (result: 'keep' | 'discard') => {
     if (!current || !currentRow) return
     const visibleMs = Date.now() - shownAt.current
+    // The strength and triage change is the domain rule in `triageUpdate`, the same one the library's
+    // triage buttons write. The page used to invent its own delta here (+0.2 on keep, 0 on discard),
+    // so the number it then printed was the page's guess and not the row's stored value (#2370).
+    const decision = triageUpdate(currentRow, result, new Date())
     const nextRows = rows.map((row) =>
       row.id === current.id
         ? {
             ...row,
-            strength: result === 'keep' ? Math.min(1, row.strength + 0.2) : 0,
-            triaged: (result === 'keep' ? 1 : 2) as HighlightRow['triaged'],
+            strength: decision.strength,
+            triaged: decision.triaged,
             lastReviewedAt: countsAsSeen(visibleMs)
-              ? new Date().toISOString()
+              ? decision.lastReviewedAt
               : (row.lastReviewedAt ?? null),
             lastShownOn: day,
           }
@@ -175,6 +193,18 @@ export default function ResurfacePage() {
       queue: { ...queue, items: settle(queue.items, current.id, 'ok') },
     })
     setMessage(t(announced(result)))
+  }
+
+  /** One excerpt added by hand, with the same initial strength the engine gives a new row. */
+  const addExcerpt = (text: string) => {
+    const id = newRowId(new Set(rows.map((row) => row.id)))
+    update({
+      rows: [
+        ...rows,
+        { id, sourceId: 0, text, strength: initialStrength(), triaged: 0, lastReviewedAt: null },
+      ],
+      queue: null,
+    })
   }
 
   const undo = () => {
@@ -190,6 +220,11 @@ export default function ResurfacePage() {
     })
     setMessage(t('resurface.undo.restored'))
   }
+
+  // One value for the count line and for the button, so the two cannot disagree: at zero ticked the
+  // line says what to do and the button cannot be pressed. Before this the card offered "Save ticked"
+  // beside "0 ticked", an action that could not succeed and did not say why (issue #2971).
+  const tickedCount = selected(suggestionList).length
 
   const saveSuggestions = () => {
     const keep = toSave(suggestionList)
@@ -240,6 +275,31 @@ export default function ResurfacePage() {
     'rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)'
   const why = current ? explain(currentRow ?? {}, new Date()) : null
 
+  // `?direction=a|b|c` renders a redesign direction in place of the shipped body.
+  const direction = useDirectionParam()
+  if (direction) {
+    const decidedToday = Math.max(
+      0,
+      (state.queue?.items.length ?? queue.items.length) - queue.items.length,
+    )
+    return (
+      <ResurfaceDirections
+        variant={direction}
+        lang={locale === 'ar' ? 'ar' : 'en'}
+        items={queue.items.map((item) => ({
+          id: item.id,
+          text: item.text,
+          lastReviewedAt: rows.find((row) => row.id === item.id)?.lastReviewedAt ?? null,
+        }))}
+        decided={decidedToday}
+        onDecide={decide}
+        onAdd={addExcerpt}
+        libraryCount={rows.length}
+        suggestions={suggestionList.map((item) => item.text)}
+      />
+    )
+  }
+
   return (
     <MotionSurface
       id="resurface.queue"
@@ -271,14 +331,7 @@ export default function ResurfacePage() {
                 onClick={() => {
                   const text = draft.trim()
                   if (!text) return
-                  const id = newRowId(new Set(rows.map((row) => row.id)))
-                  update({
-                    rows: [
-                      ...rows,
-                      { id, sourceId: 0, text, strength: 0.3, triaged: 0, lastReviewedAt: null },
-                    ],
-                    queue: null,
-                  })
+                  addExcerpt(text)
                   setDraft('')
                 }}
               >
@@ -308,7 +361,26 @@ export default function ResurfacePage() {
           )}
 
           {!current ? (
-            <EmptyState title={t('l7d.resurface.empty')} description={t('resurface.empty.body')} />
+            // The day's structure stays when the queue is empty: the card frame, the queue line
+            // with its count, and the empty sentence inside the frame. The old empty branch
+            // replaced all three with a bare box exactly when a new reader needs to see that a
+            // queue exists (#2371). `state.queue === null` is a queue that was never built, which
+            // is not the same as one that was built and finished; the count line is only true for
+            // the second.
+            <section className="panel rounded-xl p-4" aria-label={t('resurface.title')}>
+              {state.queue === null ? null : (
+                <p className="text-11 text-tertiary">
+                  {t('l7d.resurface.itemLineUnmeasured', {
+                    left: 0,
+                    seconds: Math.round(SEEN_MIN_MS / 1000),
+                  })}
+                </p>
+              )}
+              <EmptyState
+                title={t('l7d.resurface.empty')}
+                description={t('resurface.empty.body')}
+              />
+            </section>
           ) : (
             <section className="panel rounded-xl p-4" aria-labelledby="item-title">
               <h2
@@ -321,11 +393,16 @@ export default function ResurfacePage() {
                 {excerptCut(current.text)}
               </blockquote>
               <p className="mt-1 text-11 text-tertiary">
-                {t('resurface.item.line', {
-                  left: queue.items.length,
-                  strength: (currentRow?.strength ?? 0).toFixed(2),
-                  seconds: Math.round(SEEN_MIN_MS / 1000),
-                })}
+                {measuredStrength === null
+                  ? t('l7d.resurface.itemLineUnmeasured', {
+                      left: queue.items.length,
+                      seconds: Math.round(SEEN_MIN_MS / 1000),
+                    })
+                  : t('resurface.item.line', {
+                      left: queue.items.length,
+                      strength: measuredStrength.toFixed(2),
+                      seconds: Math.round(SEEN_MIN_MS / 1000),
+                    })}
               </p>
 
               <div className="mt-3 flex flex-wrap gap-2">
@@ -351,20 +428,29 @@ export default function ResurfacePage() {
                 <ul className="mt-1 space-y-1">
                   {suggestionList.map((item, index) => (
                     <li key={item.text} className="flex items-start gap-2 text-xs text-secondary">
-                      <input
-                        type="checkbox"
-                        checked={item.checked}
-                        onChange={() => setSuggestionList((list) => toggle(list, index))}
-                        aria-label={t('resurface.suggest.keep', { text: item.text })}
-                      />
+                      <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                        <input
+                          type="checkbox"
+                          checked={item.checked}
+                          onChange={() => setSuggestionList((list) => toggle(list, index))}
+                          aria-label={t('resurface.suggest.keep', { text: item.text })}
+                        />
+                      </label>
                       <span>{item.text}</span>
                     </li>
                   ))}
                 </ul>
                 <p className="mt-1 text-11 text-tertiary">
-                  {t('resurface.suggest.ticked', { count: selected(suggestionList).length })}
+                  {tickedCount === 0
+                    ? t('resurface.suggest.none')
+                    : t('resurface.suggest.ticked', { count: tickedCount })}
                 </p>
-                <Button variant="secondary" className="mt-1" onClick={saveSuggestions}>
+                <Button
+                  variant="secondary"
+                  className="mt-1"
+                  onClick={saveSuggestions}
+                  disabled={tickedCount === 0}
+                >
                   {t('resurface.suggest.save')}
                 </Button>
               </div>

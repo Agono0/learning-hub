@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest'
+import { PRACTICE_RANKS } from '@learning-hub/core/arena/progression'
+import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l10a-arena-economy.ar'
+import { en } from '@learning-hub/core/i18n/catalogs/lanes/l10a-arena-economy'
 import {
   bestsLines,
   heatmapWeeks,
   rankCaption,
+  tierLabel,
   type ProgressPayload,
 } from '../src/components/arena/ArenaProgressPanel'
+import { createAppTranslator } from '../src/lib/app-translator'
 
 const rank = (over: Partial<ProgressPayload['rank']> = {}): ProgressPayload['rank'] => ({
   points: 80,
@@ -79,5 +84,43 @@ describe('bestsLines', () => {
       ['Fastest win pace', '3.5s per card'],
       ['Longest win streak', '4'],
     ])
+  })
+})
+
+describe('tierLabel', () => {
+  const enT = createAppTranslator('en', 'latn')
+  const arT = createAppTranslator('ar', 'arab')
+
+  it('names a tier from the lane, not from the server label', () => {
+    expect(tierLabel({ key: 'archon', name: 'Archon' }, enT)).toBe(en['arena.progress.tier.archon'])
+    expect(tierLabel({ key: 'archon', name: 'Archon' }, arT)).toBe(ar['arena.progress.tier.archon'])
+  })
+
+  it('keeps the server label for a tier the catalogue does not know', () => {
+    expect(tierLabel({ key: 'mythic', name: 'Mythic' }, enT)).toBe('Mythic')
+  })
+
+  // The whole ladder, not the tiers a fixture happens to show: a tier that only appears at high
+  // scores is the one nobody has looked at, and a missing key would print the English name there.
+  it('names every tier the ladder can produce, in both locales', () => {
+    for (const tier of PRACTICE_RANKS) {
+      const key = `arena.progress.tier.${tier.key}`
+      expect(en[key], `en ${key}`).toBeTruthy()
+      expect(ar[key], `ar ${key}`).toBeTruthy()
+      expect(tierLabel(tier, arT)).toBe(ar[key])
+    }
+  })
+
+  it('reads the next tier name through the lane in the caption', () => {
+    const arCaption = rankCaption(
+      rank({
+        points: 60,
+        tier: { key: 'squire', name: 'Squire', min: 60 },
+        next: { key: 'knight', name: 'Knight', min: 200 },
+      }),
+      arT,
+    )
+    expect(arCaption).toContain(ar['arena.progress.tier.knight']!)
+    expect(arCaption).not.toContain('Knight')
   })
 })

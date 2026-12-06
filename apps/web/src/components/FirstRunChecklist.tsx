@@ -123,7 +123,7 @@ function StepRow({
           {title}
         </span>
         {isNext ? (
-          <span className="rounded-full bg-hub-accent/10 px-2 py-0.5 text-11 font-medium text-hub-accent">
+          <span className="rounded-full bg-hub-accent/10 px-2 py-0.5 text-11 font-medium text-ac-text">
             {t('firstRun.next')}
           </span>
         ) : null}

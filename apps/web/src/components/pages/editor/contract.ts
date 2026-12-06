@@ -16,7 +16,19 @@ import type { ComponentType, Ref } from 'react'
 import type { RefSpan } from './refLinks'
 
 /** Kinds that have a pluggable inactive rendering. Unknown kinds use the core renderer. */
-export type RenderableKind = 'callout' | 'math' | 'footnote' | 'mermaid'
+export type RenderableKind =
+  | 'callout'
+  | 'math'
+  | 'footnote'
+  | 'mermaid'
+  | 'toggle'
+  | 'columns'
+  | 'bookmark'
+  | 'embed'
+  | 'tabs'
+  | 'date'
+  | 'media'
+  | 'table'
 
 export interface BlockRenderProps {
   /** Raw Markdown of this block, exactly as stored (no trailing newline). */
@@ -29,13 +41,70 @@ export interface BlockRenderProps {
   activate: () => void
   /** Read-only pages and locked pages set this; renderers must not offer edit controls. */
   readOnly: boolean
+  /** Replace this block's raw Markdown (the toggle writes its shared open state here). */
+  setSource?: (next: string) => void
+  /**
+   * How to draw a block nested inside this one (a column's or a tab's body). The editor passes its
+   * own map down, so a nested body renders through the same renderers as the top level without a
+   * renderer importing the map that contains it.
+   *
+   * Required, and nullable on purpose. A caller with no map - print, export, a test that draws one
+   * block - passes `null`, which says "there is no map here" at the call site. An optional prop
+   * would let a caller forget instead, and the only symptom would be a nested block quietly drawn
+   * as a Markdown preview, which still looks like content.
+   */
+  renderers: BlockRenderers | null
 }
 
 export type BlockMeta =
-  | { kind: 'callout'; calloutKind: string; title: string; body: string }
+  | {
+      kind: 'callout'
+      calloutKind: string
+      title: string
+      body: string
+      /** '+' foldable and open, '-' foldable and closed, '' fixed. Absent from older callers. */
+      fold?: '+' | '-' | ''
+    }
   | { kind: 'math'; display: boolean; tex: string }
   | { kind: 'footnote'; label: string; body: string }
   | { kind: 'mermaid'; code: string }
+  | {
+      kind: 'bookmark'
+      url: string
+      host: string
+      title: string
+      description: string
+      fetched: boolean
+    }
+  | {
+      kind: 'media'
+      mediaKind: 'image' | 'video' | 'audio' | 'pdf' | 'file'
+      src: string
+      external: boolean
+      host: string
+      alt: string
+      caption: string
+      width: number | 'full' | null
+      align: 'start' | 'center' | 'end'
+      href: string | null
+      startAt: number | null
+      page: number | null
+      name: string
+      size: number | null
+    }
+  | { kind: 'table' }
+  | { kind: 'date'; day: string | null }
+  | {
+      kind: 'embed'
+      url: string
+      provider: string
+      /** Sandboxed player, or null when the address is empty or its host is not allowlisted. */
+      target: { provider: string; url: string; src: string; sandbox: string; aspect: number } | null
+      height: number | null
+    }
+  | { kind: 'tabs'; tabs: { label: string; body: string }[] }
+  | { kind: 'columns'; columns: { ratio: number; body: string }[] }
+  | { kind: 'toggle'; open: boolean; title: string; body: string; viewKey: string }
 
 export type BlockRenderers = Partial<Record<RenderableKind, ComponentType<BlockRenderProps>>>
 

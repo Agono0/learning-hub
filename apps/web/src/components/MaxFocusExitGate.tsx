@@ -2,7 +2,8 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { AlertTriangle, ShieldAlert, ShieldCheck } from 'lucide-react'
-import { createPinVault, pinVaultSchema, toAsciiDigits, type PinVault } from '@learning-hub/core'
+import { pinVaultSchema, type PinVault } from '@learning-hub/core/focus-lock/pin'
+import { createPinVault, toAsciiDigits } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { Button, Callout, TextArea, TextField, Bidi } from '@/ui'
 import { writeFailureText } from '@/lib/write-failure'
@@ -103,7 +104,7 @@ export function MaxFocusExitGate({
         onChanged?.()
       } catch (err) {
         if (!unmounted.current) {
-          setError(writeFailureText(err, 'that change'))
+          setError(writeFailureText(err, 'failure.what.change'))
         }
       } finally {
         if (!unmounted.current) setPending(false)
@@ -199,7 +200,7 @@ export function MaxFocusExitGate({
                     setSetupPin('')
                     setSetupPin2('')
                   } catch (err) {
-                    setError(writeFailureText(err, 'that change'))
+                    setError(writeFailureText(err, 'failure.what.change'))
                   } finally {
                     setPending(false)
                   }

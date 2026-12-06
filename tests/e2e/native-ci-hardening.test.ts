@@ -142,7 +142,17 @@ describe.skipIf(workflowsParked)('release workflow hardening', () => {
       (m) => m[1]!,
     )
     expect(uses.length).toBeGreaterThan(0)
-    for (const u of uses) expect(u).toMatch(/@[0-9a-f]{40}$/)
+    for (const u of uses) {
+      // A local action (`./.github/actions/setup`) has no SHA to pin: it resolves inside this
+      // checkout, so it is pinned by the commit that contains it and cannot drift the way a
+      // floating tag can. What it can do is point at a path that does not exist, which is the
+      // failure a SHA check catches for a remote action, so that is what is checked here.
+      if (u.startsWith('./')) {
+        expect(existsSync(path.join(root, u)), `local action ${u} is on disk`).toBe(true)
+        continue
+      }
+      expect(u).toMatch(/@[0-9a-f]{40}$/)
+    }
   })
 
   it.skipIf(parked).each(files)('%s is read-only at workflow level', (f) => {
@@ -150,5 +160,22 @@ describe.skipIf(workflowsParked)('release workflow hardening', () => {
     const top = src.match(/^permissions:\n((?:[ \t]+.*\n|[ \t]*#.*\n)+)/m)
     expect(top, 'top-level permissions block').not.toBeNull()
     expect(top![1]).not.toMatch(/:\s*write/)
+  })
+})
+
+describe('Windows installer job (issue 2217)', () => {
+  const wf = read('.github/workflows/native.yml')
+  const start = wf.indexOf('\n  windows:')
+  const windows = wf.slice(start, wf.indexOf('\n  android:', start))
+
+  it('installs bun, at the version ci.yml pins, before the step that runs app:build', () => {
+    const setup = windows.indexOf('oven-sh/setup-bun@')
+    // The step, not the first mention of the string: the step above it explains in a comment that
+    // `npm run app:build` is a bun filter, and matching the bare string found that comment first.
+    const build = windows.indexOf('run: npm run app:build')
+    expect(setup).toBeGreaterThan(-1)
+    expect(build).toBeGreaterThan(setup)
+    const pinned = read('.github/workflows/ci.yml').match(/bun-version:\s*([\d.]+)/)?.[1]
+    expect(windows).toMatch(new RegExp(`bun-version:\\s*${pinned?.replace(/\./g, '\\.')}`))
   })
 })

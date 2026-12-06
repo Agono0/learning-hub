@@ -73,14 +73,14 @@ export function PageFindBox({
           ? ''
           : find.count === 0
             ? t('designer.find.none')
-            : t('designer.find.count', { n: String(at + 1), total: String(find.count) })}
+            : t('designer.find.count', { n: at + 1, total: find.count })}
       </span>
       <button
         type="button"
         aria-label={t('designer.find.previous')}
         disabled={find.count === 0}
         onClick={() => jump(stepMatch(find.count, at, -1))}
-        className="grid h-9 w-9 place-items-center rounded-xl text-secondary hover:bg-neutral-900/5 disabled:opacity-40 dark:hover:bg-white/5"
+        className="grid h-9 w-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 place-items-center rounded-xl text-secondary hover:bg-neutral-900/5 disabled:opacity-40 dark:hover:bg-white/5"
       >
         <ChevronUp className="h-4 w-4" aria-hidden />
       </button>
@@ -89,7 +89,7 @@ export function PageFindBox({
         aria-label={t('designer.find.next')}
         disabled={find.count === 0}
         onClick={() => jump(stepMatch(find.count, at, 1))}
-        className="grid h-9 w-9 place-items-center rounded-xl text-secondary hover:bg-neutral-900/5 disabled:opacity-40 dark:hover:bg-white/5"
+        className="grid h-9 w-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 place-items-center rounded-xl text-secondary hover:bg-neutral-900/5 disabled:opacity-40 dark:hover:bg-white/5"
       >
         <ChevronDown className="h-4 w-4" aria-hidden />
       </button>
@@ -97,7 +97,7 @@ export function PageFindBox({
         type="button"
         aria-label={t('designer.find.close')}
         onClick={() => onClose?.()}
-        className="grid h-9 w-9 place-items-center rounded-xl text-secondary hover:bg-neutral-900/5 dark:hover:bg-white/5"
+        className="grid h-9 w-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 place-items-center rounded-xl text-secondary hover:bg-neutral-900/5 dark:hover:bg-white/5"
       >
         <X className="h-4 w-4" aria-hidden />
       </button>

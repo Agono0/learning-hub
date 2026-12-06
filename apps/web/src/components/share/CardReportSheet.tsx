@@ -37,7 +37,7 @@ export function CardReportSheet({
   const [kind, setKind] = useState<Kind>('typo')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<'sent' | 'rateLimited' | null>(null)
+  const [message, setMessage] = useState<'sent' | 'rateLimited' | 'failed' | null>(null)
 
   const submit = async () => {
     setBusy(true)
@@ -54,7 +54,7 @@ export function CardReportSheet({
         setMessage('sent')
         onFiled?.()
       } else {
-        setMessage(result.error?.includes('too many') ? 'rateLimited' : 'rateLimited')
+        setMessage(result.error?.includes('too many') ? 'rateLimited' : 'failed')
       }
     } finally {
       setBusy(false)
@@ -99,8 +99,14 @@ export function CardReportSheet({
       {message === 'sent' && (
         <p className="text-sm text-status-success-text">{t('l11b.report.sent')}</p>
       )}
+      {message === 'failed' && (
+        <p className="text-sm text-status-warning-text">{t('l11b.report.failed')}</p>
+      )}
       {message === 'rateLimited' && (
         <p className="text-sm text-status-warning-text">{t('l11b.report.rateLimited')}</p>
+      )}
+      {message === 'failed' && (
+        <p role="alert" className="text-sm text-danger-text">{t('l11b.report.failed')}</p>
       )}
 
       <div className="flex justify-end gap-2">

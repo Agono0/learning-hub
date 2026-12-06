@@ -48,7 +48,7 @@ export const en: Record<string, string> = {
   'platform.intake.count': '{count, plural, one {# time} other {# times}}',
   'platform.intake.resume.title': 'An import stopped partway',
   'platform.intake.resume.body':
-    '{pending} of {total} files are still waiting. Finished files will not import again.',
+    '{pending} of {total, plural, zero {no files} one {# file} two {# files} few {# files} many {# files} other {# files}} are still waiting. Finished files will not import again.',
   'platform.intake.resume.discard': 'Discard the rest',
   'platform.intake.resume.discard.failed': 'Could not discard the import.',
   'platform.intake.resume.discard.confirm': 'Discard the rest of this import?',
@@ -67,10 +67,6 @@ export const en: Record<string, string> = {
   'platform.shortcuts.global.label': 'Quick capture from anywhere',
   'platform.shortcuts.global.description':
     'Opens the capture box over other apps. Off until you turn it on, and paused while a fullscreen app is in front.',
-  'platform.shortcuts.state.off': 'Off',
-  'platform.shortcuts.state.active': 'On',
-  'platform.shortcuts.state.blocked-fullscreen': 'Paused while a fullscreen app is in front',
-  'platform.shortcuts.state.os-conflict': 'Cannot register: the system already uses this combo',
   'platform.shortcuts.conflicts.title': 'Conflicts',
   'platform.shortcuts.conflicts.none': 'No two actions share a combo.',
   'platform.shortcuts.conflicts.row': '{combo} is used by {first} and {second}.',
@@ -100,13 +96,6 @@ export const en: Record<string, string> = {
   'platform.private.feature.sync_state': 'sync state',
   'platform.private.feature.backups': 'backups',
   'platform.private.feature.push': 'push reminders',
-  'platform.lockdown.title': 'Lockdown Mode',
-  'platform.lockdown.subtitle':
-    'Notes, review and today keep working. Features the mode limits say so instead of disappearing.',
-  'platform.lockdown.degraded.body':
-    'This runs in a limited way under Lockdown Mode. Nothing was lost and you can carry on.',
-  'platform.lockdown.unavailable.body':
-    'This does not run under Lockdown Mode. Your data is untouched and nothing changed.',
   'platform.lockdown.feature.core-notes': 'Notes work as usual.',
   'platform.lockdown.feature.core-review': 'Review works as usual.',
   'platform.lockdown.feature.core-today': 'Today works as usual.',
@@ -154,7 +143,8 @@ export const en: Record<string, string> = {
   'platform.device.summary': '{rows} rules across {sections} parts of the device.',
   'platform.device.find.label': 'Find a rule',
   'platform.device.find.placeholder': 'Search this page',
-  'platform.device.find.count': '{count} matches',
+  'platform.device.find.count':
+    '{count, plural, zero {no matches} one {# match} two {# matches} few {# matches} many {# matches} other {# matches}}',
   'platform.device.find.none': 'No match',
   'platform.device.find.next': 'Next match',
   'platform.device.privacy.label': 'Hide sign-in and vault rows',
@@ -163,9 +153,9 @@ export const en: Record<string, string> = {
   'platform.device.link.label': 'Try a link',
   'platform.device.link.placeholder': 'https://example.com/article',
   'platform.device.link.verdict': 'Opens in',
-  'platform.device.refresh': 'Re-read this device',
   'platform.device.loading': 'Reading this device…',
-  'platform.device.section.rows': '{count} rules',
+  'platform.device.section.rows':
+    '{count, plural, zero {no rules} one {# rule} two {# rules} few {# rules} many {# rules} other {# rules}}',
   'platform.device.section.layout.title': 'Screen and layout',
   'platform.device.section.layout.subtitle':
     'How the page arranges itself at this width, and how it mirrors in Arabic.',

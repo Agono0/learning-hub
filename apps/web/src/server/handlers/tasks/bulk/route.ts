@@ -7,8 +7,8 @@
  * as `{ id, reason: 'not found' }` so the UI can point at the rows).
  */
 import { z } from 'zod'
-import { bulkApplyTaskItems } from '@learning-hub/db'
-import { bulkOpSchema } from '@learning-hub/core'
+import { bulkApplyTaskItems } from '@learning-hub/db/repos/tasks'
+import { bulkOpSchema } from '@learning-hub/core/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../_shared'
@@ -20,7 +20,7 @@ const bodySchema = z.object({
 
 /** POST /api/tasks/bulk — `{ ids, op }` → `{ applied, skipped }`. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, bodySchema)
     const result = bulkApplyTaskItems(body.ids, body.op)

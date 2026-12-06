@@ -69,7 +69,8 @@ export const ar: Record<string, string> = {
   'exam.result.percent': '{percent}%',
   'exam.result.notPassed': 'غير ناجح',
   'exam.result.noScore': 'لا توجد درجة محفوظة لهذه الجلسة بعد.',
-  'exam.result.timeUsed': 'الوقت المستغرق: {minutes} دقيقة',
+  'exam.result.timeUsed':
+    'الوقت المستغرق: {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'exam.result.sections': 'الأقسام',
   'exam.result.notFound': 'لا توجد نتيجة لعرضها',
   'exam.result.notFoundBody': 'افتح نتيجة من سجل اختباراتك.',

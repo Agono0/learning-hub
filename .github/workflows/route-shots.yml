@@ -11,7 +11,8 @@
 #         (for example: courses,courses/course,courses/lesson,curriculum)
 #
 # The shot script itself always comes from the commit this workflow was dispatched from, copied over
-# the checked-out ref, so a branch that predates a fixture still gets that fixture. The routes it
+# the checked-out ref, so a branch that predates a fixture still gets that fixture. pair-owner.ts
+# comes from there too. The routes it
 # shoots are the ref's own. The shots and the manifest it rewrote are uploaded as artifacts.
 name: Route shots
 
@@ -45,7 +46,9 @@ jobs:
       - name: Check the inputs
         run: |
           set -euo pipefail
-          if ! printf '%s' "$SHOT_ONLY" | grep -Eq '^[A-Za-z0-9/_\[\]-]+(,[A-Za-z0-9/_\[\]-]+)*$'; then
+          # In an ERE bracket expression a backslash is a literal and the first ] closes the set, so the
+          # brackets sit first in the set. The earlier pattern matched no input at all (run 47565502800).
+          if ! printf '%s' "$SHOT_ONLY" | grep -Eq '^[][A-Za-z0-9/_-]+(,[][A-Za-z0-9/_-]+)*$'; then
             echo "only must be a comma-separated list of route names or paths, got: $SHOT_ONLY" >&2
             exit 1
           fi
@@ -60,7 +63,11 @@ jobs:
         with:
           ref: ${{ github.sha }}
           path: harness
-          sparse-checkout: scripts/ux-shots.mjs
+          sparse-checkout: |
+            scripts/ux-shots.mjs
+            scripts/check-shot-manifest.mjs
+            apps/web/tests/ui/setup/pair-owner.ts
+            apps/web/render-preview/seed-harness-data.ts
           sparse-checkout-cone-mode: false
 
       - name: Use the dispatching commit's shot script
@@ -68,6 +75,15 @@ jobs:
           set -euo pipefail
           test -s harness/scripts/ux-shots.mjs
           cp harness/scripts/ux-shots.mjs scripts/ux-shots.mjs
+          test -s harness/scripts/check-shot-manifest.mjs
+          cp harness/scripts/check-shot-manifest.mjs scripts/check-shot-manifest.mjs
+          cp docs/render-shots.json "$RUNNER_TEMP/manifest-committed.json"
+          test -s harness/apps/web/tests/ui/setup/pair-owner.ts
+          mkdir -p apps/web/tests/ui/setup
+          cp harness/apps/web/tests/ui/setup/pair-owner.ts apps/web/tests/ui/setup/pair-owner.ts
+          test -s harness/apps/web/render-preview/seed-harness-data.ts
+          mkdir -p apps/web/render-preview
+          cp harness/apps/web/render-preview/seed-harness-data.ts apps/web/render-preview/seed-harness-data.ts
           node scripts/ux-shots.mjs --list --only "$SHOT_ONLY"
 
       - name: Setup Node 24
@@ -88,6 +104,18 @@ jobs:
         run: |
           npm run db:push
           npm run db:seed
+
+      # The production build answers every route with "Pair this browser" until the browser holds an
+      # owner session. This pairs one through the real pairing code, into the DB the server will
+      # read, and writes a Playwright storage state that the shots load. Run 47568988935 was green
+      # and showed that gate in all 24 shots.
+      - name: Pair an owner session
+        run: |
+          set -euo pipefail
+          cd apps/web
+          node "$(node -p "require.resolve('tsx/cli')")" tests/ui/setup/pair-owner.ts "$RUNNER_TEMP/owner.json"
+          test -s "$RUNNER_TEMP/owner.json"
+          grep -q lh_session "$RUNNER_TEMP/owner.json"
 
       - name: Install Playwright browsers
         run: bash scripts/ci-retry.sh npx playwright install --with-deps chromium
@@ -118,8 +146,52 @@ jobs:
           done
           curl -fsS http://localhost:3105 >/dev/null || { cat "$RUNNER_TEMP/next-start.log"; exit 1; }
 
-      - name: Shoot the named routes
-        run: node scripts/ux-shots.mjs http://localhost:3105 "$RUNNER_TEMP/route-shots" --only "$SHOT_ONLY"
+      # The guard has to be seen failing. Shooting one route with no session must exit non-zero and
+      # say why; if it passes, the guard cannot tell a gate from a page and the run stops here.
+      - name: Prove the gate guard fails on an unpaired session
+        run: |
+          set +e
+          node scripts/ux-shots.mjs http://localhost:3105 "$RUNNER_TEMP/unpaired-proof" --only courses --strict --manifest "$RUNNER_TEMP/unpaired-manifest.json" > "$RUNNER_TEMP/unpaired.log" 2>&1
+          code=$?
+          set -e
+          tail -n 12 "$RUNNER_TEMP/unpaired.log"
+          if [ "$code" -eq 0 ]; then echo "the guard passed an unpaired session" >&2; exit 1; fi
+          grep -q 'Pair this browser' "$RUNNER_TEMP/unpaired.log" || { echo "the unpaired run failed, but not on the pairing gate" >&2; exit 1; }
+          echo "guard fired on the unpaired session, as it must"
+
+      # The same guard, on the other defect: a paired run on a database with no course or lesson shows
+      # each page's empty state. `db:seed` makes no course and no lesson. This shoots the courses
+      # list seeded-mode on the unseeded database and requires the empty-list string in the log.
+      - name: Prove the empty-state guard fails on an unseeded database
+        run: |
+          set +e
+          printf '{"courseId":9001,"lessonId":9003}' > "$RUNNER_TEMP/unseeded-ids.json"
+          node scripts/ux-shots.mjs http://localhost:3105 "$RUNNER_TEMP/unseeded-proof" --only courses --strict \
+            --storage-state "$RUNNER_TEMP/owner.json" --seeded "$RUNNER_TEMP/unseeded-ids.json" \
+            --manifest "$RUNNER_TEMP/unseeded-manifest.json" > "$RUNNER_TEMP/unseeded.log" 2>&1
+          code=$?
+          set -e
+          tail -n 12 "$RUNNER_TEMP/unseeded.log"
+          if [ "$code" -eq 0 ]; then echo "the guard passed an unseeded database" >&2; exit 1; fi
+          grep -q 'Start in one click with the built-in starter library' "$RUNNER_TEMP/unseeded.log" || { echo "the unseeded run failed, but not on the empty courses list" >&2; exit 1; }
+          echo "guard fired on the unseeded database, as it must"
+
+      # Rows the pages read: one track, a course, a unit, five lessons (the middle is 9003), cards and
+      # skills, written with fixed ids, idempotent, through the repo's own functions. It writes
+      # harness-seeded.json with the ids, and the shots read that file.
+      - name: Seed the course and lesson rows
+        run: |
+          set -euo pipefail
+          cd apps/web
+          node "$(node -p "require.resolve('tsx/cli')")" render-preview/seed-harness-data.ts
+          test -s render-preview/harness-seeded.json
+          cat render-preview/harness-seeded.json
+
+      - name: Shoot the named routes (paired owner, seeded, strict)
+        run: |
+          node scripts/ux-shots.mjs http://localhost:3105 "$RUNNER_TEMP/route-shots" \
+            --only "$SHOT_ONLY" --strict --storage-state "$RUNNER_TEMP/owner.json" \
+            --seeded apps/web/render-preview/harness-seeded.json
 
       - name: Upload the shots
         if: always()
@@ -129,5 +201,16 @@ jobs:
           path: |
             ${{ runner.temp }}/route-shots
             docs/render-shots.json
+            apps/web/render-preview/harness-seeded.json
           if-no-files-found: error
           retention-days: 14
+
+      # The shots are only worth something if their verdicts survive the artifact. The run writes the
+      # requested rows into docs/render-shots.json; the ref's committed copy has to hold the same rows,
+      # not "unrun". "captured" means a page was taken and no guard string fired. It is not a pass.
+      # If this fails, the artifact's docs/render-shots.json is the file to commit on the ref.
+      - name: The requested rows are recorded in the committed manifest
+        run: |
+          set -euo pipefail
+          node scripts/check-shot-manifest.mjs --only "$SHOT_ONLY" \
+            --committed "$RUNNER_TEMP/manifest-committed.json" --after docs/render-shots.json

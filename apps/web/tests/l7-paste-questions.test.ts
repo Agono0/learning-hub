@@ -11,6 +11,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerActorId, ownerHeaders } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 import { proposeFieldsFromPaste } from '@learning-hub/core/forms'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
@@ -37,6 +38,10 @@ type Handlers = {
 let H: Handlers
 
 beforeAll(async () => {
+  // The forms POST checks the caller's seat in the workspace it names (#4237), so the id this lane
+  // names needs a row behind it; an id with no row answers 403 and the suite then reads the 404
+  // from the fields POST as a missing form.
+  seatWorkspace('ws-paste')
   H = {
     forms: await import('@/server/handlers/forms/route'),
     fields: await import('@/server/handlers/forms/[id]/fields/route'),
@@ -50,8 +55,7 @@ const properties = [
 ]
 
 async function makeForm() {
-  const created = await (
-    await H.forms.POST(
+  const response = await H.forms.POST(
       Req(
         url('/api/forms'),
         post({
@@ -62,9 +66,12 @@ async function makeForm() {
           properties,
         }),
       ),
-    )
-  ).json()
-  return created.id as string
+  )
+  // Stated, not assumed: a refused create used to hand back no id, and the fields POST below then
+  // failed 404 as though the form were missing rather than never made.
+  expect(response.status).toBe(201)
+  const created = (await response.json()) as { id: string }
+  return created.id
 }
 
 describe('a confirmed proposal becomes an ordinary field', () => {

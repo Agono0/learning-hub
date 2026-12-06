@@ -5,9 +5,10 @@
 export const en: Record<string, string> = {
   'auditTrail.integrity.heading': 'Integrity',
   'auditTrail.integrity.never': 'The log has not been checked yet.',
-  'auditTrail.integrity.ok': 'Checked {n} events on {when}. No gaps or edits found.',
+  'auditTrail.integrity.ok':
+    'Checked {n, plural, zero {no events} one {# event} two {# events} few {# events} many {# events} other {# events}} on {when}. No gaps or edits found.',
   'auditTrail.integrity.okCapped':
-    'Checked the newest {n} events on {when}. No gaps or edits found. Older events were not checked.',
+    'Checked the newest {n, plural, zero {no events} one {# event} two {# events} few {# events} many {# events} other {# events}} on {when}. No gaps or edits found. Older events were not checked.',
   'auditTrail.integrity.broken':
     'Checked on {when}: the chain is broken. Someone changed or removed an event.',
   'auditTrail.integrity.verify': 'Check integrity',
@@ -18,7 +19,7 @@ export const en: Record<string, string> = {
   'auditTrail.retention.line': 'Events are kept for {days} days, then removed in whole blocks.',
   'auditTrail.retention.range': 'You can choose between {min} and {max} days.',
   'auditTrail.denials.banner':
-    '{n} refused attempts to use {what} were recorded recently. Check who is asking.',
+    '{n, plural, zero {no refused attempts} one {# refused attempt} two {# refused attempts} few {# refused attempts} many {# refused attempts} other {# refused attempts}} to use {what} were recorded recently. Check who is asking.',
   'auditTrail.filters.heading': 'Saved filters',
   'auditTrail.filters.empty': 'No saved filters yet.',
   'auditTrail.filters.name': 'Name for this filter',

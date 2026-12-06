@@ -12,6 +12,7 @@
  * - FSRS interleaving deck exporter (identify-the-invariant cards)
  */
 
+import { formatAppPercent } from '@/lib/format'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CALIBRATED_INVARIANCE_CATEGORIES,
@@ -24,7 +25,8 @@ import {
   ProblemCategory,
   StructuralInvarianceSession,
 } from '@learning-hub/core/interleaving/structural-invariance-engine'
-import { Badge, Button, InterleavingHUD, Panel, ProgressBar } from '@/ui'
+import { Badge, Button, Panel, ProgressBar } from '@/ui'
+import { InterleavingHUD } from '@/ui/InterleavingHUD'
 import { Markdown } from '@/ui/Markdown'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getSharedAudioContext } from '@/lib/audio-graph'
@@ -357,8 +359,7 @@ export function InterleavingStudio({
                 <div
                   className="grid grid-cols-1 gap-2 sm:grid-cols-2"
                   role="group"
-                  aria-label="Choose the structural category"
-                  lang="en"
+                  lang="en" aria-label="Choose the structural category"
                 >
                   {categories.map((cat) => {
                     const isChosen = feedback?.chosenCategoryId === cat.id
@@ -463,7 +464,7 @@ export function InterleavingStudio({
                   <Zap className="h-5 w-5 text-ac-text" />
                   <h3 className="text-sm font-bold text-strong">Session Complete</h3>
                   <Badge tone={telemetry.accuracy >= 0.7 ? 'success' : 'warning'}>
-                    {Math.round(telemetry.accuracy * 100)}% discrimination accuracy
+                    {formatAppPercent(telemetry.accuracy)} discrimination accuracy
                   </Badge>
                 </div>
                 <p className="text-xs leading-relaxed text-tertiary">
@@ -577,8 +578,7 @@ export function InterleavingStudio({
                   <select
                     value={effectiveDeckId}
                     onChange={(e) => setSelectedDeckId(Number(e.target.value))}
-                    aria-label="Target deck for saved cards"
-                    lang="en"
+                    lang="en" aria-label="Target deck for saved cards"
                     className="panel-inset px-2 py-1.5 text-xs font-medium text-strong"
                   >
                     {decks.map((d) => (

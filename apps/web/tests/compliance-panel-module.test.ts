@@ -13,9 +13,9 @@
  *   back to an English state name.
  */
 import { readFileSync, readdirSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import {
   CHECKLIST_ITEMS,
   CHECKLIST_NO_SCORE_NOTE,
@@ -31,6 +31,9 @@ import {
   ENFORCEMENT_WIRING,
   enforcementWired,
 } from '@learning-hub/core/admin/enforcement-wiring.generated'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const en = createTranslator('en').t
 const ar = createTranslator('ar').t
@@ -158,7 +161,7 @@ describe('a stored policy is not an enforced one', () => {
     // The generated file is stale if this recomputation disagrees with it. When someone wires the
     // enforcement, this test fails until the file is regenerated, and the screen then flips by
     // itself rather than waiting for a hand-edit.
-    const root = resolve(process.cwd(), '..', '..')
+    const root = resolve(WEB, '..', '..')
     const names = ENFORCEMENT_WIRING.map((row) => row.entryPoint)
     const found: Record<string, string[]> = Object.fromEntries(names.map((n) => [n, []]))
 
@@ -207,7 +210,7 @@ describe('a stored policy is not an enforced one', () => {
   })
 
   it('names the enforcement export in the module that owns it', () => {
-    const root = resolve(process.cwd(), '..', '..')
+    const root = resolve(WEB, '..', '..')
     for (const row of ENFORCEMENT_WIRING) {
       const source = readFileSync(join(root, row.module), 'utf8')
       expect(source, `${row.module} exports ${row.entryPoint}`).toContain(

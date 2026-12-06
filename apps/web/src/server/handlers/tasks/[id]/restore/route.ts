@@ -4,13 +4,13 @@
  * Returns an archived task to the active lists: the tier row is removed and
  * the task keeps its original done/open state and timestamps (S3-11 parity).
  */
-import { restoreTaskItem } from '@learning-hub/db'
+import { restoreTaskItem } from '@learning-hub/db/repos/tasks'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, type IdContext } from '../../_shared'
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const restored = await restoreTaskItem(id)

@@ -150,7 +150,11 @@ export function WorkspaceRegionDialog({ locale, onCreated, onClose }: Props) {
           </Callout>
         ) : null}
 
-        {error ? <p className="mt-3 text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
+            {error}
+          </p>
+        ) : null}
 
         <div className="mt-5 flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose} disabled={busy}>

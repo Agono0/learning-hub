@@ -27,7 +27,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 
 import { useStoredSetting } from '@/lib/settings-store'
 import { loadFeedCache, loadSubscriptions, type CalendarFeedCache } from '@/lib/calendar-feeds'
-import { Badge, Button, Skeleton } from '@/ui'
+import { Badge, Button, LoadingStatus, Skeleton } from '@/ui'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
 import { reportWriteFailure } from '@/lib/write-failure'
@@ -40,7 +40,7 @@ import {
   taskMinutes,
   type OvercommitView,
 } from '@/lib/overcommit-view'
-import type { OvercommitAction, OvercommitInput } from '@learning-hub/core'
+import { type OvercommitAction, type OvercommitInput } from '@learning-hub/core/planner/overcommit'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './tasks-lane-catalogs'
 
@@ -219,10 +219,10 @@ export function TaskPlannerBoard() {
   }
 
   return (
-    <div className="mt-8">
+    <div className="mt-8" aria-busy={loading}>
       <SectionHeader
         icon={CalendarDays}
-        title="Task planner — next 7 days"
+        title={t('pln.page.tasksTitle')}
         action={
           capacityMinutes !== null ? (
             <label className="flex items-center gap-1.5 text-xs text-tertiary">
@@ -234,7 +234,7 @@ export function TaskPlannerBoard() {
                 step={30}
                 value={capacityMinutes}
                 onChange={(e) => setCapacity(Number(e.target.value))}
-                aria-label={t('planner.board.capacityAria')}
+                aria-label={t('pln.board.capacity')}
                 className="input w-20 px-2 py-1"
               />
               min
@@ -280,7 +280,7 @@ export function TaskPlannerBoard() {
       {/* Unscheduled tray — drag a chip onto a day column. */}
       <div
         className="mt-3 rounded-xl border border-dashed border-neutral-300 px-3 py-2 dark:border-(--hub-border)"
-        aria-label={t('planner.board.trayAria')}
+        aria-label={t('pln.board.unscheduled')}
       >
         <p className="text-xs font-semibold uppercase tracking-wide text-tertiary">
           Unscheduled ({tray.length}) — drag onto a day
@@ -312,10 +312,8 @@ export function TaskPlannerBoard() {
       </div>
 
       {loading ? (
-        <div
-          className="mt-3 flex gap-2 overflow-hidden pb-2 lg:grid lg:grid-cols-[repeat(7,minmax(0,1fr))]"
-          aria-hidden
-        >
+        <div className="mt-3 flex gap-2 overflow-hidden pb-2 lg:grid lg:grid-cols-[repeat(7,minmax(0,1fr))]">
+          <LoadingStatus label="Loading the planner board…" />
           {Array.from({ length: 7 }, (_, i) => (
             <Skeleton
               key={i}
@@ -327,7 +325,7 @@ export function TaskPlannerBoard() {
         <div
           className="scroll-x mt-3 flex gap-2 pb-2 max-lg:[mask-image:linear-gradient(to_right,black_calc(100%_-_2.5rem),transparent)] max-lg:rtl:[mask-image:linear-gradient(to_left,black_calc(100%_-_2.5rem),transparent)] lg:grid lg:grid-cols-[repeat(7,minmax(0,1fr))]"
           role="region"
-          aria-label={t('planner.board.daysAria')}
+          aria-label={t('pln.board.days')}
           tabIndex={0}
         >
           {columns.map((col) => {

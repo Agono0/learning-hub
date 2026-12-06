@@ -7,9 +7,12 @@ export const en: Record<string, string> = {
   'links.mentions.empty': 'No other page names this one without linking.',
   'links.mentions.linkIt': 'Link it',
   'links.mentions.linkItLabel': 'Link {match} in {page}',
-  'links.mentions.linkAll': 'Link all {count}',
-  'links.mentions.linkAllLabel': 'Link all {count} mentions to {title}',
-  'links.mentions.confirmTitle': 'Link all {count} mentions to {title}?',
+  'links.mentions.linkAll':
+    'Link all {count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}}',
+  'links.mentions.linkAllLabel':
+    'Link all {count, plural, zero {no mentions} one {# mention} two {# mentions} few {# mentions} many {# mentions} other {# mentions}} to {title}',
+  'links.mentions.confirmTitle':
+    'Link all {count, plural, zero {no mentions} one {# mention} two {# mentions} few {# mentions} many {# mentions} other {# mentions}} to {title}?',
   'links.mentions.confirmBody':
     'Each one becomes a link in its own page, and the whole list is one undo step.',
   'links.mentions.cancel': 'Cancel',
@@ -19,15 +22,13 @@ export const en: Record<string, string> = {
   'links.mentions.ignoreTitleLabel': 'Ignore every mention of {title} on this page',
   'links.mentions.result': '{linked} linked, {skipped} skipped',
   'links.mentions.resultWithIgnored': '{linked} linked, {skipped} skipped, {ignored} ignored',
-  'links.mentions.skip.locked': 'that page is locked',
-  'links.mentions.skip.stale': 'the text changed',
-  'links.mentions.skip.read_only_snapshot': 'imported notes are read-only',
   'links.mentions.failed':
     'That text could not be linked. It may have changed or the page is locked.',
-  'links.outgoing': 'Outgoing links ({count})',
+  'links.outgoing':
+    'Outgoing links ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'links.outgoing.empty': 'This page links nowhere yet.',
   'links.localGraph': 'Local graph',
   'links.depth': 'Depth',
   'links.localGraph.empty': 'No linked pages to draw.',
-  'pages.links.linkedAria': 'Pages linked to this page',
+  'links.localGraphAria': 'Pages linked to this page',
 }

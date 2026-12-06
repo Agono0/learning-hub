@@ -8,13 +8,13 @@ This document is the queue behind the status marks. **Every unfinished page appe
 
 `docs/product-spec` holds 6,139 markdown pages at `925a9e955`. 317 of them promise nothing to build and are not classified: 234 under `research/`, 74 across the fifteen `*-as-built` directories, and 9 root planning files. That leaves a promise corpus of **5,822 pages**.
 
-| class | pages | share | meaning |
-| --- | --- | --- | --- |
-| reachable | 1,804 | 31.0% | the page names a module that exists, the import graph reaches it, and a test whose own name names it imports it. Not driven, not observed working |
-| unproven | 1,033 | 17.7% | module exists and is reachable; the only test that touches it does not name it |
-| unwired | 15 | 0.3% | the module exists and nothing in the tree reaches it |
-| absent | 377 | 6.5% | every implementation path the page names is missing |
-| unspecified | 2,593 | 44.5% | the page names nothing checkable, and these are **not** counted as unfinished |
+| class       | pages | share | meaning                                                                                                                                           |
+| ----------- | ----- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| reachable   | 1,804 | 31.0% | the page names a module that exists, the import graph reaches it, and a test whose own name names it imports it. Not driven, not observed working |
+| unproven    | 1,033 | 17.7% | module exists and is reachable; the only test that touches it does not name it                                                                    |
+| unwired     | 15    | 0.3%  | the module exists and nothing in the tree reaches it                                                                                              |
+| absent      | 377   | 6.5%  | every implementation path the page names is missing                                                                                               |
+| unspecified | 2,593 | 44.5% | the page names nothing checkable, and these are **not** counted as unfinished                                                                     |
 
 Two denominators, because they answer different questions.
 
@@ -1309,11 +1309,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 71-practice-and-readiness-handlers
 
-2 pages: 1 reachable, 1 unproven, 0 unwired, 0 absent, 0 unspecified. **1 unfinished.**
-
-**Unproven (1).** Reachable, with only a test that does not name it: the work is a test that does.
-
-- `01-successive-relearning-handler.md` - needs a test naming `apps/web/app/api/practice/successive-relearning/route.ts`
+2 pages, none unfinished: 2 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 72-editor-session-tabs-and-block-details
 
@@ -1382,4 +1378,3 @@ Each section lists what a person could pick up. Where several pages need the sam
 ## How to reproduce these numbers
 
 The classifier ships with this change: `node scripts/spec-status-census.mjs` prints the counts above, and `--details out.json` adds the per-page lists this document is built from. It reads the tree at `925a9e955` and needs nothing but Node: it walks the tree once, indexes every import (alias and relative, resolved), indexes which test files import which module, then classifies each page by the paths it cites. Re-running it after any change shows the movement. The marked pages are the only files the census touched, one inserted line each.
-

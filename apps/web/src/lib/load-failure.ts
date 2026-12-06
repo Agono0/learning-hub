@@ -7,7 +7,7 @@
  * read-specific framing.
  */
 import { classifyError } from '@learning-hub/core/errors'
-import { englishWhat, localizedFailureWords } from '@/lib/failure-words'
+import { englishWhat, isCatalogKey, localizedFailureWords } from '@/lib/failure-words'
 import { localizedRecovery } from '@/lib/localized-failure'
 import type { Translator } from '@learning-hub/core/i18n'
 
@@ -46,8 +46,13 @@ export function loadFailureNotice(
   // noun is the caller's, already translated or not - see the note in
   // failure-words.ts about raw nouns, and the PR that moves them to keys.
   if (opts.t) {
+    // The noun is a catalog key since #3571 moved the nouns out of the screens, so it is resolved
+    // here before it goes into the frame: the Arabic path already did that through
+    // `localizedFailureWords`, and English was left handing the key to the reader - "Couldn't load
+    // failure.what.highlights." A caller that still passes a plain noun gets it unchanged.
+    const noun = isCatalogKey(opts.what) ? opts.t(opts.what) : opts.what
     return {
-      title: opts.t('s4.el.failure.loadTitle', { what: opts.what }),
+      title: opts.t('s4.el.failure.loadTitle', { what: noun }),
       description: localizedRecovery(err, opts.t),
       canRetry: classified.canRetry,
       tone: 'danger',

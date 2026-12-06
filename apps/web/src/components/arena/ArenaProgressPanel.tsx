@@ -8,6 +8,7 @@
  * days you actually practiced. Neither is a competitive ranking and neither
  * affects coins or scheduling.
  */
+import { formatAppPercent } from '@/lib/format'
 import { useEffect, useState } from 'react'
 import { Medal } from 'lucide-react'
 import type { Translator } from '@learning-hub/core/i18n'
@@ -65,16 +66,29 @@ export function bestsLines(
   if (bests.bestScore) out.push([t.t('arena.progress.bestScore'), String(bests.bestScore.value)])
   if (bests.bestCombo) out.push([t.t('arena.progress.bestCombo'), String(bests.bestCombo.value)])
   if (bests.bestAccuracy)
-    out.push([t.t('arena.progress.bestAccuracy'), `${Math.round(bests.bestAccuracy.value * 100)}%`])
+    out.push([t.t('arena.progress.bestAccuracy'), `${formatAppPercent(bests.bestAccuracy.value)}`])
   if (bests.fastestPerCard) {
     out.push([
       t.t('arena.progress.fastestPace'),
-      t.t('arena.progress.perCard', { seconds: (bests.fastestPerCard.value / 1000).toFixed(1) }),
+      t.t('arena.progress.perCard', { seconds: bests.fastestPerCard.value / 1000 }),
     ])
   }
   if (bests.longestWinStreak > 0)
     out.push([t.t('arena.progress.winStreak'), String(bests.longestWinStreak)])
   return out
+}
+
+/**
+ * A tier's name in the reader's language. The ladder's words are the product's, not the player's,
+ * so they come from the lane; a tier the catalogue does not know yet keeps the server's label
+ * rather than showing a key.
+ */
+export function tierLabel(
+  tier: { key: string; name: string },
+  t: Translator = createAppTranslator('en', 'latn'),
+): string {
+  const key = `arena.progress.tier.${tier.key}`
+  return t.has(key) ? t.t(key) : tier.name
 }
 
 /** One-line rank caption: what is left to the next tier, or that the ladder is topped. */
@@ -84,7 +98,11 @@ export function rankCaption(
 ): string {
   if (!rank.next) return t.t('arena.progress.captionTop', { points: rank.points })
   const left = rank.next.min - rank.points
-  return t.t('arena.progress.captionNext', { points: rank.points, left, tier: rank.next.name })
+  return t.t('arena.progress.captionNext', {
+    points: rank.points,
+    left,
+    tier: tierLabel(rank.next, t),
+  })
 }
 
 /** Pad the oldest-first day list so the first column starts on Monday (UTC). */
@@ -109,6 +127,8 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void refreshKey
     let live = true
     setFailed(false)
     apiGet<ProgressPayload>('/api/arena/progress', {
@@ -137,7 +157,7 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
         <Medal className="h-4 w-4 text-faint" aria-hidden="true" />
         <h3 className="text-sm font-semibold">{t.t('arena.progress.title')}</h3>
         <Badge tone="accent">
-          <span data-testid="arena-rank-name">{data.rank.tier.name}</span>
+          <span data-testid="arena-rank-name">{tierLabel(data.rank.tier, t)}</span>
         </Badge>
         <span className="text-xs text-faint" data-testid="arena-rank-caption">
           {rankCaption(data.rank, t)}

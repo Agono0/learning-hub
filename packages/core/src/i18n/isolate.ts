@@ -9,8 +9,13 @@ export function isolate(text: string): string {
   return `${FSI}${text}${PDI}`
 }
 
-export function stripIsolates(text: string): string {
-  return text.replace(/[\u2068\u2069]/g, '')
+/**
+ * The text with every isolate mark taken out: U+2066 LRI, U+2067 RLI, U+2068 FSI and U+2069 PDI.
+ * `isolate` writes the FSI/PDI pair, but capture's URL wrapper and the exam numeral rule write
+ * LRI/PDI, so a test that compares wording strips the whole range rather than the pair it expects.
+ */
+export function stripIsolates(text: string | null | undefined): string {
+  return (text ?? '').replace(/[\u2066-\u2069]/g, '')
 }
 
 /**

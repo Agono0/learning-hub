@@ -90,7 +90,7 @@ export function limitsPairs(t: ReturnType<typeof createTranslator>) {
   ]
 }
 
-export function LimitsBlock({ locale = 'en' }: { locale?: string }) {
+export function LimitsBlock({ locale }: { locale?: string }) {
   const t = useAppTranslator(locale)
   return (
     <section className="space-y-1" data-testid="limits-block">
@@ -115,7 +115,7 @@ export function CourseAccommodationsPanel({
   learners = [],
   role = 'teacher',
   learnerId = null,
-  locale = 'en',
+  locale: requestedLocale,
 }: {
   courseId: number | null
   assignmentId?: number | null
@@ -124,7 +124,8 @@ export function CourseAccommodationsPanel({
   learnerId?: string | null
   locale?: string
 }) {
-  const t = useAppTranslator(locale)
+  const t = useAppTranslator(requestedLocale)
+  const locale = t.locale
   const [ext, setExt] = useState<ExtensionView | null>(null)
   const [acc, setAcc] = useState<AccommodationView | null>(null)
   const [line, setLine] = useState<string | null>(null)
