@@ -88,7 +88,6 @@ import { en as en_tch_teaching } from '@learning-hub/core/i18n/catalogs/lanes/tc
 import { en as en_vault_items } from '@learning-hub/core/i18n/catalogs/lanes/vault-items'
 import { en as en_a11_metacognition } from '@learning-hub/core/i18n/catalogs/lanes/a11-metacognition'
 import { en as en_a11_weakness_history } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-history'
-import { en as en_audio_packs_S6_AC } from '@learning-hub/core/i18n/catalogs/lanes/audio-packs-S6-AC'
 import { en as en_cognitive_prefs_S6_U } from '@learning-hub/core/i18n/catalogs/lanes/cognitive-prefs-S6-U'
 import { en as en_l14_first_run } from '@learning-hub/core/i18n/catalogs/lanes/l14-first-run'
 import { en as en_l5_owner_auth } from '@learning-hub/core/i18n/catalogs/lanes/l5-owner-auth'
@@ -174,7 +173,6 @@ registerLaneCatalogs({
   'vault-items': en_vault_items,
   'a11-metacognition': en_a11_metacognition,
   'a11-weakness-history': en_a11_weakness_history,
-  'audio-packs-S6-AC': en_audio_packs_S6_AC,
   'cognitive-prefs-S6-U': en_cognitive_prefs_S6_U,
   'l14-first-run': en_l14_first_run,
   'l5-owner-auth': en_l5_owner_auth,
