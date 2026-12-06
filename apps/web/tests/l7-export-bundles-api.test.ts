@@ -47,6 +47,7 @@ beforeAll(async () => {
   // The session acts as the workspace's owner member, so it adopts that member's actor id, not the
   // member row's id: the routes check the claim against `memberActorId(workspaceId, memberId)`.
   session = await makeTestOwner({ adoptActorId: 'u-bundle' })
+  expect(owner).not.toBe('u-bundle')
 })
 
 it('makes a bundle, lists it and downloads a zip', async () => {
