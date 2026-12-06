@@ -7,8 +7,8 @@ import {
   evaluateSelfExplanation,
   exportStepToFSRS,
   getStepFadingStatus,
-  strategyChangesFading,
 } from '../src/scaffolding/worked-example-engine'
+import { strategyChangesFading } from '../src/scaffolding/fading'
 
 describe('Cognitive Load Theory & Worked-Example Fading Engine', () => {
   const raftProblem = CALIBRATED_SCAFFOLDING_PROBLEMS.raft_leader_election!
