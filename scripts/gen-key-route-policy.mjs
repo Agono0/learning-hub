@@ -55,7 +55,16 @@ const KEY_AWARE_HELPERS = [
  * existed the generator read the routes as `refuse` - a key admitted on identity alone - which is
  * the opposite of what the code does with a key that lacks the capability.
  */
-const CAPABILITY_CALLS = ['sourceFor']
+const CAPABILITY_CALLS = [
+  'sourceFor',
+  // The LMS identity helpers take the capability as their trailing argument, the same shape as
+  // `requirePrincipal(req, { capability })` one layer down: `courseActor(req, 'exam.sit')` and
+  // `readCourseJson(req, schema, 'content.create')` hand it straight to `requirePrincipal`, so a
+  // curriculum route that names one is `capability:<name>` and not a key admitted on identity.
+  'courseActor',
+  'readCourseJson',
+  'bindCourseActor',
+]
 
 /**
  * The capability a method names through one of {@link CAPABILITY_CALLS}, or null.

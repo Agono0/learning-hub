@@ -18,12 +18,12 @@ const prefsSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ settings: getReaderSettings() })
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, prefsSchema)
   const current: ReaderSettings = getReaderSettings()
   const next = saveReaderSettings(withSetting(current, body))

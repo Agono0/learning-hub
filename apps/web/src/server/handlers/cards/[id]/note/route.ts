@@ -36,7 +36,7 @@ function cardIdOf(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const cardId = cardIdOf((await ctx.params).id)
   const row = getCardNote(cardId)
   if (!row) throw new ApiError(404, 'No such card', undefined, 'card_not_found')
@@ -44,7 +44,7 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const cardId = cardIdOf((await ctx.params).id)
   const body = await readJson(req, noteSchema)
   const plan = normalizeNote(body.note)

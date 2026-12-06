@@ -14,7 +14,7 @@ const bodySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const url = new URL(req.url)
   if (url.searchParams.has('userId') || url.searchParams.has('learnerId')) {
     throw new ApiError(403, 'The record is always your own', undefined, 'actor_mismatch')
@@ -30,7 +30,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'study.state')
   const body = await readJson(req, bodySchema)
   const res = acknowledgeWarning(body.courseId, actor.actorId)
   if (res.ok) return Response.json({ ok: true })

@@ -64,7 +64,7 @@ function extractCardQandA(c: { id: number; type: string; content: unknown }): {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const deckRows = await db.select({ id: decks.id, name: decks.name }).from(decks)
   const cardRows = await db
     .select({
@@ -153,7 +153,7 @@ const postSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, postSchema)
   let targetDeckId = body.deckId
 
