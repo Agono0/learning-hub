@@ -137,6 +137,12 @@ export const MEMBERS = [
   'check:route-handlers',
   'check:spec-map',
   'check:tooling',
+  // The small-box typecheck. The whole-program typecheck cannot run on a 2 GB lane box - the native
+  // compiler is killed at ~1.86 GB - and this is the path that can: the closure of what changed,
+  // one program per file. It is a member so that it runs and is seen, and it exits 2 when the
+  // compiler is killed: that is this repo's "could not run", which the runner reports as
+  // COULD-NOT-RUN once it learns exit 2, and as FAIL before that. Either way a kill is never a pass.
+  'typecheck:changed',
   // Guards the list above: a test file under scripts/ that no script or workflow step runs
   // is not coverage. Ten of the thirteen #3224 found are members now, two carry a reason there.
   'check:unrun-tests',
