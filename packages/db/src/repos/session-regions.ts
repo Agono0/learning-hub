@@ -6,7 +6,7 @@
  * calls once a request arrives with a session id. The rows and the checks are real today, which is
  * what lets the screen show an open check.
  */
-import { and, desc, eq, lt } from 'drizzle-orm'
+import { and, desc, eq, isNull, lt } from 'drizzle-orm'
 import {
   REGION_KEEP_DAYS,
   challengeOutcome,
@@ -20,7 +20,7 @@ import {
 } from '@learning-hub/core/auth/index'
 import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
-import { sessionRegionChallenges, sessionRegions } from '../schema'
+import { sessionRegionChallenges, sessionRegions, userSessions } from '../schema'
 
 const DAY_MS = 86_400_000
 
@@ -188,6 +188,16 @@ export function resolveRegionChallenge(
     db.update(sessionRegions)
       .set({ confirmedAt: result.resolvedAt })
       .where(eq(sessionRegions.sessionId, current.sessionId))
+      .run()
+  }
+  if (result.state === 'failed') {
+    // PRM-352 rule 4: a refused check ends the session it was raised for. Until this branch existed
+    // the answer said `sessionEnds: true` and nothing ended: the challenge row changed, the session
+    // kept authenticating, and the screen told the person their session was over while it was live.
+    // Only a session that is still open is ended, so a second path cannot rewrite the reason.
+    db.update(userSessions)
+      .set({ revokedAt: result.resolvedAt, revokedReason: result.revokedReason ?? 'suspicious' })
+      .where(and(eq(userSessions.id, current.sessionId), isNull(userSessions.revokedAt)))
       .run()
   }
   return {

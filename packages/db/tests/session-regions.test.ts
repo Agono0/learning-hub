@@ -17,6 +17,7 @@ import {
   resolveRegionChallenge,
   type LearningHubDB,
 } from '../src/index'
+import { getSession, startSession } from '../src/repos/auth-sessions'
 
 let db: LearningHubDB
 const NOW = '2026-06-30T12:00:00.000Z'
@@ -117,6 +118,23 @@ describe('the answer', () => {
     )
     expect(result).toMatchObject({ sessionEnds: true, revokedReason: 'suspicious' })
     expect(result.challenge.state).toBe('failed')
+  })
+
+  it('revokes the session row, so "the session ended" is true and not only said', () => {
+    startSession(
+      { id: 's9', actorId: 'a1', kind: 'browser', deviceLabel: 'Chrome' },
+      { db, now: at(-30 * MIN) },
+    )
+    noteSessionRegion({ sessionId: 's9', ...cairo }, { db, now: at(-30 * MIN) })
+    const open = noteSessionRegion({ sessionId: 's9', ...london }, { db, now: at(-20 * MIN) }).challenge!
+    const result = resolveRegionChallenge(
+      { challengeId: open.id, outcome: 'failed' },
+      { db, now: at(-20 * MIN) },
+    )
+    expect(result.sessionEnds).toBe(true)
+    const session = getSession('s9', { db })!
+    expect(session.revokedAt).toBe(at(-20 * MIN))
+    expect(session.revokedReason).toBe('suspicious')
   })
 
   it('refuses a second answer', () => {
