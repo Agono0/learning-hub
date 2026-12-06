@@ -49,7 +49,7 @@ registerLaneCatalogs({
     "template.update.movedByUpdate": "{count, plural, one {# item moved by the update} other {# items moved by the update}}",
     "template.update.paused": "The creator paused updates for now.",
     "template.update.size": "{size} to download",
-    "template.update.stale": "The creator has not answered for 30 days. This is the last version we have.",
+    "template.update.stale": "The creator has not answered for {days, plural, one {# day} other {# days}}. This is the last version we have.",
     "template.update.takeNew": "Take the new one",
     "template.update.touchesData": "This update changes parts you have filled in.",
     "template.update.undo": "Undo",

@@ -445,7 +445,7 @@ export const en: Record<string, string> = {
   'template.update.checking': 'Checking for updates',
   'template.update.lastChecked': 'Last checked {when}',
   'template.update.stale':
-    'The creator has not answered for 30 days. This is the last version we have.',
+    'The creator has not answered for {days, plural, one {# day} other {# days}}. This is the last version we have.',
   'template.update.paused': 'The creator paused updates for now.',
   'template.update.none': 'You are up to date.',
   'template.update.applied': '{count, plural, one {# page updated.} other {# pages updated.}}',
@@ -496,7 +496,8 @@ export const en: Record<string, string> = {
     '{count, plural, one {# update skipped for now} other {# updates skipped for now}}',
   'template.updates.lastChecked': 'Last checked {when}',
   'template.updates.checkNow': 'Check now',
-  'template.updates.check.stale': 'This host has not answered for 30 days. Updates may have stopped.',
+  'template.updates.check.stale':
+    'This host has not answered for {days, plural, one {# day} other {# days}}. Updates may have stopped.',
   'template.updates.installedAt': 'Installed version {version}',
   'template.updates.review': 'Review update',
   'template.updates.skipped': 'Update skipped for now',
@@ -509,10 +510,8 @@ export const en: Record<string, string> = {
   'template.updates.openNow': 'Close the template to apply it, or update now and reopen it.',
   'template.updates.apply': 'Update',
   'template.updates.autoApply': 'Apply small updates automatically',
-  'template.updates.history':
-    '{count, plural, one {# past update} other {# past updates}}',
-  'template.updates.historyConflicts':
-    '{count, plural, one {# kept yours} other {# kept yours}}',
+  'template.updates.history': '{count, plural, one {# past update} other {# past updates}}',
+  'template.updates.historyConflicts': '{count, plural, one {# kept yours} other {# kept yours}}',
   'template.updates.rollback': 'Go back to version {version}',
   'template.updates.rollback.done': 'Back to version {version}. Your work is as it was.',
   'template.updates.rollback.failed': 'Could not go back. Nothing was changed.',
@@ -536,9 +535,10 @@ export const en: Record<string, string> = {
   'template.updates.conflict.takeNew': 'Take the new one',
   'template.updates.conflict.undo': 'Undo',
   'template.updates.conflict.details': 'Details',
-  'template.updates.conflict.undoHint': 'You can undo this for 30 days from the backup.',
+  'template.updates.conflict.undoHint':
+    'You can undo this for {days, plural, one {# day} other {# days}} from the backup.',
   'template.creator.title': 'Release controls',
-  'template.creator.hint': 'Correct a release without reaching anyone\'s device.',
+  'template.creator.hint': "Correct a release without reaching anyone's device.",
   'template.creator.none': 'No published releases yet.',
   'template.creator.pause': 'Pause updates',
   'template.creator.resume': 'Resume updates',
@@ -548,7 +548,8 @@ export const en: Record<string, string> = {
   'template.creator.yankConfirm': 'Yank this release',
   'template.creator.cancel': 'Cancel',
   'template.creator.yank.reason-required': 'A yank needs a reason the learner can read.',
-  'template.creator.yank.reason-too-long': 'Keep the reason under 300 characters.',
+  'template.creator.yank.reason-too-long':
+    'Keep the reason under {max, plural, one {# character} other {# characters}}.',
   'template.creator.status.live': 'Live',
   'template.creator.status.withdrawn': 'Withdrawn',
   'template.creator.status.yanked': 'Yanked',
