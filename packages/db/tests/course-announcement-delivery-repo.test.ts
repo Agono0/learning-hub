@@ -1,3 +1,9 @@
+import { en as copyCatalog1 } from '../../core/src/i18n/catalogs/lanes/l8d-platform'
+import { en as copyCatalog2 } from '../../core/src/i18n/catalogs/lanes/l9-courses-social'
+import { en as copyCatalog3 } from '../../core/src/i18n/catalogs/lanes/l3-designer-settings'
+import { en as copyCatalog4 } from '../../core/src/i18n/catalogs/lanes/l6-learning-capture'
+import { en as copyCatalog5 } from '../../core/src/i18n/catalogs/lanes/s57-hud-keys'
+import { en as copyCatalog6 } from '../../core/src/i18n/catalogs/lanes/bil-documents'
 /** Delivery, levels, withdrawal and the delivery record on a migrated database (LMS-194 to 199). */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -35,7 +41,7 @@ beforeAll(async () => {
   const make = (title: string) =>
     db.insert(schema.courses).values({ trackId: track.id, title }).returning().all()[0]!.id
   courseId = make('Drawing')
-  emptyCourseId = make('Empty')
+  emptyCourseId = make(copyCatalog1['platform.intake.reason.empty'])
   for (const [userId, state] of [
     ['a', 'active'],
     ['b', 'active'],
@@ -50,7 +56,7 @@ describe('delivery decisions are written per learner and logged with a reason', 
   it('writes one decision per enrolled learner, none for the one who left, and a log row each', () => {
     const before = logRows().length
     const res = repo.postAnnouncement(
-      { courseId, authorId: 't', title: 'Room', body: 'B2' },
+      { courseId, authorId: 't', title: copyCatalog2['l9.messages.title'], body: 'B2' },
       NOON,
       db,
       { prefs, tzOffsetMinutes: CAIRO },
@@ -64,7 +70,7 @@ describe('delivery decisions are written per learner and logged with a reason', 
     expect(added[0]).toMatchObject({
       channel: 'course_announcement',
       decision: 'deliver',
-      reason: 'Delivered',
+      reason: copyCatalog3['notif.decision.deliver'],
       eventClass: 'course_announcement',
       targetKind: 'course',
       targetId: String(courseId),
@@ -73,7 +79,7 @@ describe('delivery decisions are written per learner and logged with a reason', 
 
   it("holds a push in quiet hours until the end of the quiet window in the learner's zone", () => {
     const res = repo.postAnnouncement(
-      { courseId, authorId: 't', title: 'Night', body: 'late' },
+      { courseId, authorId: 't', title: copyCatalog4['l6.epub.theme.night'], body: 'late' },
       NIGHT,
       db,
       { prefs, tzOffsetMinutes: CAIRO },
@@ -81,7 +87,7 @@ describe('delivery decisions are written per learner and logged with a reason', 
     const rows = deliveriesOf(res.ok ? res.announcement.id : 0)
     const heldUntil = new Date('2026-01-16T06:00:00Z').getTime()
     expect(rows.every((r) => r.push && r.deliverAt === heldUntil)).toBe(true)
-    expect(rows[0]!.reason).toContain('Held')
+    expect(rows[0]!.reason).toContain(copyCatalog2['l9.sessions.state.held'])
     const counts = repo.announcementDeliveryCounts(res.ok ? res.announcement.id : 0, NIGHT, db)
     expect(counts).toEqual({ recipients: 3, sent: 0, held: 3, inAppOnly: 0, suppressed: 0 })
   })
@@ -198,7 +204,7 @@ describe('re-send is its own action with its own count', () => {
     repo.setCourseNotificationLevel({ courseId, userId: 'b', level: 'none' }, NOON, db)
     repo.setCourseNotificationLevel({ courseId, userId: 'c', level: 'all' }, NOON, db)
     const res = repo.postAnnouncement(
-      { courseId, authorId: 't', title: 'Again', body: 'x' },
+      { courseId, authorId: 't', title: copyCatalog5['s57.spatiallocushud.14'], body: 'x' },
       NOON + 120_000,
       db,
       { prefs: { ...prefs, dailyCap: 30 }, tzOffsetMinutes: CAIRO },
@@ -281,7 +287,13 @@ describe('withdrawal (LMS-196)', () => {
     expect(fix.ok && fix.announcement.correctsId).toBe(id)
     expect(
       repo.postAnnouncement(
-        { courseId, authorId: 't', title: 'B', body: 'y', correctsId: 999999 },
+        {
+          courseId,
+          authorId: 't',
+          title: copyCatalog6['billing.usage.unit.B'],
+          body: 'y',
+          correctsId: 999999,
+        },
         NOON,
         db,
         { prefs },

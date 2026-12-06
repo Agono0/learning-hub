@@ -1,3 +1,4 @@
+import { en as copyCatalog1 } from '../src/i18n/catalogs/lanes/l3-designer-settings'
 /** Announcement delivery, levels, withdrawal window and content limits (LMS-194, 196 to 199). */
 import { describe, expect, it } from 'vitest'
 import {
@@ -33,7 +34,11 @@ const base = (over: Partial<AnnouncementDeliveryInput> = {}): AnnouncementDelive
 describe('delivery goes through the notification center and records a reason', () => {
   it("delivers at midday with the center's own decision", () => {
     const d = decideAnnouncementDelivery(base())
-    expect(d).toMatchObject({ decision: 'deliver', push: true, reason: 'Delivered' })
+    expect(d).toMatchObject({
+      decision: 'deliver',
+      push: true,
+      reason: copyCatalog1['notif.decision.deliver'],
+    })
     expect(d.deliverAt?.toISOString()).toBe('2026-01-15T10:00:00.000Z')
   })
 

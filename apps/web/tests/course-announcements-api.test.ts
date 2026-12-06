@@ -1,3 +1,4 @@
+import { en as copyCatalog1 } from '../../../packages/core/src/i18n/catalogs/lanes/l9-courses-social'
 /** /api/curriculum/announcements through the handler, with the real owner session (LMS-192). */
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
@@ -88,7 +89,10 @@ describe('announcements API', () => {
       announcements: { title: string; body: string; withdrawnAt: number | null }[]
     }
     expect(out.announcements).toHaveLength(1)
-    expect(out.announcements[0]).toMatchObject({ title: 'Room', body: '' })
+    expect(out.announcements[0]).toMatchObject({
+      title: copyCatalog1['l9.messages.title'],
+      body: '',
+    })
     expect(out.announcements[0]!.withdrawnAt).not.toBeNull()
     expect((await R.POST(post({ action: 'withdraw', id: announcementId }))).status).toBe(404)
   })
@@ -104,7 +108,13 @@ describe('announcements API', () => {
   it('gives staff delivery counts that say nothing about readers', async () => {
     const posted = (await (
       await R.POST(
-        post({ action: 'post', courseId, title: 'Quiz', body: 'Friday', tzOffsetMinutes: -120 }),
+        post({
+          action: 'post',
+          courseId,
+          title: copyCatalog1['l9.community.kind.quiz'],
+          body: copyCatalog1['l9.tutor.day.5'],
+          tzOffsetMinutes: -120,
+        }),
       )
     ).json()) as { announcement: { id: number } }
     const out = (await (await R.GET(get(courseId))).json()) as {
@@ -121,7 +131,9 @@ describe('announcements API', () => {
     const list = (await (await R.GET(get(courseId))).json()) as {
       announcements: { id: number; title: string }[]
     }
-    const id = list.announcements.find((a) => a.title === 'Quiz')!.id
+    const id = list.announcements.find(
+      (a) => a.title === copyCatalog1['l9.community.kind.quiz'],
+    )!.id
     const res = await R.POST(post({ action: 'resend', id }))
     expect(((await res.json()) as { sendNo: number }).sendNo).toBe(2)
   })

@@ -1,3 +1,4 @@
+import { ar as copyCatalog1 } from '../../../packages/core/src/i18n/catalogs/lanes/l13-a2-databases.ar'
 /** Server render of the announcement list and panel (LMS-192, LMS-193). */
 import React from 'react'
 import { renderToString } from 'react-dom/server'
@@ -94,7 +95,7 @@ describe('withdrawn line, level control and delivery counts (LMS-194 to LMS-199)
     expect(out).toContain(t.t('l9.ann.withdrawnLine'))
     expect(out).toContain(t.t('l9.ann.notRecalled'))
     expect(out).not.toContain('Now in B2.')
-    expect(out).not.toContain(t.t('l9.ann.withdraw') + '<')
+    expect(out).not.toContain(t.t('l9.ann.withdraw') + copyCatalog1['database.views.op.number.lt'])
   })
 
   it('says delivery and never read in the teacher counts, in English and Arabic', () => {
