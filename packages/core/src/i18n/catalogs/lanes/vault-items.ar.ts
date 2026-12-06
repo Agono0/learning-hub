@@ -96,6 +96,7 @@ export const ar: Record<VaultItemsKey, string> = {
   'vaultitems.history.band.small': 'من {from} إلى {to} ك.ب',
   'vaultitems.history.band.medium': 'من {from} إلى {to} ك.ب',
   'vaultitems.history.band.large': 'أكثر من {size} ك.ب',
+  'vaultitems.history.pinAction': 'ثبّت هذه النسخة',
   'vaultitems.history.restoreAction': 'استعادة هذه النسخة',
   'vaultitems.history.cancel': 'إلغاء',
   'vaultitems.compare.reveal': 'اكشف',
