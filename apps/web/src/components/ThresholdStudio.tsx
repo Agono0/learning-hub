@@ -390,6 +390,14 @@ export function ThresholdStudio() {
                           const isSelected = selectedId === opt.id
                           return (
                             <div
+                              role="button"
+                              tabIndex={0}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault()
+                                  e.currentTarget.click()
+                                }
+                              }}
                               key={opt.id}
                               onClick={() => handleSelectOption(probe.id, opt.id)}
                               className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${

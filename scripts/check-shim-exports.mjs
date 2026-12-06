@@ -43,7 +43,11 @@ try {
     return `  - ${e.text}${where}`
   })
   console.error('[hub-worker] the worker bundle does not build:')
-  console.error(lines.join('\n'))
+  // esbuild's BuildFailure carries `errors`; anything else does not, and printing the empty list
+  // said only "does not build:" with two blank lines under it. A red that cannot say what failed
+  // is the same defect as a green that never looked, so fall back to the error itself.
+  if (lines.length) console.error(lines.join('\n'))
+  else console.error(`  - ${err.name ?? 'Error'}: ${err.message ?? String(err)}`)
   console.error(
     `\nAliases live in scripts/lib/hub-worker-aliases.mjs; the shim is ${NODE_SHIM}.\n` +
       'A built-in that is not on the list is a hard error on purpose: add it there, and export the\n' +

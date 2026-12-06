@@ -1,7 +1,7 @@
 /** Spec 04 PGS-004: the page Trash view (Modern Standard Arabic). */
 export const ar: Record<string, string> = {
   'ptrash.title': 'سلة المحذوفات',
-  'ptrash.subtitle': 'تبقى الصفحات المحذوفة هنا 30 يومًا ثم تُزال نهائيًا.',
+  'ptrash.subtitle': 'تبقى الصفحات المحذوفة هنا {days} يومًا ثم تُزال نهائيًا.',
   'ptrash.search.label': 'ابحث في سلة المحذوفات',
   'ptrash.search.placeholder': 'عنوان الصفحة',
   'ptrash.empty.title': 'سلة المحذوفات فارغة',

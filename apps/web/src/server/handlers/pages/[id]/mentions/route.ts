@@ -10,7 +10,7 @@ type Context = { params: Promise<{ id: string }> }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  return pageAction(() => Response.json({ mentions: storedUnlinkedMentions(id, pageScope(req)) }))
+  return pageAction(() => Response.json({ mentions: storedUnlinkedMentions(id, pageScope(req, 'content.read')) }))
 })
 
 /**

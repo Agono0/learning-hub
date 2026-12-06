@@ -24,7 +24,7 @@ const querySchema = z
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const { format } = readQuery(req, querySchema)
   const computedAt = Date.now()
   const facts = graphFacts(workspaceId)

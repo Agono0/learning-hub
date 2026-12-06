@@ -23,7 +23,7 @@ export interface FlowStep {
 
 /** The step text, such as "Step 2 of 5" (rule 1). */
 export function stepText(flow: FlowStep, t: Translator): string {
-  return t.t('cognitive.steps.text', { step: String(flow.step), total: String(flow.total) })
+  return t.t('cognitive.steps.text', { step: flow.step, total: flow.total })
 }
 
 /** True when there is a step to go back to. */
