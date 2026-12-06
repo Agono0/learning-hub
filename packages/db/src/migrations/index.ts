@@ -1044,8 +1044,8 @@ export const MIGRATIONS: readonly Migration[] = [
   sourceTrashWorkspaceMigration,
   // indexes, nothing existing touched.
   vaultItemVersionsMigration,
+  // Task templates (spec 19.6, PLN-151). Number 736: one new table and its last-used index.
   taskTemplatesMigration,
-  // Task templates (spec 19.6, PLN-151). Number 736: one new table and its last-used index. 718 is main's party-raids column.
   // The two indexes the hot reads were missing (#3159 rows 11 and 12). Number 737: renumbered
   // off 717, which main holds for `form-key-unique`.
   queueIndexesMigration,

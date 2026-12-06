@@ -2281,4 +2281,23 @@ export const en: Record<string, string> = {
   'dash.mark.suggested': 'Suggested',
   'dash.systems.openNow': 'Open now',
   'dash.systems.hiddenOnThisPage': 'Hidden on this page.',
+  'diagnostics.hub.group.interface': 'Interface',
+  'diagnostics.hub.group.service': 'Service and deployment',
+  'diagnostics.hub.direction.title': 'Direction audit',
+  'diagnostics.hub.direction.body':
+    'Paste a class list or component source and see which physical left and right sides need their logical mirror for Arabic.',
+  'diagnostics.hub.quality.title': 'Quality checks',
+  'diagnostics.hub.quality.body':
+    'Accessibility and localisation checks, run on what the reader can see.',
+  'diagnostics.hub.translations.title': 'Translation checks',
+  'diagnostics.hub.translations.body':
+    'The message lint over every English message, and the lanes whose Arabic half lacks keys the English half has.',
+  'diagnostics.hub.flags.title': 'Feature flags',
+  'diagnostics.hub.flags.body':
+    'The flags this build declares, what they resolve to here, and the switches an incident can pull.',
+  'diagnostics.hub.reliability.title': 'Reliability',
+  'diagnostics.hub.reliability.body': 'Error budgets, outage rules, nightly runs and targets.',
+  'diagnostics.hub.platformServer.title': 'Platform server',
+  'diagnostics.hub.platformServer.body':
+    'Whether this deployment is exposed: how the server binds, what guards it, its routes and its policy.',
 }
