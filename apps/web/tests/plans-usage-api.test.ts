@@ -187,10 +187,12 @@ describe('the automation meter reads the engine, not the meter table (#2890)', (
     const quota = db.workspaceRunQuota('local', Date.parse(now))
     const engine = db.automationsRepo.countRunsSince('local', Date.parse(quota.periodStart))
     // The meter table holds no row for this key; the only count that exists is the run rows.
+    // `readMeter` answers null, not undefined, when the window has no row.
     expect(
       db.readMeter({ limitKey: 'automation_runs_monthly', windowStart: quota.periodStart }),
-    ).toBeUndefined()
-    expect(engine).toBeGreaterThan(0)
+    ).toBeNull()
+    // Three runs from the /api/usage case above and two here, in the same default workspace.
+    expect(engine).toBe(5)
     expect(readings.currentUsageByLimit('UTC', now).automation_runs_monthly).toBe(engine)
   })
 
@@ -200,7 +202,8 @@ describe('the automation meter reads the engine, not the meter table (#2890)', (
     const now = new Date().toISOString()
     seedRuns(meterWorkspace, 3)
     const under = warnings.readLimitWarnings({ workspaceId: meterWorkspace, tz: 'UTC', now })
-    expect(under.some((row) => row.limitKey === 'automation_runs_monthly')).toBe(false)
+    // Every meter that can be measured comes back as a row with its state, warning or not.
+    expect(under.find((row) => row.limitKey === 'automation_runs_monthly')?.state).toBe('ok')
 
     seedRuns(meterWorkspace, 90)
     const over = warnings.readLimitWarnings({ workspaceId: meterWorkspace, tz: 'UTC', now })
@@ -211,10 +214,12 @@ describe('the automation meter reads the engine, not the meter table (#2890)', (
 
   it('the admin health summary lists the automation meter at its engine count', async () => {
     const admin = await import('@/server/admin-console')
-    seatWorkspace(meterWorkspace)
+    // Its own workspace and its own count, so the case does not rest on what the cases above seeded.
+    const healthWorkspace = 'w-automation-health'
+    seatWorkspace(healthWorkspace)
     const now = new Date().toISOString()
-    seedRuns(meterWorkspace, 10)
-    const health = admin.adminReadings({ workspaceId: meterWorkspace, tz: 'UTC', now })
+    seedRuns(healthWorkspace, 103)
+    const health = admin.adminReadings({ workspaceId: healthWorkspace, tz: 'UTC', now })
     const row = (health.details.meters ?? []).find(
       (meter) => meter.limitKey === 'automation_runs_monthly',
     )
