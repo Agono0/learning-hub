@@ -51,10 +51,15 @@ const asKey = (path: string, method = 'GET', body?: unknown) =>
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 
-describe('a key without the vault or staff capabilities', () => {
+describe('a key without the vault, session or staff capabilities', () => {
   it('cannot read the vault log policy', async () => {
     const route = await import('@/server/handlers/vault/log-policy/route')
     await refusal(await route.GET(asKey(`/api/vault/log-policy?workspaceId=${workspaceId}`)))
+  })
+
+  it('cannot write to the vault', async () => {
+    const route = await import('@/server/handlers/vault/shred/route')
+    await refusal(await route.POST(asKey('/api/vault/shred', 'POST', { scope: 'server' })))
   })
 
   it('cannot list the sign-in sessions', async () => {
