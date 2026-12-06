@@ -4,7 +4,7 @@ The page audits filed during the 5 December sweep, moved out of the issue tracke
 
 This is not a defect list. A concrete defect that was still present at the tip was taken out of its audit and filed as its own item, so it can be fixed and verified on its own. What is left here is design: what a page is for, what is wrong with how it presents itself, and which direction it should take. Where a direction is waiting on a decision, the section names the issue holding it.
 
-Pages: 257. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 2026. The 86 sections from #2562 to #2924 were compiled by the 321-640 lane at 02:12 and appended here on 6 December; five of that range (#2733, #2738, #2838, #2841, #2893) are not yet written and their issues stay open until they are. Headline findings are quoted from the audit, not rewritten.
+Pages: 259. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 2026. The 88 sections from #2562 to #2924 were compiled by the 321-640 lane at 02:12 and appended here on 6 December. Three of that range do not archive: #2733 stays open because its findings are behaviour rather than design, and #2738 and #2893 are carried by #3103 and #2854. Headline findings are quoted from the audit, not rewritten.
 
 ## /courses/course (issue #2303)
 
@@ -2632,6 +2632,29 @@ Pages: 257. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 202
 - **Still open at the tip:** not re-checked after the audit's own read at `0be22812`; the findings stand as the audit left them.
 - **Redesign it feeds:** not stated in the audit
 - **Full text:** #2821
+## /f (PublishedForm) (issue #2838)
+
+- **What the page is for:** page audit of `apps/web/app/f/page.tsx`.
+- **Headline findings:**
+  - **Nothing the respondent types survives a refresh or a back tap.** Every answer lives in React
+  - **A filled honeypot is a dead end a person can fall into.** The field is off screen by
+  - **Every load failure is drawn as "this form is not available".** Line 135:
+- **Basis:** No render, no run, no test.
+- **Still open at the tip:** not re-checked after the audit's own read at `0be22812`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2838
+
+## /p (PageWorkspace) (issue #2841)
+
+- **What the page is for:** page audit of `apps/web/app/p/page.tsx`.
+- **Headline findings:**
+  - **Every page open flashes "nothing is open" before the page appears.** `detail` is the only thing
+  - **Creating a workspace, the first thing a new person does here, is a `window.prompt`.** Line 764:
+  - **The starter picker takes its language from the browser, not from the app.** Line 797:
+- **Still open at the tip:** not re-checked after the audit's own read at `0be22812`; the findings stand as the audit left them.
+- **Redesign it feeds:** not stated in the audit
+- **Full text:** #2841
+
 ## /pages/canvas (issue #2868)
 
 
