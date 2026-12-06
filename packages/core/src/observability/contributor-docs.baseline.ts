@@ -21,13 +21,13 @@ export interface ContributorDocsBaseline {
 
 /** Measured on main 13a7b0d84, after merging it into this branch. */
 export const CONTRIBUTOR_DOCS_BASELINE: ContributorDocsBaseline = {
-  measuredAt: '2026-12-03T04:25:00.000Z',
-  commit: '13a7b0d84',
+  measuredAt: '2026-12-06T03:21:19.260Z',
+  commit: 'eae904ac67f1389194efb2b08d0337c2fb0f6b2a',
   counts: {
     gateStated: 1,
-    forbiddenTaught: 4,
+    forbiddenTaught: 1,
     allowedMissing: 0,
-    topLevelDocs: 85,
-    unreachableDocs: 52,
+    topLevelDocs: 99,
+    unreachableDocs: 64,
   },
 }
