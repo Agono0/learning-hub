@@ -32,6 +32,7 @@ import { en as en_s4_s50 } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50'
 import { en as en_a6f_focus_goal } from '@learning-hub/core/i18n/catalogs/lanes/a6f-focus-goal'
 import { en as en_bulk_share_S6_U } from '@learning-hub/core/i18n/catalogs/lanes/bulk-share-S6-U'
 import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
+import { en as en_share_recipient_pages_S52 } from '@learning-hub/core/i18n/catalogs/lanes/share-recipient-pages-S52'
 import { en as en_wiring_S6_AE } from '@learning-hub/core/i18n/catalogs/lanes/wiring-S6-AE'
 import { en as en_foc_week } from '@learning-hub/core/i18n/catalogs/lanes/foc-week'
 import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
@@ -59,6 +60,7 @@ registerLaneCatalogs({
   's4-page-titles': en_s4_page_titles,
   's4-s50': en_s4_s50,
   's6j-product-areas': en_s6j_product_areas,
+  'share-recipient-pages-S52': en_share_recipient_pages_S52,
   'tutor-page': en_tutor_page,
   't2-plan-sharing': en_t2_plan_sharing,
   'wiring-S6-AE': en_wiring_S6_AE,
