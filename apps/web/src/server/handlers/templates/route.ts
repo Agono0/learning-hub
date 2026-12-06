@@ -129,7 +129,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const input = await readJson(req, body)
   // `fill` only renders a body and writes nothing, so it stays a read. Every other action saves a
   // template or creates a page, which is a create rather than the read the default need allowed.
