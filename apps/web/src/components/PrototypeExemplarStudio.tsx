@@ -192,6 +192,9 @@ function ratingLabel(t: StudioT, rating: number): string {
   return labels[rating] ?? String(rating)
 }
 
+// The fewest typicality ratings the studio treats as enough; the badge tone and the help copy read the same number.
+const MIN_RATED_ITEMS = 3
+
 export function PrototypeExemplarStudio() {
   const { t } = useAppTranslator()
   const diffLabel: Record<string, string> = {
@@ -498,22 +501,22 @@ export function PrototypeExemplarStudio() {
         items={[
           {
             key: 'study',
-            label: t('s4m.categorization.phase.study'),
+            label: t('s4m.categorization.phase.study', { phase: 1 }),
             icon: <BookOpen className="h-3.5 w-3.5" />,
           },
           {
             key: 'rate',
-            label: t('s4m.categorization.phase.rate'),
+            label: t('s4m.categorization.phase.rate', { phase: 2 }),
             icon: <Sparkles className="h-3.5 w-3.5" />,
           },
           {
             key: 'classify',
-            label: t('s4m.categorization.phase.classify'),
+            label: t('s4m.categorization.phase.classify', { phase: 3 }),
             icon: <Target className="h-3.5 w-3.5" />,
           },
           {
             key: 'insight',
-            label: t('s4m.categorization.phase.insight'),
+            label: t('s4m.categorization.phase.insight', { phase: 4 }),
             icon: <Scale className="h-3.5 w-3.5" />,
           },
         ]}
@@ -576,14 +579,14 @@ export function PrototypeExemplarStudio() {
         <Panel
           title={t('studios.proto.rateTitle')}
           actions={
-            <Badge tone={ratedCount >= 3 ? 'success' : 'warning'}>
+            <Badge tone={ratedCount >= MIN_RATED_ITEMS ? 'success' : 'warning'}>
               {t('s4m.categorization.rate.count', { count: ratedCount })}
             </Badge>
           }
           className="space-y-3"
         >
           <p dir="auto" className="text-xs leading-relaxed text-secondary">
-            {t('s4m.categorization.rate.help')}
+            {t('s4m.categorization.rate.help', { min: MIN_RATED_ITEMS })}
           </p>
           <div className="space-y-2">
             {activeSet.testItems.map((stimulus) => (

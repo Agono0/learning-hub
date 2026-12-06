@@ -1084,17 +1084,17 @@ export const ar: Record<string, string> = {
   's4m.categorization.evalFailed':
     'فشل التقييم، وفشل المحرّك المحلي البديل أيضًا. راجع وحدة التحكم ثم أعد المحاولة.',
   's4m.categorization.phasesLabel': 'مراحل استوديو التصنيف',
-  's4m.categorization.phase.study': '1 · الدراسة',
-  's4m.categorization.phase.rate': '2 · تقييم النمطية',
-  's4m.categorization.phase.classify': '3 · التصنيف',
-  's4m.categorization.phase.insight': '4 · الرؤى والبطاقات',
+  's4m.categorization.phase.study': '{phase} · الدراسة',
+  's4m.categorization.phase.rate': '{phase} · تقييم النمطية',
+  's4m.categorization.phase.classify': '{phase} · التصنيف',
+  's4m.categorization.phase.insight': '{phase} · الرؤى والبطاقات',
   's4m.categorization.exemplarStudy': 'دراسة الأمثلة: {title}',
   's4m.categorization.roschNorm': 'معيار روش {value}',
   's4m.categorization.rate.title': 'تقييمات النمطية (مقياس روش 1975)',
   's4m.categorization.rate.count':
     '{count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {# تقييمات} many {# تقييمًا} other {# تقييم}}',
   's4m.categorization.rate.help':
-    'قيّم مدى جودة كل عنصر كمثال لفئته: 1 = مثال جيد جدًا، 7 = مثال ضعيف جدًا (روش 1975). قيّم 3 عناصر على الأقل، فيربط المحرّك تدرّجك بالمعايير وبتنبؤات التشابه الأسري.',
+    'قيّم مدى جودة كل عنصر كمثال لفئته: 1 = مثال جيد جدًا، 7 = مثال ضعيف جدًا (روش 1975). قيّم {min, plural, zero {لا عناصر} one {عنصرًا واحدًا} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}} على الأقل، فيربط المحرّك تدرّجك بالمعايير وبتنبؤات التشابه الأسري.',
   's4m.categorization.neverStudied': ' · لم يُدرَس من قبل',
   's4m.categorization.rateAria': 'قيّم {label}',
   's4m.categorization.rating.1': 'جيد جدًا',
