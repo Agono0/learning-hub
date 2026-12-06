@@ -1,6 +1,7 @@
 # 13.106 Sleep and background behavior (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: OFF block, focus timer (verified `focus-timer.ts`), notifications NTF block, DEV-005 matrix.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: SLP-001, SLP-002, SLP-003, SLP-004, SLP-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### SLP-001 Background task inventory
 

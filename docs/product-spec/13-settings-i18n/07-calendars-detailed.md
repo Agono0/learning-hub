@@ -4,6 +4,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upgrades the short CAL entries from `01-settings-rtl-arabic-calendars.md` and `02-notifications-reminders-calendar-sync.md`. Anchors: `packages/core/src/ics.ts` (verified ICS import and export), `apps/web/src/lib/weekly.ts` (verified offset-in-minutes week window), notification-center `localDayBoundsIso`. Research: `../research/cldr-arabic-numbers-dates-bidi-04.md` (calendar variants, week data open items).
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### CAL-001 Week start setting
 
 - **Parent / sub-features:** CAL (calendars and time). Children: none.
@@ -23,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] All listed surfaces read the setting (code check).
 - **Test plan:** Unit window math; UI per surface; manual change pass.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (weekData exists in CLDR, values unobserved); repo code verified.
-- **Baseline:** [ ] weekly.ts takes an offset only; no week-start concept.
+- **Baseline:** [~] at 68a0b66a `apps/web/src/lib/weekly.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Day names come from CLDR via Intl; grid lays out RTL in Arabic UI.
 
 ### CAL-002 Weekend days setting
@@ -44,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] A Friday-Saturday weekend renders in planner and rest-day planning (tests).
 - **Test plan:** Unit; UI.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (weekendStart/weekendEnd unobserved, marked do-not-assume).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Day names from CLDR via Intl.
 
 ### CAL-003 Hijri secondary calendar display
@@ -67,7 +69,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Stored values never change when the display toggles (test).
 - **Test plan:** Unit with Intl fixtures; visual dual-label snapshot.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (variant subtags and epochs, official design proposal, verified quotes).
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/study-calendar/calendar.ts`, `packages/core/src/databases/calendar.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core Arabic feature; month names come from CLDR data, never hand-written.
 
 ### CAL-004 Named time zone setting
@@ -89,7 +91,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Travel confirm appears before the zone changes (UI test).
 - **Test plan:** Unit zone math; UI; manual.
 - **Sources:** Repo code (verified); gap6b research (provisional, vendor-described).
-- **Baseline:** [~] offset-based weekly window exists.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Zone display names come from CLDR via Intl where available.
 
 ### CAL-005 Streak pause ranges
@@ -112,7 +114,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] No UI path suggests a pause from a date or place (code check).
 - **Test plan:** Unit; handler; UI.
 - **Sources:** Our design; demand unverified.
-- **Baseline:** `[~]` `packages/core/src/settings/streak-pause.ts` holds the pause rules and the streak walk, tested; the repo, routes, streak display and the notification silence are not built.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** All strings are catalog entries.
 
 ### CAL-006 ICS feed import and refresh
@@ -135,5 +137,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] The import report lists each unsupported feature found.
 - **Test plan:** Unit parser fixtures; handler; UI.
 - **Sources:** Repo code (verified).
-- **Baseline:** `[~]` `packages/core/src/settings/calendar-feed.ts` holds the refresh schedule, status, unsupported-feature report and address label, tested; no feed table, routes or planner layer exist.
+- **Baseline:** [~] at 68a0b66a `packages/core/src/ics.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Feed UI strings are catalog entries; event text keeps its own direction (LAN-003).

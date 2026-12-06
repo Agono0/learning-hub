@@ -1,5 +1,7 @@
 # 27.90 A secret pasted into another app
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 A person copies a secret to use it somewhere. These entries say what the product can do about the paste and what it cannot.
 
 ### ENC-890 A paste is one copy the product loses sight of
@@ -89,7 +91,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The chat limit is stated.
 - **Test plan:** a help test, a copy review, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no paste target is named or tracked. `planCopy` (`packages/core/src/platform-input/clipboard.ts:18`) plans one write and `CLIPBOARD_TRUNCATE_BYTES` (12) bounds its size; nothing follows where the text goes.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/paste-out.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no paste target is named or tracked. `planCopy` (`packages/core/src/platform-input/clipboard.ts:18`) plans one write and `CLIPBOARD_TRUNCATE_BYTES` (12) bounds its size; nothing follows where the text goes.
 - **Arabic and RTL:** The paragraph is Arabic.
 
 ### ENC-893 A paste into a terminal
@@ -119,7 +121,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The history limit is stated.
 - **Test plan:** a help test, an action scan test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no per-app record, since no target is known.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/paste-out.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no per-app record, since no target is known.
 - **Arabic and RTL:** The help section is Arabic.
 
 ### ENC-894 A paste that the product can see
@@ -179,7 +181,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The platform history limit is stated.
 - **Test plan:** a storage scan test, a help test, a clear test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no expiry on what another app already holds. `CLIPBOARD_CLEAR_MS = 30_000` (`packages/core/src/private-vault/clipboard.ts:17`) expires the clipboard, not a copy.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/paste-out.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no expiry on what another app already holds. `CLIPBOARD_CLEAR_MS = 30_000` (`packages/core/src/private-vault/clipboard.ts:17`) expires the clipboard, not a copy.
 - **Arabic and RTL:** The help section is Arabic.
 
 ### ENC-896 A copy on a shared device
@@ -209,7 +211,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The risk limit is stated.
 - **Test plan:** a refusal test, a reveal test, a setting test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no warning screen about pasting into another app. The nearest piece is `marksSensitive` (`packages/core/src/platform-input/clipboard.ts:24`), which marks the copy as sensitive.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/paste-out.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no warning screen about pasting into another app. The nearest piece is `marksSensitive` (`packages/core/src/platform-input/clipboard.ts:24`), which marks the copy as sensitive.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-897 A copy of a whole item
@@ -239,7 +241,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The full disclosure limit is stated.
 - **Test plan:** a copy test, a hidden field test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no undo for a paste, because nothing tracks the target.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/paste-out.ts`, `packages/core/src/private-vault/script-secret.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no undo for a paste, because nothing tracks the target.
 - **Arabic and RTL:** The action and the line are Arabic.
 
 ### ENC-898 A copy that fails
@@ -269,7 +271,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The platform failure limit is stated.
 - **Test plan:** a failure test, a record test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no case of a paste into a form that keeps history. The nearest piece is `SecretClipboard` (`packages/core/src/private-vault/clipboard.ts:37`), which owns the copy.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/paste-out.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no case of a paste into a form that keeps history. The nearest piece is `SecretClipboard` (`packages/core/src/private-vault/clipboard.ts:37`), which owns the copy.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-899 What a copy cannot promise

@@ -38,6 +38,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { LessonDiscussion } from './LessonDiscussion'
+import { UnitFeedbackAction } from '@/components/UnitFeedbackAction'
 import { MotionSurface } from '@/motion'
 import { useCoursesT } from '../use-courses-t'
 
@@ -604,6 +605,14 @@ function Lesson() {
       {/* Questions under the lesson (spec 20.9): the panel reads the threads the server lets this
           viewer read, and every action is checked again there. */}
       <LessonDiscussion courseId={course.id} lessonId={lesson.id} locale={locale} />
+
+      {/* Notes to the author of this unit (spec 20.22 LMS-216): the unit is fixed by the page, so
+          the learner writes where the confusion happened instead of naming a unit id elsewhere. */}
+      <UnitFeedbackAction
+        courseId={String(course.id)}
+        unitId={String(lesson.id)}
+        locale={locale}
+      />
     </div>
   )
 }

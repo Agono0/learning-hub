@@ -1,5 +1,7 @@
 # 27.31 What lives in memory while the vault is open
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 4 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/lib/private-vault-controller.ts` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
 
 Encryption at rest says nothing about an unlocked vault. These entries set what is in memory, how long it stays, and what the app does and does not claim about clearing it.
@@ -113,7 +115,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
   - [ ] The schema test exists.
 - **Test plan:** unit test on the schema, manual read of the setting text.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; a crash dump, swap or hibernation is outside the product and no copy says so.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/memory-hygiene.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; a crash dump, swap or hibernation is outside the product and no copy says so.
 - **Arabic and RTL:** The three risks are three Arabic sentences, each one line.
 
 ### ENC-304 Memory in a browser tab
@@ -169,7 +171,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
   - [ ] The key-store test exists.
 - **Test plan:** unit test over the key store calls, a release build check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; there is no native app path in this repository.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/memory-hygiene.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; there is no native app path in this repository.
 - **Arabic and RTL:** The rooted warning is two Arabic sentences and keeps the action buttons in reading order.
 
 ### ENC-306 Keys and terms beside the index and the chain
@@ -225,7 +227,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
   - [ ] The badge test exists.
 - **Test plan:** UI test for the badge, build test for the flag.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `debugLine` (`vault/logs.ts:64`) bounds a debug log and says nothing about a build.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/memory-hygiene.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `debugLine` (`vault/logs.ts:64`) bounds a debug log and says nothing about a build.
 - **Arabic and RTL:** The badge text is a short Latin token, and the surrounding screen stays Arabic.
 
 ### ENC-308 Other software on the device
@@ -253,7 +255,7 @@ Encryption at rest says nothing about an unlocked vault. These entries set what 
   - [ ] The copy notice test exists.
 - **Test plan:** UI test for the copy notice, a DOM check for the attributes.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; other software on the device is outside the product and no copy says so.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/memory-hygiene.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; other software on the device is outside the product and no copy says so.
 - **Arabic and RTL:** The copy notice is one Arabic sentence, and the list items are short phrases.
 
 ### ENC-309 What memory hygiene cannot guarantee

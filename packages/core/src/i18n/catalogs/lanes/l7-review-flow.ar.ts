@@ -7,7 +7,8 @@ export const ar: Record<string, string> = {
   'l7.review.meta.reps':
     '{count, plural, zero {مفيش استدعاء} one {استدعاء واحد} two {استدعاءين} few {# استدعاءات} many {# استدعاء} other {# استدعاء}}',
   'l7.review.meta.stability': 'ثبات {days} يوم',
-  'l7.review.hypercorrection.cite': 'Butterfield و Metcalfe، 2008',
+  'l7.review.hypercorrection.cite': 'Butterfield و Metcalfe، {year}',
+  'l7.review.summary.insights': 'تحليل الجلسة',
   'l7.review.setup.criterion': 'معيار الاسترجاع',
   'l7.review.setup.criterion.hint': '(استدعاءات صحيحة بعد الغلطة)',
   'l7.review.setup.criterion.one': 'استدعاء تحقّق واحد',
@@ -92,7 +93,8 @@ export const ar: Record<string, string> = {
   'l7.review.summary.workloadForecast': 'العبء والتوقعات',
   'l7.review.dashboard': 'الرئيسية',
   'l7.review.load.optimal': 'دمج المعلومة تم كويس. ذاكرتك العاملة كانت في أحسن وقت للتثبيت.',
-  'l7.review.load.overload': 'في مقاومة ذهنية عالية. خد راحة 10 دقايق ترجّعلك طاقتك قبل ما تكمّل.',
+  'l7.review.load.overload':
+    'في مقاومة ذهنية عالية. خد راحة {n, plural, zero {صفر دقايق} one {دقيقة} two {دقيقتين} few {# دقايق} many {# دقيقة} other {# دقيقة}} ترجّعلك طاقتك قبل ما تكمّل.',
   'l7.review.load.moderate':
     'مقاومة متوسطة. ركّز على إشارات الاسترجاع للكروت اللي فاتتك في الجلسة الجاية.',
   'l7.review.session.building': 'بنجهّز الجلسة',
@@ -122,7 +124,7 @@ export const ar: Record<string, string> = {
   'l7.review.blind.title':
     'تغذية راجعة مؤجلة (Butler و Roediger 2008): إنك تحدد تقييمك قبل ما تشوف الإجابة بيثبت أحسن من التغذية الفورية في الاختبار النهائي. اللي فاتك (تقييم 1–2) بيرجع للمذاكرة في أول الجلسة الجاية.',
   'l7.review.blind.chip': 'اتقيّمت من غير ما تشوف — التصحيحات في الجلسة الجاية',
-  'l7.review.ladder.title': 'تمرين سلّم التوليد النشط على 4 مراحل (Slamecka و Graf 1978)',
+  'l7.review.ladder.title': 'تمرين سلّم التوليد النشط على {tiers} مراحل (Slamecka و Graf {year})',
   'l7.review.keys.blind': 'المفاتيح: 1-4 تقييم من غير كشف · e تراجع (تغذية مؤجلة — مفيش كشف)',
   'l7.review.keys.normal': 'المفاتيح: 1-4 تقييم · مسافة كشف/كويس · e تراجع',
   'l7.review.undo': 'تراجع',
@@ -252,10 +254,14 @@ export const ar: Record<string, string> = {
   'l7.decks.box.5': 'متقن تمامًا (دائم)',
   'l7.decks.box.chipTitle': 'صندوق Leitner {box} ({label})',
   'l7.decks.interval.d1': 'يوم',
-  'l7.decks.interval.d3': '3 أيام',
-  'l7.decks.interval.d7': '7 أيام',
-  'l7.decks.interval.d14': '14 يوم',
-  'l7.decks.interval.d30': 'أكتر من 30 يوم',
+  'l7.decks.interval.d3':
+    '{days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
+  'l7.decks.interval.d7':
+    '{days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
+  'l7.decks.interval.d14':
+    '{days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
+  'l7.decks.interval.d30':
+    'أكتر من {n, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'l7.decks.field.front': 'الوجه (السؤال)',
   'l7.decks.field.back': 'الظهر (الإجابة)',
   'l7.decks.field.variantsBasic':
@@ -346,8 +352,10 @@ export const ar: Record<string, string> = {
   'l7.study.howToRead': 'إزاي تقرا ده',
   'l7.study.due.any': 'أي تاريخ استحقاق',
   'l7.study.due.now': 'مستحق دلوقتي أو متأخر',
-  'l7.study.due.d7': 'مستحق خلال 7 أيام',
-  'l7.study.due.d30': 'مستحق خلال 30 يوم',
+  'l7.study.due.d7':
+    'مستحق خلال {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
+  'l7.study.due.d30':
+    'مستحق خلال {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'l7.study.sort.overdue': 'الأكثر تأخيرًا الأول',
   'l7.study.sort.recall': 'أقل تذكر متوقع الأول',
   'l7.study.sort.lapses': 'الأكثر غلطات الأول',

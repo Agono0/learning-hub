@@ -18,6 +18,21 @@ npm run db:seed    # quotes + achievements + defaults (idempotent)
 npm run dev        # http://localhost:3000
 ```
 
+### On a small box (about 2 GB of RAM)
+
+A single root `npm ci --include-workspace-root` can run out of memory part-way and leave no
+`node_modules/.bin` behind; a later `npx` then fetches whatever is latest, so the toolchain that
+runs is not the one this repo pins. The two-step install is the shape that completes:
+
+```bash
+npm ci --workspace=@learning-hub/core --include-workspace-root --ignore-scripts
+npm install --workspace=@learning-hub/web --include-workspace-root --ignore-scripts
+node_modules/.bin/vitest --version   # the repo's binary, not a fetched one
+```
+
+Check `node --version` as well: some images ship an older Node than `engines` asks for, and a
+compiler result from the wrong toolchain is worse than no result.
+
 Before opening a PR, verify what you can and say what you ran. **There is no CI on a pull
 request**: `ci.yml` triggers on a push to `main` and on manual dispatch only, so nothing checks
 your branch for you and `main`'s run after the merge is the first one. The commands:

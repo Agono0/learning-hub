@@ -41,6 +41,23 @@ export const ABUSE_KIND_LABEL: Record<string, string> = {
   plan_limit: 'Plan storage limit reached',
 }
 
+/** The catalog key for a refusal kind. A kind this build does not know gets a generic label, never the raw code. */
+export function abuseKindKey(kind: string): string {
+  return Object.prototype.hasOwnProperty.call(ABUSE_KIND_LABEL, kind)
+    ? `l7.forms.abuse.kind.${kind}`
+    : 'l7.forms.abuse.kind.other'
+}
+
+/** The owner-action codes the form routes write to the log. */
+const OWNER_ACTIONS = ['embed.settings.changed', 'form.burst.purged', 'form.deletion.resolved']
+
+/** The catalog key for an owner-action code; an unknown code gets a generic label, never the raw code. */
+export function abuseActionKey(action: string): string {
+  return OWNER_ACTIONS.includes(action)
+    ? `l7.forms.abuse.action.${action}`
+    : 'l7.forms.abuse.action.other'
+}
+
 /** Counters per kind over all days, biggest first (FRS-005 rule 7: counts
  * only, never who). */
 export function abuseTotals(

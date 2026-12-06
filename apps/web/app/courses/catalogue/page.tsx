@@ -75,6 +75,8 @@ function catalogueResponseSchema(): Promise<ZodType<CatalogueResponseShape>> {
   return schemaPromise
 }
 
+const CATALOGUE_WAIT_MS = 20000
+
 function Catalogue() {
   const router = useRouter()
   const params = useSearchParams()
@@ -100,6 +102,11 @@ function Catalogue() {
     void attempt
     let alive = true
     setStatus('loading')
+    // A request that never settles would leave the page on "Loading" with no way out. After the wait
+    // the page shows the failure and its retry; a late answer still replaces it.
+    const watchdog = setTimeout(() => {
+      if (alive) setStatus('error')
+    }, CATALOGUE_WAIT_MS)
     const query: Record<string, string> = {}
     if (filters.level) query.level = filters.level
     if (filters.language) query.language = filters.language
@@ -123,8 +130,10 @@ function Catalogue() {
           setStatus('error')
         }
       })
+      .finally(() => clearTimeout(watchdog))
     return () => {
       alive = false
+      clearTimeout(watchdog)
     }
   }, [filters, attempt])
 

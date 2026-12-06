@@ -99,6 +99,7 @@ import { en as en_cap_i18n_core } from './cap-i18n-core'
 import { en as en_cap_provenance } from './cap-provenance'
 import { en as en_cap_settings } from './cap-settings'
 import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
+import { en as en_context_variability_page } from './context-variability-page'
 import { en as en_courses_index } from './courses-index'
 import { en as en_courses_learner } from './courses-learner'
 import { en as en_curriculum_mock } from './curriculum-mock'
@@ -160,6 +161,7 @@ import { en as en_l15_security_settings } from './l15-security-settings'
 import { en as en_l15b_admin_console } from './l15b-admin-console'
 import { en as en_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin'
 import { en as en_l18_ocr_text_layer } from './l18-ocr-text-layer'
+import { en as en_l18_review_mode } from './l18-review-mode'
 import { en as en_l18_terms_glossary } from './l18-terms-glossary'
 import { en as en_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I'
 import { en as en_l19_vault_shred } from './l19-vault-shred'
@@ -167,6 +169,7 @@ import { en as en_l1c_editor_ui } from './l1c-editor-ui'
 import { en as en_l2_pages_collab } from './l2-pages-collab'
 import { en as en_l2_pages_graph } from './l2-pages-graph'
 import { en as en_l20_billing } from './l20-billing'
+import { en as en_l23_original_ideas } from './l23-original-ideas'
 import { en as en_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I'
 import { en as en_l26_timezone } from './l26-timezone'
 import { en as en_l3_design_marketplace } from './l3-design-marketplace'
@@ -175,6 +178,7 @@ import { en as en_l3_page_designer_layout } from './l3-page-designer-layout'
 import { en as en_l34_card_browser_bulk } from './l34-card-browser-bulk'
 import { en as en_l3p_page_designer_blocks } from './l3p-page-designer-blocks'
 import { en as en_l4_sync_collab } from './l4-sync-collab'
+import { en as en_l48_practice_studios } from './l48-practice-studios'
 import { en as en_l4c_collab } from './l4c-collab'
 import { en as en_l4c_collab_editing } from './l4c-collab-editing'
 import { en as en_l4c_collab_status } from './l4c-collab-status'
@@ -190,6 +194,7 @@ import { en as en_l4d_p10_collab } from './l4d-p10-collab'
 import { en as en_l5_access_overview } from './l5-access-overview'
 import { en as en_l5_owner_auth } from './l5-owner-auth'
 import { en as en_l5_security_vault } from './l5-security-vault'
+import { en as en_l51_course_new } from './l51-course-new'
 import { en as en_l5c_permissions_audit } from './l5c-permissions-audit'
 import { en as en_l5d_invites } from './l5d-invites'
 import { en as en_l5e_principals } from './l5e-principals'
@@ -199,6 +204,7 @@ import { en as en_l5v_vault_erase } from './l5v-vault-erase'
 import { en as en_l6_capture_triage_S6 } from './l6-capture-triage-S6'
 import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
 import { en as en_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W'
+import { en as en_l18_reading_inbox } from './l18-reading-inbox'
 import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
 import { en as en_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
@@ -236,11 +242,13 @@ import { en as en_l9b_tutor_attendance } from './l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
 import { en as en_lms_discussion } from './lms-discussion'
+import { en as en_lms_feedback } from './lms-feedback'
 import { en as en_m1_state_messages } from './m1-state-messages'
 import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
+import { en as en_pln_task_templates } from './pln-task-templates'
 import { en as en_p4_page_trash } from './p4-page-trash'
 import { en as en_pln_page } from './pln-page'
 import { en as en_pln_workload } from './pln-workload'
@@ -407,6 +415,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_cap_provenance,
   en_cap_settings,
   en_cognitive_prefs_S6_U,
+  en_context_variability_page,
   en_courses_index,
   en_courses_learner,
   en_curriculum_mock,
@@ -468,6 +477,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l15b_admin_console,
   en_l15c_c8_workspace_admin,
   en_l18_ocr_text_layer,
+  en_l18_review_mode,
   en_l18_terms_glossary,
   en_l18_terms_glossary_S6_I,
   en_l19_vault_shred,
@@ -475,6 +485,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l2_pages_collab,
   en_l2_pages_graph,
   en_l20_billing,
+  en_l23_original_ideas,
   en_l24_exam_profiles_S6_I,
   en_l26_timezone,
   en_l3_design_marketplace,
@@ -483,6 +494,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l34_card_browser_bulk,
   en_l3p_page_designer_blocks,
   en_l4_sync_collab,
+  en_l48_practice_studios,
   en_l4c_collab,
   en_l4c_collab_editing,
   en_l4c_collab_status,
@@ -498,6 +510,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l5_access_overview,
   en_l5_owner_auth,
   en_l5_security_vault,
+  en_l51_course_new,
   en_l5c_permissions_audit,
   en_l5d_invites,
   en_l5e_principals,
@@ -507,6 +520,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l6_capture_triage_S6,
   en_l6_ink_S6_H,
   en_l6_ink_pen_S6_W,
+  en_l18_reading_inbox,
   en_l6_ink_zones_S6_Q,
   en_l6_ink_zones_S6_T,
   en_l6_learning_capture,
@@ -544,11 +558,13 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l9c_tutor_counter,
   en_l9d_tutor_lifecycle,
   en_lms_discussion,
+  en_lms_feedback,
   en_m1_state_messages,
   en_onboarding_tips_S6_G,
   en_online_hub,
   en_p1_designer_panels,
   en_p2_page_building,
+  en_pln_task_templates,
   en_p4_page_trash,
   en_pln_page,
   en_pln_workload,

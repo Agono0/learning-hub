@@ -674,7 +674,7 @@ export function DualCodingCanvasStudio({
                 onClick={() => handleApplyPreset('matrix')}
                 className="px-2.5 py-1 text-xs font-medium rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-secondary transition"
               >
-                {t('s4m.dualcodingcanvas.27')}
+                {t('s4m.dualcodingcanvas.27', { size: 2 })}
               </button>
               <button
                 type="button"
@@ -850,7 +850,7 @@ export function DualCodingCanvasStudio({
           </div>
 
           <div className="flex items-center justify-between text-11 text-faint px-1">
-            <span dir="auto">{t('s4m.dualcodingcanvas.32')}</span>
+            <span dir="auto">{t('s4m.dualcodingcanvas.32', { width: 600, height: 400 })}</span>
             <span dir="auto">{elements.length} visual entities</span>
           </div>
         </div>

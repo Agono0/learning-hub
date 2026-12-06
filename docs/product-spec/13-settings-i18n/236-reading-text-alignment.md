@@ -1,8 +1,9 @@
 # 13.236 Reading text alignment (detailed entries)
 
-Header: repo checked at commit 208f484. Template: `../00-entry-template.md`. Entry ids: GKZ-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: GKZ-001, GKZ-002, GKZ-003, GKZ-004, GKZ-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the GKZ block: how body text lines up at the edges. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### GKZ-001 Alignment choices
 

@@ -1,5 +1,7 @@
 # 27.100 A secret that a script uses
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 2 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 Some secrets belong to automation. These entries say how the vault holds them without pretending a script is a person.
 
 ### ENC-990 A script secret is an item a person owns
@@ -59,7 +61,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The blast radius limit is stated.
 - **Test plan:** a consumer test, a rotation test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `access/ceiling.ts` caps a share for people, not for jobs.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/vault/script-secret.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `access/ceiling.ts` caps a share for people, not for jobs.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-992 A script secret that a person pastes into a config file
@@ -149,7 +151,7 @@ Some secrets belong to automation. These entries say how the vault holds them wi
   - [ ] The unlearn limit is stated.
 - **Test plan:** a rotation test, a due line test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `access/share-link.ts:13` is a link grant for a person.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/vault/script-secret.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `access/share-link.ts:13` is a link grant for a person.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-995 A script secret that the product can check

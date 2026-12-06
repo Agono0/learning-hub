@@ -214,6 +214,7 @@ export default function ProjectsPage() {
           <LocalizedLoadFailure
             error={projectsQ.error}
             what={t('s4.failure.what.projects')}
+            remedy={t('s4.failure.remedy.projects')}
             onRetry={() => void projectsQ.refetch()}
           />
         </div>

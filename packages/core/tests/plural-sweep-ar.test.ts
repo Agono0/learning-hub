@@ -602,8 +602,12 @@ describe('swept Arabic count messages', () => {
     expect(say('vaultitems.csv.done', 100)).toBe('تم استيراد 100 عنصر.')
   })
   it('agrees the noun in the exam and diagnostics lanes', () => {
+    // Arabic dual is the noun alone: a number in front ("2 سؤالان") says the count twice.
     expect(say('exam.profiles.questions', 2)).toBe('سؤالان')
+    expect(say('exam.profiles.questions', 1)).toBe('سؤال واحد')
+    expect(say('exam.profiles.questions', 5)).toBe('5 أسئلة')
     expect(say('exam.profiles.questions', 11)).toBe('11 سؤالًا')
+    // A range keeps its numbers: the plural follows the high end.
     expect(say('exam.dates.daysLeft', 2)).toBe('تبقى يومان')
     expect(say('exam.dates.passed', 2)).toBe('منذ يومين')
     expect(say('exam.result.late', 2)).toBe('وصلت إجابتان بعد النهاية ولم تُحتسبا.')

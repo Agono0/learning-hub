@@ -53,7 +53,6 @@ import {
   reminderFor,
   setTarget,
   spreadEvenly,
-  todayKey,
 } from '@learning-hub/core/chunks/schedule'
 import { exportFiles, partFilename, planText, sharePreview } from '@learning-hub/core/chunks/export'
 import { groupByPart, highlightCounts } from '@learning-hub/core/chunks/highlights'
@@ -75,6 +74,7 @@ import { SyncStatusLine } from '@/components/study-sync/SyncStatusLine'
 import { useSurfaceSync } from '@/lib/use-surface-sync'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './chunks-lane-catalogs'
+import { readerTodayKey } from '@/lib/reader-day'
 
 /** The key this screen kept its whole state under before it was saved to the server. */
 const LEGACY_STORE = 'lh.chunks.reader.v1'
@@ -125,7 +125,7 @@ export default function ChunksPage() {
   const [problems, setProblems] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [highlightText, setHighlightText] = useState('')
-  const [dayStart, setDayStart] = useState(() => todayKey(new Date(), 'Africa/Cairo'))
+  const [dayStart, setDayStart] = useState(() => readerTodayKey())
 
   const parts = state.parts
   const progress = useMemo(
@@ -146,7 +146,7 @@ export default function ChunksPage() {
   )
   const groups = useMemo(() => groupByPart(parts, state.highlights), [parts, state.highlights])
   const counts = useMemo(() => highlightCounts(parts, state.highlights), [parts, state.highlights])
-  const today = todayKey(new Date(), 'Africa/Cairo')
+  const today = readerTodayKey()
   const late = overdue(state.goals, today)
   const lateNotice = late.length ? overdueNotice(late, today) : null
   const summaries = useMemo(

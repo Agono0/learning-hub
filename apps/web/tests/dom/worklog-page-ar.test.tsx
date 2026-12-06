@@ -8,7 +8,7 @@
  */
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/s3-worklog'
 import { ar as laneAr } from '@learning-hub/core/i18n/catalogs/lanes/s3-worklog.ar'
@@ -38,6 +38,7 @@ vi.mock('@/motion', async (importOriginal) => {
     MotionSurface: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   }
 })
+const writes = vi.hoisted(() => ({ send: vi.fn() }))
 vi.mock('@/lib/transport', () => ({
   apiGet: async (path: string) =>
     path === '/api/tasks-worklog'
@@ -62,7 +63,7 @@ vi.mock('@/lib/transport', () => ({
             },
           ],
         },
-  apiSend: async () => ({}),
+  apiSend: (...args: unknown[]) => writes.send(...args),
   apiDownload: async () => undefined,
 }))
 vi.mock('@/lib/write-failure', () => ({ reportWriteFailure: () => undefined }))
@@ -71,7 +72,11 @@ import WorklogPage from '../../app/worklog/page'
 
 const plain = (text: string): string => text.replace(/[\u2066-\u2069\u200e\u200f\u061c]/g, '')
 
-beforeEach(() => cleanup())
+beforeEach(() => {
+  cleanup()
+  writes.send.mockReset()
+  writes.send.mockRejectedValue(new Error('failed'))
+})
 afterEach(() => cleanup())
 
 describe('the worklog page in Arabic', () => {
@@ -98,5 +103,25 @@ describe('the worklog page in Arabic', () => {
     expect(body).not.toContain('worklog.')
     expect(body).not.toContain('Worklog')
     expect(body).not.toContain('Per day')
+  })
+  it('retries the exact failed delete and clears the failure on success', async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={qc}>
+        <WorklogPage />
+      </QueryClientProvider>,
+    )
+    await screen.findAllByText(/الجلسات|جلسة/)
+    fireEvent.click(screen.getByRole('button', { name: /احذف|حذف/ }))
+    fireEvent.click(screen.getByText(laneAr['worklog.delete.confirm']!))
+    await screen.findByText(laneAr['worklog.delete.failed']!)
+    writes.send.mockResolvedValue({})
+    fireEvent.click(screen.getByText(laneAr['worklog.delete.retry']!))
+    await waitFor(() => expect(writes.send).toHaveBeenCalledTimes(2))
+    expect(writes.send.mock.calls.map((x) => x.slice(0, 2))).toEqual([
+      ['/api/tasks-time/1', 'DELETE'],
+      ['/api/tasks-time/1', 'DELETE'],
+    ])
+    await waitFor(() => expect(screen.queryByText(laneAr['worklog.delete.failed']!)).toBeNull())
   })
 })

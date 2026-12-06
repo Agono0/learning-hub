@@ -42,7 +42,7 @@ function deckExists(deckId: number): boolean {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const deckId = Number(url.pathname.split('/').filter(Boolean).slice(-2)[0])
   if (!Number.isInteger(deckId) || deckId <= 0) throw new ApiError(400, 'bad deck id')
@@ -70,7 +70,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const url = new URL(req.url)
   const deckId = Number(url.pathname.split('/').filter(Boolean).slice(-2)[0])
   if (!Number.isInteger(deckId) || deckId <= 0) throw new ApiError(400, 'bad deck id')

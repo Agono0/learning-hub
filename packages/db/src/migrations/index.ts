@@ -134,8 +134,14 @@ import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { vaultItemVersionsMigration } from './732-vault-item-versions'
+import { examAttemptLearnerMigration } from './741-exam-attempt-learner'
+import { examAttemptPassedNullableMigration } from './742-exam-attempt-passed-nullable'
+import { examAttemptDeletedAtMigration } from './743-exam-attempt-deleted-at'
+import { examAttemptAnswersMigration } from './744-exam-attempt-answers'
 import { xpDedupeMigration } from './727-xp-dedupe'
+import { queueIndexesMigration } from './737-queue-indexes'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
+import { templateUpdatesMigration } from './722-template-updates-change-log-and-merge'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
 import { courseDiscussionMigration } from './710-course-discussion'
@@ -447,6 +453,9 @@ import { workspaceHomeNotesMigration } from './693-workspace-home-notes'
 import { workspaceHumanIdsMigration } from './694-workspace-human-ids'
 import { settingsSyncWritesMigration } from './696-settings-sync-writes'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
+import { announcementDeliveryMigration } from './735-announcement-delivery'
+import { readingInboxMigration } from './720-reading-inbox'
+import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
@@ -1021,6 +1030,10 @@ export const MIGRATIONS: readonly Migration[] = [
   formKeyUniqueMigration,
   // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
   partyRaidsWorkspaceMigration,
+  // The reading inbox (spec 18/06 RWF-009). Number 720: one new table, `reading_queue`, and its two indexes.
+  readingInboxMigration,
+  // Template updates, the change log and the merge (spec 49.05). Number 722, from the ledger.
+  templateUpdatesMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
   // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
   inviteAcceptedIdentityMigration,
@@ -1035,6 +1048,25 @@ export const MIGRATIONS: readonly Migration[] = [
   sourceTrashWorkspaceMigration,
   // indexes, nothing existing touched.
   vaultItemVersionsMigration,
+  // (spec 20.19, LMS-194, LMS-196, LMS-198, LMS-199). Number 735, provisional.
+  announcementDeliveryMigration,
+  // Task templates (spec 19.6, PLN-151). Number 736: one new table and its last-used index.
+  taskTemplatesMigration,
+  // The two indexes the hot reads were missing (#3159 rows 11 and 12). Number 737: renumbered
+  // off 717, which main holds for `form-key-unique`.
+  queueIndexesMigration,
+  // Who sat an exam attempt. Number 741: one nullable column on `course_exam_attempts`, so a second
+  // learner on the same database stops inheriting the first one's score, count and retake limit.
+  examAttemptLearnerMigration,
+  // An attempt that is a score only. Number 742: `course_exam_attempts.passed` becomes nullable, so a
+  // course that states no pass mark stores "no result" instead of a fail against a default of 0.8.
+  examAttemptPassedNullableMigration,
+  // A learner can delete an attempt. Number 743: one nullable `deleted_at` on `course_exam_attempts`,
+  // so a delete is a mark the learner can take back for ten seconds instead of a row that is gone.
+  examAttemptDeletedAtMigration,
+  // The learner's own answers per attempt. Number 744: one nullable JSON column on
+  // `course_exam_attempts`, null on every earlier row, so a review can show what was written.
+  examAttemptAnswersMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
