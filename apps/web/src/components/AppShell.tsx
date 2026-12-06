@@ -12,7 +12,7 @@
  *
  * All three render from src/components/nav.ts.
  */
-import { Suspense, useEffect, useId, useRef, useState } from 'react'
+import { Suspense, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createSyncBatcher, type SyncBatcher } from '@/lib/sync-batcher'
 import Link from 'next/link'
 import { RouteFocus } from './RouteFocus'
@@ -642,7 +642,7 @@ function PhoneChrome({
       {/* Padding is max(design, inset) on every edge: in landscape the notch sits
           on the left or right edge, so the bar's controls need the side insets
           too, not only the top one. */}
-      <header className="sticky top-0 z-30 flex print:hidden items-center gap-2.5 border-b border-neutral-200 bg-white/85 pb-2 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/85">
+      <header data-shell-chrome="header" className="sticky top-0 z-30 flex print:hidden items-center gap-2.5 border-b border-neutral-200 bg-white/85 pb-2 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/85">
         {back && (
           <IconButton
             label={t('shell.back')}
@@ -685,6 +685,7 @@ function PhoneChrome({
 
       <nav
         aria-label={t('shell.aria.primary')}
+        data-shell-chrome="tabbar"
         className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 print:hidden border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)"
       >
         {primaryItems.map((item) => {
@@ -757,6 +758,53 @@ function StorageWarning() {
   )
 }
 
+/**
+ * The two fixed pieces of phone chrome, measured and published as CSS variables.
+ *
+ * A page has to keep its content clear of the header at the top and the tab bar at the bottom, and
+ * until now each surface that needed one of those heights wrote the number down: `main` below
+ * assumed 4.5rem for the tab bar, and the settings page's jump index assumed 3.5rem plus the top
+ * safe area for the header. A constant is right for the default type scale and wrong the moment the
+ * header grows (a wrapped title, a back button, a taller safe area) or the tab bar grows (a coarse
+ * pointer gives every tab the 44px touch target), and when it is wrong the result is the same
+ * symptom either way: a card title clipped under the header, or a last row that cannot be scrolled
+ * clear of the bar.
+ *
+ * So the shell measures both and writes `--shell-header-h` and `--shell-tabbar-h` on the document
+ * element; every consumer reads the variable with its old constant as the fallback, so a document
+ * that never runs this (server render, a printed sheet, a harness without the shell) lays out
+ * exactly as it did before. A ResizeObserver, not a single read: the safe area changes on rotate,
+ * the header changes when its title wraps, and neither re-renders this component.
+ *
+ * A hidden surface measures 0, which is the right answer: the header and the tab bar are
+ * `md:hidden`, and at those widths nothing overlaps the content, so nothing has to clear it.
+ */
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect
+
+function ShellChromeMetrics() {
+  useIsomorphicLayoutEffect(() => {
+    const root = document.documentElement
+    const header = document.querySelector<HTMLElement>('[data-shell-chrome="header"]')
+    const tabbar = document.querySelector<HTMLElement>('[data-shell-chrome="tabbar"]')
+    const write = () => {
+      root.style.setProperty('--shell-header-h', `${header?.offsetHeight ?? 0}px`)
+      root.style.setProperty('--shell-tabbar-h', `${tabbar?.offsetHeight ?? 0}px`)
+    }
+    write()
+    const observer = new ResizeObserver(write)
+    if (header) observer.observe(header)
+    if (tabbar) observer.observe(tabbar)
+    return () => {
+      observer.disconnect()
+      // The properties belong to this document, and a shell that unmounts (a public form, a sheet
+      // on paper) leaves no measurement behind for the next one to inherit.
+      root.style.removeProperty('--shell-header-h')
+      root.style.removeProperty('--shell-tabbar-h')
+    }
+  }, [])
+  return null
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useShellT()
   const pathname = usePathname()
@@ -814,6 +862,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <OnDemandDialogs />
         <NotesCommandHost />
         <AppearanceApplier />
+        <ShellChromeMetrics />
         {/* The Android WebView's GPU preference (Settings → Appearance): applied at boot and on
             every change, so the choice survives a restart. Renders nothing. */}
         <GpuAccelerationApplier />
@@ -827,7 +876,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:ps-16 lg:ps-60 print:p-0"
+          className="min-w-0 flex-1 pb-[calc(var(--shell-tabbar-h,4.5rem)+0.75rem)] md:pb-0 md:ps-16 lg:ps-60 print:p-0"
         >
           <div className="mx-auto max-w-6xl py-4 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] sm:py-6 sm:ps-[max(1.5rem,env(safe-area-inset-left))] sm:pe-[max(1.5rem,env(safe-area-inset-right))]">
             <OfflineBanner />
