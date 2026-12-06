@@ -22,11 +22,6 @@ export const en: Record<string, string> = {
   's4.failure.what.telemetry': 'your review-log telemetry',
   's4.failure.what.commentInbox': 'your comment inbox',
   's4.failure.what.orphans': 'the orphaned comments',
-  's4.failure.what.tasks': 'your tasks',
-  's4.page.tasks.title': 'Tasks',
-  's4.page.tasks.subtitle': 'Today and Inbox — one calm list',
-  's4.page.finishDay.title': 'Finish the day',
-  's4.page.finishDay.subtitle': 'Close out today, archive what is done, and set up tomorrow',
   's4.difficulty.offlineTitle': 'Waiting for a connection',
   's4.difficulty.offlineBody':
     'You are offline. Your review-log audit loads as soon as you are back online.',
