@@ -22,8 +22,9 @@
  *
  * Findings are reported one per line with a stable name, `file|key|arg`, so a run can be compared
  * with the base by name: an entry in scripts/plural-args-baseline.json is inherited debt and
- * passes, anything else fails. The baseline only shrinks; a run that finds a baselined entry gone
- * says so, and `--write-baseline` records the current set.
+ * passes, anything else fails. The baseline only shrinks, and a run that finds a baselined entry gone
+ * fails too: a fix that lands a baselined call site prunes its entry in the same PR. `--write-baseline`
+ * records the current set.
  *
  * Needs tsx: the catalogs are TypeScript modules.
  */
@@ -40,7 +41,7 @@ const EXTS = /\.(ts|tsx)$/
 const SKIP = new Set(['node_modules', '.next', 'out', 'dist', '.git', 'tests', 'coverage'])
 const ROOTS = ['apps/web', 'packages']
 const BASELINE_NOTE =
-  'A t() call that hands a plural message something other than a number, named file|key|arg. One-way ratchet: entries may only be removed. `npm run check:plural-args -- --write-baseline` records the current set; a run fails only on a name that is not here.'
+  'A t() call that hands a plural message something other than a number, named file|key|arg. One-way ratchet: entries may only be removed. `npm run check:plural-args -- --write-baseline` records the current set; a run fails on a name that is not here, and on an entry whose finding is gone.'
 
 function sources(dir, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -92,16 +93,17 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     )
   }
   if (fixed.length > 0) {
-    console.log(
+    console.error(
       `\n${fixed.length} baselined finding(s) are gone; remove them so the ratchet stays down:`,
     )
-    for (const name of fixed) console.log(`  ${name}`)
+    for (const name of fixed) console.error(`  ${name}`)
+    console.error('A fix that lands a baselined call site prunes its entry in the same PR.')
   }
   if (fresh.length > 0) {
     console.error(
       `\n${fresh.length} plural argument(s) are not a number; a plural message throws on those at render`,
     )
-    process.exit(1)
   }
+  if (fresh.length > 0 || fixed.length > 0) process.exit(1)
   console.log('no new plural argument')
 }
