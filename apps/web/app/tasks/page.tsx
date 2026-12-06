@@ -490,27 +490,26 @@ export default function TasksPage() {
         'empty' ? (
         <EmptyState
           icon={<ListChecks className="size-8" aria-hidden />}
-          title="Your list is empty"
+          title={t('s4.page.tasks.empty.title')}
           action={
             <Link href="/tasks/import" className="text-sm font-medium text-ac-text underline">
-              Or import a list from a file
+              {t('s4.page.tasks.empty.import')}
             </Link>
           }
         >
-          Add the first task above — #tags, +projects, 10m estimates and @due dates all work in one
-          line.
+          {t('s4.page.tasks.empty.body')}
         </EmptyState>
       ) : viewSettings.groupBy !== 'none' ? (
         <GroupedTaskList
           groups={groups}
           emptyLabel={
             viewSettings.groupBy === 'project'
-              ? 'No project'
+              ? t('s4.page.tasks.group.none')
               : viewSettings.groupBy === 'tag'
-                ? 'Untagged'
+                ? t('s4.page.tasks.group.tag')
                 : viewSettings.groupBy === 'due'
-                  ? 'No due date'
-                  : 'No priority'
+                  ? t('s4.page.tasks.group.due')
+                  : t('s4.page.tasks.group.priority')
           }
           tagNames={tagNames}
           today={today}
