@@ -122,3 +122,17 @@ describe('the play paths use the level', () => {
     expect(() => playChime('success')).not.toThrow()
   })
 })
+
+describe('the playback speed setting', () => {
+  it('speaks at the speed the reader chose', async () => {
+    store.set('audio.playback-speed', JSON.stringify(1.5))
+    await speakText('hello')
+    expect(FakeUtterance.last?.rate).toBe(1.5)
+  })
+
+  it('keeps a caller override above the stored speed', async () => {
+    store.set('audio.playback-speed', JSON.stringify(1.5))
+    await speakText('hello', { rate: 1 })
+    expect(FakeUtterance.last?.rate).toBe(1)
+  })
+})

@@ -7,7 +7,7 @@ import { hapticLight, hapticWarning } from '../platform/haptics'
 import { cx } from '../ui/cx'
 import { dictationLang } from '@learning-hub/core/capture/dictation'
 import { parseSpeechCommand } from '@/lib/speech-command'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { detectSpeechLang, spokenMatchPercent } from '@/lib/speech-text'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -78,7 +78,9 @@ export function AudioCommuteStudio({
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isRevealed, setIsRevealed] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [speechRate, setSpeechRate] = useState<number>(1.0)
+  // The speed buttons and settings > audio and playback are one choice, not two: the local state
+  // this used to hold reset to 1.0 on every mount and the setting it duplicated was read by nobody.
+  const speechRate = useStoredSetting<number>('audio.playback-speed')
   const [isListening, setIsListening] = useState(false)
   const [transcript, setTranscript] = useState('')
   const [spokenMatchPct, setSpokenMatchPct] = useState<number | null>(null)
@@ -338,7 +340,7 @@ export function AudioCommuteStudio({
               <button
                 key={rate}
                 type="button"
-                onClick={() => setSpeechRate(rate)}
+                onClick={() => writeStoredSetting('audio.playback-speed', rate)}
                 className={cx(
                   'rounded-lg px-2.5 py-1 text-11 font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   speechRate === rate

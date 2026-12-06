@@ -52,7 +52,9 @@ export function speakText(text: string, options?: SpeechSynthesisOptions): Promi
     window.speechSynthesis.cancel()
 
     const utterance = new SpeechSynthesisUtterance(text)
-    utterance.rate = options?.rate ?? 1.0
+    // The reader's playback speed applies to every spoken surface, not only the one with a speed
+    // picker on it, so the default comes from the setting rather than from the engine.
+    utterance.rate = options?.rate ?? Number(readStoredSetting<number>('audio.playback-speed'))
     utterance.pitch = options?.pitch ?? 1.0
     utterance.lang = options?.lang ?? detectSpeechLang(text)
     utterance.volume = options?.volume ?? audioLevelFor('vlm.speech-volume')
