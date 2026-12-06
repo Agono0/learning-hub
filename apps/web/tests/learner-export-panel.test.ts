@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { EXPORT_EXCLUSIONS, EXPORT_FORMAT_NOTE, EXPORT_COPY_NOTE } from '@learning-hub/core/courses'
+import { en as l9CoursesSocial } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
 import { ExportInfoBody, LearnerExportPanel } from '../src/components/LearnerExportPanel'
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
@@ -36,7 +37,7 @@ describe('LearnerExportPanel', () => {
         t: createTranslator('en'),
       }),
     )
-    expect(out).toContain('The same limits apply to this file.')
+    expect(out).toContain(l9CoursesSocial['l9.exp.sameLimits'])
     expect(out).not.toContain('never records')
   })
 
