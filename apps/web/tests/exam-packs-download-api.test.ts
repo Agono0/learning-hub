@@ -21,18 +21,14 @@ let dbModule: typeof import('@learning-hub/db')
 beforeAll(async () => {
   dbModule = await import('@learning-hub/db')
   owner = await makeTestOwner()
-  workspaceId = dbModule.createWorkspace({
-    // The suite shares one database file between runs, so the slug has to be new each time.
-    name: `Packs ${Date.now().toString(36)}`,
-    creatorId: owner.actorId,
-    creatorEmail: 'owner@example.test',
-    creatorLanguage: 'en',
-  }).workspaceId
+  // The download route is session-only, and a session with no workspace pin acts in the install's
+  // own exam workspace, so the fixtures live there rather than in a fresh one.
+  workspaceId = dbModule.examProfilesRepo.EXAM_WORKSPACE_DEFAULT
   key = dbModule.apiKeysRepo.createApiKey({
     workspaceId,
     principalId: owner.actorId,
     label: 'packs',
-    scopes: ['deck:read'],
+    scopes: ['exam:read'],
   }).value
   const db = dbModule.getDb()
   deckId = db
@@ -70,10 +66,9 @@ function profileFrom(config: unknown, name: string): number {
 
 async function download(profileId: number): Promise<{ status: number; body: unknown }> {
   const res = await PACKS.POST(
-    new Request('http://localhost:3000/api/exam-packs', {
+    owner.request('/api/exam-packs', {
       method: 'POST',
-      headers: { ...owner.bearer(key), 'content-type': 'application/json' },
-      body: JSON.stringify({ profileId, deckIds: [deckId] }),
+      json: { profileId, deckIds: [deckId] },
     }),
   )
   return { status: res.status, body: await res.json() }

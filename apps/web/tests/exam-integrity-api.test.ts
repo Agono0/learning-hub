@@ -71,16 +71,13 @@ let runningAllow = 0
 let closed = 0
 
 const ctx = (id: number) => ({ params: Promise.resolve({ id: String(id) }) })
-const get = (key: string, id: number) =>
-  new Request(`http://localhost:3000/api/exam-attempts/${id}/integrity`, {
-    headers: owner.bearer(key),
-  })
-const post = (key: string, id: number, body: unknown) =>
-  new Request(`http://localhost:3000/api/exam-attempts/${id}/integrity`, {
-    method: 'POST',
-    headers: { ...owner.bearer(key), 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+// Both halves are driven by the owner's session: this file is about what the route records and
+// discloses, and the key surface is covered by its own suite.
+const get = (_key: string, id: number) =>
+  owner.request(`/api/exam-attempts/${id}/integrity`)
+// A write to this route is session-only: the owner's session is the only caller that can record.
+const post = (_key: string, id: number, body: unknown) =>
+  owner.request(`/api/exam-attempts/${id}/integrity`, { method: 'POST', json: body })
 
 let R: typeof import('../src/server/handlers/exam-attempts/[id]/integrity/route')
 
@@ -95,19 +92,22 @@ beforeAll(async () => {
       creatorEmail: 'owner@example.test',
       creatorLanguage: 'en',
     }).workspaceId
-  const HOME = tenant('Home')
+  // The write half of this route is session-only, and a session with no workspace pin acts in the
+  // install's own exam workspace, so HOME is that workspace. OTHER stays a real one so the reading
+  // half can still show a key pinned elsewhere is refused its rows.
+  const HOME = db.examProfilesRepo.EXAM_WORKSPACE_DEFAULT
   const OTHER = tenant('Other')
   homeKey = db.apiKeysRepo.createApiKey({
-    workspaceId: HOME,
+    workspaceId: OTHER,
     principalId: owner.actorId,
     label: 'home',
-    scopes: ['deck:read'],
+    scopes: ['exam:read'],
   }).value
   otherKey = db.apiKeysRepo.createApiKey({
     workspaceId: OTHER,
     principalId: owner.actorId,
     label: 'other',
-    scopes: ['deck:read'],
+    scopes: ['exam:read'],
   }).value
 
   const profile = (mode: 'allow' | 'warn' | 'end', name: string) =>
@@ -333,22 +333,24 @@ describe('the boundaries of the route', () => {
     expect(res.status).toBe(200)
   })
 
-  it('is not reachable from another workspace', async () => {
-    expect((await R.GET(get(otherKey, runningWarn), ctx(runningWarn))).status).toBe(404)
-    const write = await R.POST(
-      post(otherKey, runningWarn, { events: [{ kind: 'leave', durationMs: 9_000 }] }),
-      ctx(runningWarn),
-    )
-    expect(write.status).toBe(404)
+  it('refuses a key the write, whatever workspace it is pinned to', async () => {
+    // Writing is session-only, so a key is stopped at admission and never reaches the rows.
+    for (const key of [homeKey, otherKey]) {
+      const write = await R.POST(
+        new Request(`http://localhost:3000/api/exam-attempts/${runningWarn}/integrity`, {
+          method: 'POST',
+          headers: { ...owner.bearer(key), 'content-type': 'application/json' },
+          body: JSON.stringify({ events: [{ kind: 'leave', durationMs: 9_000 }] }),
+        }),
+        ctx(runningWarn),
+      )
+      expect(write.status).toBe(403)
+      expect(((await write.json()) as { code?: string }).code).toBe('session_required')
+    }
   })
 
   it('refuses an id that is not one', async () => {
-    const res = await R.GET(
-      new Request('http://localhost:3000/api/exam-attempts/x/integrity', {
-        headers: owner.bearer(homeKey),
-      }),
-      ctx(0),
-    )
+    const res = await R.GET(owner.request('/api/exam-attempts/x/integrity'), ctx(0))
     expect(res.status).toBe(400)
   })
 })
