@@ -37,6 +37,7 @@ import {
   type MetricDay,
 } from '@learning-hub/core/metrics'
 import { MotionSurface } from '@/motion'
+import { detectDeviceZone, localDayKey } from '@learning-hub/core/time-prefs/zone'
 
 /** One review-count point from /api/analytics's heatmap payload. */
 interface ReviewPoint {
@@ -59,17 +60,8 @@ const HEAT_FILL = [
   'var(--ac-strong)',
 ] as const
 
-/** Local `YYYY-MM-DD` offset by days (client-only). */
-function localDayKey(offsetDays = 0): string {
-  const d = new Date(Date.now() + offsetDays * 86_400_000)
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${d.getFullYear()}-${m}-${day}`
-}
-
 /** A catalog lookup: the translator's `t`, without depending on the React hook's type. */
 type Translate = (key: string, params?: Record<string, string | number>) => string
-
 /** Calm duration text for the tracked-time series. */
 function formatMs(ms: number, t: Translate): string {
   const minutes = Math.round(ms / 60_000)
@@ -138,9 +130,13 @@ export default function MetricsPage() {
   const [tzOffset, setTzOffset] = useState(0)
 
   useEffect(() => {
-    setToday(localDayKey(0))
-    setRangeStart(localDayKey(-HEATMAP_WEEKS * 7))
-    setTzOffset(new Date().getTimezoneOffset())
+    const now = new Date()
+    const zone = detectDeviceZone()
+    setToday(localDayKey(now, zone))
+    // Stepped on the day key, not by 24-hour slices: a slice count reaches the wrong calendar day
+    // in the first hour of a daylight-change week (#2905).
+    setRangeStart(localDayKey(now, zone, -HEATMAP_WEEKS * 7))
+    setTzOffset(now.getTimezoneOffset())
   }, [])
 
   const sessions = useQuery<{ logs: Array<{ day: string; sessionMs: number }> }>({
@@ -188,7 +184,7 @@ export default function MetricsPage() {
   }, [reviews.data, rangeStart, today])
 
   const lineWindow = useMemo(() => {
-    const start = localDayKey(-(LINE_DAYS - 1))
+    const start = localDayKey(new Date(), detectDeviceZone(), -(LINE_DAYS - 1))
     return {
       start,
       tracked: trackedDays.filter((d) => d.day >= start),
