@@ -63,6 +63,8 @@ beforeAll(async () => {
         displayName: 'Vera',
         role: 'viewer',
         state: 'active',
+        // Holds a handle so the caller's own row can be refused a duplicate one.
+        handle: 'taken_handle',
         joinedAt: now,
       },
     ])
@@ -139,7 +141,9 @@ describe('PATCH /api/me', () => {
       owner.request('/api/me', {
         method: 'PATCH',
         headers: { 'content-type': 'application/json', origin: 'http://localhost' },
-        body: JSON.stringify({ workspaceId: WS, memberId: 'm-viewer', handle: 'OWNER_ONE' }),
+        // The caller's own row, not another member's: the route only edits the caller's row,
+        // so the collision has to come from the handle a different row already holds.
+        body: JSON.stringify({ workspaceId: WS, handle: 'TAKEN_HANDLE' }),
       }),
     )
     expect(taken.status).toBe(409)
@@ -151,13 +155,13 @@ describe('PATCH /api/me', () => {
       owner.request('/api/me', {
         method: 'PATCH',
         headers: { 'content-type': 'application/json', origin: 'http://localhost' },
-        body: JSON.stringify({ workspaceId: WS, memberId: 'm-viewer', email: 'vera@new.test' }),
+        body: JSON.stringify({ workspaceId: WS, email: 'vera@new.test' }),
       }),
     )
     expect(res.status).toBe(200)
     const body = (await res.json()) as { memberId: string; email: string; emailVerified: boolean }
     expect(body).toMatchObject({
-      memberId: 'm-viewer',
+      memberId: owner.actorId,
       email: 'vera@new.test',
       emailVerified: false,
     })
