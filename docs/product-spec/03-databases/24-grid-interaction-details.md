@@ -120,7 +120,7 @@ These entries own grid-specific interactions on top of DBS-200 (table view layou
   - [ ] Permission and lock gating tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [x] inline add row is in `apps/web/src/components/databases/DatabaseTable.tsx` (`addRow`); adding a column goes through the property dialog (DBS-424), not the grid edge.
+- **Baseline:** [~] inline add row is in `apps/web/src/components/databases/DatabaseTable.tsx` (`addRow`); adding a column goes through the property dialog (DBS-424), not the grid edge.
 - **Arabic and RTL:** add affordances mirror; the picker localizes.
 
 ### DBS-330 Grid cell copy and clipboard export

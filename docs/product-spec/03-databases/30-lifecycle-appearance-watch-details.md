@@ -169,7 +169,7 @@ These entries cover the database as an object: creating it, naming and dressing 
   - [ ] Round-trip test (archive, unarchive, byte-compare state).
 - **Test plan:** unit; integration.
 - **Sources:** archive concepts per `notion-inventory-01-databases.md` (ideas); rules proposal.
-- **Baseline:** [x] archiving is the trash path: `apps/web/src/components/databases/DatabaseTrash.tsx` over the `deleted_at` column on `db_properties` and the page trash in `047-databases.ts`.
+- **Baseline:** [~] archiving is the trash path: `apps/web/src/components/databases/DatabaseTrash.tsx` over the `deleted_at` column on `db_properties` and the page trash in `047-databases.ts`.
 - **Arabic and RTL:** banners and section names localize.
 
 ### DBS-391 Row count and size indicators

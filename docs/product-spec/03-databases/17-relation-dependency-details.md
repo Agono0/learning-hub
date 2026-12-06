@@ -239,5 +239,5 @@ These entries expand DBS-020 (relation: two-way pairing, repair job, create-and-
   - [ ] Subtree pager tested.
 - **Test plan:** unit; generated-fixture performance test.
 - **Sources:** proposal.
-- **Baseline:** [x] fan-out is capped at 1000 related rows per property (`DATABASE_LIMITS.relations`), tested by `packages/core/tests/database-relation-caps.test.ts`.
+- **Baseline:** [~] fan-out is capped at 1000 related rows per property (`DATABASE_LIMITS.relations`), tested by `packages/core/tests/database-relation-caps.test.ts`.
 - **Arabic and RTL:** markers and pagers localize.
