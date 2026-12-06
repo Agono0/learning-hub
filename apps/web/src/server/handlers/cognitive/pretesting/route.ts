@@ -13,16 +13,7 @@
  */
 import { z } from 'zod'
 import { asc, eq } from 'drizzle-orm'
-import {
-  buildPretestQuestion,
-  evaluatePretestingSession,
-  pretestAttemptSchema,
-  pretestRelatedness,
-  studyEpisodeSchema,
-  selectPretestCandidates,
-  type PretestCardState,
-  type PretestingSessionReport,
-} from '@learning-hub/core'
+import { buildPretestQuestion, evaluatePretestingSession, pretestAttemptSchema, pretestRelatedness, studyEpisodeSchema, selectPretestCandidates, type PretestCardState, type PretestingSessionReport } from '@learning-hub/core/pretesting'
 import { db } from '@/lib/db'
 import { cards } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'

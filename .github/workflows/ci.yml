@@ -35,8 +35,14 @@ on:
   #
   # 2026-12-05 the owner lifted the "no pull_request trigger" rule for three checks, not for this
   # pipeline. They run on pull requests from pr-checks.yml: check:route-bytes, check:plural and
-  # check:render-manifest, in delta mode against the merge base. The check:members list stays
-  # main-only, so a PR still does not pay half an hour for it.
+  # check:render-manifest, in delta mode against the merge base.
+  #
+  # 2026-12-06, correcting this block: the check:members list does run on a pull request whose plan
+  # says code changed. The static job's members step is gated on needs.changes.outputs.code, not on
+  # the event name, so "main-only" was wrong here and in pr-checks.yml, and it read as though the
+  # repo checks never see a pull request. What a pull request does not pay for is the inherited
+  # reds: scripts/static-check-verdict.mjs compares each check's verdict with the base commit's and
+  # fails only a red this change added.
   #
   # This file also carries a pull_request trigger of its own (#2968: a scoped typecheck and the
   # changed-file tests), so a PR does get those two from here. That is separate from, and was not
@@ -49,6 +55,9 @@ on:
 
 permissions:
   contents: read
+  # check:migration-collisions reads every open pull request's changed files. Without this the token
+  # it is handed cannot see them, and the check exits 2 on exactly the runs it exists for.
+  pull-requests: read
 
 concurrency:
   # Every push to main is its own group, keyed by the commit it runs on, so no main run can cancel
@@ -60,10 +69,14 @@ concurrency:
   # itself is not a record. The cost is that main runs queue, and that is the correct cost: a
   # completed run late beats a cancelled run never.
   #
-  # Pull requests keep one group per ref with cancel-in-progress, which is the whole point there: a
-  # newer push to a PR makes the older run worthless. A manual run gets a group of its own so a push
+  # Pull requests keep one group per ref AND EVENT ACTION with cancel-in-progress: a newer push
+  # (synchronize) makes the older test run worthless, so synchronize supersedes synchronize. An
+  # `edited` run plans an empty diff by design (CI_BASE is the head itself) and only re-validates
+  # the squash title, so it must never cancel the synchronize run that runs the tests - before
+  # 2026-12-06 a body edit did exactly that and the head went green with unit and DOM skipped
+  # (#3272). Like cancels like; nothing else does. A manual run gets a group of its own so a push
   # can never cancel it; two manual runs on the same ref still supersede each other, which is fine.
-  group: ${{ github.event_name == 'push' && format('ci-push-{0}', github.sha) || (github.event_name == 'workflow_dispatch' && format('ci-manual-{0}', github.ref) || format('ci-{0}', github.ref)) }}
+  group: ${{ github.event_name == 'push' && format('ci-push-{0}', github.sha) || (github.event_name == 'workflow_dispatch' && format('ci-manual-{0}', github.ref) || (github.event_name == 'pull_request' && format('ci-{0}-{1}', github.event.action, github.ref) || format('ci-{0}', github.ref))) }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
@@ -87,19 +100,22 @@ env:
   CI_BASE: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && github.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
 
 jobs:
-  # Job map:
-  #   changes       : plan (which jobs run), planner unit test
-  #   static        : typecheck, eslint, prettier on what changed, API flow check, commitlint (PR)
-  #   unit          : vitest per affected workspace (--changed unless a full run)
-  #   e2e           : db:push + db:seed, vitest e2e (--changed when only importable code moved)
-  #   build         : next build once, uploaded for the browser jobs
-  #   ui            : Playwright smoke against the production build, sharded
-  #   ui-dev-share  : share wizard publish/join in dev mode (full runs only)
-  #   prod-checks   : production visual pass + pinned-fetch no-egress smoke (full ui runs)
-  #   native-bundle : static export the Windows/Android apps ship (PRs and manual runs only)
-  #   render        : RV-9 route sweep vs the production build + pixel baselines
-  #                   (manual dispatch only, never in gate, so never required for merge)
-  #   gate          : single required check
+  # Job map. These are the jobs this workflow HAS. Until 2026-12-06 this list described eight more
+  # (e2e, build, ui, ui-dev-share, prod-checks, native-bundle, render) that had been removed while
+  # ci.yml was cut back to typecheck-only, and a comment describing jobs that are not there is how
+  # nobody noticed that a merge to main could be green without anything having built the app.
+  #   changes : plan (which jobs run), planner unit test
+  #   static  : typecheck, eslint, prettier on what changed, API flow check, commitlint (PR),
+  #             the repo-check list, and the migration numbers across open PRs (PR)
+  #   unit    : vitest per affected workspace (--changed unless a full run)
+  #   dom     : the apps/web happy-dom suite
+  #   build   : next build, the production target. The only job that proves the app compiles.
+  #   gate    : single required check
+  #
+  # The browser suites (Playwright, the route sweep, the production visual pass) and the native
+  # static export are NOT here. They live in release-ci.yml, which runs on a version tag or by hand.
+  # That is why `build` exists here rather than there: a release is too rare a moment to be the only
+  # thing that ever compiles main.
   changes:
     name: Plan changed checks
     runs-on: ubuntu-latest
@@ -119,6 +135,7 @@ jobs:
       e2e_mode: ${{ steps.plan.outputs.e2e_mode }}
       check_api: ${{ steps.plan.outputs.check_api }}
       build: ${{ steps.plan.outputs.build }}
+      web_affected: ${{ steps.plan.outputs.web_affected }}
       a11y_dev: ${{ steps.plan.outputs.a11y_dev }}
       ui_mode: ${{ steps.plan.outputs.ui_mode }}
       ui_specs: ${{ steps.plan.outputs.ui_specs }}
@@ -294,7 +311,25 @@ jobs:
           # Every member's verdict, for the comparison with the base below. Written even when
           # members are red, because the reds are what the comparison is for.
           CHECK_JSON: /tmp/head-checks.json
+          # check:migration-collisions reads every open pull request, and exits 2 without a token
+          # rather than passing quietly on CI.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bun run check:members
+
+      # The collision is across branches, so it is not a property of this commit: two pull requests
+      # that each add migration 721 are sound on their own, and the members list above can only
+      # report the whole queue. This asks the question a pull request's own CI can answer - is this
+      # PR's number already claimed by another open PR - and fails this PR, not every PR. A number
+      # claimed by drafts only passes the whole-queue mode; here it fails the moment this PR is
+      # ready, and `ready_for_review` triggers this workflow, so marking it ready re-runs this.
+      - name: Migration numbers across open pull requests
+        id: migrations
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && github.event_name == 'pull_request' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # A number goes through the environment like the title does, never the shell line.
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/check-migration-collisions.mjs --pr "$PR_NUMBER"
 
       # Seven repo checks are red on main (hooks, numbers, perf, stray-python, surface-lanes,
       # touch-targets, unused) and `check:members` exits 1 if any member is red, so every pull
@@ -416,6 +451,7 @@ jobs:
           LINT: ${{ steps.lint.outcome }}
           FORMAT: ${{ steps.format.outcome }}
           MEMBERS: ${{ steps.members.outcome }}
+          MIGRATIONS: ${{ steps.migrations.outcome }}
           RENDER_MANIFEST: ${{ steps.render_manifest.outcome }}
           ANONYMOUS: ${{ steps.anonymous.outcome }}
           HONEST: ${{ steps.honest.outcome }}
@@ -435,6 +471,7 @@ jobs:
             "$LINT|lint" \
             "$FORMAT|format" \
             "$MEMBERS|check:members" \
+            "$MIGRATIONS|migration-collisions" \
             "$RENDER_MANIFEST|render-manifest" \
             "$ANONYMOUS|anonymous-refusal" \
             "$HONEST|honest-refusal" \
@@ -546,6 +583,7 @@ jobs:
       - name: Unit tests
         env:
           WS: ${{ matrix.leg.workspace }}
+          MEMBERS: ${{ join(matrix.leg.members, ' ') }}
           MODE: ${{ matrix.leg.mode }}
           SHARD: ${{ matrix.leg.shard }}
           WALL_SECONDS: ${{ matrix.leg.wall_seconds || 1740 }}
@@ -555,6 +593,43 @@ jobs:
           mode_args=""
           if [ "$MODE" = "changed" ]; then mode_args="--changed $CI_BASE"; fi
           echo "workspace: $WS ($MODE${SHARD:+, shard $SHARD}) wall ${WALL_SECONDS}s"
+
+          # A grouped leg runs every member in turn and reports each one. It fails at the end with
+          # the list of members that failed, so one red cannot hide another - the reason there was a
+          # leg per workspace, kept without spending a runner per workspace.
+          if [ -n "${MEMBERS:-}" ]; then
+            echo "leg: $WS ($MODE), members: $MEMBERS, wall ${WALL_SECONDS}s"
+            failed=""
+            table="| workspace | result | seconds |\n| --- | --- | --- |"
+            for member in $MEMBERS; do
+              started=$(date +%s)
+              set +e
+              # A member of a group whose whole measured step is 31 seconds gets two minutes: past
+              # that it is a hung suite rather than a slow one, and the number is stated so it can
+              # be argued with.
+              timeout --kill-after=30s 120 bun run --filter "$member" test $mode_args 2>&1 \
+                | tee "/tmp/unit-$member.log"
+              code=${PIPESTATUS[0]}
+              set -e
+              took=$(($(date +%s) - started))
+              result=pass
+              if [ "$code" -eq 124 ] || [ "$code" -eq 137 ]; then
+                result="FAIL (its own 120s wall)"
+              elif [ "$code" -ne 0 ]; then
+                result="FAIL (exit $code)"
+              fi
+              if [ "$result" != pass ]; then failed="$failed $member"; fi
+              echo "--- $member: $result in ${took}s"
+              table="$table\n| \`$member\` | $result | ${took}s |"
+            done
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then printf '%b\n' "$table" >> "$GITHUB_STEP_SUMMARY"; fi
+            if [ -n "$failed" ]; then
+              echo "::error title=Unit tests::unit tests failed in:$failed"
+              exit 1
+            fi
+            echo "unit tests: every workspace in this leg passed"
+            exit 0
+          fi
 
           # A wall that fires is a failure with a reason, not a cancelled job without one.
           wall_hit() {
@@ -635,14 +710,108 @@ jobs:
             bun run test:dom
           fi
 
+  build:
+    name: Production build (next build)
+    needs: changes
+    # Any change that can reach the web app, not only one a browser suite would consume: the point
+    # of this job is that main cannot be green without the app having been compiled. `web_affected`
+    # is the web workspace plus everything whose change closes over it.
+    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.web_affected == 'true'
+    runs-on: ubuntu-latest
+    # The build is 3m18s on a hosted runner when it fits (release-ci.yml run #66), and it failed
+    # twice before that by reaching ~14.9 GB resident and taking the runner's SIGTERM (runs
+    # 47490694882, 47492550446). The three things that keep it inside the machine are copied from
+    # the job in release-ci.yml that passes: barrel imports flattened first, the persistent
+    # Turbopack cache not read back on a fresh runner, and swap on the runner's /mnt disk.
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Add swap on the runner's temporary disk
+        # Failing to add swap is not a reason to stop: the build step logs memory every 15 s either
+        # way, and a build that fits needs none of this.
+        continue-on-error: true
+        run: |
+          df -h /mnt | tail -1
+          sudo swapoff -a
+          sudo fallocate -l 24G /mnt/lh-swapfile
+          sudo chmod 600 /mnt/lh-swapfile
+          sudo mkswap /mnt/lh-swapfile
+          sudo swapon /mnt/lh-swapfile
+          swapon --show
+          free -m
+
+      - name: Restore the Next build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: apps/web/.next/cache
+          key: next-build-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ github.sha }}
+          restore-keys: |
+            next-build-${{ runner.os }}-${{ hashFiles('bun.lock') }}-
+            next-build-${{ runner.os }}-
+
+      - name: Build (next build, the production target)
+        # The same steps as release-ci.yml's build job: the hub worker from the unchanged sources,
+        # barrel imports flattened in this checkout only (nothing is committed from the flatten),
+        # then next build.
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          (
+            while sleep 15; do
+              echo "[mem] $(date +%T) $(free -m | awk '/^Mem:/{printf "avail=%sM ", $7} /^Swap:/{printf "swap_used=%sM", $3}') top=$(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%dM %s", $1/1024, $2}')"
+            done
+          ) &
+          sampler=$!
+          trap 'kill "$sampler" 2>/dev/null || true' EXIT
+          node scripts/build-hub-worker.mjs
+          node scripts/flatten-barrels.mjs
+          cd apps/web
+          bun run next build
+
+      - name: The Edge compilation carries no native module
+        # 2026-12-05: instrumentation reached better-sqlite3 through the backup runner and the whole
+        # production build died in the Edge compilation. This asserts the artifact, not the source,
+        # and it fails when it cannot find the artifacts, so it cannot pass by looking at nothing.
+        run: |
+          set -euo pipefail
+          edge=$(find apps/web/.next/server -type f -name '*.js' \
+            \( -path '*edge*' -o -name 'middleware.js' -o -name 'instrumentation.js' \) | head -50)
+          if [ -z "$edge" ]; then
+            echo '::error::No Edge artifacts under apps/web/.next/server - this check cannot run, so it fails.'
+            find apps/web/.next/server -maxdepth 2 -type f -name '*.js' | head -20
+            exit 1
+          fi
+          echo "$edge" | sed 's/^/edge artifact: /'
+          if echo "$edge" | xargs -r grep -l 'better-sqlite3'; then
+            echo '::error::A native module (better-sqlite3) is in the Edge compilation; the Edge runtime cannot load it.'
+            exit 1
+          fi
+          echo 'Edge compilation is clean of better-sqlite3.'
+
   gate:
-    name: Typecheck, lint, repo checks, unit and DOM tests
+    name: Typecheck, lint, repo checks, unit, DOM tests and the production build
     # Runs and fails when the plan verified nothing. It must not skip: GitHub counts a skipped required
     # check as satisfied (tested on a protected branch), so a skipped gate reads as a pass. An empty plan
     # is either a real no-op PR that should be closed or a planning bug, and neither deserves a green.
     # The decision lives in scripts/ci-gate.mjs, which is unit-tested against exactly this case.
     if: always()
-    needs: [changes, static, unit, dom]
+    needs: [changes, static, unit, dom, build]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

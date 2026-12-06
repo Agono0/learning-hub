@@ -6,7 +6,7 @@
  * session was logged in the span. Read only. Terms are not part of this route.
  */
 import { z } from 'zod'
-import { monthBounds, rollupMonth, type PeriodDay } from '@learning-hub/core'
+import { monthBounds, rollupMonth, type PeriodDay } from '@learning-hub/core/planner/periods'
 import { listPlannedBlocks, listTimeLogs } from '@learning-hub/db'
 import { requirePrincipal } from '@/lib/auth'
 import { readQuery, withRoute } from '@/lib/api'

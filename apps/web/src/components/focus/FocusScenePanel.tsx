@@ -94,6 +94,8 @@ export function FocusScenePanel({
   // One second of the panel's own, only while something moves: the dimming restore
   // window after a touch, or a session that needs its elapsed minutes recomputed.
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void tick
     if (lastTouch.current === null && session === null) return
     const id = window.setInterval(() => setTick((n) => n + 1), 1000)
     return () => window.clearInterval(id)
@@ -281,7 +283,7 @@ export function FocusScenePanel({
         </div>
         <p className="text-11 text-tertiary">
           {t('c4.scene.dim.floor', { floor: formatAppNumber(Math.round(DIM_FLOOR * 100)) })}{' '}
-          {t('c4.scene.dim.restored', { seconds: formatAppNumber(RESTORE_SECONDS) })}
+          {t('c4.scene.dim.restored', { seconds: RESTORE_SECONDS })}
         </p>
       </div>
 

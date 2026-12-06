@@ -71,6 +71,19 @@ export const ar: Record<string, string> = {
   'cls.lesson.markComplete': 'علّم الدرس كمكتمل',
   'cls.lesson.previous': 'السابق',
   'cls.lesson.next': 'الدرس التالي',
+  'cls.lesson.courseProgress':
+    'أنهيت {done} من {total, plural, zero {# دروس} one {# درسًا} two {# درسين} few {# دروس} many {# درسًا} other {# درس}}',
+  'cls.lesson.trackLabel': 'دروس هذه الدورة',
+  'cls.lesson.nextStep': 'الخطوة التالية',
+  'cls.lesson.nextMark': 'عندما تقرأ هذا الدرس وتتدرّب عليه، ضع علامة على أنه مكتمل.',
+  'cls.lesson.upNext': 'التالي: {title}',
+  'cls.lesson.nextLastLesson': 'هذا آخر درس في هذه الدورة.',
+  'cls.lesson.examTitle': 'الاختبار النهائي',
+  'cls.lesson.examReady': 'اكتملت كل الدروس. الاختبار النهائي جاهز متى شئت.',
+  'cls.lesson.examLater':
+    'يمكنك أداء الاختبار النهائي في أي وقت. مراجعة الدروس أولًا تمنحك أفضل فرصة للنجاح.',
+  'cls.lesson.examBest': 'أفضل نتيجة لك حتى الآن: {best}%',
+  'cls.lesson.examOpen': 'افتح الاختبار النهائي',
   'cls.courses.title': 'الدورات',
   'cls.courses.subtitle': 'دورات منظّمة فيها نظرية وتدريب يثبّت المعلومة ومشاريع وشهادات.',
   'cls.courses.starterLibrary': 'المكتبة التمهيدية',
@@ -181,4 +194,7 @@ export const ar: Record<string, string> = {
   'cls.course.toolsHint': 'الإعدادات والفحوص والتغييرات لمن يدير هذه الدورة.',
   'cls.exam.nextCourse': 'العودة إلى الدورة',
   'cls.exam.nextPractice': 'تدرّب على بطاقات هذه الدورة',
+  'cls.dependencies.title': 'اعتماديات الدورات',
+  'cls.dependencies.subtitle':
+    'اطّلع على من يتأثر بتعديل مجموعة، أو على ترتيب مسار مقابل المتطلبات السابقة لدوراته.',
 }

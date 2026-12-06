@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { weaknessTrend } from '@learning-hub/core'
+import { weaknessTrend } from '@learning-hub/core/weakness'
 import {
   WeaknessHistoryView,
   formatDelta,

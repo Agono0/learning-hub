@@ -5,7 +5,7 @@
  * reappearing in an Arabic nav.
  */
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { NAV, navGroupLabel, navItemLabel, navItemShortLabel, navSlug } from '../src/components/nav'
 
 const ar = createTranslator('ar')

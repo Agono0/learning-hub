@@ -9,6 +9,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import { guilds } from './17-multiplayer-guilds-1v1-duels-seasonal-progre'
+import type { SyncMode } from '@learning-hub/core/local-sync/settings'
 
 // ─── Group invites, join requests and the waiting list (lane L9, migration 113) ─
 

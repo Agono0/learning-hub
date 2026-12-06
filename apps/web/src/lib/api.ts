@@ -21,6 +21,11 @@ import { z, ZodError } from 'zod'
 // worker loads the same chunk on demand instead (see hub/worker.ts).
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import {
+  TZ_OFFSET_DEFAULT,
+  tzOffsetQueryValueSchema,
+  tzOffsetValueSchema,
+} from '@learning-hub/core/platform-api-envelope'
+import {
   CardNotFoundError,
   EmailTakenError,
   HandleTakenError,
@@ -46,13 +51,7 @@ import {
  * (negative east of UTC, e.g. -120 for UTC+2). Optional in bodies with 0 =
  * the UTC default; day-bucketing routes pass it straight to `dayKey`.
  */
-export const tzOffsetSchema = z
-  .number()
-  .int()
-  .min(-720) // UTC-12
-  .max(840) // UTC+14
-  .optional()
-  .default(0)
+export const tzOffsetSchema = tzOffsetValueSchema.optional().default(TZ_OFFSET_DEFAULT)
 
 /**
  * Read `tzOffset` from the query string of a GET request (same semantics as
@@ -62,7 +61,7 @@ export const tzOffsetSchema = z
 export function tzOffsetFromQuery(req: Request, param = 'tzOffset'): number {
   const raw = new URL(req.url).searchParams.get(param)
   if (raw === null || raw === '') return 0
-  const parsed = z.coerce.number().int().min(-720).max(840).safeParse(raw)
+  const parsed = tzOffsetQueryValueSchema.safeParse(raw)
   return parsed.success ? parsed.data : 0
 }
 

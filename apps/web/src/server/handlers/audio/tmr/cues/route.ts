@@ -11,7 +11,7 @@
  * 401 and nothing is minted or written for it.
  */
 import { z } from 'zod'
-import { generateTmrEarcon } from '@learning-hub/core'
+import { generateTmrEarcon } from '@learning-hub/core/circadian'
 import {
   cardExists,
   getTmrCuesForSleepReplay,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computePace } from '@learning-hub/core'
+import { computePace } from '@learning-hub/core/exam-prep/pace'
 import { paceLine } from '../src/lib/pace-line'
 
 const base = { today: '2026-11-29', examDate: '2026-12-04', restDay: null, weeklyMinutes: 700 }

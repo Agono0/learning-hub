@@ -32,22 +32,11 @@
  */
 
 import { z } from 'zod'
-import {
-  CANONICAL_CATEGORIZATION_SETS,
-  buildCategorizationDiagnostics,
-  buildCategorizationMap,
-  buildEnhancedCategorizationDeck,
-  categorizationSubmissionSchema,
-  evaluateCategorizationSession,
-  findCategorySet,
-  generateCategorizationDeck,
-  planCategorizationStudy,
-  planDiscriminatingBlock,
-  studyPlanOptionsSchema,
-  studyPlanSessionSchema,
-  type CategorizationEvaluation,
-  type StudyPlan,
-} from '@learning-hub/core'
+import { CANONICAL_CATEGORIZATION_SETS } from '@learning-hub/core/prototype-exemplar/content'
+import { buildCategorizationDiagnostics, buildCategorizationMap, buildEnhancedCategorizationDeck } from '@learning-hub/core/categorization/studio-diagnostics'
+import { categorizationSubmissionSchema, evaluateCategorizationSession, findCategorySet, generateCategorizationDeck, planDiscriminatingBlock, type CategorizationEvaluation } from '@learning-hub/core/prototype-exemplar/prototype-exemplar-engine'
+import { planCategorizationStudy, studyPlanOptionsSchema, studyPlanSessionSchema } from '@learning-hub/core/prototype-exemplar/study-plan'
+import { type StudyPlan } from '@learning-hub/core'
 import {
   countSessions,
   exportSessions,

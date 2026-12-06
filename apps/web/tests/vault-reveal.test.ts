@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ACCESS_LOG_KEY, canReveal, nextRevealState, revealOutcome } from '@learning-hub/core'
+import { ACCESS_LOG_KEY } from '@learning-hub/core/private-vault/clipboard'
+import { canReveal, nextRevealState, revealOutcome } from '@learning-hub/core/private-vault/reveal'
 import { PrivateVaultController, type StorageLike } from '../src/lib/private-vault-controller'
 
 class MemStorage implements StorageLike {

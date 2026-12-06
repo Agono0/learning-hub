@@ -22,7 +22,8 @@ import {
   calculateRepresentationalFluencyIndex,
   generateFSRSTranslationDeck,
 } from '@learning-hub/core/representation'
-import { Badge, Button, Panel, RepresentationalFluencyHUD } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { RepresentationalFluencyHUD } from '@/ui/RepresentationalFluencyHUD'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { apiSend } from '@/lib/transport'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
@@ -30,6 +31,7 @@ import { ArrowRight, Check, ChevronRight, Copy, Lightbulb, X } from 'lucide-reac
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { CALIBRATED_REPRESENTATIONAL_PROBLEMS, CANONICAL_MODALITY_CATALOG, generateFSRSTranslationDeck } from '@learning-hub/core/representation/representational-fluency-engine.schema'
 
 type StudioView = 'multimodal_explorer' | 'translation_crucible' | 'fsrs_deck'
 

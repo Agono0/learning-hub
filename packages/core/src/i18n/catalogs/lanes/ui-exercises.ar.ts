@@ -21,7 +21,7 @@ export const ar: Record<string, string> = {
     'بعد {count, plural, zero {# يوم} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'ux.pretest': 'اختبار تمهيدي',
   'ux.ofTotal': '{index} من {total}',
-  'ux.difficulty': 'الصعوبة {n} من 5',
+  'ux.difficulty': 'الصعوبة {n} من {max}',
   'ux.exercise': 'التمرين {n}',
   'ux.howSureLong': 'ما مدى ثقتك؟',
   'ux.howSure': 'ما مدى ثقتك؟',

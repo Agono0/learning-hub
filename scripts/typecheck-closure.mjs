@@ -29,20 +29,76 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
-const args = process.argv.slice(2)
-const group = args.includes('--group')
-const files = args
-  .filter((arg) => !arg.startsWith('--'))
-  .map((file) => resolve(process.cwd(), file))
+const argv = process.argv.slice(2)
+let group = false
+let changed = false
+let base = process.env.CI_BASE || 'origin/main'
+const files = []
+for (let index = 0; index < argv.length; index += 1) {
+  const arg = argv[index]
+  if (arg === '--group') group = true
+  else if (arg === '--changed') changed = true
+  else if (arg === '--base') base = argv[++index] ?? base
+  else if (arg.startsWith('--changed=')) {
+    changed = true
+    base = arg.slice('--changed='.length)
+  } else if (arg.startsWith('--base=')) base = arg.slice('--base='.length)
+  else files.push(resolve(process.cwd(), arg))
+}
+
+/**
+ * The changed `.ts`/`.tsx` files against `base`, or null when git cannot answer.
+ *
+ * The comparison is base against the working tree, not base against HEAD, and untracked files count
+ * too: the box that cannot hold the whole program is also the box where the gate runs before a
+ * commit, so a change that has not been committed yet is exactly what needs checking. In CI the
+ * checkout is clean and this is the same set as base..HEAD.
+ */
+function changedFiles() {
+  const diff = spawnSync('git', ['diff', '--name-only', '--diff-filter=ACMR', base], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+  if (diff.status !== 0) {
+    console.error(
+      `closure: could not diff against ${base} (${diff.stderr.trim() || `exit ${diff.status}`}), so nothing was typechecked`,
+    )
+    return null
+  }
+  const untracked = spawnSync('git', ['ls-files', '--others', '--exclude-standard'], {
+    cwd: root,
+    encoding: 'utf8',
+  })
+  const lines = [...diff.stdout.split('\n'), ...(untracked.stdout ?? '').split('\n')]
+  return [...new Set(lines.map((line) => line.trim()))]
+    .filter((line) => /\.(ts|tsx)$/.test(line) && !/\.d\.ts$/.test(line))
+    .map((line) => join(root, line))
+}
+
+if (changed) {
+  const fromGit = changedFiles()
+  if (fromGit === null) process.exit(2)
+  files.push(...fromGit)
+  console.log(`closure: ${fromGit.length} changed .ts/.tsx file(s) against ${base}`)
+}
 
 if (files.length === 0) {
-  console.error('usage: node scripts/typecheck-closure.mjs [--group] <file>...')
+  if (changed) {
+    // Loud, not silent: the step ran, it looked, and there was nothing in the change set. A reader
+    // of the log can tell this apart from a step that never started.
+    console.log(`closure: no changed .ts/.tsx files against ${base}; nothing to typecheck`)
+    process.exit(0)
+  }
+  console.error(
+    'usage: node scripts/typecheck-closure.mjs [--group] [--changed [--base <ref>]] <file>...',
+  )
   process.exit(2)
 }
 
 /** One program per group; `--group` makes every file its own group. */
 const groups = group ? files.map((file) => [file]) : [files]
 let failed = 0
+let killed = false
 
 for (const groupFiles of groups) {
   const dir = mkdtempSync(join(tmpdir(), 'lh-closure-'))
@@ -67,13 +123,16 @@ for (const groupFiles of groups) {
     encoding: 'utf8',
     stdio: 'inherit',
   })
-  if (run.status === 137) {
+  if (run.status === 137 || run.signal === 'SIGKILL') {
     console.error(
       'closure: killed for memory. Split this group with --group, or one file per program: a route\n' +
         'handler or anything importing @learning-hub/db is its own program.',
     )
+    // 2 is this repo's "could not run": the compiler died, so nothing was verified. The runner
+    // reports it as COULD-NOT-RUN, which is neither a pass nor a finding.
+    killed = true
   }
-  if (run.status !== 0) failed = run.status ?? 1
+  if (run.status !== 0) failed = run.status ?? 137
 }
 
-process.exit(failed)
+process.exit(killed ? 2 : failed)
