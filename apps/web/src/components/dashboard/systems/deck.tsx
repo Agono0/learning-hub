@@ -115,7 +115,7 @@ function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
           type="button"
           onClick={() => setAlso((v) => !v)}
           aria-expanded={also}
-          className="panel-inset flex w-full items-center justify-between px-3.5 py-3 text-left"
+          className="panel-inset flex w-full items-center justify-between px-3.5 py-3 text-start"
         >
           <span className="text-[13px] text-secondary">
             {c('dash.deck.alsoToday', 'Also on today')}

@@ -69,7 +69,7 @@ export function SystemSwitch({
                     onChoose(s.id)
                     setOpen(false)
                   }}
-                  className={`flex w-full items-start gap-2 rounded-lg px-2 py-2 text-left transition-colors ${
+                  className={`flex w-full items-start gap-2 rounded-lg px-2 py-2 text-start transition-colors ${
                     current
                       ? 'bg-[color-mix(in_oklab,var(--ac-mid)_14%,transparent)] ring-1 ring-[var(--ac-mid)]'
                       : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'

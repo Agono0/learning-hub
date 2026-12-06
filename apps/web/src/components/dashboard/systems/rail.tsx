@@ -66,7 +66,7 @@ function Stop({
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
+          className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-start hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
         >
           <span className="min-w-0 flex-1">
             {label && <span className="block text-[11px] font-medium text-tertiary">{label}</span>}
