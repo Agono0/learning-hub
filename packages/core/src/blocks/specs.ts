@@ -6,8 +6,8 @@
  * code, divider, equation and image. Tables, columns, embeds and the learning blocks
  * arrive with the editor slices and register through the same function.
  */
-import { z } from 'zod'
 import type { BlockSpec } from './registry'
+import { bool, list, num, oneOf, shape, str } from './props-coercers'
 import { COUNTER_MIN } from './counter'
 import { parseDay } from './date'
 
@@ -47,7 +47,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Text',
     icon: 'type',
     keywords: ['text', 'paragraph', 'plain', 'p'],
-    propsSchema: z.object({}),
+    coerce: {},
     defaultProps: {},
     holdsText: true,
     allowsChildren: true,
@@ -59,7 +59,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     icon: 'heading',
     keywords: ['heading', 'title', 'h1', 'h2', 'h3', 'header'],
     // Headings never contain children; a toggle heading is its own type (BLK-040).
-    propsSchema: z.object({ level: z.number().int().min(1).max(3) }),
+    coerce: { level: num({ int: true, min: 1, max: 3 }) },
     defaultProps: { level: 1 },
     holdsText: true,
     allowsChildren: false,
@@ -71,7 +71,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Bulleted list',
     icon: 'list',
     keywords: ['bullet', 'list', 'ul', 'unordered'],
-    propsSchema: z.object({}),
+    coerce: {},
     defaultProps: {},
     holdsText: true,
     allowsChildren: true,
@@ -83,7 +83,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Numbered list',
     icon: 'list-ordered',
     keywords: ['number', 'numbered', 'list', 'ol', 'ordered'],
-    propsSchema: z.object({}),
+    coerce: {},
     defaultProps: {},
     holdsText: true,
     allowsChildren: true,
@@ -95,7 +95,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'To-do',
     icon: 'check-square',
     keywords: ['todo', 'task', 'checkbox', 'check'],
-    propsSchema: z.object({ checked: z.boolean() }),
+    coerce: { checked: bool() },
     defaultProps: { checked: false },
     holdsText: true,
     allowsChildren: true,
@@ -107,7 +107,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Toggle',
     icon: 'chevron-right',
     keywords: ['toggle', 'collapse', 'fold', 'details'],
-    propsSchema: z.object({ open: z.boolean() }),
+    coerce: { open: bool() },
     defaultProps: { open: false },
     holdsText: true,
     allowsChildren: true,
@@ -118,7 +118,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Quote',
     icon: 'quote',
     keywords: ['quote', 'blockquote', 'cite'],
-    propsSchema: z.object({}),
+    coerce: {},
     defaultProps: {},
     holdsText: true,
     allowsChildren: true,
@@ -131,13 +131,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Callout',
     icon: 'info',
     keywords: ['callout', 'note', 'info', 'warning', 'tip', 'admonition'],
-    propsSchema: z.object({
-      kind: z.enum(CALLOUT_KINDS),
-      icon: z.string().max(32),
-      color: z.string().max(32),
-      /** Obsidian fold marker: '+' foldable and open, '-' foldable and closed. Absent: fixed. */
-      fold: z.enum(['+', '-']).optional(),
-    }),
+    coerce: { kind: oneOf(CALLOUT_KINDS), icon: str({ max: 32 }), color: str({ max: 32 }), fold: oneOf(['+', '-'], { optional: true }) },
     defaultProps: { kind: 'note', icon: '', color: '' },
     holdsText: true,
     allowsChildren: true,
@@ -150,7 +144,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Code',
     icon: 'code',
     keywords: ['code', 'snippet', 'pre', 'fence'],
-    propsSchema: z.object({ language: z.string().max(40), wrap: z.boolean() }),
+    coerce: { language: str({ max: 40 }), wrap: bool() },
     defaultProps: { language: '', wrap: false },
     holdsText: true,
     allowsChildren: false,
@@ -162,7 +156,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Divider',
     icon: 'minus',
     keywords: ['divider', 'line', 'hr', 'separator', 'rule'],
-    propsSchema: z.object({}),
+    coerce: {},
     defaultProps: {},
     holdsText: false,
     allowsChildren: false,
@@ -174,7 +168,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Equation',
     icon: 'sigma',
     keywords: ['equation', 'math', 'latex', 'katex', 'formula'],
-    propsSchema: z.object({ tex: z.string().max(20000) }),
+    coerce: { tex: str({ max: 20000 }) },
     defaultProps: { tex: '' },
     holdsText: false,
     allowsChildren: false,
@@ -188,7 +182,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     icon: 'list-checks',
     keywords: ['checklist', 'items', 'boxes', 'tick', 'check'],
     // Items live as `to_do` children, so an item holds words and one tick and nothing else (DSG-9704).
-    propsSchema: z.object({}),
+    coerce: {},
     defaultProps: {},
     holdsText: false,
     allowsChildren: true,
@@ -201,11 +195,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Counter',
     icon: 'hash',
     keywords: ['counter', 'count', 'tally', 'number'],
-    propsSchema: z.object({
-      value: z.number().int().min(COUNTER_MIN),
-      label: z.string().max(40),
-      top: z.number().int().min(COUNTER_MIN).nullable(),
-    }),
+    coerce: { value: num({ int: true, min: COUNTER_MIN }), label: str({ max: 40 }), top: num({ int: true, min: COUNTER_MIN, nullable: true }) },
     defaultProps: { value: COUNTER_MIN, label: '', top: null },
     holdsText: false,
     allowsChildren: false,
@@ -219,17 +209,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Link list',
     icon: 'link',
     keywords: ['links', 'link list', 'addresses', 'bookmarks', 'urls'],
-    propsSchema: z.object({
-      rows: z
-        .array(
-          z.object({
-            name: z.string().max(200),
-            address: z.string().max(2048),
-            touched: z.boolean().optional(),
-          }),
-        )
-        .max(200),
-    }),
+    coerce: { rows: list(shape({ name: str({ max: 200 }), address: str({ max: 2048 }), touched: bool({ optional: true }) }), { max: 200 }) },
     defaultProps: { rows: [{ name: '', address: '' }] },
     holdsText: false,
     allowsChildren: false,
@@ -249,12 +229,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     icon: 'calendar',
     keywords: ['date', 'day', 'calendar', 'when'],
     // A stored day has to be a day this app can draw: the module that draws it decides.
-    propsSchema: z.object({
-      day: z
-        .string()
-        .refine((day) => parseDay(day) !== null)
-        .nullable(),
-    }),
+    coerce: { day: str({ nullable: true, refine: (day: string) => parseDay(day) !== null }) },
     defaultProps: { day: null },
     holdsText: false,
     allowsChildren: false,
@@ -267,9 +242,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Steps',
     icon: 'list-ordered',
     keywords: ['steps', 'how to', 'instructions', 'numbered', 'procedure'],
-    propsSchema: z.object({
-      steps: z.array(z.object({ text: z.string().max(500), done: z.boolean() })).max(200),
-    }),
+    coerce: { steps: list(shape({ text: str({ max: 500 }), done: bool() }), { max: 200 }) },
     defaultProps: { steps: [{ text: '', done: false }] },
     holdsText: false,
     allowsChildren: false,
@@ -287,11 +260,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Image',
     icon: 'image',
     keywords: ['image', 'picture', 'photo', 'img'],
-    propsSchema: z.object({
-      src: z.string().max(4096),
-      alt: z.string().max(1000),
-      width: z.number().positive().nullable(),
-    }),
+    coerce: { src: str({ max: 4096 }), alt: str({ max: 1000 }), width: num({ positive: true, nullable: true }) },
     defaultProps: { src: '', alt: '', width: null },
     holdsText: true, // the caption
     allowsChildren: false,
@@ -304,7 +273,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Columns',
     icon: 'columns-2',
     keywords: ['columns', 'column', 'side by side', 'layout', 'split'],
-    propsSchema: z.object({}),
+    coerce: {},
     defaultProps: {},
     holdsText: false,
     allowsChildren: true,
@@ -317,7 +286,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Column',
     icon: 'columns-2',
     keywords: ['column'],
-    propsSchema: z.object({ ratio: z.number().min(0.15).max(1) }),
+    coerce: { ratio: num({ min: 0.15, max: 1 }) },
     defaultProps: { ratio: 0.5 },
     holdsText: false,
     allowsChildren: true,
@@ -329,12 +298,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Bookmark',
     icon: 'bookmark',
     keywords: ['bookmark', 'link card', 'website', 'url', 'preview'],
-    propsSchema: z.object({
-      url: z.string().max(4096),
-      title: z.string().max(300).optional(),
-      description: z.string().max(300).optional(),
-      fetchedAt: z.string().max(40).optional(),
-    }),
+    coerce: { url: str({ max: 4096 }), title: str({ max: 300, optional: true }), description: str({ max: 300, optional: true }), fetchedAt: str({ max: 40, optional: true }) },
     defaultProps: { url: '' },
     holdsText: false,
     allowsChildren: false,
@@ -348,11 +312,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Video',
     icon: 'video',
     keywords: ['video', 'movie', 'clip', 'mp4'],
-    propsSchema: z.object({
-      src: z.string().max(4096),
-      caption: z.string().max(500).optional(),
-      startAt: z.number().min(0).optional(),
-    }),
+    coerce: { src: str({ max: 4096 }), caption: str({ max: 500, optional: true }), startAt: num({ min: 0, optional: true }) },
     defaultProps: { src: '' },
     holdsText: false,
     allowsChildren: false,
@@ -364,7 +324,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Audio',
     icon: 'audio-lines',
     keywords: ['audio', 'sound', 'recording', 'mp3', 'podcast'],
-    propsSchema: z.object({ src: z.string().max(4096), caption: z.string().max(500).optional() }),
+    coerce: { src: str({ max: 4096 }), caption: str({ max: 500, optional: true }) },
     defaultProps: { src: '' },
     holdsText: false,
     allowsChildren: false,
@@ -376,12 +336,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'PDF',
     icon: 'file-text',
     keywords: ['pdf', 'document', 'paper'],
-    propsSchema: z.object({
-      src: z.string().max(4096),
-      name: z.string().max(300).optional(),
-      page: z.number().int().min(1).optional(),
-      caption: z.string().max(500).optional(),
-    }),
+    coerce: { src: str({ max: 4096 }), name: str({ max: 300, optional: true }), page: num({ int: true, min: 1, optional: true }), caption: str({ max: 500, optional: true }) },
     defaultProps: { src: '' },
     holdsText: false,
     allowsChildren: false,
@@ -394,11 +349,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'File',
     icon: 'paperclip',
     keywords: ['file', 'attachment', 'download', 'upload'],
-    propsSchema: z.object({
-      src: z.string().max(4096),
-      name: z.string().max(300).optional(),
-      size: z.number().min(0).optional(),
-    }),
+    coerce: { src: str({ max: 4096 }), name: str({ max: 300, optional: true }), size: num({ min: 0, optional: true }) },
     defaultProps: { src: '' },
     holdsText: false,
     allowsChildren: false,
@@ -411,11 +362,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Embed',
     icon: 'frame',
     keywords: ['embed', 'youtube', 'vimeo', 'figma', 'spotify', 'drive', 'iframe'],
-    propsSchema: z.object({
-      url: z.string(),
-      provider: z.string(),
-      height: z.number().min(100).max(1600).optional(),
-    }),
+    coerce: { url: str(), provider: str(), height: num({ min: 100, max: 1600, optional: true }) },
     defaultProps: { url: '', provider: '' },
     holdsText: false,
     allowsChildren: false,
@@ -427,7 +374,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Tabs',
     icon: 'panel-top',
     keywords: ['tabs', 'tab', 'panes', 'sections', 'layout'],
-    propsSchema: z.object({}),
+    coerce: {},
     defaultProps: {},
     holdsText: false,
     allowsChildren: true,
@@ -439,7 +386,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     label: 'Tab',
     icon: 'panel-top',
     keywords: ['tab'],
-    propsSchema: z.object({ label: z.string().max(60) }),
+    coerce: { label: str({ max: 60 }) },
     defaultProps: { label: '' },
     holdsText: false,
     allowsChildren: true,
@@ -452,14 +399,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     keywords: ['table', 'grid', 'rows', 'columns', 'cells'],
     // One block for selection, undo and sync: the cells live in the props, never as child blocks
     // (BLK-398). Limits are enforced by `table.ts`; the schema repeats them as a hard stop.
-    propsSchema: z.object({
-      headerRow: z.boolean(),
-      headerCol: z.boolean(),
-      cells: z
-        .array(z.array(z.string().max(2000)).min(1).max(20))
-        .min(1)
-        .max(200),
-    }),
+    coerce: { headerRow: bool(), headerCol: bool(), cells: list(list(str({ max: 2000 }), { min: 1, max: 20 }), { min: 1, max: 200 }) },
     defaultProps: {
       headerRow: true,
       headerCol: false,
@@ -483,18 +423,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
     icon: 'layers',
     keywords: ['flashcard', 'flashcards', 'card', 'cards', 'deck', 'review', 'study'],
     // Cards are leaf content with stable ids so review history survives edits (BLK-246).
-    propsSchema: z.object({
-      cards: z
-        .array(
-          z.object({
-            id: z.string().min(1).max(64),
-            front: z.string().max(5000),
-            back: z.string().max(5000),
-            archived: z.boolean().optional(),
-          }),
-        )
-        .max(500),
-    }),
+    coerce: { cards: list(shape({ id: str({ min: 1, max: 64 }), front: str({ max: 5000 }), back: str({ max: 5000 }), archived: bool({ optional: true }) }), { max: 500 }) },
     defaultProps: { cards: [] },
     holdsText: false,
     allowsChildren: false,
@@ -523,10 +452,7 @@ export const BUILTIN_SPECS: readonly BlockSpec[] = [
      * picker shows); the link index skips it.
      * The block holds no card text of its own, so it can never drift from the card it points at.
      */
-    propsSchema: z.object({
-      cardId: z.string().max(32),
-      displayText: z.string().max(500).optional(),
-    }),
+    coerce: { cardId: str({ max: 32 }), displayText: str({ max: 500, optional: true }) },
     defaultProps: { cardId: '' },
     holdsText: false,
     allowsChildren: false,
