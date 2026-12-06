@@ -133,6 +133,8 @@ import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
+import { accountDeletionMigration } from './723-account-deletion'
+import { courseOwnerMigration } from './726-course-owner'
 import { vaultItemVersionsMigration } from './732-vault-item-versions'
 import { examAttemptLearnerMigration } from './741-exam-attempt-learner'
 import { examAttemptPassedNullableMigration } from './742-exam-attempt-passed-nullable'
@@ -1034,9 +1036,14 @@ export const MIGRATIONS: readonly Migration[] = [
   readingInboxMigration,
   // Template updates, the change log and the merge (spec 49.05). Number 722, from the ledger.
   templateUpdatesMigration,
+  // Account deletion: requests, runs, pauses and the audit row (spec 22.17). Number 723,
+  // provisional: the lanes in flight took 717 to 722.
+  accountDeletionMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
   // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
   inviteAcceptedIdentityMigration,
+  // Course owner for the deletion pause. Number 726, provisional, after 723.
+  courseOwnerMigration,
   // The key that makes an XP award land once (a lesson completion a client can clear and set
   // again). Number 727: 717 went to the form keys above and every number from 719 to 726 is
   // claimed by another branch, so this takes the next free one. One nullable column and one

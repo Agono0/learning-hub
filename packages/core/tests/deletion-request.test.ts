@@ -10,13 +10,50 @@ import {
   type DeletionRequest,
 } from '../src/deletion/request'
 
+import type { RegistryEntry } from '../src/deletion/registry'
+
 const AT = '2026-12-01T00:00:00.000Z'
+
+/** A registry of the shape this tree has: real table names, with the key each one is reached by. */
+const REGISTRY: readonly RegistryEntry[] = [
+  {
+    table: 'journal_entries',
+    key: 'user_id',
+    action: 'delete',
+    reason: 'Your journal entries are removed.',
+  },
+  {
+    table: 'journal_reflections',
+    key: 'user_id',
+    action: 'delete',
+    reason: 'Your reflections are removed.',
+  },
+  {
+    table: 'attempt_runs',
+    key: 'user_id',
+    action: 'delete',
+    reason: 'Your exam attempts are removed.',
+  },
+  {
+    table: 'lesson_progress',
+    key: 'user_id',
+    action: 'delete',
+    reason: 'Your progress is removed.',
+  },
+  {
+    table: 'certificates',
+    key: 'user_id',
+    action: 'keep_for_retention',
+    reason: 'Kept because a certificate is a record issued to you.',
+  },
+]
+
 const COUNTS = {
-  profiles: 1,
   journal_entries: 4,
-  reflection_text: 2,
-  review_history: 90,
-  daily_delivery_counts: 30,
+  journal_reflections: 2,
+  attempt_runs: 90,
+  lesson_progress: 7,
+  certificates: 1,
 }
 
 function open(over: Record<string, unknown> = {}) {
@@ -27,6 +64,7 @@ function open(over: Record<string, unknown> = {}) {
     scope: 'account',
     counts: COUNTS,
     requestedAt: AT,
+    registry: REGISTRY,
     ...over,
   })
 }
@@ -36,7 +74,7 @@ describe('REL-1901 a deletion request with a scope and a date', () => {
     const result = open()
     if (!result.ok) throw new Error('expected a request')
     expect(result.plan.deletes.find((line) => line.table === 'journal_entries')?.count).toBe(4)
-    expect(result.plan.keeps.find((line) => line.table === 'daily_delivery_counts')?.count).toBe(30)
+    expect(result.plan.keeps.find((line) => line.table === 'certificates')?.count).toBe(1)
   })
 
   it('schedules the date at the end of the grace period', () => {
@@ -64,11 +102,23 @@ describe('REL-1901 a deletion request with a scope and a date', () => {
   it('scopes a partial request to its own records', () => {
     const result = open({ scope: 'journal' })
     if (!result.ok) throw new Error('expected a request')
-    expect(result.plan.deletes.map((line) => line.table)).toEqual(['journal_entries'])
+    expect(result.plan.deletes.map((line) => line.table)).toEqual([
+      'journal_entries',
+      'journal_reflections',
+    ])
+  })
+
+  it('scopes learning history to the progress and attempt tables', () => {
+    const result = open({ scope: 'learning-history' })
+    if (!result.ok) throw new Error('expected a request')
+    expect(result.plan.deletes.map((line) => line.table)).toEqual([
+      'attempt_runs',
+      'lesson_progress',
+    ])
   })
 
   it('refuses a scope with nothing in it', () => {
-    const result = open({ scope: 'reflection-text', counts: { profiles: 1 } })
+    const result = open({ scope: 'reflection-text', counts: { journal_entries: 4 } })
     expect(result).toMatchObject({ ok: false, reason: 'scope-not-deletable' })
   })
 })

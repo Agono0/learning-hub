@@ -101,6 +101,8 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 711 | link storage lane `feat/link-aliases-711` | `page-aliases`, KNW-282: the normalized form of every alias on `workspace_page_aliases`, allocated 05 Dec |
 | 712 | link storage lane `feat/link-aliases-711` | `link-card-targets`, KNW-320: the (kind, id) index a card's reference list reads, lands after 711, allocated 05 Dec |
 | 713 | `feat/skill-graph-editor` | `skill-subject-graph`, KNW-351 skill graph editor (three new tables), allocated 05 Dec in the 710-716 block |
+| 723 | #4464 `recut/4305` | `account-deletion`, the four deletion tables (requests, runs, pauses, audit), allocated 06 Dec, successor of #4305 |
+| 726 | #4464 `recut/4305` | `course-owner`, nullable `owner_actor_id` on `courses` so the deletion pause can be read, allocated 06 Dec |
 | 717 | main (#4342) | `form-key-unique`, atomic form and course-copy writes with unique form keys, landed `6f775053b58`, row backfilled 06 Dec |
 | 718 | main (#3933) | `party-raids-workspace`, party raids scoped to a workspace, landed `75d2b0d4a1f`, row backfilled 06 Dec |
 | 722 | this lane `recut/3741-template-updates` (#4497) | `template-updates-change-log-and-merge`, spec 49.05 VTB-500 to VTB-540: release level, change note, tagged entries and generated summary, post-publish status (withdrawn, yanked) and the rights confirmation, plus the install check state, small-update preference, applied-update status and the pre-update snapshot table, all additive with defaults, reserved 06 Dec |

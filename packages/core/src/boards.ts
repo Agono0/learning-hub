@@ -297,6 +297,51 @@ export function matchesChip(task: TaskItem, chip: BoardRuleChip, today: string):
   return true
 }
 
+/** A caption is a catalog key plus the values its sentence interpolates. */
+export interface ChipCaption {
+  key: string
+  values: Record<string, string>
+}
+
+/**
+ * A column's rule as a catalog key, for the caption under the column header.
+ *
+ * The chip's `label` is a short name ("High"); the filter is the actual rule. This
+ * returns the KEY of a whole sentence per chip shape, never a sentence assembled
+ * from fragments: a sentence split into subject and tail lands in a different
+ * order in Arabic and its agreement changes with it, so each shape gets a
+ * sentence someone wrote on purpose, in both languages, with placeholders only
+ * for the values that vary.
+ */
+export function describeChip(chip: BoardRuleChip): ChipCaption {
+  const f = chip.filter
+  const open = f.isDone === false || f.isDone === undefined
+  if (f.isDone === true) return { key: 'boards.caption.done', values: {} }
+  if (f.wonthado === true) return { key: 'boards.caption.wontDo', values: {} }
+  if (f.priority !== undefined && f.priority.length === 1) {
+    const only = f.priority[0]
+    if (only === 'none') return { key: 'boards.caption.noPriority', values: {} }
+    if (only === 'low') return { key: 'boards.caption.lowPriority', values: {} }
+    if (only === 'medium') return { key: 'boards.caption.mediumPriority', values: {} }
+    if (only === 'high') return { key: 'boards.caption.highPriority', values: {} }
+  }
+  if (f.overdue === true) return { key: 'boards.caption.overdue', values: {} }
+  if (f.dueWithinDays !== undefined) {
+    return { key: 'boards.caption.dueWithin', values: { days: String(f.dueWithinDays) } }
+  }
+  if (f.urgent !== undefined && f.important !== undefined) {
+    if (f.urgent && f.important) return { key: 'boards.caption.urgentImportant', values: {} }
+    if (f.important) return { key: 'boards.caption.importantOnly', values: {} }
+    if (f.urgent) return { key: 'boards.caption.urgentOnly', values: {} }
+    return { key: 'boards.caption.neither', values: {} }
+  }
+  if (f.projectId !== undefined) return { key: 'boards.caption.project', values: {} }
+  if (f.tagId !== undefined) return { key: 'boards.caption.tag', values: {} }
+  if (open && f.hasDue === true) return { key: 'boards.caption.hasDue', values: {} }
+  if (open && f.hasDue === false) return { key: 'boards.caption.noDue', values: {} }
+  return { key: 'boards.caption.custom', values: {} }
+}
+
 /** One board column's matched tasks + the chip that produced it. */
 export interface BuiltBoardColumn {
   column: BoardColumn
