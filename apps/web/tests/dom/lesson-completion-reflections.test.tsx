@@ -13,6 +13,7 @@ import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { en as coursesCopy } from '@learning-hub/core/i18n/catalogs/lanes/courses-learner'
 
 const VIEW = {
   lesson: {
@@ -35,17 +36,23 @@ const VIEW = {
   progress: { reflections: null },
   prevLessonId: null,
   nextLessonId: null,
+  neighbours: { prev: null, next: null },
+  courseProgress: { completed: 1, total: 4 },
+  track: [{ id: 7, title: 'Photosynthesis', status: 'in_progress', current: true }],
+  exam: null,
 }
 
-const lessonAction = vi.fn(async (_id: number, body: { action: string; reflections?: string[] }) => {
-  // What the wire does to the payload: JSON.stringify writes a hole as null.
-  const wire =
-    body.reflections === undefined ? undefined : JSON.parse(JSON.stringify(body.reflections))
-  if (body.action === 'complete' && (wire ?? []).some((r: unknown) => typeof r !== 'string')) {
-    throw new Error('HTTP 400: reflections.0 expected string, received null')
-  }
-  return { ok: true as const, xpEarned: 10, nextLessonId: null }
-})
+const lessonAction = vi.fn(
+  async (_id: number, body: { action: string; reflections?: string[] }) => {
+    // What the wire does to the payload: JSON.stringify writes a hole as null.
+    const wire =
+      body.reflections === undefined ? undefined : JSON.parse(JSON.stringify(body.reflections))
+    if (body.action === 'complete' && (wire ?? []).some((r: unknown) => typeof r !== 'string')) {
+      throw new Error('HTTP 400: reflections.0 expected string, received null')
+    }
+    return { ok: true as const, xpEarned: 10, nextLessonId: null }
+  },
+)
 
 vi.mock('../../src/lib/curriculum-api', () => ({
   curriculumApi: {
@@ -91,7 +98,7 @@ describe('/courses/lesson completion', () => {
     fireEvent.change(reflectionBox('How would you explain it to a friend?'), {
       target: { value: 'It takes light, water and air and makes sugar.' },
     })
-    fireEvent.click(screen.getByText('Mark lesson complete').closest('button')!)
+    fireEvent.click(screen.getByText(coursesCopy['cls.lesson.markComplete']!).closest('button')!)
 
     await waitFor(() => {
       expect(lessonAction.mock.calls.some((c) => c[1].action === 'complete')).toBe(true)
@@ -99,6 +106,8 @@ describe('/courses/lesson completion', () => {
     const complete = lessonAction.mock.calls.find((c) => c[1].action === 'complete')!
     expect(complete[1].reflections).toEqual(['', 'It takes light, water and air and makes sugar.'])
     // And the write lands: the page shows the completion it was told about.
-    expect(await screen.findByText(/Lesson complete/)).toBeTruthy()
+    expect(
+      await screen.findByText(coursesCopy['cls.lesson.completeXp']!.replace('{xp}', '10')),
+    ).toBeTruthy()
   })
 })
