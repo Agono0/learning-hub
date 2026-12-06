@@ -114,7 +114,7 @@ function importsOf(src) {
 
 const laneFiles = new Set(
   readdirSync(join(ROOT, LANES))
-    .filter((f) => f.endsWith('.ts') && !f.endsWith('.ar.ts') && f !== 'index.ts' && f !== 'ar.ts' && f !== 'files.ts' && f !== 'lane-loaders.ts' && f !== 'en-lanes.ts' && f !== 'ar-lanes.ts')
+    .filter((f) => f.endsWith('.ts') && !f.endsWith('.ar.ts') && !f.endsWith('.d.ts') && f !== 'index.ts' && f !== 'ar.ts' && f !== 'files.ts' && f !== 'lane-loaders.ts' && f !== 'en-lanes.ts' && f !== 'ar-lanes.ts')
     .map((f) => f.slice(0, -3)),
 )
 
