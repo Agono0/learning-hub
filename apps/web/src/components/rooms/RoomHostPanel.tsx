@@ -7,6 +7,17 @@
  * Every control here is a request, not a local change: the frame goes to the room object, which
  * applies the rule and broadcasts the new state. A refusal comes back as `host_refused` and the
  * screen shows it, so a button that did nothing never looks like it worked.
+ *
+ * The seam that carries that frame is not proven end to end. The frame this panel sends is pinned
+ * by `apps/web/tests/dom/online-room-host-tools.test.tsx`, and the handler that applies it by
+ * `apps/worker/tests/study-room-host-tools.test.ts`, with the same literals written out in both:
+ * rename `host_action` or one of its actions on either side and both suites stay green while the
+ * control goes dead. A test that carried the page's own frame into a real `StudyRoom` was written
+ * and dropped, because `apps/worker/src/study-room.ts` needs Cloudflare's `WebSocket` attachment
+ * methods and `ResponseInit.webSocket`, which apps/web's tsconfig does not carry, so
+ * `node scripts/typecheck-closure.mjs --changed --group` fails on the worker file the moment a web
+ * test imports it. Closing the gap needs a shared frame type both sides are checked against, or a
+ * harness that runs the room object outside the web program.
  */
 import type { StudyRoomState } from '@learning-hub/core/online'
 import { MAX_ROOM_CAPACITY, MIN_ROOM_CAPACITY } from '@learning-hub/core/groups/room-host'
