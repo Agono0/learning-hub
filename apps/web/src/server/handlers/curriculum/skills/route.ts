@@ -21,9 +21,30 @@ const WEEK_MS = 7 * 86_400_000
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const { cards, mastery, revlog, skills, skillEdges } = await import('@learning-hub/db')
-  const skillRows = await db.select().from(skills)
-  const edgeRows = await db.select().from(skillEdges)
-  const masteryRows = await db.select().from(mastery)
+  // Three independent reads, started together, each carrying only the columns this page renders:
+  // the catalog and the mastery table are read whole, but not with every column they carry.
+  const [skillRows, edgeRows, masteryRows] = await Promise.all([
+    db
+      .select({
+        id: skills.id,
+        name: skills.name,
+        description: skills.description,
+        trackId: skills.trackId,
+      })
+      .from(skills),
+    db
+      .select({ fromSkillId: skillEdges.fromSkillId, toSkillId: skillEdges.toSkillId })
+      .from(skillEdges),
+    db
+      .select({
+        skillId: mastery.skillId,
+        pKnown: mastery.pKnown,
+        attempts: mastery.attempts,
+        correct: mastery.correct,
+        elo: mastery.elo,
+      })
+      .from(mastery),
+  ])
   const masteryInputs = masteryRows.map((m): MasteryInput => ({
     skillId: m.skillId,
     pKnown: m.pKnown,
