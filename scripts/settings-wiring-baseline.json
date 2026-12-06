@@ -1,1 +1,3 @@
-{}
+{
+  "platform.shortcuts.global-capture": "Declared as a device setting, and deliberately rendered nowhere: no shell in this repo registers a global hotkey (the web app binds nothing, apps/native has no global-shortcut binding, and core's registerGlobalHotkey is a predicate over a flag the app never learns, PLAT-170). The switch was removed from PlatformShortcutsPanel rather than kept as a promise the code cannot keep; the row stays in the shortcuts table. Re-check when a shell starts acting on the flag."
+}

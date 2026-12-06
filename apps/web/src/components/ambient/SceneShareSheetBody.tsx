@@ -25,7 +25,8 @@ import {
   readShareString,
 } from '@learning-hub/core/ambient/scene-codec'
 import { applyImport, reviewImport } from '@learning-hub/core/ambient/import-review'
-import type { Scene, SceneDocument } from '@learning-hub/core'
+import { type Scene } from '@learning-hub/core/ambient/scene'
+import { type SceneDocument } from '@learning-hub/core/ambient/scene-codec'
 import { Button, Sheet, Toggle } from '@/ui'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'

@@ -227,8 +227,7 @@ export const en: Record<string, string> = {
     '{device} is signed out on its next request. Nothing here can undo it; signing in again is how it comes back.',
   'sessions.end.confirmAction': 'End it',
   'sessions.end.cancel': 'Keep it',
-  'sessions.authority.note':
-    'Who may end a session is decided by the server, not by this screen.',
+  'sessions.authority.note': 'Who may end a session is decided by the server, not by this screen.',
   'sessions.endAll.action': 'End other sessions ({n})',
   'sessions.endAll.confirmTitle': 'End the other sessions?',
   'sessions.endAll.confirm':
@@ -327,8 +326,6 @@ export const en: Record<string, string> = {
   'stepup.error.code': 'That did not match. Try again.',
   'stepup.error.session': 'Paste the session id first.',
   'stepup.error.server': 'The proof was not recorded. Try again.',
-  'stepup.unavailable':
-    'Proving it is you is not available in this build yet, so nothing was recorded and no attempt was counted.',
   'stepup.error.load': 'The proof state did not load.',
   'stepup.error.title': 'Nothing loaded',
   'stepup.error.body': 'The list of actions could not be read. Nothing changed.',
@@ -628,7 +625,7 @@ export const en: Record<string, string> = {
     'Stored ciphertext is padded to buckets from {first} bytes up to {last}, and an item larger than that is split into parts of that size.',
   'metadata.timing.title': 'Timing of writes',
   'metadata.timing.line':
-    'Writes are batched at most every {batch} seconds, sent when the person pauses for {idle} seconds, with up to {jitter} seconds of random jitter.',
+    'Writes are batched at most every {batch, plural, one {# second} other {# seconds}}, sent when the person pauses for {idle, plural, one {# second} other {# seconds}}, with up to {jitter, plural, one {# second} other {# seconds}} of random jitter.',
   'metadata.timing.remainingTitle': 'What timing still shows',
   'metadata.timing.remaining':
     'The server still sees a batch count and a time, which is informative over a long period. A person who was offline sends everything at once on reconnect, and that burst is visible.',
@@ -714,4 +711,7 @@ export const en: Record<string, string> = {
   'compliance.readAt': 'Read at {at}.',
   'compliance.error.title': 'The controls could not be read',
   'compliance.error.body': 'Try again in a moment. Nothing in the workspace changed.',
+  'compliance.error.retry': 'Try again',
+  'compliance.workspace.missing': 'Open a page first. The checklist reads the controls of a workspace.',
+  'compliance.action.label': 'Next step:',
 }

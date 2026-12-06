@@ -2,7 +2,8 @@ export const ar: Record<string, string> = {
   'l11b.history.title': 'ما الذي تغيّر في هذه المجموعة',
   'l11b.history.empty': 'لم يتغيّر شيء في هذه المجموعة بعد.',
   'l11b.history.emptyImported': 'تبدأ هذه المجموعة هنا، بالاستيراد الذي أنشأها.',
-  'l11b.history.retention': 'يحتفظ السجل بـ {days} يومًا. تُحذف السطور الأقدم.',
+  'l11b.history.retention':
+    'يحتفظ السجل بـ {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. تُحذف السطور الأقدم.',
   'l11b.history.import':
     '{n, plural, zero {لم تُستورد بطاقات من {source}} one {استُوردت بطاقة واحدة من {source}} two {استُوردت بطاقتان من {source}} few {استُوردت # بطاقات من {source}} many {استُوردت # بطاقة من {source}} other {استُوردت # بطاقة من {source}}}',
   'l11b.history.sourceUpdate':

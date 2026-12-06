@@ -1,4 +1,6 @@
-import { dayKey, planDueReminders, type NotificationPermission } from '@learning-hub/core'
+import { dayKey } from '@learning-hub/core/streaks'
+import { planDueReminders } from '@learning-hub/core/habits/reminder-plan'
+import { type NotificationPermission } from '@learning-hub/core/habits/reminders'
 import {
   getHabitPlan,
   getNotificationPrefs,

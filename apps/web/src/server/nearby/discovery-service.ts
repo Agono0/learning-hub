@@ -10,13 +10,9 @@
  * route yet, so a device that advertised now would publish a port nobody answers on. The sheet
  * says so instead of pretending.
  */
-import {
-  DiscoveryController,
-  type AdvertisedService,
-  type DiscoveredPeer,
-  type DiscoveryPacketTransport,
-  type DiscoveryState,
-} from '@learning-hub/core'
+import { DiscoveryController, type DiscoveryPacketTransport, type DiscoveryState } from '@learning-hub/core/discovery/controller'
+import { type AdvertisedService } from '@learning-hub/core/discovery/announce'
+import { type DiscoveredPeer } from '@learning-hub/core/discovery/peers'
 import { createMdnsTransport } from './mdns-transport'
 
 export interface DiscoveryView {

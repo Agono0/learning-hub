@@ -15,7 +15,7 @@ import { CATALOGS } from '@learning-hub/core/i18n/catalogs/registry'
 import { en as l7En } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
 import { ar as l7Ar } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export.ar'
 import { OverviewPanel } from '../../src/components/automations/OverviewPanel'
-import { stripBidi } from '../helpers/bidi'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const ar = createTranslator('ar', {
   en: { ...CATALOGS.en, ...l7En },
@@ -92,7 +92,7 @@ describe('the Arabic failing notice', () => {
   it('selects the few form for 3 failures instead of throwing on a string', async () => {
     failures = 3
     renderPanel()
-    const text = stripBidi((await screen.findByTestId('l7-notice')).textContent ?? '')
+    const text = stripIsolates((await screen.findByTestId('l7-notice')).textContent ?? '')
     expect(text).toContain('فشلت القاعدة "Daily review digest"')
     expect(text).toContain('مرات متتالية')
     expect(text).toContain('انتهت مهلة الطلب')
@@ -101,7 +101,7 @@ describe('the Arabic failing notice', () => {
   it('selects the many form for 11 failures', async () => {
     failures = 11
     renderPanel()
-    const text = stripBidi((await screen.findByTestId('l7-notice')).textContent ?? '')
+    const text = stripIsolates((await screen.findByTestId('l7-notice')).textContent ?? '')
     expect(text).toContain('مرة متتالية')
     expect(text).not.toContain('مرات متتالية')
   })
@@ -110,7 +110,7 @@ describe('the Arabic failing notice', () => {
     failures = 3
     renderPanel()
     await screen.findByTestId('l7-notice')
-    const rows = stripBidi(
+    const rows = stripIsolates(
       (await screen.findAllByTestId('l7-index-row')).map((r) => r.textContent ?? '').join(' '),
     )
     expect(rows).toContain('فشلت 3 مرات متتالية')

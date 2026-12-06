@@ -18,6 +18,11 @@ export const ar: Record<string, string> = {
   's4.failure.what.telemetry': 'بيانات سجل المراجعة',
   's4.failure.what.commentInbox': 'صندوق تعليقاتك',
   's4.failure.what.orphans': 'التعليقات التي فقدت موضعها',
+  's4.failure.what.tasks': 'مهامك',
+  's4.page.tasks.title': 'المهام',
+  's4.page.tasks.subtitle': 'اليوم والوارد: قائمة واحدة هادئة',
+  's4.page.finishDay.title': 'إنهاء اليوم',
+  's4.page.finishDay.subtitle': 'أغلق يومك، وأرشِف ما أنجزته، وجهّز الغد',
   's4.difficulty.offlineTitle': 'في انتظار الاتصال',
   's4.difficulty.offlineBody': 'أنت غير متصل. يُحمَّل تدقيق سجل المراجعة فور عودة الاتصال.',
 }

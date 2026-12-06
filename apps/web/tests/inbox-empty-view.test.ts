@@ -11,6 +11,7 @@ import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/in
 import { InboxEmpty } from '../src/components/capture/InboxEmpty'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { ar as wholeAr } from '@learning-hub/core/i18n/catalogs/ar'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const counts = (over: Partial<InboxCounts> = {}): InboxCounts => ({
   new: 0,
@@ -77,11 +78,10 @@ describe('InboxEmpty', () => {
     // The expected sentence comes from the catalog, not from a string typed here: the formatter
     // wraps the count in bidi isolates (U+2068/U+2069) so an RTL line keeps its number in place,
     // so both sides are compared with those isolates stripped.
-    const strip = (v: string) => v.replace(/[\u2068\u2069]/g, '')
     const expected = createTranslator('ar', { ar: wholeAr }).t('l6.inboxEmpty.cleared.title', {
       count: 4,
     })
-    expect(strip(out)).toContain(strip(expected))
+    expect(stripIsolates(out)).toContain(stripIsolates(expected))
     expect(out).toContain('\u20662026-12-05\u2069')
   })
 })

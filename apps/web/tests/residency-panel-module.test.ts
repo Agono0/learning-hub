@@ -6,7 +6,7 @@
  * available.
  */
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import {
   RESIDENCY_COVERED,
   RESIDENCY_COVERED_IDS,

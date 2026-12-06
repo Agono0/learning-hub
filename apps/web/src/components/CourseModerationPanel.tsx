@@ -139,13 +139,14 @@ export function ModerationBoundary({ locale }: { locale?: string }) {
 export function CourseModerationPanel({
   submissionId,
   assignmentId,
-  locale,
+  locale: requestedLocale,
 }: {
   submissionId: number | null
   assignmentId: number | null
   locale?: string
 }) {
-  const t = useAppTranslator(locale)
+  const t = useAppTranslator(requestedLocale)
+  const locale = t.locale
   /**
    * Moderation needs a verified course-staff session. The server refuses everyone else, and the
    * panel then offers nothing and says why.
@@ -266,7 +267,7 @@ export function CourseModerationPanel({
                     className={input}
                   />
                 </label>
-                <label className="field-grow space-y-1 text-xs text-faint">
+                <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
                   {t.t('l9.mod.comments')}
                   <input
                     value={comments}
@@ -321,7 +322,7 @@ export function CourseModerationPanel({
                       )}
                     </select>
                   </label>
-                  <label className="field-grow space-y-1 text-xs text-faint">
+                  <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
                     {t.t('l9.mod.correctNote')}
                     <input
                       value={correctionNote}
@@ -350,7 +351,7 @@ export function CourseModerationPanel({
                   }}
                   className="flex flex-wrap items-end gap-2"
                 >
-                  <label className="field-grow space-y-1 text-xs text-faint">
+                  <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
                     {t.t('l9.mod.reason')}
                     <input
                       value={reason}
@@ -400,7 +401,7 @@ export function CourseModerationPanel({
                     className={input}
                   />
                 </label>
-                <label className="field-grow space-y-1 text-xs text-faint">
+                <label className="min-w-0 flex-1 space-y-1 text-xs text-faint">
                   {t.t('l9.mod.holdReason')}
                   <input
                     value={holdReason}

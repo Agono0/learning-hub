@@ -29,7 +29,7 @@ export function FormWelcomePanel({
   formId,
   settings,
   saved,
-  locale = 'en',
+  locale: requestedLocale,
 }: {
   formId: string
   settings: Record<string, unknown>
@@ -37,7 +37,8 @@ export function FormWelcomePanel({
   /** The reader's locale for the copy; English until the workspace is. */
   locale?: string
 }) {
-  const tr = useAppTranslator(locale)
+  const tr = useAppTranslator(requestedLocale)
+  const locale = tr.locale
   const screen = readWelcomeScreen(settings)
   const [on, setOn] = useState(screen.enabled)
   const [title, setTitle] = useState(screen.title)
@@ -88,7 +89,7 @@ export function FormWelcomePanel({
     } catch (e) {
       // The thrown message is a server sentence or a code, and either one lands
       // in the reader's language only through the shared write-failure words.
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

@@ -7,14 +7,9 @@
  * one custom property.
  */
 import { describe, expect, it } from 'vitest'
-import {
-  ACCENT_PRESETS,
-  ACCENT_PROPERTY,
-  SETTINGS_REGISTRY,
-  accentPropertyValue,
-  checkAccent,
-  createTranslator,
-} from '@learning-hub/core'
+import { ACCENT_PRESETS, ACCENT_PROPERTY, accentPropertyValue, checkAccent } from '@learning-hub/core/settings/accent-choice'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
+import { createTranslator } from '@learning-hub/core/i18n'
 
 const setting = SETTINGS_REGISTRY.get('appearance.accent')
 

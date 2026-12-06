@@ -346,7 +346,9 @@ function Sections({
           label={t('s4.el.platformServer.digest.skipped')}
           value={
             data.digest.plan.skipped.length
-              ? data.digest.plan.skipped.map((skip) => `${skip.id} (${reasonText(skip.reason)})`).join(', ')
+              ? data.digest.plan.skipped
+                  .map((skip) => `${skip.id} (${reasonText(skip.reason)})`)
+                  .join(', ')
               : t('s4.el.platformServer.digest.none')
           }
         />

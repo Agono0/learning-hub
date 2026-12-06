@@ -14,7 +14,7 @@
  * what the reader typed a moment earlier.
  */
 import React from 'react'
-import { formatDate } from '@learning-hub/core'
+import { formatDate } from '@learning-hub/core/i18n'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { formStateKey, formStateTone, type FormListSort } from '@learning-hub/core/forms'
 import { Badge, Button, EmptyState, SelectField, TextField } from '@/ui'
@@ -76,7 +76,7 @@ export function FormListSearch({
           {t('l7.forms.list.search.label')}
         </h2>
         <p className="text-xs text-tertiary" aria-live="polite">
-          {t('l7.forms.list.count', { shown: String(forms.length), total: String(total) })}
+          {t('l7.forms.list.count', { shown: forms.length, total: total })}
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">

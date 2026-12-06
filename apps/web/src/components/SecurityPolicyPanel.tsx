@@ -131,7 +131,7 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
     },
     onError: (error: unknown) => {
       setSaved(false)
-      setRefusal(writeFailureText(error, 'that change'))
+      setRefusal(writeFailureText(error, 'failure.what.change'))
     },
   })
 
@@ -538,12 +538,9 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
           ) : (
             <ul className="space-y-1 text-sm">
               {passwordCheck.failures.map((failure) => (
-                <li key={failure.rule}>
-                  {t(`s39.pw.fail.${failure.rule}`, {
-                    n:
-                      failure.rule === 'reuse-horizon' ? password.reuseHorizon : password.minLength,
-                  })}
-                </li>
+                // The failure carries its key and params, so the screen does not rebuild the key
+                // from the rule name or guess which number belongs to it.
+                <li key={failure.rule}>{t(failure.key, failure.params)}</li>
               ))}
             </ul>
           )}

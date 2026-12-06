@@ -14,11 +14,13 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_FOCUS_LANES = [
+  'a15-route-focus',
   'a6-ambient-blocklist',
   'a6f-focus-goal',
   'c4-focus-scene',
   'c4b-focus-long',
   'c4c-focus-movement',
+  'failure-what',
   'foc-block-start',
   'foc-end',
   'foc-notes',

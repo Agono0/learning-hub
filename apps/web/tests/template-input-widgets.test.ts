@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 import { defaultProps } from '@learning-hub/core/template-runtime'
 import { newNodeId, parseTemplateDocument } from '@learning-hub/core/template-doc'
 import { TemplateRender } from '../src/components/template-runtime/TemplateRender'
@@ -114,10 +115,10 @@ describe('input widgets (VTB-310 rule 5)', () => {
     // number inside an Arabic sentence keeps its own direction: the counter renders
     // `\u20682\u2069 من \u20682000\u2069`. The isolates are the point, not noise, so the assertion
     // strips them and checks the sentence the reader sees.
-    const plain = (html: string) => html.replace(/[\u2066-\u2069]/g, '')
     const html = draw('noteField', { prompt: 'ملاحظاتك' }, 'نص', true, ar)
     expect(html).toContain('dir="auto"')
-    expect(plain(html)).toContain('2 من 2000')
-    expect(plain(draw('confidenceRating', {}, 2, true, ar))).toContain('قيّم 2 من 5')
+    // The character count and the scale arrive as isolated runs: strip the marks, compare the words.
+    expect(stripIsolates(html)).toContain('2 من 2000')
+    expect(stripIsolates(draw('confidenceRating', {}, 2, true, ar))).toContain('قيّم 2 من 5')
   })
 })

@@ -70,7 +70,9 @@ async function applySplit() {
     </QueryClientProvider>,
   )
   fireEvent.click(
-    await screen.findByRole('tab', { name: en['a11.weakness.tab.leeches'].replace('{count}', '1') }),
+    await screen.findByRole('tab', {
+      name: en['a11.weakness.tab.leeches'].replace('{count}', '1'),
+    }),
   )
   fireEvent.click(await screen.findByRole('button', { name: applyName }))
 }
@@ -84,7 +86,12 @@ describe('/weakness apply split follows what the route did', () => {
   afterEach(cleanup)
 
   it('says nothing new was created and keeps the Apply button when every candidate existed', async () => {
-    answer.current = { ok: true, createdCount: 0, skippedDuplicateCount: 2, originalSuspended: false }
+    answer.current = {
+      ok: true,
+      createdCount: 0,
+      skippedDuplicateCount: 2,
+      originalSuspended: false,
+    }
     await applySplit()
 
     expect(await screen.findByText(en['a11.weakness.toast.nothingNew'])).toBeTruthy()
@@ -93,7 +100,12 @@ describe('/weakness apply split follows what the route did', () => {
   })
 
   it('marks the card decomposed and reports the created count when the original was suspended', async () => {
-    answer.current = { ok: true, createdCount: 1, skippedDuplicateCount: 1, originalSuspended: true }
+    answer.current = {
+      ok: true,
+      createdCount: 1,
+      skippedDuplicateCount: 1,
+      originalSuspended: true,
+    }
     await applySplit()
 
     expect(await screen.findByText(en['a11.weakness.leeches.decomposed'])).toBeTruthy()

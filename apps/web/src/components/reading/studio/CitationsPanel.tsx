@@ -335,10 +335,10 @@ export function CitationsPanel({ className }: { className?: string }) {
             <p className="text-tertiary">
               {exportPlan.background
                 ? t('l6b.notes.background', {
-                    n: String(exportPlan.annotations.length),
+                    n: exportPlan.annotations.length,
                     max: String(BACKGROUND_EXPORT_BYTES / (1024 * 1024)),
                   })
-                : t('l6d.cite.exportForeground', { n: String(exportPlan.annotations.length) })}
+                : t('l6d.cite.exportForeground', { n: exportPlan.annotations.length })}
             </p>
             {exportPlan.hiddenDropped ? (
               <p className="text-tertiary">{t('l6d.cite.hiddenDropped')}</p>
