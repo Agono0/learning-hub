@@ -6,7 +6,7 @@
  * that already finished is refused, so a late result cannot flip a blocked file.
  */
 import { z } from 'zod'
-import { listFileScans, recordScanResult, scanQueueHealth } from '@learning-hub/db'
+import { listFileScans, recordScanResult, scanQueueHealth } from '@learning-hub/db/repos/file-scans'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 

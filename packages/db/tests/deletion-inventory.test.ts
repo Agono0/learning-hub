@@ -20,6 +20,7 @@ import {
   OPERATIONAL_TABLES,
   PERSONAL_KEY_COLUMNS,
 } from '../src/deletion-inventory'
+import { orphanTablesNeedingRevocation } from '../src/deletion-orphans'
 import { DELETION_ACTIONS, registryGaps } from '@learning-hub/core/deletion/registry'
 
 interface SchemaTable {
@@ -101,5 +102,29 @@ describe('REL-1902 the registry covers the real schema', () => {
     expect(localOnly.map((table) => table.name)).toContain('notes')
     expect(localOnly.map((table) => table.name)).toContain('cards')
     expect(DELETION_INVENTORY.map((entry) => entry.table)).not.toContain('notes')
+  })
+})
+
+/**
+ * The other class of row (#3793, REL-1904): access granted through someone else's object, named by a
+ * handle rather than by a key. A registry over `user_id`/`owner_id`/`account_id` can never have a line
+ * for one, so the delete loop cannot reach it and the row has to be revoked by name in the account's
+ * transaction. The column shape is the signal, so a table that grows one cannot arrive without a
+ * decision: it must be marked `needs-revocation`, which is what puts it in the revocation step's
+ * reach. `deletion-revoke-access.test.ts` proves the two tables that exist today are actually revoked.
+ */
+describe('a row that grants access by handle instead of by key', () => {
+  const HANDLE_GRANT_COLUMNS = ['accepted_by', 'recipient_handle']
+
+  it('is marked for revocation, never left without a decision', () => {
+    const granting = TABLES.filter((table) =>
+      table.columns.some((column) => HANDLE_GRANT_COLUMNS.includes(column)),
+    )
+    // The list is not empty today, and an empty list would make this check pass for the wrong reason.
+    expect(granting.map((table) => table.name)).toEqual(['plan_share_invites', 'workspace_invites'])
+    const marked = new Set(orphanTablesNeedingRevocation())
+    expect(granting.filter((table) => !marked.has(table.name)).map((table) => table.name)).toEqual(
+      [],
+    )
   })
 })

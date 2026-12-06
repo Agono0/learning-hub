@@ -13,7 +13,7 @@
  * form's draft, and the caller is told which form to render.
  */
 import { z } from 'zod'
-import { getFormDraft } from '@learning-hub/db'
+import { getFormDraft } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound } from '../guard'
 

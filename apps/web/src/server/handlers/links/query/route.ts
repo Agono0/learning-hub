@@ -4,7 +4,7 @@
  * with how many shortest paths reach each. 400 for a bad depth or direction, 404 for an unknown page.
  */
 import { z } from 'zod'
-import { storedLinkQuery } from '@learning-hub/db'
+import { storedLinkQuery } from '@learning-hub/db/repos/link-analytics'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { guard, pageIdParam, pageScope } from '../_shared'

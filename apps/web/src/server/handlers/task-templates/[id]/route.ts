@@ -8,7 +8,11 @@
  * DELETE /api/task-templates/[id] — delete the template. The tasks it made stay exactly as they are.
  */
 import { z } from 'zod'
-import { deleteTaskTemplate, getTaskTemplate, updateTaskTemplate } from '@learning-hub/db'
+import {
+  deleteTaskTemplate,
+  getTaskTemplate,
+  updateTaskTemplate,
+} from '@learning-hub/db/repos/task-templates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {

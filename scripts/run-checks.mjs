@@ -86,6 +86,13 @@ export const MEMBERS = [
   // named it, so twelve stale subsets accumulated across seven landings - including one made
   // stale by a copy change alone. This is the entry that makes that drift fail a build.
   'check:surface-catalogs',
+  // The write half of the same drift. gen-surface-manifests has taken --check since it shipped
+  // (it derives every *-lanes.ts from the surface's own files and exits 1 when the committed array
+  // differs), but no script named that mode, so the only thing that ran the generator was a human
+  // running it in write mode - which is how 39 unrelated manifests got rewritten in one pass
+  // (#3925). check:surface-lane-manifests asserts the same derivation through vitest; this is the
+  // generator's own verdict, and it is the one that fails a build when the two disagree.
+  'check:surface-manifests',
   // Check declared and registered lanes against the surface graph, not only key coverage.
   'check:surface-lane-manifests',
   // check-surface-lanes checks each surface's manifest; this checks what the surface actually
@@ -187,6 +194,13 @@ export const MEMBERS = [
   'typecheck:changed',
   // Guards the list above: a test file under scripts/ that no script or workflow step runs
   // is not coverage. Ten of the thirteen #3224 found are members now, two carry a reason there.
+  // An extensionless import of a file whose extension no resolver tries by default is how one
+  // rename (#4531, lane-loaders .ts -> .mjs) took out four instruments in a day, each reporting
+  // "Could not resolve" from inside a build it could not explain.
+  'check:extensionless-imports',
+  // Its own test, so the gate's failing case is a regression test and not a one-off run: a
+  // planted .mjs-only target has to fail with the finding, and this tree has to pass.
+  'check:extensionless-imports:test',
   'check:unrun-tests',
   // The CI planner and the changed-file helper each shipped a test that nothing ran. Both pass in
   // under two seconds together, so they are members rather than a stated exception.

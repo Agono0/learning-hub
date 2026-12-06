@@ -10,7 +10,11 @@
  */
 import { z } from 'zod'
 import { PROPERTY_TYPES } from '@learning-hub/core/databases/index'
-import { applyStoredConversion, planStoredConversion, undoStoredConversion } from '@learning-hub/db'
+import {
+  applyStoredConversion,
+  planStoredConversion,
+  undoStoredConversion,
+} from '@learning-hub/db/repos/database-convert'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../../route'

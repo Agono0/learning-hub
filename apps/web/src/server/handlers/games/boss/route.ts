@@ -3,7 +3,11 @@
  */
 import { z } from 'zod'
 import { BOSS_ROSTER } from '@learning-hub/core/boss'
-import { getActiveBossBattle, startBossBattle, syncBossBattleProgress } from '@learning-hub/db'
+import {
+  getActiveBossBattle,
+  startBossBattle,
+  syncBossBattleProgress,
+} from '@learning-hub/db/repos/social'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

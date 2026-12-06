@@ -10,7 +10,7 @@
  */
 import { z } from 'zod'
 import { FEED_SCOPES, feedAddress, newFeedToken } from '@learning-hub/core/calendar-feed'
-import { createFeedToken, listFeedTokens } from '@learning-hub/db'
+import { createFeedToken, listFeedTokens } from '@learning-hub/db/repos/calendar-feed-tokens'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

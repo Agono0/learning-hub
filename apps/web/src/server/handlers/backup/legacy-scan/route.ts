@@ -7,7 +7,7 @@
  */
 import { isEncryptedSyncEnvelope } from '@learning-hub/core/sync-crypto'
 import { cloudCopyState, scanBackupFile } from '@learning-hub/core/backup-legacy-scan/index'
-import { getSyncConfig } from '@learning-hub/db'
+import { getSyncConfig } from '@learning-hub/db/sync'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { readBoundedJson } from '../bounded-json'

@@ -1,2 +1,17 @@
 export const ar: Record<string, string> = {
+  'api.scope.page.read': 'قراءة الصفحات ومحتواها',
+  'api.scope.page.write': 'إنشاء الصفحات وتحريرها',
+  'api.scope.row.read': 'قراءة صفوف قواعد البيانات',
+  'api.scope.row.write': 'إنشاء صفوف قواعد البيانات وتحريرها',
+  'api.scope.deck.read': 'قراءة المجموعات والبطاقات',
+  'api.scope.deck.write': 'إنشاء المجموعات والبطاقات وتحريرها',
+  'api.scope.event.read': 'قراءة مجرى الأحداث',
+  'api.scope.form.read': 'قراءة النماذج وردودها',
+  'api.scope.form.write': 'إنشاء النماذج وتحريرها',
+  'api.scope.automation.read': 'قراءة الأتمتة وتشغيلاتها وإسقاطاتها',
+  'api.scope.automation.write': 'إنشاء الأتمتة وتحريرها وتشغيلها وإيقافها مؤقتًا',
+  'api.scope.billing.read': 'قراءة الفواتير وسجلات الفوترة واستخدام الخطة',
+  'api.scope.usage.read': 'قراءة استخدام الخطة وحدودها',
+  'api.scope.exam.read': 'قراءة ملفات الاختبارات وجلساتها ونتائجها',
+  'api.scope.exam.write': 'بدء جلسات الاختبار والإجابة عنها وتسليمها',
 }

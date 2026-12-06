@@ -8,7 +8,7 @@
  * which folders were seen.
  */
 import { z } from 'zod'
-import { readingInboxRepo } from '@learning-hub/db'
+import * as readingInboxRepo from '@learning-hub/db/repos/reading-inbox'
 import {
   parseBookmarksHtml,
   planBookmarksImport,

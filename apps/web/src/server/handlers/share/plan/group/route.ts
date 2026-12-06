@@ -8,7 +8,7 @@
  */
 import { jsonError, withRoute } from '@/lib/api'
 import { requireOwnerHandle, requirePrincipal } from '@/lib/auth'
-import { groupPlanShares } from '@learning-hub/db'
+import { groupPlanShares } from '@learning-hub/db/repos/plan-shares'
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)

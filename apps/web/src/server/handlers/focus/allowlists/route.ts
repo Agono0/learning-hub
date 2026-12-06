@@ -2,7 +2,7 @@
  * /api/focus/allowlists — Allowlist presets for Max Focus mode.
  */
 import { focusAllowlistInputSchema } from '@learning-hub/core/focus-lock'
-import { createFocusAllowlist, listFocusAllowlists } from '@learning-hub/db'
+import { createFocusAllowlist, listFocusAllowlists } from '@learning-hub/db/repos/focus-lock'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

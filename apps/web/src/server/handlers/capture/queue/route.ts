@@ -12,7 +12,7 @@
  * payload, so one person's queue never shows or takes another's rows.
  */
 import { z } from 'zod'
-import { captureQueueRepo } from '@learning-hub/db'
+import * as captureQueueRepo from '@learning-hub/db/repos/capture-queue'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

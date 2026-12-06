@@ -173,7 +173,8 @@ jobs:
         run: |
           set -o pipefail
           (
-            node scripts/build-hub-worker.mjs
+            # Web target: nothing here fetches the worker (usesHubWorker is false), so it is skipped.
+            node scripts/build-hub-worker.mjs --only-tauri
             node scripts/flatten-barrels.mjs
             cd apps/web && bun run next build
           ) 2>&1 | tee "$RUNNER_TEMP/next-build.log"

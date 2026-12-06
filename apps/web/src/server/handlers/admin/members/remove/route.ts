@@ -7,11 +7,10 @@
 import { z } from 'zod'
 import {
   applyMembershipChangeToSessions,
-  memberIdForActor,
-  readWorkspaceAccessRevision,
-  removeMember,
   workspaceLabel,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/auth-sessions'
+import { readWorkspaceAccessRevision } from '@learning-hub/db/repos/workspace-access'
+import { memberIdForActor, removeMember } from '@learning-hub/db/repos/workspace-admin'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { emitAccessChanged } from '@/server/handlers/workspace/access/events'

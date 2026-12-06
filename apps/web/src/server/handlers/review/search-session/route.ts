@@ -21,7 +21,9 @@
  */
 import { inArray } from 'drizzle-orm'
 import { z } from 'zod'
-import { cards, savedSearchesRepo, searchAll } from '@learning-hub/db'
+import { searchAll } from '@learning-hub/db/repos/search'
+import { cards } from '@learning-hub/db/schema/01-content'
+import * as savedSearchesRepo from '@learning-hub/db/repos/saved-searches'
 import { planSearchSession } from '@learning-hub/core/review/search-session'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -5,7 +5,8 @@
  * visible and deletable, and what lets a page rename record its old path when the caller knows it.
  * Every write goes through `planRename`, so a stored list is always one hop.
  */
-import { siteNavRepo, sitesRepo } from '@learning-hub/db'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { z } from 'zod'
 import { withRoute, readJson } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

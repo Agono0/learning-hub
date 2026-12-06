@@ -100,7 +100,16 @@ export function DesignEditor({ t }: { t: T }) {
   const [loadFailed, setLoadFailed] = useState(false)
   const refresh = useCallback(async () => {
     try {
-      setList(await apiGet<ListResponse>('/api/designs'))
+      const answer = await apiGet<ListResponse>('/api/designs')
+      // A 200 is not a payload: the editor lists `builtins` and `designs`, so a body without those
+      // two lists (a proxy, a partial deploy, a handler answering `{}`) is a failed read and shows
+      // the load-failure card below, instead of throwing on `list.designs.length`.
+      if (!answer || !Array.isArray(answer.builtins) || !Array.isArray(answer.designs)) {
+        setLoadFailed(true)
+        setList(null)
+        return
+      }
+      setList(answer)
       setLoadFailed(false)
     } catch {
       setLoadFailed(true)

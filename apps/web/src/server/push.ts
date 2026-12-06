@@ -14,7 +14,7 @@
  * A person who has not enabled push notifications in Settings gets nothing from any host. That is
  * stated in the PR and in the spec baseline, because it is a real edge and not a detail.
  */
-import { deletePushSubscription, listPushSubscriptions } from '@learning-hub/db'
+import { deletePushSubscription, listPushSubscriptions } from '@learning-hub/db/repos/reminders'
 import {
   deliverPush,
   isPushConfigured,

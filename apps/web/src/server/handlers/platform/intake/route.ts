@@ -16,7 +16,7 @@
  * the owner is 403. Nothing here reads or writes learning content, and both tables are on the sync skip list.
  */
 import { z } from 'zod'
-import { platformIntakeRepo } from '@learning-hub/db'
+import * as platformIntakeRepo from '@learning-hub/db/repos/platform-intake'
 import { parseManifest } from '@learning-hub/core/platform-intake'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

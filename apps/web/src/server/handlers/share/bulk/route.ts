@@ -8,12 +8,10 @@
  * code `confirm` until the request carries `confirmAnyone: true`.
  */
 import { z } from 'zod'
-import {
-  bulkSetPageLinkAccess,
-  getPagePermissionSettings,
-  listStoredPages,
-  pageAccessFor,
-} from '@learning-hub/db'
+import { bulkSetPageLinkAccess } from '@learning-hub/db/repos/bulk-share'
+import { pageAccessFor } from '@learning-hub/db/repos/page-access'
+import { getPagePermissionSettings } from '@learning-hub/db/repos/page-permissions'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
 import {
   BULK_SHARE_LIMIT,
   planBulkShare,

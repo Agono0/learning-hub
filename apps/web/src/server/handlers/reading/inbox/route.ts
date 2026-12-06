@@ -9,7 +9,7 @@
  * `duplicate: true` and a 200, because saving the same link twice is a thing people do.
  */
 import { z } from 'zod'
-import { readingInboxRepo } from '@learning-hub/db'
+import * as readingInboxRepo from '@learning-hub/db/repos/reading-inbox'
 import {
   nextUnread,
   queueState,

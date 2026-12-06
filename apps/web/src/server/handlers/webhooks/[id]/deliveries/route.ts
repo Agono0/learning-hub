@@ -1,6 +1,6 @@
 /** GET /api/webhooks/:id/deliveries?workspaceId=&limit= : attempts, newest first (WHK-003). */
 import { z } from 'zod'
-import { webhooksRepo } from '@learning-hub/db'
+import * as webhooksRepo from '@learning-hub/db/repos/webhooks'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireEndpointWorkspace } from '../../_seat'

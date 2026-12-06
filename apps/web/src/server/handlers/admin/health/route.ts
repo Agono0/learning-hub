@@ -7,7 +7,7 @@
  * than green, because this route does not read them.
  */
 import { z } from 'zod'
-import { memberIdForActor } from '@learning-hub/db'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import { healthSummary } from '@learning-hub/core/reporting/health'
 import { adminReadings } from '@/server/admin-console'
 import { readQuery, withRoute } from '@/lib/api'

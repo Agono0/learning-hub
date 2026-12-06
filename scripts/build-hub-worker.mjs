@@ -35,6 +35,7 @@ import { fileURLToPath } from 'node:url'
 import { HUB_WORKER_OUT } from './lib/hub-worker-aliases.mjs'
 import { writeHubWorker } from './lib/hub-worker-stamp.mjs'
 import { bundleHubWorker } from './lib/hub-worker-bundle.mjs'
+import { copySqliteWasm } from './vendor-sqlite-wasm.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const checkOnly = process.argv.includes('--check')
@@ -45,6 +46,21 @@ if (onlyTauri && process.env.LEARNING_HUB_TARGET !== 'tauri') {
     '[hub-worker] skipped: LEARNING_HUB_TARGET is not tauri, and only the Tauri target and the static export run the worker',
   )
   process.exit(0)
+}
+
+// The worker cannot boot without the vendored sqlite-wasm build: its import of
+// /vendor/sqlite-wasm/index.mjs fails at runtime, and the screen then shows "Couldn't load today's
+// dashboard" - the same screen a real regression produces, which is how a missing deploy step gets
+// read as a bug we already fixed. The step used to live only in the deploy notes; here it runs
+// itself, so the build that needs it cannot forget it. `--check` writes nothing, so it skips it.
+if (!checkOnly) {
+  try {
+    copySqliteWasm(root)
+    console.log('[hub-worker] vendored sqlite-wasm into apps/web/public/vendor/sqlite-wasm')
+  } catch (err) {
+    console.error(`[hub-worker] could not vendor sqlite-wasm: ${err.message}`)
+    process.exit(1)
+  }
 }
 
 let bundle

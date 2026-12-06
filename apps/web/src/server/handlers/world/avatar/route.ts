@@ -2,7 +2,7 @@
  * /api/world/avatar — Equip and customize the 3D low-poly character avatar.
  */
 import { z } from 'zod'
-import { getMarketCatalog, getUserAvatar, updateUserAvatar } from '@learning-hub/db'
+import { getMarketCatalog, getUserAvatar, updateUserAvatar } from '@learning-hub/db/repos/world'
 import { avatarPatchError } from '@learning-hub/core/world'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

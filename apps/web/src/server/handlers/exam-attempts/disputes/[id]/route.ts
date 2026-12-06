@@ -12,7 +12,8 @@
  * A decision that moves a question's credit writes the next result version and revokes any
  * certificate issued from the old score (ARE-486 rule 4); a rejection writes the decision only.
  */
-import { examCertificatesRepo, examDisputesRepo } from '@learning-hub/db'
+import * as examCertificatesRepo from '@learning-hub/db/repos/exam-certificates'
+import * as examDisputesRepo from '@learning-hub/db/repos/exam-disputes'
 import { hasCapability } from '@learning-hub/core/auth/principal'
 import { z } from 'zod'
 import type { DisputeAction } from '@learning-hub/core/exam-profiles'

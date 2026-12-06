@@ -2,6 +2,16 @@
  * Message keys owned by lane A16 (spec 17.12 watched folders and email-in edge cases). Add this
  * lane's keys here, in both locales, and nowhere else. Keys must be unique across the whole catalog
  * (tests/i18n-lanes.test.ts). The accessibility lane owns capture.a11y.* keys; none are defined here.
+ *
+ * WFD-005 (`core/watch/health.ts`): each of the four failure cases is one line with a reason and one
+ * action, so each gets a message key and the two actions get a label. The English here is the
+ * sentence `failureLine` already returns, copied verbatim rather than reworded.
  */
 export const en: Record<string, string> = {
+  'a16.watch.failure.folderMissing': 'The watched folder is no longer at this path.',
+  'a16.watch.failure.permissionRevoked': 'Access to the watched folder was revoked.',
+  'a16.watch.failure.driveUnmounted': 'The drive holding the watched folder is not mounted.',
+  'a16.watch.failure.folderReplacedByFile': 'A file now sits where the watched folder was.',
+  'a16.watch.action.chooseFolderAgain': 'Choose the folder again',
+  'a16.watch.action.pause': 'Pause the watch',
 }

@@ -16,7 +16,7 @@
  */
 import { z } from 'zod'
 import { resolveTagChips, tagFiltersOf } from '@learning-hub/core/search/tag-chips'
-import { savedSearchesRepo } from '@learning-hub/db'
+import * as savedSearchesRepo from '@learning-hub/db/repos/saved-searches'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { liveTagRegistry } from '@/lib/tag-registry'

@@ -11,7 +11,12 @@
  *   stores for undo/restore.
  */
 import { z } from 'zod'
-import { buildTrashEntry, deleteTaskItem, getTaskItem, updateTaskItem } from '@learning-hub/db'
+import {
+  buildTrashEntry,
+  deleteTaskItem,
+  getTaskItem,
+  updateTaskItem,
+} from '@learning-hub/db/repos/tasks'
 import { updateTaskInputSchema } from '@learning-hub/core/tasks'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

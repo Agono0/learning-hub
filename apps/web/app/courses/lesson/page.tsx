@@ -165,7 +165,7 @@ function PracticeSection({
   const t = useCoursesT()
   return (
     <section ref={revealRef} className="space-y-3" aria-label={t.t('cls.lesson.practice')}>
-      <div className="flex items-baseline justify-between">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 className="text-lg font-semibold">{t.t('cls.lesson.practice')}</h2>
         <span className="text-xs text-tertiary">
           {t.t('cls.lesson.answered', { done: answered, total: exercises.length })}
@@ -258,9 +258,11 @@ function Lesson() {
         >
           {course.emoji} {course.title}
         </Link>
-        <span aria-hidden>/</span>
-        <span dir="auto" className="min-w-0 truncate">
-          {module.title}
+        <span className="inline-flex min-w-0 max-w-full items-center gap-1">
+          <span aria-hidden>/</span>
+          <span dir="auto" className="min-w-0 truncate">
+            {module.title}
+          </span>
         </span>
       </nav>
 
@@ -608,11 +610,7 @@ function Lesson() {
 
       {/* Notes to the author of this unit (spec 20.22 LMS-216): the unit is fixed by the page, so
           the learner writes where the confusion happened instead of naming a unit id elsewhere. */}
-      <UnitFeedbackAction
-        courseId={String(course.id)}
-        unitId={String(lesson.id)}
-        locale={locale}
-      />
+      <UnitFeedbackAction courseId={String(course.id)} unitId={String(lesson.id)} locale={locale} />
     </div>
   )
 }

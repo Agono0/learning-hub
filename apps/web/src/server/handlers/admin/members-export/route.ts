@@ -4,7 +4,7 @@
  * their own row. Generated on request: at roster scale there is no job and no expiring link.
  */
 import { z } from 'zod'
-import { exportRoster } from '@learning-hub/db'
+import { exportRoster } from '@learning-hub/db/repos/admin-export'
 import { readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'

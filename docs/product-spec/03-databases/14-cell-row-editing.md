@@ -26,7 +26,7 @@ These entries define how cells and rows are edited: editor open, commit and canc
   - [ ] Merge-during-edit path tested.
 - **Test plan:** UI tests; merge simulation.
 - **Sources:** AppFlowy per-type cell editors verified in `appflowy-inventory-02-databases-views.md`; framework rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseCellEditor.tsx` with `apps/web/src/components/databases/useGridEdit.tsx` and `apps/web/src/components/databases/grid-navigation.ts`; covered by `apps/web/tests/database-grid-ui.test.ts`.
 - **Arabic and RTL:** popovers anchor and mirror in RTL; error text localizes.
 
 ### DBS-221 Text cell editing
@@ -49,7 +49,7 @@ These entries define how cells and rows are edited: editor open, commit and canc
   - [ ] Counter and cap tested.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] text and title cells edit through `apps/web/src/components/databases/DatabaseCellEditor.tsx` and are validated by `validateCell` in `packages/core/src/databases/properties.ts`; covered by `packages/core/tests/database-cell-semantics.test.ts`.
 - **Arabic and RTL:** the popover follows text direction (BLK-108); the counter localizes numerals.
 
 ### DBS-222 Number cell editing
@@ -73,7 +73,7 @@ These entries define how cells and rows are edited: editor open, commit and canc
   - [ ] Clear-means-empty tested.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] number cells edit through `apps/web/src/components/databases/DatabaseCellEditor.tsx` and `validateCell` in `packages/core/src/databases/properties.ts`; covered by `packages/core/tests/database-cell-semantics.test.ts`.
 - **Arabic and RTL:** input accepts Arabic-Indic digits; steppers mirror.
 
 ### DBS-223 Select cell editing
@@ -98,7 +98,7 @@ These entries define how cells and rows are edited: editor open, commit and canc
   - [ ] Order-not-reordered rule tested.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] select cells edit through `apps/web/src/components/databases/DatabaseCellEditor.tsx` with the option list from the property config; covered by `packages/core/tests/database-cell-semantics.test.ts`.
 - **Arabic and RTL:** search matches Arabic labels with strict folding (DBS-100), not loose (DBS-175 rule); chips mirror.
 
 ### DBS-224 Date cell editing
@@ -123,7 +123,7 @@ These entries define how cells and rows are edited: editor open, commit and canc
   - [ ] Parse fixtures per locale tested.
 - **Test plan:** UI tests with fixed clock.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] date cells edit through `apps/web/src/components/databases/DatabaseCellEditor.tsx` and `DateValue` validation in `packages/core/src/databases/properties.ts`; covered by `packages/core/tests/database-range-and-minutes-messages.test.ts`.
 - **Arabic and RTL:** the calendar is the CAL-003 component; no separate date logic here.
 
 ### DBS-225 People cell editing
@@ -146,7 +146,7 @@ These entries define how cells and rows are edited: editor open, commit and canc
   - [ ] Limit refusal tested.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no people cell editor: there is no people property type (`packages/core/src/databases/types.ts:28`).
 - **Arabic and RTL:** picker mirrors; names collate per DBS-131.
 
 ### DBS-226 Files cell editing
@@ -171,7 +171,7 @@ These entries define how cells and rows are edited: editor open, commit and canc
   - [ ] Limit refusal tested.
 - **Test plan:** UI tests with mocked asset API.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no files cell editor: there is no files property type (`packages/core/src/databases/types.ts:28`).
 - **Arabic and RTL:** file names `dir="auto"`; list mirrors.
 
 ### DBS-227 Relation cell editing
@@ -195,7 +195,7 @@ These entries define how cells and rows are edited: editor open, commit and canc
   - [ ] Windowed search tested.
 - **Test plan:** UI tests; db integration test.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] relation cells edit through `apps/web/src/components/databases/useRelationChoices.ts` and `apps/web/src/components/databases/DatabaseCellEditor.tsx`; covered by `packages/core/tests/database-relation-write.test.ts` and `apps/web/tests/database-relations-wiring.test.ts`.
 - **Arabic and RTL:** titles `dir="auto"`; picker mirrors.
 
 ### DBS-228 Multi-cell paste and fill
@@ -220,7 +220,7 @@ These entries define how cells and rows are edited: editor open, commit and canc
   - [ ] Single-undo rule tested.
 - **Test plan:** UI tests with clipboard stubs.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `packages/core/src/databases/grid-copy.ts`, `grid-paste.ts`, `paste.ts` and `bulk-rows.ts`; covered by `packages/core/tests/database-grid-copy.test.ts` and `apps/web/tests/database-grid-copy.test.ts`.
 - **Arabic and RTL:** pasted Arabic-Indic numerals coerce per DBS-181 rule 6; fill direction mirrors.
 
 ### DBS-229 Row-level states during editing
@@ -243,7 +243,7 @@ These entries define how cells and rows are edited: editor open, commit and canc
   - [ ] Delete-with-draft flow tested.
 - **Test plan:** unit and UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `apps/web/src/components/databases/useGridEdit.tsx` holds the pending and error state of an edit; there is no separate row-level editing state machine, and nothing marks a row as being edited by someone else.
 - **Arabic and RTL:** indicators mirror per layout; messages localize.
 
 ### DBS-230 Row duplication and template application
@@ -267,7 +267,7 @@ These entries define how cells and rows are edited: editor open, commit and canc
   - [ ] Body deep-copy id uniqueness tested.
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `packages/core/src/databases/duplicates.ts` duplicates rows and their values; templates do not exist, so there is no template application half.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DBS-231 Row detail page editing
@@ -292,5 +292,5 @@ These entries define how cells and rows are edited: editor open, commit and canc
   - [ ] Lock read-only parity tested.
 - **Test plan:** UI and conformance tests.
 - **Sources:** row-as-page verified in `appflowy-inventory-02-databases-views.md`; panel rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no row detail page to edit in: nothing under `apps/web/app/databases` opens a single row.
 - **Arabic and RTL:** panel mirrors; property labels localize where they are system labels, user labels stay as typed.

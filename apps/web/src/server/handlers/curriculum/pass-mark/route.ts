@@ -6,7 +6,7 @@
  * mark, and re-issues or revokes none. The actor is the verified caller.
  */
 import { z } from 'zod'
-import { getPassMarkView, percentToFraction, setPassMark } from '@learning-hub/db'
+import { getPassMarkView, percentToFraction, setPassMark } from '@learning-hub/db/repos/pass-marks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 

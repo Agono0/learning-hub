@@ -20,12 +20,10 @@ import {
   enableCapFromLimit,
   enabledCount,
 } from '@learning-hub/core/plans/automation-limit'
-import {
-  automationsRepo,
-  resolveWorkspaceEntitlements,
-  runsPerRuleSince,
-  workspaceRunQuota,
-} from '@learning-hub/db'
+import { workspaceRunQuota } from '@learning-hub/db/repos/automation-quota'
+import { runsPerRuleSince } from '@learning-hub/db/repos/automation-usage'
+import { resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 
