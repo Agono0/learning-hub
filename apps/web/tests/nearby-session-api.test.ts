@@ -277,7 +277,7 @@ describe('GET /api/nearby/session', () => {
   it('refuses a session with a peer whose advertised version cannot be met (DISC-054)', async () => {
     const { storePairKey } = await import('@/server/nearby/pair-keys')
     const { discoveredPeersRepo } = await import('@learning-hub/db')
-    const { SERVICE_TYPE } = await import('@learning-hub/core')
+    const { SERVICE_TYPE } = await import('@learning-hub/core/discovery')
     pairDevice('dev-old', 'Old phone')
     storePairKey('key-dev-old', 'pair-passphrase-for-the-old-one')
     discoveredPeersRepo.upsertDiscoveredPeer({
@@ -360,7 +360,9 @@ describe('GET /api/nearby/session', () => {
       serviceType: '_learninghub-sync._tcp',
       host: '127.0.0.1',
       port,
-      txt: JSON.stringify({ [core.TXT_KEY_DEVICE_ID]: 'dev-cached' }),
+      txt: JSON.stringify({
+        [(await import('@learning-hub/core/discovery')).TXT_KEY_DEVICE_ID]: 'dev-cached',
+      }),
       state: 'resolved',
     })
     try {

@@ -91,7 +91,7 @@ describe('counters glue — streaks over real handler shapes', () => {
 
 describe('counter card undo and skipped note (spec 16/116)', () => {
   it('exports the core helper the card uses', async () => {
-    const core = await import('@learning-hub/core')
+    const core = await import('@learning-hub/core/tasks')
     expect(
       core.countSkippedLogs([
         { day: 'bad', count: 1 },
