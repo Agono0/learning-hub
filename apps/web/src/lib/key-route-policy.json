@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 440,
-    "scopes": 392,
+    "refuse": 430,
+    "scopes": 394,
     "seat": 101,
-    "capability": 673,
+    "capability": 681,
     "none": 127
   },
   "routes": {
@@ -2116,7 +2116,7 @@
       "POST": "capability:content.create"
     },
     "/api/notifications/digest/due": {
-      "POST": "scopes:pageScope"
+      "POST": "capability:content.edit"
     },
     "/api/notifications/digest": {
       "GET": "scopes:pageScope",
@@ -2127,24 +2127,24 @@
       "PUT": "scopes:pageScope"
     },
     "/api/notifications/log": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/notifications/prefs": {
       "GET": "scopes:pageScope",
       "POST": "scopes:pageScope",
-      "PUT": "refuse"
+      "PUT": "capability:content.edit"
     },
     "/api/notifications/routes": {
-      "GET": "refuse",
-      "PUT": "refuse",
-      "DELETE": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "PUT": "scopes:requireKeyHolds",
+      "DELETE": "scopes:requireKeyHolds"
     },
     "/api/notifications/snooze": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/onboarding/detox": {
       "GET": "refuse",
