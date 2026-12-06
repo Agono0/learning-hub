@@ -23,6 +23,7 @@ import {
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { createAppTranslator } from '@/lib/app-translator'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -161,6 +162,9 @@ export const POST = withRoute(async (req: Request) => {
   )
   const nowMs = typeof record.nowMs === 'number' ? record.nowMs : Date.now()
   const locale = typeof record.locale === 'string' ? record.locale : 'en'
+  const numerals = typeof record.numerals === 'string' ? record.numerals : ''
+  // The drain's two lines are copy now, so the handler hands down a translator rather than a locale.
+  const t = createAppTranslator(locale, numerals, { grouping: true })
   const appInForeground = record.appInForeground !== false
   const drain =
     record.drain && typeof record.drain === 'object'
@@ -169,11 +173,11 @@ export const POST = withRoute(async (req: Request) => {
 
   switch (action) {
     case 'outbox': {
-      const view = buildOutboxView(queue, { nowMs, connection, drain, appInForeground, locale })
+      const view = buildOutboxView(queue, { nowMs, connection, drain, appInForeground, t })
       return Response.json({ ok: true, view }, { headers: noStore })
     }
     case 'drain-plan': {
-      const plan = beginDrain(queue, { nowMs, connection, drain, appInForeground, locale })
+      const plan = beginDrain(queue, { nowMs, connection, drain, appInForeground, t })
       return Response.json(
         { ok: true, batch: plan.batch, state: plan.state, event: plan.event ?? null },
         { headers: noStore },
@@ -196,7 +200,7 @@ export const POST = withRoute(async (req: Request) => {
         record.drain && typeof record.drain === 'object'
           ? (record.drain as Parameters<typeof applyDrainResults>[1])
           : { running: true, paused: false, total: queue.length, saved: 0, failed: 0 }
-      const result = applyDrainResults(queue, state, outcomes)
+      const result = applyDrainResults(queue, state, outcomes, t)
       return Response.json(
         {
           ok: true,
