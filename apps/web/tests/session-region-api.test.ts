@@ -3,7 +3,8 @@
  * answer resolves the check, and a refused answer ends the session.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
-import { OwnerRequest as Request } from './helpers/principal'
+import { getSession, startSession } from '@learning-hub/db/repos/auth-sessions'
+import { OwnerRequest as Request, ownerActorId } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -148,5 +149,29 @@ describe('the answer', () => {
     )
     expect(res.status).toBeGreaterThanOrEqual(400)
     expect(raised.verdict.challenge).toBe(false)
+  })
+
+  it('ends the session it was raised for, rather than only saying it did', async () => {
+    startSession({ id: 'r9', actorId: ownerActorId(), kind: 'browser', deviceLabel: 'Chrome' })
+    await H.region.POST(
+      new Request(url('/api/auth/session-region'), post({ sessionId: 'r9', ...cairo })),
+    )
+    const raised = await readJson(
+      await H.region.POST(
+        new Request(url('/api/auth/session-region'), post({ sessionId: 'r9', ...london })),
+      ),
+    )
+    const body = await readJson(
+      await H.confirm.POST(
+        new Request(
+          url('/api/auth/session-region/confirm'),
+          post({ challengeId: raised.challenge.id, outcome: 'failed' }),
+        ),
+      ),
+    )
+    expect(body).toMatchObject({ sessionEnds: true, revokedReason: 'suspicious' })
+    const session = getSession('r9')!
+    expect(session.revokedAt).toEqual(expect.any(String))
+    expect(session.revokedReason).toBe('suspicious')
   })
 })
