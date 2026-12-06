@@ -173,7 +173,10 @@ jobs:
           set -e
           tail -n 12 "$RUNNER_TEMP/unseeded.log"
           if [ "$code" -eq 0 ]; then echo "the guard passed an unseeded database" >&2; exit 1; fi
-          grep -q 'Start in one click with the built-in starter library' "$RUNNER_TEMP/unseeded.log" || { echo "the unseeded run failed, but not on the empty courses list" >&2; exit 1; }
+          # The line the empty courses list renders today. The old string, "Start in one click with
+          # the built-in starter library", is in no catalog any more, so this proof failed on every
+          # dispatch before it reached the shots it exists to protect.
+          grep -q 'Or build a custom course on any topic' "$RUNNER_TEMP/unseeded.log" || { echo "the unseeded run failed, but not on the empty courses list" >&2; exit 1; }
           echo "guard fired on the unseeded database, as it must"
 
       # Rows the pages read: one track, a course, a unit, five lessons (the middle is 9003), cards and
