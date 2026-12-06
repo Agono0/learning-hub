@@ -1,4 +1,6 @@
-import type { Migration } from './runner'
+import type { Migration, MigrationContext } from './runner'
+import type { BackfillRun } from '@learning-hub/core/integrity/backfill-run'
+import { verifyBackfill } from '@learning-hub/core/integrity/backfill-check'
 
 /**
  * 722, an exam attempt that is a score only.
@@ -15,15 +17,29 @@ import type { Migration } from './runner'
  * without touching anything, and a second run is a no-op.
  */
 const TABLE = 'course_exam_attempts'
+// Contexts are created per runner invocation. Never share a capture between connections or retries.
+const beforeCounts = new WeakMap<MigrationContext, number>()
+
+function rowCount(ctx: MigrationContext): number {
+  const row = ctx.raw.prepare(`SELECT COUNT(*) AS n FROM "${TABLE}"`).get() as { n: number }
+  if (!Number.isSafeInteger(row.n) || row.n < 0) throw new Error('742: invalid row count')
+  return row.n
+}
 
 export const examAttemptPassedNullableMigration: Migration = {
   id: 742,
   name: 'exam-attempt-passed-nullable',
   up(ctx) {
+    beforeCounts.delete(ctx)
     if (!ctx.hasTable(TABLE)) return
+    const before = rowCount(ctx)
     const columns = ctx.raw.pragma(`table_info("${TABLE}")`) as { name: string; notnull: number }[]
     const passed = columns.find((c) => c.name === 'passed')
-    if (!passed || passed.notnull === 0) return
+    if (!passed) throw new Error('742: missing passed column')
+    if (passed.notnull === 0) {
+      beforeCounts.set(ctx, before)
+      return
+    }
     ctx.raw.exec(`
       CREATE TABLE "course_exam_attempts_rebuilt" (
         "id" integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -45,5 +61,38 @@ export const examAttemptPassedNullableMigration: Migration = {
       ALTER TABLE "course_exam_attempts_rebuilt" RENAME TO "${TABLE}";
     `)
     ctx.createIndex('course_exam_attempts_course_idx', TABLE, ['course_id'])
+    beforeCounts.set(ctx, before)
+  },
+  verify(ctx): BackfillRun {
+    const before = beforeCounts.get(ctx)
+    // Consume before reading anything that can throw. A second verify cannot reuse this capture.
+    beforeCounts.delete(ctx)
+    if (before === undefined) throw new Error('742: missing pre-copy count capture')
+    const after = rowCount(ctx)
+    if (after !== before) throw new Error(`742: row count changed from ${before} to ${after}`)
+    const columns = ctx.raw.pragma(`table_info("${TABLE}")`) as { name: string; notnull: number }[]
+    const passed = columns.find((column) => column.name === 'passed')
+    if (!passed || passed.notnull !== 0) throw new Error('742: passed must exist and be nullable')
+    const ranAt = new Date().toISOString()
+    const batches = before === 0 ? [] : [before]
+    // Count/schema invariants above throw within the migration transaction. They are not row
+    // mismatches: the existing BackfillRun model cannot record them as blocked row comparisons.
+    return {
+      result: verifyBackfill({
+        migration: 'exam-attempt-passed-nullable',
+        compared: before,
+        mismatched: 0,
+        sampleIds: [],
+        batches,
+        onCopy: false,
+        ranAt,
+      }),
+      scanned: before,
+      truncated: false,
+      complete: true,
+      onCopy: false,
+      batches,
+      ranAt,
+    }
   },
 }
