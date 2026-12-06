@@ -98,13 +98,15 @@ function BlockBody({
     case 'to_do':
       return (
         <p className="my-0.5 flex items-start gap-2">
-          <input
-            type="checkbox"
-            className="mt-1 shrink-0"
-            checked={block.props.checked === true}
-            readOnly
-            aria-hidden
-          />
+          <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+            <input
+              type="checkbox"
+              className="mt-1 shrink-0"
+              checked={block.props.checked === true}
+              readOnly
+              aria-hidden
+            />
+          </label>
           {/* A real space, so the box never touches the first letter when no stylesheet says so. */}
           <span dir="auto">
             {'\u00A0'}

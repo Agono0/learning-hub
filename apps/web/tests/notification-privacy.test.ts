@@ -4,7 +4,7 @@
  * is the same function the notification itself uses.
  */
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import {
   DEFAULT_NOTIFICATION_PRIVACY,
   inQuietHours,

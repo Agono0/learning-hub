@@ -31,7 +31,7 @@ export function SystemSwitch({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="btn-ghost inline-flex h-10 min-w-0 items-center gap-2 px-3 text-[12px] sm:max-w-[15rem]"
+        className="btn-ghost inline-flex h-10 min-w-0 items-center gap-2 px-3 text-12 sm:max-w-[15rem] [@media(pointer:coarse)]:min-h-11"
       >
         <LayoutTemplate className="h-3.5 w-3.5 shrink-0" aria-hidden />
         <span className="min-w-0 truncate">{systemLabel(c, active)}</span>
@@ -54,7 +54,7 @@ export function SystemSwitch({
             aria-label={c('dash.system.title', 'Ways to see today')}
             className="panel absolute end-0 z-50 mt-2 w-[19rem] p-1.5"
           >
-            <p className="px-2 py-1.5 text-[11px] text-tertiary">
+            <p className="px-2 py-1.5 text-11 text-tertiary">
               {c('dash.system.title', 'Ways to see today')}
             </p>
             {DASHBOARD_SYSTEMS.map((s) => {
@@ -69,7 +69,7 @@ export function SystemSwitch({
                     onChoose(s.id)
                     setOpen(false)
                   }}
-                  className={`flex w-full items-start gap-2 rounded-lg px-2 py-2 text-left transition-colors ${
+                  className={`flex w-full items-start gap-2 rounded-lg px-2 py-2 text-start transition-colors ${
                     current
                       ? 'bg-[color-mix(in_oklab,var(--ac-mid)_14%,transparent)] ring-1 ring-[var(--ac-mid)]'
                       : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'
@@ -79,21 +79,21 @@ export function SystemSwitch({
                     {current ? (
                       <Check className="h-3.5 w-3.5 text-ac-text" aria-hidden />
                     ) : (
-                      <span className="h-1.5 w-1.5 rounded-full bg-(--hub-border-strong)" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-neutral-300 dark:bg-(--hub-border-strong)" />
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[13px] font-medium text-strong">
+                    <span className="block text-13 font-medium text-strong">
                       {systemLabel(c, s)}
                     </span>
-                    <span className="mt-0.5 block text-[11px] leading-relaxed text-tertiary">
+                    <span className="mt-0.5 block text-11 leading-relaxed text-tertiary">
                       {systemBlurb(c, s)}
                     </span>
                   </span>
                 </button>
               )
             })}
-            <p className="mt-1 border-t border-(--hub-border) px-2 pb-1 pt-2 text-[11px] leading-relaxed text-tertiary">
+            <p className="mt-1 border-t border-neutral-200 dark:border-(--hub-border) px-2 pb-1 pt-2 text-11 leading-relaxed text-tertiary">
               {c(
                 'dash.system.keeps',
                 'Each way of seeing today keeps its own arrangement. Switching never changes the others.',

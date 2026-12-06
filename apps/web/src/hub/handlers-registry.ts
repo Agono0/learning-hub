@@ -413,6 +413,7 @@ import * as pagesIdAudit from '../server/handlers/pages/[id]/audit/route'
 import * as auditRoute from '../server/handlers/audit/route'
 import * as pagesIdLinkAnnotations from '../server/handlers/pages/[id]/link-annotations/route'
 import * as pagesSlugs from '../server/handlers/pages/slugs/route'
+import * as pagesTrash from '../server/handlers/pages/trash/route'
 import * as homeRoute from '../server/handlers/home/route'
 import * as homeLandingRoute from '../server/handlers/home/landing/route'
 import * as homeLayoutRoute from '../server/handlers/home/layout/route'
@@ -1584,6 +1585,7 @@ add('pages/[id]/audit', pagesIdAudit)
 add('audit', auditRoute)
 add('pages/[id]/link-annotations', pagesIdLinkAnnotations)
 add('pages/slugs', pagesSlugs)
+add('pages/trash', pagesTrash)
 add('home', homeRoute)
 add('pages/graph/bridges', pagesGraphBridges)
 add('pages/graph/orphans', pagesGraphOrphans)

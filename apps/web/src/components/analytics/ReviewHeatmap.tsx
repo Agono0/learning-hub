@@ -28,7 +28,8 @@ import { useQuery } from '@tanstack/react-query'
 import { useAppFormatters } from '@/lib/format'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { cx, LoadFailure, Skeleton, Tabs } from '@/ui'
+import { cx, Skeleton, Tabs } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import {
   buildReviewHeatmap,
   reviewHeatmapRangeSchema,

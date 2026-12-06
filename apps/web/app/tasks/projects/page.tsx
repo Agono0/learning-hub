@@ -17,7 +17,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, ArchiveRestore, Copy, FolderKanban, Plus } from 'lucide-react'
-import { type TaskItem, workContextTotals } from '@learning-hub/core'
+import { type TaskItem, workContextTotals, dayKeyInZone } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -26,6 +26,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
 import { writeFailureText } from '@/lib/write-failure'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 
 interface ProjectRow {
   id: number
@@ -53,9 +54,11 @@ export default function ProjectsPage() {
   const [color, setColor] = useState<PaletteKey>('indigo')
   const [pageError, setPageError] = useState<string | null>(null)
 
+  // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
+  const { zone } = useCalendarPrefs()
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), zone))
+  }, [zone])
 
   const projectsQ = useQuery({
     queryKey: ['tasks-projects'],

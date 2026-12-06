@@ -10,7 +10,7 @@ import React, { Suspense } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams('id=7'),

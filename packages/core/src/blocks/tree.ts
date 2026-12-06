@@ -24,7 +24,9 @@ import {
   sortSiblings,
 } from './order'
 import { normalizeRuns, type Runs } from './text'
-import { runsSchema } from './text-schema'
+import { runsSchema } from './text-schema.schema'
+
+
 
 export interface Block {
   id: string

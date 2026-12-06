@@ -11,7 +11,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/scenes — installed scenes (not deleted), oldest first. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   ensureBuiltinScenes()
   const rows = listScenes()
   // Which of them the list leaves out (AMB-14102 rule 1): the client needs the
@@ -25,7 +25,7 @@ export const GET = withRoute(async (req: Request) => {
  * list so import/share flows can show them (AMB-010 acceptance).
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, z.unknown())
   const result = saveScene(body)
   if (!result.ok) return Response.json({ errors: result.errors }, { status: 422 })
@@ -34,7 +34,7 @@ export const POST = withRoute(async (req: Request) => {
 
 /** DELETE /api/scenes?id=... — soft-delete; built-ins refuse with 409. */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = new URL(req.url).searchParams.get('id') ?? ''
   if (!id) return Response.json({ error: 'id query param required' }, { status: 400 })
   const deleted = deleteScene(id)

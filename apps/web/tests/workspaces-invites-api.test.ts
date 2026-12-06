@@ -61,6 +61,17 @@ beforeAll(async () => {
   if (ownerRow.actorId === null) {
     db.getDb().update(db.workspaceMembers).set({ actorId: ownerActorId() }).run()
   }
+  // This suite is about create, list, extend and the link view, not about seats, and the free plan
+  // allows one seat, which the owner row already holds. The seat cap itself is covered by
+  // seat-cap-from-plan.test.ts, so the fixture workspace is on a plan with no seat limit.
+  db.saveEntitlementInputs({
+    workspaceId,
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: new Date().toISOString(),
+    source: 'billing',
+  })
 })
 
 describe('workspace invite routes', () => {

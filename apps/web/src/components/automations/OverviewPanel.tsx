@@ -51,6 +51,7 @@ export function OverviewPanel({
   const [usageError, setUsageError] = useState(false)
 
   const load = useCallback(() => {
+    setError(false)
     l7.automationIndex(workspaceId).then(setRules, () => setError(true))
     l7.notices(workspaceId).then(setNotices, () => setNotices([]))
     l7.messages(workspaceId).then(setMessages, () => setMessages([]))

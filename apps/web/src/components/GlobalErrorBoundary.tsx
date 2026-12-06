@@ -10,7 +10,7 @@
  */
 import React, { Component, type ErrorInfo, type ReactNode } from 'react'
 import { AlertTriangle, RefreshCw, RotateCcw } from 'lucide-react'
-import { Bidi, Button, Callout } from '@/ui'
+import { Button, Callout } from '@/ui'
 import { initGlobalErrorHandlers, reportCrash } from '@/lib/telemetry'
 import { CrashReportPrompt } from './CrashReportPrompt'
 import { appLog } from '@/lib/log'
@@ -83,6 +83,16 @@ export class GlobalErrorBoundary extends Component<
     }
   }
 
+  /**
+   * The one identifier that is safe to show and that makes a later report findable: the digest
+   * Next attaches to a thrown route error. The pending report's own id is built from the error name
+   * and message, so it would print exactly what this screen stopped printing.
+   */
+  private crashId(): string | undefined {
+    const digest = (this.state.error as (Error & { digest?: string }) | null)?.digest
+    return typeof digest === 'string' && digest ? digest : undefined
+  }
+
   render(): ReactNode {
     if (!this.state.hasError) {
       return this.props.children
@@ -116,12 +126,19 @@ export class GlobalErrorBoundary extends Component<
             </p>
           </div>
 
-          {this.state.error?.message ? (
-            <div className="text-start">
-              <Callout tone="warning" title="Error Details">
-                <Bidi>{this.state.error.message}</Bidi>
-              </Callout>
-            </div>
+          {/* A fixed sentence, never `error.message`: "Cannot read properties of undefined
+              (reading 'length')" tells the member nothing and tells whoever is looking at their
+              screen something about the app's internals. What went wrong goes to the crash report,
+              not to the recovery screen. */}
+          <div className="text-start">
+            <Callout tone="warning" title="This view could not be displayed">
+              Nothing you have saved was changed. Try again, and if it happens twice, reload the
+              application.
+            </Callout>
+          </div>
+
+          {this.crashId() ? (
+            <p className="text-xs text-neutral-500">Crash id: {this.crashId()}</p>
           ) : null}
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">

@@ -161,7 +161,8 @@ export default function DashboardPage() {
       <Callout tone="danger" title={c('dash.page.loadError', "Couldn't load today's dashboard")}>
         <div className="mt-1 space-y-2">
           <p>
-            <span className="font-medium">{err.title}.</span> {err.recovery}
+            <span className="font-medium">{c(`s4.el.failure.title.${err.code}`, err.title)}.</span>{' '}
+            {c(`s4.el.failure.recovery.${err.code}`, err.recovery)}
           </p>
           {err.canRetry && (
             <Button variant="secondary" onClick={() => void refetch()}>
@@ -220,8 +221,15 @@ export default function DashboardPage() {
     },
     numerals,
   )
-  const freshDate = (loc: string) =>
-    formatDate(new Date(), loc, { weekday: 'long', month: 'long', day: 'numeric', year: undefined })
+  // The digits follow the reader's `language.numerals`, which `formatDate` takes as its fourth
+  // argument; without it the banner printed Latin digits inside an Arabic sentence (#3189).
+  const freshDate = (loc: string, numerals: string = cp.numerals) =>
+    formatDate(
+      new Date(),
+      loc,
+      { weekday: 'long', month: 'long', day: 'numeric', year: undefined },
+      numerals,
+    )
 
   // Fresh-start nudge (Dai, Milkman & Riis 2014): after a streak breaks, the
   // next temporal landmark is a good reset day — but only while the break is
@@ -250,6 +258,18 @@ export default function DashboardPage() {
       }
     }),
   )
+
+  /** One widget body, rendered the same way in reading mode and in customize mode. */
+  const renderWidget = (widgetId: string) => {
+    const w = widgets.find((x) => x.id === widgetId)
+    if (!w) return null
+    const Widget = w.component
+    return (
+      <ErrorBoundary key={w.id} label={c(`dash.widget.${w.id}`, w.title)} resetKey={dataUpdatedAt}>
+        <Widget data={d} />
+      </ErrorBoundary>
+    )
+  }
 
   return (
     <div className="space-y-5 overflow-x-clip">
@@ -346,7 +366,7 @@ export default function DashboardPage() {
             <Sparkles className="h-4 w-4" />
             {c(
               'dash.page.freshStart',
-              `Fresh start — ${freshDate('en-US')}. Today is a perfect day to begin again.`,
+              `Fresh start — ${freshDate('en-US', 'latn')}. Today is a perfect day to begin again.`,
               { date: freshDate(cp.locale) },
             )}
           </div>
@@ -384,6 +404,7 @@ export default function DashboardPage() {
           {editing ? (
             <DashboardCustomizer
               initial={layout.editable}
+              renderPreview={renderWidget}
               widgets={widgets.map((w) => ({
                 id: w.id,
                 title: c(`dash.widget.${w.id}`, w.title),
@@ -406,20 +427,7 @@ export default function DashboardPage() {
               titles={Object.fromEntries(
                 widgets.map((w) => [w.id, c(`dash.widget.${w.id}`, w.title)]),
               )}
-              render={(widgetId) => {
-                const w = widgets.find((x) => x.id === widgetId)
-                if (!w) return null
-                const Widget = w.component
-                return (
-                  <ErrorBoundary
-                    key={w.id}
-                    label={c(`dash.widget.${w.id}`, w.title)}
-                    resetKey={dataUpdatedAt}
-                  >
-                    <Widget data={d} />
-                  </ErrorBoundary>
-                )
-              }}
+              render={renderWidget}
             />
           ) : (
             <>

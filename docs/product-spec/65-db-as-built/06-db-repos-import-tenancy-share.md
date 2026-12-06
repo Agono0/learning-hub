@@ -35,7 +35,7 @@ Header: code read at origin/main `ada9df660bd5523b1b1ab20bf23e788acc38651b`. Tem
 - **Rules and edge cases:**
   1. A workspace never exists with zero owners (WCR-001 rule 1). Creation writes the owner member in the creation transaction, and every role change, removal and transfer re-checks the owner count inside its own transaction.
   2. A slug is unique across live workspaces and across live redirects (WCR-002 rules 2 and 8). The availability check reads both tables and creation reserves the slug inside the transaction, so a race cannot create two.
-  3. An invite token is stored only as a hash (INV-001 rule 8); `createInvite`, `resendInvite` and `revokeInvite` move `resend_count`, `last_sent_at` and `revoked_at`, and `acceptInvite` marks `accepted_at` and `accepted_by`.
+  3. An invite token is stored only as a hash (INV-001 rule 8); `createInvite`, `resendInvite` and `revokeInvite` move `resend_count`, `last_sent_at` and `revoked_at`, and `acceptInvite` marks `accepted_at`, writes `accepted_by` from the invite address (never from the request) and records `accepted_by_actor_id`, `accepted_member_id` and `accepted_by_source`.
   4. `scheduleWorkspaceDelete` requires the owner and the typed workspace name, is decided by core `decideWorkspaceDeleteSchedule`, and sets the workspace to `read-only-deleting` for the grace period (rule 2). A second live schedule is refused. `cancelWorkspaceDelete` cancels within the grace period in one action (rule 3).
   5. `deleteEmptyWorkspace` is the one-step empty delete (WCR-004): typed name, no grace period, and the slug frees immediately.
   6. Every action writes its audit row in the same transaction as the action (ADX-001 rule 10), so `workspace_audit_log` cannot drift from the change it records.

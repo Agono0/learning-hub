@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { PlanItem } from '@learning-hub/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { MIN_RATED_SESSIONS_FOR_FIT } from '@learning-hub/core'
+import { MIN_RATED_SESSIONS_FOR_FIT } from '@learning-hub/core/planner/energy'
 import { CloseDaySheet } from '../src/components/planner/CloseDaySheet'
 import { EnergyCurveCard } from '../src/components/planner/EnergyCurveCard'
 import { NightGuardSheet } from '../src/components/planner/NightGuardSheet'
@@ -59,7 +59,7 @@ describe('CloseDaySheet', () => {
       }),
     )
     // The copy is about the count on the item, not how many items are flagged.
-    expect(out).toContain(en.t('planner.day.closeFlagged', { count: '3' }))
+    expect(out).toContain(en.t('planner.day.closeFlagged', { count: 3 }))
     expect(out).not.toContain('Carried 1 times')
   })
 

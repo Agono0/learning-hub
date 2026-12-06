@@ -21,7 +21,8 @@ import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import type { ManualModeInfo } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiStream } from '@/lib/transport'
-import { IconButton, LoadFailure, PageHeader } from '@/ui'
+import { IconButton, PageHeader } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { queryKeys } from '@/lib/query-keys'
 import { staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -379,7 +380,7 @@ export default function TutorPage() {
       {contextLoadError ? (
         <LoadFailure
           error={contextLoadError}
-          what="the tutor context lists"
+          what="failure.what.tutorContextLists"
           onRetry={retryContextLoad}
         />
       ) : null}

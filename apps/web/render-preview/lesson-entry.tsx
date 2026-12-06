@@ -58,6 +58,18 @@ const view = {
   progress: null,
   prevLessonId: 2,
   nextLessonId: 4,
+  neighbours: {
+    prev: { id: 2, title: lang === 'ar' ? 'الدرس 2' : 'Lesson 2' },
+    next: { id: 4, title: lang === 'ar' ? 'الدرس 4' : 'Lesson 4' },
+  },
+  courseProgress: { completed: 2, total: 12 },
+  track: Array.from({ length: 12 }, (_, i) => ({
+    id: i + 1,
+    title: lang === 'ar' ? `الدرس ${i + 1}` : `Lesson ${i + 1}`,
+    status: i < 2 ? 'completed' : 'not_started',
+    current: i === 2,
+  })),
+  exam: { questions: 20, passScore: 0.8, minutes: 30, attempts: 0, bestScore: null },
 }
 
 /** The reflections the fixture server holds for lesson 1, and every request the page made. */
