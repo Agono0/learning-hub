@@ -1,4 +1,12 @@
 export const ar: Record<string, string> = {
+  'route.title.anchored': 'استوديو التعليم المُرسى',
+  'route.title.argumentation': 'استوديو الحجاج المعرفي',
+  'route.title.courses.dependencies': 'تبعيات المقررات',
+  'route.title.inquiry': 'استوديو الاستقصاء العلمي',
+  'route.title.reciprocal-teaching': 'استوديو التعليم التبادلي',
+  'route.title.review-ahead': 'المراجعة المسبقة',
+  'route.title.settings.account': 'إعدادات الحساب',
+
   'route.title.card-schedule': 'جدول البطاقات',
   'route.title.blueprints': 'المخططات',
   'route.title.categorization': 'التصنيف',
@@ -106,4 +114,9 @@ export const ar: Record<string, string> = {
   'route.title.share.plan.accept': 'قبول دعوة إلى خطة',
   'route.title.shared.welcome': 'مرحبًا بك في مساحة العمل',
   'route.title.skill-graph': 'مخطط المهارات',
+  'route.title.courses.feedback': 'ملاحظات الدورات',
+  'route.title.reading.inbox': 'صندوق القراءة',
+  'route.title.reading.review': 'مراجعة القراءة',
+  'route.title.settings.account-deletion': 'حذف بيانات الحساب',
+  'route.title.templates.updates': 'تحديثات القوالب',
 }

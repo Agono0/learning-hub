@@ -25,7 +25,7 @@ These entries expand DBS-002.2 (view tabs, short) into the full view-management 
   - [ ] Shared order sync test.
 - **Test plan:** UI tests.
 - **Sources:** tab bar per `notion-inventory-01-databases.md` (verified as concept); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] the tab bar is `apps/web/src/components/databases/DatabaseWorkspace.tsx`, which lists the database's views and switches between them.
 - **Arabic and RTL:** the bar mirrors; overflow scroll direction mirrors.
 
 ### DBS-395 Creating views
@@ -49,7 +49,7 @@ These entries expand DBS-002.2 (view tabs, short) into the full view-management 
   - [ ] Permission gate test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `putView` in `packages/core/src/databases/views.ts:216` with route `[id]/views`; covered by `packages/core/tests/database-views.test.ts`.
 - **Arabic and RTL:** default names localize.
 
 ### DBS-396 Renaming views and view icons
@@ -73,7 +73,7 @@ These entries expand DBS-002.2 (view tabs, short) into the full view-management 
   - [ ] Empty-name rejection test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] a view carries `name` and `icon` (`db_views` in `047-databases.ts`) and `putView` writes both; covered by `packages/core/tests/database-views.test.ts`.
 - **Arabic and RTL:** Arabic view names are a fixture; inline editing handles bidi per BLK-117.
 
 ### DBS-397 Duplicating views
@@ -96,7 +96,7 @@ These entries expand DBS-002.2 (view tabs, short) into the full view-management 
   - [ ] Saved-not-draft rule test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `duplicateView` in `packages/core/src/databases/views.ts:231` copies config, not rows; covered by `packages/core/tests/database-views.test.ts`.
 - **Arabic and RTL:** none beyond standard localization.
 
 ### DBS-398 Reordering views
@@ -120,7 +120,7 @@ These entries expand DBS-002.2 (view tabs, short) into the full view-management 
   - [ ] Active-view stability test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] views carry `position` (`047-databases.ts`) and reordering writes it; covered by `packages/core/tests/database-views.test.ts`.
 - **Arabic and RTL:** move-left and move-right mirror to the reading direction.
 
 ### DBS-399 Deleting views
@@ -144,7 +144,7 @@ These entries expand DBS-002.2 (view tabs, short) into the full view-management 
   - [ ] Linked-view fallback test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `deleteView` in `packages/core/src/databases/views.ts:249` refuses the last view; covered by `packages/core/tests/database-views.test.ts`.
 - **Arabic and RTL:** dialogs localize and mirror.
 
 ### DBS-400 The temporary modified state
@@ -168,7 +168,7 @@ These entries expand DBS-002.2 (view tabs, short) into the full view-management 
   - [ ] Permission gate on Save test.
 - **Test plan:** unit; UI.
 - **Sources:** the modified-state concept per `notion-inventory-01-databases.md` (verified as concept); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] the modified-view draft lifecycle is `apps/web/tests/database-view-drafts.test.ts` over the view config draft path in `packages/core/src/databases/view-config.ts`.
 - **Arabic and RTL:** banner text localizes with plural rules.
 
 ### DBS-401 The default view
@@ -191,7 +191,7 @@ These entries expand DBS-002.2 (view tabs, short) into the full view-management 
   - [ ] Marker migration on delete test.
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `databases.default_view_id` (`047-databases.ts`) with `defaultViewConfig` in `packages/core/src/databases/views.ts:31`; covered by `packages/core/tests/database-views.test.ts`.
 - **Arabic and RTL:** none.
 
 ### DBS-402 View count limits and tab performance
@@ -214,7 +214,7 @@ These entries expand DBS-002.2 (view tabs, short) into the full view-management 
   - [ ] Lazy-loading test (one query on open).
 - **Test plan:** unit; performance test.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] the 50-view cap is `DATABASE_LIMITS.views` (`packages/core/src/databases/types.ts:7`), enforced in `packages/core/src/databases/views.ts`; covered by `packages/core/tests/database-view-config.test.ts`.
 - **Arabic and RTL:** none.
 
 ### DBS-403 View deep links
@@ -238,5 +238,5 @@ These entries expand DBS-002.2 (view tabs, short) into the full view-management 
   - [ ] Row anchor scroll test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] a view is addressable by its database and view id in the route `[id]/views`; a shareable deep link that selects one view was not found.
 - **Arabic and RTL:** none.
