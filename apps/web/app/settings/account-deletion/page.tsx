@@ -1,4 +1,4 @@
-import { pageMetadata } from '@/lib/route-titles'
+import { pageMetadata } from '@/lib/page-metadata'
 import { AccountDeletionPanel } from './panel'
 
 export const metadata = pageMetadata()
