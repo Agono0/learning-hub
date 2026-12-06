@@ -41,6 +41,9 @@ interface FormSummary {
   settings: Record<string, unknown>
   /** TMF-001: the stated window in minutes, null when the form is untimed. */
   timeLimitMinutes: number | null
+  /** AMB-951: who may answer once, 'off' | 'account' | 'email'. The list route returns the column
+   *  (`listFormsForList` reads the whole row), and the settings panel is handed it below. */
+  oneResponsePer: string | null
 }
 
 type Tab = 'fields' | 'responses' | 'versions' | 'abuse' | 'settings' | 'embed'
