@@ -432,6 +432,12 @@ const SWEPT = [
   'database.importNew.warnings',
   'habits.insights.repair',
   'habits.practice.removed',
+  // batch 8 of the count transform: the context variability page, whose five count messages reached
+  // main with no baseline entry at all, so the ratchet had been failing on them since they landed.
+  'contextVariability.audit.summary',
+  'contextVariability.transfer.result',
+  'contextVariability.rate.reviews',
+  'contextVariability.goals.more',
 ]
 
 const arabic = (key: string): string => {
@@ -818,6 +824,47 @@ describe('swept Arabic count messages', () => {
       expect(say('habits.practice.removed', 1)).toBe(
         'أُزيلت مراسي الصلاة من عادة واحدة. العادات وسجلها باقية.',
       )
+    })
+  })
+
+  describe('batch 8: the context variability page', () => {
+    // contextVariability.bound.line is asserted here rather than added to SWEPT: its text carries a
+    // literal card label ("البطاقة #{id}"), and the generic check rejects any "#" in the output.
+    it('agrees the noun in a count of reviews, days and cards', () => {
+      expect(
+        say('contextVariability.audit.summary', 2, { reviews: 2, days: 3, inside: 40, spread: 12 }),
+      ).toBe('مراجعتان خلال 3 أيام، منها 40% داخل جلسة مسجّلة، وانتشار السياق 12%.')
+      expect(
+        say('contextVariability.audit.summary', 100, {
+          reviews: 100,
+          days: 100,
+          inside: 40,
+          spread: 12,
+        }),
+      ).toBe('100 مراجعة خلال 100 يوم، منها 40% داخل جلسة مسجّلة، وانتشار السياق 12%.')
+      expect(
+        say('contextVariability.transfer.result', 2, {
+          cards: 2,
+          home: 'س',
+          away: 'ص',
+          gap: 3,
+          low: 1,
+          high: 5,
+        }),
+      ).toBe('في المنزل س، وخارجه ص. الفرق 3 (المدى 95% من 1 إلى 5)، على بطاقتين.')
+      expect(say('contextVariability.rate.reviews', 2)).toBe('مراجعتان')
+      expect(say('contextVariability.rate.reviews', 11)).toBe('11 مراجعةً')
+      expect(say('contextVariability.goals.more', 2)).toBe('نحو مراجعتين إضافيتين ستجعله مألوفًا.')
+      expect(say('contextVariability.goals.more', 100)).toBe('نحو 100 مراجعة إضافية ستجعله مألوفًا.')
+      expect(
+        say('contextVariability.bound.line', 2, {
+          id: 'a1',
+          share: 50,
+          reviews: 2,
+          home: 'س',
+          why: 'سبب',
+        }),
+      ).toBe('البطاقة #a1: 50% من مراجعتين في س. سبب')
     })
   })
 })
