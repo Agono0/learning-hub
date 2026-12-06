@@ -293,6 +293,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   's6j-product-areas': () => import('./s6j-product-areas'),
   's6l-billing-snapshot': () => import('./s6l-billing-snapshot'),
   's6m-inbox': () => import('./s6m-inbox'),
+  'sync-queue': () => import('./sync-queue'),
   'share-recipient-pages-S52': () => import('./share-recipient-pages-S52'),
   't1-study-sync': () => import('./t1-study-sync'),
   't2-plan-sharing': () => import('./t2-plan-sharing'),
