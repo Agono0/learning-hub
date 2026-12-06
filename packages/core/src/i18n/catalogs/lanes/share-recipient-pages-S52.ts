@@ -14,7 +14,7 @@ export const en: Record<string, string> = {
   'sl52.detail.by': 'by {author}',
   'sl52.detail.currentItems':
     '{count, plural, =0 {Current items (0)} one {Current items (1)} other {Current items (#)}}',
-  'sl52.detail.firstOf': 'Showing the first {shown} of {count} items.',
+  'sl52.detail.firstOf': '{count, plural, one {Showing the first {shown} of # item.} other {Showing the first {shown} of # items.}}',
   'sl52.detail.history':
     '{count, plural, =0 {Version history (0)} one {Version history (1)} other {Version history (#)}}',
   'sl52.detail.current': '(current)',
