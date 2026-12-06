@@ -194,6 +194,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'l5-access-overview': () => import('./l5-access-overview'),
   'l5-owner-auth': () => import('./l5-owner-auth'),
   'l5-security-vault': () => import('./l5-security-vault'),
+  'l51-course-new': () => import('./l51-course-new'),
   'l5c-permissions-audit': () => import('./l5c-permissions-audit'),
   'l5d-invites': () => import('./l5d-invites'),
   'l5e-principals': () => import('./l5e-principals'),
