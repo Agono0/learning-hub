@@ -8,6 +8,7 @@
  */
 import { cellText, cellValue } from './properties'
 import { dateGroup, emptyCell, matchesFilter } from './filters'
+import { dateGroupKey, dateGroupLabel, dateGroupRank } from './group-date'
 import { normalizeText } from './operators'
 import { computeFormulaTable, type FormulaTable } from './formula-bridge'
 import { computeRollupTable, localLookup, type RelatedLookup } from './rollup'
@@ -192,8 +193,12 @@ export function queryDatabase(
           add(id, p.config.options?.find((o) => o.id === id)?.label ?? id, row)
       else if (p.type === 'relation') for (const id of value as string[]) add(id, id, row)
       else if (p.type === 'date') {
-        const key = dateGroup(value as DateValue)
-        add(key, key, row)
+        const key = dateGroupKey(value as DateValue, view.config.groupDateMode ?? 'day', {
+          timeZone,
+          weekStart,
+          now,
+        })
+        add(key, dateGroupLabel(key), row)
       } else add(String(value), cellText(row, p, locale), row)
     }
     const ordered = [...buckets].sort(([a], [b]) => {
@@ -204,6 +209,13 @@ export function queryDatabase(
           (p.config.options?.findIndex((o) => o.id === a) ?? -1) -
           (p.config.options?.findIndex((o) => o.id === b) ?? -1)
         )
+      // Date buckets are chronological in string order, and relative buckets have a fixed
+      // display order of their own (DBS-142 rules 4 and 2).
+      if (p.type === 'date') {
+        const rank = dateGroupRank(a) - dateGroupRank(b)
+        if (rank !== 0) return rank
+        return a < b ? -1 : a > b ? 1 : 0
+      }
       return new Intl.Collator(locale, { numeric: true }).compare(a, b)
     })
     for (const [key, b] of ordered) groups.push({ key, ...b })

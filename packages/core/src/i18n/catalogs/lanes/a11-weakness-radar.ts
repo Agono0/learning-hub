@@ -64,4 +64,6 @@ export const en: Record<string, string> = {
   'a11.weakness.toast.decomposedTitle': 'Leech decomposed',
   'a11.weakness.toast.decomposedBody': 'Created {count} atomic flashcards in your deck.',
   'a11.weakness.toast.decomposeFailed': 'Failed to decompose card',
+  'a11.weakness.toast.nothingNew':
+    'Those cards already exist, so nothing was created and this card is unchanged.',
 }

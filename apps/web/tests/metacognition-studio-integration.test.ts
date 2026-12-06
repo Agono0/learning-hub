@@ -3,10 +3,9 @@ import { renderToString } from 'react-dom/server'
 import React from 'react'
 import { MetacognitiveCalibrationHUD } from '../src/ui/MetacognitiveCalibrationHUD'
 import { MetacognitionStudio } from '../src/components/MetacognitionStudio'
-import {
-  evaluateMetacognitiveCalibrationProfile,
-  TrialMetacognitiveRecord,
-} from '@learning-hub/core/metacognition'
+import { TrialMetacognitiveRecord } from '@learning-hub/core/metacognition'
+import { evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition/hypercorrection-engine.schema'
+
 
 describe('Dynamic Metacognitive Calibration & Hypercorrection Web Integration', () => {
   const sampleTrials: TrialMetacognitiveRecord[] = [

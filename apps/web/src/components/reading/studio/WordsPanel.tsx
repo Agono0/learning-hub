@@ -11,6 +11,7 @@
  * about rather than to every appearance of the same word.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { Button, Panel, SelectField, TextArea, TextField, Toggle } from '@/ui'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import {
@@ -401,7 +402,7 @@ export function WordsPanel({
 
       <section aria-label={t('l6d.words.vocab')} className="space-y-1">
         <h3 className="text-sm font-medium">
-          {t('l6d.words.vocab')} ({vocabForReview(vocab, 200).length})
+          {t('l6d.words.vocab')} ({formatAppNumber(vocabForReview(vocab, 200).length)})
         </h3>
         <TextField
           label={t('l6d.words.search')}
@@ -616,7 +617,7 @@ export function WordsPanel({
 
       <section aria-label={t('l6d.words.glossary')} className="space-y-1">
         <h3 className="text-sm font-medium">
-          {t('l6d.words.glossary')} ({glossary.length})
+          {t('l6d.words.glossary')} ({formatAppNumber(glossary.length)})
         </h3>
         <ul className="space-y-1 text-sm">
           {sortedTerms(glossary).map((term) => (

@@ -60,7 +60,7 @@ export function DatabaseCellEditor({
     try {
       await commit(next)
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

@@ -7,7 +7,7 @@ import { cx } from './cx'
 import { MotionSurface } from '@/motion'
 import { isolateFigure } from '@/lib/studio-a11y'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 
 export interface SpatialLocusHUDProps {
   locus: SpatialLocus

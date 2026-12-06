@@ -12,7 +12,7 @@
 import React from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, RotateCcw } from 'lucide-react'
-import type { ArchiveTier } from '@learning-hub/core'
+import { type ArchiveTier } from '@learning-hub/core/tasks/archive'
 import { apiGet, apiSend } from '@/lib/transport'
 import { loadFailureText } from '@/lib/load-failure'
 import { Badge, Button, EmptyState } from '@/ui'
@@ -70,7 +70,7 @@ export function ArchiveView({ onRestored }: ArchiveViewProps) {
   if (archiveQ.isError) {
     return (
       <p className="text-xs text-danger-text" role="alert">
-        The archive could not be read. {loadFailureText(archiveQ.error, 'your archive')}
+        The archive could not be read. {loadFailureText(archiveQ.error, 'failure.what.archive')}
       </p>
     )
   }
@@ -90,7 +90,7 @@ export function ArchiveView({ onRestored }: ArchiveViewProps) {
     <div className="space-y-4">
       {restore.isError && (
         <p className="text-xs text-danger-text" role="alert">
-          {writeFailureText(restore.error, 'that change')}
+          {writeFailureText(restore.error, 'failure.what.change')}
         </p>
       )}
       {(['young', 'old'] as const).map((tier) => {

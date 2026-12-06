@@ -12,7 +12,7 @@
  *   to, taken from the pace rows the planner already shows. A block with no course is not exam
  *   material, and the badge says a window has no material yet rather than guessing.
  */
-import type { PlanWindow, WindowItem } from '@learning-hub/core'
+import { type PlanWindow, type WindowItem } from '@learning-hub/core/planner/windows'
 
 const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
 

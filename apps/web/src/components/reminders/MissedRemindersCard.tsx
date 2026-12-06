@@ -12,6 +12,7 @@
  * moment, so the card sends ids only.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { BellRing } from 'lucide-react'
 import type { CatchupItem, ReminderCatchupPlan } from '@learning-hub/core/reminders/catchup'
 import { Badge, Button, Panel } from '@/ui'
@@ -143,6 +144,7 @@ export function MissedRemindersCard() {
       if (payload?.plan) qc.setQueryData(KEY, payload)
       void qc.invalidateQueries({ queryKey: KEY })
     },
+    onError: (err) => reportWriteFailure(err, 'that reminder dismiss'),
   })
 
   const plan = data?.plan

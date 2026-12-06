@@ -157,7 +157,7 @@ describe('write failures are reported', () => {
     const remove = src.slice(src.indexOf('const remove = async'))
     const body = remove.slice(0, remove.indexOf('const restore'))
     expect(body).toContain("reportWriteFailure(err, 'that note delete')")
-    expect(body.indexOf('setUndo(id)')).toBeGreaterThan(body.indexOf('catch'))
+    expect(body.indexOf('setUndo(row.id)')).toBeGreaterThan(body.indexOf('catch'))
   })
 
   it('a failed range delete is not reported as an empty range', () => {

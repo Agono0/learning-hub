@@ -149,12 +149,21 @@ export function ReadingLibraryPanel(props: Props) {
                     />
                   </div>
                   <span className="mt-1 block text-xs text-tertiary">
-                    {t('l6x.lib.rowSummary', {
-                      kind: kindLabel(source.kind),
-                      percent: Math.round(source.position),
-                      priority: source.priority,
-                      status: statusLabel(source.status),
-                    })}
+                    {/* A finished source has no reading figure to report: it is at the end, so the
+                        row names the state instead of printing `0% · done` for a source that
+                        arrived finished and never had a percent to show (#3175). */}
+                    {source.status === 'done'
+                      ? t('l6x.lib.rowSummaryDone', {
+                          kind: kindLabel(source.kind),
+                          priority: source.priority,
+                          status: statusLabel(source.status),
+                        })
+                      : t('l6x.lib.rowSummary', {
+                          kind: kindLabel(source.kind),
+                          percent: Math.round(source.position),
+                          priority: source.priority,
+                          status: statusLabel(source.status),
+                        })}
                   </span>
                 </button>
                 {(source.kind === 'epub' || source.kind === 'markdown') && (
