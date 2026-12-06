@@ -16,6 +16,7 @@ import { createInvite, listWorkspaceInvites } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { assertHostedWorkAllowed } from '@/server/workspace-rules'
+import { seatLimit } from '@/server/admin-console'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -23,7 +24,6 @@ const bodySchema = z.object({
   email: z.string().trim().email().max(320),
   role: z.string().trim().min(1).max(50),
   expiryDays: z.number().int().min(1).max(30).optional(),
-  seatLimit: z.number().int().min(1).nullable().optional(),
 })
 
 export const POST = withRoute(async (req: Request) => {
@@ -34,8 +34,12 @@ export const POST = withRoute(async (req: Request) => {
   assertMemberClaim(principal, body.workspaceId, body.actorId)
   // A suspended workspace accepts no new hosted work (SUS-001 rule 2); the invite is new work.
   assertHostedWorkAllowed(body.workspaceId)
-  const { seatLimit, ...input } = body
-  return Response.json(createInvite(input, { seatLimit: seatLimit ?? null }), { status: 201 })
+  // The cap is the workspace's plan, read here: a seat limit in the request body was a number the
+  // caller chose, so an invite could carry 999 past a five-seat plan (PRM-029).
+  return Response.json(
+    createInvite(body, { seatLimit: seatLimit(body.workspaceId, new Date().toISOString()) }),
+    { status: 201 },
+  )
 })
 
 const listSchema = z.object({

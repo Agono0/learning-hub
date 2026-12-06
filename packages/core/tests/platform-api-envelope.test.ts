@@ -66,10 +66,14 @@ describe('route envelope (PLAT-984)', () => {
 
 describe('the bounds are the shipped ones', () => {
   it('offset range and default', () => {
-    expect(api).toContain('.min(-720)')
-    expect(api).toContain('.max(840)')
-    expect(TZ_OFFSET_MIN).toBe(-720)
-    expect(TZ_OFFSET_MAX).toBe(840)
+    expect(api).toContain('.min(TZ_OFFSET_MIN)')
+    expect(api).toContain('.max(TZ_OFFSET_MAX)')
+    // A substring anywhere in the file is satisfied by a stale line two functions down, which is
+    // exactly how the inverted window survived: assert the inverted literals are gone from it.
+    expect(api).not.toContain('.min(-720)')
+    expect(api).not.toContain('.max(840)')
+    expect(TZ_OFFSET_MIN).toBe(-840)
+    expect(TZ_OFFSET_MAX).toBe(720)
     expect(TZ_OFFSET_DEFAULT).toBe(0)
   })
 
@@ -81,7 +85,7 @@ describe('the bounds are the shipped ones', () => {
 
 describe('a missing or bad offset behaves as UTC (rule 2)', () => {
   it('falls back to 0', () => {
-    for (const raw of [null, undefined, '', 'abc', 'Infinity', '12.5', '-721', '841']) {
+    for (const raw of [null, undefined, '', 'abc', 'Infinity', '12.5', '-841', '721']) {
       expect(tzOffset(raw)).toBe(TZ_OFFSET_DEFAULT)
     }
   })
@@ -91,6 +95,15 @@ describe('a missing or bad offset behaves as UTC (rule 2)', () => {
     expect(tzOffset('-300')).toBe(-300)
     expect(tzOffset(String(TZ_OFFSET_MIN))).toBe(TZ_OFFSET_MIN)
     expect(tzOffset(String(TZ_OFFSET_MAX))).toBe(TZ_OFFSET_MAX)
+  })
+
+  it('accepts the zones the old window rejected (#3142)', () => {
+    // UTC+13 (New Zealand in summer, Tonga, Samoa) and UTC+14 (Kiribati), then UTC-12.
+    expect(tzOffset('-780')).toBe(-780)
+    expect(tzOffset('-840')).toBe(-840)
+    expect(tzOffset('720')).toBe(720)
+    // And the value the old window wrongly admitted: UTC-14 does not exist.
+    expect(tzOffset('840')).toBe(TZ_OFFSET_DEFAULT)
   })
 })
 

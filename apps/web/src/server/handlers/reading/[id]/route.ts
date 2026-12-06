@@ -5,14 +5,15 @@
  * `positionWord` is the exact character offset the reader stopped at. It is saved with the
  * rounded `position` percent and wins on the next read, so "continue reading" lands on the word
  * the reader left, not on the start of the paragraph that percent rounds to (spec 18.75).
- * Every handler calls `requirePrincipal(req)` first. A bare gate only refuses a caller with no
- * principal, so it cannot tell a narrow key from a wide one: each method names the capability it
- * needs, and a key's scopes are translated through `SCOPE_CAPABILITIES` before the answer.
+ * Every handler calls `requirePrincipal(req, { allowMember: true })` first: a member session is a
+ * principal, and whether it may act on THIS row is `sourceFor`'s question, because the workspace is
+ * the row's rather than the request's. Each method then names the capability it needs, and
+ * `sourceFor` reads it from the caller's seat and role in the row's workspace (a key's scopes are
+ * translated through `SCOPE_CAPABILITIES` before that, so a narrow key is refused there).
  */
 import { z } from 'zod'
 import { deleteSource, getSourceDetail, updateSource } from '@learning-hub/db'
 import { sourceFor } from '../guard'
-import { sourcesWorkspace } from '../_workspace'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -33,38 +34,32 @@ function parseId(id: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  // Door then scope, and they answer different questions. `sourceFor` is the door: does this caller
-  // hold a seat where this row lives, and if not the answer is the 404 a missing row gets.
-  // `sourcesWorkspace` is the scope: which workspace THIS request acts in, which is the pin, or the
-  // install's own workspace for the unpinned owner, and nothing else. A row outside it is not found.
-  sourceFor(principal, sourceId)
-  const workspaceId = sourcesWorkspace(principal)
-  const detail = getSourceDetail(sourceId, { workspaceId })
+  sourceFor(principal, sourceId, 'content.read')
+  const detail = getSourceDetail(sourceId)
   if (!detail) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json(detail)
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  sourceFor(principal, sourceId)
-  const workspaceId = sourcesWorkspace(principal)
+  sourceFor(principal, sourceId, 'content.edit')
   const body = await readJson(req, patchSourceSchema)
 
-  const updated = updateSource(sourceId, body, { workspaceId })
+  const updated = updateSource(sourceId, body)
   if (!updated) return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   return Response.json({ ok: true, source: updated })
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  const principal = requirePrincipal(req, { capability: 'content.delete' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const sourceId = parseId(id)
-  sourceFor(principal, sourceId)
-  deleteSource(sourceId, { workspaceId: sourcesWorkspace(principal) })
+  sourceFor(principal, sourceId, 'content.delete')
+  deleteSource(sourceId)
   return Response.json({ ok: true })
 })

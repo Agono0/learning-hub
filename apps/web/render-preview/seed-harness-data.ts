@@ -25,6 +25,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { getDb } from '@learning-hub/db'
 import { getLessonView } from '../../../packages/db/src/repos/learning'
+import { getOwnerActorId } from '../../../packages/db/src/repos/owner-auth'
 
 const here = dirname(fileURLToPath(import.meta.url))
 
@@ -310,6 +311,43 @@ for (const [i, l] of lessons.entries()) {
     now,
   )
   note('lesson', id, 'upserted')
+}
+
+// ─── The continue state, so the courses hero does not depend on shot order ───
+// The hero picks the course with completed lessons, and a lesson shot writes progress for the
+// learner, so whichever route the run shot first decided the frame: courses before lesson showed the
+// start state, courses after it showed "Continue learning". Writing the progress here makes the
+// frame the same one in either order, and it makes the lesson the hero names the same middle lesson
+// the lesson route is shot with.
+//
+// The learner is the paired owner, because that is who the shot session is: the workflow pairs one
+// before it seeds. With no owner paired there is nobody to write progress for, and the frame falls
+// back to the start state - said out loud rather than written silently.
+const learner = getOwnerActorId({ db })
+if (learner) {
+  for (const id of [ids.lesson[0]!, ids.lesson[1]!]) {
+    const existing = one<{ id: number }>(
+      'select id from lesson_progress where user_id = ? and lesson_id = ?',
+      learner,
+      id,
+    )
+    run(
+      `insert into lesson_progress (user_id, lesson_id, status, started_at, completed_at, updated_at)
+       values (?, ?, 'completed', ?, ?, ?)
+       on conflict(user_id, lesson_id) do update set status = 'completed',
+         completed_at = excluded.completed_at, updated_at = excluded.updated_at`,
+      learner,
+      id,
+      now,
+      now,
+      now,
+    )
+    note('lesson progress', id, existing ? 'updated' : 'created')
+  }
+} else {
+  console.warn(
+    'seed-harness-data: no owner is paired, so no lesson progress was written and the courses hero will show the start state',
+  )
 }
 
 // ─── Exam date (the curriculum countdown) ────────────────────────────────────
