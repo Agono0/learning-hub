@@ -594,6 +594,10 @@ export const ar: Record<string, string> = {
   'residency.jurisdiction.eu-central': 'الاتحاد الأوروبي',
   'residency.jurisdiction.us-east': 'الولايات المتحدة',
   'residency.jurisdiction.uk-south': 'المملكة المتحدة',
+  // Region names, not legal claims. Standard Arabic, to be revisited with the English wording.
+  'residency.jurisdiction.eu': 'الاتحاد الأوروبي',
+  'residency.jurisdiction.us': 'الولايات المتحدة',
+  'residency.jurisdiction.mena': 'الشرق الأوسط وشمال أفريقيا',
   'residency.covered.title': 'ما يبقى داخل المنطقة',
   'residency.covered.rows': 'صفوف قاعدة البيانات',
   'residency.covered.files': 'الملفات والصور المرفوعة',
