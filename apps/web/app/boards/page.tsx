@@ -20,7 +20,7 @@
  * a dashed box in their place taught a reader nothing (shell list #2231). The
  * add control on this page is the same quick-capture form Today uses
  * (`AddTaskBar`, one POST /api/tasks), so there is no second creation path to
- * drift; it opens as a bottom sheet from a floating action button on a phone.
+ * drift; it opens as a bottom sheet from the in-flow Add task button.
  * Tasks no column claims appear in a visible "Not on this board" row instead of
  * silently vanishing. SSR renders the loading skeleton (data + `today` are
  * client-only, so markup matches hydration).
@@ -40,7 +40,7 @@ import {
   type BoardRuleChip,
   type BoardView,
 } from '@learning-hub/core/boards'
-import { describePriority, type TaskItem } from '@learning-hub/core/tasks'
+import { type TaskItem } from '@learning-hub/core/tasks'
 import { reportWriteFailure } from '@/lib/write-failure'
 import {
   loadBoardViews,
@@ -143,14 +143,15 @@ const BOARD_ONLY_KEY = 'boards.only'
 
 /** A compact task card body (title + honest badges; overdue reads as danger). */
 function TaskCard({ task, today }: { task: TaskItem; today: string }) {
+  const { t } = useAppTranslator()
   return (
     <div className="panel-inset p-3">
       <p dir="auto" className="text-sm font-medium text-strong">
         {task.title}
       </p>
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-        {describePriority(task.priority) === '' ? null : (
-          <Badge tone="neutral">{describePriority(task.priority)}</Badge>
+        {task.priority === 'none' ? null : (
+          <Badge tone="neutral">{t(`boards.preset.${task.priority}`)}</Badge>
         )}
         {task.due ? (
           <Badge tone={today !== '' && task.due.slice(0, 10) < today ? 'danger' : 'neutral'}>
@@ -348,10 +349,7 @@ export default function BoardsPage() {
   }
 
   return (
-    // `pb-32` clears the quick-add button: it is 56px tall and sits ~72px up from the bottom,
-    // so without the padding the last control in a column sits under fixed chrome and cannot be
-    // tapped. It only applies at phone widths, where the button is fixed over the content.
-    <div className="space-y-6 pb-32 md:pb-6">
+    <div className="space-y-6 pb-6">
       {boardOnly ? null : (
         <MotionSurface id="boards.page">
           <PageHeader
@@ -363,7 +361,7 @@ export default function BoardsPage() {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setAddOpen(true)}>
+        <Button data-testid="boards-add-task" icon={<Plus className="h-4 w-4" aria-hidden />} onClick={() => setAddOpen(true)}>
           {t('boards.add')}
         </Button>
         <Button
@@ -619,21 +617,6 @@ export default function BoardsPage() {
         </p>
       ) : null}
 
-      {/*
-        The page's one create action. A floating button on a phone (the bottom nav owns the
-        bottom edge, so it sits clear of it), and the same quick-capture form Today renders —
-        `AddTaskBar` posts to /api/tasks, so a task made here is made exactly the way a task
-        made there is.
-      */}
-      <Button
-        type="button"
-        onClick={() => setAddOpen(true)}
-        data-testid="boards-add-task"
-        aria-label={t('boards.addAria')}
-        className="fixed end-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom)+1rem)] z-40 h-14 w-14 rounded-full p-0 shadow-lg md:bottom-6"
-      >
-        <Plus className="h-6 w-6" aria-hidden />
-      </Button>
 
       <Sheet
         open={addOpen}

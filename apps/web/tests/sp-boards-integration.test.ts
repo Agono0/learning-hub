@@ -115,6 +115,9 @@ describe('BoardsPage (SSR-safe)', () => {
     // assertion stops before it.
     expect(html).toContain('Drag a card into a column')
     expect(html).toContain('rule is applied to the task')
+    // Creation stays in the flow once, never as a second control covering a move picker.
+    expect(html.match(/data-testid="boards-add-task"/g)).toHaveLength(1)
+    expect(html).not.toContain('class="fixed')
   })
 
   it('renders no data-only regions while queries are pending', () => {
