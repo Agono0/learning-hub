@@ -19,7 +19,7 @@ const recordDuelSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 10, 50)
   const duels = listRecentDuels(limit)
@@ -31,7 +31,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, recordDuelSchema)
   // A duel has two different players, and a named winner must be one of them. Before this check a
   // winner that matched neither alias was stored as a draw without any error.
