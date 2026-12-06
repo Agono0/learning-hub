@@ -30,7 +30,7 @@ Baseline context: today a note is one Markdown string (`packages/core/src/notes.
   - [ ] Round trip: copy blocks, paste into another page, and the trees are deep-equal except ids.
 - **Test plan:** unit tests per rule with fixture clipboards (Notion-export HTML, Google Docs HTML, raw Markdown); manual script: paste from a web page, a code editor and a spreadsheet.
 - **Sources:** Notion content API write behavior in `notion-inventory-02-blocks.md` sections 9.2 and 9.3 (verified); Logseq block identity on copy and paste in `logseq-inventory-01-outliner-block-references.md` section 2.6 (idea only).
-- **Baseline:** [ ] no block editor exists; today paste is a plain textarea insert in `apps/web/app/notes/page.tsx`.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/paste.ts` picks the first present format (internal, html, markdown, plain), sanitizes by unwrapping disallowed tags, splits at the caret and refuses a paste over the page limit; `packages/core/tests/paste.test.ts` and `url-paste.test.ts` cover these. Not built: the web hook, the 1,000-block timing test and the copy-then-paste round-trip test. Checked at commit 02520e00.
 - **Arabic and RTL:** pasted mixed-direction HTML keeps its direction attributes; sanitization must not strip `dir` or `lang`. Plain-text paste direction is resolved by the first strong character (BLK-108).
 
 ### BLK-101 Copy and cut serialization
@@ -56,7 +56,7 @@ Baseline context: today a note is one Markdown string (`packages/core/src/notes.
   - [ ] The HTML output passes the sanitizer of BLK-100 unchanged (round-trip self-check).
 - **Test plan:** unit with clipboard stub; manual: copy into an external editor and a plain terminal.
 - **Sources:** Logseq block identity on copy/paste, `logseq-inventory-01-outliner-block-references.md` section 2.6 (idea only).
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/clipboard.ts` writes four formats from one selection, keeps hidden children, copies a synced block as a reference and marks a cut until the first paste; `packages/core/tests/clipboard-bidi-prefs.test.ts` covers these. Not built: the sanitizer round-trip self-check. Checked at commit 02520e00.
 - **Arabic and RTL:** HTML export carries `dir` per block; Markdown export of RTL text adds no direction marks, direction is derived on re-import (BLK-108).
 
 ### BLK-102 Drag and drop move semantics
@@ -238,7 +238,7 @@ Baseline context: today a note is one Markdown string (`packages/core/src/notes.
   - [ ] No bidi control characters appear in stored text (lint test).
 - **Test plan:** unit fixtures; visual test of an Arabic page and a mixed page; manual with Arabic keyboard.
 - **Sources:** Obsidian Markdown flavor notes in `obsidian-inventory-11-editing-syntax.md` (for the no-marks export decision, comparison); Unicode bidi algorithm, general knowledge.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/bidi.ts` resolves first-strong direction, per-line direction and runs, and `packages/core/tests/bidi.test.ts` and `clipboard-bidi-prefs.test.ts` cover them, including override and no stored direction controls. Not built: an export and re-import round-trip test of an override. Checked at commit 02520e00.
 - **Arabic and RTL:** this is the core RTL behavior for the editor; Arabic text must never force its digits or punctuation into visual disorder.
 
 ### BLK-109 Spellcheck and proofing
@@ -288,7 +288,7 @@ Baseline context: today a note is one Markdown string (`packages/core/src/notes.
   - [ ] Unknown-key preservation is tested.
 - **Test plan:** unit schema tests; UI test for live apply; manual per platform.
 - **Sources:** AppFlowy settings inventory `appflowy-inventory-11-settings.md` (idea only).
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/editor-prefs.ts` and `editor-prefs-rows.ts` hold defaults, a malformed-blob fallback, unknown-key preservation, enum validation and the page-over-user merge (`packages/core/tests/clipboard-bidi-prefs.test.ts`); `apps/web/src/components/pages/blocks/PageLayoutControls.tsx` reads them. Not built: an apply-without-reload test per setting. Checked at commit 02520e00.
 - **Arabic and RTL:** setting labels are translated; width and font settings apply identically in RTL.
 
 ### BLK-111 Typewriter and focus scrolling
@@ -362,7 +362,7 @@ Baseline context: today a note is one Markdown string (`packages/core/src/notes.
   - [ ] Sub-page inheritance is tested.
 - **Test plan:** unit refusal matrix; handler tests; manual two-device scenario.
 - **Sources:** Notion database lock analogy in `notion-inventory-01-databases.md` (page lock not verified there; behavior is our proposal).
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/pages/page-lock.ts` reads the page own lock flag, allows reading, selecting, copying and printing on a locked page and blocks typing, deleting and moving (`packages/core/tests/designer-page-lock.test.ts`). Not built: refusal tests for import and API write paths, sub-page inheritance and the offline-edit recovery flow. Checked at commit 02520e00.
 - **Arabic and RTL:** lock notices translated; no direction-specific behavior.
 
 ### BLK-114 Print and print stylesheet
