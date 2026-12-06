@@ -38,7 +38,7 @@ import {
   Zap,
   Volume2,
 } from 'lucide-react'
-import type { IntervalParts } from '@learning-hub/core'
+import type { IntervalParts } from '@learning-hub/core/fsrs'
 import type { CardContent, CardFormat, Confidence, Grade } from '@learning-hub/core/types'
 import {
   clozeSegments,
