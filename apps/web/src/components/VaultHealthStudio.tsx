@@ -35,6 +35,7 @@ import {
 } from '@/lib/vault-health-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface WorkspaceRow {
   id: string
@@ -186,7 +187,7 @@ export function VaultHealthStudio() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4 sm:p-6">
       <PageHeader title={t('health.title')} subtitle={t('health.subtitle')} />
 
-      <section className="glass rounded-3xl p-4 sm:p-5">
+      <GlassPanel as="section" radius={24} className="p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="flex items-center gap-2 text-sm">
             <span className="font-medium">{t('health.pick.workspace')}</span>
@@ -255,7 +256,7 @@ export function VaultHealthStudio() {
             </Button>
           </Callout>
         ) : null}
-      </section>
+      </GlassPanel>
 
       {!report ? (
         <EmptyState title={t('health.empty.title')}>
@@ -267,7 +268,7 @@ export function VaultHealthStudio() {
         </Callout>
       ) : (
         <>
-          <section className="glass rounded-2xl p-3 sm:p-4" aria-live="polite">
+          <GlassPanel as="section" radius={16} className="p-3 sm:p-4" aria-live="polite">
             <div className="flex flex-wrap items-center gap-2">
               <Sparkles className="size-4 text-tertiary" aria-hidden />
               <p className="text-sm font-medium">
@@ -282,10 +283,10 @@ export function VaultHealthStudio() {
                 {t('health.skipped', { n: report.skipped })}
               </p>
             ) : null}
-          </section>
+          </GlassPanel>
 
           {report.groups.length > 0 ? (
-            <section className="glass rounded-2xl p-3 sm:p-4">
+            <GlassPanel as="section" radius={16} className="p-3 sm:p-4">
               <p className="text-sm font-medium">{t('health.groups.title')}</p>
               <ul className="mt-2 flex flex-col gap-2">
                 {report.groups.map((group) => (
@@ -308,10 +309,10 @@ export function VaultHealthStudio() {
                   </li>
                 ))}
               </ul>
-            </section>
+            </GlassPanel>
           ) : null}
 
-          <section className="glass rounded-2xl p-3 sm:p-4">
+          <GlassPanel as="section" radius={16} className="p-3 sm:p-4">
             <p className="text-sm font-medium">{t('health.flags.title')}</p>
             <ul className="mt-2 flex flex-col gap-1.5">
               {report.flags.map((flag, index) => (
@@ -328,7 +329,7 @@ export function VaultHealthStudio() {
                 </li>
               ))}
             </ul>
-          </section>
+          </GlassPanel>
         </>
       )}
 

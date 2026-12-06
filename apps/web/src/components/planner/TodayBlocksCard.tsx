@@ -21,6 +21,7 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, SelectField } from '@/ui'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { useStudyDays } from './use-study-days'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
@@ -157,10 +158,12 @@ export function TodayBlocksCard() {
   }
 
   return (
-    <section
+    <GlassPanel
+      as="section"
       dir={dir}
       aria-label={t('pln.blocks.title')}
-      className="mb-4 rounded-2xl border border-black/10 bg-white/60 p-4 backdrop-blur dark:border-white/10 dark:bg-white/5"
+      radius={16}
+      className="mb-4 p-4"
     >
       <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-strong">
         <ListChecks className="h-4 w-4 text-indigo-500" aria-hidden />
@@ -266,6 +269,6 @@ export function TodayBlocksCard() {
         </p>
       )}
       <p className="mt-2 text-xs text-tertiary">{t('pln.blocks.note')}</p>
-    </section>
+    </GlassPanel>
   )
 }

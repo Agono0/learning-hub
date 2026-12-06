@@ -23,6 +23,8 @@ import { OVERVIEW_ITEM_CAP, capabilityLabel } from '@learning-hub/core/access/ov
 import { Download, FolderOpen, ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
+import { Reveal } from '@/components/ui/reveal'
 import './shared-lane-catalogs'
 
 export interface OverviewRow {
@@ -197,9 +199,11 @@ export function AccessOverviewView({
             const roleKey = row.role ? ROLE_KEYS[row.role] : null
             const active = row.workspaceId === shownWorkspaceId
             return (
-              <article
+              <GlassPanel
+                as="article"
                 key={row.workspaceId}
-                className={`glass rounded-3xl p-4 sm:p-5 ${active ? 'ring-2 ring-[var(--color-hub-accent)]' : ''}`}
+                radius={24}
+                className={`p-4 sm:p-5 ${active ? 'ring-2 ring-[var(--color-hub-accent)]' : ''}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
@@ -226,7 +230,7 @@ export function AccessOverviewView({
                     </Button>
                   </div>
                 </div>
-              </article>
+              </GlassPanel>
             )
           })}
         </section>
@@ -244,77 +248,81 @@ export function AccessOverviewView({
           aria-busy={loading}
           aria-label={t('access.overview.powers.heading')}
         >
-          <div className="glass rounded-3xl p-4 sm:p-5">
-            <h2 className="flex items-center gap-2 text-base font-medium">
-              <ShieldCheck aria-hidden className="h-4 w-4" />
-              {t('access.overview.powers.heading')}
-            </h2>
-            <ul className="mt-2 space-y-1 text-sm">
-              {detail.powers.held.map((id) => (
-                <li key={id}>{powerLabel(id)}</li>
-              ))}
-            </ul>
-            {detail.powers.readOnly && (
-              <p className="mt-2 text-sm text-faint">{t('access.overview.powers.readonly')}</p>
-            )}
-            <p className="mt-2 text-sm text-faint" data-testid="access-powers-cannot">
-              {t('access.overview.powers.cannot', {
-                list: joinPowers(detail.powers.missing.slice(0, 3)),
-              })}
-            </p>
-            <p className="mt-1 text-sm text-faint" data-testid="access-powers-owner">
-              {t('access.overview.powers.owner', {
-                list: joinPowers(detail.powers.ownerExclusive),
-              })}
-            </p>
-          </div>
-
-          <div className="glass rounded-3xl p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <Reveal index={0}>
+            <GlassPanel radius={24} className="p-4 sm:p-5">
               <h2 className="flex items-center gap-2 text-base font-medium">
-                <FolderOpen aria-hidden className="h-4 w-4" />
-                {t('access.overview.items.heading')}
+                <ShieldCheck aria-hidden className="h-4 w-4" />
+                {t('access.overview.powers.heading')}
               </h2>
-              <Button variant="ghost" aria-pressed={manageOnly} onClick={onToggleManage}>
-                {t('access.overview.items.manageOnly')}
-              </Button>
-            </div>
-
-            {detail.list.matched === 0 && (
-              <p className="mt-3 text-sm text-faint">{t('access.overview.items.empty')}</p>
-            )}
-
-            <div className="mt-3 space-y-4">
-              {detail.list.groups.map((group) => (
-                <div key={group.folderId ?? 'root'}>
-                  <h3 className="text-xs uppercase tracking-wide text-faint">
-                    {group.folderTitle ?? t('access.overview.items.root')}
-                  </h3>
-                  <ul className="mt-1 space-y-1 text-sm">
-                    {group.items.map((item) => (
-                      <li key={item.pageId} className="flex flex-wrap items-center gap-2">
-                        <span className="min-w-0 truncate">{item.title}</span>
-                        {item.role && (
-                          <Badge>{t(ROLE_KEYS[item.role] ?? 'access.overview.role.viewer')}</Badge>
-                        )}
-                        {item.manageable && <Badge>{t('access.overview.items.manage')}</Badge>}
-                        {item.linkOnly && <Badge>{t('access.overview.items.link')}</Badge>}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-
-            {detail.list.truncated && (
-              <p className="mt-3 text-sm text-faint">
-                {t('access.overview.items.truncated', {
-                  shown: detail.list.cap,
-                  total: detail.list.matched,
+              <ul className="mt-2 space-y-1 text-sm">
+                {detail.powers.held.map((id) => (
+                  <li key={id}>{powerLabel(id)}</li>
+                ))}
+              </ul>
+              {detail.powers.readOnly && (
+                <p className="mt-2 text-sm text-faint">{t('access.overview.powers.readonly')}</p>
+              )}
+              <p className="mt-2 text-sm text-faint" data-testid="access-powers-cannot">
+                {t('access.overview.powers.cannot', {
+                  list: joinPowers(detail.powers.missing.slice(0, 3)),
                 })}
               </p>
-            )}
-          </div>
+              <p className="mt-1 text-sm text-faint" data-testid="access-powers-owner">
+                {t('access.overview.powers.owner', {
+                  list: joinPowers(detail.powers.ownerExclusive),
+                })}
+              </p>
+            </GlassPanel>
+          </Reveal>
+
+          <Reveal index={1}>
+            <GlassPanel radius={24} className="p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-base font-medium">
+                  <FolderOpen aria-hidden className="h-4 w-4" />
+                  {t('access.overview.items.heading')}
+                </h2>
+                <Button variant="ghost" aria-pressed={manageOnly} onClick={onToggleManage}>
+                  {t('access.overview.items.manageOnly')}
+                </Button>
+              </div>
+
+              {detail.list.matched === 0 && (
+                <p className="mt-3 text-sm text-faint">{t('access.overview.items.empty')}</p>
+              )}
+
+              <div className="mt-3 space-y-4">
+                {detail.list.groups.map((group) => (
+                  <div key={group.folderId ?? 'root'}>
+                    <h3 className="text-xs uppercase tracking-wide text-faint">
+                      {group.folderTitle ?? t('access.overview.items.root')}
+                    </h3>
+                    <ul className="mt-1 space-y-1 text-sm">
+                      {group.items.map((item) => (
+                        <li key={item.pageId} className="flex flex-wrap items-center gap-2">
+                          <span className="min-w-0 truncate">{item.title}</span>
+                          {item.role && (
+                            <Badge>{t(ROLE_KEYS[item.role] ?? 'access.overview.role.viewer')}</Badge>
+                          )}
+                          {item.manageable && <Badge>{t('access.overview.items.manage')}</Badge>}
+                          {item.linkOnly && <Badge>{t('access.overview.items.link')}</Badge>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+
+              {detail.list.truncated && (
+                <p className="mt-3 text-sm text-faint">
+                  {t('access.overview.items.truncated', {
+                    shown: detail.list.cap,
+                    total: detail.list.matched,
+                  })}
+                </p>
+              )}
+            </GlassPanel>
+          </Reveal>
         </section>
       )}
 

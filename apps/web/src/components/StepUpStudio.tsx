@@ -24,6 +24,7 @@ import {
 } from '@/lib/step-up-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 type Decisions = Record<string, StepUpDecision | undefined>
 
@@ -102,7 +103,7 @@ export function StepUpStudio() {
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 p-4 sm:p-6">
       <PageHeader title={t('stepup.title')} subtitle={t('stepup.subtitle')} />
 
-      <section className="glass rounded-3xl p-4 sm:p-5" aria-label={t('stepup.pick.session')}>
+      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('stepup.pick.session')}>
         <label className="flex flex-col gap-2 text-sm">
           <span className="font-medium">{t('stepup.pick.session')}</span>
           <input
@@ -122,7 +123,7 @@ export function StepUpStudio() {
           </span>
         </label>
         <p className="mt-3 text-xs text-black/55 dark:text-white/55">{t('stepup.window')}</p>
-      </section>
+      </GlassPanel>
 
       {!sessionId.trim() ? (
         <EmptyState title={t('stepup.empty.title')}>
@@ -154,7 +155,7 @@ export function StepUpStudio() {
             const note = decision ? attemptsNote(decision) : null
             const open = selected === action
             return (
-              <li key={action} className="glass rounded-2xl p-3 sm:p-4">
+              <GlassPanel as="li" key={action} radius={16} className="p-3 sm:p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-2">
                     {isDestructive(action) ? (
@@ -218,7 +219,7 @@ export function StepUpStudio() {
                     </div>
                   </div>
                 ) : null}
-              </li>
+              </GlassPanel>
             )
           })}
         </ul>
