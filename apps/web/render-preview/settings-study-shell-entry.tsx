@@ -95,49 +95,32 @@ void ensureCatalog(lang).then(() => {
       setTimeout(() => {
         section.scrollIntoView({ block: 'start' })
       }, 400)
-      if (pointer) {
-        // A real pointer event at a real position, so a frame can show the spotlight or the magnet
-        // responding instead of trusting that the listener mounted.
+      if (pointer === 'reset') {
+        // A frame of the magnet has to have the button and the pointer in it, so: find the section's
+        // own reset action (it only renders when the section is off its defaults, hence
+        // `?state=changed`; the page header carries a different reset), park the section header
+        // below the sticky tab strip, then hold a real pointer near the button's edge, where a
+        // magnet has somewhere to lean.
         setTimeout(() => {
-          const card = document.querySelector<HTMLElement>('[data-testid="reading-preview-spotlight"]')
-          // The section's reset action only renders when the section is off its defaults, so a
-          // magnet frame needs `?state=changed` too.
-          // Scoped to the section: the page header carries its own "restore every setting" button,
-          // and matching that one frames the wrong control.
           const reset = [...section.querySelectorAll<HTMLElement>('button')].find((b) =>
             /restore|reset|إعادة|استعادة/i.test(b.textContent || ''),
           )
-          const target = pointer === 'reset' ? reset : card
-          if (!target) return
-          // The Reset action lives in the section header, which the section scroll hides under the
-          // sticky tab strip. Centre it first, then measure: a magnet frame with the button out of
-          // shot proves nothing.
-          if (pointer === 'reset') {
-            // The section header row sits at the section's top edge, under the sticky tab strip.
-            // Put it just below the strip, then measure.
-            // Park the whole section header well below the sticky tab strip. The page scrolls in
-            // an inner container, not on the window, and the header row is pinned to the section's
-            // top edge, so scrolling to the button itself does nothing.
-            let scroller: HTMLElement | null = null
-            for (let el = section.parentElement; el; el = el.parentElement) {
-              if (/(auto|scroll)/.test(getComputedStyle(el).overflowY)) {
-                scroller = el
-                break
-              }
+          if (!reset) return
+          let scroller: HTMLElement | null = null
+          for (let el = section.parentElement; el; el = el.parentElement) {
+            if (/(auto|scroll)/.test(getComputedStyle(el).overflowY)) {
+              scroller = el
+              break
             }
-            const delta = section.getBoundingClientRect().top - 300
-            if (scroller) scroller.scrollTop += delta
-            else window.scrollBy(0, delta)
           }
-          const box = target.getBoundingClientRect()
-          // A magnet pulled at its exact centre has nowhere to lean, so the reset frame puts the
-          // pointer near the button's right edge where the lean is visible.
-          const x = box.left + box.width * (pointer === 'reset' ? 0.88 : 0.62)
-          const y = box.top + box.height * (pointer === 'reset' ? 0.35 : 0.4)
-          // Keep the pointer "there" for a couple of seconds: the light eases in over ~0.3s, and a
-          // single event can be gone by the time the frame is taken.
-          // Dispatch on the element under the point, not on the window: the magnet listens on its
-          // own wrapper, and a pointermove dispatched at the window never passes through it.
+          const delta = section.getBoundingClientRect().top - 300
+          if (scroller) scroller.scrollTop += delta
+          else window.scrollBy(0, delta)
+          const box = reset.getBoundingClientRect()
+          const x = box.left + box.width * 0.88
+          const y = box.top + box.height * 0.35
+          // Dispatch on the element under the point: the magnet listens on its own wrapper, and a
+          // pointermove dispatched at the window never passes through it.
           const send = () => {
             const hit = document.elementFromPoint(x, y) ?? document.body
             hit.dispatchEvent(

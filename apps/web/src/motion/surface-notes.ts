@@ -210,12 +210,6 @@ export const SURFACE_NOTES = {
     purpose: 'static',
     note: 'The reading-text sample. It is text under the reader\'s own typesetting; any entrance would move the thing the settings are being judged on.',
   },
-  'settings.readingSpotlight': {
-    purpose: 'guide attention',
-    cue: 'content-in-place',
-    note: 'Spotlight.tsx: a soft accent light behind the sample that follows the pointer inside the preview card only; it rests at one position under reduced motion or e-ink, and it sits behind the text so no glyph moves and no contrast pair changes.',
-    implementedIn: 'src/components/reactbits/Spotlight/Spotlight.tsx',
-  },
   'settings.readingSegmentStar': {
     purpose: 'confirm interaction',
     cue: 'pressed-state',
