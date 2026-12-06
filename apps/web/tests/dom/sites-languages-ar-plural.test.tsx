@@ -10,13 +10,26 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 
-const report = vi.hoisted(() => ({
-  languages: ['en', 'ar'],
-  primaryLanguage: 'en',
-  pages: [],
-  gaps: [{ language: 'ar', name: 'Arabic', pages: ['p1', 'p2'], titles: ['One', 'Two'] }],
-  clear: false,
-}))
+const report = await vi.hoisted(async () => {
+  const { LEGACY_EN: copyCatalog1 } =
+    await import('../../../../packages/core/src/i18n/catalogs/legacy-en')
+  const { en: copyCatalog2 } =
+    await import('../../../../packages/core/src/i18n/catalogs/lanes/l6b-reading-panels')
+  return {
+    languages: ['en', 'ar'],
+    primaryLanguage: 'en',
+    pages: [],
+    gaps: [
+      {
+        language: 'ar',
+        name: copyCatalog1['settings.language.option.ar'],
+        pages: ['p1', 'p2'],
+        titles: [copyCatalog2['l6b.tools.columns.one'], copyCatalog2['l6b.tools.columns.two']],
+      },
+    ],
+    clear: false,
+  }
+})
 
 vi.mock('@/lib/sites-api', async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>()
