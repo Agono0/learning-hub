@@ -23,6 +23,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, SelectField } from '@/ui'
 import { GlassPanel } from '@/components/ui/glass-panel'
 import { useStudyDays } from './use-study-days'
+import { OneClockDial, type DayBlock } from './OneClockDial'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
 
@@ -66,6 +67,10 @@ export function TodayBlocksCard() {
   const qc = useQueryClient()
   const [last, setLast] = useState<{ message: string; undo: unknown } | null>(null)
   const [failed, setFailed] = useState(false)
+  // The dial's own state: which block is being moved, and the value while a finger is on it. The
+  // value is optimistic so the arcs and the label follow the pointer; the write happens on release.
+  const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
+  const [draftStart, setDraftStart] = useState<number | null>(null)
 
   const blocks = useQuery<{ blocks: Block[]; unassigned?: { date: string; seconds: number }[] }>({
     queryKey: ['planner-today-blocks', today],
@@ -130,6 +135,24 @@ export function TodayBlocksCard() {
     return out
   }, [])
 
+  const dialBlocks: DayBlock[] = useMemo(
+    () =>
+      list.map((b) => ({
+        id: String(b.id),
+        title: b.label,
+        startMin: b.startMinute,
+        endMin: b.endMinute,
+      })),
+    [list],
+  )
+  const selectedBlock = list.find((b) => String(b.id) === selectedBlockId) ?? null
+  // With nothing selected the dial reads the day: the lens sits at the clock's own now.
+  const nowMinute = useMemo(() => {
+    const d = new Date()
+    return d.getHours() * 60 + d.getMinutes()
+  }, [])
+  const dialValue = draftStart ?? selectedBlock?.startMinute ?? nowMinute
+
   const move = (b: Block, start: number) => {
     if (!today || start === b.startMinute) return
     const length = b.endMinute - b.startMinute
@@ -185,6 +208,27 @@ export function TodayBlocksCard() {
       {blocks.data && list.length === 0 && (
         <p className="text-sm text-secondary">{t('pln.blocks.empty')}</p>
       )}
+      {list.length > 0 && (
+        <div className="mb-3 flex flex-col items-center gap-2" data-plan-clock="">
+          <OneClockDial
+            blocks={dialBlocks}
+            valueMin={dialValue}
+            selectedId={selectedBlockId}
+            onSelectBlock={setSelectedBlockId}
+            onChangeMin={setDraftStart}
+            onCommitMin={(min) => {
+              setDraftStart(null)
+              if (selectedBlock) move(selectedBlock, min)
+            }}
+            size={240}
+            label={t('pln.clock.label')}
+          />
+          <p className="text-center text-xs text-tertiary" data-testid="plan-clock-hint">
+            {selectedBlock ? t('pln.clock.hint') : t('pln.clock.idle')}
+          </p>
+        </div>
+      )}
+
       {list.length > 0 && (
         <ul className="mb-2 space-y-3">
           {list.map((b) => (

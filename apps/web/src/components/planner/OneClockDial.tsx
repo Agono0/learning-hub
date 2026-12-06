@@ -35,6 +35,14 @@ export interface OneClockDialProps {
   blocks: DayBlock[]
   /** Minutes since midnight, the one value. */
   valueMin: number
+  /**
+   * The block the dial is moving, if one is selected. With nothing selected the dial still reads the
+   * day - the arcs are the plan, the lens sits at the current time - but a drag moves nothing: a
+   * press selects the block under the pointer instead.
+   */
+  selectedId?: string | null
+  /** A press on the ring selects the block under it, or clears the selection with null. */
+  onSelectBlock?: (id: string | null) => void
   /** Called with the value as it moves. During a drag this is unsnapped; on release it is a tick. */
   onChangeMin: (min: number) => void
   /** Called once per gesture, after the value has settled on a tick. */
@@ -59,6 +67,8 @@ const clock = (min: number) => `${pad2(Math.floor((min % DAY) / 60))}:${pad2(Mat
 export function OneClockDial({
   blocks,
   valueMin,
+  selectedId = null,
+  onSelectBlock,
   onChangeMin,
   onCommitMin,
   stepMin = 15,
@@ -99,15 +109,28 @@ export function OneClockDial({
     [angle, onChangeMin],
   )
 
+  const blockAt = useCallback(
+    (min: number): DayBlock | null =>
+      blocks.find((b) => min >= b.startMinute && min < b.endMinute) ?? null,
+    [blocks],
+  )
+
   const onPointerDown = useCallback(
     (event: React.PointerEvent<HTMLDivElement>) => {
+      const min = pointToMin(event.clientX, event.clientY)
+      const pressed = blockAt(min)
+      // A press is a selection, not a move. Only a press on the block that is already selected
+      // starts a drag, so the first touch never changes the day by accident.
+      if (!pressed || pressed.id !== selectedId) {
+        onSelectBlock?.(pressed ? pressed.id : null)
+        return
+      }
       const target = event.currentTarget
       target.setPointerCapture(event.pointerId)
-      const min = pointToMin(event.clientX, event.clientY)
       dragging.current = { pointerId: event.pointerId, lastMin: min, lastAt: performance.now(), velocity: 0 }
       moveTo(min)
     },
-    [moveTo, pointToMin],
+    [blockAt, moveTo, onSelectBlock, pointToMin, selectedId],
   )
 
   const onPointerMove = useCallback(
@@ -155,6 +178,9 @@ export function OneClockDial({
 
   const onKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
+      // With nothing selected the arrows do nothing: there is no block to move, and moving the
+      // lens alone would be a control that animates next to the day instead of changing it.
+      if (!selectedId) return
       const current = snapToTick(valueMin, stepMin)
       let next: number | null = null
       if (event.key === 'ArrowRight' || event.key === 'ArrowUp') next = current + stepMin
@@ -170,7 +196,7 @@ export function OneClockDial({
       if (stillness) angle.set(target)
       else animate(angle, target, { type: 'spring', stiffness: 300, damping: 30 })
     },
-    [angle, onChangeMin, onCommitMin, stepMin, stillness, valueMin],
+    [angle, onChangeMin, onCommitMin, selectedId, stepMin, stillness, valueMin],
   )
 
   const arcs = useMemo(() => {
@@ -194,6 +220,7 @@ export function OneClockDial({
       role="slider"
       tabIndex={0}
       aria-label={label ?? 'Day'}
+      aria-disabled={selectedId ? undefined : true}
       aria-valuemin={0}
       aria-valuemax={DAY - stepMin}
       aria-valuenow={valueMin}
