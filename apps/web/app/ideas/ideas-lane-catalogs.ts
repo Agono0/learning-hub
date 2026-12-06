@@ -24,6 +24,6 @@ import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/fa
 
 registerLaneCatalogs({
   'a16-idea-inbox': en_a16_idea_inbox,
-  'l10b-inbox-insights': en_l10b_inbox_insights,
   'failure-what': en_failure_what,
+  'l10b-inbox-insights': en_l10b_inbox_insights,
 })

@@ -13,7 +13,7 @@
  * thing the editor gives it is the workspace and the props write-back.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { cardPreviewText } from '@learning-hub/core'
+import { cardPreviewText } from '@learning-hub/core/cards'
 import { cardReference } from '@learning-hub/core/knowledge-graph/entity-links'
 import type { BlockProps } from '@learning-hub/core/blocks/index'
 import { apiGet } from '@/lib/transport'

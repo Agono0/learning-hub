@@ -20,14 +20,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { Trash2, Upload } from 'lucide-react'
-import {
-  fallbackMixerForPackRemoval,
-  formatNumber,
-  packStorageSummary,
-  type InstalledPackRecord,
-  type PackImportReport,
-  type Scene,
-} from '@learning-hub/core'
+import { fallbackMixerForPackRemoval, packStorageSummary, type InstalledPackRecord } from '@learning-hub/core/audio/packs'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { type PackImportReport } from '@learning-hub/core/audio/pack-import'
+import { type Scene } from '@learning-hub/core/ambient/scene'
 import { SectionHeader } from '@/components/ui/section-header'
 import { Button } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -36,6 +32,7 @@ import { createPackImportAdapters, readInstalledPacks, writeInstalledPacks } fro
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { VaultAtRestPanel } from '@/components/VaultAtRestPanel'
 import { StorageSizePanel } from '@/components/settings/StorageSizePanel'
 import { disableAtRest, enableAtRest, readAtRestState, resumeAtRest } from '@/lib/vault-at-rest'
@@ -183,6 +180,13 @@ export default function StorageSettingsPage() {
 
   return (
     <div className="w-full space-y-4">
+      {atRest.isError && (
+        <LocalizedLoadFailure
+          error={atRest.error}
+          what={t('failure.what.encryptionSetting')}
+          onRetry={() => void atRest.refetch()}
+        />
+      )}
       {atRest.data && (
         <VaultAtRestPanel
           mode={atRest.data.mode}

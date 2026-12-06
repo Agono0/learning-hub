@@ -43,6 +43,7 @@ export const en: Record<string, string> = {
   'route.title.settings.capture': 'Capture settings',
   'route.title.shared.detail': 'Shared item',
   'route.title.shared.join': 'Join a shared item',
+  'route.title.pages.trash': 'Page trash',
   'route.title.tags': 'Tags',
   'route.title.tasks.finish-day': 'Finish the day',
   'route.title.tasks.projects': 'Projects',

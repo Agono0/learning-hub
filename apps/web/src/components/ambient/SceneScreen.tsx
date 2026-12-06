@@ -46,7 +46,7 @@ import {
   X,
 } from 'lucide-react'
 import { formatAppNumber } from '@/lib/format'
-import type { Scene } from '@learning-hub/core'
+import { type Scene } from '@learning-hub/core/ambient/scene'
 import { contentName } from '@learning-hub/core/ambient/content-names'
 import { clockText, type ClockFormat } from '@learning-hub/core/focus/clock/clock-display'
 import { EXTENSION_OPTIONS_MIN } from '@learning-hub/core/focus/long/extension'
@@ -247,7 +247,7 @@ export function SceneScreen({
     if (!result) return
     if (result.ok) {
       setRefusal(null)
-      announce(t('ambient.screen.session.extended', { minutes: formatAppNumber(minutes) }))
+      announce(t('ambient.screen.session.extended', { minutes }))
       return
     }
     setRefusal(result.refused ?? null)

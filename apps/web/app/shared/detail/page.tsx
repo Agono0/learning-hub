@@ -14,6 +14,7 @@ import { useSearchParams } from 'next/navigation'
 import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Callout, Panel, PageHeader } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 type Manifest = {
   channelId: string
@@ -66,17 +67,26 @@ function ChannelDetail() {
   const [manifest, setManifest] = useState<Manifest | null>(null)
   const [source, setSource] = useState<'hosted' | 'subscription' | null>(null)
   const [localVersion, setLocalVersion] = useState<number | null>(null)
-  const [error, setError] = useState<'noId' | 'notFound' | null>(null)
+  const [error, setError] = useState<'noId' | 'notFound' | 'unavailable' | null>(null)
+  // The hosted read's rejection, kept so the screen can say the read failed instead of saying the
+  // channel does not exist: `notFound` is an answer and a 500 is not (#2986).
+  const [readFailure, setReadFailure] = useState<unknown>(null)
+  const [attempt, setAttempt] = useState(0)
   const { t } = useAppTranslator()
   const [expandedVersion, setExpandedVersion] = useState<number | null>(null)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     let cancelled = false
     async function load() {
+      setError(null)
+      setReadFailure(null)
       if (!channelId) {
         setError('noId')
         return
       }
+      let hostedFailure: unknown = null
       try {
         const res = await apiSend<{ ok: boolean; manifest?: Manifest }>(
           '/api/share-channels',
@@ -88,8 +98,10 @@ function ChannelDetail() {
           setSource('hosted')
           return
         }
-      } catch {
-        // fall through to local subscription lookup
+      } catch (err) {
+        // Remember it: if the local subscription copy is not there either, this was a read that
+        // failed, not a channel that is gone.
+        hostedFailure = err
       }
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY)
@@ -104,23 +116,46 @@ function ChannelDetail() {
       } catch {
         // ignore malformed storage
       }
-      if (!cancelled) setError('notFound')
+      if (cancelled) return
+      if (hostedFailure) {
+        setReadFailure(hostedFailure)
+        setError('unavailable')
+        return
+      }
+      setError('notFound')
     }
     void load()
     return () => {
       cancelled = true
     }
-  }, [channelId])
+  }, [channelId, attempt])
 
   if (error) {
     return (
       <div className="space-y-4">
-        <PageHeader title={t('sharedDetail.notFoundTitle')} subtitle={channelId} />
-        <Callout tone="warning">
-          <p dir="auto" className="text-sm">
-            {error === 'noId' ? t('sharedDetail.noId') : t('sharedDetail.notFound')}
-          </p>
-        </Callout>
+        <PageHeader
+          // The header is a sentence about the outcome, so it may not say "not found" when the
+          // read itself failed.
+          title={
+            error === 'unavailable'
+              ? t('sharedDetail.readFailedTitle')
+              : t('sharedDetail.notFoundTitle')
+          }
+          subtitle={channelId}
+        />
+        {error === 'unavailable' ? (
+          <LoadFailure
+            error={readFailure}
+            what={t('sharedDetail.readFailed.what')}
+            onRetry={() => setAttempt((n) => n + 1)}
+          />
+        ) : (
+          <Callout tone="warning">
+            <p dir="auto" className="text-sm">
+              {error === 'noId' ? t('sharedDetail.noId') : t('sharedDetail.notFound')}
+            </p>
+          </Callout>
+        )}
         <Link href="/shared" className="text-sm text-ac-text underline">
           {t('sharedDetail.backToShared')}
         </Link>

@@ -93,6 +93,8 @@ export function VersionList({
   }, [pageId, workspaceId])
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void refreshKey
     let current = true
     setSelected(null)
     setPreview(null)
@@ -106,6 +108,8 @@ export function VersionList({
   }, [pageId, workspaceId, refreshKey])
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void refreshKey
     if (selected === null) return
     let current = true
     setError('')

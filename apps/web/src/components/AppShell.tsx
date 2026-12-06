@@ -338,7 +338,7 @@ function Sidebar({
           href="/settings"
           title={t('shell.settings')}
           aria-label={t('shell.settings')}
-          className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors ${
+          className={`grid h-8 w-8 shrink-0 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 place-items-center rounded-lg transition-colors ${
             isActive(pathname, '/settings')
               ? 'bg-indigo-600/15 text-ac-text dark:text-indigo-300'
               : 'text-tertiary hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'

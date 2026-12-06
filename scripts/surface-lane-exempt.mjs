@@ -3,8 +3,12 @@
  *
  * A surface-lane violation means a shipped route asks for a key whose lane its manifest does not
  * load, so the key paints as itself. These two directories ship no route. Each file is a harness
- * that renders a real component to static markup or a screenshot, and it resolves keys through the
- * full translator (`createTranslator`), which holds every lane, so a lane gap cannot show up there.
+ * that renders a real component to static markup or a screenshot, and the translator it draws from
+ * already holds every lane: most entries load them with `ensureCatalog` or `registerCatalog`, a few
+ * build a `createTranslator`, `public-reader-entry` and `s60-metrics-entry` go through
+ * `useAppTranslator` (which calls `ensureAllLanes`), and the reading harnesses use
+ * `useReadingTranslator`, with `reading-parts-entry` importing `reading-lane-catalogs` itself. So a
+ * lane gap cannot show up there.
  * The component the harness renders is still scanned where it lives, under its own surface.
  *
  * `apps/web/tests/surface-lane-exempt.test.ts` holds the other side: an entry here must stay outside

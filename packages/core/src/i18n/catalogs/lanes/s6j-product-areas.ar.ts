@@ -62,7 +62,8 @@ export const ar: Record<string, string> = {
   'planShare.view.coverageUnknown': 'التغطية غير معروفة لهذه الخطة بعد.',
   'planShare.view.coverageNotPrediction': 'التغطية هي ما أُنجز، وليست توقعًا.',
   'planShare.view.exam': 'تاريخ الاختبار',
-  'planShare.view.daysRemaining': 'بقي {days} يومًا',
+  'planShare.view.daysRemaining':
+    'بقي {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'planShare.view.minimal': 'هذه الخطة كتلة واحدة بلا هدف يومي.',
   'planShare.view.anyoneWithLink': 'أي شخص لديه هذا الرابط يستطيع فتح هذه الصفحة.',
   'planShare.view.excluded': 'مستبعَد',
@@ -146,6 +147,8 @@ export const ar: Record<string, string> = {
   'sharedDetail.notFoundTitle': 'القناة غير موجودة',
   'sharedDetail.noId': 'لم يُحدَّد معرّف للقناة.',
   'sharedDetail.notFound': 'هذه القناة ليست مستضافة هنا ولا ضمن اشتراكاتك.',
+  'sharedDetail.readFailed.what': 'هذه القناة',
+  'sharedDetail.readFailedTitle': 'تعذّرت قراءة هذه القناة',
   'sharedDetail.hostedHere': 'مستضافة هنا',
   'sharedDetail.by': 'بواسطة {handle}',
   'sharedDetail.currentItems': 'العناصر الحالية ({count})',

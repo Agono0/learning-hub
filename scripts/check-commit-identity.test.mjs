@@ -6,21 +6,29 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  ALLOWED_CO_AUTHORS_FILE,
+  AUDIT_WATERMARK_FILE,
   DEPENDABOT,
   ENV_VARS,
   GITHUB_COMMITTER,
   REQUIRED,
+  coAuthorDebt,
+  coAuthorKey,
   commitProblems,
+  commitsWithWrongIdentity,
   identityProblem,
   isPlaceholderEmail,
   looksLikePlaceholderAddress,
   identitySource,
+  parseCoAuthor,
   parseIdent,
+  readAllowedCoAuthors,
+  readAuditWatermark,
 } from './check-commit-identity.mjs'
 
 const script = fileURLToPath(new URL('./check-commit-identity.mjs', import.meta.url))
@@ -463,4 +471,346 @@ test('admits dependabot as an author only with GitHub as the committer', () => {
     }),
     [],
   )
+})
+
+// ---------------------------------------------------------------------------------------------
+// Co-author trailers. A `Co-authored-by` line puts a second name on the owner's commit, so it is
+// held to the same rule as the author: the owner, or a person someone added to the allowlist.
+// ---------------------------------------------------------------------------------------------
+
+const owner = { name: REQUIRED.name, email: REQUIRED.email }
+
+test('parseCoAuthor reads "Name <email>" and refuses anything that is not that shape', () => {
+  assert.deepEqual(parseCoAuthor('Ahmed <ahmed@example.com>'), {
+    name: 'Ahmed',
+    email: 'ahmed@example.com',
+  })
+  assert.deepEqual(parseCoAuthor('  Ada  Lovelace <ada@example.com>  '), {
+    name: 'Ada  Lovelace',
+    email: 'ada@example.com',
+  })
+  assert.equal(parseCoAuthor('<nobody@example.com>'), null)
+  assert.equal(parseCoAuthor('Ada'), null)
+  assert.equal(parseCoAuthor(''), null)
+  assert.equal(parseCoAuthor(undefined), null)
+})
+
+test('coAuthorKey ignores case and surrounding space, so the allowlist and the trailer agree', () => {
+  assert.equal(
+    coAuthorKey({ name: ' Ada Lovelace ', email: 'Ada@Example.com' }),
+    coAuthorKey({ name: 'ada lovelace', email: 'ada@example.com' }),
+  )
+})
+
+test('a co-author who is neither the owner nor listed is refused, and the reason names the file', () => {
+  const reasons = commitProblems(
+    { author: owner, committer: owner, coAuthors: ['Instinct <instinct@localhost>'] },
+    [],
+  )
+  assert.equal(reasons.length, 1)
+  assert.match(reasons[0], /co-author "Instinct <instinct@localhost>"/)
+  assert.match(reasons[0], new RegExp(ALLOWED_CO_AUTHORS_FILE.replace(/\./g, '\\.')))
+})
+
+test('the owner is allowed as a co-author in both addresses GitHub writes for the account', () => {
+  for (const email of [REQUIRED.email, 'Agono0@users.noreply.github.com']) {
+    assert.deepEqual(
+      commitProblems(
+        {
+          author: owner,
+          committer: owner,
+          coAuthors: [`${REQUIRED.name} <${email}>`],
+        },
+        [],
+      ),
+      [],
+    )
+  }
+})
+
+test('a listed co-author is allowed, and only when the line matches', () => {
+  const listed = coAuthorKey({ name: 'Ahmed Mohamed', email: 'ahmed@example.com' })
+  assert.deepEqual(
+    commitProblems(
+      {
+        author: owner,
+        committer: owner,
+        coAuthors: ['Ahmed Mohamed <ahmed@example.com>'],
+      },
+      [listed],
+    ),
+    [],
+  )
+  assert.notDeepEqual(
+    commitProblems({ author: owner, committer: owner, coAuthors: ['Ahmed <ahmed@example.com>'] }, [
+      listed,
+    ]),
+    [],
+  )
+})
+
+test('a placeholder co-author is refused even when the allowlist names it', () => {
+  // The allowlist admits people. An address nobody owns is not a person, so listing it must not
+  // work, for the same reason `isPlaceholderEmail` is checked before the owner match on the author.
+  for (const line of [
+    'Instinct Agent <agent@instinct.com>',
+    'Instinct <agent@instinct.local>',
+    'x <x@a.b.c>',
+  ]) {
+    const reasons = commitProblems({ author: owner, committer: owner, coAuthors: [line] }, [
+      coAuthorKey(parseCoAuthor(line)),
+    ])
+    assert.equal(reasons.length, 1, line)
+    assert.match(reasons[0], /is a placeholder/, line)
+  }
+})
+
+test('a trailer value that is not "Name <email>" is refused rather than ignored', () => {
+  const reasons = commitProblems(
+    { author: owner, committer: owner, coAuthors: ['just-a-name'] },
+    [],
+  )
+  assert.equal(reasons.length, 1)
+  assert.match(reasons[0], /is not a "Name <email>" trailer value/)
+})
+
+test('readAllowedCoAuthors skips comments and blanks, and a missing file admits nobody', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'co-authors-'))
+  const path = join(dir, 'allowed.txt')
+  writeFileSync(
+    path,
+    [
+      '# a comment',
+      '',
+      '  Ahmed Mohamed <ahmed@example.com>  ',
+      '# another',
+      'Ada <ada@example.com>',
+    ].join('\n'),
+  )
+  assert.deepEqual(readAllowedCoAuthors(path), [
+    coAuthorKey({ name: 'Ahmed Mohamed', email: 'ahmed@example.com' }),
+    coAuthorKey({ name: 'Ada', email: 'ada@example.com' }),
+  ])
+  assert.deepEqual(readAllowedCoAuthors(join(dir, 'not-there.txt')), [])
+})
+
+test('the shipped allowlist ships empty, which is the rule', () => {
+  assert.deepEqual(readAllowedCoAuthors(), [])
+})
+
+test('a commit whose trailer names a stranger fails the range check and is named', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  execFileSync(
+    'git',
+    [
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'the work',
+      '-m',
+      'Co-authored-by: Instinct Agent <agent@instinct.com>',
+    ],
+    { cwd: dir },
+  )
+  const result = check(dir, {}, ['--range', `${base}..HEAD`])
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /co-author email "agent@instinct\.com" is a placeholder/)
+})
+
+test('a commit with the owner as its co-author passes, and so does a listed stranger', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const base = head(dir)
+  execFileSync(
+    'git',
+    [
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'one',
+      '-m',
+      `Co-authored-by: ${REQUIRED.name} <${REQUIRED.email}>`,
+    ],
+    { cwd: dir },
+  )
+  assert.equal(check(dir, {}, ['--range', `${base}..HEAD`]).status, 0)
+
+  const allowed = join(dir, 'allowed.txt')
+  writeFileSync(allowed, 'Ahmed Mohamed <ahmed@example.com>\n')
+  execFileSync(
+    'git',
+    [
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'two',
+      '-m',
+      'Co-authored-by: Ahmed Mohamed <ahmed@example.com>',
+    ],
+    { cwd: dir },
+  )
+  assert.equal(
+    check(dir, {}, ['--range', `${base}..HEAD`, '--allowed-co-authors', allowed]).status,
+    0,
+  )
+  // The same commit without the file is refused: the file is what admits him, not the name.
+  assert.equal(check(dir, {}, ['--range', `${base}..HEAD`]).status, 1)
+})
+
+test('coAuthorDebt counts the commits that name someone other than the owner', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  execFileSync(
+    'git',
+    [
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'clean',
+      '-m',
+      `Co-authored-by: ${REQUIRED.name} <${REQUIRED.email}>`,
+    ],
+    { cwd: dir },
+  )
+  execFileSync(
+    'git',
+    [
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'debt',
+      '-m',
+      'Co-authored-by: Instinct <instinct@localhost>',
+    ],
+    { cwd: dir },
+  )
+  const debt = coAuthorDebt('HEAD', dir)
+  assert.equal(debt.length, 1)
+  assert.deepEqual(debt[0].coAuthors, [{ name: 'Instinct', email: 'instinct@localhost' }])
+})
+
+// ---------------------------------------------------------------------------------------------
+// --audit: the history half. One watermark line excuses what is already pushed and is reported as
+// debt; everything after it has to be clean. These drive a throwaway repo, so both files are passed
+// explicitly rather than read from this checkout.
+// ---------------------------------------------------------------------------------------------
+
+/** Run the audit against `dir` with a watermark file and (optionally) an allowlist. */
+function audit(dir, { rev = 'HEAD', watermark, allowed } = {}) {
+  const args = ['--audit', '--rev', rev, '--watermark', watermark]
+  if (allowed) args.push('--allowed-co-authors', allowed)
+  return check(dir, {}, args)
+}
+
+test('readAuditWatermark reads one sha, skips comments, and refuses anything else', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'watermark-'))
+  const path = join(dir, 'watermark.txt')
+  writeFileSync(path, `# the newest commit with debt\n${'a'.repeat(40)}\n`)
+  assert.equal(readAuditWatermark(path), 'a'.repeat(40))
+  writeFileSync(path, '# only a comment\n')
+  assert.equal(readAuditWatermark(path), null)
+  writeFileSync(path, 'not-a-sha\n')
+  assert.equal(readAuditWatermark(path), null)
+  assert.equal(readAuditWatermark(join(dir, 'missing.txt')), null)
+})
+
+test('the shipped watermark is one sha, and it is the line the audit excuses', () => {
+  assert.match(readAuditWatermark() ?? '', /^[0-9a-f]{40}$/)
+})
+
+test('the audit excuses what is at or before the watermark and reports the debt as a number', () => {
+  const dir = clone()
+  commitAs(dir, 'Instinct Agent', 'agent@instinct.com', 'old debt')
+  const watermark = head(dir)
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'clean since')
+  const path = join(dir, 'watermark.txt')
+  writeFileSync(path, `${watermark}\n`)
+
+  const result = audit(dir, { watermark: path })
+  assert.equal(result.status, 0)
+  assert.match(result.stdout, /2 commit\(s\) in HEAD/)
+  assert.match(
+    result.stdout,
+    /1 commit\(s\) at or before the watermark fail the rules and are excused/,
+  )
+  assert.match(result.stdout, /0 commit\(s\) after the watermark fail/)
+})
+
+test('the audit fails a wrong identity after the watermark and names the commit', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const watermark = head(dir)
+  commitAs(dir, 'Instinct Agent', 'agent@instinct.com', 'new debt')
+  const path = join(dir, 'watermark.txt')
+  writeFileSync(path, `${watermark}\n`)
+
+  const result = audit(dir, { watermark: path })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /1 commit\(s\) after the watermark/)
+  assert.match(result.stderr, /author "Instinct Agent <agent@instinct\.com>"/)
+})
+
+test('the audit fails a co-author after the watermark, which the author rule alone would pass', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const watermark = head(dir)
+  execFileSync(
+    'git',
+    [
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'owner author, stranger co-author',
+      '-m',
+      'Co-authored-by: Instinct <instinct@localhost>',
+    ],
+    { cwd: dir },
+  )
+  const path = join(dir, 'watermark.txt')
+  writeFileSync(path, `${watermark}\n`)
+
+  const result = audit(dir, { watermark: path })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /co-author "Instinct <instinct@localhost>"/)
+})
+
+test('the audit fails rather than reporting zero when there is no watermark', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const result = audit(dir, { watermark: join(dir, 'missing.txt') })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /needs one watermark sha/)
+  assert.doesNotMatch(result.stdout, /0 commit\(s\)/)
+})
+
+test('the audit refuses a watermark that is not in the history it is auditing', () => {
+  const dir = clone()
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'base')
+  const path = join(dir, 'watermark.txt')
+  writeFileSync(path, `${'0'.repeat(40)}\n`)
+  const unknown = audit(dir, { watermark: path })
+  assert.equal(unknown.status, 1)
+  assert.match(unknown.stderr, /is not a commit in this clone/)
+
+  // A real commit that is not an ancestor of the audited revision excuses nothing either.
+  const trunk = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], {
+    cwd: dir,
+    encoding: 'utf8',
+  }).trim()
+  execFileSync('git', ['checkout', '-q', '--orphan', 'elsewhere'], { cwd: dir })
+  commitAs(dir, REQUIRED.name, REQUIRED.email, 'on its own')
+  const orphan = head(dir)
+  execFileSync('git', ['checkout', '-q', trunk], { cwd: dir })
+  writeFileSync(path, `${orphan}\n`)
+  const notAncestor = audit(dir, { watermark: path })
+  assert.equal(notAncestor.status, 1)
+  assert.match(notAncestor.stderr, /is not an ancestor of HEAD/)
 })

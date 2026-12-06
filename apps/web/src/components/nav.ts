@@ -84,6 +84,7 @@ import {
   ShieldOff,
   Shuffle,
   SlidersHorizontal,
+  Smartphone,
   Sparkles,
   Split,
   Swords,
@@ -168,6 +169,13 @@ export const NAV: NavGroup[] = [
         label: 'Report a wrong answer',
         icon: Repeat,
         shortLabel: 'Report',
+      },
+      // Audit #3100: hand-marking had no entry point, so the screen was reachable only by path.
+      {
+        href: '/course-authoring/hand-marks',
+        label: 'Hand marks',
+        icon: PenTool,
+        shortLabel: 'Marks',
       },
       { href: '/reading', label: 'Reading', icon: BookOpen },
       { href: '/bookmarks', label: 'Bookmarks', icon: BookOpen },
@@ -495,6 +503,8 @@ export const NAV: NavGroup[] = [
       { href: '/notes', label: 'Notes', icon: PenTool },
       { href: '/notes/paths', label: 'Note paths', icon: ListOrdered },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
+      // Audit #3099: the comment inbox was a page with no entry anywhere in the app.
+      { href: '/comments', label: 'Comments', icon: MessageSquare },
       { href: '/inbox/rules', label: 'Inbox rules', icon: ListFilter },
       {
         href: '/inbox/organize',
@@ -513,6 +523,8 @@ export const NAV: NavGroup[] = [
       { href: '/share/plan', label: 'Share a plan', icon: Share2, shortLabel: 'Share' },
       { href: '/share/bulk', label: 'Share several pages', icon: Share2, shortLabel: 'Bulk share' },
       { href: '/graph', label: 'Graph', icon: Network },
+      // Audit #2547: the skill graph editor had a route title and no way in.
+      { href: '/skill-graph', label: 'Skill graph', icon: GitGraph },
       { href: '/canvas', label: 'Canvas', icon: Images },
       { href: '/palace', label: 'Palace', icon: Map },
       {
@@ -602,6 +614,13 @@ export const NAV: NavGroup[] = [
       // page was only reachable by URL; this is the nav link that page's header has been waiting
       // for.
       { href: '/tags', label: 'Tag registry', icon: TagsIcon, shortLabel: 'Registry' },
+      // Audit #3098: the categorization studio was a page with no entry anywhere in the app.
+      {
+        href: '/categorization',
+        label: 'Categorization',
+        icon: ListFilter,
+        shortLabel: 'Categories',
+      },
       { href: '/habits', label: 'Habits', icon: CalendarCheck },
       { href: '/motivation', label: 'Motivation', icon: Flame },
       { href: '/journal', label: 'Journal', icon: Sparkles },
@@ -651,6 +670,13 @@ export const NAV: NavGroup[] = [
         icon: DatabaseBackup,
         shortLabel: 'Safety',
       },
+      // Audit #3093: the legacy scan was a page with no entry anywhere in the app.
+      {
+        href: '/backup/legacy-scan',
+        label: 'Legacy backup scan',
+        icon: Import,
+        shortLabel: 'Scan',
+      },
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
       { href: '/session-regions', label: 'Session regions', icon: MapPin },
@@ -683,6 +709,8 @@ export const NAV: NavGroup[] = [
       { href: '/settings/account', label: 'Account', icon: UserCog },
       { href: '/settings/browser', label: 'Browser support', icon: Globe },
       { href: '/settings/compliance', label: 'Compliance checklist', icon: ShieldCheck },
+      // Audit #2751: the paired-devices screen had no nav entry.
+      { href: '/settings/devices', label: 'Paired devices', icon: Smartphone },
       { href: '/settings/direction', label: 'Text direction', icon: Compass },
       { href: '/settings/platform-failures', label: 'Platform failures', icon: FileWarning },
       { href: '/settings/policy', label: 'Platform refusals', icon: ShieldOff },
@@ -717,6 +745,8 @@ export const NAV: NavGroup[] = [
         icon: LayoutTemplate,
         shortLabel: 'Templates',
       },
+      // Audit #2484: the blueprint studio had a route title and no way in.
+      { href: '/blueprints', label: 'Blueprints', icon: Shapes },
       // Audits #3122 and #3123: theme collections and the pre-publish theme check both live
       // under /themes and neither had an entry point.
       {

@@ -6,14 +6,8 @@
  * - `mode: 'markdown'`→ saves Markdown/plain text with optional priority & URL
  */
 import { z } from 'zod'
-import {
-  extractArticleFromHtml,
-  extractEpubBytes,
-  extractYoutubeCaptionTrackFromHtml,
-  extractYoutubeVideoId,
-  parseYoutubeCaptionPayload,
-  splitMarkdownBook,
-} from '@learning-hub/core'
+import { extractArticleFromHtml, extractEpubBytes, extractYoutubeCaptionTrackFromHtml, extractYoutubeVideoId, parseYoutubeCaptionPayload } from '@learning-hub/core/ingest'
+import { splitMarkdownBook } from '@learning-hub/core/reading/book-structure'
 import { createSource } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

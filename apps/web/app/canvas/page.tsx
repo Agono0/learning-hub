@@ -151,8 +151,14 @@ export default function CanvasPage() {
     if (!active) return
     // A refetch of the same canvas must not overwrite unsaved work; opening a different canvas must.
     if (loadedIdRef.current === active.id && dirtyRef.current) return
-    setItems(active.items ?? [])
-    setEdges(active.edges ?? [])
+    const loadedItems = active.items ?? []
+    const ids = new Set(loadedItems.map((item) => item.id))
+    setItems(loadedItems)
+    // An edge whose endpoints are not both on this canvas was never a real connection: the link-mode
+    // bug wrote 'pending' as a source, and a card removed by another client leaves the same shape.
+    // Dropping them on load means the next save rewrites the row without them instead of the API's
+    // endpoint check refusing the save. Nothing of value is lost, so there is nothing to migrate.
+    setEdges((active.edges ?? []).filter((edge) => ids.has(edge.from) && ids.has(edge.to)))
     loadedIdRef.current = active.id
   }, [active])
 
@@ -229,8 +235,16 @@ export default function CanvasPage() {
     dragRef.current = null
   }
 
+  // Link mode is two picks: arm it, name the source card, then the target. The armed-but-empty state
+  // is the sentinel 'pending'; the first pick replaces it with that card's id and the second writes
+  // the edge. Until this, the sentinel was itself written as the edge's source, so the only edge the
+  // page could make ran from "pending" to a real card and the second pick never happened.
   const clickItem = (id: string) => {
     if (!linkFrom) return
+    if (linkFrom === 'pending') {
+      setLinkFrom(id)
+      return
+    }
     if (linkFrom !== id)
       setEdges((es) => [...es, { id: `e-${Date.now()}`, from: linkFrom, to: id }])
     setLinkFrom(null)
@@ -418,6 +432,11 @@ export default function CanvasPage() {
             }}
             onPointerDown={onBoardPointerDown}
             onWheel={onWheelZoom}
+            onKeyDown={(e) => {
+              // Escape leaves link mode and writes nothing. The cards and the link panel both sit in
+              // here, so one handler covers either focus. Nothing else on this board binds Escape.
+              if (e.key === 'Escape' && linkFrom) setLinkFrom(null)
+            }}
           >
             <div
               className="absolute inset-0 origin-top-left"

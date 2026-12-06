@@ -22,6 +22,6 @@ import { en as en_quotes_library } from '@learning-hub/core/i18n/catalogs/lanes/
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
-  'quotes-library': en_quotes_library,
   'failure-what': en_failure_what,
+  'quotes-library': en_quotes_library,
 })

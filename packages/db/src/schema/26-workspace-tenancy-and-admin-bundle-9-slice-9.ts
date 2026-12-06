@@ -187,7 +187,14 @@ export const workspaceInvites = table(
     invitedBy: text('invited_by').notNull(),
     expiresAt: text('expires_at').notNull(),
     acceptedAt: text('accepted_at'),
+    /** The invite's own address once accepted (server-written). Older rows hold whatever the client sent. */
     acceptedBy: text('accepted_by'),
+    /** The verified account that accepted (#3934). NULL when the seat has no account, or was not resolved. */
+    acceptedByActorId: text('accepted_by_actor_id'),
+    /** The `workspace_members.id` the acceptance created or restored. */
+    acceptedMemberId: text('accepted_member_id'),
+    /** 'verified' | 'backfilled' | 'unresolved'; NULL on an invite nobody accepted. */
+    acceptedBySource: text('accepted_by_source').$type<'verified' | 'backfilled' | 'unresolved'>(),
     revokedAt: text('revoked_at'),
     resendCount: integer('resend_count').notNull().default(0),
     lastSentAt: text('last_sent_at'),

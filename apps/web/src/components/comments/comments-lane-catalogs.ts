@@ -24,8 +24,8 @@ import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
-  'm1-state-messages': en_m1_state_messages,
-  'l4c-collab': en_l4c_collab,
-  's4-s50': en_s4_s50,
   'failure-what': en_failure_what,
+  'l4c-collab': en_l4c_collab,
+  'm1-state-messages': en_m1_state_messages,
+  's4-s50': en_s4_s50,
 })

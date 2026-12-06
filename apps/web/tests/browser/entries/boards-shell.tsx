@@ -11,7 +11,6 @@
  * The stub records every call so a step can assert that a press reached the API with the fields the
  * page claims to send (a task created with its title, a move that PATCHes the chip's patch).
  */
-import './browser-env'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'

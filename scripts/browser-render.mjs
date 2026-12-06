@@ -49,6 +49,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
+import { BROWSER_BUNDLE } from '../apps/web/render-preview/bundle-contract.mjs'
 import { chromium } from '@playwright/test'
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
@@ -94,11 +95,11 @@ async function serve(entry, options = {}) {
     entryPoints: [path.resolve(repoRoot, entry)],
     outfile: path.join(dir, 'bundle.js'),
     bundle: true,
-    jsx: 'automatic',
-    loader: { '.tsx': 'tsx', '.ts': 'ts' },
+    // The contract both render harnesses share (render-preview/bundle-contract.mjs): jsx, the
+    // `process` stub, the `.svg` loader. esbuild infers `.tsx`/`.ts` from the extension.
+    ...BROWSER_BUNDLE,
     alias,
     external: options.external ?? [],
-    define: { 'process.env.NODE_ENV': '"development"' },
     logLevel: 'warning',
   })
   // The entry renders into #root; this page is the smallest thing that can host it, wearing the

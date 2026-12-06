@@ -83,14 +83,37 @@ describe('the billing screen', () => {
   })
 
   it('says a workspace has no invoice yet, and states what it bills in', async () => {
-    apiGet.mockImplementation(async (path: string) =>
-      String(path).includes('/api/billing/invoices')
-        ? { rows: [], totalCount: 0, page: 1, pageCount: 1, timeZone: 'Africa/Cairo' }
-        : summaryBase,
-    )
+    // The records panel has its own read, and it answers on this mount too. It used to be handed
+    // summaryBase by this stub, which is not a records snapshot, so the panel was in its failed
+    // state here and nothing noticed. A read that succeeds and holds no records is the third state:
+    // it is neither a failure nor something to hide, so this stub answers it properly and the
+    // assertion at the end proves the failure Callout is not what a person sees (#2688).
+    apiGet.mockImplementation(async (path: string) => {
+      const url = String(path)
+      if (url.includes('/api/billing/records'))
+        return {
+          canWrite: true,
+          currency: 'EGP',
+          number: { number: 'INV-0001' },
+          identity: { seller: { ok: true, line: null, missing: [] }, buyer: 'Buyer' },
+          retention: { line: { key: 'billing.records.retention' }, kept: [] },
+          method: { present: false, line: { key: 'billing.records.method' } },
+          mail: { replyTo: null, replyProblem: null, languageNote: '' },
+          delivery: { rows: [] },
+          archivePresets: [],
+          records: [],
+          exemptionStates: [],
+          correctionReasons: [],
+        }
+      if (url.includes('/api/billing/invoices'))
+        return { rows: [], totalCount: 0, page: 1, pageCount: 1, timeZone: 'Africa/Cairo' }
+      return summaryBase
+    })
     render(<BillingScreen />)
 
     await waitFor(() => expect(screen.getByText('No invoice has been recorded yet')).toBeTruthy())
+    // The records read succeeded and holds nothing: that is not a failure, so no failure line.
+    expect(screen.queryByText('The billing records could not be loaded.')).toBeNull()
     expect(screen.getByText('EGP')).toBeTruthy()
     expect(screen.getByText('Africa/Cairo')).toBeTruthy()
     expect(screen.getByText('Free')).toBeTruthy()
@@ -100,6 +123,23 @@ describe('the billing screen', () => {
         'These are records. Nothing on this screen charges a card, starts a payment or stores card details.',
       ),
     ).toBeTruthy()
+  })
+
+  it('does not say there is no invoice when the records read failed (#2688)', async () => {
+    apiGet.mockImplementation(async (path: string) => {
+      const url = String(path)
+      if (url.includes('/api/billing/records')) throw new Error('offline')
+      if (url.includes('/api/billing/invoices'))
+        return { rows: [], totalCount: 0, page: 1, pageCount: 1, timeZone: 'Africa/Cairo' }
+      return summaryBase
+    })
+    render(<BillingScreen />)
+
+    await waitFor(() =>
+      expect(screen.getByText('The billing records could not be loaded.')).toBeTruthy(),
+    )
+    // A failed read is not an empty read: the confident empty prose must not sit above the failure.
+    expect(screen.queryByText('No invoice has been recorded yet')).toBeNull()
   })
 
   it('shows a failed read with a retry rather than an empty list', async () => {

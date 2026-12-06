@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { webhooksRepo } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireEndpointWorkspace } from '../../../../_seat'
 import { l7Guard } from '../../../../../l7-errors'
 import { emitWebhookManageEvent } from '../../../../manage-events'
 
@@ -14,9 +15,10 @@ const schema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const POST = withRoute(
   async (req: Request, ctx: { params: Promise<{ id: string; deliveryId: string }> }) => {
-    requirePrincipal(req)
+    const principal = requirePrincipal(req)
     const { id, deliveryId } = await ctx.params
     const { workspaceId } = await readJson(req, schema)
+    requireEndpointWorkspace(principal, workspaceId)
     if (!webhooksRepo.getEndpoint(id, workspaceId)) throw new ApiError(404, 'Endpoint not found')
     const replay = l7Guard(() => webhooksRepo.replayDelivery(id, deliveryId))
     await emitWebhookManageEvent(

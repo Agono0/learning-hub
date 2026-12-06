@@ -11,7 +11,7 @@
  */
 import React, { useState } from 'react'
 import { Check, X } from 'lucide-react'
-import { Button, PageHeader, Tabs } from '@/ui'
+import { Button, PageHeader, Scroller, Tabs } from '@/ui'
 import { MotionSurface } from '@/motion'
 import {
   RESURFACE_DIRECTION_COPY,
@@ -176,34 +176,38 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
       <MotionSurface id="resurface.queue" as="div" className="mx-auto w-full max-w-3xl space-y-4">
         <PageHeader title={c('b.title')} subtitle={c('b.subtitle')} />
 
-        <nav aria-label={c('b.stripLabel')} className="flex items-center gap-2 overflow-x-auto">
-          {decided > 0 &&
-            Array.from({ length: decided }, (_, index) => (
+        {/* The queue strip runs past a phone width, so it scrolls with the cue instead of cutting
+            the next item at the edge. */}
+        <Scroller>
+          <nav aria-label={c('b.stripLabel')} className="flex w-max items-center gap-2">
+            {decided > 0 &&
+              Array.from({ length: decided }, (_, index) => (
+                <span
+                  key={`done-${index}`}
+                  className="flex h-11 shrink-0 items-center gap-1 rounded-xl border border-neutral-200 px-3 text-xs text-tertiary dark:border-(--hub-border)"
+                >
+                  <Check className="h-3.5 w-3.5" aria-hidden /> {c('b.done')}
+                </span>
+              ))}
+            {strip.map(({ item, state }) => (
               <span
-                key={`done-${index}`}
-                className="flex h-11 shrink-0 items-center gap-1 rounded-xl border border-neutral-200 px-3 text-xs text-tertiary dark:border-(--hub-border)"
+                key={item.id}
+                className={`flex h-11 max-w-[200px] shrink-0 items-center rounded-xl border px-3 text-xs ${
+                  state === 'now'
+                    ? 'border-indigo-500 bg-indigo-500/10 text-body'
+                    : 'border-neutral-200 text-secondary dark:border-(--hub-border)'
+                }`}
               >
-                <Check className="h-3.5 w-3.5" aria-hidden /> {c('b.done')}
+                <span className="truncate">{item.text.slice(0, 40)}…</span>
               </span>
             ))}
-          {strip.map(({ item, state }) => (
-            <span
-              key={item.id}
-              className={`flex h-11 max-w-[200px] shrink-0 items-center rounded-xl border px-3 text-xs ${
-                state === 'now'
-                  ? 'border-indigo-500 bg-indigo-500/10 text-body'
-                  : 'border-neutral-200 text-secondary dark:border-(--hub-border)'
-              }`}
-            >
-              <span className="truncate">{item.text.slice(0, 40)}…</span>
-            </span>
-          ))}
-          {items.length === 0 && (
-            <span className="flex h-11 items-center rounded-xl border border-dashed border-neutral-300 px-3 text-xs text-secondary dark:border-(--hub-border)">
-              {c('b.emptyTitle')}
-            </span>
-          )}
-        </nav>
+            {items.length === 0 && (
+              <span className="flex h-11 items-center rounded-xl border border-dashed border-neutral-300 px-3 text-xs text-secondary dark:border-(--hub-border)">
+                {c('b.emptyTitle')}
+              </span>
+            )}
+          </nav>
+        </Scroller>
 
         {current ? (
           <div className="panel p-4">
