@@ -153,11 +153,9 @@ describe('the exam board', () => {
     })
     wrap()
     fireEvent.click(await screen.findByText('Physics final'))
-    await waitFor(() =>
-      expect(screen.getByText("We couldn't read this exam's questions. Try again.")).toBeTruthy(),
-    )
+    await waitFor(() => expect(screen.getByText(en['exam.items.failed'])).toBeTruthy())
     // The board read succeeded, so the board's own sentence is not the one on screen.
-    expect(screen.queryByText("We couldn't read the board. Try again.")).toBeNull()
+    expect(screen.queryByText(en['exam.board.failed'])).toBeNull()
   })
 
   it('marks the tile’s name as the control that opens the exam', async () => {

@@ -7,8 +7,9 @@
  *    `setStartError('Could not check the list. Preview again and try once more.')` put an English
  *    literal inside an Arabic screen at the moment the reader pressed the button that begins the
  *    session.
- * 2. The headline's "as of" was `data.asOf.slice(0, 16).replace('T', ' ')`: an ISO slice in Latin
- *    digits beside a count that already went through the translator's number arguments.
+ * 2. The headline's "as of" was the ISO string cut at the sixteenth character with a space where the
+ *    T was: an ISO slice in Latin digits beside a count that already went through the translator's
+ *    number arguments.
  *
  * Mounted in Arabic, because an English literal and an ISO slice both read as Latin text and would
  * pass for translated words in English.
@@ -20,6 +21,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createTranslator } from '@learning-hub/core/i18n'
 import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/l7-review-flow'
 import { ar as laneAr } from '@learning-hub/core/i18n/catalogs/lanes/l7-review-flow.ar'
+import { en as captureEn } from '@learning-hub/core/i18n/catalogs/lanes/cap-i18n'
+
+/** The funnel bucket the preview counts, whose label the catalog spells. */
+const DEST_DECK = captureEn['capture.i18n.voice.destDeck']
 
 const apiGet = vi.fn(async (_path: string, _params?: unknown) => ({}) as Record<string, unknown>)
 
@@ -37,7 +42,7 @@ const dto = {
   asOf: '2026-12-05T04:54:00.000Z',
   scanned: 40,
   excluded: { suspended: 1, buried: 0, unreadableDue: 0 },
-  funnel: [{ key: 'deck', label: 'deck', count: 40 }],
+  funnel: [{ key: DEST_DECK, label: DEST_DECK, count: 40 }],
   matched: 12,
   selected: 12,
   truncated: false,

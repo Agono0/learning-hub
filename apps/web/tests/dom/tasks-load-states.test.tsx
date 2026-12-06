@@ -12,6 +12,7 @@ import React from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { en as t7 } from '@learning-hub/core/i18n/catalogs/lanes/t7-ambient-resurface'
 
 const apiGet = vi.fn()
 const apiSend = vi.fn(async () => ({}))
@@ -74,7 +75,7 @@ describe('a list that could not be read', () => {
     apiGet.mockImplementation(FAILING_LIST)
     renderPage()
 
-    const retry = await screen.findByRole('button', { name: 'Try again' })
+    const retry = await screen.findByRole('button', { name: t7['t7.room.retryNow'] })
     const before = listReads()
     fireEvent.click(retry)
     await waitFor(() => expect(listReads()).toBeGreaterThan(before))

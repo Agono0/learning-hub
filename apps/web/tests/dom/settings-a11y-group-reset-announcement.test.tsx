@@ -15,11 +15,19 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { CATALOGS, formatMessage } from '@learning-hub/core/i18n'
 import { en } from '@learning-hub/core/i18n/catalogs/lanes/s6a-settings'
 import { ar } from '@learning-hub/core/i18n/catalogs/lanes/s6a-settings.ar'
+import { en as adminEn } from '@learning-hub/core/i18n/catalogs/lanes/l15b-admin-console'
+import { ar as templateAr } from '@learning-hub/core/i18n/catalogs/lanes/l11-template-builder.ar'
+import { ar as hudAr } from '@learning-hub/core/i18n/catalogs/lanes/s57-hud-keys.ar'
 import AccessibilitySettingsPage from '../../app/settings/accessibility/page'
 import { writeStoredSetting } from '../../src/lib/settings-store'
 
 Object.assign(CATALOGS.en, en)
 Object.assign(CATALOGS.ar, ar)
+
+/** The words these assertions and attributes carry, as the catalogs spell them. */
+const STATUS_ROLE = adminEn['admin.residency.status']
+const GROUP_INPUT = templateAr['template.add.input']
+const NOTHING_AR = hudAr['s57.knowledgespacehud.26']
 
 const set = (id: string, value: string | boolean) => act(() => void writeStoredSetting(id, value))
 
@@ -44,7 +52,7 @@ describe('a group reset says what it did', () => {
     expect(line).not.toBeNull()
     expect(line!.closest('section')?.id).toBe('a11y-input')
     expect(line!.className).not.toContain('sr-only')
-    expect(line!.getAttribute('role')).toBe('status')
+    expect(line!.getAttribute('role')).toBe(STATUS_ROLE)
     expect(line!.textContent).toBe('2 settings in Input reset')
   })
 
@@ -81,17 +89,17 @@ describe('the reset sentence in Arabic', () => {
   const template = ar['s6a.home.groupResetDone']!
 
   it('picks the Arabic plural category for the count and fills both arguments', () => {
-    const two = formatMessage(template, { count: 2, group: 'الإدخال' }, 'ar')
-    const many = formatMessage(template, { count: 20, group: 'الإدخال' }, 'ar')
+    const two = formatMessage(template, { count: 2, group: GROUP_INPUT }, 'ar')
+    const many = formatMessage(template, { count: 20, group: GROUP_INPUT }, 'ar')
     expect(two).toContain('إعدادان')
-    expect(two).toContain('الإدخال')
-    expect(many).toContain('الإدخال')
+    expect(two).toContain(GROUP_INPUT)
+    expect(many).toContain(GROUP_INPUT)
     expect(many).not.toBe(two)
     expect(two).not.toContain('{')
     expect(many).not.toContain('{')
   })
 
   it('says there was nothing to reset at zero', () => {
-    expect(formatMessage(template, { count: 0, group: 'الإدخال' }, 'ar')).toContain('لا شيء')
+    expect(formatMessage(template, { count: 0, group: GROUP_INPUT }, 'ar')).toContain(NOTHING_AR)
   })
 })

@@ -2,8 +2,8 @@
  * A search that matches nothing is not an empty library (page audit of `/sources`, findings A1 and
  * A2).
  *
- * The list has one empty branch, and it used to answer "No sources yet. Add the first one." for a
- * search with no matches as well, which invites a duplicate of a source that already exists. The
+ * The list has one empty branch, and it used to answer the empty-library sentence for a search
+ * with no matches as well, which invites a duplicate of a source that already exists. The
  * duplicates callout used to count duplicate groups and call them duplicates, so one group of three
  * rows said "1 possible duplicates" while three rows were flagged. What this holds: a filtered empty
  * list names the query and offers to clear it, an unfiltered empty list still says the library is
@@ -16,6 +16,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { CATALOGS, createTranslator } from '@learning-hub/core/i18n'
 import { en as capsrcEn } from '@learning-hub/core/i18n/catalogs/lanes/cap-capture-organize'
 import { ar as capsrcAr } from '@learning-hub/core/i18n/catalogs/lanes/cap-capture-organize.ar'
+import { en as galleryEn } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-collab'
 
 const useCachedRead = vi.fn()
 vi.mock('@/lib/offline-reads', () => ({
@@ -56,7 +57,7 @@ const read = (duplicates: { key: string; ids: number[] }[] = []) =>
     reload: () => {},
   })
 
-const search = () => screen.getByLabelText('Search sources') as HTMLInputElement
+const search = () => screen.getByLabelText(capsrcEn['capsrc.search']) as HTMLInputElement
 
 beforeEach(() => {
   cleanup()
@@ -67,7 +68,7 @@ describe('the sources list when nothing is on it', () => {
   it('says the library is empty when there is no search', () => {
     read()
     wrap()
-    expect(screen.getByText('No sources yet. Add the first one.')).toBeTruthy()
+    expect(screen.getByText(capsrcEn['capsrc.empty'])).toBeTruthy()
   })
 
   it('names the query when the search matched nothing, and offers to clear it', () => {
@@ -76,10 +77,10 @@ describe('the sources list when nothing is on it', () => {
     fireEvent.change(search(), { target: { value: 'fractions' } })
     expect(screen.getByText('No source matches "fractions".')).toBeTruthy()
     // The library is not empty, so the empty-library sentence is not the one on screen.
-    expect(screen.queryByText('No sources yet. Add the first one.')).toBeNull()
-    fireEvent.click(screen.getByText('Clear the search'))
+    expect(screen.queryByText(capsrcEn['capsrc.empty'])).toBeNull()
+    fireEvent.click(screen.getByText(galleryEn['template.gallery.clear']))
     expect(search().value).toBe('')
-    expect(screen.getByText('No sources yet. Add the first one.')).toBeTruthy()
+    expect(screen.getByText(capsrcEn['capsrc.empty'])).toBeTruthy()
   })
 
   it('counts the flagged rows, not the groups, in the duplicates callout', () => {

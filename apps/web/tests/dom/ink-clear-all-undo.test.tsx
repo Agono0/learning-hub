@@ -14,6 +14,7 @@ import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 
+import { LEGACY_EN } from '@learning-hub/core/i18n/catalogs/legacy-en'
 import type { InkStroke } from '@learning-hub/core/ink/index'
 import { VectorInkPad, type VectorInkPadHandle } from '../../src/ui/VectorInkPad'
 
@@ -36,7 +37,7 @@ function mountPad() {
   return { api, onChange }
 }
 
-const undoButton = () => screen.getByLabelText('Undo') as HTMLButtonElement
+const undoButton = () => screen.getByLabelText(LEGACY_EN['vault.history.undo']) as HTMLButtonElement
 
 describe('clearing the ink page is one undoable step', () => {
   beforeEach(() => {

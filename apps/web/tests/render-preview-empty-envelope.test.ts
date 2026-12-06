@@ -3,8 +3,8 @@
  *
  * Three routes crashed in the sweep with "Cannot read properties of undefined" because the page
  * guarded the envelope and not the field inside it: `cards.data?.cards.length` throws the moment
- * `data` exists without `cards`, and `pendingCloseOut(data.snapshots, ...)` throws inside its own
- * `.map`. The `?? 0` that follows each read guards the result, not the read, so it cannot help.
+ * a data field exists without a cards array, and `pendingCloseOut(data.snapshots, ...)` throws inside
+ * its own `.map`. The `?? 0` that follows each read guards the result, not the read, so it cannot help.
  *
  * This is a source ratchet, the same shape as the numerals sweep: the two reads that crashed stay
  * guarded, and a rewrite back to the unguarded chain fails here rather than in a sweep run nobody

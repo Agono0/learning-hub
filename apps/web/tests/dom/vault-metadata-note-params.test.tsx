@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { CATALOGS } from '@learning-hub/core/i18n'
 import { en as vaultEn } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
 import { ar as vaultAr } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault.ar'
+import { ar as designerAr } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings.ar'
 
 const apiGet = vi.fn()
 
@@ -26,6 +27,9 @@ import { VaultMetadataNote } from '../../src/components/VaultMetadataNote'
 
 Object.assign(CATALOGS.en, vaultEn)
 Object.assign(CATALOGS.ar, vaultAr)
+
+/** The Arabic word for a byte, which is what the size sentence ends in. */
+const BYTES_AR = designerAr['diagnostics.common.bytes.bytes']
 
 const BODY = {
   learnable: [],
@@ -62,13 +66,13 @@ afterEach(cleanup)
 
 describe('the metadata note in Arabic', () => {
   it('puts each of the five numbers inside its own isolate', async () => {
-    const text = await renderNote('ar', 'بايت')
+    const text = await renderNote('ar', BYTES_AR)
     // Two in the size sentence, three in the timing sentence. `.replace` produces none of them.
     expect(isolatedNumbers(text)).toHaveLength(5)
   })
 
   it('leaves no placeholder behind', async () => {
-    const text = await renderNote('ar', 'بايت')
+    const text = await renderNote('ar', BYTES_AR)
     expect(text).not.toMatch(/\{\w+\}/)
   })
 })

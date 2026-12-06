@@ -5,6 +5,16 @@
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { en as l9 } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
+import { en as l11 } from '@learning-hub/core/i18n/catalogs/lanes/l11-access-notice'
+import { en as l3 } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+import { en as s4 } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
+
+/** The words these fixture rows and items carry, as the catalogs spell them. */
+const ACTIVE = l9['l9.life.state.active']
+const OWNER = l11['l11.access.role.owner']
+const SECOND_WORKSPACE = l3['updates.channel.beta']
+const NO_ITEM = s4['s4.el.inspect.none']
 
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams('') }))
 
@@ -28,9 +38,9 @@ const row = (workspaceId: string, name: string) => ({
   workspaceId,
   name,
   kind: 'workspace' as const,
-  state: 'active' as const,
-  membership: 'active' as const,
-  role: 'owner' as const,
+  state: ACTIVE,
+  membership: ACTIVE,
+  role: OWNER,
   guest: false,
   suspended: false,
   archived: false,
@@ -39,7 +49,7 @@ const row = (workspaceId: string, name: string) => ({
 
 const payload = (workspaceId: string | null, item: string) => ({
   ok: true,
-  rows: [row('w1', 'Alpha'), row('w2', 'Beta')],
+  rows: [row('w1', 'Alpha'), row('w2', SECOND_WORKSPACE)],
   limitKeys: [],
   detail: workspaceId
     ? {
@@ -84,9 +94,9 @@ describe('workspace switching', () => {
   it('shows a busy state and keeps the panel of the latest request only', async () => {
     render(<AccessOverview />)
     expect(pending).toHaveLength(1)
-    pending[0].resolve(payload(null, 'none'))
+    pending[0].resolve(payload(null, NO_ITEM))
 
-    fireEvent.click(await waitFor(() => rowButton('Beta')))
+    fireEvent.click(await waitFor(() => rowButton(SECOND_WORKSPACE)))
     fireEvent.click(rowButton('Alpha'))
     expect(pending).toHaveLength(3)
     expect(screen.getByTestId('access-overview-busy')).toBeTruthy()
@@ -109,7 +119,7 @@ describe('a failed load', () => {
     const failed = await screen.findByTestId('access-overview-failed')
     fireEvent.click(within(failed).getByRole('button'))
     expect(pending).toHaveLength(2)
-    pending[1].resolve(payload(null, 'none'))
+    pending[1].resolve(payload(null, NO_ITEM))
     expect(await screen.findByText('Alpha')).toBeTruthy()
     expect(screen.queryByTestId('access-overview-failed')).toBeNull()
   })

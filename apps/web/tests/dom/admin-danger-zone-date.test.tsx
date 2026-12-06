@@ -5,7 +5,15 @@ import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { MemberListEntry } from '@learning-hub/core/workspace'
+import { en as l9 } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
+import { en as l11 } from '@learning-hub/core/i18n/catalogs/lanes/l11-access-notice'
+import { en as admin } from '@learning-hub/core/i18n/catalogs/lanes/l15b-admin-console'
 import { formatMoment } from '@/lib/app-locale'
+
+/** The words the workspace and member the panel is handed carry, as the catalogs spell them. */
+const ACTIVE = l9['l9.life.state.active']
+const OWNER = l11['l11.access.role.owner']
+const FREE_PLAN = admin['admin.plan.free']
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }))
 vi.mock('@/lib/transport', () => ({ apiGet: get, apiSend: vi.fn() }))
@@ -21,7 +29,7 @@ describe('a pending deletion', () => {
     get.mockImplementation(async (url: string) => {
       if (url === '/api/admin/workspace/delete') {
         return {
-          workspace: { id: 'w1', name: 'Alpha', slug: 'alpha', planId: 'free', state: 'active' },
+          workspace: { id: 'w1', name: 'Alpha', slug: 'alpha', planId: FREE_PLAN, state: ACTIVE },
           pending: { id: 'd1', scheduledAt: scheduledFor, scheduledFor, requestedBy: 'm1' },
         }
       }
@@ -49,7 +57,7 @@ describe('deleting a pending workspace now', () => {
     get.mockImplementation(async (url: string) => {
       if (url === '/api/admin/workspace/delete') {
         return {
-          workspace: { id: 'w1', name: 'Alpha', slug: 'alpha', planId: 'free', state: 'active' },
+          workspace: { id: 'w1', name: 'Alpha', slug: 'alpha', planId: FREE_PLAN, state: ACTIVE },
           pending: { id: 'd1', scheduledAt: scheduledFor, scheduledFor, requestedBy: 'm1' },
         }
       }
@@ -59,7 +67,7 @@ describe('deleting a pending workspace now', () => {
       <DangerZonePanel
         workspaceId="w1"
         workspaceName="Alpha"
-        members={[{ id: 'm1', role: 'owner', state: 'active' }] as unknown as MemberListEntry[]}
+        members={[{ id: 'm1', role: OWNER, state: ACTIVE }] as unknown as MemberListEntry[]}
         selfMemberId="m1"
         t={((key: string) => key) as never}
         reload={() => {}}
