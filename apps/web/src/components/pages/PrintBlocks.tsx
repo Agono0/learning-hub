@@ -18,6 +18,7 @@ import { linkListView } from '@learning-hub/core/blocks/link-list'
 import { stepPrintLines } from '@learning-hub/core/blocks/steps'
 import { printSheetBlocks, type PrintSheetBlock } from '@learning-hub/core/pages/index'
 import { Equation } from '@/ui/Equation'
+import { currentAppLocale } from '@/lib/app-locale'
 
 function words(block: Block): string {
   return toPlainText(block.text)
@@ -336,7 +337,7 @@ function SheetBlocks({
 /** One page's printed body: visible blocks in their own order, nothing invented. */
 export function PrintBlocks({
   blocks,
-  locale = 'en',
+  locale = currentAppLocale(),
   t,
 }: {
   blocks: readonly Block[]

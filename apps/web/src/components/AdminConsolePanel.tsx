@@ -67,8 +67,9 @@ const STATE_TONE: Record<HealthRow['state'], string> = {
 }
 
 /** RPT-001 rules 1 to 9: one row per source, computed on read, linked to its detail screen. */
-export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = useAppTranslator(locale)
+export function AdminHealthPanel({ locale: localeProp }: { locale?: string }) {
+  const { t, dir } = useAppTranslator(localeProp)
+  const locale = localeProp ?? t.locale
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
   const health = useQuery<HealthPayload>({
@@ -191,8 +192,9 @@ interface RegionPayload {
 }
 
 /** DRS-001: where the workspace's content lives, and the two facts a reader needs with it. */
-export function AdminResidencyPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = useAppTranslator(locale)
+export function AdminResidencyPanel({ locale: localeProp }: { locale?: string }) {
+  const { t, dir } = useAppTranslator(localeProp)
+  const locale = localeProp ?? t.locale
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const region = useQuery<RegionPayload>({
     queryKey: ['admin-console', 'region', workspaceId],
@@ -250,8 +252,9 @@ interface AgreementPayload {
 }
 
 /** DPA-001 and DPA-002: the accepted version, its history, and the signed copy. */
-export function AdminAgreementsPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = useAppTranslator(locale)
+export function AdminAgreementsPanel({ locale: localeProp }: { locale?: string }) {
+  const { t, dir } = useAppTranslator(localeProp)
+  const locale = localeProp ?? t.locale
   const client = useQueryClient()
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const [refusal, setRefusal] = useState<string | null>(null)
@@ -351,8 +354,9 @@ interface CommitPayload {
 }
 
 /** CSV-001 and CSV-002: check the file, read every row's verdict, then send. */
-export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = useAppTranslator(locale)
+export function AdminMemberImportPanel({ locale: localeProp }: { locale?: string }) {
+  const { t, dir } = useAppTranslator(localeProp)
+  const locale = localeProp ?? t.locale
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const [csv, setCsv] = useState('')
   const [refusal, setRefusal] = useState<string | null>(null)
@@ -693,8 +697,9 @@ function AdminSessionSummaryPanel({ locale }: { locale: string }) {
 }
 
 /** The console: health, residency, agreement, member import, then the five security policies. */
-export function AdminConsolePanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = useAppTranslator(locale)
+export function AdminConsolePanel({ locale: localeProp }: { locale?: string }) {
+  const { t, dir } = useAppTranslator(localeProp)
+  const locale = localeProp ?? t.locale
   const [tab, setTab] = useState<'overview' | 'workspace'>('overview')
   const { workspaceId, workspaces, select } = useConsoleWorkspace()
   const acting = workspaces.find((w) => w.id === workspaceId)

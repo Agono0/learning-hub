@@ -55,7 +55,7 @@ export function windowLine(rec: CourseRecordRow, t: Translator, locale: string):
 export function RecordBody({
   rec,
   t,
-  locale = 'en',
+  locale,
 }: {
   rec: CourseRecordRow
   t: Translator
@@ -64,7 +64,7 @@ export function RecordBody({
   return (
     <div className="space-y-3">
       <p className="text-sm" data-testid="record-window">
-        {windowLine(rec, t, locale)} <span className="text-faint">{t.t('l9.rec.zone')}</span>
+        {windowLine(rec, t, locale ?? t.locale)} <span className="text-faint">{t.t('l9.rec.zone')}</span>
       </p>
       {rec.certificate ? (
         <p className="text-sm" data-testid="record-certificate">
@@ -132,12 +132,13 @@ export function KeepsPointer({ t }: { t: Translator }) {
 
 export function LearnerRecordPanel({
   courseId,
-  locale = 'en',
+  locale: localeProp,
 }: {
   courseId: number
   locale?: string
 }) {
-  const t = useAppTranslator(locale)
+  const t = useAppTranslator(localeProp)
+  const locale = localeProp ?? t.locale
   const [rec, setRec] = useState<CourseRecordRow | null>(null)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [busy, setBusy] = useState(false)

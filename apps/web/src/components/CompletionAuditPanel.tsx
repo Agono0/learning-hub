@@ -50,7 +50,7 @@ export interface LogRow {
 export function AuditResultView({
   audit,
   t,
-  locale = 'en',
+  locale,
 }: {
   audit: AuditRow | null
   t: Translator
@@ -66,7 +66,7 @@ export function AuditResultView({
         </p>
       ) : null}
       <p className="text-xs text-faint">
-        {t.t('l9.audit.ranAt')} {new Date(audit.ranAt).toLocaleString(locale)}
+        {t.t('l9.audit.ranAt')} {new Date(audit.ranAt).toLocaleString(locale ?? t.locale)}
         {r.ruleVersion ? ` · ${t.t('l9.audit.ruleVersion')} ${r.ruleVersion}` : ''}
       </p>
       {r.status === 'no_rule' ? <p className="text-sm">{t.t('l9.audit.noRule')}</p> : null}
@@ -99,12 +99,13 @@ export function AuditResultView({
 
 export function CompletionAuditPanel({
   courseId,
-  locale = 'en',
+  locale: localeProp,
 }: {
   courseId: number
   locale?: string
 }) {
-  const t = useAppTranslator(locale)
+  const t = useAppTranslator(localeProp)
+  const locale = localeProp ?? t.locale
   const [audit, setAudit] = useState<AuditRow | null>(null)
   const [rule, setRule] = useState<RuleRow | null>(null)
   const [log, setLog] = useState<LogRow[]>([])

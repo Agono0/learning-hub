@@ -55,7 +55,7 @@ export function expiryLine(
 export function CertificateBody({
   cert,
   t,
-  locale = 'en',
+  locale,
 }: {
   cert: CertificateRow | null
   t: Translator
@@ -77,9 +77,9 @@ export function CertificateBody({
         {t.t(`l9.cert.state.${cert.state}`)}
       </p>
       <p className="text-xs text-faint">
-        {t.t('l9.cert.issued')} {day(cert.issuedAt, locale)}
+        {t.t('l9.cert.issued')} {day(cert.issuedAt, locale ?? t.locale)}
         {cert.reissuedAt
-          ? ` · ${t.t('l9.cert.reissuedOn', { date: day(cert.reissuedAt, locale) })}`
+          ? ` · ${t.t('l9.cert.reissuedOn', { date: day(cert.reissuedAt, locale ?? t.locale) })}`
           : ''}
       </p>
       {cert.state !== 'revoked' ? (
@@ -99,7 +99,7 @@ export function CertificateBody({
           <ul className="space-y-1 text-xs text-faint">
             {cert.history.map((h, i) => (
               <li key={`${h.code}-${i}`}>
-                <bdi dir="ltr">{h.code}</bdi> · {day(h.issuedAt, locale)} ·{' '}
+                <bdi dir="ltr">{h.code}</bdi> · {day(h.issuedAt, locale ?? t.locale)} ·{' '}
                 {t.t(`l9.cert.history.${h.reason}`)}
               </li>
             ))}
@@ -113,7 +113,7 @@ export function CertificateBody({
 export function CheckResult({
   check,
   t,
-  locale = 'en',
+  locale,
 }: {
   check: CheckRow
   t: Translator
@@ -138,11 +138,11 @@ export function CheckResult({
       ) : null}
       {check.issuedAt ? (
         <p>
-          {t.t('l9.cert.check.date')}: {day(check.issuedAt, locale)}
+          {t.t('l9.cert.check.date')}: {day(check.issuedAt, locale ?? t.locale)}
         </p>
       ) : null}
       {check.state === 'expired' && check.expiresAt ? (
-        <p>{t.t('l9.cert.expiredOn', { date: day(check.expiresAt, locale) })}</p>
+        <p>{t.t('l9.cert.expiredOn', { date: day(check.expiresAt, locale ?? t.locale) })}</p>
       ) : null}
       {check.holderName ? <p dir="auto">{check.holderName}</p> : null}
       {check.legacy ? <p className="text-xs text-faint">{t.t('l9.cert.check.legacy')}</p> : null}
@@ -154,12 +154,13 @@ const REASONS = ['issued_in_error', 'course_withdrawn', 'integrity_finding'] as 
 
 export function CertificatePanel({
   courseId,
-  locale = 'en',
+  locale: localeProp,
 }: {
   courseId: number
   locale?: string
 }) {
-  const t = useAppTranslator(locale)
+  const t = useAppTranslator(localeProp)
+  const locale = localeProp ?? t.locale
   const [cert, setCert] = useState<CertificateRow | null>(null)
   const [staff, setStaff] = useState(false)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
