@@ -26,7 +26,10 @@ name: PR checks
 #                    changed and their verdicts.
 #
 # It does not run check:members: 56 steps is half an hour, and a PR should learn what it broke in a
-# couple of minutes. The full list stays main-only.
+# couple of minutes. That list still runs for a code-changing pull request, from ci.yml's static job,
+# where scripts/static-check-verdict.mjs fails only a red the change added. "This file does not run
+# it" and "it does not run on pull requests" are different statements, and this comment made the
+# second one until 2026-12-06.
 
 on:
   pull_request:
