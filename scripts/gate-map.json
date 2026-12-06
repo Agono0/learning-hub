@@ -95,6 +95,7 @@
         "check:route-bytes",
         "check:route-handlers",
         "check:route-wiring",
+        "check:schema-ddl",
         "check:scope-order",
         "check:scripts",
         "check:shim-exports",
@@ -130,6 +131,7 @@
         "next",
         "test:conflict-markers",
         "test:dom",
+        "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
         "typecheck",
@@ -288,6 +290,7 @@
         "check:route-bytes",
         "check:route-handlers",
         "check:route-wiring",
+        "check:schema-ddl",
         "check:scope-order",
         "check:scripts",
         "check:shim-exports",
@@ -323,6 +326,7 @@
         "test",
         "test:conflict-markers",
         "test:dom",
+        "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
         "typecheck",
@@ -350,7 +354,7 @@
     },
     {
       "path": ".github/workflows/route-smoke.yml",
-      "sha256": "f675943d4e3cb4f53b8152ebc3b53958b6271597bb4615f5a5bcc8272533168e",
+      "sha256": "715852fbe3b8cba858f32c72d947857342c03df73869f16e0a629a34d1d21e8c",
       "directScripts": [
         "build"
       ],
@@ -407,7 +411,7 @@
     },
     {
       "path": "scripts/check-aria-labels.mjs",
-      "sha256": "3b9b98c138121c7b37c2c6a5520cc24755b69f81f767b8545c491c310f4ed06a",
+      "sha256": "e5c43416541e5686471ce656d111194bf930af42d1a538c124798b9d025def1c",
       "directScriptReferences": [
         "check:a11y-labels"
       ]
@@ -743,7 +747,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "41ee46ccb254f4dd81564e10d1c6fe8a11a33bc0409d85475dd4cbc1033e73b3",
+      "sha256": "23d306a638897a36ec4261712f0fb1ce65c1842249d19206279fe1acd0428e6f",
       "directScriptReferences": [
         "check:source-literals"
       ]
@@ -802,7 +806,7 @@
     },
     {
       "path": "scripts/check-translator-construction.mjs",
-      "sha256": "0c6bd6c3de200906d73bbb219baab81149b81d8f83db6b5deb892325cfa40640",
+      "sha256": "27e8655eedc62fefacf87a1ca34a8b5b799c17997422b59ff681f13c7ec3e61a",
       "directScriptReferences": [
         "check:translators"
       ]
@@ -823,7 +827,7 @@
     },
     {
       "path": "scripts/check-unused-ratchet.mjs",
-      "sha256": "f7ec3483da17935b5b1e60126d9e701772de9384faff28fcb17b9da5b29cf8cf",
+      "sha256": "53f574b65fc778c928c916773303b1307fc075b0daeae2b5d91554bb40d6f60d",
       "directScriptReferences": [
         "check:unused"
       ]
@@ -1655,6 +1659,18 @@
       ]
     },
     {
+      "name": "check:schema-ddl",
+      "command": "tsx scripts/gen-schema-ddl-snapshot.ts --check",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:scope-order",
       "command": "node scripts/check-scope-order.mjs",
       "groups": [
@@ -2005,6 +2021,18 @@
     {
       "name": "test:conflict-markers",
       "command": "node --test scripts/check-conflict-markers.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "test:perf-budget",
+      "command": "node --test scripts/check-perf-budget.test.mjs",
       "groups": [
         "members"
       ],

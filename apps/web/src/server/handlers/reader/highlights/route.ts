@@ -10,14 +10,23 @@
  * DELETE { key } -> { ok }; 404 when it was already gone.
  * POST   /resolve is a separate route (./resolve) so this one stays CRUD-only.
  *
- * Owner-only: every method starts with requirePrincipal, and the author is the verified actor, never a
- * caller-supplied identity. Reading needs `reading.read`, writing needs `reading.write`.
+ * A member session is admitted, and whether it may act on THIS source is the guard's question,
+ * because the workspace is the source's rather than the request's: every method resolves the
+ * principal with `allowMember`, then hands the source id to `sourceFor`, which reads the caller's
+ * seat and role in that workspace. The author is always the verified actor, never a caller-supplied
+ * identity. Reading needs `content.read`, writing `content.edit`, and DELETE `content.delete` - the
+ * same names /api/reading/highlights asks for, so one capability answers both routes.
+ *
+ * PATCH and DELETE name a key and no source, so they read the row first (`highlightByKey`) and ask
+ * the guard about the source the key belongs to. A key in a workspace the caller has no seat in
+ * answers the same 404 an unknown key does.
  */
 import { z } from 'zod'
 import * as readerHighlightsRepo from '@learning-hub/db/repos/reader-highlights'
 import { HIGHLIGHT_COLORS, cleanRects } from '@learning-hub/core/annotations/layer'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../../reading/guard'
 
 const noStore = { 'cache-control': 'no-store' }
 const keySchema = z.string().min(1).max(64)
@@ -44,12 +53,15 @@ const patchSchema = z.object({
 
 const deleteSchema = z.object({ key: keySchema })
 
+const notFound = () => Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })
+
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'reading.read' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const raw = new URL(req.url).searchParams.get('sourceId')
   const sourceId = Number(raw)
   if (!raw || !Number.isInteger(sourceId) || sourceId <= 0)
     throw new ApiError(400, 'Invalid sourceId', undefined, 'bad_source')
+  sourceFor(principal, sourceId, 'content.read')
   return Response.json(
     { highlights: readerHighlightsRepo.listHighlights(sourceId) },
     { headers: noStore },
@@ -57,8 +69,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { capability: 'reading.write' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, postSchema)
+  sourceFor(principal, body.sourceId, 'content.edit')
   let rects = null
   if (body.rects !== undefined && body.rects !== null) {
     rects = cleanRects(body.rects)
@@ -88,20 +101,25 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'reading.write' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, patchSchema)
+  const existing = readerHighlightsRepo.highlightByKey(body.key)
+  if (!existing) return notFound()
+  sourceFor(principal, existing.sourceId, 'content.edit')
   const next = readerHighlightsRepo.updateHighlight(body.key, {
     ...(body.color !== undefined ? { color: body.color } : {}),
     ...(body.note !== undefined ? { note: body.note } : {}),
   })
-  if (!next) return Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })
+  if (!next) return notFound()
   return Response.json({ ok: true, highlight: next }, { headers: noStore })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'reading.write' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, deleteSchema)
-  if (!readerHighlightsRepo.removeHighlight(body.key))
-    return Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })
+  const existing = readerHighlightsRepo.highlightByKey(body.key)
+  if (!existing) return notFound()
+  sourceFor(principal, existing.sourceId, 'content.delete')
+  if (!readerHighlightsRepo.removeHighlight(body.key)) return notFound()
   return Response.json({ ok: true }, { headers: noStore })
 })

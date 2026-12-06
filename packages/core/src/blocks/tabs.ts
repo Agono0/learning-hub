@@ -163,3 +163,72 @@ export function removeTab(source: string, index: number): string {
   }
   return serializeTabs(tabs)
 }
+
+/** One line of a tab body with the tab's own level taken off: the dedent `parseTabs` does. */
+function dedentTabLine(line: string): string {
+  return line.replace(/^ {4}/, '')
+}
+
+/** The whitespace `dedentTabLine` takes off a line, so a rewrite can put the same amount back. */
+function tabIndent(line: string): string {
+  return line.slice(0, line.length - dedentTabLine(line).length)
+}
+
+/** Line range of tab `index`'s body: after its carrier, up to the next tab carrier or the end. */
+function tabBodyLines(
+  lines: readonly string[],
+  index: number,
+): { at: number; stop: number } | null {
+  const carriers: number[] = []
+  for (let i = 1; i < lines.length; i += 1) {
+    const m = TAB_RE.exec(lines[i]!)
+    if (m && carrierProps(m[1]!, 'tab') !== null) carriers.push(i)
+  }
+  const at = carriers[index]
+  if (at === undefined) return null
+  return { at, stop: index + 1 < carriers.length ? carriers[index + 1]! : lines.length }
+}
+
+/**
+ * Replace tab `index`'s body in `source` (BLK-062, the write half of a nested block).
+ *
+ * Only the lines that hold the body are rewritten. The tabs carrier, every tab carrier and every
+ * line outside that run comes back byte for byte, so a write can never drop a carrier and delete a
+ * tab or the block itself, and an unchanged body returns `source` itself:
+ * `setTabBody(source, i, parseTabs(source)!.tabs[i]!.body) === source`.
+ */
+export function setTabBody(source: string, index: number, body: string): string {
+  const lines = source.replace(/\r\n?/g, '\n').split('\n')
+  const span = tabBodyLines(lines, index)
+  if (!span) return source
+  const run = lines.slice(span.at + 1, span.stop)
+  if (
+    run
+      .map(dedentTabLine)
+      .join('\n')
+      .replace(/^\s+|\s+$/g, '') === body
+  )
+    return source
+  // Blank lines above and below the body are the spacing around the block, so they stay put.
+  const first = run.findIndex((l) => l.trim() !== '')
+  const last =
+    first < 0 ? -1 : run.length - 1 - [...run].reverse().findIndex((l) => l.trim() !== '')
+  const written: string[] = []
+  if (body !== '') {
+    body.split('\n').forEach((line, k) => {
+      const was = first >= 0 && first + k <= last ? run[first + k]! : undefined
+      if (line === '') written.push(was !== undefined && was.trim() === '' ? was : '')
+      else written.push(`${was !== undefined ? tabIndent(was) : '    '}${line}`)
+    })
+  }
+  const out =
+    first < 0
+      ? [...lines.slice(0, span.at + 1), ...written, ...run, ...lines.slice(span.stop)]
+      : [
+          ...lines.slice(0, span.at + 1 + first),
+          ...written,
+          ...run.slice(last + 1),
+          ...lines.slice(span.stop),
+        ]
+  return out.join('\n')
+}

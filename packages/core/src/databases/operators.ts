@@ -23,6 +23,7 @@ import {
   type CellValue,
   type DateValue,
   type DatabaseProperty,
+  type DateRangeMode,
   type FilterCondition,
   type FilterOperator,
   type PropertyType,
@@ -303,6 +304,20 @@ function dayWindow(clause: FilterCondition): [string, string] {
     throw new DatabaseError('invalid_filter', 'Choose a calendar day')
   if (to < from) throw new DatabaseError('invalid_filter', 'The range ends before it starts')
   return [from, to]
+}
+
+/**
+ * How a row's own range relates to the operand window (DBS-115 rule 1). Omitted reads as
+ * `overlaps`, so every clause written before the modes existed keeps matching as it did; an unknown
+ * mode is a filter error rather than a clause that silently matches nothing.
+ */
+function dateRangeMode(clause: FilterCondition): DateRangeMode {
+  const mode = clause.mode
+  if (mode === undefined) return 'overlaps'
+  const known: readonly DateRangeMode[] = ['overlaps', 'starts_within', 'ends_within', 'contains']
+  if (!known.includes(mode))
+    throw new DatabaseError('invalid_filter', 'Choose how the range relates to the window')
+  return mode
 }
 
 /**
@@ -662,7 +677,19 @@ const specs: FilterOperatorSpec[] = [
       const row = rowDayRange(v, ctx.timeZone)
       if (row === null) return false
       const [from, to] = dayWindow(c)
-      return row[0] <= to && from <= row[1]
+      switch (dateRangeMode(c)) {
+        // Both ends of the window are inclusive, which is the reading DBS-113 rule 2 gives a day
+        // comparison: a range that starts on the window's last day starts within it, and one that
+        // ends on the window's first day ends within it. Pinned in the mode matrix test.
+        case 'starts_within':
+          return from <= row[0] && row[0] <= to
+        case 'ends_within':
+          return from <= row[1] && row[1] <= to
+        case 'contains':
+          return row[0] <= from && to <= row[1]
+        case 'overlaps':
+          return row[0] <= to && from <= row[1]
+      }
     },
   },
   {

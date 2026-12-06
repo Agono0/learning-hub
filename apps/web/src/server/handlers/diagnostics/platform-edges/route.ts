@@ -27,7 +27,7 @@ function numberFrom(value: string | null, fallback: number): number {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const url = new URL(req.url)
   const snapshot = {
     ...defaultDeviceSnapshot(),

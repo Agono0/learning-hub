@@ -6,7 +6,7 @@ import { z } from 'zod'
 import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { SITE_DATABASE_LIMITS } from '@learning-hub/core/sites'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound } from '../../../guard'
 import { emitSiteEvent } from '../../../events'
 
@@ -26,6 +26,7 @@ function params(req: Request): { id: string; databaseId: string } {
 
 export const PATCH = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const { id, databaseId } = params(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
@@ -51,6 +52,7 @@ export const PATCH = withRoute(async (req: Request) => {
 
 export const DELETE = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.delete')
   const { id, databaseId } = params(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()

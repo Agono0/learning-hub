@@ -24,6 +24,7 @@
 export const READING_LANES = [
   'l18-reading-inbox',
   'l18-review-mode',
+  'l3-designer-settings',
   'l6-learning-capture',
   'l6-reading-literals',
   'l6-reading-sq3r',

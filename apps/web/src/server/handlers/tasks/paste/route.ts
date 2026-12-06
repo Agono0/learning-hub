@@ -29,7 +29,7 @@ const bodySchema = z
 
 /** POST /api/tasks/paste - 201 with the created ids. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, bodySchema)
     const result = createPastedTasks(body.drafts, { today: body.today, keepDone: body.keepDone })

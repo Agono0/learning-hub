@@ -2,7 +2,7 @@
 import { z } from 'zod'
 import * as webhooksRepo from '@learning-hub/db/repos/webhooks'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { requireEndpointWorkspace } from '../../_seat'
 
 const querySchema = z.object({
@@ -12,6 +12,7 @@ const querySchema = z.object({
 
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'settings.workspace')
   const { id } = await ctx.params
   const { workspaceId, limit } = readQuery(req, querySchema)
   requireEndpointWorkspace(principal, workspaceId)

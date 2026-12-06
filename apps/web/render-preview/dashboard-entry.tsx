@@ -151,36 +151,79 @@ if (layoutName) {
   }
 }
 
-// The saved documents, so a probe can assert that a system's own arrangement was written and
-// survived a switch, rather than inferring it from what the page happens to draw.
-;(window as unknown as { __dashboard: unknown }).__dashboard = {
-  layouts: () =>
-    [...LAYOUTS.entries()].map(([id, v]) => ({
-      id,
-      items: (v.doc as { items?: unknown[] } | undefined)?.items?.length ?? 0,
-      doc: v.doc,
-      updatedAt: v.updatedAt,
-    })),
+/**
+ * Every write on this row stamps a time that moves forward, so "the row changed" and "the row did
+ * not change" are two different readings rather than the same string.
+ */
+let writes = 0
+const stamp = () => new Date(Date.now() + writes++ * 1000).toISOString()
+
+interface LayoutWrite {
+  action?: string
+  id?: string
+  doc?: { id?: string; name?: string }
+  newId?: string
+  name?: string
+  expectedUpdatedAt?: string
 }
 
-function layoutsApi(url: string, init?: RequestInit): unknown {
+/**
+ * The layouts API as the route answers it: a write names its action and the document it writes, and
+ * the row that changes is the id it names. It used to key every POST on `body.doc.id` alone, so a
+ * rename or an archive (which carry no document) landed on a row called `unknown`, and a save that
+ * quoted a stale `updatedAt` was written over instead of refused (#3276).
+ */
+function layoutsApi(url: string, init?: RequestInit): { status: number; body: unknown } {
   const method = (init?.method ?? 'GET').toUpperCase()
   if (method === 'POST') {
-    const body = JSON.parse(String(init?.body ?? '{}')) as { doc?: { id?: string; name?: string } }
-    const id = String(body.doc?.id ?? 'unknown')
-    const updatedAt = new Date(Date.now() + LAYOUTS.size).toISOString()
-    LAYOUTS.set(id, { doc: body.doc, updatedAt })
-    return { doc: body.doc, updatedAt }
+    const sent = JSON.parse(String(init?.body ?? '{}')) as LayoutWrite
+    const action = sent.action ?? 'save'
+    if (action === 'rename') {
+      const id = String(sent.id ?? '')
+      const row = LAYOUTS.get(id)
+      if (!row) return { status: 404, body: { error: 'no such layout', id } }
+      const doc = { ...(row.doc as object), name: String(sent.name ?? '') }
+      const updatedAt = stamp()
+      LAYOUTS.set(id, { doc, updatedAt })
+      return { status: 200, body: { doc, updatedAt } }
+    }
+    if (action === 'archive') {
+      const id = String(sent.id ?? '')
+      if (!LAYOUTS.delete(id)) return { status: 404, body: { error: 'no such layout', id } }
+      return { status: 200, body: { ok: true } }
+    }
+    if (action === 'duplicate') {
+      const from = LAYOUTS.get(String(sent.id ?? ''))
+      if (!from) return { status: 404, body: { error: 'no such layout', id: sent.id } }
+      const id = String(sent.newId ?? '')
+      const doc = { ...(from.doc as object), id, name: sent.name ?? id }
+      const updatedAt = stamp()
+      LAYOUTS.set(id, { doc, updatedAt })
+      return { status: 200, body: { doc, updatedAt } }
+    }
+    const id = String(sent.doc?.id ?? sent.id ?? '')
+    if (id === '') return { status: 400, body: { error: 'a write names the document it writes' } }
+    if (action === 'save' && sent.expectedUpdatedAt !== undefined) {
+      const held = LAYOUTS.get(id)
+      if (!held || held.updatedAt !== sent.expectedUpdatedAt)
+        return { status: 409, body: { error: 'that dashboard changed since you opened it', id } }
+    }
+    const updatedAt = stamp()
+    LAYOUTS.set(id, { doc: sent.doc, updatedAt })
+    return { status: 200, body: { doc: sent.doc, updatedAt } }
   }
   const id = new URL(url, 'http://harness').searchParams.get('id')
-  if (id) return LAYOUTS.get(id) ?? { doc: null, updatedAt: null }
+  if (id) return { status: 200, body: LAYOUTS.get(id) ?? { doc: null, updatedAt: null } }
   return {
-    layouts: [...LAYOUTS.entries()].map(([layoutId, v]) => ({
-      id: layoutId,
-      name: (v.doc as { name?: string })?.name ?? layoutId,
-      items: (v.doc as { items?: unknown[] })?.items?.length ?? 0,
-      updatedAt: v.updatedAt,
-    })),
+    status: 200,
+    body: {
+      layouts: [...LAYOUTS.entries()].map(([layoutId, v]) => ({
+        id: layoutId,
+        name: (v.doc as { name?: string })?.name ?? layoutId,
+        items: (v.doc as { items?: unknown[] })?.items?.length ?? 0,
+        updatedAt: v.updatedAt,
+      })),
+    },
   }
 }
 
@@ -227,7 +270,17 @@ function agendaSkip(method: string, body: unknown): { status: number; body: unkn
   return { status: 200, body: { ok: true } }
 }
 
+// One handle, assigned once. The layouts accessor used to be assigned above this line and then
+// overwritten by it, so the saved documents - the thing a write proof has to read - were not
+// reachable from a probe at all (#3276).
 ;(window as unknown as { __dashboard: unknown }).__dashboard = {
+  layouts: () =>
+    [...LAYOUTS.entries()].map(([id, v]) => ({
+      id,
+      items: (v.doc as { items?: unknown[] } | undefined)?.items?.length ?? 0,
+      doc: v.doc,
+      updatedAt: v.updatedAt,
+    })),
   agenda: () => agenda,
   calls: () => calls,
 }
@@ -236,7 +289,6 @@ function agendaSkip(method: string, body: unknown): { status: number; body: unkn
 function payload(url: string, init?: RequestInit): unknown {
   if (url.includes('/api/dashboard')) return { ...DASHBOARD, agenda }
   if (url.includes('/api/hud/quick-review')) return QUICK_REVIEW
-  if (url.includes('/api/layouts')) return layoutsApi(url, init)
   if (url.includes('/api/plugins/contributions')) return { dashboardWidgets: [] }
   if (url.includes('/api/first-run')) return { facts: {}, plan: { show: false, steps: [] } }
   if (url.includes('/api/analytics'))
@@ -274,6 +326,10 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   }
   if (path === '/api/dashboard/agenda-skip') {
     const result = agendaSkip(method, sent)
+    return json(result.body, result.status)
+  }
+  if (path.startsWith('/api/layouts')) {
+    const result = layoutsApi(url, init)
     return json(result.body, result.status)
   }
   const body = payload(url, init)

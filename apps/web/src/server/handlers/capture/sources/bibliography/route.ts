@@ -13,7 +13,7 @@ import { requirePrincipal } from '@/lib/auth'
 const STYLES = new Set(['apa', 'mla', 'bibtex', 'ris'])
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.sources' })
+  requirePrincipal(req, { capability: 'capture.read' })
   const style = new URL(req.url).searchParams.get('style') ?? 'apa'
   if (!STYLES.has(style)) {
     return Response.json({ error: 'Style must be apa, mla, bibtex or ris.' }, { status: 400 })

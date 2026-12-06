@@ -960,8 +960,9 @@ export const ar: Record<string, string> = {
   'settings.appearance.accent.custom': 'لون مخصص',
   'settings.appearance.accent.customHint': 'ستة أرقام سداسية، مثل ‎#4f46e5.',
   'settings.appearance.accent.use': 'استخدم هذا اللون',
-  'settings.appearance.accent.passes': 'واضح على الوضعين ({ratio}:1).',
-  'settings.appearance.accent.fails': 'باهت على الوضع {surface}: {ratio}:1 والمطلوب {required}:1.',
+  'settings.appearance.accent.passes': 'واضح على الوضعين ({ratio, number, 2}:1).',
+  'settings.appearance.accent.fails':
+    'باهت على الوضع {surface}: {ratio, number, 2}:1 والمطلوب {required, number, 1}:1.',
   'settings.appearance.accent.surface.light': 'الفاتح',
   'settings.appearance.accent.surface.dark': 'الداكن',
   'settings.appearance.accent.notColour': 'هذه ليست قيمة لون.',
@@ -1781,7 +1782,7 @@ export const ar: Record<string, string> = {
   'settings.diagnostics.level.warn': 'تحذير',
   'settings.diagnostics.level.error': 'خطأ',
   'settings.diagnostics.sizeBytes': '{size} بايت',
-  'settings.diagnostics.sizeKb': '{size} ك.ب',
+  'settings.diagnostics.sizeKb': '{size, number, 1} ك.ب',
   'settings.shortcuts.singleKey.title': 'اختصارات الحرف الواحد',
   'settings.shortcuts.singleKey.hint':
     'يعمل الحرف المجرد فقط عند وجود تحديد أو قائمة في التركيز، وليس أثناء الكتابة.',

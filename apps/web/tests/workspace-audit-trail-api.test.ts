@@ -150,13 +150,17 @@ describe('POST /api/admin/audit/verify', () => {
     expect(sum.denials).toMatchObject({ count: 0 })
   })
 
-  it('needs audit.read: an editor is refused with 403', async () => {
+  it("answers on the caller's own capabilities, not the seat the request names", async () => {
     const { ws, add } = makeWorkspace()
     const ed = add('ed', 'editor')
+    // The viewer id is the seat the screen is acting for, not a credential: it neither grants nor
+    // removes reach. The caller here is the owner's session, which holds audit.read, so naming an
+    // editor's row changes nothing. A caller that does not hold audit.read is refused by the
+    // capability ask - admin-console-capability-refusals.test.ts drives that with a page:read key.
     const res = await H.verify.POST(
       post('/api/admin/audit/verify', { workspaceId: ws, viewerMemberId: ed }),
     )
-    expect(res.status).toBe(403)
+    expect(res.status).toBe(200)
   })
 })
 

@@ -8,6 +8,7 @@
  * The Arabic keeps labels short and reads the prose the way an Egyptian user would say it.
  */
 export const en: Record<string, string> = {
+  'a14.hand.authoringTools': 'Authoring tools',
   'a14.hand.title': 'Hand marks',
   'a14.hand.intro':
     'The automatic checks read words, not meaning. Here you can overrule them on a course you are editing. Your value is kept next to the automatic one, and nothing in the course file changes.',

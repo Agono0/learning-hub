@@ -91,6 +91,24 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
     area: 'danger',
     label: 'Hide, remove or take down marketplace items',
   },
+  // The install-scoped names below were strings at call sites before they were capabilities. Each
+  // one reaches past a single workspace to the install itself - the backup of its database, the
+  // model provider's embeddings, the push keys, the remote leagues and leaderboard service, the
+  // calendar feeds it fetches - so no workspace role may hand one out. They are declared here so a
+  // route can ask for them by a name the catalog knows, and they are allowlist-only
+  // (`ALLOWLIST_ONLY_CAPABILITIES`) with no allowlist of their own, so the only thing that satisfies
+  // them is the owner's wildcard and no key can hold one.
+  { id: 'backup.read', area: 'settings', label: "Read this install's backups" },
+  { id: 'backup.restore', area: 'danger', label: 'Restore this install from a backup' },
+  { id: 'calendar.feeds', area: 'settings', label: "Manage this install's calendar feeds" },
+  { id: 'embeddings.manage', area: 'settings', label: "Rebuild this install's embeddings" },
+  { id: 'insights.read', area: 'content', label: "Read this install's usage insights" },
+  { id: 'leagues.remote', area: 'content', label: 'Reach the remote leagues service' },
+  { id: 'online.manage', area: 'content', label: "Manage this install's online presence" },
+  { id: 'push.manage', area: 'settings', label: "Manage this install's push keys" },
+  { id: 'settings.read', area: 'settings', label: "Read this install's settings" },
+  { id: 'settings.write', area: 'settings', label: "Change this install's settings" },
+  { id: 'social.leaderboard', area: 'content', label: "Sync this install's leaderboard" },
   // The next seven ids were strings at call sites before they were capabilities: `courses.staff`
   // in `server/curriculum-identity.ts`, `collab.edit` in `handlers/collab/presence/route.ts`,
   // `study.state` in `server/study-state.ts`, and the automation and exam ids an API key's scopes
@@ -128,6 +146,17 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   // does (`*`), and giving a key habits access later is a deliberate scope added next to these.
   { id: 'habits.read', area: 'content', label: 'See habits, their plans, entries and reminders' },
   { id: 'habits.write', area: 'content', label: 'Create, edit, check in and delete habits' },
+  // The vault is the user's own secret store, and the sign-in sessions are the user's own
+  // sessions: neither is workspace content, and neither belongs to a key. They are ordinary
+  // capabilities, held by every built-in role because a member must be able to open their own
+  // vault and end their own sessions, and no scope in `SCOPE_CAPABILITIES` translates to either,
+  // so a key is refused whatever it was minted for.
+  { id: 'vault.read', area: 'content', label: 'Read the secret vault' },
+  { id: 'vault.write', area: 'content', label: 'Add to and change the secret vault' },
+  { id: 'session.manage', area: 'content', label: 'List and revoke sign-in sessions' },
+  // Quarantine is a staff decision about someone else's content, so it rides with admin and the
+  // owner only; no scope grants it and a key is refused.
+  { id: 'security.staff', area: 'danger', label: 'Review and act on quarantined content' },
 ] as const
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id']
@@ -153,6 +182,10 @@ export const ROUTE_CAPABILITIES = {
   readingPage: 'reading.read',
   habitsRead: 'habits.read',
   habitsWrite: 'habits.write',
+  vaultRead: 'vault.read',
+  vaultWrite: 'vault.write',
+  sessionManage: 'session.manage',
+  securityStaff: 'security.staff',
 } as const satisfies Record<string, CapabilityId>
 
 /**
@@ -228,7 +261,25 @@ const CAPABILITY_ID_SET: ReadonlySet<string> = new Set(CAPABILITIES.map((c) => c
  * capabilities therefore default to nobody, and the only way to hold one is a row in its allowlist
  * (for moderation, `marketplace_moderators`). Removing the row takes it back.
  */
-export const ALLOWLIST_ONLY_CAPABILITIES = ['marketplace.moderate'] as const
+export const ALLOWLIST_ONLY_CAPABILITIES = [
+  'marketplace.moderate',
+  // Install-scoped powers. `admin` is every id except the two danger ones, so declaring these as
+  // ordinary capabilities would hand a workspace admin the install's database backup, its model
+  // provider spend and its push keys. They are allowlist-only with no allowlist table, which is the
+  // shape that means "the owner, and nobody else": no role holds them, and a key's scopes translate
+  // through `SCOPE_CAPABILITIES`, which names none of them.
+  'backup.read',
+  'backup.restore',
+  'calendar.feeds',
+  'embeddings.manage',
+  'insights.read',
+  'leagues.remote',
+  'online.manage',
+  'push.manage',
+  'settings.read',
+  'settings.write',
+  'social.leaderboard',
+] as const
 
 /** True when this capability is granted by an allowlist row and never by a role (rule 11). */
 export function isAllowlistOnly(id: string): boolean {
@@ -269,14 +320,17 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'capture.read',
     'capture.rules',
     'capture.organize',
+    'vault.read',
+    'vault.write',
+    'session.manage',
   ),
-  commenter: caps('content.read', 'content.comment', 'reading.read'),
+  commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read', 'vault.write', 'session.manage'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:
   // it mirrors the family's read capability rather than deciding who should be able to read a
-  // book. No reader route admits a member session anyway (`requirePrincipal` without
-  // `allowMember` refuses one first), so the grant keeps the catalog honest without widening a
-  // single route's reach.
-  viewer: caps('content.read', 'reading.read'),
+  // book. The reader family admits a member session and decides by the member's seat in the
+  // source's workspace (`sourceFor` in handlers/reading/guard.ts), so this grant is the reach
+  // itself: without it a member who may open a shared book cannot annotate it.
+  viewer: caps('content.read', 'reading.read', 'vault.read', 'vault.write', 'session.manage'),
 }
 
 /** Role names ordered widest to narrowest; the narrowing walk for rule 4. */
