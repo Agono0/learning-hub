@@ -1,9 +1,5 @@
 [
   {
-    "file": "access/overview/route.ts",
-    "method": "GET"
-  },
-  {
     "file": "admin/flags/route.ts",
     "method": "GET"
   },
@@ -52,24 +48,12 @@
     "method": "POST"
   },
   {
-    "file": "forms/[id]/publish/route.ts",
-    "method": "POST"
-  },
-  {
     "file": "forms/notices/route.ts",
     "method": "GET"
   },
   {
     "file": "invites/accept/route.ts",
     "method": "POST"
-  },
-  {
-    "file": "me/handle-available/route.ts",
-    "method": "GET"
-  },
-  {
-    "file": "me/route.ts",
-    "method": "PATCH"
   },
   {
     "file": "online/library/governance/route.ts",
@@ -112,20 +96,12 @@
     "method": "GET"
   },
   {
-    "file": "search/library/route.ts",
-    "method": "GET"
-  },
-  {
     "file": "security/quarantine/route.ts",
     "method": "GET"
   },
   {
     "file": "share/[token]/route.ts",
     "method": "GET"
-  },
-  {
-    "file": "snapshots/route.ts",
-    "method": "POST"
   },
   {
     "file": "vault/health/marks/route.ts",

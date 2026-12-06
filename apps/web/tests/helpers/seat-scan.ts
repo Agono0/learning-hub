@@ -33,6 +33,16 @@ export const SEAT_CHECKS = [
   'databaseScope(',
   'examRequest(',
   'requireSessionPrincipal(',
+  // The reading surfaces: `sourcesWorkspace` resolves the one workspace a request acts in (a pin
+  // wins, the unpinned owner gets 'local', anyone else is refused), and `sourceFor` answers "may this
+  // caller act on this row" from the row's own workspace and their seat there. Both are proved by
+  // tests/sources-workspace-scope-api.test.ts, which drives list, open, patch and delete with a key
+  // pinned to another workspace and reads the refusal.
+  'sourcesWorkspace(',
+  'sourceFor(',
+  // The domain join: the address in the body has to be one of the caller's own, proved by
+  // tests/domains-join-own-address.test.ts, which posts someone else's address and reads the refusal.
+  'requireOwnAddress(',
 ]
 
 const HANDLER = /^export (?:const|async function) (GET|POST|PATCH|PUT|DELETE)\b/
@@ -78,7 +88,9 @@ export function scanSeatViolations(files: Record<string, string>): Violation[] {
         /requirePrincipal\(\s*req\s*,[^)]*workspaceId/s.test(block) ||
         // The id from the request is only a fallback behind the principal's own workspace, and a key
         // always carries one, so a key can never name another workspace through this shape.
-        /principal\.workspaceId\s*\?\?\s*[^\n]*workspaceId/.test(block)
+        /principal\.workspaceId\s*\?\?\s*[^\n]*(?:workspaceId|LOCAL_WORKSPACE_ID|['"]local['"])/.test(
+          block,
+        )
       if (discharged) continue
       const method = (HANDLER.exec(lines[from] as string)?.[1] ?? '?') as string
       out.push({ file, method, line: from + 1 })
