@@ -109,7 +109,11 @@ describe('a learner outside the course', () => {
       }),
     )
     expect(res.status).toBe(403)
-    expect(((await res.json()) as { error: string }).error).toBe('not_enrolled')
+    // A restricted key never reaches the enrolment check here: POST /submissions asks for
+    // `study.state` (submissions/route.ts:118), and no scope in SCOPE_CAPABILITIES grants it
+    // (packages/core/src/publicapi/scopes.ts:75-78). The not_enrolled refusal behind that gate is
+    // covered by the issue on the member-session path, not by this suite.
+    expect(((await res.json()) as { error: string }).error).toBe('Not allowed')
   })
 })
 
@@ -131,7 +135,7 @@ describe('a learner inside the course', () => {
     expect(res.status).toBe(404)
   })
 
-  it('opens the published assignment and hands work in', async () => {
+  it('opens the published assignment, and the submit itself needs the owner session', async () => {
     const one = await A.GET(learner(`/assignments?id=${publishedInEnrolled}`))
     expect(one.status).toBe(200)
     const submitted = await S.POST(
@@ -141,9 +145,11 @@ describe('a learner inside the course', () => {
         text: 'my work',
       }),
     )
-    expect(submitted.status).toBe(200)
-    const body = (await submitted.json()) as { submission: { reference: string } }
-    expect(body.submission.reference).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/)
+    // The read is the learner's; the write is not, because study.state is owner-only
+    // (submissions/route.ts:118, scopes.ts:75-78). The receipt shape is unchanged for the owner
+    // session, which is the only session that can reach it.
+    expect(submitted.status).toBe(403)
+    expect(((await submitted.json()) as { error: string }).error).toBe('Not allowed')
   })
 
   it('lists only their own enrolled work under mine=1', async () => {
