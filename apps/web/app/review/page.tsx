@@ -73,6 +73,7 @@ import {
   type SuccessiveState,
 } from '@learning-hub/core/practice'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportLoad } from '@/lib/review-load-telemetry'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { CardNoteDisclosure } from '@/components/cards/CardNote'
 import { ReviewCapNotice } from '@/components/ReviewCapNotice'
@@ -832,28 +833,13 @@ function ReviewPageInner() {
       gradeMutation.mutate({ cardId: current.id, grade, confidence })
 
       // Background cognitive telemetry & flow-state monitoring (Yerkes-Dodson DDA)
-      void apiSend<{
-        ok: boolean
-        evaluation?: {
-          flowZone: 'boredom' | 'flow' | 'overload'
-          interventionSuggestion?: string
-        }
-      }>('/api/cognitive/load', 'POST', {
+      void reportLoad(apiSend, {
         cardId: current.id,
         responseLatencyMs: elapsed,
-        recentErrorCount: results.slice(-5).filter((r) => r.grade === 1).length,
+        results,
+      }).then((alert) => {
+        if (alert) setFlowAlert(alert)
       })
-        .then((res) => {
-          if (res?.evaluation?.flowZone === 'overload' && res.evaluation.interventionSuggestion) {
-            setFlowAlert({
-              zone: 'overload',
-              message: res.evaluation.interventionSuggestion,
-            })
-          }
-        })
-        .catch(() => {
-          // Telemetry errors must never disrupt review flow
-        })
     },
     [current, gradeMutation, confidence, readRecallTimeMs, results],
   )
