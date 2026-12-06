@@ -110,4 +110,5 @@ export const ar: Record<string, string> = {
   'failure.what.oralAnswers': 'إجاباتك الشفهية',
   'failure.what.savedView': 'العرض المحفوظ',
   'failure.what.planTomorrow': 'خطة الغد',
+  'failure.what.plannedBlock': 'ذلك البلوك المخطّط',
 }

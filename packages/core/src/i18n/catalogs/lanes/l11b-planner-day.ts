@@ -78,4 +78,5 @@ export const en: Record<string, string> = {
   'planner.day.windowError.from': 'Pick the first day.',
   'planner.day.windowError.to': 'Pick the exam day.',
   'planner.day.windowError.order': 'The exam day cannot come before the first day.',
+  'planner.day.blocksDeleteLabel': 'Delete {label}',
 }
