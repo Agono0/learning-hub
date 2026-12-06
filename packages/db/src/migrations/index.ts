@@ -137,6 +137,7 @@ import { vaultItemVersionsMigration } from './732-vault-item-versions'
 import { xpDedupeMigration } from './727-xp-dedupe'
 import { queueIndexesMigration } from './737-queue-indexes'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
+import { templateUpdatesMigration } from './722-template-updates-change-log-and-merge'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
 import { courseDiscussionMigration } from './710-course-discussion'
@@ -1022,6 +1023,8 @@ export const MIGRATIONS: readonly Migration[] = [
   formKeyUniqueMigration,
   // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
   partyRaidsWorkspaceMigration,
+  // Template updates, the change log and the merge (spec 49.05). Number 722, from the ledger.
+  templateUpdatesMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
   // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
   inviteAcceptedIdentityMigration,
