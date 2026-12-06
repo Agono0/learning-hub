@@ -72,6 +72,8 @@
     "check:plural": "tsx scripts/check-plural-forms.mjs",
     "check:plural-args": "tsx scripts/check-plural-args.mjs",
     "check:plural-calls": "tsx scripts/check-plural-calls.mjs",
+    "check:a11y-labels": "node scripts/check-aria-labels.mjs",
+    "check:a11y-labels:test": "node --test scripts/check-aria-labels.test.mjs",
     "check:plural:test": "node --test scripts/check-plural-forms.test.mjs",
     "check:plural-args:test": "node --test scripts/check-plural-args.test.mjs",
     "check:plural-calls:test": "node --test scripts/check-plural-calls.test.mjs",

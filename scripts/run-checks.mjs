@@ -61,6 +61,14 @@ export const MEMBERS = [
   'check:i18n-parity',
   'check:i18n-coverage',
   'check:i18n-keys-used',
+  // Every accessible name is translated or the gate fails: a label is read aloud in the reader's
+  // language, so English in an aria-label on an Arabic screen is the same defect as an English
+  // sentence on the page. The gate also refuses lang="en" on a label, because marking prose with a
+  // language is a workaround for a label that cannot be translated.
+  'check:a11y-labels',
+  // The gate's own test, which pins the verdict for a literal, a template, a forwarded kit prop,
+  // lang="en", and nine translator shapes it must not report as defects.
+  'check:a11y-labels:test',
   'check:surface-lanes',
   'check:route-baseline',
   'check:honest-refusal',
