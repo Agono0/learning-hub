@@ -2749,6 +2749,11 @@ export const PRESETS = {
    */
   'forms-fixture': {
     page: 'forms-fixture.html',
+    // The shell answers every read from a stub and the only click is the Embed chip, which is a tab
+    // and not a write control. A run's probe (`fetches`) shows GET only - workspaces, databases, the
+    // form list, the embed payload, the abuse payload, purge-burst - so this preset makes no claim
+    // about a write and says so rather than declaring an empty `writes` list.
+    readOnly: true,
     states: [
       { label: 'embed', query: 'form=f1&tab=embed', vars: { tab: 'embed' } },
       { label: 'embed-ar', query: 'form=f1&tab=embed&lang=ar', vars: { tab: 'embed' } },
