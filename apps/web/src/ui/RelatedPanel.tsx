@@ -46,11 +46,15 @@ export function RelatedPanel({
   const router = useRouter()
   const [hits, setHits] = React.useState<RelatedHit[] | null>(null)
   const [notFound, setNotFound] = React.useState(false)
+  // A request that never answered is not the same answer as an index that has not seen this item.
+  // Both used to set `notFound`, so a dead connection told the person to go and build an index.
+  const [failed, setFailed] = React.useState(false)
 
   React.useEffect(() => {
     let cancelled = false
     setHits(null)
     setNotFound(false)
+    setFailed(false)
     apiSend<{ ok: boolean; found: boolean; hits: RelatedHit[] }>('/api/embeddings/index', 'POST', {
       action: 'related',
       kind,
@@ -62,7 +66,7 @@ export function RelatedPanel({
         else setHits(res.hits)
       })
       .catch(() => {
-        if (!cancelled) setNotFound(true)
+        if (!cancelled) setFailed(true)
       })
     return () => {
       cancelled = true
@@ -74,7 +78,12 @@ export function RelatedPanel({
       <div className="label mb-2 flex items-center gap-1.5">
         <Link2 className="h-3 w-3" /> {title}
       </div>
-      {hits === null && !notFound && <div className="text-xs text-faint">…</div>}
+      {hits === null && !notFound && !failed && <div className="text-xs text-faint">…</div>}
+      {failed && (
+        <p className="text-xs text-faint leading-relaxed" role="status">
+          Related items could not be loaded. This is a connection problem, not an empty index.
+        </p>
+      )}
       {notFound && (
         <p className="text-xs text-faint leading-relaxed">
           Semantic index hasn&apos;t seen this item yet. Build it in Settings → Semantic search
