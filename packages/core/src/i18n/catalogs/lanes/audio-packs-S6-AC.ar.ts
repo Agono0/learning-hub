@@ -9,8 +9,6 @@ export const ar: Record<string, string> = {
   'audioPacks.listings.title': 'الحزم المنشورة',
   'audioPacks.catalogue':
     'هذه القائمة ما راجعه الناشرون: البيانات والقياسات. الحزمة نفسها تأتي من ناشرها، فثبّت واحدة من ملف وصلك منه.',
-  'audioPacks.listings.failed': 'تعذّر تحميل الحزم المنشورة.',
-  'audioPacks.listings.retry': 'حاول مجددًا',
   'audioPacks.install': 'ثبّت من ملف',
   'audioPacks.install.hint': 'اختر أرشيف الحزمة (.zip). يبقى على هذا الجهاز.',
   'audioPacks.install.done': 'ثُبّتت {name}، الإصدار {version}.',

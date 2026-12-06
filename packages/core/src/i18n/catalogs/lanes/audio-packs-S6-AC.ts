@@ -9,8 +9,6 @@ export const en: Record<string, string> = {
   'audioPacks.listings.title': 'Published packs',
   'audioPacks.catalogue':
     'This list is what publishers have had reviewed: manifests and measurements. The pack itself comes from its publisher, so install one from a file you were given.',
-  'audioPacks.listings.failed': 'Could not load the published packs.',
-  'audioPacks.listings.retry': 'Try again',
   'audioPacks.install': 'Install from file',
   'audioPacks.install.hint': 'Choose the pack archive (.zip). It stays on this device.',
   'audioPacks.install.done': 'Installed {name}, version {version}.',
