@@ -22,7 +22,6 @@ import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/
 import { en as en_p1_designer_panels } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
 import { en as en_t5_platform_edges } from '@learning-hub/core/i18n/catalogs/lanes/t5-platform-edges'
 import { en as en_a15_route_focus } from '@learning-hub/core/i18n/catalogs/lanes/a15-route-focus'
-import { en as en_p1_designer_panels } from '@learning-hub/core/i18n/catalogs/lanes/p1-designer-panels'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
@@ -30,7 +29,6 @@ registerLaneCatalogs({
   'p1-designer-panels': en_p1_designer_panels,
   't5-platform-edges': en_t5_platform_edges,
   'a15-route-focus': en_a15_route_focus,
-  'p1-designer-panels': en_p1_designer_panels,
   'failure-what': en_failure_what,
 })
 

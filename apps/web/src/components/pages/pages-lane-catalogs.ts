@@ -44,7 +44,6 @@ import { en as en_s6aj_home_links } from '@learning-hub/core/i18n/catalogs/lanes
 import { en as en_s6am_surgery_prefs } from '@learning-hub/core/i18n/catalogs/lanes/s6am-surgery-prefs'
 import { en as en_s6d_page_shell } from '@learning-hub/core/i18n/catalogs/lanes/s6d-page-shell'
 import { en as en_a3_pages_workspace } from '@learning-hub/core/i18n/catalogs/lanes/a3-pages-workspace'
-import { en as en_c3_page_canvas } from '@learning-hub/core/i18n/catalogs/lanes/c3-page-canvas'
 import { en as en_l7_forms_export } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
 import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
@@ -77,7 +76,6 @@ registerLaneCatalogs({
   's4-english-leftovers': en_s4_english_leftovers,
   's6d-page-shell': en_s6d_page_shell,
   'a3-pages-workspace': en_a3_pages_workspace,
-  'c3-page-canvas': en_c3_page_canvas,
   'l7-forms-export': en_l7_forms_export,
   'failure-what': en_failure_what,
 })
