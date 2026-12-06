@@ -15,13 +15,16 @@ import { MissedRemindersCard } from '@/components/reminders/MissedRemindersCard'
 import { PlatformDeliveryPanel } from '@/components/PlatformDeliveryPanel'
 import { PageHeader } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { MotionSurface } from '@/motion'
+import { useStoredSetting } from '@/lib/settings-store'
 import './notifications-lane-catalogs'
 
 export default function NotificationsPage() {
-  const { t } = useAppTranslator()
+  // The stored language is passed in, so the page follows the chosen locale
+  // (Arabic or English) rather than the browser default.
+  const storedLocale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(storedLocale)
   return (
-    <MotionSurface id="notifications.page" as="div" className="space-y-5 pb-8">
+    <div className="space-y-5 pb-8">
       <PageHeader
         title={t('notif.page.title')}
         subtitle={t('notif.page.subtitle')}
@@ -33,6 +36,6 @@ export default function NotificationsPage() {
       <DeepLinkReader t={t} />
       {/* What the platform server sent on the user's behalf (unit C6). */}
       <PlatformDeliveryPanel />
-    </MotionSurface>
+    </div>
   )
 }
