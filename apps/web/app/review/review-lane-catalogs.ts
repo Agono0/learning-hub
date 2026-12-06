@@ -22,10 +22,12 @@ import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/l
 import { en as en_l7_review_flow } from '@learning-hub/core/i18n/catalogs/lanes/l7-review-flow'
 import { en as en_m1_state_messages } from '@learning-hub/core/i18n/catalogs/lanes/m1-state-messages'
 import { en as en_tch_teaching } from '@learning-hub/core/i18n/catalogs/lanes/tch-teaching'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
-  'm1-state-messages': en_m1_state_messages,
+  'failure-what': en_failure_what,
   'l6-learning-capture': en_l6_learning_capture,
   'l7-review-flow': en_l7_review_flow,
+  'm1-state-messages': en_m1_state_messages,
   'tch-teaching': en_tch_teaching,
 })
