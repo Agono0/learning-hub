@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "21a05b59473b99335cd7f968a648cd4688328ba12fdb789e2bc4836295387aa6",
+      "sha256": "e340448b1a50b84486d62afc3da5cb09397629f5218055f6696ce723557cd68b",
       "directScripts": [
         "--filter",
         "check:anonymous-refusal",
@@ -368,7 +368,7 @@
     },
     {
       "path": ".github/workflows/ui-shots.yml",
-      "sha256": "607369d6281cf961adb8a7ccaa6a930a63e74cb953be47a476fa86e4748642e7",
+      "sha256": "55d74cbe9d53b1125fe973be553762cf81aab1a2b407a892246f7f4b5e3dd323",
       "directScripts": [
         "db:push",
         "db:seed",
@@ -730,7 +730,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "cc53b30f2d63fed72c18b592ea5a5322a8d6ba690c5c352b789d220a250c648d",
+      "sha256": "41ee46ccb254f4dd81564e10d1c6fe8a11a33bc0409d85475dd4cbc1033e73b3",
       "directScriptReferences": [
         "check:source-literals"
       ]
