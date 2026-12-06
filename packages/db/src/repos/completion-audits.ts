@@ -228,11 +228,22 @@ export function runAudit(
     .from(courseProjectStages)
     .where(eq(courseProjectStages.courseId, courseId))
     .all()
+  // Scoped to the runner, like the completed lessons above: the audit is a statement about one
+  // learner, and course-wide attempts beside actor-scoped progress would let one learner's pass
+  // satisfy the exam item on another learner's audit. A row with no learner was written before the
+  // column existed and belongs to nobody, so it cannot be this learner's; `bestExamScore` leaves
+  // those out of eligibility for the same reason, and the certificate stays the authority on them.
   const attempts = db
     .select()
     .from(courseExamAttempts)
     // A deleted attempt is gone for the learner (LMS-228), so the audit must not count it.
-    .where(and(eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)))
+    .where(
+      and(
+        eq(courseExamAttempts.courseId, courseId),
+        eq(courseExamAttempts.learnerId, actor.id),
+        isNull(courseExamAttempts.deletedAt),
+      ),
+    )
     .all()
   const enrolled = db
     .select({ id: enrollments.id })
