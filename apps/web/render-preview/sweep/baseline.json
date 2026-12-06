@@ -1,5 +1,157 @@
 [
   {
+    "page": "app/reading/[id]/page.tsx",
+    "mounted": "ReadingSourceView",
+    "variant": "1280-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 118,
+    "textLen": 977,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": [
+      {
+        "tag": "SPAN",
+        "w": 33,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 38,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 143,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 264,
+        "cw": 1
+      }
+    ]
+  },
+  {
+    "page": "app/reading/[id]/page.tsx",
+    "mounted": "ReadingSourceView",
+    "variant": "1280-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 118,
+    "textLen": 977,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": [
+      {
+        "tag": "SPAN",
+        "w": 33,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 38,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 143,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 264,
+        "cw": 1
+      }
+    ]
+  },
+  {
+    "page": "app/reading/[id]/page.tsx",
+    "mounted": "ReadingSourceView",
+    "variant": "360-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 118,
+    "textLen": 977,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": [
+      {
+        "tag": "SPAN",
+        "w": 33,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 38,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 143,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 264,
+        "cw": 1
+      }
+    ]
+  },
+  {
+    "page": "app/reading/[id]/page.tsx",
+    "mounted": "ReadingSourceView",
+    "variant": "360-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 118,
+    "textLen": 977,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": [
+      {
+        "tag": "SPAN",
+        "w": 33,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 38,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 143,
+        "cw": 1
+      },
+      {
+        "tag": "SPAN",
+        "w": 264,
+        "cw": 1
+      }
+    ]
+  },
+  {
     "page": "app/reading/book/[id]/page.tsx",
     "mounted": "ReaderBookRoute",
     "variant": "1280-dark",
@@ -356,6 +508,70 @@
     "wideElements": []
   },
   {
+    "page": "app/reading/pen/page.tsx",
+    "variant": "1280-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 24,
+    "textLen": 227,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/pen/page.tsx",
+    "variant": "1280-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 24,
+    "textLen": 227,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/pen/page.tsx",
+    "variant": "360-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 24,
+    "textLen": 227,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/pen/page.tsx",
+    "variant": "360-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 24,
+    "textLen": 227,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
     "page": "app/reading/split/page.tsx",
     "variant": "1280-dark",
     "status": "bundled",
@@ -594,6 +810,70 @@
     "errors": [],
     "nodes": 79,
     "textLen": 1384,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/welcome/page.tsx",
+    "variant": "1280-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 95,
+    "textLen": 1476,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/welcome/page.tsx",
+    "variant": "1280-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 95,
+    "textLen": 1477,
+    "bg": "oklab(0.979264 0.00130857 -0.0101044)",
+    "fg": "oklab(0.214193 0.00925929 -0.0740834)",
+    "scrollWidth": 1280,
+    "clientWidth": 1280,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/welcome/page.tsx",
+    "variant": "360-dark",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 95,
+    "textLen": 1476,
+    "bg": "rgb(12, 13, 27)",
+    "fg": "oklab(0.962679 0.00231896 -0.0182039)",
+    "scrollWidth": 360,
+    "clientWidth": 360,
+    "overflowX": false,
+    "wideElements": []
+  },
+  {
+    "page": "app/reading/welcome/page.tsx",
+    "variant": "360-light",
+    "status": "bundled",
+    "crashed": false,
+    "empty": false,
+    "errors": [],
+    "nodes": 95,
+    "textLen": 1477,
     "bg": "oklab(0.979264 0.00130857 -0.0101044)",
     "fg": "oklab(0.214193 0.00925929 -0.0740834)",
     "scrollWidth": 360,

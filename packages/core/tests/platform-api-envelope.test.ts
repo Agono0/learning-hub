@@ -20,7 +20,10 @@ import {
   offsetMinutesForZone,
   statusForError,
   tzOffset,
+  tzOffsetQueryValueSchema,
+  tzOffsetValueSchema,
   unknownErrorDetail,
+  utcOffsetValueSchema,
   validationStatus,
 } from '../src/platform-api-envelope'
 
@@ -66,10 +69,15 @@ describe('route envelope (PLAT-984)', () => {
 
 describe('the bounds are the shipped ones', () => {
   it('offset range and default', () => {
-    expect(api).toContain('.min(-720)')
-    expect(api).toContain('.max(840)')
-    expect(TZ_OFFSET_MIN).toBe(-720)
-    expect(TZ_OFFSET_MAX).toBe(840)
+    // The web app composes the shared schemas instead of writing a window of its own.
+    expect(api).toContain('tzOffsetValueSchema')
+    expect(api).toContain('tzOffsetQueryValueSchema')
+    // A substring anywhere in the file is satisfied by a stale line two functions down, which is
+    // exactly how the inverted window survived: assert the inverted literals are gone from it.
+    expect(api).not.toContain('.min(-720)')
+    expect(api).not.toContain('.max(840)')
+    expect(TZ_OFFSET_MIN).toBe(-840)
+    expect(TZ_OFFSET_MAX).toBe(720)
     expect(TZ_OFFSET_DEFAULT).toBe(0)
   })
 
@@ -81,7 +89,7 @@ describe('the bounds are the shipped ones', () => {
 
 describe('a missing or bad offset behaves as UTC (rule 2)', () => {
   it('falls back to 0', () => {
-    for (const raw of [null, undefined, '', 'abc', 'Infinity', '12.5', '-721', '841']) {
+    for (const raw of [null, undefined, '', 'abc', 'Infinity', '12.5', '-841', '721']) {
       expect(tzOffset(raw)).toBe(TZ_OFFSET_DEFAULT)
     }
   })
@@ -91,6 +99,15 @@ describe('a missing or bad offset behaves as UTC (rule 2)', () => {
     expect(tzOffset('-300')).toBe(-300)
     expect(tzOffset(String(TZ_OFFSET_MIN))).toBe(TZ_OFFSET_MIN)
     expect(tzOffset(String(TZ_OFFSET_MAX))).toBe(TZ_OFFSET_MAX)
+  })
+
+  it('accepts the zones the old window rejected (#3142)', () => {
+    // UTC+13 (New Zealand in summer, Tonga, Samoa) and UTC+14 (Kiribati), then UTC-12.
+    expect(tzOffset('-780')).toBe(-780)
+    expect(tzOffset('-840')).toBe(-840)
+    expect(tzOffset('720')).toBe(720)
+    // And the value the old window wrongly admitted: UTC-14 does not exist.
+    expect(tzOffset('840')).toBe(TZ_OFFSET_DEFAULT)
   })
 })
 
@@ -134,5 +151,59 @@ describe('provider internals never reach the client (rule 3)', () => {
     expect(leaksProviderText('sk-live-abcdefgh1234')).toBe(true)
     expect(leaksProviderText('https://api.provider.example/v1')).toBe(true)
     expect(leaksProviderText('APIError')).toBe(false)
+  })
+})
+
+describe('one window, composed everywhere (#3142)', () => {
+  it('the getTimezoneOffset window accepts every real zone and nothing past them', () => {
+    for (const value of [-840, -780, -720, -120, 0, 300, 720]) {
+      expect({ value, ok: tzOffsetValueSchema.safeParse(value).success }).toEqual({
+        value,
+        ok: true,
+      })
+    }
+    for (const value of [-841, 721, 840, -900, 30.5]) {
+      expect({ value, ok: tzOffsetValueSchema.safeParse(value).success }).toEqual({
+        value,
+        ok: false,
+      })
+    }
+  })
+
+  it('the query variant coerces text through the same window', () => {
+    expect(tzOffsetQueryValueSchema.parse('-780')).toBe(-780)
+    expect(tzOffsetQueryValueSchema.parse('-840')).toBe(-840)
+    expect(tzOffsetQueryValueSchema.parse('720')).toBe(720)
+    expect(tzOffsetQueryValueSchema.safeParse('840').success).toBe(false)
+  })
+
+  it('the east-positive window is a different window, stated separately', () => {
+    expect(utcOffsetValueSchema.safeParse(840).success).toBe(true)
+    expect(utcOffsetValueSchema.safeParse(-720).success).toBe(true)
+    expect(utcOffsetValueSchema.safeParse(-780).success).toBe(false)
+    expect(utcOffsetValueSchema.safeParse(900).success).toBe(false)
+  })
+
+  it('no surface declares a window of its own any more', () => {
+    const root = new URL('../../../', import.meta.url)
+    const files = [
+      'apps/web/src/lib/api.ts',
+      'apps/web/src/server/handlers/review/route.ts',
+      'apps/web/src/server/handlers/context-variability/route.ts',
+      'apps/web/src/server/handlers/admin/audit-export/route.ts',
+      'apps/web/src/server/handlers/cognitive/difficulty-audit/route.ts',
+      'apps/server/src/routes/habits.ts',
+      'apps/server/src/routes/cognitive.ts',
+      'apps/mcp/src/tools/insights.ts',
+      'apps/mcp/src/tools/cognitive.ts',
+      'apps/mcp/src/tools/context-variability.ts',
+    ]
+    for (const file of files) {
+      const text = readFileSync(new URL(file, root), 'utf8')
+      expect({ file, inverted: /\.min\(-720\)|\.max\(840\)|\.min\(-840\)/.test(text) }).toEqual({
+        file,
+        inverted: false,
+      })
+    }
   })
 })

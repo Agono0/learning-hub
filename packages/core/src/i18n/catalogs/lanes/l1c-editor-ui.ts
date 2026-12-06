@@ -80,4 +80,5 @@ export const en: Record<string, string> = {
   'editor.block.cards.count': '{count} cards to review',
   'editor.block.cards.archived': 'Archived',
   'editor.block.cards.shuffle': 'Shuffle review order',
+  'editor.block.paragraph.aria': 'paragraph block',
 }

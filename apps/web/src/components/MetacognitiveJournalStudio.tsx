@@ -11,15 +11,7 @@
  */
 import { useId, useMemo, useState } from 'react'
 import { BookOpen, Brain, CheckCircle2, Gauge, Plus, RefreshCw, Sparkles, Zap } from 'lucide-react'
-import {
-  analyzeMetacognitiveCalibration,
-  formatFrictionMarkdown,
-  formatGibbsMarkdown,
-  generateMetacognitiveActionCard,
-  type FrictionAuditSteps,
-  type GibbsReflectionSteps,
-  type MetacognitiveFramework,
-} from '@learning-hub/core'
+import { analyzeMetacognitiveCalibration, formatFrictionMarkdown, formatGibbsMarkdown, generateMetacognitiveActionCard, type FrictionAuditSteps, type GibbsReflectionSteps, type MetacognitiveFramework } from '@learning-hub/core/journal/metacognition'
 import { Badge, Button, Callout, Panel } from '@/ui'
 import { MotionSurface } from '@/motion'
 

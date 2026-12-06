@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildAgenda } from '@learning-hub/core'
+import { buildAgenda } from '@learning-hub/core/agenda'
 import { nextAction } from '../src/components/dashboard/TodayHero'
 import type { DashboardData } from '../src/server/handlers/dashboard/route'
 

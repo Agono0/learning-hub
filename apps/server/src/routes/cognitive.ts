@@ -4,6 +4,10 @@
  * pattern; composition lives in ./index.ts.
  */
 import { asc, eq } from 'drizzle-orm'
+import {
+  tzOffsetQueryValueSchema,
+  tzOffsetValueSchema,
+} from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
@@ -18,49 +22,8 @@ import {
   updateNodeMasteries,
   upsertConceptDagNode,
 } from '@learning-hub/db'
-import {
-  createGenerationLadder,
-  evaluateGenerationTrial,
-  evaluateFeynmanExplanation,
-  evaluateHypercorrection,
-  evaluateMetacognitiveProfile,
-  generationTierEnum,
-  generationTrialInputSchema,
-  feynmanEvaluationInputSchema,
-  buildTonightPlan,
-  auditDesirableDifficulty,
-  auditInterleaving,
-  auditSpacing,
-  SELF_REPORT_PROMPTS,
-  prioritizeRelearningQueue,
-  sessionTelemetrySchema,
-  sleepProfileSchema,
-  toConsolidationCandidates,
-  fragilityScore,
-  judgmentOfLearningFromRevlogRows,
-  buildPretestQuestion,
-  CALIBRATED_FLEXIBILITY_SUITES,
-  evaluateCognitiveFlexibility,
-  exportFlexibilityToFSRSCards,
-  CALIBRATED_INTERACTIVITY_SUITES,
-  CALIBRATED_COGNITIVE_LOAD_SCENARIOS,
-  evaluateComprehensiveCognitiveLoad,
-  evaluateFlowState,
-  CALIBRATED_EQUILIBRIUM_SUITES,
-  evaluateReflectiveEquilibrium,
-  exportEquilibriumToFSRSCards,
-  analyzeDualCoding,
-  analyzeElementInteractivity,
-  calculateInstructionalEfficiency,
-  judgmentOfLearningSchema,
-  pretestRelatedness,
-  selectPretestCandidates,
-  propagateGktBelief,
-  topologicalSortGkt,
-  wouldIntroduceCycle,
-  type GktEdge,
-  type GktNode,
-} from '@learning-hub/core'
+import { createGenerationLadder, evaluateGenerationTrial, evaluateFeynmanExplanation, evaluateHypercorrection, evaluateMetacognitiveProfile, generationTierEnum, generationTrialInputSchema, feynmanEvaluationInputSchema, buildTonightPlan, auditDesirableDifficulty, auditInterleaving, auditSpacing, SELF_REPORT_PROMPTS, prioritizeRelearningQueue, sessionTelemetrySchema, sleepProfileSchema, toConsolidationCandidates, fragilityScore, judgmentOfLearningFromRevlogRows, buildPretestQuestion, CALIBRATED_FLEXIBILITY_SUITES, evaluateCognitiveFlexibility, exportFlexibilityToFSRSCards, CALIBRATED_INTERACTIVITY_SUITES, CALIBRATED_COGNITIVE_LOAD_SCENARIOS, evaluateComprehensiveCognitiveLoad, evaluateFlowState, CALIBRATED_EQUILIBRIUM_SUITES, evaluateReflectiveEquilibrium, exportEquilibriumToFSRSCards, analyzeDualCoding, analyzeElementInteractivity, calculateInstructionalEfficiency, pretestRelatedness, selectPretestCandidates, propagateGktBelief, topologicalSortGkt, wouldIntroduceCycle, type GktEdge, type GktNode } from '@learning-hub/core'
+
 import {
   CALIBRATED_ANALOGICAL_SUITES,
   analogyEvaluateInputSchema,
@@ -69,6 +32,9 @@ import {
 } from '@learning-hub/core/analogy'
 import { ApiError, sendJson, jsonError, readJson, readQuery } from '../http'
 import type { Route } from './shared'
+import { judgmentOfLearningSchema } from '@learning-hub/core/metacognition/metacognition.schema'
+
+
 
 const generationChallengeSchema = z.object({
   concept: z.string().min(1),
@@ -198,10 +164,7 @@ async function getDifficultyAudit(
   res: ServerResponse,
   url: URL,
 ): Promise<void> {
-  const q = readQuery(
-    url,
-    z.object({ tzOffset: z.coerce.number().int().min(-720).max(840).optional() }),
-  )
+  const q = readQuery(url, z.object({ tzOffset: tzOffsetQueryValueSchema.optional() }))
   const measured = deriveMeasuredBehavior(q.tzOffset ?? 0, 7)
   sendJson(res, 200, {
     ok: true,
@@ -225,7 +188,7 @@ async function postDifficultyAudit(req: IncomingMessage, res: ServerResponse): P
     z.object({
       windowDays: z.number().int().min(1).max(28).default(7),
       minutesByTechnique: z.record(z.string(), z.number().min(0).max(10000)),
-      tzOffset: z.number().int().min(-720).max(840).optional(),
+      tzOffset: tzOffsetValueSchema.optional(),
     }),
   )
   // Measured telemetry is always recomputed server-side.

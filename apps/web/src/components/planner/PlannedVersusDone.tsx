@@ -12,7 +12,7 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { numberingSystemFor } from '@learning-hub/core/i18n/widget-format'
 import {
   weekView,
@@ -21,7 +21,8 @@ import {
 } from '@learning-hub/core/focus/plan-handoff/weekly-view'
 import { addDaysToKey, weekStartFor } from '@learning-hub/core/focus/stats-rules'
 import { apiGet } from '@/lib/transport'
-import { LoadFailure, Panel, Skeleton } from '@/ui'
+import { Panel, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'

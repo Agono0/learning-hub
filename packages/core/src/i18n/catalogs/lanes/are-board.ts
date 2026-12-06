@@ -35,6 +35,7 @@ export const en: Record<string, string> = {
   'exam.board.title': 'Exam board',
   'exam.board.subtitle': 'Every exam in this workspace, with its sittings and grading queue',
   'exam.board.failed': "We couldn't read the board. Try again.",
+  'exam.items.failed': "We couldn't read this exam's questions. Try again.",
   'exam.board.refused.title': 'Teachers only',
   'exam.board.refused.body':
     'The board is a teacher surface. Ask a teacher or the workspace owner to open it.',
@@ -69,6 +70,8 @@ export const en: Record<string, string> = {
   'exam.items.key': 'Key',
   'exam.items.dead': 'Nobody picked this',
   'exam.items.none': 'No closed sitting has a graded question yet.',
+  'exam.common.retry': 'Try again',
+  'exam.history.profilesFailed': 'We could not load your profiles, so the profile filter is not shown.',
   'exam.items.sittings':
     '{count, plural, one {Read from # closed sitting.} other {Read from # closed sittings.}}',
 }

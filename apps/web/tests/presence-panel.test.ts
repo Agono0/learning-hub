@@ -26,8 +26,8 @@ describe('PresenceStrip', () => {
       }),
     )
     expect(out).toContain('ann')
-    expect(out).toContain(t.t('l9.presence.rest').replace('{n}', '4'))
-    expect(out).toContain(t.t('l9.presence.count').replace('{n}', '5'))
+    expect(out).toContain(t.t('l9.presence.rest', { n: 4 }))
+    expect(out).toContain(t.t('l9.presence.count', { n: 5 }))
   })
 
   it('says plainly when nobody else is here', () => {

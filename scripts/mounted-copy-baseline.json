@@ -1,0 +1,7 @@
+{
+  "note": "Existing English copy in the files app/online/page.tsx mounts: debt recorded when the ratchet landed, not a clean bill. Shrink-only: fix a literal and delete its line; a new literal fails the test.",
+  "entries": {
+    "src/components/online/ConnectionChip.tsx": ["text: Reconnect"],
+    "src/components/OnlineIdentityLabel.tsx": ["attr: Not verified: anyone can pick this name"]
+  }
+}

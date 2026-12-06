@@ -1,4 +1,4 @@
-import { eq, isNull } from 'drizzle-orm'
+import { asc, eq, isNull } from 'drizzle-orm'
 import { DEFAULT_REGION, isRegionCode } from '@learning-hub/core/regions/index'
 import { newBlockId } from '@learning-hub/core/blocks/index'
 import { PageError } from '@learning-hub/core/pages/index'
@@ -31,8 +31,23 @@ export function listPageWorkspaces(
 ) {
   // A caller that has to tell "deleted" from "never yours" needs the deleted rows too, and the row
   // it needs is the one the live list leaves out on purpose.
-  if (opts.includeDeleted) return db.select().from(pageWorkspaces).all()
-  return db.select().from(pageWorkspaces).where(isNull(pageWorkspaces.deletedAt)).all()
+  //
+  // The order is part of the contract, not a nicety: callers take the first row as "the workspace"
+  // (the app shell's active-workspace fallback does exactly that), so an unordered list hands that
+  // choice to the storage engine. Oldest first, id as the tie-break, keeps the personal workspace
+  // at the top for an install that never made another.
+  if (opts.includeDeleted)
+    return db
+      .select()
+      .from(pageWorkspaces)
+      .orderBy(asc(pageWorkspaces.createdAt), asc(pageWorkspaces.id))
+      .all()
+  return db
+    .select()
+    .from(pageWorkspaces)
+    .where(isNull(pageWorkspaces.deletedAt))
+    .orderBy(asc(pageWorkspaces.createdAt), asc(pageWorkspaces.id))
+    .all()
 }
 /**
  * Whether a shared link in this page workspace may open a guest session (PRO-002). A workspace that

@@ -7,6 +7,7 @@
 import { z } from 'zod'
 import {
   applyMembershipChangeToSessions,
+  memberIdForActor,
   readWorkspaceAccessRevision,
   removeMember,
   workspaceLabel,
@@ -17,7 +18,6 @@ import { emitAccessChanged } from '@/server/handlers/workspace/access/events'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  actorId: z.string().trim().min(1).max(200),
   memberId: z.string().trim().min(1).max(200),
   branch: z.enum(['transfer', 'archive', 'delete']).nullable(),
   transferRecipientId: z.string().trim().min(1).max(200).optional(),
@@ -28,11 +28,20 @@ const bodySchema = z.object({
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
-  assertMemberClaim(principal, body.workspaceId, body.actorId)
+  // The actor comes from the session, not the body (#2901): the members screen sends no actor id and
+  // every removal from it was a 400. See the role route for the same change and why it is safe.
+  const actorId = principal.actorId
+  // Same shape as the role route: the claim check resolves a member ROW id, so the session's
+  // account actor is resolved to the caller's own row before it is handed over (#3244).
+  const selfMemberId = memberIdForActor(body.workspaceId, actorId)
+  if (selfMemberId === null) {
+    throw new ApiError(403, 'Not allowed', undefined, 'actor_mismatch')
+  }
+  assertMemberClaim(principal, body.workspaceId, selfMemberId)
   if (body.reassignTo === body.memberId) {
     throw new ApiError(400, 'content cannot be reassigned to the member being removed')
   }
-  const result = removeMember(body)
+  const result = removeMember({ ...body, actorId })
   // PRM-355 rule 2: a removal ends that person's sessions in this workspace at once, and the
   // sign-out line names the workspace. Sessions bound to other workspaces stay (rule 3).
   const sessions = applyMembershipChangeToSessions({

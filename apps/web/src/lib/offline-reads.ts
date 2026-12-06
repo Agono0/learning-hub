@@ -116,6 +116,8 @@ export function useCachedRead<T>(
   }, [])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void nonce
     if (!enabled) return
     let cancelled = false
     // Show what we already have while the call is in flight, so a reload offline is

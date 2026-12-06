@@ -14,7 +14,7 @@
 import React from 'react'
 import { Coffee, LogOut, Undo2 } from 'lucide-react'
 import { Button, Sheet } from '@/ui'
-import { type IdleClassification } from '@learning-hub/core'
+import { type IdleClassification } from '@learning-hub/core/tasks/idle'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './tasks-lane-catalogs'
