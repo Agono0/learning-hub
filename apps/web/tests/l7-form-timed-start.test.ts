@@ -222,6 +222,27 @@ describe('submitting a timed attempt (TMF-001 rules 3 and 4)', () => {
     expect(row.extensionMinutes).toBe(0)
   })
 
+  it('refuses a token that was started on a different form', async () => {
+    const long = await makePublished(60)
+    const short = await makePublished(5)
+    const attempt = await readJson(
+      await H.start.POST(Req(url(`/api/f/${long.publicId}/start`), post({}))),
+    )
+    const res = await H.submit.POST(
+      Req(
+        url(`/api/f/${short.publicId}/submit`),
+        post({
+          answers: { [short.fieldId]: 'Aisha' },
+          attemptToken: attempt.token,
+          idempotencyKey: 'timed-key-cross-form',
+        }),
+      ),
+    )
+    expect(res.status).toBe(409)
+    expect((await readJson(res)).code).toBe('attempt_spent')
+    expect(await submissionRows(short.formId)).toHaveLength(0)
+  })
+
   it('still takes the answers when the clock ran out, and says a timeout took them', async () => {
     const { formId, publicId, fieldId } = await makePublished(5)
     const attempt = await readJson(
