@@ -1,13 +1,7 @@
 {
   "note": "Lane keys a surface paints without its manifest naming the lane, plus lane keys painted in a directory that holds no manifest at all. One-way ratchet: entries may only be removed. `node scripts/check-surface-lanes.mjs --write-baseline` records the current set; a run fails only on an entry that is not here. Remove the entries a fix earns and delete the file when it reaches zero.",
-  "occurrences": 5,
-  "entries": [
-    "uncovered|apps/web/app/shared/join/page.tsx|share.join.back",
-    "uncovered|apps/web/app/shared/join/page.tsx|share.join.incomplete.body",
-    "uncovered|apps/web/app/shared/join/page.tsx|share.join.incomplete.title",
-    "uncovered|apps/web/app/shared/join/page.tsx|share.join.subtitle",
-    "uncovered|apps/web/app/shared/join/page.tsx|share.join.title"
-  ],
+  "occurrences": 0,
+  "entries": [],
   "literalOnlyLanes": {
     "app": [
       "c4-focus-scene",
