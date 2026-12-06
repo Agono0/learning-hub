@@ -22,10 +22,10 @@ export interface ContributorDocsBaseline {
   readonly counts: ContributorAnalysis['counts']
 }
 
-/** Measured on this branch with the tip of main merged in; `commit` below names the exact commit. */
+/** Measured on main; `commit` below names the exact commit. */
 export const CONTRIBUTOR_DOCS_BASELINE: ContributorDocsBaseline = {
-  measuredAt: '2026-12-06T03:35:14.065Z',
-  commit: '43c0c3f248e436b72964b45a1d1b9392804b41d0',
+  measuredAt: '2026-12-06T03:45:06.963Z',
+  commit: '8f859f7771a50ea358fe8c6e2148be03f2cfb3f4',
   counts: {
     gateStated: 1,
     forbiddenTaught: 0,
