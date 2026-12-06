@@ -6,7 +6,7 @@
  * Kind metadata (icon, tone, label key) comes from core so the editor core and
  * this renderer share one grammar.
  */
-import React from 'react'
+import React, { useState } from 'react'
 import {
   CircleCheck,
   CircleHelp,
@@ -60,6 +60,10 @@ const TONE_TEXT: Record<CalloutKindMeta['tone'], string> = {
 export function CalloutBlock({ dir, meta, activate }: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  const foldable = meta.kind === 'callout' && (meta.fold === '+' || meta.fold === '-')
+  // View state only: the marker in the source says where a callout starts, the reader may flip it
+  // without writing to the page (a fold is never a save).
+  const [open, setOpen] = useState(!(meta.kind === 'callout' && meta.fold === '-'))
   if (meta.kind !== 'callout') return null
   const info =
     CALLOUT_KIND_META[meta.calloutKind as keyof typeof CALLOUT_KIND_META] ?? CALLOUT_KIND_META.note
@@ -76,8 +80,30 @@ export function CalloutBlock({ dir, meta, activate }: BlockRenderProps) {
         <Icon className="size-4 shrink-0" aria-hidden />
         <span>{t(info.labelKey)}</span>
         {meta.title !== '' && <span className="text-body">{meta.title}</span>}
+        {foldable && (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-label={t(open ? 'editor.render.callout.collapse' : 'editor.render.callout.expand')}
+            onClick={(e) => {
+              e.stopPropagation()
+              setOpen((v) => !v)
+            }}
+            className="ms-auto rounded px-1.5 py-0.5 text-xs hover:bg-black/5 dark:hover:bg-white/10"
+          >
+            <span
+              aria-hidden
+              className={cx(
+                'inline-block transition-transform',
+                !open && 'ltr:-rotate-90 rtl:rotate-90',
+              )}
+            >
+              ▾
+            </span>
+          </button>
+        )}
       </p>
-      {meta.body.trim() !== '' && (
+      {open && meta.body.trim() !== '' && (
         <div className="mt-1 text-sm">
           <Markdown>{meta.body}</Markdown>
         </div>

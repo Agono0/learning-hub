@@ -48,6 +48,68 @@ const EN = {
   'vaultitems.csv.noteField.username': 'Username',
   'vaultitems.csv.noteField.password': 'Password',
   'vaultitems.csv.noteField.url': 'Website',
+  'vaultitems.history.count': '{n, plural, one {# version} other {# versions}}',
+  'vaultitems.history.limit': 'Keeping the last {n} versions',
+  'vaultitems.history.limitRange': 'Choose between 10 and 200 versions',
+  'vaultitems.history.dropped': 'An old version was removed so the newest ones fit',
+  'vaultitems.history.pinned': 'Pinned, so the count never removes it',
+  'vaultitems.history.pinLimit': 'You can pin up to 10 versions',
+  'vaultitems.history.quota':
+    'History is using {percent}% of its space. Lower the number kept, or pin fewer versions.',
+  'vaultitems.history.restored': 'Restored version {n} as the newest version',
+  'vaultitems.history.noWrite':
+    'You can read this item but not change it, so a version cannot be restored',
+  'vaultitems.history.unopenable': 'This version cannot be opened',
+  'vaultitems.history.unknownAuthor': 'Unknown',
+  'vaultitems.history.noAccess': 'You cannot see this item',
+  'vaultitems.history.unavailable': 'Not on this device yet',
+  'vaultitems.history.queued': 'Will download when you are back online',
+  'vaultitems.history.badSignature':
+    'The signature on this version does not match, so its author is unverified',
+  'vaultitems.history.formerMember': 'Former member',
+  'vaultitems.history.limit.dropped':
+    'A version removed by the count is gone, with no way to bring it back.',
+  'vaultitems.history.limit.unopenable':
+    'A version whose key no longer opens is listed but cannot be read, and support cannot open it either.',
+  'vaultitems.history.limit.delete':
+    'Deleting an item deletes its history. The trash window is the only way back.',
+  'vaultitems.history.limit.resync':
+    'A device that was away for a long time can miss versions that were removed while it was gone.',
+  'vaultitems.history.limit.backup':
+    'History is not a backup. Lose every device and every recovery route and the history goes with the vault.',
+  'vaultitems.history.limit.keyHolder':
+    'History is not tamper proof against the person who holds the key.',
+  'vaultitems.history.limit.conflict':
+    'When two devices save the same item, you choose which version wins. The vault never chooses.',
+  'vaultitems.compare.title': 'Compare versions',
+  'vaultitems.compare.confirmLarge':
+    'These two versions are {size} together. Show the whole difference?',
+  'vaultitems.compare.unavailable': 'One side of this comparison cannot be opened',
+  'vaultitems.compare.copyConfirm': 'Copy this comparison? It holds the values of {fields}.',
+  'vaultitems.compare.warning':
+    'The difference is decrypted content, and the same screen protections apply.',
+  'vaultitems.compare.locked': 'Unlock the vault to compare versions',
+  'vaultitems.compare.notSynced': 'Not on this device yet',
+  'vaultitems.compare.unreadable': 'Unreadable: the key for this version is gone',
+  'vaultitems.compare.limit.watcher': 'Anyone who can see your screen can see both versions.',
+  'vaultitems.compare.limit.seen': 'A value you reveal stays in your memory, not in the app.',
+  'vaultitems.compare.limit.proof':
+    'A comparison shows that a key signed a change, not who was at the keyboard.',
+  'vaultitems.compare.limit.dropped': 'A version the count removed cannot be compared.',
+  'vaultitems.compare.limit.sync':
+    'If sync is behind, the comparison can be missing the newest version.',
+  'vaultitems.compare.limit.copied': 'Text you copy can be read by other apps.',
+  'vaultitems.history.band.tiny': 'Under 4 KB',
+  'vaultitems.history.band.small': '4 to 64 KB',
+  'vaultitems.history.band.medium': '64 to 256 KB',
+  'vaultitems.history.band.large': 'Over 256 KB',
+  'vaultitems.history.restoreAction': 'Restore this version',
+  'vaultitems.history.cancel': 'Cancel',
+  'vaultitems.compare.reveal': 'Reveal',
+  'vaultitems.compare.showDiff': 'Show the difference',
+  'vaultitems.compare.copy': 'Copy',
+  'vaultitems.compare.changed': 'Changed',
+  'vaultitems.history.title': 'Version history',
 } as const
 
 /** Every key this lane defines. A locale map that misses one is a type error at the map. */

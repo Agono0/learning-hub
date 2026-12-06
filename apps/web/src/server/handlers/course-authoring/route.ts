@@ -31,6 +31,11 @@
  * Every rule is `@learning-hub/core/courses`; this file reads the workspace, checks who may act and
  * stores what the rules returned. A learner's note moves no mark and a report moves no mark by
  * itself, which is why no branch here writes a grade.
+ *
+ * A learner is a member of the workspace, not its owner, so the learner actions above are the only
+ * ones that pass `allowMember` to the gate; every author action keeps the owner-only default, which
+ * refuses a member before the switch runs. `allowMember` widens the identity gate alone: the seat
+ * check in `requestScope` still runs, so a member of another workspace reaches nothing here.
  */
 import { z } from 'zod'
 import {
@@ -46,6 +51,7 @@ import {
   getCourseFeedbackNote,
   getCourseFeedbackReply,
   getCourseReleaseNote,
+  getItemReport,
   listCourseChangelog,
   listCourseFeedback,
   listCourseFeedbackIssues,
@@ -105,6 +111,17 @@ const ENTITIES = [
   'exam',
 ] as const
 const KINDS_OF_CHANGE = ['added', 'removed', 'changed', 'moved', 'reordered'] as const
+
+/**
+ * The actions a workspace member may take: the learner's side of this route, and nothing else.
+ * Everything else here is the author's and keeps the owner-only default of `requirePrincipal`.
+ */
+const MEMBER_ACTIONS: ReadonlySet<string> = new Set([
+  'feedback.send',
+  'feedback.withdraw',
+  'itemReport.send',
+  'itemReport.seen',
+])
 
 const changeSchema = z
   .object({
@@ -256,8 +273,11 @@ const bodySchema = z.discriminatedUnion('action', [
     .strict(),
 ])
 
-function requestScope(req: Request): { workspaceId: string; actorId: string; isOwner: boolean } {
-  const principal = requirePrincipal(req)
+function requestScope(
+  req: Request,
+  opts: { allowMember?: boolean } = {},
+): { workspaceId: string; actorId: string; isOwner: boolean } {
+  const principal = requirePrincipal(req, opts)
   const workspaceId = new URL(req.url).searchParams.get('workspaceId') ?? ''
   if (!WORKSPACE_ID.test(workspaceId)) throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, workspaceId)
@@ -368,7 +388,11 @@ function issueFrom(input: {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId, actorId, isOwner } = requestScope(req)
+  // `view=learner` is the member's side of this route; every other view here is the author's. The
+  // raw parameter is read before the schema so an anonymous caller is still refused for its
+  // identity (401) before its parameters are judged (400).
+  const learnerView = new URL(req.url).searchParams.get('view') === 'learner'
+  const { workspaceId, actorId, isOwner } = requestScope(req, { allowMember: learnerView })
   const query = readQuery(req, querySchema)
   const locale = localeOf(req)
 
@@ -419,8 +443,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  // Before the body is parsed: an anonymous caller gets 401, not a 400 describing the body.
-  requirePrincipal(req)
+  // Before the body is parsed: an anonymous caller gets 401, not a 400 describing the body. A
+  // member is let through here because the learner's actions below are theirs to take; the action
+  // then decides, in `requestScope`, whether a member may take it.
+  requirePrincipal(req, { allowMember: true })
   const input = await readJson(req, bodySchema)
 
   // The two publish checks read nothing in a workspace and write nothing, so they are answered
@@ -447,7 +473,9 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ report, external })
   }
 
-  const { workspaceId, actorId, isOwner } = requestScope(req)
+  const { workspaceId, actorId, isOwner } = requestScope(req, {
+    allowMember: MEMBER_ACTIONS.has(input.action),
+  })
   const now = Date.now()
 
   switch (input.action) {
@@ -610,8 +638,16 @@ export const POST = withRoute(async (req: Request) => {
       return Response.json({ report })
     }
     case 'itemReport.seen': {
-      const seen = markItemReportOutcomeSeen({ workspaceId, id: input.id, at: now })
-      if (!seen) throw new ApiError(404, 'Report not found')
+      // The one member action that names a row the caller did not create. The learner hears an
+      // outcome once, so without this check any seated member could mark another learner's report
+      // seen and silence what they were owed. `accept` and `decline` need no such check: they never
+      // pass `allowMember`, so the gate keeps them to the owner.
+      const report = getItemReport(workspaceId, input.id)
+      if (!report) throw new ApiError(404, 'Report not found')
+      if (!isOwner && report.learnerId !== actorId) {
+        throw new ApiError(403, 'That report is not yours', undefined, 'not_report_learner')
+      }
+      markItemReportOutcomeSeen({ workspaceId, id: input.id, at: now })
       return Response.json({ seen: true })
     }
   }

@@ -101,4 +101,15 @@ describe('/search capped overview', () => {
       'Capped overview: up to 24 knowledge hits',
     )
   })
+
+  it('draws each hit once in the All scope, not once in the overview and again in the list', async () => {
+    render(<Page />)
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('a[href^="/p/page-0"]').length).toBeGreaterThan(0)
+    })
+    expect(
+      [...document.querySelectorAll('a[href^="/p/page-0"]')].map((a) => a.getAttribute('href')),
+    ).toEqual(['/p/page-0?q=renewal'])
+  })
 })

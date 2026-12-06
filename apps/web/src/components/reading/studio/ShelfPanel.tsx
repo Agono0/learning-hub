@@ -33,7 +33,6 @@ import {
   clearAll,
   dropMissingTags,
   fromQuery,
-  isEmptyFilter,
   toQuery,
   type FilterableDoc,
   type ShelfFilter,
@@ -513,7 +512,7 @@ export function ShelfPanel({ className }: { className?: string }) {
                   </span>
                   <span className="text-tertiary">
                     {t('l6d.shelf.collectionProgress', {
-                      count: String(progress.count),
+                      count: progress.count,
                       percent: String(progress.percent),
                     })}
                   </span>

@@ -136,6 +136,60 @@ describe('workspace invite routes', () => {
     expect(bad.status).toBe(404)
   })
 
+  it('rejects a forged member claim before changing the invite or its audit trail', async () => {
+    const other = db.createWorkspace({
+      name: 'Other team',
+      slug: `other-${Math.random().toString(36).slice(2, 8)}`,
+      creatorId: 'another-actor',
+      creatorEmail: 'other@team.com',
+      creatorLanguage: 'en',
+    })
+    const otherOwner = db
+      .getDb()
+      .select()
+      .from(db.workspaceMembers)
+      .all()
+      .find((member) => member.workspaceId === other.workspaceId)!
+    const created = await H.invites.POST(
+      Req(
+        url('/api/workspaces/invites'),
+        json({ workspaceId, actorId: ownerId, email: 'claim@x.com', role: 'viewer' }),
+      ),
+    )
+    expect(created.status).toBe(201)
+    const invite = await created.json()
+    const beforeInvites = db.getDb().select().from(db.workspaceInvites).all()
+    const beforeAudit = db.getDb().select().from(db.workspaceAuditLog).all()
+    for (const claim of [
+      { workspaceId, actorId: 'missing-member' },
+      { workspaceId, actorId: otherOwner.id },
+      { workspaceId: other.workspaceId, actorId: otherOwner.id },
+    ]) {
+      const refused = await H.extend.POST(
+        Req(url('/api/workspaces/invites/extend'), json({ ...claim, inviteId: invite.inviteId })),
+      )
+      expect(refused.status).toBe(403)
+      expect(await refused.json()).toMatchObject({ code: 'actor_mismatch' })
+      expect(db.getDb().select().from(db.workspaceInvites).all()).toEqual(beforeInvites)
+      expect(db.getDb().select().from(db.workspaceAuditLog).all()).toEqual(beforeAudit)
+    }
+    const allowed = await H.extend.POST(
+      Req(
+        url('/api/workspaces/invites/extend'),
+        json({ workspaceId, actorId: ownerId, inviteId: invite.inviteId }),
+      ),
+    )
+    expect(allowed.status).toBe(200)
+    const audit = db
+      .getDb()
+      .select()
+      .from(db.workspaceAuditLog)
+      .all()
+      .filter((row) => row.action === 'invite.extended' && row.target === invite.inviteId)
+    expect(audit).toHaveLength(1)
+    expect(audit[0].actor).toBe(ownerId)
+  })
+
   it('answers 429 with retryAfterSeconds over the principal hour limit (PRM-025 rule 3)', async () => {
     let last: Response | null = null
     for (let i = 0; i < 21; i++) {

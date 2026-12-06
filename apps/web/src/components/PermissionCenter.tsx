@@ -151,9 +151,14 @@ export function PermissionCenter() {
 
   if (snapshot.isError) {
     return (
-      <Callout tone="danger" title={t('permission.center.loadError.title')}>
-        {t('permission.center.loadError.body')}
-      </Callout>
+      <div className="space-y-2" data-testid="permission-center-load-error">
+        <Callout tone="danger" title={t('permission.center.loadError.title')}>
+          {t('permission.center.loadError.body')}
+        </Callout>
+        <Button variant="secondary" size="sm" onClick={() => void snapshot.refetch()}>
+          {t('permission.center.loadError.retry')}
+        </Button>
+      </div>
     )
   }
 

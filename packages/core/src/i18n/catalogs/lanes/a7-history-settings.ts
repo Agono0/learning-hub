@@ -8,19 +8,21 @@ export const en: Record<string, string> = {
     'How long versions of a page are kept. A version you pinned is never removed.',
   'history.retention.loading': 'Reading the history limits...',
   'history.retention.failed': 'The history limits could not be read.',
-  'history.retention.usage': 'History now takes {bytes} in {count} versions.',
-  'history.retention.days': 'Keep {count} days',
+  'history.retention.usage':
+    'History now takes {bytes} in {count, plural, one {# version} other {# versions}}.',
+  'history.retention.days': 'Keep {count, plural, one {# day} other {# days}}',
   'history.retention.forever': 'Keep forever',
-  'history.retention.cost': '{bytes} kept, {count} versions',
+  'history.retention.cost': '{bytes} kept, {count, plural, one {# version} other {# versions}}',
   'history.retention.max-versions': 'Versions kept per page',
   'history.retention.last-purge':
-    'Last cleanup removed {count} versions and freed {bytes}, {date}.',
+    'Last cleanup removed {count, plural, one {# version} other {# versions}} and freed {bytes}, {date}.',
   'history.retention.save': 'Save history limits',
   'history.retention.saved': 'History limits saved.',
-  'history.retention.saved-freed': 'History limits saved: {count} versions removed, {bytes} freed.',
+  'history.retention.saved-freed':
+    'History limits saved: {count, plural, one {# version removed} other {# versions removed}}, {bytes} freed.',
   'history.retention.confirm-title': 'This deletes saved versions',
   'history.retention.confirm-body':
-    'This deletes {count} saved versions and frees {bytes}. Continue?',
+    'This deletes {count, plural, one {# saved version} other {# saved versions}} and frees {bytes}. Continue?',
   'history.retention.confirm-yes': 'Yes, delete them',
   'history.retention.confirm-no': 'Cancel',
 }

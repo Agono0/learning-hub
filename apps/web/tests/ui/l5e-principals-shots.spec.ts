@@ -4,6 +4,8 @@
  * Pending state chip, and the account screen with the handle field, in EN and
  * AR, light and dark. Screenshots go to ui-screenshots/ for CI.
  */
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { expect, test, type APIRequestContext } from '@playwright/test'
 import { LOOKS, applyLook, fitsViewport, prepare, shotPath } from './studios-shots-helpers'
 
@@ -34,24 +36,44 @@ let sharedWorkspaceId = ''
 /** One workspace per file: it holds the owner, one pending invite and the seat count. */
 async function seed(request: APIRequestContext, stamp: string): Promise<string> {
   if (sharedWorkspaceId) return sharedWorkspaceId
+  // The workspace is a tenant made by the paired owner (the same call the invite and audit specs make).
+  // The invite route takes the owner's member id, not the account id, and the principals route returns it.
+  const actorId = readFileSync(
+    path.join(
+      __dirname,
+      '../../../../data/test-dbs',
+      `ui-owner-${process.env.UI_SMOKE_PORT ?? 3100}.json.actor`,
+    ),
+    'utf8',
+  ).trim()
   const wsRes = await request.post('/api/workspaces', {
     headers: SAME_ORIGIN,
-    data: { action: 'create', name: `Principals ${stamp}` },
+    data: {
+      action: 'create-tenant',
+      name: `Principals ${stamp}`,
+      creatorId: actorId,
+      creatorEmail: 'owner@example.com',
+    },
   })
-  expect(wsRes.ok(), `workspaces create ${wsRes.status()}`).toBeTruthy()
-  const ws = (await wsRes.json()) as { workspace?: { id: string }; id?: string }
-  const workspaceId = ws.workspace?.id ?? ws.id!
+  expect(
+    wsRes.ok(),
+    `workspaces create ${wsRes.status()} ${(await wsRes.text()).slice(0, 200)}`,
+  ).toBeTruthy()
+  const { workspaceId } = (await wsRes.json()) as { workspaceId: string }
   expect(workspaceId).toBeTruthy()
+  const principals = await request.get(
+    `/api/workspace/principals?workspaceId=${encodeURIComponent(workspaceId)}`,
+  )
+  expect(principals.ok(), `principals ${principals.status()}`).toBeTruthy()
+  const { selfMemberId } = (await principals.json()) as { selfMemberId: string | null }
+  expect(selfMemberId).toBeTruthy()
 
   // A pending invite is a principal row too (PRM-108 rule 1): it renders the
   // Pending chip instead of a role.
-  const invite = await request.post(
-    `/api/workspaces/invites?workspaceId=${encodeURIComponent(workspaceId)}`,
-    {
-      headers: SAME_ORIGIN,
-      data: { email: 'pending@shots.test', role: 'editor' },
-    },
-  )
+  const invite = await request.post('/api/workspaces/invites', {
+    headers: SAME_ORIGIN,
+    data: { workspaceId, actorId: selfMemberId, email: 'pending@shots.test', role: 'editor' },
+  })
   expect(
     invite.ok(),
     `invite ${invite.status()} ${(await invite.text()).slice(0, 200)}`,
