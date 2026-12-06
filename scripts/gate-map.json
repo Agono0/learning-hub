@@ -745,7 +745,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "41ee46ccb254f4dd81564e10d1c6fe8a11a33bc0409d85475dd4cbc1033e73b3",
+      "sha256": "23d306a638897a36ec4261712f0fb1ce65c1842249d19206279fe1acd0428e6f",
       "directScriptReferences": [
         "check:source-literals"
       ]
@@ -825,7 +825,7 @@
     },
     {
       "path": "scripts/check-unused-ratchet.mjs",
-      "sha256": "44a32f96e0cffbc7cc72dcc4943083a260661ce554a086d3750c04b26cfa6361",
+      "sha256": "53f574b65fc778c928c916773303b1307fc075b0daeae2b5d91554bb40d6f60d",
       "directScriptReferences": [
         "check:unused"
       ]
