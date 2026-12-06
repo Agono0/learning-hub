@@ -6,10 +6,14 @@
  * diff someone reads. `unreachableDocs` is recorded but not enforced - it is the skipped rule, and the
  * reason and the follow-up that removes the skip are in `CONTRIBUTOR_SKIPPED`.
  *
- * `forbiddenTaught` is 4, not 0: CONTRIBUTING.md on main teaches `npm test`, `npm run test:e2e`,
- * `npm run build` and `npm run check` at lines 29, 30, 31 and 34. The rule is right and the guide is
- * wrong; the docs lane owns that fix, and until it lands this number is a ceiling rather than a
- * promise. `unreachableDocs` is 52 of 85 for the same reason, and it is the skipped rule.
+ * The counts are a ceiling, not a promise. Two of them sit above zero for reasons that belong to the
+ * guides rather than to this record: `forbiddenTaught` because CONTRIBUTING.md still teaches commands
+ * the rule forbids, and `unreachableDocs` because the docs index does not yet link every top-level doc.
+ * The docs lane owns both fixes, and until they land those numbers are ceilings the ratchet keeps from
+ * growing. `unreachableDocs` is also the skipped rule: the reason and the follow-up that removes the
+ * skip are in `CONTRIBUTOR_SKIPPED`. The numbers are the fields below and the output of
+ * `npx tsx scripts/rebaseline-ratchets.ts --check`; a sentence here would go stale on the next landing,
+ * which is exactly what this paragraph used to do.
  */
 import type { ContributorAnalysis } from './contributor-docs'
 
