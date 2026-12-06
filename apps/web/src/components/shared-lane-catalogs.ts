@@ -43,6 +43,7 @@ import { en as en_l2_pages_graph } from '@learning-hub/core/i18n/catalogs/lanes/
 import { en as en_l20_billing } from '@learning-hub/core/i18n/catalogs/lanes/l20-billing'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { en as en_l4_sync_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4-sync-collab'
+import { en as en_l47_debate_page } from '@learning-hub/core/i18n/catalogs/lanes/l47-debate-page'
 import { en as en_l4c_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab'
 import { en as en_l5_access_overview } from '@learning-hub/core/i18n/catalogs/lanes/l5-access-overview'
 import { en as en_l5_security_vault } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
@@ -142,6 +143,7 @@ registerLaneCatalogs({
   'l20-billing': en_l20_billing,
   'l3-designer-settings': en_l3_designer_settings,
   'l4-sync-collab': en_l4_sync_collab,
+  'l47-debate-page': en_l47_debate_page,
   'l4c-collab': en_l4c_collab,
   'l5-access-overview': en_l5_access_overview,
   'l5-owner-auth': en_l5_owner_auth,

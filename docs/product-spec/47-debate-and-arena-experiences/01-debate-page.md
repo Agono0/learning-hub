@@ -28,7 +28,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Test plan:** component test: toggle views, save a studio verdict with and without an open debate, assert the mutation calls.
 - **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx` (viewMode state line 104, mode toggle line 233, studio verdict save lines 241 to 244).
 - **Baseline:** [x] implemented: the two modes and bridge ship in `apps/web/app/debate/page.tsx`.
-- **Arabic and RTL:** Mode toggle labels ('Classic Courtroom', 'Socratic Studio') are English literals; argument text keeps the direction of its own script.
+- **Arabic and RTL:** Mode toggle labels, header copy and every studio string (tabs, fallacy radar, Toulmin form, Lakatos lab, protégé, verdict, deck-bridge notice) come from lane `l47-debate-page` in both locales, with six-category Arabic plurals for the counted strings; argument text keeps the direction of its own script. The fallacy and tactic wording is translated per catalog key, and the studio's verdict, Lakatos and Alex sentences are phrased from the lane using the structured `feedbackCodes` / `feedbackCode` / `replyCode` the core now returns beside the English prose; the case library text is content and still English (it needs an editorial pass, not a translation pass).
 
 ### DBA-102 Classic mode data wiring: list, detail, resume and per-debate reset
 
@@ -76,7 +76,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Test plan:** component test: start a case, assert the POST body and the list invalidation; fail once and assert the callout.
 - **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx` (caseSlug state lines 107 and 123, case meta line 132, start_case call line 137).
 - **Baseline:** [x] implemented: the picker ships in `apps/web/app/debate/page.tsx`.
-- **Arabic and RTL:** Case topics and domains render in their own script; the picker layout has no mirrored variant.
+- **Arabic and RTL:** The picker label, button wording, callout titles and empty state come from lane `l47-debate-page`; case topics and domains render in their own script.
 
 ### DBA-104 Courtroom transcript and the six-chip fallacy flag flow
 
@@ -151,4 +151,4 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Test plan:** component test: render both tab states, submit an explanation, assert the POST body and the reply rendering.
 - **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx` (Teach Alex tab label line 283, protege reset line 194).
 - **Baseline:** [x] implemented: the tab ships in `apps/web/app/debate/page.tsx`.
-- **Arabic and RTL:** Alex's replies and the teaching prompts are English strings; the learner's typed explanation keeps the direction of its own script.
+- **Arabic and RTL:** The tab, prompts, button, callout titles and the rule-based note come from lane `l47-debate-page`; Alex's reply and the ruling feedback are phrased from the lane via the `replyCode` / `feedbackCodes` the server now returns beside its English prose (an older response without them falls back to the prose); the learner's typed explanation keeps the direction of its own script.
