@@ -1413,9 +1413,10 @@ export const ar: Record<string, string> = {
   'editor.render.toggle.expand': 'افتح هذا القسم القابل للطي',
   'editor.render.toggle.collapse': 'اطوِ هذا القسم القابل للطي',
   'editor.render.toggle.empty': 'لا يوجد شيء داخل هذا القسم بعد.',
-  'editor.render.columns.group': 'أعمدة ({count})',
-  'editor.render.columns.column': 'العمود {n}',
-  'editor.render.columns.resize': 'غيّر عرض العمود {n}',
+  'editor.render.columns.group':
+    '{count, plural, zero {لا أعمدة} one {عمود واحد} two {عمودان} few {# أعمدة} many {# عمودًا} other {# عمود}}',
+  'editor.render.columns.column': 'العمود',
+  'editor.render.columns.resize': 'غيّر عرض هذا العمود',
   'editor.render.columns.empty': 'هذا العمود فارغ.',
   'editor.render.bookmark.open': 'افتح {title}',
   'editor.render.bookmark.plain': 'لا توجد معاينة. تفتح هذه البطاقة العنوان مباشرة.',
@@ -1433,7 +1434,7 @@ export const ar: Record<string, string> = {
   'editor.render.embed.open': 'افتح {provider} في تبويب جديد',
   'editor.render.tabs.group':
     '{count, plural, zero {لا علامات تبويب} one {علامة تبويب واحدة} two {علامتا تبويب} few {# علامات تبويب} many {# علامة تبويب} other {# علامة تبويب}}',
-  'editor.render.tabs.labelField': 'اسم علامة التبويب {n}',
+  'editor.render.tabs.labelField': 'اسم علامة التبويب',
   'editor.render.tabs.rename': 'أعد تسمية علامة التبويب {label}',
   'editor.render.tabs.renameShort': 'إعادة تسمية',
   'editor.render.tabs.add': 'أضف علامة تبويب',

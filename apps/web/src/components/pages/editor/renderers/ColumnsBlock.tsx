@@ -46,7 +46,7 @@ export function ColumnsBlock({ dir, meta, source, readOnly, setSource }: BlockRe
       ref={box}
       dir={dir}
       role="group"
-      aria-label={t('editor.render.columns.group', { count: String(meta.columns.length) })}
+      aria-label={t('editor.render.columns.group', { count: meta.columns.length })}
       className="my-1 flex flex-col gap-3 min-[600px]:flex-row min-[600px]:gap-0"
     >
       {meta.columns.map((c, i) => (
