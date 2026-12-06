@@ -25,8 +25,16 @@ import { Search } from 'lucide-react'
 import { Badge, Button, EmptyState, PageHeader, TextField } from '@/ui'
 import { readDevice } from '@/components/PlatformDevicePanel'
 import { useStoredSetting } from '@/lib/settings-store'
+import { tKnown } from '@/lib/t-known'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './diagnostics-lane-catalogs'
+
+/** Every tone the report can carry. An unknown tone falls back to `note`, never to a raw token. */
+const TONE_KEY = {
+  ok: 't5.edges.tone.ok',
+  note: 't5.edges.tone.note',
+  limit: 't5.edges.tone.limit',
+} as const
 
 export function PlatformEdgeReport() {
   const locale = useStoredSetting<string>('language.locale')
@@ -70,19 +78,14 @@ export function PlatformEdgeReport() {
   // Next and Previous move the highlight; scroll the active row into view so it is not off-screen.
   useEffect(() => {
     if (!activeId) return
-    reportRef.current
-      ?.querySelector('[aria-current="true"]')
-      ?.scrollIntoView?.({ block: 'center' })
+    reportRef.current?.querySelector('[aria-current="true"]')?.scrollIntoView?.({ block: 'center' })
   }, [activeId])
   const rows = deviceReportRowCount(sections)
 
   const step = (delta: 1 | -1) => setCurrent(nextReportMatch(found.total, current, delta))
 
   return (
-    <div
-      ref={reportRef}
-      className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6"
-    >
+    <div ref={reportRef} className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-6 sm:px-6">
       <PageHeader
         icon={<Search className="h-6 w-6 text-ac-text" aria-hidden />}
         title={t('t5.edges.title')}
@@ -150,7 +153,9 @@ export function PlatformEdgeReport() {
                   >
                     <span className="text-secondary">{t(row.labelKey)}</span>
                     <code className="ms-auto font-mono text-xs text-strong">{row.value}</code>
-                    <span className="text-10 uppercase text-tertiary">{row.tone}</span>
+                    <span className="text-10 text-tertiary">
+                      {tKnown(t, TONE_KEY, row.tone, 't5.edges.tone.note')}
+                    </span>
                     <span className="font-mono text-10 text-tertiary">{id}</span>
                   </li>
                 )

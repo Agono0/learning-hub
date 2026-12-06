@@ -10,6 +10,9 @@ export const en: Record<string, string> = {
   't5.edges.find.idle':
     '{count, plural, zero {no rows across the report} one {# row across the report} two {# rows across the report} few {# rows across the report} many {# rows across the report} other {# rows across the report}}',
   't5.edges.fact.shell': 'Shell: {value}',
+  't5.edges.tone.ok': 'fine',
+  't5.edges.tone.note': 'worth noting',
+  't5.edges.tone.limit': 'at a limit',
   'platform.device.section.connection.title': 'Connection',
   'platform.device.section.connection.subtitle':
     'What the shell can say about the link right now, and which of it rests on measurement.',
