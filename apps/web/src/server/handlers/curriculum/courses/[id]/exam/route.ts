@@ -115,13 +115,18 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     gradeExercise(exercise, restoreAnswer(exercise, answers[i])),
   )
   const passScore = effectivePassMark(id, exam.passScore) ?? exam.passScore
-  const { score, passed } = recordExamAttempt(
+  const attempt = recordExamAttempt(
     id,
     graded.map((g) => g.score),
     passScore,
+    exam.exercises.length,
     undefined,
     exam.bank,
   )
+  if (!attempt.ok) {
+    return Response.json({ error: attempt.error.code, detail: attempt.error }, { status: 400 })
+  }
+  const { score, passed } = attempt
   const certificate = getCourseOverview(id, actorId)?.certificate
   return Response.json({
     score,

@@ -18,7 +18,13 @@ import {
   type LessonStatus,
   type LhcfCourse,
 } from '@learning-hub/core/curriculum'
-import { expiryFrom, teachingLine, type TeachingLine } from '@learning-hub/core/courses'
+import {
+  expiryFrom,
+  teachingLine,
+  validateAttempt,
+  type AttemptError,
+  type TeachingLine,
+} from '@learning-hub/core/courses'
 import { effectivePassMark } from './pass-marks'
 import type { Exercise } from '@learning-hub/core/practice'
 import { getDb, type LearningHubDB } from '../client'
@@ -694,16 +700,23 @@ export function setStageChecks(
   }, database)
 }
 
-/** Store a final-exam attempt (append-only) from per-question scores. */
+export type RecordExamAttemptResult =
+  { ok: true; score: number; passed: boolean } | { ok: false; error: AttemptError }
+
+/** Store a validated final-exam attempt (append-only) from per-question scores. */
 export function recordExamAttempt(
   courseId: number,
   results: number[],
   passScore: number,
+  questionCount: number,
   database?: LearningHubDB,
   /** The bank and version the exam drew from, when it drew from one (LMS-210 rule 3). */
   bank?: { bankId: number; bankVersion: number } | null,
-): { score: number; passed: boolean } {
+): RecordExamAttemptResult {
   const score = results.length ? results.reduce((a, b) => a + b, 0) / results.length : 0
+  const takenAt = now()
+  const error = validateAttempt({ score, results, questionCount, takenAt })
+  if (error) return { ok: false, error }
   const passed = score >= passScore
   withTransaction((tx) => {
     tx.insert(courseExamAttempts)
@@ -712,13 +725,13 @@ export function recordExamAttempt(
         score,
         passed,
         results,
-        takenAt: now(),
+        takenAt,
         bankId: bank?.bankId ?? null,
         bankVersion: bank?.bankVersion ?? null,
       })
       .run()
   }, database)
-  return { score, passed }
+  return { ok: true, score, passed }
 }
 
 /**

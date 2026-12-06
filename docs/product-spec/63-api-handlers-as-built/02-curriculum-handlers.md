@@ -150,7 +150,7 @@ Reading, not running: every claim comes from reading the code. Anything only a r
   1. The exam is read from `courses.spec.finalExam` on the course row. A course with no final exam answers 404 `exam`, the same body as an unknown course.
   2. The GET returns `{ exercises, passScore, minutes, bestScore, attempts }`; `minutes` is null when the spec does not set it, and the two result fields come from the course overview.
   3. The POST body is `{ answers: unknown[] }` capped at 200 entries, one per exercise in order. Grading runs on the server through `gradeExercise` for each exercise; the client never scores anything.
-  4. The attempt is recorded by `recordExamAttempt(id, scores, passScore)`, which returns the overall score and whether it passed.
+  4. The attempt is recorded by `recordExamAttempt(id, scores, passScore, questionCount)`. It validates the mean, individual results, expected question count and UTC timestamp before opening a write transaction. A refusal returns `{ ok: false, error }` without a row; success returns `{ ok: true, score, passed }`. The handler maps a refusal to HTTP 400 with the validation code.
   5. The response is `{ score, passed, passScore, results, certificate }`, where each result carries `score`, `correct`, `feedback` and `pending`, and the certificate block carries only `eligible` and `missing`.
   6. Exam answers are deliberately not scheduled as cards: the header states that a final exam measures, while the lesson exercises, which are already cards, do the spacing. Contrast the simulator in EXS-101, whose misses do become cards.
   7. A short `answers` array is not rejected. `[unverified]` what `gradeExercise` returns for a missing answer, which the exercise grader decides.

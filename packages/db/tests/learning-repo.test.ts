@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { parseCurriculum } from '@learning-hub/core/curriculum'
 import { initDb, getRawDb, type LearningHubDB } from '../src/index'
-import { lessons } from '../src/schema'
+import { courseExamAttempts, lessons } from '../src/schema'
 import {
   completeLesson,
   getCourseOverview,
@@ -125,12 +125,41 @@ describe('learner journey', () => {
         )
     // Lessons and projects are done and the course holds a passing attempt, yet nothing names a
     // learner on it, so the exam leg stays unmet. A deliberate regression: delayed beats wrong.
-    expect(recordExamAttempt(courseId, [1, 1, 1], 0.75, db).passed).toBe(true)
+    expect(recordExamAttempt(courseId, [1, 1, 1], 0.75, 3, db)).toMatchObject({
+      ok: true,
+      passed: true,
+    })
     const result = issueCertificate(courseId, 'me', db)
     expect(result.issued).toBeNull()
     expect(result.missing).toEqual(['Take the final exam'])
     // another learner who did none of the work gets nothing either
     expect(issueCertificate(courseId, 'someone-else', db).issued).toBeNull()
     expect(listCourses('me', db)[0]!.certified).toBe(false)
+  })
+})
+
+describe('exam attempt validation before persistence', () => {
+  it.each([
+    [[1.5], 1, 'score_out_of_range'],
+    [[-0.5], 1, 'score_out_of_range'],
+    [[Number.NaN], 1, 'score_out_of_range'],
+    [[Number.POSITIVE_INFINITY], 1, 'score_out_of_range'],
+    [[-0.5, 1.5], 2, 'result_out_of_range'],
+    [[1], 3, 'results_length'],
+    [[], 3, 'results_length'],
+  ] as const)('refuses scores %j for %i questions without inserting', (scores, count, code) => {
+    const before = db.select().from(courseExamAttempts).all().length
+    const result = recordExamAttempt(courseId, [...scores], 0.75, count, db)
+    expect(result).toMatchObject({ ok: false, error: { code } })
+    expect(db.select().from(courseExamAttempts).all()).toHaveLength(before)
+  })
+
+  it('stores the validated mean, scores and UTC timestamp once', () => {
+    const result = recordExamAttempt(courseId, [0, 0.5, 1], 0.75, 3, db)
+    expect(result).toEqual({ ok: true, score: 0.5, passed: false })
+    const row = db.select().from(courseExamAttempts).all().at(-1)!
+    expect(row).toMatchObject({ score: 0.5, passed: false, results: [0, 0.5, 1] })
+    expect(row.takenAt).toMatch(/Z$/)
+    expect(Number.isNaN(Date.parse(row.takenAt))).toBe(false)
   })
 })
