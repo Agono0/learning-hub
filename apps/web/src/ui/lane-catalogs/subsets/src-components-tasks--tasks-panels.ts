@@ -23,7 +23,6 @@ registerLaneCatalogs({
     "taskspanels.archive-archived": "Archived {day}",
     "taskspanels.archive-empty-body": "Finished tasks land here once the archive pass picks them up. Restore brings one back.",
     "taskspanels.archive-empty-title": "Nothing archived",
-    "taskspanels.archive-error": "The archive could not be read.",
     "taskspanels.archive-loading": "Loading the archive…",
     "taskspanels.archive-restore": "Restore",
     "taskspanels.archive-restoring": "Restoring…",

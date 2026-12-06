@@ -162,9 +162,10 @@ export const POST = withRoute(async (req: Request) => {
   )
   const nowMs = typeof record.nowMs === 'number' ? record.nowMs : Date.now()
   const locale = typeof record.locale === 'string' ? record.locale : 'en'
-  const numerals = typeof record.numerals === 'string' ? record.numerals : ''
   // The drain's two lines are copy now, so the handler hands down a translator rather than a locale.
-  const t = createAppTranslator(locale, numerals, { grouping: true })
+  // Server-rendered copy always uses Latin digits: the numeral system is the reader's choice and it
+  // is applied where the text is drawn, not here. Every other server route passes 'latn' too.
+  const t = createAppTranslator(locale, 'latn', { grouping: true })
   const appInForeground = record.appInForeground !== false
   const drain =
     record.drain && typeof record.drain === 'object'
