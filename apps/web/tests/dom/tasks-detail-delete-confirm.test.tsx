@@ -47,6 +47,7 @@ vi.mock('@/lib/transport', () => ({
   HubApiError: class extends Error {},
 }))
 
+import { en as s4r } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-studios'
 import TagDetailPage from '../../app/tasks/tags/detail/page'
 import ProjectDetailPage from '../../app/tasks/projects/detail/page'
 
@@ -75,7 +76,7 @@ describe('/tasks/tags/detail', () => {
     await settle()
     expect(h.apiSend).not.toHaveBeenCalled()
     const dialog = await screen.findByRole('alertdialog')
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: s4r['s4r.tags.10'] }))
     await waitFor(() => expect(h.apiSend).toHaveBeenCalledTimes(1))
     expect(h.apiSend.mock.calls[0][0]).toBe('/api/tasks-tags/7')
     expect(h.apiSend.mock.calls[0][1]).toBe('DELETE')
@@ -87,7 +88,7 @@ describe('/tasks/tags/detail', () => {
     await settle()
     expect(h.apiSend).not.toHaveBeenCalled()
     const dialog = await screen.findByRole('alertdialog')
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: s4r['s4r.tags.11'] }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
     expect(h.apiSend).not.toHaveBeenCalled()
   })
