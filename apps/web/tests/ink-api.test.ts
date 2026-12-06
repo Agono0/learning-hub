@@ -97,6 +97,28 @@ describe('/api/ink strokes', () => {
     expect(badSize.status).toBe(400)
   })
 
+  // The reader draws its per-page ink under owner type `pdf-page`, owner id `<docId>-<page>`
+  // (apps/web/src/ui/PdfReader.tsx:165). The owner list did not contain it, so every load and every
+  // save came back 400 bad_owner and the reader could not draw at all. Pinned through the real
+  // route, not a mocked transport, because a mock is what hid it.
+  it('accepts the owner type the PDF reader writes under', async () => {
+    const readerUrl = 'http://localhost/api/ink/pdf-page/7-1/strokes'
+    const readerCtx = ctx('pdf-page', '7-1')
+    const save = await S.PUT(
+      new Request(readerUrl, {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json', ...ownerHeaders() },
+        body: JSON.stringify({ width: 1000, height: 640, append: [item('r1')] }),
+      }),
+      readerCtx,
+    )
+    expect(save.status).toBe(201)
+    const load = await S.GET(new Request(readerUrl, { headers: ownerHeaders() }), readerCtx)
+    expect(load.status).toBe(200)
+    const body = (await load.json()) as { strokes: { id: string }[] }
+    expect(body.strokes.map((s) => s.id)).toEqual(['r1'])
+  })
+
   it('undoes and redoes one stroke of the caller', async () => {
     const undo = await S.POST(withBody('POST', { action: 'undo' }), ctx('note', 'n1'))
     expect(await undo.json()).toMatchObject({ ok: true, id: 'c' })
