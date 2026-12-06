@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Motion-adoption guard. A finding outside the baseline, or a baseline entry naming a file that does
- * not exist, exits 1.
+ * Motion-adoption guard. A finding outside the baseline, or a baseline entry that names no file or
+ * whose file no longer has a finding, exits 1.
  *
  * Flags UI that bypasses the motion system — the four ways it happens in this repo:
  *
@@ -146,14 +146,18 @@ if (stale.length > 0) {
 const clean = new Set(findings.map((f) => f.path))
 const gone = baseline.files.filter((path) => !stale.includes(path) && !clean.has(path))
 if (gone.length > 0) {
-  console.log(
-    `\ninfo (not a pass): ${gone.length} baselined file(s) no longer have a finding; the baseline can shrink`,
+  // An entry whose file is fixed is slack: it absorbs the next real finding in that path. The list is
+  // written from the findings, so the fix is the command that writes it - run it on a branch whose
+  // only change is the removal, or regenerating hides a finding this branch just introduced.
+  console.error(
+    `\nmotion: ${gone.length} baseline entr${gone.length === 1 ? 'y has' : 'ies have'} no finding left; regenerate scripts/motion-baseline.json with \`node scripts/check-motion-adoption.mjs --write-baseline\` once the fix is in:`,
   )
+  for (const path of gone) console.error(`  ${path}`)
 }
 
-if (!advisory && (total > 0 || stale.length > 0)) {
+if (!advisory && (total > 0 || stale.length > 0 || gone.length > 0)) {
   console.error(
-    `\nmotion: failing, ${total} new finding(s) and ${stale.length} stale baseline entr${stale.length === 1 ? 'y' : 'ies'}`,
+    `\nmotion: failing, ${total} new finding(s), ${stale.length} stale baseline entr${stale.length === 1 ? 'y' : 'ies'} and ${gone.length} entr${gone.length === 1 ? 'y' : 'ies'} with no finding left`,
   )
   process.exit(1)
 }
