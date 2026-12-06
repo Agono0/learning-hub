@@ -54,6 +54,8 @@
         "check:dupe-keys",
         "check:duplicate-exports",
         "check:export-ambiguity",
+        "check:extensionless-imports",
+        "check:extensionless-imports:test",
         "check:gate-map",
         "check:gate-map:test",
         "check:handler-reachability",
@@ -244,6 +246,8 @@
         "check:duplicate-exports",
         "check:export",
         "check:export-ambiguity",
+        "check:extensionless-imports",
+        "check:extensionless-imports:test",
         "check:gate-map",
         "check:gate-map:test",
         "check:handler-reachability",
@@ -500,6 +504,13 @@
       "sha256": "b28acfadb465b7164291d5f837c072780b56c75f9a5cac1a18496ffec16df228",
       "directScriptReferences": [
         "check:export-ambiguity"
+      ]
+    },
+    {
+      "path": "scripts/check-extensionless-imports.mjs",
+      "sha256": "8a34b2b3996cb0130e703b46484a8a3911f1a7652d007e58e392757ed5671bbd",
+      "directScriptReferences": [
+        "check:extensionless-imports"
       ]
     },
     {
@@ -1123,6 +1134,30 @@
     {
       "name": "check:export-ambiguity",
       "command": "node scripts/check-export-ambiguity.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:extensionless-imports",
+      "command": "node scripts/check-extensionless-imports.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:extensionless-imports:test",
+      "command": "node --test scripts/check-extensionless-imports.test.mjs",
       "groups": [
         "members"
       ],
