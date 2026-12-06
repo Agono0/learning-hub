@@ -10,7 +10,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import { databaseRequest } from '@/lib/databases-api'
-import { publicLink } from '@/lib/form-owner'
+import { formStateLabel, publicLink } from '@/lib/form-owner'
 import { Badge, SelectField, Tabs } from '@/ui'
 import type { FormListSort } from '@learning-hub/core/forms'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -213,7 +213,9 @@ export function FormsWorkspace() {
         <>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-semibold">{form.title}</h2>
-            <Badge tone={form.state === 'published' ? 'success' : 'neutral'}>{form.state}</Badge>
+            <Badge tone={form.state === 'published' ? 'success' : 'neutral'}>
+              {formStateLabel(form.state)}
+            </Badge>
             {form.publicId ? (
               <span className="text-sm break-all" dir="ltr">
                 {publicLink(window.location.origin, form.publicId)}
