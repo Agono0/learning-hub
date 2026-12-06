@@ -111,6 +111,7 @@ beforeAll(async () => {
       passed: false,
       results: [],
       takenAt: new Date(stamp).toISOString(),
+      learnerId: owner.actorId,
     })
     .run()
 })
@@ -155,6 +156,23 @@ describe('the lesson page offers the final exam', () => {
       attempts: 1,
       bestScore: 0.6,
     })
+  })
+
+  it("leaves another learner's attempt out of the figures", async () => {
+    const { db, courseExamAttempts } = await import('@learning-hub/db')
+    db.insert(courseExamAttempts)
+      .values({
+        courseId: withExam.courseId,
+        score: 1,
+        passed: true,
+        results: [],
+        takenAt: new Date(Date.UTC(2026, 11, 2)).toISOString(),
+        learnerId: 'someone-else',
+      })
+      .run()
+    const view = await get(withExam.middle)
+    // the other learner's perfect score would make this learner look eligible for a certificate
+    expect(view.exam).toMatchObject({ attempts: 1, bestScore: 0.6 })
   })
 
   it('shows the same exam block on every lesson of the course', async () => {
