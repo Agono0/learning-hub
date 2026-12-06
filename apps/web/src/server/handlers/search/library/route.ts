@@ -33,6 +33,7 @@ import { resolveIndexState, runLibrarySearch } from '@learning-hub/core/search/l
 import { UNIFIED_KINDS, type UnifiedKind } from '@learning-hub/core/search/unified'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../../reading/_workspace'
 import { searchSources } from '@/server/search-sources'
 
 const MAX_QUERY = 400
@@ -53,7 +54,7 @@ function parseKinds(params: URLSearchParams): UnifiedKind[] {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const sourceWorkspace = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const url = new URL(req.url)
   const text = url.searchParams.get('q') ?? ''
   if (text.length > MAX_QUERY) throw new ApiError(400, 'The search is too long')
@@ -99,8 +100,8 @@ export const GET = withRoute(async (req: Request) => {
     {
       now: Date.now,
       indexState,
-      documents: () => listSearchableDocuments(),
-      highlights: () => listSearchableHighlights(),
+      documents: () => listSearchableDocuments({ workspaceId: sourceWorkspace }),
+      highlights: () => listSearchableHighlights({ workspaceId: sourceWorkspace }),
       ink: () =>
         inkSearchRepo.listSearchableInk().map((page) => ({
           ...page,

@@ -14,9 +14,10 @@ import {
   parseYoutubeCaptionPayload,
   splitMarkdownBook,
 } from '@learning-hub/core'
-import { createSource, LOCAL_WORKSPACE_ID } from '@learning-hub/db'
+import { createSource } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../_workspace'
 import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'
 import {
   persistImportedBook,
@@ -107,9 +108,9 @@ function youtubeFetchFailure(err: unknown, what: 'page' | 'captions'): Response 
 }
 
 export const POST = withRoute(async (req: Request) => {
-  // A source is written into the caller's workspace; see reading/route.ts.
-  const principal = requirePrincipal(req)
-  const workspaceId = principal.workspaceId ?? LOCAL_WORKSPACE_ID
+  // A source is written into the caller's workspace; see reading/route.ts. The rule lives in one
+  // place (`sourcesWorkspace`), so the write and the read that follows it cannot disagree.
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const body = await readJson(req, ingestSchema)
   const priority = body.priority ?? 50
 

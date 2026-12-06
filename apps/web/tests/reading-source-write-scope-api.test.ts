@@ -54,7 +54,8 @@ describe('a key pinned to a workspace', () => {
     const res = await READING.POST(asKey(pinnedKey, '/api/reading', paste('Pinned paste')))
     expect(res.status).toBe(200)
     const body = (await res.json()) as { source: { id: number; workspaceId?: string } }
-    const row = db.getSource(body.source.id)
+    // The row is in the pinned workspace, so that is the scope the read asks for.
+    const row = db.getSource(body.source.id, { workspaceId: pinnedWorkspace })
     expect(row?.workspaceId).toBe(pinnedWorkspace)
   })
 
@@ -69,6 +70,6 @@ describe('a key pinned to a workspace', () => {
     )
     expect(res.status).toBe(200)
     const body = (await res.json()) as { source: { id: number } }
-    expect(db.getSource(body.source.id)?.workspaceId).toBe('local')
+    expect(db.getSource(body.source.id, { workspaceId: 'local' })?.workspaceId).toBe('local')
   })
 })

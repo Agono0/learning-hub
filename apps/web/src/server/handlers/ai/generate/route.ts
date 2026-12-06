@@ -20,6 +20,7 @@ import { podcastScript, studyGuide } from '@learning-hub/core/media'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourcesWorkspace } from '../../reading/_workspace'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'
 
 const generateSchema = z.object({
@@ -28,7 +29,7 @@ const generateSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const body = await readJson(req, generateSchema)
   const kind = body.kind
   const payload = body.payload ?? {}
@@ -96,7 +97,7 @@ export const POST = withRoute(async (req: Request) => {
     const depth = payload.depth ? String(payload.depth) : undefined
     let pdfText: string | undefined
     if (pdfId) {
-      const src = getSource(pdfId)
+      const src = getSource(pdfId, { workspaceId })
       if (!src) return Response.json({ error: 'source not found' }, { status: 404 })
       pdfText = src.content
     }
