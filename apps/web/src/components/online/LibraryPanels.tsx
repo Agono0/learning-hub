@@ -688,12 +688,14 @@ export function GovernanceChecklistPanel() {
                 {answerKey === null ? (
                   <span aria-hidden="true">{row.satisfied ? '✓' : '·'}</span>
                 ) : (
-                  <input
-                    type="checkbox"
-                    checked={answers[answerKey]}
-                    aria-label={words}
-                    onChange={(e) => setAnswers({ ...answers, [answerKey]: e.target.checked })}
-                  />
+                  <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                    <input
+                      type="checkbox"
+                      checked={answers[answerKey]}
+                      aria-label={words}
+                      onChange={(e) => setAnswers({ ...answers, [answerKey]: e.target.checked })}
+                    />
+                  </label>
                 )}
                 <span>{words}</span>
               </span>

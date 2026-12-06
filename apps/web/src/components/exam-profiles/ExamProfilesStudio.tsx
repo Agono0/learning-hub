@@ -57,6 +57,7 @@ import {
   Toggle,
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { ExamSelfCheck } from './ExamSelfCheck'
 import { ExamContentPanel } from './ExamContentPanel'
 import './exam-profiles-lane-catalogs'
@@ -874,6 +875,15 @@ export function ExamProfilesStudio() {
         <div className="space-y-3">
           <p className="text-sm font-medium">{t('exam.sitting.pickDecks')}</p>
           <p className="text-xs text-tertiary">{t('exam.sitting.pickDecksHint')}</p>
+          {/* A failed decks read is not "no decks": with nothing to pick, Start and Download stay
+              disabled, so the person must be told the list did not load and be able to retry (#2575). */}
+          {decksQ.isError && (
+            <LocalizedLoadFailure
+              error={decksQ.error}
+              what={t('failure.what.deckList')}
+              onRetry={() => void decksQ.refetch()}
+            />
+          )}
           {decksQ.data && decksQ.data.decks.length === 0 && (
             <Callout tone="warning">{t('exam.sitting.noDecks')}</Callout>
           )}

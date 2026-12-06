@@ -90,4 +90,7 @@ export const en: Record<string, string> = {
   'pln.day.thu': 'Thu',
   'pln.day.fri': 'Fri',
   'pln.day.sat': 'Sat',
+  'pln.board.capacity': 'Daily capacity in minutes',
+  'pln.board.unscheduled': 'Unscheduled tasks — drag onto a day',
+  'pln.board.days': 'Planner days',
 }

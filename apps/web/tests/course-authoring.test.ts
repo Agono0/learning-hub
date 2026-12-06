@@ -376,11 +376,11 @@ describe('mobile layout', () => {
     const html = renderToString(React.createElement(CourseAuthoringStudio))
     for (const label of ['Review', 'Alignment', 'Restructure', 'Compare', 'Export'])
       expect(html).toContain(`>${label}</button>`)
-    // One row, scrolled rather than wrapped: `CourseAuthoringStudio.tsx:200-208` says why (a
-    // wrapped five-item set costs a second row of height and hides that anything sits past the
-    // first), so the strip scrolls and the tabs never shrink.
-    expect(html).toMatch(/role="tablist"[^>]*class="[^"]*overflow-x-auto/)
-    expect(html).not.toMatch(/role="tablist"[^>]*class="[^"]*flex-wrap/)
+    // Wrapped, not scrolled: #3644 reversed the scrolling strip, because the strip hides its own
+    // scrollbar and the tabs past the fold were invisible with nothing on screen saying they exist.
+    // One strip, every tab reachable, and the tabs still never shrink.
+    expect(html).toMatch(/role="tablist"[^>]*class="[^"]*flex-wrap/)
+    expect(html).not.toMatch(/role="tablist"[^>]*class="[^"]*overflow-x-auto/)
     expect(html).toMatch(/class="shrink-0[^"]*whitespace-nowrap/)
     // Reachable with a keyboard from one tab stop: the selected tab is 0 and the rest are -1,
     // and the strip's ArrowLeft/ArrowRight/Home/End handler moves focus between them.

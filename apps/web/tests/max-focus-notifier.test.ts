@@ -6,12 +6,8 @@
  * settings/notification suites; these pin the decision rules.
  */
 import { describe, expect, it } from 'vitest'
-import {
-  NOTIFICATION_CHANNELS,
-  NOTIFICATION_CHANNEL_IDS,
-  defaultNotificationPrefs,
-  evaluateDelivery,
-} from '@learning-hub/core'
+import { NOTIFICATION_CHANNEL_IDS, defaultNotificationPrefs, evaluateDelivery } from '@learning-hub/core/notification-center'
+import { NOTIFICATION_CHANNELS } from '@learning-hub/core'
 import {
   MAX_FOCUS_NOTIFICATION_TAG,
   maxFocusNotificationCopy,

@@ -6,6 +6,14 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import type * as Repo from '../src/repos/exam-attempts'
 import type * as Schema from '../src/schema'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { en as wholeEn } from '@learning-hub/core/i18n/catalogs/en'
+import { registerWholeEnglish } from '@learning-hub/core/i18n/catalogs/registry'
+
+// The repo returns its notice as English prose, so the test compares it with the catalog sentence.
+// A bare translator knows only the eager core keys and would answer with the key itself (what this
+// test used to compare against); apps/web/tests/setup/i18n-catalogs.ts registers the whole English
+// catalog the same way for the web suite, and this package has no such setup file.
+registerWholeEnglish(wholeEn)
 const en = createTranslator('en').t
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-exam-')), 'r.db')

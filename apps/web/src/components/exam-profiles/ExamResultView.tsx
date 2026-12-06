@@ -173,7 +173,7 @@ export function ExamResultView({ attemptId }: { attemptId: number | null }) {
           <p className="text-sm text-secondary">{t('exam.result.noScore')}</p>
         )}
         <p className="text-xs text-tertiary" data-testid="exam-result-time">
-          {t('exam.result.timeUsed', { minutes: formatPoints(minutesUsed) })}
+          {t('exam.result.timeUsed', { minutes: minutesUsed })}
         </p>
         {score && (
           <table className="w-full text-sm" data-testid="exam-result-sections">

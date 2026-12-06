@@ -44,6 +44,22 @@ function publishedDate(raw: string | undefined, format: (date: Date) => string):
   return Number.isNaN(at.getTime()) ? raw : format(at)
 }
 
+/**
+ * The data processing agreement link goes into `href` only when its scheme is safe. A stored
+ * `javascript:` or `data:` value would otherwise become a live link on a compliance page. A root
+ * path on this site and an https address pass; anything else is shown as plain text, not as a link.
+ */
+function safeDpaHref(raw: string | undefined): string | null {
+  if (!raw) return null
+  if (raw.startsWith('/') && !raw.startsWith('//')) return raw
+  try {
+    const url = new URL(raw)
+    return url.protocol === 'https:' ? url.href : null
+  } catch {
+    return null
+  }
+}
+
 export default function SubProcessorsPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useAppTranslator(locale)
@@ -63,6 +79,7 @@ export default function SubProcessorsPage() {
     queryKey: ['legal', 'sub-processors'],
     queryFn: () => apiGet<SubProcessorsPayload>('/api/legal/sub-processors'),
   })
+  const dpaHref = query.data ? safeDpaHref(query.data.dpaLink) : null
 
   return (
     <div className="flex w-full flex-col gap-6" dir={dir}>
@@ -142,9 +159,13 @@ export default function SubProcessorsPage() {
           <p className="text-sm text-secondary">
             {t('subprocessors.noticeDays', { days: query.data.noticeDays })}
           </p>
-          <a className="text-sm underline" href={query.data.dpaLink}>
-            {t('subprocessors.dpaLink')}
-          </a>
+          {dpaHref !== null ? (
+            <a className="text-sm underline" href={dpaHref}>
+              {t('subprocessors.dpaLink')}
+            </a>
+          ) : (
+            <p className="text-sm text-secondary">{t('subprocessors.dpaLink')}</p>
+          )}
         </>
       )}
     </div>

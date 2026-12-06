@@ -9,6 +9,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import { notes } from './01-content'
+import type { FrictionTrigger } from '@learning-hub/core/types'
 
 // ─── Addiction helper ───────────────────────────────────────────────────────
 

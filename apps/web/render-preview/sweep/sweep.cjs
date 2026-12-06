@@ -87,6 +87,16 @@ const CLIENT_CHILD = {
     name: 'ReaderBookRoute',
     params: { id: '1' },
   },
+  // /reading/[id] is the same shape: a server file the native export needs for its dynamic segment,
+  // wrapping the client reader. Its client half lives in `src/ui`, not beside the page, so the path
+  // climbs out of the route directory (three levels to apps/web). The id goes in as a param because
+  // the component reads `useParams()`; without it the reader reports "not found" and the row would
+  // be a picture of the error state.
+  'app/reading/[id]/page.tsx': {
+    file: '../../../src/ui/ReadingSourceView.tsx',
+    name: 'ReadingSourceView',
+    params: { id: '1' },
+  },
 }
 
 function clientChildOf(page) {

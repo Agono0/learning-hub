@@ -72,12 +72,23 @@ describe('ratchet', () => {
   })
 
   it('reports a baseline entry that no longer matches, so a fix has to lower the baseline', () => {
-    assert.deepEqual(staleEntries({}, { [key]: 1 }), [key])
+    assert.deepEqual(staleEntries({}, { [key]: 1 }), [{ key, was: 1, now: 0 }])
     assert.deepEqual(staleEntries({ [key]: 1 }, { [key]: 1 }), [])
+  })
+
+  it('reports a count the tree no longer reaches, so a partway fix cannot sit silently', () => {
+    // Three sites in one file carried the same message and two were fixed: 3 recorded, 1 left.
+    // `regressions` passes it (it only fails on an increase) and the entry used to pass too.
+    assert.deepEqual(staleEntries({ [key]: 1 }, { [key]: 3 }), [{ key, was: 3, now: 1 }])
+  })
+
+  it('does not report a count the tree exceeds, because that is a regression', () => {
+    assert.deepEqual(staleEntries({ [key]: 4 }, { [key]: 3 }), [])
   })
 
   it('does not report an allowlisted entry as stale', () => {
     assert.deepEqual(staleEntries({}, {}, { [key]: 'reason' }), [])
+    assert.deepEqual(staleEntries({ [key]: 1 }, { [key]: 3 }, { [key]: 'reason' }), [])
   })
 
   it('names the file, the rule and the message in a failure line', () => {

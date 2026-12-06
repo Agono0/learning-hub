@@ -13,7 +13,7 @@
  */
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 
 const member = {
   id: 'u1',
@@ -67,17 +67,24 @@ const openAndChangeRole = async () => {
   render(<WorkspacePrincipalsStudio />)
   const select = await screen.findByLabelText('Ada: role')
   fireEvent.change(select, { target: { value: 'viewer' } })
+  // The select only proposes the change; the confirm is what writes.
+  const dialog = await screen.findByRole('dialog')
+  fireEvent.click(within(dialog).getAllByRole('button')[0]!)
   await waitFor(() => expect(apiSend).toHaveBeenCalled())
 }
 
 describe('/workspace-members writes', () => {
-  it('sends the caller member id the role route requires', async () => {
+  it('changes the role without naming the actor in the body', async () => {
     await openAndChangeRole()
     expect(apiSend).toHaveBeenCalledWith(
       '/api/admin/members/role',
       'POST',
-      expect.objectContaining({ actorId: 'u9', memberId: 'u1', newRole: 'viewer' }),
+      expect.objectContaining({ workspaceId: 'w1', memberId: 'u1', newRole: 'viewer' }),
     )
+    // The actor is the session's, never the body's (#2901): the route derives it and strips a body
+    // that still sends one, so a body naming an actor is the defect this asserts against.
+    const body = apiSend.mock.calls[0]![2] as Record<string, unknown>
+    expect(body).not.toHaveProperty('actorId')
   })
 
   it('does not report a body the server rejected as a role ceiling', async () => {
@@ -88,6 +95,8 @@ describe('/workspace-members writes', () => {
     const select = await screen.findByLabelText('Ada: role')
     const ceilingBefore = screen.queryAllByText(/You can grant up to/).length
     fireEvent.change(select, { target: { value: 'viewer' } })
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(within(dialog).getAllByRole('button')[0]!)
 
     await screen.findByText(/did not accept that change/)
     // The header already names the ceiling once; a refused body must not add a second one.

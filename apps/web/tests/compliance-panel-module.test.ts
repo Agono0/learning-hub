@@ -15,7 +15,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import {
   CHECKLIST_ITEMS,
   CHECKLIST_NO_SCORE_NOTE,
