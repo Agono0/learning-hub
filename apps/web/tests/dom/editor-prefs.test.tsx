@@ -83,6 +83,15 @@ describe('Settings > Editor', () => {
     }
   })
 
+  it('draws every hint and choice option in words, not its key', async () => {
+    render(<EditorPrefsSection />)
+    // The choice rows build their hint and option keys from the row key, so a missing catalog slot
+    // reaches the screen as the key itself.
+    expect(await screen.findByText(enLane['editor.prefs.textSize.hint']!)).toBeTruthy()
+    expect(screen.getByRole('option', { name: enLane['editor.prefs.digits.typed']! })).toBeTruthy()
+    expect(screen.getByText(enLane['editor.prefs.autoformat.heading.hint']!)).toBeTruthy()
+  })
+
   it('a switch writes through the store', async () => {
     render(<EditorPrefsSection />)
     const label = await screen.findByText(enLane['editor.prefs.autoformat.heading']!)
