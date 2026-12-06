@@ -133,7 +133,7 @@ import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
-import { xpDedupeMigration } from './719-xp-dedupe'
+import { xpDedupeMigration } from './727-xp-dedupe'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
@@ -1019,14 +1019,14 @@ export const MIGRATIONS: readonly Migration[] = [
   formKeyUniqueMigration,
   // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
   partyRaidsWorkspaceMigration,
-  // The key that makes an XP award land once (a lesson completion a client can clear and set
-  // again). Number 719: 717 was taken by the form keys above, so this moved to the next free
-  // number rather than sharing one. One nullable column and one partial unique index on
-  // `xp_events`.
-  xpDedupeMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
   // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
   inviteAcceptedIdentityMigration,
+  // The key that makes an XP award land once (a lesson completion a client can clear and set
+  // again). Number 727: 717 went to the form keys above and every number from 719 to 726 is
+  // claimed by another branch, so this takes the next free one. One nullable column and one
+  // partial unique index on `xp_events`.
+  xpDedupeMigration,
   // The workspace a trashed source belonged to. Number 728: one defaulted, indexed column on
   // `source_trash`, backfilled from the snapshot where the snapshot carries the value. It exists so
   // a trash listing filters on a column instead of reading `snapshot.source.workspace_id`.
