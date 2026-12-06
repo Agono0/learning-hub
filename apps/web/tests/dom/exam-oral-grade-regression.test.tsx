@@ -2,6 +2,7 @@ import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { en } from '@learning-hub/core/i18n/catalogs/lanes/are-sitting'
 import { ExamSittingStudio } from '@/components/exam-profiles/ExamSittingStudio'
 vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(''),
@@ -79,7 +80,7 @@ describe('oral grade failure (#3196 lead 5)', () => {
       </QueryClientProvider>,
     )
     await screen.findByTestId('exam-oral-grading')
-    fireEvent.click(screen.getByRole('button', { name: 'Save this mark' }))
+    fireEvent.click(screen.getByRole('button', { name: en['exam.oral.grading.save'] }))
     const alert = await screen.findByRole('alert')
     expect(alert.textContent).toContain('That mark was not saved')
     expect(screen.getByTestId('exam-oral-mark').textContent).toContain('1 of 2')
