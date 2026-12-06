@@ -41,7 +41,7 @@
  * required, which source set it, and the command that fixes that source. There is no off switch:
  * an identity this repo does not use is refused whatever the environment says.
  */
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 export const REQUIRED = {
@@ -296,6 +296,30 @@ export function mergeCommitsIn(range, cwd = process.cwd()) {
     })
 }
 
+/**
+ * The merge commits in `range` that merge something INTO the branch's own line, i.e. a forward
+ * merge of main into the branch (its second parent is reachable from origin/main). Resolving a
+ * conflict without rewriting published history produces exactly this commit, and it carries
+ * nothing new into main: main is squash-only, so the merge never lands and GitHub writes the
+ * squash with the pull request's author. Only a merge whose second parent is NOT on main can
+ * carry unsquashed identities toward main, so only that kind is refused.
+ */
+export function forwardMergesIn(range, cwd = process.cwd()) {
+  const merges = mergeCommitsIn(range, cwd)
+  if (merges === null) return null
+  return merges.filter((merge) => {
+    const parents = git(['rev-list', '--parents', '-n', '1', merge.sha, '--'], cwd)
+    if (parents === null) return false
+    const second = parents.split(' ')[2]
+    if (!second) return false
+    const probe = spawnSync('git', ['merge-base', '--is-ancestor', second, 'origin/main'], {
+      cwd,
+      encoding: 'utf8',
+    })
+    return probe.status === 0
+  })
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const rangeFlag = process.argv.indexOf('--range')
   if (rangeFlag >= 0) {
@@ -307,7 +331,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const noMergeCheck = process.argv.includes('--no-merge-check')
     const checked = commitsInRange(range)
     const wrong = commitsWithWrongIdentity(range)
-    const merges = noMergeCheck ? [] : mergeCommitsIn(range)
+    const allMerges = mergeCommitsIn(range)
+    const forward = forwardMergesIn(range)
+    const merges = noMergeCheck
+      ? []
+      : allMerges === null || forward === null
+        ? null
+        : allMerges.filter((merge) => !forward.some((f) => f.sha === merge.sha))
     if (checked === null || wrong === null || merges === null) {
       console.error(
         `commit identity: cannot read the commits in ${range}. Fetch first (git fetch origin main), then retry.`,
@@ -325,11 +355,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exit(1)
     }
     if (wrong.length === 0 && merges.length === 0) {
+      const forwardNote =
+        forward.length > 0
+          ? `; ${forward.length} forward merge(s) of main into the branch allowed (they never reach main: merges into main are squash-only)`
+          : ''
       console.log(
-        `commit identity: ${checked} commit(s) checked in ${range}: author is ${REQUIRED.name} <${REQUIRED.email}>, committer is that or ${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>, no placeholder email` +
+        `commit identity: ${checked} commit(s) checked in ${range}: author is ${REQUIRED.name} <${REQUIRED.email}>, committer is that or ${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>, no placeholder email, no merge commit into main${forwardNote}` +
           (noMergeCheck
             ? ', merge commits not checked (--no-merge-check: main is squash-only)'
-            : ', no merge commit'),
+            : ''),
       )
       process.exit(0)
     }
@@ -346,12 +380,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
     if (merges.length > 0) {
       report.push(
-        `commit identity: ${merges.length} merge commit(s) among the ${checked} checked in ${range}. Merges into main are squash-only, and a merge commit carries its branch's identities into main unsquashed:`,
+        `commit identity: ${merges.length} merge commit(s) among the ${checked} checked in ${range} merge a non-main line into the branch. Merges into main are squash-only, and a merge commit carries its branch's identities into main unsquashed:`,
         ...merges.map(
           (commit) =>
             `  ${commit.sha.slice(0, 8)} merge commit by "${commit.name} <${commit.email}>"`,
         ),
-        'Squash the branch instead of merging it. This check does not rewrite anything.',
+        'Squash the branch instead of merging it. A merge of origin/main into the branch (conflict resolution without a force-push) is allowed and is not listed here. This check does not rewrite anything.',
       )
     }
     console.error(report.join('\n'))
