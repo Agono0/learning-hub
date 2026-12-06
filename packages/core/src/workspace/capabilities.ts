@@ -174,6 +174,42 @@ export function destinationVisible(held: readonly string[] | null, href: string)
   return held !== null && held.includes(needed)
 }
 
+/**
+ * The admin console's panels, keyed by their tab, and the capabilities the panel's own route asks
+ * for: the string its handler passes to `requirePrincipal`, or the one the repo's
+ * `requireCapability` asks for a write the panel cannot work without.
+ *
+ * The console's tabs are not destinations the nav offers, so they are a table of their own beside
+ * {@link NAV_DESTINATION_CAPABILITIES} rather than rows in it. The question is the same one - may
+ * this seat use this screen - and both tables live here so no screen keeps its own copy of the
+ * answer.
+ *
+ * `members.read` rides along where the panel reads the member list, because a panel that lists
+ * people the seat cannot read draws a picker with nobody in it.
+ */
+export const CONSOLE_PANEL_CAPABILITIES: Readonly<Record<string, readonly CapabilityId[]>> = {
+  members: ['members.read'],
+  ownership: ['danger.transfer-ownership', 'members.read'],
+  domain: ['settings.domains', 'members.read'],
+  plan: ['billing.view'],
+  policy: ['settings.workspace'],
+  announcements: ['settings.workspace', 'members.read'],
+  handover: ['settings.workspace', 'members.read'],
+  danger: ['danger.delete-workspace', 'members.read'],
+}
+
+/**
+ * Whether a seat holding `held` may be offered the console panel `panel`.
+ *
+ * Unknown powers are not a yes, the rule the nav uses: a panel appears once the seat's
+ * capabilities arrive, never before.
+ */
+export function consolePanelVisible(held: readonly string[] | null, panel: string): boolean {
+  const needed = CONSOLE_PANEL_CAPABILITIES[panel]
+  if (!needed) return true
+  return held !== null && needed.every((id) => held.includes(id))
+}
+
 const CAPABILITY_ID_SET: ReadonlySet<string> = new Set(CAPABILITIES.map((c) => c.id))
 
 /**
