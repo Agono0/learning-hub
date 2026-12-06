@@ -17,6 +17,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
+import { databaseRefusalText } from '@/lib/database-refusal'
 import { writeFailureText } from '@/lib/write-failure'
 
 /** Core's week-start names to the grid's day index (0 Sunday, 1 Monday, 6 Saturday). */
@@ -147,7 +148,7 @@ export function DatabaseCalendar({
     try {
       await fn()
     } catch (e) {
-      setActionError(writeFailureText(e, 'failure.what.change'))
+      setActionError(databaseRefusalText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }

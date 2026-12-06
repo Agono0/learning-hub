@@ -9,8 +9,6 @@ export const en: Record<string, string> = {
   'audioPacks.listings.title': 'Published packs',
   'audioPacks.catalogue':
     'This list is what publishers have had reviewed: manifests and measurements. The pack itself comes from its publisher, so install one from a file you were given.',
-  'audioPacks.listings.failed': 'Could not load the published packs.',
-  'audioPacks.listings.retry': 'Try again',
   'audioPacks.install': 'Install from file',
   'audioPacks.install.hint': 'Choose the pack archive (.zip). It stays on this device.',
   'audioPacks.install.done': 'Installed {name}, version {version}.',
@@ -21,6 +19,9 @@ export const en: Record<string, string> = {
   'audioPacks.listings.empty.title': 'No packs published yet',
   'audioPacks.listings.empty.body':
     'Submit a pack below. It is stored only when every rule passes.',
+  'audioPacks.listings.failed':
+    'The published packs could not be read. This is not an empty list: the request failed.',
+  'audioPacks.listings.retry': 'Try again',
   'audioPacks.listings.row': '{name} by {author}, version {version}, licence {license}',
   'audioPacks.listings.kind.sound': 'Sound pack',
   'audioPacks.listings.kind.scene': 'Scene pack',

@@ -572,12 +572,17 @@ jobs:
           path: apps/web/.next
 
       - name: Playwright UI smoke tests
+        # The step has its own limit, a few minutes inside the job's 40, so a shard that runs out of
+        # time fails this step while the job is still alive and the upload below runs. At the job
+        # limit the runner cancels the whole job, and a shard that dies at the wall uploads nothing,
+        # so its failures could never be diagnosed. The job limit itself is unchanged.
+        timeout-minutes: 36
         run: bunx playwright test ${{ matrix.args }}
         working-directory: apps/web
         env:
           LH_PROD: '1'
-      - name: Upload Playwright artifacts on failure
-        if: failure()
+      - name: Upload Playwright artifacts on failure or timeout
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: playwright-shard-${{ matrix.shard }}

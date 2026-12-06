@@ -147,7 +147,7 @@ function descendantsOf(workspaceId: string, pageId: string): string[] {
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.publish')
   return pageAction(() => {
     // `getStoredPage` answers with the page and its body; the publish rules read the page only.
     const { page } = scopedPage(pageId, workspaceId)
@@ -194,7 +194,7 @@ const settingsSchema = z
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.publish')
   const input = await readJson(req, settingsSchema)
   return pageAction(() => {
     const { page } = scopedPage(pageId, workspaceId)
@@ -299,7 +299,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.publish')
   const input = await readJson(req, settingsSchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
@@ -329,7 +329,7 @@ const deleteSchema = z.object({ reason: z.string().max(200).optional() }).strict
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.publish')
   const body = await req
     .json()
     .then((value) => deleteSchema.parse(value))

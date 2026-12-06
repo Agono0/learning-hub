@@ -20,7 +20,7 @@ const querySchema = z
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   if (query.pageId) await pageAction(() => scopedPage(query.pageId!, workspaceId))
   const requests = listReviewRequests({
@@ -43,7 +43,7 @@ const createSchema = z
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, createSchema)
   await pageAction(() => scopedPage(input.pageId, workspaceId))
   const outcome = createReviewRequest({
