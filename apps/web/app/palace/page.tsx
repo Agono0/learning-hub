@@ -183,13 +183,27 @@ export default function MemoryPalacePage() {
 
   const active = list.data?.palaces.find((p) => p.palace.id === activeId)
 
+  // One header for both branches, so a failed load keeps the same title and studio link.
+  const header = (
+    <PageHeader
+      icon={<Map className="h-5 w-5" />}
+      title="Memory Palace"
+      actions={
+        <Link
+          href="/palace-3d"
+          className="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-status-warning-text shadow-sm transition-colors hover:bg-amber-500/20"
+        >
+          <Box className="h-3.5 w-3.5" />
+          <span>3D Palace Studio</span>
+        </Link>
+      }
+    />
+  )
+
   if (list.isError) {
     return (
       <div className="space-y-4">
-        <PageHeader
-          title="Memory palace"
-          subtitle="Attach cards to vivid places, then walk them."
-        />
+        {header}
         {/* The error object, not its message: the transport builds a message from the response
             body, so a non-JSON 5xx used to print a fragment of the server's error page here. */}
         <LoadFailure
@@ -203,19 +217,7 @@ export default function MemoryPalacePage() {
 
   return (
     <div ref={pageRef} className="space-y-4">
-      <PageHeader
-        icon={<Map className="h-5 w-5" />}
-        title="Memory Palace"
-        actions={
-          <Link
-            href="/palace-3d"
-            className="flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-status-warning-text shadow-sm transition-colors hover:bg-amber-500/20"
-          >
-            <Box className="h-3.5 w-3.5" />
-            <span>3D Palace Studio</span>
-          </Link>
-        }
-      />
+      {header}
 
       <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
         {/* palace list */}

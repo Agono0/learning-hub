@@ -14,7 +14,7 @@ import {
   parseYoutubeCaptionPayload,
   splitMarkdownBook,
 } from '@learning-hub/core'
-import { createSource } from '@learning-hub/db'
+import { createSource, LOCAL_WORKSPACE_ID } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'
@@ -107,7 +107,9 @@ function youtubeFetchFailure(err: unknown, what: 'page' | 'captions'): Response 
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // A source is written into the caller's workspace; see reading/route.ts.
+  const principal = requirePrincipal(req)
+  const workspaceId = principal.workspaceId ?? LOCAL_WORKSPACE_ID
   const body = await readJson(req, ingestSchema)
   const priority = body.priority ?? 50
 
@@ -168,6 +170,7 @@ export const POST = withRoute(async (req: Request) => {
     }
 
     const source = createSource({
+      workspaceId,
       kind: 'article',
       title: body.title || extracted.title,
       url: body.url,
@@ -265,6 +268,7 @@ export const POST = withRoute(async (req: Request) => {
     }
 
     const source = createSource({
+      workspaceId,
       kind: 'youtube',
       title: body.title || pageTitle,
       url: canonicalUrl,
@@ -293,6 +297,7 @@ export const POST = withRoute(async (req: Request) => {
     // An over-bound page plan is refused before anything is written, so a refused book leaves no half-import behind.
     refuseOversizedPagePlan(extracted)
     const source = createSource({
+      workspaceId,
       kind: 'epub',
       title: body.title || extracted.title,
       content: extracted.content,
@@ -335,6 +340,7 @@ export const POST = withRoute(async (req: Request) => {
   // navigation work for a pasted or imported document the way they already work for an EPUB.
   const split = splitMarkdownBook(body.content)
   const source = createSource({
+    workspaceId,
     kind: 'markdown',
     title: body.title,
     url: body.url || null,

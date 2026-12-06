@@ -12,6 +12,7 @@ import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Callout, Panel, PageHeader } from '@/ui'
 
 type Manifest = {
@@ -65,14 +66,15 @@ function ChannelDetail() {
   const [manifest, setManifest] = useState<Manifest | null>(null)
   const [source, setSource] = useState<'hosted' | 'subscription' | null>(null)
   const [localVersion, setLocalVersion] = useState<number | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<'noId' | 'notFound' | null>(null)
+  const { t } = useAppTranslator()
   const [expandedVersion, setExpandedVersion] = useState<number | null>(null)
 
   useEffect(() => {
     let cancelled = false
     async function load() {
       if (!channelId) {
-        setError('No channel id was given.')
+        setError('noId')
         return
       }
       try {
@@ -102,7 +104,7 @@ function ChannelDetail() {
       } catch {
         // ignore malformed storage
       }
-      if (!cancelled) setError('This channel is neither hosted here nor in your subscriptions.')
+      if (!cancelled) setError('notFound')
     }
     void load()
     return () => {
@@ -113,14 +115,14 @@ function ChannelDetail() {
   if (error) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Channel not found" subtitle={channelId} />
+        <PageHeader title={t('sharedDetail.notFoundTitle')} subtitle={channelId} />
         <Callout tone="warning">
           <p dir="auto" className="text-sm">
-            {error}
+            {error === 'noId' ? t('sharedDetail.noId') : t('sharedDetail.notFound')}
           </p>
         </Callout>
         <Link href="/shared" className="text-sm text-ac-text underline">
-          Back to Shared Materials
+          {t('sharedDetail.backToShared')}
         </Link>
       </div>
     )
@@ -129,8 +131,8 @@ function ChannelDetail() {
   if (!manifest) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Loading channel" subtitle={channelId} />
-        <p className="text-sm text-neutral-500">Loading…</p>
+        <PageHeader title={t('sharedDetail.loadingTitle')} subtitle={channelId} />
+        <p className="text-sm text-neutral-500">{t('sharedDetail.loading')}</p>
       </div>
     )
   }
@@ -144,17 +146,21 @@ function ChannelDetail() {
         <Badge tone="accent">{manifest.type}</Badge>
         <Badge tone="neutral">{manifest.visibility}</Badge>
         <Badge tone="success">v{manifest.currentVersion}</Badge>
-        {source === 'hosted' && <Badge tone="violet">hosted here</Badge>}
+        {source === 'hosted' && <Badge tone="violet">{t('sharedDetail.hostedHere')}</Badge>}
         {source === 'subscription' && localVersion !== null && (
           <Badge tone={localVersion < manifest.currentVersion ? 'warning' : 'neutral'}>
             local v{localVersion}
           </Badge>
         )}
-        <span className="text-xs text-neutral-500">by {manifest.authorHandle}</span>
+        <span className="text-xs text-neutral-500">
+          {t('sharedDetail.by', { handle: manifest.authorHandle })}
+        </span>
       </div>
 
       <Panel>
-        <h3 className="text-sm font-medium">Current items ({current?.items.length ?? 0})</h3>
+        <h3 className="text-sm font-medium">
+          {t('sharedDetail.currentItems', { count: String(current?.items.length ?? 0) })}
+        </h3>
         <ul className="mt-2 space-y-1">
           {(current?.items ?? []).slice(0, 100).map((i) => (
             <li
@@ -172,13 +178,15 @@ function ChannelDetail() {
         </ul>
         {(current?.items.length ?? 0) > 100 && (
           <p className="mt-2 text-xs text-neutral-500">
-            Showing the first 100 of {current!.items.length} items.
+            {t('sharedDetail.showingFirst', { shown: '100', total: String(current!.items.length) })}
           </p>
         )}
       </Panel>
 
       <Panel>
-        <h3 className="text-sm font-medium">Version history ({manifest.versions.length})</h3>
+        <h3 className="text-sm font-medium">
+          {t('sharedDetail.versionHistory', { count: String(manifest.versions.length) })}
+        </h3>
         <ul className="mt-2 space-y-2">
           {[...manifest.versions].reverse().map((v) => {
             const prev = manifest.versions[manifest.versions.indexOf(v) - 1]
@@ -202,11 +210,14 @@ function ChannelDetail() {
                   <div>
                     <p className="text-sm font-medium">
                       v{v.version}
-                      {v.version === manifest.currentVersion ? ' (current)' : ''}
+                      {v.version === manifest.currentVersion
+                        ? ` ${t('sharedDetail.currentTag')}`
+                        : ''}
                     </p>
                     <p className="text-xs text-neutral-500">
-                      {v.publishedAt.slice(0, 10)} · {v.changelog || 'no changelog'} · +{added} / -
-                      {removed} / ~{changed} · {v.items.length} items
+                      {v.publishedAt.slice(0, 10)} · {v.changelog || t('sharedDetail.noChangelog')}{' '}
+                      · +{added} / -{removed} / ~{changed} ·{' '}
+                      {t('sharedDetail.itemsCount', { count: v.items.length })}
                     </p>
                   </div>
                   <Badge tone="neutral">{v.checksum.slice(0, 8)}</Badge>
@@ -220,7 +231,9 @@ function ChannelDetail() {
                       </li>
                     ))}
                     {v.items.length > 50 && (
-                      <li className="text-xs text-neutral-400">…and {v.items.length - 50} more</li>
+                      <li className="text-xs text-neutral-400">
+                        {t('sharedDetail.moreItems', { count: v.items.length - 50 })}
+                      </li>
                     )}
                   </ul>
                 )}
@@ -231,7 +244,7 @@ function ChannelDetail() {
       </Panel>
 
       <Link href="/shared" className="text-sm text-ac-text underline">
-        Back to Shared Materials
+        {t('sharedDetail.backToShared')}
       </Link>
     </div>
   )

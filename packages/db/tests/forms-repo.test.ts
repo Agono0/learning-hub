@@ -293,6 +293,19 @@ describe('drafts (FFM-004)', () => {
   })
 })
 
+describe('draft token binding (#3518)', () => {
+  it('refuses a token that already belongs to another form and leaves its answers alone', () => {
+    const a = makeForm()
+    const b = makeForm()
+    expect(saveFormDraft(a.id, 'shared-draft-token', { p1: 'a' }, 30, db)).toBe(true)
+    expect(saveFormDraft(b.id, 'shared-draft-token', { p1: 'b' }, 30, db)).toBe(false)
+    const row = getFormDraft('shared-draft-token', new Date().toISOString(), db)
+    expect(row?.formId).toBe(a.id)
+    expect(row?.answers).toEqual({ p1: 'a' })
+    expect(saveFormDraft(a.id, 'shared-draft-token', { p1: 'a2' }, 30, db)).toBe(true)
+  })
+})
+
 describe('abuse counters (FRS-005 rule 7)', () => {
   it('aggregates refusals per form, kind and day', () => {
     const form = makeForm()

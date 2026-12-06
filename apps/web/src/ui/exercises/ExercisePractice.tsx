@@ -34,6 +34,9 @@ export interface PracticeResponse {
   review: { due: string; xpEarned: number; streak: number | null } | null
 }
 
+/** The scale an exercise's difficulty is read on: one dot per point, five in all. */
+const DIFFICULTY_SCALE = 5
+
 const TYPE_LABEL_KEY = {
   mcq: 'ux.type.mcq',
   multi: 'ux.type.multi',
@@ -114,9 +117,11 @@ export function ExercisePractice({
           <span>{t.t('ux.ofTotal', { index, total })}</span>
         )}
         {exercise.difficulty && (
-          <span aria-label={t.t('ux.difficulty', { n: exercise.difficulty })}>
+          <span
+            aria-label={t.t('ux.difficulty', { n: exercise.difficulty, max: DIFFICULTY_SCALE })}
+          >
             {'●'.repeat(exercise.difficulty)}
-            {'○'.repeat(5 - exercise.difficulty)}
+            {'○'.repeat(DIFFICULTY_SCALE - exercise.difficulty)}
           </span>
         )}
       </header>

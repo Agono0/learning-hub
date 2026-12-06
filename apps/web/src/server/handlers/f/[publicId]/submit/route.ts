@@ -9,6 +9,7 @@
  * (FRS-004 rule 2). The answer is the reference, the time and the
  * submission token — never another response (FRM-008, FRS-009 rule 1).
  */
+import '../public-form-lane-catalogs'
 import { z } from 'zod'
 import {
   countAbuseEvent,
