@@ -21,9 +21,12 @@ export const en: Record<string, string> = {
   'a11.weakness.stat.topics': 'Tracked Topics',
   'a11.weakness.stat.cards': 'Total Cards',
   'a11.weakness.tabs.label': 'Weakness Radar Sections',
-  'a11.weakness.tab.pairs': 'Confusion Pairs ({count})',
-  'a11.weakness.tab.forecast': 'Retention Forecasts ({count})',
-  'a11.weakness.tab.leeches': 'Leech Decomposer ({count})',
+  'a11.weakness.tab.pairs':
+    'Confusion Pairs ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
+  'a11.weakness.tab.forecast':
+    'Retention Forecasts ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
+  'a11.weakness.tab.leeches':
+    'Leech Decomposer ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})',
   'a11.weakness.pairs.calloutTitle': 'Semantic Interference (Underwood 1957)',
   'a11.weakness.pairs.calloutBody':
     'When two similar concepts are reviewed in close temporal proximity, the memory traces interfere. The radar detects card pairs where failing Card A significantly correlates with failing Card B.',

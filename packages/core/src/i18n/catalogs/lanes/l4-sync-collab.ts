@@ -21,7 +21,8 @@ export const en: Record<string, string> = {
   'deletions.refused.body':
     'The server answered that it could not read the log. This is not an empty log.',
   'deletions.permanent': 'Deleted permanently',
-  'deletions.daysLeft': '{n} days left',
+  'deletions.daysLeft':
+    '{n, plural, zero {no days} one {# day} two {# days} few {# days} many {# days} other {# days}} left',
   'deletions.retention':
     'Newest first. Each restorable item shows the days left in its 30-day window.',
   'deletions.restorable': 'Restorable',
@@ -82,7 +83,8 @@ export const en: Record<string, string> = {
   'nearby.pair.expiresIn': 'Expires in {seconds} seconds',
   'nearby.pair.expired': 'The code expired. Start a new pairing.',
   'nearby.pair.locked': 'Too many wrong entries. Start a new pairing.',
-  'nearby.pair.mismatch': 'That code is not right. {n} tries left.',
+  'nearby.pair.mismatch':
+    'That code is not right. {n, plural, zero {no tries} one {# try} two {# tries} few {# tries} many {# tries} other {# tries}} left.',
   'nearby.pair.enter.title': 'Enter the code from the other device',
   'nearby.pair.enter.code': 'Code',
   'nearby.pair.enter.name': 'Device name',
@@ -163,12 +165,14 @@ export const en: Record<string, string> = {
   'nearby.hosting.line': 'Serving {name} on port {port}.',
   'nearby.hosting.stop': 'Stop hosting',
   'nearby.history.title': 'Recent syncs',
-  'nearby.history.done': '{count} changes',
+  'nearby.history.done':
+    '{count, plural, zero {no changes} one {# change} two {# changes} few {# changes} many {# changes} other {# changes}}',
   'nearby.history.failed': 'Did not finish',
-  'nearby.devices.lastResult': '{count} changes last sync',
+  'nearby.devices.lastResult':
+    '{count, plural, zero {no changes} one {# change} two {# changes} few {# changes} many {# changes} other {# changes}} last sync',
   'nearby.sync.done': 'Synced: {inserted} added, {updated} updated.',
   'nearby.sync.resumed':
-    'Picked up where it stopped: {count} parts reused, {inserted} added, {updated} updated.',
+    'Picked up where it stopped: {count, plural, zero {no parts reused} one {# part reused} two {# parts reused} few {# parts reused} many {# parts reused} other {# parts reused}}, {inserted} added, {updated} updated.',
   'nearby.sync.failed': 'The sync did not finish. Try again.',
   'nearby.sync.noKey': 'This device has to pair again before it can sync.',
   'nearby.sync.noAddress': 'No address for that device yet. Scan once, or start a session on it.',

@@ -65,8 +65,10 @@ export const ar: Record<string, string> = {
   'caporg.tagTo': 'الاسم الجديد',
   'caporg.tagMergeInto': 'ادمج في',
   'caporg.tagConfirmTitle': 'تأكيد تغيير الوسم',
-  'caporg.tagConfirmRename': 'إعادة تسمية #{from} إلى #{to} في {n} لقطات؟',
-  'caporg.tagConfirmRemove': 'إزالة #{tag} من {n} لقطات؟ لن تُحذف أي لقطة.',
+  'caporg.tagConfirmRename':
+    'إعادة تسمية #{from} إلى #{to} في {n, plural, zero {لا لقطات} one {لقطة واحدة} two {لقطتين} few {# لقطات} many {# لقطة} other {# لقطة}}؟',
+  'caporg.tagConfirmRemove':
+    'إزالة #{tag} من {n, plural, zero {لا لقطات} one {لقطة واحدة} two {لقطتين} few {# لقطات} many {# لقطة} other {# لقطة}}؟ لن تُحذف أي لقطة.',
   'caporg.tagTypeToConfirm': 'اكتب {tag} للتأكيد',
   'caporg.tagConfirm': 'تأكيد',
   'caporg.tagCancel': 'إلغاء',

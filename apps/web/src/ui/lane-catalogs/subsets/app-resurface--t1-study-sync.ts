@@ -32,7 +32,7 @@ registerLaneCatalogs({
     "resurface.suggest.nothing": "Nothing ticked, so nothing was saved.",
     "resurface.suggest.save": "Save ticked",
     "resurface.suggest.saved": "{count, plural, one {# sentence} other {# sentences}} saved at strength {strength}.",
-    "resurface.suggest.ticked": "{count} ticked",
+    "resurface.suggest.ticked": "{count, plural, zero {none ticked} one {# ticked} two {# ticked} few {# ticked} many {# ticked} other {# ticked}}",
     "resurface.title": "Resurface",
     "resurface.undo.action": "Undo",
     "resurface.undo.expired": "The undo window has passed; the excerpt stays discarded.",

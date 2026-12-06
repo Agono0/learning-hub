@@ -78,7 +78,8 @@ export const ar: Record<string, string> = {
   'planShare.view.countdownTitle': 'عدّاد',
   'planShare.view.noCoverage': 'لم تُنشر أرقام تغطية مع هذه الخطة.',
   'planShare.view.coverageNote': 'التغطية هي ما دُرس، وليست توقعًا.',
-  'planShare.view.minutes': '{n} دقيقة',
+  'planShare.view.minutes':
+    '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'planShare.view.copy': 'انسخ هذه الخطة',
   'planShare.view.copied': 'تم النسخ',
   'planShare.view.copyOff': 'لم يسمح المالك بنسخ هذه الخطة.',

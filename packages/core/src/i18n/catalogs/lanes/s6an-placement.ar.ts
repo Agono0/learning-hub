@@ -4,7 +4,8 @@
  * registered by the section orchestra in the generated `./ar-lanes` (see SHARED-EDITS-S6-AN.md).
  */
 export const ar: Record<string, string> = {
-  'placementCheck.meta': '{count} أسئلة، نحو {minutes} دقائق',
+  'placementCheck.meta':
+    '{count, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالان} few {# أسئلة} many {# سؤالًا} other {# سؤال}}، نحو {minutes, plural, zero {# دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'placementCheck.skipNote': 'التجاوز يبدأ المقرر من درسه الأول. لا يُحفظ شيء عند التجاوز.',
   'placementCheck.multiHint': 'اختر كل إجابة تنطبق.',
   'placementCheck.true': 'صحيح',

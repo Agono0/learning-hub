@@ -20,7 +20,7 @@ registerLaneCatalogs({
     "pagesWs.crumbs.gap": "A page in this path is missing",
     "pagesWs.crumbs.label": "Page path",
     "pagesWs.crumbs.locked": "A page you cannot open",
-    "pagesWs.crumbs.overflow": "Show {count} hidden levels",
+    "pagesWs.crumbs.overflow": "Show {count, plural, zero {no hidden levels} one {# hidden level} two {# hidden levels} few {# hidden levels} many {# hidden levels} other {# hidden levels}}",
     "pagesWs.crumbs.overflowMenu": "Hidden levels",
     "pagesWs.crumbs.shared": "Shared with you",
     "pagesWs.crumbs.trashed": "{title} (in trash)",

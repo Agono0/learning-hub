@@ -39,7 +39,8 @@ export const en: Record<string, string> = {
   'notifications.exam.inDays': '{n, plural, one {in # day} other {in # days}}',
   'notifications.due.title': '{n, plural, one {# card due} other {# cards due}}',
   'notifications.due.detail': 'reviews keep the forgetting curve at bay',
-  'notifications.streak.title': '{n}-day streak at risk',
+  'notifications.streak.title':
+    '{n, plural, zero {streak} one {#-day streak} two {#-day streak} few {#-day streak} many {#-day streak} other {#-day streak}} at risk',
   'notifications.streak.detail': 'one review today keeps it alive',
   'notifications.lesson.title': 'Unfinished: {title}',
   'notifications.lesson.detail': 'pick up where you left off',

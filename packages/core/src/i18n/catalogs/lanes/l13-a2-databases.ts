@@ -79,7 +79,8 @@ export const en: Record<string, string> = {
   'database.views.filterHelp':
     'Empty cells never match a value filter. Add "is empty" to include them.',
   'database.views.relationMissing': 'Missing row',
-  'database.views.relationDangling': '{count} missing',
+  'database.views.relationDangling':
+    '{count, plural, zero {none missing} one {# missing} two {# missing} few {# missing} many {# missing} other {# missing}}',
   'database.views.rollupError': 'Rollup error',
   'database.views.formSubmit': 'Add row',
   'database.views.formRequired': 'Required',

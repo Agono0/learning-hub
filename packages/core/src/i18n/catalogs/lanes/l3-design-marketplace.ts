@@ -190,9 +190,11 @@ export const en: Record<string, string> = {
   'design.contrast.pass': 'Contrast passes',
   'design.contrast.passBody': 'Every required text and control pair clears AA in both modes.',
   'design.contrast.fail': 'Contrast needs work',
-  'design.contrast.failBody': '{n} required pairs fail. Try fixing automatically.',
+  'design.contrast.failBody':
+    '{n, plural, zero {no required pairs fail} one {# required pair fails} two {# required pairs fail} few {# required pairs fail} many {# required pairs fail} other {# required pairs fail}}. Try fixing automatically.',
   'design.autofix': 'Fix automatically',
-  'design.fixed': 'Applied {n} adjustments',
+  'design.fixed':
+    '{n, plural, zero {no adjustments applied} one {# adjustment applied} two {# adjustments applied} few {# adjustments applied} many {# adjustments applied} other {# adjustments applied}}',
   'design.save': 'Save',
   'design.saveUse': 'Save and use',
   'design.saved': 'Saved',
@@ -295,7 +297,8 @@ export const en: Record<string, string> = {
   'design.export.file': 'File name',
   'design.export.version': 'Version {v}',
   'design.export.appVersion': 'Made by app {v}',
-  'design.export.clean': 'No device state: {n} fields checked, none present.',
+  'design.export.clean':
+    'No device state: {n, plural, zero {no fields} one {# field} two {# fields} few {# fields} many {# fields} other {# fields}} checked, none present.',
   'design.export.removed': 'Device fields removed before writing: {keys}',
   'design.export.identical': 'Two exports of this design are byte identical.',
   'design.export.notIdentical': 'Two exports came out different, so the file is not reproducible.',

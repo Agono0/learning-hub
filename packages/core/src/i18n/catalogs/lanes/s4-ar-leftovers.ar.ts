@@ -156,12 +156,15 @@ export const ar: Record<string, string> = {
   's4l.weekly.transportEmpty': 'قُرئ الرد ولم يذكر أي اقتراح.',
   's4l.weekly.transportMissing': 'وصل الرد بدون قائمة اقتراحات، فلم يُضف شيء. الصقه مرة أخرى.',
   's4l.weekly.loading': 'جارٍ تحميل أسبوعك…',
-  's4l.weekly.passed': '{n} صحيحة',
-  's4l.weekly.mature': '{n} مراجعة لبطاقات راسخة · الهدف {target}٪',
+  's4l.weekly.passed':
+    '{n, plural, zero {لا شيء صحيح} one {إجابة واحدة صحيحة} two {إجابتان صحيحتان} few {# إجابات صحيحة} many {# إجابة صحيحة} other {# إجابة صحيحة}}',
+  's4l.weekly.mature':
+    '{n, plural, zero {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}} لبطاقات راسخة · الهدف {target}٪',
   's4l.weekly.streak': 'الأفضل {best} · {freezes} تجميد',
   's4l.weekly.atRisk': ' · في خطر اليوم!',
   's4l.weekly.dayTip': '{date}: {reviews} مراجعة، {correct} صحيحة',
-  's4l.weekly.dueTip': '{date}: {count} بطاقة مستحقة',
+  's4l.weekly.dueTip':
+    '{date}: {count, plural, zero {لا بطاقات مستحقة} one {بطاقة واحدة مستحقة} two {بطاقتان مستحقتان} few {# بطاقات مستحقة} many {# بطاقة مستحقة} other {# بطاقة مستحقة}}',
   's4l.weekly.ai': 'مدرّب بالذكاء الاصطناعي',
   's4l.weekly.manual': 'الوضع اليدوي (قائم على القواعد)',
   's4l.weekly.copyEnvelope': 'انسخ المغلّف',

@@ -10,7 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l4-sync-collab": {
-    "deletions.daysLeft": "{n} days left",
+    "deletions.daysLeft": "{n, plural, zero {no days} one {# day} two {# days} few {# days} many {# days} other {# days}} left",
     "deletions.empty.body": "Deletions from the last 30 days will appear here.",
     "deletions.empty.search": "No deletion matches that search.",
     "deletions.empty.title": "Nothing deleted",

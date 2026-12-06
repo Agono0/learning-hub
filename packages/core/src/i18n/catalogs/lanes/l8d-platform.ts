@@ -48,7 +48,7 @@ export const en: Record<string, string> = {
   'platform.intake.count': '{count, plural, one {# time} other {# times}}',
   'platform.intake.resume.title': 'An import stopped partway',
   'platform.intake.resume.body':
-    '{pending} of {total} files are still waiting. Finished files will not import again.',
+    '{pending} of {total, plural, zero {no files} one {# file} two {# files} few {# files} many {# files} other {# files}} are still waiting. Finished files will not import again.',
   'platform.intake.resume.discard': 'Discard the rest',
   'platform.intake.resume.discard.failed': 'Could not discard the import.',
   'platform.intake.resume.discard.confirm': 'Discard the rest of this import?',
@@ -154,7 +154,8 @@ export const en: Record<string, string> = {
   'platform.device.summary': '{rows} rules across {sections} parts of the device.',
   'platform.device.find.label': 'Find a rule',
   'platform.device.find.placeholder': 'Search this page',
-  'platform.device.find.count': '{count} matches',
+  'platform.device.find.count':
+    '{count, plural, zero {no matches} one {# match} two {# matches} few {# matches} many {# matches} other {# matches}}',
   'platform.device.find.none': 'No match',
   'platform.device.find.next': 'Next match',
   'platform.device.privacy.label': 'Hide sign-in and vault rows',
@@ -165,7 +166,8 @@ export const en: Record<string, string> = {
   'platform.device.link.verdict': 'Opens in',
   'platform.device.refresh': 'Re-read this device',
   'platform.device.loading': 'Reading this device…',
-  'platform.device.section.rows': '{count} rules',
+  'platform.device.section.rows':
+    '{count, plural, zero {no rules} one {# rule} two {# rules} few {# rules} many {# rules} other {# rules}}',
   'platform.device.section.layout.title': 'Screen and layout',
   'platform.device.section.layout.subtitle':
     'How the page arranges itself at this width, and how it mirrors in Arabic.',

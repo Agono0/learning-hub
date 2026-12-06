@@ -11,7 +11,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l8-platform-a11y": {
     "counter.saveFailed": "That did not save. Try again.",
-    "counter.skippedMany": "{count} entries were skipped in the totals because the data looked wrong.",
+    "counter.skippedMany": "{count, plural, zero {no entries} one {# entry} two {# entries} few {# entries} many {# entries} other {# entries}} were skipped in the totals because the data looked wrong.",
     "counter.skippedOne": "1 entry was skipped in the totals because the data looked wrong.",
     "counter.undo": "Undo the last tap on {label}",
     "idle.break": "It was a break - log nothing extra",

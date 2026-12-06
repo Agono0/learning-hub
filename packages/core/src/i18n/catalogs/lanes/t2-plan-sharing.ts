@@ -80,7 +80,8 @@ export const en: Record<string, string> = {
   'planShare.view.countdownTitle': 'Countdown',
   'planShare.view.noCoverage': 'No coverage figures were published with this plan.',
   'planShare.view.coverageNote': 'Coverage is what has been studied, not a prediction.',
-  'planShare.view.minutes': '{n} min',
+  'planShare.view.minutes':
+    '{n, plural, zero {# min} one {# min} two {# min} few {# min} many {# min} other {# min}}',
   'planShare.view.copy': 'Copy this plan',
   'planShare.view.copied': 'Copied',
   'planShare.view.copyOff': 'The owner did not allow copying this plan.',

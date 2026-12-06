@@ -1,7 +1,8 @@
 export const ar: Record<string, string> = {
   'outline.empty': 'لا يوجد فهرس لهذا المستند. ستظهر العناوين هنا إن كان فيه عناوين.',
   'outline.guessed': 'هذه العناوين مقدَّرة من أحجام الخط. أعد تسمية أي عنوان ليبقى.',
-  'outline.truncated': 'يُعرض أول {count} عنصرًا.',
+  'outline.truncated':
+    'يُعرض أول {count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصرين} few {# عناصر} many {# عنصرًا} other {# عنصر}}.',
   'outline.pane.title': 'الفهرس',
   'outline.pane.expand': 'افتح القسم',
   'outline.pane.collapse': 'أغلق القسم',

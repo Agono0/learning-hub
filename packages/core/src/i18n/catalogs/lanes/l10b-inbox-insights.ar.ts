@@ -36,7 +36,8 @@ export const ar: Record<string, string> = {
   'notifications.due.title':
     '{n, plural, zero {لا بطاقات مستحقة} one {بطاقة واحدة مستحقة} two {بطاقتان مستحقتان} few {# بطاقات مستحقة} many {# بطاقة مستحقة} other {# بطاقة مستحقة}}',
   'notifications.due.detail': 'المراجعة تحفظ ما تعلمته من النسيان',
-  'notifications.streak.title': 'سلسلة {n} يومًا معرّضة للانقطاع',
+  'notifications.streak.title':
+    'سلسلة {n, plural, zero {لا أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} معرّضة للانقطاع',
   'notifications.streak.detail': 'مراجعة واحدة اليوم تحافظ عليها',
   'notifications.lesson.title': 'غير مكتمل: {title}',
   'notifications.lesson.detail': 'أكمل من حيث توقفت',

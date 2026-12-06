@@ -29,7 +29,7 @@ export const en: Record<string, string> = {
   'l6x.ahead.refused.nothing_ahead': 'Nothing sits in that window.',
   'l6x.ahead.start': 'Start the ahead session',
   'l6x.ahead.tooMany':
-    'This window holds {count} cards, more than one session takes. Narrow the window to start.',
+    'This window holds {count, plural, zero {no cards} one {# card} two {# cards} few {# cards} many {# cards} other {# cards}}, more than one session takes. Narrow the window to start.',
   'l6x.ahead.startNote':
     'The session itself is the ordinary review screen; this page chooses the cards and states the price first.',
 }

@@ -13,7 +13,8 @@ export const en: Record<string, string> = {
   'ambient.tasks.complete': 'Mark {title} done',
   'ambient.tasks.setCurrent': 'Work on {title}',
   'ambient.tasks.current': 'Working on',
-  'ambient.tasks.hidden': '{count} more waiting',
+  'ambient.tasks.hidden':
+    '{count, plural, zero {nothing more waiting} one {# more waiting} two {# more waiting} few {# more waiting} many {# more waiting} other {# more waiting}}',
   'ambient.tasks.progress': '{done} done, {open} open',
   'ambient.tasks.error': 'Could not load your tasks. Your scene is unchanged.',
   'ambient.tasks.retry': 'Try again',

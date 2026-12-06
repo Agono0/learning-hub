@@ -7,5 +7,6 @@ export const ar: Record<string, string> = {
   'l6x.excerpts.orphan': 'النص المقتبس لم يعد موجودًا في المصدر.',
   'l6x.excerpts.reanchor': 'اربطه بالنص كما هو الآن',
   'l6x.excerpts.missingMeta': 'ناقص: {fields}',
-  'l6x.excerpts.counts': '{count} اقتباسًا',
+  'l6x.excerpts.counts':
+    '{count, plural, zero {لا اقتباسات} one {اقتباس واحد} two {اقتباسان} few {# اقتباسات} many {# اقتباسًا} other {# اقتباس}}',
 }

@@ -10,7 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l6x-excerpts": {
-    "l6x.excerpts.counts": "{count} quotes",
+    "l6x.excerpts.counts": "{count, plural, zero {no quotes} one {# quote} two {# quotes} few {# quotes} many {# quotes} other {# quotes}}",
     "l6x.excerpts.missingMeta": "Missing {fields}",
     "l6x.excerpts.tooLong": "That selection is {chars} characters. A quote can be up to {max}.",
   },

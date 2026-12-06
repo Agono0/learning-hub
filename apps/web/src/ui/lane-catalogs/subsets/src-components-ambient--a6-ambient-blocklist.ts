@@ -10,7 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "a6-ambient-blocklist": {
-    "ambient.scenes.hidden.control": "Hidden scenes ({count})",
+    "ambient.scenes.hidden.control": "Hidden scenes ({count, plural, zero {none} one {#} two {#} few {#} many {#} other {#}})",
     "ambient.scenes.hidden.failed": "That scene was not brought back. Try again.",
     "ambient.scenes.hidden.show": "Show {name} in the list",
     "focus.block.remove": "Remove",

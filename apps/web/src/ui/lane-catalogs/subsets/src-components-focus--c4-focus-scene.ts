@@ -51,7 +51,7 @@ registerLaneCatalogs({
     "c4.scene.dim.restored": "Brightness restored for {seconds} seconds after the last touch.",
     "c4.scene.extend.idle": "Start a session and the extensions apply to it while it runs.",
     "c4.scene.extend.list": "Extensions so far: {list}",
-    "c4.scene.extend.max": "A session takes {count} extensions at most, and {minutes} minutes in all.",
+    "c4.scene.extend.max": "A session takes {count, plural, zero {no extensions} one {# extension} two {# extensions} few {# extensions} many {# extensions} other {# extensions}} at most, and {minutes, plural, zero {# minutes} one {# minute} two {# minutes} few {# minutes} many {# minutes} other {# minutes}} in all.",
     "c4.scene.extend.minutes": "Add {minutes} min",
     "c4.scene.extend.planned": "Planned now: {minutes} min",
     "c4.scene.extend.refused": "Not added: {reason}",
