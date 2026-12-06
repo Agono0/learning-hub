@@ -5,8 +5,8 @@
     "methods": 1733,
     "refuse": 805,
     "scopes": 292,
-    "seat": 114,
-    "capability": 361,
+    "seat": 115,
+    "capability": 360,
     "none": 161
   },
   "routes": {
@@ -1114,7 +1114,7 @@
     },
     "/api/curriculum/submissions": {
       "GET": "capability:content.read",
-      "POST": "capability:study.state"
+      "POST": "seat:key-pin-check"
     },
     "/api/curriculum/teaching": {
       "GET": "none",

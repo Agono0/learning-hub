@@ -20,7 +20,7 @@ import {
   submissionByReference,
   versionsOf,
 } from '@learning-hub/db/repos/submissions'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -112,8 +112,21 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'study.state' })
-  const LEARNER = (await courseActor(req)).actorId
+  // Handing work in is a person's act, so this route is session-only (#3196, AG's call on #4922).
+  // It asked for `study.state`, a capability no scope in the map translates to, so a key was refused
+  // only because that mapping is absent: add one and every key carrying that scope could submit as
+  // the owner, with nothing here to notice. The refusal is explicit instead, and it happens before
+  // the body is read.
+  const actor = await courseActor(req)
+  if (actor.principal.via === 'api_key') {
+    throw new ApiError(
+      403,
+      'A key cannot hand work in. Use a signed-in session.',
+      { code: 'session_required' },
+      'session_required',
+    )
+  }
+  const LEARNER = actor.actorId
   const body = await readJson(req, bodySchema)
   const res = createSubmission({
     assignmentId: body.assignmentId,
