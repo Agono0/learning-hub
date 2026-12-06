@@ -94,6 +94,17 @@ test('a sentence is copy and a class list is not', () => {
   assert.equal(isHardcodedCopy('Save your changes before you leave.'), true)
   assert.equal(isHardcodedCopy('Card 1 of 9'), true)
   assert.equal(isHardcodedCopy('text-sm font-medium text-secondary'), false)
+  // A Tailwind variant can carry an at-rule, and the class list is still not copy (#5246).
+  assert.equal(
+    isHardcodedCopy(
+      'flex items-center gap-1.5 rounded-lg px-2.5 py-1 h-6 font-medium [@media(pointer:coarse)]:min-h-11',
+    ),
+    false,
+  )
+  assert.equal(
+    isHardcodedCopy('transition-[color,background-color,outline-color,text-decoration-color]'),
+    false,
+  )
   assert.equal(isHardcodedCopy('Save'), false)
   assert.equal(isHardcodedCopy('{n} due'), false)
   assert.equal(isHardcodedCopy("t('ok.title')"), false)

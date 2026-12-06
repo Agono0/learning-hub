@@ -118,7 +118,10 @@ export function isHardcodedCopy(raw) {
   const words = text.match(/[A-Za-z][A-Za-z'’-]*/g) ?? []
   if (words.length < 2) return false
   if (!/[A-Z]/.test(text) && !/[.,!?;:]/.test(text)) return false
-  if (/^[a-z0-9:\-.[\]/%(,)]+(?:\s+[a-z0-9:\-.[\]/%(,)]+)+$/.test(text)) return false
+  // `@` belongs here because a Tailwind variant can carry an at-rule: `[@media(pointer:coarse)]:min-h-11`
+  // is a class, and without `@` in the token shape the whole list reads as prose. Measured on the
+  // touch-target work, which adds that class to every coarse-pointer control (#5246).
+  if (/^[a-z0-9:@\-.[\]/%(,)]+(?:\s+[a-z0-9:@\-.[\]/%(,)]+)+$/.test(text)) return false
   return true
 }
 
