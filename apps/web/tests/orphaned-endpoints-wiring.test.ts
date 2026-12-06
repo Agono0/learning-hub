@@ -1,9 +1,14 @@
 /**
- * Wiring contract for the six previously-orphaned endpoints, each now called
- * from a real page component (FlowStatePanel /focus, DualCodingAnalyzer
- * /canvas, QuickReviewWidget dashboard, DetoxWizard /settings, AudioDigestCard
- * /audio-commute, RemedialPanel /curriculum). The tests mirror exactly what
- * the components send, against an isolated temp DB.
+ * Wiring contract for the six previously-orphaned endpoints, each called from a
+ * real page component (DualCodingAnalyzer /canvas, QuickReviewWidget dashboard,
+ * DetoxWizard /settings, AudioDigestCard /audio-commute, RemedialPanel
+ * /curriculum, and the flow-state endpoint that the /focus card used to call).
+ * The tests mirror exactly what the components send, against an isolated temp DB.
+ *
+ * The flow-state card itself is gone (#2258): it printed an accuracy of 0.85 and
+ * a latency of 2500 ms that nothing measured. The endpoint is kept and exercised
+ * here directly, and the card returns when a real accuracy source and the
+ * timer's elapsed minutes exist to feed it.
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -48,7 +53,7 @@ const post = (body: unknown) => ({
   body: JSON.stringify(body),
 })
 
-describe('flow-state wiring (FlowStatePanel on /focus)', () => {
+describe('flow-state wiring (the endpoint the /focus card used to call, exercised directly)', () => {
   it('GET returns the ultradian phase readout the panel renders', async () => {
     const res = await H.flowGet(
       new Request('http://localhost/api/cognitive/flow-state?elapsedMinutes=20&accuracy=0.85'),

@@ -23,6 +23,12 @@ describe('#2258 no flow-readiness card prints unmeasured numbers', () => {
     }
   })
 
+  it('no page calls the flow-state endpoint, so the card cannot come back unmeasured', () => {
+    for (const rel of ['app/focus/page.tsx', 'src/components/focus/FocusLifecycle.tsx']) {
+      expect(read(rel)).not.toContain('cognitive/flow-state')
+    }
+  })
+
   it('the invented latency and card counts are not written anywhere in the app', () => {
     for (const rel of ['app/focus/page.tsx', 'src/components/focus/FocusLifecycle.tsx']) {
       const src = read(rel)
