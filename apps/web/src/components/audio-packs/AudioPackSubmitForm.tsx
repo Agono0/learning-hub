@@ -9,6 +9,7 @@
  * them would be inventing numbers. The field rules below are the ones `validatePackManifest` and
  * the submit route already enforce; nothing is invented here.
  */
+import type { Translator } from '@learning-hub/core/i18n/index'
 import { useState } from 'react'
 
 export interface PackSubmissionBody {
@@ -36,8 +37,7 @@ export function AudioPackSubmitForm({
   busy,
   onSubmit,
 }: {
-  /** The form only looks keys up; it passes no params. */
-  t: (key: string) => string
+  t: Translator['t']
   busy: boolean
   onSubmit: (body: PackSubmissionBody) => void
 }) {
