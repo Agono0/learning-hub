@@ -1,6 +1,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, act } from '@testing-library/react'
+import { en as socialCatalog } from '../../../packages/core/src/i18n/catalogs/lanes/l9-courses-social'
 
 const audio = vi.hoisted(() => ({
   recognition: [] as Array<{ start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn> }>,
@@ -70,7 +71,7 @@ describe('AudioCommuteStudio speech and recognition', () => {
   it('starts recognition only after the spoken card front finishes', async () => {
     render(
       <AudioCommuteStudio
-        cards={[{ id: 1, front: 'Front prompt', back: 'Answer' }]}
+        cards={[{ id: 1, front: 'Front prompt', back: socialCatalog['l9.buddies.check.answer'] }]}
       />,
     )
 
