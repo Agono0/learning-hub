@@ -77,7 +77,7 @@
     "check:plural-calls:test": "node --test scripts/check-plural-calls.test.mjs",
     "check:hooks": "node scripts/check-hooks.mjs",
     "check:hooks:test": "node --test scripts/check-hooks.test.mjs",
-    "check:i18n": "bun run check:i18n-parity && bun run check:i18n-coverage && bun run check:i18n-keys-used && bun run check:surface-lanes",
+    "check:i18n": "npm run check:i18n-parity && npm run check:i18n-coverage && npm run check:i18n-keys-used && npm run check:surface-lanes",
     "check:i18n-coverage": "tsx scripts/i18n-coverage.mjs",
     "new-locale": "node scripts/new-locale.mjs",
     "check:i18n-parity": "tsx scripts/check-i18n-parity.mjs",

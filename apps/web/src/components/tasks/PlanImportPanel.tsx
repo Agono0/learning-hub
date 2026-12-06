@@ -9,6 +9,9 @@
  */
 import React, { useState } from 'react'
 
+// The lanes this panel paints, in this surface's module graph before it renders.
+import './tasks-lane-catalogs'
+
 export interface PreviewRowView {
   row: number
   action: 'create' | 'merge' | 'skip'
