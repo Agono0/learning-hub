@@ -14,7 +14,7 @@ export const SCOPE_LABELS: Record<string, string> = {
  * Scope → message key. The English map above stays the fallback for callers with no translator
  * (the palette and the server read it), so a scope with no key here still reads as it always did.
  */
-export const SCOPE_LABEL_KEYS: Record<string, string> = {
+const SCOPE_LABEL_KEYS: Record<string, string> = {
   all: 'search.scope.all',
   captures: 'search.scope.captures',
   notes: 'search.scope.notes',

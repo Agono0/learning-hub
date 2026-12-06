@@ -14,7 +14,7 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 
-export const PAGES_WORKSPACE_KEY = 'pages-active-workspace'
+const PAGES_WORKSPACE_KEY = 'pages-active-workspace'
 
 export interface ActivePagesWorkspace {
   workspaceId: string

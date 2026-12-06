@@ -105,14 +105,14 @@ export function writeDraft(doc: LayoutDoc | null): void {
   }
 }
 
-export function readActiveId(): string | null {
+function readActiveId(): string | null {
   try {
     return window.localStorage.getItem(ACTIVE_KEY)
   } catch {
     return null
   }
 }
-export function writeActiveId(id: string | null): void {
+function writeActiveId(id: string | null): void {
   try {
     if (id) window.localStorage.setItem(ACTIVE_KEY, id)
     else window.localStorage.removeItem(ACTIVE_KEY)

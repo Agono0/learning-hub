@@ -60,7 +60,7 @@ function readPaused(): string[] {
   }
 }
 
-export function writePaused(ids: readonly string[]): void {
+function writePaused(ids: readonly string[]): void {
   writeDeviceStorage(PAUSED_KEY, JSON.stringify(ids))
 }
 
@@ -80,7 +80,7 @@ export function countWords(text: string): number {
   return words
 }
 
-export function toStudioSource(row: SourceRow, paused: readonly string[]): StudioSource {
+function toStudioSource(row: SourceRow, paused: readonly string[]): StudioSource {
   return {
     id: String(row.id),
     numericId: row.id,

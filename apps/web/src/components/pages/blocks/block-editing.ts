@@ -44,7 +44,7 @@ export interface CaretContext {
 }
 
 /** The block types the surface offers today; the model accepts more. */
-export const SURFACE_TYPES = ['paragraph', 'heading', 'bulleted_list_item', 'to_do'] as const
+const SURFACE_TYPES = ['paragraph', 'heading', 'bulleted_list_item', 'to_do'] as const
 export type SurfaceType = (typeof SURFACE_TYPES)[number]
 
 /** Live blocks of a page in tree order (deleted tombstones dropped, siblings by position). */

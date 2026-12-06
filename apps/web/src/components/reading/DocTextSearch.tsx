@@ -54,7 +54,7 @@ export interface TextSearchJump {
   box: TextSearchHit['box']
 }
 
-export const TEXT_SEARCH_DEBOUNCE_MS = 250
+const TEXT_SEARCH_DEBOUNCE_MS = 250
 const MIN_CHARS = 3
 
 type State =

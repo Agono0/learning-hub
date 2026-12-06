@@ -31,7 +31,7 @@ export function parseQuietHours(raw: string): QuietHours | null {
   return { fromHour, toHour }
 }
 
-export function formatQuietHours(quiet: QuietHours | null): string {
+function formatQuietHours(quiet: QuietHours | null): string {
   return quiet === null ? '' : `${quiet.fromHour}-${quiet.toHour}`
 }
 

@@ -19,7 +19,7 @@ import {
 } from '@/lib/device-storage'
 
 export const OUTBOX_DB_NAME = 'lh-capture-outbox'
-export const OUTBOX_DB_VERSION = 3
+const OUTBOX_DB_VERSION = 3
 export const OUTBOX_STORE = 'outbox'
 /** The share handoff payload bodies live beside the outbox (CAP-10, SHR-003); version 2 added it. */
 export const SHARE_HANDOFF_STORE = 'share_handoff'
@@ -27,7 +27,7 @@ export const SHARE_HANDOFF_STORE = 'share_handoff'
  * Held rows (CAP-1): a capture the device refused to store, kept where a reload can still find it.
  * Version 3 added it, so a held capture survives the page it was made on.
  */
-export const HELD_STORE = 'held'
+const HELD_STORE = 'held'
 /** The localStorage key the outbox lived under before IndexedDB. Deleted once its rows move. */
 export const LEGACY_OUTBOX_KEY = 'lh.capture.outbox.v1'
 /** The failure key the shell notice reads for this store. */
@@ -72,7 +72,7 @@ function isRow(value: unknown): value is StoredOutboxItem {
 }
 
 /** Rows in the legacy localStorage value. A broken or foreign value gives none and never throws. */
-export function readLegacyOutbox(): StoredOutboxItem[] {
+function readLegacyOutbox(): StoredOutboxItem[] {
   if (typeof window === 'undefined') return []
   try {
     const parsed: unknown = JSON.parse(readDeviceStorage(LEGACY_OUTBOX_KEY) ?? '[]')
@@ -95,7 +95,7 @@ function byQueuedAt(a: StoredOutboxItem, b: StoredOutboxItem): number {
 }
 
 /** The localStorage backend: the no-IndexedDB fallback, the same whole-array shape as before. */
-export function createLocalStorageRowBackend(key = LEGACY_OUTBOX_KEY): OutboxRowBackend {
+function createLocalStorageRowBackend(key = LEGACY_OUTBOX_KEY): OutboxRowBackend {
   const read = (): StoredOutboxItem[] => {
     if (typeof window === 'undefined') return []
     try {

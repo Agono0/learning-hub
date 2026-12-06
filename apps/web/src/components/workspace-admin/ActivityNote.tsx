@@ -22,7 +22,7 @@ import type { MemberListEntry } from '@learning-hub/core/workspace'
  * Every member row carries the day of its own last activity. The workspace's activity is the most
  * recent of those, and the rule says any member's action clears the mark (DOR-001 rule 4).
  */
-export function latestWorkspaceActivity(members: readonly MemberListEntry[]): string | null {
+function latestWorkspaceActivity(members: readonly MemberListEntry[]): string | null {
   const events: Array<{ kind: ActivityKind; on: string }> = []
   for (const member of members) {
     if (!member.lastActivityDate) continue

@@ -41,7 +41,7 @@ import {
 import './focus-lane-catalogs'
 
 /** Monday, as 0 is Sunday here; `/api/metrics/focus` defaults to the same first day. */
-export const REVIEW_FIRST_DAY_OF_WEEK = 1
+const REVIEW_FIRST_DAY_OF_WEEK = 1
 
 export const WEEKLY_REVIEW_STORAGE_KEY = 'focus.review.state'
 
@@ -50,7 +50,7 @@ export interface WeeklyReviewState {
   pages: ReviewPage[]
 }
 
-export function readWeeklyReviewState(): WeeklyReviewState {
+function readWeeklyReviewState(): WeeklyReviewState {
   const empty: WeeklyReviewState = { skips: [], pages: [] }
   if (typeof window === 'undefined') return empty
   try {

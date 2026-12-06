@@ -33,7 +33,7 @@ const when = (iso: string): string => iso.slice(0, 16).replace('T', ' ')
 const seconds = (ms: number): string => String(Math.max(0, Math.round(ms / 1000)))
 
 /** One row, presentational so a test can render it with no fetch, store or clock. */
-export function CardHistoryRow({ row, t }: { row: HistoryRow; t: Translator }) {
+function CardHistoryRow({ row, t }: { row: HistoryRow; t: Translator }) {
   const grade = row.grade === null ? String(row.rating) : t(`l6.cardHistory.grade.${row.grade}`)
   return (
     <li

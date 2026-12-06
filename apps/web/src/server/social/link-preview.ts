@@ -36,7 +36,7 @@ const TIMEOUT_MS = 4000
 export type ConnectLookup = NonNullable<RequestOptions['lookup']>
 
 /** Resolves a host to every address it answers with, so the guard can refuse a non-public answer. */
-export const resolveHostAddresses: PreviewHostResolver = async (hostname) => {
+const resolveHostAddresses: PreviewHostResolver = async (hostname) => {
   const answers = await lookup(hostname, { all: true, verbatim: true })
   return answers.map((answer) => answer.address)
 }

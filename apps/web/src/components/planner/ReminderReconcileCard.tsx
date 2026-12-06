@@ -18,7 +18,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, Panel } from '@/ui'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
-export const QUEUED_REMINDERS_KEY = 'planner.queued-reminders'
+const QUEUED_REMINDERS_KEY = 'planner.queued-reminders'
 
 type Level = { minutes: number; fireAt: number | null; ok: boolean; refusal: string | null }
 

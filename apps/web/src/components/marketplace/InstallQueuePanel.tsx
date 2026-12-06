@@ -29,7 +29,7 @@ function nameOf(themeId: string): string {
   return saved?.listing?.name ?? themeId
 }
 
-export function InstallQueueView({
+function InstallQueueView({
   lang,
   queue,
   results,

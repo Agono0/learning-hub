@@ -27,7 +27,7 @@ const EN_LABELS: Record<string, string> = {
 }
 
 /** The catalog key for a lookalike kind's label. */
-export const pairKindKey = (kind: PairReport['kind']): string => `interference.kind.${kind}`
+const pairKindKey = (kind: PairReport['kind']): string => `interference.kind.${kind}`
 
 /** The label for a lookalike kind, in the translator's language or English without one. */
 export function pairKindLabel(kind: PairReport['kind'], t?: PairT): string {

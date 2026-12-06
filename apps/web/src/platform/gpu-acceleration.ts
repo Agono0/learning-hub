@@ -39,7 +39,7 @@ export type GpuAccelerationOutcome =
   | { status: 'failed'; message: string }
 
 /** True only where the two levers exist: the Android shell. */
-export function gpuAccelerationSupported(): boolean {
+function gpuAccelerationSupported(): boolean {
   return isTauri && typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent)
 }
 

@@ -188,7 +188,7 @@ function narrowColumn(value: unknown): BoardColumn | null {
  * test can drive the narrowing directly; the store functions below are the
  * only production callers.
  */
-export function narrowStoredView(value: unknown): StoredBoardView | null {
+function narrowStoredView(value: unknown): StoredBoardView | null {
   if (!isRecord(value)) return null
   const id = text(value.id, 80)
   const name = text(value.name, 200)
@@ -226,7 +226,7 @@ export function loadBoardViews(): StoredBoardView[] {
 }
 
 /** Persist the custom views (capped; invalid rows dropped; silent on storage errors). */
-export function saveBoardViews(views: StoredBoardView[]): StoredBoardView[] {
+function saveBoardViews(views: StoredBoardView[]): StoredBoardView[] {
   const valid: StoredBoardView[] = []
   for (const view of views.slice(0, LIMIT)) {
     const narrowed = narrowStoredView(view)

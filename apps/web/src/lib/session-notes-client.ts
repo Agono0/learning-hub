@@ -23,7 +23,7 @@ export interface Autosaver {
   cancel(): void
 }
 
-export const AUTOSAVE_PAUSE_MS = 800
+const AUTOSAVE_PAUSE_MS = 800
 
 export function createAutosaver(
   save: (text: string) => Promise<void>,

@@ -80,7 +80,7 @@ export class IndexedDbQueueStore<P = unknown> implements QueueStore<P> {
 }
 
 /** A queue bound to this page and this browser's storage, or null when IndexedDB is unavailable. */
-export async function openCollabQueue<P = unknown>(
+async function openCollabQueue<P = unknown>(
   pageId: string,
 ): Promise<{ queue: CollabOfflineQueue<P>; close: () => void } | null> {
   const store = await IndexedDbQueueStore.open<P>()

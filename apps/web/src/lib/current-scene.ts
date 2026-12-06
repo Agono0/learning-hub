@@ -20,7 +20,7 @@ import { readDeviceStorage, writeDeviceStorage } from './device-storage'
 export const CURRENT_SCENE_KEY = 'ambient.current-scene'
 
 /** Same-tab broadcast of a scene choice; `storage` events only cross tabs. */
-export const CURRENT_SCENE_EVENT = 'lh-current-scene-changed'
+const CURRENT_SCENE_EVENT = 'lh-current-scene-changed'
 
 /** The chosen scene id, or null when this device never chose one. */
 export function readCurrentScene(): string | null {

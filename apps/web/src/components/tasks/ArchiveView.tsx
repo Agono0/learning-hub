@@ -42,7 +42,7 @@ const TIER_TITLE_KEYS: Record<ArchiveTier, string> = {
 }
 
 /** `YYYY-MM-DD` from the archive timestamp; a date is enough to find a task by. */
-export function archivedDay(iso: string): string {
+function archivedDay(iso: string): string {
   const m = /^(\d{4}-\d{2}-\d{2})/.exec(iso)
   return m ? (m[1] ?? iso) : iso
 }

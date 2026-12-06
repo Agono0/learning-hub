@@ -20,11 +20,11 @@ import {
 } from '@learning-hub/core/knowledge-graph/local'
 import { layoutForceGraph } from '@learning-hub/core/pages/index'
 
-export const LOCAL_LAYOUT_TIME_CAP_MS = 3_000
-export const LOCAL_LAYOUT_STEPS = 160
+const LOCAL_LAYOUT_TIME_CAP_MS = 3_000
+const LOCAL_LAYOUT_STEPS = 160
 /** Past this many nodes the simple layout (fewer steps) is used. */
-export const LOCAL_LAYOUT_SIMPLE_NODES = 120
-export const LOCAL_LAYOUT_SIMPLE_STEPS = 40
+const LOCAL_LAYOUT_SIMPLE_NODES = 120
+const LOCAL_LAYOUT_SIMPLE_STEPS = 40
 
 export interface LayoutPoint {
   x: number
@@ -163,13 +163,13 @@ interface CacheEntry {
 
 const cache = new Map<string, CacheEntry>()
 
-export function cachedLayout(key: string, now = Date.now()): Record<string, LayoutPoint> | null {
+function cachedLayout(key: string, now = Date.now()): Record<string, LayoutPoint> | null {
   const hit = cache.get(key)
   if (!hit || !localGraphCacheFresh(hit.at, now)) return null
   return hit.points
 }
 
-export function storeLayout(key: string, points: Map<string, LayoutPoint>, now = Date.now()): void {
+function storeLayout(key: string, points: Map<string, LayoutPoint>, now = Date.now()): void {
   cache.set(key, { at: now, points: Object.fromEntries(points) })
 }
 

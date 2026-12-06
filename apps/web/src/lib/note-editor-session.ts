@@ -23,7 +23,7 @@ export interface NoteEditorSession {
   saved: boolean
   pending: NoteDestination | null
 }
-export const emptyNoteEdit = (): NoteEdit => ({
+const emptyNoteEdit = (): NoteEdit => ({
   title: '',
   content: '',
   supertag: null,

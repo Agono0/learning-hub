@@ -28,7 +28,7 @@ import {
 export const PALETTE_STORAGE_KEY = 'lh.highlight-palette'
 
 /** Read a stored palette, or the defaults when there is nothing usable. */
-export function readPalette(): HighlightColor[] {
+function readPalette(): HighlightColor[] {
   if (typeof window === 'undefined') return [...DEFAULT_HIGHLIGHT_PALETTE]
   const raw = window.localStorage.getItem(PALETTE_STORAGE_KEY)
   if (!raw) return [...DEFAULT_HIGHLIGHT_PALETTE]

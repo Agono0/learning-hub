@@ -12,7 +12,7 @@
 import { type WrappedVaultKey } from '@learning-hub/core/private-vault/vault-key'
 import { apiSend } from '@/lib/transport'
 
-export const VAULT_DEVICE_KEY = 'lh.vault-epoch.device.v1'
+const VAULT_DEVICE_KEY = 'lh.vault-epoch.device.v1'
 
 /** A stable id for this install: random on first use, then the same value every time. */
 export function vaultDeviceId(storage: Storage): string {

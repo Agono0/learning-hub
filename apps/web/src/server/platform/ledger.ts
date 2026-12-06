@@ -41,10 +41,10 @@ export interface DeliveryRecord {
 }
 
 /** How many records the ledger keeps: a week of runs, which is what the screens read. */
-export const LEDGER_LIMIT = 500
+const LEDGER_LIMIT = 500
 
 /** The ledger's path, under the workspace's data directory. */
-export function ledgerPath(): string {
+function ledgerPath(): string {
   return artifactPath('..', '..', 'data', 'platform-deliveries.json')
 }
 

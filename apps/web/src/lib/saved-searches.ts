@@ -30,7 +30,7 @@ export interface RemoteSavedSearch extends SavedSearch {
 export const MAX_SAVED_SEARCHES = 30
 /** Longest saved name and query, matching the search box limits. */
 export const MAX_SAVED_NAME = 80
-export const MAX_SAVED_QUERY = 1000
+const MAX_SAVED_QUERY = 1000
 
 /** Legacy localStorage key from the device-local era; read once for the migration, then cleared. */
 export function savedSearchesKey(workspaceId: string): string {
@@ -38,7 +38,7 @@ export function savedSearchesKey(workspaceId: string): string {
 }
 
 /** The capture panel's legacy key (core-shaped records with ids), migrated the same way. */
-export const LEGACY_CAPTURE_KEY = 'lh.capture.savedSearches.v1'
+const LEGACY_CAPTURE_KEY = 'lh.capture.savedSearches.v1'
 /** Set once the legacy lists have been uploaded, so the migration runs once per device. */
 const MIGRATED_KEY = 'lh.capture.savedSearches.migrated.v1'
 

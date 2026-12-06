@@ -35,7 +35,7 @@ export interface MetacognitionRealData {
   sampleSize: number
 }
 
-export const METACOGNITION_REAL_DATA_KEY = ['cognitive-metacognition'] as const
+const METACOGNITION_REAL_DATA_KEY = ['cognitive-metacognition'] as const
 
 export type RealDataState =
   { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; data: MetacognitionRealData }

@@ -11,7 +11,7 @@
 export const ZOOM_MIN = 0.1
 export const ZOOM_MAX = 4
 /** Zoom shortcuts step by 10 percent (rule 2). */
-export const ZOOM_STEP = 0.1
+const ZOOM_STEP = 0.1
 
 export interface Viewport {
   /** Zoom factor, 0.1 to 4 (10 to 400 percent). */

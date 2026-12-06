@@ -35,7 +35,7 @@ export function normalizeLibraryScope(scope: LibraryScope): LibraryScope {
       : 'all',
   }
 }
-export function libraryScopeKey(scope: LibraryScope): string {
+function libraryScopeKey(scope: LibraryScope): string {
   const normalized = normalizeLibraryScope(scope)
   return JSON.stringify([normalized.query, normalized.kind, normalized.status])
 }

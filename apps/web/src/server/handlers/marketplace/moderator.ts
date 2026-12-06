@@ -11,7 +11,7 @@
 import { listModerators } from '@learning-hub/db/repos/marketplace-trust'
 import { mayModerate } from '@learning-hub/core/online/moderation'
 
-export const MODERATOR_FORBIDDEN_CODE = 'moderator_required'
+const MODERATOR_FORBIDDEN_CODE = 'moderator_required'
 
 /** A 403 for a principal that is not on the allowlist, or null when it may moderate. */
 export function moderationRefusal(principal: { actorId: string }): Response | null {

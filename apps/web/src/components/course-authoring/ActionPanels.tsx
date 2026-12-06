@@ -27,7 +27,7 @@ import {
   type FormValues,
 } from './analysis'
 
-export const CHANGES_SHOWN = 30
+const CHANGES_SHOWN = 30
 
 export function DiffList({ diff }: { diff: CourseDiff }) {
   const [all, setAll] = useState(false)

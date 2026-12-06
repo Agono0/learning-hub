@@ -62,7 +62,7 @@ export function prefersStillness(): boolean {
  * The tier a device gets. Reduced motion is a still frame (`off`); a constrained device starts a
  * step down at `low` rather than at full motion; `std`/`high` split on pointer and viewport.
  */
-export function tierFor(device: {
+function tierFor(device: {
   reduced: boolean
   constrained: boolean
   richDevice: boolean

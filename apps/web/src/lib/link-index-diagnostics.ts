@@ -39,7 +39,7 @@ const STAMP_KEYS = new Set([
   'diagnostics.lastBuildAt',
 ])
 
-export function isStampKey(key: string): boolean {
+function isStampKey(key: string): boolean {
   return STAMP_KEYS.has(key)
 }
 

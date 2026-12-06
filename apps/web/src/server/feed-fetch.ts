@@ -22,8 +22,8 @@
 import { MAX_FEED_BYTES, checkFeedUrl } from '@learning-hub/core/time-prefs/feeds'
 import { BoundedFetchError, boundedFetchText } from '@/server/bounded-fetch'
 
-export const FEED_FETCH_TIMEOUT_MS = 15_000
-export const FEED_MAX_REDIRECTS = 3
+const FEED_FETCH_TIMEOUT_MS = 15_000
+const FEED_MAX_REDIRECTS = 3
 
 export type FeedFetchResult =
   { ok: true; text: string; bytes: number } | { ok: false; error: string }

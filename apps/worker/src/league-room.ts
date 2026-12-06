@@ -38,7 +38,7 @@ import {
 const STATE_KEY = 'authority'
 
 /** Body size cap: a mutation is tiny; refuse anything near abuse territory. */
-export const MAX_MUTATION_BODY_BYTES = 64 * 1024
+const MAX_MUTATION_BODY_BYTES = 64 * 1024
 
 export interface LeagueRoomDeps {
   /** Epoch ms; injectable so tests control the authority clock. */
@@ -53,7 +53,7 @@ function countLiveInvites(state: AuthorityState, now: number): number {
 }
 
 /** What a client may see: standings and duel progress, never accepted answers. */
-export function publicLeagueView(state: AuthorityState, now: number = Date.now()) {
+function publicLeagueView(state: AuthorityState, now: number = Date.now()) {
   return {
     ok: true as const,
     league: state.league,
@@ -92,7 +92,7 @@ export function publicLeagueView(state: AuthorityState, now: number = Date.now()
  * alphabetically by alias, never ranked: points here are local activity
  * scoring from signed mutations, not a verified skill measure.
  */
-export function spectatorView(state: AuthorityState) {
+function spectatorView(state: AuthorityState) {
   const duelStatus: Record<string, number> = {}
   for (const d of Object.values(state.duels)) {
     duelStatus[d.status] = (duelStatus[d.status] ?? 0) + 1

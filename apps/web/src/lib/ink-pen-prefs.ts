@@ -26,8 +26,8 @@ import {
 } from '@learning-hub/core/zones/index'
 import { getDeviceIdentity } from '@/lib/device'
 
-export const INK_PEN_STORAGE_KEY = 'lh.ink.pen.v1'
-export const INK_PEN_CHANGED_EVENT = 'lh-ink-pen-changed'
+const INK_PEN_STORAGE_KEY = 'lh.ink.pen.v1'
+const INK_PEN_CHANGED_EVENT = 'lh-ink-pen-changed'
 
 export interface InkPenPrefs {
   /** How this device's pen shapes a line. */
@@ -53,7 +53,7 @@ interface StoredInkPenPrefs {
   palm: boolean
 }
 
-export const INK_PEN_DEFAULT: InkPenPrefs = {
+const INK_PEN_DEFAULT: InkPenPrefs = {
   curve: DEFAULT_CURVE,
   hover: true,
   snap: true,
@@ -81,7 +81,7 @@ function store(): Storage | null {
 }
 
 /** The device id the curve is filed under. Without storage the value is not remembered, never guessed. */
-export function inkDeviceId(): string {
+function inkDeviceId(): string {
   try {
     return getDeviceIdentity().deviceId || 'this-device'
   } catch {
@@ -122,7 +122,7 @@ function readRecord(target: Storage | null): StoredInkPenPrefs {
 }
 
 /** This device's pen preferences, with anything unreadable falling back to the defaults. */
-export function readInkPenPrefs(
+function readInkPenPrefs(
   target: Storage | null = store(),
   deviceId: string = inkDeviceId(),
 ): InkPenPrefs {
@@ -138,7 +138,7 @@ export function readInkPenPrefs(
 }
 
 /** Saves this device's preferences and tells every open pad on the page. */
-export function writeInkPenPrefs(
+function writeInkPenPrefs(
   prefs: InkPenPrefs,
   target: Storage | null = store(),
   deviceId: string = inkDeviceId(),

@@ -16,7 +16,7 @@ import { emptyInkIndex } from '@learning-hub/core/search/ink'
 import { indexInkPage, searchInk, type InkPageText } from '@/lib/ink-search-source'
 import type { Translate } from '@/components/ink/InkPenSettings'
 
-export const INK_TEXT_STORAGE_KEY = 'lh.ink.text.v1'
+const INK_TEXT_STORAGE_KEY = 'lh.ink.text.v1'
 
 type Stored = Omit<InkPageText, 'at'> & { at: number }
 

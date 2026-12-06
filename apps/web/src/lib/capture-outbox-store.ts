@@ -174,7 +174,7 @@ export interface StorageEnv {
 }
 
 /** The browser's own answer: `navigator.storage.estimate()` and the service worker. */
-export const deviceStorageEnv: StorageEnv = {
+const deviceStorageEnv: StorageEnv = {
   async freeBytes() {
     try {
       const e = await navigator.storage?.estimate?.()
@@ -390,7 +390,7 @@ const failureReasons = new Map<string, string>()
 export type HandedOffItem = StoredOutboxItem & { serverQueued?: boolean }
 
 /** The `bodyRef` a server row carries for a capture whose body is still on the device. */
-export function deviceBodyRef(clientId: string): string {
+function deviceBodyRef(clientId: string): string {
   return `device:${clientId}`
 }
 
@@ -407,7 +407,7 @@ const ATTACHMENT_ROUTE = '/api/capture/attachments'
 const waitingOnCapture = new Set<string>()
 
 /** Puts one outbox row on the server queue. True only when the server accepted it. Never throws. */
-export async function handOffToServer(item: OutboxItem): Promise<boolean> {
+async function handOffToServer(item: OutboxItem): Promise<boolean> {
   try {
     await apiSend('/api/capture/queue', 'POST', {
       clientId: item.clientId,

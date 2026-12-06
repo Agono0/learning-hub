@@ -290,7 +290,7 @@ function TrendSectionRow({ section, name, t }: { section: SectionTrend; name: st
 }
 
 /** This paper's sittings, oldest first, with the change since the one before. */
-export function TrendPanel({
+function TrendPanel({
   trend,
   t,
   arabicUi,
