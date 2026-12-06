@@ -134,6 +134,7 @@ import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
+import { accountDeletionMigration } from './723-account-deletion'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1012,6 +1013,9 @@ export const MIGRATIONS: readonly Migration[] = [
   sourcesWorkspaceMigration,
   // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
   partyRaidsWorkspaceMigration,
+  // Account deletion: requests, runs, pauses and the audit row (spec 22.17). Number 723,
+  // provisional: the lanes in flight took 717 to 722.
+  accountDeletionMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
