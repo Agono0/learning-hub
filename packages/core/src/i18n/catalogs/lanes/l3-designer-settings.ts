@@ -162,6 +162,8 @@ export const en: Record<string, string> = {
   'shell.navShort.tasks-projects': 'Projects',
   'shell.nav.tasks-tags': 'Tags',
   'shell.navShort.tasks-tags': 'Tags',
+  'shell.nav.tags': 'Tag registry',
+  'shell.navShort.tags': 'Registry',
   'shell.nav.habits': 'Habits',
   'shell.nav.motivation': 'Motivation',
   'shell.nav.journal': 'Journal',
