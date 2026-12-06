@@ -11,7 +11,7 @@
 import { z } from 'zod'
 import { joinViaDomain } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
-import { requireOwnAddress, requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requireOwnAddress, requirePrincipal } from '@/lib/auth'
 import { seatLimit } from '@/server/admin-console'
 
 const bodySchema = z.object({
@@ -22,6 +22,7 @@ const bodySchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'settings.domains')
   const body = await readJson(req, bodySchema)
   const email = requireOwnAddress(principal, body.email)
   // The cap is the workspace's plan, not a number the joiner sends: the join route has no member

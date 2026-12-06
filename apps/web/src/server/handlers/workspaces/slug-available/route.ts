@@ -12,7 +12,7 @@ import { requirePrincipal } from '@/lib/auth'
 const querySchema = z.object({ slug: z.string().trim().min(1).max(40) })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const { slug } = readQuery(req, querySchema)
   const verdict = validateSlug(slug)
   if (!verdict.ok) return Response.json({ slug, available: false, reason: verdict.reason })

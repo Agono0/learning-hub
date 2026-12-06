@@ -10,7 +10,7 @@ import { z } from 'zod'
 import * as memberUsageRepo from '@learning-hub/db/repos/member-usage'
 import { memberUsageCsv } from '@learning-hub/core/admin/member-usage'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -32,6 +32,7 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
   requirePrincipal(req, { workspaceId: q.workspaceId })
+  requireKeyHolds(principal, 'billing.view')
   if (!validTimeZone(q.tz)) throw new ApiError(400, `invalid timezone "${q.tz}"`)
   const view = memberUsageRepo.readMemberUsage({
     workspaceId: q.workspaceId,
