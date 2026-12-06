@@ -198,7 +198,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
               modules: String(data.outline.moduleCount),
               lessons: String(data.outline.lessonCount),
               cards: String(data.outline.cardCount),
-              minutes: String(data.outline.estMinutes),
+              minutes: data.outline.estMinutes,
             })}
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -318,7 +318,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
                   <p className="text-sm text-secondary" data-testid="outline-plan-summary">
                     {t.t('l9.outline.plan.summary', {
                       weeks: String(plan.weeks.length),
-                      minutes: String(plan.totalMinutes),
+                      minutes: plan.totalMinutes,
                     })}
                   </p>
                   {plan.shortfallMinutes > 0 ? (
@@ -331,7 +331,7 @@ export function CourseOutlinePanel({ courseId, locale }: { courseId: number; loc
                       <li key={week.week} className="text-sm text-secondary">
                         {t.t('l9.outline.plan.week', {
                           week: String(week.week),
-                          minutes: String(week.minutes),
+                          minutes: week.minutes,
                           lessons: week.lessons.map((l) => l.lessonTitle).join(', '),
                         })}
                       </li>
@@ -468,7 +468,7 @@ export function OutlineListView({
       {needle ? (
         <p className="text-xs text-tertiary" data-testid="outline-search-count">
           {t.t('l9.outline.search.matches', {
-            shown: String(shown),
+            shown: shown,
             total: outline.lessonCount,
           })}
         </p>
@@ -487,7 +487,7 @@ export function OutlineListView({
                 >
                   {t.t('l9.outline.module.done', {
                     done: String(byModule.get(module.id)!.completed),
-                    total: String(byModule.get(module.id)!.lessons),
+                    total: byModule.get(module.id)!.lessons,
                   })}
                 </span>
               ) : null}
@@ -512,7 +512,7 @@ export function OutlineListView({
                       ? t.t('l9.outline.locked')
                       : t.t('l9.outline.lesson', {
                           cards: String(lesson.cardCount),
-                          minutes: String(lesson.estMinutes ?? 0),
+                          minutes: lesson.estMinutes ?? 0,
                         })}
                   </span>
                 </li>

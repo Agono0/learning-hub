@@ -65,5 +65,4 @@ export const en: Record<string, string> = {
     'Perceptual familiarity is deceiving you into believing material is mastered.',
   'ui.kit.radar.status-under-note':
     'Actual recall is stronger than your self-predicted confidence.',
-
 }

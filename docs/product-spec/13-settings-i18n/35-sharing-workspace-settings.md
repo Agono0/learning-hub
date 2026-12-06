@@ -1,6 +1,7 @@
 # 13.35 Sharing and workspace settings (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (WSH block). Anchors: `packages/core/src/share.ts`, `share-channels/` and `packages/db/src/share-channel-sync.ts` (verified to exist). Folder 21 owns the social model; this file covers the user's sharing settings surface.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: WSH-001, WSH-002, WSH-003, WSH-004, WSH-005, WSH-006. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### WSH-001 Default share role
 

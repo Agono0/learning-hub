@@ -216,17 +216,17 @@ Reading, not running: every claim comes from reading the code. Anything only a r
 ### FRH-109 Draft save and resume
 
 - **Parent / sub-features:** FRH-101. Children: none. Contract: FFM-004.
-- **What it does:** `POST /api/forms/:id/draft` saves answers server-side for save-and-resume, and `GET /api/forms/draft/:token` resumes them.
+- **What it does:** `POST /api/forms/:id/draft` saves answers server-side for save-and-resume, and `POST /api/forms/draft` resumes them, with the token in the request body.
 - **Rules and edge cases:**
   1. The save body is `{ token (16 to 300 trimmed), answers }`; the token is the draft key the browser keeps, and the answers are stored whole.
   2. The save answers 201 `{ saved: true, retentionDays }` with `FORM_LIMITS.draftRetentionDays`, so the client learns the retention from the response rather than hardcoding it.
-  3. The resume reads `getFormDraft(token, now)`; an expired or unknown draft answers the shared 404, which makes an expired draft indistinguishable from a wrong token.
+  3. The resume reads `getFormDraft(token, now)` with the token taken from the body, never from the URL: a bearer token in a path segment reaches access logs, proxy and CDN logs and referrer headers. An expired or unknown draft answers the shared 404, which makes an expired draft indistinguishable from a wrong token.
   4. The resume answers `{ formId, answers, expiresAt }` and nothing about the form itself, so the client has to fetch the form definition to render the fields.
   5. A save for an unknown form is 404 before the body is read; a save for a known form overwrites the answers for that token with no merge. `[unverified]` whether a second token for the same form is refused.
 - **Data:** `form_drafts` keyed by token, with the retention stamp.
-- **API and events:** `POST /api/forms/:id/draft`, `GET /api/forms/draft/:token`. No events.
+- **API and events:** `POST /api/forms/:id/draft`, `POST /api/forms/draft`. No events.
 - **UI:** the submitter's save-and-resume control.
-- **Repo placement:** `forms/[id]/draft/route.ts`, `forms/draft/[token]/route.ts`; `packages/db` `saveFormDraft`, `getFormDraft`; `FORM_LIMITS`.
+- **Repo placement:** `forms/[id]/draft/route.ts`, `forms/draft/route.ts`; `packages/db` `saveFormDraft`, `getFormDraft`; `FORM_LIMITS`. The path-segment read `forms/draft/[token]/route.ts` was retired, and `apps/web/tests/forms-draft-path-retired.test.ts` fails if it comes back.
 - **Dependencies:** FFM-004 rules 4 and 5.
 - **Acceptance:**
   - [ ] A save reports the retention it used.

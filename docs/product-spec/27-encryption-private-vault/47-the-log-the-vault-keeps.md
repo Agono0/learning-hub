@@ -1,5 +1,7 @@
 # 27.47 The log the vault keeps on the device
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/support/case-attachments.ts` exists and the import graph reaches it; `packages/core/tests/support-case-attachments.test.ts` imports it; not driven in a browser.
 
 A vault needs to be diagnosable without becoming a transcript. These entries set what the local log holds, for how long, and who can read it.
@@ -31,7 +33,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No query strings are logged.
 - **Test plan:** a type level test, a scan test over a generated log for forbidden patterns.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault logger exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-log.ts`, `packages/core/src/vault/logs.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no vault logger exists.
 - **Arabic and RTL:** Developer facing, English only, and the codes are not translated.
 
 ### ENC-461 Redaction at the edge
@@ -61,7 +63,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The export path filters again.
 - **Test plan:** a rule test per pattern, a false positive test set, an export filter test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-log.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists.
 - **Arabic and RTL:** Developer facing, English only.
 
 ### ENC-462 How long the log lives
@@ -91,7 +93,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] Both caps are shown.
 - **Test plan:** a rotation test with generated lines, a pruning test with a fake clock.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-log.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists.
 - **Arabic and RTL:** The two caps are shown in Arabic with the numbers and units spelled out.
 
 ### ENC-463 Exporting the log for support
@@ -121,7 +123,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The temporary file is deleted.
 - **Test plan:** an export content test, an offline test, a cleanup test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/server/handlers/support/log-export/route.ts`, `packages/core/src/private-vault/vault-log.ts`, `packages/core/src/vault/log-export.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists.
 - **Arabic and RTL:** The two lists are Arabic and the log lines stay English.
 
 ### ENC-464 Logs and the app's own crash reports
@@ -151,7 +153,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No workspace id at all.
 - **Test plan:** a report content test, a truncation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/server/handlers/support/crash-report/route.ts`, `packages/core/src/private-vault/vault-log.ts`, `packages/core/src/settings/registry.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists.
 - **Arabic and RTL:** The one line is a single Arabic sentence.
 
 ### ENC-465 Logs and a support session
@@ -211,7 +213,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No item counts before unlock.
 - **Test plan:** a pre unlock logging test, a locked export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-log.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists.
 - **Arabic and RTL:** The one line is a single Arabic sentence and the export action is a short Arabic phrase.
 
 ### ENC-467 Logs and the tamper evident history
@@ -241,7 +243,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The one line appears in both places.
 - **Test plan:** a copy review of the one line, a clear and export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-log.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists.
 - **Arabic and RTL:** The one line is a single Arabic sentence.
 
 ### ENC-468 Logs on a shared device
@@ -271,7 +273,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The isolation test exists.
 - **Test plan:** a two account log isolation test, a salt difference test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-log.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists.
 - **Arabic and RTL:** The account name is shown as stored and the actions are short Arabic phrases.
 
 ### ENC-469 What the local log cannot do

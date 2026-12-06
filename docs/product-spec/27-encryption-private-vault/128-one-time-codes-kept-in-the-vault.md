@@ -1,5 +1,7 @@
 # 27.128 One time codes kept in the vault
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 A vault can hold the seed for a time based code. These entries say how the seed is kept and how a code is shown.
 
 ### ENC-1220 A seed is a secret field
@@ -29,7 +31,7 @@ A vault can hold the seed for a time based code. These entries say how the seed 
   - [ ] The one failure limit is stated.
 - **Test plan:** a vector test, a clock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no code seed and no code computation. The nearest pieces are the authenticator surface named per platform (`packages/core/src/platform-passkeys/index.ts:12`) and the Crockford base32 key format (`packages/core/src/private-vault/recovery-key.ts:12`); neither computes a code.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time-codes.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no code seed and no code computation. The nearest pieces are the authenticator surface named per platform (`packages/core/src/platform-passkeys/index.ts:12`) and the Crockford base32 key format (`packages/core/src/private-vault/recovery-key.ts:12`); neither computes a code.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1221 Clock errors
@@ -85,7 +87,7 @@ A vault can hold the seed for a time based code. These entries say how the seed 
   - [ ] The site limit is stated.
 - **Test plan:** a scan test, a check test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no scan path and no seed entry. No scannable code library is present anywhere (a grep for qrcode and BarcodeDetector returns nothing).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time-codes.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no scan path and no seed entry. No scannable code library is present anywhere (a grep for qrcode and BarcodeDetector returns nothing).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1223 Backup codes beside seeds
@@ -113,7 +115,7 @@ A vault can hold the seed for a time based code. These entries say how the seed 
   - [ ] The sensitivity limit is stated.
 - **Test plan:** a list test, a count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no backup-code list and no used marks.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time-codes.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no backup-code list and no used marks.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1224 Sharing a code
@@ -141,7 +143,7 @@ A vault can hold the seed for a time based code. These entries say how the seed 
   - [ ] The known limit is stated.
 - **Test plan:** a reading test, an expiry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no screen showing a code to another person.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time-codes.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no screen showing a code to another person.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1225 Seeds on a lost device
@@ -169,7 +171,7 @@ A vault can hold the seed for a time based code. These entries say how the seed 
   - [ ] The site limit is stated.
 - **Test plan:** a list test, a mark test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no rotation help after a lost device.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time-codes.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no rotation help after a lost device.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1226 Showing codes to a screen reader
@@ -197,7 +199,7 @@ A vault can hold the seed for a time based code. These entries say how the seed 
   - [ ] The heard limit is stated.
 - **Test plan:** a tree test, a refresh test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no screen-reader handling for a code.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/one-time-codes.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no screen-reader handling for a code.
 - **Arabic and RTL:** The digits are read in the app locale.
 
 ### ENC-1227 What this cannot promise

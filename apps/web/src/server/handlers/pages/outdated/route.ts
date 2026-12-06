@@ -8,7 +8,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../route'
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   requirePrincipal(req, { workspaceId })
   return Response.json({ pages: listOutdatedPages(workspaceId) })
 })

@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "p4-page-trash": {
+    "ptrash.cancel": "Cancel",
     "ptrash.daysLeft": "{count, plural, one {# day left} other {# days left}}",
     "ptrash.delete": "Delete forever",
     "ptrash.delete.confirm": "Delete \"{title}\" and everything under it for good? This cannot be undone.",
@@ -31,7 +32,7 @@ registerLaneCatalogs({
     "ptrash.restore.failed": "Could not restore this page.",
     "ptrash.search.label": "Search the trash",
     "ptrash.search.placeholder": "Page title",
-    "ptrash.subtitle": "Deleted pages stay here for 30 days, then they are removed for good.",
+    "ptrash.subtitle": "Deleted pages stay here for {days} days, then they are removed for good.",
     "ptrash.title": "Trash",
   },
 })

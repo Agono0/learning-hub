@@ -6,7 +6,7 @@
 import { z } from 'zod'
 import { extendInvite } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -15,7 +15,11 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  // `extendInvite` checks the capability against the member the body names and writes the audit row
+  // from it, so the body has to be the caller's own member: the same claim the resend route makes.
+  // Without it the record of who extended an invite is whatever the client sent.
+  assertMemberClaim(principal, body.workspaceId, body.actorId)
   return Response.json(extendInvite(body))
 })

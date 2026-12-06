@@ -5,7 +5,9 @@
  *
  * It states the two things a person needs before they press anything: what each way is for, and
  * that switching keeps each way's own arrangement. Nothing here is a numbered option or a colour
- * swatch; each row is a name, a line, and a check on the one you are using.
+ * swatch; each row is a name, a line, and a check on the one you are using. A choice that could not
+ * be kept says so in the panel instead of closing silently, and Escape closes the panel and returns
+ * focus to the button that opened it.
  */
 import React from 'react'
 import { Check, ChevronDown, LayoutTemplate } from 'lucide-react'
@@ -18,17 +20,38 @@ export function SystemSwitch({
   onChoose,
 }: {
   activeId: string
-  onChoose: (id: string) => void
+  /** Returns true when the choice was kept (saved), false when it could not be. */
+  onChoose: (id: string) => boolean
 }) {
   const { c } = useDashCopy()
   const [open, setOpen] = React.useState(false)
+  const [notSaved, setNotSaved] = React.useState(false)
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
   const active = DASHBOARD_SYSTEMS.find((s) => s.id === activeId) ?? DASHBOARD_SYSTEMS[0]!
 
+  const close = () => {
+    setOpen(false)
+    setNotSaved(false)
+    triggerRef.current?.focus()
+  }
+
   return (
-    <div className="relative">
+    <div
+      className="relative"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) {
+          e.stopPropagation()
+          close()
+        }
+      }}
+    >
       <button
+        ref={triggerRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setNotSaved(false)
+          setOpen((v) => !v)
+        }}
         aria-expanded={open}
         aria-haspopup="listbox"
         className="btn-ghost inline-flex h-10 min-w-0 items-center gap-2 px-3 text-12 sm:max-w-[15rem] [@media(pointer:coarse)]:min-h-11"
@@ -47,7 +70,7 @@ export function SystemSwitch({
             type="button"
             aria-label={c('dash.system.close', 'Close')}
             className="fixed inset-0 z-40 cursor-default"
-            onClick={() => setOpen(false)}
+            onClick={close}
           />
           <div
             role="listbox"
@@ -66,8 +89,11 @@ export function SystemSwitch({
                   role="option"
                   aria-selected={current}
                   onClick={() => {
-                    onChoose(s.id)
-                    setOpen(false)
+                    if (onChoose(s.id)) {
+                      close()
+                    } else {
+                      setNotSaved(true)
+                    }
                   }}
                   className={`flex w-full items-start gap-2 rounded-lg px-2 py-2 text-start transition-colors ${
                     current
@@ -93,6 +119,14 @@ export function SystemSwitch({
                 </button>
               )
             })}
+            {notSaved && (
+              <p role="alert" className="text-danger-text px-2 pt-2 text-11 leading-relaxed">
+                {c(
+                  'dash.system.notSaved',
+                  'That choice could not be saved. Your current way is unchanged.',
+                )}
+              </p>
+            )}
             <p className="mt-1 border-t border-neutral-200 dark:border-(--hub-border) px-2 pb-1 pt-2 text-11 leading-relaxed text-tertiary">
               {c(
                 'dash.system.keeps',

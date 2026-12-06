@@ -1,16 +1,16 @@
 /**
  * A key is bounded by what the request DOES, not by what the page it names needs.
  *
- * `pageScope(req, need = 'content.read')` takes the capability the PAGE requires, and the guard scan
- * counted 105 write call sites across 83 routes that leave the argument out. For a session the seat
+ * `pageScope(req, need)` takes the capability the route's action requires. It used to default to
+ * `content.read`, and the guard scan counted 105 write call sites across 83 routes that left the
+ * argument out. For a session the seat
  * on the page decides, so the page's need is the whole question. For a key it is not: the key's
  * scopes are the only bound, so a bound read off the page let a `page:read` key write.
  *
- * The two routes below (`collections` POST, `collections/[id]` DELETE) are chosen because they are
- * untouched by the per-route capability fixes: they still pass no `need` at all. So the refusal here
- * cannot come from a call site that declared `content.edit`; it comes from the method, which is the
- * operation the request performs. That is what makes this test fail if the operation bound is
- * removed rather than if a route is edited.
+ * The two routes below (`collections` POST, `collections/[id]` DELETE) now declare `content.edit`, the
+ * one write capability a page:write key holds for a delete. The operation floor in `requireKeyCapability`
+ * is still what refuses a page:read key, and the 'guard itself' block below proves the floor directly
+ * against a lower declared need.
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -181,6 +181,21 @@ describe('the guard itself: the declared need cannot lower the operation', () =>
         WRITE,
       ),
     ).not.toThrow()
+  })
+
+  it('TEMPORARY allowance: keys are judged on sharing, publish and settings routes as before need was required', () => {
+    for (const need of ['sharing.invite', 'sharing.publish', 'settings.workspace'] as const) {
+      // Same as before: a page:write key reaches them, a page:read key still cannot write.
+      expect(() =>
+        PAGES.requirePageAccess(principalFor(['page:write']), workspaceId, null, need, WRITE),
+      ).not.toThrow()
+      expect(() =>
+        PAGES.requirePageAccess(principalFor(['page:read']), workspaceId, null, need, READ),
+      ).not.toThrow()
+      expect(() =>
+        PAGES.requirePageAccess(principalFor(['page:read']), workspaceId, null, need, WRITE),
+      ).toThrow()
+    }
   })
 
   it('refuses a page:read key the workspace write seat the collab routes use', () => {

@@ -54,5 +54,4 @@ export const ar: Record<string, string> = {
   'ui.kit.radar.status-mild-over-note': 'الإحساس الذاتي بالمعرفة يتجاوز نجاح الاستدعاء قليلًا.',
   'ui.kit.radar.status-fluency-note': 'الألفة الإدراكية تخدعك لتظن أن المادة متمكَّن منها.',
   'ui.kit.radar.status-under-note': 'الاستدعاء الفعلي أقوى من ثقتك المتوقعة.',
-
 }

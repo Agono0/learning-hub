@@ -365,12 +365,12 @@ export function FocusScenePanel({
                   onClick={() => addExtension(minutes)}
                   className="rounded-lg border border-neutral-200 px-2.5 py-1 text-xs text-secondary dark:border-(--hub-border)"
                 >
-                  {t('c4.scene.extend.minutes', { minutes: formatAppNumber(minutes) })}
+                  {t('c4.scene.extend.minutes', { minutes: minutes })}
                 </button>
               ))}
             </div>
             <p className="text-11 text-tertiary">
-              {t('c4.scene.extend.planned', { minutes: formatAppNumber(plannedMinutes) })}
+              {t('c4.scene.extend.planned', { minutes: plannedMinutes })}
             </p>
             {extensions.length > 0 && (
               <p className="text-11 text-tertiary">
@@ -379,8 +379,8 @@ export function FocusScenePanel({
             )}
             <p className="text-11 text-tertiary">
               {t('c4.scene.extend.max', {
-                count: formatAppNumber(MAX_EXTENSIONS),
-                minutes: formatAppNumber(MAX_TOTAL_MINUTES),
+                count: MAX_EXTENSIONS,
+                minutes: MAX_TOTAL_MINUTES,
               })}
             </p>
             {refusal !== null && (
@@ -403,7 +403,7 @@ export function FocusScenePanel({
               <li key={slice.day}>
                 {t('c4.scene.daySplit.line', {
                   day: slice.day,
-                  minutes: formatAppNumber(slice.minutes),
+                  minutes: slice.minutes,
                 })}
               </li>
             ))}
@@ -455,7 +455,7 @@ export function FocusDayTotals({
             <li key={day} className="flex items-center justify-between gap-3">
               <span>{day}</span>
               <span className="tabular-nums">
-                {t('c4.scene.dayTotals.row', { minutes: formatAppNumber(minutes) })}
+                {t('c4.scene.dayTotals.row', { minutes: minutes })}
               </span>
             </li>
           ))}

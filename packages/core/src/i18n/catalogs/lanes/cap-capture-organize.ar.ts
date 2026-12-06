@@ -126,6 +126,8 @@ export const ar: Record<string, string> = {
   'capsrc.loadError': 'تعذر تحميل المكتبة.',
   'capsrc.retry': 'حاول مرة أخرى',
   'capsrc.empty': 'لا مصادر بعد. أضف أول واحد.',
+  'capsrc.noMatch': 'لا مصدر يطابق "{q}".',
+  'capsrc.clearSearch': 'امسح البحث',
   'capsrc.add': 'أضف مصدرًا',
   'capsrc.edit': 'تعديل',
   'capsrc.delete': 'حذف',

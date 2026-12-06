@@ -2,7 +2,9 @@
 
 **Status:** reachable - `apps/web/src/lib/transport.ts` exists and the import graph reaches it; `apps/web/tests/transport-coalescing.test.ts` imports it; not driven in a browser.
 
-Repo facts checked at commit 37105ab by reading the transport, the error taxonomy and the retry wrapper.
+Repo facts checked at commit 3873ff8b by reading `apps/web/src/lib/transport.ts` (962 lines: `apiGet`, `apiSend`, `apiDownload`, `fetchWithTimeout`, `expectJson`), `apps/web/src/lib/transport-retry.ts` (84 lines, GET-only), `packages/core/src/errors/index.ts` (`classifyError` and its `COPY` map), `apps/web/src/lib/read-cache.ts`, `apps/web/src/components/AppShell.tsx` (the storage warning) and `apps/web/src/components/share/` (the hosted lookup).
+
+Read of the six entries below: the behaviour each one states mostly exists, but none of them is one test per rule, and the retry half of HIS-1155 is not in the file the entry names. They are marked `[~]` with the gap that keeps them there, not `[x]`.
 
 ### HIS-1150 A failed send leaves no history
 
@@ -25,7 +27,7 @@ Repo facts checked at commit 37105ab by reading the transport, the error taxonom
   - [ ] Each rule is one case.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] ['[x] no retry is in apiSend.', '[x] the lost reply case follows.']
+- **Baseline:** [~] `apiSend` (`apps/web/src/lib/transport.ts:685`) sends, parses and throws; it writes no queue row, no log row and no local record, and `SEND_METHODS` has no retry path. The retry wrapper next to it is GET-only (`apps/web/src/lib/transport-retry.ts` header: "Mutating calls (POST/PUT/PATCH/DELETE) are NEVER auto-retried"), so rule 4 holds by construction. Rule 3 (the server wrote and the reply was lost) follows from that shape and was not run. Rule 6 is still a proposal: `apiSend` sends no idempotency key, so a hand retry of a create can still add a second row. No test asserts any of the six rules.
 - **Arabic and RTL:** [x] apiSend read; the lost reply case is reasoned, not run.
 
 ### HIS-1151 What a member sees after a failed read
@@ -49,7 +51,7 @@ Repo facts checked at commit 37105ab by reading the transport, the error taxonom
   - [ ] Each rule is one case.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] ['[x] copy and rules are read.', '[~] per screen behavior was not read.']
+- **Baseline:** [~] The words exist in `packages/core/src/errors/index.ts`: `COPY` holds a title and a recovery for every `AppErrorCode` (offline "You're offline", server "The server hit a problem", not_found "That item doesn't exist (or was deleted)", each with `canRetry`), and `classifyError` picks one from the status, the error name or the message. `apiGetRetry` throws the last failure with that classification attached, which is rule 3. Rule 5 (a failed list keeps its last rows) is per screen and was not read. No per-rule test.
 - **Arabic and RTL:** [~] errors read; each screen was not.
 
 ### HIS-1152 History across a restart in memory mode
@@ -73,7 +75,7 @@ Repo facts checked at commit 37105ab by reading the transport, the error taxonom
   - [ ] Each rule is one case.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] ['[x] the state and the console line are read.', '[x] no banner use is checked by search of the caller list only.']
+- **Baseline:** [~] `hubStoragePersistent()` and `onHubStoragePersistence` are in `apps/web/src/lib/transport.ts:299` and report null until the worker is ready, false when it fell back to memory. The banner this entry proposed as future work exists: `apps/web/src/components/AppShell.tsx:713` subscribes and renders a warning when the value is false, so rule 3 is built. Rules 4 and 5 (a backup saved before the restart restores the rows; a merge adds them back) rest on `mergeBackup` in `packages/db/src/sync.ts` and were not run here. No test asserts the six rules as one case each.
 - **Arabic and RTL:** [~] hubStoragePersistent callers were not read.
 
 ### HIS-1153 Backup download as a history source
@@ -97,7 +99,7 @@ Repo facts checked at commit 37105ab by reading the transport, the error taxonom
   - [ ] Each rule is one case.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] ['[x] apiDownload is read.', '[x] no log row is written by it.']
+- **Baseline:** [~] `apiDownload` (`apps/web/src/lib/transport.ts:877`) fetches the bytes, takes the name from `content-disposition` and falls back to `fallbackName`, returns null when the save dialog is cancelled (Tauri) and `''` in the browser, and writes no log row anywhere. Rules 1 to 5 are read in that function; rule 6 (nothing records that a backup was made) is still a proposal. No test asserts a rule.
 - **Arabic and RTL:** [x] apiDownload read.
 
 ### HIS-1154 Hosted lookup 404 in the channel detail page
@@ -121,7 +123,7 @@ Repo facts checked at commit 37105ab by reading the transport, the error taxonom
   - [ ] Each rule is one case.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] ['[x] the catch and the transport are both read.', '[x] 404 is an error in expectJson.']
+- **Baseline:** [~] `expectJson` and `throwForStatus` build one `HubApiError` for both transports, so a 404 arrives as an error with `status: 404` and no separate not-found value (rule 1). The hosted lookup catches it and falls back to the local store in the share panels (`apps/web/src/components/share/HostingPanel.tsx`, `CollectionsPanel.tsx`), which is rules 2 and 4. Rule 3 (a missing channel and a down server look the same) is a consequence of that catch and was not run; rule 6 (no retry on this path) holds because nothing here calls `apiGetRetry`. No test asserts a rule.
 - **Arabic and RTL:** [x] detail page and transport read; COL-1772 is corrected to match.
 
 ### HIS-1155 Reads and writes treated differently
@@ -145,5 +147,5 @@ Repo facts checked at commit 37105ab by reading the transport, the error taxonom
   - [ ] Each rule is one case.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] ['[x] header and code agree.', '[x] no queue exists in the file.']
+- **Baseline:** [~] The split exists, but not in the file this entry names. Reads retry through `apiGetRetry` in `apps/web/src/lib/transport-retry.ts`: at most `RETRY_MAX_ATTEMPTS` (2) attempts, `shouldRetry` only for offline, server, timeout and unknown failures, exponential backoff from `@learning-hub/core/errors`. Writes never retry: `apiSend` has no retry path and `transport-retry.ts` is GET-only, so rules 1 to 4 hold. Rule 5 is now false as written: the header of `transport.ts` no longer states the split, `transport-retry.ts` does. Rule 6 is half built: `packages/core/src/pages/offline-queue.ts` queues page edits with a monotonic `seq`, sends one change per page and keeps a rejected row with its reason, but there is no idempotency key, so a create retried by hand can still double. `apps/web/tests/transport-retry.test.ts` covers the read half only.
 - **Arabic and RTL:** [x] both files read.

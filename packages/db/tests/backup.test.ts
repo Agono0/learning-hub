@@ -48,10 +48,21 @@ function createTestDb(): Database.Database {
 }
 
 /**
+ * Tables that exist in the database but are deliberately not in a backup.
+ *
+ * `schema_ensure_stamp` records the shape the schema was last ensured at (client.ts). It is not a
+ * drizzle schema table, so `KNOWN_TABLES` leaves it out of a backup and a restore refuses a backup
+ * that names it. That is a decision, not an omission: backing it up would be harmless, but
+ * restoring a stamp from another database would tell the app the schema is already ensured when it
+ * is not, and a restore would then fail in a way nobody can diagnose.
+ */
+const NOT_BACKED_UP = ['schema_ensure_stamp']
+
+/**
  * The tables a backup is expected to carry: the schema's own tables.
  *
- * `schema_ensure_stamp` is left out on purpose. It is not data — client.ts (SCHEMA_STAMP_TABLE)
- * writes the shape it last ensured into that one row — and a restore re-ensures the schema rather
+ * `schema_ensure_stamp` is left out on purpose. It is not data - client.ts (SCHEMA_STAMP_TABLE)
+ * writes the shape it last ensured into that one row - and a restore re-ensures the schema rather
  * than trusting a stamp copied from another machine, so the backup does not carry it.
  */
 const TABLES = (db: Database.Database): string[] =>
@@ -138,6 +149,16 @@ describe('backupAll', () => {
     expect(backup.tables['cards']![0]!['content']).toBe(
       JSON.stringify({ basic: { front: 'Q1', back: 'A1' } }),
     )
+    db.close()
+  })
+
+  it('leaves out the schema stamp, and a restore refuses a backup that names it', () => {
+    const db = createTestDb()
+    const backup = backupAll(db)
+    for (const name of NOT_BACKED_UP) {
+      expect(backup.tables).not.toHaveProperty(name)
+      expect(() => restoreAll({ ...backup, tables: { [name]: [] } }, db)).toThrow(ValidationError)
+    }
     db.close()
   })
 

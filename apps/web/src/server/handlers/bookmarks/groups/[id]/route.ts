@@ -13,7 +13,7 @@ import { pageScope } from '../../../pages/route'
 type IdContext = { params: Promise<{ id: string }> }
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   const id = (await ctx.params).id
   const keep = new URL(req.url).searchParams.get('keep') !== '0'

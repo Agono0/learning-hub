@@ -164,57 +164,57 @@ export function FormSettingsPanel({
           weakness beside it (ORP-002: the owner chooses the trade knowingly,
           never by default). */}
       <fieldset className="panel space-y-3">
-        <legend className="font-semibold">{tr.tr.t('l7.forms.oneResponse.label')}</legend>
+        <legend className="font-semibold">{tr.t('l7.forms.oneResponse.label')}</legend>
         <SelectField
-          label={tr.tr.t('l7.forms.oneResponse.label')}
-          hint={tr.tr.t('l7.forms.oneResponse.help')}
+          label={tr.t('l7.forms.oneResponse.label')}
+          hint={tr.t('l7.forms.oneResponse.help')}
           value={oneResponsePer}
           onChange={(e) => setOneResponsePer(e.target.value as 'off' | 'account' | 'email')}
         >
-          <option value="off">{tr.tr.t('l7.forms.oneResponse.off')}</option>
-          <option value="account">{tr.tr.t('l7.forms.oneResponse.account')}</option>
-          <option value="email">{tr.tr.t('l7.forms.oneResponse.email')}</option>
+          <option value="off">{tr.t('l7.forms.oneResponse.off')}</option>
+          <option value="account">{tr.t('l7.forms.oneResponse.account')}</option>
+          <option value="email">{tr.t('l7.forms.oneResponse.email')}</option>
         </SelectField>
-        <p className="text-xs text-tertiary">{tr.tr.t('l7.forms.oneResponse.turnedOn')}</p>
+        <p className="text-xs text-tertiary">{tr.t('l7.forms.oneResponse.turnedOn')}</p>
       </fieldset>
 
       {/* PMK-001 rule 2: the mark's state, said plainly on every plan. On free
           there is no disabled toggle to tease, only the sentence and the door;
           on a paid plan the same line says the switch exists. */}
       <fieldset className="panel space-y-3">
-        <legend className="font-semibold">{tr.tr.t('l7.forms.mark.title')}</legend>
+        <legend className="font-semibold">{tr.t('l7.forms.mark.title')}</legend>
         <p className="text-sm" dir="auto">
           {mark.canHide
             ? hideMark
-              ? tr.tr.t('l7.forms.mark.paid.off')
-              : tr.tr.t('l7.forms.mark.paid.on')
-            : tr.tr.t('l7.forms.mark.free')}
+              ? tr.t('l7.forms.mark.paid.off')
+              : tr.t('l7.forms.mark.paid.on')
+            : tr.t('l7.forms.mark.free')}
         </p>
       </fieldset>
 
       <fieldset className="panel space-y-3">
-        <legend className="font-semibold">{tr.tr.t('l7.forms.timed.title')}</legend>
+        <legend className="font-semibold">{tr.t('l7.forms.timed.title')}</legend>
         <Toggle
           checked={timedOn}
           onChange={setTimedOn}
-          label={tr.tr.t('l7.forms.timed.toggle')}
-          description={tr.tr.t('l7.forms.timed.toggle.hint')}
+          label={tr.t('l7.forms.timed.toggle')}
+          description={tr.t('l7.forms.timed.toggle.hint')}
         />
         {timedOn ? (
           <>
             <TextField
-              label={tr.tr.t('l7.forms.timed.minutes.label')}
+              label={tr.t('l7.forms.timed.minutes.label')}
               type="number"
               inputMode="numeric"
               min={1}
               max={600}
               value={minutes}
               onChange={(e) => setMinutes(e.target.value)}
-              hint={tr.tr.t('l7.forms.timed.minutes.hint')}
+              hint={tr.t('l7.forms.timed.minutes.hint')}
             />
             {/* Rule 6: the refusal is stated, not left as a missing switch. */}
-            <p className="text-sm">{tr.tr.t('l7.forms.timed.no.resume')}</p>
-            <p className="text-xs text-tertiary">{tr.tr.t('l7.forms.timed.live.note')}</p>
+            <p className="text-sm">{tr.t('l7.forms.timed.no.resume')}</p>
+            <p className="text-xs text-tertiary">{tr.t('l7.forms.timed.live.note')}</p>
           </>
         ) : null}
       </fieldset>

@@ -4,6 +4,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upgrades the short LAN entries from `01-settings-rtl-arabic-calendars.md`. Research: `../research/cldr-arabic-numbers-dates-bidi-04.md` (numbering systems, locale fallback, bidi), `../research/icu-cldr-plurals-inventory-l10n-03.md` (plural contracts), `../research/gap3-rtl-arabic-locale.md` (corpus: Notion block direction controls, Obsidian 1.6 RTL mechanics, Anki per-field direction; all docs only).
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### LAN-001 Locale setting and message catalogs
 
 - **Parent / sub-features:** LAN (language and direction). Children: I18N-001 catalog (detailed in 04-product-i18n-detailed.md).
@@ -23,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] A build check fails on a two-form plural helper (lint).
 - **Test plan:** Unit plural table (I18N-005a); UI.
 - **Sources:** Research `icu-cldr-plurals-inventory-l10n-03.md` (six categories, official chart).
-- **Baseline:** [ ] no catalog or library exists (verified search).
+- **Baseline:** [ ] at 68a0b66a none of  exist.
 - **Arabic and RTL:** Core requirement.
 
 ### LAN-002 Layout direction follows locale
@@ -45,7 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] html dir flips server-side on locale switch (e2e).
 - **Test plan:** Lint test; e2e.
 - **Sources:** Research `gap3-rtl-arabic-locale.md` (Obsidian .mod-rtl and dir=auto mechanics, docs only).
-- **Baseline:** [ ] html has no dir; physical utilities present (verified counts in 04 file).
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Core requirement.
 
 ### LAN-003 Mixed-direction text rendering
@@ -66,7 +68,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] All fixture cases pass the visual test.
 - **Test plan:** Visual fixtures; unit dir attribute.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (W3C uba-basics, verified quotes).
-- **Baseline:** `[~]` `autoDirection`, `blockDirAttribute` and `interpolateIsolated` in `packages/core/src/i18n/direction-rules.ts` are tested; the editor does not use them and the visual fixture is not built.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core requirement.
 
 ### LAN-004 Icon mirroring rules
@@ -88,7 +90,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Visual RTL snapshot shows mirrored and unmirrored sets correctly.
 - **Test plan:** Unit registry; visual.
 - **Sources:** Our design; corpus practice per gap3 research (Obsidian auto-mirroring, docs only).
-- **Baseline:** `[~]` `ICON_MIRROR`, `iconMirrors` and `unflaggedIcons` are tested; the app has no shared icon set yet, so no build test runs over real icons.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core requirement.
 
 ### LAN-005 Keyboard shortcuts across layouts
@@ -109,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Shortcut fires with an Arabic layout active (manual script).
 - **Test plan:** Manual script; unit key-code mapping.
 - **Sources:** Our design; per-platform behavior unverified.
-- **Baseline:** `[~]` `shortcutMatches` binds to physical key codes and ignores a bare key while composing, tested; no shortcut handler calls it and the Arabic-layout manual script is not written.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Key labels follow the layout, not the locale.
 
 ### LAN-006 Numeral system choice
@@ -131,7 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Stored data unchanged after toggle (test).
 - **Test plan:** Unit; visual.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (default and native numbering per locale, verified quotes).
-- **Baseline:** `[~]` `localeDefaultNumerals`, `toDisplayNumerals`, `toWesternNumerals` and `parseTypedNumber` are tested; the shipped setting still renders Western digits for `auto` and no surface uses the parser.
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `apps/web/src/lib/format.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core requirement.
 
 ### LAN-007 Locale collation for sorting
@@ -152,5 +154,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] A 20-name fixture sorts per collation, stable (unit test).
 - **Test plan:** Unit fixtures.
 - **Sources:** Our design; collation is platform Intl behavior.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/reading/sort.ts`, `packages/core/src/shelf/sort.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core requirement.

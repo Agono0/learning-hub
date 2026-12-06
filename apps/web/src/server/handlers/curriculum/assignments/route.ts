@@ -99,7 +99,7 @@ function readerLocale(req: Request, url: URL): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await courseActor(req)
+  const actor = await courseActor(req)
   const url = new URL(req.url)
   const one = url.searchParams.get('id')
   if (one !== null) {
@@ -125,6 +125,11 @@ export const GET = withRoute(async (req: Request) => {
   }
   const submissionsFor = url.searchParams.get('submissionsFor')
   if (submissionsFor !== null) {
+    // Every learner's submission for the assignment is staff-only. A key whose scopes do not carry
+    // the course-staff capability is refused here (#2816).
+    if (actor.role !== 'publisher') {
+      return Response.json({ ok: false, error: 'not_staff' }, { status: 403 })
+    }
     const assignmentId = Number(submissionsFor)
     if (!Number.isInteger(assignmentId) || assignmentId <= 0) {
       return Response.json({ ok: false, error: 'pass submissionsFor' }, { status: 400 })

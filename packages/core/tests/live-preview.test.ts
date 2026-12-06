@@ -7,6 +7,10 @@ import {
   parseFence,
   parseFootnote,
   parseMath,
+  parseToggle,
+  resolveToggleOpen,
+  setToggleOpen,
+  toggleViewKey,
   replaceRange,
   segmentIndexAt,
   splitSegments,
@@ -182,5 +186,68 @@ describe('toggleWrap and replaceRange', () => {
   it('replaceRange clamps', () => {
     expect(replaceRange('abc', 1, 2, 'X')).toBe('aXc')
     expect(replaceRange('abc', -5, 99, 'X')).toBe('X')
+  })
+})
+
+describe('toggle segments (BLK-044)', () => {
+  const carrier = (open: boolean, title: string) =>
+    `<!--lh:block {"type":"toggle","props":{"open":${open}}}-->${title}`
+
+  it('keeps the carrier line and its indented children in one segment', () => {
+    const md = `${carrier(false, 'Details')}\n  - a\n  - b\n\nafter`
+    const segs = splitSegments(md)
+    expect(segs.map((s) => s.kind)).toEqual(['toggle', 'blank', 'paragraph'])
+    expect(segs[0]!.text).toBe(`${carrier(false, 'Details')}\n  - a\n  - b`)
+    expect(joinSegments(segs)).toBe(md)
+  })
+
+  it('keeps children nested deeper than one level inside the toggle', () => {
+    const md = `${carrier(true, 'T')}\n  - a\n    - nested`
+    expect(kinds(md)).toEqual(['toggle'])
+  })
+
+  it('ends a paragraph before a toggle and ignores non-toggle carriers', () => {
+    expect(kinds(`intro\n${carrier(true, 'T')}`)).toEqual(['paragraph', 'toggle'])
+    expect(kinds('<!--lh:block {"type":"callout"}-->x')).toEqual(['paragraph'])
+    expect(kinds('<!--lh:block {broken-->x')).toEqual(['paragraph'])
+  })
+
+  it('parses title, shared state and dedented Arabic body', () => {
+    const t = parseToggle(`${carrier(true, 'عنوان')}\n  نص أول\n    - فرعي`)
+    expect(t).toEqual({ open: true, title: 'عنوان', body: 'نص أول\n  - فرعي' })
+    expect(parseToggle('plain')).toBeNull()
+  })
+
+  it('flips only props.open and keeps other props and children', () => {
+    const src = `<!--lh:block {"type":"toggle","props":{"open":false,"x":1}}-->T\n  child`
+    const out = setToggleOpen(src, true)
+    expect(parseToggle(out)?.open).toBe(true)
+    expect(out).toContain('"x":1')
+    expect(out.endsWith('T\n  child')).toBe(true)
+    expect(setToggleOpen('plain', true)).toBe('plain')
+  })
+
+  it('lets a per-user override win without touching the shared value', () => {
+    expect(resolveToggleOpen(false, true)).toBe(true)
+    expect(resolveToggleOpen(true, false)).toBe(false)
+    expect(resolveToggleOpen(true, undefined)).toBe(true)
+    expect(toggleViewKey(' Notes ', 1)).toBe('1:notes')
+  })
+})
+
+describe('toggle strings (Arabic)', () => {
+  it('has Arabic text for every toggle key', async () => {
+    const { default: ar } = (await import('../src/i18n/catalogs/ar')) as {
+      default?: Record<string, string>
+      ar?: Record<string, string>
+    }
+    const cat =
+      ar ??
+      (
+        (await import('../src/i18n/catalogs/ar')) as never as Record<string, Record<string, string>>
+      )['ar']!
+    for (const k of ['expand', 'collapse', 'empty']) {
+      expect(cat[`editor.render.toggle.${k}`]).toMatch(/[\u0600-\u06FF]/)
+    }
   })
 })

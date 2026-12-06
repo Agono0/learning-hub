@@ -26,7 +26,7 @@ const querySchema = z
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   return pageAction(() => {
     const detail = scopedPage(pageId, workspaceId)

@@ -67,7 +67,7 @@ const STATE_TONE: Record<HealthRow['state'], string> = {
 }
 
 /** RPT-001 rules 1 to 9: one row per source, computed on read, linked to its detail screen. */
-export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
+export function AdminHealthPanel({ locale }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
@@ -102,7 +102,7 @@ export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
   const { rows, computedAt, unreadSources, details } = health.data
   // Spec 13.11: digits in UI chrome stay Latin, so the moment is pinned to them and cannot
   // disagree with the counts on the same screen.
-  const moment = formatMoment(computedAt, locale, 'date-time', { numerals: 'latn' })
+  const moment = formatMoment(computedAt, t.locale, 'date-time', { numerals: 'latn' })
   const planSource = details.plan
     ? t(`admin.health.source.${details.plan.source}`)
     : t('admin.health.source.unknown')
@@ -191,7 +191,7 @@ interface RegionPayload {
 }
 
 /** DRS-001: where the workspace's content lives, and the two facts a reader needs with it. */
-export function AdminResidencyPanel({ locale = 'en' }: { locale?: string }) {
+export function AdminResidencyPanel({ locale }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const region = useQuery<RegionPayload>({
@@ -250,7 +250,7 @@ interface AgreementPayload {
 }
 
 /** DPA-001 and DPA-002: the accepted version, its history, and the signed copy. */
-export function AdminAgreementsPanel({ locale = 'en' }: { locale?: string }) {
+export function AdminAgreementsPanel({ locale }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const client = useQueryClient()
   const { query: workspace, workspaceId } = useConsoleWorkspace()
@@ -351,7 +351,7 @@ interface CommitPayload {
 }
 
 /** CSV-001 and CSV-002: check the file, read every row's verdict, then send. */
-export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
+export function AdminMemberImportPanel({ locale }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const [csv, setCsv] = useState('')
@@ -693,7 +693,7 @@ function AdminSessionSummaryPanel({ locale }: { locale: string }) {
 }
 
 /** The console: health, residency, agreement, member import, then the five security policies. */
-export function AdminConsolePanel({ locale = 'en' }: { locale?: string }) {
+export function AdminConsolePanel({ locale }: { locale?: string }) {
   const { t, dir } = useAppTranslator(locale)
   const [tab, setTab] = useState<'overview' | 'workspace'>('overview')
   const { workspaceId, workspaces, select } = useConsoleWorkspace()

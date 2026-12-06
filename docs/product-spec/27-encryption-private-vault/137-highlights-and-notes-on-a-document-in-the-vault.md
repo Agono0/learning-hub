@@ -1,5 +1,7 @@
 # 27.137 Highlights and notes on a document in the vault
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/reading/ink-rtl.ts` exists and the import graph reaches it; `packages/core/tests/ink-rtl.test.ts` imports it; not driven in a browser.
 
 A person may mark up a private document. These entries say how marks are stored and shared.
@@ -31,7 +33,7 @@ A person may mark up a private document. These entries say how marks are stored 
   - [ ] The count limit is stated.
 - **Test plan:** a mark test, an anchor test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no highlight or note record for a vault document. The nearest stroke data is page ink (`strokesForDirection`, `packages/core/src/reading/ink-rtl.ts:67`), which is not a mark on a document.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/document-marks.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no highlight or note record for a vault document. The nearest stroke data is page ink (`strokesForDirection`, `packages/core/src/reading/ink-rtl.ts:67`), which is not a mark on a document.
 - **Arabic and RTL:** Marks work on right to left text by character range.
 
 ### ENC-1293 Sharing marks
@@ -59,7 +61,7 @@ A person may mark up a private document. These entries say how marks are stored 
   - [ ] The hash limit is stated.
 - **Test plan:** a bundle test, an anchor test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no share of marks apart from the document.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/document-marks.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no share of marks apart from the document.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1294 Notes with attachments
@@ -87,7 +89,7 @@ A person may mark up a private document. These entries say how marks are stored 
   - [ ] The memory limit is stated.
 - **Test plan:** a media test, a cache test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no note that holds media.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/document-marks.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no note that holds media.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1295 Searching marks
@@ -115,7 +117,7 @@ A person may mark up a private document. These entries say how marks are stored 
   - [ ] The growth limit is stated.
 - **Test plan:** a search test, a log test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no local index over marks.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/document-marks.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no local index over marks.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1296 Exporting marks
@@ -171,7 +173,7 @@ A person may mark up a private document. These entries say how marks are stored 
   - [ ] The leave limit is stated.
 - **Test plan:** a pick test, a context test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no assistant path into vault content.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/document-marks.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no assistant path into vault content.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1298 Marks after the key rotates
@@ -199,7 +201,7 @@ A person may mark up a private document. These entries say how marks are stored 
   - [ ] The read limit is stated.
 - **Test plan:** a rotation test, a stop test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no key rotation at all, so no re-encryption of anything.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/document-marks.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no key rotation at all, so no re-encryption of anything.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1299 What this cannot promise

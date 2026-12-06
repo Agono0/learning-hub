@@ -17,6 +17,7 @@ import {
 import { randomBytes, createHash } from 'node:crypto'
 import type { CellValue } from '@learning-hub/core/databases/index'
 import { getDb, type LearningHubDB } from '../client'
+import { withTransaction, type Transaction } from '../transaction'
 import { createStoredDatabaseRow } from './database-rows'
 import {
   databases,
@@ -532,25 +533,32 @@ export function recordSubmission(input: SubmitInput, db: LearningHubDB = getDb()
         return { kind: 'conflict' }
       return { kind: 'duplicate', submission: original }
     }
-    const submission = insertSubmission(input, now, db)
-    db.insert(formSubmissionKeys)
-      .values({
-        formId: input.formId,
-        keyHash,
-        rowId: submission.id,
-        formVersionId: input.formVersionId,
-        createdAt: now,
-      })
-      .run()
-    const token = insertSubmissionToken(input.formId, submission.id, db)
-    return { kind: 'created', submission, token }
   }
-  const submission = insertSubmission(input, now, db)
-  const token = insertSubmissionToken(input.formId, submission.id, db)
-  return { kind: 'created', submission, token }
+  // FRS-004 and FRS-009: the submission row, its idempotency key and its token are one unit.
+  // Without a transaction a throw after the row lands leaves a submission with no key, so the
+  // retry the key exists to absorb writes a second row instead of returning the first.
+  return withTransaction((tx) => {
+    const submission = insertSubmission(input, now, tx)
+    if (input.idempotencyKey)
+      tx.insert(formSubmissionKeys)
+        .values({
+          formId: input.formId,
+          keyHash: hashSecret(`${input.formId}:${input.idempotencyKey}`),
+          rowId: submission.id,
+          formVersionId: input.formVersionId,
+          createdAt: now,
+        })
+        .run()
+    const token = insertSubmissionToken(input.formId, submission.id, tx)
+    return { kind: 'created', submission, token }
+  }, db)
 }
 
-function insertSubmission(input: SubmitInput, now: string, db: LearningHubDB): FormSubmissionRow {
+function insertSubmission(
+  input: SubmitInput,
+  now: string,
+  db: LearningHubDB | Transaction,
+): FormSubmissionRow {
   const row: FormSubmissionRow = {
     id: newId('sub'),
     formId: input.formId,
@@ -573,7 +581,11 @@ function insertSubmission(input: SubmitInput, now: string, db: LearningHubDB): F
   return row
 }
 
-function insertSubmissionToken(formId: string, rowId: string, db: LearningHubDB): string {
+function insertSubmissionToken(
+  formId: string,
+  rowId: string,
+  db: LearningHubDB | Transaction,
+): string {
   const token = `fst.${randomBytes(24).toString('base64url')}`
   const expires = new Date(Date.now() + 24 * 3600 * 1000).toISOString()
   db.insert(formSubmissionTokens)
@@ -764,11 +776,7 @@ export function getFormDraft(token: string, now: string, db: LearningHubDB = get
  * two rows, because the submit path deletes the draft after the row write.
  * The delete is scoped to the form the submit is for: a token that belongs to
  * another form is inert here, and leaves that form's draft where it was. */
-export function deleteFormDraft(
-  token: string,
-  formId: string,
-  db: LearningHubDB = getDb(),
-): void {
+export function deleteFormDraft(token: string, formId: string, db: LearningHubDB = getDb()): void {
   db.delete(formDrafts)
     .where(and(eq(formDrafts.tokenHash, hashSecret(token)), eq(formDrafts.formId, formId)))
     .run()

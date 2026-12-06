@@ -16,14 +16,14 @@ type Context = { params: Promise<{ id: string }> }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req)
   const { id } = await ctx.params
-  pageScope(req)
+  pageScope(req, 'content.read')
   return Response.json({ slugs: listStoredPageSlugs(id) })
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req)
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const { slug } = await readJson(req, body)
   const result = setStoredPageSlug(id, workspaceId, slug ?? null)
   return Response.json({ ...result, slugs: listStoredPageSlugs(id) })

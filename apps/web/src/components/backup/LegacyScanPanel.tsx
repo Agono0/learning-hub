@@ -5,7 +5,9 @@
  * Presentational: the page owns the requests. Mirrors under Arabic (dir on the root).
  */
 import React from 'react'
+import { Button } from '@/ui'
 import type { CloudCopyState, LegacyScanResult } from '@learning-hub/core/backup-legacy-scan/index'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { LEGACY_SCAN_STRINGS, fillScan, type LegacyScanLocale } from './legacy-scan-strings'
 
 export interface LegacyScanPanelProps {
@@ -21,6 +23,7 @@ export interface LegacyScanPanelProps {
 export function LegacyScanPanel(props: LegacyScanPanelProps) {
   const s = LEGACY_SCAN_STRINGS[props.locale]
   const dir = props.locale === 'ar' ? 'rtl' : 'ltr'
+  const fileInput = React.useRef<HTMLInputElement>(null)
   const fileMessage =
     props.file === null
       ? null
@@ -37,17 +40,21 @@ export function LegacyScanPanel(props: LegacyScanPanelProps) {
       </header>
       <div className="rounded-md border p-3 space-y-2" data-testid="legacy-scan-file">
         <h2 className="text-base font-medium">{s.fileTitle}</h2>
-        <label
-          className="inline-block rounded-md border px-3 py-1.5 text-sm"
-          htmlFor="legacy-scan-input"
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={props.busy}
+          onClick={() => fileInput.current?.click()}
         >
           {props.busy ? s.checking : s.pick}
-        </label>
+        </Button>
         <input
+          ref={fileInput}
           id="legacy-scan-input"
           type="file"
           accept=".json,application/json"
-          className="sr-only"
+          className="hidden"
+          tabIndex={-1}
           disabled={props.busy}
           onChange={(e) => {
             const f = e.target.files?.[0]
@@ -80,7 +87,10 @@ export function LegacyScanPanel(props: LegacyScanPanelProps) {
             </p>
             {props.cloud.lastSyncedAt ? (
               <p className="text-xs text-secondary">
-                {s.lastSynced} <bdi dir="ltr">{props.cloud.lastSyncedAt}</bdi>
+                {s.lastSynced}{' '}
+                {/* The stored value is an ISO instant; every other surface formats it (issue #2362). */}
+                {formatMoment(props.cloud.lastSyncedAt, currentAppLocale(), 'date-time') ??
+                  props.cloud.lastSyncedAt}
               </p>
             ) : null}
           </>

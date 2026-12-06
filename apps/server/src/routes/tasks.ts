@@ -11,7 +11,7 @@
  */
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { TaskDomainError, createTaskInputSchema, dayKeySchema } from '@learning-hub/core'
+import { TaskDomainError, createTaskInputSchema, dayKeySchema } from '@learning-hub/core/tasks'
 import {
   completeTaskItem,
   createTaskItem,

@@ -8,15 +8,26 @@ import {
   readStoredQueue,
   writeStoredQueue,
   clearDataWarning,
+  discardOne,
   emptyQueue,
   enqueue,
   pendingCount,
   queueWarning,
-  reject,
+  rejectWith,
+  retryOne,
+  setRowState,
+  type QueuedChangeState,
   type OfflineQueue,
   type QueueWarning,
+  type QueuedDescriptor,
   type RejectedChange,
 } from '@learning-hub/core/pages/offline-queue'
+import {
+  buildQueueView,
+  type QueueFilter,
+  type QueueView,
+} from '@learning-hub/core/sync/queue-view'
+import { classifyQueueFailure } from '@learning-hub/core/sync/queue-reasons'
 import {
   announcePoliteness,
   indicatorFor,
@@ -38,6 +49,12 @@ export interface SyncSnapshot {
   lastSavedAt: number | null
   warning: QueueWarning
   rejected: RejectedChange[]
+  /**
+   * The queue as rows a person can read (spec 12.22 HIS-280): kinds, times, states, reasons and the
+   * one action per row. Built from the same store, so the indicator, the popover and the list can
+   * never disagree about what is waiting.
+   */
+  queue: QueueView
   /** Changes that would be lost if site data were cleared, or null when none are waiting. */
   unsent: number | null
   /**
@@ -102,10 +119,15 @@ export function subscribeSync(listener: () => void): () => void {
 }
 
 /** A change the person made; returns its queue number for the acknowledgement. */
-export function queueEdit(pageId: string, body: string, at = Date.now()): number {
+export function queueEdit(
+  pageId: string,
+  body: string,
+  at = Date.now(),
+  descriptor: QueuedDescriptor = {},
+): number {
   store = {
     state: reduceSync(store.state, { type: 'edit', at }),
-    queue: enqueue(store.queue, pageId, body),
+    queue: enqueue(store.queue, pageId, body, { ...descriptor, queuedAt: descriptor.queuedAt ?? at }),
     unreadable: store.unreadable,
   }
   persist()
@@ -123,12 +145,60 @@ export function acknowledgeEdit(seq: number, at = Date.now()): void {
   emit()
 }
 
-export function rejectEdit(seq: number, reason: string, at = Date.now()): void {
+export function rejectEdit(
+  seq: number,
+  reason: string,
+  at = Date.now(),
+  detail: { status?: number; errorCode?: string; online?: boolean } = {},
+): void {
+  // The failure is classified once, here, while the status and the connection state are still known:
+  // free text alone cannot tell a 401 from a 500, and the row's action depends on which it was.
+  const classified = classifyQueueFailure({
+    text: reason,
+    status: detail.status ?? null,
+    code: detail.errorCode ?? null,
+    online: detail.online,
+  })
   store = {
     state: reduceSync(store.state, { type: 'ack', at, remaining: store.queue.changes.length - 1 }),
-    queue: reject(store.queue, seq, reason),
+    queue: rejectWith(store.queue, seq, reason, {
+      code: classified.code,
+      errorCode: classified.errorCode,
+    }),
     unreadable: store.unreadable,
   }
+  persist()
+  emit()
+}
+
+/**
+ * Retry one row (HIS-281 rule 6). The queue itself is never retried as a whole from a row's button:
+ * one refused row would hide the reason for every row behind it.
+ */
+export function retryQueuedRow(seq: number, at = Date.now()): void {
+  store = {
+    ...store,
+    state: reduceSync(store.state, { type: 'retry', at }),
+    queue: retryOne(store.queue, seq),
+  }
+  persist()
+  emit()
+}
+
+/** Drop one row, pending or refused. */
+export function discardQueuedRow(seq: number, at = Date.now()): void {
+  store = {
+    ...store,
+    state: reduceSync(store.state, { type: 'ack', at, remaining: pendingCount(store.queue) }),
+    queue: discardOne(store.queue, seq),
+  }
+  persist()
+  emit()
+}
+
+/** Report a state the sender observed for one row (sending, retrying, conflict). */
+export function noteRowState(seq: number, state: QueuedChangeState): void {
+  store = { ...store, queue: setRowState(store.queue, seq, state) }
   persist()
   emit()
 }
@@ -175,7 +245,7 @@ export function dismissRejected(): void {
   emit()
 }
 
-export function syncSnapshot(now = Date.now()): SyncSnapshot {
+export function syncSnapshot(now = Date.now(), filter: QueueFilter = 'all'): SyncSnapshot {
   const indicator = indicatorFor(store.state, now)
   return {
     indicator,
@@ -186,6 +256,11 @@ export function syncSnapshot(now = Date.now()): SyncSnapshot {
     rejected: store.queue.rejected,
     unsent: clearDataWarning(store.queue)?.unsent ?? null,
     unreadable: store.unreadable,
+    queue: buildQueueView(store.queue, {
+      now,
+      filter,
+      online: indicator !== 'offline',
+    }),
   }
 }
 

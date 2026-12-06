@@ -36,6 +36,12 @@ The fix is a bigger box, or declarations built elsewhere and cached: `tsc --emit
 once, then run against the emitted `.d.ts`. No tsconfig on this box gets a web file under 1.2 GB,
 and no flag in this repository's build changes that.
 
+The same closure sets the floor for the typecheck on a box of about 2 GB. On a 1993 MB box,
+`scripts/typecheck-web.sh` kills every partition with exit 137 at a peak of about 1.70 GB, with
+6 or 12 buckets alike, because the shared closure dominates the peak. The kill comes before any
+diagnostic, so `error_lines=0` says nothing about the code. A lane on a box this size should
+report `apps/web` as did-not-fit and not as clean.
+
 ### A live defect this run surfaces, not a ceiling fact
 
 The same one-file run exits 1 on `packages/core/src/access/expiry-notice.ts(38,13)` with `TS18047`

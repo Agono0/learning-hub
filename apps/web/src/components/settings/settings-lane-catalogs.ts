@@ -29,6 +29,7 @@ import { en as en_a16_settings_state } from '@learning-hub/core/i18n/catalogs/la
 import { en as en_history_cap_S6_X } from '@learning-hub/core/i18n/catalogs/lanes/history-cap-S6-X'
 import { en as en_s39_settings_states } from '@learning-hub/core/i18n/catalogs/lanes/s39-settings-states'
 import { en as en_s6a_settings } from '@learning-hub/core/i18n/catalogs/lanes/s6a-settings'
+import { en as en_sync_queue } from '@learning-hub/core/i18n/catalogs/lanes/sync-queue'
 
 registerLaneCatalogs({
   'a16-discover': en_a16_discover,
@@ -42,4 +43,5 @@ registerLaneCatalogs({
   'l7-forms-export': en_l7_forms_export,
   's39-settings-states': en_s39_settings_states,
   's6a-settings': en_s6a_settings,
+  'sync-queue': en_sync_queue,
 })

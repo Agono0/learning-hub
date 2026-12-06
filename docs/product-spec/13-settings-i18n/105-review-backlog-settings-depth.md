@@ -1,6 +1,7 @@
 # 13.105 Review backlog settings depth (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: FSRS module (verified `fsrs.ts`, dueQueueSelector, forecastNext30Days), streaks (verified `streaks.ts`), FCS block.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: DBT-001, DBT-002, DBT-003, DBT-004, DBT-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### DBT-001 Backlog definition and display
 

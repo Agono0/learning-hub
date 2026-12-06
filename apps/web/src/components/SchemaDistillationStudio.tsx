@@ -427,6 +427,14 @@ export function SchemaDistillationStudio({
 
                         return (
                           <div
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault()
+                                e.currentTarget.click()
+                              }
+                            }}
                             key={node.id}
                             onClick={() => handleSelectConcept(node.id)}
                             className={`cursor-pointer rounded-xl border p-4 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${

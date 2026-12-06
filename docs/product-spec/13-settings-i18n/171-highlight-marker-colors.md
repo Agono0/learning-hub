@@ -1,8 +1,9 @@
 # 13.171 Text highlight and marker colors (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: MRK-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: MRK-001, MRK-002, MRK-003, MRK-004, MRK-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the MRK block: highlight colors and marker styles in reading surfaces (notes, cards, exam review), their palette and meaning rules. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### MRK-001 Highlight palette model
 

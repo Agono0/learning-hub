@@ -22,7 +22,7 @@ registerLaneCatalogs({
     "s54.adaptive-exam.question-of": "Question {n} of {total} (Adaptive Route)",
     "s54.adaptive-exam.remediation-needed": "Remediation Needed",
     "s54.adaptive-exam.sem": "Measurement Precision (SEM)",
-    "s54.adaptive-exam.sem-target": "(target ≤ {n})",
+    "s54.adaptive-exam.sem-target": "(target ≤ {n, number, 2})",
     "s54.analogy.badge-awaiting": "Awaiting Mapping ({n}/100)",
     "s54.analogy.badge-high": "High Systematicity ({n}/100)",
     "s54.analogy.badge-partial": "Relational Alignment ({n}/100)",

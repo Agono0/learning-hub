@@ -14,6 +14,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './decks-lane-catalogs'
+import { readerTodayKey } from '@/lib/reader-day'
 
 interface VacationRow {
   id: number
@@ -36,7 +37,7 @@ export function VacationSwitch(): React.ReactElement | null {
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
 
-  const today = () => new Date().toISOString().slice(0, 10)
+  const today = () => readerTodayKey()
 
   const load = useCallback(async () => {
     try {

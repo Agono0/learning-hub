@@ -39,7 +39,7 @@ import { BlockCompositionGate } from '../../collab/composition-gate'
 import { planRemoteText } from '../../collab/remote-text'
 import { useCollabSession } from '../../collab/useCollabSession'
 import { useLiveFlag } from '../../collab/useLiveFlag'
-import { useRemoteCursors } from '../../collab/useRemoteCursors'
+import { useRemoteCursors, type RemoteCursor } from '../../collab/useRemoteCursors'
 import { copiedText, deleteDiacritic } from '@learning-hub/core/editor/index'
 import { resolveDirection } from '@learning-hub/core/editor/direction'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
@@ -189,6 +189,9 @@ interface PendingRow {
   type: string
   checked: boolean
 }
+
+/** A row nobody else is in. One shared array, so an empty row's cursor props keep one identity. */
+const NO_CURSORS: readonly RemoteCursor[] = []
 
 export function BlockEditor({
   pageId,
@@ -1086,6 +1089,19 @@ export function BlockEditor({
     pageId,
     enabled: enabled && liveFlag.live && loaded && !collabPaused,
   })
+  // One pass over the cursor list per cursor message, not one per row per render. Each row used to
+  // filter the whole list itself, so a page of N rows made N passes over every cursor on every
+  // keystroke, selection and scroll - and the array it built was new on each pass, so nothing
+  // downstream could hold on to it.
+  const cursorsByBlock = useMemo(() => {
+    const byBlock = new Map<string, RemoteCursor[]>()
+    for (const cursor of cursors.cursors) {
+      const at = byBlock.get(cursor.blockId)
+      if (at) at.push(cursor)
+      else byBlock.set(cursor.blockId, [cursor])
+    }
+    return byBlock
+  }, [cursors.cursors])
   // Who else is in a row right now, as the soft hint COL-006 asks for. Advisory: it never blocks a
   // keystroke and it is empty unless live editing is on and someone else is in the row.
   const hints = hintsByBlock(cursors.cursors, {
@@ -1446,7 +1462,7 @@ export function BlockEditor({
       >
         {block ? (
           <RowCursors
-            cursors={cursors.cursors.filter((c) => c.blockId === block.id)}
+            cursors={cursorsByBlock.get(block.id) ?? NO_CURSORS}
             self={cursors.self}
             rowWidthPx={refs.current[block.id]?.clientWidth ?? 320}
             text={text}

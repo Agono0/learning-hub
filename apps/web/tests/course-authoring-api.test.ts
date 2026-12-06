@@ -5,6 +5,7 @@
  * with every note kept, and the report on a wrong marked answer told once.
  */
 import { ownerHeaders } from './helpers/principal'
+import { addPageWorkspaceMember, createVerifiedSession } from '@learning-hub/db'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -20,13 +21,21 @@ let H: {
   authoring: typeof import('@/server/handlers/course-authoring/route')
 }
 
-const req = (path: string, method = 'GET', body?: unknown, language = 'en') =>
+const req = (
+  path: string,
+  method = 'GET',
+  body?: unknown,
+  language = 'en',
+  headers: Record<string, string> = {},
+) =>
   new Request(`http://localhost/api/${path}`, {
     method,
     headers: {
       ...ownerHeaders(),
       'accept-language': language,
       ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+      // Last, so a member's cookie replaces the owner's rather than being merged with it.
+      ...headers,
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
@@ -78,6 +87,23 @@ async function sendNote(
   )
   expect(response.status).toBe(201)
   return (await response.json()).note as { id: string; state: string }
+}
+
+const MEMBER = 'actor-authoring-member'
+
+/** A session for a member, the way the app issues one: a real row and a real token. */
+function memberHeaders(actorId: string): Record<string, string> {
+  const session = createVerifiedSession({ actorId, kind: 'browser', deviceLabel: 'test' })
+  return { cookie: `lh_session=${encodeURIComponent(session.token)}` }
+}
+
+/**
+ * A seat in the workspace. `POST /api/workspaces` creates a page workspace and seats its creator
+ * alone; `requireWorkspaceMember` asks this table about everyone else. The page role is not read
+ * by this route - the action decides what a member may do - so the seat is all this gives.
+ */
+function seatMemberIn(workspaceId: string, actorId: string): void {
+  addPageWorkspaceMember({ workspaceId, principalId: actorId, role: 'viewer' })
 }
 
 it('refuses a request with no principal and a body it does not know', async () => {
@@ -411,4 +437,130 @@ it('lists the courses the caller authors when no course is named', async () => {
   const workspaceId = await workspace('Authoring courses')
   const listed = await (await H.authoring.GET(req(path(workspaceId, '&view=author')))).json()
   expect(Array.isArray(listed.courses)).toBe(true)
+})
+
+it('lets a member take the learner actions, and only those', async () => {
+  const workspaceId = await workspace('Authoring members')
+  const member = memberHeaders(MEMBER)
+  seatMemberIn(workspaceId, MEMBER)
+
+  // The learner's side of the route: a note on a unit, and the outcomes they have not been told.
+  const sent = await H.authoring.POST(
+    req(
+      path(workspaceId, ''),
+      'POST',
+      {
+        action: 'feedback.send',
+        courseId: 'course-1',
+        unitId: 'unit-1',
+        edition: '2026-autumn',
+        kind: 'unclear',
+        body: 'The worked example stops early',
+      },
+      'en',
+      member,
+    ),
+  )
+  expect(sent.status).toBe(201)
+
+  const learner = await H.authoring.GET(
+    req(path(workspaceId, '&view=learner'), 'GET', undefined, 'en', member),
+  )
+  expect(learner.status).toBe(200)
+  expect((await learner.json()).notes).toMatchObject([{ body: 'The worked example stops early' }])
+
+  // A report on a wrong marked answer, and the one outcome the learner may mark as told.
+  const reported = await H.authoring.POST(
+    req(
+      path(workspaceId, ''),
+      'POST',
+      { action: 'itemReport.send', itemId: 'bank-item-9', answer: 'B' },
+      'en',
+      member,
+    ),
+  )
+  expect(reported.status).toBe(201)
+  const mine = (await reported.json()).report.id
+  const seen = await H.authoring.POST(
+    req(path(workspaceId, ''), 'POST', { action: 'itemReport.seen', id: mine }, 'en', member),
+  )
+  expect(seen.status).toBe(200)
+  const told = await (
+    await H.authoring.GET(req(path(workspaceId, '&view=learner'), 'GET', undefined, 'en', member))
+  ).json()
+  expect(told.outcomes).toEqual([])
+
+  // Another learner's report is not theirs to silence: the outcome is the reporter's to hear.
+  const theirs = await H.authoring.POST(
+    req(path(workspaceId, ''), 'POST', {
+      action: 'itemReport.send',
+      itemId: 'bank-item-9',
+      answer: 'C',
+    }),
+  )
+  const otherReport = (await theirs.json()).report.id
+  const silence = await H.authoring.POST(
+    req(
+      path(workspaceId, ''),
+      'POST',
+      { action: 'itemReport.seen', id: otherReport },
+      'en',
+      member,
+    ),
+  )
+  expect(silence.status).toBe(403)
+  expect(await silence.json()).toMatchObject({ code: 'not_report_learner' })
+
+  // The author's actions are still the owner's alone, refused at the gate before the switch runs.
+  const authorOnly = [
+    { action: 'feedback.reply', courseId: 'course-1', noteId: 'note-1', body: 'Fixed' },
+    {
+      action: 'issue.merge',
+      courseId: 'course-1',
+      unitId: 'unit-1',
+      kind: 'unclear',
+      edition: '2026-autumn',
+      noteIds: ['note-1'],
+    },
+    { action: 'itemReport.accept', id: otherReport, correct: 'B' },
+    { action: 'itemReport.decline', id: otherReport },
+  ]
+  for (const body of authorOnly) {
+    const refused = await H.authoring.POST(req(path(workspaceId, ''), 'POST', body, 'en', member))
+    expect(refused.status).toBe(403)
+    expect(await refused.json()).toMatchObject({ code: 'not_owner' })
+  }
+  const author = await H.authoring.GET(
+    req(
+      path(workspaceId, '&courseId=course-1&edition=2026-autumn&view=author'),
+      'GET',
+      undefined,
+      'en',
+      member,
+    ),
+  )
+  expect(author.status).toBe(403)
+})
+
+it('refuses a member with no seat here, even for a learner action', async () => {
+  const workspaceId = await workspace('Authoring outsiders')
+  const outsider = memberHeaders('actor-authoring-outsider')
+  const refused = await H.authoring.POST(
+    req(
+      path(workspaceId, ''),
+      'POST',
+      {
+        action: 'feedback.send',
+        courseId: 'course-1',
+        unitId: 'unit-1',
+        edition: '2026-autumn',
+        kind: 'unclear',
+        body: 'Not mine to file',
+      },
+      'en',
+      outsider,
+    ),
+  )
+  expect(refused.status).toBe(403)
+  expect(await refused.json()).toMatchObject({ code: 'wrong_workspace' })
 })

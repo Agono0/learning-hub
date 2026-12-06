@@ -1,5 +1,7 @@
 # 27.68 When a person pastes a key
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 5 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/lib/private-vault-controller.ts` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
 
 Recovery sometimes means typing key material by hand. These entries say what the vault accepts, what it checks, and what it refuses to do with pasted text.
@@ -91,7 +93,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] Normal values are unchanged.
 - **Test plan:** a refusal test, an echo test, a log test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: there is no paste field in the vault at all, so no wrong-field refusal and no function, caller or screen.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/pasted-key.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: there is no paste field in the vault at all, so no wrong-field refusal and no function, caller or screen.
 - **Arabic and RTL:** The errors are Arabic and the value never renders.
 
 ### ENC-673 Refusing to accept a key over an insecure page
@@ -121,7 +123,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The device limit is stated.
 - **Test plan:** a submit check test, an origin log test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: nothing checks whether the page is secure (a grep for isSecureContext and secureContext returns nothing).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/pasted-key.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: nothing checks whether the page is secure (a grep for isSecureContext and secureContext returns nothing).
 - **Arabic and RTL:** The refusal is one Arabic sentence.
 
 ### ENC-674 A key pasted on a shared computer
@@ -181,7 +183,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The unknown account limit is stated.
 - **Test plan:** a mismatch test, a message test, a switch test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no key is bound to an account, so nothing can refuse another account's key.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/dual-control.ts`, `packages/core/src/private-vault/pasted-key.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no key is bound to an account, so nothing can refuse another account's key.
 - **Arabic and RTL:** The message is Arabic and names nothing.
 
 ### ENC-676 A key pasted with an invisible character
@@ -241,7 +243,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The clipboard limit is stated.
 - **Test plan:** a form attribute test, a paste test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no paste path and nothing about a password manager.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/pasted-key.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no paste path and nothing about a password manager.
 - **Arabic and RTL:** The help line is Arabic.
 
 ### ENC-678 A key pasted into a page that is not the vault
@@ -271,7 +273,7 @@ Recovery sometimes means typing key material by hand. These entries say what the
   - [ ] The ignored line limit is stated.
 - **Test plan:** an origin test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no screen shows the vault's own address.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/pasted-key.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no screen shows the vault's own address.
 - **Arabic and RTL:** The origin stays in Latin characters and the warning is Arabic.
 
 ### ENC-679 What a pasted key cannot promise

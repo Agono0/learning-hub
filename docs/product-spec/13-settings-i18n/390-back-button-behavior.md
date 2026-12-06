@@ -1,31 +1,9 @@
 # 13.390 Back button behavior (detailed entries)
 
-Header: repo checked at commit 6875932. Template: `../00-entry-template.md`. Entry ids: GMP-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: GMP-002, GMP-003, GMP-004. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the GMP block: what the back button closes first. Every entry follows the entry template.
-
-### GMP-001 Style choices
-
-- **Parent / sub-features:** Settings -> Interface -> Back
-- **What it does:** back closes the top layer, goes to the previous page or asks first.
-- **Rules and edge cases:**
-  1. Closes the top layer is the default, tested.
-  2. The choice persists per device, tested.
-  3. A preview shows each, tested.
-  4. Every choice works by keyboard, tested.
-  5. Values are proposals [unverified], tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Interface; navigation.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Layout follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### GMP-002 Layers
 
@@ -41,7 +19,7 @@ This file details the GMP block: what the back button closes first. Every entry 
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; navigation.
-- **Dependencies:** GMP-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Layers behavior (unit tests).
   - [ ] Layers display (UI test).
@@ -64,7 +42,7 @@ This file details the GMP block: what the back button closes first. Every entry 
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; navigation.
-- **Dependencies:** GMP-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Exams behavior (unit tests).
   - [ ] Exams display (UI test).
@@ -87,7 +65,7 @@ This file details the GMP block: what the back button closes first. Every entry 
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; navigation.
-- **Dependencies:** GMP-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Gestures behavior (unit tests).
   - [ ] Gestures display (UI test).
@@ -95,26 +73,3 @@ This file details the GMP block: what the back button closes first. Every entry 
 - **Sources:** Platform and typography knowledge.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Gesture side mirrors.
-
-### GMP-005 Reset
-
-- **Parent / sub-features:** Settings -> Interface -> Back
-- **What it does:** one action restores defaults.
-- **Rules and edge cases:**
-  1. Reset is a labeled button, tested.
-  2. It needs no confirmation, tested.
-  3. Other options stay unchanged, tested.
-  4. Reset is local, tested.
-  5. The preview updates, tested.
-- **Data:** Defaults.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Button.
-- **Repo placement:** Settings -> Interface; navigation.
-- **Dependencies:** GMP-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Label localizes.

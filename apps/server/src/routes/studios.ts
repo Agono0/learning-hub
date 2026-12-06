@@ -6,12 +6,24 @@
 import { z } from 'zod'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
+  getCanonicalKnowledgeSpaces,
+  initializeMarkovianSession,
+  updateBeliefPosterior,
+  diagnoseLearner,
+  computeFringes,
+  generateKSTCalibratedDeck,
+  auditCurriculumStructure,
+  AdaptiveAssessmentSessionSchema,
+} from '@learning-hub/core'
+import {
   CANONICAL_COLLABORATIVE_SCENARIOS,
   evaluateCollaborativeDiscourse,
   generateCollaborativePeerTurn,
   generateCollaborativeFSRSDeck,
   DiscourseSubmission,
   DiscourseSubmissionSchema,
+} from '@learning-hub/core/collaborative'
+import {
   CANONICAL_CATEGORIZATION_SETS,
   categorizationSubmissionSchema,
   evaluateCategorizationSession,
@@ -22,15 +34,7 @@ import {
   studyPlanOptionsSchema,
   studyPlanSessionSchema,
   StudyPlan,
-  getCanonicalKnowledgeSpaces,
-  initializeMarkovianSession,
-  updateBeliefPosterior,
-  diagnoseLearner,
-  computeFringes,
-  generateKSTCalibratedDeck,
-  auditCurriculumStructure,
-  AdaptiveAssessmentSessionSchema,
-} from '@learning-hub/core'
+} from '@learning-hub/core/prototype-exemplar'
 import {
   listMicroWorldScenarios,
   simulateMicroWorldStep,

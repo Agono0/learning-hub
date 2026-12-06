@@ -116,7 +116,7 @@ function descendants(workspaceId: string, pageId: string): number {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   return Response.json({
     // The workspace's own templates first, then the starters (PGS-124 rule 1). The gallery ranks a
@@ -129,7 +129,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, body)
 
   if (input.action === 'fill') {
@@ -218,7 +218,7 @@ export const POST = withRoute(async (req: Request) => {
 const deleteQuery = z.object({ workspaceId: z.string().optional(), id: z.string().min(1) }).strict()
 
 export const DELETE = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const query = readQuery(req, deleteQuery)
   // A starter has no row to delete. Answering "not found" would read as a bug in the list the
   // caller was just shown, so the refusal names the reason instead (PGS-124 rule 3, no silent no-op).

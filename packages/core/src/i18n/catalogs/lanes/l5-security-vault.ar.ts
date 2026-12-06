@@ -67,9 +67,10 @@ export const ar: Record<string, string> = {
   'privatevault.settings.heading': 'إعدادات الخزنة',
   'privatevault.settings.idle': 'القفل بعد عدم النشاط لمدة',
   'privatevault.settings.background': 'القفل بعد مغادرة التطبيق لمدة',
-  'privatevault.settings.wipe': 'مسح نسخة هذا الجهاز بعد 15 محاولة خاطئة',
+  'privatevault.settings.wipe':
+    'مسح نسخة هذا الجهاز بعد {n, plural, zero {صفر محاولات خاطئة} one {محاولة واحدة خاطئة} two {محاولتين خاطئتين} few {# محاولات خاطئة} many {# محاولة خاطئة} other {# محاولة خاطئة}}',
   'privatevault.settings.wipeHint':
-    'متوقف افتراضيًا. من يكتب عبارة خاطئة 15 مرة سيمسحها، ولو كان طفلًا.',
+    'متوقف افتراضيًا. من يكتب عبارة خاطئة {n, plural, zero {صفر مرات} one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}} سيمسحها، ولو كان طفلًا.',
   'privatevault.settings.seconds':
     '{n, plural, zero {لا ثوانٍ} one {ثانية واحدة} two {ثانيتان} few {# ثوانٍ} many {# ثانية} other {# ثانية}}',
   'privatevault.settings.minutes':
@@ -261,6 +262,9 @@ export const ar: Record<string, string> = {
   'quarantine.row.transitions':
     '{n, plural, zero {لا خطوات مسجّلة} one {خطوة واحدة مسجّلة} two {خطوتان مسجّلتان} few {# خطوات مسجّلة} many {# خطوة مسجّلة} other {# خطوة مسجّلة}}',
   'quarantine.action.clean': 'تعليمه سليمًا',
+  'quarantine.verdict.confirmTitle': 'أتسجّل حكمًا على {id}؟',
+  'quarantine.verdict.confirmBody': 'يسجّل هذا "{state}" للملف ويغيّر إمكانية فتحه. لا يمكن التراجع.',
+  'quarantine.verdict.confirmAction': 'سجّل الحكم',
   'quarantine.action.blocked': 'تعليمه محجوبًا',
   'quarantine.action.unscannable': 'تعليمه غير قابل للفحص',
   'quarantine.stuck.title': 'فحص لم يُبلَّغ عنه',
@@ -332,12 +336,13 @@ export const ar: Record<string, string> = {
     'كما بُني: النافذة والقفل وقاعدة كل إجراء تعمل، ويُسجَّل الإثبات هنا. لا مسار تسجيل دخول يتحقق من الإثبات بعد، فكل مسار يحتاجه يجب أن يستدعيه.',
   'stepup.nav': 'إثبات الهوية',
   'privatevault.copy.action': 'نسخ الملاحظة',
-  'privatevault.copy.done': 'تم النسخ. تُمسح الحافظة بعد 30 ثانية إذا بقيت تحمل هذه الملاحظة.',
+  'privatevault.copy.done':
+    'تم النسخ. تُمسح الحافظة بعد {n, plural, zero {صفر ثوان} one {ثانية واحدة} two {ثانيتين} few {# ثوان} many {# ثانية} other {# ثانية}} إذا بقيت تحمل هذه الملاحظة.',
   'privatevault.copy.note': 'قد يحتفظ سجل الحافظة بنسخة من هذه الملاحظة.',
   'privatevault.copy.failed': 'تعذر نسخ الملاحظة.',
   'privatevault.activity.heading': 'النشاط الأخير',
   'privatevault.activity.retention':
-    'يُحفظ على هذا الجهاز 90 يومًا. لا يُزامن ولا يُصدَّر، ولا يحتوي على أي محتوى من الملاحظات.',
+    'يُحفظ على هذا الجهاز {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. لا يُزامن ولا يُصدَّر، ولا يحتوي على أي محتوى من الملاحظات.',
   'privatevault.activity.empty': 'لا شيء على هذا الجهاز بعد.',
   'privatevault.activity.unlock': 'فُتح الخزان',
   'privatevault.activity.unlockFailed': 'عبارة مرور خاطئة',
@@ -445,7 +450,7 @@ export const ar: Record<string, string> = {
   'privatevault.capture.limit.5': 'إضافة متصفح تلتقط الصفحة.',
   'privatevault.capture.limit.6': 'أي شيء يرى الشاشة والخزان مفتوح.',
   'privatevault.capture.clipboard':
-    'نسخ الملاحظة تحكمه قاعدة الحافظة: تُمسح بعد 30 ثانية إذا بقيت تحمل الملاحظة.',
+    'نسخ الملاحظة تحكمه قاعدة الحافظة: تُمسح بعد {n, plural, zero {صفر ثوان} one {ثانية واحدة} two {ثانيتين} few {# ثوان} many {# ثانية} other {# ثانية}} إذا بقيت تحمل الملاحظة.',
   'privatevault.capture.print':
     'طباعة صفحة الخزان تُظهر نقاطًا مكان الملاحظة. النسخة التي تحتفظ بها تأتي من الإظهار ثم زر النسخ.',
   'privatevault.mark.heading': 'علامة مائية على الملاحظة المعروضة',
