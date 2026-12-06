@@ -46,11 +46,12 @@ export const REPO = resolve(HERE, '..')
 export class GateError extends Error {}
 
 /**
- * Entries seeded for assertions on rendered copy that were already in the tree when the gate
- * learned to see them (#3941). Legacy debt: the count may only fall. A new entry needs this number
- * raised in review, with a reason, and `--seed-rendered` refuses to run once any exist.
+ * The most entries the baseline may hold, counting every one in the file: the 848 raw-template
+ * entries plus the 274 assertions on rendered copy that were already in the tree when the gate
+ * learned to see them (#3941). Legacy debt: the number may only fall. Adding an entry, of any kind,
+ * needs this raised in review with a reason, and `--seed-rendered` refuses to run.
  */
-export const RENDERED_SEED_CEILING = 274
+export const BASELINE_CEILING = 1122
 
 export const BASELINE_PATH = join(HERE, 'copy-literal-baseline.json')
 
@@ -451,10 +452,10 @@ async function main(argv) {
   for (const line of motion) console.log(line)
   const stale = staleEntries(baseline, entries, REPO, rendered)
 
-  const seeded = Object.values(baseline).filter((v) => String(v).startsWith('rendered:')).length
-  if (seeded > RENDERED_SEED_CEILING) {
+  const total = Object.keys(baseline).length
+  if (total > BASELINE_CEILING) {
     console.log(
-      `copy-literals: ${seeded} rendered-copy entries are baselined, above the ceiling of ${RENDERED_SEED_CEILING}. ` +
+      `copy-literals: the baseline holds ${total} entries, above its ceiling of ${BASELINE_CEILING}. ` +
         'Use the catalog string in the test (copy(key, params)) instead of adding an entry.',
     )
     return 1
