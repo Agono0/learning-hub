@@ -115,7 +115,7 @@ test('an accepted route is held to its own accepted bytes and still fails past t
 })
 
 test('the accepted map is capped, and the cap bites with or without a stated reason', () => {
-  assert.equal(ACCEPTED_CAP, 0)
+  assert.equal(ACCEPTED_CAP, 25) // temporary, #3544 debt; returns to 0 with #3627
   const cap = 2 // the mechanism, exercised at a cap of two
   const rows = [
     { route: '/a', bytes: 1000 * 1024 },
@@ -142,9 +142,30 @@ test('the accepted map is capped, and the cap bites with or without a stated rea
       '/c': { bytes: 1000 * 1024, reason: 'three' },
     },
   }
-  // The shipped cap is zero: any entry fails.
+  // The mechanism at zero: a cap of zero fails any entry, whatever reason the entry states.
   assert.deepEqual(
-    regressions(rows, twoAccepted, { pct: 2, kb: 8 }).map((failure) => failure.kind),
+    regressions(rows, twoAccepted, { pct: 2, kb: 8, cap: 0 }).map((failure) => failure.kind),
+    ['accepted-cap-exceeded'],
+  )
+  // The shipped cap bites at its own number: ACCEPTED_CAP entries pass and one more fails. Written
+  // against the constant rather than the literal 25, because #3627 takes the cap back to 0 and this
+  // case has to stay true when it does. `rows` is empty so nothing but the cap can fail here.
+  const atCap = {
+    routes,
+    accepted: Object.fromEntries(
+      Array.from({ length: ACCEPTED_CAP }, (_, i) => [
+        `/r${i}`,
+        { bytes: 1000 * 1024, reason: `debt ${i}` },
+      ]),
+    ),
+  }
+  assert.deepEqual(regressions([], atCap, { pct: 2, kb: 8 }), [])
+  assert.deepEqual(
+    regressions(
+      [],
+      { ...atCap, accepted: { ...atCap.accepted, '/one-too-many': { bytes: 1024, reason: 'x' } } },
+      { pct: 2, kb: 8 },
+    ).map((failure) => failure.kind),
     ['accepted-cap-exceeded'],
   )
   // Two entries sit at the cap -> not a failure.

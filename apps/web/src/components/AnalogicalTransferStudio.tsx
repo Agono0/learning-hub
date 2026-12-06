@@ -22,7 +22,8 @@ import {
   exportAnalogicalToFSRSCards,
   FSRSAnalogicalCard,
 } from '@learning-hub/core/analogy/structure-mapping-engine'
-import { AnalogicalTransferHUD, Badge, Button, Panel } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { AnalogicalTransferHUD } from '@/ui/AnalogicalTransferHUD'
 import { Markdown } from '@/ui/Markdown'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {

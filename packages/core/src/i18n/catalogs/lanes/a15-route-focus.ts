@@ -5,4 +5,9 @@
  */
 export const en: Record<string, string> = {
   'shell.skipNav': 'Skip to navigation',
+  'focus.history.title': 'Session history',
+  'focus.history.failed': "Couldn't load session history",
+  'focus.history.empty': 'No sessions yet',
+  'focus.history.emptyBody':
+    'Start your first protected block above - completed blocks and honest leak counts land here.',
 }

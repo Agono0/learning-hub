@@ -34,6 +34,7 @@ import { hapticLight, hapticMedium } from '../platform/haptics'
 import { ConceptInspectorHUD } from '../ui/ConceptInspectorHUD'
 import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
+import { motionOK } from '@/lib/motion'
 
 export interface ConstellationStudioProps {
   initialNodes?: ConstellationNode[]
@@ -298,6 +299,13 @@ export function ConstellationStudio({
 
     let animationFrameId: number
     let pulseAngle = 0
+    /**
+     * Still: one frame is the whole picture. Without physics this loop only animates the pulse
+     * packets along the edges and re-draws the same nodes; every state change that matters
+     * (edges, selection, view mode, path) re-runs this effect, so a single frame repaints. With
+     * physics active the loop IS the simulation, so it keeps running either way.
+     */
+    const still = !motionOK() && !isPhysicsActive
 
     const render = () => {
       const width = canvas.width
@@ -482,7 +490,7 @@ export function ConstellationStudio({
         ctx.globalAlpha = 1.0
       }
 
-      animationFrameId = requestAnimationFrame(render)
+      if (!still) animationFrameId = requestAnimationFrame(render)
     }
 
     render()

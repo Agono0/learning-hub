@@ -86,7 +86,8 @@ export const ar: Record<string, string> = {
   'rooms.queue.position': 'الترتيب {position} من {waiting}',
   'rooms.queue.offered': 'عُرض مقعد',
   'rooms.queue.you': 'أنت بانتظار مقعد: الترتيب {position} من {waiting}.',
-  'rooms.queue.offer': 'مقعد متاح لك ومحجوز لمدة {seconds} ثانية.',
+  'rooms.queue.offer':
+    'مقعد متاح لك ومحجوز لمدة {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
   'rooms.queue.accept': 'خذ المقعد',
   'rooms.queue.leave': 'اترك قائمة الانتظار',
   'rooms.queue.empty': 'لا أحد ينتظر.',

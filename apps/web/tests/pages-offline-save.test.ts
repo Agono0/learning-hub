@@ -49,6 +49,17 @@ describe('a failed page write', () => {
     expect(mod.syncSnapshot(2000).indicator).toBe('offline')
   })
 
+  it('reads the worker answer the way the page receives it, a 503 error whose message is the body marker', async () => {
+    const { mod } = await loadWith()
+    // `throwForStatus` builds the thrown error from the body's `error` string, so the offline
+    // marker reaches this predicate as the message of a 503, not as a body object.
+    const workerAnswer = () =>
+      Object.assign(new Error('offline'), { name: 'HubApiError', status: 503 })
+    mod.noteSaveFailure(workerAnswer(), 1000)
+    mod.noteSaveFailure(workerAnswer(), 2000)
+    expect(mod.syncSnapshot(2000).indicator).toBe('offline')
+  })
+
   it('does not call a server answer offline', async () => {
     const { mod } = await loadWith()
     mod.noteSaveFailure(new Error('409 conflict'), 1000)

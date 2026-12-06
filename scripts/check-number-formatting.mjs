@@ -40,7 +40,18 @@ const BASELINE = join(root, 'scripts', 'number-formatting-baseline.json')
 const ALLOWLIST = join(root, 'scripts', 'formatting-allowlist.json')
 const EXTS = /\.(tsx|ts)$/
 const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist'])
-const SANCTIONED = new Set(['apps/web/src/lib/format.ts', 'apps/web/src/lib/app-locale.ts'])
+/**
+ * The modules that ARE the formatters: a component that builds `Intl.NumberFormat` inline is the
+ * defect this rule names, but these implement the app's formatting for every caller, and a rule
+ * that made them call themselves would only move the construction somewhere else. count-format.ts
+ * is here for the same reason as the other two: it formats a count for a locale the caller passes,
+ * which is the contract a component must not reimplement.
+ */
+const SANCTIONED = new Set([
+  'apps/web/src/lib/format.ts',
+  'apps/web/src/lib/app-locale.ts',
+  'apps/web/src/lib/count-format.ts',
+])
 
 /** Rules where a fixed or absent locale is a defect when the value is shown. */
 export const LOCALE_RULES = [

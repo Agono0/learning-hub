@@ -6,17 +6,13 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import {
-  CALIBRATED_REPRESENTATIONAL_PROBLEMS,
-  CANONICAL_MODALITY_CATALOG,
-  calculateCrossModalCoherenceScore,
-  calculateRepresentationalCoordinationGap,
-  calculateRepresentationalFluencyIndex,
-} from '@learning-hub/core/representation'
+import { calculateCrossModalCoherenceScore, calculateRepresentationalCoordinationGap, calculateRepresentationalFluencyIndex } from '@learning-hub/core/representation'
+
 import { RepresentationalFluencyHUD } from '../src/ui/RepresentationalFluencyHUD'
 import { RepresentationalFluencyStudio } from '../src/components/RepresentationalFluencyStudio'
 import RepresentationsPage from '../app/representations/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
+import { CALIBRATED_REPRESENTATIONAL_PROBLEMS, CANONICAL_MODALITY_CATALOG } from '@learning-hub/core/representation/representational-fluency-engine.schema'
 
 describe('Multi-Representational Fluency Studio Web Integration', () => {
   it('renders RepresentationalFluencyHUD correctly in server context', () => {

@@ -9,6 +9,8 @@ import { parseSpeechCommand } from '@/lib/speech-command'
 import { detectSpeechLang, spokenMatchPercent } from '@/lib/speech-text'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
+import { shouldSpeak } from '@/lib/card-audio-policy'
 
 interface SpeechRecognitionResultItem {
   transcript: string
@@ -68,6 +70,9 @@ export function AudioCommuteStudio({
   className,
 }: AudioCommuteStudioProps) {
   const { t } = useAppTranslator()
+  // The reader's own setting decides what the studio speaks by itself (#3871). It was stored and
+  // never read, so the control changed nothing.
+  const cardAudio = useStoredSetting('audio.autoplay-cards')
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isRevealed, setIsRevealed] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -205,7 +210,7 @@ export function AudioCommuteStudio({
     setIsRevealed(true)
     void hapticLight()
     if (currentCard) {
-      speakText(currentCard.back)
+      if (shouldSpeak('back', cardAudio)) speakText(currentCard.back)
 
       // Calculate approximate similarity between spoken answer and target back
       if (transcript) {
@@ -243,7 +248,7 @@ export function AudioCommuteStudio({
     if (currentIndex + 1 < cards.length) {
       setCurrentIndex((i) => i + 1)
       const nextCard = cards[currentIndex + 1]
-      if (nextCard && isPlaying) {
+      if (nextCard && isPlaying && shouldSpeak('front', cardAudio)) {
         if (nextCueTimer.current) clearTimeout(nextCueTimer.current)
         nextCueTimer.current = setTimeout(() => speakText(nextCard.front), 300)
       }
@@ -263,7 +268,7 @@ export function AudioCommuteStudio({
     } else {
       setIsPlaying(true)
       startListening()
-      if (currentCard) {
+      if (currentCard && shouldSpeak('front', cardAudio)) {
         speakText(currentCard.front)
       }
     }

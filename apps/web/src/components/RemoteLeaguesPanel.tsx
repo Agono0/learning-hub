@@ -137,7 +137,7 @@ export function RemoteRosterSection({
       setNote(parsed ? null : 'The league did not return a readable roster.')
     } catch (err) {
       setRoster(null)
-      setNote(writeFailureText(err, 'that change'))
+      setNote(writeFailureText(err, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
