@@ -59,6 +59,7 @@ import {
   type BackupInspection,
   type InspectionState,
 } from '@/lib/backup-inspection-state'
+import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 import '../shell-lane-catalogs'
@@ -603,6 +604,10 @@ export default function BackupPage() {
 
   const lastSynced = syncQuery.data?.sync.lastSyncedAt
 
+  // GSAP count-up (per-page motion mandate): the export-deck counter. Rewrites
+  // textContent in a client effect — SSR/tests keep the static number.
+  const deckCountRef = useGsapCountUp(decks.data?.decks.length ?? 0)
+
   return (
     <MotionSurface id="backup.page" as="div" className="space-y-5">
       <PageHeader
@@ -1140,15 +1145,17 @@ export default function BackupPage() {
 
       {/* per-deck export */}
       <div className="panel space-y-3">
-        {/* One count, and none until the list has loaded. The header used to print the number
-            twice: a count-up span rendering the bare number, then the plural message that
-            renders the same number again, so a three-deck library read "3 3 decks" (#2363).
-            The count-up node is the one that had to go, because the plural message is the
-            translated, plural-correct copy and the count pill below is a single number. */}
         <SectionHeader
           icon={Download}
           title={t('s4.el.backup.export.title')}
-          count={decks.isError || decks.isLoading ? undefined : (decks.data?.decks.length ?? 0)}
+          action={
+            decks.isError || decks.isLoading ? undefined : (
+              <span className="text-xs text-tertiary">
+                <span ref={deckCountRef}>{decks.data?.decks.length ?? 0}</span>{' '}
+                {t('s4.el.backup.export.count', { count: decks.data?.decks.length ?? 0 })}
+              </span>
+            )
+          }
         />
         {decks.isLoading ? (
           <div className="space-y-2" aria-hidden>
