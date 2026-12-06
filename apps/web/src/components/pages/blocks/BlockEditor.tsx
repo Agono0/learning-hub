@@ -1007,7 +1007,7 @@ export function BlockEditor({
 
   const dir: 'ltr' | 'rtl' = readDirection()
   const iconButton =
-    'inline-flex h-7 w-7 items-center justify-center rounded text-neutral-500 hover:bg-neutral-100 disabled:opacity-30 dark:text-neutral-400 dark:hover:bg-neutral-800'
+    'inline-flex h-7 w-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center justify-center rounded text-neutral-500 hover:bg-neutral-100 disabled:opacity-30 dark:text-neutral-400 dark:hover:bg-neutral-800'
 
   const liveFlag = useLiveFlag(workspaceId, enabled)
   /** Pending merges from someone else's edit, one timer per row. */
