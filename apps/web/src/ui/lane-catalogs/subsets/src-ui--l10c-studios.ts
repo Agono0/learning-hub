@@ -36,6 +36,8 @@ registerLaneCatalogs({
     "studios.chrome.label_7": "Seamless coordinate frame switching and rapid mental SO(3) invariance",
     "studios.chrome.label_8": "Optimally Dual-Coded",
     "studios.chrome.label_9": "Partially Dual-Coded",
+    "studios.clt.fadingStrategyBackward": "Backward (Atkinson)",
+    "studios.clt.fadingStrategyForward": "Forward / Lemma",
     "studios.dual.2x_dual_retrieval_paths": "2x Dual Retrieval Paths",
     "studios.dual.coherence_purity": "Coherence Purity",
     "studios.dual.dual_channel_balance_ratio": "Dual-Channel Balance Ratio:",
