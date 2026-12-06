@@ -21,7 +21,7 @@ function fail(status: number, body: Record<string, unknown>) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const examId = Number(new URL(req.url).searchParams.get('examId'))
   if (!Number.isInteger(examId) || examId <= 0) return fail(400, { error: 'examId is required' })
 

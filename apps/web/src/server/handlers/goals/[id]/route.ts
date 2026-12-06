@@ -22,7 +22,7 @@ const patchGoalSchema = z.object({
 
 /** PATCH /api/goals/[id] — edit WOOP fields, status, or progress. */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await params
   const goalId = Number.parseInt(id, 10)
   if (!Number.isInteger(goalId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
@@ -79,7 +79,7 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
 
 /** DELETE /api/goals/[id] */
 export const DELETE = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { id } = await params
   const goalId = Number.parseInt(id, 10)
   if (!Number.isInteger(goalId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
