@@ -27,7 +27,7 @@ const querySchema = z
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   const at = Number(query.date) || Date.parse(query.date)
   if (!Number.isFinite(at) || at <= 0)

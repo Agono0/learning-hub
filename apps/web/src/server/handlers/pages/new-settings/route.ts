@@ -19,7 +19,7 @@ const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   readQuery(req, querySchema)
   const pages = listStoredPages(workspaceId)
   return Response.json({
@@ -45,7 +45,7 @@ const body = z
 
 export const PUT = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'settings.workspace')
   readQuery(req, querySchema)
   const input = await readJson(req, body)
   const pages = listStoredPages(workspaceId)

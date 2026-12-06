@@ -76,7 +76,7 @@ export function FormListSearch({
           {t('l7.forms.list.search.label')}
         </h2>
         <p className="text-xs text-tertiary" aria-live="polite">
-          {t('l7.forms.list.count', { shown: String(forms.length), total: String(total) })}
+          {t('l7.forms.list.count', { shown: forms.length, total: total })}
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
