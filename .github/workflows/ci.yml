@@ -49,6 +49,9 @@ on:
 
 permissions:
   contents: read
+  # check:migration-collisions reads every open pull request's changed files. Without this the token
+  # it is handed cannot see them, and the check exits 2 on exactly the runs it exists for.
+  pull-requests: read
 
 concurrency:
   # Every push to main is its own group, keyed by the commit it runs on, so no main run can cancel
@@ -92,7 +95,8 @@ jobs:
   # ci.yml was cut back to typecheck-only, and a comment describing jobs that are not there is how
   # nobody noticed that a merge to main could be green without anything having built the app.
   #   changes : plan (which jobs run), planner unit test
-  #   static  : typecheck, eslint, prettier on what changed, API flow check, commitlint (PR)
+  #   static  : typecheck, eslint, prettier on what changed, API flow check, commitlint (PR),
+  #             the repo-check list, and the migration numbers across open PRs (PR)
   #   unit    : vitest per affected workspace (--changed unless a full run)
   #   dom     : the apps/web happy-dom suite
   #   build   : next build, the production target. The only job that proves the app compiles.
@@ -297,7 +301,25 @@ jobs:
           # Every member's verdict, for the comparison with the base below. Written even when
           # members are red, because the reds are what the comparison is for.
           CHECK_JSON: /tmp/head-checks.json
+          # check:migration-collisions reads every open pull request, and exits 2 without a token
+          # rather than passing quietly on CI.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bun run check:members
+
+      # The collision is across branches, so it is not a property of this commit: two pull requests
+      # that each add migration 721 are sound on their own, and the members list above can only
+      # report the whole queue. This asks the question a pull request's own CI can answer - is this
+      # PR's number already claimed by another open PR - and fails this PR, not every PR. A number
+      # claimed by drafts only passes the whole-queue mode; here it fails the moment this PR is
+      # ready, and `ready_for_review` triggers this workflow, so marking it ready re-runs this.
+      - name: Migration numbers across open pull requests
+        id: migrations
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' && github.event_name == 'pull_request' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # A number goes through the environment like the title does, never the shell line.
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/check-migration-collisions.mjs --pr "$PR_NUMBER"
 
       # Seven repo checks are red on main (hooks, numbers, perf, stray-python, surface-lanes,
       # touch-targets, unused) and `check:members` exits 1 if any member is red, so every pull
@@ -419,6 +441,7 @@ jobs:
           LINT: ${{ steps.lint.outcome }}
           FORMAT: ${{ steps.format.outcome }}
           MEMBERS: ${{ steps.members.outcome }}
+          MIGRATIONS: ${{ steps.migrations.outcome }}
           RENDER_MANIFEST: ${{ steps.render_manifest.outcome }}
           ANONYMOUS: ${{ steps.anonymous.outcome }}
           HONEST: ${{ steps.honest.outcome }}
@@ -438,6 +461,7 @@ jobs:
             "$LINT|lint" \
             "$FORMAT|format" \
             "$MEMBERS|check:members" \
+            "$MIGRATIONS|migration-collisions" \
             "$RENDER_MANIFEST|render-manifest" \
             "$ANONYMOUS|anonymous-refusal" \
             "$HONEST|honest-refusal" \

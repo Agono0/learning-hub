@@ -75,8 +75,9 @@ its generator, never by hand, and read what it says the tree gained before you r
 
 ## The static job reports every check
 
-`static` runs eight checks in one job: typecheck, lint, prettier, the
-`check:members` list, the render manifest, both route sweeps and the PR title.
+`static` runs nine checks in one job: typecheck, lint, prettier, the
+`check:members` list, the migration numbers across open pull requests, the render
+manifest, both route sweeps and the PR title.
 Until 2026-12-05 they ran as an ordinary step sequence, so the first red stopped
 the rest before they reported: one lint error on main hid prettier, the whole
 members list and both route sweeps, and each fix only uncovered the next one.
@@ -87,6 +88,14 @@ check failed; running the rest buys visibility, not a softer verdict. Two cases
 are red rather than quiet: a check that could not run because the install failed
 is reported `skipped`, never passed, and a run where no check ran at all fails
 that step instead of reporting an empty success.
+
+The migration check is the one that is not a property of the commit. Two pull
+requests that each add `721-*.ts` are sound on their own; the collision exists
+between branches, which is why `check:members` reports the whole queue on main
+and the pull request step asks only whether this PR's number is taken. A number
+claimed by drafts only is printed and passes, because a draft cannot merge and
+`ready_for_review` re-runs the workflow; `--pr` fails for the PR it names
+whatever its draft state.
 
 ## The gate
 
