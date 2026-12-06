@@ -130,6 +130,14 @@ if [ "$total" -eq 0 ]; then
 fi
 
 covered=$(mktemp); : > "$covered"
+
+# A cell's config has to live inside the project folder, because tsc resolves `files` against the
+# config's own directory. When a run is interrupted the file stays behind, and one of them was
+# committed by accident: #4337 shipped packages/db/tsconfig.gate-db_src_repos-*.json with an absolute
+# /tmp path in it. Every name this run writes is recorded here and removed on the way out.
+gate_cfgs=""
+remove_gate_cfgs() { for f in $gate_cfgs; do rm -f "$f"; done; }
+trap remove_gate_cfgs EXIT INT TERM HUP
 fail=0
 maxpeak=0
 
@@ -149,6 +157,7 @@ for spec in "${args[@]:1}"; do
     printf '%s\n' "$probe_file" >> "$list"
   fi
   cfg="$dir/tsconfig.gate-$name-$(date +%s).json"
+  gate_cfgs="$gate_cfgs $cfg"
   python3 - "$showconfig" "$cfg" "$list" "$type_roots" "$dir" <<'PY'
 import json, sys
 showconfig, cfg, listfile, type_roots, proj = sys.argv[1:6]
