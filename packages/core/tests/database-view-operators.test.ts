@@ -347,6 +347,26 @@ describe('date.overlaps (DBS-115)', () => {
     )
   })
 
+  // The same ruling, read through every mode. A value with a start and no end is one day, and that is
+  // decided once in `rowDayRange`, before the mode switch - so no mode can read the open end as a
+  // span to the end of time. Pinned per mode here because the switch is where a future reader would
+  // look for the decision: a window after that day matches in none of them.
+  for (const mode of ['overlaps', 'starts_within', 'ends_within', 'contains'] as const) {
+    it(`reads a start-only value as that single day in ${mode}`, () => {
+      const s = ranged()
+      expect(
+        rowIds(s, { propertyId: id(8), operator: 'date.overlaps', value: '2026-12-25', mode }),
+      ).toEqual(['Open end'])
+    })
+
+    it(`does not read a start-only value as unbounded in ${mode}`, () => {
+      const s = ranged()
+      expect(
+        rowIds(s, { propertyId: id(8), operator: 'date.overlaps', value: '2026-12-26', mode }),
+      ).toEqual([])
+    })
+  }
+
   it('refuses to store a range that ends before it starts', () => {
     const s = ranged()
     // The date property's validator refuses the write (packages/core/src/databases/properties.ts),
