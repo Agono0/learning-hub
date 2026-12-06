@@ -1,7 +1,12 @@
 /**
  * /api/curriculum/assignments: writing an assignment and what a learner may read (spec LMS-090).
- * Publishing needs a due date with its zone and a points maximum, and the refusal names both. A
- * learner sees a published assignment only, so a draft answers 404 even through a direct id.
+ * Publishing needs a due date with its zone and a points maximum, and the refusal names both.
+ *
+ * Two readers, two queries, never one filter over the other: course staff read every assignment in
+ * the course including their own drafts, and a learner reads published work of a course they are
+ * enrolled in. A learner asking about a course they are not enrolled in is refused with
+ * `not_enrolled` rather than served an empty list, and a published assignment id from somebody
+ * else's course answers 404 exactly as a draft does.
  */
 import { z } from 'zod'
 import {
@@ -9,10 +14,13 @@ import {
   getAssignment,
   deleteAssignment,
   getAssignmentForLearner,
+  learnerEnrolledIn,
   listAssignments,
+  listAssignmentsForLearner,
   publishAssignment,
   updateAssignment,
 } from '@learning-hub/db/repos/assignments'
+import { listLearnerCourses } from '@learning-hub/db/repos/enrollments'
 import {
   countAssignmentSubmissions,
   listAssignmentSubmissions,
@@ -100,6 +108,24 @@ function readerLocale(req: Request, url: URL): string {
   return asked && asked.trim() !== '' ? asked : DEFAULT_LOCALE
 }
 
+/**
+ * The learner's own desk: every course they are an active member of, with the work they can open.
+ * Drafts are absent because the query is the learner query, not because anything is filtered here.
+ */
+function learnerWork(userId: string): {
+  courseId: number
+  title: string
+  assignments: ReturnType<typeof listAssignmentsForLearner>
+}[] {
+  return listLearnerCourses(userId)
+    .filter((course) => course.state === 'active')
+    .map((course) => ({
+      courseId: course.courseId,
+      title: course.title,
+      assignments: listAssignmentsForLearner(course.courseId, userId),
+    }))
+}
+
 export const GET = withRoute(async (req: Request) => {
   const actor = await courseActor(req)
   const url = new URL(req.url)
@@ -109,7 +135,10 @@ export const GET = withRoute(async (req: Request) => {
     if (!Number.isInteger(numeric) || numeric <= 0) {
       return Response.json({ ok: false, error: 'pass id' }, { status: 400 })
     }
-    const assignment = getAssignmentForLearner(numeric)
+    const assignment =
+      actor.role === 'publisher'
+        ? getAssignment(numeric)
+        : getAssignmentForLearner(numeric, actor.actorId)
     if (!assignment) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
     const policy = latePolicyOf(assignment.courseId)
     const submissionCount = countAssignmentSubmissions(numeric)
@@ -152,11 +181,26 @@ export const GET = withRoute(async (req: Request) => {
       },
     })
   }
+  // What the signed-in learner has to do, across the courses they are enrolled in. The role comes
+  // back with it so the page renders the desk it is allowed to render instead of guessing.
+  if (url.searchParams.get('mine') === '1') {
+    return Response.json({ ok: true, role: actor.role, work: learnerWork(actor.actorId) })
+  }
   const courseId = Number(url.searchParams.get('courseId'))
   if (!Number.isInteger(courseId) || courseId <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
-  return Response.json({ ok: true, assignments: listAssignments(courseId) })
+  if (actor.role === 'publisher') {
+    return Response.json({ ok: true, role: actor.role, assignments: listAssignments(courseId) })
+  }
+  if (!learnerEnrolledIn(courseId, actor.actorId)) {
+    return Response.json({ ok: false, error: 'not_enrolled' }, { status: 403 })
+  }
+  return Response.json({
+    ok: true,
+    role: actor.role,
+    assignments: listAssignmentsForLearner(courseId, actor.actorId),
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
