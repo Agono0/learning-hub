@@ -73,7 +73,8 @@ import {
 } from '@/components/ThemeSync'
 import { deliverNotification } from '@/platform/reminders'
 import { usePermissionSnapshot } from '@/lib/use-permissions'
-import { permissionSummaryLine } from '@learning-hub/core/permissions'
+import { permissionReadiness } from '@learning-hub/core/permissions'
+import { usePermissionCopy } from '@/lib/permission-copy'
 import { effectiveIntegrationMode } from '@learning-hub/core/world'
 import Link from 'next/link'
 import { SemanticIndexPanel } from '@/components/SemanticIndexPanel'
@@ -162,14 +163,31 @@ import './settings-lane-catalogs'
 /** One-line live summary of device permission status (linked center holds the detail). */
 function PermissionSummaryLine() {
   const snapshot = usePermissionSnapshot()
+  const pc = usePermissionCopy()
+  const { t } = pc
+  // `t` is the bound lookup; the writing direction lives on the translator itself.
+  const { dir } = useAppTranslator()
   if (snapshot.isError || !snapshot.data) {
-    return (
-      <p className="text-xs text-tertiary">
-        Permission status unavailable on this device — open the Permission Center for details.
-      </p>
-    )
+    return <p className="text-xs text-tertiary">{t('settings.permissions.unavailable')}</p>
   }
-  return <p className="text-sm text-body">{permissionSummaryLine(snapshot.data)}</p>
+  const r = permissionReadiness(snapshot.data)
+  const params = { granted: r.grantedCount, total: r.applicableCount }
+  const summary =
+    r.applicableCount === 0
+      ? t('permission.center.readiness.none')
+      : r.grantedCount === r.applicableCount
+        ? t('permission.center.readiness.all')
+        : r.actionable.length === 0
+          ? t('permission.center.readiness.partial', params)
+          : t('permission.center.readiness.pending', {
+              ...params,
+              // Same words the Permission Center header uses: lowercased titles, in the
+              // reader's list separator.
+              pending: r.actionable
+                .map((id) => pc.title(id).toLowerCase())
+                .join(dir === 'rtl' ? '، ' : ', '),
+            })
+  return <p className="text-sm text-body">{summary}</p>
 }
 
 const PROVIDERS: {
@@ -591,7 +609,8 @@ export default function SettingsPage() {
       } else if (res.mode === 'set') {
         setFsrsMessage({
           ok: true,
-          text: t('settings.fsrs.msg.saved', { weights: 21,
+          text: t('settings.fsrs.msg.saved', {
+            weights: 21,
             suffix: res.rescheduledCards
               ? t('settings.fsrs.msg.rescheduled', { count: res.rescheduledCards })
               : '',
@@ -613,7 +632,8 @@ export default function SettingsPage() {
       } else {
         setFsrsMessage({
           ok: true,
-          text: t('settings.fsrs.msg.personalized', { weights: 21,
+          text: t('settings.fsrs.msg.personalized', {
+            weights: 21,
             suffix: res.rescheduledCards
               ? t('settings.fsrs.msg.personalizedRescheduled', { count: res.rescheduledCards })
               : '',
@@ -912,7 +932,9 @@ export default function SettingsPage() {
             onChange={setReviewTarget}
             format={(v) => t('settings.scheduler.format.reviews', { count: v })}
           />
-          <p className="mt-1 text-xs text-tertiary">{t('settings.scheduler.reviewTargetHint', { target: 20 })}</p>
+          <p className="mt-1 text-xs text-tertiary">
+            {t('settings.scheduler.reviewTargetHint', { target: 20 })}
+          </p>
         </section>
       </MotionSurface>
 
@@ -1097,7 +1119,9 @@ export default function SettingsPage() {
               </Badge>
             }
           />
-          <p className="text-xs text-tertiary">{t('settings.fsrs.intro', { weights: 21, minReviews: 50 })}</p>
+          <p className="text-xs text-tertiary">
+            {t('settings.fsrs.intro', { weights: 21, minReviews: 50 })}
+          </p>
 
           {fsrsQuery.data?.active && fsrsQuery.data.baseline && (
             <KeyMetricRow
@@ -1234,7 +1258,10 @@ export default function SettingsPage() {
             }
           />
           <p className="text-xs text-tertiary">{t('settings.reminders.intro')}</p>
-          <PermissionGate permission="notifications" reason="delivery of every reminder below" />
+          <PermissionGate
+            permission="notifications"
+            reason={t('settings.reminders.permissionReason')}
+          />
 
           <Toggle
             checked={remindersEnabled}

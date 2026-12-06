@@ -2366,4 +2366,14 @@ export const en: Record<string, string> = {
   'diagnostics.hub.platformServer.title': 'Platform server',
   'diagnostics.hub.platformServer.body':
     'Whether this deployment is exposed: how the server binds, what guards it, its routes and its policy.',
+  'settings.requests.title': 'Slow requests',
+  'settings.requests.body': 'Calls that took over a second, or failed. Kept for this session only.',
+  'settings.requests.empty': 'Nothing slow recorded yet. This fills in as you use the app.',
+  'settings.cache.title': 'Saved answers',
+  'settings.cache.body':
+    'The last answer from each screen, kept so a screen can still show something when the server cannot be reached. Anything older than a day is dropped on its own.',
+  'settings.cache.empty': 'Nothing saved yet.',
+  'settings.reminders.permissionReason': 'delivery of every reminder below',
+  'settings.permissions.unavailable':
+    'Permission status unavailable on this device. Open the Permission Center for details.',
 }

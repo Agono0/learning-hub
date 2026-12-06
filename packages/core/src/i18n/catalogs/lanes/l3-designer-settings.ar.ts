@@ -2330,4 +2330,14 @@ export const ar: Record<string, string> = {
   'diagnostics.hub.platformServer.title': 'خادم المنصة',
   'diagnostics.hub.platformServer.body':
     'هل هذا النشر مكشوف: كيف يرتبط الخادم، وما الذي يحميه، ومساراته وسياسته.',
+  'settings.requests.title': 'الطلبات البطيئة',
+  'settings.requests.body': 'الطلبات التي استغرقت أكثر من ثانية أو فشلت. تُحفظ لهذه الجلسة فقط.',
+  'settings.requests.empty': 'لم تُسجّل طلبات بطيئة بعد. تظهر هنا أثناء استخدام التطبيق.',
+  'settings.cache.title': 'الاستجابات المحفوظة',
+  'settings.cache.body':
+    'آخر استجابة من كل شاشة، لتظل الشاشة قادرة على عرض شيء عند تعذّر الوصول إلى الخادم. تُحذف الاستجابات الأقدم من يوم تلقائيًا.',
+  'settings.cache.empty': 'لا توجد استجابات محفوظة بعد.',
+  'settings.reminders.permissionReason': 'إرسال كل التذكيرات أدناه',
+  'settings.permissions.unavailable':
+    'حالة الأذونات غير متاحة على هذا الجهاز. افتح مركز الأذونات للتفاصيل.',
 }

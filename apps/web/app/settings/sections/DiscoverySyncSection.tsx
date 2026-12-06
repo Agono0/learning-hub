@@ -23,8 +23,17 @@
 
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core/settings/registry'
-import { chooseSessionBudgetBytes, checkInstanceName, resolveDiscoverySettings, type BudgetNotice } from '@learning-hub/core/local-sync/settings'
+import {
+  SETTINGS_REGISTRY,
+  settingDescription,
+  type SettingDef,
+} from '@learning-hub/core/settings/registry'
+import {
+  chooseSessionBudgetBytes,
+  checkInstanceName,
+  resolveDiscoverySettings,
+  type BudgetNotice,
+} from '@learning-hub/core/local-sync/settings'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { parseWholeNumber } from '@learning-hub/core/settings/study-defaults'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -76,7 +85,7 @@ function InstanceNameRow({ t }: { t: T }) {
         {t(def.labelKey)}
       </label>
       <p className="text-sm text-tertiary" id="discovery.instance-name-d">
-        {t(def.descriptionKey)}
+        {settingDescription(def, t)}
       </p>
       <input
         id="discovery.instance-name"
@@ -163,7 +172,7 @@ function BudgetRow({ t, locale }: { t: T; locale: string }) {
         <span className="text-sm tabular-nums text-tertiary">{readout}</span>
       </div>
       <p className="text-sm text-tertiary" id="sync.session-budget-bytes-d">
-        {t(def.descriptionKey)}
+        {settingDescription(def, t)}
       </p>
       <div className="flex items-center gap-2">
         <input
