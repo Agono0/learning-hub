@@ -140,7 +140,10 @@ export function TemplateUpdatesSection({
   const runCheck = useCallback(
     (install: StoredInstall, trigger: CheckTrigger) => {
       const state = readCheck(install.id) ?? EMPTY_CHECK_STATE
-      if (!shouldCheck(state, trigger, { now: now(), ...connection }).check) return
+      // The two fields are named instead of spreading the object: they are what the dependency list
+      // holds, and a spread would capture the whole object and rebuild this callback every render.
+      const conditions = { now: now(), saveData: connection.saveData, metered: connection.metered }
+      if (!shouldCheck(state, trigger, conditions).check) return
       const answer = checkAnswer(install, releases[install.install.templateId] ?? [])
       let next = recordCheck(state, {
         status: answer.status === 304 ? 'unchanged' : answer.status === 200 ? 'available' : 'failed',
@@ -228,14 +231,17 @@ export function TemplateUpdatesSection({
   }
 
   const rows = useMemo(
-    () =>
-      installs.map((install) => {
+    () => {
+      // The tick is the trigger for re-reading the pins below, not a value the map uses.
+      void tick
+      return installs.map((install) => {
         const list = releases[install.install.templateId] ?? []
         const release = newestRelease(install, list)
         const pin = readPin(install.id)
         const pending = release ? pendingUpdate(install.install, release as PendingRelease) : null
         return { install, release, pending, pinned: pin !== null && pin.version === install.install.version }
-      }),
+      })
+    },
     [installs, releases, tick],
   )
 

@@ -31,6 +31,9 @@ export default function SitesPage() {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // The attempt counter is the trigger for this lookup, not a value it reads: a retry is the only
+    // thing that changes it, and naming it here is what says so to the hooks rule.
+    void attempt
     let alive = true
     setLookup({ kind: 'loading' })
     loadActiveWorkspaceId().then(

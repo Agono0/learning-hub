@@ -146,6 +146,9 @@ export default function DashboardPage() {
   // closes rather than letting the next save land on whichever dashboard just became active
   // (#2996). The draft stays with its own dashboard and is offered when that one is reopened.
   React.useEffect(() => {
+    // The active dashboard is the trigger for this reset, not a value it reads: a switch closes the
+    // editor, and naming the id is what says so to the hooks rule.
+    void layout.activeId
     setEditingId(null)
   }, [layout.activeId])
 

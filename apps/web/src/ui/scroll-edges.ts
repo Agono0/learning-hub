@@ -103,7 +103,7 @@ export function useScrollState(
       ro?.disconnect()
       mo?.disconnect()
     }
-  }, [ref, edge])
+  }, [ref])
 
   return {
     start: state.start,

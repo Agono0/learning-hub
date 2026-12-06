@@ -100,7 +100,12 @@ export function DatabaseWorkspace() {
   }
   const [selection, setSelection] = useState<RowSelection>({ ids: [], anchor: null })
   const [openRowId, setOpenRowId] = useState<string | null>(null)
-  useEffect(() => setOpenRowId(null), [scope, id])
+  useEffect(() => {
+    // The table and the scope are the triggers for this reset, not values it reads.
+    void scope
+    void id
+    setOpenRowId(null)
+  }, [scope, id])
   const [rowTemplates, setRowTemplates] = useState<RowTemplate[]>([])
   const [pendingRow, setPendingRow] = useState<{
     title: string
@@ -114,6 +119,8 @@ export function DatabaseWorkspace() {
     return () => window.removeEventListener('resize', update)
   }, [])
   useEffect(() => {
+    // The local revision counter is the trigger for this reload, not a value the read uses.
+    void revision
     setPendingRow(null)
     setRowTemplates([])
     if (!id || !scope) return
