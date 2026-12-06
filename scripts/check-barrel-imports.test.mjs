@@ -211,8 +211,10 @@ test('a subpath the exports map names is checked, and a name it lacks fails', ()
       result.missing.map((m) => m.name),
       ['MISSING_FONT'],
     )
-    assert.equal(result.subpaths, 0)
-    assert.equal(result.subpathChecked, 1)
+    // `subpaths` counts every subpath import; `subpathsChecked` the ones whose target the exports
+    // map resolved to a file. A resolvable import is both.
+    assert.equal(result.subpaths, 1)
+    assert.equal(result.subpathsChecked, 1)
   } finally {
     w.cleanup()
   }
@@ -230,7 +232,7 @@ test('a subpath the exports map does not resolve to a file is still counted as n
     const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
     assert.deepEqual(result.missing, [])
     assert.equal(result.subpaths, 1)
-    assert.equal(result.subpathChecked, 0)
+    assert.equal(result.subpathsChecked, 0)
   } finally {
     w.cleanup()
   }
