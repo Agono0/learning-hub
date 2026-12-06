@@ -27,7 +27,7 @@ export const en: Record<string, string> = {
   'physiology.log.f.arousal': 'arousal (1-10) · zone card',
   'physiology.log.f.notes': 'Notes',
   'physiology.log.card.sleep': 'Sleep vs retention',
-  'physiology.log.metric.shortDays': '<6h days',
+  'physiology.log.metric.shortDays': '<{hours}h days',
   'physiology.log.metric.restedDays': 'Rested days',
   'physiology.log.metric.gap': 'Retention gap',
   'physiology.log.card.exercise': 'Exercise timing (van Dongen 2016)',

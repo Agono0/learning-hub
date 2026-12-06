@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Activity, BedDouble, Coffee, Dumbbell, Gauge, Sun, Wind } from 'lucide-react'
 import { dayKey } from '@learning-hub/core/src/streaks'
-import { AROUSAL_UNRATED_ADVICE } from '@learning-hub/core/src/physio'
+import { AROUSAL_UNRATED_ADVICE, SHORT_SLEEP_MAX_H } from '@learning-hub/core/src/physio'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { apiGet, apiSend } from '@/lib/transport'
 import { PageHeader } from '@/ui'
@@ -382,7 +382,7 @@ export default function PhysiologyPage() {
                 columns={3}
                 metrics={[
                   {
-                    label: t('physiology.log.metric.shortDays'),
+                    label: t('physiology.log.metric.shortDays', { hours: SHORT_SLEEP_MAX_H }),
                     value: String(i?.sleep.nShort ?? 0),
                   },
                   {
