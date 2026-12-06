@@ -126,7 +126,6 @@ export const MEMBERS = [
   'check:perf',
   'check:plural',
   'check:plural:test',
-  'check:plural-args:test',
   // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and
   // not in NOT_IN_RUNNER with a reason, so the guard in run-checks.test.mjs was red on main and
   // named them one at a time. The check is a gate - it fails when a formatted string reaches a
