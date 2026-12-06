@@ -98,3 +98,18 @@ costs one property, and cannot move the layout.
    kept or dropped.
 4. Register the surface in `surfaces.ts` and `surface-notes.ts`.
 5. Make it rest under `off`, then check it in light and dark, at 390 and 1280, in English and Arabic.
+6. Write the row into `docs/motion/vendored/<lane>.json` - component name, library, path, source URL,
+   and the sha256 of the file you put in the tree. Only that file, and only your own lane's. Then
+   `npm run gen:vendored` and commit `index.json`.
+
+## The vendored manifest
+
+Fifty lanes vendoring at once will vendor the same component twice, and each PR looks fine on its own.
+`docs/motion/vendored/<lane>.json` is one fragment per lane, a list of rows; `index.json` is generated
+from every fragment by `scripts/gen-vendored-index.mjs` and is never edited by hand.
+
+`npm run check:vendored` fails on three things and nothing else: the same component name in two
+fragments, the same tree path in two fragments, or a row whose sha256 is not the file at that path.
+`npm run gen:vendored` writes the index. The row's hash is the file in this tree, so it proves the path
+still holds what was reviewed; a byte-identical vendoring also equals the upstream hash, a reformatted
+copy does not, and `source` is what settles which it is.
