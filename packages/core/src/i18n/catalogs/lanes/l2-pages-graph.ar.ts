@@ -522,7 +522,7 @@ export const ar: Record<string, string> = {
   'insights.count.blocks': 'الكتل',
   'insights.count.reading': 'وقت القراءة',
   'insights.reading.under-1': 'أقل من دقيقة',
-  'insights.reading.minutes': '{count} د',
+  'insights.reading.minutes': '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'insights.code-note': 'كتل الشيفرة تُحسب في الأحرف ({count}) ولا تُحسب في الكلمات ولا وقت القراءة.',
   'insights.health.run': 'تشغيل فحوص الصحة',
   'insights.health.stale-days': 'قديم بعد (أيام)',
