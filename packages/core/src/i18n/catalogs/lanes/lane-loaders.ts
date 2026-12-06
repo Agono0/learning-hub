@@ -303,6 +303,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'tutor-page': () => import('./tutor-page'),
   'u1-duration-units': () => import('./u1-duration-units'),
   'ui-exercises': () => import('./ui-exercises'),
+  'ui-kit-telemetry': () => import('./ui-kit-telemetry'),
   'vault-items': () => import('./vault-items'),
   'vlt-epoch': () => import('./vlt-epoch'),
   'w2-diagnostics-space': () => import('./w2-diagnostics-space'),

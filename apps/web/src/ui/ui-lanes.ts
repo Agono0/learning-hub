@@ -28,4 +28,5 @@ export const UI_SURFACE_LANES = [
   's58-hud-states',
   's5ink-layers',
   'ui-exercises',
+  'ui-kit-telemetry',
 ] as const
