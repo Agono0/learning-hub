@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'publish.privateCountNone': 'لا توجد كتل محدَّدة كخاصة',
   'publish.open': 'نشر',
   'publish.title': 'النشر على الويب',
   'publish.close': 'إغلاق',
