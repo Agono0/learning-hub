@@ -13,6 +13,10 @@ import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gateRoot, missingBaselinePaths } from './lib/baseline-paths.mjs'
+import { reportSlack, slackCounts } from './lib/baseline-slack.mjs'
+
+/** Entries whose recorded count is above what the tree still has: the count-shaped slack. */
+export const slack = (counts, baseline) => slackCounts(baseline, counts)
 import { findSmallTouchTargets } from './touch-targets-rules.ts'
 
 const root = gateRoot(dirname(dirname(fileURLToPath(import.meta.url))))
@@ -74,7 +78,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       'Add [@media(pointer:coarse)]:min-h-11 (and min-w-11 for icon-only controls) or use IconButton/Button.',
     )
   }
-  if (bad.length || stale.length) process.exit(1)
+  const slackFound = reportSlack({
+    gate: 'touch targets',
+    entries: slackCounts(baseline, counts),
+    command: 'node scripts/check-touch-targets.mjs --update',
+    unit: 'baselined control(s)',
+  })
+  if (bad.length || stale.length || slackFound) process.exit(1)
   const total = Object.values(counts).reduce((a, b) => a + b, 0)
   console.log(
     `touch targets ok: ${total} legacy small controls in ${Object.keys(counts).length} files, none new`,

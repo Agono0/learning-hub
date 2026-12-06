@@ -29,11 +29,13 @@ import { ar as arabicCatalog } from '../packages/core/src/i18n/catalogs/ar.ts'
 import { en as englishCatalog } from '../packages/core/src/i18n/catalogs/en.ts'
 import {
   collectFindings,
+  fixedEntries,
   pluralisedCount,
   pluralisedCounts,
   regressions,
   scannedCount,
 } from './plural-rules.mjs'
+import { reportSlack } from './lib/baseline-slack.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 // CATALOGS.ar is empty until a locale registers itself: the app loads Arabic on demand. This check
@@ -92,10 +94,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       )
       process.exit(1)
     }
-    const fixed = Object.keys(baseline).filter((id) => !(id in current)).length
+    // A key the allowlist now covers is allowance twice over: the allowlist grants it and the
+    // baseline still records it. --update drops it; the check has to see the same thing.
+    const fixed = fixedEntries(baseline, current, allowlist)
+    if (
+      reportSlack({
+        gate: 'plural',
+        entries: fixed,
+        command: 'node scripts/check-plural-forms.mjs --update',
+      })
+    ) {
+      process.exit(1)
+    }
     const { keys: pluralKeys, blocks: pluralBlocks } = pluralisedCounts(ALL_AR)
     console.log(
-      `plural: ok (${scanned} values scanned, ${pluralKeys} keys, ${pluralBlocks} blocks pluralised, ${ids.length} baselined, ${Object.keys(allowlist).length} allowlisted, ${fixed} baseline entries no longer found, none new or changed)`,
+      `plural: ok (${scanned} values scanned, ${pluralKeys} keys, ${pluralBlocks} blocks pluralised, ${ids.length} baselined, ${Object.keys(allowlist).length} allowlisted, ${fixed.length} baseline entries no longer found, none new or changed)`,
     )
   }
 }
