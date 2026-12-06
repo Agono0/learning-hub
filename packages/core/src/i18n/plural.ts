@@ -145,6 +145,38 @@ export function validateMessage(locale: string, template: string): string[] {
 /** Writes one number into a message. Left out, a number is written with String(), as it always was. */
 export type WriteNumber = (n: number) => string
 
+/**
+ * The text between two slots that makes them one run: a ratio slash or a range dash, with the
+ * whitespace a catalog may put around it. `{done}/{total}` and `{from}-{to}` both read as one
+ * figure; anything else between two slots is prose and stays two runs.
+ */
+const JOINED_SLOTS = /^(\s*)([/\u2013-])(\s*)$/
+
+/**
+ * The slot after a joined pair, when this one starts a run: `{a}/{b}`, `{a} - {b}`, `{a}-{b}`.
+ * Both slots must be numbers, because two words either side of a dash are two runs in any
+ * direction and folding them would reorder them.
+ */
+function joinedSlots(
+  pieces: Piece[],
+  index: number,
+  params: Record<string, string | number>,
+  first: string,
+): { lead: string; trail: string; separator: string; name: string } | undefined {
+  const between = pieces[index + 1]
+  const second = pieces[index + 2]
+  if (between?.kind !== 'text' || second?.kind !== 'arg') return undefined
+  const match = JOINED_SLOTS.exec(between.text)
+  if (!match) return undefined
+  if (typeof params[first] !== 'number' || typeof params[second.name] !== 'number') return undefined
+  return {
+    lead: match[1] ?? '',
+    trail: match[3] ?? '',
+    separator: match[2] ?? '',
+    name: second.name,
+  }
+}
+
 function render(
   pieces: Piece[],
   params: Record<string, string | number>,
@@ -158,6 +190,15 @@ function render(
   numberOptions?: Intl.NumberFormatOptions,
 ): string {
   const iso = (text: string): string => (isolateValues ? isolate(text) : text)
+  /** One slot as it is written into the message, so a joined pair writes its halves the same way. */
+  const written = (name: string): string => {
+    const value = params[name]
+    return inBlock && typeof value === 'number'
+      ? write
+        ? write(value)
+        : formatNumber(value, locale, undefined, numerals)
+      : String(value)
+  }
   let out = ''
   for (let index = 0; index < pieces.length; index += 1) {
     const piece = pieces[index]!
@@ -179,11 +220,23 @@ function render(
                 : iso(write ? write(counted) : formatNumber(counted, locale, undefined, numerals))
             })
     } else if (piece.kind === 'arg') {
+      // A ratio is one run. Isolating each slot on its own put two neutral objects either side of
+      // a slash, and in a right-to-left sentence the bidi algorithm drew them in the opposite
+      // order: `{done}/{total}` painted 3/12 as 12/3 on the courses card and the continue hero.
+      // A template without a plural block already folds the pair (isolateNumberRuns); this is the
+      // same rule on the plural path, which every `{total, plural, ...}` message takes.
+      const joined = joinedSlots(pieces, index, params, piece.name)
+      if (joined && params[piece.name] !== undefined) {
+        out +=
+          joined.lead +
+          iso(`${written(piece.name)}${joined.separator}${written(joined.name)}`) +
+          joined.trail
+        index += 2
+        continue
+      }
       const value = params[piece.name]
       if (value === undefined) out += piece.raw
-      else if (inBlock && typeof value === 'number')
-        out += iso(write ? write(value) : formatNumber(value, locale, undefined, numerals))
-      else out += iso(String(value))
+      else out += iso(written(piece.name))
     } else if (piece.kind === 'number') {
       // A fixed-decimal quantity (a rate, a score, a progress figure). The number is written by the
       // formatter, so the digits and the decimal mark follow the locale and the reader's numerals

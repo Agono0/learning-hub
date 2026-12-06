@@ -23,6 +23,10 @@ const catalogs = {
     'accuracy.line': 'Accuracy {pct}% on {name}',
     'path.line': 'Saved to {path}',
     'plural.cards': '{count, plural, one {# card} other {# cards}}',
+    'ratio.plural': '{done}/{total} {total, plural, one {lesson} other {lessons}} done',
+    'range.plural': '{from}-{to} in {to, plural, one {week} other {weeks}}',
+    'names.dash': '{left} - {right} · {n, plural, one {one note} other {# notes}}',
+    'of.plural': '{done} of {total, plural, one {# lesson} other {# lessons}}',
   },
   ar: {
     'cards.left': 'بقي {count} بطاقة في {deck}',
@@ -30,6 +34,14 @@ const catalogs = {
     'path.line': 'حُفظ في {path}',
     'plural.cards':
       '{count, plural, zero {لا بطاقات} one {# بطاقة} two {# بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
+    'ratio.plural':
+      '{done}/{total} {total, plural, zero {دروس مكتملة} one {درس مكتمل} two {درسان مكتملان} few {دروس مكتملة} many {درسًا مكتملًا} other {درس مكتمل}}',
+    'range.plural':
+      '{from}-{to} في {to, plural, zero {أسابيع} one {أسبوع} two {أسبوعان} few {أسابيع} many {أسبوعًا} other {أسبوع}}',
+    'names.dash':
+      '{left} - {right} · {n, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {ملاحظات} many {ملاحظة} other {ملاحظة}}',
+    'of.plural':
+      '{done} من {total, plural, zero {# دروس} one {# درس} two {# درسان} few {# دروس} many {# درسًا} other {# درس}}',
   },
 }
 
@@ -60,6 +72,38 @@ describe('bidi isolation of interpolated values', () => {
   it('isolates the counted number inside an Arabic plural block', () => {
     const out = ar.t('plural.cards', { count: 3 })
     expect(out).toContain(`${FSI}3${PDI}`)
+  })
+
+  it('isolates a ratio in a plural message as one run, so the numbers cannot swap sides', () => {
+    // The slash sits between the two slots in the catalog message, so isolating each slot left two
+    // neutral objects either side of it and an Arabic line drew 3/12 as 12/3 (#4785). The plural
+    // path now folds the pair the way isolateNumberRuns already folded a template without a block.
+    const out = ar.t('ratio.plural', { done: 3, total: 12 })
+    expect(out).toContain(`${FSI}3/12${PDI}`)
+    expect(out).not.toContain(`${FSI}3${PDI}`)
+  })
+
+  it('isolates a range the same way, because a dash between two numbers is one figure', () => {
+    expect(ar.t('range.plural', { from: 3, to: 12 })).toContain(`${FSI}3-12${PDI}`)
+  })
+
+  it('leaves two words either side of a dash as two runs', () => {
+    // Folding is for a pair of numbers. Two names joined by a dash are two runs in any direction,
+    // and one isolate around both would reorder them.
+    const out = ar.t('names.dash', { left: 'سميرة', right: 'بشير', n: 2 })
+    expect(out).toContain(`${FSI}سميرة${PDI}`)
+    expect(out).toContain(`${FSI}بشير${PDI}`)
+  })
+
+  it('leaves the "X of Y" form as two runs, which reads correctly in Arabic', () => {
+    const out = ar.t('of.plural', { done: 3, total: 12 })
+    expect(out).toContain(`${FSI}3${PDI}`)
+    expect(out).toContain(`${FSI}12${PDI}`)
+  })
+
+  it('writes an English ratio exactly as written', () => {
+    expect(en.t('ratio.plural', { done: 3, total: 12 })).toBe('3/12 lessons done')
+    expect(en.t('range.plural', { from: 3, to: 12 })).toBe('3-12 in weeks')
   })
 
   it('leaves an English sentence exactly as written', () => {
