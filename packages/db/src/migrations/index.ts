@@ -134,6 +134,7 @@ import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
+import { templateUpdatesMigration } from './722-template-updates-change-log-and-merge'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
 import { courseDiscussionMigration } from './710-course-discussion'
@@ -1014,6 +1015,8 @@ export const MIGRATIONS: readonly Migration[] = [
   sourcesWorkspaceMigration,
   // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
   partyRaidsWorkspaceMigration,
+  // Template updates, the change log and the merge (spec 49.05). Number 722, from the ledger.
+  templateUpdatesMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
   // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
   inviteAcceptedIdentityMigration,
