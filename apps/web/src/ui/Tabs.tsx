@@ -6,7 +6,7 @@ import { cx } from './cx'
 import { duration, ease, motion } from '@/motion'
 import { tabDomId, tabPanelDomId } from '@/lib/control-a11y'
 import { compositeKeyIndex, reconcileCompositeIndex } from '@/lib/composite-navigation'
-import { useScrollEdges } from './scroll-edges'
+import { STRIP_EDGE, useScrollEdges } from './scroll-edges'
 
 /** The tab-pill morph: one axis, `duration.micro` / `ease.move` (blueprint §3). */
 const pillEase: [number, number, number, number] = [...ease.move]
@@ -60,9 +60,13 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
   const listId = useId()
 
   useEffect(() => {
+    // Centred, not nearest: nearest stops as soon as the tab clears the edge, so on a phone the
+    // selected tab ends up flush against it and the strip looks like it starts there. Centring
+    // keeps the fade visible on whichever side still has tabs behind it. At the ends of the list
+    // the browser clamps, and the fade is then the only cue - which is why it is a wide one.
     refs.current[activeIndex]?.scrollIntoView?.({
       block: 'nearest',
-      inline: 'nearest',
+      inline: 'center',
       behavior: 'instant',
     })
   }, [value, activeIndex])
@@ -87,7 +91,7 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
   // A strip wider than its parent scrolls, and nothing said so: on a phone the tabs past the edge
   // simply vanished. The fade below is that signal, the same one every wide scroller shows
   // (`useScrollEdges`): a mask on the scroller, not an overlay, so it needs no colour of its own.
-  const fade = useScrollEdges(container)
+  const fade = useScrollEdges(container, STRIP_EDGE)
 
   // w-fit: the strip is the width of its tabs. Full width, the inset panel reads as an empty field
   // rather than a control at desktop widths, and every page that uses it inherits that.
