@@ -15,7 +15,7 @@ const councilSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, councilSchema)
   const idea = getIdea(body.ideaId)
   if (!idea) return Response.json({ error: 'idea not found' }, { status: 404 })
