@@ -70,9 +70,17 @@ export const GET = withRoute(async (req: Request) => {
     }
     return Response.json({ ok: true, learners: listCourseEnrolments(id) })
   }
-  const view = courseEnrolmentView(id, LEARNER, now)
+  const actor = await courseActor(req, 'content.read')
+  const view = courseEnrolmentView(id, actor.actorId, now)
   if (!view) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
-  return Response.json({ ok: true, view, learners: listCourseEnrolments(id) })
+  // The roster is course staff work here too, the same rule as the `roster=1` branch above: a
+  // learner reads their own view and never the list of everybody else. A key holds no staff
+  // capability, so it is answered the learner's way.
+  return Response.json({
+    ok: true,
+    view,
+    ...(actor.role === 'publisher' ? { learners: listCourseEnrolments(id) } : {}),
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
