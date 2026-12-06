@@ -95,6 +95,7 @@ import {
   TextField,
   Toggle,
   useToast,
+  LoadFailure,
 } from '@/ui'
 import { PermissionGate } from '@/ui/PermissionGate'
 import { motionOK } from '@/lib/motion'
@@ -2065,9 +2066,17 @@ function AnkiConnectSection() {
                 <RefreshCw className={`h-3.5 w-3.5 ${isTesting ? 'animate-spin' : ''}`} />
                 {isTesting ? t('settings.anki.test.pending') : t('settings.anki.test.idle')}
               </button>
-              <span className="text-xs text-faint">
-                {t('settings.anki.mapped', { count: ankiQuery.data?.count ?? 0 })}
-              </span>
+              {ankiQuery.isError ? (
+                <LoadFailure
+                  error={ankiQuery.error}
+                  what="the Anki mapping"
+                  onRetry={() => void ankiQuery.refetch()}
+                />
+              ) : (
+                <span className="text-xs text-faint">
+                  {t('settings.anki.mapped', { count: ankiQuery.data?.count ?? 0 })}
+                </span>
+              )}
               {testStatus && <span className="text-xs text-secondary">{testStatus}</span>}
             </div>
           </div>
