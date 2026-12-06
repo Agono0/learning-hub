@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 729, task templates (spec 19.6, PLN-151).
+ * 736, task templates (spec 19.6, PLN-151).
  *
  * One row per task skeleton a learner saved: a title pattern with `{{name}}` placeholders, an
  * optional estimate, the checklist lines that become subtasks, the project title and the tag names
@@ -12,7 +12,7 @@ import type { Migration } from './runner'
  * database that already got the table from `schema.ts` is untouched.
  */
 export const taskTemplatesMigration: Migration = {
-  id: 729,
+  id: 736,
   name: 'task-templates',
   up(ctx) {
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "task_templates" (

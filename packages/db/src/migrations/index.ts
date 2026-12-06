@@ -133,7 +133,7 @@ import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
-import { taskTemplatesMigration } from './729-task-templates'
+import { taskTemplatesMigration } from './736-task-templates'
 import { xpDedupeMigration } from './727-xp-dedupe'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
@@ -1032,7 +1032,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // `source_trash`, backfilled from the snapshot where the snapshot carries the value. It exists so
   // a trash listing filters on a column instead of reading `snapshot.source.workspace_id`.
   sourceTrashWorkspaceMigration,
-  // Task templates (spec 19.6, PLN-151). Number 729: one new table and its last-used index. 718 is main's party-raids column.
+  // Task templates (spec 19.6, PLN-151). Number 736: one new table and its last-used index. 718 is main's party-raids column.
   taskTemplatesMigration,
 ]
 
