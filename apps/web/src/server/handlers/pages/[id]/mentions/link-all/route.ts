@@ -6,7 +6,7 @@
  * or imported source page and a mention whose text moved are skipped, never a reason to fail the run.
  */
 import { z } from 'zod'
-import { linkStoredMentions } from '@learning-hub/db'
+import { linkStoredMentions } from '@learning-hub/db/repos/page-graph'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../../route'

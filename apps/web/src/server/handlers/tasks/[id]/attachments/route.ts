@@ -5,7 +5,11 @@
  * POST /api/tasks/[id]/attachments — `{ type: file|url|command, value, title? }`.
  */
 import { z } from 'zod'
-import { createTaskAttachment, getTaskItem, listTaskAttachments } from '@learning-hub/db'
+import {
+  createTaskAttachment,
+  getTaskItem,
+  listTaskAttachments,
+} from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, taskNotFound, type IdContext } from '../../../tasks/_shared'

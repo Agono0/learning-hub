@@ -14,7 +14,7 @@ import {
   resetTipsFor,
   silenceTipFor,
   tipStates,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/onboarding-tips'
 import { isKnownTip, tipSummary } from '@learning-hub/core/onboarding-tips/tips'
 
 const bodySchema = z.object({

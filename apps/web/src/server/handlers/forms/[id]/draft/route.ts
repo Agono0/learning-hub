@@ -8,7 +8,7 @@
  * read never takes one from the URL.
  */
 import { z } from 'zod'
-import { getForm, saveFormDraft } from '@learning-hub/db'
+import { getForm, saveFormDraft } from '@learning-hub/db/repos/forms'
 import { FORM_LIMITS, FormError, assertResumeAllowed } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

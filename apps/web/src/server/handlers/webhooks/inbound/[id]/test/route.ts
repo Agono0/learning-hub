@@ -4,14 +4,11 @@
  * a sender's call: it writes no row in the idempotency ledger and does not touch last-call.
  */
 import { z } from 'zod'
-import {
-  dispatchEvent,
-  createStoredExecutor,
-  inboundWebhooksRepo,
-  publishEvent,
-  type Sender,
-  workspaceRunQuota,
-} from '@learning-hub/db'
+import { dispatchEvent } from '@learning-hub/db/automation-engine'
+import { createStoredExecutor } from '@learning-hub/db/automation-executors'
+import { workspaceRunQuota } from '@learning-hub/db/repos/automation-quota'
+import { publishEvent, type Sender } from '@learning-hub/db/webhook-delivery'
+import * as inboundWebhooksRepo from '@learning-hub/db/repos/inbound-webhooks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

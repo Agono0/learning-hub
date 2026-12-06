@@ -9,7 +9,7 @@
  * propagates; a deleted task never deletes the session (rule 7).
  */
 import { z } from 'zod'
-import { deleteSessionRecord, editSessionRecord } from '@learning-hub/db'
+import { deleteSessionRecord, editSessionRecord } from '@learning-hub/db/repos/sessions'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -5,7 +5,10 @@
  * evidence, not tamper prevention (rule 6).
  */
 import { z } from 'zod'
-import { loadMemberCapabilities, verifyWorkspaceAuditChain } from '@learning-hub/db'
+import {
+  loadMemberCapabilities,
+  verifyWorkspaceAuditChain,
+} from '@learning-hub/db/repos/workspace-audit-trail'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
 

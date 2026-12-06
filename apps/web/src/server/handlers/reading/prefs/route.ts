@@ -5,7 +5,7 @@
  * settings object after validation, so the panel renders what was actually stored rather than what it asked for.
  */
 import { z } from 'zod'
-import { getReaderSettings, saveReaderSettings } from '@learning-hub/db'
+import { getReaderSettings, saveReaderSettings } from '@learning-hub/db/repos/reading-book'
 import { withSetting, type ReaderSettings } from '@learning-hub/core/reading/reader-settings'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

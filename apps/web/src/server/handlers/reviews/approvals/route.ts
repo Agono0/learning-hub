@@ -5,7 +5,11 @@
  */
 import { z } from 'zod'
 import { hashText } from '@learning-hub/core/history/snapshots'
-import { getReviewRule, recordReviewApproval, reviewApprovalStatus } from '@learning-hub/db'
+import {
+  getReviewRule,
+  recordReviewApproval,
+  reviewApprovalStatus,
+} from '@learning-hub/db/repos/review-approvals'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {

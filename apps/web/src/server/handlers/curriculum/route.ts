@@ -7,17 +7,11 @@
 import { safeMessage } from '../errors'
 import { desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
-import {
-  awardXp,
-  completeLesson,
-  courses,
-  db,
-  getSource,
-  lessons,
-  reopenLesson,
-  tracks,
-  units,
-} from '@learning-hub/db'
+import { db } from '@learning-hub/db/client'
+import { completeLesson, reopenLesson } from '@learning-hub/db/repos/learning'
+import { getSource } from '@learning-hub/db/repos/reading'
+import { awardXp } from '@learning-hub/db/repos/xp'
+import { courses, lessons, tracks, units } from '@learning-hub/db/schema/04-curriculum'
 import {
   generateCoursePrompt,
   generatedCourseSchema,

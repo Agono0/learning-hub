@@ -8,7 +8,10 @@
  *   and "anyone" carries the forwarded warning the core returns.
  */
 import { z } from 'zod'
-import { getPagePermissionSettings, setPageLinkAccess } from '@learning-hub/db'
+import {
+  getPagePermissionSettings,
+  setPageLinkAccess,
+} from '@learning-hub/db/repos/page-permissions'
 import {
   availableStates,
   setLinkState,

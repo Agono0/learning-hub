@@ -8,7 +8,8 @@
  * would land on the wrong weeks for anyone reading it tomorrow. Identity comes from the session.
  */
 import { z } from 'zod'
-import { getCourseOverview, latestPlacement } from '@learning-hub/db'
+import { getCourseOverview } from '@learning-hub/db/repos/learning'
+import { latestPlacement } from '@learning-hub/db/repos/placement'
 import {
   allocateStudyMinutes,
   buildCourseOutline,

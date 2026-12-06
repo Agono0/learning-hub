@@ -49,13 +49,12 @@ import {
 import { EXEMPTION_STATES } from '@learning-hub/core/billing/tax-exemption'
 import {
   asSummaryInvoice,
-  getWorkspaceSettings,
   listInvoicesForWorkspace,
-  listMembers,
   markInvoiceVoided,
   recordInvoice,
-  resolveWorkspaceEntitlements,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/invoices'
+import { resolveWorkspaceEntitlements } from '@learning-hub/db/repos/plans-usage'
+import { getWorkspaceSettings, listMembers } from '@learning-hub/db/repos/workspace-admin'
 import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

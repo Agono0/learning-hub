@@ -6,7 +6,7 @@
  */
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { incrementCounter } from '@learning-hub/db'
+import { incrementCounter } from '@learning-hub/db/repos/tasks'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, type IdContext } from '../../../tasks/_shared'

@@ -2,7 +2,7 @@
  * GET /api/links/backlinks?workspaceId=&pageId=&limit=&cursor=  backlinks grouped by source page and
  * paged by source title (spec 05 KNW-160 rule 7): at most 500 per page, the true total kept.
  */
-import { storedBacklinkPage } from '@learning-hub/db'
+import { storedBacklinkPage } from '@learning-hub/db/repos/link-analytics'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { guard, pageIdParam, pageScope } from '../_shared'

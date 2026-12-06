@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createTranslator } from '../src/i18n'
 import { buildRuntimeReport } from '../src/platform-runtime/report'
 import {
   applyDrainResults,
@@ -10,6 +11,8 @@ import {
 } from '../src/platform-runtime/outbox'
 import { IDLE_DRAIN, type DrainState } from '../src/offline/drain'
 import type { QueuedWrite } from '../src/offline/queue'
+
+const en = createTranslator('en')
 
 const NOW = 1_800_000_000_000
 const DAY = 86_400_000
@@ -188,7 +191,7 @@ describe('platform runtime outbox', () => {
       write(),
       write({ id: 'w2', state: 'failed', reason: 'validation', createdAtMs: NOW - 3 * DAY }),
     ]
-    const view = buildOutboxView(queue, { nowMs: NOW, connection: 'online' })
+    const view = buildOutboxView(queue, { t: en, nowMs: NOW, connection: 'online' })
     expect(view.counts).toEqual({ pending: 1, failed: 1 })
     expect(view.label.params.count).toBe(1)
     expect(view.rows).toHaveLength(2)
@@ -199,7 +202,7 @@ describe('platform runtime outbox', () => {
 
   it('marks a write older than the limit as stale without dropping it', () => {
     const queue = [write({ createdAtMs: NOW - 40 * DAY })]
-    const view = buildOutboxView(queue, { nowMs: NOW, connection: 'online' })
+    const view = buildOutboxView(queue, { t: en, nowMs: NOW, connection: 'online' })
     expect(view.staleIds).toEqual(['w1'])
     expect(view.rows[0]?.stale).toBe(true)
     expect(queue).toHaveLength(1)
@@ -212,26 +215,26 @@ describe('platform runtime outbox', () => {
       write({ id: 'mid', createdAtMs: NOW - 5_000, field: 'c' }),
       write({ id: 'failed', createdAtMs: NOW - 9_500, field: 'd', state: 'failed', reason: 'no' }),
     ]
-    const view = buildOutboxView(queue, { nowMs: NOW, connection: 'online' })
+    const view = buildOutboxView(queue, { t: en, nowMs: NOW, connection: 'online' })
     expect(view.nextBatch.map((entry) => entry.id)).toEqual(['old', 'mid', 'new'])
     expect(view.canDrain).toBe(true)
   })
 
   it('will not start a drain offline, in the background, or twice at once', () => {
     const queue = [write()]
-    expect(beginDrain(queue, { nowMs: NOW, connection: 'offline' }).batch).toEqual([])
+    expect(beginDrain(queue, { t: en, nowMs: NOW, connection: 'offline' }).batch).toEqual([])
     expect(
-      beginDrain(queue, { nowMs: NOW, connection: 'online', appInForeground: false }).batch,
+      beginDrain(queue, { t: en, nowMs: NOW, connection: 'online', appInForeground: false }).batch,
     ).toEqual([])
     const running: DrainState = { running: true, paused: false, total: 1, saved: 0, failed: 0 }
-    expect(beginDrain(queue, { nowMs: NOW, connection: 'online', drain: running }).batch).toEqual(
+    expect(beginDrain(queue, { t: en, nowMs: NOW, connection: 'online', drain: running }).batch).toEqual(
       [],
     )
   })
 
   it('starts a drain with the batch to send and the started event', () => {
     const queue = [write()]
-    const started = beginDrain(queue, { nowMs: NOW, connection: 'online' })
+    const started = beginDrain(queue, { t: en, nowMs: NOW, connection: 'online' })
     expect(started.batch.map((entry) => entry.id)).toEqual(['w1'])
     expect(started.state.running).toBe(true)
     expect(started.event).toBe('queue.drain_started')
@@ -243,7 +246,7 @@ describe('platform runtime outbox', () => {
     const result = applyDrainResults(queue, state, [
       { id: 'w1', ok: true },
       { id: 'w2', ok: false, reason: 'server said no' },
-    ])
+    ], en)
     expect(result.queue.map((entry) => entry.id)).toEqual(['w2'])
     expect(result.queue[0]?.state).toBe('failed')
     expect(result.queue[0]?.reason).toBe('server said no')
@@ -286,14 +289,14 @@ describe('platform runtime outbox', () => {
   it('reports no summary while a drain is still running', () => {
     const queue = [write()]
     const running: DrainState = { running: true, paused: false, total: 1, saved: 0, failed: 0 }
-    const view = buildOutboxView(queue, { nowMs: NOW, connection: 'online', drain: running })
+    const view = buildOutboxView(queue, { t: en, nowMs: NOW, connection: 'online', drain: running })
     expect(view.summary).toBeNull()
     expect(view.progress).toBe('0 of 1')
     expect(view.canDrain).toBe(false)
   })
 
   it('is idle with an empty queue', () => {
-    const view = buildOutboxView([], { nowMs: NOW, connection: 'online', drain: IDLE_DRAIN })
+    const view = buildOutboxView([], { t: en, nowMs: NOW, connection: 'online', drain: IDLE_DRAIN })
     expect(view.rows).toEqual([])
     expect(view.canDrain).toBe(false)
     expect(view.summary).toBeNull()

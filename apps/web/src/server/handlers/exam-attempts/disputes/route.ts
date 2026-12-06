@@ -11,7 +11,8 @@
  * dispute is refused by the core state machine with its own code, and that code is what the screen
  * shows, so "the window closed" never reads as "you are not allowed".
  */
-import { examCertificatesRepo, examDisputesRepo } from '@learning-hub/db'
+import * as examCertificatesRepo from '@learning-hub/db/repos/exam-certificates'
+import * as examDisputesRepo from '@learning-hub/db/repos/exam-disputes'
 import { z } from 'zod'
 import {
   DEFAULT_APPEAL_WINDOW_DAYS,

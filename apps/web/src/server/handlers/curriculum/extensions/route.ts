@@ -3,7 +3,11 @@
  * time and each extension with its completion flag; POST grants or withdraws one.
  */
 import { z } from 'zod'
-import { extensionView, grantExtensionDetailed, withdrawExtension } from '@learning-hub/db'
+import {
+  extensionView,
+  grantExtensionDetailed,
+  withdrawExtension,
+} from '@learning-hub/db/repos/extensions'
 import { withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 

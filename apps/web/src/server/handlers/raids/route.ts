@@ -6,7 +6,7 @@
  * is aiming at; nothing per-member is accepted, because nothing per-member is stored.
  */
 import { z } from 'zod'
-import { createPartyRaid } from '@learning-hub/db'
+import { createPartyRaid } from '@learning-hub/db/repos/party-raids'
 import { raidJoinRules } from '@learning-hub/core/community'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

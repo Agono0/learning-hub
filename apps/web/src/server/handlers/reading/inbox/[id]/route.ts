@@ -7,7 +7,7 @@
  * two intentions are separate calls and the screen can ask which one it means.
  */
 import { z } from 'zod'
-import { readingInboxRepo } from '@learning-hub/db'
+import * as readingInboxRepo from '@learning-hub/db/repos/reading-inbox'
 import type { QueueReason } from '@learning-hub/core/reading/inbox'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -1,4 +1,5 @@
-import { listStoredPages, storedLinkGraphWithFacts } from '@learning-hub/db'
+import { storedLinkGraphWithFacts } from '@learning-hub/db/repos/page-graph'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope, readableForCaller } from '../route'

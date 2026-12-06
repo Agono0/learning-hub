@@ -12,7 +12,7 @@
  * translated through `SCOPE_CAPABILITIES` before that, so a narrow key is refused there).
  */
 import { z } from 'zod'
-import { deleteSource, getSourceDetail, updateSource } from '@learning-hub/db'
+import { deleteSource, getSourceDetail, updateSource } from '@learning-hub/db/repos/reading'
 import { sourceFor } from '../guard'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

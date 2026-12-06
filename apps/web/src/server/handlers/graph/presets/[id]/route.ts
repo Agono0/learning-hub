@@ -6,7 +6,11 @@
  * DELETE /api/graph/presets/[id]?workspaceId=  owner-only; copies others made survive (rule 6).
  */
 import { z } from 'zod'
-import { deleteGraphPreset, getGraphPreset, updateGraphPreset } from '@learning-hub/db'
+import {
+  deleteGraphPreset,
+  getGraphPreset,
+  updateGraphPreset,
+} from '@learning-hub/db/repos/graph-presets'
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, type IdContext } from '../../../pages/_collab'
 import { mapProblem, pageScope } from '../../_shared'

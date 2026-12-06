@@ -22,7 +22,7 @@ import {
   addBankItem,
   previewBankItemEdit,
   type BankError,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/question-banks'
 import { exerciseSchema } from '@learning-hub/core/practice'
 import { ApiError, withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'

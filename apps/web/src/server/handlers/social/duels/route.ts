@@ -4,7 +4,7 @@
 import { queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
 import { calculateElo } from '@learning-hub/core/guilds'
-import { listRecentDuels, recordDuelResult } from '@learning-hub/db'
+import { listRecentDuels, recordDuelResult } from '@learning-hub/db/repos/guilds'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

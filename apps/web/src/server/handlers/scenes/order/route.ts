@@ -7,7 +7,7 @@
  */
 import { z } from 'zod'
 import { SCENE_LIMITS, canAddScene, orderScenes } from '@learning-hub/core/ambient/scene-catalog'
-import { listScenes, moveSceneTo, setSceneOrder } from '@learning-hub/db'
+import { listScenes, moveSceneTo, setSceneOrder } from '@learning-hub/db/repos/scenes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

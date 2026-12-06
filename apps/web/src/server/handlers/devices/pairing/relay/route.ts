@@ -24,7 +24,7 @@
  * 403, before the body is read or anything is sent out.
  */
 import { z } from 'zod'
-import { getOnlineIdentity } from '@learning-hub/db'
+import { getOnlineIdentity } from '@learning-hub/db/repos/online'
 import {
   LOCAL_PROTOCOL_SUPPORT,
   devicePlatformSchema,

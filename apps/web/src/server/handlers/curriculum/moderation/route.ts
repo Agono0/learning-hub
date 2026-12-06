@@ -16,7 +16,7 @@ import {
   releaseNow,
   releaseView,
   secondMarkerView,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/moderation'
 import { withRoute } from '@/lib/api'
 import { readCourseJson } from '@/server/curriculum-identity'
 import { callerRefusal } from '@/server/authority'

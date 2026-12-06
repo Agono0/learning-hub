@@ -5,7 +5,12 @@
  * removes one field by id.
  */
 import { z } from 'zod'
-import { addFormField, deleteFormField, getForm, listFormFields } from '@learning-hub/db'
+import {
+  addFormField,
+  deleteFormField,
+  getForm,
+  listFormFields,
+} from '@learning-hub/db/repos/forms'
 import {
   assertValidCondition,
   assertValidField,

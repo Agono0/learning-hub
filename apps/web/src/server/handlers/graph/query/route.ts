@@ -12,7 +12,8 @@
  * every problem (KNW-602 rule 8).
  */
 import { z } from 'zod'
-import { storedGraphNodeFacts, storedLinkGraph } from '@learning-hub/db'
+import { storedGraphNodeFacts } from '@learning-hub/db/repos/graph-facts'
+import { storedLinkGraph } from '@learning-hub/db/repos/page-graph'
 import {
   applyFilter,
   assignGroups,
