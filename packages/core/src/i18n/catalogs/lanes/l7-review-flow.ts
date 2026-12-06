@@ -25,7 +25,8 @@ export const en: Record<string, string> = {
     'Successive relearning: a failed card repeats, spaced, until it has been recalled correctly this many times (Rawson & Dunlosky 2011).',
   'l7.review.speedDrill.body':
     'Timed retrieval sprints (Kornell 2009): forces rapid active recall before surface cues take over.',
-  'l7.review.speedDrill.banner': 'Speed Drill Sprint',
+  'l7.review.speedDrill.banner': 'Speed drill sprint',
+  'l7.review.speedDrill.seconds': '{secs}s',
   'l7.review.workload': 'Workload & easy days',
   'l7.review.commute.speak': 'Speak',
   'l7.review.format.basic': 'Question & answer',

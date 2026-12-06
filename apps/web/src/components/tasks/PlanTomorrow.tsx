@@ -11,6 +11,7 @@
  * The component owns only the create/move calls; the parent owns the task
  * list (it already fetches /api/tasks) and refetches on change.
  */
+import './tasks-lane-catalogs'
 import React, { useMemo, useState } from 'react'
 import { CalendarPlus, ChevronLeft } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'

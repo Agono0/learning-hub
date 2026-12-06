@@ -5,10 +5,11 @@
  * the file and stores nothing (rule 2); a font without its licence line is refused (rule 3).
  */
 import { z } from 'zod'
-import { getImage, sitesRepo } from '@learning-hub/db'
+import { getImage, sitesRepo, workspaceStorageBytes } from '@learning-hub/db'
 import { SITE_ASSET_LIMITS, SiteError } from '@learning-hub/core/sites'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { guardHostedWrite, recordHostedStorageLevel } from '@/server/plan-guard'
 import { getImageStore } from '@/server/storage'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 import { emitSiteEvent } from '../../events'
@@ -63,9 +64,23 @@ export const POST = withRoute(async (req: Request) => {
     }
   }
 
+  // Hosted storage is a plan level, and this route is the one that adds site-asset bytes
+  // (ENT-003; PLN-006 counts hosted bytes). Checked before the write so a refusal stores nothing,
+  // and the level is written after it so the usage screen shows the bytes that exist. Same shape
+  // as the form upload path: the pending count is this file's bytes.
+  const bytes = Buffer.from(file.base64, 'base64').length
+  guardHostedWrite({
+    workspaceId: site.workspaceId,
+    limitKey: 'hosted_storage_bytes',
+    usage: workspaceStorageBytes(site.workspaceId),
+    pending: bytes,
+    now: new Date().toISOString(),
+  })
+
   return guardSiteError(() => {
     try {
       const asset = sitesRepo.addSiteAsset(id, file)
+      recordHostedStorageLevel(site.workspaceId, Date.now())
       void emitSiteEvent(
         'site.asset.published',
         site.workspaceId,

@@ -251,5 +251,5 @@ Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../0
   - [ ] The studio does not call this comparison.
 - **Test plan:** unit tests on the ratio and the sign.
 - **Sources:** repo verified at e248f30: the module's comparison function.
-- **Baseline:** `[~]` present in the module tree, unused by the studio.
+- **Baseline:** `[x]` implemented: the evidence ratio and the signed AIC difference reach the studio through the diagnostics on `evaluate`; the studio's own report still comes from the engine's gap rule, and the two are labelled as different findings.
 - **Arabic and RTL:** no direction-specific behaviour.

@@ -171,7 +171,7 @@ These entries deepen BLK-034 and BLK-100 (the paste pipeline) with per-source ru
   - [ ] Bidi-control strip with notice tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/paste.ts` splits plain text on a blank line and keeps single newlines in one block (`packages/core/tests/paste.test.ts`). Not built: the bidi-control strip with a notice. Checked at commit 02520e00.
 - **Arabic and RTL:** bidi-control stripping must not break legitimate Arabic shaping; fixtures assert Arabic text pastes byte-identical.
 
 ### BLK-219 Paste into special targets
@@ -196,7 +196,7 @@ These entries deepen BLK-034 and BLK-100 (the paste pipeline) with per-source ru
   - [ ] Title flatten and code plain-text rules tested.
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/paste.ts` always inserts plain text into a code block (`packages/core/tests/paste.test.ts`). Not built: the full per-target matrix and its conformance test. Checked at commit 02520e00.
 - **Arabic and RTL:** notices localize.
 
 ### BLK-220 Sanitizer allowlist details
@@ -219,7 +219,7 @@ These entries deepen BLK-034 and BLK-100 (the paste pipeline) with per-source ru
   - [ ] Allowlist completeness test against the block mapping (every mappable tag allowed, no more).
 - **Test plan:** security fixtures.
 - **Sources:** sanitize requirement per BLK-034 acceptance (short entry, authority LANES and parent); allowlist contents proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. The allowlist and `sanitizeNode` live in `packages/core/src/blocks/paste.ts` (unwrap a disallowed tag, keep its text, drop attributes outside the short list; `packages/core/tests/paste.test.ts`). Not built: `sanitize.ts`, the hostile-input corpus and the mapping completeness test. Checked at commit 02520e00.
 - **Arabic and RTL:** none.
 
 ### BLK-221 Paste performance and progress
@@ -267,5 +267,5 @@ These entries deepen BLK-034 and BLK-100 (the paste pipeline) with per-source ru
   - [ ] Version skew tested.
 - **Test plan:** unit fixtures.
 - **Sources:** acceptance cases per BLK-034 (short entry, authority LANES and parent); synced default proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/paste.ts` reads an internal payload with a schema version, counts fields it does not understand and refuses another app payload (`packages/core/tests/paste.test.ts`). Not shown: id and reference rewrite fixtures and the synced-copy default on paste. Checked at commit 02520e00.
 - **Arabic and RTL:** pasted Arabic blocks keep direction and marks exactly (fixture).

@@ -1,5 +1,7 @@
 # 18.22 Annotation review, filters and comment threads
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 4 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/server/handlers/reading/highlights/route.ts` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover reviewing everything marked in one document: a list of annotations, filters, notes with replies for a shared reading, and cleanup. Creating annotations is 18.3. Verified anchors: `packages/core/src/anchored/` (annotation rows) and `packages/core/src/reading.ts` (triage states). Research: `research/audit-learning-ink.md` (verified).
@@ -139,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Revoked access hides future replies.
 - **Test plan:** handler test per role, manual two account thread.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no comments exist.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/comments.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no comments exist.
 - **Arabic and RTL:** each reply takes its own direction.
 
 ### ARV-006 Resolve and reopen
@@ -166,7 +168,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Undo works in session.
 - **Test plan:** unit on state, manual resolve and reply.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no threads exist.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/threads.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no threads exist.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ARV-007 Cleanup of stale annotations
@@ -193,7 +195,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Deletion is recoverable.
 - **Test plan:** unit with a messy fixture, manual cleanup.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no cleanup exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/ReadingSourceTools.tsx`, `packages/core/src/reading/cleanup.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no cleanup exists.
 - **Arabic and RTL:** duplicate detection compares Arabic text after the shared fold.
 
 ### ARV-008 Export notes as text
@@ -220,5 +222,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Large exports run in the background.
 - **Test plan:** unit on the format, manual export and open.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no notes export exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/app/reading/highlights/page.tsx`, `apps/web/src/components/reading/NotesExportPanel.tsx`, `packages/core/src/reading/notes-export.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no notes export exists.
 - **Arabic and RTL:** Arabic text is written as stored with direction marks kept.

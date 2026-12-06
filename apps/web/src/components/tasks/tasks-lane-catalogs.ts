@@ -26,7 +26,11 @@ import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes
 import { en as en_tasks_panels } from '@learning-hub/core/i18n/catalogs/lanes/tasks-panels'
 import { en as en_tasks_plan_tomorrow } from '@learning-hub/core/i18n/catalogs/lanes/tasks-plan-tomorrow'
 
+import { en as en_u1_duration_units } from '@learning-hub/core/i18n/catalogs/lanes/u1-duration-units'
+
+// interval-label owns the unit keys; these callers must also have them before first paint.
 registerLaneCatalogs({
+  'u1-duration-units': en_u1_duration_units,
   'axs-planner-keyboard': en_axs_planner_keyboard,
   'failure-what': en_failure_what,
   'l8-platform-a11y': en_l8_platform_a11y,

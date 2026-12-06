@@ -4,6 +4,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (FRO block). Anchors: `packages/db/src/starter-catalog.ts` (verified: `getStarterCourses`, `seedCuratedData` with `SeedCuratedReport`, `getStarterCatalogStatus` with `StarterCatalogStatus`, `installStarterPack` with `InstallStarterPackResult`, CURATED_QUOTES, DEFAULT_DISTRACTIONS, DEFAULT_MNEMONICS), `packages/db/src/seed.ts`.
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### FRO-001 First-run language and direction choice
 
 - **Parent / sub-features:** LAN-001.
@@ -22,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Choosing Arabic flips the next screen to RTL (UI test).
 - **Test plan:** UI; manual.
 - **Sources:** Repo code (settings).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** This screen must be correct before any translation ships; strings are catalog entries from day one.
 
 ### FRO-002 Starter content offer
@@ -43,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Declining leaves the catalog empty and the settings entry reachable (UI test).
 - **Test plan:** UI; unit (status functions verified).
 - **Sources:** Repo code (verified module).
-- **Baseline:** [x] catalog exists; [ ] first-run offer.
+- **Baseline:** [x] at 68a0b66a `packages/db/src/starter-catalog.ts` exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Catalog item names render per their own locale; offer strings are catalog entries.
 
 ### FRO-003 Restore from backup on first run
@@ -64,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A corrupted file leaves the database untouched (unit test).
 - **Test plan:** Unit; handler.
 - **Sources:** Repo code (backup module verified).
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] at 68a0b66a `packages/db/src/backup.ts` exists; no test proves the entry's own behavior. (kept from the 37105ab pass)
 - **Arabic and RTL:** Summary strings are catalog entries.
 
 ### FRO-004 Tutorial replay control
@@ -85,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Replay from settings renders the explainer over live data (UI test).
 - **Test plan:** UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Explainer strings are catalog entries.
 
 ### FRO-005 Feature discovery cadence
@@ -106,7 +108,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Weekly cadence shows at most one tip per 7 days (unit test).
 - **Test plan:** Unit; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Tip strings are catalog entries.
 
 ### FRO-006 Sample data cleanup
@@ -127,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Edited sample cards survive cleanup (unit test).
 - **Test plan:** Unit; handler.
 - **Sources:** Repo code (seed report verified).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Strings are catalog entries.
 
 ### FRO-007 First-run exam setup shortcut
@@ -148,5 +150,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Skipping everything still creates a valid draft profile (handler test).
 - **Test plan:** Handler; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Strings are catalog entries.

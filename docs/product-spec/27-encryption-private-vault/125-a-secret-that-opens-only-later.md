@@ -1,5 +1,7 @@
 # 27.125 A secret that opens only later
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 7 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/tutoring/attendance.ts` exists and the import graph reaches it; `packages/core/tests/tutoring-attendance.test.ts` imports it; not driven in a browser.
 
 Some secrets should not be readable until a time. These entries say what a time lock can and cannot do.
@@ -31,7 +33,7 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] The tools limit is stated.
 - **Test plan:** a date test, a clock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no time lock and nothing hides an item until a date. The nearest time gate is unrelated (`opensAt` in `packages/core/src/tutoring/attendance.ts:28`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/time-lock.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no time lock and nothing hides an item until a date. The nearest time gate is unrelated (`opensAt` in `packages/core/src/tutoring/attendance.ts:28`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1197 Releasing at the date
@@ -59,7 +61,7 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] The late limit is stated.
 - **Test plan:** a release test, a notice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no function, no caller and no screen releases an item at a date.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/time-lock.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no function, no caller and no screen releases an item at a date.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1198 Cancelling a time lock
@@ -87,7 +89,7 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] The inconvenience limit is stated.
 - **Test plan:** a wait test, a stop test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no cancel path and no wait to tell members about.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/time-lock.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no cancel path and no wait to tell members about.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1199 A lock for someone else
@@ -115,7 +117,7 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] The bypass limit is stated.
 - **Test plan:** a recipient test, a cancel test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no wrap to another person at a date.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/time-lock.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no wrap to another person at a date.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1200 A dead drop for a person who may lose access
@@ -143,7 +145,7 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] The mistake limit is stated.
 - **Test plan:** a period test, a warning test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no inactivity tracking for a vault owner and no dead drop.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/time-lock.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no inactivity tracking for a vault owner and no dead drop.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1201 Clocks and time zones
@@ -171,7 +173,7 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] The misread limit is stated.
 - **Test plan:** a zone test, a DST test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no stored zone with a date for a vault item.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/time-lock.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no stored zone with a date for a vault item.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1202 Showing that a lock exists
@@ -199,7 +201,7 @@ Some secrets should not be readable until a time. These entries say what a time 
   - [ ] The waiting limit is stated.
 - **Test plan:** an icon test, a search test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no lock icon or date badge on an item.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/time-lock.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no lock icon or date badge on an item.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1203 What this cannot promise

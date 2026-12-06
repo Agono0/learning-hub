@@ -35,6 +35,7 @@ import { en as en_l18_ocr_text_layer } from '@learning-hub/core/i18n/catalogs/la
 import { en as en_s5_rv5a_textsearch } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5a-textsearch'
 import { en as en_s5_rv5x_importer } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5x-importer'
 import { en as en_s5_rv5y_reading } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5y-reading'
+import { en as en_l18_reading_inbox } from '@learning-hub/core/i18n/catalogs/lanes/l18-reading-inbox'
 
 registerLaneCatalogs({
   'l18-ocr-text-layer': en_l18_ocr_text_layer,
@@ -54,4 +55,5 @@ registerLaneCatalogs({
   's5-rv5a-textsearch': en_s5_rv5a_textsearch,
   's5-rv5x-importer': en_s5_rv5x_importer,
   's5-rv5y-reading': en_s5_rv5y_reading,
+  'l18-reading-inbox': en_l18_reading_inbox,
 })

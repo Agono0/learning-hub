@@ -2,6 +2,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upgrades the short ACC entries from `01-settings-rtl-arabic-calendars.md`. Anchors: `packages/core/src/a11y/wcag.ts` (exists per lane 16 anchor, verify before wiring), the design-token contrast tests (verified).
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### ACC-001 Keyboard reachability and focus rings
 
 - **Parent / sub-features:** ACC (accessibility). Children: none.
@@ -22,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Focus ring contrast verified by the token tests.
 - **Test plan:** Lint; manual script; token tests (existing).
 - **Sources:** Repo code (contrast tests verified).
-- **Baseline:** [~] contrast tests exist; reachability unaudited.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Focus order reverses with direction (LAN-002).
 
 ### ACC-002 Screen reader labels and live regions
@@ -44,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] The announcer throttles per the rule (unit test).
 - **Test plan:** Unit announcer; manual SR script.
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Announcements are catalog entries in Arabic when the locale is Arabic.
 
 ### ACC-003 Color independence
@@ -65,7 +67,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] The CVD simulation check runs in CI on the 10 core screens.
 - **Test plan:** Visual suite.
 - **Sources:** Our design.
-- **Baseline:** [ ] not audited.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Labels are catalog entries.
 
 ### ACC-004 Editor structure exposure to assistive tech
@@ -86,7 +88,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Manual SR navigation by heading and by block works on one platform.
 - **Test plan:** Manual SR script.
 - **Sources:** Our design; current editor behavior unverified.
-- **Baseline:** [ ] unverified.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Block type announcements are catalog entries.
 
 ### ACC-005 Touch target sizes
@@ -106,7 +108,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] The measurement test passes on the 20 controls.
 - **Test plan:** Visual measurement.
 - **Sources:** Our design.
-- **Baseline:** [ ] not audited.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** No direction-specific behavior.
 
 ### ACC-006 Zoom and dynamic type
@@ -127,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] No clipped text in the 200 percent fixtures.
 - **Test plan:** Visual suite; lint.
 - **Sources:** Our design.
-- **Baseline:** [ ] not audited.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Arabic line-height rule (I18N-003) applies before clipping checks.
 
 ### ACC-010 Account profile settings
@@ -148,7 +150,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Last-method removal is refused (handler test).
 - **Test plan:** Handler; manual.
 - **Sources:** Our design.
-- **Baseline:** [ ] not verified in this pass.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** All strings are catalog entries.
 
 ### ACC-011 Sessions list and remote sign-out
@@ -169,7 +171,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] A revoked session's next request fails (handler test).
 - **Test plan:** Handler.
 - **Sources:** Our design.
-- **Baseline:** [ ] not verified in this pass.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Strings are catalog entries.
 
 ### ACC-012 Data export and account deletion
@@ -191,7 +193,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Deletion flow names the retention windows (UI test).
 - **Test plan:** Handler; UI.
 - **Sources:** Our design; PRM-054 is the retention spec id (folder 11).
-- **Baseline:** [ ] not verified in this pass.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** The retention statement is fully translated.
 
 ### ACC-013 Two-factor and recovery codes
@@ -212,5 +214,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Upg
   - [ ] Codes never re-render after dismissal (code check).
 - **Test plan:** Handler; UI.
 - **Sources:** Our design.
-- **Baseline:** [ ] not verified in this pass.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Strings are catalog entries.
