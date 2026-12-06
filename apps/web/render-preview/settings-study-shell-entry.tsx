@@ -26,6 +26,7 @@ const params = new URLSearchParams(window.location.search)
 const lang = params.get('lang') === 'ar' ? 'ar' : 'en'
 const state = params.get('state') === 'changed' ? 'changed' : 'default'
 const focus = params.get('focus')
+const pointer = params.get('pointer')
 
 /** The six ids the studio writes, seeded the way the app stores them: JSON under the setting id. */
 const CHANGED = {
@@ -92,6 +93,30 @@ void ensureCatalog(lang).then(() => {
     if (section) {
       section.scrollIntoView({ block: 'start' })
       setTimeout(() => section.scrollIntoView({ block: 'start' }), 400)
+      if (pointer) {
+        // A real pointer event at a real position, so a frame can show the spotlight or the magnet
+        // responding instead of trusting that the listener mounted.
+        setTimeout(() => {
+          const card = document.querySelector<HTMLElement>('[data-testid="reading-preview-spotlight"]')
+          const reset = [...document.querySelectorAll<HTMLElement>('button')].find((b) =>
+            /reset section/i.test(b.textContent || ''),
+          )
+          const target = pointer === 'reset' ? reset : card
+          if (!target) return
+          const box = target.getBoundingClientRect()
+          const x = box.left + box.width * (pointer === 'reset' ? 0.5 : 0.62)
+          const y = box.top + box.height * (pointer === 'reset' ? 0.5 : 0.4)
+          // Keep the pointer "there" for a couple of seconds: the light eases in over ~0.3s, and a
+          // single event can be gone by the time the frame is taken.
+          const send = () =>
+            window.dispatchEvent(
+              new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true }),
+            )
+          send()
+          const beat = window.setInterval(send, 80)
+          window.setTimeout(() => window.clearInterval(beat), 3000)
+        }, 700)
+      }
       if (focus) {
         // Each control carries its setting id; focus the option that is currently chosen.
         const group = document.querySelector<HTMLElement>(`[data-setting="${focus}"]`)

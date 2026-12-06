@@ -158,6 +158,15 @@ export const MOTION_SURFACES = {
   'reading.sample': {
     archetype: 'static',
   },
+  'settings.readingSpotlight': {
+    archetype: 'static',
+  },
+  'settings.readingSegmentStar': {
+    archetype: 'static',
+  },
+  'settings.resetMagnet': {
+    archetype: 'static',
+  },
   'settings.shortcuts': {
     archetype: 'static',
   },

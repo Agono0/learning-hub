@@ -16,6 +16,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { SectionResetButton } from '@/components/settings/SectionResetButton'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { ReadingTypographyStudio } from '@/components/settings/ReadingTypographyStudio'
+import { Magnet } from '@/components/reactbits/Magnet/Magnet'
 import { WholeNumberRow } from './rows'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
@@ -29,7 +30,11 @@ export function StudyDefaultsSection() {
     <section id="settings-study-defaults" className="panel scroll-mt-32 space-y-5 md:scroll-mt-24">
       <SectionHeader
         title={t('settings.section.studyDefaults')}
-        action={<SectionResetButton section="study" />}
+        action={
+          <Magnet>
+            <SectionResetButton section="study" />
+          </Magnet>
+        }
       />
       <WholeNumberRow
         id="study.new-cards-per-day"

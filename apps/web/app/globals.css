@@ -2246,3 +2246,51 @@ html[data-lh-contrast='more'] :focus-visible {
 .lh-reading-text img {
   filter: brightness(var(--lh-image-dim, 1));
 }
+
+/* React Bits `StarBorder`, adapted (settings > study). The chosen segment carries one light that
+ * travels round its edge. It is a masked conic ring rather than the source's canvas: the canvas is
+ * sized with a bleed wrapper, and a segment's box may not change. `offset-distance` is not used, so
+ * nothing here depends on a motion path; the rotation is a background angle, which the mask keeps to
+ * the 1px ring. Reduced motion stops it at a fixed angle. */
+.lh-star-border {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 300deg,
+    color-mix(in srgb, var(--ac-strong) 55%, transparent) 330deg,
+    #fff 355deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: lh-star-travel 4s linear infinite;
+}
+
+@keyframes lh-star-travel {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lh-star-border {
+    animation: none;
+    transform: rotate(0.55turn);
+  }
+}
+
+html[data-lh-reduced-motion='reduce'] .lh-star-border,
+html[data-lh-tier='off'] .lh-star-border {
+  animation: none;
+  transform: rotate(0.55turn);
+}

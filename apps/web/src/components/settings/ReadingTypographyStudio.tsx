@@ -31,6 +31,7 @@ import { BlurFade } from '@/components/magicui/blur-fade'
 import { TextEffect } from '@/components/motion-primitives/text-effect'
 import SplitText from '@/components/reactbits/SplitText/SplitText'
 import { ReadingTextSample } from '@/components/reading/ReadingTextSample'
+import { Spotlight } from '@/components/reactbits/Spotlight/Spotlight'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -89,7 +90,7 @@ function Control({
           const optionLabel = t(optionKey(def, option))
           return (
             <SegmentedItem key={option} value={option} aria-label={optionLabel}>
-              {selected ? <SegmentedPill id={`reading-seg-${id}`} /> : null}
+              {selected ? <SegmentedPill id={`reading-seg-${id}`} star /> : null}
               <span className="relative">{optionLabel}</span>
             </SegmentedItem>
           )
@@ -130,7 +131,8 @@ export function ReadingTypographyStudio() {
   return (
     <div className="space-y-4" data-testid="reading-typography-studio">
       <BlurFade duration={0.4} offset={6} blur="4px">
-        <div className="relative overflow-hidden rounded-xl border border-(--glass-border) bg-(--glass-bg) px-4 py-4 sm:px-6 sm:py-5">
+        <div className="relative isolate overflow-hidden rounded-xl border border-(--glass-border) bg-(--glass-bg) px-4 py-4 sm:px-6 sm:py-5">
+          <Spotlight />
           <TextEffect
             as="span"
             per="word"
