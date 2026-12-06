@@ -34,6 +34,7 @@ export const ar: Record<string, string> = {
     'نوع هذا الملف غير مدعوم هنا. استخدم PDF أو EPUB أو Markdown أو ملفًا نصيًا.',
   'wlc.open.error.empty': 'الملف فارغ. اختر ملفًا آخر.',
   'wlc.open.error.url': 'هذا ليس عنوان ويب. يجب أن يبدأ بـ https://.',
+  'wlc.open.error.save': 'تعذّر الحفظ. تحقّق من اتصالك ثم حاول مرة أخرى.',
   'wlc.defaults.title': 'إعداداتك الأولية',
   'wlc.defaults.theme': 'المظهر',
   'wlc.defaults.textScale': 'حجم النص',

@@ -60,6 +60,7 @@ export function WorkspaceAdminConsole() {
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
   const [workspacesFailed, setWorkspacesFailed] = useState(false)
+  const [workspacesAttempt, setWorkspacesAttempt] = useState(0)
   const [workspaceId, setWorkspaceId] = useState('')
   const [renaming, setRenaming] = useState(false)
   const [identityNotice, setIdentityNotice] = useState<string | null>(null)
@@ -71,6 +72,7 @@ export function WorkspaceAdminConsole() {
 
   useEffect(() => {
     let alive = true
+    setWorkspacesFailed(false)
     apiGet<{ workspaces?: WorkspaceRow[] }>('/api/admin/workspaces')
       .then((body) => {
         if (!alive) return
@@ -78,11 +80,13 @@ export function WorkspaceAdminConsole() {
         setWorkspaces(list)
         setWorkspaceId((cur) => (cur && list.some((w) => w.id === cur) ? cur : (list[0]?.id ?? '')))
       })
-      .catch(() => alive && (setWorkspacesFailed(true), setWorkspaces([])))
+      // A failed read is not an empty list: leave `workspaces` null so the failure branch,
+      // not the no-workspace state, answers.
+      .catch(() => alive && setWorkspacesFailed(true))
     return () => {
       alive = false
     }
-  }, [])
+  }, [workspacesAttempt])
 
   const loadMembers = useCallback(async () => {
     if (!workspaceId) return
@@ -126,7 +130,19 @@ export function WorkspaceAdminConsole() {
           icon={<Building2 className="h-5 w-5" />}
         />
         {workspacesFailed ? (
-          <Callout tone="danger">{t('l7.admin.common.error')}</Callout>
+          <div className="space-y-2" data-testid="workspace-admin-workspaces-failed">
+            <Callout tone="danger">{t('l7.admin.common.error')}</Callout>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                setWorkspaces(null)
+                setWorkspacesAttempt((n) => n + 1)
+              }}
+            >
+              {t('l7.admin.common.retry')}
+            </Button>
+          </div>
         ) : (
           <Skeleton className="h-48 w-full" />
         )}
@@ -247,14 +263,28 @@ export function WorkspaceAdminConsole() {
         )}
       </div>
 
-      {membersFailed && <Callout tone="danger">{t('l7.admin.common.error')}</Callout>}
+      {membersFailed ? (
+        <div className="space-y-2" data-testid="workspace-admin-members-failed">
+          <Callout tone="danger">{t('l7.admin.common.error')}</Callout>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setMembers(null)
+              void loadMembers()
+            }}
+          >
+            {t('l7.admin.common.retry')}
+          </Button>
+        </div>
+      ) : null}
 
       {/* DOR-001 rule 3: the mark in plain words with the date, never a scare banner. */}
       {members === null ? null : <ActivityNote members={members} />}
 
       <Tabs items={tabs} value={tab} onChange={setTab} label={t('l7.admin.page.tabs')} />
 
-      {shared === null ? (
+      {membersFailed ? null : shared === null ? (
         <Skeleton className="h-64 w-full" />
       ) : tab === 'members' ? (
         <MembersPanel {...shared} />
