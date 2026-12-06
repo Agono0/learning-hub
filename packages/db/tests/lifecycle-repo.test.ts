@@ -183,3 +183,32 @@ describe('retirement effects on the database', () => {
     expect(cancelled.reason).toBe('course_retired')
   })
 })
+
+/**
+ * `slugHolders` has no caller outside the tests yet: slug collision on import is the caller it is
+ * written for and that path is not on main. This pins what it does today - the holder list covers
+ * every course with a slug, including one another account owns - so a caller that scopes it has to
+ * change this test on purpose.
+ */
+describe('slugHolders, the caller-less read', () => {
+  it('names the holder for every course, including another owner course', () => {
+    db.insert(schema.courses)
+      .values({
+        trackId,
+        title: 'Someone else drawing',
+        slug: 'drawing-elsewhere',
+        order: 2,
+        ownerActorId: 'acct-someone-else',
+      })
+      .run()
+    const holders = life.slugHolders()
+    const withSlugs = db
+      .select()
+      .from(schema.courses)
+      .all()
+      .filter((course) => course.slug !== null)
+    expect(holders.length).toBe(withSlugs.length)
+    expect(holders.map((holder) => holder.slug)).toContain('drawing-elsewhere')
+    expect(life.slugHolders.length).toBe(0)
+  })
+})
