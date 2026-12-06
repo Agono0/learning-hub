@@ -43,7 +43,8 @@ import {
 import { dedupeTemplateName } from '@learning-hub/core/pages/template-apply'
 import { fillTemplate } from '@learning-hub/core/templates/fill'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { pageScope } from '../pages/_collab'
+import { requirePrincipal } from '@/lib/auth'
+import { pageScope, requirePageAccess } from '../pages/_collab'
 
 /** A template from a page with more descendants than this is refused with the count. */
 export const MAX_TEMPLATE_DESCENDANTS = 200
@@ -129,8 +130,13 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req, 'content.edit')
+  const principal = requirePrincipal(req, { allowMember: true })
+  // A read is enough to reach the handler; the action decides below whether it also writes.
+  const workspaceId = pageScope(req, 'content.read')
   const input = await readJson(req, body)
+  // `fill` only renders a body and writes nothing, so it stays a read. Every other action saves a
+  // template or creates a page, which is a create rather than the read the default need allowed.
+  if (input.action !== 'fill') requirePageAccess(principal, workspaceId, null, 'content.create')
 
   if (input.action === 'fill') {
     // Pure: no row is written and no workspace state changes, so the designer's preview can call it
@@ -218,7 +224,8 @@ export const POST = withRoute(async (req: Request) => {
 const deleteQuery = z.object({ workspaceId: z.string().optional(), id: z.string().min(1) }).strict()
 
 export const DELETE = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req, 'content.edit')
+  // Deleting a template removes workspace content, so it needs the delete capability.
+  const workspaceId = pageScope(req, 'content.delete')
   const query = readQuery(req, deleteQuery)
   // A starter has no row to delete. Answering "not found" would read as a bug in the list the
   // caller was just shown, so the refusal names the reason instead (PGS-124 rule 3, no silent no-op).
