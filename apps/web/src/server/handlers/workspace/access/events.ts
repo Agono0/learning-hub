@@ -11,13 +11,18 @@
  * entry already written, so a delivery problem must not turn a successful change into an error.
  */
 import { publishEvent, type Sender } from '@learning-hub/db/webhook-delivery'
+import { getPinnedSender } from '@/server/pinned-sender'
 
 const send: Sender = async (req) => {
   const started = Date.now()
+  // A stored destination is only delivered through the address-pinned transport: with none
+  // registered the send is refused, never sent with the global fetch (#2752).
+  const pinned = getPinnedSender()
+  if (!pinned) return { error: 'blocked', durationMs: Date.now() - started }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), req.timeoutMs)
   try {
-    const res = await fetch(req.url, {
+    const res = await pinned(req.url, {
       method: 'POST',
       headers: req.headers,
       body: req.body,
@@ -26,14 +31,18 @@ const send: Sender = async (req) => {
     })
     return { status: res.status, durationMs: Date.now() - started }
   } catch (error) {
+    const name = error instanceof Error ? error.name : 'network'
     return {
-      error: error instanceof Error ? error.name : 'network',
+      error: name === 'AddressRefusedError' ? 'blocked' : name,
       durationMs: Date.now() - started,
     }
   } finally {
     clearTimeout(timer)
   }
 }
+
+/** Exported so tests can drive the sender directly, as the site-event sender is. */
+export const accessEventSender = send
 
 export const ACCESS_CHANGED_EVENT = 'workspace.access.changed'
 
