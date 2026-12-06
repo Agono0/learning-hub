@@ -53,6 +53,8 @@ export default function FreeRecallPage() {
     error: unknown
     what: string
     onRetry: () => void
+    /** One line under the failure, for a retry whose safety the person would otherwise guess. */
+    note?: string
   } | null>(null)
 
   async function score() {
@@ -76,7 +78,12 @@ export default function FreeRecallPage() {
   async function sendGaps() {
     if (!result) return
     setBusy(true)
+    // A retry that works must not leave the failure it answered on screen.
+    setFailure(null)
     try {
+      // One request per fact, and a retry sends them all again. That is safe because the bank's
+      // `add` is idempotent: addEiFactIfNew drops a statement already in the active bank and answers
+      // `duplicate: true`, so a fact sent before the failure is not stored twice.
       for (const f of result.eiFacts) {
         await apiSend(`/api/elaborative-interrogation/bank`, 'POST', {
           action: 'add',
@@ -87,7 +94,12 @@ export default function FreeRecallPage() {
       }
       setSent(true)
     } catch (e) {
-      setFailure({ error: e, what: 'sending the gaps to the bank', onRetry: () => void sendGaps() })
+      setFailure({
+        error: e,
+        what: 'sending the gaps to the bank',
+        onRetry: () => void sendGaps(),
+        note: 'Some of these gaps may already be in the bank. Trying again will not add them twice.',
+      })
     } finally {
       setBusy(false)
     }
@@ -103,7 +115,14 @@ export default function FreeRecallPage() {
         subtitle="Study, close the page, write what you remember. Retrieval beats re-reading."
       />
       {failure ? (
-        <LoadFailure error={failure.error} what={failure.what} onRetry={failure.onRetry} />
+        <div className="space-y-1">
+          <LoadFailure error={failure.error} what={failure.what} onRetry={failure.onRetry} />
+          {failure.note ? (
+            <p role="note" className="text-sm text-neutral-600" data-testid="free-recall-retry-note">
+              {failure.note}
+            </p>
+          ) : null}
+        </div>
       ) : null}
 
       {phase === 'edit' ? (
