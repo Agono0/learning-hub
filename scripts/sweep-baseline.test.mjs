@@ -26,17 +26,13 @@ const WIDGET_VARIANTS = ['200x250-dark', '200x250-light', '300x640-dark', '300x6
 const ALL_VARIANTS = [...VARIANTS, ...WIDGET_VARIANTS]
 
 /**
- * Reading routes the committed baseline does not cover. It is eight pages, and the app tree has
- * eleven: the dynamic reader, the ink pad and the first-run welcome screen have no rows. That gap is
- * older than this test and is not this test's to close - but it is not allowed to grow silently
- * either, so a reading route that is in neither the baseline nor this list fails the run. Add its
- * rows to the baseline and delete it from here, or say why it stays out.
+ * Reading routes the committed baseline does not cover. It is empty: all eleven reading routes have
+ * rows, including the dynamic reader, the ink pad and the first-run welcome screen, which were the
+ * three this list named until they were shot. The list stays so the gap cannot grow silently again:
+ * a reading route that is in neither the baseline nor this list fails the run, so a new route has to
+ * be shot into the baseline or named here with the reason it stays out.
  */
-const NOT_IN_BASELINE = [
-  'reading/[id]/page.tsx',
-  'reading/pen/page.tsx',
-  'reading/welcome/page.tsx',
-]
+const NOT_IN_BASELINE = []
 
 /** Every `page.tsx` under apps/web/app/reading, repo-relative, as the baseline spells them. */
 function readingPages() {
