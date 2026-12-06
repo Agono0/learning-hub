@@ -1934,7 +1934,9 @@ input:not([type]) {
 
 /* Text size: the resolver sets a unitless factor; rem-based sizes follow it. */
 html[data-lh-font-scale] {
-  font-size: calc(100% * var(--lh-font-scale, 1));
+  /* The text size step, raised to the smallest size the reader allows. The floor is 0px unless the
+   * setting says otherwise, so the step alone decides by default. */
+  font-size: max(calc(100% * var(--lh-font-scale, 1)), var(--lh-min-font-size, 0px));
 }
 
 /* Reading text size (spec 18/49 WLC-005). The reader's four choices are finer than the app's four
@@ -2222,4 +2224,19 @@ html[data-lh-contrast='more'] :focus-visible {
    preview in Settings > Appearance renders at 150% text size to prove it. */
 :lang(ar) :where(p, li, dd, dt, blockquote, figcaption, td, th) {
   padding-block: 0.08em;
+}
+
+/* Reading typography (settings > study). Every value arrives as a custom property on <html> from
+ * the appearance resolver, so nothing here decides a value; the reading text is the only consumer. */
+.lh-reading-text {
+  line-height: var(--lh-reading-leading, inherit);
+  max-inline-size: var(--lh-reading-measure, none);
+  margin-inline: auto;
+  text-align: var(--lh-reading-align, start);
+  letter-spacing: var(--lh-letter-spacing, normal);
+  hyphens: var(--lh-hyphens, manual);
+}
+
+.lh-reading-text p {
+  margin-block-end: var(--lh-para-spacing, 1em);
 }

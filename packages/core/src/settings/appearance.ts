@@ -120,6 +120,8 @@ export function normalizeLandingChoice(v: unknown): LandingChoice {
   return v === 'planner' || v === 'last_visited' ? v : 'today'
 }
 
+import { resolveTypography } from './typography'
+
 /** What the operating system says right now. All three come from media queries. */
 export interface OsPreferences {
   prefersReducedMotion: boolean
@@ -167,6 +169,14 @@ export interface AppearanceInput {
   reducedMotion?: unknown
   reducedTransparency?: unknown
   increasedContrast?: unknown
+  /** Reading typography and the text floor (`settings/typography.ts`). */
+  readingLeading?: unknown
+  readingMeasure?: unknown
+  readingAlign?: unknown
+  letterSpacing?: unknown
+  paragraphSpacing?: unknown
+  hyphenation?: unknown
+  minTextFloorPx?: unknown
 }
 
 export interface RootState {
@@ -194,6 +204,13 @@ export const ROOT_PROPERTIES = [
   '--lh-arabic-face',
   '--lh-arabic-leading',
   '--lh-arabic-heading',
+  '--lh-reading-leading',
+  '--lh-reading-measure',
+  '--lh-reading-align',
+  '--lh-letter-spacing',
+  '--lh-para-spacing',
+  '--lh-hyphens',
+  '--lh-min-font-size',
 ] as const
 
 export function resolveRootState(input: AppearanceInput, os: OsPreferences): RootState {
@@ -221,6 +238,9 @@ export function resolveRootState(input: AppearanceInput, os: OsPreferences): Roo
       '--lh-arabic-face': ARABIC_FACE_FAMILY[arabicFace],
       '--lh-arabic-leading': String(arabicLeading.body),
       '--lh-arabic-heading': String(arabicLeading.heading),
+      // Reading typography: the values the study rows write, resolved in one place so the applier
+      // writes them and a reset clears them (`ROOT_PROPERTIES`).
+      ...resolveTypography(input),
     },
   }
 }
