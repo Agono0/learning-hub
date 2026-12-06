@@ -8,6 +8,10 @@
  * (repos/cards, repos/workload, repos/cognitive-trials) — the same queries the
  * CLI commands and web handlers run.
  */
+import {
+  tzOffsetQueryValueSchema,
+  tzOffsetValueSchema,
+} from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import {
   applyWorkloadShifts,
@@ -403,7 +407,7 @@ export const cognitiveTools: RegisteredTool[] = [
         .describe(
           'Self-reported minutes per technique id (practice_testing, rereading, …); telemetry cannot see these',
         ),
-      tzOffset: z.number().int().min(-720).max(840).default(0),
+      tzOffset: tzOffsetValueSchema.default(0),
     },
     async ({ windowDays, minutesByTechnique, tzOffset }) => {
       const measured = deriveMeasuredBehavior(tzOffset, windowDays)

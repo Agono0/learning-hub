@@ -18,6 +18,7 @@
  */
 import { queryLimit } from '@/lib/query-params'
 import { and, eq, inArray, lte, notInArray, sql } from 'drizzle-orm'
+import { tzOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import {
   db,
@@ -76,7 +77,7 @@ const reviewBodySchema = z.object({
     .optional(),
   // tz threading ONLY: client's new Date().getTimezoneOffset() so the response
   // `day` buckets into the user's local day (nothing else in this route changed)
-  tzOffset: z.number().int().min(-720).max(840).optional().default(0),
+  tzOffset: tzOffsetValueSchema.optional().default(0),
 })
 
 async function globalFsrsConfig(): Promise<{
