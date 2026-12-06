@@ -32,6 +32,7 @@ export const en: Record<string, string> = {
   'designer.hidden.hideShort': 'Hide',
   'designer.pinned.short': 'Pin',
   'designer.blocks.deleteShort': 'Delete',
+  'designer.blocks.cancel': 'Cancel',
   'designer.cover.address': 'Picture address for the cover',
   'designer.selection.delete': 'Delete selected',
   'designer.selection.count': '{count} selected',

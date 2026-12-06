@@ -175,9 +175,9 @@ describe('a review of an attempt graded from a question bank', () => {
     const pinned = R.examItemsForCourse(bankedCourse)!
     expect(pinned.items.map((i) => i.key)).toEqual([first.key, second.key, placement.key])
 
-    R.recordExamAttempt(bankedCourse, [1, 0], 0.5, db, {
-      bankId: pinned.bankId,
-      bankVersion: pinned.bankVersion,
+    R.recordExamAttempt(bankedCourse, [1, 0], 0.5, {
+      questionCount: 2,
+      bank: { bankId: pinned.bankId, bankVersion: pinned.bankVersion },
     })
     const attemptId = db
       .select()

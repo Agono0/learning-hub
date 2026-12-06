@@ -17,7 +17,12 @@ import type { StoredRelease } from '@learning-hub/core/template-editor'
 import type { TemplateDocument } from '@learning-hub/core/template-doc'
 import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { getTemplateChannelKey } from '@/lib/template-channel-key'
-import { publishTemplateRelease, readAuthorHandle } from '@/lib/template-publish'
+import {
+  publishTemplateRelease,
+  readAuthorHandle,
+  readTemplateVisibility,
+} from '@/lib/template-publish'
+import { PublishDialog, type PublishChoices, type PublishOutcome } from './PublishDialog'
 import './template-studio-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
 
@@ -38,6 +43,7 @@ export function ReleasePanel({
   blockedReason,
   onClose,
   onInstall,
+  onReleaseUpdate,
   t,
   locale,
   now = Date.now,
@@ -49,6 +55,8 @@ export function ReleasePanel({
   blockedReason?: string | null
   onClose: () => void
   onInstall?: (r: StoredRelease) => void
+  /** A published release gained its rights confirmation; the host stores the new copy. */
+  onReleaseUpdate?: (r: StoredRelease) => void
   t: T
   locale?: string
   now?: () => number
@@ -105,49 +113,44 @@ export function ReleasePanel({
   }
 
   const [publishFor, setPublishFor] = useState<string | null>(null)
-  const [handle, setHandle] = useState(() => readAuthorHandle())
-  const [note, setNote] = useState('')
-  const [publishing, setPublishing] = useState(false)
   const [publishNotice, setPublishNotice] = useState<{
     tone: 'success' | 'danger'
     text: string
   } | null>(null)
 
-  const publish = async (r: StoredRelease) => {
-    if (!handle.trim()) {
-      setPublishNotice({ tone: 'danger', text: t('template.publish.handleRequired') })
-      return
-    }
-    setPublishing(true)
+  /**
+   * Runs only from the dialog's confirm button (VTB-430 rule 4). The release gains its rights
+   * confirmation and a signature over the manifest that carries it, so what a learner device
+   * verifies is what the creator confirmed.
+   */
+  const publish = async (r: StoredRelease, choices: PublishChoices): Promise<PublishOutcome> => {
     try {
-      const res = await publishTemplateRelease(r, { authorHandle: handle.trim(), changelog: note })
-      if (res.ok) {
-        setPublishNotice({
-          tone: 'success',
-          text: t('template.publish.done', { channel: res.channelId, version: res.version }),
-        })
-        setPublishFor(null)
-        setNote('')
-      } else {
-        setPublishNotice({
-          tone: 'danger',
-          text: t('template.publish.failed', {
-            reason:
-              res.message === 'handle-required'
-                ? t('template.publish.handleRequired')
-                : res.message,
-          }),
-        })
-      }
-    } catch (err) {
-      setPublishNotice({
-        tone: 'danger',
-        text: t('template.publish.failed', {
-          reason: writeFailureText(err, 'failure.what.change'),
-        }),
+      const res = await publishTemplateRelease(r, {
+        authorHandle: choices.handle,
+        changelog: choices.note,
+        visibility: choices.visibility,
+        linkConfirmed: choices.linkConfirmed,
       })
-    } finally {
-      setPublishing(false)
+      if (!res.ok) {
+        const reason =
+          res.message === 'handle-required' ? t('template.publish.handleRequired') : res.message
+        return { ok: false, reason }
+      }
+      const confirmed: StoredRelease = { ...r, rightsConfirmedAt: choices.rightsConfirmedAt }
+      delete confirmed.signature
+      const key = getTemplateChannelKey()
+      if (key) {
+        const signature = signStoredRelease(confirmed, key)
+        if (signature) confirmed.signature = signature
+      }
+      onReleaseUpdate?.(confirmed)
+      setPublishNotice({
+        tone: 'success',
+        text: t('template.publish.done', { channel: res.channelId, version: res.version }),
+      })
+      return { ok: true, channelId: res.channelId, version: res.version }
+    } catch (err) {
+      return { ok: false, reason: writeFailureText(err, 'failure.what.change') }
     }
   }
 
@@ -262,31 +265,20 @@ export function ReleasePanel({
                         setPublishFor(publishFor === key ? null : key)
                       }}
                     >
-                      {t('template.publish.action')}
+                      {t('l11d.publish.open')}
                     </Button>
                     {publishFor === key && (
-                      <div
-                        className="w-full space-y-2 border-t border-neutral-200 dark:border-(--hub-border) pt-2"
-                        data-testid="publish-form"
-                      >
-                        <TextField
-                          label={t('template.publish.handle')}
-                          value={handle}
-                          onChange={(e) => setHandle(e.target.value)}
+                      <div className="w-full" data-testid="publish-form">
+                        <PublishDialog
+                          release={r}
+                          hasPreviousRelease={releases.length > 1}
+                          currentVisibility={readTemplateVisibility(doc.templateId)}
+                          initialHandle={readAuthorHandle()}
+                          onPublish={(choices) => publish(r, choices)}
+                          onClose={() => setPublishFor(null)}
+                          t={t}
+                          now={now}
                         />
-                        <TextField
-                          label={t('template.publish.note')}
-                          value={note}
-                          onChange={(e) => setNote(e.target.value)}
-                        />
-                        <div className="flex gap-2">
-                          <Button disabled={publishing} onClick={() => void publish(r)}>
-                            {t('template.publish.submit')}
-                          </Button>
-                          <Button variant="ghost" onClick={() => setPublishFor(null)}>
-                            {t('template.publish.cancel')}
-                          </Button>
-                        </div>
                       </div>
                     )}
                   </li>

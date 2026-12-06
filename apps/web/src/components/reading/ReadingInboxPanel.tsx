@@ -189,7 +189,7 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
       ) : null}
 
       {state === 'empty' ? (
-        <div className="mt-4 rounded-2xl border border-dashed border-(--hub-border) p-4">
+        <div className="mt-4 rounded-2xl border border-dashed border-neutral-200 dark:border-(--hub-border) p-4">
           <p className="text-sm font-medium">{t('l18.inbox.empty.title')}</p>
           <p className="mt-1 text-xs text-tertiary">{t('l18.inbox.empty.hint')}</p>
         </div>
@@ -229,7 +229,7 @@ export function ReadingInboxPanel({ className }: { className?: string }) {
             })}
           </nav>
 
-          <ul className="mt-3 divide-y divide-(--hub-border)" data-testid="inbox-list">
+          <ul className="mt-3 divide-y divide-neutral-200 dark:divide-(--hub-border)" data-testid="inbox-list">
             {visible.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center gap-2 py-2">
                 <div className="min-w-0 flex-1">
