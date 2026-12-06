@@ -47,7 +47,8 @@ export const ar: Record<VaultItemsKey, string> = {
   'vaultitems.csv.noteField.url': 'الموقع',
   'vaultitems.history.count':
     '{n, plural, zero {لا نسخ} one {نسخة واحدة} two {نسختان} few {# نسخ} many {# نسخة} other {# نسخة}}',
-  'vaultitems.history.limit': 'الاحتفاظ بآخر {n} نسخة',
+  'vaultitems.history.limit':
+    'الاحتفاظ بآخر {n, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}}',
   'vaultitems.history.limitRange':
     'اختر بين {min, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}} و{max, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}}',
   'vaultitems.history.dropped': 'حُذفت نسخة قديمة لتتسع الأحدث',

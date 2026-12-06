@@ -125,8 +125,7 @@ export const ar: Record<string, string> = {
   's4l.weekly.06':
     'ألصق رد روبوت المحادثة هنا. سيُتحقق منه وفق المخطط نفسه الذي يلتزم به أي مزوّد داخلي…',
   's4l.weekly.pasteLabel': 'الرد الذي وصل إليك',
-  's4l.weekly.validateHint':
-    'يتحقق من الرد ويستخدمه لهذا الأسبوع. لا يتغير شيء إن لم يكن مطابقًا.',
+  's4l.weekly.validateHint': 'يتحقق من الرد ويستخدمه لهذا الأسبوع. لا يتغير شيء إن لم يكن مطابقًا.',
   's4l.weekly.07': 'المراجعات',
   's4l.weekly.08': 'الاحتفاظ الحقيقي',
   's4l.weekly.09': 'دقائق التركيز',
@@ -196,10 +195,10 @@ export const ar: Record<string, string> = {
   's4l.tasks-detail.cancel': 'إلغاء',
   's4l.tasks-detail.projectDeleteTitle': 'حذف هذا المشروع؟',
   's4l.tasks-detail.projectDeleteBody':
-    'سيُزال المشروع وتنتقل مهامه البالغ عددها {n} إلى صندوق الوارد، ويبقى سجل الوقت والتاريخ. لا يمكن التراجع عن ذلك.',
+    'سيُزال المشروع وتنتقل مهامه البالغ عددها {n, plural, zero {صفر مهمة} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمةً} other {# مهمة}} إلى صندوق الوارد، ويبقى سجل الوقت والتاريخ. لا يمكن التراجع عن ذلك.',
   's4l.tasks-detail.tagDeleteTitle': 'حذف هذا الوسم؟',
   's4l.tasks-detail.tagDeleteBody':
-    'سيُزال الوسم من مهامه البالغ عددها {n}. لن تُحذف المهام نفسها. لا يمكن التراجع عن ذلك.',
+    'سيُزال الوسم من مهامه البالغ عددها {n, plural, zero {صفر مهمة} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمةً} other {# مهمة}}. لن تُحذف المهام نفسها. لا يمكن التراجع عن ذلك.',
   's4l.tasks-detail.projectEmptyLead': 'لا مهام في هذا المشروع بعد. أضفها من',
   's4l.tasks-detail.projectEmptyTail': 'باستخدام',
   's4l.tasks-detail.saved': 'تم الحفظ.',
