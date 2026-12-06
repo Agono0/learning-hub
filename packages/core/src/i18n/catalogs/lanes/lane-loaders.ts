@@ -202,6 +202,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'l6-capture-triage-S6': () => import('./l6-capture-triage-S6'),
   'l6-ink-S6-H': () => import('./l6-ink-S6-H'),
   'l6-ink-pen-S6-W': () => import('./l6-ink-pen-S6-W'),
+  'l18-reading-inbox': () => import('./l18-reading-inbox'),
   'l6-ink-zones-S6-Q': () => import('./l6-ink-zones-S6-Q'),
   'l6-ink-zones-S6-T': () => import('./l6-ink-zones-S6-T'),
   'l6-learning-capture': () => import('./l6-learning-capture'),

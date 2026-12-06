@@ -29,6 +29,7 @@ const ITEMS = [
   // Highlights had one way in: a card at the foot of the shelf. Pen settings had none at all, so
   // `/reading/pen` was a screen only a typed URL could open.
   { href: '/reading/highlights', key: 's5rv5y.hl.title' },
+  { href: '/reading/inbox', key: 'l18.inbox.title' },
   { href: '/reading/pen', key: 'pen.title' },
 ] as const
 
