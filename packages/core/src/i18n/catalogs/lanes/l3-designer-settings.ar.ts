@@ -46,7 +46,7 @@ export const ar: Record<string, string> = {
   'settings.study.hyphenation.option.manual': 'متوقف',
   'settings.study.hyphenation.option.auto': 'مفعّل',
   'settings.appearance.minTextFloor.label': 'أصغر حجم نص',
-  'settings.appearance.minTextFloor.description': 'لا يُرسم أي نص أصغر من هذا الحجم، مهما كان إعداد حجم النص. و0 يعني بلا حد أدنى.',
+  'settings.appearance.minTextFloor.description': 'لا يُرسم أي نص أصغر من هذا الحجم، مهما كان إعداد حجم النص. وصفر يعني بلا حد أدنى.',
 
   'shell.nav.home': 'لوحة التحكم',
   'shell.nav.review': 'المراجعة',

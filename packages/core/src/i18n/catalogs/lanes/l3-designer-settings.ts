@@ -51,7 +51,7 @@ export const en: Record<string, string> = {
   'settings.study.hyphenation.option.manual': 'Off',
   'settings.study.hyphenation.option.auto': 'On',
   'settings.appearance.minTextFloor.label': 'Smallest text size',
-  'settings.appearance.minTextFloor.description': 'No text is drawn smaller than this, whatever the text size setting says. 0 means no floor.',
+  'settings.appearance.minTextFloor.description': 'No text is drawn smaller than this, whatever the text size setting says. Zero means no floor.',
 
   'shell.nav.home': 'Dashboard',
   'shell.nav.review': 'Review',
