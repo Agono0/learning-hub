@@ -344,7 +344,7 @@ export default function SchedulePage() {
                 key={t.id}
                 draggable
                 onDragStart={() => setDraggingTaskId(t.id)}
-                className="flex max-w-full cursor-grab items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm text-danger-text dark:bg-(--hub-panel-2)"
+                className="flex max-w-full cursor-grab items-center gap-1 rounded-full bg-white px-3 py-1.5 text-sm text-danger-text dark:bg-(--hub-panel-2)"
               >
                 <span dir="auto" className="min-w-0 truncate">
                   {t.title}
@@ -354,7 +354,7 @@ export default function SchedulePage() {
                   <button
                     type="button"
                     onClick={() => scheduleM.mutate({ id: t.id, due: today })}
-                    className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-(--ac-soft) px-3 text-xs font-medium text-(--ac-deep)"
+                    className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-(--ac-soft) px-2 text-xs font-medium text-(--ac-deep)"
                   >
                     Move to today
                   </button>
