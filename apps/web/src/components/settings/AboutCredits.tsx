@@ -122,11 +122,17 @@ export function AboutCredits({ data, locale, t }: AboutCreditsProps): React.Reac
                     {item.row.author}
                   </p>
                   <p className="text-xs text-tertiary">{t('about.assets.source')}</p>
-                  <p className="text-xs" dir="auto">
-                    {item.row.originCommit
-                      ? t('about.assets.origin.commit', { commit: item.row.originCommit })
-                      : item.row.source}
-                  </p>
+                  {item.sources.map((entry) => (
+                    <p
+                      key={`${entry.originCommit ?? ''}${entry.source}`}
+                      className="text-xs"
+                      dir="auto"
+                    >
+                      {entry.originCommit
+                        ? t('about.assets.origin.commit', { commit: entry.originCommit })
+                        : entry.source}
+                    </p>
+                  ))}
                 </li>
               ))}
             </ul>
