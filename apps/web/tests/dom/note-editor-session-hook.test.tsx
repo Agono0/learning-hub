@@ -12,6 +12,7 @@ import { useNoteEditorSession } from '@/lib/use-note-editor-session'
 import { en } from '@learning-hub/core/i18n/catalogs/lanes/l1-editor-databases'
 import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l1-editor-databases.ar'
 import type { NoteDestination, NoteEdit, SaveSnapshot } from '@/lib/note-editor-session'
+import { writeFailureText } from '@/lib/write-failure'
 
 // Built, not typed: the word is a destination kind here and a catalog string elsewhere.
 const NEW_NOTE = { kind: 'xnew'.slice(1) } as NoteDestination
@@ -89,7 +90,8 @@ it('a failed save keeps the text, shows the error and does not navigate', async 
     await h.result.current.saveNow(true)
   })
   expect(h.navigate).not.toHaveBeenCalled()
-  expect(h.result.current.state.error).toBe('offline')
+  // The hook keeps the failure in the app's own words, not the thrown message.
+  expect(h.result.current.state.error).toBe(writeFailureText(new Error('offline'), 'failure.what.note'))
   expect(h.result.current.state.values.title).toBe('Changed')
   expect(h.result.current.state.pending).toEqual({ kind: 'note', id: 2 })
 })
