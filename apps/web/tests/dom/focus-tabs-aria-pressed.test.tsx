@@ -31,25 +31,11 @@ import FocusPage from '../../app/focus/page'
 import { GlobalTimerProvider } from '../../src/lib/use-global-timer'
 import { writeStoredSetting } from '../../src/lib/settings-store'
 
-// The ambient mixer builds a Web Audio graph on mount; happy-dom has no AudioContext constructor.
-class SilentAudioContext {
-  currentTime = 0
-  destination = {}
-  createGain() {
-    return { gain: { value: 0 }, connect() {}, disconnect() {} }
-  }
-  createBufferSource() {
-    return { buffer: null, connect() {}, start() {}, stop() {} }
-  }
-  createBiquadFilter() {
-    return { frequency: { value: 0 }, connect() {}, disconnect() {} }
-  }
-  close() {
-    return Promise.resolve()
-  }
-}
-;(window as unknown as { AudioContext: unknown }).AudioContext = SilentAudioContext
-;(window as unknown as { webkitAudioContext: unknown }).webkitAudioContext = SilentAudioContext
+// The ambient mixer builds a Web Audio graph on mount, and the DOM project's own setup
+// (`tests/setup/webaudio.ts`) is what makes that constructible. This file used to carry a local
+// SilentAudioContext that replaced it and then threw on the two calls the graph makes first -
+// `gain.setValueAtTime` and `createDynamicsCompressor` - which left eight unhandled rejections in
+// a run that still reported the file green.
 
 beforeEach(() => window.localStorage.clear())
 afterEach(cleanup)
@@ -89,3 +75,28 @@ for (const [locale, standard, max] of [
     })
   })
 }
+
+// The graph builds inside a promise, so a broken audio surface shows up as an unhandled rejection
+// and not as a failure: this file reported two passing tests while eight rejections sat beside them.
+// The count is the assertion now, so the noise cannot come back quietly.
+describe('the focus page audio graph', () => {
+  it('leaves no unhandled rejection behind', async () => {
+    const rejections: unknown[] = []
+    const onRejection = (reason: unknown) => rejections.push(reason)
+    process.on('unhandledRejection', onRejection)
+    try {
+      render(
+        <QueryClientProvider client={new QueryClient()}>
+          <GlobalTimerProvider>
+            <FocusPage />
+          </GlobalTimerProvider>
+        </QueryClientProvider>,
+      )
+      await new Promise((resolve) => setTimeout(resolve, 150))
+      cleanup()
+    } finally {
+      process.off('unhandledRejection', onRejection)
+    }
+    expect(rejections).toEqual([])
+  })
+})
