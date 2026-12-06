@@ -18,6 +18,7 @@ import { codedHtmlLimit } from './_codes-html'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { sourceFor } from './guard'
+import { sourcesWorkspace } from './_workspace'
 import { outlineFromPdf, type PdfOutlineSource } from '@/server/pdf-outline'
 import { persistImportedBook } from '@/server/reading-book'
 import { configuredRecognizer, runRecognition, seedNativeLayers } from '@/server/page-text-layers'
@@ -41,10 +42,12 @@ const libraryQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).max(100000).default(0),
 })
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // The request's scope: the pin, or the install's own workspace for the unpinned owner, and
+  // nothing else. The repo takes it as a required argument, so every read below carries it.
+  const workspaceId = sourcesWorkspace(requirePrincipal(req))
   const params = new URL(req.url).searchParams
   const scoped = ['q', 'kind', 'status', 'limit', 'offset'].some((key) => params.has(key))
-  if (!scoped) return Response.json({ sources: listSources({ limit: 200 }) })
+  if (!scoped) return Response.json({ sources: listSources({ workspaceId, limit: 200 }) })
   const parsed = libraryQuerySchema.safeParse(Object.fromEntries(params))
   if (!parsed.success)
     throw new ApiError(
@@ -55,7 +58,7 @@ export const GET = withRoute(async (req: Request) => {
     )
   const { q, ...scope } = parsed.data
   return Response.json({
-    ...listSourceLibrary({ ...scope, query: q }),
+    ...listSourceLibrary({ workspaceId, ...scope, query: q }),
     scope: { query: q, kind: scope.kind, status: scope.status },
   })
 })
@@ -218,6 +221,6 @@ export const DELETE = withRoute(async (req: Request) => {
     return Response.json({ error: 'id required', code: 'id_required' }, { status: 400 })
 
   sourceFor(principal, id, 'content.delete')
-  deleteSource(id)
+  deleteSource(id, { workspaceId: sourcesWorkspace(principal) })
   return Response.json({ ok: true })
 })

@@ -87,7 +87,7 @@ describe('a key pinned to another workspace', () => {
     )
     expect(res.status).toBe(404)
     const db = await import('@learning-hub/db')
-    expect(db.getSource(sourceId)?.priority).toBe(60)
+    expect(db.getSource(sourceId, { workspaceId: 'local' })?.priority).toBe(60)
   })
 
   it('cannot delete a source through the query string, which names no capability', async () => {
@@ -96,7 +96,7 @@ describe('a key pinned to another workspace', () => {
     // the row-scope check.
     expect([403, 404]).toContain(res.status)
     const db = await import('@learning-hub/db')
-    expect(db.getSource(sourceId)).not.toBeNull()
+    expect(db.getSource(sourceId, { workspaceId: 'local' })).not.toBeNull()
   })
 
   it('cannot delete a source through the id path either', async () => {
@@ -106,6 +106,6 @@ describe('a key pinned to another workspace', () => {
     )
     expect([403, 404]).toContain(res.status)
     const db = await import('@learning-hub/db')
-    expect(db.getSource(sourceId)).not.toBeNull()
+    expect(db.getSource(sourceId, { workspaceId: 'local' })).not.toBeNull()
   })
 })
