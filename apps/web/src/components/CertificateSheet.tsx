@@ -23,7 +23,7 @@ export function CertificateSheet({
   locale?: string
 }) {
   const stateKey = sheetStateKey(facts.state)
-  const date = new Date(facts.issuedAt).toLocaleDateString(locale, {
+  const date = new Date(facts.issuedAt).toLocaleDateString(t.locale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

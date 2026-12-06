@@ -66,7 +66,7 @@ export function AuditResultView({
         </p>
       ) : null}
       <p className="text-xs text-faint">
-        {t.t('l9.audit.ranAt')} {new Date(audit.ranAt).toLocaleString(locale)}
+        {t.t('l9.audit.ranAt')} {new Date(audit.ranAt).toLocaleString(t.locale)}
         {r.ruleVersion ? ` · ${t.t('l9.audit.ruleVersion')} ${r.ruleVersion}` : ''}
       </p>
       {r.status === 'no_rule' ? <p className="text-sm">{t.t('l9.audit.noRule')}</p> : null}
@@ -263,7 +263,7 @@ export function CompletionAuditPanel({
               {log.map((l) => (
                 <li key={l.id}>
                   <time dateTime={new Date(l.at).toISOString()}>
-                    {new Date(l.at).toLocaleString(locale)}
+                    {new Date(l.at).toLocaleString(t.locale)}
                   </time>{' '}
                   {t.t(l.action === 'rule.set' ? 'l9.audit.log.rule' : 'l9.audit.log.run')} ·{' '}
                   {l.actorRole}

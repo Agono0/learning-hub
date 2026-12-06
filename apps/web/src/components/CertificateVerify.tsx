@@ -24,7 +24,7 @@ export function VerifyResult({
   t: Translator
   locale?: string
 }) {
-  const day = (iso: string) => new Date(iso).toLocaleDateString(locale, { timeZone: 'UTC' })
+  const day = (iso: string) => new Date(iso).toLocaleDateString(t.locale, { timeZone: 'UTC' })
   if (!check.found) {
     return (
       <p role="status" className="text-sm" data-testid="verify-miss">
@@ -108,7 +108,7 @@ export function CertificateVerify({ locale }: { locale?: string }) {
           {t.t('l9.verify.err')}
         </p>
       ) : null}
-      {check ? <VerifyResult check={check} t={t} locale={locale} /> : null}
+      {check ? <VerifyResult check={check} t={t} locale={t.locale} /> : null}
       <p className="text-xs text-faint">{t.t('l9.verify.privacy')}</p>
     </Panel>
   )

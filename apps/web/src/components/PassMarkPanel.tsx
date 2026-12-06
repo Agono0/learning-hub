@@ -69,7 +69,7 @@ export function PassMarkHistory({
       {rows.map((r) => (
         <li key={`${r.at}-${r.after}`}>
           {t.t('l9.pm.change', {
-            date: new Date(r.at).toLocaleDateString(locale, { timeZone: 'UTC' }),
+            date: new Date(r.at).toLocaleDateString(t.locale, { timeZone: 'UTC' }),
             before: r.before === null ? '-' : pct(r.before, locale),
             after: r.after === null ? '-' : pct(r.after, locale),
             n: r.certificatesBelow,

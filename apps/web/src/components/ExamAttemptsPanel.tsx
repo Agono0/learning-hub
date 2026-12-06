@@ -78,7 +78,7 @@ export function AttemptList({
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="font-semibold">{percent(a.score, t.locale)}</span>
             <time className="text-xs text-faint" dateTime={a.takenAt}>
-              {new Date(a.takenAt).toLocaleDateString(locale, { timeZone: 'UTC' })}
+              {new Date(a.takenAt).toLocaleDateString(t.locale, { timeZone: 'UTC' })}
             </time>
           </div>
           <p className="text-xs text-faint">
