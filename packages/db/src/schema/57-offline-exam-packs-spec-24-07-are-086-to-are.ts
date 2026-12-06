@@ -300,8 +300,14 @@ export const plannedBlocks = table(
     /** Exam the block is planned toward, when the plan was built for one. */
     examId: integer('exam_id'),
     label: text('label').notNull(),
-    /** Who placed it: 'study-plan' (the weekly template) or 'exam-prep' (a plan accepted for an exam). */
+    /** Who placed it: 'study-plan' (the weekly template), 'exam-prep' (a plan accepted for an exam) or 'import'. */
     source: text('source').notNull().default('study-plan'),
+    /**
+     * The UID the event carried in the file this block was imported from (spec 19.8 PLN-171), or null
+     * for a block the app placed. Unique when set, so importing the same file twice finds the block it
+     * made last time instead of adding a second one.
+     */
+    sourceUid: text('source_uid'),
     /** How the block went (F13): null reads as planned; 'in-progress', 'done' and the like are set by write-back. */
     status: text('status'),
     /** Seconds banked on the block by a session that ended early. Null = none. */
@@ -312,7 +318,10 @@ export const plannedBlocks = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [uniqueIndex('planned_blocks_date_start_idx').on(t.date, t.startMinute)],
+  (t) => [
+    uniqueIndex('planned_blocks_date_start_idx').on(t.date, t.startMinute),
+    uniqueIndex('planned_blocks_source_uid_idx').on(t.sourceUid),
+  ],
 )
 export type PlannedBlockRow = typeof plannedBlocks.$inferSelect
 
