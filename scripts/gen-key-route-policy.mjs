@@ -264,6 +264,22 @@ function helperBounds(root, handlerFile, body) {
 }
 
 /** True when a helper defined in the same file as the handler bounds the key. */
+/**
+ * What a helper's own body declares, one level down: the capability it names, the bound it applies,
+ * or the identity it resolves. Without the identity arm, a method that calls a local helper which
+ * calls `requirePrincipal` itself was `unrecognised` - the measurement stopped at the method body.
+ */
+function helperVerdict(helperBody) {
+  const calls = helperBody.match(/requirePrincipal\([\s\S]*?\)/g) ?? []
+  const capability = calls.map((call) => /capability:\s*'([^']+)'/.exec(call)?.[1]).find(Boolean)
+  if (capability) return { kind: 'capability', reason: capability }
+  if (calls.some((call) => call.includes('capability:'))) return { kind: 'capability' }
+  const bound = keyBoundReason(helperBody)
+  if (bound) return bound
+  if (IDENTITY_CALLS.some((call) => helperBody.includes(call))) return { kind: 'refuse' }
+  return null
+}
+
 function sameFileBounds(handlerFile, body) {
   let seat = null
   const bodies = exportedBodies(readFileSync(handlerFile, 'utf8'))
@@ -273,6 +289,9 @@ function sameFileBounds(handlerFile, body) {
     const bound = keyBoundReason(helperBody)
     if (bound?.kind === 'scopes') return { kind: 'scopes', reason: name }
     if (bound?.kind === 'seat') seat = { kind: 'seat', reason: name }
+    const inner = bound ? null : helperVerdict(helperBody)
+    if (inner?.kind === 'capability') return { kind: 'capability', reason: inner.reason ?? name }
+    if (inner?.kind === 'refuse') return { kind: 'refuse', reason: name }
   }
   return seat
 }
@@ -290,7 +309,11 @@ export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
   if (direct) return `${direct.kind}:${direct.reason}`
   if (handlerFile) {
     const helper = helperBounds(root, handlerFile, body) ?? sameFileBounds(handlerFile, body)
-    if (helper) return `${helper.kind}:${helper.reason}`
+    if (helper) {
+      if (helper.kind === 'capability') return helper.reason ? `capability:${helper.reason}` : 'capability'
+      if (helper.kind === 'refuse') return 'refuse'
+      return `${helper.kind}:${helper.reason}`
+    }
   }
   if (IDENTITY_CALLS.some((call) => body.includes(call))) return 'refuse'
   return 'unrecognised'

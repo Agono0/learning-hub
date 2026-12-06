@@ -3,11 +3,11 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 915,
+    "refuse": 920,
     "scopes": 292,
     "seat": 119,
-    "capability": 361,
-    "unrecognised": 46
+    "capability": 362,
+    "unrecognised": 40
   },
   "routes": {
     "/api/academic-calendars/[id]": {
@@ -384,7 +384,7 @@
     },
     "/api/backup": {
       "GET": "capability:backup.read",
-      "POST": "unrecognised"
+      "POST": "capability:backup.restore"
     },
     "/api/backup/run": {
       "GET": "scopes:pageScope",
@@ -416,8 +416,8 @@
       "POST": "seat:resolveBillingWorkspace"
     },
     "/api/billing/settings": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/billing/settlements": {
       "GET": "seat:resolveBillingWorkspace",
@@ -909,7 +909,7 @@
       "POST": "capability:courses.staff"
     },
     "/api/curriculum/banks/[id]": {
-      "GET": "unrecognised",
+      "GET": "refuse",
       "POST": "refuse"
     },
     "/api/curriculum/banks": {
@@ -1087,8 +1087,8 @@
       "POST": "capability:content.read"
     },
     "/api/curriculum/recertification": {
-      "GET": "unrecognised",
-      "POST": "unrecognised"
+      "GET": "refuse",
+      "POST": "refuse"
     },
     "/api/curriculum/result": {
       "GET": "capability:exam.read"
