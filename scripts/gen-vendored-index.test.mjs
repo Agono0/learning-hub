@@ -35,6 +35,7 @@ function row(overrides = {}) {
     path: 'apps/web/src/components/demo/Component.tsx',
     source: SOURCE,
     sha256: createHash('sha256').update(COMPONENT).digest('hex'),
+    upstreamSha256: createHash('sha256').update(COMPONENT).digest('hex'),
     ...overrides,
   }
 }
@@ -78,6 +79,38 @@ test('a sha256 that does not match the file exits non-zero', () => {
   rmSync(root, { recursive: true })
   assert.notEqual(status, 0, out)
   assert.match(out, /the row says a{64}/)
+})
+
+test('a row claiming byte identity with no upstreamSha256 exits non-zero', () => {
+  const { upstreamSha256, ...noUpstream } = row()
+  const root = scratch({ demo: [noUpstream] })
+  const { status, out } = run(root)
+  rmSync(root, { recursive: true })
+  assert.notEqual(status, 0, out)
+  assert.match(out, /claims byte identity without demonstrating it/)
+})
+
+test('an upstreamSha256 that differs from the tree hash exits non-zero unless adapted', () => {
+  const root = scratch({ demo: [row({ upstreamSha256: 'b'.repeat(64) })] })
+  const first = run(root)
+  rmSync(root, { recursive: true })
+  assert.notEqual(first.status, 0, first.out)
+  assert.match(first.out, /not byte-identical/)
+
+  const adaptedRoot = scratch({
+    demo: [row({ upstreamSha256: 'b'.repeat(64), adapted: true, adaptedWhy: 'reformatted' })],
+  })
+  const second = run(adaptedRoot)
+  rmSync(adaptedRoot, { recursive: true })
+  assert.equal(second.status, 0, second.out)
+})
+
+test('adapted: true without adaptedWhy exits non-zero', () => {
+  const root = scratch({ demo: [row({ adapted: true })] })
+  const { status, out } = run(root)
+  rmSync(root, { recursive: true })
+  assert.notEqual(status, 0, out)
+  assert.match(out, /adapted: true needs adaptedWhy/)
 })
 
 test('a row pointing at a missing file exits non-zero', () => {
