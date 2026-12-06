@@ -131,10 +131,22 @@ export function opensImportBlock(line) {
   return !/\bfrom\s+['"]/.test(text) && !/;\s*$/.test(text)
 }
 
-/** Whether a line closes the import block it is in: `} from 'x'`, a bare specifier, or a `;`. */
+/** A line that can be a member of an import list: `name,`, `type Name,`, `x as y,`, `}`. */
+const IMPORT_MEMBER = /^(?:\}|\*|(?:type\s+)?[A-Za-z_$][\w$]*(?:\s+as\s+[A-Za-z_$][\w$]*)?)\s*,?$/
+
+/**
+ * Whether a line closes the import block it is in.
+ *
+ * Three ways, and the third is the one that matters: the block closes on its own specifier
+ * (`} from 'x'`), on a `;`, and on any line that could not be a member of an import list. That last
+ * one is the cap. Without it an import that never closes - a truncated file, a stray `{` in a
+ * comment - would swallow every line after it and turn findings into silence, which is worse than
+ * the false positives this change exists to remove.
+ */
 export function closesImportBlock(line) {
   const text = line.trim()
-  return /\bfrom\s+['"]/.test(text) || /^['"]/.test(text) || /;\s*$/.test(text)
+  if (/\bfrom\s+['"]/.test(text) || /^['"]/.test(text) || /;\s*$/.test(text)) return true
+  return !IMPORT_MEMBER.test(text)
 }
 
 /** A property line in an object or an options object: `key: value,` is a key, not a sentence. */

@@ -174,3 +174,19 @@ test('a statement line is not prose, however much it reads like a sentence', () 
   const src = ['  return formatAppSize(bytes)', '  const total = items.length'].join('\n')
   assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null), [])
 })
+
+test('an import that never closes does not swallow the prose after it', () => {
+  const src = [
+    'import {',
+    '  guardianForRun,',
+    '  type ArenaChallenge,',
+    '',
+    '      <p>Save your work before you leave.</p>',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [5])
+})
+
+test('an import left open at the end of the file still reports prose above it', () => {
+  const src = ['  <p>Save your work before you leave.</p>', 'import {', '  guardianForRun,'].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [1])
+})
