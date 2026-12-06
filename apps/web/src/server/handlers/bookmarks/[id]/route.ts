@@ -26,7 +26,7 @@ const patchSchema = z.object({
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   const id = (await ctx.params).id
   const body = await readJson(req, patchSchema)
@@ -36,7 +36,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   const id = (await ctx.params).id
   const result = bookmarksRepo.removeBookmark({ workspaceId, userId: principal.actorId }, id)
@@ -45,7 +45,7 @@ export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const PUT = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   const id = (await ctx.params).id
   const result = bookmarksRepo.restoreBookmark({ workspaceId, userId: principal.actorId }, id)
