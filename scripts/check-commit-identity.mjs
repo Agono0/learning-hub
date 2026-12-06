@@ -24,12 +24,18 @@
  * is unset, unsetting the exported variable when the environment is.
  *
  * `.husky/pre-commit` runs it before a commit, and `.husky/pre-push` runs it with `--range
- * origin/main..HEAD`, because a pre-commit hook is bypassed by `git commit --no-verify`, by a tool
- * that commits without hooks, and by a clone where husky was never installed - and this repo has no
- * CI to catch what the hook misses.
+ * origin/main..HEAD`. **The hooks are advisory and they are not coverage**: a pre-commit hook is
+ * bypassed by `git commit --no-verify`, by a tool that commits without hooks, and by a clone where
+ * husky was never installed, so a rule that runs only in a hook is a convention with a script
+ * attached. `.github/workflows/pr-checks.yml` runs the range check on every non-draft pull request,
+ * and that is the coverage.
  *
- * In range mode it also refuses a merge commit: merges into main are squash-only, and a merge commit
- * is how a branch's identities reach main unsquashed.
+ * In range mode it also refuses a merge commit: a push to main is not squashed, so a merge commit
+ * pushed there carries its branch's identities into main unsquashed. That rule belongs to the
+ * caller that can see a push, which is the pre-push hook. The pull request path passes
+ * `--no-merge-check` instead: main is squash-only, so a branch's merge commit cannot reach main,
+ * and refusing it there failed 85 of the 100 newest open branches for the ordinary act of merging
+ * main in (measured 2026-12-06 04:20 EET at origin/main 2255fdba; 94 of those 100 are drafts).
  *
  * Exit 0 when every identity matches. Exit 1 otherwise, printing what git would write, what is
  * required, which source set it, and the command that fixes that source. There is no off switch:
@@ -298,9 +304,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.error('commit identity: --range needs a rev-list range, e.g. origin/main..HEAD')
       process.exit(1)
     }
+    const noMergeCheck = process.argv.includes('--no-merge-check')
     const checked = commitsInRange(range)
     const wrong = commitsWithWrongIdentity(range)
-    const merges = mergeCommitsIn(range)
+    const merges = noMergeCheck ? [] : mergeCommitsIn(range)
     if (checked === null || wrong === null || merges === null) {
       console.error(
         `commit identity: cannot read the commits in ${range}. Fetch first (git fetch origin main), then retry.`,
@@ -308,12 +315,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exit(1)
     }
     if (checked === 0) {
-      console.log(`commit identity: 0 commits checked in ${range}, so nothing was verified`)
-      process.exit(0)
+      // A range with no commits verified nothing. It passed here until 2026-12-06, which made an
+      // empty range - a broken range, a base equal to the head - a green for a check that measured
+      // nothing. That is the same shape as every silent pass this repo has found this month.
+      console.error(
+        `commit identity: 0 commits checked in ${range}. A range that holds no commits verified ` +
+          'nothing, so this fails rather than passing: an empty range is a broken range, not a clean branch.',
+      )
+      process.exit(1)
     }
     if (wrong.length === 0 && merges.length === 0) {
       console.log(
-        `commit identity: ${checked} commit(s) checked in ${range}: author is ${REQUIRED.name} <${REQUIRED.email}>, committer is that or ${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>, no placeholder email, no merge commit`,
+        `commit identity: ${checked} commit(s) checked in ${range}: author is ${REQUIRED.name} <${REQUIRED.email}>, committer is that or ${GITHUB_COMMITTER.name} <${GITHUB_COMMITTER.email}>, no placeholder email` +
+          (noMergeCheck
+            ? ', merge commits not checked (--no-merge-check: main is squash-only)'
+            : ', no merge commit'),
       )
       process.exit(0)
     }
