@@ -11,13 +11,9 @@
 import React from 'react'
 import { formatAppNumber } from '@/lib/format'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
-import {
-  turnEdge,
-  type BookDirection,
-  type DirectionPreference,
-  type ReaderSettings,
-  type TurnAction,
-} from '@learning-hub/core'
+import { turnEdge, type TurnAction } from '@learning-hub/core/reading/reader-paging'
+import { type BookDirection, type DirectionPreference } from '@learning-hub/core/reading/reader-direction'
+import { type ReaderSettings } from '@learning-hub/core/reading/reader-settings'
 import {
   ARABIC_SIZES,
   LATIN_SIZES,

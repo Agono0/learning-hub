@@ -2,13 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import {
-  GUARDED_ROUTES,
-  PUBLIC_ROUTES,
-  decideAccess,
-  isPublicRoute,
-  resolveWorkspace,
-} from '@learning-hub/core'
+import { GUARDED_ROUTES, PUBLIC_ROUTES, decideAccess, isPublicRoute, resolveWorkspace } from '@learning-hub/core/permissions/guard'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const API = resolve(here, '../app/api')

@@ -2,18 +2,8 @@
 
 import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useState } from 'react'
-import {
-  CANONICAL_COLLABORATIVE_SCENARIOS,
-  evaluateCollaborativeDiscourse,
-  generateCollaborativePeerTurn,
-  generateCollaborativeFSRSDeck,
-  type CollaborativeScenario,
-  type CollaborativeTurn,
-  type CollaborativeEvaluation,
-  type CalibratedCollaborativeDeck,
-  type TransactiveAct,
-  type KingQuestionStem,
-} from '@learning-hub/core'
+import { CANONICAL_COLLABORATIVE_SCENARIOS } from '@learning-hub/core/collaborative/content'
+import { evaluateCollaborativeDiscourse, generateCollaborativePeerTurn, generateCollaborativeFSRSDeck, type CollaborativeScenario, type CollaborativeTurn, type CollaborativeEvaluation, type CalibratedCollaborativeDeck, type TransactiveAct, type KingQuestionStem } from '@learning-hub/core/collaborative/collaborative-engine'
 import { apiSend } from '@/lib/transport'
 import { Panel } from '../ui/Panel'
 import { Button } from '../ui/Button'

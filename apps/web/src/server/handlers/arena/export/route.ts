@@ -8,7 +8,7 @@
  */
 import { z } from 'zod'
 import { listArenaRunsForExport } from '@learning-hub/db'
-import { arenaRunsToCsv, buildArenaExport, type ArenaExportRun } from '@learning-hub/core'
+import { arenaRunsToCsv, buildArenaExport, type ArenaExportRun } from '@learning-hub/core/arena/export'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

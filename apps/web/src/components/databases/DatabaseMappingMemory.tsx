@@ -68,6 +68,8 @@ export function DatabaseMappingList({
   const [items, setItems] = useState<RememberedMappingSummary[]>([])
   const [error, setError] = useState('')
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void version
     let live = true
     listRememberedMappings(databaseId, scope)
       .then((r) => live && setItems(r.mappings))

@@ -470,12 +470,14 @@ export function UniversalIngestStudio() {
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <input
-                          type="checkbox"
-                          checked={card.selected}
-                          onChange={() => toggleSelectCard(card.id)}
-                          className="rounded border-neutral-300 text-ac-text focus:ring-indigo-500"
-                        />
+                        <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                          <input
+                            type="checkbox"
+                            checked={card.selected}
+                            onChange={() => toggleSelectCard(card.id)}
+                            className="rounded border-neutral-300 text-ac-text focus:ring-indigo-500"
+                          />
+                        </label>
                         <span className="font-semibold text-neutral-600 dark:text-faint">
                           Card #{idx + 1}
                         </span>

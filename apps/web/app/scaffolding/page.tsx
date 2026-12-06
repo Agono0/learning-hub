@@ -21,11 +21,13 @@ import React from 'react'
 
 import { Brain, Layers, Sparkles } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { WorkedExampleStudio } from '@/components/WorkedExampleStudio'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { MotionSurface } from '@/motion'
 
 export default function ScaffoldingPage() {
+  const { t } = useAppTranslator()
   // GSAP moment: the evidence card rises in on scroll (framer owns the page
   // container; reduced-motion skips GSAP entirely).
   const revealRef = useGsapReveal()
@@ -37,8 +39,8 @@ export default function ScaffoldingPage() {
     >
       {/* Page Header with Cognitive Context */}
       <PageHeader
-        title="Worked-Example Fading Studio"
-        subtitle="Transition systematically from expert worked examples to independent problem solving using Cognitive Load Theory and the Renkl-Atkinson scaffolding continuum."
+        title={t('s4.page.scaffolding.title')}
+        subtitle={t('s4.page.scaffolding.subtitle')}
         actions={
           <div className="flex items-center gap-2">
             <Badge tone="accent">

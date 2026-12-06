@@ -24,13 +24,7 @@ import {
   registerLaneCatalogs,
   registerWholeEnglish,
 } from './catalogs/registry'
-import {
-  formatNumber,
-  INVALID_NUMBER_DASH,
-  resolveNumberingSystem,
-  withNumberingSystem,
-  type NumeralPreference,
-} from './format-options'
+import { formatNumber, resolveNumberingSystem, type NumeralPreference } from './format-options'
 import { formatMessage, hasPlural } from './plural'
 import { localeChain } from './fallback'
 import {
@@ -46,6 +40,7 @@ import {
 import { isolate, isolateNumberRuns } from './isolate'
 
 export * from './format-options'
+export * from './format-dates'
 export * from './plural'
 export * from './compact'
 export * from './fallback'
@@ -193,62 +188,6 @@ export function createTranslator(
     },
     has: (key) => lookup(key) !== undefined,
   }
-}
-
-/**
- * Formats a duration in minutes as "h:mm" using locale digits rules. A
- * non-finite duration returns the dash alone rather than "—:0—", so a missing
- * value reads as one placeholder (FMT-001 rule 4).
- */
-export function formatMinutes(
-  totalMinutes: number,
-  locale: string,
-  numerals?: NumeralPreference | string | null,
-): string {
-  if (!Number.isFinite(totalMinutes)) return INVALID_NUMBER_DASH
-  const minutes = Math.max(0, Math.round(totalMinutes))
-  const h = Math.floor(minutes / 60)
-  const m = minutes % 60
-  const mm = formatNumber(m, locale, undefined, numerals).padStart(2, '0')
-  return `${formatNumber(h, locale, undefined, numerals)}:${mm}`
-}
-
-/**
- * Formats a date for headers, Gregorian, locale month names.
- *
- * `dateStyle` is a whole-date preset and Intl refuses it next to year/month/day, so a caller
- * that passes a style replaces the defaults instead of being merged with them. Call sites use
- * `dateStyle` for short dates; without this the constructor throws and takes the screen down.
- */
-export function formatDate(
-  date: Date,
-  locale: string,
-  options?: Intl.DateTimeFormatOptions,
-  numerals?: NumeralPreference | string | null,
-): string {
-  const base: Intl.DateTimeFormatOptions = options?.dateStyle
-    ? {}
-    : { year: 'numeric', month: 'long', day: 'numeric' }
-  return new Intl.DateTimeFormat(withNumberingSystem(locale, numerals), {
-    ...base,
-    ...options,
-  }).format(date)
-}
-
-/** Formats a wall-clock time (HH:MM by default); a `timeStyle` preset replaces the defaults. */
-export function formatTime(
-  date: Date,
-  locale: string,
-  options?: Intl.DateTimeFormatOptions,
-  numerals?: NumeralPreference | string | null,
-): string {
-  const base: Intl.DateTimeFormatOptions = options?.timeStyle
-    ? {}
-    : { hour: '2-digit', minute: '2-digit' }
-  return new Intl.DateTimeFormat(withNumberingSystem(locale, numerals), {
-    ...base,
-    ...options,
-  }).format(date)
 }
 
 /**

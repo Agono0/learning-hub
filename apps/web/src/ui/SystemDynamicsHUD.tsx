@@ -20,7 +20,7 @@ import {
   Sparkles,
   Zap,
 } from 'lucide-react'
-import './lane-catalogs/s57-hud-keys'
+import './lane-catalogs/subsets/src-ui--s57-hud-keys'
 import './lane-catalogs/s58-hud-states'
 
 export interface SystemDynamicsHUDProps {

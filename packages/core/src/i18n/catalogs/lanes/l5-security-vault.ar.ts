@@ -589,7 +589,8 @@ export const ar: Record<string, string> = {
   'logs.redacted.message': 'رسالة الخطأ قد تعيد جسماً، فيُسجَّل خطأ الخدمة كرمزه.',
   'logs.debug.title': 'سجل التصحيح',
   'logs.debug.fields': 'لا يضيف إلا التوقيت واسم الحالة',
-  'logs.debug.ttl': 'يخص جهازاً واحداً ويُطفئ نفسه بعد {minutes} دقيقة.',
+  'logs.debug.ttl':
+    'يخص جهازاً واحداً ويُطفئ نفسه بعد {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
   'logs.debug.durationMs': 'كم استغرقت الخطوة.',
   'logs.debug.state': 'الحالة التي كانت فيها الخطوة، بالاسم.',
   'logs.review.title': 'ما يصلح له سجل بلا قيم',
@@ -699,4 +700,7 @@ export const ar: Record<string, string> = {
   'compliance.readAt': 'قُرئ في {at}.',
   'compliance.error.title': 'تعذّرت قراءة الضوابط',
   'compliance.error.body': 'أعد المحاولة بعد قليل. لم يتغير شيء في المساحة.',
+  'compliance.error.retry': 'حاول مرة أخرى',
+  'compliance.workspace.missing': 'افتح صفحة أولًا. تقرأ القائمة ضوابط مساحة العمل.',
+  'compliance.action.label': 'الخطوة التالية:',
 }

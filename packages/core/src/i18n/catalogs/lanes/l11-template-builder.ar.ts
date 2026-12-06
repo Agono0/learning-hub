@@ -223,7 +223,8 @@ export const ar: Record<string, string> = {
   'template.actions.action.markDone': 'تعليم عنصر كمنجز',
   'template.actions.action.openBlueprint': 'فتح مخطط',
   'template.action.startedReview': 'بدأت المراجعة: {scope}.',
-  'template.action.startedFocus': 'بدأت جلسة تركيز لمدة {minutes} دقيقة.',
+  'template.action.startedFocus':
+    'بدأت جلسة تركيز لمدة {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
   'template.action.saved': 'تم الحفظ.',
   'template.action.refused': 'تعذّر تنفيذ الإجراء: {reason}',
   'template.action.linkConfirm':

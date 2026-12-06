@@ -20,7 +20,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react'
-import { type MessageParams } from '@learning-hub/core'
+import { type MessageParams } from '@learning-hub/core/i18n'
 import {
   DEFAULT_REMINDER_SETTINGS,
   REMINDER_MILESTONES,

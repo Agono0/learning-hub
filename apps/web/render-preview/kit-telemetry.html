@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ui kit telemetry harness</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // No hub: these two components read local state and sample judgments, so every fetch is refused
+      // and a shot that needs one would show its own failure state rather than a silent empty.
+      window.fetch = async function () {
+        return {
+          ok: false,
+          status: 503,
+          headers: { get: () => 'application/json' },
+          json: async () => ({ error: 'unavailable' }),
+          text: async () => '{"error":"unavailable"}',
+        }
+      }
+    </script>
+    <script src="kit-telemetry-bundle.js"></script>
+  </body>
+</html>

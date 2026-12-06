@@ -173,13 +173,7 @@ export function SessionRow({
   )
 }
 
-export function TutorSessionsPanel({
-  alias,
-  locale: requestedLocale,
-}: {
-  alias: string
-  locale?: string
-}) {
+export function TutorSessionsPanel({ locale: requestedLocale }: { locale?: string }) {
   const t = useAppTranslator(requestedLocale)
   const locale = t.locale
   const [rows, setRows] = useState<SessionView[] | null>(null)
@@ -209,7 +203,7 @@ export function TutorSessionsPanel({
     } catch {
       setState('error')
     }
-  }, [alias])
+  }, [])
 
   useEffect(() => {
     setState('loading')

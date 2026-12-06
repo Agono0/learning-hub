@@ -295,3 +295,77 @@ describe('view types', () => {
     expect(result.rows.map((r) => r.title)).toEqual(['أحمد يكتب'])
   })
 })
+
+describe('date.overlaps (DBS-115)', () => {
+  function ranged(): DatabaseState {
+    let s = createDatabase({
+      id: id(1),
+      workspaceId: id(2),
+      pageId: id(3),
+      title: 'Projects',
+      titlePropertyId: id(4),
+      viewId: id(5),
+    })
+    s = addProperty(s, { id: id(8), name: 'Window', type: 'date' })
+    s = addRow(s, { id: id(20), pageId: id(30), title: 'Starts before' }, 1)
+    s = addRow(s, { id: id(21), pageId: id(31), title: 'Inside' }, 2)
+    s = addRow(s, { id: id(22), pageId: id(32), title: 'After' }, 3)
+    s = addRow(s, { id: id(23), pageId: id(33), title: 'Open end' }, 4)
+    s = setCell(s, id(20), id(8), { start: '2026-11-20', end: '2026-12-05', hasTime: false }, 6)
+    s = setCell(s, id(21), id(8), { start: '2026-12-10', end: '2026-12-12', hasTime: false }, 7)
+    s = setCell(s, id(22), id(8), { start: '2027-01-04', end: '2027-01-06', hasTime: false }, 8)
+    s = setCell(s, id(23), id(8), { start: '2026-12-25', hasTime: false }, 9)
+    return s
+  }
+
+  it('matches an earlier-starting row whose range reaches into the operand window', () => {
+    const s = ranged()
+    // The row starts on 2026-11-20, before the window, and ends on 2026-12-05, so it shares
+    // 2026-12-03 and 2026-12-04 with it. Comparing the operand against the row's start day
+    // misses it, which is the whole point of the operator.
+    expect(
+      rowIds(s, {
+        propertyId: id(8),
+        operator: 'date.overlaps',
+        value: '2026-12-03',
+        value2: '2026-12-04',
+      }),
+    ).toEqual(['Starts before'])
+  })
+
+  it('reads a clause with no second day as a one-day window', () => {
+    const s = ranged()
+    expect(rowIds(s, { propertyId: id(8), operator: 'date.overlaps', value: '2026-12-11' })).toEqual(
+      ['Inside'],
+    )
+  })
+
+  it('treats a start-only value as that single day', () => {
+    const s = ranged()
+    expect(rowIds(s, { propertyId: id(8), operator: 'date.overlaps', value: '2026-12-25' })).toEqual(
+      ['Open end'],
+    )
+  })
+
+  it('refuses to store a range that ends before it starts', () => {
+    const s = ranged()
+    // The date property's validator refuses the write (packages/core/src/databases/properties.ts),
+    // so no row can carry an inverted range for the operator to read.
+    expect(() =>
+      setCell(s, id(21), id(8), { start: '2026-12-20', end: '2026-12-02', hasTime: false }, 11),
+    ).toThrow(/ends before it starts/)
+  })
+
+  it('is offered for date properties and refuses a window that ends before it starts', () => {
+    const s = ranged()
+    expect(operatorsFor('date')).toContain('date.overlaps')
+    expect(() =>
+      validateFilter(s, {
+        propertyId: id(8),
+        operator: 'date.overlaps',
+        value: '2026-12-04',
+        value2: '2026-12-03',
+      }),
+    ).toThrow(/ends before it starts/)
+  })
+})
