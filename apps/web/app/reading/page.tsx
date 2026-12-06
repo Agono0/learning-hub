@@ -40,7 +40,14 @@ import { ReadingEmptyState } from '@/components/reading/ReadingEmptyState'
 import { useReadingAppearance } from '@/components/reading/use-reading-appearance'
 import { ReadingDeviceData } from '@/components/reading/ReadingDeviceData'
 
-import { IDLE_ANSWER_TIMEOUT_MS, noteReaderActivity, readingSessionSummary, resolveReadingGap, startReadingSession, tickReadingSession } from '@learning-hub/core/reading-session'
+import {
+  IDLE_ANSWER_TIMEOUT_MS,
+  noteReaderActivity,
+  readingSessionSummary,
+  resolveReadingGap,
+  startReadingSession,
+  tickReadingSession,
+} from '@learning-hub/core/reading-session'
 import { type IdleClassification } from '@learning-hub/core/tasks/idle'
 import { type ReadingSession } from '@learning-hub/core'
 import {
@@ -490,7 +497,7 @@ export default function ReadingPage() {
         'POST',
         {
           mode: 'markdown',
-          title: titleInput.trim() || 'Untitled Note',
+          title: titleInput.trim() || tIdle('l6.rpage.untitledNote'),
           content: markdownInput.trim(),
           priority: priorityInput,
         },
