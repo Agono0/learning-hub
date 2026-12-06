@@ -65,7 +65,18 @@ interface Snapshot {
   correctionReasons: readonly string[]
 }
 
-export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
+export function BillingRecordsPanel({
+  workspaceId,
+  onReadState,
+}: {
+  workspaceId: string
+  /**
+   * Told whether the records read itself succeeded. The screen above prints its own confident empty
+   * prose for the invoice list, and a failed records read under that prose is the #2688 shape: two
+   * statements about one screen, one of them false. A failed read is not an empty read.
+   */
+  onReadState?: (failed: boolean) => void
+}) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const { money } = useBillingFormat()
@@ -93,10 +104,12 @@ export function BillingRecordsPanel({ workspaceId }: { workspaceId: string }) {
       if (!payload?.identity?.seller || !Array.isArray(payload.records)) throw new Error('shape')
       setSnapshot(payload)
       setFailed(false)
+      onReadState?.(false)
     } catch {
       setFailed(true)
+      onReadState?.(true)
     }
-  }, [workspaceId])
+  }, [workspaceId, onReadState])
 
   useEffect(() => {
     void load()

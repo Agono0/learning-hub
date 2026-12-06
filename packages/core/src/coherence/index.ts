@@ -86,6 +86,18 @@ export type HrvNoSignalReason = 'too_few_intervals'
 /**
  * A real measurement: every number below came from the intervals the caller passed in.
  */
+/**
+ * Which recommendation sentence a result carries. The sentence stays in core because core has no
+ * catalogs, and the code is what a screen keys a catalog entry on: without it the HUD above the
+ * Coherence studio printed an English paragraph inside an otherwise Arabic page (S54).
+ */
+export type RecommendationCode =
+  | 'no_signal'
+  | 'sympathetic_stress'
+  | 'deep_parasympathetic'
+  | 'fatigued'
+  | 'balanced_readiness'
+
 export interface MeasuredHrvMetrics {
   /** This result is a measurement. Narrow on it before reading the numbers below. */
   signal: 'measured'
@@ -111,6 +123,8 @@ export interface MeasuredHrvMetrics {
   cognitiveReadinessScore: number
   /** Actionable insight for the learning session */
   recommendation: string
+  /** Which sentence `recommendation` is, so a screen can translate it (S54). */
+  recommendationCode: RecommendationCode
 }
 
 /**
@@ -135,6 +149,8 @@ export interface NoSignalHrvMetrics {
   autonomicState: null
   cognitiveReadinessScore: null
   recommendation: string
+  /** The one sentence this arm can carry, so a screen never has to guess it. */
+  recommendationCode: 'no_signal'
 }
 
 /**
@@ -175,6 +191,7 @@ export function calculateHrvMetrics(rawIbis: number[]): HrvMetrics {
       cognitiveReadinessScore: null,
       recommendation:
         'No heart-rate signal is connected on this page, so no pulse-interval baseline can be built here. The studio below paces your breathing and counts the cycles and the taps you enter.',
+      recommendationCode: 'no_signal',
     }
   }
 
@@ -230,21 +247,26 @@ export function calculateHrvMetrics(rawIbis: number[]): HrvMetrics {
   let autonomicState:
     'sympathetic_stress' | 'balanced_readiness' | 'deep_parasympathetic' | 'fatigued'
   let recommendation: string
+  let recommendationCode: RecommendationCode
 
   if (bpm > 88 && rmssd < 25) {
     autonomicState = 'sympathetic_stress'
+    recommendationCode = 'sympathetic_stress'
     recommendation =
       'Elevated heart rate and low HRV indicate sympathetic stress. Complete 2 minutes of 0.1 Hz breathing before high-stakes testing.'
   } else if (rmssd > 55 && bpm < 68) {
     autonomicState = 'deep_parasympathetic'
+    recommendationCode = 'deep_parasympathetic'
     recommendation =
       'High parasympathetic vagal tone detected. You are calm and receptive — ideal state for long-term memory consolidation and synthesis.'
   } else if (rmssd < 20 && sdnn < 25) {
     autonomicState = 'fatigued'
+    recommendationCode = 'fatigued'
     recommendation =
       'Low autonomic variability indicates cognitive fatigue or depleted stamina. Consider a 10-minute rest or light retrieval practice.'
   } else {
     autonomicState = 'balanced_readiness'
+    recommendationCode = 'balanced_readiness'
     recommendation =
       'Balanced autonomic equilibrium. Working memory bandwidth and prefrontal focus are in an optimal operational window.'
   }
@@ -273,6 +295,7 @@ export function calculateHrvMetrics(rawIbis: number[]): HrvMetrics {
     autonomicState,
     cognitiveReadinessScore: readiness,
     recommendation,
+    recommendationCode,
   }
 }
 

@@ -15,10 +15,12 @@
  * 3. every top-level doc under `docs/` is reachable from the docs index by following links, so a
  *    document nobody links to is not silently invisible.
  *
- * All three are measured on every run. Rule 3 is skipped rather than enforced, because 52 of the 85
- * top-level docs under `docs/` are unreachable from the index on main 13a7b0d84: a ratchet at that
- * number would lock a wrong index in place instead of keeping it from getting worse. The skip carries
- * the reason and the follow-up that removes it, and `CONTRIBUTOR_SKIPPED` is where both live.
+ * All three are measured on every run. Rule 3 is skipped rather than enforced, because most of the
+ * top-level docs under `docs/` are unreachable from the index today: a ratchet at that number would
+ * lock a wrong index in place instead of keeping it from getting worse. The skip carries the reason
+ * and the follow-up that removes it, and `CONTRIBUTOR_SKIPPED` is where both live. The count itself
+ * is in the baseline and in `--check`, not in this comment, because a number written here goes stale
+ * on the next landing.
  */
 
 /** One file as the caller read it. `path` is relative to the folder the check was pointed at. */
@@ -301,9 +303,10 @@ export const CONTRIBUTOR_SKIPPED: readonly SkippedRule[] = [
   {
     key: 'unreachableDocs',
     reason:
-      '52 of the 85 top-level docs under docs/ are not reachable from README.md on main 13a7b0d84. ' +
+      'Top-level docs under docs/ are not all reachable from README.md. ' +
       'The rule is right and the tree is not: reaching them is an edit across docs/README.md that ' +
-      'this change does not make, so the count is measured and reported here and does not fail.',
+      'this change does not make, so the count is measured and reported here and does not fail. ' +
+      'Run `npx tsx scripts/rebaseline-ratchets.ts --check` for the current numbers.',
     followUp:
       'Docs lane: link every top-level doc under docs/ from docs/README.md, then delete this entry so ' +
       'the ratchet enforces the rule at zero.',
