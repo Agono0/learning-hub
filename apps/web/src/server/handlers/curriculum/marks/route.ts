@@ -4,7 +4,14 @@
  * rubric, or releases a mark. Rounding happens on release, once, in the repo layer.
  */
 import { z } from 'zod'
-import { getRubric, markView, releaseMark, scaleView, setRubric, setScale } from '@learning-hub/db'
+import {
+  getRubric,
+  markView,
+  releaseMark,
+  scaleView,
+  setRubric,
+  setScale,
+} from '@learning-hub/db/repos/marks'
 import { withRoute } from '@/lib/api'
 import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 

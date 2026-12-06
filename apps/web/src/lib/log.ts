@@ -5,7 +5,7 @@
  * string field.
  */
 import { SECRET_KEYS } from '@learning-hub/core/permissions/redact'
-import { REDACTED } from '@learning-hub/core'
+import { REDACTED } from '@learning-hub/core/permissions/index'
 import { sanitizeString } from './telemetry'
 
 export const LOG_LEVELS = ['debug', 'info', 'warn', 'error'] as const

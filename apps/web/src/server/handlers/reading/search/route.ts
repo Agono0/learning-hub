@@ -6,8 +6,12 @@
  * import, so a book of pure pictures answers with no hits rather than an error.
  */
 import { chapterPlainText } from '@learning-hub/core/reading/reader-line'
-import { searchBook, cleanBookQuery, type BookSearchUnit } from '@learning-hub/core/reading/book-search'
-import { getBook, listBookPages } from '@learning-hub/db'
+import {
+  searchBook,
+  cleanBookQuery,
+  type BookSearchUnit,
+} from '@learning-hub/core/reading/book-search'
+import { getBook, listBookPages } from '@learning-hub/db/repos/reading-book'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

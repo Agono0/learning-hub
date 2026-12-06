@@ -11,7 +11,7 @@ import {
   usageReport,
   type UsageReport,
 } from '@learning-hub/core/online/design-usage'
-import { usageByItem } from '@learning-hub/db'
+import { usageByItem } from '@learning-hub/db/repos/community-copies'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -7,7 +7,7 @@
 import { z } from 'zod'
 import { TUTOR_SUMMARY_SYSTEM, tutorSummaryPrompt } from '@learning-hub/core/ai/prompts'
 import { tutorSessionSummarySchema } from '@learning-hub/core/ai/transport'
-import { getChatSession } from '@learning-hub/db'
+import { getChatSession } from '@learning-hub/db/repos/canvas'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

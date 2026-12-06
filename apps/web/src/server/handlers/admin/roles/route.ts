@@ -6,7 +6,7 @@
  * capabilities removed, never added beyond the creator's own set (rule 2).
  */
 import { z } from 'zod'
-import { createCustomRole, listCustomRoles } from '@learning-hub/db'
+import { createCustomRole, listCustomRoles } from '@learning-hub/db/repos/workspace-admin'
 import { BUILTIN_ROLE_CAPABILITIES, roleChecklist } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'

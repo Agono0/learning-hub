@@ -12,7 +12,9 @@ import {
   publisherSeries,
   type DailyCounts,
 } from '@learning-hub/core/online/publisher-insights'
-import { getOnlineIdentity, installsByDayForAuthor, listedItems } from '@learning-hub/db'
+import { installsByDayForAuthor } from '@learning-hub/db/repos/community-copies'
+import { listedItems } from '@learning-hub/db/repos/community-items'
+import { getOnlineIdentity } from '@learning-hub/db/repos/online'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

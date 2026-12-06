@@ -6,7 +6,8 @@
  * used to enumerate who is in a workspace.
  */
 import { z } from 'zod'
-import { listPrincipals, memberIdForActor } from '@learning-hub/db'
+import { listPrincipals } from '@learning-hub/db/repos/principals'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import { normalizeHandle, validateHandle } from '@learning-hub/core/workspace'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'

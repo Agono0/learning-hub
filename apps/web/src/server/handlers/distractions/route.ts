@@ -1,5 +1,9 @@
 import { z } from 'zod'
-import { createDistractionApp, deleteDistractionApp, listDistractionApps } from '@learning-hub/db'
+import {
+  createDistractionApp,
+  deleteDistractionApp,
+  listDistractionApps,
+} from '@learning-hub/db/repos/focus-extras'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

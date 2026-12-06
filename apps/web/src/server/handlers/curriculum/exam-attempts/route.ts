@@ -21,7 +21,7 @@ import {
   reviewExamAttempt,
   setRetakeRules,
   undoDeleteExamAttempts,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/exam-attempts'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 

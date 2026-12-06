@@ -11,17 +11,14 @@
  *   drops any dismissal of the pair. { action: 'dismiss', from, to } stores the dismissal date.
  */
 import { z } from 'zod'
+import { storedLinkGraph, storedOutgoingLinks } from '@learning-hub/db/repos/page-graph'
+import { setLinkAnnotation } from '@learning-hub/db/repos/page-link-annotations'
+import { getStoredPage, listStoredPages, updateStoredPage } from '@learning-hub/db/repos/pages'
 import {
   clearSynthesisDismissal,
   dismissSynthesis,
-  getStoredPage,
-  listStoredPages,
   listSynthesisDismissals,
-  setLinkAnnotation,
-  storedLinkGraph,
-  storedOutgoingLinks,
-  updateStoredPage,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/synthesis-dismissals'
 import { MAX_LINK_CONTEXT, detectClusters, synthesisPairs } from '@learning-hub/core/pages/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

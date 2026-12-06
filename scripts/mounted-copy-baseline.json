@@ -4,28 +4,20 @@
     "src/components/online/ConnectionChip.tsx": ["text: Reconnect"],
     "src/components/OnlineIdentityLabel.tsx": ["attr: Not verified: anyone can pick this name"],
     "app/settings/page.tsx": [
-      "attr: delivery of every reminder below",
       "attr: https://learning-hub-engagement.workers.dev",
-      "text: Ctrl+Shift+Space",
-      "text: Permission status unavailable on this device — open the Permission Center for details."
+      "text: Ctrl+Shift+Space"
     ],
     "app/settings/sections/PerformanceSection.tsx": [
-      "attr: Slow requests",
       "text: Calls",
-      "text: Calls that took over a second, or failed. Kept for this session only.",
       "text: Clear this list",
       "text: Failed",
-      "text: Nothing slow recorded yet. This fills in as you use the app.",
       "text: Path",
       "text: Typical",
       "text: Worst"
     ],
     "app/settings/sections/CachedReadsSection.tsx": [
-      "attr: Saved answers",
       "text: Forget",
-      "text: Forget all saved answers",
-      "text: Nothing saved yet.",
-      "text: The last answer from each screen, kept so a screen can still show something when the server cannot be reached. Anything older than a day is dropped on its own."
+      "text: Forget all saved answers"
     ]
   }
 }

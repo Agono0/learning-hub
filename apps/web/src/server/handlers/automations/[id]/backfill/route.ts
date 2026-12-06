@@ -13,14 +13,10 @@
  */
 import { z } from 'zod'
 import { canBackfill } from '@learning-hub/core/automations'
-import {
-  automationsRepo,
-  backfillRule,
-  createStoredExecutor,
-  planRuleBackfill,
-  toRule,
-  workspaceRunQuota,
-} from '@learning-hub/db'
+import { backfillRule, planRuleBackfill, toRule } from '@learning-hub/db/automation-engine'
+import { createStoredExecutor } from '@learning-hub/db/automation-executors'
+import { workspaceRunQuota } from '@learning-hub/db/repos/automation-quota'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import type { Principal } from '@learning-hub/core/auth/index'

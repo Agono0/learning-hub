@@ -1,5 +1,8 @@
 import { z } from 'zod'
-import { updateStoredDatabaseCell, deleteStoredDatabaseRow } from '@learning-hub/db'
+import {
+  updateStoredDatabaseCell,
+  deleteStoredDatabaseRow,
+} from '@learning-hub/db/repos/database-rows'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, entityId, cell } from '../../../route'

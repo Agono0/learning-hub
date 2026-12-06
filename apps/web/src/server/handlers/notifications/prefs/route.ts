@@ -22,7 +22,7 @@ import {
   countNotificationsOnDay,
   getNotificationPrefs,
   updateNotificationPrefs,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/notification-center'
 import { z } from 'zod'
 import { readJson, withRoute, tzOffsetFromQuery } from '@/lib/api'
 import { digestStatus, runDigest } from '@/server/digest-run'
@@ -83,7 +83,9 @@ export const POST = withRoute(async (req: Request) => {
   // member's waiting comments.
   const principal = requirePrincipal(req)
   const body = await readJson(req, digestActionSchema)
-  const result = runDigest(pageScope(req, 'content.read'), principal.actorId, { force: body.action === 'send-now' })
+  const result = runDigest(pageScope(req, 'content.read'), principal.actorId, {
+    force: body.action === 'send-now',
+  })
   return Response.json({
     ok: true,
     delivered: result !== null,

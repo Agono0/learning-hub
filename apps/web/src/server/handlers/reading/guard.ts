@@ -15,14 +15,10 @@
  * caller's workspace yet. On a single-workspace install every source is `'local'` and every caller
  * is the owner's session, so nothing legitimate is refused there.
  */
-import {
-  getSource,
-  loadMemberCapabilities,
-  LOCAL_WORKSPACE_ID,
-  memberIdForActor,
-  sourceWorkspaceOf,
-  type SourceRow,
-} from '@learning-hub/db'
+import { LOCAL_WORKSPACE_ID } from '@learning-hub/db/repos/plans-usage'
+import { getSource, sourceWorkspaceOf, type SourceRow } from '@learning-hub/db/repos/reading'
+import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
+import { loadMemberCapabilities } from '@learning-hub/db/repos/workspace-audit-trail'
 import { hasCapability } from '@learning-hub/core/auth/index'
 import { ApiError } from '@/lib/api'
 import { requireWorkspaceMember } from '@/lib/auth'

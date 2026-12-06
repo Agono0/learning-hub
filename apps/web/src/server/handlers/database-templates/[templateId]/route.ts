@@ -3,7 +3,7 @@ import {
   deleteStoredDatabaseTemplate,
   getStoredDatabaseTemplate,
   updateStoredDatabaseTemplate,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/database-templates'
 import { canEditTemplate } from '@learning-hub/core/databases/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

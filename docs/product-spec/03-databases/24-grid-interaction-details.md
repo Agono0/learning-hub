@@ -28,7 +28,7 @@ These entries own grid-specific interactions on top of DBS-200 (table view layou
   - [ ] Type-ahead edit entry tested per applicable type.
 - **Test plan:** unit, table-driven; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `nextGridCell` and `tabGridCell` in `apps/web/src/components/databases/grid-navigation.ts` with keyboard handling in `apps/web/src/components/databases/DatabaseTable.tsx`; covered by `apps/web/tests/database-grid-keyboard.test.ts`.
 - **Arabic and RTL:** left and right arrows follow visual direction (platform behavior); the table notes the RTL cases explicitly.
 
 ### DBS-326 Column header operations
@@ -51,7 +51,7 @@ These entries own grid-specific interactions on top of DBS-200 (table view layou
   - [ ] Permission gating on menu items tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] the table header opens the property and sort controls (`apps/web/src/components/databases/DatabaseSortEditor.tsx`, `apps/web/src/components/databases/DatabaseViewSettings.tsx`); header drag-to-resize and a header menu were not found.
 - **Arabic and RTL:** headers mirror; sort icons localize (arrow direction is direction-neutral).
 
 ### DBS-327 Row selection model
@@ -74,7 +74,7 @@ These entries own grid-specific interactions on top of DBS-200 (table view layou
   - [ ] Hidden-selection count tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] row selection drives `apps/web/src/components/databases/DatabaseBulkActions.tsx` over `packages/core/src/databases/bulk-rows.ts`; covered by `packages/core/tests/database-bulk-rows.test.ts` and `apps/web/tests/database-bulk-api.test.ts`.
 - **Arabic and RTL:** the selection bar localizes with plural rules.
 
 ### DBS-328 Row hover actions and row numbers
@@ -96,7 +96,7 @@ These entries own grid-specific interactions on top of DBS-200 (table view layou
   - [ ] Non-hover paths (keyboard, touch) tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] rows are added inline (`addRow` in `apps/web/src/components/databases/DatabaseTable.tsx`); row numbers and hover action menus were not found.
 - **Arabic and RTL:** ordinals per LAN-006 display rules; hover row mirrors.
 
 ### DBS-329 Inline add row and add column
@@ -120,7 +120,7 @@ These entries own grid-specific interactions on top of DBS-200 (table view layou
   - [ ] Permission and lock gating tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] inline add row is in `apps/web/src/components/databases/DatabaseTable.tsx` (`addRow`); adding a column goes through the property dialog (DBS-424), not the grid edge.
 - **Arabic and RTL:** add affordances mirror; the picker localizes.
 
 ### DBS-330 Grid cell copy and clipboard export
@@ -143,7 +143,7 @@ These entries own grid-specific interactions on top of DBS-200 (table view layou
   - [ ] Permission-respecting copy tested.
 - **Test plan:** unit fixtures.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `gridCopyTsv` in `packages/core/src/databases/grid-copy.ts` and `packages/core/src/databases/grid-paste.ts`; covered by `packages/core/tests/database-grid-copy.test.ts`.
 - **Arabic and RTL:** TSV keeps logical order text; Arabic values copy unchanged.
 
 ### DBS-331 Group header interactions in the grid
@@ -165,7 +165,7 @@ These entries own grid-specific interactions on top of DBS-200 (table view layou
   - [ ] Drag-to-group tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] group headers come from `groupedGridRows` and collapse through the `collapsed` list (`packages/core/src/databases/grid-groups.ts`); covered by `packages/core/tests/database-grid-groups.test.ts`.
 - **Arabic and RTL:** headers mirror; counts per LAN-006.
 
 ### DBS-332 Grid footer aggregations
@@ -187,7 +187,7 @@ These entries own grid-specific interactions on top of DBS-200 (table view layou
   - [ ] Type-appropriate list conformance test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no grid footer aggregations: `apps/web/src/components/databases/DatabaseTable.tsx` renders no footer and `aggregationsFor` in `packages/core/src/databases/aggregates.ts:185` has no caller in the table.
 - **Arabic and RTL:** footer mirrors; numbers per DBS-182 and LAN-006.
 
 ### DBS-333 Frozen columns and the title column
@@ -209,7 +209,7 @@ These entries own grid-specific interactions on top of DBS-200 (table view layou
   - [ ] Title-cannot-hide-in-grid tested.
 - **Test plan:** UI; visual both directions.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] the table uses sticky positioning for its header and title column (`sticky` in `apps/web/src/components/databases/DatabaseTable.tsx`); there is no user-controlled frozen-column setting.
 - **Arabic and RTL:** pinning is to the inline-start (right in RTL); the shadow mirrors.
 
 ### DBS-334 Grid accessibility contract
@@ -232,5 +232,5 @@ These entries own grid-specific interactions on top of DBS-200 (table view layou
   - [ ] Keyboard-only task completion test (create, edit, sort, select, bulk delete).
 - **Test plan:** accessibility tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] the grid carries an accessibility contract: `role=`, `aria-rowcount`, `aria-colcount`, `aria-sort`, `aria-multiselectable` and `aria-expanded` in `apps/web/src/components/databases/DatabaseTable.tsx`, with navigation tests in `apps/web/tests/database-grid-keyboard.test.ts`.
 - **Arabic and RTL:** announcements localize; `lang` attributes set per content (BLK-304 pattern from forms applies).

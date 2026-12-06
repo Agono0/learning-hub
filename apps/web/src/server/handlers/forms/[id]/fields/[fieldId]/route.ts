@@ -5,7 +5,7 @@
  * would refuse. The property link and type are not editable.
  */
 import { z } from 'zod'
-import { getFormField, listFormFields, updateFormField } from '@learning-hub/db'
+import { getFormField, listFormFields, updateFormField } from '@learning-hub/db/repos/forms'
 import {
   assertValidCondition,
   assertValidField,

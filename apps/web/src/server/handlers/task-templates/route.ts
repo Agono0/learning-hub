@@ -8,7 +8,7 @@
  *      field named (rules 1 and 7), never saved with a field quietly dropped.
  */
 import { z } from 'zod'
-import { createTaskTemplate, listTaskTemplates } from '@learning-hub/db'
+import { createTaskTemplate, listTaskTemplates } from '@learning-hub/db/repos/task-templates'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { templateErrorResponse } from './_shared'

@@ -15,7 +15,7 @@
 import { z } from 'zod'
 import { operatorAreas } from '@learning-hub/core/operator/areas'
 import type { BackupRun } from '@learning-hub/core/admin/backups'
-import { getWorkspaceSettings } from '@learning-hub/db'
+import { getWorkspaceSettings } from '@learning-hub/db/repos/workspace-admin'
 import {
   recordBackupRunCompletion,
   recordRestoreDrillCompletion,

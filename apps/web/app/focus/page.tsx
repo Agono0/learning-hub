@@ -78,7 +78,6 @@ import { FocusBlockCard } from '@/components/focus/FocusBlockCard'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGlobalTimer } from '@/lib/use-global-timer'
 import { SceneHandoff } from '@/components/focus/SceneHandoff'
-import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { queryKeys } from '@/lib/query-keys'
@@ -985,10 +984,6 @@ export default function FocusPage() {
           {tShared('focPhone.block.more')}
         </summary>
         <div className="mt-4 flex flex-col gap-5">
-          <div className="max-sm:order-2 empty:hidden">
-            <FlowStatePanel />
-          </div>
-
           {/* Focus scene (spec 08 file 30): the clock of the day, the dimming, the
           time-of-day window, the room clock and the extensions. */}
           <div className="max-sm:order-2 empty:hidden">

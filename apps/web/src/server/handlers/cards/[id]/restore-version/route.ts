@@ -8,7 +8,7 @@
  * Access: requirePrincipal is the first call.
  */
 import { z } from 'zod'
-import { restoreCardVersion } from '@learning-hub/db'
+import { restoreCardVersion } from '@learning-hub/db/repos/card-versions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

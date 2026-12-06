@@ -6,7 +6,12 @@
  * log is other people's private record.
  */
 import { z } from 'zod'
-import { canReadLog, logForAccount, logForGuild, readSnapshot } from '@learning-hub/db'
+import {
+  canReadLog,
+  logForAccount,
+  logForGuild,
+  readSnapshot,
+} from '@learning-hub/db/repos/moderation-log'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { callerRefusal } from '@/server/authority'

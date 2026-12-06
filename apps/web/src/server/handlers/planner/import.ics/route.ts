@@ -16,9 +16,9 @@
  * Access: requirePrincipal first. Imported titles are never logged.
  */
 import { z } from 'zod'
-import { planImportFromIcs } from '@learning-hub/core'
+import { planImportFromIcs } from '@learning-hub/core/planner/plan-import'
 import { isValidZone } from '@learning-hub/core/time-prefs/zone'
-import { applyPlanImport, listPlanImportExisting } from '@learning-hub/db'
+import { applyPlanImport, listPlanImportExisting } from '@learning-hub/db/repos/planned-blocks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

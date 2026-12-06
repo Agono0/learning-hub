@@ -1,8 +1,10 @@
 import { dayKey } from '@learning-hub/core/streaks'
 import { habitTimeCsv, habitTimeTotals } from '@learning-hub/core/habits/scene-link'
-import { listHabits, listSessionRecords } from '@learning-hub/db'
+import { listHabits } from '@learning-hub/db/repos/habits'
+import { listSessionRecords } from '@learning-hub/db/repos/sessions'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
 /**
  * GET /api/habits/session-time?tzOffset=N[&format=csv] (AMB-405)
@@ -14,7 +16,7 @@ import { requirePrincipal } from '@/lib/auth'
  * a habit's schedule or completion. `format=csv` returns the plain table.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsRead })
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)
   const habits = listHabits({ includeArchived: false, tzOffset: tz }).habits

@@ -53,6 +53,11 @@ export interface DeletionStore {
   revokeAccount?(accountId: string): {
     readonly sharesWithdrawn: number
     readonly invitesVoided: number
+    /**
+     * Plan-share invites voided: one the account accepted on another person's share, and one it
+     * issued on its own (#3793). Optional: older stores omit it.
+     */
+    readonly planInvitesRevoked?: number
     /** Workspace memberships the account held, scrubbed and detached. Optional: older stores omit it. */
     readonly membershipsRemoved?: number
     readonly buddyPairingsEnded?: number
@@ -61,13 +66,14 @@ export interface DeletionStore {
 }
 
 /**
- * The two counts a revocation reports, under their own names in the audit row. They are deliberately
+ * The counts a revocation reports, under their own names in the audit row. They are deliberately
  * not registry table names: a registry over personal key columns cannot see a row that keys on
  * someone else's object, so counting them as if they were a table would be a lie about what the
  * registry covers.
  */
 export const REVOKED_SHARES_KEY = 'plan_shares_withdrawn'
 export const REVOKED_INVITES_KEY = 'plan_invites_voided'
+export const REVOKED_PLAN_INVITES_KEY = 'plan_share_invites_revoked'
 export const REVOKED_MEMBERSHIPS_KEY = 'workspace_memberships_removed'
 export const REVOKED_BUDDIES_KEY = 'buddy_pairings_ended'
 export const REVOKED_PRESENCE_KEY = 'presence_rows_removed'
@@ -144,6 +150,9 @@ export function runAccount(input: AccountRunInput, store: DeletionStore): Accoun
       if (revoked) {
         auditCounts[REVOKED_SHARES_KEY] = revoked.sharesWithdrawn
         auditCounts[REVOKED_INVITES_KEY] = revoked.invitesVoided
+        if (revoked.planInvitesRevoked !== undefined) {
+          auditCounts[REVOKED_PLAN_INVITES_KEY] = revoked.planInvitesRevoked
+        }
         if (revoked.membershipsRemoved !== undefined) {
           auditCounts[REVOKED_MEMBERSHIPS_KEY] = revoked.membershipsRemoved
         }
@@ -255,6 +264,10 @@ export function runDue(
           (counts[REVOKED_SHARES_KEY] ?? 0) + outcome.counts.revoked.sharesWithdrawn
         counts[REVOKED_INVITES_KEY] =
           (counts[REVOKED_INVITES_KEY] ?? 0) + outcome.counts.revoked.invitesVoided
+        if (outcome.counts.revoked.planInvitesRevoked !== undefined) {
+          counts[REVOKED_PLAN_INVITES_KEY] =
+            (counts[REVOKED_PLAN_INVITES_KEY] ?? 0) + outcome.counts.revoked.planInvitesRevoked
+        }
         if (outcome.counts.revoked.membershipsRemoved !== undefined) {
           counts[REVOKED_MEMBERSHIPS_KEY] =
             (counts[REVOKED_MEMBERSHIPS_KEY] ?? 0) + outcome.counts.revoked.membershipsRemoved
@@ -291,6 +304,7 @@ export function runRecordCounts(
   for (const key of [
     REVOKED_SHARES_KEY,
     REVOKED_INVITES_KEY,
+    REVOKED_PLAN_INVITES_KEY,
     REVOKED_MEMBERSHIPS_KEY,
     REVOKED_BUDDIES_KEY,
     REVOKED_PRESENCE_KEY,

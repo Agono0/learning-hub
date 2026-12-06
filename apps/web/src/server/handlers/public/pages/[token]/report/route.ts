@@ -19,7 +19,7 @@ import {
   getPublishedPageByToken,
   publicReportKey,
   recordPageReport,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/published-pages'
 import { isPublishedLive, isValidPublishToken } from '@learning-hub/core/pages/publish'
 import {
   REPORTS_PER_HOUR,

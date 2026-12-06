@@ -146,6 +146,30 @@ export function validateMessage(locale: string, template: string): string[] {
 export type WriteNumber = (n: number) => string
 
 /**
+ * The percent sign right after a slot: `{pct}%`. The sign belongs to the number, and left outside
+ * the isolate it is a neutral mark beside one, which an Arabic line may draw on the far side of
+ * the digits. A template without a plural block already folds it (`isolateNumberRuns`).
+ */
+const UNIT_AFTER = /^([%\u066a])/
+
+/** The slot with its percent sign, when this one starts that run, and the text left after the sign. */
+function unitRun(
+  pieces: Piece[],
+  index: number,
+  params: Record<string, string | number>,
+  writeSlot: (value: string | number) => string,
+): { body: string; tail: string } | undefined {
+  const first = pieces[index]
+  const between = pieces[index + 1]
+  if (first?.kind !== 'arg' || between?.kind !== 'text') return undefined
+  const value = params[first.name]
+  if (typeof value !== 'number') return undefined
+  const unit = UNIT_AFTER.exec(between.text)
+  if (!unit) return undefined
+  return { body: `${writeSlot(value)}${unit[1]}`, tail: between.text.slice(unit[1]!.length) }
+}
+
+/**
  * The text between two slots that makes them one run: a ratio slash or a range dash, with the
  * whitespace a catalog may put around it. `{done}/{total}` and `{from}-{to}` both read as one
  * figure; anything else between two slots is prose and stays two runs.
@@ -227,11 +251,29 @@ function render(
       // same rule on the plural path, which every `{total, plural, ...}` message takes.
       const joined = joinedSlots(pieces, index, params, piece.name)
       if (joined && params[piece.name] !== undefined) {
+        // A percent sign right after the pair belongs to the number it follows, so it goes inside
+        // the same run: `{done}/{total}%` is one figure, not a figure and a stray mark beside it.
+        const after = pieces[index + 3]
+        const sign = after?.kind === 'text' ? UNIT_AFTER.exec(after.text) : null
+        const signText = sign ? (sign[1] ?? '') : ''
+        const rest = sign ? (after?.text ?? '').slice(signText.length) : ''
         out +=
           joined.lead +
-          iso(`${written(piece.name)}${joined.separator}${written(joined.name)}`) +
-          joined.trail
-        index += 2
+          iso(`${written(piece.name)}${joined.separator}${written(joined.name)}${signText}`) +
+          joined.trail +
+          rest
+        index += sign ? 3 : 2
+        continue
+      }
+      // A percent sign is part of the number it follows. Isolating the number alone leaves the sign
+      // outside the isolate, where it is a neutral mark beside one and an Arabic line can draw it on
+      // the far side of the digits. Only at the message level: inside a plural case the text piece
+      // belongs to the counted-number substitution, which owns its own `#`.
+      const unit =
+        counted === undefined ? unitRun(pieces, index, params, write ?? String) : undefined
+      if (unit) {
+        out += iso(unit.body) + unit.tail
+        index += 1
         continue
       }
       const value = params[piece.name]

@@ -5,7 +5,7 @@
  * DELETE → the guarded delete (LMS-183): refused with the reason named when the course has a
  *          certificate, a submission or an exam attempt, or another course requires it.
  */
-import { getCourseOverview } from '@learning-hub/db'
+import { getCourseOverview } from '@learning-hub/db/repos/learning'
 import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../_shared'
 import { courseDeleteResponse } from '@/server/course-delete'

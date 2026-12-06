@@ -9,7 +9,9 @@
  *       { action: 'clear' }  forgets the history entirely, keeping synced content untouched.
  */
 import { z } from 'zod'
-import { peerHealthRepo, syncRetentionRepo, syncSessionsRepo } from '@learning-hub/db'
+import * as peerHealthRepo from '@learning-hub/db/repos/peer-health'
+import * as syncRetentionRepo from '@learning-hub/db/repos/sync-retention'
+import * as syncSessionsRepo from '@learning-hub/db/repos/sync-sessions'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
 

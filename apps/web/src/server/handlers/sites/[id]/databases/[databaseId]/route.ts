@@ -3,7 +3,7 @@
  * and the ticked columns (SIT-003). DELETE takes the table off the site; the page itself stays.
  */
 import { z } from 'zod'
-import { sitesRepo } from '@learning-hub/db'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { SITE_DATABASE_LIMITS } from '@learning-hub/core/sites'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

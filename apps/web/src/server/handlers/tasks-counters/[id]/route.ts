@@ -8,7 +8,12 @@
  */
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
-import { deleteCounterRow, listCounterLogs, listCounters, updateCounterRow } from '@learning-hub/db'
+import {
+  deleteCounterRow,
+  listCounterLogs,
+  listCounters,
+  updateCounterRow,
+} from '@learning-hub/db/repos/tasks'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'

@@ -17,7 +17,8 @@
  * Nothing is written unless the whole request is accepted.
  */
 import { z } from 'zod'
-import { examProfilesRepo, listExamQuestions } from '@learning-hub/db'
+import { listExamQuestions } from '@learning-hub/db/repos/exam-corpus'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import {
   EXAM_PROFILE_FORMAT_VERSION,
   ExamImportFormatError,

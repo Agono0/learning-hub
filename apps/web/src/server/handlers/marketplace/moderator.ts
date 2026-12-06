@@ -8,7 +8,7 @@
  * A refusal is a plain 403 with a code the panel reads to stay off the screen entirely, rather than
  * a screen that tells a visitor they are not allowed to see something they never asked for.
  */
-import { listModerators } from '@learning-hub/db'
+import { listModerators } from '@learning-hub/db/repos/marketplace-trust'
 import { mayModerate } from '@learning-hub/core/online/moderation'
 
 export const MODERATOR_FORBIDDEN_CODE = 'moderator_required'

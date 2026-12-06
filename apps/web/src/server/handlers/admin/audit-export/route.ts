@@ -9,7 +9,11 @@
  */
 import { utcOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
-import { exportAuditLog, listAuditExports, listExportContext } from '@learning-hub/db'
+import {
+  exportAuditLog,
+  listAuditExports,
+  listExportContext,
+} from '@learning-hub/db/repos/admin-export'
 import { wrapExport } from '@learning-hub/core/admin-export'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'

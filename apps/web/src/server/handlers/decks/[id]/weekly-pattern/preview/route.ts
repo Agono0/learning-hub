@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { parseWeeklyPattern, previewPatternChange } from '@learning-hub/core/decks/weekly-pattern'
-import { readDeckWeeklyPattern } from '@learning-hub/db'
+import { readDeckWeeklyPattern } from '@learning-hub/db/repos/deck-weekly-pattern'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { dayKeyFrom, deckIdOf } from '../route'

@@ -1,6 +1,6 @@
 /** GET /api/automations/:id/runs?workspaceId=&limit= : recent runs with their step logs. */
 import { z } from 'zod'
-import { automationsRepo } from '@learning-hub/db'
+import * as automationsRepo from '@learning-hub/db/repos/automations'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireRuleWorkspace } from '../../rule-guard'

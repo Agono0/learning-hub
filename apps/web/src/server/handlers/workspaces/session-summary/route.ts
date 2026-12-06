@@ -12,7 +12,7 @@
  * top of that, not a substitute for it.
  */
 import { z } from 'zod'
-import { memberSessionSummaries, workspaceRoleOf } from '@learning-hub/db'
+import { memberSessionSummaries, workspaceRoleOf } from '@learning-hub/db/repos/auth-sessions'
 import { readQuery, withRoute } from '@/lib/api'
 import { ApiError } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'

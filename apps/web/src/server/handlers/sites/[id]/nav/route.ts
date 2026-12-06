@@ -5,7 +5,8 @@
  * the editor and the preview cannot disagree. The PATCH replaces one language's menu and refuses
  * the whole save when the tree breaks a rule, leaving the stored menu untouched.
  */
-import { siteNavRepo, sitesRepo } from '@learning-hub/db'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { buildNavMenu, type NavKind } from '@learning-hub/core/sites'
 import { z } from 'zod'
 import { withRoute, readJson } from '@/lib/api'

@@ -6,7 +6,7 @@
  *         exists at all, keeps trashed notes listed so they can be restored,
  *         and reports both counts. Never runs on its own (rule 6).
  */
-import { collectionsRepo } from '@learning-hub/db'
+import * as collectionsRepo from '@learning-hub/db/repos/collections'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../pages/route'

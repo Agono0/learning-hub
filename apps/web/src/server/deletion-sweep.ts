@@ -14,7 +14,8 @@
  * reminder and the confirmation reach a device that has enabled push. A device that has not enabled
  * it gets nothing, on any host: that is the stated edge, not a hidden one.
  */
-import { deletionRemindersDue, ownerHandle, runDueDeletions } from '@learning-hub/db'
+import { deletionRemindersDue, runDueDeletions } from '@learning-hub/db/repos/account-deletion'
+import { ownerHandle } from '@learning-hub/db/repos/plan-shares'
 import type { DeletionNotice } from '@learning-hub/core/deletion/notify'
 import { startDeletionSweepTimer } from '@learning-hub/core/deletion/sweep'
 import type { RunSummary } from '@learning-hub/core/deletion/run'

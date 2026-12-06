@@ -14,7 +14,7 @@ import {
   replyBuddyCheck,
   sendBuddyCheck,
   setShareSettings,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/study-buddies'
 import { readJson, withRoute } from '@/lib/api'
 import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 

@@ -12,7 +12,8 @@
  * - GET ?id=<attachmentId> returns the bytes, GET ?captureId=<id> lists the capture's attachments.
  */
 import { z } from 'zod'
-import { captureAttachmentsRepo, captureIntakeRepo } from '@learning-hub/db'
+import * as captureAttachmentsRepo from '@learning-hub/db/repos/capture-attachments'
+import * as captureIntakeRepo from '@learning-hub/db/repos/capture-intake'
 import { rejectionMessage, typeAccepted } from '@learning-hub/core/capture/policy'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

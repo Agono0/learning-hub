@@ -8,7 +8,7 @@
  * SP's red "from previous days" bucket).
  */
 import { calendarDay } from '@/lib/query-params'
-import { listTaskItems, sumTimeLogs } from '@learning-hub/db'
+import { listTaskItems, sumTimeLogs } from '@learning-hub/db/repos/tasks'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { z } from 'zod'

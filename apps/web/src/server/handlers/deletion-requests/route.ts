@@ -15,7 +15,7 @@ import {
   deletionPlanFor,
   fileDeletionRequest,
   type DeletionRequestRow,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/account-deletion'
 import {
   backupStatement,
   noLegalHoldStatement,
