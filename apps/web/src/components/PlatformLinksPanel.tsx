@@ -14,7 +14,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Link2, Share2 } from 'lucide-react'
 import { Button, Skeleton } from '@/ui'
-import { apiSend } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import { writeFailureText } from '@/lib/write-failure'
 import { LoadFailure } from '@/ui/LoadFailure'
 
@@ -60,10 +60,8 @@ export function PlatformLinksPanel() {
     let live = true
     void (async () => {
       try {
-        const result = await apiSend<{ ok: boolean; actions: LinkAction[] }>(
-          '/api/platform/capabilities',
-          'POST',
-          { action: 'link-actions' },
+        const result = await apiGet<{ ok: boolean; actions: LinkAction[] }>(
+          '/api/platform/capabilities?action=link-actions',
         )
         if (live) setActions(result.actions)
       } catch (err) {
