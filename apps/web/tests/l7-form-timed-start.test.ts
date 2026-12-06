@@ -12,6 +12,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -80,6 +81,9 @@ let workspaceSeq = 0
 /** A published form with one field, timed when `minutes` is given. */
 async function makePublished(minutes: number | null) {
   const n = ++workspaceSeq
+  // The create and publish check the caller's seat in the workspace, and an id with no row
+  // behind it answers the same 404 a missing form gets, so the id this file names is seated.
+  seatWorkspace(`ws-timed-${n}`)
   const created = await H.forms.POST(
     Req(
       url('/api/forms'),
@@ -168,6 +172,9 @@ describe('starting an attempt (TMF-001 rules 1 and 2)', () => {
     const missing = await H.start.POST(Req(url('/api/f/f_nope/start'), post({})))
     expect(missing.status).toBe(404)
 
+    // The create and publish check the caller's seat in the workspace, and an id with no row
+    // behind it answers the same 404 a missing form gets, so the id this file names is seated.
+    seatWorkspace('ws-timed')
     const created = await H.forms.POST(
       Req(
         url('/api/forms'),
