@@ -774,7 +774,7 @@
       "POST": "capability:study.state"
     },
     "/api/collab/live": {
-      "GET": "capability:collab.read",
+      "GET": "capability:content.read",
       "PUT": "capability:settings.workspace"
     },
     "/api/collab/ops": {
@@ -787,7 +787,7 @@
       "DELETE": "scopes:scoped"
     },
     "/api/collab/seed": {
-      "GET": "capability:collab.read",
+      "GET": "capability:content.read",
       "POST": "capability:collab.edit"
     },
     "/api/collaborative": {
@@ -964,7 +964,7 @@
       "GET": "capability:content.read"
     },
     "/api/curriculum/courses/[id]/log": {
-      "GET": "capability:courses.log.read"
+      "GET": "capability:content.read"
     },
     "/api/curriculum/courses/[id]/outline/plan": {
       "GET": "capability:content.read"
@@ -1918,7 +1918,7 @@
     },
     "/api/link-index/diagnostics": {
       "GET": "scopes:pageScope",
-      "POST": "capability:link-index.manage"
+      "POST": "capability:content.edit"
     },
     "/api/links/ambiguous/resolve": {
       "POST": "scopes:pageScope"

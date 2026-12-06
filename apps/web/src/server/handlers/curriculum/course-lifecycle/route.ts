@@ -39,7 +39,7 @@ import { courseDeleteResponse } from '@/server/course-delete'
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
   visibility: 'workspace' as const,
-  capability: 'courses.lifecycle.manage',
+  capability: 'courses.staff',
 }
 
 const bodySchema = z.discriminatedUnion('action', [
