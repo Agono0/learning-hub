@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { apiKeysRepo, createWorkspace } from '@learning-hub/db'
+import { createDefaultScene } from '@learning-hub/core/ambient/scene'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-scenes-cap-')), 'db.sqlite')
@@ -14,6 +15,7 @@ let ORDER: typeof import('@/server/handlers/scenes/order/route')
 let SLOTS: typeof import('@/server/handlers/scenes/slots/route')
 let examKey = ''
 let readKey = ''
+let writeKey = ''
 
 const req = (path: string, method: string, headers: Record<string, string> = {}) =>
   new Request(`http://localhost:3000${path}`, {
@@ -39,6 +41,7 @@ beforeAll(async () => {
       .value
   examKey = mint(['exam:write'])
   readKey = mint(['page:read'])
+  writeKey = mint(['page:write'])
 })
 
 describe('scenes reads', () => {
@@ -65,5 +68,33 @@ describe('scenes writes', () => {
     expect((await ORDER.PUT(req('/api/scenes/order', 'PUT', h))).status).toBe(403)
     expect((await SLOTS.PUT(req('/api/scenes/slots', 'PUT', h))).status).toBe(403)
     expect((await SLOTS.PATCH(req('/api/scenes/slots', 'PATCH', h))).status).toBe(403)
+  })
+})
+
+describe('the delete asks for a capability of its own', () => {
+  it('admits an edit key on the save and refuses that same key on the delete', async () => {
+    const h = owner.bearer(writeKey)
+    const scene = createDefaultScene('scene-cap-1', 'Capability check')
+    const saved = await SCENES.POST(
+      new Request('http://localhost:3000/api/scenes', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...h },
+        body: JSON.stringify(scene),
+      }),
+    )
+    expect(saved.status).toBe(201)
+
+    // `page:write` translates to content.create and content.edit, and to nothing delete-shaped:
+    // SCOPE_CAPABILITIES has no entry that yields content.delete. Before #3130 this route asked
+    // content.edit, so this key deleted the scene and the test could not tell the two apart.
+    const del = await SCENES.DELETE(req('/api/scenes?id=scene-cap-1', 'DELETE', h))
+    expect(del.status).toBe(403)
+    expect(((await del.json()) as { code?: string }).code).toBe('capability_missing')
+
+    // The owner's session holds content.delete, and the same request removes the scene.
+    const byOwner = await SCENES.DELETE(
+      owner.request('/api/scenes?id=scene-cap-1', { method: 'DELETE' }),
+    )
+    expect(byOwner.status).toBe(200)
   })
 })
