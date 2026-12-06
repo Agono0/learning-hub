@@ -148,6 +148,7 @@ function TagDetailPageInner() {
 
   const deleteM = useMutation({
     mutationFn: () => apiSend(`/api/tasks-tags/${tagId}`, 'DELETE'),
+    onMutate: () => setPageError(null),
     onSuccess: () => {
       invalidate()
       router.push('/tasks/tags')
@@ -285,7 +286,7 @@ function TagDetailPageInner() {
           </div>
 
           <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-tertiary">
-            {t('s4n.tasks.openTasks', { n: tasks.filter((task) => !task.isDone).length })}
+            {t('s4n.tasks.tasksN', { n: tasks.length })}
           </h2>
           {tasks.length === 0 ? (
             <p className="text-sm text-tertiary">
