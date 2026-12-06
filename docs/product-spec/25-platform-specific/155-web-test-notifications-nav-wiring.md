@@ -69,7 +69,7 @@ Grounded in `apps/web/tests/{notifications-api,notes-project-linking,net-bridge,
 - **What it does:** tests/orphaned-endpoints-wiring.test.ts (194 lines) pins the wiring contract for six previously orphaned endpoints, each now called from a real page component, mirroring exactly what the components send against an isolated temp database.
 - **Repo placement:** `apps/web/tests/orphaned-endpoints-wiring.test.ts` over `src/server/handlers/{cognitive/flow-state,cognitive/dual-coding,hud/quick-review,onboarding/detox,...}/route`.
 - **Rules:**
-  - The six wirings pin: FlowStatePanel on /focus, DualCodingAnalyzer on /canvas, QuickReviewWidget on the dashboard, DetoxWizard on /settings, AudioDigestCard on /audio-commute, RemedialPanel on /curriculum.
+  - The wirings pin: DualCodingAnalyzer on /canvas, QuickReviewWidget on the dashboard, DetoxWizard on /settings, AudioDigestCard on /audio-commute, RemedialPanel on /curriculum. FlowStatePanel is not one of them: it is unmounted (#2258), and the suite only pins its endpoint.
   - Tests mirror exactly what the components send: same method, same body shapes, against the real handlers.
   - All handlers run against the isolated temp database.
 - **Acceptance:**
