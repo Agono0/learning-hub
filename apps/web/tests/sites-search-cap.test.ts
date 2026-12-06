@@ -11,6 +11,8 @@ import { ownerHeaders } from './helpers/principal'
 import { PUBLIC_LIMITS, resetPublicLimits } from '@/server/public-limits'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-sites-search-cap-')), 'cap.db')
+// The visitor address is read from X-Forwarded-For only when the install names its proxy.
+process.env.LH_TRUSTED_PROXIES = '10.0.0.1'
 
 const url = (p: string) => `http://localhost${p}`
 const owner = (p: string, init: RequestInit = {}) =>
