@@ -19,7 +19,24 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Scroller, Skeleton } from '@/ui'
 import { CapacityFeatureFlags } from '@/components/CapacityFeatureFlags'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { SIZE_FAMILIES, type SizeFamily } from '@learning-hub/core/diagnostics/size'
 import '../diagnostics-lane-catalogs'
+
+/**
+ * One catalog key per size family, written out rather than built from the id (#2590). The table is
+ * `Record<SizeFamily, string>`, so a family added to `SIZE_FAMILIES` in core fails this build until
+ * its copy exists, instead of reaching a reader as a raw identifier in the middle of a sentence.
+ */
+const FAMILY_KEYS: Record<SizeFamily, string> = {
+  'review-events': 'diagnostics.space.family.review-events',
+  'cards-and-notes': 'diagnostics.space.family.cards-and-notes',
+  'sessions-and-focus': 'diagnostics.space.family.sessions-and-focus',
+  'social-and-groups': 'diagnostics.space.family.social-and-groups',
+  'media-references': 'diagnostics.space.family.media-references',
+  'append-only-events': 'diagnostics.space.family.append-only-events',
+  'full-text': 'diagnostics.space.family.full-text',
+  rest: 'diagnostics.space.family.rest',
+}
 
 interface Capacity {
   measuredAt: string
@@ -99,11 +116,14 @@ function bytes(value: number, t: Translate): string {
 export default function CapacityPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
-  const familyName = (family: string) => {
-    const key = `diagnostics.space.family.${family}`
-    const label = t(key)
-    return label === key ? family : label
-  }
+  // A family the server reports that this build's union does not know (an older or newer server)
+  // falls back to its own id: the identifier is the honest answer, not an empty label. Every id the
+  // union does know has its key in FAMILY_KEYS, so a family added to core's SIZE_FAMILIES fails this
+  // build until its copy exists (#2590).
+  const familyName = (family: string) =>
+    (SIZE_FAMILIES as readonly string[]).includes(family)
+      ? t(FAMILY_KEYS[family as SizeFamily])
+      : family
   const { data, isLoading, isError } = useQuery({
     queryKey: ['diagnostics', 'capacity'],
     queryFn: () => apiGet<Capacity>('/api/diagnostics/capacity'),
