@@ -20,6 +20,12 @@ export interface ScrollEdges {
 
 /** Width of the faded band. */
 const EDGE = '1.5rem'
+/**
+ * A wider band for a strip of pills or tabs. At 1.5rem the fade covers the tail of one short word,
+ * which on a phone reads as a clipped letter rather than as "there is more this way"; a strip of
+ * tab pills needs the cue to be unmistakable, because what it hides is another tab.
+ */
+export const STRIP_EDGE = '2.5rem'
 
 /**
  * The mask for these edges, or `undefined` when nothing overflows. Direction comes from the
@@ -46,8 +52,11 @@ export function scrollEdgeMask(
  * The returned mask goes on the scrolling element itself: a mask, not an overlay, so it works over
  * every surface the panel sits on and needs no colour of its own.
  */
-export function useScrollEdges(ref: RefObject<HTMLElement | null>): string | undefined {
-  return useScrollState(ref).mask
+export function useScrollEdges(
+  ref: RefObject<HTMLElement | null>,
+  edge: string = EDGE,
+): string | undefined {
+  return useScrollState(ref, edge).mask
 }
 
 /**
@@ -57,8 +66,7 @@ export function useScrollEdges(ref: RefObject<HTMLElement | null>): string | und
  */
 export function useScrollState(
   ref: RefObject<HTMLElement | null>,
-  /** Fade band, for a caller that draws something wider than the default band at that edge. */
-  edge?: string,
+  edge: string = EDGE,
 ): ScrollEdges & { mask: string | undefined } {
   const [state, setState] = useState<ScrollEdges & { rtl: boolean }>({
     start: false,
@@ -80,6 +88,11 @@ export function useScrollState(
       )
     }
     measure()
+    // A webfont that lands after the first paint widens the labels without resizing the scroller,
+    // so neither the resize observer nor the mutation observer fires and the cue never appears.
+    // One measurement when the fonts settle is enough.
+    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts
+    void fonts?.ready.then(measure)
     el.addEventListener('scroll', measure, { passive: true })
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null
     ro?.observe(el)

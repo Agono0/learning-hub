@@ -6,7 +6,7 @@ import { cx } from './cx'
 import { duration, ease, motion } from '@/motion'
 import { tabDomId, tabPanelDomId } from '@/lib/control-a11y'
 import { compositeKeyIndex, reconcileCompositeIndex } from '@/lib/composite-navigation'
-import { useScrollState } from './scroll-edges'
+import { STRIP_EDGE, useScrollState } from './scroll-edges'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 /** The tab-pill morph: one axis, `duration.micro` / `ease.move` (blueprint §3). */
@@ -61,9 +61,13 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
   const listId = useId()
 
   useEffect(() => {
+    // Centred, not nearest: nearest stops as soon as the tab clears the edge, so on a phone the
+    // selected tab ends up flush against it and the strip looks like it starts there. Centring
+    // keeps the fade visible on whichever side still has tabs behind it. At the ends of the list
+    // the browser clamps, and the fade is then the only cue - which is why it is a wide one.
     refs.current[activeIndex]?.scrollIntoView?.({
       block: 'nearest',
-      inline: 'nearest',
+      inline: 'center',
       behavior: 'instant',
     })
   }, [value, activeIndex])
@@ -89,11 +93,11 @@ export function Tabs<K extends string>({ items, value, onChange, label, idPrefix
   // simply vanished. The fade is the signal every wide scroller in the app shows (`useScrollEdges`),
   // a mask on the scroller rather than an overlay, so it needs no colour of its own - but on a 32px
   // pill a fade alone reads as a clipped label, so each hidden edge also gets a button that scrolls
-  // the strip. The band is wider here than the default so the arrow sits on faded-out space rather
-  // than on top of the next tab's first letter. The buttons are overlaid, never laid out: a laid-out
-  // one would shrink the scroller, flip the measurement that shows it, and flicker against its own
-  // ResizeObserver.
-  const edges = useScrollState(container, '2.5rem')
+  // the strip. The band is `STRIP_EDGE`, wider than the default, so the arrow sits on faded-out
+  // space rather than on top of the next tab's first letter. The buttons are overlaid, never laid
+  // out: a laid-out one would shrink the scroller, flip the measurement that shows it, and flicker
+  // against its own ResizeObserver.
+  const edges = useScrollState(container, STRIP_EDGE)
   const fade = edges.mask
   const nudge = (direction: -1 | 1) => {
     const el = container.current

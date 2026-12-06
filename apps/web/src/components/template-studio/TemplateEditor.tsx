@@ -103,6 +103,8 @@ export interface TemplateEditorProps {
   onBack: () => void
   releases?: StoredRelease[]
   onRelease?: (r: StoredRelease) => void
+  /** Called with a published release that gained its rights confirmation (VTB-430 rule 5). */
+  onReleaseUpdate?: (r: StoredRelease) => void
   onInstall?: (r: StoredRelease) => void
   locale?: string
   t: (key: string, params?: Record<string, string | number>) => string
@@ -303,6 +305,7 @@ export function TemplateEditor({
   t,
   releases = [],
   onRelease,
+  onReleaseUpdate,
   onInstall,
   locale,
   now = Date.now,
@@ -1328,6 +1331,7 @@ export function TemplateEditor({
           t={t}
           onClose={() => setReleasing(false)}
           onRelease={onRelease}
+          onReleaseUpdate={onReleaseUpdate}
           onInstall={onInstall}
           blockedReason={
             issues.errors.length > 0

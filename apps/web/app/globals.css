@@ -1472,6 +1472,13 @@ html.theme-e-ink .panel {
   overflow: hidden;
   pointer-events: none;
 }
+/* A page whose content is an empty state has no card for the scatter to sit behind, so the shapes
+   would be the only thing on screen - and the topmost sat clipped behind the sticky header. Such a
+   page marks itself with `data-empty-page` and the field stays out of the way; the palette wash
+   above still paints. */
+body:has([data-empty-page]) .shape-field {
+  display: none;
+}
 .shape-field__item {
   position: absolute;
   display: block;

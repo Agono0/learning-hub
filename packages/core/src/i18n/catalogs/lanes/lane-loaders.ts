@@ -154,6 +154,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'l11b-weekly-pattern': () => import('./l11b-weekly-pattern'),
   'l11c-ambient-presets': () => import('./l11c-ambient-presets'),
   'l11c-template-links': () => import('./l11c-template-links'),
+  'l11d-template-publish': () => import('./l11d-template-publish'),
   'l12-asset-credits': () => import('./l12-asset-credits'),
   'l12-device-discovery': () => import('./l12-device-discovery'),
   'l13-a2-databases': () => import('./l13-a2-databases'),

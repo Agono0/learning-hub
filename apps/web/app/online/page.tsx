@@ -48,7 +48,8 @@ import { ConnectionChip } from '@/components/online/ConnectionChip'
 import { createOpenJoiner } from '@/lib/room-join'
 import { roomErrorKey } from '@/lib/room-error'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
-import { RoomHostPanel, type RoomHostAction } from '@/components/rooms/RoomHostPanel'
+import type { HostAction, HostActionFrame } from '@learning-hub/core/groups/room-host'
+import { RoomHostPanel } from '@/components/rooms/RoomHostPanel'
 import { hostRefusalKey, mayUseHostTools } from '@/lib/rooms-host-view'
 import {
   BundleImportPanel,
@@ -362,9 +363,10 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   }
 
   /** Host tools ask the room object, which applies the rule and broadcasts: nothing is local. */
-  const sendHostAction = (action: RoomHostAction) => {
+  const sendHostAction = (action: HostAction) => {
     setHostNotice(null)
-    socketRef.current?.send({ type: 'host_action', ...action })
+    const frame: HostActionFrame = { type: 'host_action', ...action }
+    socketRef.current?.send(frame)
   }
 
   const roomTimer = activeRoom ? timerFromRoom(activeRoom) : null

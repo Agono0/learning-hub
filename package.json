@@ -108,6 +108,7 @@
     "check:upsert-scope:test": "node --test scripts/check-upsert-scope.test.mjs",
     "check:route-handlers": "tsx --tsconfig apps/web/tsconfig.json scripts/check-route-handlers.ts",
     "check:spec": "node scripts/check-spec-honesty.mjs",
+    "check:spec-13-manifest": "python3 scripts/spec-13-manifest.py --check",
     "check:tests": "node scripts/check-test-hygiene.mjs",
     "check:sweep-baseline": "node --test scripts/sweep-baseline.test.mjs",
     "check:supply-chain": "node scripts/check-supply-chain.mjs",

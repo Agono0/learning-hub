@@ -129,6 +129,7 @@ import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { AmbientSection } from './sections/AmbientSection'
+import { SubScreensSection } from './sections/SubScreensSection'
 import { LanguageSection } from './sections/LanguageSection'
 import { HotkeysSection } from '@/components/settings/HotkeysSection'
 import { DiagnosticsSection } from '@/components/settings/DiagnosticsSection'
@@ -733,6 +734,10 @@ export default function SettingsPage() {
         anchorForSection={SETTINGS_ANCHOR_FOR_SECTION}
         onJump={prepareSearchJump}
       />
+
+      {/* The screens that live on their own route. The sidebar links most of them; these eight had
+          no row anywhere, so this is where they are reachable. */}
+      <SubScreensSection />
 
       <MotionSurface id="settings.page" when="view">
         <section id="settings-ai" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">

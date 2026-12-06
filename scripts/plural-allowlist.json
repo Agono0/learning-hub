@@ -235,5 +235,8 @@
   "vault.erase.log.checked": "a bare tally after a verb (\"checked {n}\") with no noun",
   "vault.shred.proof.ciphertextStep": "a count that follows a colon after a label; no counted noun after the number",
   "vault.shred.proof.keyStep": "a count that follows a colon after a label; no counted noun after the number",
-  "vaultitems.csv.column": "an index label (\"Column {n}: name\"); no noun agrees with it"
+  "vaultitems.csv.column": "an index label (\"Column {n}: name\"); no noun agrees with it",
+  "l11d.publish.noteHint": "A character count against a fixed limit, shown as \"n of m characters\"; the unit word stays plural at every value the limit allows.",
+  "l11d.check.note-too-long": "Reports a character count that is always above the 500 limit, so it is always a plural form.",
+  "l11d.check.dynamic-ref": "The number is not in the sentence: the placeholder is a deck id."
 }

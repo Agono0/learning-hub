@@ -11,6 +11,7 @@
  * See AGENTS.md → "Change the database".
  */
 import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
+import { planShareSnapshotMigration } from './730-plan-share-snapshot'
 import { learnerStudyStateMigration } from './607-learner-study-state'
 import { featureFlagsMigration } from './535-feature-flags'
 import { baseline } from './001-baseline'
@@ -146,6 +147,7 @@ import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
 import { templateUpdatesMigration } from './722-template-updates-change-log-and-merge'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
+import { databaseTemplatesMigration } from './745-database-templates'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1039,7 +1041,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // Account deletion: requests, runs, pauses and the audit row (spec 22.17). Number 723,
   // provisional: the lanes in flight took 717 to 722.
   accountDeletionMigration,
-  // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
+  // Who accepted a workspace invite, from what the server knew (issue #3934). Number 730, provisional:
   // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
   inviteAcceptedIdentityMigration,
   // Course owner for the deletion pause. Number 726, provisional, after 723.
@@ -1053,6 +1055,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // `source_trash`, backfilled from the snapshot where the snapshot carries the value. It exists so
   // a trash listing filters on a column instead of reading `snapshot.source.workspace_id`.
   sourceTrashWorkspaceMigration,
+  // The plan snapshot a share was published with. Number 730: one nullable column on `plan_shares`,
+  // settled from 725 after main registered `invite-accepted-identity` on 725.
+  planShareSnapshotMigration,
   // indexes, nothing existing touched.
   vaultItemVersionsMigration,
   // (spec 20.19, LMS-194, LMS-196, LMS-198, LMS-199). Number 735, provisional.
@@ -1074,6 +1079,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // The learner's own answers per attempt. Number 744: one nullable JSON column on
   // `course_exam_attempts`, null on every earlier row, so a review can show what was written.
   examAttemptAnswersMigration,
+  // Database and row templates (spec 03.19, DBS-075..084). Number 745: two new tables. 721 was
+  // reserved for this lane, but 720 and 722 landed on main while it was open, so the ledger's next
+  // free number above main's 744 is what it takes.
+  databaseTemplatesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

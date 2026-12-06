@@ -248,6 +248,9 @@ const postSchema = z.discriminatedUnion('action', [
       .array(z.object({ id: z.string().min(1), content: z.record(z.string(), z.unknown()) }))
       .min(1),
     changelog: z.string().max(500),
+    /** Change who can subscribe with this version. Widening to link needs `linkConfirmed`. */
+    visibility: ChannelVisibilitySchema.optional(),
+    linkConfirmed: z.boolean().optional(),
   }),
   z.object({ action: z.literal('host-unhost'), channelId: z.string().min(1) }),
   z.object({ action: z.literal('host-close'), channelId: z.string().min(1) }),
@@ -527,14 +530,29 @@ export const POST = withRoute(async (req: Request) => {
       }
       return Response.json({ ok: true, manifest })
     }
-    case 'host-publish':
+    case 'host-publish': {
+      // Widening a channel to link access is the stronger action (VTB-430 rule 3): the server asks
+      // for the second confirmation itself, so a client that skipped it cannot widen.
+      const current = getHostedChannel(body.channelId)
+      if (
+        body.visibility === 'link' &&
+        current &&
+        current.visibility !== 'link' &&
+        !body.linkConfirmed
+      )
+        return Response.json(
+          { ok: false, error: 'link access needs a second confirmation' },
+          { status: 409 },
+        )
       return Response.json(
         publishHostedChannelVersion({
           channelId: body.channelId,
           items: body.items,
           changelog: body.changelog,
+          ...(body.visibility ? { visibility: body.visibility } : {}),
         }),
       )
+    }
     case 'host-unhost':
       return Response.json(unhostChannel(body.channelId))
     case 'host-close-preview':

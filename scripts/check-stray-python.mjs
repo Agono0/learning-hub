@@ -21,7 +21,16 @@ export const PYTHON_ALLOWLIST = ['.claude/skills/ui-ux-pro-max/']
  * script dropped beside it would pass - so this is one path, matched exactly, and a `.pyc` or a
  * `-v2` neighbour still fails.
  */
-export const PYTHON_ALLOWED_FILES = ['scripts/spec-status-census.py']
+/**
+ * `scripts/spec-13-manifest.py` is the second tool of the same shape: it reads the settings spec
+ * folder and writes its countable form (`docs/product-spec/13-settings-i18n/`), it touches no app
+ * code, and `check:spec-13-manifest` runs it. Exact path again, so a `.pyc`, a `-v2` neighbour or a
+ * second script dropped beside it still fails.
+ */
+export const PYTHON_ALLOWED_FILES = [
+  'scripts/spec-status-census.py',
+  'scripts/spec-13-manifest.py',
+]
 
 // Python by name: any case, and the stub, windowed and compiled variants.
 const PYTHON_NAME = /\.(py|pyw|pyi|pyc|pyo)$/i

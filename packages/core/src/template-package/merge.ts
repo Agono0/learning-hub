@@ -3,6 +3,13 @@
  * Pure. It returns a new installed copy or a refusal, and never edits its input, so the host can
  * swap the result in one step (atomic) and applying the same release twice changes nothing.
  */
+import {
+  TEMPLATE_APP_VERSION,
+  checkInstallable,
+  computeNeeds,
+  currentAppOffer,
+  pruneMapping,
+} from './needs'
 import { validateTemplateDocument, type TemplateDocument, type TemplateNode } from '../template-doc'
 import { canonical, diffReleases } from './diff'
 import { computeLevel, type ReleaseLevel } from './version'
@@ -27,6 +34,11 @@ export interface InstalledTemplate {
   movedByUpdate: string[]
   /** The level and licence line the recipient saw when the copy was installed (VTB-435, VTB-440). */
   recipient?: RecipientChoice
+  /**
+   * The learner's choice for each content reference the release names: a deck of their own or
+   * null for skipped (VTB-420 rule 3). Learner owned, so an update never overwrites it.
+   */
+  contentMapping?: Record<string, string | null>
 }
 
 export interface MergeConflict {
@@ -45,9 +57,18 @@ export type MergeResult =
       conflicts: MergeConflict[]
       level: ReleaseLevel
     }
-  | { ok: false; code: 'wrong-template' | 'invalid'; message: string; install: InstalledTemplate }
+  | {
+      ok: false
+      code: 'wrong-template' | 'invalid' | 'update-the-app'
+      message: string
+      install: InstalledTemplate
+    }
 
-export function installFromRelease(doc: TemplateDocument, version: string): InstalledTemplate {
+export function installFromRelease(
+  doc: TemplateDocument,
+  version: string,
+  contentMapping?: Record<string, string | null>,
+): InstalledTemplate {
   return {
     templateId: doc.templateId,
     version,
@@ -58,6 +79,7 @@ export function installFromRelease(doc: TemplateDocument, version: string): Inst
     fromRemoved: {},
     backups: [],
     movedByUpdate: [],
+    ...(contentMapping ? { contentMapping } : {}),
   }
 }
 
@@ -90,6 +112,16 @@ export function mergeUpdate(
       ok: false,
       code: 'wrong-template',
       message: 'release belongs to another template',
+      install,
+    }
+  // VTB-420 rule 6: an app that lacks a widget, source or version the release needs keeps the
+  // installed copy as it is and says so, instead of swapping in a copy it cannot draw.
+  const fit = checkInstallable(computeNeeds(next.doc).needs, currentAppOffer(TEMPLATE_APP_VERSION))
+  if (!fit.ok)
+    return {
+      ok: false,
+      code: 'update-the-app',
+      message: 'this release needs a newer version of the app',
       install,
     }
   const level = computeLevel(diffReleases(install.base, next.doc)).level
@@ -221,6 +253,12 @@ export function mergeUpdate(
       fromRemoved,
       backups,
       movedByUpdate: moved,
+      // Who installed it and what they mapped stay theirs through an update. A mapping for a
+      // reference the new release no longer names is dropped; the rest is kept (VTB-420, VTB-510).
+      ...(install.recipient ? { recipient: install.recipient } : {}),
+      ...(install.contentMapping
+        ? { contentMapping: pruneMapping(computeNeeds(next.doc).needs, install.contentMapping) }
+        : {}),
     },
   }
 }

@@ -1,3 +1,7 @@
+import * as databaseTemplates from '../server/handlers/database-templates/route'
+import * as databaseTemplateId from '../server/handlers/database-templates/[templateId]/route'
+import * as rowTemplates from '../server/handlers/databases/[id]/row-templates/route'
+import * as rowTemplateId from '../server/handlers/databases/[id]/row-templates/[templateId]/route'
 import * as devicesPairing from '../server/handlers/devices/pairing/route'
 import * as devicesPairingRelay from '../server/handlers/devices/pairing/relay/route'
 import * as practiceStudioSessions from '../server/handlers/practice-studio/sessions/route'
@@ -635,6 +639,13 @@ import * as templateReleasesRoute from '../server/handlers/templates/releases/ro
 import * as templateInstallsRoute from '../server/handlers/templates/installs/route'
 import * as templateInstallApplyRoute from '../server/handlers/templates/installs/apply/route'
 import * as templateInstallUpdatesRoute from '../server/handlers/templates/installs/updates/route'
+import * as templateInstallRoute from '../server/handlers/templates/installs/[id]/route'
+import * as templateInstallRollbackRoute from '../server/handlers/templates/installs/[id]/rollback/route'
+import * as templateReleaseVersionRoute from '../server/handlers/templates/releases/[version]/route'
+import * as deletionRequestsRoute from '../server/handlers/deletion-requests/route'
+import * as deletionRequestsIdCancel from '../server/handlers/deletion-requests/[id]/cancel/route'
+import * as deletionRequestsRecord from '../server/handlers/deletion-requests/record/route'
+import * as deletionRequestsRun from '../server/handlers/deletion-requests/run/route'
 import * as dualCodingCards from '../server/handlers/dual-coding/cards/route'
 import * as dialecticArena from '../server/handlers/dialectic/arena/route'
 import * as dialecticArenaExport from '../server/handlers/dialectic/arena/export/route'
@@ -1361,6 +1372,13 @@ add('templates/releases', templateReleasesRoute)
 add('templates/installs', templateInstallsRoute)
 add('templates/installs/apply', templateInstallApplyRoute)
 add('templates/installs/updates', templateInstallUpdatesRoute)
+add('templates/installs/[id]', templateInstallRoute)
+add('templates/installs/[id]/rollback', templateInstallRollbackRoute)
+add('templates/releases/[version]', templateReleaseVersionRoute)
+add('deletion-requests', deletionRequestsRoute)
+add('deletion-requests/[id]/cancel', deletionRequestsIdCancel)
+add('deletion-requests/record', deletionRequestsRecord)
+add('deletion-requests/run', deletionRequestsRun)
 add('dual-coding/cards', dualCodingCards)
 add('dialectic/arena', dialecticArena)
 add('dialectic/arena/export', dialecticArenaExport)
@@ -2283,6 +2301,7 @@ import * as s6SharePlanWithdrawRoute from '../server/handlers/share/plan/withdra
 import * as s6SharePlanInviteRoute from '../server/handlers/share/plan/invite/route'
 import * as s6SharePlanInviteAcceptRoute from '../server/handlers/share/plan/invite/accept/route'
 import * as s6SharePlanViewRoute from '../server/handlers/share/plan/view/route'
+import * as s6SharePlanGroupRoute from '../server/handlers/share/plan/group/route'
 import * as s6WorkspaceWelcomeRoute from '../server/handlers/workspace-welcome/route'
 import * as s6OnboardingPlacementRoute from '../server/handlers/onboarding/placement/route'
 import * as s6OnboardingPlacementResultRoute from '../server/handlers/onboarding/placement/result/route'
@@ -2322,6 +2341,7 @@ add('access/workspace-grants', s6AccessWorkspaceGrantsRoute)
 add('share/plan/invite', s6SharePlanInviteRoute)
 add('share/plan/invite/accept', s6SharePlanInviteAcceptRoute)
 add('share/plan/view', s6SharePlanViewRoute)
+add('share/plan/group', s6SharePlanGroupRoute)
 add('workspace-welcome', s6WorkspaceWelcomeRoute)
 add('onboarding/placement', s6OnboardingPlacementRoute)
 add('onboarding/placement/result', s6OnboardingPlacementResultRoute)
@@ -2384,3 +2404,8 @@ import * as curriculumDiscussionSearch from '../server/handlers/curriculum/discu
 add('curriculum/discussion', curriculumDiscussion)
 add('curriculum/discussion/moderate', curriculumDiscussionModerate)
 add('curriculum/discussion/search', curriculumDiscussionSearch)
+
+add('database-templates', databaseTemplates)
+add('database-templates/[templateId]', databaseTemplateId)
+add('databases/[id]/row-templates', rowTemplates)
+add('databases/[id]/row-templates/[templateId]', rowTemplateId)

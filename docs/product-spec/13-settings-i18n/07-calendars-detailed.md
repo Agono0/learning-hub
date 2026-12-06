@@ -69,7 +69,7 @@ Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifes
   - [ ] Stored values never change when the display toggles (test).
 - **Test plan:** Unit with Intl fixtures; visual dual-label snapshot.
 - **Sources:** Research `cldr-arabic-numbers-dates-bidi-04.md` (variant subtags and epochs, official design proposal, verified quotes).
-- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/study-calendar/calendar.ts`, `packages/core/src/databases/calendar.ts` has the same file name. (kept from the 37105ab pass)
+- **Baseline:** [~] at 68a0b66a the cited path is missing; `packages/core/src/databases/calendar.ts`, `packages/core/src/study-calendar/calendar.ts` has the same file name. (kept from the 37105ab pass)
 - **Arabic and RTL:** Core Arabic feature; month names come from CLDR data, never hand-written.
 
 ### CAL-004 Named time zone setting

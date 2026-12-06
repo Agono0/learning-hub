@@ -31,6 +31,13 @@ decision.
 Usage
   python3 scripts/spec-13-manifest.py            # report only
   python3 scripts/spec-13-manifest.py --write    # rewrite the folder
+  python3 scripts/spec-13-manifest.py --check    # fail if the folder is not what --write would produce
+
+Why --check exists: the manifest is a snapshot of the settings registry, so it goes stale as soon as
+a registry key lands, and nothing noticed when it did - #4316 landed a manifest generated before
+#4301 added two dashboard keys, and the file was wrong at the commit that landed it. --check
+regenerates everything in memory, compares it with what is on disk, names the files and the rows
+that differ, and exits 1. It writes nothing. `check:spec-13-manifest` runs it in `run-checks`.
 """
 import argparse
 import glob
@@ -38,6 +45,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
@@ -493,8 +501,13 @@ def load_repo_index():
     for pat in ('packages/*/src/**/*.ts', 'packages/*/src/**/*.tsx', 'apps/*/src/**/*.ts',
                 'apps/*/src/**/*.tsx', 'apps/web/app/**/*.ts', 'apps/web/app/**/*.tsx',
                 'scripts/*.py', 'scripts/*.mjs'):
-        for p in glob.glob(os.path.join(ROOT, pat), recursive=True):
+        for p in sorted(glob.glob(os.path.join(ROOT, pat), recursive=True)):
             index.setdefault(os.path.basename(p), []).append(os.path.relpath(p, ROOT))
+    # glob order is the filesystem's, which differs between checkouts: the evidence lines name the
+    # first two candidates, so an unsorted index made the manifest depend on the machine it was
+    # generated on. Sorting here makes the whole run reproducible.
+    for paths in index.values():
+        paths.sort()
     return index
 
 
@@ -502,7 +515,7 @@ def load_test_corpus():
     blobs = []
     for pat in ('apps/web/tests/*.test.ts*', 'apps/web/src/**/*.test.ts*',
                 'packages/*/tests/*.test.ts*', 'packages/*/src/**/*.test.ts*'):
-        for p in glob.glob(os.path.join(ROOT, pat), recursive=True):
+        for p in sorted(glob.glob(os.path.join(ROOT, pat), recursive=True)):
             blobs.append((os.path.basename(p), read(p)))
     return blobs
 
@@ -796,9 +809,86 @@ def entries_at_head():
         return 0
 
 
+def lines_of(text):
+    return text.count('\n') + (0 if text.endswith('\n') else 1)
+
+
+def normalise_sha(text):
+    """README records the commit it was checked against, which moves with every commit. The gate
+    compares content, so the recorded sha is replaced with a placeholder on both sides."""
+    return re.sub(r'`[0-9a-f]{7,40}`', '`<sha>`', text)
+
+
+def manifest_doc(topics, counts, generated_before, lines_before, folder_after, hw_rows):
+    return {'generated_at': '2026-12-05', 'batch_commit': BATCH_COMMIT,
+            'rubric': 'A setting is accepted only when a person would change it twice a year; '
+                      'everything else is a fixed default or a design decision.',
+            'entries_before': generated_before,
+            'folder_lines_before': lines_before, 'folder_lines_after': folder_after,
+            'counts': dict(counts), 'topics': topics, 'handwritten': hw_rows}
+
+
+def folder_lines_without(rewritten):
+    """Line count of the folder as it is, for every .md file the run does not rewrite."""
+    total = 0
+    for path in glob.glob(os.path.join(SPEC, '*.md')):
+        if os.path.basename(path) in rewritten:
+            continue
+        total += sum(1 for _ in open(path, encoding='utf-8', errors='replace'))
+    return total
+
+
+def check_outputs(texts, removed, kept, lines_before, generated_before, topics, counts, hw_rows):
+    """Regenerate everything in memory and fail on any file that differs. Returns an exit code."""
+    # `--write` computes folder_lines_after from the folder as it stands after the topic files and
+    # the standard-behaviors page are written, and before README is written, so the count it records
+    # includes the README that was there before the run. The check has to do the same or it reports a
+    # one-line difference that no `--write` would produce.
+    rewritten = set(texts) | {'00-standard-behaviors.md', 'README.md'}
+    readme_disk = read(os.path.join(SPEC, 'README.md'))
+    after = (folder_lines_without(rewritten) + sum(lines_of(t) for t in texts.values())
+             + lines_of(STANDARD) + sum(1 for _ in readme_disk.splitlines()))
+    manifest = manifest_doc(topics, counts, generated_before, lines_before, after, hw_rows)
+    readme_text = readme(manifest, removed, kept, hw_rows)
+
+    problems = []
+    disk = read(os.path.join(SPEC, 'manifest.json'))
+    want = dump_manifest(manifest)
+    if disk != want:
+        old_rows = {r['id']: r for r in json.loads(disk).get('topics', [])}
+        new_rows = {r['id']: r for r in json.loads(want).get('topics', [])}
+        rows = [i for i in new_rows if old_rows.get(i) != new_rows[i]]
+        rows += ['%s (missing from the manifest)' % i for i in old_rows if i not in new_rows]
+        problems.append(('manifest.json', rows))
+    if normalise_sha(read(os.path.join(SPEC, 'README.md'))) != normalise_sha(readme_text):
+        problems.append(('README.md', []))
+    if read(os.path.join(SPEC, '00-standard-behaviors.md')) != STANDARD:
+        problems.append(('00-standard-behaviors.md', []))
+    for name, text in sorted(texts.items()):
+        if read(os.path.join(SPEC, name)) != text:
+            problems.append((name, []))
+
+    if not problems:
+        print('spec-13-manifest: %d file(s) match what --write would produce'
+              % (len(texts) + 3))
+        return 0
+    print('spec-13-manifest: the folder is not what scripts/spec-13-manifest.py --write produces',
+          file=sys.stderr)
+    for name, rows in problems:
+        print('  docs/product-spec/13-settings-i18n/%s' % name, file=sys.stderr)
+        for row in rows[:10]:
+            print('    row %s' % row, file=sys.stderr)
+        if len(rows) > 10:
+            print('    ... and %d more' % (len(rows) - 10), file=sys.stderr)
+    print('fix: python3 scripts/spec-13-manifest.py --write', file=sys.stderr)
+    return 1
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--write', action='store_true')
+    ap.add_argument('--check', action='store_true',
+                    help='regenerate in memory and exit 1 if the folder on disk differs')
     args = ap.parse_args()
 
     ids, keys, routes, sections = load_registry()
@@ -811,14 +901,11 @@ def main():
     print('coverage hits', sum(1 for t in topics if t['coverage']))
     for bucket in ('accept', 'review', 'merge', 'drop', 'engine', 'copy', 'aggregate'):
         print(' ', bucket, [t['topic'] for t in topics if t['disposition'] == bucket][:6])
-    if not args.write:
+    if not args.write and not args.check:
         return
 
     lines_before = folder_lines_at_head()
     texts, removed, kept = collapse(rows)
-    for name, text in texts.items():
-        write(os.path.join(SPEC, name), text)
-    write(os.path.join(SPEC, '00-standard-behaviors.md'), STANDARD)
 
     tests = load_test_corpus()
     index = load_repo_index()
@@ -829,12 +916,15 @@ def main():
     removed = generated_before - kept
     print('generated entries at HEAD', generated_before, 'kept', kept, 'removed', removed)
 
-    manifest = {'generated_at': '2026-12-05', 'batch_commit': BATCH_COMMIT,
-                'rubric': 'A setting is accepted only when a person would change it twice a year; '
-                          'everything else is a fixed default or a design decision.',
-                'entries_before': generated_before,
-                'folder_lines_before': lines_before, 'folder_lines_after': 0,
-                'counts': dict(d), 'topics': topics, 'handwritten': hw_rows}
+    if args.check:
+        sys.exit(check_outputs(texts, removed, kept, lines_before, generated_before, topics, d,
+                               hw_rows))
+
+    for name, text in texts.items():
+        write(os.path.join(SPEC, name), text)
+    write(os.path.join(SPEC, '00-standard-behaviors.md'), STANDARD)
+
+    manifest = manifest_doc(topics, d, generated_before, lines_before, 0, hw_rows)
     write(os.path.join(SPEC, 'manifest.json'), dump_manifest(manifest))
     manifest['folder_lines_after'] = folder_lines()
     write(os.path.join(SPEC, 'manifest.json'), dump_manifest(manifest))

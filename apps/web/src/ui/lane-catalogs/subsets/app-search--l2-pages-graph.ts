@@ -30,6 +30,7 @@ registerLaneCatalogs({
     "search.input.aria": "Search query",
     "search.input.clear": "Clear search",
     "search.input.placeholder": "Search your entire library…",
+    "search.nl.disclosure": "Asking sends your question to the AI provider configured in Settings, which turns it into search terms. The results come from your own library; the model does not answer and does not see them.",
     "search.nl.failed.title": "Question planning failed",
     "search.nl.keyword-only": "Keyword plan only. Results below come from the first keyword query; choose a kind to search that collection.",
     "search.nl.needs-setup": "Keyword search (add an AI provider in Settings for question planning)",

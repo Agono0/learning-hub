@@ -52,13 +52,36 @@ const readNode = (page, label) =>
         tabIndex: b.tabIndex,
       }
     })
+    const board = node.closest('.overflow-clip, .overflow-hidden')
+    const panel = document.querySelector('.panel')
+    const boardBox = board ? board.getBoundingClientRect() : null
+    const panelBox = panel ? panel.getBoundingClientRect() : null
+    const inside = (inner, outer) =>
+      inner !== null &&
+      outer !== null &&
+      inner.left >= outer.left - 1 &&
+      inner.right <= outer.right + 1 &&
+      inner.top >= outer.top - 1 &&
+      inner.bottom <= outer.bottom + 1
     return {
       label: node.getAttribute('aria-label') ?? '',
       width: Math.round(box.width),
       height: Math.round(box.height),
+      left: Math.round(box.left),
+      top: Math.round(box.top),
+      boardTop: boardBox !== null ? Math.round(boardBox.top) : null,
+      // Where the note sits inside the board, which is the number a page reflow above the board
+      // does not move and a canvas that scrolls itself does.
+      offsetTop: boardBox !== null ? Math.round(box.top - boardBox.top) : null,
       textarea: node.querySelector('textarea') !== null,
       buttons,
       fitsViewport: box.right <= window.innerWidth + 1,
+      insideBoard: inside(box, boardBox),
+      panelFound: panelBox !== null,
+      boardPanelOverlap:
+        boardBox !== null && panelBox !== null
+          ? Math.max(0, Math.round(Math.min(boardBox.bottom, panelBox.bottom) - Math.max(boardBox.top, panelBox.top)))
+          : null,
     }
   }, label)
 
@@ -94,6 +117,12 @@ export default {
             note.fitsViewport,
             `the note's own box sits inside the viewport at ${width}: ${note.width}px wide`,
           )
+          check(note.insideBoard, `the note sits inside the board at ${width}`)
+          check(note.panelFound, `the edges panel is on the page at ${width}`)
+          check(
+            note.boardPanelOverlap === 0,
+            `the board and the edges panel share no space at ${width}, ${note.boardPanelOverlap}px of overlap`,
+          )
           await page.screenshot({ path: path.join(outDir, `canvas-normal-${width}.png`) })
         }
       },
@@ -122,6 +151,11 @@ export default {
             `the control sits inside the note's own box at ${width}: note ${note.width}x${note.height}`,
           )
           check(control.tabIndex >= 0, `the control is in the tab order at ${width}, tabIndex ${control.tabIndex}`)
+          check(note.insideBoard, `the note sits inside the board while armed at ${width}`)
+          check(
+            note.boardPanelOverlap === 0,
+            `the board and the edges panel share no space while armed at ${width}, ${note.boardPanelOverlap}px`,
+          )
           check(
             note.textarea,
             `the note can still be edited while a connection is drawn at ${width}`,
@@ -134,6 +168,10 @@ export default {
       name: 'pressing Enter on the control draws the edge',
       run: async ({ page, check, outDir }) => {
         await page.setViewportSize({ width: 1280, height: 1000 })
+        // Focusing and activating a control inside the board must not move the board's content: the
+        // clipping box is not a scroll container, so a focused note cannot slide the canvas.
+        const before = await readNode(page, 'seed note')
+        check(before !== null, 'the seed note is on the page before the keys')
         // The first activation picks the note the connection starts from, the second draws it, so
         // both halves of the gesture are driven from the keyboard here.
         const source = page.getByRole('button', { name: 'Connect to note seed note' })
@@ -167,6 +205,12 @@ export default {
           text.includes('seed note \u2192 second note'),
           'the edge reads from the seed note to the second note',
         )
+        const after = await readNode(page, 'seed note')
+        check(
+          after !== null && after.offsetTop === before.offsetTop,
+          `the note did not move inside the board when its control took the focus: ${before.offsetTop} to ${after?.offsetTop}`,
+        )
+        check(after.insideBoard, 'the note still sits inside the board after the keys')
         await page.screenshot({ path: path.join(outDir, 'canvas-linked-1280.png') })
       },
     },
