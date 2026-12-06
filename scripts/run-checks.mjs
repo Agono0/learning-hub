@@ -44,6 +44,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 export const MEMBERS = [
   'check:parses',
   'check:dupe-keys',
+  'check:dupbind',
   'check:stray-python',
   'check:handler-reachability',
   'check:route-wiring',

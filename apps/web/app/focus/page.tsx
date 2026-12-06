@@ -858,6 +858,9 @@ export default function FocusPage() {
                   : 'text-tertiary hover:text-body'
               }`}
               onClick={() => setActiveTab('standard')}
+              // The active tab is marked by a ring and a colour, which a screen reader cannot see:
+              // `aria-pressed` is what tells it which of the two is showing.
+              aria-pressed={activeTab === 'standard'}
             >
               {tShared('focPhone.page.tabStandard')}
             </motion.button>
@@ -870,6 +873,7 @@ export default function FocusPage() {
                   : 'text-tertiary hover:text-body'
               }`}
               onClick={() => setActiveTab('max')}
+              aria-pressed={activeTab === 'max'}
             >
               <Shield className="h-3.5 w-3.5" />
               {tShared('focPhone.page.tabMax')}

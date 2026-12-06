@@ -20,7 +20,7 @@ export const en: Record<string, string> = {
   'ux.due.days': 'in {count, plural, one {# day} other {# days}}',
   'ux.pretest': 'Priming pretest',
   'ux.ofTotal': '{index} of {total}',
-  'ux.difficulty': 'Difficulty {n} of 5',
+  'ux.difficulty': 'Difficulty {n} of {max}',
   'ux.exercise': 'Exercise {n}',
   'ux.howSureLong': 'How sure are you?',
   'ux.howSure': 'How sure?',

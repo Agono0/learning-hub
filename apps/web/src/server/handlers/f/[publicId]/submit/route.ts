@@ -243,7 +243,12 @@ export const POST = withRoute(async (req: Request) => {
   } | null = null
   if (body.attemptToken) {
     const attempt = getAttempt(body.attemptToken)
-    if (!attempt)
+    // TMF-001 rule 2: the token belongs to the attempt it was issued for. An attempt started on
+    // another form is not this form's clock, and reading it here would stamp this form's row with
+    // a window somebody else's form granted. A token for another form is refused exactly as an
+    // unknown or spent one is - same status, same body - so the answer never says which half of
+    // the pair was wrong.
+    if (!attempt || attempt.formId !== form.id)
       return Response.json(
         { error: 'This attempt is no longer open', code: 'attempt_spent' },
         { status: 409 },

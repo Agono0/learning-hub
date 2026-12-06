@@ -152,7 +152,9 @@ function ChannelDetail() {
             local v{localVersion}
           </Badge>
         )}
-        <span className="text-xs text-neutral-500">{t('sharedDetail.by', { handle: manifest.authorHandle })}</span>
+        <span className="text-xs text-neutral-500">
+          {t('sharedDetail.by', { handle: manifest.authorHandle })}
+        </span>
       </div>
 
       <Panel>
@@ -208,11 +210,14 @@ function ChannelDetail() {
                   <div>
                     <p className="text-sm font-medium">
                       v{v.version}
-                      {v.version === manifest.currentVersion ? ` ${t('sharedDetail.currentTag')}` : ''}
+                      {v.version === manifest.currentVersion
+                        ? ` ${t('sharedDetail.currentTag')}`
+                        : ''}
                     </p>
                     <p className="text-xs text-neutral-500">
-                      {v.publishedAt.slice(0, 10)} · {v.changelog || t('sharedDetail.noChangelog')} · +{added} / -
-                      {removed} / ~{changed} · {t('sharedDetail.itemsCount', { count: String(v.items.length) })}
+                      {v.publishedAt.slice(0, 10)} · {v.changelog || t('sharedDetail.noChangelog')}{' '}
+                      · +{added} / -{removed} / ~{changed} ·{' '}
+                      {t('sharedDetail.itemsCount', { count: v.items.length })}
                     </p>
                   </div>
                   <Badge tone="neutral">{v.checksum.slice(0, 8)}</Badge>
@@ -226,7 +231,9 @@ function ChannelDetail() {
                       </li>
                     ))}
                     {v.items.length > 50 && (
-                      <li className="text-xs text-neutral-400">{t('sharedDetail.moreItems', { count: String(v.items.length - 50) })}</li>
+                      <li className="text-xs text-neutral-400">
+                        {t('sharedDetail.moreItems', { count: v.items.length - 50 })}
+                      </li>
                     )}
                   </ul>
                 )}

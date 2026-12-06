@@ -265,6 +265,61 @@ describe('submitting a timed attempt (TMF-001 rules 3 and 4)', () => {
     expect((await submissionRows(formId)).length).toBe(1)
   })
 
+  it('refuses a token issued for another form, indistinguishably from an unknown one', async () => {
+    // An attempt started on one form, presented to another. The clock is server state, so a token
+    // that carries another form's window would stamp this form's row with a start and a limit
+    // nobody here granted. It is refused exactly as an unknown token is, and the token stays open
+    // for the form it was issued for.
+    const mine = await makePublished(30)
+    const other = await makePublished(30)
+    const attempt = await readJson(
+      await H.start.POST(Req(url(`/api/f/${other.publicId}/start`), post({}))),
+    )
+    const crossed = await H.submit.POST(
+      Req(
+        url(`/api/f/${mine.publicId}/submit`),
+        post({
+          answers: { [mine.fieldId]: 'Sara' },
+          attemptToken: attempt.token,
+          idempotencyKey: 'timed-key-6',
+        }),
+      ),
+    )
+    expect(crossed.status).toBe(409)
+    const crossedBody = await readJson(crossed)
+    expect(crossedBody.code).toBe('attempt_spent')
+
+    const unknown = await H.submit.POST(
+      Req(
+        url(`/api/f/${mine.publicId}/submit`),
+        post({
+          answers: { [mine.fieldId]: 'Sara' },
+          attemptToken: 'fat.not-a-real-token',
+          idempotencyKey: 'timed-key-7',
+        }),
+      ),
+    )
+    expect(unknown.status).toBe(409)
+    // Indistinguishable: the same status and the same body, so the answer says nothing about
+    // whether the token existed or which form it belonged to.
+    expect(await readJson(unknown)).toEqual(crossedBody)
+    expect(await submissionRows(mine.formId)).toHaveLength(0)
+    expect(await submissionRows(other.formId)).toHaveLength(0)
+
+    // The refusal cost the respondent nothing: the same token still works on its own form.
+    const own = await H.submit.POST(
+      Req(
+        url(`/api/f/${other.publicId}/submit`),
+        post({
+          answers: { [other.fieldId]: 'Sara' },
+          attemptToken: attempt.token,
+          idempotencyKey: 'timed-key-8',
+        }),
+      ),
+    )
+    expect(own.status).toBe(201)
+  })
+
   it('keeps the attempt open when the answers were refused as invalid', async () => {
     const { publicId, fieldId } = await makePublished(30)
     const attempt = await readJson(
