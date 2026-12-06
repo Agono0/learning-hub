@@ -2221,4 +2221,6 @@ export const ar: Record<string, string> = {
   'dash.rail.also': 'كمان النهارده',
   'dash.mark.chosen': 'مختار',
   'dash.mark.suggested': 'مقترح',
+  'dash.systems.openNow': 'مفتوح الآن',
+  'dash.systems.hiddenOnThisPage': 'مخفي في هذه الصفحة.',
 }
