@@ -25,7 +25,7 @@ import {
   type RoutineRun,
 } from '@learning-hub/core/habits/scene-link'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
-import { skipStep } from '@learning-hub/core'
+import { skipStep } from '@learning-hub/core/habits/scene-link'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../shared-lane-catalogs'
 import { currentNumerals } from '@/lib/format'

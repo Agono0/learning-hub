@@ -11,7 +11,9 @@
  */
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { SETTINGS_REGISTRY, optionKey, type SettingDef } from '@learning-hub/core'
+import { optionKey } from '@learning-hub/core/settings/l3-definitions'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
+import type { SettingDef } from '@learning-hub/core/settings/registry'
 import { SelectField } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
