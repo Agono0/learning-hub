@@ -146,6 +146,8 @@ export const ar: Record<string, string> = {
   'sharedDetail.notFoundTitle': 'القناة غير موجودة',
   'sharedDetail.noId': 'لم يُحدَّد معرّف للقناة.',
   'sharedDetail.notFound': 'هذه القناة ليست مستضافة هنا ولا ضمن اشتراكاتك.',
+  'sharedDetail.readFailed.what': 'هذه القناة',
+  'sharedDetail.readFailedTitle': 'تعذّرت قراءة هذه القناة',
   'sharedDetail.hostedHere': 'مستضافة هنا',
   'sharedDetail.by': 'بواسطة {handle}',
   'sharedDetail.currentItems': 'العناصر الحالية ({count})',
