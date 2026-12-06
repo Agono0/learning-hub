@@ -255,9 +255,13 @@ function main() {
     const arriving = pairs.filter((key) => !before.has(key))
     const unstated = arriving.filter((key) => (previous?.reasons ?? {})[key] === undefined)
     if (unstated.length > 0 && (!reason || reason.trim() === '')) {
-      console.log(`key-route ratchet: ${unstated.length} pair(s) would arrive with no reason sha=${short(sha)}`)
+      console.log(
+        `key-route ratchet: ${unstated.length} pair(s) would arrive with no reason sha=${short(sha)}`,
+      )
       for (const key of unstated) console.log(`  + ${key}`)
-      console.log("  pass --reason '#issue' so each arrival is recorded, or name a capability on the")
+      console.log(
+        "  pass --reason '#issue' so each arrival is recorded, or name a capability on the",
+      )
       console.log('  route: the baseline is not where a new identity-only write is accepted')
       return 2
     }
@@ -313,7 +317,9 @@ function main() {
     console.log(`  the baseline grew against the merge base ${short(atBase.sha)}:`)
     const reasons = baseline.reasons ?? {}
     for (const key of growth.grew)
-      console.log(`  + ${key}   ${typeof reasons[key] === 'string' ? reasons[key] : 'no reason recorded'}`)
+      console.log(
+        `  + ${key}   ${typeof reasons[key] === 'string' ? reasons[key] : 'no reason recorded'}`,
+      )
     console.log(
       '  a new identity-only write is not accepted by editing this file: name a capability on the',
     )
