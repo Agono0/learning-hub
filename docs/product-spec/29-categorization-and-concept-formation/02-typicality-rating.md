@@ -226,5 +226,5 @@ Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../0
   - [ ] The output is clamped to the one-to-seven range.
 - **Test plan:** unit tests on the two extreme distributions; a note that the convention differs from the engine's.
 - **Sources:** repo verified at e248f30: the prediction function in the fuzziness module.
-- **Baseline:** `[~]` present in the module tree, unused by the studio; the convention mismatch is stated.
+- **Baseline:** `[x]` implemented: `buildCategorizationDiagnostics` calls the fuzziness prediction and the studio's Model diagnostics panel shows it (the convention difference stays stated).
 - **Arabic and RTL:** no direction-specific behaviour.

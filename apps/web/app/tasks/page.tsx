@@ -461,14 +461,16 @@ export default function TasksPage() {
         </div>
       )}
 
-      <Panel className="mb-4">
-        <AddTaskBar
-          todayIso={today === '' ? null : today}
-          tags={tagsQ.data?.tags ?? []}
-          projects={projectsQ.data?.projects ?? []}
-          onCreated={invalidate}
-        />
-      </Panel>
+      {loadError === null && (
+        <Panel className="mb-4">
+          <AddTaskBar
+            todayIso={today === '' ? null : today}
+            tags={tagsQ.data?.tags ?? []}
+            projects={projectsQ.data?.projects ?? []}
+            onCreated={invalidate}
+          />
+        </Panel>
+      )}
 
       <StaleDataNotice state={tasksRead ?? { status: 'loading' }} />
       {loading ? (

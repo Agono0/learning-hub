@@ -175,6 +175,10 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     'per-learner: the handler calls requirePrincipal with allowMember before it reads a body or touches the database, which refuses a caller with no principal (401); any signed-in learner, owner or member, reaches only the record keyed by their own principal.actorId and never by anything in the request, a key must hold study.state, and a write from a stale revision is refused with 409',
   'api/nearby/preview':
     "owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the preview reports what this device would send and predicts a merge against a change set, so it reads this device's own sync state",
+  'api/review/practice':
+    'per-capability: the handler calls requirePrincipal with content.read before it reads the card, which refuses a caller with no principal (401) and a principal that does not hold content.read (403 capability_missing); the answer is one card, read-only, and a key reaches it only through a page, row, deck, form or event scope',
+  'api/scenes':
+    'per-capability: each method calls requirePrincipal before it reads or writes, which refuses a caller with no principal (401) and a principal that does not hold the capability for that method: GET needs content.read, POST (an upsert) needs content.edit, DELETE needs content.delete (403 capability_missing); a key reaches the list through a read scope and the save through a write scope, and no scope grants the delete',
 }
 
 /** True when a route path is declared, either public or guarded with a named rule. */

@@ -224,5 +224,5 @@ Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../0
   - [ ] A corrupt row remains in the table and is skipped on read.
 - **Test plan:** static checks on the action union and the repo exports.
 - **Sources:** repo verified at e248f30: the handler and the repo.
-- **Baseline:** `[ ]` absent.
+- **Baseline:** `[~]` partial: an `exportSessions` action and a History export button exist. There is still no delete and no retention window, by design of the append-only ledger (rule 8).
 - **Arabic and RTL:** no direction-specific behaviour.

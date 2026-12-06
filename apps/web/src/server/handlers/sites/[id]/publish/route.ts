@@ -7,7 +7,13 @@
  * review rule that its current version has not satisfied, the publish is refused with the pages
  * that are waiting, and editing stays open. A page with no rule never blocks anything.
  */
-import { getStoredPage, reviewApprovalStatus, siteNavRepo, sitesRepo } from '@learning-hub/db'
+import {
+  getStoredPage,
+  listLivePublishedPages,
+  reviewApprovalStatus,
+  siteNavRepo,
+  sitesRepo,
+} from '@learning-hub/db'
 import { hashText } from '@learning-hub/core/history/snapshots'
 import { indexRebuiltPayload, newPublicId } from '@learning-hub/core/sites'
 import { ApiError, withRoute } from '@/lib/api'
@@ -51,13 +57,21 @@ export const POST = withRoute(async (req: Request) => {
     })
   // A site is a hosted page that exists (USE-001 rule 8), so it costs one of the plan's published
   // pages, checked before the address is minted so a refusal leaves the site unpublished.
-  guardHostedWrite({
-    workspaceId: site.workspaceId,
-    limitKey: 'published_pages',
-    usage: publishedPageLevel(site.workspaceId, Date.now()),
-    pending: 1,
-    now: new Date().toISOString(),
-  })
+  // Each page the site brings live costs one, unless that page already answers on its own (it is
+  // counted once). A site with no pages still costs its one address.
+  const liveIds = new Set(
+    listLivePublishedPages(site.workspaceId, Date.now()).map((row) => row.pageId),
+  )
+  const pending =
+    detail.pages.length === 0 ? 1 : detail.pages.filter((page) => !liveIds.has(page.pageId)).length
+  if (pending > 0)
+    guardHostedWrite({
+      workspaceId: site.workspaceId,
+      limitKey: 'published_pages',
+      usage: publishedPageLevel(site.workspaceId, Date.now()),
+      pending,
+      now: new Date().toISOString(),
+    })
   return guardSiteError(() => {
     const bytes = globalThis.crypto.getRandomValues(new Uint8Array(10))
     const published = sitesRepo.publishSite(id, newPublicId(bytes))

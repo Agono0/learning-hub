@@ -538,6 +538,7 @@ export const en: Record<string, string> = {
   'shell.nav.file-quarantine': 'Held files',
   'shell.nav.settings': 'Settings',
   'shell.nav.settings-sub-processors': 'Sub-processors',
+  'shell.nav.settings-account': 'Account',
   'shell.nav.settings-developer': 'Developer',
   'shell.nav.settings-residency': 'Data residency',
   'shell.nav.settings-log-redaction': 'Log contents',
