@@ -2188,4 +2188,10 @@ export const ar: Record<string, string> = {
     'الشبكة المحلية (آبل)',
   'permission.nearby_devices.title':
     'الأجهزة القريبة (أندرويد)',
+  'notif.channel.billing_renewal.description': 'تاريخ التجديد قبل الخصم، وتذكيرا التجربة، والاستئناف بعد الإيقاف، ونهاية الفترة الملغاة.',
+  'notif.channel.billing_renewal.title': 'مواعيد الاشتراك',
+  'notif.channel.capture_waiting.description': 'عدد عندما تنتظر عمليات التقاط مشتركة الإرسال، أو تعذّر إرسال مشاركة.',
+  'notif.channel.capture_waiting.title': 'عمليات الالتقاط المنتظرة',
+  'notif.channel.course_announcement.description': 'رسالة من معلّم إلى كل المسجّلين في مقرر تدرسه.',
+  'notif.channel.course_announcement.title': 'إعلانات المقررات',
 }

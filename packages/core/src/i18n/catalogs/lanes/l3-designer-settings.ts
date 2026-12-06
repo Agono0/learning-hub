@@ -2209,4 +2209,10 @@ export const en: Record<string, string> = {
     'Local network (Apple)',
   'permission.nearby_devices.title':
     'Nearby devices (Android)',
+  'notif.channel.billing_renewal.description': 'The renewal date before a charge, the two trial reminders, the resume after a pause and the end of a cancelled period.',
+  'notif.channel.billing_renewal.title': 'Subscription dates',
+  'notif.channel.capture_waiting.description': 'A count when shared captures are waiting to send, or a share could not be sent.',
+  'notif.channel.capture_waiting.title': 'Captures waiting',
+  'notif.channel.course_announcement.description': 'A message from a teacher to everyone enrolled in a course you take.',
+  'notif.channel.course_announcement.title': 'Course announcements',
 }
