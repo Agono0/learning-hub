@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import type { FatAudit } from '../src/session-fatigue/audit'
-import { planNextSession } from '../src/session-fatigue/report'
+import { planNextSession, summarizeFatigue } from '../src/session-fatigue/report'
 
 function audit(over: Partial<FatAudit> = {}): FatAudit {
   return {
@@ -32,7 +32,13 @@ function audit(over: Partial<FatAudit> = {}): FatAudit {
       verdict: 'insufficient',
     },
     warmup: { first: null, next: null, slowStart: false },
-    advice: { maxReviews: null, minutes: null, breakMinutes: 5, why: 'Not enough sessions yet.' },
+    advice: {
+      maxReviews: null,
+      minutes: null,
+      breakMinutes: 5,
+      why: 'Not enough sessions yet.',
+      whyKey: 'sched.fatigue.why.insufficient',
+    },
     recent: [],
     ...over,
   }
@@ -50,7 +56,14 @@ const fatigue = (at: number, minutes: number): FatAudit =>
       after: 90,
       verdict: 'fatigue',
     },
-    advice: { maxReviews: at, minutes, breakMinutes: 5, why: `Stop near ${at}.` },
+    advice: {
+      maxReviews: at,
+      minutes,
+      breakMinutes: 5,
+      why: `Stop near ${at}.`,
+      whyKey: 'sched.fatigue.why.fatigue',
+      whyParams: { at },
+    },
   })
 
 const queue = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
@@ -93,6 +106,25 @@ describe('planNextSession', () => {
   it('drops duplicate ids so one card is not counted twice', () => {
     const next = planNextSession([4, 4, 9, 4], fatigue(30, 12))
     expect(next.cards).toEqual([4, 9])
+  })
+
+  it('names every sentence with a key so a surface can paint it in its own language', () => {
+    const next = planNextSession(queue(75), fatigue(30, 12))
+    expect(next.whyKey).toBe('sched.fatigue.why.fatigue')
+    expect(next.whyParams).toEqual({ at: 30 })
+
+    const report = summarizeFatigue(fatigue(30, 12))
+    expect(report.headlineLine.key).toBe('sched.fatigue.headline.fatigue')
+    expect(report.headlineLine.params).toEqual({ drop: 12, at: 30 })
+    expect(report.adviceLines.map((line) => line.key)).toEqual([
+      'sched.fatigue.why.fatigue',
+      'sched.fatigue.advice.minutes',
+    ])
+    expect(report.caveatLines).toHaveLength(3)
+    // The words stay beside the key: a host with no catalog prints them, and they are what the
+    // paragraph said before this change.
+    expect(report.headlineLine.text).toBe(report.headline)
+    expect(report.caveatLines.map((line) => line.text)).toEqual(report.caveats)
   })
 
   it('reports the knee only when the verdict is fatigue', () => {

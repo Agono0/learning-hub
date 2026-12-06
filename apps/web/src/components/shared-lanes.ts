@@ -90,6 +90,7 @@ export const SHARED_COMPONENT_LANES = [
   's6f-operator-console',
   's6j-product-areas',
   's6l-billing-snapshot',
+  't1-schedule-sitting',
   't7-ambient-resurface',
   'tch-teaching',
   'transport-panel',
