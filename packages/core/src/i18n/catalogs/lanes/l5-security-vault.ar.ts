@@ -261,6 +261,9 @@ export const ar: Record<string, string> = {
   'quarantine.row.transitions':
     '{n, plural, zero {لا خطوات مسجّلة} one {خطوة واحدة مسجّلة} two {خطوتان مسجّلتان} few {# خطوات مسجّلة} many {# خطوة مسجّلة} other {# خطوة مسجّلة}}',
   'quarantine.action.clean': 'تعليمه سليمًا',
+  'quarantine.verdict.confirmTitle': 'أتسجّل حكمًا على {id}؟',
+  'quarantine.verdict.confirmBody': 'يسجّل هذا "{state}" للملف ويغيّر إمكانية فتحه. لا يمكن التراجع.',
+  'quarantine.verdict.confirmAction': 'سجّل الحكم',
   'quarantine.action.blocked': 'تعليمه محجوبًا',
   'quarantine.action.unscannable': 'تعليمه غير قابل للفحص',
   'quarantine.stuck.title': 'فحص لم يُبلَّغ عنه',

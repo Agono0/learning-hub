@@ -291,12 +291,15 @@ import { en as en_s6f_operator_console } from './s6f-operator-console'
 import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
+import { en as en_sync_queue } from './sync-queue'
 import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
 import { en as en_t5_platform_edges } from './t5-platform-edges'
 import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
+import { en as en_tasks_panels } from './tasks-panels'
+import { en as en_tasks_plan_tomorrow } from './tasks-plan-tomorrow'
 import { en as en_tch_teaching } from './tch-teaching'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
@@ -594,12 +597,15 @@ import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
 import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
+import { ar as ar_sync_queue } from './sync-queue.ar'
 import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
+import { ar as ar_tasks_panels } from './tasks-panels.ar'
+import { ar as ar_tasks_plan_tomorrow } from './tasks-plan-tomorrow.ar'
 import { ar as ar_tch_teaching } from './tch-teaching.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
@@ -908,6 +914,7 @@ export const LANE_FILES: Record<
   's6j-product-areas': { en: en_s6j_product_areas, ar: ar_s6j_product_areas },
   's6l-billing-snapshot': { en: en_s6l_billing_snapshot, ar: ar_s6l_billing_snapshot },
   's6m-inbox': { en: en_s6m_inbox, ar: ar_s6m_inbox },
+  'sync-queue': { en: en_sync_queue, ar: ar_sync_queue },
   'share-recipient-pages-S52': {
     en: en_share_recipient_pages_S52,
     ar: ar_share_recipient_pages_S52,
@@ -917,6 +924,8 @@ export const LANE_FILES: Record<
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },
   't5-platform-edges': { en: en_t5_platform_edges, ar: ar_t5_platform_edges },
   't7-ambient-resurface': { en: en_t7_ambient_resurface, ar: ar_t7_ambient_resurface },
+  'tasks-panels': { en: en_tasks_panels, ar: ar_tasks_panels },
+  'tasks-plan-tomorrow': { en: en_tasks_plan_tomorrow, ar: ar_tasks_plan_tomorrow },
   'tch-teaching': { en: en_tch_teaching, ar: ar_tch_teaching },
   'transport-panel': { en: en_transport_panel, ar: ar_transport_panel },
   'tutor-page': { en: en_tutor_page, ar: ar_tutor_page },

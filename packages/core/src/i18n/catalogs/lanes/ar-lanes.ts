@@ -289,12 +289,15 @@ import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
 import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
+import { ar as ar_sync_queue } from './sync-queue.ar'
 import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
+import { ar as ar_tasks_panels } from './tasks-panels.ar'
+import { ar as ar_tasks_plan_tomorrow } from './tasks-plan-tomorrow.ar'
 import { ar as ar_tch_teaching } from './tch-teaching.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
@@ -594,12 +597,15 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s6j_product_areas,
   ar_s6l_billing_snapshot,
   ar_s6m_inbox,
+  ar_sync_queue,
   ar_share_recipient_pages_S52,
   ar_t1_study_sync,
   ar_t2_plan_sharing,
   ar_t4_reachability,
   ar_t5_platform_edges,
   ar_t7_ambient_resurface,
+  ar_tasks_panels,
+  ar_tasks_plan_tomorrow,
   ar_tch_teaching,
   ar_transport_panel,
   ar_tutor_page,
