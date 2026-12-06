@@ -13,7 +13,17 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { BUILTIN_SCENES } from '@learning-hub/core/ambient/builtin-scenes'
-import { ROUTINE_MAX_STEPS, beginStep, closeIfStale, endRoutineEarly, finishStep, startRoutineRun, validateRoutine, type Routine, type RoutineRun } from '@learning-hub/core/habits/scene-link'
+import {
+  ROUTINE_MAX_STEPS,
+  beginStep,
+  closeIfStale,
+  endRoutineEarly,
+  finishStep,
+  startRoutineRun,
+  validateRoutine,
+  type Routine,
+  type RoutineRun,
+} from '@learning-hub/core/habits/scene-link'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { skipStep } from '@learning-hub/core'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -106,8 +116,8 @@ export function HabitRoutines({ locale }: { locale: string }) {
             <>
               <p className="text-sm">
                 {t('habits.routine.next', {
-                  n: formatNumber(run.next + 1, locale),
-                  minutes: formatNumber(active.steps[run.next]!.minutes, locale),
+                  n: run.next + 1,
+                  minutes: active.steps[run.next]!.minutes,
                 })}
               </p>
               <div className="flex flex-wrap gap-2">

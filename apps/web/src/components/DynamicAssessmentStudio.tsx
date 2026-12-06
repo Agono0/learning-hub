@@ -1130,7 +1130,7 @@ export function DynamicAssessmentStudio() {
                 <p className="text-xs text-secondary mt-0.5">{t('s4m.dynamicassessment.42')}</p>
               </div>
               <Badge tone="accent" className="text-xs font-mono">
-                {t('s4n.dyn.autonomy', { n: (metrics.transferAutonomyScore * 100).toFixed(0) })}
+                {t('s4n.dyn.autonomy', { n: metrics.transferAutonomyScore * 100 })}
               </Badge>
             </div>
 
@@ -1323,6 +1323,14 @@ export function DynamicAssessmentStudio() {
                 const isFlipped = flippedCardId === card.id
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={card.id}
                     onClick={() => setFlippedCardId(isFlipped ? null : card.id)}
                     className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel-2)/30 hover:border-indigo-400 dark:hover:border-indigo-600 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] cursor-pointer flex flex-col justify-between min-h-[190px] select-none"

@@ -45,6 +45,7 @@ import {
   workspaceStatuses,
 } from '../schema'
 import { appendPageAudit } from './page-audit'
+import { assertScopeHeld, scopeHeld } from './scope-guard'
 
 type Db = LearningHubDB
 
@@ -187,6 +188,13 @@ function writeStatus(
   if (input.key === 'none') {
     db.delete(pageStatus).where(eq(pageStatus.pageId, input.pageId)).run()
   } else {
+    assertScopeHeld(db, {
+      table: pageStatus,
+      tableName: 'page_status',
+      key: eq(pageStatus.pageId, input.pageId),
+      column: pageStatus.workspaceId,
+      expected: input.workspaceId,
+    })
     db.insert(pageStatus)
       .values({
         pageId: input.pageId,
@@ -198,6 +206,7 @@ function writeStatus(
       .onConflictDoUpdate({
         target: pageStatus.pageId,
         set: { statusKey: input.key, changedBy: input.actorId, changedAt: input.now },
+        setWhere: scopeHeld(pageStatus.workspaceId, input.workspaceId),
       })
       .run()
   }
@@ -566,9 +575,22 @@ function upsertFreshness(
   pageId: string,
   set: Partial<typeof pageFreshness.$inferInsert>,
 ) {
+  // Keyed on the page alone, so a page id from another workspace would rewrite that row's
+  // freshness instead of this page's.
+  assertScopeHeld(db, {
+    table: pageFreshness,
+    tableName: 'page_freshness',
+    key: eq(pageFreshness.pageId, pageId),
+    column: pageFreshness.workspaceId,
+    expected: workspaceId,
+  })
   db.insert(pageFreshness)
     .values({ pageId, workspaceId, ...set })
-    .onConflictDoUpdate({ target: pageFreshness.pageId, set })
+    .onConflictDoUpdate({
+      target: pageFreshness.pageId,
+      set,
+      setWhere: scopeHeld(pageFreshness.workspaceId, workspaceId),
+    })
     .run()
 }
 
