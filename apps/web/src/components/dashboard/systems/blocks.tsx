@@ -229,7 +229,7 @@ export function ActionSurface({
         }
       }}
       className={cx(
-        'panel cursor-pointer p-3.5 transition-[transform,box-shadow,background-color] duration-200 ease-out',
+        'panel cursor-pointer p-3.5 transition-[transform,box-shadow,background-color] duration-(--duration-fast) ease-out',
         lit
           ? 'bg-[color-mix(in_oklab,var(--ac-mid)_11%,transparent)] ring-1 ring-[var(--ac-mid)]'
           : 'hover:-translate-y-0.5 hover:border-neutral-300 dark:hover:border-[var(--hub-border-strong)]',
