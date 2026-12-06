@@ -156,7 +156,7 @@ function StatsWidget({ data: d }: WidgetProps) {
     <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       <StatCard
         label={c('dash.loop.dueNow', 'Due now')}
-        value={d.dueCount}
+        value={formatAppNumber(d.dueCount)}
         icon={<Repeat2 className="h-4 w-4" />}
         accent={d.dueCount > 0 ? 'indigo' : 'emerald'}
         variant="elevated"
@@ -181,7 +181,7 @@ function StatsWidget({ data: d }: WidgetProps) {
         label={c('dash.stat.streak', 'Streak')}
         value={
           <span className="flex items-baseline gap-1.5">
-            {d.streak.current}
+            {formatAppNumber(d.streak.current)}
             <span className="text-sm font-normal text-tertiary">
               {c('dash.stats.bestOf', `/ ${d.streak.best}d`, { days: d.streak.best })}
             </span>
@@ -832,7 +832,7 @@ function AccuracyCountUp({ value }: { value: number }) {
   const ref = useGsapCountUp(value)
   return (
     <span ref={ref} className="text-3xl font-semibold tabular-nums">
-      {value}
+      {formatAppNumber(value)}
     </span>
   )
 }
