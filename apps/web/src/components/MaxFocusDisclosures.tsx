@@ -36,7 +36,6 @@ export interface MaxFocusDisclosuresProps {
 
 /** The accessibility disclosure content, as the single source of truth. */
 export function AccessibilityDisclosureContent(): React.ReactElement {
-  const { t } = useAppTranslator()
   return (
     <div className="space-y-2 text-sm text-secondary">
       <p>
@@ -91,6 +90,7 @@ export function MaxFocusDisclosures({
   onAccessibilityAcknowledged,
   onDeviceAdminAcknowledged,
 }: MaxFocusDisclosuresProps) {
+  const { t } = useAppTranslator()
   const [supported, setSupported] = useState(false)
 
   useEffect(() => {
