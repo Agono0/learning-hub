@@ -18,42 +18,30 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { eq } from 'drizzle-orm'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
-import { restrictedBearerHeaders, restrictedPrincipalLookup } from './helpers/restricted-principal'
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-content-delete-')), 'test.db')
-
-// The specifier is the deep module, not the package index: `apps/web/src/lib/auth.ts` imports
-// `principalLookup` from `@learning-hub/db/repos/owner-auth` since 5e81df2a2, so a mock of the index
-// intercepts nothing and the real lookup answers 401 `unknown_key` for the test bearer (#4821).
-vi.mock('@learning-hub/db/repos/owner-auth', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db/repos/owner-auth')>()
-  return {
-    ...real,
-    // `page:write` is the widest content scope there is: create and edit. It is exactly the key
-    // this file needs, because it holds every content capability except the destructive one.
-    principalLookup: () =>
-      restrictedPrincipalLookup(real.principalLookup(), { scopes: ['page:write'] }),
-  }
-})
 
 const ORIGIN = 'http://localhost'
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 
 let store: typeof import('@learning-hub/db')
 let owner: TestOwner
+let key: RestrictedKey
 let deckRoute: typeof import('@/server/handlers/decks/[id]/route')
 let inboxRoute: typeof import('@/server/handlers/reading/inbox/[id]/route')
 let deckId: number
 let itemId: number
 
 const asKey = (path: string, method: string) =>
-  new Request(new URL(path, ORIGIN), { method, headers: restrictedBearerHeaders(ORIGIN) })
+  new Request(new URL(path, ORIGIN), { method, headers: key.headers })
 
 beforeAll(async () => {
   store = await import('@learning-hub/db')
   owner = await makeTestOwner({ origin: ORIGIN })
+  key = mintRestrictedKey(owner, { scopes: ['page:write'], label: 'content delete' })
   const db = store.getDb()
   deckId = db.insert(store.decks).values({ name: 'Delete me' }).returning().all()[0]!.id
   db.insert(store.cards)

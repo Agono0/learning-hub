@@ -13,38 +13,28 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
-import { restrictedBearerHeaders, restrictedPrincipalLookup } from './helpers/restricted-principal'
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-backup-safety-')), 'test.db')
-
-// The specifier is the deep module, not the package index: `apps/web/src/lib/auth.ts` imports
-// `principalLookup` from `@learning-hub/db/repos/owner-auth` since 5e81df2a2, so a mock of the index
-// intercepts nothing and the real lookup answers 401 `unknown_key` for the test bearer (#4821).
-vi.mock('@learning-hub/db/repos/owner-auth', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db/repos/owner-auth')>()
-  return {
-    ...real,
-    principalLookup: () =>
-      restrictedPrincipalLookup(real.principalLookup(), { scopes: ['page:write'] }),
-  }
-})
 
 const ORIGIN = 'http://localhost'
 
 let owner: TestOwner
+let key: RestrictedKey
 let safetyRoute: typeof import('@/server/handlers/backup/safety/route')
 
 const asKey = (path: string, method: string, body?: unknown) =>
   new Request(new URL(path, ORIGIN), {
     method,
-    headers: { ...restrictedBearerHeaders(ORIGIN), 'content-type': 'application/json' },
+    headers: { ...key.headers, 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 
 beforeAll(async () => {
   owner = await makeTestOwner({ origin: ORIGIN })
+  key = mintRestrictedKey(owner, { scopes: ['page:write'], label: 'backup safety' })
   safetyRoute = await import('@/server/handlers/backup/safety/route')
 })
 
