@@ -17,9 +17,18 @@ const querySchema = z.object({
   to: calendarDay.optional(),
 })
 
-/** RFC 4180: quote a field when it carries a comma, quote or newline. */
+/**
+ * RFC 4180: quote a field when it carries a comma, quote, CR or newline.
+ *
+ * Quoting is not enough on the title, which is the only column carrying text the reader typed: a
+ * cell starting with `=`, `+`, `-` or `@` is a formula to Excel, Sheets and LibreOffice whether or
+ * not it is quoted, because they strip the quotes before evaluating. So those four, plus a leading
+ * tab or CR, are written behind an apostrophe, which every one of those readers treats as "this is
+ * text" and does not show.
+ */
 function csvField(value: string): string {
-  return /[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value
+  const guarded = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value
+  return /[",\r\n]/.test(guarded) ? `"${guarded.replaceAll('"', '""')}"` : guarded
 }
 
 export const GET = withRoute(async (req: Request) => {
