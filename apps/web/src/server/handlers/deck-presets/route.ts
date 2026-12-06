@@ -34,13 +34,13 @@ const shape = (row: ReturnType<typeof listDeckPresets>[number]) => ({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  await requirePrincipal(req)
+  await requirePrincipal(req, { capability: 'content.read' })
   const rows = listDeckPresets()
   return Response.json({ presets: rows.map(shape) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  await requirePrincipal(req)
+  await requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createSchema)
   const merged = mergeDeckOptions(DEFAULT_DECK_OPTIONS, body.options ?? {})
   if (!merged.ok) {
