@@ -329,10 +329,6 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
     't2-plan-sharing':
       'registered by shared-lane-catalogs.ts from the #4073 union; no t2-plan-sharing key is visible to the derivation under this surface',
   },
-  'src/components/billing': {
-    'l5-security-vault':
-      'no file under src/components/billing calls a privatevault.* key; the lane is named by src/components/shared-lanes.ts and src/components/pages/pages-lanes.ts, and this module carries the registration for a vault panel rendered from outside this directory; kept pending owner review rather than drop it',
-  },
   'src/components/capture': {
     'a16-capture-clipper':
       'the only mentions under this surface are template ids compared for equality in CaptureClipStudio.tsx, not a paint; kept pending owner review rather than risk a runtime-built key',
