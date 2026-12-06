@@ -57,4 +57,5 @@ export const en: Record<string, string> = {
   's6l.snapshot.deleteNow': 'Delete it now',
   's6l.snapshot.deleteFailed': 'The cleaned source could not be deleted.',
   's6l.snapshot.totalBytes': 'Stored on this device: {size}',
+  'notifications.channel.billing_renewal.title': 'Subscription dates',
 }
