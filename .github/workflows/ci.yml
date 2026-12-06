@@ -87,19 +87,21 @@ env:
   CI_BASE: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && github.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
 
 jobs:
-  # Job map:
-  #   changes       : plan (which jobs run), planner unit test
-  #   static        : typecheck, eslint, prettier on what changed, API flow check, commitlint (PR)
-  #   unit          : vitest per affected workspace (--changed unless a full run)
-  #   e2e           : db:push + db:seed, vitest e2e (--changed when only importable code moved)
-  #   build         : next build once, uploaded for the browser jobs
-  #   ui            : Playwright smoke against the production build, sharded
-  #   ui-dev-share  : share wizard publish/join in dev mode (full runs only)
-  #   prod-checks   : production visual pass + pinned-fetch no-egress smoke (full ui runs)
-  #   native-bundle : static export the Windows/Android apps ship (PRs and manual runs only)
-  #   render        : RV-9 route sweep vs the production build + pixel baselines
-  #                   (manual dispatch only, never in gate, so never required for merge)
-  #   gate          : single required check
+  # Job map. These are the jobs this workflow HAS. Until 2026-12-06 this list described eight more
+  # (e2e, build, ui, ui-dev-share, prod-checks, native-bundle, render) that had been removed while
+  # ci.yml was cut back to typecheck-only, and a comment describing jobs that are not there is how
+  # nobody noticed that a merge to main could be green without anything having built the app.
+  #   changes : plan (which jobs run), planner unit test
+  #   static  : typecheck, eslint, prettier on what changed, API flow check, commitlint (PR)
+  #   unit    : vitest per affected workspace (--changed unless a full run)
+  #   dom     : the apps/web happy-dom suite
+  #   build   : next build, the production target. The only job that proves the app compiles.
+  #   gate    : single required check
+  #
+  # The browser suites (Playwright, the route sweep, the production visual pass) and the native
+  # static export are NOT here. They live in release-ci.yml, which runs on a version tag or by hand.
+  # That is why `build` exists here rather than there: a release is too rare a moment to be the only
+  # thing that ever compiles main.
   changes:
     name: Plan changed checks
     runs-on: ubuntu-latest
@@ -119,6 +121,7 @@ jobs:
       e2e_mode: ${{ steps.plan.outputs.e2e_mode }}
       check_api: ${{ steps.plan.outputs.check_api }}
       build: ${{ steps.plan.outputs.build }}
+      web_affected: ${{ steps.plan.outputs.web_affected }}
       a11y_dev: ${{ steps.plan.outputs.a11y_dev }}
       ui_mode: ${{ steps.plan.outputs.ui_mode }}
       ui_specs: ${{ steps.plan.outputs.ui_specs }}
@@ -635,14 +638,108 @@ jobs:
             bun run test:dom
           fi
 
+  build:
+    name: Production build (next build)
+    needs: changes
+    # Any change that can reach the web app, not only one a browser suite would consume: the point
+    # of this job is that main cannot be green without the app having been compiled. `web_affected`
+    # is the web workspace plus everything whose change closes over it.
+    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.web_affected == 'true'
+    runs-on: ubuntu-latest
+    # The build is 3m18s on a hosted runner when it fits (release-ci.yml run #66), and it failed
+    # twice before that by reaching ~14.9 GB resident and taking the runner's SIGTERM (runs
+    # 47490694882, 47492550446). The three things that keep it inside the machine are copied from
+    # the job in release-ci.yml that passes: barrel imports flattened first, the persistent
+    # Turbopack cache not read back on a fresh runner, and swap on the runner's /mnt disk.
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Add swap on the runner's temporary disk
+        # Failing to add swap is not a reason to stop: the build step logs memory every 15 s either
+        # way, and a build that fits needs none of this.
+        continue-on-error: true
+        run: |
+          df -h /mnt | tail -1
+          sudo swapoff -a
+          sudo fallocate -l 24G /mnt/lh-swapfile
+          sudo chmod 600 /mnt/lh-swapfile
+          sudo mkswap /mnt/lh-swapfile
+          sudo swapon /mnt/lh-swapfile
+          swapon --show
+          free -m
+
+      - name: Restore the Next build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: apps/web/.next/cache
+          key: next-build-${{ runner.os }}-${{ hashFiles('bun.lock') }}-${{ github.sha }}
+          restore-keys: |
+            next-build-${{ runner.os }}-${{ hashFiles('bun.lock') }}-
+            next-build-${{ runner.os }}-
+
+      - name: Build (next build, the production target)
+        # The same steps as release-ci.yml's build job: the hub worker from the unchanged sources,
+        # barrel imports flattened in this checkout only (nothing is committed from the flatten),
+        # then next build.
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          (
+            while sleep 15; do
+              echo "[mem] $(date +%T) $(free -m | awk '/^Mem:/{printf "avail=%sM ", $7} /^Swap:/{printf "swap_used=%sM", $3}') top=$(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%dM %s", $1/1024, $2}')"
+            done
+          ) &
+          sampler=$!
+          trap 'kill "$sampler" 2>/dev/null || true' EXIT
+          node scripts/build-hub-worker.mjs
+          node scripts/flatten-barrels.mjs
+          cd apps/web
+          bun run next build
+
+      - name: The Edge compilation carries no native module
+        # 2026-12-05: instrumentation reached better-sqlite3 through the backup runner and the whole
+        # production build died in the Edge compilation. This asserts the artifact, not the source,
+        # and it fails when it cannot find the artifacts, so it cannot pass by looking at nothing.
+        run: |
+          set -euo pipefail
+          edge=$(find apps/web/.next/server -type f -name '*.js' \
+            \( -path '*edge*' -o -name 'middleware.js' -o -name 'instrumentation.js' \) | head -50)
+          if [ -z "$edge" ]; then
+            echo '::error::No Edge artifacts under apps/web/.next/server - this check cannot run, so it fails.'
+            find apps/web/.next/server -maxdepth 2 -type f -name '*.js' | head -20
+            exit 1
+          fi
+          echo "$edge" | sed 's/^/edge artifact: /'
+          if echo "$edge" | xargs -r grep -l 'better-sqlite3'; then
+            echo '::error::A native module (better-sqlite3) is in the Edge compilation; the Edge runtime cannot load it.'
+            exit 1
+          fi
+          echo 'Edge compilation is clean of better-sqlite3.'
+
   gate:
-    name: Typecheck, lint, repo checks, unit and DOM tests
+    name: Typecheck, lint, repo checks, unit, DOM tests and the production build
     # Runs and fails when the plan verified nothing. It must not skip: GitHub counts a skipped required
     # check as satisfied (tested on a protected branch), so a skipped gate reads as a pass. An empty plan
     # is either a real no-op PR that should be closed or a planning bug, and neither deserves a green.
     # The decision lives in scripts/ci-gate.mjs, which is unit-tested against exactly this case.
     if: always()
-    needs: [changes, static, unit, dom]
+    needs: [changes, static, unit, dom, build]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
