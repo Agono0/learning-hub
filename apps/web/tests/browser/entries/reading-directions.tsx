@@ -2,7 +2,6 @@
  * The three reading directions for scripts/browser-render.mjs, mounted from the real component with
  * fixture data so a step measures the screen a reader gets rather than a second drawing of it.
  */
-import './_process-shim'
 
 import React from 'react'
 import { createRoot } from 'react-dom/client'
