@@ -836,6 +836,8 @@ export const ar: Record<string, string> = {
   'l7.admin.danger.pages.empty': 'لا توجد مساحة صفحات بعد',
   'l7.admin.identity.name.label': 'اسم مساحة العمل',
   'l7.admin.identity.rename': 'إعادة تسمية مساحة العمل',
+  'l7.admin.identity.rename.save': 'احفظ الاسم',
+  'l7.admin.identity.rename.cancel': 'إلغاء',
   'l7.admin.identity.renamed': 'أُعيدت التسمية إلى {name}.',
   'l7.admin.identity.refused': 'تغيير اسم مساحة العمل يحتاج صلاحية settings.workspace.',
   'l7.admin.danger.pages.rename': 'إعادة تسمية',

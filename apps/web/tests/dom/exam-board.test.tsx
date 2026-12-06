@@ -179,4 +179,28 @@ describe('the exam board', () => {
     expect(button!.className).not.toContain('hover:underline')
     expect(button!.querySelector('[data-testid="exam-board-open-arrow"]')).toBeTruthy()
   })
+
+  it('names the exam’s own read when only the per-question read fails', async () => {
+    apiGet.mockImplementation(async (path: string) => {
+      if (path.includes('profileId=7')) throw new Error('offline')
+      return board
+    })
+    wrap()
+    fireEvent.click(await screen.findByText('Physics final'))
+    await waitFor(() => expect(screen.getByText(en['exam.items.failed'])).toBeTruthy())
+    // The board read succeeded, so the board's own sentence is not the one on screen.
+    expect(screen.queryByText(en['exam.board.failed'])).toBeNull()
+  })
+
+  it('marks the tile’s name as the control that opens the exam', async () => {
+    apiGet.mockResolvedValue(board)
+    wrap()
+    const name = await screen.findByText('Physics final')
+    const button = name.closest('button')
+    expect(button).toBeTruthy()
+    // A resting underline and an arrow, so the name reads as the action without a pointer over it.
+    expect(button!.className).toContain('underline')
+    expect(button!.className).not.toContain('hover:underline')
+    expect(button!.querySelector('[data-testid="exam-board-open-arrow"]')).toBeTruthy()
+  })
 })

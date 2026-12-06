@@ -849,6 +849,8 @@ export const en: Record<string, string> = {
   // C8 (workspace and admin): the tenant workspace's name, which is not its address.
   'l7.admin.identity.name.label': 'Workspace name',
   'l7.admin.identity.rename': 'Rename workspace',
+  'l7.admin.identity.rename.save': 'Save the name',
+  'l7.admin.identity.rename.cancel': 'Cancel',
   'l7.admin.identity.renamed': 'Renamed to {name}.',
   'l7.admin.identity.refused':
     'Changing the workspace name needs the settings.workspace permission.',

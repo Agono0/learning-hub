@@ -528,6 +528,9 @@ export default function GraphPage() {
             <AlertDialogCancel>Keep chain</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
+              // A slow delete could be fired twice from this dialog; the mutation owns the state,
+              // so the control that starts it has to show it (issue #2347).
+              disabled={deleteEdgeMutation.isPending}
               onClick={() => {
                 if (edgeToRemove) deleteEdgeMutation.mutate(edgeToRemove.id)
               }}

@@ -11,6 +11,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Network, Plus, Sparkles, FileText, Trash2, Save, Move3d, Layers } from 'lucide-react'
 import { parseMarkdownOutline, type MindmapData, type MindmapNode } from '@learning-hub/core/visual'
 import { apiGet, apiSend } from '@/lib/transport'
+import { outlineFromNodes } from '@/lib/mindmap-outline'
 import { loadFailureText } from '@/lib/load-failure'
 import { InteractiveMindmapStudio } from '@/components/InteractiveMindmapStudio'
 import { Button, Callout, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
@@ -204,17 +205,7 @@ export default function MindmapPage() {
     } catch {
       /* corrupt map: open it empty rather than crash the page */
     }
-    if (nodes.length > 0) {
-      let md = `# ${row.title}\n`
-      for (const n of nodes) {
-        if (n.parentId === 'root') {
-          md += `- ${n.text}\n`
-        } else if (n.parentId) {
-          md += `  - ${n.text}\n`
-        }
-      }
-      setMarkdown(md)
-    }
+    setMarkdown(outlineFromNodes(row.title, nodes))
   }
 
   const handleNew = () => {

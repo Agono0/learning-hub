@@ -480,6 +480,7 @@ export const ar: Record<string, string> = {
   'diagnostics.duplicates.state.clean': 'لا تكرار',
   'diagnostics.duplicates.state.dirty': 'توجد صفوف مكررة',
   'diagnostics.duplicates.error': 'تعذر تشغيل الفحص، فهذه الشاشة لا تعرف شيئا بعد.',
+  'diagnostics.duplicates.retry': 'شغّل الفحص مجددًا',
   'diagnostics.duplicates.checkedAt': 'فُحص {when}',
   'diagnostics.duplicates.clean.title': 'لا مفتاح يتكرر',
   'diagnostics.duplicates.clean.body':

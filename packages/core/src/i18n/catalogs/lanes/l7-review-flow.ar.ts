@@ -330,6 +330,8 @@ export const ar: Record<string, string> = {
   'l7.study.empty.title': 'اختار تذاكر إيه',
   'l7.study.empty.body': 'اختار الفلاتر واعرض الكروت. مفيش حاجة بتبدأ غير لما تدوس ابدأ.',
   'l7.study.buildError': 'ما قدرناش نجهّز الجلسة. لو مجموعتك كبيرة جدًا، اختار مجموعة واحدة.',
+  'l7.study.startError':
+    'ما قدرناش نراجع اللستة تاني. يمكن الكروت اتغيرت بعد المعاينة: اعرضها تاني عشان تشوف اللستة الحالية.',
   'l7.study.yourSession': 'جلستك',
   'l7.study.matching': '{selected} من {matched} مطابق',
   'l7.study.changed':
