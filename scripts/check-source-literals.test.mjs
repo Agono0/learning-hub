@@ -38,8 +38,8 @@ function scratch(files) {
   return root
 }
 
-function run(root, extraEnv = {}) {
-  const result = spawnSync(process.execPath, [SCRIPT], {
+function run(root, extraEnv = {}, args = []) {
+  const result = spawnSync(process.execPath, [SCRIPT, ...args], {
     env: { ...process.env, LH_GATE_ROOT: root, ...extraEnv },
     encoding: 'utf8',
     cwd: HERE,
@@ -309,7 +309,9 @@ const SILENT_COPY = [
   ["apps/web/src/components/OntologicalShiftStudio.tsx", "Micro: Stochastic independent components · Macro: Statistical steady-state pattern"],
   ["apps/web/src/components/pages/LinksPanel.tsx", "Links could not be loaded."],
   ["apps/web/src/components/pages/LinksPanel.tsx", "Create page"],
-  ["apps/web/src/components/settings/PermissionSummaryLine.tsx", "Permission status unavailable on this device — open the Permission Center for details."],
+  // settings/PermissionSummaryLine.tsx used to carry "Permission status unavailable on this device - open
+  // the Permission Center for details." as a literal. fe0ce0168 (#4837) moved it into the i18n catalog
+  // behind t('permission.center.readiness.*'), so the file no longer holds copy for the scanner to read.
   ["apps/web/src/components/tasks/TaskPlannerBoard.tsx", "The planner could not be loaded — try again."],
   ["apps/web/src/ui/CognitiveLoadFlowHUD.tsx", "Sweller-Paas-Csikszentmihalyi Engine"],
   ["apps/web/src/ui/CollaborativeScriptsHUD.tsx", "Berkowitz & Gibbs (1983) Transactive Ratio"],
@@ -323,4 +325,26 @@ test('the copy lines the construct rule went quiet on are read', () => {
     if (!findingsFor(file, src, null).some((finding) => finding.text === text)) missing.push(`${file}: ${text}`)
   }
   assert.deepEqual(missing, [])
+})
+
+test('--all reads the whole tree and finds a planted sentence without any diff', () => {
+  const root = scratch({ ...CLEAN, ...PLANTED })
+  const { status, out } = run(root, {}, ['--all'])
+  rmSync(root, { recursive: true })
+  assert.match(out, /--all, so every source file is read/)
+  assert.notEqual(status, 0, out)
+  assert.match(out, /Bad\.tsx:2/)
+})
+
+test('an empty diff says nothing was compared instead of claiming a clean tree', () => {
+  const root = scratch(CLEAN)
+  const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' })
+  git('init', '-q', '-b', 'main')
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'add', '-A')
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'commit', '-q', '-m', 'c')
+  const { status, out } = run(root, { CI_BASE: 'main' })
+  rmSync(root, { recursive: true })
+  assert.equal(status, 0, out)
+  assert.match(out, /0 files compared/)
+  assert.doesNotMatch(out, /no new hardcoded strings/)
 })
