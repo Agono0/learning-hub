@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 717, who sat an exam attempt.
+ * 721, who sat an exam attempt.
  *
  * One nullable text column on `course_exam_attempts`. Null on every row written before this
  * migration, because those were recorded when the table assumed one learner per database and there is
@@ -13,7 +13,7 @@ import type { Migration } from './runner'
  * always carry the course first. Additive and idempotent (`addColumn` checks the table and the column).
  */
 export const examAttemptLearnerMigration: Migration = {
-  id: 717,
+  id: 721,
   name: 'exam-attempt-learner',
   up(ctx) {
     ctx.addColumn('course_exam_attempts', 'learner_id', 'TEXT')

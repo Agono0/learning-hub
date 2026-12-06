@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 720, an exam attempt keeps the learner's own answers (LMS-226 rule 3).
+ * 724, an exam attempt keeps the learner's own answers (LMS-226 rule 3).
  *
  * `results` holds one score per question, so a review could say missed but never what was written.
  * This adds one nullable JSON column beside it. Null on every row written before it existed: those
@@ -11,7 +11,7 @@ import type { Migration } from './runner'
  * only read with its own attempt, never searched.
  */
 export const examAttemptAnswersMigration: Migration = {
-  id: 720,
+  id: 724,
   name: 'exam-attempt-answers',
   up(ctx) {
     ctx.addColumn('course_exam_attempts', 'answers', 'TEXT')

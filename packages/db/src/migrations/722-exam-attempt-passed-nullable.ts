@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 718, an exam attempt that is a score only.
+ * 722, an exam attempt that is a score only.
  *
  * LMS-225 rule 7: a course that states no pass mark shows the score and never a pass or a fail. The
  * rule was implemented in core (`decidePassed(score, null)` returns null) and the panel already
@@ -17,7 +17,7 @@ import type { Migration } from './runner'
 const TABLE = 'course_exam_attempts'
 
 export const examAttemptPassedNullableMigration: Migration = {
-  id: 718,
+  id: 722,
   name: 'exam-attempt-passed-nullable',
   up(ctx) {
     if (!ctx.hasTable(TABLE)) return

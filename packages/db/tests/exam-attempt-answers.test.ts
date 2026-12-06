@@ -1,6 +1,6 @@
 /**
  * The review shows the learner's own answers (LMS-226 rule 3). The attempt keeps what was answered
- * beside the score; a row written before migration 720 has none and reviews as it always did.
+ * beside the score; a row written before migration 724 has none and reviews as it always did.
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'

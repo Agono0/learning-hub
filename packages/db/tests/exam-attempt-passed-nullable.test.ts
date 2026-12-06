@@ -1,16 +1,16 @@
 /**
- * Migration 718: an attempt with no pass or fail (LMS-225 rule 7). A course that states no pass mark
+ * Migration 722: an attempt with no pass or fail (LMS-225 rule 7). A course that states no pass mark
  * shows a score only, so `course_exam_attempts.passed` has to accept null. SQLite cannot drop NOT
  * NULL in place, so the migration rebuilds the table; this proves every row and the index survive it.
  */
 import Database from 'better-sqlite3'
 import { describe, expect, it } from 'vitest'
 import { MIGRATIONS, assertMigrationOrder } from '../src/migrations'
-import { examAttemptPassedNullableMigration } from '../src/migrations/718-exam-attempt-passed-nullable'
+import { examAttemptPassedNullableMigration } from '../src/migrations/722-exam-attempt-passed-nullable'
 import { createMigrationContext } from '../src/migrations/runner'
 import type { RawSqliteHandle } from '../src/index'
 
-/** The table as it was before 718: `passed` NOT NULL, with the learner column 717 added. */
+/** The table as it was before 722: `passed` NOT NULL, with the learner column 717 added. */
 const LEGACY_DDL = `
   CREATE TABLE courses (id integer PRIMARY KEY);
   CREATE TABLE course_exam_attempts (
@@ -31,10 +31,10 @@ const LEGACY_DDL = `
 
 const ctxOf = (raw: Database.Database) => createMigrationContext(raw as unknown as RawSqliteHandle)
 
-describe('migration 718', () => {
+describe('migration 722', () => {
   it('is registered in order', () => {
     assertMigrationOrder(MIGRATIONS)
-    expect(MIGRATIONS.some((m) => m.id === 718)).toBe(true)
+    expect(MIGRATIONS.some((m) => m.id === 722)).toBe(true)
   })
 
   it('makes passed nullable and keeps every row, its values and the index', () => {

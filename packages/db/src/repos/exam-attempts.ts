@@ -187,7 +187,7 @@ export function getExamAttempts(
 
 /**
  * One attempt reviewed question by question. A question that is no longer in the exam is shown as
- * removed rather than hidden. The learner's own answers are shown where the attempt kept them (migration 720); earlier rows show none.
+ * removed rather than hidden. The learner's own answers are shown where the attempt kept them (migration 724); earlier rows show none.
  */
 export function reviewExamAttempt(
   courseId: number,
@@ -213,7 +213,7 @@ export function reviewExamAttempt(
     () => null,
     (q) => ids.includes(q),
   )
-  // The learner's own answers, by line. Null where none were kept: a row written before migration 720.
+  // The learner's own answers, by line. Null where none were kept: a row written before migration 724.
   const answers = row.answers
   return {
     ok: true,
