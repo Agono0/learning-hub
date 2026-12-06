@@ -8,7 +8,7 @@ import {
   parseDiagnosticsBundle,
   previewBundle,
   type DiagnosticsInput,
-} from '../src/diagnostics'
+} from '../src/diagnostics/bundle'
 
 const base: DiagnosticsInput = {
   appVersion: '1.4.2',
