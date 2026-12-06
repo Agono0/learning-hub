@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 607 CREATE TABLE, 613 CREATE INDEX
+-- schema-ddl snapshot: 607 CREATE TABLE, 616 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -5177,7 +5177,8 @@ CREATE TABLE IF NOT EXISTS `source_trash` (
   `snapshot_json` text NOT NULL,
   `highlight_count` integer NOT NULL DEFAULT 0,
   `deleted_at` text NOT NULL,
-  `expires_at` text NOT NULL
+  `expires_at` text NOT NULL,
+  `workspace_id` text NOT NULL DEFAULT 'local'
 );
 CREATE TABLE IF NOT EXISTS `sources` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -6216,6 +6217,9 @@ CREATE TABLE IF NOT EXISTS `workspace_invites` (
   `expires_at` text NOT NULL,
   `accepted_at` text,
   `accepted_by` text,
+  `accepted_by_actor_id` text,
+  `accepted_member_id` text,
+  `accepted_by_source` text,
   `revoked_at` text,
   `resend_count` integer NOT NULL DEFAULT 0,
   `last_sent_at` text,
@@ -6579,6 +6583,7 @@ CREATE INDEX IF NOT EXISTS `db_properties_collection_idx` ON `db_properties` (`d
 CREATE INDEX IF NOT EXISTS `db_rows_collection_idx` ON `db_rows` (`database_id`, `position`);
 CREATE INDEX IF NOT EXISTS `db_views_collection_idx` ON `db_views` (`database_id`, `position`);
 CREATE INDEX IF NOT EXISTS `deck_change_log_deck_idx` ON `deck_change_log` (`deck_id`, `created_at`);
+CREATE INDEX IF NOT EXISTS `deck_settings_undos_deck_idx` ON `deck_settings_undos` (`deck_id`, `created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `decks_name_idx` ON `decks` (`name`);
 CREATE UNIQUE INDEX IF NOT EXISTS `design_versions_design_version_uq` ON `design_versions` (`design_id`, `version`);
 CREATE UNIQUE INDEX IF NOT EXISTS `designer_layouts_layout_id_uq` ON `designer_layouts` (`layout_id`);
@@ -6944,6 +6949,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `skills_name_idx` ON `skills` (`name`);
 CREATE INDEX IF NOT EXISTS `social_limit_lifts_target_idx` ON `social_limit_lifts` (`target`, `until`);
 CREATE INDEX IF NOT EXISTS `source_trash_expires_idx` ON `source_trash` (`expires_at`);
 CREATE INDEX IF NOT EXISTS `source_trash_source_idx` ON `source_trash` (`source_id`);
+CREATE INDEX IF NOT EXISTS `source_trash_workspace_idx` ON `source_trash` (`workspace_id`);
 CREATE INDEX IF NOT EXISTS `sources_priority_idx` ON `sources` (`priority`);
 CREATE INDEX IF NOT EXISTS `spatial_attempts_created_idx` ON `spatial_attempts` (`created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `sq3r_sessions_source_idx` ON `sq3r_sessions` (`source_id`);
@@ -7038,6 +7044,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `workspace_page_legacy_note_idx` ON `workspace
 CREATE INDEX IF NOT EXISTS `workspace_page_aliases_page_idx` ON `workspace_page_aliases` (`workspace_id`, `page_id`);
 CREATE INDEX IF NOT EXISTS `workspace_page_aliases_normalized_idx` ON `workspace_page_aliases` (`workspace_id`, `normalized`);
 CREATE INDEX IF NOT EXISTS `workspace_page_links_target_idx` ON `workspace_page_links` (`target_page_id`);
+CREATE INDEX IF NOT EXISTS `workspace_page_links_source_idx` ON `workspace_page_links` (`source_page_id`);
 CREATE INDEX IF NOT EXISTS `workspace_pages_tree_idx` ON `workspace_pages` (`workspace_id`, `parent_id`, `position`);
 CREATE UNIQUE INDEX IF NOT EXISTS `workspace_roles_ws_name_idx` ON `workspace_roles` (`workspace_id`, `name`);
 CREATE INDEX IF NOT EXISTS `workspace_slug_redirects_ws_idx` ON `workspace_slug_redirects` (`workspace_id`);
