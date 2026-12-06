@@ -31,13 +31,26 @@ if (!params.get('cardIds')) {
 const json = (x: unknown) =>
   new Response(JSON.stringify(x), { status: 200, headers: { 'content-type': 'application/json' } })
 
-const interval = (grade: string, days: number, label: string, dueAt: string) => ({
+// IntervalParts (packages/core): { count, unit, lessThanOne }. The first version of this fixture used
+// { days, hours, minutes }, so formatIntervalParts looked up UNIT_KEY[undefined] and t() called
+// .replace on an undefined key - the page threw on reveal. The page guards an ABSENT `interval` by
+// falling back to `label`, so absence was never the problem; the shape was.
+const interval = (
+  grade: string,
+  days: number,
+  label: string,
+  dueAt: string,
+  unit: 'minute' | 'hour' | 'day' | 'month' | 'year' = 'day',
+) => ({
   grade,
   dueAt,
   scheduledDays: days,
   label,
   pretend: true as const,
-  interval: { days, hours: 0, minutes: 0 },
+  interval:
+    days === 0
+      ? { count: null, unit, lessThanOne: true }
+      : { count: days, unit, lessThanOne: false },
 })
 
 const practice = {
@@ -53,7 +66,7 @@ const practice = {
     statusLine: null,
     chrome: 'practice',
     intervals: [
-      interval('again', 0, 'Again', '2026-12-06T18:00:00.000Z'),
+      interval('again', 0, 'Again', '2026-12-06T18:00:00.000Z', 'minute'),
       interval('hard', 1, 'Hard', '2026-12-07T18:00:00.000Z'),
       interval('good', 3, 'Good', '2026-12-09T18:00:00.000Z'),
       interval('easy', 7, 'Easy', '2026-12-13T18:00:00.000Z'),
