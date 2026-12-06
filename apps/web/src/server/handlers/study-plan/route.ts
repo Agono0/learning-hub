@@ -22,7 +22,7 @@ import { toICS } from '@learning-hub/core/ics'
 import { dayKey } from '@learning-hub/core/streaks'
 import { type WeeklyPlan } from '@learning-hub/core/study-plan'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const WEEKS_TO_EXPORT = 8
 
@@ -33,7 +33,9 @@ const buildSchema = z.object({
 
 /** GET /api/study-plan[?format=ics] */
 export const GET = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req)
+  const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
+  const { actorId } = principal
   const url = new URL(req.url)
   const saved = getSavedStudyPlan()
 
@@ -105,7 +107,9 @@ export const GET = withRoute(async (req: Request) => {
  * Rebuilds the weekly template from current course progress + exam dates.
  */
 export const POST = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req)
+  const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
+  const { actorId } = principal
   const body = await readJson(req, buildSchema)
   const { plan } = generateAndSaveStudyPlan(
     {
@@ -119,7 +123,7 @@ export const POST = withRoute(async (req: Request) => {
 
 /** DELETE /api/study-plan — remove the saved plan. */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   deleteStudyPlan()
   return Response.json({ ok: true })
 })
