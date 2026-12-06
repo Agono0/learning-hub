@@ -1784,6 +1784,9 @@ export const en: Record<string, string> = {
   'settings.profile.trait.noveltySeeking': 'Novelty seeking',
   'settings.profile.switchPreset': 'Switch preset',
   'settings.profile.remove': 'Remove profile',
+  'settings.profile.removeConfirm.title': 'Remove your learner profile?',
+  'settings.profile.removeConfirm.body':
+    'Your focus window, attention style and goal are cleared, and you can pick a preset again. The answers you gave are not kept.',
   'settings.profile.empty.title': 'No learner profile yet',
   'settings.profile.empty.action': 'Pick a preset',
   'settings.profile.empty.body':
