@@ -144,7 +144,6 @@ describe('a card edited between issue and submit', () => {
     const graded = await post({
       action: 'submit',
       formatMatch: true,
-      formatMatch: true,
       results: [{ cardId: rightCardId, answer: 'Z' }],
     }).then((r) => r.json())
     expect(graded.graded[0].pKnownAfter).toBeLessThan(0.5)
