@@ -8,6 +8,7 @@ import { cx } from '../ui/cx'
 import { dictationLang } from '@learning-hub/core/capture/dictation'
 import { parseSpeechCommand } from '@/lib/speech-command'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { audioLevelFor } from '@/lib/audio-engine'
 import { detectSpeechLang, spokenMatchPercent } from '@/lib/speech-text'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -118,6 +119,9 @@ export function AudioCommuteStudio({
       utterance.rate = speechRate
       utterance.pitch = 1.0
       utterance.lang = detectSpeechLang(cleanText)
+      // A card's audio level, not the general speech level: this surface is the card player, so
+      // the row that names card audio is the one that moves it, and the safety ceiling still caps it.
+      utterance.volume = audioLevelFor('vlm.card-audio-volume')
 
       if (onEnd) utterance.onend = onEnd
       synthRef.current.speak(utterance)

@@ -89,6 +89,12 @@ describe('audioLevelFor', () => {
     expect(audioLevelFor('vlm.speech-volume')).toBeCloseTo(0.27)
   })
 
+  it('answers a card audio level for the card player', () => {
+    stored('vlm.card-audio-volume', 0.25)
+    stored('vlm.safety-ceiling', 0.6)
+    expect(audioLevelFor('vlm.card-audio-volume')).toBeCloseTo(0.15)
+  })
+
   it('keeps a silent channel silent whatever the ceiling says', () => {
     stored('vlm.speech-volume', 0)
     stored('vlm.safety-ceiling', 0.8)
