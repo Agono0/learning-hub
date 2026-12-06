@@ -18,6 +18,10 @@ export interface GroupedTaskListProps<T extends TaskRowTask> {
   emptyLabel: string
   tagNames: Map<number, string>
   today: string
+  /** The reader's language, for the due and deadline days (audit #3198). */
+  locale: string
+  /** The reader's numeral preference, or null when unset. */
+  numerals: string | null
   selected: Set<number>
   onToggleSelect: (id: number) => void
   onComplete: (id: number) => void
@@ -34,6 +38,8 @@ export function GroupedTaskList<T extends TaskRowTask>({
   emptyLabel,
   tagNames,
   today,
+  locale,
+  numerals,
   selected,
   onToggleSelect,
   onComplete,
@@ -65,6 +71,8 @@ export function GroupedTaskList<T extends TaskRowTask>({
                 task={task}
                 tagNames={tagNames}
                 today={today}
+                locale={locale}
+                numerals={numerals}
                 selected={selected.has(task.id)}
                 onToggleSelect={onToggleSelect}
                 onComplete={onComplete}

@@ -16,6 +16,7 @@ import { formatTrackedDuration } from '@learning-hub/core/i18n'
 import { Badge } from '@/ui'
 import { describePriority, type TaskPriority } from '@learning-hub/core/tasks'
 import { useTasksText } from './use-tasks-text'
+import { formatCalendarDay } from '@/lib/app-locale'
 
 /** Total tracked ms across a task's per-day map. */
 export function spentTotal(timeSpentOnDay: Record<string, number>): number {
@@ -112,7 +113,18 @@ export function PriorityBadge({ priority }: { priority: TaskPriority }) {
 }
 
 /** Deadline badge — counts down, warns inside 3 days, danger once passed. */
-export function DeadlineBadge({ deadline, today }: { deadline: string | null; today: string }) {
+export function DeadlineBadge({
+  deadline,
+  today,
+  locale,
+  numerals,
+}: {
+  deadline: string | null
+  today: string
+  /** The reader's language, for the passed day (audit #3198). */
+  locale: string
+  numerals: string | null
+}) {
   const { t } = useTasksText()
   const urgency = deadlineUrgency(deadline, today)
   if (urgency === 'none' || deadline === null) return null
@@ -121,7 +133,9 @@ export function DeadlineBadge({ deadline, today }: { deadline: string | null; to
     <Badge tone={urgency === 'passed' ? 'danger' : 'warning'}>
       <CalendarClock className="size-3" aria-hidden />
       {urgency === 'passed'
-        ? t('taskspanels.ind-deadline-passed', { date: deadline })
+        ? t('taskspanels.ind-deadline-passed', {
+            date: formatCalendarDay(deadline, locale, numerals),
+          })
         : t('taskspanels.ind-deadline-in', { count: daysLeft })}
     </Badge>
   )
