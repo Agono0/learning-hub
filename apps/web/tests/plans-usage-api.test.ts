@@ -11,6 +11,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { automationsRepo } from '@learning-hub/db'
 import { ownerInit } from './helpers/principal'
 import { OwnerRequest as Request } from './helpers/principal'
 
@@ -113,7 +114,41 @@ describe('GET /api/usage', () => {
     const meters = body.meters as { limitKey: string; measured: boolean }[]
     expect(meters.length).toBeGreaterThanOrEqual(4)
     expect(meters.some((meter) => meter.limitKey === 'trial_days')).toBe(false)
-    expect(meters.every((meter) => meter.measured === false)).toBe(true)
+    // Every meter that still reads the meter table is unmeasured on a fresh database. The
+    // automation meter is the exception: it reads the engine's run rows, so it is measured (#2890).
+    expect(
+      meters
+        .filter((meter) => meter.limitKey !== 'automation_runs_monthly')
+        .every((meter) => meter.measured === false),
+    ).toBe(true)
+  })
+
+  it('reports the automation run meter from the engine runs, not the empty meter table (#2890)', async () => {
+    const workspaceId = 'local'
+    const rule = automationsRepo.createRule({
+      workspaceId,
+      ownerId: 'u',
+      draft: {
+        name: 'usage-meter',
+        trigger: { type: 'event', event: 'quest.completed' },
+        conditions: [],
+        actions: [{ type: 'send_notification', params: { title: 'usage-meter' } }],
+      },
+    })
+    for (const sourceId of ['s1', 's2', 's3'])
+      automationsRepo.recordSkippedRun({ ruleId: rule.id, workspaceId, sourceId })
+
+    const res = await H.usage.GET(new Request(url('/api/usage'), ownerInit()))
+    expect(res.status).toBe(200)
+    const meters = (await readJson(res)).meters as {
+      limitKey: string
+      measured: boolean
+      value: number | null
+    }[]
+    expect(meters.find((meter) => meter.limitKey === 'automation_runs_monthly')).toMatchObject({
+      measured: true,
+      value: 3,
+    })
   })
 
   it('accepts an IANA timezone and rejects a bogus one (rule 10)', async () => {
