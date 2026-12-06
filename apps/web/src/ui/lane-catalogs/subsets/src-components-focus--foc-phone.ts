@@ -15,7 +15,7 @@ registerLaneCatalogs({
     "focPhone.block.minutes": "{n} min",
     "focPhone.block.start": "Start {minutes} minutes",
     "focPhone.block.subtitle": "One block at a time: write what you are working on, pick a length, and this page becomes the clock.",
-    "focPhone.block.task": "What you are working on",
+    "focPhone.block.task": "What you are working on (optional)",
     "focPhone.block.taskPlaceholder": "e.g. Chapter 4 problem set",
     "focPhone.block.title": "Focus",
     "focPhone.summary.seconds": "{seconds} s",
