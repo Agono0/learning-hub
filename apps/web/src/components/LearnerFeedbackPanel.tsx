@@ -35,7 +35,7 @@ import { Badge, Button, Callout, EmptyState, Panel, SelectField, TextArea, TextF
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { EDITION_EXAMPLE } from '@/lib/feedback-edition'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--lms-feedback'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 const QUEUE_KEY = 'course-feedback-queue'

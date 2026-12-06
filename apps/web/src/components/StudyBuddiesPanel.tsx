@@ -14,7 +14,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface BuddyPairingView {
   id: string

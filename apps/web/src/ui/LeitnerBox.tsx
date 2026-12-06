@@ -79,7 +79,7 @@ export function LeitnerProgression({
   const masteryPercentage = totalCards > 0 ? Math.round((masteredCount / totalCards) * 100) : 0
 
   return (
-    <MotionSurface id="hud.leitner" className={cx('panel-glass p-5 space-y-5', className)}>
+    <MotionSurface id="hud.leitner" className={cx('panel p-5 space-y-5', className)}>
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">

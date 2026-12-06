@@ -18,7 +18,7 @@ export const MILESTONE_KINDS = ['level-up', 'streak', 'achievement', 'comeback']
 const querySchema = z.object({ kind: z.enum(MILESTONE_KINDS) })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { kind } = readQuery(req, querySchema)
   const { quotes } = listQuotes({ includeHidden: false })
   if (quotes.length === 0) return Response.json({ quote: null, kind })

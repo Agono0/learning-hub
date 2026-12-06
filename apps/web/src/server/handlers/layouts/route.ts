@@ -28,7 +28,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { safeMessage } from '../errors'
 
 export const GET = withRoute(async (request: Request) => {
-  requirePrincipal(request)
+  requirePrincipal(request, { capability: 'content.read' })
   const url = new URL(request.url)
   const id = url.searchParams.get('id')
   if (id) {
@@ -81,7 +81,7 @@ function failure(error: unknown): Response {
 }
 
 export const POST = withRoute(async (request: Request) => {
-  requirePrincipal(request)
+  requirePrincipal(request, { capability: 'content.edit' })
   const body = await readJson(request, postSchema)
   try {
     switch (body.action) {

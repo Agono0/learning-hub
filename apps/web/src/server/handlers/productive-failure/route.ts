@@ -59,7 +59,7 @@ const PFActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const scenarios = getCanonicalPFScenarios()
   return Response.json({
     success: true,
@@ -68,7 +68,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, PFActionSchema)
   const scenario = getPFScenarioById(body.scenarioId) || getCanonicalPFScenarios()[0]
 

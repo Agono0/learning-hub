@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "a14-hand-marks": {
+    "a14.hand.authoringTools": "Authoring tools",
     "a14.hand.byHand": "By hand",
     "a14.hand.clear": "Clear",
     "a14.hand.computed": "Automatic",

@@ -18,7 +18,7 @@ import {
 } from '@learning-hub/core/courses/feedback-insight'
 import { Badge, Button, Callout, EmptyState, Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--lms-feedback'
 
 export type InsightResponse = FeedbackInsight & { itemsConnected: boolean }
 

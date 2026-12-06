@@ -6,6 +6,8 @@ import {
   rankCandidates,
   type MentionPerson,
 } from '@learning-hub/core/comments/mention-picker'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './pages-lane-catalogs'
 
 export interface MentionCandidate {
   id: string
@@ -76,6 +78,7 @@ export function MentionPicker({
   activeIndex: number
   onPick: (person: MentionCandidate) => void
 }) {
+  const { t } = useAppTranslator()
   const matches = useMemo(() => filterMentions(people, query), [people, query])
   if (matches.length === 0) {
     return (
@@ -91,7 +94,7 @@ export function MentionPicker({
   return (
     <ul
       role="listbox"
-      lang="en" aria-label="People you can mention"
+      aria-label={t('links.mentions.picker')}
       data-testid="mention-picker"
       className="max-h-64 overflow-y-auto rounded-xl border border-neutral-200/70 bg-white/85 p-1 shadow-sm backdrop-blur dark:border-neutral-700/70 dark:bg-neutral-900/80"
     >

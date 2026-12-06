@@ -14,13 +14,13 @@ const createPalaceSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const palaces = listPalaces()
   return Response.json({ palaces })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createPalaceSchema)
   const result = createPalace({
     name: body.name,

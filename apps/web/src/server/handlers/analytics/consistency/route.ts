@@ -75,7 +75,7 @@ function habitDays(from: string): string[] {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const tz = tzOffsetFromQuery(req)
   const windowDays = q.days ?? CONSISTENCY_WINDOW_DAYS

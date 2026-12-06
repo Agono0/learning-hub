@@ -27,7 +27,7 @@ import {
 import type { PrivateVaultController, VaultItem } from '@/lib/private-vault-controller'
 import { Button, TextArea, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--vault-archive-S27'
 
 /** A fresh item id for the keep-both answer. `randomUUID` is absent on some old WebViews. */
 function newId(): string {

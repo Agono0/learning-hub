@@ -3,6 +3,8 @@
  * indicator badges, view options, saved-view bar, archive and trash lists.
  */
 export const ar: Record<string, string> = {
+  'taskspanels.evaluation.energy': 'الطاقة اليوم',
+  'taskspanels.evaluation.impact': 'الأثر اليوم',
   'taskspanels.addbar-label': 'أضف مهمة',
   'taskspanels.addbar-placeholder': 'مسودة التقرير #work 1h @tom p1',
   'taskspanels.addbar-hint':
