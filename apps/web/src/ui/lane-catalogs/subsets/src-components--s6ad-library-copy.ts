@@ -21,6 +21,7 @@ registerLaneCatalogs({
     "grantPanel.noEnd": "No end date",
     "grantPanel.noWorkspace": "No workspace selected",
     "grantPanel.noWorkspaceBody": "Open a workspace first, then come back to see its grants.",
+    "grantPanel.retry": "Try again",
     "grantPanel.revoke": "Revoke",
     "grantPanel.revokeConfirm": "Revoke access",
     "grantPanel.revokeFailed": "The grant could not be revoked. A page keeps at least one person with full access.",

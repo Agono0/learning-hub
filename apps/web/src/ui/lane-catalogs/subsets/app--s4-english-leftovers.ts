@@ -180,5 +180,8 @@ registerLaneCatalogs({
     "s4.el.failure.what.change": "that change",
     "s4.el.failure.what.decks": "your decks",
     "s4.el.failure.what.this": "this",
+    "s4.failure.remedy.difficulty": "No numbers are shown until this loads, and nothing was changed.",
+    "s4.failure.remedy.physiology": "Nothing in your log was changed or lost.",
+    "s4.failure.remedy.projects": "Your projects were not changed: nothing was created, renamed or deleted.",
   },
 })

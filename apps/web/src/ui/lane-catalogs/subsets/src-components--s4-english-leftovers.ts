@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "s4-english-leftovers": {
+    "s4.el.failure.what.change": "that change",
     "s4.el.insights.crunching": "Crunching your logs…",
     "s4.el.insights.empty": "Log sleep, exercise or mood to see links.",
     "s4.el.insights.fewDays": "Only {count, plural, one {# day} other {# days}} with review data so far.",

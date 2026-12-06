@@ -50,7 +50,7 @@ registerLaneCatalogs({
     "audioPacks.install.refused": "The pack was refused: {detail}",
     "audioPacks.listings.empty.body": "Submit a pack below. It is stored only when every rule passes.",
     "audioPacks.listings.empty.title": "No packs published yet",
-    "audioPacks.listings.failed": "Could not load the published packs.",
+    "audioPacks.listings.failed": "The published packs could not be read. This is not an empty list: the request failed.",
     "audioPacks.listings.retry": "Try again",
     "audioPacks.listings.row": "{name} by {author}, version {version}, licence {license}",
     "audioPacks.listings.title": "Published packs",
