@@ -1,30 +1,12 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { hashSessionToken } from '@learning-hub/core/auth/index'
 import { makeTestOwner, ownerHeaders } from './helpers/principal'
-import { restrictedBearerHeaders, restrictedPrincipalLookup } from './helpers/restricted-principal'
-
-const key = vi.hoisted(() => ({ workspaceId: 'ws-test' }))
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'audit-admin-')), 'test.db')
-vi.mock('@learning-hub/db', async (original) => {
-  const real = await original<typeof import('@learning-hub/db')>()
-  return {
-    ...real,
-    principalLookup: () => {
-      const lookup = real.principalLookup()
-      return {
-        ...restrictedPrincipalLookup(lookup, {
-          scopes: ['deck:read'],
-          workspaceId: key.workspaceId,
-        }),
-        actorOwnsOrBelongs: lookup.actorOwnsOrBelongs,
-      }
-    },
-  }
-})
 let store: typeof import('@learning-hub/db')
 let deletion: typeof import('@/server/handlers/admin/workspace/delete/route')
 let roles: typeof import('@/server/handlers/admin/roles/route')
@@ -32,6 +14,7 @@ let settings: typeof import('@/server/handlers/admin/settings/route')
 let workspaceId: string
 let actorId: string
 let memberId: string
+let restricted: RestrictedKey
 beforeAll(async () => {
   store = await import('@learning-hub/db')
   const owner = await makeTestOwner()
@@ -42,7 +25,13 @@ beforeAll(async () => {
     creatorEmail: 'owner@example.test',
     creatorLanguage: 'en',
   }).workspaceId
-  key.workspaceId = workspaceId
+  // A real key minted for the owner with a scope that is not the danger capability: the route
+  // refuses the credential, not a stand-in for the principal lookup.
+  restricted = mintRestrictedKey(owner, {
+    scopes: ['deck:read'],
+    workspaceId,
+    origin: 'http://localhost',
+  })
   memberId = store
     .getDb()
     .select()
@@ -73,7 +62,7 @@ const request = (path: string, method: string, body?: unknown, owner = false) =>
   new Request('http://localhost' + path, {
     method,
     headers: {
-      ...(owner ? ownerHeaders() : restrictedBearerHeaders('http://localhost')),
+      ...(owner ? ownerHeaders() : restricted.headers),
       'content-type': 'application/json',
     },
     body: body === undefined ? undefined : JSON.stringify(body),
