@@ -97,6 +97,15 @@ export function saveServerRelease(release: StoredRelease): Promise<unknown> {
   })
 }
 
+/** Store when the creator confirmed rights on a saved release (VTB-430); set once on the server. */
+export function confirmServerReleaseRights(release: StoredRelease, at: number): Promise<unknown> {
+  return apiSend('/api/templates/releases', 'PUT', {
+    templateId: release.doc.templateId,
+    version: release.version,
+    at,
+  })
+}
+
 /**
  * Save an installed copy. A brand-new copy made by the install sheet passes `recipient` (the level
  * and the licence line as shown), so the server applies the install rules (VTB-440). Device sync
