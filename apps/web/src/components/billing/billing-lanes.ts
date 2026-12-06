@@ -18,6 +18,7 @@ export const COMPONENT_BILLING_LANES = [
   'l20-billing',
   'l3-designer-settings',
   'l5-security-vault',
+  's4-english-leftovers',
   's6al-pause-notes',
   's6l-billing-snapshot',
 ] as const
