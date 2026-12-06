@@ -6,14 +6,13 @@
  * diff someone reads. `unreachableDocs` is recorded but not enforced - it is the skipped rule, and the
  * reason and the follow-up that removes the skip are in `CONTRIBUTOR_SKIPPED`.
  *
- * The counts are a ceiling, not a promise. Two of them sit above zero for reasons that belong to the
- * guides rather than to this record: `forbiddenTaught` because CONTRIBUTING.md still teaches commands
- * the rule forbids, and `unreachableDocs` because the docs index does not yet link every top-level doc.
- * The docs lane owns both fixes, and until they land those numbers are ceilings the ratchet keeps from
- * growing. `unreachableDocs` is also the skipped rule: the reason and the follow-up that removes the
- * skip are in `CONTRIBUTOR_SKIPPED`. The numbers are the fields below and the output of
- * `npx tsx scripts/rebaseline-ratchets.ts --check`; a sentence here would go stale on the next landing,
- * which is exactly what this paragraph used to do.
+ * Every count below is a ceiling recorded at the commit named in `commit`. The ratchet fails when a
+ * measurement rises above the record, so a number here is an allowance measured once, not a promise
+ * about the tree. A count may be zero, and zero is a measurement: it does not claim that nothing is
+ * taught or that every doc is linked, only that the measurement at that commit found none. The fields
+ * below are the record and no sentence here restates them; the check re-measures the tree and compares,
+ * so a stale count is caught by the run rather than described by prose that goes stale on the next
+ * landing.
  */
 import type { ContributorAnalysis } from './contributor-docs'
 
