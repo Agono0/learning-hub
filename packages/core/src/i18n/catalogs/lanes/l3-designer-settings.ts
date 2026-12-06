@@ -207,6 +207,7 @@ export const en: Record<string, string> = {
   'shell.nav.diagnostics-reliability': 'Reliability',
   'shell.nav.nearby': 'Nearby devices',
   'shell.nav.settings-account': 'Account',
+  'shell.nav.settings-account-deletion': 'Delete account',
   'shell.nav.settings-browser': 'Browser support',
   'shell.nav.settings-compliance': 'Compliance checklist',
   'shell.nav.settings-deletions': 'Deletions',
