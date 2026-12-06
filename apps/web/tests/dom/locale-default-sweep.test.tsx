@@ -115,6 +115,7 @@ const SWEPT = [
   'src/components/TutorSessionsPanel.tsx',
   'src/components/TutorsPanel.tsx',
   'src/components/VaultAtRestPanel.tsx',
+  'src/components/VaultHistoryPanel.tsx',
   'src/components/VaultMetadataNote.tsx',
   'src/components/forms/FormFieldsEditor.tsx',
   'src/components/forms/FormListSearch.tsx',
