@@ -13,7 +13,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCurriculumT } from './use-curriculum-t'
 import { Markdown } from '@/ui/Markdown'
 import { ExerciseInput, isAnswerReady, type AnswerValue } from '@/ui/exercises'
-import { mockAnswerString, mockQuestionExercise } from '@/lib/mock-exercise'
+import { mockAnswerString, mockBreakdownRows, mockQuestionExercise } from '@/lib/mock-exercise'
 import { worryDumpShortfall } from '@/lib/mock-clock'
 import { CalendarClock, GraduationCap, Lock, Sparkles, Timer, Unlock, Wand2 } from 'lucide-react'
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
@@ -175,6 +175,8 @@ export default function CurriculumPage() {
     correct: number
     scored: number
     pKnownPct: number
+    /** One row per graded question, so the taker can see which ones they got right. */
+    rows: { cardId: number; prompt: string; correct: boolean }[]
   } | null>(null)
   // The clock ticks on its own: it was read at render time only, so it froze between keystrokes.
   const [now, setNow] = useState(() => Date.now())
@@ -348,23 +350,31 @@ export default function CurriculumPage() {
       }))
       const body = await apiSend<{
         ok: boolean
-        graded?: { pKnownAfter: number }[]
+        graded?: { cardId: number; pKnownAfter: number; correct: boolean }[]
         scored?: number
         correct?: number
         error?: string
       }>('/api/curriculum/exam', 'POST', { action: 'submit', results: answersForServer })
       if (!body.ok) throw new Error(body.error ?? 'failed')
-      return body as { graded: { pKnownAfter: number }[]; scored: number; correct: number }
+      return body as {
+        graded: { cardId: number; pKnownAfter: number; correct: boolean }[]
+        scored: number
+        correct: number
+      }
     },
     onSuccess: (r) => {
       const avg =
         r?.graded
           .filter((g) => g.pKnownAfter > 0)
           .reduce((acc, g, _i, arr) => acc + g.pKnownAfter / arr.length, 0) ?? 0
+      const graded = r?.graded ?? []
       setMockResult({
         correct: r?.correct ?? 0,
         scored: r?.scored ?? 0,
         pKnownPct: Math.round(avg * 100),
+        // The paper is still in hand here, so the prompts come from it and the verdicts from the
+        // server. Nothing is re-graded in the browser.
+        rows: mock ? mockBreakdownRows(mock.questions, graded) : [],
       })
       void qc.invalidateQueries({ queryKey: ['skills'] })
       setMock(null)
@@ -914,7 +924,10 @@ export default function CurriculumPage() {
               <MotionSurface id="curriculum.page" className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="font-semibold">
-                    {mock.title} — {mock.questions.length} questions
+                    {t.t('cls.mock.paperTitle', {
+                      title: mock.title,
+                      count: mock.questions.length,
+                    })}
                   </div>
                   <MockClock limitMinutes={mock.minutes} startedAt={startedAt} />
                 </div>
@@ -968,6 +981,39 @@ export default function CurriculumPage() {
                     pKnown: mockResult.pKnownPct,
                   })}
                 </div>
+                {mockResult.rows.length > 0 && (
+                  <div className="space-y-1" data-testid="mock-breakdown">
+                    <div className="label">{t.t('cls.mock.breakdown.title')}</div>
+                    <ul className="space-y-1">
+                      {mockResult.rows.map((row) => (
+                        <li
+                          key={row.cardId}
+                          className="flex items-start gap-2 text-xs"
+                          data-correct={row.correct ? 'true' : 'false'}
+                        >
+                          <span
+                            aria-hidden
+                            className={
+                              row.correct
+                                ? 'font-semibold text-status-success-text'
+                                : 'font-semibold text-status-danger-text'
+                            }
+                          >
+                            {row.correct ? '✓' : '✗'}
+                          </span>
+                          <span className="text-faint">{row.prompt}</span>
+                          <span className="sr-only">
+                            {t.t(
+                              row.correct
+                                ? 'cls.mock.breakdown.correct'
+                                : 'cls.mock.breakdown.wrong',
+                            )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <div className="space-y-2" data-testid="mock-next-steps">
                   <div className="label">{t.t('cls.mock.nextTitle')}</div>
                   <div className="flex flex-wrap gap-2">

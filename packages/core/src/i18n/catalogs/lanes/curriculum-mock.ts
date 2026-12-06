@@ -29,6 +29,9 @@ export const en: Record<string, string> = {
   'cls.mock.result':
     'Submitted. {correct} of {scored} correct. Average skill mastery after this mock: {pKnown}%. Mastery and Elo updated.',
   'cls.mock.question': 'Question {n}',
+  'cls.mock.breakdown.title': 'Per question',
+  'cls.mock.breakdown.correct': 'correct',
+  'cls.mock.breakdown.wrong': 'wrong',
   'cls.mock.pageTitle': 'Curriculum',
   'cls.mock.pageSubtitle': 'Backward-designed courses, a gated skill DAG, and exam mode.',
   'cls.mock.generate': 'Generate course',

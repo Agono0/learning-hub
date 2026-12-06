@@ -99,6 +99,7 @@ import { en as en_cap_i18n_core } from './cap-i18n-core'
 import { en as en_cap_provenance } from './cap-provenance'
 import { en as en_cap_settings } from './cap-settings'
 import { en as en_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U'
+import { en as en_courses_index } from './courses-index'
 import { en as en_courses_learner } from './courses-learner'
 import { en as en_curriculum_mock } from './curriculum-mock'
 import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
@@ -240,6 +241,7 @@ import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
+import { en as en_p4_page_trash } from './p4-page-trash'
 import { en as en_pln_page } from './pln-page'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
@@ -279,7 +281,6 @@ import { en as en_s6ad_library_copy } from './s6ad-library-copy'
 import { en as en_s6aj_home_links } from './s6aj-home-links'
 import { en as en_s6ak_operator_areas } from './s6ak-operator-areas'
 import { en as en_s6al_pause_notes } from './s6al-pause-notes'
-import { en as en_p4_page_trash } from './p4-page-trash'
 import { en as en_s6am_surgery_prefs } from './s6am-surgery-prefs'
 import { en as en_s6an_placement } from './s6an-placement'
 import { en as en_s6b_search_library } from './s6b-search-library'
@@ -297,8 +298,8 @@ import { en as en_t7_ambient_resurface } from './t7-ambient-resurface'
 import { en as en_tch_teaching } from './tch-teaching'
 import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
-import { en as en_ui_exercises } from './ui-exercises'
 import { en as en_u1_duration_units } from './u1-duration-units'
+import { en as en_ui_exercises } from './ui-exercises'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
 import { en as en_w2_diagnostics_space } from './w2-diagnostics-space'
@@ -401,6 +402,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_cap_provenance,
   en_cap_settings,
   en_cognitive_prefs_S6_U,
+  en_courses_index,
   en_courses_learner,
   en_curriculum_mock,
   en_editor_mixed_S6_V,
@@ -542,6 +544,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_online_hub,
   en_p1_designer_panels,
   en_p2_page_building,
+  en_p4_page_trash,
   en_pln_page,
   en_pln_workload,
   en_pro_guest_reader,
@@ -581,7 +584,6 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s6aj_home_links,
   en_s6ak_operator_areas,
   en_s6al_pause_notes,
-  en_p4_page_trash,
   en_s6am_surgery_prefs,
   en_s6an_placement,
   en_s6b_search_library,
@@ -599,8 +601,8 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_tch_teaching,
   en_transport_panel,
   en_tutor_page,
-  en_ui_exercises,
   en_u1_duration_units,
+  en_ui_exercises,
   en_vault_items,
   en_vlt_epoch,
   en_w2_diagnostics_space,
