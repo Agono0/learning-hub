@@ -48,7 +48,7 @@
     "build:packages": "bun run --filter @learning-hub/core build && bun run --filter @learning-hub/db build && bun run --filter @learning-hub/ai-adapters build && bun run --filter @learning-hub/cli build",
     "test": "bun run test --workspaces --if-present",
     "test:dom": "bun run --filter @learning-hub/web test:dom",
-    "test:e2e": "vitest run --config vitest.e2e.config.mjs",
+    "test:e2e": "node scripts/check-test-collection.mjs --config vitest.e2e.config.mjs",
     "test:ui": "bun run --filter @learning-hub/web test:ui",
     "coverage": "bun run --filter '*' coverage",
     "check:gate-map": "node scripts/gate-map.mjs",

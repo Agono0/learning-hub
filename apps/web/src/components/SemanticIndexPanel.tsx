@@ -12,7 +12,7 @@ import { formatAppNumber } from '@/lib/format'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getEmbeddingEngine } from '@/lib/embeddings-client'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 interface IndexStatus {
   ok: boolean

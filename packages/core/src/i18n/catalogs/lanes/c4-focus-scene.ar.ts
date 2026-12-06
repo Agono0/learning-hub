@@ -1,4 +1,6 @@
 export const ar: Record<string, string> = {
+  'c4.scene.selectedLandmark': 'المعلم المحدد',
+  'c4.scene.landmarks': 'معالم الدراسة',
   'c4.scene.title': 'مشهد التركيز',
   'c4.scene.subtitle': 'الساعة والتعتيم ووقت اليوم كما تظهر أثناء الجلسة.',
   'c4.scene.clock.label': 'الساعة على المشهد',

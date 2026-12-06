@@ -6,6 +6,7 @@
  * in both interface languages, so their copy lives here and nowhere else.
  */
 export const en: Record<string, string> = {
+  'c6.platform.runtime': 'Platform runtime',
   'c6.digest.title': 'Weekly digest',
   'c6.digest.subtitle':
     'What this week’s summary says, who it goes to, and what happened to last week’s.',

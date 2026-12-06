@@ -12,7 +12,7 @@
  */
 import { z } from 'zod'
 import { jsonError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { silenceTipFor } from '@learning-hub/db/repos/onboarding-tips'
 import { getWorkspaceWelcome, markWorkspaceEntered } from '@learning-hub/db/repos/workspace-welcome'
 import { WELCOME_TIP_ID, firstEntryPlan } from '@learning-hub/core/workspace-onboarding'
@@ -25,6 +25,7 @@ const bodySchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, 'content.read')
   const { token } = readQuery(req, querySchema)
   const view = getWorkspaceWelcome({ token, ownerId: principal.actorId })
   if (!view) return jsonError(404, 'This invite is not available', undefined, 'not_found')
@@ -42,6 +43,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
+  requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, bodySchema)
   const view = getWorkspaceWelcome({ token: body.token, ownerId: principal.actorId })
   if (!view) return jsonError(404, 'This invite is not available', undefined, 'not_found')

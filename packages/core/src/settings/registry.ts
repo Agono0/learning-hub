@@ -251,7 +251,9 @@ export const SETTINGS_REGISTRY = defineRegistry(
       labelKey: 'settings.study.readingMeasure.label',
       descriptionKey: 'settings.study.readingMeasure.description',
       type: 'enum',
-      options: ['full', 'narrow', 'normal', 'wide'],
+      // One direction: 58ch, 68ch, 80ch, then the unbounded choice last. `full` was first, which read
+      // as a scale that starts at its largest step, drops, and climbs again.
+      options: ['narrow', 'normal', 'wide', 'full'],
       default: 'full',
       scope: 'device',
       apply: 'live',

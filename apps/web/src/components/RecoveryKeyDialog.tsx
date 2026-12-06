@@ -10,7 +10,7 @@
 import React, { useState } from 'react'
 import { Button, Callout, Modal } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a8-vault-keys'
 
 export interface RecoveryKeyDialogProps {
   open: boolean
