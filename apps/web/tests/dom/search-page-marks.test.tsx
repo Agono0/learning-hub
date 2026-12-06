@@ -30,7 +30,7 @@ vi.mock('@/lib/transport', () => ({
       return Promise.resolve({
         hits: [
           {
-            kind: 'page',
+            kind: 'note',
             id: 1,
             title: 'Renewal notes',
             snippet: 'the renewal lands in March',
