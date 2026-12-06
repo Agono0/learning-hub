@@ -1,5 +1,5 @@
 {
-  "$comment": "The mutating route-methods (POST, PATCH, PUT, DELETE) whose generated policy is 'refuse' - a key admitted on identity alone. Measured at the sha below. scripts/check-key-route-ratchet.mjs fails when the number rises and says how far it can fall; it is lowered by hand only after a fix makes the count fall.",
+  "$comment": "The mutating route-methods (POST, PATCH, PUT, DELETE) whose generated policy is 'refuse' - a key admitted on identity alone - when this was measured at the sha below. scripts/check-key-route-ratchet.mjs compares the SET: a pair present in the tree and absent here is a finding, even when another pair left and the number is unchanged. A fix that removes one may lower this file by hand, and the number must always equal the list's length or nothing is compared.",
   "measuredAt": "d5b0caa7ce1296a123af003a5aee55810cef6604",
   "count": 468,
   "mutating": [
