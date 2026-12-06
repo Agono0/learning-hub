@@ -124,78 +124,184 @@ export const GET = withRoute(async (req: Request) => {
   // wrote their entry to go and log a small win (JRA-202). Everything else on this payload
   // stays on the UTC key it has always used.
   const journalToday = dayKey(now, tzOffsetFromQuery(req))
-  // Each section is read on its own (AGD-113): one failure is named in
-  // `degraded` and its rows are left out, instead of failing the whole page.
-  const failed: string[] = []
+  // Each section is read on its own (AGD-113): one failure is named in `degraded` and its
+  // rows are left out, instead of failing the whole page. The reads do not depend on each
+  // other, so they run together: the payload waits for the slowest section rather than for
+  // the sum of all thirteen.
+  //
+  // Each section records its failure in its own bucket, because `guardSection` appends when a
+  // section fails, which is completion order once the reads run together. The buckets are
+  // concatenated below in the order this file declares them, so `degraded` reads in declared
+  // order however the reads interleave (pinned by tests/dashboard-degraded-order.test.ts).
+  const failedIn = {
+    reviews: [] as string[],
+    streak: [] as string[],
+    xp: [] as string[],
+    quote: [] as string[],
+    quest: [] as string[],
+    skips: [] as string[],
+    lessons: [] as string[],
+    exams: [] as string[],
+    focus: [] as string[],
+    reviewsToday: [] as string[],
+    reviewTarget: [] as string[],
+    runningFocus: [] as string[],
+    journal: [] as string[],
+  }
 
   // Shared stats repo: the same aggregations MCP/CLI/the headless server serve.
-  const dueCount = await guardSection('reviews', () => getDueCardCount({ now }), 0, failed)
-  const streakRow = await guardSection('streak', () => getStreakRow({ now }), null, failed)
-  const { total: xpTotal, today: xpToday } = await guardSection(
-    'xp',
-    () => getXpTotals({ now }),
-    { total: 0, today: 0 },
-    failed,
-  )
-  const quote = await guardSection(
-    'quote',
-    () => getDailyQuote({ date: today }).quote ?? null,
-    null,
-    failed,
-  )
-  const todayQuest = await guardSection('quest', () => getDailyQuest(today) ?? null, null, failed)
+  const [
+    dueCount,
+    streakRow,
+    xp,
+    quote,
+    todayQuest,
+    skippedKinds,
+    inProgress,
+    upcomingExams,
+    focusMinutesRead,
+    reviewsToday,
+    reviewTarget,
+    runningFocus,
+    journalDone,
+  ] = await Promise.all([
+    guardSection('reviews', () => getDueCardCount({ now }), 0, failedIn.reviews),
+    guardSection('streak', () => getStreakRow({ now }), null, failedIn.streak),
+    guardSection('xp', () => getXpTotals({ now }), { total: 0, today: 0 }, failedIn.xp),
+    guardSection('quote', () => getDailyQuote({ date: today }).quote ?? null, null, failedIn.quote),
+    guardSection('quest', () => getDailyQuest(today) ?? null, null, failedIn.quest),
+    // Rows the learner skipped for today (AGD-114). Device-local.
+    guardSection('skips', () => getAgendaSkippedKinds(today), [] as string[], failedIn.skips),
+    // Zeigarnik open loops: unfinished lessons (most recently started first) and upcoming
+    // exams, surfaced so the learner can close the loop.
+    guardSection(
+      'lessons',
+      () =>
+        db
+          .select({
+            lessonId: lessons.id,
+            lessonTitle: lessons.title,
+            courseTitle: courses.title,
+            courseId: courses.id,
+            startedAt: lessonProgress.startedAt,
+          })
+          .from(lessonProgress)
+          .innerJoin(lessons, eq(lessonProgress.lessonId, lessons.id))
+          .innerJoin(units, eq(lessons.unitId, units.id))
+          .innerJoin(courses, eq(units.courseId, courses.id))
+          .where(eq(lessonProgress.status, 'in_progress'))
+          .orderBy(sql`${lessonProgress.startedAt} desc`)
+          .limit(3),
+      [],
+      failedIn.lessons,
+    ),
+    guardSection(
+      'exams',
+      () =>
+        db
+          .select({
+            id: examDates.id,
+            title: examDates.title,
+            date: examDates.date,
+            courseId: examDates.courseId,
+          })
+          .from(examDates)
+          .where(gte(examDates.date, today))
+          .orderBy(asc(examDates.date))
+          // More than the bell shows: the bell applies its own horizon (NTI-123), so a far
+          // exam must not take the second slot from a nearer one that was never fetched.
+          .limit(5),
+      [],
+      failedIn.exams,
+    ),
+    // Today agenda facts beyond the loops above: focus minutes and the journal.
+    guardSection(
+      'focus',
+      async () => {
+        const [focusRow] = await db
+          .select({ minutes: sql<number>`coalesce(sum(${focusSessions.actualMinutes}), 0)` })
+          .from(focusSessions)
+          .where(
+            and(
+              gte(focusSessions.startedAt, `${today}T00:00:00.000Z`),
+              eq(focusSessions.completed, true),
+            ),
+          )
+        return Math.round(Number(focusRow?.minutes ?? 0))
+      },
+      null,
+      failedIn.focus,
+    ),
+    // Reviews committed today: the shared stats repo (undone reviews excluded,
+    // ADR 0004) over the same UTC day key the agenda and XP totals use.
+    guardSection(
+      'reviewsToday',
+      () => getTodayReviewTallies({ now }).reviews,
+      0,
+      failedIn.reviewsToday,
+    ),
+    guardSection(
+      'reviewTarget',
+      async () => {
+        const [targetRow] = await db
+          .select({ reviewTarget: userSettings.reviewTarget })
+          .from(userSettings)
+          .limit(1)
+        return targetRow?.reviewTarget && targetRow.reviewTarget > 0 ? targetRow.reviewTarget : 20
+      },
+      20,
+      failedIn.reviewTarget,
+    ),
+    // The live focus session (not completed, not ended): same repo call the
+    // focus handler uses, so the dashboard ring and /focus always agree.
+    guardSection(
+      'runningFocus',
+      () => {
+        const openFocus = getOpenFocusSession()
+        return openFocus
+          ? {
+              id: openFocus.id,
+              startedAt: openFocus.startedAt,
+              plannedMinutes: openFocus.plannedMinutes,
+            }
+          : null
+      },
+      null,
+      failedIn.runningFocus,
+    ),
+    guardSection(
+      'journal',
+      async () => {
+        const [journalRow] = await db
+          .select({ id: journalEntries.id })
+          .from(journalEntries)
+          .where(eq(journalEntries.date, journalToday))
+          .limit(1)
+        return journalRow != null
+      },
+      null,
+      failedIn.journal,
+    ),
+  ])
 
-  // Rows the learner skipped for today (AGD-114). Device-local.
-  const skippedKinds = await guardSection(
-    'skips',
-    () => getAgendaSkippedKinds(today),
-    [] as string[],
-    failed,
-  )
-
-  // Zeigarnik open loops: unfinished lessons (most recently started first)
-  // and upcoming exams, surfaced so the learner can close the loop.
-  const inProgress = await guardSection(
-    'lessons',
-    () =>
-      db
-        .select({
-          lessonId: lessons.id,
-          lessonTitle: lessons.title,
-          courseTitle: courses.title,
-          courseId: courses.id,
-          startedAt: lessonProgress.startedAt,
-        })
-        .from(lessonProgress)
-        .innerJoin(lessons, eq(lessonProgress.lessonId, lessons.id))
-        .innerJoin(units, eq(lessons.unitId, units.id))
-        .innerJoin(courses, eq(units.courseId, courses.id))
-        .where(eq(lessonProgress.status, 'in_progress'))
-        .orderBy(sql`${lessonProgress.startedAt} desc`)
-        .limit(3),
-    [],
-    failed,
-  )
-
-  const upcomingExams = await guardSection(
-    'exams',
-    () =>
-      db
-        .select({
-          id: examDates.id,
-          title: examDates.title,
-          date: examDates.date,
-          courseId: examDates.courseId,
-        })
-        .from(examDates)
-        .where(gte(examDates.date, today))
-        .orderBy(asc(examDates.date))
-        // More than the bell shows: the bell applies its own horizon (NTI-123), so a far
-        // exam must not take the second slot from a nearer one that was never fetched.
-        .limit(5),
-    [],
-    failed,
-  )
+  const { total: xpTotal, today: xpToday } = xp
+  const focusMinutesToday = focusMinutesRead ?? 0
+  // Declared order, not completion order: see the note above `failedIn`.
+  const failed = [
+    ...failedIn.reviews,
+    ...failedIn.streak,
+    ...failedIn.xp,
+    ...failedIn.quote,
+    ...failedIn.quest,
+    ...failedIn.skips,
+    ...failedIn.lessons,
+    ...failedIn.exams,
+    ...failedIn.focus,
+    ...failedIn.reviewsToday,
+    ...failedIn.reviewTarget,
+    ...failedIn.runningFocus,
+    ...failedIn.journal,
+  ]
 
   const openLoops: OpenLoop[] = [
     ...inProgress.map((l): OpenLoop => ({
@@ -214,80 +320,6 @@ export const GET = withRoute(async (req: Request) => {
       examDate: e.date,
     })),
   ]
-
-  // Today agenda facts beyond the loops above: focus minutes and the journal.
-  const focusMinutesRead = await guardSection(
-    'focus',
-    async () => {
-      const [focusRow] = await db
-        .select({ minutes: sql<number>`coalesce(sum(${focusSessions.actualMinutes}), 0)` })
-        .from(focusSessions)
-        .where(
-          and(
-            gte(focusSessions.startedAt, `${today}T00:00:00.000Z`),
-            eq(focusSessions.completed, true),
-          ),
-        )
-      return Math.round(Number(focusRow?.minutes ?? 0))
-    },
-    null,
-    failed,
-  )
-  const focusMinutesToday = focusMinutesRead ?? 0
-
-  // Reviews committed today: the shared stats repo (undone reviews excluded,
-  // ADR 0004) over the same UTC day key the agenda and XP totals use.
-  const reviewsToday = await guardSection(
-    'reviewsToday',
-    () => getTodayReviewTallies({ now }).reviews,
-    0,
-    failed,
-  )
-
-  const reviewTarget = await guardSection(
-    'reviewTarget',
-    async () => {
-      const [targetRow] = await db
-        .select({ reviewTarget: userSettings.reviewTarget })
-        .from(userSettings)
-        .limit(1)
-      return targetRow?.reviewTarget && targetRow.reviewTarget > 0 ? targetRow.reviewTarget : 20
-    },
-    20,
-    failed,
-  )
-
-  // The live focus session (not completed, not ended): same repo call the
-  // focus handler uses, so the dashboard ring and /focus always agree.
-  const runningFocus = await guardSection(
-    'runningFocus',
-    () => {
-      const openFocus = getOpenFocusSession()
-      return openFocus
-        ? {
-            id: openFocus.id,
-            startedAt: openFocus.startedAt,
-            plannedMinutes: openFocus.plannedMinutes,
-          }
-        : null
-    },
-    null,
-    failed,
-  )
-
-  const journalDone = await guardSection(
-    'journal',
-    async () => {
-      const [journalRow] = await db
-        .select({ id: journalEntries.id })
-        .from(journalEntries)
-        .where(eq(journalEntries.date, journalToday))
-        .limit(1)
-      return journalRow != null
-    },
-    null,
-    failed,
-  )
 
   // A section that could not be read never produces a row that claims work is
   // pending: focus, journal and quest rows are left out when their facts failed.
