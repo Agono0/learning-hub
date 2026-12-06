@@ -133,7 +133,7 @@ import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
-import { xpDedupeMigration } from './717-xp-dedupe'
+import { xpDedupeMigration } from './719-xp-dedupe'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
@@ -349,6 +349,7 @@ import { digestRunsMigration } from './526-digest-runs'
 import { digestDeliveriesMigration } from './529-digest-deliveries'
 import { readingBookPagesMigration } from './532-reading-book-pages'
 import { oneResponsePerMigration } from './493-one-response-per'
+import { formKeyUniqueMigration } from './717-form-key-unique'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
@@ -1013,8 +1014,13 @@ export const MIGRATIONS: readonly Migration[] = [
   teachingSystemsMigration,
   // The workspace a reading source belongs to. Number 716: one defaulted column on `sources`.
   sourcesWorkspaceMigration,
+  // The two form indexes become unique (FRS-004 rule 2, ORP-001). Number 717: de-duplicates
+  // first, oldest row per key survives, then recreates both indexes as unique.
+  formKeyUniqueMigration,
   // The key that makes an XP award land once (a lesson completion a client can clear and set
-  // again). Number 717: one nullable column and one partial unique index on `xp_events`.
+  // again). Number 719: 717 was taken by the form keys above, so this moved to the next free
+  // number rather than sharing one. One nullable column and one partial unique index on
+  // `xp_events`.
   xpDedupeMigration,
   // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
   partyRaidsWorkspaceMigration,

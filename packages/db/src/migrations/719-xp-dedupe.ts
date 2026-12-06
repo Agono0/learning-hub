@@ -1,7 +1,7 @@
 import type { Migration } from './runner'
 
 /**
- * 717, the key that makes an XP award idempotent.
+ * 719, the key that makes an XP award idempotent.
  *
  * `xp_events` is append-only (AGENTS.md rule 8) and had no way to say "this award is the same
  * award as that one", so a producer that can be replayed appended a second row and inflated the
