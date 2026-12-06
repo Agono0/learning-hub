@@ -27,11 +27,13 @@ export const ar: Record<string, string> = {
     '{total, plural, zero {لا عناصر في صندوقك.} one {عنصر واحد في صندوقك، {oldestDays, plural, zero {أقدمها عمره أقل من يوم} one {أقدمها عمره يوم واحد} two {أقدمها عمره يومان} few {أقدمها عمره {oldestDays} أيام} many {أقدمها عمره {oldestDays} يومًا} other {أقدمها عمره {oldestDays} يوم}}.} two {عنصران في صندوقك، {oldestDays, plural, zero {أقدمها عمره أقل من يوم} one {أقدمها عمره يوم واحد} two {أقدمها عمره يومان} few {أقدمها عمره {oldestDays} أيام} many {أقدمها عمره {oldestDays} يومًا} other {أقدمها عمره {oldestDays} يوم}}.} few {# عناصر في صندوقك، {oldestDays, plural, zero {أقدمها عمره أقل من يوم} one {أقدمها عمره يوم واحد} two {أقدمها عمره يومان} few {أقدمها عمره {oldestDays} أيام} many {أقدمها عمره {oldestDays} يومًا} other {أقدمها عمره {oldestDays} يوم}}.} many {# عنصرًا في صندوقك، {oldestDays, plural, zero {أقدمها عمره أقل من يوم} one {أقدمها عمره يوم واحد} two {أقدمها عمره يومان} few {أقدمها عمره {oldestDays} أيام} many {أقدمها عمره {oldestDays} يومًا} other {أقدمها عمره {oldestDays} يوم}}.} other {# عنصر في صندوقك، {oldestDays, plural, zero {أقدمها عمره أقل من يوم} one {أقدمها عمره يوم واحد} two {أقدمها عمره يومان} few {أقدمها عمره {oldestDays} أيام} many {أقدمها عمره {oldestDays} يومًا} other {أقدمها عمره {oldestDays} يوم}}.}}',
   'capture.draft.restored': 'عادت مسودتك غير المرسلة.',
   'capture.enrich.pending': 'جارٍ إحضار تفاصيل {rawValue}.',
-  'capture.limit.wait': 'عدد الالتقاطات كبير الآن. أعد المحاولة بعد {seconds} ثانية.',
+  'capture.limit.wait':
+    'عدد الالتقاطات كبير الآن. أعد المحاولة بعد {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
   'capture.lock.textOnly': 'الالتقاط النصي وحده يعمل من شاشة القفل.',
   'capture.selection.trimmed': 'قُصّ التحديد إلى {limitChars} حرفًا. النص الكامل ما زال في الصفحة.',
   'capture.undo.archived': 'أُرشف. يمكنك التراجع في أي وقت.',
-  'capture.undo.deleted': 'حُذف. يمكنك التراجع خلال {seconds} ثانية.',
+  'capture.undo.deleted':
+    'حُذف. يمكنك التراجع خلال {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
   'capture.undo.mergeCopied': 'نُسخ إلى الصفحة.',
   'capture.undo.merged': 'نُسخ إلى الصفحة. تراجع لفصله من جديد.',
   'capture.voice.machineMade': 'النص منسوخ آليًا. راجعه قبل الاعتماد عليه.',

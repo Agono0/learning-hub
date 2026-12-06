@@ -166,7 +166,8 @@ export const ar: Record<string, string> = {
   'billing.records.seller.field.contact': 'بيانات الاتصال',
   'billing.records.seller.ok': 'بيانات البائع كاملة: {name}',
   'billing.records.seller.missing': 'بيانات البائع ناقصة: {fields}',
-  'billing.records.currency.window': 'يمكن تغيير عملة الفوترة مرة كل {months} شهرًا.',
+  'billing.records.currency.window':
+    'يمكن تغيير عملة الفوترة مرة كل {months, plural, zero {صفر أشهر} one {شهر واحد} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}}.',
   'billing.records.currency.window-next':
     'آخر تغيير للعملة كان في {on}؛ التغيير التالي متاح في {from}.',
   'billing.records.planask.member': 'المالك هو من يقرّر. سترى جوابه هنا.',

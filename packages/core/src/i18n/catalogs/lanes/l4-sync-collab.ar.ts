@@ -15,7 +15,8 @@ export const ar: Record<string, string> = {
   'deletions.refused.title': 'تعذّر عرض سجل الحذف',
   'deletions.refused.body': 'أجاب الخادم بأنه تعذّر عليه قراءة السجل. هذا ليس سجلًا فارغًا.',
   'deletions.permanent': 'حُذف نهائيًا',
-  'deletions.daysLeft': 'بقي {n} يومًا',
+  'deletions.daysLeft':
+    'بقي {n, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'deletions.retention':
     'الأحدث أولًا. كل عنصر قابل للاستعادة يبيّن الأيام المتبقية في نافذة الثلاثين يومًا.',
   'deletions.restorable': 'قابل للاستعادة',
@@ -68,7 +69,8 @@ export const ar: Record<string, string> = {
   'nearby.pair.show.title': 'أدخل هذا الرمز على الجهاز الآخر',
   'nearby.pair.show.hint': 'الرمز يعمل مرة واحدة وينتهي خلال دقيقتين.',
   'nearby.pair.code.label': 'رمز الاقتران',
-  'nearby.pair.expiresIn': 'ينتهي خلال {seconds} ثانية',
+  'nearby.pair.expiresIn':
+    'ينتهي خلال {seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}',
   'nearby.pair.expired': 'انتهت صلاحية الرمز. ابدأ اقترانًا جديدًا.',
   'nearby.pair.locked': 'محاولات خاطئة كثيرة. ابدأ اقترانًا جديدًا.',
   'nearby.pair.mismatch': 'الرمز غير صحيح. بقيت {n} محاولات.',
@@ -129,7 +131,8 @@ export const ar: Record<string, string> = {
   'nearby.session.cancel': 'إلغاء المزامنة',
   'nearby.session.cancelled': 'أُلغيت المزامنة مع {name}.',
   'nearby.session.done': 'اكتملت المزامنة مع {name} خلال {duration}. دُمجت {changes} تغييرات.',
-  'nearby.session.duration': '{seconds} ثانية',
+  'nearby.session.duration':
+    '{seconds, plural, zero {صفر ثوانٍ} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}',
   'nearby.session.stage.connect': 'الاتصال',
   'nearby.session.stage.authenticate': 'التحقق من الجهازين',
   'nearby.session.stage.transfer': 'نقل التغييرات',

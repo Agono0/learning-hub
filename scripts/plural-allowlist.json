@@ -71,6 +71,7 @@
   "l11b.print.page": "a fraction or position (\"page {page} of {total}\"); no noun agrees with the number",
   "l11b.print.side.backs": "a fraction or position (\"page {page} of {total}\"); no noun agrees with the number",
   "l11b.print.side.fronts": "a fraction or position (\"page {page} of {total}\"); no noun agrees with the number",
+  "l11b.report.queue.range": "a range sentence (\"Showing cards {from}-{to} of {total}\"): the total bounds a position, no counted noun agrees with it",
   "l11b.selection.part.limit": "a bare limit (\"up to {count}\") with no noun after the number",
   "l6.automation.reviewShowing": "fraction \"Showing {n} of {total}\", no counted noun",
   "l6.ink.colourN": "an index label (\"Colour 3\"), a name and not a quantity",
