@@ -1017,13 +1017,13 @@ export const MIGRATIONS: readonly Migration[] = [
   // The two form indexes become unique (FRS-004 rule 2, ORP-001). Number 717: de-duplicates
   // first, oldest row per key survives, then recreates both indexes as unique.
   formKeyUniqueMigration,
+  // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
+  partyRaidsWorkspaceMigration,
   // The key that makes an XP award land once (a lesson completion a client can clear and set
   // again). Number 719: 717 was taken by the form keys above, so this moved to the next free
   // number rather than sharing one. One nullable column and one partial unique index on
   // `xp_events`.
   xpDedupeMigration,
-  // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
-  partyRaidsWorkspaceMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
   // three nullable columns and a backfill that marks what it cannot resolve instead of guessing.
   inviteAcceptedIdentityMigration,

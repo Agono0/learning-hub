@@ -17,7 +17,7 @@ import type { Migration } from './runner'
  * and a database with no `xp_events` table is left untouched.
  */
 export const xpDedupeMigration: Migration = {
-  id: 717,
+  id: 719,
   name: 'xp-dedupe',
   up(ctx) {
     if (!ctx.hasTable('xp_events')) return
