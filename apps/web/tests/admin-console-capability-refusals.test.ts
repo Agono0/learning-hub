@@ -89,6 +89,31 @@ const auditRows = () =>
     .all()
     .filter((row) => row.workspaceId === workspaceId).length
 
+const settingValue = () =>
+  store
+    .getDb()
+    .select()
+    .from(store.workspaceSettings)
+    .all()
+    .find((row) => row.workspaceId === workspaceId && row.key === 'defaultLanguage')?.value
+
+const roleCount = () =>
+  store
+    .getDb()
+    .select()
+    .from(store.workspaceRoles)
+    .all()
+    .filter((row) => row.workspaceId === workspaceId).length
+
+/** Saved audit filters on the owner's own seat; a refused save adds none (PRM-045 rule 5). */
+const savedFilterCount = () =>
+  store
+    .getDb()
+    .select()
+    .from(store.auditSavedFilters)
+    .all()
+    .filter((row) => row.workspaceId === workspaceId && row.principalId === ownerMemberId).length
+
 const req = (c: Ctx, path: string, method = 'GET', body?: unknown) =>
   new Request(new URL(path, ORIGIN), {
     method,
@@ -338,6 +363,51 @@ const DRIVEN: Row[] = [
       )
     },
     untouched: () => workspaceName(),
+    id: 'admin/settings',
+    method: 'PATCH',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/settings/route')
+      return m.PATCH(
+        req(c, '/api/admin/settings', 'PATCH', {
+          workspaceId: c.workspaceId,
+          key: 'defaultLanguage',
+          value: 'ar',
+        }),
+      )
+    },
+    untouched: () => settingValue(),
+  },
+  {
+    id: 'admin/roles',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/roles/route')
+      return m.POST(
+        req(c, '/api/admin/roles', 'POST', {
+          workspaceId: c.workspaceId,
+          actorId: ownerMemberId,
+          name: 'Refused role',
+          baseRole: 'member',
+          capabilities: [],
+        }),
+      )
+    },
+    untouched: () => roleCount(),
+  },
+  {
+    id: 'admin/audit/filters',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/filters/route')
+      return m.POST(
+        req(c, '/api/admin/audit/filters', 'POST', {
+          workspaceId: c.workspaceId,
+          name: 'Refused filter',
+          filter: { action: 'delete' },
+        }),
+      )
+    },
+    untouched: () => savedFilterCount(),
   },
 ]
 
@@ -349,7 +419,6 @@ const DRIVEN: Row[] = [
 const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/agreements': 'not yet driven: no fixture written; #4958 lists what the sweep measured',
   'admin/audit/export': 'gate in review: #4941 / PR #4943 — add the row when it lands',
-  'admin/audit/filters': 'gate in review: #4944 / PR #4945 — add the row when it lands',
   'admin/audit/retention': 'not yet driven: no fixture written',
   'admin/compliance': 'not yet driven: no fixture written',
   'admin/export-context': 'not yet driven: no fixture written',
@@ -362,9 +431,7 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/members/import': 'covered by admin-member-invite-capability.test.ts',
   'admin/members/import/commit': 'covered by admin-member-invite-capability.test.ts',
   'admin/restore-points': 'covered by backup-safety-restore-capability.test.ts',
-  'admin/roles': 'gate in review: #4948 / PR #4949 — add the row when it lands',
   'admin/runtime': 'open, needs a capability name: #4957 — the handler asks for none at all',
-  'admin/settings': 'gate in review: #4952 / PR #4953 — add the row when it lands',
   'admin/storage': 'not yet driven: no fixture written',
   'admin/workspace-rules': 'not yet driven: no fixture written',
   'admin/workspace/delete': 'covered by admin-danger-delete-steps-capability.test.ts',
