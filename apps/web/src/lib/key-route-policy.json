@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 518,
+    "refuse": 502,
     "scopes": 386,
     "seat": 94,
-    "capability": 608,
+    "capability": 624,
     "none": 127
   },
   "routes": {
@@ -3564,27 +3564,27 @@
       "GET": "refuse"
     },
     "/api/templates/drafts": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/templates/installs/[id]/rollback": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/templates/installs/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "capability:content.edit"
     },
     "/api/templates/installs/apply": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/templates/installs": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/templates/installs/updates": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/templates/pack/export": {
       "GET": "scopes:pageScope"
@@ -3594,13 +3594,13 @@
       "DELETE": "scopes:pageScope"
     },
     "/api/templates/releases/[version]": {
-      "GET": "refuse",
-      "PATCH": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "capability:content.edit"
     },
     "/api/templates/releases": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "PUT": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "PUT": "capability:content.edit"
     },
     "/api/templates": {
       "GET": "scopes:pageScope",
