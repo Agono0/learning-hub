@@ -553,11 +553,13 @@
     {
       "route": "curriculum",
       "name": "curriculum",
-      "sha": "91f36422c2eed1fda23ebcfdeee973f3c109bb42",
+      "sha": "968c883c0c62e2b4695c70172eb13de4e2a4a8b5",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "verdict": "rendered",
+      "states": [
+        "Rendered offline from apps/web/render-preview/curriculum-loaded-entry.tsx at this page blob; 360/1280 dark+light, all four frames inspected. Data is a fixture (one track with one course, four skills, a 12-day exam plan, two reading sources) shaped by the interfaces at the top of the page; the AI transport read is answered unconfigured, so the page shows its manual builder. Page defect found in the first frame this route has ever had: at 360 the weakness-radar row fixes w-40 + w-24 + w-10 (312px of non-shrinkable content), which sets the grid track min-content to 346px inside a 328px column, so the track overflows by 18px and the document scrolls 2px horizontally. Recorded, not fixed here. Backend not exercised."
+      ]
     },
     {
       "route": "databases",
