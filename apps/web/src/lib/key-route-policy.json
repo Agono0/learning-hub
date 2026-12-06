@@ -3,21 +3,21 @@
   "counts": {
     "routes": 1085,
     "methods": 1735,
-    "refuse": 276,
+    "refuse": 245,
     "scopes": 277,
     "seat": 95,
-    "capability": 960,
+    "capability": 991,
     "none": 127
   },
   "routes": {
     "/api/academic-calendars/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/academic-calendars": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/access/links": {
       "GET": "capability:content.read",
@@ -1948,7 +1948,7 @@
       "GET": "scopes:pageScope"
     },
     "/api/marketplace/moderate": {
-      "POST": "capability:marketplace.moderate"
+      "POST": "capability:content.edit"
     },
     "/api/marketplace/moderators": {
       "GET": "capability:marketplace.moderate",
@@ -1957,21 +1957,21 @@
     },
     "/api/marketplace/reports": {
       "GET": "capability:marketplace.moderate",
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/marketplace": {
       "GET": "seat:requireWorkspaceMember",
       "POST": "capability:content.edit"
     },
     "/api/marketplace/sound-packs": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/marketplace/sound-packs/updates": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/marketplace/sound-packs/withdraw": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/me/access": {
       "GET": "seat:requireWorkspaceMember"
@@ -2147,19 +2147,19 @@
       "DELETE": "capability:content.delete"
     },
     "/api/onboarding/detox": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/onboarding/placement/result": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/onboarding/placement": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/onboarding/tips": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/one-time/[id]/open": {
       "POST": "none"
@@ -2621,25 +2621,25 @@
       "GET": "capability:content.read"
     },
     "/api/plans/current": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/plans/downgrade-preview": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/plans/limits/history": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/plans/limits": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/plans/over-limit": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/plans/seats": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/plans/trial": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/platform/capabilities": {
       "GET": "capability:settings.workspace",
@@ -2850,19 +2850,19 @@
       "GET": "refuse"
     },
     "/api/reminders/catchup": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/reminders/click": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/reminders/log": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/reminders/plan": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/reports/[id]/dismiss": {
       "POST": "refuse"

@@ -18,7 +18,7 @@ import { upsertAcademicCalendarSchema } from '../../exam-dates/schema'
 
 /** GET /api/academic-calendars/[id]. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const found = examDatesRepo.getAcademicCalendar(id)
@@ -31,7 +31,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** PATCH /api/academic-calendars/[id] { draft }. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const { draft } = await readJson(req, upsertAcademicCalendarSchema)
@@ -46,7 +46,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** DELETE /api/academic-calendars/[id]. */
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!examDatesRepo.deleteAcademicCalendar(id)) {

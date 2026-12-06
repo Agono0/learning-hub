@@ -7,7 +7,7 @@
  */
 import { z } from 'zod'
 import { jsonError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import {
   recordTipSeen,
   replayTipFor,
@@ -24,12 +24,14 @@ const bodySchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const tips = tipStates(principal.actorId)
   return Response.json({ tips, summary: tipSummary(tips) })
 })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const body = await readJson(req, bodySchema)
   const nowIso = new Date().toISOString()
   if (body.action === 'reset') {
