@@ -4,6 +4,10 @@ export const ar: Record<string, string> = {
     'من يستطيع الوصول إلى مساحة العمل هذه وما يجب أن يثبته للدخول. تُطبَّق التغييرات على الأعضاء عند تسجيل دخولهم التالي.',
   'security.adminOnly':
     'مالك مساحة العمل وحده يستطيع تغيير هذه السياسات. يمكنك قراءتها هنا، لكن أزرار الحفظ معطّلة.',
+  'security.policy.unreadable': 'تعذّرت قراءة سياسات الأمان.',
+  'security.policy.retry': 'أعد المحاولة',
+  'security.readFailed': 'تعذّرت قراءة هذا.',
+  'security.readFailed.retry': 'أعد المحاولة',
   'security.saved': 'تم الحفظ.',
   'security.twoFactor.title': 'تسجيل الدخول بعاملين',
   'security.twoFactor.body':

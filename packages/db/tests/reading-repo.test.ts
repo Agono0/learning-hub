@@ -27,6 +27,9 @@ import {
   type LearningHubDB,
 } from '../src/index'
 
+/** The install's own workspace: every row these tests write is 'local' (716's default). */
+const WS = 'local'
+
 let testDb: LearningHubDB
 
 beforeAll(async () => {
@@ -72,27 +75,57 @@ describe('Reading repository (Batch B3)', () => {
       { db: testDb },
     )
 
-    const listed = listSources({ db: testDb })
+    const listed = listSources({ workspaceId: WS, db: testDb })
     expect(listed).toHaveLength(2)
     expect(listed[0]!.id).toBe(s2.id) // priority 90 before 75
     expect(listed[1]!.id).toBe(s1.id)
 
-    const detail = getSourceDetail(s1.id, { db: testDb })
+    const detail = getSourceDetail(s1.id, { workspaceId: WS, db: testDb })
     expect(detail).toBeDefined()
     expect(detail?.source.title).toBe('Deep Work Chapter 1')
     expect(detail?.fragment).toBeDefined()
 
     // Status transition: queued -> reading when position > 0
     expect(s1.status).toBe('queued')
-    const updatedMid = updateSource(s1.id, { position: 40 }, { db: testDb })
+    const updatedMid = updateSource(s1.id, { position: 40 }, { workspaceId: WS, db: testDb })
     expect(updatedMid?.position).toBe(40)
     expect(updatedMid?.status).toBe('reading')
     expect(updatedMid?.lastReadAt).toBeDefined()
 
     // Status transition: reading -> done when position >= 100
-    const updatedDone = updateSource(s1.id, { position: 100 }, { db: testDb })
+    const updatedDone = updateSource(s1.id, { position: 100 }, { workspaceId: WS, db: testDb })
     expect(updatedDone?.position).toBe(100)
     expect(updatedDone?.status).toBe('done')
+  })
+
+  it('a source that arrives at the end is finished, and has never been opened', () => {
+    // #3175: an import can land at position 100. The library has to call that finished, and the
+    // honest lastReadAt is null because nobody has opened it. Before the fix the row was queued with
+    // a full bar, so the shelf offered to continue reading a book nobody had started.
+    const arrived = createSource(
+      {
+        title: 'Imported at the end',
+        content: 'A file that came with its position already at the end.',
+        kind: 'paste',
+        position: 100,
+      },
+      { db: testDb },
+    )
+    expect(arrived.status).toBe('done')
+    expect(arrived.position).toBe(100)
+    expect(arrived.lastReadAt ?? null).toBeNull()
+
+    // An import that says what it means still wins over the inference.
+    const told = createSource(
+      {
+        title: 'Reread this one',
+        content: 'The same position, with the status stated.',
+        position: 100,
+        status: 'queued',
+      },
+      { db: testDb },
+    )
+    expect(told.status).toBe('queued')
   })
 
   it('cascades deletion across highlights and SQ3R sessions atomically', () => {
@@ -105,17 +138,17 @@ describe('Reading repository (Batch B3)', () => {
     )
 
     createHighlightCandidates(source.id, ['Habits compound over time.'], { db: testDb })
-    getOrCreateSq3rSession(source.id, { db: testDb })
+    getOrCreateSq3rSession(source.id, { workspaceId: WS, db: testDb })
 
     expect(listHighlights({ sourceId: source.id, db: testDb })).toHaveLength(1)
-    expect(getOrCreateSq3rSession(source.id, { db: testDb })).toBeDefined()
+    expect(getOrCreateSq3rSession(source.id, { workspaceId: WS, db: testDb })).toBeDefined()
 
-    const deleted = deleteSource(source.id, { db: testDb })
+    const deleted = deleteSource(source.id, { workspaceId: WS, db: testDb })
     expect(deleted).toBe(true)
 
-    expect(getSource(source.id, { db: testDb })).toBeNull()
+    expect(getSource(source.id, { workspaceId: WS, db: testDb })).toBeNull()
     expect(listHighlights({ sourceId: source.id, db: testDb })).toHaveLength(0)
-    expect(getOrCreateSq3rSession(source.id, { db: testDb })).toBeNull()
+    expect(getOrCreateSq3rSession(source.id, { workspaceId: WS, db: testDb })).toBeNull()
   })
 
   it('supports highlight candidates, passive resurfacing, explicit seen promotion, and triage', () => {
@@ -132,7 +165,7 @@ describe('Reading repository (Batch B3)', () => {
     expect(created).toHaveLength(2)
 
     // Passive resurface: does NOT mutate strength or lastReviewedAt
-    const resurfaced = resurfaceHighlightsQuery({ limit: 5, db: testDb })
+    const resurfaced = resurfaceHighlightsQuery({ workspaceId: WS, limit: 5, db: testDb })
     expect(resurfaced.length).toBeGreaterThan(0)
     expect(resurfaced[0]!.sourceTitle).toBe('Cognitive Load Theory')
 
@@ -169,7 +202,7 @@ describe('Reading repository (Batch B3)', () => {
     )
 
     // Auto-generates survey headings from Markdown
-    const session = getOrCreateSq3rSession(source.id, { db: testDb })
+    const session = getOrCreateSq3rSession(source.id, { workspaceId: WS, db: testDb })
     expect(session).toBeDefined()
     expect(session?.surveyHeadings).toContain('Introduction')
     expect(session?.surveyHeadings).toContain('Testing Effect')
@@ -193,14 +226,14 @@ describe('Reading repository (Batch B3)', () => {
         reciteNotes: 'Recited key findings aloud without looking.',
         completedSteps: ['survey', 'question', 'read', 'recite'],
       },
-      { db: testDb },
+      { workspaceId: WS, db: testDb },
     )
 
     expect(updatedSession?.questions).toHaveLength(2)
     expect(updatedSession?.completedSteps).toContain('recite')
 
     // Convert Q&A to cards
-    const conversion = convertSq3rToCards({ sourceId: source.id }, { db: testDb })
+    const conversion = convertSq3rToCards({ sourceId: source.id }, { workspaceId: WS, db: testDb })
     expect(conversion.success).toBe(true)
     if (!conversion.success) return
 
@@ -210,7 +243,10 @@ describe('Reading repository (Batch B3)', () => {
     expect(conversion.session.questions[1]!.cardId).toBeDefined()
 
     // Calling again is idempotent for already converted cards
-    const secondConversion = convertSq3rToCards({ sourceId: source.id }, { db: testDb })
+    const secondConversion = convertSq3rToCards(
+      { sourceId: source.id },
+      { workspaceId: WS, db: testDb },
+    )
     expect(secondConversion.success).toBe(true)
     if (secondConversion.success) {
       expect(secondConversion.createdCards).toBe(0)
@@ -218,7 +254,10 @@ describe('Reading repository (Batch B3)', () => {
   })
 
   it('handles SQ3R card conversion error cases gracefully', () => {
-    const badSourceResult = convertSq3rToCards({ sourceId: 999999 }, { db: testDb })
+    const badSourceResult = convertSq3rToCards(
+      { sourceId: 999999 },
+      { workspaceId: WS, db: testDb },
+    )
     expect(badSourceResult.success).toBe(false)
     if (!badSourceResult.success) {
       expect(badSourceResult.error).toBe('source_not_found')
@@ -227,7 +266,7 @@ describe('Reading repository (Batch B3)', () => {
     const source = createSource({ title: 'Empty', content: 'No session' }, { db: testDb })
     const badDeckResult = convertSq3rToCards(
       { sourceId: source.id, deckId: 888888 },
-      { db: testDb },
+      { workspaceId: WS, db: testDb },
     )
     expect(badDeckResult.success).toBe(false)
     if (!badDeckResult.success) {

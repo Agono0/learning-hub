@@ -2,7 +2,8 @@
 
 /**
  * Diagnostics > Direction audit (LAN-003, REL-706). Paste a class list or a piece of component
- * source and see every physical-direction utility in it (`ml-2`, `left-0`, `text-left`, `border-r`)
+ * source and see every physical-direction utility in it (a left margin, a left offset, left-aligned
+ * text, a right border)
  * with its line and column, the logical utility that replaces it, and the source rewritten with
  * those replacements. An Arabic screen mirrors only through logical utilities, so this is the check
  * to run on a snippet before it goes into a screen.

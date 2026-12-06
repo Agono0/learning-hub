@@ -12,22 +12,16 @@
  *        and returns the full integrated audit: dividend, fluency-illusion
  *        risk, spacing/interleaving verdicts, substitution plan, composite.
  */
+import { tzOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
-import {
-  auditDesirableDifficulty,
-  auditInterleaving,
-  auditSpacing,
-  measuredBehaviorSchema,
-  selfReportedBehaviorSchema,
-  SELF_REPORT_PROMPTS,
-} from '@learning-hub/core'
+import { auditDesirableDifficulty, auditInterleaving, auditSpacing, measuredBehaviorSchema, selfReportedBehaviorSchema, SELF_REPORT_PROMPTS } from '@learning-hub/core/difficulty-audit'
 import { deriveMeasuredBehavior, AUDIT_WINDOW_DAYS } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const auditInputSchema = selfReportedBehaviorSchema.extend({
   /** Optional timezone offset (minutes) for day bucketing, as elsewhere */
-  tzOffset: z.number().int().min(-720).max(840).optional(),
+  tzOffset: tzOffsetValueSchema.optional(),
 })
 
 /** How many days back the GET audit window looks. */

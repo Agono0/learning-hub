@@ -57,7 +57,7 @@ describe('/courses when the catalog read fails', () => {
   it('never puts the transport message on the page, and says what failed instead', async () => {
     mount()
 
-    await waitFor(() => expect(screen.getByText(/Couldn't load courses/i)).toBeTruthy())
+    await waitFor(() => expect(screen.getByText(/Couldn't load your courses/i)).toBeTruthy())
 
     const text = document.body.textContent ?? ''
     expect(text).not.toContain('nginx')

@@ -22,7 +22,7 @@
  */
 
 import { useEffect, useState } from 'react'
-import { checkPalette, type PaletteCompliance } from '@learning-hub/core'
+import { checkPalette, type PaletteCompliance } from '@learning-hub/core/settings/theme-compliance'
 import { useContrastLevel } from '@/lib/contrast-level'
 import { PALETTES, type PaletteId } from '@/lib/palettes'
 import { useStoredSetting } from '@/lib/settings-store'

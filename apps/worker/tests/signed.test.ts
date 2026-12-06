@@ -308,6 +308,12 @@ function makeRoom(users: Record<string, Row>, extraEnv: Partial<Env> = {}) {
       get: async <T>(k: string) => store.get(k) as T | undefined,
       put: async (k: string, v: unknown) => void store.set(k, v),
       delete: async (k: string) => store.delete(k),
+      // The room schedules a seat-offer alarm and clears it when the queue empties
+      // (`study-room.ts:906`). Without these the close path throws before any assertion
+      // in the two join-identity tests runs, which is how a red suite reads as a pass.
+      deleteAlarm: async () => {},
+      getAlarm: async () => null,
+      setAlarm: async (_at: number) => {},
     },
     blockConcurrencyWhile: async <T>(fn: () => Promise<T>) => fn(),
     acceptWebSocket: (w: WebSocket) => void sockets.push(w),

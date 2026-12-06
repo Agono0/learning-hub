@@ -6,14 +6,15 @@
 import { z } from 'zod'
 import { listFormFields, listFormsByWorkspace } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const query = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const { workspaceId } = query.parse({ workspaceId: url.searchParams.get('workspaceId') })
+  requireSeat(principal, workspaceId)
   const sources = listFormsByWorkspace(workspaceId)
     .map((f) => ({
       id: f.id,

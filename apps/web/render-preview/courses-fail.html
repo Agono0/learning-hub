@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>courses harness (catalog failure)</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      window.__fetchLog = []
+      window.fetch = async function (url) {
+        const path = String(url).replace(/^https?:\/\/[^/]+/, '')
+        window.__fetchLog.push('GET ' + path)
+        if (path.indexOf('/api/curriculum/courses') === 0) {
+          return new Response(
+            '<!doctype html><html><head><title>500</title></head><body><h1>Internal Server Error</h1><p>The server encountered an error and could not complete your request.</p></body></html>',
+            { status: 500, headers: { 'content-type': 'text/html' } },
+          )
+        }
+        return new Response(JSON.stringify({}), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        })
+      }
+    </script>
+    <script src="courses-fail-bundle.js"></script>
+  </body>
+</html>

@@ -37,7 +37,8 @@
     "api/share/[token]",
     "api/share/plan/view",
     "api/verify/certificate",
-    "api/verify/exam-certificate"
+    "api/verify/exam-certificate",
+    "capture/share-target"
   ],
   "undeclared": [
     "api/academic-calendars",
@@ -701,6 +702,7 @@
     "api/pages/reviews",
     "api/pages/slugs",
     "api/pages/statuses",
+    "api/pages/trash",
     "api/palace",
     "api/palace/[id]",
     "api/peer-instruction",
@@ -794,10 +796,6 @@
     "api/saved-searches",
     "api/saved-searches/[name]",
     "api/scaffolding",
-    "api/scenes",
-    "api/scenes/[id]",
-    "api/scenes/order",
-    "api/scenes/slots",
     "api/schedule/next-session",
     "api/search",
     "api/search/export",

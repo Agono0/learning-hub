@@ -29,7 +29,18 @@ export const EMBED_PROVIDERS: readonly EmbedProvider[] = [
   {
     id: 'youtube',
     name: 'YouTube',
-    hosts: ['youtube.com', '*.youtube.com', 'youtu.be'],
+    // youtube-nocookie is the same provider on the privacy-preserving host: the embed template
+    // already points there, and the ambient scene background frames
+    // https://www.youtube-nocookie.com/embed/<id> directly (components/ambient/SceneBackground.tsx).
+    // Both entries are needed - the bare domain and the wildcard - because a CSP `*.host` source
+    // matches subdomains but not the bare host, and the component renders the `www.` one.
+    hosts: [
+      'youtube.com',
+      '*.youtube.com',
+      'youtu.be',
+      'youtube-nocookie.com',
+      '*.youtube-nocookie.com',
+    ],
     template: 'https://www.youtube-nocookie.com/embed/{id}',
     sandbox: ['allow-scripts', 'allow-same-origin', 'allow-presentation'],
     termsUrl: 'https://www.youtube.com/t/terms',

@@ -10,6 +10,7 @@
  * move.
  */
 import React, { useMemo, useRef, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { Button, Panel, SelectField, TextField } from '@/ui'
 import {
   applyView,
@@ -114,7 +115,7 @@ export function ListViewsPanel({ className }: { className?: string }) {
                   aria-pressed={view.id === activeId}
                   onClick={() => setActiveId(view.id)}
                 >
-                  {view.name} ({count})
+                  {view.name} ({formatAppNumber(count)})
                 </Button>
                 <Button
                   size="sm"

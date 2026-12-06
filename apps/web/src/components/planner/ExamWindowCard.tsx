@@ -9,7 +9,7 @@
  * changes what the badge and the plan do while it covers today.
  */
 import React, { useState } from 'react'
-import type { PlanWindow } from '@learning-hub/core'
+import { type PlanWindow } from '@learning-hub/core/planner/windows'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   dropWindow,
@@ -19,6 +19,7 @@ import {
   windowFromPace,
   type PaceRow,
 } from '@/lib/planner-windows'
+import { currentAppLocale, formatCalendarDay } from '@/lib/app-locale'
 import { Button, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
@@ -67,8 +68,8 @@ export function ExamWindowCard({
               <span dir="auto">
                 {t('planner.day.windowRow', {
                   name: window.name,
-                  from: window.from,
-                  to: window.to,
+                  from: formatCalendarDay(window.from, currentAppLocale()),
+                  to: formatCalendarDay(window.to, currentAppLocale()),
                 })}
               </span>
               <Button variant="ghost" onClick={() => onChange(dropWindow(windows, window.id))}>
@@ -119,7 +120,7 @@ export function ExamWindowCard({
                 >
                   {t('planner.day.windowFromExamRow', {
                     name: pace.examTitle,
-                    date: pace.examDate,
+                    date: formatCalendarDay(pace.examDate, currentAppLocale()),
                   })}
                 </Button>
               </li>

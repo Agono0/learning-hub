@@ -67,7 +67,7 @@ export function ExamPrepWizard({
       try {
         guidedPrepQuery({ ...input, deckIds: [1] })
       } catch (e) {
-        setError(writeFailureText(e, 'that step'))
+        setError(writeFailureText(e, 'failure.what.step'))
         return
       }
     }

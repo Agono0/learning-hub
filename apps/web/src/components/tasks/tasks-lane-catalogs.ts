@@ -19,7 +19,15 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l8_platform_a11y } from '@learning-hub/core/i18n/catalogs/lanes/l8-platform-a11y'
+import { en as en_axs_planner_keyboard } from '@learning-hub/core/i18n/catalogs/lanes/axs-planner-keyboard'
+import { en as en_pln_page } from '@learning-hub/core/i18n/catalogs/lanes/pln-page'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
 
 registerLaneCatalogs({
+  'axs-planner-keyboard': en_axs_planner_keyboard,
+  'failure-what': en_failure_what,
   'l8-platform-a11y': en_l8_platform_a11y,
+  'pln-page': en_pln_page,
+  't2-plan-sharing': en_t2_plan_sharing,
 })
