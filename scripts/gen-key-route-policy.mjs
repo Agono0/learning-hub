@@ -252,24 +252,94 @@ function defaultArgument(helperBody, index) {
   return eq === -1 ? null : quotedCapability(parameter.slice(eq + 1).trim())
 }
 
+/** The file a module specifier names, resolved the way the app resolves it. */
+function moduleFileFor(root, from, specifier) {
+  let base = null
+  if (specifier.startsWith('@/')) base = join(root, 'apps/web/src', specifier.slice(2))
+  else if (specifier.startsWith('@learning-hub/')) {
+    const parts = specifier.slice('@learning-hub/'.length).split('/')
+    base = join(root, 'packages', parts[0], 'src', ...parts.slice(1))
+  } else if (specifier.startsWith('.')) base = resolve(dirname(from), specifier)
+  if (!base) return null
+  for (const candidate of [`${base}.ts`, `${base}.tsx`, join(base, 'index.ts')]) {
+    try {
+      if (statSync(candidate).isFile()) return candidate
+    } catch {
+      // try the next shape
+    }
+  }
+  return null
+}
+
+/** The module a name is imported from in the file `where.from`, or null. */
+function importedModule(where, name) {
+  if (!where.from) return null
+  const re = /import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g
+  let m
+  while ((m = re.exec(readFileSync(where.from, 'utf8')))) {
+    const names = m[1].split(',').map((n) => n.trim().split(/\s+as\s+/).pop())
+    if (!names.includes(name)) continue
+    return moduleFileFor(where.root, where.from, m[2])
+  }
+  return null
+}
+
+/**
+ * The capability a constant argument names, when the call site hands one over instead of writing it.
+ *
+ * `requireKeyHolds(actor.principal, COURSE_STAFF_CAPABILITY)` is a capability check with a name, and
+ * the name is one `const` and one table row away: `COURSE_STAFF_CAPABILITY` is
+ * `ROUTE_CAPABILITIES.coursesStaff` (`server/curriculum-identity.ts:21`), which is `'courses.staff'`
+ * (`packages/core/src/workspace/capabilities.ts:162`). An import hop, one `const NAME = ...`, and one
+ * `OBJ.prop` into the module that defines `OBJ` cover every capability constant the app passes today;
+ * anything longer than that reads as `capability` with no name rather than as a guess.
+ */
+function constantCapability(where, expression, depth = 0) {
+  const text = (expression ?? '').trim()
+  const literal = quotedCapability(text)
+  if (literal) return literal
+  if (depth > 3 || !where.from) return null
+  const plain = /^([A-Za-z_$][\w$]*)$/.exec(text)
+  if (plain) {
+    // Declared here (`const COURSE_STAFF_CAPABILITY = ROUTE_CAPABILITIES.coursesStaff`) or imported
+    // from the module that declares it: `classroom.ts` imports the name and never restates it.
+    const declared = new RegExp(
+      `(?:^|\\n)[ \\t]*(?:export\\s+)?const\\s+${plain[1]}\\s*=\\s*([^\\n;]+)`,
+    ).exec(readFileSync(where.from, 'utf8'))
+    if (declared) return constantCapability(where, declared[1], depth + 1)
+    const module = importedModule(where, plain[1])
+    return module ? constantCapability({ root: where.root, from: module }, plain[1], depth + 1) : null
+  }
+  const member = /^([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)$/.exec(text)
+  if (!member) return null
+  const module = importedModule(where, member[1])
+  if (!module) return null
+  const row = new RegExp(
+    `(?:^|\\n)[ \\t]*${member[2]}\\s*:\\s*'([a-z][\\w]*(?:\\.[\\w-]+)+)'`,
+  ).exec(readFileSync(module, 'utf8'))
+  return row ? row[1] : null
+}
+
 /**
  * What one key-check helper does to a key when it is called with `args`, or null when this call site
- * does not settle it.
+ * does not settle it. `where` carries where the call is written and where the helper is defined,
+ * because a capability can be a literal, a constant, or the helper's own default.
  */
-function checkVerdict(check, args, helperBody = null) {
+function checkVerdict(check, args, where = {}) {
   if (check.kind) return { kind: check.kind, reason: check.name }
   if (typeof check.capability !== 'number') return { kind: 'capability', capability: check.capability }
-  const named = quotedCapability(args[check.capability])
+  const argument = args[check.capability]
+  const named = quotedCapability(argument) ?? constantCapability(where, argument)
   if (named) return { kind: 'capability', capability: named }
   // The call site left the argument out, so the helper's own signature decides:
   // `resolveBillingWorkspace` defaults it to `billing.view`. Only a caller holding the helper's body
   // can read that.
   if (args.length <= check.capability) {
-    const fallback = helperBody ? defaultArgument(helperBody, check.capability) : null
+    const fallback = where.helperBody ? defaultArgument(where.helperBody, check.capability) : null
     return fallback ? { kind: 'capability', capability: fallback } : null
   }
-  // An argument is passed, but as a constant or a variable: a capability the generator cannot read.
-  // It says `capability` and no name, rather than falling back to the helper's name.
+  // An argument is passed, but as something this file cannot read: a variable, or a call. It says
+  // `capability` and no name, rather than falling back to the helper's name.
   return { kind: 'capability', capability: null }
 }
 
@@ -282,20 +352,24 @@ function checkVerdict(check, args, helperBody = null) {
  * route is therefore not a bound at all, and the generated table says so instead of counting it as
  * safe.
  */
-function keyBoundReason(body, helperBody = null) {
+function keyBoundReason(body, where = {}) {
   // A capability the body names itself is the strongest statement the table can make, so it is read
   // before any helper that bounds the key without naming what it asks for.
   for (const check of KEY_CHECKS) {
     if (!check.capability) continue
     if (!callsHelper(body, check.name)) continue
-    const verdict = checkVerdict(check, callArguments(body, check.name), helperBody)
+    const verdict = checkVerdict(check, callArguments(body, check.name), where)
     if (verdict) return verdict
   }
   // The same check written inline instead of behind a helper: `principal.via === 'api_key' &&
   // !hasCapability(principal, X)`. It reads the key's capability X like any other, so it is a
   // capability check and not the scope read this rule used to report.
   if (body.includes("via === 'api_key'") && body.includes('hasCapability(')) {
-    return { kind: 'capability', capability: quotedCapability(callArguments(body, 'hasCapability')[1]) }
+    const argument = callArguments(body, 'hasCapability')[1]
+    return {
+      kind: 'capability',
+      capability: quotedCapability(argument) ?? constantCapability(where, argument),
+    }
   }
   for (const kind of ['scopes', 'seat']) {
     for (const check of KEY_CHECKS) {
@@ -320,10 +394,13 @@ function verdictOf(bound) {
  * own body, one level deep, because that is where the bound is
  * (`requireWorkspaceOwner` -> `requireKeyHolds(principal, 'audit.read')`).
  */
-function boundOf(body, name, helperBody) {
+function boundOf(body, name, helperBody, where = {}) {
   const check = KEY_CHECKS.find((entry) => entry.name === name)
-  if (check) return checkVerdict(check, callArguments(body, name), helperBody)
-  const inner = keyBoundReason(helperBody)
+  if (check) {
+    const from = where.callFrom
+    return checkVerdict(check, callArguments(body, name), { root: where.root, from, helperBody })
+  }
+  const inner = keyBoundReason(helperBody, { root: where.root, from: where.defineIn })
   if (!inner) return null
   // A wrapper that reaches a capability check is a capability line. One that reaches a scope read or
   // a seat check keeps the wrapper's own name, because that is the call the route itself makes.
@@ -390,19 +467,22 @@ function helperBounds(root, handlerFile, body) {
     // Only a helper whose OWN body bounds the key counts. A module that merely contains a bound
     // somewhere (lib/api.ts holds `ApiError` next to other helpers) is not a bound on this call.
     if (!helperBody) continue
-    best = preferBound(best, boundOf(body, name, helperBody))
+    best = preferBound(best, boundOf(body, name, helperBody, { root, callFrom: handlerFile, defineIn: module }))
   }
   return best
 }
 
 /** True when a helper defined in the same file as the handler bounds the key. */
-function sameFileBounds(handlerFile, body) {
+function sameFileBounds(handlerFile, body, root) {
   let best = null
   const bodies = exportedBodies(readFileSync(handlerFile, 'utf8'))
   for (const [name, helperBody] of bodies) {
     if (METHODS.includes(name) || IDENTITY_NAMES.has(name)) continue
     if (!callsHelper(body, name)) continue
-    best = preferBound(best, boundOf(body, name, helperBody))
+    best = preferBound(
+      best,
+      boundOf(body, name, helperBody, { root, callFrom: handlerFile, defineIn: handlerFile }),
+    )
   }
   return best
 }
@@ -416,10 +496,10 @@ export function policyOfBody(body, root = defaultRoot, handlerFile = null) {
   if (calls.some((call) => call.includes('capability:'))) return 'capability'
   const named = capabilityNamedByCall(body)
   if (named) return `capability:${named}`
-  const direct = keyBoundReason(body)
+  const direct = keyBoundReason(body, { root, from: handlerFile })
   if (direct) return verdictOf(direct)
   if (handlerFile) {
-    const helper = helperBounds(root, handlerFile, body) ?? sameFileBounds(handlerFile, body)
+    const helper = helperBounds(root, handlerFile, body) ?? sameFileBounds(handlerFile, body, root)
     if (helper) return verdictOf(helper)
   }
   if (IDENTITY_CALLS.some((call) => body.includes(call))) return 'refuse'

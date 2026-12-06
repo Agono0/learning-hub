@@ -96,9 +96,10 @@ describe('the classification matches what the handlers do', () => {
     expect(verdict('/api/billing/invoices', 'GET')).toBe('capability:billing.view')
     // A wrapper that reaches `requireKeyHolds` one level down is the same check.
     expect(verdict('/api/admin/restore-points', 'GET')).toBe('capability:audit.read')
-    // A capability passed as a constant is one the generator can say is read but not name:
-    // `classroomStaff` asks for `COURSE_STAFF_CAPABILITY`, which is `courses.staff`.
-    expect(verdict('/api/curriculum/classroom/overview', 'GET')).toBe('capability')
+    // A capability passed as a constant is followed to its name: `classroomStaff` asks for
+    // `COURSE_STAFF_CAPABILITY`, which is `ROUTE_CAPABILITIES.coursesStaff`, which is `courses.staff`.
+    expect(verdict('/api/curriculum/classroom/overview', 'GET')).toBe('capability:courses.staff')
+    expect(verdict('/api/chunks', 'PUT')).toBe('capability:study.state')
   })
 
   it('a route whose bound is a page need plus an operation floor, or a refusal, is `scopes`', () => {

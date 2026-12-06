@@ -714,8 +714,8 @@
       "POST": "refuse"
     },
     "/api/chunks": {
-      "GET": "capability",
-      "PUT": "capability"
+      "GET": "capability:study.state",
+      "PUT": "capability:study.state"
     },
     "/api/cognitive-load": {
       "GET": "capability:content.read",
@@ -924,19 +924,19 @@
       "POST": "capability:content.read"
     },
     "/api/curriculum/classroom/gradebook-csv": {
-      "GET": "capability"
+      "GET": "capability:courses.staff"
     },
     "/api/curriculum/classroom/guardian-preview": {
-      "GET": "capability"
+      "GET": "capability:courses.staff"
     },
     "/api/curriculum/classroom/learner": {
-      "GET": "capability"
+      "GET": "capability:courses.staff"
     },
     "/api/curriculum/classroom/overview": {
-      "GET": "capability"
+      "GET": "capability:courses.staff"
     },
     "/api/curriculum/classroom/queue": {
-      "GET": "capability"
+      "GET": "capability:courses.staff"
     },
     "/api/curriculum/completion-audits": {
       "GET": "capability:content.read",
@@ -2871,8 +2871,8 @@
       "PUT": "scopes:pageScope"
     },
     "/api/resurface": {
-      "GET": "capability",
-      "PUT": "capability"
+      "GET": "capability:study.state",
+      "PUT": "capability:study.state"
     },
     "/api/retention-planner": {
       "GET": "refuse",
