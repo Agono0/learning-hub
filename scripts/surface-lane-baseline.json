@@ -78,6 +78,9 @@
       "t2-plan-sharing",
       "t4-reachability",
       "t5-platform-edges"
+    ],
+    "src/components": [
+      "are-disputes"
     ]
   },
   "literalOnlyLanesNote": "Lanes a surface mentions only as a literal string, never through t() in a file the surface owns. The manifest test's derived set counts literal mentions, so without this section those lanes read as missing from the manifest while the gate, which only sees t() calls, has no entry to suppress them. One-way ratchet like entries: a lane may only be removed from a surface's list."
