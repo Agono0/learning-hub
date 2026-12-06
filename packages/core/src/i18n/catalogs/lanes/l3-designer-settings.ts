@@ -581,6 +581,7 @@ export const en: Record<string, string> = {
     "The settings service didn't respond. Retry in a moment. Nothing was changed.",
   'notif.gate.reason': 'OS delivery of the channels below',
   'notif.master.label': 'Allow notifications',
+  'notif.master.title': 'Notifications',
   'notif.master.description':
     "Master switch. Off means Learning HUB never contacts your device's notification system. In-app banners still work.",
   'notif.usedToday': '{used} of {cap} OS notifications used today.',
