@@ -182,6 +182,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'l34-card-browser-bulk': () => import('./l34-card-browser-bulk'),
   'l3p-page-designer-blocks': () => import('./l3p-page-designer-blocks'),
   'l4-sync-collab': () => import('./l4-sync-collab'),
+  'l47-debate-page': () => import('./l47-debate-page'),
   'l48-practice-studios': () => import('./l48-practice-studios'),
   'l4c-collab': () => import('./l4c-collab'),
   'l4c-collab-editing': () => import('./l4c-collab-editing'),
