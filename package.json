@@ -90,6 +90,8 @@
     "check:jsx-scope": "node scripts/check-jsx-scope.mjs",
     "check:callers": "tsx scripts/module-callers.mjs --ratchet --strict",
     "check:surface-lanes": "tsx scripts/check-surface-lanes.mjs",
+    "check:lane-registrations": "node scripts/check-lane-registrations.mjs",
+    "check:lane-registrations:test": "node --test scripts/check-lane-registrations.test.mjs",
     "check:copy-literals": "node scripts/check-copy-literals.mjs",
     "check:source-literals": "node scripts/check-source-literals.mjs",
     "check:motion-numbers": "node scripts/check-motion-numbers.mjs",
