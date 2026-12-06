@@ -13,7 +13,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, CheckCircle2, ChevronLeft, Clock, XCircle } from 'lucide-react'
 import { curriculumApi, curriculumKeys, type ExamResult } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
-import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
 import { Markdown } from '@/ui/Markdown'
 import {
