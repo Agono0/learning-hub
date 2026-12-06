@@ -1,3 +1,7 @@
+import * as databaseTemplates from '../server/handlers/database-templates/route'
+import * as databaseTemplateId from '../server/handlers/database-templates/[templateId]/route'
+import * as rowTemplates from '../server/handlers/databases/[id]/row-templates/route'
+import * as rowTemplateId from '../server/handlers/databases/[id]/row-templates/[templateId]/route'
 import * as devicesPairing from '../server/handlers/devices/pairing/route'
 import * as devicesPairingRelay from '../server/handlers/devices/pairing/relay/route'
 import * as practiceStudioSessions from '../server/handlers/practice-studio/sessions/route'
@@ -2384,3 +2388,8 @@ import * as curriculumDiscussionSearch from '../server/handlers/curriculum/discu
 add('curriculum/discussion', curriculumDiscussion)
 add('curriculum/discussion/moderate', curriculumDiscussionModerate)
 add('curriculum/discussion/search', curriculumDiscussionSearch)
+
+add('database-templates', databaseTemplates)
+add('database-templates/[templateId]', databaseTemplateId)
+add('databases/[id]/row-templates', rowTemplates)
+add('databases/[id]/row-templates/[templateId]', rowTemplateId)

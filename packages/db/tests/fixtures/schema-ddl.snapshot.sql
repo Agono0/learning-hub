@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 611 CREATE TABLE, 623 CREATE INDEX
+-- schema-ddl snapshot: 613 CREATE TABLE, 626 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -1413,6 +1413,18 @@ CREATE TABLE IF NOT EXISTS `database_import_runs` (
   `stamp` integer NOT NULL,
   `created_at` integer NOT NULL,
   `rolled_back_at` integer
+);
+CREATE TABLE IF NOT EXISTS `database_templates` (
+  `id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text NOT NULL,
+  `name` text NOT NULL,
+  `description` text,
+  `icon` text,
+  `payload_json` text NOT NULL,
+  `schema_version` integer NOT NULL,
+  `created_by` text NOT NULL,
+  `created_at` integer NOT NULL,
+  `updated_at` integer NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `databases` (
   `id` text PRIMARY KEY NOT NULL,
@@ -4753,6 +4765,18 @@ CREATE TABLE IF NOT EXISTS `routines` (
   `name` text NOT NULL,
   `created_at` text NOT NULL
 );
+CREATE TABLE IF NOT EXISTS `row_templates` (
+  `id` text PRIMARY KEY NOT NULL,
+  `database_id` text NOT NULL,
+  `name` text NOT NULL,
+  `values_json` text NOT NULL,
+  `body_json` text NOT NULL,
+  `is_default` integer NOT NULL DEFAULT false,
+  `position` text NOT NULL,
+  `created_at` integer NOT NULL,
+  `updated_at` integer NOT NULL,
+  FOREIGN KEY (`database_id`) REFERENCES `databases`(`id`) ON DELETE cascade
+);
 CREATE TABLE IF NOT EXISTS `rubrics` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `assignment_id` integer NOT NULL,
@@ -6649,6 +6673,7 @@ CREATE INDEX IF NOT EXISTS `course_teachers_teacher_idx` ON `course_teachers` (`
 CREATE UNIQUE INDEX IF NOT EXISTS `course_teaching_adaptations_user_idx` ON `course_teaching_adaptations` (`course_id`, `user_id`);
 CREATE INDEX IF NOT EXISTS `courses_track_idx` ON `courses` (`track_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `courses_slug_idx` ON `courses` (`slug`);
+CREATE INDEX IF NOT EXISTS `database_templates_workspace_idx` ON `database_templates` (`workspace_id`, `created_at`);
 CREATE INDEX IF NOT EXISTS `db_properties_collection_idx` ON `db_properties` (`database_id`, `position`);
 CREATE INDEX IF NOT EXISTS `db_rows_collection_idx` ON `db_rows` (`database_id`, `position`);
 CREATE INDEX IF NOT EXISTS `db_views_collection_idx` ON `db_views` (`database_id`, `position`);
@@ -6984,6 +7009,8 @@ CREATE INDEX IF NOT EXISTS `rif_audits_created_idx` ON `rif_audits` (`created_at
 CREATE UNIQUE INDEX IF NOT EXISTS `rif_dismissals_card_idx` ON `rif_dismissals` (`card_id`);
 CREATE INDEX IF NOT EXISTS `room_code_attempts_actor_idx` ON `room_code_attempts` (`actor`, `at`);
 CREATE INDEX IF NOT EXISTS `routine_steps_routine_idx` ON `routine_steps` (`routine_id`);
+CREATE INDEX IF NOT EXISTS `row_templates_database_idx` ON `row_templates` (`database_id`, `position`);
+CREATE UNIQUE INDEX IF NOT EXISTS `row_templates_default_idx` ON `row_templates` (`database_id`) WHERE is_default = 1;
 CREATE UNIQUE INDEX IF NOT EXISTS `rubrics_assignment_idx` ON `rubrics` (`assignment_id`);
 CREATE INDEX IF NOT EXISTS `safeguarding_reports_open_idx` ON `safeguarding_reports` (`resolved_at`, `filed_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `saved_exam_plans_exam_uq` ON `saved_exam_plans` (`exam_id`);

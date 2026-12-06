@@ -144,6 +144,7 @@ import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
 import { templateUpdatesMigration } from './722-template-updates-change-log-and-merge'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
+import { databaseTemplatesMigration } from './721-database-templates'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1031,6 +1032,8 @@ export const MIGRATIONS: readonly Migration[] = [
   partyRaidsWorkspaceMigration,
   // The reading inbox (spec 18/06 RWF-009). Number 720: one new table, `reading_queue`, and its two indexes.
   readingInboxMigration,
+  // Database and row templates (spec 03.19). Number 721: two new tables.
+  databaseTemplatesMigration,
   // Template updates, the change log and the merge (spec 49.05). Number 722, from the ledger.
   templateUpdatesMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
