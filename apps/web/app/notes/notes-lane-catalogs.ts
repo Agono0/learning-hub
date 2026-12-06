@@ -22,6 +22,6 @@ import { en as en_l1_editor_databases } from '@learning-hub/core/i18n/catalogs/l
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
-  'l1-editor-databases': en_l1_editor_databases,
   'failure-what': en_failure_what,
+  'l1-editor-databases': en_l1_editor_databases,
 })

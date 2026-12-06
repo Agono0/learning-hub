@@ -22,6 +22,6 @@ import { en as en_l3_design_marketplace } from '@learning-hub/core/i18n/catalogs
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
-  'l3-design-marketplace': en_l3_design_marketplace,
   'failure-what': en_failure_what,
+  'l3-design-marketplace': en_l3_design_marketplace,
 })

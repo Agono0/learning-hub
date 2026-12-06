@@ -599,7 +599,7 @@ export default function ExamSimulatorPage() {
                         e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')
                       tabs?.[next]?.focus()
                     }}
-                    className={`relative h-9 w-9 min-h-[36px] min-w-[36px] rounded-xl text-xs font-medium transition-colors ${
+                    className={`relative h-9 w-9 min-h-[36px] min-w-[36px] [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-xl text-xs font-medium transition-colors ${
                       isCur
                         ? 'ring-2 ring-indigo-500 font-bold bg-indigo-50 text-ac-text dark:bg-indigo-950/80 dark:text-indigo-300'
                         : isFlg

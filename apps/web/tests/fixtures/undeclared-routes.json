@@ -702,6 +702,7 @@
     "api/pages/reviews",
     "api/pages/slugs",
     "api/pages/statuses",
+    "api/pages/trash",
     "api/palace",
     "api/palace/[id]",
     "api/peer-instruction",

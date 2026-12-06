@@ -26,8 +26,8 @@ import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/fa
 
 registerLaneCatalogs({
   'bil-documents': en_bil_documents,
+  'failure-what': en_failure_what,
   'l15-security-settings': en_l15_security_settings,
   'l15c-c8-workspace-admin': en_l15c_c8_workspace_admin,
   'l7-forms-export': en_l7_forms_export,
-  'failure-what': en_failure_what,
 })
