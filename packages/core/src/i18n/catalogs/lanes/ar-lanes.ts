@@ -304,6 +304,7 @@ import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
 import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
 import { ar as ar_sync_queue } from './sync-queue.ar'
+import { ar as ar_t1_schedule_sitting } from './t1-schedule-sitting.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
@@ -626,6 +627,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s6m_inbox,
   ar_share_recipient_pages_S52,
   ar_sync_queue,
+  ar_t1_schedule_sitting,
   ar_t1_study_sync,
   ar_t2_plan_sharing,
   ar_t4_reachability,

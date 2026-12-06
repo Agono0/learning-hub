@@ -305,6 +305,7 @@ import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
 import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
 import { en as en_sync_queue } from './sync-queue'
+import { en as en_t1_schedule_sitting } from './t1-schedule-sitting'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
@@ -627,6 +628,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s6m_inbox,
   en_share_recipient_pages_S52,
   en_sync_queue,
+  en_t1_schedule_sitting,
   en_t1_study_sync,
   en_t2_plan_sharing,
   en_t4_reachability,
