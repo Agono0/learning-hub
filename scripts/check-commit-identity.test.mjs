@@ -17,6 +17,7 @@ import {
   commitProblems,
   identityProblem,
   isPlaceholderEmail,
+  looksLikePlaceholderAddress,
   identitySource,
   parseIdent,
 } from './check-commit-identity.mjs'
@@ -369,4 +370,28 @@ test('fails an owner-authored commit whose committer is a placeholder', () => {
   const result = check(dir, {}, ['--range', `${base}..HEAD`])
   assert.equal(result.status, 1)
   assert.match(result.stderr, /committer email "agent@instinct\.com" is a placeholder/)
+})
+
+test('names a placeholder committer by its shape, and keeps the generic reason for anyone else', () => {
+  // "committer is neither the owner nor GitHub" is true of x@a.b.c and of a real colleague alike,
+  // and the two need different fixes: one is a tool with no identity configured, the other is a
+  // person. The shaped address is named as a placeholder; a real one keeps the generic sentence.
+  const owner = { name: REQUIRED.name, email: REQUIRED.email }
+  const shaped = commitProblems({ author: owner, committer: { name: 'x', email: 'x@a.b.c' } })
+  assert.ok(shaped.some((reason) => /committer email "x@a\.b\.c" is a placeholder/.test(reason)))
+  assert.ok(shaped.some((reason) => /committer is neither the owner/.test(reason)))
+
+  const colleague = commitProblems({
+    author: owner,
+    committer: { name: 'Ahmed', email: 'ahmed@users.noreply.github.com' },
+  })
+  assert.ok(!colleague.some((reason) => /is a placeholder/.test(reason)))
+  assert.ok(colleague.some((reason) => /committer is neither the owner/.test(reason)))
+
+  // The shape is narrow on purpose: a one-character local part at a real domain is a person.
+  assert.equal(looksLikePlaceholderAddress('a@gmail.com'), false)
+  assert.equal(looksLikePlaceholderAddress('x@example.com'), false)
+  assert.equal(looksLikePlaceholderAddress('x@a.b.c'), true)
+  assert.equal(looksLikePlaceholderAddress('a@b.c'), true)
+  assert.equal(looksLikePlaceholderAddress('x@a.b.c.'), false)
 })

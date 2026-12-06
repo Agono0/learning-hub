@@ -79,6 +79,20 @@ export function isPlaceholderEmail(email) {
   )
 }
 
+/**
+ * True for an address shaped like the classic git placeholder, `x@a.b.c` or `a@b.c`: one character
+ * before the @ and one-character labels after it. Nobody's real address looks like that, and it is
+ * what a tool writes when it has no identity to write, so a commit carrying one is named a
+ * placeholder rather than reported only as "neither the owner nor GitHub".
+ */
+export function looksLikePlaceholderAddress(email) {
+  return /^[a-z0-9]@([a-z0-9]\.)+[a-z0-9]$/i.test(
+    String(email ?? '')
+      .trim()
+      .toLowerCase(),
+  )
+}
+
 /** The variables git reads before the config, per identity. */
 export const ENV_VARS = {
   author: ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL'],
@@ -187,16 +201,19 @@ export function effectiveIdent(kind, cwd = process.cwd()) {
 /**
  * What is wrong with one commit already in a range, as a list of reasons (empty when it is fine).
  * The author must be the owner's exact name and one of the two addresses GitHub writes for the
- * owner's account. The committer must be that same pair or GitHub's own squash-merge committer. A placeholder email on either side is its own reason,
- * checked on its own so it keeps failing if the accepted set ever grows.
+ * owner's account. The committer must be that same pair or GitHub's own squash-merge committer. A
+ * placeholder email on either side is its own reason, checked on its own so it keeps failing if the
+ * accepted set ever grows, and a placeholder is named as one whether it is on the list or only
+ * shaped like `x@a.b.c`.
  */
 export function commitProblems(commit) {
   const reasons = []
   const same = (a, b) => a.name === b.name && a.email === b.email
   const isOwner = (who) => who.name === REQUIRED.name && OWNER_EMAILS.includes(who.email)
   for (const kind of ['author', 'committer']) {
-    if (isPlaceholderEmail(commit[kind].email)) {
-      reasons.push(`${kind} email ${JSON.stringify(commit[kind].email)} is a placeholder`)
+    const email = commit[kind].email
+    if (isPlaceholderEmail(email) || looksLikePlaceholderAddress(email)) {
+      reasons.push(`${kind} email ${JSON.stringify(email)} is a placeholder`)
     }
   }
   if (!isOwner(commit.author)) reasons.push('author is not the owner')
