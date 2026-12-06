@@ -49,7 +49,9 @@ import { loadShortcutOverrides } from '@/lib/shortcut-overrides'
 import { writeFailureText } from '@/lib/write-failure'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { readState } from '@/lib/read-state'
-
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './tasks-lane-catalogs'
 /**
  * Windowing threshold (S3-99): below it plain rendering keeps today's
  * variable-height rows; at/above it the unsectioned list virtualizes.
@@ -77,6 +79,8 @@ interface SubtasksResponse {
 
 export default function TasksPage() {
   const qc = useQueryClient()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   const [today, setToday] = useState('')
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [draggingId, setDraggingId] = useState<number | null>(null)
@@ -151,7 +155,7 @@ export default function TasksPage() {
   }
 
   function titleOf(id: number): string {
-    return tasksQ.data?.tasks.find((task) => task.id === id)?.title ?? 'task'
+    return tasksQ.data?.tasks.find((task) => task.id === id)?.title ?? t('taskspage.fallback-task')
   }
 
   /** Applies the top of the stack. One path: the toast calls this, and so does Ctrl+Z. */
@@ -185,7 +189,10 @@ export default function TasksPage() {
       invalidate()
       void qc.invalidateQueries({ queryKey: ['tasks-time'] })
       // The same entry the toast shows is the one Ctrl+Z reads (S3-13).
-      remember({ op: { op: 'complete', taskId: id }, label: `Completed "${titleOf(id)}"` })
+      remember({
+        op: { op: 'complete', taskId: id },
+        label: t('taskspage.completed', { title: titleOf(id) }),
+      })
     },
     onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
   })
@@ -208,7 +215,7 @@ export default function TasksPage() {
         if (today !== '') putTrashEntry(trash, today)
         remember({
           op: { op: 'delete', taskId: id, trashRef: String(trash.taskId) },
-          label: `Deleted "${trash.title}"`,
+          label: t('taskspage.deleted', { title: trash.title }),
           trash,
         })
       }
@@ -227,9 +234,7 @@ export default function TasksPage() {
       invalidate()
       setSelected(new Set())
       if (res.skipped.length > 0) {
-        setPageError(
-          `${res.skipped.length} task${res.skipped.length === 1 ? '' : 's'} could not be updated (${res.skipped[0]?.reason}).`,
-        )
+        setPageError(t('taskspage.skipped', { count: res.skipped.length }))
       }
     },
     onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
@@ -274,10 +279,10 @@ export default function TasksPage() {
   const tasks = tasksQ.data?.tasks ?? []
   const tagNames = useMemo(() => {
     const map = new Map<number, string>()
-    for (const t of tagsQ.data?.tags ?? []) map.set(t.id, t.name)
+    for (const row of tagsQ.data?.tags ?? []) map.set(row.id, row.name)
     return map
   }, [tagsQ.data])
-  const ids = useMemo(() => tasks.map((t) => t.id), [tasks])
+  const ids = useMemo(() => tasks.map((row) => row.id), [tasks])
   const projectNames = useMemo(() => {
     const map = new Map<number, string>()
     for (const p of projectsQ.data?.projects ?? []) map.set(p.id, p.title)
@@ -289,12 +294,12 @@ export default function TasksPage() {
         tasks,
         groupBy: viewSettings.groupBy,
         today,
-        projectName: (id) => projectNames.get(id) ?? `Project ${id}`,
-        tagName: (id) => tagNames.get(id) ?? `Tag ${id}`,
+        projectName: (id) => projectNames.get(id) ?? t('taskspage.fallback-project', { id }),
+        tagName: (id) => tagNames.get(id) ?? t('taskspage.fallback-tag', { id }),
       }),
     [tasks, viewSettings.groupBy, today, projectNames, tagNames],
   )
-  const openTask = openTaskId !== null ? (tasks.find((t) => t.id === openTaskId) ?? null) : null
+  const openTask = openTaskId !== null ? (tasks.find((row) => row.id === openTaskId) ?? null) : null
   const sectionOf = useMemo(() => {
     const map = new Map<number, number>()
     for (const a of assignmentsQ.data?.assignments ?? []) map.set(a.taskId, a.sectionId)
@@ -304,14 +309,17 @@ export default function TasksPage() {
     () => (sectionsQ.data?.sections ?? []).slice().sort((a, b) => a.sortOrder - b.sortOrder),
     [sectionsQ.data],
   )
-  const unsectioned = useMemo(() => tasks.filter((t) => !sectionOf.has(t.id)), [tasks, sectionOf])
+  const unsectioned = useMemo(
+    () => tasks.filter((row) => !sectionOf.has(row.id)),
+    [tasks, sectionOf],
+  )
   const subtaskProgressByParent = useMemo(() => {
     const map = new Map<number, { done: number; total: number }>()
-    for (const t of subtasksQ.data?.tasks ?? []) {
-      if (t.parentId === null || t.parentId === undefined) continue
-      const entry = map.get(t.parentId) ?? { done: 0, total: 0 }
+    for (const row of subtasksQ.data?.tasks ?? []) {
+      if (row.parentId === null || row.parentId === undefined) continue
+      const entry = map.get(row.parentId) ?? { done: 0, total: 0 }
       entry.total += 1
-      if (t.isDone) entry.done += 1
+      if (row.isDone) entry.done += 1
       map.set(t.parentId, entry)
     }
     return map
@@ -322,7 +330,7 @@ export default function TasksPage() {
   const displayTasks = useMemo(
     () => [
       ...unsectioned,
-      ...sections.flatMap((sec) => tasks.filter((t) => sectionOf.get(t.id) === sec.id)),
+      ...sections.flatMap((sec) => tasks.filter((row) => sectionOf.get(row.id) === sec.id)),
     ],
     [unsectioned, sections, tasks, sectionOf],
   )
@@ -396,10 +404,10 @@ export default function TasksPage() {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
       <div className="flex items-start justify-between gap-3">
-        <PageHeader title="Tasks" subtitle="Today and Inbox — one calm list" />
+        <PageHeader title={t('taskspage.title')} subtitle={t('taskspage.subtitle')} />
         <div className="flex shrink-0 items-center gap-2">
           <label className="flex items-center gap-2 text-xs text-tertiary">
-            <span className="sr-only">Group the list</span>
+            <span className="sr-only">{t('taskspage.group-label')}</span>
             <select
               className="min-h-[44px] rounded-lg border border-neutral-300 bg-transparent px-2 text-sm dark:border-(--hub-border)"
               value={viewSettings.groupBy}
@@ -410,37 +418,37 @@ export default function TasksPage() {
                 })
               }
             >
-              <option value="none">No grouping</option>
-              <option value="project">By project</option>
-              <option value="tag">By tag</option>
-              <option value="priority">By priority</option>
-              <option value="due">By due day</option>
+              <option value="none">{t('taskspage.group-none')}</option>
+              <option value="project">{t('taskspage.group-project')}</option>
+              <option value="tag">{t('taskspage.group-tag')}</option>
+              <option value="priority">{t('taskspage.group-priority')}</option>
+              <option value="due">{t('taskspage.group-due')}</option>
             </select>
           </label>
           <Button variant="ghost" onClick={() => setViewOpen(true)}>
-            View options
+            {t('taskspage.view-options')}
           </Button>
           <Button variant="ghost" onClick={() => setTrashOpen(true)}>
-            Recently deleted
+            {t('taskspage.trash')}
           </Button>
           <Button variant="ghost" onClick={() => setArchiveOpen(true)}>
-            Archive
+            {t('taskspage.archive')}
           </Button>
         </div>
         <ButtonLink
           href="/tasks/finish-day"
           variant="ghost"
           className="shrink-0"
-          aria-label="Open the finish-day flow"
+          aria-label={t('taskspage.finish-aria')}
         >
-          Finish the day
+          {t('taskspage.finish')}
         </ButtonLink>
       </div>
 
       {loadError !== null && (
         <div className="mb-4">
-          <Callout tone="danger" title="Tasks could not be loaded">
-            Pull to refresh, or check your data folder.
+          <Callout tone="danger" title={t('taskspage.load-error-title')}>
+            {t('taskspage.load-error-body')}
           </Callout>
         </div>
       )}
@@ -467,27 +475,26 @@ export default function TasksPage() {
         'empty' ? (
         <EmptyState
           icon={<ListChecks className="size-8" aria-hidden />}
-          title="Your list is empty"
+          title={t('taskspage.empty-title')}
           action={
             <Link href="/tasks/import" className="text-sm font-medium text-ac-text underline">
-              Or import a list from a file
+              {t('taskspage.empty-import')}
             </Link>
           }
         >
-          Add the first task above — #tags, +projects, 10m estimates and @due dates all work in one
-          line.
+          {t('taskspage.empty-hint')}
         </EmptyState>
       ) : viewSettings.groupBy !== 'none' ? (
         <GroupedTaskList
           groups={groups}
           emptyLabel={
             viewSettings.groupBy === 'project'
-              ? 'No project'
+              ? t('taskspage.none-project')
               : viewSettings.groupBy === 'tag'
-                ? 'Untagged'
+                ? t('taskspage.none-tag')
                 : viewSettings.groupBy === 'due'
-                  ? 'No due date'
-                  : 'No priority'
+                  ? t('taskspage.none-due')
+                  : t('taskspage.none-priority')
           }
           tagNames={tagNames}
           today={today}
@@ -566,13 +573,13 @@ export default function TasksPage() {
             </ul>
           )}
           {sections.map((section) => {
-            const sectionTasks = tasks.filter((t) => sectionOf.get(t.id) === section.id)
+            const sectionTasks = tasks.filter((row) => sectionOf.get(row.id) === section.id)
             return (
               <section key={section.id} className="flex flex-col gap-2">
                 <div
                   role="button"
                   tabIndex={0}
-                  aria-label={`Section ${section.name} — drop tasks here to assign`}
+                  aria-label={t('taskspage.section-aria', { name: section.name })}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={() => {
                     if (draggingId !== null) {
@@ -591,9 +598,7 @@ export default function TasksPage() {
                   </span>
                 </div>
                 {sectionTasks.length === 0 && (
-                  <p className="text-xs text-tertiary">
-                    Empty section — drag a task onto this header to file it here.
-                  </p>
+                  <p className="text-xs text-tertiary">{t('taskspage.section-empty')}</p>
                 )}
                 {sectionTasks.length > 0 && (
                   <ul className="flex flex-col gap-2">
@@ -636,11 +641,11 @@ export default function TasksPage() {
 
       <div className="mt-6 flex items-end gap-2">
         <TextField
-          label="New section"
+          label={t('taskspage.section-new')}
           className="flex-1"
           value={sectionName}
           onChange={(e) => setSectionName(e.target.value)}
-          placeholder="Morning routine"
+          placeholder={t('taskspage.section-placeholder')}
         />
         <Button
           variant="secondary"
@@ -649,13 +654,13 @@ export default function TasksPage() {
           loading={sectionM.isPending}
           onClick={() => sectionM.mutate(sectionName.trim())}
         >
-          Add section
+          {t('taskspage.section-add')}
         </Button>
       </div>
 
       {pageError !== null && (
         <div className="mt-4">
-          <Callout tone="danger" title="Something did not save">
+          <Callout tone="danger" title={t('taskspage.save-error-title')}>
             <Bidi>{pageError}</Bidi>
           </Callout>
         </div>
@@ -669,47 +674,45 @@ export default function TasksPage() {
         onClear={() => setSelected(new Set())}
       />
 
-      <Sheet open={cheatOpen} onClose={() => setCheatOpen(false)} title="Keyboard shortcuts">
+      <Sheet open={cheatOpen} onClose={() => setCheatOpen(false)} title={t('taskspage.keys-title')}>
         <ul className="flex flex-col gap-2 text-sm">
           <li className="flex justify-between gap-4">
             <kbd className="rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs dark:bg-(--hub-panel-2)">
               J
             </kbd>
-            <span className="min-w-0 flex-1 text-end text-body">Next task</span>
+            <span className="min-w-0 flex-1 text-end text-body">{t('taskspage.key-next')}</span>
           </li>
           <li className="flex justify-between gap-4">
             <kbd className="rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs dark:bg-(--hub-panel-2)">
               K
             </kbd>
-            <span className="min-w-0 flex-1 text-end text-body">Previous task</span>
+            <span className="min-w-0 flex-1 text-end text-body">{t('taskspage.key-prev')}</span>
           </li>
           <li className="flex justify-between gap-4">
             <kbd className="rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs dark:bg-(--hub-panel-2)">
               X
             </kbd>
-            <span className="min-w-0 flex-1 text-end text-body">
-              Select / deselect the cursor task
-            </span>
+            <span className="min-w-0 flex-1 text-end text-body">{t('taskspage.key-select')}</span>
           </li>
           <li className="flex justify-between gap-4">
             <kbd className="rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs dark:bg-(--hub-panel-2)">
               ?
             </kbd>
-            <span className="min-w-0 flex-1 text-end text-body">Toggle this cheat sheet</span>
+            <span className="min-w-0 flex-1 text-end text-body">{t('taskspage.key-help')}</span>
           </li>
           <li className="flex justify-between gap-4">
             <kbd className="rounded bg-neutral-100 px-2 py-0.5 font-mono text-xs dark:bg-(--hub-panel-2)">
               Esc
             </kbd>
-            <span className="min-w-0 flex-1 text-end text-body">Close panels</span>
+            <span className="min-w-0 flex-1 text-end text-body">{t('taskspage.key-close')}</span>
           </li>
         </ul>
       </Sheet>
 
-      <Sheet open={viewOpen} onClose={() => setViewOpen(false)} title="View options">
+      <Sheet open={viewOpen} onClose={() => setViewOpen(false)} title={t('taskspage.view-options')}>
         <div className="flex flex-col gap-4">
           <TaskViewCustomizer
-            viewName="Today"
+            viewName={t('taskspage.view-name')}
             settings={viewSettings}
             onSettingsChange={changeViewSettings}
             filter={{}}
@@ -719,11 +722,15 @@ export default function TasksPage() {
         </div>
       </Sheet>
 
-      <Sheet open={archiveOpen} onClose={() => setArchiveOpen(false)} title="Archive">
+      <Sheet
+        open={archiveOpen}
+        onClose={() => setArchiveOpen(false)}
+        title={t('taskspage.archive')}
+      >
         <ArchiveView onRestored={() => invalidate()} />
       </Sheet>
 
-      <Sheet open={trashOpen} onClose={() => setTrashOpen(false)} title="Recently deleted">
+      <Sheet open={trashOpen} onClose={() => setTrashOpen(false)} title={t('taskspage.trash')}>
         <TrashView
           today={today === '' ? null : today}
           onRestored={() => {
@@ -739,10 +746,10 @@ export default function TasksPage() {
         >
           <span className="max-w-[60vw] truncate">{undoEntry.label}</span>
           <Button variant="ghost" onClick={() => void undoLast()}>
-            Undo
+            {t('taskspage.undo')}
           </Button>
           <Button variant="ghost" onClick={() => setUndoEntry(null)}>
-            Dismiss
+            {t('taskspage.dismiss')}
           </Button>
         </div>
       ) : null}

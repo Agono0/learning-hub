@@ -105,6 +105,7 @@ import { ar as ar_editor_mixed_S6_V } from './editor-mixed-S6-V.ar'
 import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
 import { ar as ar_ext_render } from './ext-render.ar'
 import { ar as ar_failure_what } from './failure-what.ar'
+import { ar as ar_finish_day_page } from './finish-day-page.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
@@ -294,6 +295,9 @@ import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
+import { ar as ar_tasks_page } from './tasks-page.ar'
+import { ar as ar_tasks_panels } from './tasks-panels.ar'
+import { ar as ar_tasks_plan_tomorrow } from './tasks-plan-tomorrow.ar'
 import { ar as ar_tch_teaching } from './tch-teaching.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
@@ -408,6 +412,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_editor_prefs_S6_C,
   ar_ext_render,
   ar_failure_what,
+  ar_finish_day_page,
   ar_foc_block_start,
   ar_foc_end,
   ar_foc_notes,
@@ -597,6 +602,9 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_t4_reachability,
   ar_t5_platform_edges,
   ar_t7_ambient_resurface,
+  ar_tasks_page,
+  ar_tasks_panels,
+  ar_tasks_plan_tomorrow,
   ar_tch_teaching,
   ar_transport_panel,
   ar_tutor_page,
