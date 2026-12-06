@@ -243,7 +243,6 @@
   "packages/core/src/i18n/catalogs/lanes/l7-review-flow.ts:l7.review.mode.normal|apps/web/tests/dom/reading-welcome.test.tsx": "l7.review.mode.normal",
   "packages/core/src/i18n/catalogs/legacy-en.ts:notes.tags.notes|apps/web/tests/dom/reading-welcome.test.tsx": "notes.tags.notes",
   "packages/core/src/i18n/catalogs/legacy-en.ts:focus.summary.countdownOff|apps/web/tests/dom/scene-motion-empty.test.tsx": "focus.summary.countdownOff",
-  "packages/core/src/i18n/catalogs/legacy-en.ts:notes.props.type.date|apps/web/tests/dom/scene-states.test.tsx": "notes.props.type.date",
   "packages/core/src/i18n/catalogs/lanes/l10a-arena-economy.ts:arena.hud.shieldDown|apps/web/tests/dom/scene-states.test.tsx": "arena.hud.shieldDown",
   "packages/core/src/i18n/catalogs/lanes/l10c-studios.ts:studios.dual.verbal_logogens|apps/web/tests/dual-coding-studio-integration.test.ts": "studios.dual.verbal_logogens",
   "packages/core/src/i18n/catalogs/lanes/l10c-studios.ts:studios.dual.visual_imagens|apps/web/tests/dual-coding-studio-integration.test.ts": "studios.dual.visual_imagens",
