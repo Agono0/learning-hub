@@ -51,6 +51,8 @@ export default function HighlightTriagePage() {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     let alive = true
     setLoading(true)
     void (async () => {

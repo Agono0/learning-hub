@@ -154,6 +154,8 @@ export function DatabaseWorkspace() {
     }
   }, [scope])
   useEffect(() => {
+    // the local revision counter is the trigger: a bump re-runs this read
+    void revision
     if (!scope || !id) {
       setDatabase(null)
       return

@@ -98,6 +98,8 @@ export function Bookmarks() {
   const dragId = useRef<string | null>(null)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void reload
     let alive = true
     setLoading(true)
     setError(null)

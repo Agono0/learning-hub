@@ -290,6 +290,8 @@ export function BlockEditor({
   const lastUrlChoice = useRef<UrlChoice | null>(null)
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void revision
     let live = true
     fetchPageBlocks(pageId, workspaceId)
       .then((next) => {
