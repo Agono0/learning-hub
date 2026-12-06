@@ -154,7 +154,9 @@ export default function ProjectsPage() {
             {project.title}
           </Link>
           {project.backlogFlag && <Badge tone="warning">backlog</Badge>}
-          {todayMs > 0 && <Badge tone="neutral">{Math.round(todayMs / 60_000)}m today</Badge>}
+          {tasksQ.error === null && todayMs > 0 && (
+            <Badge tone="neutral">{Math.round(todayMs / 60_000)}m today</Badge>
+          )}
         </div>
         {project.notes !== null && project.notes.trim() !== '' && (
           <p className="mt-1 line-clamp-2 text-xs text-tertiary">{project.notes}</p>
@@ -212,6 +214,15 @@ export default function ProjectsPage() {
             error={projectsQ.error}
             what={t('s4.failure.what.projects')}
             onRetry={() => void projectsQ.refetch()}
+          />
+        </div>
+      )}
+      {tasksQ.error !== null && (
+        <div className="mb-4">
+          <LocalizedLoadFailure
+            error={tasksQ.error}
+            what={t('s4.failure.what.tasks')}
+            onRetry={() => void tasksQ.refetch()}
           />
         </div>
       )}
