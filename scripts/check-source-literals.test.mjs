@@ -137,3 +137,40 @@ test('a diff that git cannot answer is null, not an empty diff', () => {
     rmSync(root, { recursive: true })
   }
 })
+
+test('a member of a multi-line import list is a construct, not copy', () => {
+  const src = [
+    'import {',
+    '  guardianForRun,',
+    '  type ArenaChallenge,',
+    "} from '@learning-hub/core/arena'",
+    '',
+    '      <p>Save your work before you leave.</p>',
+  ].join('\n')
+  const found = findingsFor('apps/web/src/X.tsx', src, null)
+  assert.deepEqual(found.map((f) => f.line), [6], 'the import member must not be reported, and the prose line after it must be')
+})
+
+test('a property of a multi-line options object is a key, not a sentence', () => {
+  const src = [
+    'const node = (',
+    "  t('s4.el.analytics.retention.footnote', {",
+    '    target: 90,',
+    '    count: d?.trueRetention.totalReviews ?? 0,',
+    '  }),',
+    ')',
+    '',
+    '      <p>Save your work before you leave.</p>',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.line), [8])
+})
+
+test('the import construct ends with its specifier, so prose after it is still read', () => {
+  const src = ["import { a } from 'b'", '', '  Save your changes before you leave.'].join('\n')
+  assert.equal(findingsFor('apps/web/src/X.tsx', src, null).length, 1)
+})
+
+test('a statement line is not prose, however much it reads like a sentence', () => {
+  const src = ['  return formatAppSize(bytes)', '  const total = items.length'].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/X.tsx', src, null), [])
+})
