@@ -10,6 +10,7 @@ import { Panel } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LoadFailure } from '@/ui/LoadFailure'
 import './shared-lane-catalogs'
 
 export const STATEMENT_KEYS = [
@@ -44,7 +45,9 @@ export function TutorStatements({ locale, pause }: { locale: string; pause?: Pau
       <h2 className="text-base font-semibold">{t.t('l9.statement.title')}</h2>
       {pause?.paused && pause.until ? (
         <p role="status" className="text-sm" data-testid="request-pause">
-          {t.t('l9.statement.paused', { window: 90, pause: 14,
+          {t.t('l9.statement.paused', {
+            window: 90,
+            pause: 14,
             until: new Date(pause.until).toLocaleDateString(locale === 'ar' ? 'ar' : 'en'),
             count: pause.count ?? 0,
           })}
@@ -58,10 +61,24 @@ export function TutorStatements({ locale, pause }: { locale: string; pause?: Pau
 export function TutorStatementsNote({ locale }: { locale?: string }) {
   const stored = useStoredSetting<string>('language.locale')
   const [pause, setPause] = useState<PauseView | null>(null)
+  // A failed read is not "no pause scheduled": without the error the panel below draws as if the
+  // record were clean, which is the one thing a learner would not want assumed (#2854).
+  const [pauseError, setPauseError] = useState<unknown>(null)
   useEffect(() => {
     apiGet<{ pause: PauseView }>('/api/social/tutor-attendance?pause=1')
-      .then((r) => setPause(r.pause))
-      .catch(() => setPause(null))
+      .then((r) => {
+        setPause(r.pause)
+        setPauseError(null)
+      })
+      .catch((e: unknown) => {
+        setPause(null)
+        setPauseError(e)
+      })
   }, [])
-  return <TutorStatements locale={locale ?? stored ?? 'en'} pause={pause} />
+  return (
+    <>
+      {pauseError ? <LoadFailure error={pauseError} what="failure.what.streakPause" /> : null}
+      <TutorStatements locale={locale ?? stored ?? 'en'} pause={pause} />
+    </>
+  )
 }
