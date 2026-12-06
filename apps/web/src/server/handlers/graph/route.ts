@@ -7,7 +7,7 @@
  * the course mind map (M5).
  */
 import { queryId } from '@/lib/query-params'
-import { eq } from 'drizzle-orm'
+import { eq, inArray } from 'drizzle-orm'
 import {
   db,
   cards,
@@ -87,11 +87,13 @@ async function courseMindMap(courseId: number) {
   }
   // the skills those lessons teach (course-scoped subgraph)
   if (skillIds.size > 0) {
-    const skillRows = await db.select().from(skills)
+    // Only the skills these lessons teach, not the whole catalog filtered in JS.
+    const skillRows = await db
+      .select({ id: skills.id, name: skills.name })
+      .from(skills)
+      .where(inArray(skills.id, [...skillIds]))
     for (const s of skillRows) {
-      if (skillIds.has(s.id)) {
-        nodes.push({ id: `skill:${s.id}`, kind: 'skill', label: s.name, refId: s.id })
-      }
+      nodes.push({ id: `skill:${s.id}`, kind: 'skill', label: s.name, refId: s.id })
     }
   }
   const nodeIds = new Set(nodes.map((n) => n.id))
