@@ -161,6 +161,22 @@ export function requirePrincipal(
 }
 
 /**
+ * A key may do only what its scopes grant, on routes that decide by the caller's member seat.
+ *
+ * Several routes ask what the caller's SEAT may do (`loadMemberCapabilities` by actor). For a key the
+ * actor is the key's owner, so the seat is the owner's, and the key's own scopes were never read: a
+ * `page:read` key made by an admin could create and revoke access links and run audit retention.
+ * Call this next to the seat check. A session is not touched, because its reach IS the seat. A key
+ * must hold the capability itself (`hasCapability` over its scopes), so a key keeps working wherever
+ * a scope really carries the capability, and is refused where none does.
+ */
+export function requireKeyHolds(principal: Principal, capability: string): void {
+  if (principal.via !== 'api_key') return
+  if (!hasCapability(principal, capability))
+    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+}
+
+/**
  * The principal plus proof of a seat in the workspace the request names.
  *
  * A session is not pinned to a workspace, so the seat is the check; a key is pinned, and
