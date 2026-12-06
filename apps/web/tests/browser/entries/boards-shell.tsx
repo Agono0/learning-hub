@@ -104,11 +104,17 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
 
   if (method === 'PATCH' && url.pathname.startsWith('/api/tasks/')) {
     const id = Number(url.pathname.slice('/api/tasks/'.length))
+    // A move of a task the server does not have is a 404, as the route answers it, not a 200 with
+    // nothing in it: the page then shows the failure instead of a move that never happened.
+    if (!state.tasks.some((t) => t.id === id)) return reply({ error: 'not found' }, 404)
     const patch = body as Partial<TaskItem>
     state.tasks = state.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t))
     return reply({ task: state.tasks.find((t) => t.id === id) })
   }
 
+  // An /api/ call this stub does not stand in for fails visibly (and stays in `calls`), instead of
+  // going to a bare origin that has no server and failing in whatever way that happens to.
+  if (url.pathname.startsWith('/api/')) return reply({ error: 'harness: no fixture' }, 404)
   return realFetch(input as RequestInfo, init)
 }
 
