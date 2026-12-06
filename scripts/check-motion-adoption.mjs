@@ -23,6 +23,7 @@ import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { gateRoot, missingBaselinePaths } from './lib/baseline-paths.mjs'
+import { reportSlack } from './lib/baseline-slack.mjs'
 
 const ROOT = gateRoot(resolve(import.meta.dirname, '..'))
 const WEB = join(ROOT, 'apps/web')
@@ -145,13 +146,14 @@ if (stale.length > 0) {
 }
 const clean = new Set(findings.map((f) => f.path))
 const gone = baseline.files.filter((path) => !stale.includes(path) && !clean.has(path))
-if (gone.length > 0) {
-  console.log(
-    `\ninfo (not a pass): ${gone.length} baselined file(s) no longer have a finding; the baseline can shrink`,
-  )
-}
+const slackFound = reportSlack({
+  gate: 'motion',
+  entries: gone,
+  command: 'node scripts/check-motion-adoption.mjs --write-baseline',
+  unit: 'baselined file(s)',
+})
 
-if (!advisory && (total > 0 || stale.length > 0)) {
+if (!advisory && (total > 0 || stale.length > 0 || slackFound)) {
   console.error(
     `\nmotion: failing, ${total} new finding(s) and ${stale.length} stale baseline entr${stale.length === 1 ? 'y' : 'ies'}`,
   )

@@ -62,6 +62,7 @@ import { execFileSync } from 'node:child_process'
 import ts from 'typescript'
 import { SURFACE_KEY as KEY, calledSurfaceKeys } from './lib/surface-lane-keys.mjs'
 import { EXEMPT_ROOTS } from './surface-lane-exempt.mjs'
+import { reportSlack } from './lib/baseline-slack.mjs'
 
 const args = process.argv.slice(2)
 const rootArg = args.find((a) => a.startsWith('--root='))
@@ -431,13 +432,14 @@ for (const entry of fresh) {
       : `  NEW ${v.file}: t('${v.key}') is in lane ${v.lane}, and the surface's manifest does not name it`,
   )
 }
-if (stale.length > 0) {
-  console.log(
-    `surface lanes: ${stale.length} baselined violation(s) are gone - run with --write-baseline to lower the ratchet.`,
-  )
-}
+const slackFound = reportSlack({
+  gate: 'surface lanes',
+  entries: stale,
+  command: 'node scripts/check-surface-lanes.mjs --write-baseline',
+  unit: 'baselined violation(s)',
+})
 // Manifest problems are not ratcheted: a manifest that names a lane with no catalog file, or an
 // eager lane, is wrong whatever the baseline says. They were collected above and never read.
 for (const problem of problems) console.log(`  PROBLEM ${problem}`)
 for (const p of mapProblems) console.log(`  ${p}`)
-process.exit(fresh.length === 0 && problems.length === 0 && mapProblems.length === 0 ? 0 : 1)
+process.exit(fresh.length === 0 && problems.length === 0 && mapProblems.length === 0 && !slackFound ? 0 : 1)

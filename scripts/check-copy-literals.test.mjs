@@ -2,6 +2,9 @@
  * The ratchet has to fire on the thing it exists to catch. A gate that only ever reads code that
  * passes is not a gate, so each case below plants the input rather than describing it.
  */
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -9,6 +12,7 @@ import {
   literalsIn,
   motionCopyFindings,
   newFindings,
+  staleEntries,
 } from './check-copy-literals.mjs'
 
 const catalogs = catalogStrings()
@@ -95,4 +99,38 @@ test('a real sentence still trips after the shape exemptions', () => {
   const catalog = new Map([[sentence, 'l9.exam.limit.none']])
   const src = `expect(t).toContain('${sentence}')\n`
   assert.equal(newFindings('tests/a.test.ts', src, catalog, {}).length, 1)
+})
+
+test('a baseline entry whose literal left its test file is slack', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'copy-slack-'))
+  writeFileSync(join(dir, 'a.test.ts'), "expect(text).toBe('Save the deck')\n")
+  const catalogs = new Map([
+    ['Save the deck', 'deck.save'],
+    ['Close the deck', 'deck.close'],
+  ])
+  const baseline = {
+    'a.test.ts:1|Save the deck': 'deck.save',
+    'a.test.ts:9|Close the deck': 'deck.close',
+    'b.test.ts:1|Save the deck': 'deck.save',
+  }
+  assert.deepEqual(staleEntries(baseline, catalogs, dir), [
+    'a.test.ts:9|Close the deck',
+    'b.test.ts:1|Save the deck',
+  ])
+})
+
+test('a literal the catalog no longer owns is slack even while the test still types it', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'copy-slack-'))
+  writeFileSync(join(dir, 'a.test.ts'), "expect(text).toBe('Save the deck')\n")
+  const catalogs = new Map([['Close the deck', 'deck.close']])
+  assert.deepEqual(staleEntries({ 'a.test.ts:1|Save the deck': 'deck.save' }, catalogs, dir), [
+    'a.test.ts:1|Save the deck',
+  ])
+})
+
+test('a literal that moved down its file is not slack', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'copy-slack-'))
+  writeFileSync(join(dir, 'a.test.ts'), "\n\nexpect(text).toBe('Save the deck')\n")
+  const catalogs = new Map([['Save the deck', 'deck.save']])
+  assert.deepEqual(staleEntries({ 'a.test.ts:1|Save the deck': 'deck.save' }, catalogs, dir), [])
 })

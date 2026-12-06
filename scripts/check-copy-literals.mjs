@@ -14,6 +14,10 @@
  * a one-character edit to a legacy test would collect its file's whole backlog and the gate would be
  * wrong about which branch introduced what.
  *
+ * The baseline itself is checked whole-tree, because slack has no diff to hide in: an entry whose
+ * test no longer types that literal is allowance the next one spends, so it fails the run and
+ * `--prune` drops it.
+ *
  * Three limits, because the next person will assume it covers more:
  * - Inline component copy is invisible. This only sees strings that match a catalog entry.
  * - A single lowercase word is exempt as a status value (`'failed'`, `'failing'`), so a one-word
@@ -30,9 +34,10 @@
  * Exit 1 when a changed test file adds a literal equal to a live catalog string.
  */
 import { execFileSync } from 'node:child_process'
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { reportSlack } from './lib/baseline-slack.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const REPO = resolve(HERE, '..')
@@ -213,6 +218,45 @@ export function newFindings(file, src, catalogs, baseline, lines) {
 }
 
 /**
+ * Baseline entries the tree no longer justifies: the file is gone, the file no longer types that
+ * literal anywhere, or the literal is no longer a live catalog string. The line in the key is not
+ * part of the test: an edit above a literal moves its line without removing it, and a check that
+ * failed on that would be red on every branch that touched the file. The new-finding scan is diff-scoped
+ * on purpose, but slack has no diff to hide in, so this walks every file the baseline names.
+ */
+export function staleEntries(baseline, catalogs, root = REPO) {
+  const byFile = new Map()
+  const out = []
+  for (const entry of Object.keys(baseline)) {
+    const sep = entry.indexOf(':')
+    const bar = entry.indexOf('|')
+    if (sep === -1 || bar === -1 || bar < sep) {
+      out.push(entry)
+      continue
+    }
+    const file = entry.slice(0, sep)
+    const site = entry.slice(sep + 1)
+    const text = entry.slice(bar + 1)
+    if (!catalogs.has(text)) {
+      out.push(entry)
+      continue
+    }
+    if (!byFile.has(file)) {
+      const abs = join(root, file)
+      byFile.set(
+        file,
+        existsSync(abs)
+          ? new Set(literalsIn(readFileSync(abs, 'utf8')).map((literal) => literal.text))
+          : null,
+      )
+    }
+    const texts = byFile.get(file)
+    if (!texts || !texts.has(text)) out.push(entry)
+  }
+  return out.sort()
+}
+
+/**
  * The reader for `packages/core/src/motion/claims.ts` and `cues.ts` (AMB-1 of #2065). Both are rule
  * modules whose input is copy and a manifest, not a runtime value, so this gate is where they run:
  * - claims: every scene description string in the catalog (ambient `.body` / `description` keys) is
@@ -260,11 +304,35 @@ async function main(argv) {
   }
   const motion = await motionCopyFindings(catalogs)
   for (const line of motion) console.log(line)
+  const stale = staleEntries(baseline, catalogs)
+
+  if (argv.includes('--prune')) {
+    if (stale.length === 0) {
+      console.log('copy-literals: no stale baseline entries')
+      return 0
+    }
+    const kept = Object.fromEntries(
+      Object.entries(baseline).filter(([entry]) => !stale.includes(entry)),
+    )
+    writeFileSync(BASELINE_PATH, `${JSON.stringify(kept, null, 2)}\n`)
+    console.log(`copy-literals: dropped ${stale.length} stale baseline entries`)
+    return 0
+  }
   if (findings.length > 0 || motion.length > 0) {
     if (findings.length > 0)
       console.log(
         `\n${findings.length} new copy literal(s). Import the string from the catalog instead.`,
       )
+    return 1
+  }
+  if (
+    reportSlack({
+      gate: 'copy-literals',
+      entries: stale,
+      command: 'node scripts/check-copy-literals.mjs --prune',
+      unit: 'baselined literal(s)',
+    })
+  ) {
     return 1
   }
   if (!quiet) console.log('copy-literals: no new literals')
