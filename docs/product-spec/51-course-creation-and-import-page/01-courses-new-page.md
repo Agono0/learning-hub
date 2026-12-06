@@ -45,9 +45,9 @@ Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-templat
 - **Repo placement:** `apps/web/app/courses/new/page.tsx` (`PromptBuilder`), `apps/web/src/lib/curriculum-api.ts` (`PromptRequest`, `curriculumApi.prompt`), `apps/web/src/server/handlers/curriculum/prompt/route.ts`.
 - **Dependencies:** CCI-103; core `buildCurriculumPrompt` (prompt text itself, folder 20 area).
 - **Acceptance:**
-  - [ ] A one-character topic keeps the button disabled.
-  - [ ] Editing any field after a successful build clears the prompt box.
-  - [ ] The request serializes `projects` as `0` or `1` and drops cleared numeric fields.
+  - [x] A one-character topic keeps the button disabled.
+  - [x] Editing any field after a successful build clears the prompt box.
+  - [x] The request serializes `projects` as `0` or `1` and drops cleared numeric fields.
 - **Test plan:** component test with a mocked `curriculumApi.prompt`: assert the query serialization, the disabled state and the prompt clearing.
 - **Sources:** repo verified at 6324989: `apps/web/app/courses/new/page.tsx` (`PromptBuilder` lines 44 to 158), `apps/web/src/server/handlers/curriculum/prompt/route.ts` (schema lines 17 to 28, GET lines 30 to 43).
 - **Baseline:** [x] implemented: the form and route ship.
@@ -69,13 +69,13 @@ Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-templat
 - **Repo placement:** `apps/web/app/courses/new/page.tsx` (`PromptBuilder` copy block, lines 133 to 157).
 - **Dependencies:** CCI-102.
 - **Acceptance:**
-  - [ ] The box appears only after a successful build.
-  - [ ] Copying flips the button for about 2 seconds, then restores it.
-  - [ ] The textarea is read-only and exposes its aria-label.
+  - [x] The box appears only after a successful build.
+  - [x] Copying flips the button for about 2 seconds, then restores it.
+  - [x] The textarea is read-only and exposes its aria-label.
 - **Test plan:** component test with a mocked clipboard: assert the copied state window and the read-only attribute.
 - **Sources:** repo verified at 6324989: `apps/web/app/courses/new/page.tsx` (copy handler lines 58 to 63, step-2 block lines 133 to 157).
 - **Baseline:** [x] implemented: the copy step ships.
-- **Baseline note:** the uncaught clipboard rejection is an AS-BUILT gap; a denied permission leaves the button unchanged with no message.
+- **Baseline note:** the uncaught clipboard rejection was an AS-BUILT gap. Fixed in the 51 build: a refused or missing clipboard selects the prompt and shows a manual-copy line (`apps/web/app/courses/new/new-course-parts.tsx`, test `apps/web/tests/dom/new-course-page.test.tsx`).
 - **Arabic and RTL:** the step copy is English literals; the prompt text direction follows the AI chat it is pasted into, not this page.
 
 ### CCI-104 Import panel: paste, drop and file pick with a dry-run check
@@ -95,8 +95,8 @@ Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-templat
 - **Repo placement:** `apps/web/app/courses/new/page.tsx` (`ImportPanel`), `apps/web/src/server/handlers/curriculum/import/route.ts`.
 - **Dependencies:** CCI-105; folder 20 for `parseCurriculum` and LHCF formats.
 - **Acceptance:**
-  - [ ] Dropping a file loads its text and shows the filename hint.
-  - [ ] Typing after a successful check clears the result.
+  - [x] Dropping a file loads its text and shows the filename hint.
+  - [x] Typing after a successful check clears the result.
   - [ ] Picking the same file twice reloads it.
 - **Test plan:** component test with a mocked import endpoint: drive paste, drop and pick, and assert the dry-run body and the clearing rules.
 - **Sources:** repo verified at 6324989: `apps/web/app/courses/new/page.tsx` (`ImportPanel` lines 288 to 410), `apps/web/src/server/handlers/curriculum/import/route.ts` (schema lines 24 to 32, byte cap line 22).
@@ -120,10 +120,14 @@ Header: repo checked at commit 6324989 of `main`. Template: `../00-entry-templat
 - **Repo placement:** `apps/web/app/courses/new/page.tsx` (`CheckedPreview` lines 207 to 286, failure Callout lines 381 to 400), `apps/web/src/server/handlers/curriculum/import/route.ts` (preview build lines 50 to 66, dry-run branch line 73, import line 74).
 - **Dependencies:** folder 20 (LMS): `parseCurriculum`, `lhcfStats`, `importCurriculum`, slug stability (LMS-301).
 - **Acceptance:**
-  - [ ] A failing check lists at most 12 errors with the fix-it tip.
-  - [ ] An existing slug shows the warning Badge and switches the button to "Update course".
-  - [ ] A successful import invalidates the curriculum queries and navigates to the course page.
+  - [x] A failing check lists at most 12 errors with the fix-it tip.
+  - [x] An existing slug shows the warning Badge and switches the button to "Update course".
+  - [x] A successful import invalidates the curriculum queries and navigates to the course page.
 - **Test plan:** component test with canned ok and not-ok responses; handler-level test that a dry run writes nothing (route contract already pinned by folder 20's engine tests).
 - **Sources:** repo verified at 6324989: `apps/web/app/courses/new/page.tsx` (`CheckedPreview`, import mutation lines 299 to 307), `apps/web/src/server/handlers/curriculum/import/route.ts` (read in full).
 - **Baseline:** [x] implemented: the review and import flow ships.
 - **Arabic and RTL:** preview titles and outline entries render in the course's own script; stat labels and button copy are English literals.
+
+### Build 51 (this change)
+
+Rules moved to `packages/core/src/course-new-page/index.ts` (tests `packages/core/tests/course-new-page.test.ts`); panels split into `apps/web/app/courses/new/new-course-parts.tsx`; strings in lane `l51-course-new` (English and Arabic, plural blocks). Fixed against the as-built entries above: CCI-102 rule 5 (server `detail` list now shown, and the same limits are checked before the request); CCI-103 rule 2 (clipboard failure); CCI-104 rule 1 (a dropped file that is not a course extension is refused, a size over the engine cap is refused before upload); CCI-105 rule 1 (the list says how many errors were left out), rule 3 (an estimate under an hour reads in minutes, not "0 h"), rule 5 (an `ok` answer with no report now says so). Arabic and RTL notes above are superseded for the page's own copy: it now follows the reader's language. Not built: CCI-101 tab state in the URL, and a test of picking the same file twice (acceptance left unchecked).

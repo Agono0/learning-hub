@@ -20,7 +20,7 @@ import {
   listTemplateDomains,
   OBSTACLE_LIBRARY,
   projectAutomaticity,
-} from '@learning-hub/core'
+} from '@learning-hub/core/implementation-intentions'
 import { sendJson, readJson } from '../http'
 import type { Route } from './shared'
 

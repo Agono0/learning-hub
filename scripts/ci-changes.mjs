@@ -144,6 +144,49 @@ export const A11Y_DEV_SPECS = [
 ]
 const SAFE_SPEC_RE = /^tests\/ui\/[A-Za-z0-9._-]+\.spec\.ts$/
 
+/**
+ * Fixtures a test reads by path instead of importing.
+ *
+ * `--changed` selects test files by import graph, so a change to one of these files selects no
+ * test at all and the workspace reports pass having run none of its guards. On 2026-12-05 a PR
+ * whose whole subject was `packages/db/tests/fixtures/schema-ddl.snapshot.sql` planned
+ * `@learning-hub/db` and passed while `schema-ddl-snapshot.test.ts` never ran.
+ *
+ * Each entry names the fixture and the tests that read it, so a fixture change runs its readers
+ * explicitly. A file under a `tests/fixtures/` directory with no entry here is not guessed at:
+ * its workspace runs its whole suite instead, because a wrong skip is worse than a slow run.
+ */
+export const FIXTURE_READERS = [
+  {
+    fixture: 'packages/db/tests/fixtures/schema-ddl.snapshot.sql',
+    tests: [{ workspace: '@learning-hub/db', test: 'tests/schema-ddl-snapshot.test.ts' }],
+  },
+  {
+    fixture: 'apps/web/tests/fixtures/route-wiring-baseline.json',
+    tests: [{ workspace: '@learning-hub/web', test: 'tests/route-wiring.test.ts' }],
+  },
+  {
+    fixture: 'apps/web/tests/fixtures/routes-without-principal.json',
+    tests: [
+      { workspace: '@learning-hub/web', test: 'tests/every-route-requires-a-principal.test.ts' },
+    ],
+  },
+  {
+    fixture: 'apps/web/tests/fixtures/undeclared-routes.json',
+    tests: [
+      { workspace: '@learning-hub/web', test: 'tests/route-access.test.ts' },
+      { workspace: '@learning-hub/web', test: 'tests/tokens-removed.test.ts' },
+    ],
+  },
+  {
+    fixture: 'apps/web/tests/fixtures/unguarded-handlers.json',
+    tests: [{ workspace: '@learning-hub/web', test: 'tests/route-principal-posture.test.ts' }],
+  },
+]
+
+/** A path under any `tests/fixtures/` directory, whatever workspace it belongs to. */
+const FIXTURE_PATH_RE = /\/tests\/fixtures\//
+
 /** Workspaces whose changes cannot affect the web app or the API e2e suite. */
 const ISOLATED = new Set(['@learning-hub/native', '@learning-hub/extension'])
 /** Workspaces whose behaviour the e2e suite only reaches by spawning a process. */
@@ -234,7 +277,22 @@ export function plan(files, opts = {}) {
     .filter((w) => w.hasTypecheck && active.has(w.name))
     .map((w) => w.name)
   const unitWorkspaces = workspaces.filter((w) => w.hasTest && active.has(w.name))
-  const unitFull = unitWorkspaces.filter((w) => full || !w.vitest).map((w) => w.name)
+  // Fixtures are read by path, so the import graph cannot select their readers.
+  const fixtureTests = []
+  const unmappedFixtureWorkspaces = new Set()
+  for (const file of nonDocs.filter((f) => FIXTURE_PATH_RE.test(f))) {
+    const entry = FIXTURE_READERS.find((e) => e.fixture === file)
+    if (!entry) {
+      const w = ownerOf(file, workspaces)
+      if (w) unmappedFixtureWorkspaces.add(w.name)
+      continue
+    }
+    for (const t of entry.tests) fixtureTests.push(`${t.workspace}\t${t.test}`)
+  }
+
+  const unitFull = unitWorkspaces
+    .filter((w) => full || !w.vitest || unmappedFixtureWorkspaces.has(w.name))
+    .map((w) => w.name)
   const unitChanged = unitWorkspaces.filter((w) => !full && w.vitest).map((w) => w.name)
   // Every workspace that has a vitest suite, whatever changed. A push to main runs this set
   // instead of the changed-file selection: `--changed` picks test files by import graph, so a
@@ -338,6 +396,7 @@ export function plan(files, opts = {}) {
     unit_all: JSON.stringify(unitAll),
     unit_legs: JSON.stringify(unitLegs),
     unit: String(unitLegs.length > 0),
+    unit_fixture_tests: JSON.stringify([...new Set(fixtureTests)]),
     e2e_mode: e2eMode,
     check_api: String(full || webAffected),
     build: String(build),

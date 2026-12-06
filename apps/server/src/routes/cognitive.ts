@@ -22,7 +22,56 @@ import {
   updateNodeMasteries,
   upsertConceptDagNode,
 } from '@learning-hub/db'
-import { createGenerationLadder, evaluateGenerationTrial, evaluateFeynmanExplanation, evaluateHypercorrection, evaluateMetacognitiveProfile, generationTierEnum, generationTrialInputSchema, feynmanEvaluationInputSchema, buildTonightPlan, auditDesirableDifficulty, auditInterleaving, auditSpacing, SELF_REPORT_PROMPTS, prioritizeRelearningQueue, sessionTelemetrySchema, sleepProfileSchema, toConsolidationCandidates, fragilityScore, judgmentOfLearningFromRevlogRows, buildPretestQuestion, CALIBRATED_FLEXIBILITY_SUITES, evaluateCognitiveFlexibility, exportFlexibilityToFSRSCards, CALIBRATED_INTERACTIVITY_SUITES, CALIBRATED_COGNITIVE_LOAD_SCENARIOS, evaluateComprehensiveCognitiveLoad, evaluateFlowState, CALIBRATED_EQUILIBRIUM_SUITES, evaluateReflectiveEquilibrium, exportEquilibriumToFSRSCards, analyzeDualCoding, analyzeElementInteractivity, calculateInstructionalEfficiency, pretestRelatedness, selectPretestCandidates, propagateGktBelief, topologicalSortGkt, wouldIntroduceCycle, type GktEdge, type GktNode } from '@learning-hub/core'
+import {
+  createGenerationLadder,
+  evaluateGenerationTrial,
+  evaluateFeynmanExplanation,
+  generationTierEnum,
+  generationTrialInputSchema,
+  feynmanEvaluationInputSchema,
+  buildTonightPlan,
+  auditDesirableDifficulty,
+  auditInterleaving,
+  auditSpacing,
+  SELF_REPORT_PROMPTS,
+  sessionTelemetrySchema,
+  sleepProfileSchema,
+  toConsolidationCandidates,
+  fragilityScore,
+  buildPretestQuestion,
+  CALIBRATED_COGNITIVE_LOAD_SCENARIOS,
+  evaluateComprehensiveCognitiveLoad,
+  evaluateFlowState,
+  analyzeDualCoding,
+  pretestRelatedness,
+  selectPretestCandidates,
+  propagateGktBelief,
+  topologicalSortGkt,
+  wouldIntroduceCycle,
+  type GktEdge,
+  type GktNode,
+} from '@learning-hub/core'
+import {
+  evaluateHypercorrection,
+  evaluateMetacognitiveProfile,
+  prioritizeRelearningQueue,
+  judgmentOfLearningFromRevlogRows,
+} from '@learning-hub/core/metacognition'
+import {
+  CALIBRATED_FLEXIBILITY_SUITES,
+  evaluateCognitiveFlexibility,
+  exportFlexibilityToFSRSCards,
+} from '@learning-hub/core/flexibility'
+import {
+  CALIBRATED_INTERACTIVITY_SUITES,
+  analyzeElementInteractivity,
+  calculateInstructionalEfficiency,
+} from '@learning-hub/core/interactivity'
+import {
+  CALIBRATED_EQUILIBRIUM_SUITES,
+  evaluateReflectiveEquilibrium,
+  exportEquilibriumToFSRSCards,
+} from '@learning-hub/core/equilibrium'
 
 import {
   CALIBRATED_ANALOGICAL_SUITES,
@@ -33,8 +82,6 @@ import {
 import { ApiError, sendJson, jsonError, readJson, readQuery } from '../http'
 import type { Route } from './shared'
 import { judgmentOfLearningSchema } from '@learning-hub/core/metacognition/metacognition.schema'
-
-
 
 const generationChallengeSchema = z.object({
   concept: z.string().min(1),

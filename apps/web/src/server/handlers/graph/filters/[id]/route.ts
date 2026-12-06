@@ -11,7 +11,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  pageScope(req)
+  pageScope(req, 'content.read')
   const id = await routeId(ctx)
   try {
     deleteGraphFilter(id, principal.actorId)

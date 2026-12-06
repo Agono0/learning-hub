@@ -1,5 +1,7 @@
 # 27.121 Practising a recovery before it is needed
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 5 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/automations/runner.ts` exists and the import graph reaches it; `apps/web/tests/vault-shred-api.test.ts` imports it; not driven in a browser.
 
 A recovery that was never tried may fail when needed. These entries say how a person can test it safely.
@@ -59,7 +61,7 @@ A recovery that was never tried may fail when needed. These entries say how a pe
   - [ ] The ignore limit is stated.
 - **Test plan:** a time test, a snooze test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no yearly or device-change reminder of any kind for the vault.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/recovery-test.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no yearly or device-change reminder of any kind for the vault.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1166 Checking a printed or stored key
@@ -115,7 +117,7 @@ A recovery that was never tried may fail when needed. These entries say how a pe
   - [ ] The real wait limit is stated.
 - **Test plan:** a rehearsal test, a notice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no helper path to rehearse.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/recovery-test.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no helper path to rehearse.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1168 What the dry run touches
@@ -143,7 +145,7 @@ A recovery that was never tried may fail when needed. These entries say how a pe
   - [ ] The cost limit is stated.
 - **Test plan:** a match test, a platform test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no dry-run plan to list.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/recovery-test.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no dry-run plan to list.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1169 After a failed rehearsal
@@ -171,7 +173,7 @@ A recovery that was never tried may fail when needed. These entries say how a pe
   - [ ] The risk limit is stated.
 - **Test plan:** a guide test, a replace test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no guide after a failure.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/recovery-test.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no guide after a failure.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1170 Recording that a rehearsal passed
@@ -199,7 +201,7 @@ A recovery that was never tried may fail when needed. These entries say how a pe
   - [ ] The later limit is stated.
 - **Test plan:** a store test, a reset test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no rehearsal record. The vault keeps an access log (`packages/core/src/private-vault/access-log.ts:11`) and no record of a passed rehearsal.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/recovery-test.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no rehearsal record. The vault keeps an access log (`packages/core/src/private-vault/access-log.ts:11`) and no record of a passed rehearsal.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1171 What this cannot promise

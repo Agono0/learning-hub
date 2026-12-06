@@ -198,7 +198,7 @@ export const ar: Record<string, string> = {
   'arena.progress.bestCombo': 'أفضل تسلسل',
   'arena.progress.bestAccuracy': 'أفضل دقة',
   'arena.progress.fastestPace': 'أسرع وتيرة فوز',
-  'arena.progress.perCard': '{seconds} ثانية للبطاقة',
+  'arena.progress.perCard': '{seconds, number, 1} ثانية للبطاقة',
   'arena.progress.winStreak': 'أطول سلسلة انتصارات',
   'arena.progress.streak':
     '{count, plural, zero {لا أيام متتالية} one {سلسلة يوم واحد} two {سلسلة يومين} few {سلسلة # أيام} many {سلسلة # يومًا} other {سلسلة # يوم}}',
@@ -222,7 +222,7 @@ export const ar: Record<string, string> = {
   'arena.nemesis.tier.mastered': 'متقنة',
   'arena.nemesis.none':
     'لا توجد بطاقة تتغلب عليك بشكل متكرر. تحتاج البطاقة إلى محاولتين على الأقل لتُحتسب.',
-  'arena.nemesis.score': 'النتيجة {score} · المتوسط {seconds} ثانية',
+  'arena.nemesis.score': 'النتيجة {score} · المتوسط {seconds, number, 1} ثانية',
   'arena.nemesis.reasonMissed': 'أخطأت في {misses} من {attempts}',
   'arena.nemesis.reasonConfident':
     '{count, plural, zero {لا أخطاء بثقة} one {خطأ واحد بثقة} two {خطآن بثقة} few {# أخطاء بثقة} many {# خطأً بثقة} other {# خطأ بثقة}}',
@@ -291,4 +291,12 @@ export const ar: Record<string, string> = {
   'arena.copy.summary': 'انسخ ملخص الجولة',
   'arena.copy.copied': 'تم النسخ',
   'arena.copy.failed': 'فشل النسخ',
+  'arena.share.victory': 'جولة تدريب في ساحة المراجعة: فوز على {foe}',
+  'arena.share.defeat': 'جولة تدريب في ساحة المراجعة: هزيمة أمام {foe}',
+  'arena.share.boss': '{name} (زعيم)',
+  'arena.share.stats':
+    '{correct}/{rounds} صحيحة ({percent}%) · أفضل تتابع {combo} · {crits, plural, zero {لا ضربات حرجة} one {ضربة حرجة واحدة} two {ضربتان حرجتان} few {# ضربات حرجة} many {# ضربة حرجة} other {# ضربة حرجة}} · النتيجة {score}',
+  'arena.share.twist': 'التغيير: {name}',
+  'arena.share.rank': 'رتبة التدريب: {name}',
+  'arena.share.selfReported': 'سجل تدريب مُبلَّغ عنه ذاتيًا.',
 }

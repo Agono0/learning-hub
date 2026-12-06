@@ -1,7 +1,7 @@
 /** Server render of the bulk re-certification panel (LMS-137). */
 import React from 'react'
 import { renderToString } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createTranslator, ensureCatalog } from '@learning-hub/core/i18n/index'
 import { emptyCounts } from '@learning-hub/core/courses'
 import {
@@ -9,6 +9,12 @@ import {
   RecertificationPanel,
   RunStatus,
 } from '../src/components/RecertificationPanel'
+
+// Exercise the component through a translator carrying Arabic lane catalogs during SSR.
+vi.mock('@/lib/use-app-translator', async () => {
+  const { createTranslator: make } = await import('@learning-hub/core/i18n/index')
+  return { useAppTranslator: () => make('ar') }
+})
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 

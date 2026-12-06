@@ -1,8 +1,9 @@
 # 13.260 Long press duration (detailed entries)
 
-Header: repo checked at commit f28dc85. Template: `../00-entry-template.md`. Entry ids: KZD-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: KZD-001, KZD-002, KZD-003, KZD-004, KZD-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the KZD block: how long a press must last to count as a long press. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### KZD-001 Duration choices
 

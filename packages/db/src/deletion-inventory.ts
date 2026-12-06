@@ -29,6 +29,18 @@ export type PersonalKeyColumn = (typeof PERSONAL_KEY_COLUMNS)[number]
 
 export const DELETION_INVENTORY: readonly RegistryEntry[] = [
   {
+    table: 'course_announcement_deliveries',
+    key: 'user_id',
+    action: 'delete',
+    reason: 'Your course announcement delivery state is removed with your account.',
+  },
+  {
+    table: 'course_notification_levels',
+    key: 'user_id',
+    action: 'delete',
+    reason: 'Your course announcement notification preferences are removed with your account.',
+  },
+  {
     table: 'course_teaching_adaptations',
     key: 'user_id',
     action: 'delete',

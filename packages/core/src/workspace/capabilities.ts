@@ -147,6 +147,33 @@ export const ROUTE_CAPABILITIES = {
   readingPage: 'reading.read',
 } as const satisfies Record<string, CapabilityId>
 
+/**
+ * The workspace destinations whose screen reads a workspace capability, and the capability each
+ * one's own route asks for (the same string the handler passes to `requirePrincipal`).
+ *
+ * The navigation and the admin console both read this table, so a destination is offered only to a
+ * viewer whose powers - the ones the route itself would answer with - include its capability.
+ * Before this table the nav offered Members, Roles and the audit log to every seat, and a viewer
+ * without the power clicked into a refusal.
+ */
+export const NAV_DESTINATION_CAPABILITIES: Readonly<Record<string, CapabilityId>> = {
+  '/workspace-members': 'members.read',
+  '/workspace-roles': 'settings.roles',
+  '/workspace-audit': 'audit.read',
+}
+
+/**
+ * Whether a viewer holding `held` may be offered `href`.
+ *
+ * `held` is null when the viewer's powers are not known yet (or there is no workspace in scope):
+ * an unknown answer is not a yes, so a gated destination stays out until the powers arrive.
+ */
+export function destinationVisible(held: readonly string[] | null, href: string): boolean {
+  const needed = NAV_DESTINATION_CAPABILITIES[href]
+  if (!needed) return true
+  return held !== null && held.includes(needed)
+}
+
 const CAPABILITY_ID_SET: ReadonlySet<string> = new Set(CAPABILITIES.map((c) => c.id))
 
 /**

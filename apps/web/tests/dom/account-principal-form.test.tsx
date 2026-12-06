@@ -104,8 +104,13 @@ describe('AccountPrincipalSection', () => {
     fireEvent.change(inputs(container)[0]!, { target: { value: 'reader-handle' } })
     fireEvent.click(screen.getByText('principal.handle.save'))
 
-    await waitFor(() => expect(screen.getByText('principal.save.failed')).toBeTruthy())
-    expect(screen.queryByText('principal.handle.taken')).toBeNull()
+    // A 500 is the save not landing, so the sentence names what failed and what to do about it.
+    // The old copy said the handle was taken, which is a claim about the person's own account that
+    // the server never made. The translator is mocked to answer with its keys, so the assertion is
+    // on the write-failure sentence's key.
+    const status = await screen.findByRole('status')
+    expect(status.textContent).toContain('s4.el.failure.writeTitle')
+    expect(status.textContent).not.toContain('principal.handle.taken')
   })
 
   it('still says taken when the handle really is taken', async () => {
@@ -117,7 +122,8 @@ describe('AccountPrincipalSection', () => {
     fireEvent.change(inputs(container)[0]!, { target: { value: 'reader-handle' } })
     fireEvent.click(screen.getByText('principal.handle.save'))
 
-    await waitFor(() => expect(screen.getByText('principal.handle.taken')).toBeTruthy())
-    expect(screen.queryByText('principal.save.failed')).toBeNull()
+    const status = await screen.findByRole('status')
+    expect(status.textContent).toContain('principal.handle.taken')
+    expect(status.textContent).not.toContain('s4.el.failure.writeTitle')
   })
 })

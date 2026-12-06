@@ -94,6 +94,7 @@ export const en: Record<string, string> = {
   'resurface.suggest.label': '{label}: {count}',
   'resurface.suggest.keep': 'Keep: {text}',
   'resurface.suggest.ticked': '{count} ticked',
+  'resurface.suggest.none': 'Tick one to save it',
   'resurface.suggest.save': 'Save ticked',
   'resurface.suggest.nothing': 'Nothing ticked, so nothing was saved.',
   'resurface.suggest.saved':

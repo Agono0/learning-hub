@@ -12,7 +12,6 @@ export * from './fsrs'
 export * from './fsrs-optimizer'
 export * from './cards'
 export * from './cards/collation'
-export * from './practice'
 export * from './arena'
 // practice/text.ts also declares a richer (diacritics-stripping)
 // normalizeAnswer; the root barrel keeps the pre-existing `./cards` binding
@@ -37,7 +36,6 @@ export * from './freshStart'
 export * from './habits'
 export * from './focus/index'
 export * from './focus-lock'
-export * from './tasks'
 export * from './commands'
 export * from './time-prefs'
 export * from './boards'
@@ -56,7 +54,6 @@ export * from './import'
 export * from './reading'
 export * from './reading-session'
 export * from './ai'
-export * from './curriculum'
 export * from './media'
 
 // ── Plugin system (event bus, contract, loader) ──
@@ -82,6 +79,9 @@ export * from './identity-crypto'
 export * from './ingest'
 export * from './online'
 export * from './audio'
+// Spec 23 original ideas: the brainstorm layer's foundational engines (OI-T1, OI-M1, OI-T3,
+// OI-P1, OI-C1, OI-C5, OI-D4, OI-X2, OI-AU1, OI-OC4) with their acceptance checks executed.
+export * from './original-ideas'
 export * from './ambient/content-names'
 export * from './ambient/power'
 export * from './ambient/session-title'
@@ -102,7 +102,6 @@ export * from './i18n/index'
 export * from './i18n/normalize'
 export * from './i18n/settings-search'
 export * from './embeddings'
-export * from './knowledge-graph'
 export * from './anki-connect'
 export * from './guilds'
 export * from './world'
@@ -114,7 +113,6 @@ export * from './retrieval'
 export * from './circadian'
 export * from './cognitive-load'
 export * from './gkt'
-export * from './spatial'
 export * from './multimodal'
 export * from './socratic-ladder'
 export * from './workload'
@@ -124,30 +122,19 @@ export * from './study-session'
 export * from './exposure'
 export * from './dualcoding'
 export * from './flow'
-export * from './interleaving'
-export * from './metacognition'
 export * from './tmr'
 export * from './feynman'
 export * from './generation'
 export * from './coherence'
-export * from './explanation'
 export * from './difficulty-audit'
 export * from './pretesting'
-export * from './flexibility'
-export * from './equilibrium'
-export * from './interactivity'
 export * from './successive-relearning'
-export * from './curiosity'
 export * from './srl'
-export * from './representation'
 export * from './epistemic'
 export * from './causal'
 export * from './threshold'
 export * from './embodied-learning'
-export * from './implementation-intentions'
 export * from './share-channels'
-export * from './inquiry'
-export * from './collaborative'
 export * from './knowledge-space'
 export * from './permissions'
 export * from './notification-center'
@@ -155,8 +142,6 @@ export * from './notifications/catchup'
 export * from './notification-center/gate'
 export * from './focus-timer'
 export * from './errors'
-export * from './prototype-exemplar'
-export * from './categorization'
 export * from './learner-profile'
 export * from './teaching-systems'
 
@@ -209,6 +194,36 @@ export { type SessionPhase } from './focus/session'
 export { type SessionMode } from './review'
 export { type SessionRecord } from './successive-relearning/successive-relearning-engine'
 export { type UndoEntry } from './tasks/undo'
+
+/**
+ * TD-02: a host reaches the /cognitive/* input schemas from the package root, which is what the
+ * contract promises it. #3012 and #4476 took the domain barrels off the root so six engines stop
+ * reaching every client graph, and these schemas went with them without moving anywhere a host
+ * imports. Named re-exports put back exactly the schemas, not `export *` of the engines beside
+ * them, so the bundle keeps the saving the split was for.
+ */
+export {
+  crissCrossStepAttemptSchema,
+  flexibilityEvaluateInputSchema,
+} from './flexibility/cognitive-flexibility-engine'
+export {
+  interactivityAnalysisInputSchema,
+  PaasMentalEffortInputSchema,
+} from './interactivity/element-interactivity-engine'
+export {
+  equilibriumSessionStateSchema,
+  equilibriumEvaluateInputSchema,
+} from './equilibrium/reflective-equilibrium-engine'
+export { relearningSavingsInputSchema } from './successive-relearning/successive-relearning-engine.schema'
+export {
+  collaborativePartnerInputSchema,
+  collaborativeDeckInputSchema,
+} from './collaborative/collaborative-engine'
+export {
+  invarianceAttemptSchema,
+  invariancePlanQuerySchema,
+} from './interleaving/structural-invariance-engine'
+export { judgmentOfLearningSchema } from './metacognition/metacognition.schema'
 export { type JoinResult } from './knowledge-graph/compute-cache'
 export { SessionRegistry } from './local-sync/session'
 // A signed-request window has one home, and the co-editing session imports it from there rather than
@@ -351,6 +366,7 @@ export * as integrityCounts from './integrity/counts'
 export * as integrityDuplicates from './integrity/duplicates'
 export * as integrityRepair from './integrity/repair'
 export * as integrityBackfill from './integrity/backfill-check'
+export * as integrityBackfillRun from './integrity/backfill-run'
 // The reader surface (P4 Reading): a book's spine, its direction, page turns, bidi lines, type, settings and position.
 export * from './reading/reader-book'
 export * from './reading/book-structure'
@@ -378,7 +394,6 @@ export * as perfRoutes from './perf/routes'
 export * as perfHeavy from './perf/heavy'
 export * as perfReport from './perf/report'
 export * as perfRecord from './perf/record'
-export * from './discovery'
 export * from './local-sync/lan-server'
 export * from './local-sync/lan-session-host'
 export * from './local-sync/session-runner'

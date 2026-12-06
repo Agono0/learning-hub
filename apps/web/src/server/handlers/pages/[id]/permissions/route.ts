@@ -37,7 +37,7 @@ import {
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   return pageAction(() => {
     const { page } = scopedPage(pageId, workspaceId)
     const settings = getPagePermissionSettings(pageId)
@@ -78,7 +78,7 @@ const bodySchema = z.object({ inherit: z.boolean(), confirm: z.boolean().default
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)

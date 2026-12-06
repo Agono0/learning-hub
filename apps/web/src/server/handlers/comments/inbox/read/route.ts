@@ -29,7 +29,7 @@ const bodySchema = z
 export const POST = withRoute(async (req: Request) => {
   // LH-AUTH: marking read is per person; the person is the principal.
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const body = await readJson(req, bodySchema)
   if (body.all === true) {
     const marked = markCommentInboxRead(principal.actorId, workspaceId)

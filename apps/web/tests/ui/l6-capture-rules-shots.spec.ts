@@ -116,6 +116,8 @@ for (const look of LOOKS) {
     await page.route('**/api/reading?**', (route) =>
       route.fulfill({ json: { sources: [], hasMore: false, nextOffset: null } }),
     )
+    // The trash panel reads `sources` from this route, so the catch-all `{}` crashed the page.
+    await page.route('**/api/reading/trash', (route) => route.fulfill({ json: { sources: [] } }))
     await page.route('**/api/focus/max', (route) =>
       route.fulfill({ json: { ok: true, lock: null } }),
     )

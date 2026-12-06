@@ -39,7 +39,7 @@ export function RegistryRow({ id }: { id: string }) {
         >
           {(def.options ?? []).map((option) => (
             <option key={option} value={option}>
-              {option}
+              {t(def.optionLabelKeys?.[option] ?? option)}
             </option>
           ))}
         </select>

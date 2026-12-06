@@ -85,6 +85,7 @@ export default function DifficultyPage() {
           <LocalizedLoadFailure
             error={q.error ?? new Error('The audit answer had no measured block.')}
             what={t('s4.failure.what.telemetry')}
+            remedy={t('s4.failure.remedy.difficulty')}
             onRetry={() => void q.refetch()}
           />
           <p className="text-xs text-tertiary">{t('s4l.difficulty.errBody')}</p>

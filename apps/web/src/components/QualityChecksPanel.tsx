@@ -7,6 +7,8 @@
  * reports what is missing. The test-string check reviews the seven Arabic fixtures.
  */
 import { useMemo, useState } from 'react'
+import { tKnown } from '@/lib/t-known'
+import { QUALITY_RULE_KEYS } from './diagnostic-copy-keys'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
@@ -131,7 +133,7 @@ export function QualityChecksPanel() {
             <ul className="mt-1 list-disc ps-5">
               {violations.slice(0, 20).map((v, index) => (
                 <li key={`${v.rule}-${v.selector}-${index}`}>
-                  {t(`rule_${v.rule.replace(/-/g, '_')}` as QualityCopyKey)}{' '}
+                  {tKnown(t, QUALITY_RULE_KEYS, v.rule, 'pageFound')}{' '}
                   <bdi dir="ltr">{v.selector}</bdi>
                 </li>
               ))}

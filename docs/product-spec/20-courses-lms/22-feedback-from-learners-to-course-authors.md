@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The rules above each have a test.
 - **Test plan:** a length test; an edition-stamp test; a withdraw test..
 - **Sources:** `packages/db/src/schema.ts:383`.
-- **Baseline:** `[ ]` no feedback table, searched `packages/db/src`.
+- **Baseline:** `[~]` the rules (`feedback.ts`), the table, the route, my-notes list and the `/courses/feedback` panel exist and are tested. The Feedback action on the unit page is built too (`UnitFeedbackAction`, mounted under the lesson): the unit is the page's, so the learner writes where the confusion happened, and the note goes into the same local queue, so it is listed and can be withdrawn on the notes page. One gap is recorded instead of papered over: this app keeps no course edition, so the action asks the learner which edition they are reading, prefilled with the last one they entered, rather than stamping the course's own.
 - **Arabic and RTL:** The text field accepts Arabic, sets direction from the first strong letter, and the counter uses the user's numerals.
 
 ### LMS-217 The author's inbox of notes
@@ -53,7 +53,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The rules above each have a test.
 - **Test plan:** a non-owner test; a read-state test; an anonymity test..
 - **Sources:** LMS-167.
-- **Baseline:** `[ ]` no inbox.
+- **Baseline:** `[~]` the inbox, read, one reply and anonymity are built in the author studio; turning an error note into a change-log task (rule 6) is not built.
 - **Arabic and RTL:** Unit groups read right to left and age uses the user's numerals.
 
 ### LMS-218 Notes that point at the same problem
@@ -79,7 +79,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The rules above each have a test.
 - **Test plan:** a merge test; a one-message test; a no-delete test..
 - **Sources:** LMS-163.
-- **Baseline:** `[ ]` no grouping.
+- **Baseline:** `[~]` grouping, merge-keeps-all, close-with-reason and one message per learner are core rules with a route; sending the fix message through the notification path is not wired.
 - **Arabic and RTL:** Counts use the user's numerals and the reason text can be Arabic.
 
 ### LMS-219 Reporting a wrong answer in an item
@@ -105,7 +105,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The rules above each have a test.
 - **Test plan:** a no-auto-change test; a bank-owner routing test; an outcome message test..
 - **Sources:** LMS-210.
-- **Baseline:** `[ ]` no item reports.
+- **Baseline:** `[~]` the report, owner routing and once-only outcome exist in `item-report.ts`, the route and `ReportWrongAnswer`; re-marking released attempts is not exercised here.
 - **Arabic and RTL:** The report form shows the item in its own direction.
 
 ### LMS-220 Feedback is never a public score
@@ -131,7 +131,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The rules above each have a test.
 - **Test plan:** a route-scan test; an export test; a deletion test..
 - **Sources:** LMS-216.
-- **Baseline:** `[ ]` not yet enforced, nothing exists to enforce.
+- **Baseline:** `[~]` `feedback-guards.ts` scans for rating-shaped fields and feedback in exports, and the course-authoring route's responses are scanned in a test; a scan over every course route and the account-deletion wiring are not built.
 - **Arabic and RTL:** Not applicable beyond LMS-216.
 
 ### LMS-221 Feedback while offline
@@ -157,7 +157,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The rules above each have a test.
 - **Test plan:** a duplicate-send test; a restart test; a refusal test..
 - **Sources:** LMS-216.
-- **Baseline:** `[ ]` no queue.
+- **Baseline:** `[~]` `feedback-queue.ts` (client id, edit, withdraw, refusal return, 30-day flag, restart round-trip) and the idempotent server write are built and tested; the panel keeps the queue in local storage and has not been driven in a browser or across a real restart. The stored write also keeps the note's course, unit, learner and edition fixed when the same client id arrives again: a retry may edit the words, the kind, the state and the read time, but it cannot move the note into another course's inbox or hand it to another learner, and a test asserts that and fails when the guard is removed.
 - **Arabic and RTL:** Pending markers are text, not colour alone.
 
 ### LMS-222 What an author sees about a unit's confusion
@@ -183,5 +183,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The rules above each have a test.
 - **Test plan:** a threshold test; a no-comparison test; an export test..
 - **Sources:** LMS-052.
-- **Baseline:** `[ ]` no insight view.
+- **Baseline:** `[~]` both sides are built and wired. The notes side (window in days, median flag, checks not changes, own units only, plain-text copy) and the item side: `packages/core/src/courses/item-analysis.ts` turns stored exam attempts into per-item attempts and the share not fully correct, and the course-authoring GET feeds it to `buildFeedbackInsight`, so a figure shows at 10 attempts and says not enough data below it. Two limits are stated in the view rather than hidden. An item belongs to the course and not to a unit, so its figure sits in the item column beside the unit notes instead of under one unit. And the median is taken over every unit the author has, silent ones included, so the view says how many units it covered and how many had a note, and says plainly when most units are silent and the median is zero. The route named above (`GET /api/units/:id/insight`) is not built: the view is served by the course-authoring GET the other feedback screens already use. A per-option breakdown and a distractor flag are not built, because an attempt stores a score per question and not the answers chosen.
 - **Arabic and RTL:** The columns swap order in right to left.

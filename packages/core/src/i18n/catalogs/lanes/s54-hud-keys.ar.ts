@@ -14,7 +14,7 @@ export const ar: Record<string, string> = {
   's54.adaptive-exam.latent-ability': 'القدرة الكامنة (θ)',
   's54.adaptive-exam.percentile': 'الشريحة المئوية {n}',
   's54.adaptive-exam.sem': 'دقة القياس (SEM)',
-  's54.adaptive-exam.sem-target': '(الهدف ≤ {n})',
+  's54.adaptive-exam.sem-target': '(الهدف ≤ {n, number, 2})',
   's54.adaptive-exam.convergence': 'تقارب الثقة',
   's54.adaptive-exam.converged': 'نسبة التقارب {n}%',
   's54.adaptive-exam.item-difficulty': 'صعوبة الفقرة (b)',

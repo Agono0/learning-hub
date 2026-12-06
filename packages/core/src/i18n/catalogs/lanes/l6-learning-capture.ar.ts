@@ -847,7 +847,8 @@ export const ar: Record<string, string> = {
   'l6.rpage.deleteQuestion': 'حذف السؤال',
   'l6.rpage.answerPlaceholder': 'اكتب الجواب المختصر بكلماتك…',
   'l6.rpage.mintPlaceholder': 'اكتب الجواب أو حسّنه قبل إنشاء البطاقة…',
-  'l6.rpage.questionPlaceholder': 'مثال: لماذا يتفوّق التعلّم المتباعد على الحفظ المكثّف بعد 7 أيام؟',
+  'l6.rpage.questionPlaceholder':
+    'مثال: لماذا يتفوّق التعلّم المتباعد على الحفظ المكثّف بعد {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}؟',
   'l6.rpage.recitePlaceholder': 'لخّص من الذاكرة الآليات الأساسية والأمثلة والروابط…',
   'l6.rpage.urlPlaceholder': 'https://example.com/essay',
   'l6.rpage.youtubeUrlPlaceholder': 'https://www.youtube.com/watch?v=...',

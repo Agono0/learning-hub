@@ -563,7 +563,11 @@ export function courseRecords(
         .all(),
     ),
     examAttempts: count(
-      db.select().from(courseExamAttempts).where(eq(courseExamAttempts.courseId, courseId)).all(),
+      db
+        .select()
+        .from(courseExamAttempts)
+        .where(and(eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)))
+        .all(),
     ),
     learners: count(db.select().from(enrollments).where(eq(enrollments.courseId, courseId)).all()),
   }

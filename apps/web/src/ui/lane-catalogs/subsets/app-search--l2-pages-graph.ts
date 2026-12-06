@@ -35,7 +35,7 @@ registerLaneCatalogs({
     "search.nl.needs-setup": "Keyword search (add an AI provider in Settings for question planning)",
     "search.nl.note": "Ask planned keywords, not an answer or a complete merged result set.",
     "search.nl.plan.ai": "AI plan:",
-    "search.page.subtitle": "Full-text search across all 17 knowledge surfaces plus your tasks — notes, cards, lessons, journal, quotes, reading, mind maps, canvases, palaces, goals, habits, captures and tutor chats.",
+    "search.page.subtitle": "Full-text search across all {n} knowledge surfaces plus your tasks — notes, cards, lessons, journal, quotes, reading, mind maps, canvases, palaces, goals, habits, captures and tutor chats.",
     "search.page.title": "Search Everything",
     "search.results.load-more": "Load more in {scope}",
     "search.results.see-all": "See all {count} in {scope}",

@@ -24,7 +24,7 @@ These entries deepen the layout blocks: columns (BLK-154), tabs (BLK-153), table
   - [ ] No-nested-columns rule tested (drop refused with indicator).
 - **Test plan:** unit; visual.
 - **Sources:** columns exist per `notion-inventory-02-blocks.md` (verified as a concept); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial. Column list renders from its carrier lines with ratios, stacks under 600 px and resizes in 5 percent steps (`packages/core/src/blocks/columns.ts`, `renderers/ColumnsBlock.tsx`); unit and render tests, not run in a browser. Column types are not in the registry. No acceptance box ticked.
 - **Arabic and RTL:** column order follows direction: first column is inline-start (right in RTL); divider drag flips.
 
 ### BLK-269 Columns editing operations
@@ -71,7 +71,7 @@ These entries deepen the layout blocks: columns (BLK-154), tabs (BLK-153), table
   - [ ] Search-switch and deep-link activation tested.
 - **Test plan:** unit; UI.
 - **Sources:** tabs exist as a concept per `notion-inventory-02-blocks.md` (verified); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial. Core rules (2 to 8 tabs, label cleaning, empty-label refusal, first-tab default, ARIA keys mirrored in RTL, no tabs inside tabs, add, rename, remove with content moved to the previous tab) are in `packages/core/src/blocks/tabs.ts`. The live preview draws an ARIA tablist with roving focus, inline rename, add, and remove behind a confirm that names the tab (`renderers/TabsBlock.tsx`); the active tab is view state, not stored. The public page and print show every tab under its label. Render tests, not run in a browser. Not built: find-in-page switch, deep-link activation, drag to reorder. No acceptance box ticked.
 - **Arabic and RTL:** the tab bar scrolls inline-start first; active indicator mirrors.
 
 ### BLK-271 Table of contents generation rules

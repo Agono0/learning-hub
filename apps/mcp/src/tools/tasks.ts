@@ -13,7 +13,7 @@ import {
   createTaskInputSchema,
   dayKeySchema,
   taskPrioritySchema,
-} from '@learning-hub/core'
+} from '@learning-hub/core/tasks'
 import {
   completeTaskItem,
   createTaskItem,

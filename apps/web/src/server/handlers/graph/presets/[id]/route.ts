@@ -26,7 +26,7 @@ const bodySchema = z
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  pageScope(req) // validates the workspace scope like the sibling routes
+  pageScope(req, 'content.read') // validates the workspace scope like the sibling routes
   const id = await routeId(ctx)
   const body = await readJson(req, bodySchema)
   try {
@@ -39,7 +39,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  pageScope(req)
+  pageScope(req, 'content.read')
   const id = await routeId(ctx)
   try {
     getGraphPreset(id) // 404 before 204, matching the sibling routes

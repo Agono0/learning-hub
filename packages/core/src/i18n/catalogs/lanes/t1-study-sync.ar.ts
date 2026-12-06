@@ -85,6 +85,7 @@ export const ar: Record<string, string> = {
   'resurface.suggest.label': '{label}: {count}',
   'resurface.suggest.keep': 'احتفظ: {text}',
   'resurface.suggest.ticked': '{count} محدّد',
+  'resurface.suggest.none': 'حدّد واحدا لحفظه',
   'resurface.suggest.save': 'احفظ المحدّد',
   'resurface.suggest.nothing': 'لم تحدّد شيئًا، فلم يُحفظ شيء.',
   'resurface.suggest.saved':

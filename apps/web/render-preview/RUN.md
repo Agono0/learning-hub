@@ -52,8 +52,30 @@ a component that imports a Next runtime or the hub worker fails at bundle time r
 | `tax`            | `tax-bundle.js`            | the tax panel                                                           |
 | `usage`          | `usage-bundle.js`          | the billing usage section                                               |
 | `system`         | `system-bundle.js`         | 40 system/admin/diagnostics pages, API answers 404 (`shoot-system.mjs`) |
+| `sweep`          | `sweep-bundle.js`          | the pale-text sweep: every swept class pair, old beside new (`shoot-sweep.mjs`) |
 | `nav`            | (generator)                | the navigation rail, tab bar and sheet                                  |
 | `diagnostics`    | (generator)                | the four diagnostics panels, two languages                              |
+
+## The pale-text sweep (`sweep`)
+
+`fix/pale-text-tokens` replaces 21 raw 100/200 status steps used as text with the design-system
+tokens. A class swap is the change that looks right in a diff and wrong on a panel, so this entry
+photographs it two ways: `?studio=classes` puts all 21 pairs on one page, old class on the left and
+the token on the right, each on the surface its call site gives it; `?studio=socratic|pretesting|constellation|mindmap|breathing`
+mounts the studio that holds those rows so the fix is seen where it lands.
+
+```bash
+node render-preview/build.mjs sweep
+node render-preview/shoot-sweep.mjs --out /downloads/sweep            # all studios, dark and light
+node render-preview/shoot-sweep.mjs --studios classes --themes light   # one frame
+```
+
+`shoot-sweep.mjs` writes `sweep.json` beside the frames: for every pair, the painted text colour,
+the composited surface and the contrast ratio, plus every element on the page whose text lands under
+3:1. Colours are read back through a 1x1 canvas because this Chromium resolves the tokens to
+`oklch()`, which a regex over `rgb()` silently reads as `null`. Both modes carry
+`data-theme="atelier"` on `<html>`, the way `app/layout.tsx` sets it: a light frame without the
+palette is not the app.
 
 The two generators are Node scripts that render static HTML with `renderToStaticMarkup`; `build.mjs`
 runs them with tsx, once per variant. `diagnostics` was stale until S40: `payloads.ts` lacked
@@ -239,6 +261,41 @@ upload is a 501. `stub-transport-lenient` answers reads with a placeholder but r
 every write with a 501, so a placeholder can no longer stand in for a save. Both expose
 `globalThis.__sweepServer.calls()`. A fixture of your own exposes its log as `window.__harnessCalls`.
 
+### What a mutation proof must assert
+
+> A mutation proof asserts the stub's row changed, not that the UI accepted a response.
+
+The table above sorts a fixture by what it can back. This is the rule that follows from it, and the
+one to read before writing a check that says something was saved.
+
+A fixture that answers a constant proves nothing about a write, however green its check. When
+`POST /api/x` returns the same object for every body it is sent, two different writes are
+indistinguishable, so "the page saved it" and "the page drew the object the fixture handed it" are
+the same observation. The proof exists only when the fixture holds rows and the check reads them
+back. In practice: a fixture that answers `{ ok: true }` to a write can back "the request went out",
+never "the row moved".
+
+An entry satisfies the rule by holding rows, appending on create, merging by id on update, returning
+what the write left behind on the next read, and exposing the rows to the probe. That is the issue's
+checklist in its own words; the entry to copy in this tree is `cards-entry.tsx`. Its `cards` array is
+what every read answers from, the POST builds the new row from the request body and puts it at the
+front of that array (`cards-entry.tsx:185`), so the next `/api/cards/browser` read carries the card
+that was typed, and `window.cardsHarness` exposes the rows and the call log
+(`cards-entry.tsx:112-115`). A check written above it can say what happened, not only what was sent.
+
+- `arena-3d-entry.tsx` and `dashboard-entry.tsx` follow it: the arena settles a run from the
+exchanges the page sent and answers a later history read with that run, and `agenda-skip` removes the
+row `/api/dashboard` answers from instead of answering `{ ok: true }` and leaving the row in place.
+- Not `timer-entry.tsx`, whatever an older note says: it holds no rows. Its POST answers the constant
+at `timer-entry.tsx:77` and its GET answers the fixed array at `timer-entry.tsx:82-87` that the POST
+never touches, so a proof written above it would be a proof about the fixture. `boards` has no
+render-preview entry at all.
+- `deck-save-failure-entry.tsx` is a deliberate failure fixture: a PATCH matched on URL and body so
+the save-failure path can be exercised. It gets a note saying so, not a row store.
+
+A preset that asserts a write still declares it under `writes`. The store is what lets its check say
+more than that the request went out.
+
 ## Limits worth knowing
 
 - No HTTP layer is exercised: the transport stub means a broken handler, a missing capability check or
@@ -286,6 +343,18 @@ section 6 (`87e025b6`).
 above (entry `s5-rv5a-search-entry.tsx`, outfile `render-preview/s5-rv5a-search-bundle.js`, which is not
 committed), then `node render-preview/shoot-s5-rv5a.cjs`. It writes 360 and 1280 shots in both themes and
 both languages to /downloads, clicks a hit, and exits non-zero on a raw key, a page error or overflow.
+
+## Stubbing a page's own reads, and why the obvious way fails
+
+`pages-entry.tsx` installs its own `window.fetch` stub at module scope. A stub you inject before the
+document loads is therefore replaced, silently, by the harness's own: the page renders the 404 failure
+path when you meant to photograph a loaded state, and the frame looks plausible enough that you draw the
+wrong conclusion from it. Two renders were spent learning this.
+
+To photograph a state that needs data, override `window.fetch` **after** the page mounts, then trigger
+the read the way a person would - type into the field, press the control - and wait for the settle.
+`page.evaluate` with a `Response` payload is enough; the harness's other stubs keep answering everything
+else.
 
 ## A shooter whose theme looks stuck in dark
 

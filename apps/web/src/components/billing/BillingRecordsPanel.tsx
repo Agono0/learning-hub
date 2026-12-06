@@ -21,6 +21,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { useBillingFormat } from './billing-format'
 import './billing-lane-catalogs'
 import { failureRecovery, writeFailureText } from '@/lib/write-failure'
+import { readerTodayKey } from '@/lib/reader-day'
 
 /** The shape a core rule returns instead of a sentence: a catalog key and its values. */
 interface MessageShape {
@@ -123,7 +124,7 @@ export function BillingRecordsPanel({
       const amountMinor = Math.round(Number(amount) * 100)
       const rate = taxRate.trim() === '' ? null : Number(taxRate)
       const taxMinor = rate === null ? null : Math.round((amountMinor * rate) / 100)
-      const today = new Date().toISOString().slice(0, 10)
+      const today = readerTodayKey()
       const result = await apiSend<{ invoice: { number: string } }>(
         '/api/billing/records',
         'POST',

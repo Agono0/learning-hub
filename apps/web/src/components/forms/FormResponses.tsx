@@ -251,7 +251,7 @@ export function FormResponses({
                       <span className="text-tertiary">
                         {tr.t('l7.forms.rating.summary.point', {
                           point: String(bucket.position),
-                          count: String(bucket.count),
+                          count: bucket.count,
                         })}
                       </span>
                     </li>

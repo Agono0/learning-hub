@@ -1,5 +1,7 @@
 # 18.17 Search across the reading library
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 5 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/server/handlers/reading/route.ts` exists and the import graph reaches it; `apps/web/tests/reading-route-shims.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover finding things across every document at once: text, highlights, annotations, ink pages and recognized text. Search inside one document is 18.15 (TLR-004). Verified anchors: `packages/core/src/anchored/` (annotation rows), `packages/core/src/reading.ts` (highlight rows with triage state), `packages/db/src/schema.ts` for the search columns that exist today. Research: `research/obsidian-inventory-02-queries.md` (verified), `research/logseq-inventory-02-queries.md` (verified).
@@ -115,7 +117,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Ink and images never appear as highlight results.
 - **Test plan:** unit on the state filter, manual search with one highlight per state.
 - **Sources:** `packages/core/src/reading.ts` (verified `HighlightTriageState`), our design.
-- **Baseline:** `[ ]` no highlight search exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/search/highlights.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no highlight search exists.
 - **Arabic and RTL:** Arabic highlight text matches through folding and displays as stored.
 
 ### LSR-005 Ink pages and recognized text in search
@@ -142,7 +144,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Deleting a page deletes its recognized text.
 - **Test plan:** unit on the index update and deletion, manual recognize and search, check of the count line.
 - **Sources:** our design; confidence bands follow TLR-005.
-- **Baseline:** `[ ]` ink is not searchable.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/ink/HandwritingSearch.tsx`, `apps/web/src/server/handlers/search/ink/route.ts`, `packages/core/src/search/ink.ts`. 2 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: ink is not searchable.
 - **Arabic and RTL:** Arabic handwriting recognition is offered explicitly and its results display as stored, with the mark in logical order.
 
 ### LSR-006 Arabic folding in search
@@ -169,7 +171,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Latin queries match Latin text in Arabic documents.
 - **Test plan:** unit with a paired fixture of folded and unfolded spellings, manual search in both languages.
 - **Sources:** the shared Arabic normalizer (ARS-001), `research/cldr-arabic-numbers-dates-bidi-04.md` (verified).
-- **Baseline:** `[ ]` no folding exists in search.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/search/fold.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no folding exists in search.
 - **Arabic and RTL:** this entry is the Arabic and RTL requirement for search; results follow interface direction while text keeps its own.
 
 ### LSR-007 Empty results, slow results and no index
@@ -196,7 +198,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Rebuild is available and shows progress.
 - **Test plan:** unit on the state machine, manual search with the index disabled, timeout simulation.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no index state exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/search/state.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no index state exists.
 - **Arabic and RTL:** state copy follows interface language.
 
 ### LSR-008 The index is local and says so
@@ -223,5 +225,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Turning search off deletes the index only.
 - **Test plan:** unit on the deletion path, inspection of logs after ten searches, manual toggle off and check.
 - **Sources:** our design; retention rules per RDX-002.
-- **Baseline:** `[ ]` no index exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/search/privacy.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no index exists.
 - **Arabic and RTL:** the privacy panel follows interface direction and names Arabic content as covered like any other.

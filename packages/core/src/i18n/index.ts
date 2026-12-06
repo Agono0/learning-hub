@@ -173,7 +173,16 @@ export function createTranslator(
       // path, an attribute code reads back) passes isolate: false.
       const isolateValues = options?.isolate ?? directionFor(resolved) === 'rtl'
       if (hasPlural(template))
-        return formatMessage(template, params, resolved, numerals, key, write, isolateValues)
+        return formatMessage(
+          template,
+          params,
+          resolved,
+          numerals,
+          key,
+          write,
+          isolateValues,
+          numberOptions,
+        )
       // A number with its sign, percent sign or ratio is one isolated run, so the mark stays on it.
       const folded = isolateValues
         ? isolateNumberRuns(template, (name) =>

@@ -157,7 +157,7 @@ export function AdaptiveExamHUD({
               ±{currentSem.toFixed(2)}
             </span>
             <span className="text-10 text-faint font-mono">
-              {t('s54.adaptive-exam.sem-target', { n: targetSem.toFixed(2) })}
+              {t('s54.adaptive-exam.sem-target', { n: targetSem })}
             </span>
           </div>
         </div>

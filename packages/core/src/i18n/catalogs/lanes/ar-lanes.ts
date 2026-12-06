@@ -98,6 +98,7 @@ import { ar as ar_cap_i18n_core } from './cap-i18n-core.ar'
 import { ar as ar_cap_provenance } from './cap-provenance.ar'
 import { ar as ar_cap_settings } from './cap-settings.ar'
 import { ar as ar_cognitive_prefs_S6_U } from './cognitive-prefs-S6-U.ar'
+import { ar as ar_context_variability_page } from './context-variability-page.ar'
 import { ar as ar_courses_index } from './courses-index.ar'
 import { ar as ar_courses_learner } from './courses-learner.ar'
 import { ar as ar_curriculum_mock } from './curriculum-mock.ar'
@@ -159,6 +160,7 @@ import { ar as ar_l15_security_settings } from './l15-security-settings.ar'
 import { ar as ar_l15b_admin_console } from './l15b-admin-console.ar'
 import { ar as ar_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin.ar'
 import { ar as ar_l18_ocr_text_layer } from './l18-ocr-text-layer.ar'
+import { ar as ar_l18_review_mode } from './l18-review-mode.ar'
 import { ar as ar_l18_terms_glossary } from './l18-terms-glossary.ar'
 import { ar as ar_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I.ar'
 import { ar as ar_l19_vault_shred } from './l19-vault-shred.ar'
@@ -167,6 +169,7 @@ import { ar as ar_l2_pages_collab } from './l2-pages-collab.ar'
 import { ar as ar_l2_pages_graph } from './l2-pages-graph.ar'
 import { ar as ar_l20_billing } from './l20-billing.ar'
 import { ar as ar_l22_account_deletion } from './l22-account-deletion.ar'
+import { ar as ar_l23_original_ideas } from './l23-original-ideas.ar'
 import { ar as ar_l24_exam_profiles_S6_I } from './l24-exam-profiles-S6-I.ar'
 import { ar as ar_l26_timezone } from './l26-timezone.ar'
 import { ar as ar_l3_design_marketplace } from './l3-design-marketplace.ar'
@@ -175,6 +178,7 @@ import { ar as ar_l3_page_designer_layout } from './l3-page-designer-layout.ar'
 import { ar as ar_l34_card_browser_bulk } from './l34-card-browser-bulk.ar'
 import { ar as ar_l3p_page_designer_blocks } from './l3p-page-designer-blocks.ar'
 import { ar as ar_l4_sync_collab } from './l4-sync-collab.ar'
+import { ar as ar_l48_practice_studios } from './l48-practice-studios.ar'
 import { ar as ar_l4c_collab } from './l4c-collab.ar'
 import { ar as ar_l4c_collab_editing } from './l4c-collab-editing.ar'
 import { ar as ar_l4c_collab_status } from './l4c-collab-status.ar'
@@ -190,6 +194,7 @@ import { ar as ar_l4d_p10_collab } from './l4d-p10-collab.ar'
 import { ar as ar_l5_access_overview } from './l5-access-overview.ar'
 import { ar as ar_l5_owner_auth } from './l5-owner-auth.ar'
 import { ar as ar_l5_security_vault } from './l5-security-vault.ar'
+import { ar as ar_l51_course_new } from './l51-course-new.ar'
 import { ar as ar_l5c_permissions_audit } from './l5c-permissions-audit.ar'
 import { ar as ar_l5d_invites } from './l5d-invites.ar'
 import { ar as ar_l5e_principals } from './l5e-principals.ar'
@@ -199,6 +204,7 @@ import { ar as ar_l5v_vault_erase } from './l5v-vault-erase.ar'
 import { ar as ar_l6_capture_triage_S6 } from './l6-capture-triage-S6.ar'
 import { ar as ar_l6_ink_S6_H } from './l6-ink-S6-H.ar'
 import { ar as ar_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W.ar'
+import { ar as ar_l18_reading_inbox } from './l18-reading-inbox.ar'
 import { ar as ar_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q.ar'
 import { ar as ar_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T.ar'
 import { ar as ar_l6_learning_capture } from './l6-learning-capture.ar'
@@ -236,11 +242,13 @@ import { ar as ar_l9b_tutor_attendance } from './l9b-tutor-attendance.ar'
 import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
 import { ar as ar_lms_discussion } from './lms-discussion.ar'
+import { ar as ar_lms_feedback } from './lms-feedback.ar'
 import { ar as ar_m1_state_messages } from './m1-state-messages.ar'
 import { ar as ar_onboarding_tips_S6_G } from './onboarding-tips-S6-G.ar'
 import { ar as ar_online_hub } from './online-hub.ar'
 import { ar as ar_p1_designer_panels } from './p1-designer-panels.ar'
 import { ar as ar_p2_page_building } from './p2-page-building.ar'
+import { ar as ar_pln_task_templates } from './pln-task-templates.ar'
 import { ar as ar_p4_page_trash } from './p4-page-trash.ar'
 import { ar as ar_pln_page } from './pln-page.ar'
 import { ar as ar_pln_workload } from './pln-workload.ar'
@@ -290,16 +298,21 @@ import { ar as ar_s6f_operator_console } from './s6f-operator-console.ar'
 import { ar as ar_s6j_product_areas } from './s6j-product-areas.ar'
 import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
+import { ar as ar_sync_queue } from './sync-queue.ar'
+import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
 import { ar as ar_t5_platform_edges } from './t5-platform-edges.ar'
 import { ar as ar_t7_ambient_resurface } from './t7-ambient-resurface.ar'
+import { ar as ar_tasks_panels } from './tasks-panels.ar'
+import { ar as ar_tasks_plan_tomorrow } from './tasks-plan-tomorrow.ar'
 import { ar as ar_tch_teaching } from './tch-teaching.ar'
 import { ar as ar_transport_panel } from './transport-panel.ar'
 import { ar as ar_tutor_page } from './tutor-page.ar'
 import { ar as ar_u1_duration_units } from './u1-duration-units.ar'
 import { ar as ar_ui_exercises } from './ui-exercises.ar'
+import { ar as ar_vault_archive_S27 } from './vault-archive-S27.ar'
 import { ar as ar_vault_items } from './vault-items.ar'
 import { ar as ar_vlt_epoch } from './vlt-epoch.ar'
 import { ar as ar_w2_diagnostics_space } from './w2-diagnostics-space.ar'
@@ -402,6 +415,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_cap_provenance,
   ar_cap_settings,
   ar_cognitive_prefs_S6_U,
+  ar_context_variability_page,
   ar_courses_index,
   ar_courses_learner,
   ar_curriculum_mock,
@@ -463,6 +477,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l15b_admin_console,
   ar_l15c_c8_workspace_admin,
   ar_l18_ocr_text_layer,
+  ar_l18_review_mode,
   ar_l18_terms_glossary,
   ar_l18_terms_glossary_S6_I,
   ar_l19_vault_shred,
@@ -471,6 +486,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l2_pages_graph,
   ar_l20_billing,
   ar_l22_account_deletion,
+  ar_l23_original_ideas,
   ar_l24_exam_profiles_S6_I,
   ar_l26_timezone,
   ar_l3_design_marketplace,
@@ -479,6 +495,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l34_card_browser_bulk,
   ar_l3p_page_designer_blocks,
   ar_l4_sync_collab,
+  ar_l48_practice_studios,
   ar_l4c_collab,
   ar_l4c_collab_editing,
   ar_l4c_collab_status,
@@ -494,6 +511,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l5_access_overview,
   ar_l5_owner_auth,
   ar_l5_security_vault,
+  ar_l51_course_new,
   ar_l5c_permissions_audit,
   ar_l5d_invites,
   ar_l5e_principals,
@@ -503,6 +521,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l6_capture_triage_S6,
   ar_l6_ink_S6_H,
   ar_l6_ink_pen_S6_W,
+  ar_l18_reading_inbox,
   ar_l6_ink_zones_S6_Q,
   ar_l6_ink_zones_S6_T,
   ar_l6_learning_capture,
@@ -540,11 +559,13 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l9c_tutor_counter,
   ar_l9d_tutor_lifecycle,
   ar_lms_discussion,
+  ar_lms_feedback,
   ar_m1_state_messages,
   ar_onboarding_tips_S6_G,
   ar_online_hub,
   ar_p1_designer_panels,
   ar_p2_page_building,
+  ar_pln_task_templates,
   ar_p4_page_trash,
   ar_pln_page,
   ar_pln_workload,
@@ -594,16 +615,21 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_s6j_product_areas,
   ar_s6l_billing_snapshot,
   ar_s6m_inbox,
+  ar_sync_queue,
+  ar_share_recipient_pages_S52,
   ar_t1_study_sync,
   ar_t2_plan_sharing,
   ar_t4_reachability,
   ar_t5_platform_edges,
   ar_t7_ambient_resurface,
+  ar_tasks_panels,
+  ar_tasks_plan_tomorrow,
   ar_tch_teaching,
   ar_transport_panel,
   ar_tutor_page,
   ar_u1_duration_units,
   ar_ui_exercises,
+  ar_vault_archive_S27,
   ar_vault_items,
   ar_vlt_epoch,
   ar_w2_diagnostics_space,

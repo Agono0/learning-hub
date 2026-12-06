@@ -780,7 +780,7 @@ export default function ReadingPage() {
       <ReadingDeviceData />
       {/* WLC-006: an empty library says what to do next, with one action, instead of leaving the
           queue and the reading pane blank under their own controls. */}
-      {!library.isPending && librarySources.length === 0 ? (
+      {!library.isPending && !library.isError && librarySources.length === 0 ? (
         <ReadingEmptyState kind="library" />
       ) : null}
       {idleSummary && (idleSummary.countedMin > 0 || idleSummary.removedMin > 0) && (
@@ -1141,7 +1141,7 @@ export default function ReadingPage() {
                         <div className="flex gap-2">
                           <input
                             className="input flex-1"
-                            placeholder={tIdle('l6.rpage.questionPlaceholder')}
+                            placeholder={tIdle('l6.rpage.questionPlaceholder', { days: 7 })}
                             value={newQuestion}
                             onChange={(e) => setNewQuestion(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && addGuidingQuestion(newQuestion)}

@@ -116,6 +116,8 @@ export const en: Record<string, string> = {
   'capsrc.loadError': 'Could not load the library.',
   'capsrc.retry': 'Try again',
   'capsrc.empty': 'No sources yet. Add the first one.',
+  'capsrc.noMatch': 'No source matches "{q}".',
+  'capsrc.clearSearch': 'Clear the search',
   'capsrc.add': 'Add source',
   'capsrc.edit': 'Edit',
   'capsrc.delete': 'Delete',

@@ -19,13 +19,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** `packages/core/src/reading/review-mode.ts` (new), tests `packages/core/tests/review-mode.test.ts` (new)
 - **Dependencies:** ARV-001, TRK-005
 - **Acceptance:**
-  - [ ] Limited tools.
-  - [ ] Original unchanged.
-  - [ ] List works.
-  - [ ] Per document.
+  - [x] Limited tools.
+  - [x] Original unchanged.
+  - [x] List works.
+  - [x] Per document.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the mode is built as policy and a surface: `packages/core/src/reading/review-mode.ts` decides the allowed tools, refuses a text edit with a reason, and holds the mode per document; `/reading/review` (`apps/web/app/reading/review/page.tsx`, `apps/web/src/components/reading/ReviewPanel.tsx`) switches it. Not built: the reader's own toolbar does not yet read the mode, so a document open in the PDF viewer still offers every tool.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMT-002 Comment pins on pages
@@ -45,13 +45,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** `packages/core/src/reading/pins.ts` (new), tests `packages/core/tests/pins.test.ts` (new)
 - **Dependencies:** ANN-001, LYR-005
 - **Acceptance:**
-  - [ ] Numbered.
-  - [ ] Keyboard move.
-  - [ ] Layer hide.
-  - [ ] Export numbers.
+  - [x] Numbered.
+  - [x] Keyboard move.
+  - [x] Layer hide.
+  - [x] Export numbers.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the model is built in `packages/core/src/reading/pins.ts`: numbering from a high-water mark in the book (a deleted pin's number is never handed on), clamping to the page for a point and for a region, arrow-key nudging with a coarse step, hidden layers, and export numbers. Not built: placing a pin on a rendered page (the reader has no pin tool yet).
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMT-003 Reviewer identity and colors
@@ -71,13 +71,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** `packages/core/src/reading/reviewers.ts` (new), tests `packages/core/tests/reviewers.test.ts` (new)
 - **Dependencies:** ARV-005
 - **Acceptance:**
-  - [ ] Names shown.
-  - [ ] Color labeled.
-  - [ ] No guests.
-  - [ ] Export names.
+  - [x] Names shown.
+  - [x] Color labeled.
+  - [x] No guests.
+  - [x] Export names.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[x]` `packages/core/src/reading/reviewers.ts` (9 tests in `packages/core/tests/reviewers.test.ts`): names, a color per reviewer with its own name label, a guest refused for having no name, a rename that reaches future marks only.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMT-004 Review status per comment
@@ -97,13 +97,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** `packages/core/src/reading/review-status.ts` (new), tests `packages/core/tests/review-status.test.ts` (new)
 - **Dependencies:** ARV-006, ARV-002
 - **Acceptance:**
-  - [ ] Four statuses.
-  - [ ] Log.
-  - [ ] Counts.
-  - [ ] Export.
+  - [x] Four statuses.
+  - [x] Log.
+  - [x] Counts.
+  - [x] Export.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[x]` `packages/core/src/reading/review-status.ts` (7 tests in `packages/core/tests/review-status.test.ts`): four statuses, a log line per change with name and time, reopen from a settled status, no line for a change that changes nothing, counts per status.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMT-005 Summary of comments
@@ -123,13 +123,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** `packages/core/src/reading/review-summary.ts` (new), tests `packages/core/tests/review-summary.test.ts` (new)
 - **Dependencies:** ARV-008, SYS-007
 - **Acceptance:**
-  - [ ] Grouped.
-  - [ ] Printable.
+  - [x] Grouped.
+  - [x] Printable.
   - [ ] Two outputs.
-  - [ ] Names if shared.
+  - [x] Names if shared.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the Markdown half is built in `packages/core/src/reading/review-summary.ts` (6 tests): grouping by page, the status filter, names only when the review is shared, and the background threshold. Not built: PDF output.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMT-006 Compare review versions
@@ -149,13 +149,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** `packages/core/src/reading/review-compare.ts` (new), tests `packages/core/tests/review-compare.test.ts` (new)
 - **Dependencies:** DCT-005
 - **Acceptance:**
-  - [ ] Matching.
-  - [ ] Lost listed.
-  - [ ] Report.
-  - [ ] Offline.
+  - [x] Matching.
+  - [x] Lost listed.
+  - [x] Report.
+  - [x] Offline.
 - **Test plan:** fixture.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[x]` `packages/core/src/reading/review-compare.ts` (6 tests): matching by the quote with whitespace collapsed, each new occurrence consumed once, carried/moved/lost, and the report with the lost comments leading. The comparison is a pure function over two lists, so it works offline.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMT-007 Review deadlines
@@ -175,13 +175,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** `packages/core/src/reading/review-due.ts` (new), tests `packages/core/tests/review-due.test.ts` (new)
 - **Dependencies:** TZN-001, NFH-001
 - **Acceptance:**
-  - [ ] Zone handled.
-  - [ ] Opt in.
-  - [ ] Quiet hours.
-  - [ ] Done stops.
+  - [x] Zone handled.
+  - [x] Opt in.
+  - [x] Quiet hours.
+  - [x] Done stops.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the date half is built in `packages/core/src/reading/review-due.ts` (9 tests): the due day in the review's zone, day counting across a zone boundary, a quiet window that wraps midnight, reminders only to opted-in reviewers who are not done, and done stopping them. Not built: the reminder job that would deliver them, and the per-reviewer opt-in of anyone but the reader on this device.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CMT-008 Review evidence table

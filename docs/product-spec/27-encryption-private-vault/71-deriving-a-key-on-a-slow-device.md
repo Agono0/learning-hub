@@ -1,5 +1,7 @@
 # 27.71 Deriving a key on a slow device
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/identity-crypto.ts` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
 
 Key derivation is deliberately expensive, and some devices are slow. These entries say what the vault does with the wait, and where it refuses to trade cost for speed.
@@ -61,7 +63,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The percentage limit is stated.
 - **Test plan:** a stage test, a slow stage test, a failure test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: `deriveAesKey` in `packages/core/src/sync-crypto.ts` is one `subtle.deriveKey` call with no stage reporting, so a long wait has nothing to show.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-derivation-wait.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: `deriveAesKey` in `packages/core/src/sync-crypto.ts` is one `subtle.deriveKey` call with no stage reporting, so a long wait has nothing to show.
 - **Arabic and RTL:** Stage names are Arabic words.
 
 ### ENC-702 A device that gives up partway
@@ -91,7 +93,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The cannot unlock limit is stated.
 - **Test plan:** a kill test, a retry test, a recovery offer test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: a derivation that cannot run throws (`deriveAesKey` throws when `crypto.subtle` is missing, `packages/core/src/sync-crypto.ts`), and nothing clears state or reports a plain failure.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-derivation-wait.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: a derivation that cannot run throws (`deriveAesKey` throws when `crypto.subtle` is missing, `packages/core/src/sync-crypto.ts`), and nothing clears state or reports a plain failure.
 - **Arabic and RTL:** The message is Arabic.
 
 ### ENC-703 A device that is slow because it is busy
@@ -121,7 +123,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The battery limit is stated.
 - **Test plan:** a slow run test, an estimate test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: nothing reads device load, and no copy exists for a longer wait.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-derivation-wait.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: nothing reads device load, and no copy exists for a longer wait.
 - **Arabic and RTL:** The busy line is Arabic.
 
 ### ENC-704 Cancelling an unlock
@@ -151,7 +153,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The retry loop limit is stated.
 - **Test plan:** a cancel test, a memory test, a count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: `encryptSyncPayload` and `decryptSyncPayload` (`packages/core/src/sync-crypto.ts`) are single awaits with no cancel token, so there is nothing to cancel and nothing to discard.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-derivation-wait.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: `encryptSyncPayload` and `decryptSyncPayload` (`packages/core/src/sync-crypto.ts`) are single awaits with no cancel token, so there is nothing to cancel and nothing to discard.
 - **Arabic and RTL:** The cancel label is Arabic.
 
 ### ENC-705 A slow device that is the only device
@@ -181,7 +183,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The session default limit is stated.
 - **Test plan:** a session test, an export test, a help review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: the lane catalog has no sentence about what a slow device cannot do, and nothing in `packages/core/src/sync-crypto.ts` distinguishes a slow device.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-derivation-wait.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: the lane catalog has no sentence about what a slow device cannot do, and nothing in `packages/core/src/sync-crypto.ts` distinguishes a slow device.
 - **Arabic and RTL:** The help range uses Arabic digits.
 
 ### ENC-706 A derivation that runs on a shared machine
@@ -211,7 +213,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The more waits limit is stated.
 - **Test plan:** a session test, a cost test, a clear test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: relock timers exist (`packages/core/src/private-vault/relock.ts:7` to `:12`, `IDLE_DEFAULT_MS` 2 minutes, `BACKGROUND_DEFAULT_MS` 15 seconds), but there is no shared-device setting and nothing shortens a session for one.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-derivation-wait.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: relock timers exist (`packages/core/src/private-vault/relock.ts:7` to `:12`, `IDLE_DEFAULT_MS` 2 minutes, `BACKGROUND_DEFAULT_MS` 15 seconds), but there is no shared-device setting and nothing shortens a session for one.
 - **Arabic and RTL:** The note is Arabic.
 
 ### ENC-707 A second factor that costs more than the key
@@ -241,7 +243,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The range limit is stated.
 - **Test plan:** an order test, a wrong factor test, an estimate test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no second-factor staging exists. `packages/core/src/platform-passkeys/index.ts` handles ceremony outcomes, not a two-part wait.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-derivation-wait.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no second-factor staging exists. `packages/core/src/platform-passkeys/index.ts` handles ceremony outcomes, not a two-part wait.
 - **Arabic and RTL:** Both part names are Arabic.
 
 ### ENC-708 A device whose clock and speed both mislead
@@ -271,7 +273,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The heat limit is stated.
 - **Test plan:** a clock jump test, a counter reset test, a mismatch test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: neither `packages/core/src/sync-crypto.ts` nor `packages/core/src/identity-crypto.ts` has a monotonic counter, so an estimate would have to use the wall clock.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/key-derivation-wait.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: neither `packages/core/src/sync-crypto.ts` nor `packages/core/src/identity-crypto.ts` has a monotonic counter, so an estimate would have to use the wall clock.
 - **Arabic and RTL:** The range uses Arabic digits.
 
 ### ENC-709 What a slow device cannot promise

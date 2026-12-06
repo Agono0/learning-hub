@@ -10,6 +10,8 @@
  * without it.
  */
 import React, { Suspense, useState } from 'react'
+import { tKnown } from '@/lib/t-known'
+import { CERTIFICATE_REASON_KEYS, CERTIFICATE_RULE_KEYS } from '@/components/diagnostic-copy-keys'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import type { VerificationAnswer } from '@learning-hub/core/exam-profiles'
@@ -78,7 +80,12 @@ function Answer({
         <p className="text-xs text-secondary">
           {t('exam.verify.revokedOn', {
             date,
-            reason: t(`exam.verify.reason.${answer.revocationClass}`),
+            reason: tKnown(
+              t,
+              CERTIFICATE_REASON_KEYS,
+              answer.revocationClass,
+              'exam.verify.revoked',
+            ),
           })}
         </p>
         <p className="text-xs text-tertiary">{t('exam.verify.limits')}</p>
@@ -112,7 +119,10 @@ function Answer({
           label={t('exam.verify.attested.score')}
           value={t('exam.result.scoreLine', { points: a.points, max: a.maxPoints })}
         />
-        <Row label={t('exam.verify.attested.rule')} value={t(`exam.verify.rule.${a.rule}`)} />
+        <Row
+          label={t('exam.verify.attested.rule')}
+          value={tKnown(t, CERTIFICATE_RULE_KEYS, a.rule, 'exam.verify.attested.rule')}
+        />
         <Row label={t('exam.verify.attested.date')} value={date} />
       </dl>
       <p className="text-xs text-tertiary">{t('exam.verify.limits')}</p>

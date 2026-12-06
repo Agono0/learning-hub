@@ -28,13 +28,26 @@ beforeAll(async () => {
 })
 
 function ownerOf(id: number): string | null {
-  return db.select({ o: courses.ownerActorId }).from(courses).all().find(() => true) && (
-    db.$client.prepare('SELECT owner_actor_id AS o FROM courses WHERE id = ?').get(id) as { o: string | null }
-  ).o
+  return (
+    db
+      .select({ o: courses.ownerActorId })
+      .from(courses)
+      .all()
+      .find(() => true) &&
+    (
+      db.$client.prepare('SELECT owner_actor_id AS o FROM courses WHERE id = ?').get(id) as {
+        o: string | null
+      }
+    ).o
+  )
 }
 
 function makeCourse(owner: string | null, title: string): number {
-  const track = db.insert(tracks).values({ title: `t-${title}` }).returning({ id: tracks.id }).all()[0]!
+  const track = db
+    .insert(tracks)
+    .values({ title: `t-${title}` })
+    .returning({ id: tracks.id })
+    .all()[0]!
   return db
     .insert(courses)
     .values({ trackId: track.id, title, ownerActorId: owner })
@@ -53,7 +66,9 @@ describe('every insert path names the owner when a verified actor is given', () 
       projects: [],
     } as unknown as Parameters<typeof importCurriculum>[0]
     importCurriculum(spec, undefined, 'acct-importer')
-    const row = db.$client.prepare("SELECT id, owner_actor_id AS o FROM courses WHERE slug = 'owner-import'").get() as {
+    const row = db.$client
+      .prepare("SELECT id, owner_actor_id AS o FROM courses WHERE slug = 'owner-import'")
+      .get() as {
       id: number
       o: string | null
     }
@@ -70,7 +85,9 @@ describe('every insert path names the owner when a verified actor is given', () 
     expect(ownerOf(id)).toBe('acct-copier')
     const source2 = makeCourse('acct-source-owner', 'copy-source-two')
     const labelOnly = copyCourse(source2, { by: 'acct-forged' })
-    const id2 = (labelOnly as { courseId?: number; id?: number }).courseId ?? (labelOnly as { id?: number }).id!
+    const id2 =
+      (labelOnly as { courseId?: number; id?: number }).courseId ??
+      (labelOnly as { id?: number }).id!
     expect(ownerOf(id2)).toBeNull()
   })
 
@@ -81,7 +98,8 @@ describe('every insert path names the owner when a verified actor is given', () 
     let sites = 0
     const walk = (dir: string) => {
       for (const name of readdirSync(dir)) {
-        if (name === 'node_modules' || name === 'tests' || name.startsWith('.') || name === 'dist') continue
+        if (name === 'node_modules' || name === 'tests' || name.startsWith('.') || name === 'dist')
+          continue
         const p = join(dir, name)
         if (statSync(p).isDirectory()) walk(p)
         else if (/\.tsx?$/.test(name)) {
@@ -103,26 +121,37 @@ describe('every insert path names the owner when a verified actor is given', () 
 
 describe('the deletion pause reads the owner', () => {
   const learner = (courseId: number, who: string) =>
-    db.insert(enrollments).values({ courseId, userId: who, state: 'active' } as never).run()
+    db
+      .insert(enrollments)
+      .values({ courseId, userId: who, state: 'active' } as never)
+      .run()
 
   it('counts an owned course with learners and no co-author', () => {
     const id = makeCourse('acct-owner-a', 'owned-a')
     learner(id, 'learner-1')
-    expect(accountHoldings({ accountId: 'acct-owner-a', alias: 'x' }).coursesWithLearnersNoCoAuthor).toBe(1)
+    expect(
+      accountHoldings({ accountId: 'acct-owner-a', alias: 'x' }).coursesWithLearnersNoCoAuthor,
+    ).toBe(1)
   })
 
   it('does not count it once another account is a co-author', () => {
     const id = makeCourse('acct-owner-b', 'owned-b')
     learner(id, 'learner-1')
-    db.insert(authoringLog).values({ courseId: id, actorId: 'acct-co', action: 'updated', at: '2026-12-06' }).run()
-    expect(accountHoldings({ accountId: 'acct-owner-b', alias: 'x' }).coursesWithLearnersNoCoAuthor).toBe(0)
+    db.insert(authoringLog)
+      .values({ courseId: id, actorId: 'acct-co', action: 'updated', at: '2026-12-06' })
+      .run()
+    expect(
+      accountHoldings({ accountId: 'acct-owner-b', alias: 'x' }).coursesWithLearnersNoCoAuthor,
+    ).toBe(0)
   })
 
   it('does not count a course with no learners, nor a course with no owner', () => {
     makeCourse('acct-owner-c', 'owned-c-empty')
     const legacy = makeCourse(null, 'legacy')
     learner(legacy, 'learner-1')
-    expect(accountHoldings({ accountId: 'acct-owner-c', alias: 'x' }).coursesWithLearnersNoCoAuthor).toBe(0)
+    expect(
+      accountHoldings({ accountId: 'acct-owner-c', alias: 'x' }).coursesWithLearnersNoCoAuthor,
+    ).toBe(0)
     expect(accountHoldings({ accountId: 'null', alias: 'x' }).coursesWithLearnersNoCoAuthor).toBe(0)
   })
 })

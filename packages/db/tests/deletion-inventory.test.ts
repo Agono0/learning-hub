@@ -45,6 +45,15 @@ function keyedTables(): SchemaTable[] {
 }
 
 describe('REL-1902 the registry covers the real schema', () => {
+  it('deletes the announcement recipient state introduced before this branch landed', () => {
+    for (const table of ['course_announcement_deliveries', 'course_notification_levels']) {
+      expect(DELETION_INVENTORY.find((entry) => entry.table === table)).toMatchObject({
+        key: 'user_id',
+        action: 'delete',
+      })
+    }
+  })
+
   it('reads the schema it is checking', () => {
     expect(TABLES.length).toBeGreaterThan(500)
     expect(keyedTables().length).toBeGreaterThan(50)

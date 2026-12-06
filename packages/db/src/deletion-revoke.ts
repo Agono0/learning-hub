@@ -45,21 +45,17 @@ export function revokeAccountAccess(
     .prepare('SELECT id, email, handle FROM workspace_members WHERE actor_id = ?')
     .all(accountId) as { id: string; email: string; handle: string | null }[]
   const emails = new Set(members.map((m) => m.email.trim().toLowerCase()))
-  const handles = new Set(
-    members.flatMap((m) => (m.handle ? [normalizeHandle(m.handle)] : [])),
-  )
+  const handles = new Set(members.flatMap((m) => (m.handle ? [normalizeHandle(m.handle)] : [])))
   const memberIds = new Set(members.map((m) => m.id))
   // The install owner answers to the online identity's alias (the one place \`ownerHandle()\` reads),
   // or to the actor id when no identity row exists. Only the owner account owns that handle; a member
   // account does not, so it contributes its workspace handles only.
   const owner = c.prepare('SELECT actor_id FROM owner_identity LIMIT 1').get() as
-    | { actor_id: string }
-    | undefined
+    { actor_id: string } | undefined
   let ownerAlias: string | null = null
   if (owner?.actor_id === accountId) {
     const identity = c.prepare('SELECT alias FROM online_identity ORDER BY id LIMIT 1').get() as
-      | { alias: string }
-      | undefined
+      { alias: string } | undefined
     const alias = identity?.alias?.trim()
     ownerAlias = normalizeHandle(alias && alias !== '' ? alias : accountId)
     handles.add(ownerAlias)
@@ -72,7 +68,11 @@ export function revokeAccountAccess(
   // \`accepted_by\` is whatever string the accepting client sent (1 to 320 characters), so it can be an
   // address, a name or an id. It is matched against all the identifiers this account is known by;
   // the invite's own \`email\` column is what actually ties an accepted invite to a member row.
-  const known = new Set([accountId.toLowerCase(), ...emails, ...[...memberIds].map((i) => i.toLowerCase())])
+  const known = new Set([
+    accountId.toLowerCase(),
+    ...emails,
+    ...[...memberIds].map((i) => i.toLowerCase()),
+  ])
   if (emails.size > 0 || known.size > 0) {
     const rows = c
       .prepare('SELECT id, email, accepted_by, accepted_at, revoked_at FROM workspace_invites')
@@ -94,7 +94,9 @@ export function revokeAccountAccess(
         emails.has(row.email.trim().toLowerCase()) ||
         (row.accepted_by !== null && known.has(row.accepted_by.trim().toLowerCase()))
       if (named) {
-        invitesVoided += Number(scrub.run(`deleted+${row.id}@invalid.example`, now.iso, row.id).changes ?? 0)
+        invitesVoided += Number(
+          scrub.run(`deleted+${row.id}@invalid.example`, now.iso, row.id).changes ?? 0,
+        )
       }
     }
   }
@@ -116,7 +118,8 @@ export function revokeAccountAccess(
   )
   for (const m of members) {
     membershipsRemoved += Number(
-      remove.run(now.iso, now.iso, `deleted+${m.id}@invalid.example`, DELETED_NAME, m.id).changes ?? 0,
+      remove.run(now.iso, now.iso, `deleted+${m.id}@invalid.example`, DELETED_NAME, m.id).changes ??
+        0,
     )
   }
 
@@ -142,11 +145,20 @@ export function revokeAccountAccess(
       const inviteeIsOwner = normalizeHandle(r.invitee) === ownerAlias
       if (!inviterIsOwner && !inviteeIsOwner) continue
       buddyPairingsEnded += Number(
-        end.run(inviterIsOwner ? 'deleted' : r.inviter, inviteeIsOwner ? 'deleted' : r.invitee, r.id)
-          .changes ?? 0,
+        end.run(
+          inviterIsOwner ? 'deleted' : r.inviter,
+          inviteeIsOwner ? 'deleted' : r.invitee,
+          r.id,
+        ).changes ?? 0,
       )
     }
   }
 
-  return { sharesWithdrawn: 0, invitesVoided, membershipsRemoved, buddyPairingsEnded, presenceRowsRemoved }
+  return {
+    sharesWithdrawn: 0,
+    invitesVoided,
+    membershipsRemoved,
+    buddyPairingsEnded,
+    presenceRowsRemoved,
+  }
 }

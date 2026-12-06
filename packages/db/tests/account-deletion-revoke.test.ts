@@ -32,6 +32,51 @@ beforeAll(async () => {
 })
 
 describe('a deletion that has to revoke something on another account', () => {
+  it('removes only the deleted account announcement delivery and notification state', () => {
+    const client = db.$client
+    client.prepare('PRAGMA foreign_keys = OFF').run()
+    try {
+      for (const user of ['u-announcement-delete', 'u-announcement-keep']) {
+        client
+          .prepare(
+            `INSERT INTO course_notification_levels (course_id, user_id, level, updated_at)
+          VALUES (991, ?, 'all', 1)`,
+          )
+          .run(user)
+        client
+          .prepare(
+            `INSERT INTO course_announcement_deliveries
+          (announcement_id, user_id, send_no, decision, reason, push, decided_at)
+          VALUES (991, ?, 1, 'deliver', 'allowed', 0, 1)`,
+          )
+          .run(user)
+      }
+    } finally {
+      client.prepare('PRAGMA foreign_keys = ON').run()
+    }
+    const filed = fileDeletionRequest(
+      {
+        accountId: 'u-announcement-delete',
+        authenticated: true,
+        scope: 'account',
+        requestedAt: '2026-12-01T00:00:00.000Z',
+      },
+      { db },
+    )
+    expect(filed.ok).toBe(true)
+    const summary = runDueDeletions(
+      { now: '2026-12-31T00:00:00.000Z', aliasFor: () => 'anon-announcement' },
+      { db },
+    )
+    expect(summary.completed).toBe(1)
+    for (const table of ['course_notification_levels', 'course_announcement_deliveries']) {
+      expect(client.prepare(`SELECT user_id FROM ${table} ORDER BY user_id`).all()).toEqual([
+        { user_id: 'u-announcement-keep' },
+      ])
+      expect(summary.counts[table]).toBe(1)
+    }
+  })
+
   it('revokes before the rows go, and says how much it revoked', () => {
     db.insert(bookmarks)
       .values({

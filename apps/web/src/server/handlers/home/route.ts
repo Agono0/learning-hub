@@ -30,7 +30,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../pages/route'
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const now = Date.now()
   const pages = listStoredPages(workspaceId).filter((p) => p.deletedAt === null)
   const todayKey = localDateKey(new Date(now))
