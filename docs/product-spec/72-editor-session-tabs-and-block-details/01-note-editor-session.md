@@ -68,6 +68,6 @@ Header: read at `origin/main` `16a06ea13e61649d8dfd4b29c2e7480225160483`. Files:
 - **Baseline:** [x] shipped on main at `16a06ea1`.
 - **Arabic and RTL:** the dialog uses the shared alert dialog, so it mirrors with the document direction. Its strings are English literals with no translator, so an Arabic UI shows English here (see EDX-103, rule 11).
 
-### EDX-102 follow-up: the hook has tests, the dialog has Arabic (this PR)
+#### EDX-102 follow-up: the hook has tests, the dialog has Arabic (this PR)
 
 `apps/web/tests/dom/note-editor-session-hook.test.tsx` mounts the hook with a fake `save` and `navigate` and covers: clean navigation, the parked destination, save and continue, a failed save, typing during a save (the note is dirty again, so it does not continue), the one-save-at-a-time rule, discard and continue, and the unload warning only while dirty. `UnsavedNoteDialog` now reads seven `editor.notes.unsaved.*` keys from the `l1-editor-databases` lane (English and Arabic) instead of English literals. The Arabic-and-RTL note in EDX-102 about English literals no longer applies. The `/notes` page itself already used the translator (EDX-103 rule 15 was out of date at the time it was read).
