@@ -170,7 +170,10 @@ export function TaskRow({
         controls and measured 102px - twelve characters. A two-line version that kept the controls
         beside the title only reached 138px, because the controls and their gaps are most of the
         row. So the controls take the first line, the title gets a full-width line of its own, and
-        the metadata sits under it. The measured widths are in the PR body.
+        the metadata sits under it. The title wraps to two lines and clamps there: at 286px a line
+        carries about 24 characters, so one line still clipped an ordinary long title, and no line
+        width can carry a pathological one. The whole title is one press away in the detail sheet.
+        Measured widths are in the PR body.
       */}
       <div className="flex items-center gap-1">
         <button
@@ -241,7 +244,7 @@ export function TaskRow({
         onClick={() => onOpen(task.id)}
         className="mt-0.5 block w-full rounded-lg px-1 py-1 text-start"
       >
-        <span dir="auto" className="block truncate text-sm font-medium text-strong">
+        <span dir="auto" className="line-clamp-2 text-sm font-medium text-strong">
           {task.title}
         </span>
       </button>
