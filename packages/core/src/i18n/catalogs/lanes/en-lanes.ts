@@ -246,6 +246,7 @@ import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
+import { en as en_pln_task_templates } from './pln-task-templates'
 import { en as en_p4_page_trash } from './p4-page-trash'
 import { en as en_pln_page } from './pln-page'
 import { en as en_pln_workload } from './pln-workload'
@@ -559,6 +560,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_online_hub,
   en_p1_designer_panels,
   en_p2_page_building,
+  en_pln_task_templates,
   en_p4_page_trash,
   en_pln_page,
   en_pln_workload,
