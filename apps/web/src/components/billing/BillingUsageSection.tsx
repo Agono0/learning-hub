@@ -250,7 +250,7 @@ export function BillingUsageSection({ workspaceId }: { workspaceId?: string } = 
                           <p>
                             {t('billing.usage.automation.enabled', {
                               count: automation.enabled.count,
-                              cap: format.number(automation.enabled.cap),
+                              cap: automation.enabled.cap,
                             })}
                           </p>
                         )}
