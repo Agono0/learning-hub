@@ -24,6 +24,7 @@ const shown = (value: unknown): string => {
 
 export function UpdateResultSheet({
   install,
+  version,
   creatorDoc,
   conflicts,
   summary,
@@ -34,6 +35,8 @@ export function UpdateResultSheet({
   t,
 }: {
   install: InstalledTemplate
+  /** The version the update took the copy to; the sheet describes that update, not the current copy. */
+  version: string
   creatorDoc: TemplateDocument
   conflicts: MergeConflict[]
   summary: UpdateResultSummary
@@ -48,7 +51,7 @@ export function UpdateResultSheet({
   const key = (c: MergeConflict) => `${c.nodeId}\u0000${c.field}`
   return (
     <Panel
-      title={t('template.updates.result.title', { version: install.version })}
+      title={t('template.updates.result.title', { version })}
       actions={
         <Button variant="ghost" onClick={onClose}>
           {t('template.updates.close')}

@@ -21,7 +21,7 @@ const DRAFTS_KEY = 'learning-hub.template-drafts.v1'
 
 export default function TemplateUpdatesPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, locale: activeLocale } = useAppTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [installs, setInstalls] = useState<StoredInstall[] | null>(null)
   const [drafts, setDrafts] = useState<StoredDraft[]>([])
   const [creatorFor, setCreatorFor] = useState<string | null>(null)
@@ -59,7 +59,6 @@ export default function TemplateUpdatesPage() {
         </Link>
       </div>
       <TemplateUpdatesSection
-        locale={activeLocale}
         installs={installs}
         releases={releases}
         onChange={(next) => {

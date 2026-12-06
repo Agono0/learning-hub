@@ -47,6 +47,7 @@ import {
   savePin,
   saveSnapshots,
 } from '@/lib/template-update-store'
+import { useAppFormatters } from '@/lib/format'
 import { UpdateResultSheet } from './UpdateResultSheet'
 import './template-updates-lane-catalogs'
 
@@ -60,8 +61,6 @@ const Ver = ({ v }: { v: string }) => (
   </bdi>
 )
 
-const formatTime = (ms: number, locale: string) =>
-  new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(ms)
 
 /** The newest release of this template that is above the installed version. */
 export function newestRelease(
@@ -100,7 +99,6 @@ export function TemplateUpdatesSection({
   onChange,
   onOpenTemplate,
   t,
-  locale = 'en',
   now = Date.now,
   checkAnswer = localFeedAnswer,
   connection = { saveData: false, metered: false },
@@ -112,7 +110,6 @@ export function TemplateUpdatesSection({
   /** The copy currently open in the reader, if any: rule 6 waits while it is open. */
   onOpenTemplate?: string | null
   t: T
-  locale?: string
   now?: () => number
   checkAnswer?: (install: StoredInstall, releases: readonly UpdateRelease[]) => CheckAnswer
   connection?: { saveData: boolean; metered: boolean }
@@ -129,7 +126,9 @@ export function TemplateUpdatesSection({
   const [notice, setNotice] = useState<string | null>(null)
   const [tick, setTick] = useState(0)
 
-  const fmt = (ms: number) => formatTime(ms, locale)
+  // The app's own formatter: the reader's locale, calendar and numeral choice, not a raw Intl call.
+  const { date: formatDate } = useAppFormatters()
+  const fmt = (ms: number) => formatDate(new Date(ms), { dateStyle: 'medium', timeStyle: 'short' })
   const at = now()
 
   useEffect(() => {
@@ -217,6 +216,9 @@ export function TemplateUpdatesSection({
       store: { saveInstall: (next) => onChange(installs.map((x) => (x.id === next.id ? next : x))) },
     })
     if (out.ok) {
+      // The sheet described the update that was just undone; leaving it open would show its
+      // counts and conflicts under the version we went back to.
+      setResult(null)
       savePin(install.id, { version: snapshot.version, at })
       setNotice(t('template.updates.rollback.done', { version: snapshot.version }))
       setTick((n) => n + 1)
@@ -238,6 +240,9 @@ export function TemplateUpdatesSection({
   )
 
   const waiting = rows.filter((r) => r.pending && !r.pinned).length
+  // A pinned copy has a newer release it was deliberately held back from: "up to date" would be
+  // false, and the row already says it was skipped.
+  const skipped = rows.filter((r) => r.pending && r.pinned).length
   const snapshots = (install: StoredInstall) => readSnapshots(install.id).filter((s) => at - s.createdAt <= SNAPSHOT_RETENTION_MS)
 
   if (installs.length === 0) return null
@@ -248,6 +253,8 @@ export function TemplateUpdatesSection({
         <div className="flex flex-wrap items-center gap-2">
           {waiting > 0 ? (
             <Badge tone="accent">{t('template.updates.pending', { count: waiting })}</Badge>
+          ) : skipped > 0 ? (
+            <Badge tone="neutral">{t('template.updates.skippedCount', { count: skipped })}</Badge>
           ) : (
             <Badge tone="neutral">{t('template.updates.upToDate')}</Badge>
           )}
@@ -397,6 +404,7 @@ export function TemplateUpdatesSection({
       {result && (
         <UpdateResultSheet
           install={installs.find((s) => s.id === result.installId)?.install ?? installs[0].install}
+          version={result.version}
           creatorDoc={result.creatorDoc}
           conflicts={result.conflicts}
           summary={result.summary}

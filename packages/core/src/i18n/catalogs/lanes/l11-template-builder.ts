@@ -492,6 +492,8 @@ export const en: Record<string, string> = {
   'template.updates.pending':
     '{count, plural, one {# update is waiting} other {# updates are waiting}}',
   'template.updates.upToDate': 'Up to date',
+  'template.updates.skippedCount':
+    '{count, plural, one {# update skipped for now} other {# updates skipped for now}}',
   'template.updates.lastChecked': 'Last checked {when}',
   'template.updates.checkNow': 'Check now',
   'template.updates.check.stale': 'This host has not answered for 30 days. Updates may have stopped.',

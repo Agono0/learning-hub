@@ -115,6 +115,11 @@ describe('the template update surface', () => {
     fireEvent.click(screen.getByTestId('rollback'))
     await waitFor(() => expect(screen.getByTestId('update-row').textContent).toContain('1.0.0'))
     expect(window.localStorage.getItem(SNAPSHOTS_KEY)).toBeTruthy()
+    // The result sheet described the update that was just undone, so it closes with it.
+    await waitFor(() => expect(screen.queryByTestId('update-result')).toBeNull())
+    // A held-back update is not "up to date".
+    expect(screen.queryByText('template.updates.upToDate')).toBeNull()
+    expect(screen.getByText('template.updates.skippedCount')).toBeTruthy()
   })
 })
 

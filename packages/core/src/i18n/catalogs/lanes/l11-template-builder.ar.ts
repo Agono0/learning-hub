@@ -486,6 +486,8 @@ export const ar: Record<string, string> = {
   'template.updates.pending':
     '{count, plural, zero {لا تحديثات بانتظارك} one {تحديث واحد بانتظارك} two {تحديثان بانتظارك} few {# تحديثات بانتظارك} many {# تحديثًا بانتظارك} other {# تحديث بانتظارك}}',
   'template.updates.upToDate': 'محدَّث',
+  'template.updates.skippedCount':
+    '{count, plural, zero {لا تحديثات متخطاة} one {تحديث واحد تم تخطيه الآن} two {تحديثان تم تخطيهما الآن} few {# تحديثات تم تخطيها الآن} many {# تحديثًا تم تخطيه الآن} other {# تحديث تم تخطيه الآن}}',
   'template.updates.lastChecked': 'آخر فحص {when}',
   'template.updates.checkNow': 'افحص الآن',
   'template.updates.check.stale': 'لم يستجب هذا المضيف منذ 30 يومًا. قد تكون التحديثات توقفت.',
