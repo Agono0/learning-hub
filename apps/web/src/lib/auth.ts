@@ -17,6 +17,7 @@ import {
   type PrincipalEvidence,
   type PrincipalRefusal,
 } from '@learning-hub/core/auth/index'
+import type { CapabilityId } from '@learning-hub/core/workspace/capabilities'
 import { principalLookup } from '@learning-hub/db/repos/owner-auth'
 import { ownerHandle } from '@learning-hub/db/repos/plan-shares'
 import { actorAddresses, memberActorId } from '@learning-hub/db/repos/workspace-admin'
@@ -135,7 +136,7 @@ const STATUS: Record<PrincipalRefusal | 'csrf', { status: 401 | 403; code: strin
  */
 export function requirePrincipal(
   req: Request,
-  opts: { capability?: string; workspaceId?: string; allowMember?: boolean } = {},
+  opts: { capability?: CapabilityId; workspaceId?: string; allowMember?: boolean } = {},
 ): Principal {
   const r = resolvePrincipal(req)
   if (!r.ok) {

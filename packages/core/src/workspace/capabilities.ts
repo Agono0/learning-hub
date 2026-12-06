@@ -52,8 +52,25 @@ export interface CapabilityDef {
  * from every role in the same change, with an audit entry (rule 4), and a
  * stored custom role that referenced it resolves to the next narrower set
  * (see {@link resolveRoleCapabilities}).
+ *
+ * Ids no handler asks for by name, and what each is for. Every one of them is either held by a
+ * built-in role or allowlist-only (rule 11), so none is dead: the line here says where its use is,
+ * because "no `capability:` literal in `handlers`" is not the same as "nothing reads it".
+ *
+ *   automation.read       `SCOPE_CAPABILITIES` (`automation:read`) and `ROUTE_CAPABILITIES.automationRead`
+ *   automation.write      `SCOPE_CAPABILITIES` (`automation:write`) and `ROUTE_CAPABILITIES.automationWrite`
+ *   billing.manage        the billing routes (`handlers/billing/*`) through their own `BillingCapability`
+ *   billing.view          `SCOPE_CAPABILITIES` (`billing:read`, `usage:read`) and `handlers/billing/workspace.ts`
+ *   habits.read           `ROUTE_CAPABILITIES.habitsRead`, asked by the habits routes through that table
+ *   habits.write          `ROUTE_CAPABILITIES.habitsWrite`, asked by the habits routes through that table
+ *   marketplace.moderate  allowlist-only: `handlers/marketplace/moderators`, `hub/handlers-registry`
+ *   members.remove        `handlers/access/overview`, `handlers/vault/epoch`, `WorkspacePrincipalsStudio`
+ *   members.role          `core/access/ceiling.ts`, `core/access/audit-denials.ts`, `handlers/access/overview`
+ *   online.manage         reserved: install-scoped and allowlist-only, with no route asking yet. Kept
+ *                         because removing a capability from a role is a product change (rule 7)
+ *   sharing.invite        the share routes (`access/links`, `collections/[id]/share`, `pages/[id]/access-requests`)
  */
-export const CAPABILITIES: readonly CapabilityDef[] = [
+export const CAPABILITIES = [
   { id: 'content.read', area: 'content', label: 'Read shared pages and databases' },
   { id: 'content.comment', area: 'content', label: 'Comment on shared pages' },
   { id: 'content.create', area: 'content', label: 'Create pages, cards and collections' },
@@ -140,13 +157,32 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   // siblings for the same reason as the seven above: it is a name for content work, not a new kind
   // of power.
   { id: 'reading.read', area: 'content', label: 'Read book pages and reader documents' },
+  // `anki.sync` was the last string a route asked for that the catalog did not know (#2736): two
+  // call sites in `handlers/anki/connect`, so `hasCapability` could only ever answer it from the
+  // owner's wildcard, the roles screen could not show it, and no scope translated to it. It sits in
+  // `content` beside the reading siblings for the same reason they do: syncing a deck is content
+  // work, not a new kind of power.
+  { id: 'anki.sync', area: 'content', label: 'Sync an Anki deck in and out of the workspace' },
+  // Five more names a route asked for through a local constant rather than a literal, so they were
+  // invisible to a grep for `capability: '...'` and to the catalog both (#2736). Each one is asked
+  // for by an owner-only route today, so cataloguing it changes no answer: what it changes is that
+  // the name is one the catalog knows, which is what typing the option requires.
+  {
+    id: 'cognitive.metacognition',
+    area: 'content',
+    label: "Read a learner's calibration profile from their own review history",
+  },
+  { id: 'devices.pair', area: 'settings', label: 'Pair a device with this install and revoke one' },
+  { id: 'journal.privacy', area: 'content', label: 'Put journal text into search results' },
+  { id: 'platform.intake', area: 'settings', label: 'Read and clear the platform intake log' },
+  { id: 'tutor.practice', area: 'content', label: 'Run a voice practice session with the tutor' },
   // The habits routes asked for no capability at all, so an API key reached them whatever its
   // scopes said (#2579, #3130). These two are the names they ask for now. No scope in
   // `SCOPE_CAPABILITIES` translates to either, so no key holds them today: the owner's session
   // does (`*`), and giving a key habits access later is a deliberate scope added next to these.
   { id: 'habits.read', area: 'content', label: 'See habits, their plans, entries and reminders' },
   { id: 'habits.write', area: 'content', label: 'Create, edit, check in and delete habits' },
-] as const
+] as const satisfies readonly CapabilityDef[]
 
 export type CapabilityId = (typeof CAPABILITIES)[number]['id']
 
