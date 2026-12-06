@@ -23,6 +23,7 @@ import { Providers } from '@/components/Providers'
 import { AppShell } from '@/components/AppShell'
 import { GlobalTimerProvider } from '@/lib/use-global-timer'
 import { AmbientAura } from '@/components/ui/card-aura'
+import { formatMoment } from '@/lib/app-locale'
 import { ensureCatalog } from '@learning-hub/core/i18n/index'
 import {
   MAX_VERSIONS_PER_ITEM,
@@ -75,9 +76,9 @@ function Fixture() {
         versions={versions}
         limit={limit}
         canWrite
-        formatSavedAt={(savedAt) =>
-          new Date(savedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })
-        }
+        // The entry renders in the language the query asks for, so the timestamp is formatted in
+        // that language too: `toLocaleString('en-GB', ...)` printed English dates on the Arabic shot.
+        formatSavedAt={(savedAt) => formatMoment(savedAt, lang, 'date-time') ?? ''}
         formatSize={(bytes) => `${Math.round(bytes / 1024)} KB`}
         onRestore={() => {}}
         onPin={(pinned) =>
