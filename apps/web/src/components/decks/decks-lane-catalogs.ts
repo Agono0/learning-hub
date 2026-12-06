@@ -31,6 +31,7 @@ import { en as en_l6_learning_capture } from '@learning-hub/core/i18n/catalogs/l
 
 registerLaneCatalogs({
   'l11b-daily-goal': en_l11b_daily_goal,
+  'l11b-deck-color': en_l11b_deck_color,
   'l11b-deck-history': en_l11b_deck_history,
   'l11b-deck-pause': en_l11b_deck_pause,
   'l11b-deck-presets': en_l11b_deck_presets,
@@ -38,6 +39,5 @@ registerLaneCatalogs({
   'l11b-print': en_l11b_print,
   'l11b-weekly-pattern': en_l11b_weekly_pattern,
   'l4c-collab': en_l4c_collab,
-  'l11b-deck-color': en_l11b_deck_color,
   'l6-learning-capture': en_l6_learning_capture,
 })

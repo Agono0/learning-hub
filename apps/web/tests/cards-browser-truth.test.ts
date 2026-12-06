@@ -14,7 +14,7 @@ import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 
 const fx = vi.hoisted(() => {
   const card = (id: number) => ({

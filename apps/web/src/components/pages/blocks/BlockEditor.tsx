@@ -290,6 +290,8 @@ export function BlockEditor({
   const lastUrlChoice = useRef<UrlChoice | null>(null)
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void revision
     let live = true
     fetchPageBlocks(pageId, workspaceId)
       .then((next) => {
@@ -1336,18 +1338,20 @@ export function BlockEditor({
           } ${type === 'code' ? 'overflow-x-auto rounded bg-neutral-100 p-2 dark:bg-neutral-800/60' : ''}`}
         >
           {type === 'to_do' ? (
-            <input
-              type="checkbox"
-              checked={checked}
-              aria-label={t('blocks.editor.label')}
-              className="mt-2"
-              onChange={() => {
-                if (!block) return
-                void save([
-                  { kind: 'update', id: block.id, props: { ...props, checked: !checked } },
-                ])
-              }}
-            />
+            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+              <input
+                type="checkbox"
+                checked={checked}
+                aria-label={t('blocks.editor.label')}
+                className="mt-2"
+                onChange={() => {
+                  if (!block) return
+                  void save([
+                    { kind: 'update', id: block.id, props: { ...props, checked: !checked } },
+                  ])
+                }}
+              />
+            </label>
           ) : type === 'bulleted_list_item' ? (
             <span aria-hidden className="mt-2 select-none">
               •

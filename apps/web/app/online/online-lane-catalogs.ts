@@ -23,7 +23,7 @@ import { en as en_online_hub } from '@learning-hub/core/i18n/catalogs/lanes/onli
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'l3-designer-settings': en_l3_designer_settings,
   'online-hub': en_online_hub,
-  'failure-what': en_failure_what,
 })

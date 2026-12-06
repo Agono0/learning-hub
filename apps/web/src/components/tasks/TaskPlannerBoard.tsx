@@ -40,7 +40,7 @@ import {
   taskMinutes,
   type OvercommitView,
 } from '@/lib/overcommit-view'
-import type { OvercommitAction, OvercommitInput } from '@learning-hub/core'
+import { type OvercommitAction, type OvercommitInput } from '@learning-hub/core/planner/overcommit'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './tasks-lane-catalogs'
 

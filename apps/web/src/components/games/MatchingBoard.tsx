@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import {
   DndContext,
+  KeyboardSensor,
   PointerSensor,
   closestCenter,
   useDraggable,
@@ -25,6 +26,7 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
+  type KeyboardCoordinateGetter,
 } from '@dnd-kit/core'
 import { PartyPopper, RotateCcw, Timer, Trophy } from 'lucide-react'
 import { evaluateMatchingGame } from '@learning-hub/core/games'
@@ -36,6 +38,38 @@ export interface MatchingPair {
   cardId: number
   left: string
   right: string
+}
+
+/**
+ * Where a key press takes the picked-up chip: the nearest slot in that direction, measured from the
+ * slots themselves rather than a fixed number of pixels, so it holds in either column and at any
+ * text size. The drop is then resolved by the same `closestCenter` detection the pointer path uses,
+ * so a keyboard drop and a mouse drop mean the same thing.
+ */
+const slotCoordinateGetter: KeyboardCoordinateGetter = (event, { currentCoordinates, context }) => {
+  const { collisionRect, droppableRects } = context
+  if (!collisionRect || !droppableRects || droppableRects.size === 0) return
+  const dx = event.code === 'ArrowRight' ? 1 : event.code === 'ArrowLeft' ? -1 : 0
+  const dy = event.code === 'ArrowDown' ? 1 : event.code === 'ArrowUp' ? -1 : 0
+  if (!dx && !dy) return
+
+  const cx = collisionRect.left + collisionRect.width / 2
+  const cy = collisionRect.top + collisionRect.height / 2
+  let target: { x: number; y: number; distance: number } | null = null
+  for (const rect of droppableRects.values()) {
+    const rx = rect.left + rect.width / 2
+    const ry = rect.top + rect.height / 2
+    const ahead = dx ? Math.sign(rx - cx) === dx : Math.sign(ry - cy) === dy
+    if (!ahead) continue
+    // Distance along the way you pressed, with the other axis counted double, so a slot in the same
+    // row wins over a nearer one in the next row.
+    const along = dx ? Math.abs(rx - cx) : Math.abs(ry - cy)
+    const across = dx ? Math.abs(ry - cy) : Math.abs(rx - cx)
+    const distance = along + across * 2
+    if (!target || distance < target.distance) target = { x: rx, y: ry, distance }
+  }
+  if (!target) return
+  return { x: currentCoordinates.x + (target.x - cx), y: currentCoordinates.y + (target.y - cy) }
 }
 
 export interface GameData {
@@ -62,7 +96,10 @@ export default function MatchingBoard({
   game: GameData
   onPlayed: () => void
 }) {
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: slotCoordinateGetter }),
+  )
   const [matched, setMatched] = useState<Record<number, boolean>>({})
   const [misses, setMisses] = useState(0)
   const [seconds, setSeconds] = useState(0)

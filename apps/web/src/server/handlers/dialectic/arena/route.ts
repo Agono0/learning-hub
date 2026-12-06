@@ -19,22 +19,9 @@
  *                          one transaction; a ruling survives the append.
  */
 import { z } from 'zod'
-import { XP_REWARDS } from '@learning-hub/core'
-import {
-  DEBATE_CASE_LIBRARY,
-  FALLACY_DEFINITIONS,
-  assessDebateVerdict,
-  debateCaseTranscript,
-  debateTurnSchema,
-  evaluateFallacyFlag,
-  generateProtegeInquiry,
-  getDebateCase,
-  logicalFallacySchema,
-  plantedFallaciesForTurn,
-  respondAsProtege,
-  type DebateCase,
-  type DebateTurn,
-} from '@learning-hub/core/dialectic'
+import { XP_REWARDS } from '@learning-hub/core/xp'
+import { DEBATE_CASE_LIBRARY, FALLACY_DEFINITIONS, assessDebateVerdict, debateCaseTranscript, evaluateFallacyFlag, generateProtegeInquiry, getDebateCase, plantedFallaciesForTurn, respondAsProtege, type DebateCase, type DebateTurn } from '@learning-hub/core/dialectic'
+
 import {
   appendDialecticTurnSafely,
   getDialecticDebate,
@@ -44,6 +31,9 @@ import {
 } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { debateTurnSchema, logicalFallacySchema } from '@learning-hub/core/dialectic/dialectic.schema'
+
+
 
 /** Minimum verdict score (0–100) that earns XP — rewards a real synthesis, not "ok". */
 const VERDICT_XP_THRESHOLD = 40

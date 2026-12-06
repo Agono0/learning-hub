@@ -13,18 +13,9 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Plus } from 'lucide-react'
-import {
-  describePasteResult,
-  findNaturalPhrases,
-  stripPhrase,
-  type NaturalMatch,
-  isMarkdownPaste,
-  parseMarkdownPaste,
-  parseShortSyntax,
-  suggestAt,
-  type ShortSyntaxSuggestion,
-  type ShortSyntaxTokenKind,
-} from '@learning-hub/core'
+import { describePasteResult, isMarkdownPaste, parseMarkdownPaste } from '@learning-hub/core/tasks/markdown'
+import { findNaturalPhrases, stripPhrase, type NaturalMatch } from '@learning-hub/core/tasks/natural-dates'
+import { parseShortSyntax, suggestAt, type ShortSyntaxSuggestion, type ShortSyntaxTokenKind } from '@learning-hub/core/tasks/short-syntax'
 import { apiSend } from '@/lib/transport'
 import { Badge, Button, TextField } from '@/ui'
 

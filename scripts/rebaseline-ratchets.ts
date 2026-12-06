@@ -30,7 +30,12 @@
  * against a stale number is red on main for a reason that has nothing to do with the ratchet.
  *
  * It rewrites `measuredAt`, `commit` and the `counts` block of each baseline module and leaves the
- * rest of the file, comments included, alone. The prose above each baseline still names the commit
+ * rest of the file, comments included, alone. It also re-records `commit` when the counts have not
+ * moved but the recorded commit is not the one it was told to measure at: a squash merge replaces the
+ * branch commit with a new one on main, so a baseline can end up naming a commit that no longer
+ * resolves from main's history while every count is still correct. Skipping the write whenever the
+ * counts match is how that happens, so the condition here is "nothing to say" only when the counts
+ * match *and* the commit already recorded is the commit being measured. The prose above each baseline still names the commit
  * it was measured at; update that line in the same diff, because the script cannot tell which
  * sentence in a comment is the old number.
  */
@@ -153,7 +158,11 @@ function main(): void {
       )
     drift += changed.length
     if (check) continue
-    if (changed.length === 0) {
+    const recordedCommit = /commit: '([^']*)'/.exec(text)?.[1] ?? ''
+    // Counts matching is not the same as the record being right: the commit field can name a commit
+    // a squash merge left behind, so the write also happens when only the commit moved.
+    const commitStale = recordedCommit !== commit
+    if (changed.length === 0 && !commitStale) {
       process.stdout.write(`${target.name}: already current\n`)
       continue
     }
@@ -165,7 +174,11 @@ function main(): void {
         'REBASELINE_COMMIT must be set to the commit this measurement belongs to; refusing to write a baseline without one',
       )
     writeFileSync(target.path, rewritten(text, target.measured, measuredAt, commit))
-    process.stdout.write(`${target.name}: wrote ${changed.length} count(s)\n`)
+    process.stdout.write(
+      changed.length === 0
+        ? `${target.name}: counts current, re-recorded commit\n`
+        : `${target.name}: wrote ${changed.length} count(s)\n`,
+    )
   }
 
   if (!check)

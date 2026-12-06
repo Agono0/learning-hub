@@ -25,9 +25,9 @@ import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/fa
 import { en as en_t2_plan_sharing } from '@learning-hub/core/i18n/catalogs/lanes/t2-plan-sharing'
 
 registerLaneCatalogs({
-  'l8-platform-a11y': en_l8_platform_a11y,
   'axs-planner-keyboard': en_axs_planner_keyboard,
-  'pln-page': en_pln_page,
   'failure-what': en_failure_what,
+  'l8-platform-a11y': en_l8_platform_a11y,
+  'pln-page': en_pln_page,
   't2-plan-sharing': en_t2_plan_sharing,
 })

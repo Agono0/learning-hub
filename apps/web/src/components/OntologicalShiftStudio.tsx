@@ -56,6 +56,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { calculateOntologicalDiscrepancyGap, detectSyntheticCompromiseRisk, generateFSRSConceptualShiftCards } from '@learning-hub/core/conceptual-change/ontological-shift-engine.schema'
 
 type StudioTab = 'attribute_crucible' | 'tree_remapping' | 'posner_refutation' | 'fsrs_deck'
 

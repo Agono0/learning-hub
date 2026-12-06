@@ -11,7 +11,7 @@ import {
 import { cx } from './cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
-import './lane-catalogs/s54-hud-keys'
+import './lane-catalogs/subsets/src-ui--s54-hud-keys'
 
 export interface CardiacCoherenceHUDProps {
   /** Inter-beat intervals stream (IBI in ms) */
@@ -124,7 +124,9 @@ export function CardiacCoherenceHUD({
               className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600/20 border border-indigo-500/40 px-4 py-2.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-neutral-900 dark:hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-sm"
             >
               <Wind className="h-4 w-4" />
-              <span>{t('s54.cardiac.prime-focus')}</span>
+              <span>
+                {isBreathingActive ? t('s54.cardiac.adjust-pacer') : t('s54.cardiac.prime-focus')}
+              </span>
             </button>
           )}
         </div>

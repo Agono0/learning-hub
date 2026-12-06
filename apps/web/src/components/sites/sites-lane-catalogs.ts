@@ -24,8 +24,8 @@ import { en as en_l7c_site_nav } from '@learning-hub/core/i18n/catalogs/lanes/l7
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'l2-pages-collab': en_l2_pages_collab,
   'l7-forms-export': en_l7_forms_export,
   'l7c-site-nav': en_l7c_site_nav,
-  'failure-what': en_failure_what,
 })

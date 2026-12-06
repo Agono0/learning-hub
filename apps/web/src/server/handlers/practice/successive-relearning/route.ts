@@ -11,19 +11,12 @@
  */
 
 import { z } from 'zod'
-import {
-  CALIBRATED_SUCCESSIVE_SUITES,
-  advancePlanToNextSession,
-  computeQueueState,
-  createRelearningItem,
-  generateRelearningAudit,
-  recordItemTrial,
-  relearningPlanSchema,
-  synthesizeFSRSDeckCards,
-  trialInputSchema,
-} from '@learning-hub/core/successive-relearning'
+import { CALIBRATED_SUCCESSIVE_SUITES } from '@learning-hub/core/successive-relearning'
+
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { advancePlanToNextSession, computeQueueState, createRelearningItem, generateRelearningAudit, recordItemTrial, relearningPlanSchema, synthesizeFSRSDeckCards, trialInputSchema } from '@learning-hub/core/successive-relearning/successive-relearning-engine.schema'
+
 
 const requestActionSchema = z.object({
   action: z

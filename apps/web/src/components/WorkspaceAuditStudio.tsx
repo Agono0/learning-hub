@@ -90,6 +90,8 @@ export function WorkspaceAuditStudio() {
 
   // Workspaces: the first picker. Loaded again only when the user asks for a retry.
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void workspacesAttempt
     let alive = true
     setWorkspacesFailed(false)
     apiGet<{ workspaces?: WorkspaceRow[] }>('/api/admin/workspaces')

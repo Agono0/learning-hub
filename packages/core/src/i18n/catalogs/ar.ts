@@ -658,7 +658,8 @@ export const ar: Record<string, string> = {
   'database.bulk.invalid': 'الصف غير متاح أو قيمته غير متوافقة.',
   'habits.insights.title': 'الإحصاءات',
   'habits.insights.pick': 'العادة',
-  'habits.insights.window': '{days} يومًا',
+  'habits.insights.window':
+    '{days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'habits.insights.percent': '{percent}٪',
   'habits.insights.notEnough': 'لا توجد بيانات كافية بعد',
   'habits.insights.counts': '{done} تمت، {repaired} مُصلحة، {skipped} متجاوزة، {paused} أيام إيقاف',
@@ -949,7 +950,8 @@ export const ar: Record<string, string> = {
   'focus.dnd.on': 'لافتات التطبيق وأصواته متوقفة في هذه الجلسة. وتبقى تذكيرات الاستراحة.',
   'focus.dnd.onAll': 'لافتات التطبيق وأصواته وتذكيرات الاستراحة متوقفة في هذه الجلسة.',
   'focus.dnd.help': 'هذا يُهدّئ التطبيق وحده. وإعدادات جهازك تحدد كل ما سواه.',
-  'focus.notice.sessionEnded': 'انتهت جلستك بعد {minutes} دقيقة.',
+  'focus.notice.sessionEnded':
+    'انتهت جلستك بعد {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.',
   'focus.notice.sessionEndedShared': 'انتهت جلستك.',
   'focus.notice.startAnother': 'ابدأ جلسة أخرى',
   'focus.notice.dismiss': 'إغلاق',

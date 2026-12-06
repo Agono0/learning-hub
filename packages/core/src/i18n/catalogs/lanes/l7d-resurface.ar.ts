@@ -1,5 +1,6 @@
 export const ar: Record<string, string> = {
-  'l7d.resurface.explain': 'يظهر لأنك لم تره منذ {days} يومًا',
+  'l7d.resurface.explain':
+    'يظهر لأنك لم تره منذ {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'l7d.resurface.explainOne': 'يظهر لأنك لم تره منذ يوم',
   'l7d.resurface.explainToday': 'يظهر لأنك رأيته في وقت سابق اليوم',
   'l7d.resurface.explainNew': 'يظهر لأنك لم تعد قراءته بعد',

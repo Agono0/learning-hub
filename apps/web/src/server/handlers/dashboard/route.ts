@@ -29,20 +29,10 @@ import {
   streaks,
   units,
 } from '@learning-hub/db'
-import {
-  buildAgenda,
-  buildNotifications,
-  dayKey,
-  examDaysLeft,
-  isWeekend,
-  AGENDA_HREFS,
-  FOCUS_TARGET_MINUTES,
-  guardSection,
-  lessonHref,
-  questAgendaLabel,
-  type AgendaItem,
-  type NotificationItem,
-} from '@learning-hub/core'
+import { buildAgenda, examDaysLeft, AGENDA_HREFS, FOCUS_TARGET_MINUTES, lessonHref, questAgendaLabel, type AgendaItem } from '@learning-hub/core/agenda'
+import { buildNotifications, type NotificationItem } from '@learning-hub/core/notifications'
+import { dayKey, isWeekend } from '@learning-hub/core/streaks'
+import { guardSection } from '@learning-hub/core'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

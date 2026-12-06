@@ -40,6 +40,8 @@ export function OrphanReviewSection() {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     void (async () => {
       try {
         const res = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
@@ -77,6 +79,8 @@ export function OrphanReviewSection() {
   }, [])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     if (!workspaceId) return
     setError(null)
     setLoadError(null)

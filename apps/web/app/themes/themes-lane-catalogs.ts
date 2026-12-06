@@ -22,6 +22,6 @@ import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
-  'l9-courses-social': en_l9_courses_social,
   'failure-what': en_failure_what,
+  'l9-courses-social': en_l9_courses_social,
 })

@@ -25,9 +25,9 @@ import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/fa
 import { en as en_s4_s50 } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50'
 
 registerLaneCatalogs({
+  'failure-what': en_failure_what,
   'fpf-forms-prefill': en_fpf_forms_prefill,
   'l7-forms-export': en_l7_forms_export,
   's4-english-leftovers': en_s4_english_leftovers,
-  'failure-what': en_failure_what,
   's4-s50': en_s4_s50,
 })

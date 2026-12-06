@@ -101,7 +101,8 @@ export const ar: Record<string, string> = {
   's54.cardiac.readiness': 'درجة الجاهزية المعرفية:',
   's54.cardiac.bpm': 'نبض/د:',
   's54.cardiac.rmssd': 'RMSSD:',
-  's54.cardiac.milliseconds': '{value} مللي ثانية',
+  's54.cardiac.milliseconds':
+    '{value, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}',
   's54.cardiac.adjust-pacer': 'تعديل المنظّم',
   's54.cardiac.prime-focus': 'تهيئة التركيز (دقيقتان)',
   's54.cardiac.insight': 'رؤية ذاتية:',

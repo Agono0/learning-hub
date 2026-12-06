@@ -326,7 +326,9 @@ export function ReaderBlocks({
           const checked = block.props.checked === true
           return (
             <p id={block.id} key={block.id} className="my-1 flex items-start" dir="auto">
-              <input type="checkbox" checked={checked} readOnly aria-hidden className="mt-1" />
+              <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                <input type="checkbox" checked={checked} readOnly aria-hidden className="mt-1" />
+              </label>
               <span className={checked ? 'line-through opacity-70' : undefined}>
                 {/* A real space, so the box never touches the first letter when no stylesheet says so. */}
                 {'\u00A0'}
@@ -635,6 +637,8 @@ export function PublicReader({
   }, [theme])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void attempt
     let cancelled = false
     void (async () => {
       try {

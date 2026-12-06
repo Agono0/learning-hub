@@ -41,4 +41,12 @@ export const ar: Record<string, string> = {
   'focPhone.block.more': 'كل ما تبقى في هذه الصفحة',
   'focPhone.page.tabStandard': 'التركيز العادي',
   'focPhone.page.tabMax': 'وضع التركيز الأقصى',
+  'focPhone.page.hintStandard':
+    'العادي: بلوك واحد بوقت محدد. بعد أن يبدأ تتحول هذه الصفحة إلى ساعة.',
+  'focPhone.page.hintMax':
+    'الأقصى: وقت محدد لا تبقى مفتوحة فيه إلا المواقع والتطبيقات التي تسمح بها. الخروج المبكر يحتاج دقيقة انتظار وسببا مكتوبا ورمز PIN.',
+  'focPhone.history.title': 'سجل الجلسات',
+  'focPhone.history.errorTitle': 'تعذّر تحميل سجل الجلسات',
+  'focPhone.history.emptyTitle': 'لا توجد جلسات بعد',
+  'focPhone.history.emptyBody': 'ستظهر هنا بلوكاتك المكتملة، مع عدد مرات تبديلك للتبويب.',
 }

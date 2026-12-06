@@ -19,22 +19,8 @@
 'use client'
 
 import React, { useEffect, useMemo, useState } from 'react'
-import {
-  CALIBRATED_DIAGNOSTIC_SCENARIOS,
-  CANONICAL_COGNITIVE_BIAS_CATALOG,
-  type BiasCatalogEntry,
-  type CognitiveBiasType,
-  type DiagnosticScenario,
-  type DualProcessSessionMetrics,
-  type FSRSDebiasingCard,
-  type MindSystem,
-  type ReflectiveMindTier,
-  calculateBiasVulnerabilityScore,
-  calculateCognitiveDecouplingScore,
-  calculateReflectiveMindIndex,
-  evaluateReflectiveMindTier,
-  generateFSRSDebiasingDeck,
-} from '@learning-hub/core/dualprocess'
+import { CALIBRATED_DIAGNOSTIC_SCENARIOS, CANONICAL_COGNITIVE_BIAS_CATALOG, type BiasCatalogEntry, type CognitiveBiasType, type DiagnosticScenario, type DualProcessSessionMetrics, type FSRSDebiasingCard, type MindSystem, type ReflectiveMindTier, calculateBiasVulnerabilityScore, calculateCognitiveDecouplingScore, calculateReflectiveMindIndex, evaluateReflectiveMindTier } from '@learning-hub/core/dualprocess'
+
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, DualProcessHUD, Panel } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
@@ -51,6 +37,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { generateFSRSDebiasingDeck } from '@learning-hub/core/dualprocess/cognitive-forcing-engine.schema'
 
 type StudioStage = 'stage_1_system1' | 'stage_2_forcing' | 'stage_3_reflective' | 'stage_4_deck'
 

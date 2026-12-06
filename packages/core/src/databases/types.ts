@@ -16,6 +16,8 @@ export const DATABASE_LIMITS = {
   queryLimit: 1000,
   /** Sort clauses per view (DBS-130 rule 2). */
   sorts: 8,
+  /** Aggregate chips a grouped view may show per group (DBS-147 rule 5). */
+  groupAggregates: 6,
   /** Relations a row may point at through one property. */
   relations: 1000,
   /** Validation rules one property may carry (DBS-466). */
@@ -308,12 +310,28 @@ export interface FormPresentation {
   /** Off by default: a public link is a publishing decision, not a view default. */
   publicLink: boolean
 }
+export type DateGroupMode = 'day' | 'week' | 'month' | 'quarter' | 'year' | 'relative'
+
+export const DATE_GROUP_MODES: readonly DateGroupMode[] = [
+  'day',
+  'week',
+  'month',
+  'quarter',
+  'year',
+  'relative',
+]
 export interface ViewConfig {
   version: 1
   visiblePropertyIds: string[]
   filter: FilterGroup
   sorts: Sort[]
   groupBy: string | null
+  /** Bucket granularity when the group property is a date (DBS-142). Defaults to day. */
+  groupDateMode?: DateGroupMode
+  /** Per-property aggregations shown in group headers, capped at 6 (DBS-147 rule 5). */
+  groupAggregates?: { propertyId: string; aggregation: RollupAggregation }[]
+  /** Group keys the reader has collapsed, by `groupId()` (DBS-148). */
+  collapsedGroups?: string[]
   showNewProperties: boolean
   /** Place empty cells first instead of last in every sort (DBS-138 rule 4). */
   emptiesFirst?: boolean

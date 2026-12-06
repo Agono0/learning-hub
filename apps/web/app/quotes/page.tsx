@@ -3,13 +3,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Eye, EyeOff, Pencil, Plus, Quote, Search, Star, Trash2 } from 'lucide-react'
-import {
-  QUOTE_TAGS,
-  filterQuotes,
-  quoteLanguageOf,
-  quoteTagVocabulary,
-  type QuoteLanguage,
-} from '@learning-hub/core'
+import { QUOTE_TAGS, filterQuotes, quoteLanguageOf, quoteTagVocabulary, type QuoteLanguage } from '@learning-hub/core/quotes'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'

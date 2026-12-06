@@ -35,6 +35,14 @@ const STACK_CELL =
   'max-sm:col-start-2 max-sm:before:block max-sm:before:text-xs max-sm:before:text-neutral-500 max-sm:before:content-[attr(data-label)]'
 
 /**
+ * The tick inside a row's checkbox, drawn because the box is `appearance-none`: a native box paints
+ * itself in whatever colour scheme the browser was told about, and in dark that fills an unticked
+ * box with grey, the same weight as a ticked one.
+ */
+const TICK =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\")"
+
+/**
  * The first three card names and a mark that there are more, so a confirm on a 390-wide screen says
  * which cards instead of only how many. The count is already in the headline; this line is the part
  * that was missing when the panel covered the rows it was describing.
@@ -818,25 +826,36 @@ export function CardBrowser() {
                     className={`cursor-pointer border-t border-neutral-200/60 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:items-start max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-3 dark:border-neutral-800 ${checked ? 'bg-indigo-600/5' : ''}`}
                   >
                     <td role="cell" className="max-sm:pt-1">
-                      {/* The box is a native control, and a native control paints in the scheme the
-                          browser is told about. Nothing in this app sets `color-scheme: dark` on the
-                          dark theme, so at 390 in dark every unticked box came out a solid white
-                          square - the same weight as a ticked one, which is the one thing a
-                          selection screen cannot afford. Scoped to this control rather than the
-                          theme: it fixes the box without repainting every scrollbar and picker in
-                          the app. */}
-                      <input
-                        type="checkbox"
-                        className="size-4 accent-indigo-600 dark:[color-scheme:dark]"
-                        checked={checked}
-                        aria-label={t('cards.browser.selectRow')}
-                        onChange={(event) =>
-                          toggle(
-                            String(row.id),
-                            (event.nativeEvent as MouseEvent).shiftKey === true,
-                          )
-                        }
-                      />
+                      <label className="-my-1 inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:-my-3.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                        {/* The box is drawn rather than left native, for the reason `DatabaseCheckbox`
+                            gives: a native control paints in the scheme the browser is told about, and
+                            in dark that scheme fills an unticked box with grey - the same weight as a
+                            ticked one, which is the one thing a selection screen cannot afford.
+                            Ticking `color-scheme: dark` on the control only traded a white square for
+                            a grey one. Drawn here, unticked is a hollow outline in both themes and
+                            ticked is the accent fill with a white tick. */}
+                        <input
+                          type="checkbox"
+                          className="size-4 shrink-0 cursor-pointer appearance-none rounded-[4px] border border-neutral-400 bg-white bg-center bg-no-repeat align-middle dark:border-neutral-500 dark:bg-neutral-900"
+                          style={
+                            checked
+                              ? {
+                                  backgroundColor: 'var(--ac-strong, #4f46e5)',
+                                  borderColor: 'var(--ac-strong, #4f46e5)',
+                                  backgroundImage: TICK,
+                                }
+                              : undefined
+                          }
+                          checked={checked}
+                          aria-label={t('cards.browser.selectRow')}
+                          onChange={(event) =>
+                            toggle(
+                              String(row.id),
+                              (event.nativeEvent as MouseEvent).shiftKey === true,
+                            )
+                          }
+                        />
+                      </label>
                     </td>
                     <td
                       role="cell"
@@ -926,7 +945,10 @@ export function CardBrowser() {
           owns the bottom of the screen. */}
       {rows.length > 0 && selection.ids.length === 0 && (
         <div
-          className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-3xl border-t border-neutral-200/70 bg-neutral-50/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-bg)/95"
+          // Opaque, not 95% plus a blur: a card row scrolling under this rail showed through it
+          // as a line of ghost text (#3046). This is shell chrome pinned over a list, so it has
+          // to hide what it covers rather than tint it.
+          className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-3xl border-t border-neutral-200/70 bg-neutral-50 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 dark:border-(--hub-border) dark:bg-(--hub-bg)"
           style={{ marginBottom: 0 }}
         >
           <div className="flex justify-end">

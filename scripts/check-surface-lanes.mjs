@@ -54,6 +54,11 @@ const SKIP = new Set([
   '.render-preview',
   'coverage',
   '.turbo',
+  // A test cannot render a page, so a key a test calls is not a key a surface paints. Flagging one
+  // asked for a `*-lanes.ts` above `apps/web/tests`, which would be a manifest no surface reads
+  // (#3341). Tests that assert catalog keys are the other checks' business.
+  'tests',
+  '__tests__',
 ])
 const EXT = /\.(ts|tsx|js|jsx|mjs)$/
 // A test file never ships to a user, so a key it asserts on cannot render as the key itself. It was

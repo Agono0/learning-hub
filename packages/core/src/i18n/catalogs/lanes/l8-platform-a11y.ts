@@ -469,4 +469,85 @@ export const en: Record<string, string> = {
   'exam.sim.loading': 'Loading exam simulator',
   'exam.sim.remaining': 'Remaining time',
   'exam.sim.questions': 'Exam questions',
+  'examsim.title': 'Mock Exam Simulator',
+  'examsim.subtitle': 'Timed mock exams with delayed blind grading.',
+  'examsim.loading': 'Loading exam simulator',
+  'examsim.error.title': "Couldn't load the exam simulator",
+  'examsim.error.body': 'The request failed. Check your connection and retry.',
+  'examsim.error.retry': 'Try again',
+  'examsim.setup.title': 'Adaptive Exam Simulator (CAT 3PL)',
+  'examsim.setup.subtitle':
+    'Simulate real test pressure with Item Response Theory adaptive routing and successive relearning remediation.',
+  'examsim.setup.toClassic': 'Classic Timed Setup',
+  'examsim.setup.toStudio': 'Adaptive CAT Studio',
+  'examsim.setup.effectTitle': 'Delayed Feedback Testing Effect (Butler & Roediger 2008)',
+  'examsim.setup.effectBody':
+    'Instant feedback during an exam short-circuits critical calibration. This simulator grades your entire test only AFTER submission, mirroring real examination conditions for maximum retention.',
+  'examsim.setup.deck': 'Select Subject / Deck',
+  'examsim.setup.allDecks': 'All Available Decks',
+  'examsim.setup.count': 'Question Count',
+  'examsim.setup.time': 'Time Limit',
+  'examsim.setup.begin': 'Begin Timed Exam',
+  'examsim.setup.count.quick':
+    '{count, plural, one {# Question (Quick Check)} other {# Questions (Quick Check)}}',
+  'examsim.setup.count.standard':
+    '{count, plural, one {# Question (Standard)} other {# Questions (Standard)}}',
+  'examsim.setup.count.deep':
+    '{count, plural, one {# Question (In-depth)} other {# Questions (In-depth)}}',
+  'examsim.setup.count.full':
+    '{count, plural, one {# Question (Full Paper)} other {# Questions (Full Paper)}}',
+  'examsim.pace.base':
+    '{seconds, plural, one {About # second per question.} other {About # seconds per question.}}',
+  'examsim.pace.tight': 'That is tight for written answers.',
+  'examsim.pace.loose': 'Plenty of time; a shorter limit would feel more like the real exam.',
+  'examsim.sitting.mode': 'Exam Mode',
+  'examsim.timer.warning':
+    '{minutes, plural, one {# minute remaining or less} other {# minutes remaining or less}}',
+  'examsim.confirm.title': 'Submit with unanswered questions?',
+  'examsim.confirm.body':
+    '{count, plural, one {You still have # unanswered question. Unanswered questions are graded as incorrect.} other {You still have # unanswered questions. Unanswered questions are graded as incorrect.}}',
+  'examsim.palette.label': 'Exam questions',
+  'examsim.palette.item': '{position}, {state}',
+  'examsim.palette.itemFlagged': '{position}, {state}, {flagged}',
+  'examsim.bloom.badge': 'Bloom Level: {level}',
+  'examsim.bloom.remember': 'Remember',
+  'examsim.bloom.understand': 'Understand',
+  'examsim.bloom.apply': 'Apply',
+  'examsim.answer.placeholder': 'Type your exam answer here...',
+  'examsim.answeredOf': '{answered} of {outOf} answered',
+  'examsim.score.title': 'Exam Score & Remediation',
+  'examsim.score.subtitle': 'Delayed evaluation report and automated card generation.',
+  'examsim.score.notGraded': 'Not graded',
+  'examsim.score.notGradedBody': 'This sitting had no questions, so there is no score to show.',
+  'examsim.misses.title': 'Turn Misses into Spaced Repetition Cards',
+  'examsim.misses.found':
+    '{count, plural, one {# missed question identified. Reinforce it in your daily review.} other {# missed questions identified. Reinforce them in your daily review.}}',
+  'examsim.misses.voiceDrill': 'Socratic Voice Drill',
+  'examsim.misses.added': 'Added to Decks',
+  'examsim.misses.add':
+    '{count, plural, one {Add # Miss to Review} other {Add # Misses to Review}}',
+  'examsim.deck.title': 'Where should the new cards go?',
+  'examsim.deck.body':
+    'These misses come from more than one deck. Pick the deck the new cards go into. The original cards stay where they are.',
+  'examsim.deck.cancel': 'Cancel',
+  'examsim.deck.count': '{count, plural, one {# missed question} other {# missed questions}}',
+  'examsim.review.title': 'Question Review (Delayed Feedback)',
+  'examsim.review.q': 'Q{index}',
+  'examsim.review.seeReference': 'See reference',
+  'examsim.review.drill': 'Drill with Socratic Voice Tutor',
+  'examsim.toast.noCards': 'No cards available',
+  'examsim.toast.noCardsBody': 'The selected deck has no active flashcards to test.',
+  'examsim.toast.short':
+    'Short paper: {have} of {asked, plural, one {# question} other {# questions}}',
+  'examsim.toast.shortBody': 'That is all the active cards the selected deck has.',
+  'examsim.toast.assembleFailed': 'Failed to assemble exam',
+  'examsim.toast.submittedBody': 'Your score: {score}%. Delayed feedback is ready to review.',
+  'examsim.toast.gradingFailed': 'Grading failed',
+  'examsim.toast.cardsAdded': 'Cards added to review',
+  'examsim.toast.cardsAddedBody':
+    '{count, plural, one {Created # new flashcard from your misses in {deck}.} other {Created # new flashcards from your misses in {deck}.}}',
+  'examsim.toast.chooseDeck': 'Choose a deck first',
+  'examsim.toast.remedial': 'Remedial Cards Enqueued',
+  'examsim.toast.remedialBody':
+    '{count, plural, one {Added # successive relearning card to your spaced repetition deck.} other {Added # successive relearning cards to your spaced repetition deck.}}',
 }

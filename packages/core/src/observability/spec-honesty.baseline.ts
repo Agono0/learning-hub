@@ -28,8 +28,8 @@ export interface SpecHonestyBaseline {
 
 /** Measured 2026-12-06 at eae904ac6 over docs/product-spec. */
 export const SPEC_HONESTY_BASELINE: SpecHonestyBaseline = {
-  measuredAt: '2026-12-06T03:21:19.260Z',
-  commit: 'eae904ac67f1389194efb2b08d0337c2fb0f6b2a',
+  measuredAt: '2026-12-06T03:45:06.963Z',
+  commit: '8f859f7771a50ea358fe8c6e2148be03f2cfb3f4',
   counts: {
     files: 7213,
     pinned: 3957,
