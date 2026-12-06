@@ -10,6 +10,7 @@ import {
 } from '@learning-hub/db'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 
 /** "HH:MM" to minutes from midnight. */
 function minutesOf(hhmm: string): number {
@@ -29,7 +30,7 @@ function minutesOf(hhmm: string): number {
  * the practice profile settings.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: ROUTE_CAPABILITIES.habitsRead })
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const nowMs = Date.now()
