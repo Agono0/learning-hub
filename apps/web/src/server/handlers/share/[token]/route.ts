@@ -22,13 +22,24 @@ import {
 import { resolveShareLink, touchShareLinkLastUsed } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { SHARE_HEADERS, shareNotFound as shareRefusal } from '@/server/share-headers'
+import { allowRead, clientAddress, clientKey } from '@/server/public-limits'
 
 // The headers and the one refusal live in `@/server/share-headers`, so the page share and the plan
 // share cannot drift apart on what a public read may be cached or indexed as.
 
 type Context = { params: Promise<{ token: string }> }
 
-export const GET = withRoute(async (_req: Request, ctx: Context) => {
+/** The same neutral answer the other public readers give a caller that reads too fast. */
+function throttled(): Response {
+  return Response.json(
+    { error: 'too_many_requests' },
+    { status: 429, headers: { ...SHARE_HEADERS, 'retry-after': '60' } },
+  )
+}
+
+export const GET = withRoute(async (req: Request, ctx: Context) => {
+  // A read is counted before the link is looked up, so a wrong guess costs the same as a hit.
+  if (!allowRead(clientKey(clientAddress(req)), Date.now())) return throttled()
   const { token } = await ctx.params
   if (!token) return shareRefusal('Not found')
   const resolved = await resolveShareLink(token)

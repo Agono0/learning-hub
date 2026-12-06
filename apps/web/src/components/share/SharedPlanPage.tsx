@@ -24,12 +24,19 @@ interface ViewResponse {
   readOnly: true
 }
 
+/** The reader's own calendar day as YYYY-MM-DD, so "days remaining" counts from their date. */
+function calendarDay(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
 export function SharedPlanPage() {
   const params = useParams<{ token: string }>()
   const token = typeof params?.token === 'string' ? params.token : ''
   const { t, dir } = useAppTranslator()
   const queryClient = useQueryClient()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = calendarDay(new Date())
 
   const { data, isError, isLoading } = useQuery<ViewResponse>({
     queryKey: ['plan-share-view', token, today],
