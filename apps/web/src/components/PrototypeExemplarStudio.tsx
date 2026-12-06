@@ -498,22 +498,22 @@ export function PrototypeExemplarStudio() {
         items={[
           {
             key: 'study',
-            label: t('s4m.categorization.phase.study'),
+            label: t('s4m.categorization.phase.study', { phase: 1 }),
             icon: <BookOpen className="h-3.5 w-3.5" />,
           },
           {
             key: 'rate',
-            label: t('s4m.categorization.phase.rate'),
+            label: t('s4m.categorization.phase.rate', { phase: 2 }),
             icon: <Sparkles className="h-3.5 w-3.5" />,
           },
           {
             key: 'classify',
-            label: t('s4m.categorization.phase.classify'),
+            label: t('s4m.categorization.phase.classify', { phase: 3 }),
             icon: <Target className="h-3.5 w-3.5" />,
           },
           {
             key: 'insight',
-            label: t('s4m.categorization.phase.insight'),
+            label: t('s4m.categorization.phase.insight', { phase: 4 }),
             icon: <Scale className="h-3.5 w-3.5" />,
           },
         ]}
