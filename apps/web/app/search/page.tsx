@@ -44,6 +44,10 @@ import { type createTranslator } from '@learning-hub/core/i18n'
 import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
 import { useAppTranslator } from '@/lib/use-app-translator'
+// Registers this surface's lane catalogs in the route's own module graph: without it the keys
+// below are words in the served HTML but render as keys again once the client hydrates, until
+// `ensureAllLanes` resolves (#3797).
+import './search-lane-catalogs'
 import { localizedRecovery } from '@/lib/localized-failure'
 import { MotionSurface, MotionItem } from '@/motion'
 
