@@ -111,7 +111,7 @@ export function OneClockDial({
 
   const blockAt = useCallback(
     (min: number): DayBlock | null =>
-      blocks.find((b) => min >= b.startMinute && min < b.endMinute) ?? null,
+      blocks.find((b) => min >= b.startMin && min < b.endMin) ?? null,
     [blocks],
   )
 
