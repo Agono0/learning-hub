@@ -236,10 +236,17 @@ export function isInputSyntax(value) {
 /** Findings for one key, before the baseline is applied. */
 export function scanValue(key, en, ar) {
   const found = []
-  if (typeof en !== 'string' || typeof ar !== 'string') return found
+  if (typeof en !== 'string') return found
   // Keys ending `.en` hold a deliberately English string kept next to its `.ar` twin (the form
   // time estimates a respondent sees in the form's own language), so they are not Arabic prose.
   if (/\.en$/.test(key)) return found
+  // An English string with no Arabic entry at all. The walk in collectFindings only ever visited
+  // keys that already had an Arabic value, so a lane could ship English-only copy and this check
+  // said nothing: this is the case the "no Arabic" finding exists to catch.
+  if (typeof ar !== 'string') {
+    found.push({ rule: 'untranslated', key, why: 'no Arabic entry for this key' })
+    return found
+  }
 
   if (!ARABIC.test(ar) && !isInputSyntax(ar) && !isFormula(ar)) {
     // Placeholders are not prose: {title} must not read as the English word "title".
@@ -311,8 +318,12 @@ export async function collectFindings(lanes) {
   const rows = lanes ?? (await loadLanes())
   const out = {}
   for (const lane of rows) {
-    for (const [key, ar] of Object.entries(lane.ar)) {
-      for (const f of scanValue(key, lane.en[key], ar)) out[`${lane.file}:${key}`] = f.why
+    // The union of both maps: a key present in `en` with no Arabic value is a finding, and
+    // walking `lane.ar` alone could never reach it.
+    for (const key of new Set([...Object.keys(lane.en), ...Object.keys(lane.ar)])) {
+      for (const f of scanValue(key, lane.en[key], lane.ar[key])) {
+        out[`${lane.file}:${key}`] = f.why
+      }
     }
   }
   return out
