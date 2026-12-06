@@ -36,10 +36,12 @@ import { en as en_s5_rv5a_textsearch } from '@learning-hub/core/i18n/catalogs/la
 import { en as en_s5_rv5x_importer } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5x-importer'
 import { en as en_s5_rv5y_reading } from '@learning-hub/core/i18n/catalogs/lanes/s5-rv5y-reading'
 import { en as en_l18_reading_inbox } from '@learning-hub/core/i18n/catalogs/lanes/l18-reading-inbox'
+import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 
 registerLaneCatalogs({
   'l18-ocr-text-layer': en_l18_ocr_text_layer,
   'l18-review-mode': en_l18_review_mode,
+  'l3-designer-settings': en_l3_designer_settings,
   'l6-learning-capture': en_l6_learning_capture,
   'l6-reading-literals': en_l6_reading_literals,
   'l6-source-trash': en_l6_source_trash,

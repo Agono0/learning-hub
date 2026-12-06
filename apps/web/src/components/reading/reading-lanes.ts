@@ -20,10 +20,16 @@
  * one lands there. Until then this list is the whole reading route's set: the six l6 lanes plus the
  * three this section added for the pen settings sheet and the first-reading surface, rather than the
  * 194 the catalog holds.
+ *
+ * `l3-designer-settings` is here for two keys only: `settings.study.readingTypography.open` and
+ * `settings.appearance.preview`, both painted by the typography panel. They are the designer
+ * settings' own words - the settings appearance section paints the same two - so the lane is named
+ * rather than the keys moved, which keeps the settings surface's manifest untouched.
  */
 export const READING_LANES = [
   'l18-reading-inbox',
   'l18-review-mode',
+  'l3-designer-settings',
   'l6-learning-capture',
   'l6-reading-literals',
   'l6-reading-sq3r',
