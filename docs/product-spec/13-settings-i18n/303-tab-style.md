@@ -1,31 +1,9 @@
 # 13.303 Tab style (detailed entries)
 
-Header: repo checked at commit 98d53cc. Template: `../00-entry-template.md`. Entry ids: FQH-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: FQH-002, FQH-003, FQH-004, FQH-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the FQH block: how tab bars look and behave. Every entry follows the entry template.
-
-### FQH-001 Style choices
-
-- **Parent / sub-features:** Settings -> Interface -> Tabs
-- **What it does:** tabs show as underlined, boxed or as a list.
-- **Rules and edge cases:**
-  1. Underlined is the default, tested.
-  2. List is always available, tested.
-  3. The choice persists per device, tested.
-  4. A preview bar shows each, tested.
-  5. Every style works by keyboard, tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Interface; navigation.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Tab order follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### FQH-002 Overflow
 
@@ -41,7 +19,7 @@ This file details the FQH block: how tab bars look and behave. Every entry follo
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; navigation.
-- **Dependencies:** FQH-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Overflow behavior (unit tests).
   - [ ] Overflow display (UI test).
@@ -64,7 +42,7 @@ This file details the FQH block: how tab bars look and behave. Every entry follo
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; navigation.
-- **Dependencies:** FQH-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Tab keyboard use behavior (unit tests).
   - [ ] Tab keyboard use display (UI test).
@@ -87,7 +65,7 @@ This file details the FQH block: how tab bars look and behave. Every entry follo
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Interface; navigation.
-- **Dependencies:** FQH-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Current tab cue behavior (unit tests).
   - [ ] Current tab cue display (UI test).
@@ -110,7 +88,7 @@ This file details the FQH block: how tab bars look and behave. Every entry follo
 - **API and events:** Local persistence; no network calls.
 - **UI:** Button.
 - **Repo placement:** Settings -> Interface; navigation.
-- **Dependencies:** FQH-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Tab style reset behavior (unit tests).
   - [ ] Tab style reset display (UI test).

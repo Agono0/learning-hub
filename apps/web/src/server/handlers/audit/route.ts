@@ -17,7 +17,7 @@ const query = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   requireWorkspaceOwner(req, workspaceId)
   const { limit, before } = readQuery(req, query)
   return Response.json({

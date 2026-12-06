@@ -1,5 +1,7 @@
 # 18.39 Lookup, translation and vocabulary
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/reading/learning-mode.ts` exists and the import graph reaches it; `packages/core/tests/learning-mode.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover dictionary lookup, translation, word speech, vocabulary, word notes, search, learning mode and privacy. Core reading is 18.4.
@@ -27,7 +29,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Missing states.
 - **Test plan:** unit.
 - **Sources:** dictionary source and licence open (unverified).
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/lookup.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** Arabic root and form lookup quality unverified.
 
 ### LKP-002 Translate selection
@@ -53,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Original visible.
 - **Test plan:** manual.
 - **Sources:** on device translation support differs (unverified).
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/translate.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** Arabic pairs support unverified.
 
 ### LKP-003 Pronunciation and read aloud for words
@@ -79,7 +81,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Keyboard.
 - **Test plan:** manual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/word-speak.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LKP-004 Lookup history and vocabulary list
@@ -105,7 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Dedupe.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/vocab.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** dedupe uses the Arabic fold.
 
 ### LKP-005 Footnote-style notes on words
@@ -131,7 +133,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Export.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/word-note.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LKP-006 Search in the glossary and vocabulary
@@ -157,7 +159,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Offline.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/vocab-search.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** Arabic fold.
 
 ### LKP-007 Language learning mode
@@ -183,7 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Export.
 - **Test plan:** unit.
 - **Sources:** no readability scoring promised.
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/learning-mode.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LKP-008 Lookup privacy
@@ -209,5 +211,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Network test.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/lookup-privacy.ts`, `packages/core/src/reading/lookup.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists for this yet.
 - **Arabic and RTL:** no direction-specific behavior.

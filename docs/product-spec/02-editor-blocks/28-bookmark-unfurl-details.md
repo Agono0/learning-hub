@@ -25,7 +25,7 @@ These entries expand BLK-051 (bookmark card, short entry). Link editing lives in
   - [ ] Scheme refusal test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial. A bare or Markdown link line converts to a bookmark and back (`linkLineToBookmark`, `bookmarkToLinkLine`, `bookmark.ts`). Not wired to paste, the slash menu or the mention menu. No acceptance box ticked.
 - **Arabic and RTL:** the card mirrors; Arabic page titles in unfurled data render RTL.
 
 ### BLK-389 The unfurl pipeline
@@ -96,7 +96,7 @@ These entries expand BLK-051 (bookmark card, short entry). Link editing lives in
   - [ ] No-layout-shift test.
 - **Test plan:** unit; visual.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial. A card with no fetched title shows the host as a plain link card, never an error (`BookmarkBlock.tsx`). There is no fetch, so no failure states beyond that. No acceptance box ticked.
 - **Arabic and RTL:** states mirror; the marker localizes.
 
 ### BLK-392 Unfurl privacy rules
@@ -143,7 +143,7 @@ These entries expand BLK-051 (bookmark card, short entry). Link editing lives in
   - [ ] Print variant test.
 - **Test plan:** visual tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial. One card variant only; no icon, image or compact variant. No acceptance box ticked.
 - **Arabic and RTL:** both variants mirror; an Arabic-metadata fixture exists.
 
 ### BLK-394 Bookmark card interactions
@@ -213,7 +213,7 @@ These entries expand BLK-051 (bookmark card, short entry). Link editing lives in
   - [ ] Contrast matrix inclusion test.
 - **Test plan:** unit; axe pass per BLK-367.
 - **Sources:** proposal implementing BLK-107.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] partial. The card is one link with an accessible name and a screen reader note for the plain state; no audit. No acceptance box ticked.
 - **Arabic and RTL:** names localize; Arabic titles read with correct lang attributes.
 
 ### BLK-397 Unfurl rate limits and abuse guards

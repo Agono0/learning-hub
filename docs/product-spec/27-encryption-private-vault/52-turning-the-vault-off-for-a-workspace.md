@@ -1,5 +1,7 @@
 # 27.52 Turning the vault off for a workspace
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 9 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/private-vault/access-log.ts` exists and the import graph reaches it; `packages/core/tests/vault-logs-limits.test.ts` imports it; not driven in a browser.
 
 A workspace can stop using the vault. These entries say what that means for the content already encrypted, who can do it, and what remains protected afterwards.
@@ -31,7 +33,7 @@ A workspace can stop using the vault. These entries say what that means for the 
   - [ ] A failed write keeps the previous state.
 - **Test plan:** a state machine test, a restore test, a failed write test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no workspace vault state exists: `packages/core/src/vault/workspace-state.ts` is absent, and `packages/db/src/schema.ts` carries no vault column (no `vaultEnabled` or `vaultMode` field at 9e1c04be41).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-vault-state.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no workspace vault state exists: `packages/core/src/vault/workspace-state.ts` is absent, and `packages/db/src/schema.ts` carries no vault column (no `vaultEnabled` or `vaultMode` field at 9e1c04be41).
 - **Arabic and RTL:** The three labels are short Arabic words, and the state name is not translated inside an audit row.
 
 ### ENC-511 Content already encrypted stays encrypted
@@ -61,7 +63,7 @@ A workspace can stop using the vault. These entries say what that means for the 
   - [ ] Search still works.
 - **Test plan:** a state change fixture test, a badge test per case, a search test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: with no state there is no path that keeps already-encrypted content encrypted and no copy saying so.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-vault-state.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: with no state there is no path that keeps already-encrypted content encrypted and no copy saying so.
 - **Arabic and RTL:** The three badge labels are Arabic and the explanation is one Arabic sentence.
 
 ### ENC-512 The decrypt job
@@ -91,7 +93,7 @@ A workspace can stop using the vault. These entries say what that means for the 
   - [ ] Cancel leaves a valid state.
 - **Test plan:** a resume test, a failed batch test, a cancel test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `packages/core/src/vault/decrypt-job.ts` is absent and a grep for decryptJob or bulkDecrypt over apps/web/src, packages/core/src and packages/db/src returns nothing. No job, queue or worker decrypts stored content.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-vault-state.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: `packages/core/src/vault/decrypt-job.ts` is absent and a grep for decryptJob or bulkDecrypt over apps/web/src, packages/core/src and packages/db/src returns nothing. No job, queue or worker decrypts stored content.
 - **Arabic and RTL:** The progress line is Arabic with two counts in Arabic digits.
 
 ### ENC-513 Who may turn it off
@@ -121,7 +123,7 @@ A workspace can stop using the vault. These entries say what that means for the 
   - [ ] Both people are audited with times.
 - **Test plan:** an approval test per refusal, an expiry test, a hold test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: there is no second-approver mechanism anywhere in the tree (a grep for secondApprover, twoPerson, dualControl and requiresApproval returns nothing), and `packages/core/src/permissions/` holds guard.ts, index.ts, network-inventory.ts, redact.ts and tokens.ts with no vault-off permission.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-vault-state.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: there is no second-approver mechanism anywhere in the tree (a grep for secondApprover, twoPerson, dualControl and requiresApproval returns nothing), and `packages/core/src/permissions/` holds guard.ts, index.ts, network-inventory.ts, redact.ts and tokens.ts with no vault-off permission.
 - **Arabic and RTL:** The request screen is Arabic and the counts use Arabic digits.
 
 ### ENC-514 What the person is told before turning it off
@@ -151,7 +153,7 @@ A workspace can stop using the vault. These entries say what that means for the 
   - [ ] The screen is readable in help.
 - **Test plan:** a copy test on the four statements, a button gate test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `apps/web/src/components/vault/` is not a directory, so there is no pre-action screen.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-vault-state.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: `apps/web/src/components/vault/` is not a directory, so there is no pre-action screen.
 - **Arabic and RTL:** The statements are Arabic sentences, one per line, in reading order.
 
 ### ENC-515 Backups and versions after the switch
@@ -181,7 +183,7 @@ A workspace can stop using the vault. These entries say what that means for the 
   - [ ] The limits state the old backup dependency.
 - **Test plan:** a restore fixture test, a retention test, a history marking test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `packages/core/src/vault/key-retention.ts` is absent and `packages/core/src/vault/` has no retention or shred module.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-vault-state.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: `packages/core/src/vault/key-retention.ts` is absent and `packages/core/src/vault/` has no retention or shred module.
 - **Arabic and RTL:** The settings line is Arabic with the count in Arabic digits.
 
 ### ENC-516 Turning it back on
@@ -211,7 +213,7 @@ A workspace can stop using the vault. These entries say what that means for the 
   - [ ] Cancel leaves a valid state.
 - **Test plan:** a re-enable fixture test, a cancel test, a copy test on the past sentence.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: nothing turns the vault back on and nothing states what a re-enable does to content written while it was off.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-vault-state.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: nothing turns the vault back on and nothing states what a re-enable does to content written while it was off.
 - **Arabic and RTL:** The state label and the screen are Arabic, with the job progress using Arabic digits.
 
 ### ENC-517 Devices and keys after the switch
@@ -241,7 +243,7 @@ A workspace can stop using the vault. These entries say what that means for the 
   - [ ] No key material is shown.
 - **Test plan:** a device key state test, a pending revocation test, an offline device test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: `packages/db/src/schema.ts` has no device-key table, so no device holding a workspace key can be listed or revoked.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-vault-state.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: `packages/db/src/schema.ts` has no device-key table, so no device holding a workspace key can be listed or revoked.
 - **Arabic and RTL:** The state labels are short Arabic phrases.
 
 ### ENC-518 The audit trail of the change
@@ -271,7 +273,7 @@ A workspace can stop using the vault. These entries say what that means for the 
   - [ ] Rows are append only.
 - **Test plan:** an audit trail test across a full cycle, a filter test, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no such event class exists: there is no `AuditEvent` type in apps/web/src, packages/core/src or packages/db/src, `packages/core/src/permissions/audit-events.ts` is absent, and `packages/db/src/repos/audit.ts` is absent. The audit-shaped code that does exist is the vault's own log: `packages/core/src/private-vault/access-log.ts` (lines 11, 28, 29) and `packages/core/src/vault/logs.ts` (lines 16, 36, 39, 53).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-vault-state.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no such event class exists: there is no `AuditEvent` type in apps/web/src, packages/core/src or packages/db/src, `packages/core/src/permissions/audit-events.ts` is absent, and `packages/db/src/repos/audit.ts` is absent. The audit-shaped code that does exist is the vault's own log: `packages/core/src/private-vault/access-log.ts` (lines 11, 28, 29) and `packages/core/src/vault/logs.ts` (lines 16, 36, 39, 53).
 - **Arabic and RTL:** The event class label is Arabic and the counts use Arabic digits.
 
 ### ENC-519 What turning it off cannot promise

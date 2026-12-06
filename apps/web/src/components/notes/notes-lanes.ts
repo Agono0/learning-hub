@@ -16,5 +16,6 @@
 export const COMPONENT_NOTES_LANES = [
   'a28-notes-transfer',
   'a4-link-display',
+  'l1-editor-databases',
   'l8-platform-a11y',
 ] as const

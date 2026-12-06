@@ -10,9 +10,15 @@
  *   ?lang=ar          Arabic (sets language.locale the way the app does)
  *   ?system=choose|rail|deck|grid   which way of seeing Today the page opens in
  *   ?edit=1           open the active system's edit control, as a person would
+ *   ?agenda=focus-first   the focus row is next up, so the skip control is offered
  *
  * Every /api/* path is answered here. Unknown paths get a 404-shaped error so a widget shows its
  * own empty or error state instead of hanging on a file:// fetch.
+ *
+ * `/api/dashboard/agenda-skip` is not a constant `{ ok: true }` (#3274): the row it names leaves the
+ * agenda `/api/dashboard` answers from, and the DELETE the card offers puts it back. `window.__dashboard`
+ * exposes that agenda and the recorded calls, so a probe can assert the row moved rather than the call
+ * was made.
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
@@ -34,6 +40,29 @@ const edit = params.get('edit') === '1'
  * come with a real one.
  */
 const layoutName = params.get('name')
+
+const REVIEW_ROW = {
+  // The real payload carries catalog keys next to its English text (packages/core/src/agenda.ts),
+  // and the widget prefers the keys. A fixture without them renders English in an Arabic frame and
+  // makes a translated block look untranslated, so these mirror what the handler actually sends.
+  kind: 'review',
+  title: 'Review 18 due cards',
+  href: '/review',
+  priority: 1,
+  titleKey: 'agenda.row.review',
+  titleParams: { count: 18 },
+}
+const FOCUS_ROW = {
+  kind: 'focus',
+  title: 'One focus block (25 min)',
+  detail: '25 min done today',
+  href: '/focus',
+  priority: 2,
+  titleKey: 'agenda.row.focus',
+  titleParams: { minutes: 25 },
+  detailKey: 'agenda.row.focusDone',
+  detailParams: { minutes: 25 },
+}
 
 const DASHBOARD = {
   dueCount: 18,
@@ -63,30 +92,7 @@ const DASHBOARD = {
       at: '2026-12-11T09:00:00.000Z',
     },
   ],
-  agenda: [
-    // The real payload carries catalog keys next to its English text (packages/core/src/agenda.ts),
-    // and the widget prefers the keys. A fixture without them renders English in an Arabic frame and
-    // makes a translated block look untranslated, so these mirror what the handler actually sends.
-    {
-      kind: 'review',
-      title: 'Review 18 due cards',
-      href: '/review',
-      priority: 1,
-      titleKey: 'agenda.row.review',
-      titleParams: { count: 18 },
-    },
-    {
-      kind: 'focus',
-      title: 'One focus block (25 min)',
-      detail: '25 min done today',
-      href: '/focus',
-      priority: 2,
-      titleKey: 'agenda.row.focus',
-      titleParams: { minutes: 25 },
-      detailKey: 'agenda.row.focusDone',
-      detailParams: { minutes: 25 },
-    },
-  ],
+  agenda: [REVIEW_ROW, FOCUS_ROW],
   notifications: [],
   focusMinutesToday: 25,
   reviewsToday: 12,
@@ -178,9 +184,57 @@ function layoutsApi(url: string, init?: RequestInit): unknown {
   }
 }
 
+/**
+ * The agenda `/api/dashboard` answers from, mutable because agenda-skip moves a row (#3274).
+ * `?agenda=focus-first` puts a skippable row next up, which is the only row the card offers the
+ * control for: an exam or a due-cards row is never skippable (packages/core/src/agenda.ts).
+ */
+const agenda: typeof DASHBOARD.agenda =
+  params.get('agenda') === 'focus-first' ? [FOCUS_ROW, REVIEW_ROW] : [REVIEW_ROW, FOCUS_ROW]
+
+/** Rows a POST took out, with where they sat, so the card's DELETE can put one back. */
+const skipped: { at: number; row: (typeof DASHBOARD.agenda)[number] }[] = []
+
+interface HarnessCall {
+  method: string
+  path: string
+  body: unknown
+  status: number
+}
+const calls: HarnessCall[] = []
+
+/**
+ * The agenda-skip route: POST hides the named row for the day, DELETE restores it. A body with no
+ * kind is the 400 the real handler answers, so a page that sends the wrong thing is refused here.
+ */
+function agendaSkip(method: string, body: unknown): { status: number; body: unknown } {
+  const kind = (body as { kind?: unknown } | undefined)?.kind
+  if (typeof kind !== 'string' || kind === '')
+    return { status: 400, body: { error: 'kind is required' } }
+  if (method === 'DELETE') {
+    const held = skipped.findIndex((entry) => entry.row.kind === kind)
+    if (held >= 0) {
+      const [entry] = skipped.splice(held, 1)
+      agenda.splice(Math.min(entry!.at, agenda.length), 0, entry!.row)
+    }
+    return { status: 200, body: { ok: true } }
+  }
+  const at = agenda.findIndex((row) => row.kind === kind)
+  if (at >= 0) {
+    skipped.push({ at, row: agenda[at]! })
+    agenda.splice(at, 1)
+  }
+  return { status: 200, body: { ok: true } }
+}
+
+;(window as unknown as { __dashboard: unknown }).__dashboard = {
+  agenda: () => agenda,
+  calls: () => calls,
+}
+;(window as unknown as { __harnessCalls: unknown }).__harnessCalls = () => calls
+
 function payload(url: string, init?: RequestInit): unknown {
-  if (url.includes('/api/dashboard/agenda-skip')) return { ok: true }
-  if (url.includes('/api/dashboard')) return DASHBOARD
+  if (url.includes('/api/dashboard')) return { ...DASHBOARD, agenda }
   if (url.includes('/api/hud/quick-review')) return QUICK_REVIEW
   if (url.includes('/api/layouts')) return layoutsApi(url, init)
   if (url.includes('/api/plugins/contributions')) return { dashboardWidgets: [] }
@@ -207,17 +261,24 @@ const realFetch = window.fetch.bind(window)
 window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
   if (!url.includes('/api/')) return realFetch(input as RequestInfo, init)
-  const body = payload(url, init)
-  if (body === null) {
-    return new Response(JSON.stringify({ error: 'not stubbed in the harness' }), {
-      status: 404,
+  const method = (init?.method ?? 'GET').toUpperCase()
+  const path = url.split('?')[0] ?? url
+  const raw = init?.body ? String(init.body) : ''
+  const sent: unknown = raw ? JSON.parse(raw) : undefined
+  const json = (body: unknown, status: number) => {
+    calls.push({ method, path, body: sent, status })
+    return new Response(JSON.stringify(body), {
+      status,
       headers: { 'content-type': 'application/json' },
     })
   }
-  return new Response(JSON.stringify(body), {
-    status: 200,
-    headers: { 'content-type': 'application/json' },
-  })
+  if (path === '/api/dashboard/agenda-skip') {
+    const result = agendaSkip(method, sent)
+    return json(result.body, result.status)
+  }
+  const body = payload(url, init)
+  if (body === null) return json({ error: 'not stubbed in the harness' }, 404)
+  return json(body, 200)
 }
 
 window.localStorage.setItem('language.locale', JSON.stringify(lang))

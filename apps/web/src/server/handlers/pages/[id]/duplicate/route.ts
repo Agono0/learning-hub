@@ -30,7 +30,7 @@ const STATUS = {
 } as const
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const body = await readJson(req, schema)

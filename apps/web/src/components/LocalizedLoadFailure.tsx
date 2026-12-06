@@ -15,11 +15,14 @@ export function LocalizedLoadFailure({
   error,
   what,
   onRetry,
+  remedy,
 }: {
   error: unknown
   /** The thing that did not load, already translated ("your goals"). */
   what: string
   onRetry?: () => void
+  /** What happens next, in this page's own words. Omit it and the classified line is used instead. */
+  remedy?: string
 }) {
   const { t } = useAppTranslator()
   const online = typeof navigator === 'undefined' ? true : navigator.onLine
@@ -27,7 +30,7 @@ export function LocalizedLoadFailure({
   return (
     <Callout tone="danger">
       <div data-testid="localized-load-failure" className="flex flex-wrap items-center gap-2">
-        <span>{localizedFailureText('load', error, what, t)}</span>
+        <span>{localizedFailureText('load', error, what, t, remedy)}</span>
         {canRetry && onRetry ? (
           <Button type="button" variant="secondary" onClick={onRetry}>
             {t('s4.failure.retry')}

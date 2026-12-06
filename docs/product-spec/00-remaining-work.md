@@ -1309,11 +1309,7 @@ Each section lists what a person could pick up. Where several pages need the sam
 
 ### 71-practice-and-readiness-handlers
 
-2 pages: 1 reachable, 1 unproven, 0 unwired, 0 absent, 0 unspecified. **1 unfinished.**
-
-**Unproven (1).** Reachable, with only a test that does not name it: the work is a test that does.
-
-- `01-successive-relearning-handler.md` - needs a test naming `apps/web/app/api/practice/successive-relearning/route.ts`
+2 pages, none unfinished: 2 reachable, 0 unspecified. Nothing to pick up here.
 
 ### 72-editor-session-tabs-and-block-details
 

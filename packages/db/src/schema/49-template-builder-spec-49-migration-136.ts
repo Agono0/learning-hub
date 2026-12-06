@@ -27,9 +27,20 @@ export const templateReleases = table(
     templateId: text('template_id').notNull(),
     version: text('version').notNull(),
     hash: text('hash').notNull(),
-    rightsConfirmedAt: integer('rights_confirmed_at'),
     docJson: text('doc_json').notNull(),
     createdAt: integer('created_at').notNull(),
+    /** The level the creator claimed, checked against the diff (VTB-500). */
+    releaseLevel: text('release_level').notNull().default('patch'),
+    /** The plain change note, part of the manifest so the signature covers it (VTB-520). */
+    changeNote: text('change_note').notNull().default(''),
+    changesJson: text('changes_json').notNull().default('[]'),
+    /** Counts generated from the diff, never typed by the creator (VTB-520 rule 2). */
+    summaryJson: text('summary_json'),
+    /** published, withdrawn or yanked (VTB-540). */
+    status: text('status').notNull().default('published'),
+    yankReason: text('yank_reason'),
+    /** When the publisher confirmed the rights to the work inside (VTB-540). */
+    rightsConfirmedAt: integer('rights_confirmed_at'),
   },
   (t) => [uniqueIndex('template_releases_version_idx').on(t.templateId, t.version)],
 )
@@ -43,6 +54,15 @@ export const templateInstalls = table('template_installs', {
   installJson: text('install_json').notNull(),
   installedAt: integer('installed_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
+  /** Update checking (VTB-521): when the device last looked and how it went. */
+  lastCheckedAt: integer('last_checked_at'),
+  lastSuccessAt: integer('last_success_at'),
+  checkFailureCount: integer('check_failure_count').notNull().default(0),
+  staleNotifiedAt: integer('stale_notified_at'),
+  /** VTB-520 rule 5: patch and minor apply by themselves when the learner asked for that. */
+  autoApplySmall: integer('auto_apply_small', { mode: 'boolean' }).notNull().default(false),
+  /** VTB-530 rule 4: a rolled-back copy stays on this version until the learner updates again. */
+  pinnedVersion: text('pinned_version'),
 })
 export type TemplateInstallRow = typeof templateInstalls.$inferSelect
 
@@ -56,9 +76,34 @@ export const templateInstallUpdates = table(
     toVersion: text('to_version').notNull(),
     appliedAt: integer('applied_at').notNull(),
     conflictsJson: text('conflicts_json').notNull(),
+    /** applied, failed or rolled_back (VTB-511, VTB-530). */
+    status: text('status').notNull().default('applied'),
+    level: text('level').notNull().default('patch'),
+    /** The note the learner was shown, kept with the result (VTB-520 rule 7). */
+    note: text('note'),
+    rolledBackAt: integer('rolled_back_at'),
   },
   (t) => [index('template_install_updates_install_idx').on(t.installId, t.appliedAt)],
 )
+
+/**
+ * The installed copy as it was before an update (VTB-530 rule 1). Creator rows and learner rows
+ * together, so a rollback restores both; nothing outside the template is in here.
+ */
+export const templateInstallSnapshots = table(
+  'template_install_snapshots',
+  {
+    id: text('id').primaryKey(),
+    installId: text('install_id').notNull(),
+    version: text('version').notNull(),
+    installJson: text('install_json').notNull(),
+    /** pre-update, pre-rollback or manual. */
+    reason: text('reason').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('template_install_snapshots_install_idx').on(t.installId, t.createdAt)],
+)
+export type TemplateInstallSnapshotRow = typeof templateInstallSnapshots.$inferSelect
 export type TemplateInstallUpdateRow = typeof templateInstallUpdates.$inferSelect
 
 /**

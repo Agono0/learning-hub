@@ -1,5 +1,7 @@
 # 18.7 Reading accessibility and export
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 9 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/app/reading/page.tsx` exists and the import graph reaches it; `packages/core/tests/eink-mode.test.ts` imports it; not driven in a browser.
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The accessibility primitives in `packages/core/src/a11y/wcag.ts` (contrast, target size, roving tabindex, live regions, screen-reader flashcard state machine) are reused here. Research: `../research/onenote-inventory-01-ink-audio-search-ocr.md` (docs only) and `../research/gap7-platform-accessibility-performance.md` section 2 (official help pages, nothing tested).
@@ -58,7 +60,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A resize-driven close returns focus to the text.
 - **Test plan:** keyboard e2e, manual with a screen reader, resize test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no panes exist.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/studio/LayoutPanel.tsx`, `packages/core/src/reading/panes.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no panes exist.
 - **Arabic and RTL:** pane order mirrors and landmark labels are translated.
 
 ### RAX-003 Reading order for scanned and multi-column pages
@@ -83,7 +85,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Export includes the order.
 - **Test plan:** e2e on a two column fixture, manual with a screen reader, export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no reading order editor exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/hub/handlers-registry.ts`, `apps/web/src/server/handlers/reader/documents/[id]/pages/[page]/order/route.ts`, `packages/db/src/migrations/412-pdf-reading-order.ts`. 2 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no reading order editor exists.
 - **Arabic and RTL:** a right-to-left page numbers blocks from the right and the editor mirrors.
 
 ### RAX-004 Accessible annotations
@@ -108,7 +110,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Deletion announces the undo.
 - **Test plan:** manual with NVDA and VoiceOver, keyboard e2e.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no annotation list exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/annotation-a11y.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no annotation list exists.
 - **Arabic and RTL:** the quote is announced in its own language when tagged.
 
 ### RAX-005 Read aloud with highlight sync for accessibility
@@ -133,7 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Hidden content is not read.
 - **Test plan:** manual on three platforms, keyboard e2e.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no read aloud exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/reading/studio/ReadAloudPanel.tsx`, `packages/core/src/reading/speech.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no read aloud exists.
 - **Arabic and RTL:** Arabic voice availability is `[unverified]` per platform and stated in the UI when missing.
 
 ### RAX-006 High contrast and dark reading modes
@@ -158,7 +160,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Images are never inverted.
 - **Test plan:** contrast assertion per theme, visual diff, manual on e-ink.
 - **Sources:** our design; `checkWcagContrast` is reused for the assertion.
-- **Baseline:** `[ ]` no reader themes exist.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/themes.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no reader themes exist.
 - **Arabic and RTL:** Arabic line height and glyph weight are checked in high contrast.
 
 ### RAX-007 Export a document with annotations and sources
@@ -183,7 +185,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A 100 MB export is refused with the size.
 - **Test plan:** file comparison tests, manual open of the PDF, size test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no document export exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/hub/handlers-registry.ts`, `apps/web/src/server/handlers/reader/documents/[id]/export/route.ts`, `packages/core/src/reading/export.ts`. 2 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no document export exists.
 - **Arabic and RTL:** markdown keeps Arabic unescaped and the PDF export keeps the document direction.
 
 ### RAX-008 Reading on an e-ink display
@@ -208,7 +210,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The mode is manual.
 - **Test plan:** visual test on an e-ink device profile, unit on the theme resolver.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no e-ink mode exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/eink.ts`, `packages/core/src/reading/themes.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no e-ink mode exists.
 - **Arabic and RTL:** pattern underlines follow the text direction and do not break shaping.
 
 ### RAX-009 Screen reader reading of formulas and code
@@ -233,7 +235,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Copy yields the raw expression.
 - **Test plan:** manual with NVDA and VoiceOver, unit on the label builder.
 - **Sources:** our design; math reading quality per reader version is `[unverified]`.
-- **Baseline:** `[ ]` no accessible formula or code block exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/announce.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no accessible formula or code block exists.
 - **Arabic and RTL:** Arabic comments inside code stay right to left with the code block direction set explicitly.
 
 ### RAX-010 Export accessibility report for a course reading list
@@ -258,5 +260,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] An empty list exports with a note.
 - **Test plan:** unit on the state resolver, e2e export, manual review of the wording.
 - **Sources:** our design; the wording rule follows the accessibility statement entry A11-010.
-- **Baseline:** `[ ]` no report exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/reading/accessibility-report.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no report exists.
 - **Arabic and RTL:** the report table mirrors and item titles keep their direction.

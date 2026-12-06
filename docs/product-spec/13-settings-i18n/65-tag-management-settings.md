@@ -1,6 +1,7 @@
 # 13.65 Tag management settings (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Anchors: cards module (verified `cards.ts`), search SRH block, deck settings DEK block.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: TAG-001, TAG-002, TAG-003, TAG-004, TAG-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### TAG-001 Tag rename and merge
 

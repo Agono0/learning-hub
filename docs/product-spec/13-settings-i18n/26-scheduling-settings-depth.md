@@ -2,7 +2,8 @@
 
 **Status:** reachable - `packages/core/src/fsrs-optimizer.ts` exists and the import graph reaches it; `packages/core/tests/fsrs-optimizer.test.ts` imports it; not driven in a browser.
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from `05-settings-registry-detailed.md` (SET block, next SET-039). Anchors: `packages/core/src/fsrs.ts` (verified: FSRS6_DEFAULT_DECAY 0.1542, FSRS6_DEFAULT_FACTOR derived at 0.9 retention, `calculateRetrievability`, `formatInterval`, `dueQueueSelector`, `forecastNext30Days`), `packages/core/src/fsrs-optimizer.ts` (verified to exist).
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: SET-039, SET-040, SET-041, SET-042, SET-043, SET-044, SET-045. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### SET-039 Desired retention setting
 

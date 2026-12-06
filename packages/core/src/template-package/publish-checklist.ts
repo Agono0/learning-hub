@@ -27,7 +27,7 @@ export const PUBLISH_VISIBILITIES = ['invite', 'link'] as const
 export type PublishVisibility = (typeof PUBLISH_VISIBILITIES)[number]
 
 /** Longest change note a release carries. */
-export const CHANGE_NOTE_MAX = 500
+export const PUBLISH_CHANGE_NOTE_MAX = 500
 
 export type ChecklistCode =
   | 'document-error'
@@ -145,11 +145,11 @@ export function evaluatePublish(input: PublishInput): PublishEvaluation {
     items.push({ code: 'rights-unconfirmed', severity: 'error', params: {} })
 
   const note = input.changeNote.trim()
-  if (note.length > CHANGE_NOTE_MAX)
+  if (note.length > PUBLISH_CHANGE_NOTE_MAX)
     items.push({
       code: 'note-too-long',
       severity: 'error',
-      params: { chars: note.length, limit: CHANGE_NOTE_MAX },
+      params: { chars: note.length, limit: PUBLISH_CHANGE_NOTE_MAX },
     })
   else if (input.hasPreviousRelease && note === '')
     items.push({ code: 'no-change-note', severity: 'warning', params: {} })

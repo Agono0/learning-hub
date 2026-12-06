@@ -1,5 +1,7 @@
 # 27.62 One field that is more sensitive than the rest
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 7 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/private-vault/access-log.ts` exists and the import graph reaches it; `packages/core/tests/query-parser.test.ts` imports it; not driven in a browser.
 
 A note can hold a password or an account number beside ordinary text. These entries say how a single field gets its own protection and what that protection is worth.
@@ -31,7 +33,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] Three field types exist.
 - **Test plan:** a read path test matrix, a band test, a salt test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no secret field type exists: `packages/core/src/vault/secret-field.ts` is absent and nothing in `packages/core/src/private-vault/` keys a field separately from its item.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/secret-field.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no secret field type exists: `packages/core/src/vault/secret-field.ts` is absent and nothing in `packages/core/src/private-vault/` keys a field separately from its item.
 - **Arabic and RTL:** The field label is Arabic and the value, when shown, keeps its own script.
 
 ### ENC-611 Revealing a field and the record it leaves
@@ -91,7 +93,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] The cap is 50.
 - **Test plan:** a wrapping test, an addition test, a cap test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no set of people who may reveal a field.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/secret-field.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no set of people who may reveal a field.
 - **Arabic and RTL:** The people list is Arabic and names keep their own script.
 
 ### ENC-613 A field in an item that is exported
@@ -151,7 +153,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] The limit is stated.
 - **Test plan:** a value search test, a rebuild test, a label search test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: there is no search index for vault content (`packages/core/src/search/` holds only `packages/core/src/search/query-parser.ts` and `packages/core/src/search/tag-chips.ts`), so nothing indexes a field.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/secret-field.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: there is no search index for vault content (`packages/core/src/search/` holds only `packages/core/src/search/query-parser.ts` and `packages/core/src/search/tag-chips.ts`), so nothing indexes a field.
 - **Arabic and RTL:** The search field is Arabic.
 
 ### ENC-615 A field whose value changes
@@ -181,7 +183,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] The cap is 20 with a notice.
 - **Test plan:** a version test, a destroy test, a cap test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no per-field versions.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/secret-field.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no per-field versions.
 - **Arabic and RTL:** The detail labels are Arabic.
 
 ### ENC-616 A secret field on a device with no key store
@@ -211,7 +213,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] The limit is stated.
 - **Test plan:** a route test, a cache test, a rewrap test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no field key to wrap, and no PIN wrap at all (`packages/core/src/vault/pin-wrap.ts` is absent).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/secret-field.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no field key to wrap, and no PIN wrap at all (`packages/core/src/vault/pin-wrap.ts` is absent).
 - **Arabic and RTL:** The protection line is one Arabic sentence.
 
 ### ENC-617 A field that is revealed during a support session
@@ -241,7 +243,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] The read aloud limit is stated.
 - **Test plan:** a token test, a consent copy review, a presence test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no support-session path reaches vault content.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/secret-field.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no support-session path reaches vault content.
 - **Arabic and RTL:** The consent line is one Arabic sentence.
 
 ### ENC-618 A field the person forgot
@@ -271,7 +273,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] The permanent loss limit is stated.
 - **Test plan:** a re-add test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/secret-field.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists.
 - **Arabic and RTL:** The one sentence is a single Arabic sentence.
 
 ### ENC-619 What a secret field cannot promise

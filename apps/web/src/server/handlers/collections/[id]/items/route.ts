@@ -28,7 +28,7 @@ const patchSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const id = (await ctx.params).id
   const body = await readJson(req, postSchema)
@@ -48,7 +48,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const id = (await ctx.params).id
   const body = await readJson(req, patchSchema)
@@ -63,7 +63,7 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const principal = requirePrincipal(req, { workspaceId })
   const id = (await ctx.params).id
   const noteId = new URL(req.url).searchParams.get('noteId')

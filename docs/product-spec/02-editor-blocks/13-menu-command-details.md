@@ -27,7 +27,7 @@ These entries deepen BLK-032 (slash menu), BLK-033 (block handle and menu), BLK-
   - [ ] Viewport repositioning tested (visual).
 - **Test plan:** unit; UI.
 - **Sources:** trigger rules per BLK-032.1 (short entry, authority LANES and parent); details proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] Partly built. `packages/core/src/blocks/slash.ts` decides the trigger (line start, after a space, not inside words, URLs or fences) and `packages/core/tests/blocks-slash.test.ts` covers it, including Arabic text; menu placement is tested in `apps/web/tests/editor-menu-viewport.test.ts`. Not built: a `SlashMenu` component. Checked at commit 02520e00.
 - **Arabic and RTL:** the menu mirrors; `/` works on Arabic keyboard layouts (physical-key rule per `obsidian-inventory-16-commands-hotkeys.md`, verified requirement).
 
 ### BLK-236 Slash menu ranking and keywords

@@ -1,5 +1,7 @@
 # 27.105 A deep link to a vault item
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 4 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/forms/ratelimit.ts` exists and the import graph reaches it; `packages/core/tests/groups-invites.test.ts` imports it; not driven in a browser.
 
 A link that opens a vault item raises the questions of what it contains and who can follow it.
@@ -87,7 +89,7 @@ A link that opens a vault item raises the questions of what it contains and who 
   - [ ] The tell limit is stated.
 - **Test plan:** a chip test, a warning test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no links between vault items. Nearest is the `notes` action (`packages/core/src/platform-intake/deep-link.ts:64`) and `packages/core/src/vault/paths.ts:90`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/links.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no links between vault items. Nearest is the `notes` action (`packages/core/src/platform-intake/deep-link.ts:64`) and `packages/core/src/vault/paths.ts:90`.
 - **Arabic and RTL:** The chip is Arabic.
 
 ### ENC-1039 Links that outlive the item
@@ -143,7 +145,7 @@ A link that opens a vault item raises the questions of what it contains and who 
   - [ ] The clear limit is stated.
 - **Test plan:** a message test, a preview test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no share-by-message path. Nearest are `isInviteTokenFormat` and `hashInviteToken` (`packages/core/src/share-channels/invites.ts:21`, 26).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/links.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no share-by-message path. Nearest are `isInviteTokenFormat` and `hashInviteToken` (`packages/core/src/share-channels/invites.ts:21`, 26).
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-1041 Link rate and guessing
@@ -199,7 +201,7 @@ A link that opens a vault item raises the questions of what it contains and who 
   - [ ] The extension limit is stated.
 - **Test plan:** a request test, a referrer test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no web route for a vault item. Nearest are the 172 pages under `apps/web/app` and the `notes` action (`packages/core/src/platform-intake/deep-link.ts:64`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/links.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no web route for a vault item. Nearest are the 172 pages under `apps/web/app` and the `notes` action (`packages/core/src/platform-intake/deep-link.ts:64`).
 - **Arabic and RTL:** The page is Arabic.
 
 ### ENC-1043 What this cannot promise
@@ -229,5 +231,5 @@ A link that opens a vault item raises the questions of what it contains and who 
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no statement of what a link cannot promise. Nearest is `DeepLinkRejection` (`packages/core/src/platform-intake/deep-link.ts:21`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/links.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no statement of what a link cannot promise. Nearest is `DeepLinkRejection` (`packages/core/src/platform-intake/deep-link.ts:21`).
 - **Arabic and RTL:** The limits text is Arabic.

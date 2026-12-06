@@ -524,7 +524,7 @@ export default function BackupPage() {
     setRestorePassphrase('')
     if (file.name.endsWith('.apkg')) {
       if (file.size > APKG_MAX_BYTES) {
-        log({ kind: 'error', text: t('s4.el.backup.import.apkgTooLarge', { name: file.name }) })
+        log({ kind: 'error', text: t('s4.el.backup.import.apkgTooLarge', { mb: 50, name: file.name }) })
         return
       }
       const payload = bytesToBase64(new Uint8Array(await file.arrayBuffer()))
@@ -533,7 +533,7 @@ export default function BackupPage() {
     }
 
     if (file.size > 64 * 1024 * 1024) {
-      log({ kind: 'error', text: t('s4.el.backup.import.tooLarge') })
+      log({ kind: 'error', text: t('s4.el.backup.import.tooLarge', { mb: 64 }) })
       return
     }
     const text = await file.text()
@@ -700,8 +700,8 @@ export default function BackupPage() {
             >
               <option value="none">{t('s4.el.backup.sync.provider.none')}</option>
               <option value="github">{t('s4.el.backup.sync.provider.github')}</option>
-              <option value="dropbox">{t('s4.el.backup.sync.provider.dropbox')}</option>
-              <option value="gdrive">{t('s4.el.backup.sync.provider.gdrive')}</option>
+              <option value="dropbox">{t('s4.el.backup.sync.provider.dropbox', { gb: 2 })}</option>
+              <option value="gdrive">{t('s4.el.backup.sync.provider.gdrive', { gb: 15 })}</option>
               <option value="webdav">{t('s4.el.backup.sync.provider.webdav')}</option>
             </select>
           </label>

@@ -231,3 +231,46 @@ test('a re-export from the barrel is checked the same way as an import', () => {
     w.cleanup()
   }
 })
+
+test('a subpath the exports map names is checked, and a name it lacks fails', () => {
+  const w = workspace({
+    'packages/core/package.json': JSON.stringify({
+      name: '@learning-hub/core',
+      exports: { './*': { types: './src/*.ts', default: './src/*.ts' } },
+    }),
+    'packages/core/src/reading/arabic-fonts.ts': 'export const ARABIC_FONTS = 1\n',
+    'apps/web/src/a.ts':
+      "import { ARABIC_FONTS, MISSING_FONT } from '@learning-hub/core/reading/arabic-fonts'\n",
+  })
+  try {
+    const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+    assert.deepEqual(
+      result.missing.map((m) => m.name),
+      ['MISSING_FONT'],
+    )
+    // `subpaths` counts every subpath import; `subpathsChecked` the ones whose target the exports
+    // map resolved to a file. A resolvable import is both.
+    assert.equal(result.subpaths, 1)
+    assert.equal(result.subpathsChecked, 1)
+  } finally {
+    w.cleanup()
+  }
+})
+
+test('a subpath the exports map does not resolve to a file is still counted as not checked', () => {
+  const w = workspace({
+    'packages/core/package.json': JSON.stringify({
+      name: '@learning-hub/core',
+      exports: { './*': { types: './src/*.ts', default: './src/*.ts' } },
+    }),
+    'apps/web/src/a.ts': "import { X } from '@learning-hub/core/reading/not-there'\n",
+  })
+  try {
+    const result = checkImports(w.files, workspaceBarrels(w.root), { root: w.root })
+    assert.deepEqual(result.missing, [])
+    assert.equal(result.subpaths, 1)
+    assert.equal(result.subpathsChecked, 0)
+  } finally {
+    w.cleanup()
+  }
+})

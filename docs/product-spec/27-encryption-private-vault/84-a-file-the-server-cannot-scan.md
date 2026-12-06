@@ -1,5 +1,7 @@
 # 27.84 A file the server cannot scan
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 7 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/components/PrivateVaultStudio.tsx` exists and the import graph reaches it; `packages/core/tests/capture-import-limits.test.ts` imports it; not driven in a browser.
 
 End to end encryption means the store holds bytes it cannot read. These entries say what scanning can and cannot do, and what the product tells people instead.
@@ -91,7 +93,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The after the fact limit is stated.
 - **Test plan:** a state test, a local scan test, a policy test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no scan claim travels with a file from another client. `ScanStats` (`packages/core/src/html-scan.ts:46`) carries one field, `chars`, and is returned to its caller in the same call.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scan-claim.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no scan claim travels with a file from another client. `ScanStats` (`packages/core/src/html-scan.ts:46`) carries one field, `chars`, and is returned to its caller in the same call.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-833 A hold that waits for a scan claim
@@ -121,7 +123,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The crash limit is stated.
 - **Test plan:** a hold test, a retry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: a hold does not wait for a scan claim. The hold rules are outside these modules and nothing in `packages/core/src/html-scan.ts` reads a hold.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scan-claim.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: a hold does not wait for a scan claim. The hold rules are outside these modules and nothing in `packages/core/src/html-scan.ts` reads a hold.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-834 A scan claim that contradicts the bytes
@@ -151,7 +153,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The honesty limit is stated.
 - **Test plan:** a mismatch test, a cross item test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no claim is compared with the bytes. `assertHtmlWithinLimit` (`packages/core/src/html-scan.ts:40`) compares a length with a constant, and no module compares a claim with content.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scan-claim.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no claim is compared with the bytes. `assertHtmlWithinLimit` (`packages/core/src/html-scan.ts:40`) compares a length with a constant, and no module compares a claim with content.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-835 A person who wants a stronger check
@@ -181,7 +183,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The repeated limit is stated.
 - **Test plan:** a policy test, a claim test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no check stronger than the size pass. The nearest piece is `HtmlTooLargeError` (`packages/core/src/html-scan.ts:25`), which refuses a document above the limit.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scan-claim.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no check stronger than the size pass. The nearest piece is `HtmlTooLargeError` (`packages/core/src/html-scan.ts:25`), which refuses a document above the limit.
 - **Arabic and RTL:** The range uses Arabic digits.
 
 ### ENC-836 A file whose scan claim was made on a compromised client
@@ -211,7 +213,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The before revocation limit is stated.
 - **Test plan:** a revocation test, an untrusted test, a re-claim test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: a compromised client is not a case here, because no claim is signed. Nothing in `packages/core/src/html-scan.ts` signs or verifies anything.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scan-claim.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: a compromised client is not a case here, because no claim is signed. Nothing in `packages/core/src/html-scan.ts` signs or verifies anything.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-837 A scan claim kept with the item
@@ -241,7 +243,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The rewrite limit is stated.
 - **Test plan:** a version test, a history test, a rewrite test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no claim is kept with an item. `ScanStats` (`packages/core/src/html-scan.ts:46`) is a local value returned by `withScanStats` (53) and nothing stores it.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scan-claim.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no claim is kept with an item. `ScanStats` (`packages/core/src/html-scan.ts:46`) is a local value returned by `withScanStats` (53) and nothing stores it.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-838 A person who asks whether a file was checked
@@ -271,7 +273,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The question limit is stated.
 - **Test plan:** a wording test, an unscanned test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no surface answers whether a file was checked. The nearest screen is `apps/web/src/components/PrivateVaultStudio.tsx`, where a vault file is shown.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scan-claim.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no surface answers whether a file was checked. The nearest screen is `apps/web/src/components/PrivateVaultStudio.tsx`, where a vault file is shown.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-839 What a scan claim cannot promise

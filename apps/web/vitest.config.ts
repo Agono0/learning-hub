@@ -30,7 +30,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'dom',
-          include: ['tests/dom/**/*.test.tsx'],
+          include: ['tests/**/*.test.tsx'],
           globals: true,
           environment: 'happy-dom',
           testTimeout: 120000,

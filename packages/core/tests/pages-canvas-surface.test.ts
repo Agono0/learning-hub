@@ -627,7 +627,7 @@ describe('the block kinds a page reaches on paper and on the public link', () =>
       )
       expect(paper, `the printed sheet has no branch for ${type}`).toContain(`case '${type}':`)
     }
-    expect(kinds).toHaveLength(19)
+    expect(kinds).toHaveLength(29)
   })
 
   it('keeps the plain paragraph as the one kind drawn by the fallback', () => {

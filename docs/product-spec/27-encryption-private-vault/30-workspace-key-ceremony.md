@@ -1,5 +1,7 @@
 # 27.30 A key that belongs to a workspace
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/identity-crypto.ts` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
 
 A workspace vault key is shared by several people who do not fully trust each other's devices. These entries cover how the key is established, how custody changes, and what the service is allowed to know about it.
@@ -29,7 +31,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The non-custodian test exists.
 - **Test plan:** unit test over a fixture workspace, handler test for the wrap count.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no workspace key exists; the personal key ring is the only key model (`key-ring.ts:199` `createKeyRing`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-key.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no workspace key exists; the personal key ring is the only key model (`key-ring.ts:199` `createKeyRing`).
 - **Arabic and RTL:** The custodian list is Arabic with names as written, and the key id stays Latin.
 
 ### ENC-291 Establishing the key with two people
@@ -57,7 +59,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The inactive-key test exists.
 - **Test plan:** unit tests per state, manual script running the ceremony with two accounts.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `key-ring.ts:199` `createKeyRing` is one person's ceremony.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-key.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `key-ring.ts:199` `createKeyRing` is one person's ceremony.
 - **Arabic and RTL:** The two ceremony steps are Arabic instructions, each one sentence.
 
 ### ENC-292 How a wrap is made
@@ -113,7 +115,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The one-wrap test exists.
 - **Test plan:** handler test for the add path, unit test for the pending state.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; a role can be granted (`access/effective-role.ts`) and no custodian holds a wrap.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-epoch.ts`, `packages/core/src/private-vault/workspace-key.ts`, `packages/db/src/schema.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; a role can be granted (`access/effective-role.ts`) and no custodian holds a wrap.
 - **Arabic and RTL:** The pending label is one Arabic word next to the name.
 
 ### ENC-294 Removing a custodian rotates the key
@@ -141,7 +143,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The rotation test exists.
 - **Test plan:** unit test for the epoch move, handler test for the refusal.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; rotation exists for the owner's key (`key-ring.ts:324` `rotateRecoveryKey`) and nothing rotates on a custodian change.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/app/settings/vault-erasure/vault-epoch-section.tsx`, `apps/web/src/components/PrivateVaultStudio.tsx`, `apps/web/src/lib/private-vault-controller.ts`. 7 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; rotation exists for the owner's key (`key-ring.ts:324` `rotateRecoveryKey`) and nothing rotates on a custodian change.
 - **Arabic and RTL:** The rotation statement is two Arabic sentences, and the epoch number is a digit.
 
 ### ENC-295 When a custodian is unavailable
@@ -169,7 +171,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The threshold tests exist.
 - **Test plan:** unit tests with a fake clock, handler test for the notice.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; there is no custodian record to be unavailable.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-key.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; there is no custodian record to be unavailable.
 - **Arabic and RTL:** The warning names the number of missing confirmations in Arabic with a digit.
 
 ### ENC-296 Recovery when the ceremony fails
@@ -197,7 +199,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The one-share test exists.
 - **Test plan:** unit tests with a fake clock, manual script running a recovery on a test workspace.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; `resetPassphraseWithRecovery` (`key-ring.ts:291`) is the only recovery and it is one person's.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-key.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; `resetPassphraseWithRecovery` (`key-ring.ts:291`) is the only recovery and it is one person's.
 - **Arabic and RTL:** The countdown is Arabic text with hours and minutes.
 
 ### ENC-297 The ceremony is audited without key material
@@ -253,7 +255,7 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The request-shape test exists.
 - **Test plan:** handler schema tests for each ceremony route, manual read of the route list.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing; no server path runs a ceremony.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-key.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing; no server path runs a ceremony.
 - **Arabic and RTL:** The no-device state is one Arabic sentence naming the needed role.
 
 ### ENC-299 What the ceremony cannot protect
@@ -281,5 +283,5 @@ A workspace vault key is shared by several people who do not fully trust each ot
   - [ ] The limits test exists.
 - **Test plan:** unit test on the constant, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no limits copy for the ceremony.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/workspace-key.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no limits copy for the ceremony.
 - **Arabic and RTL:** The five limits are Arabic sentences, each naming the case.

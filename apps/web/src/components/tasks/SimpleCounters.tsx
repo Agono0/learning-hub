@@ -23,6 +23,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './tasks-lane-catalogs'
@@ -88,6 +89,8 @@ function CounterCard({
     mutationFn: () => apiSend(`/api/tasks-counters/${counter.id}`, 'PATCH', { archived: true }),
     onSuccess: onChanged,
   })
+  const { ask, confirmDialog } = useConfirm()
+
   const deleteM = useMutation({
     onError: (err) => reportWriteFailure(err, 'your counter'),
     mutationFn: () => apiSend(`/api/tasks-counters/${counter.id}`, 'DELETE'),
@@ -167,13 +170,24 @@ function CounterCard({
         <Button
           variant="ghost"
           className="min-h-[44px] px-2 py-1 text-xs text-danger-text"
-          onClick={() => deleteM.mutate()}
+          onClick={() => {
+            void ask({
+              title: `Delete ${counter.label}?`,
+              description: 'The counter and every day it recorded are removed, and nothing brings them back.',
+              confirmLabel: 'Delete',
+              cancelLabel: 'Cancel',
+              destructive: true,
+            }).then((ok) => {
+              if (ok) deleteM.mutate()
+            })
+          }}
           aria-label={`Delete ${counter.label}`}
         >
           <Trash2 className="size-3.5" aria-hidden />
           Delete
         </Button>
       </div>
+      {confirmDialog}
     </li>
   )
 }

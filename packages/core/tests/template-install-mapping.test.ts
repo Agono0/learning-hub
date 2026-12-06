@@ -43,18 +43,14 @@ describe('install mapping', () => {
 
   it('is stored with the copy and read back after a save and load', () => {
     const install = installFromRelease(doc(), '1.0.0', mapping)
-    const raw = serializeInstalls([
-      { id: 'c1', installedAt: 1, updatedAt: 1, install, updates: [] },
-    ])
+    const raw = serializeInstalls([{ id: 'c1', installedAt: 1, install, updates: [] }])
     const loaded = loadInstalls(raw)
     expect(loaded.installs[0]?.install.contentMapping).toEqual(mapping)
   })
 
   it('drops a mapping value that is not a string or null when it is loaded', () => {
     const install = installFromRelease(doc(), '1.0.0', mapping)
-    const raw = JSON.parse(
-      serializeInstalls([{ id: 'c1', installedAt: 1, updatedAt: 1, install, updates: [] }]),
-    )
+    const raw = JSON.parse(serializeInstalls([{ id: 'c1', installedAt: 1, install, updates: [] }]))
     const rows = Array.isArray(raw) ? raw : raw.installs
     rows[0].install.contentMapping = { 'deck:a': 5, 'deck:b': 'ok' }
     const loaded = loadInstalls(

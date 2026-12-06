@@ -171,7 +171,7 @@ export interface CopyResult {
  */
 export function copyCourse(
   sourceId: number,
-  _input: { by: string; now?: number } = { by: 'teacher' },
+  _input: { by: string; now?: number; actorId?: string } = { by: 'teacher' },
   db: LearningHubDB = getDb(),
 ): CopyResult | ({ ok: false } & LifecycleFailure) {
   const source = db.select().from(courses).where(eq(courses.id, sourceId)).all()[0]
@@ -219,6 +219,9 @@ export function copyCourse(
         order: source.order,
         deckId: deck.id,
         copiedFromId: sourceId,
+        // The copier owns the copy. `by` is a label from the request; only `actorId`, which a route
+        // takes from the verified principal, may name an owner.
+        ownerActorId: _input.actorId ?? null,
         // A copy is the same text, so it starts in the source's language; a translation changes
         // that one field afterwards (LMS-187).
         language: source.language,
@@ -560,7 +563,11 @@ export function courseRecords(
         .all(),
     ),
     examAttempts: count(
-      db.select().from(courseExamAttempts).where(eq(courseExamAttempts.courseId, courseId)).all(),
+      db
+        .select()
+        .from(courseExamAttempts)
+        .where(and(eq(courseExamAttempts.courseId, courseId), isNull(courseExamAttempts.deletedAt)))
+        .all(),
     ),
     learners: count(db.select().from(enrollments).where(eq(enrollments.courseId, courseId)).all()),
   }

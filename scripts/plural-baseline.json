@@ -1,6 +1,5 @@
 {
   "a11.weakness.forecast.calloutBody": "count-not-plural: {d30} reads as a fixed form",
-  "a11.weakness.leeches.emptyBody": "count-not-plural: {lapses} reads as a fixed form",
   "a11.weakness.tab.forecast": "count-not-plural: {count} reads as a fixed form",
   "a11.weakness.tab.leeches": "count-not-plural: {count} reads as a fixed form",
   "a11.weakness.tab.pairs": "count-not-plural: {count} reads as a fixed form",
@@ -9,7 +8,6 @@
   "a11y.summary.many": "count-not-plural: {count} reads as a fixed form",
   "a14.hand.error.more": "count-not-plural: {count} reads as a fixed form",
   "a14.hand.noteLimit": "count-not-plural: {max} reads as a fixed form",
-  "a14.hand.plan.summary": "count-not-plural: {placed} reads as a fixed form",
   "a16.offline.downloads.total": "count-not-plural: {count} reads as a fixed form",
   "a16.offline.errors.manyWaiting": "count-not-plural: {count} reads as a fixed form",
   "about.assets.count": "count-not-plural: {count} reads as a fixed form",

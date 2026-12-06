@@ -28,13 +28,13 @@ const bodySchema = z
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   return Response.json({ presets: listGraphPresets(workspaceId, principal.actorId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const body = await readJson(req, bodySchema)
   try {
     const preset = createGraphPreset({

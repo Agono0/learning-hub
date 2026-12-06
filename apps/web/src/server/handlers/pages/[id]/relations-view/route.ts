@@ -13,7 +13,7 @@ import { pageScope } from '../../route'
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const relations = listWorkspaceTypedRelations(workspaceId)
   const rows = relationRows(relations, id)
   const titles = pageTitlesIn(

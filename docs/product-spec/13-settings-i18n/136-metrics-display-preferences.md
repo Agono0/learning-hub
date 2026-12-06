@@ -1,8 +1,9 @@
 # 13.136 Metrics display preferences (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: MTR-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: MTR-001, MTR-002, MTR-003, MTR-004, MTR-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the MTR block: how metrics render in settings surfaces (units, precision, comparison windows), as display preferences only. Every entry follows the entry template. Analytics computation lives in `insights.ts` and `metrics.ts` (metrics.ts ships no settings anchors); these entries govern only presentation choices that read those modules' outputs.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### MTR-001 Study-time display units
 

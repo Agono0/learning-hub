@@ -685,7 +685,7 @@ function PhoneChrome({
 
       <nav
         aria-label={t('shell.aria.primary')}
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 print:hidden border-t border-neutral-200 bg-white/90 pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/92"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 print:hidden border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] ps-[env(safe-area-inset-left)] pe-[env(safe-area-inset-right)] md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)"
       >
         {primaryItems.map((item) => {
           const active = isActive(pathname, item.href)
