@@ -843,14 +843,14 @@ export function SocraticDialecticStudio({
               {/* Challenge Box */}
               <div className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/60 p-5">
                 <span className="text-10 font-bold uppercase tracking-wider text-faint block">
-                  {tr('debate.studio.lakatos.step1')}
+                  {tr('debate.studio.lakatos.step1', { step: 1 })}
                 </span>
                 <div className="rounded-xl border border-white/5 bg-slate-950 p-4 text-xs font-semibold text-slate-200">
                   "{activeCase.lakatosChallenge.primitiveConjecture}"
                 </div>
 
                 <span className="text-10 font-bold uppercase tracking-wider text-danger-text block">
-                  {tr('debate.studio.lakatos.step2')}
+                  {tr('debate.studio.lakatos.step2', { step: 2 })}
                 </span>
                 <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 text-xs text-danger-text leading-relaxed">
                   <div className="flex items-start gap-2">
@@ -874,7 +874,7 @@ export function SocraticDialecticStudio({
               {/* Tactic & Refinement Box */}
               <div className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/60 p-5">
                 <span className="text-10 font-bold uppercase tracking-wider text-faint block">
-                  {tr('debate.studio.lakatos.step3')}
+                  {tr('debate.studio.lakatos.step3', { step: 3 })}
                 </span>
 
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -913,7 +913,7 @@ export function SocraticDialecticStudio({
 
                 <div className="space-y-1.5">
                   <span className="text-10 font-bold uppercase tracking-wider text-faint block">
-                    {tr('debate.studio.lakatos.step4')}
+                    {tr('debate.studio.lakatos.step4', { step: 4 })}
                   </span>
                   <textarea
                     aria-label={t('studio.dialectic.refinedConjecture')}
