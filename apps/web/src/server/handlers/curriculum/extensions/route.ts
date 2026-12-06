@@ -44,7 +44,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  await courseActor(req)
+  await courseActor(req, 'content.read')
   const raw = new URL(req.url).searchParams.get('assignmentId')
   const assignmentId = Number(raw)
   if (raw === null || !Number.isInteger(assignmentId) || assignmentId <= 0) {
@@ -56,7 +56,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema)
+  const body = await readCourseJson(req, bodySchema, 'courses.staff')
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

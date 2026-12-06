@@ -3,11 +3,11 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 783,
-    "scopes": 327,
+    "refuse": 763,
+    "scopes": 349,
     "seat": 97,
-    "capability": 371,
-    "none": 155
+    "capability": 397,
+    "none": 127
   },
   "routes": {
     "/api/academic-calendars/[id]": {
@@ -889,16 +889,16 @@
       "POST": "refuse"
     },
     "/api/courses/teaching": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:content.read",
+      "POST": "capability:content.read"
     },
     "/api/curiosity": {
       "GET": "refuse",
       "POST": "refuse"
     },
     "/api/curriculum/accommodations": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:content.read",
+      "POST": "capability:content.read"
     },
     "/api/curriculum/announcements": {
       "GET": "capability:content.read",
@@ -910,47 +910,47 @@
     },
     "/api/curriculum/banks/[id]": {
       "GET": "none",
-      "POST": "none"
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/banks": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:courses.staff",
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/certificate-check": {
       "GET": "capability:exam.read"
     },
     "/api/curriculum/certificate-lifecycle": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:content.read",
+      "POST": "capability:content.read"
     },
     "/api/curriculum/classroom/gradebook-csv": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/classroom/guardian-preview": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/classroom/learner": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/classroom/overview": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/classroom/queue": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/completion-audits": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:content.read",
+      "POST": "capability:content.read"
     },
     "/api/curriculum/course-lifecycle": {
-      "GET": "none",
-      "POST": "none",
+      "GET": "capability:content.read",
+      "POST": "capability:content.read",
       "DELETE": "none"
     },
     "/api/curriculum/courses/[id]/bank": {
-      "GET": "none",
-      "POST": "none",
-      "DELETE": "none"
+      "GET": "capability:content.read",
+      "POST": "capability:courses.staff",
+      "DELETE": "capability:courses.staff"
     },
     "/api/curriculum/courses/[id]/certificate": {
       "GET": "capability:exam.read",
@@ -1003,7 +1003,7 @@
       "POST": "capability:study.state"
     },
     "/api/curriculum/exam-attempts": {
-      "GET": "none",
+      "GET": "capability:content.read",
       "POST": "capability:exam.sit",
       "DELETE": "capability:exam.sit"
     },
@@ -1016,8 +1016,8 @@
       "POST": "capability:exam.sit"
     },
     "/api/curriculum/extensions": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:content.read",
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/glossary": {
       "GET": "capability:content.read"
@@ -1064,7 +1064,7 @@
     },
     "/api/curriculum/moderation": {
       "GET": "none",
-      "POST": "none"
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/my-certificates": {
       "GET": "capability:exam.read"
@@ -1077,7 +1077,7 @@
     },
     "/api/curriculum/pass-mark": {
       "GET": "capability:content.read",
-      "POST": "none"
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/practice": {
       "POST": "capability:study.state"
@@ -1117,8 +1117,8 @@
       "POST": "capability:study.state"
     },
     "/api/curriculum/teaching": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:content.read",
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/tracks/[id]/order": {
       "GET": "capability:content.read"
@@ -3801,51 +3801,51 @@
       "DELETE": "capability:settings.workspace"
     },
     "/api/workspaces/delete-empty": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/domains/join-switch": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/domains/join": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/domains": {
       "GET": "capability:settings.domains",
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/domains/verify": {
       "POST": "capability:settings.domains"
     },
     "/api/workspaces/identity": {
-      "GET": "refuse",
-      "PATCH": "refuse"
+      "GET": "capability:settings.workspace",
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/workspaces/invites/extend": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/invites/resend": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/invites/revoke": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/invites": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/plan-requests/approve": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/plan-requests/decline": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/plan-requests": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:members.read",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/session-summary/end": {
       "POST": "seat:requireWorkspaceMember"
@@ -3854,13 +3854,13 @@
       "GET": "seat:requireWorkspaceMember"
     },
     "/api/workspaces/slug-available": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/workspaces/slug": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/usage-members": {
-      "GET": "refuse"
+      "GET": "scopes:requireKeyHolds"
     },
     "/api/world/avatar": {
       "GET": "refuse",
