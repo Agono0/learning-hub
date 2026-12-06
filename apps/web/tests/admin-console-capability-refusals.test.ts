@@ -245,6 +245,16 @@ const DRIVEN: Row[] = [
       )
     },
   },
+  {
+    id: 'admin/health',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/health/route')
+      return m.GET(
+        req(c, `/api/admin/health?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
 ]
 
 /**
@@ -264,7 +274,6 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/compliance': 'not yet driven: no fixture written',
   'admin/export-context': 'not yet driven: no fixture written',
   'admin/flags': 'not yet driven: no fixture written',
-  'admin/health': 'not yet driven: no fixture written',
   'admin/invite-mail': 'covered by admin-member-invite-capability.test.ts',
   'admin/invite-mail/events':
     'not principal-authenticated: shared-secret header, 503 when unset and 401 when wrong (driven, held in #4829)',
