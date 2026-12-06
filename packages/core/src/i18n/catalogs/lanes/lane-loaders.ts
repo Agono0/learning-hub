@@ -100,6 +100,7 @@ export const LANE_LOADERS: Record<string, () => Promise<{ en: Record<string, str
   'cap-provenance': () => import('./cap-provenance'),
   'cap-settings': () => import('./cap-settings'),
   'cognitive-prefs-S6-U': () => import('./cognitive-prefs-S6-U'),
+  'context-variability-page': () => import('./context-variability-page'),
   'editor-mixed-S6-V': () => import('./editor-mixed-S6-V'),
   'editor-prefs-S6-C': () => import('./editor-prefs-S6-C'),
   'ext-render': () => import('./ext-render'),
