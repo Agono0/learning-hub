@@ -207,3 +207,20 @@ Terms used here: a **draft** is the creator's working copy. A **release** is an 
 - **Sources:** our design. The rule 5 caveat is unverified and must be checked against `packages/db/src/sync.ts` before implementing.
 - **Baseline:** `[ ]`.
 - **Arabic and RTL:** No direction-specific behavior.
+
+## As built (branch feat/spec-49-visual-template-builder)
+
+Built and tested:
+
+- VTB-420 needs: `computeNeeds` derives what a release asks of the learner device (app version, decks, widgets); the manifest carries `needs`; `checkDeclaredNeeds` rejects a release whose declared needs do not match its content; `checkInstallable` refuses a copy that asks for a newer app. The install route answers 422 `update-the-app`, and `mergeUpdate` refuses with the same code and keeps recipient and mapping.
+- VTB-430 publish: `evaluatePublish` (checklist), `dryRunRelease`, `needsLinkConfirmation`, and the `PublishDialog` (checklist, dry run, rights confirmation, second confirmation for link visibility, change-note limit). The signature covers `rightsConfirmedAt`; older manifests without `needs` still verify.
+- VTB-440 install: `NeedsList`, `NeedsMapping` (map a content slot to one of the learner's decks, or skip), and the update-the-app callout in `InstallSheet`. The mapping is stored with the install and pruned when a deck goes away.
+- Arabic and English strings in lane `l11d-template-publish`.
+
+Not built, still open:
+
+- (Closed in this branch) `rightsConfirmedAt` is stored on the server: migration 717 adds `template_releases.rights_confirmed_at`, set once through `PUT /api/templates/releases`.
+- (Closed in this branch) Visibility can change with a later release: `host-publish` takes `visibility`, and widening to link needs `linkConfirmed` or the host answers 409. Subscribers keep their copies when a channel narrows to invite. Not covered by a route test (the 409 path).
+- Blueprint mapping offers skip only.
+- VTB-332 audio, VTB-421 details page, VTB-300/340 registry and write-import lint tests, and the 5xx, 6xx, 7xx areas were not touched.
+- No browser or visual check. DOM tests cover PublishDialog, NeedsMapping and the InstallSheet needs states.

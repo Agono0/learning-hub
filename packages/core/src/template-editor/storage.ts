@@ -15,6 +15,8 @@ export interface StoredRelease {
   doc: TemplateDocument
   /** Channel-key signature of the manifest (VTB-400.3); absent on releases made before signing. */
   signature?: { alg: string; value: string }
+  /** When the creator confirmed rights and no personal data before publishing (VTB-430). */
+  rightsConfirmedAt?: number
 }
 
 export const MAX_RELEASES = 20
@@ -103,6 +105,7 @@ function readReleases(input: unknown): StoredRelease[] {
       hash?: unknown
       doc?: unknown
       signature?: unknown
+      rightsConfirmedAt?: unknown
     }
     const parsed = parseTemplateDocument(x?.doc)
     if (
@@ -123,12 +126,27 @@ function readReleases(input: unknown): StoredRelease[] {
       hash: x.hash,
       doc: parsed.doc,
       ...(signature ? { signature } : {}),
+      ...(typeof x.rightsConfirmedAt === 'number'
+        ? { rightsConfirmedAt: x.rightsConfirmedAt }
+        : {}),
     })
   }
   return out
 }
 
 /** Add a release to the front, keeping the newest MAX_RELEASES. */
+/**
+ * Replace one stored release by version, for the fields a publish adds afterwards (the rights
+ * confirmation and the signature over the manifest that now carries it). The document and hash
+ * never change: a release is never edited (VTB-400 rule 4), so a different hash is refused.
+ */
+export function replaceRelease(draft: StoredDraft, release: StoredRelease): StoredDraft {
+  const list = draft.releases ?? []
+  const at = list.findIndex((r) => r.version === release.version)
+  if (at < 0 || list[at].hash !== release.hash) return draft
+  return { ...draft, releases: list.map((r, i) => (i === at ? release : r)) }
+}
+
 export function addRelease(draft: StoredDraft, release: StoredRelease): StoredDraft {
   return { ...draft, releases: [release, ...(draft.releases ?? [])].slice(0, MAX_RELEASES) }
 }

@@ -97,29 +97,37 @@ export interface StoredReleaseLike {
   createdAt: number
   doc: Parameters<typeof buildRelease>[0]
   signature?: { alg: string; value: string }
+  rightsConfirmedAt?: number
 }
+
+const buildOptions = (r: StoredReleaseLike) =>
+  r.rightsConfirmedAt !== undefined ? { rightsConfirmedAt: r.rightsConfirmedAt } : {}
 
 /**
  * Sign the manifest a stored release was built from. The builder is deterministic, so the
- * manifest rebuilds byte-identically from (doc, version, createdAt). Returns null when the
- * build fails, which cannot happen for a release that built before.
+ * manifest rebuilds byte-identically from (doc, version, createdAt, rightsConfirmedAt). Returns
+ * null when the build fails, which cannot happen for a release that built before.
  */
 export function signStoredRelease(
   release: StoredReleaseLike,
   channelKey: string,
 ): { alg: string; value: string } | null {
-  const built = buildRelease(release.doc, release.version, release.createdAt)
+  const built = buildRelease(release.doc, release.version, release.createdAt, buildOptions(release))
   if (!built.ok) return null
   return signManifest(built.pkg.manifest, channelKey).signature
 }
 
-/** Verify a stored release against the channel key by rebuilding its manifest. */
+/**
+ * Verify a stored release against the channel key by rebuilding its manifest. A release signed
+ * before manifests carried `needs` (VTB-420) was signed over the shorter manifest, so it is also
+ * checked against that shape; it stays valid and is never silently re-signed.
+ */
 export function verifyStoredRelease(release: StoredReleaseLike, channelKey: string): boolean {
   if (!release.signature) return false
-  const built = buildRelease(release.doc, release.version, release.createdAt)
+  const built = buildRelease(release.doc, release.version, release.createdAt, buildOptions(release))
   if (!built.ok) return false
-  return verifyManifestSignature(
-    { ...built.pkg.manifest, signature: release.signature as ReleaseSignature },
-    channelKey,
-  ).ok
+  const signature = release.signature as ReleaseSignature
+  if (verifyManifestSignature({ ...built.pkg.manifest, signature }, channelKey).ok) return true
+  const { needs: _needs, rightsConfirmedAt: _rights, ...legacy } = built.pkg.manifest
+  return verifyManifestSignature({ ...(legacy as ReleaseManifest), signature }, channelKey).ok
 }
