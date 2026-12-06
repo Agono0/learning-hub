@@ -35,7 +35,12 @@ export const POST = withRoute(async (req: Request) => {
     throw e
   }
   const body = await readJson(req, bodySchema)
-  saveFormDraft(id, body.token, body.answers, FORM_LIMITS.draftRetentionDays)
+  // A token already bound to another form is refused, not rewritten (#3518).
+  if (!saveFormDraft(id, body.token, body.answers, FORM_LIMITS.draftRetentionDays))
+    return errorJson(
+      { error: 'That draft token is already in use', code: 'draft_token_taken' },
+      409,
+    )
   return Response.json(
     { saved: true, retentionDays: FORM_LIMITS.draftRetentionDays },
     { status: 201 },

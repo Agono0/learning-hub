@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { describe, expect, it, vi } from 'vitest'
-import { isPublicRoute } from '@learning-hub/core'
+import { isPublicRoute } from '@learning-hub/core/permissions/guard'
 import { countAuthCall, sweepAnonymous, type SweepEntry } from './helpers/anonymous-sweep'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-anon-')), 'api.db')

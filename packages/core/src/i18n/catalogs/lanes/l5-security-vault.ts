@@ -711,4 +711,7 @@ export const en: Record<string, string> = {
   'compliance.readAt': 'Read at {at}.',
   'compliance.error.title': 'The controls could not be read',
   'compliance.error.body': 'Try again in a moment. Nothing in the workspace changed.',
+  'compliance.error.retry': 'Try again',
+  'compliance.workspace.missing': 'Open a page first. The checklist reads the controls of a workspace.',
+  'compliance.action.label': 'Next step:',
 }

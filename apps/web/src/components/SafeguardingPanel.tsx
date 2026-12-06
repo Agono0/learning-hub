@@ -40,13 +40,7 @@ export function checkStateKey(state: 'done' | 'expired' | 'missing'): string {
   return 'l9.safety.checkMissing'
 }
 
-export function SafeguardingPanel({
-  alias,
-  locale: requestedLocale,
-}: {
-  alias: string
-  locale?: string
-}) {
+export function SafeguardingPanel({ locale: requestedLocale }: { locale?: string }) {
   const t = useAppTranslator(requestedLocale)
   const locale = t.locale
   const [view, setView] = useState<SafetyView | null>(null)
@@ -65,7 +59,7 @@ export function SafeguardingPanel({
     } catch {
       setState('error')
     }
-  }, [alias])
+  }, [])
 
   useEffect(() => {
     setState('loading')

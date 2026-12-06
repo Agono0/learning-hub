@@ -13,7 +13,7 @@ import {
   Sparkles,
   Split,
 } from 'lucide-react'
-import type { ConfusionPair, TopicDecayForecast, LeechDecomposition } from '@learning-hub/core'
+import { type ConfusionPair, type TopicDecayForecast, type LeechDecomposition } from '@learning-hub/core/weakness'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
   Button,

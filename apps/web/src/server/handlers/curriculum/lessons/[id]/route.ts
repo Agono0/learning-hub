@@ -11,7 +11,7 @@
  *      'complete' awards lesson XP exactly once (first completion).
  */
 import { z } from 'zod'
-import { XP_REWARDS } from '@learning-hub/core'
+import { XP_REWARDS } from '@learning-hub/core/xp'
 import {
   awardXp,
   completeLesson,

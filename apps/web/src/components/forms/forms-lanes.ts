@@ -14,6 +14,7 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const COMPONENT_FORMS_LANES = [
+  'failure-what',
   'fpf-forms-prefill',
   'l7-forms-export',
   's4-english-leftovers',

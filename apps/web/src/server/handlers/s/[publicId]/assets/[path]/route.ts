@@ -4,6 +4,7 @@
  * carries the content hash, so the cache header allows a year; video and audio answer range
  * requests (rule 8). A site that is gone and a path that was never there answer identically.
  */
+import '../../public-site-lane-catalogs'
 import { sitesRepo } from '@learning-hub/db'
 import { parseByteRange, siteAssetCacheControl, siteCsp } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'

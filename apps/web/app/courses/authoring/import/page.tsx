@@ -16,6 +16,7 @@ import { useIdParam } from '@/lib/use-id-param'
 import { apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useStoredSetting } from '@/lib/settings-store'
 import '../../courses-lane-catalogs'
 
 interface ImportFinding {
@@ -35,7 +36,9 @@ const DIFF_KINDS = ['added', 'removed', 'renamed', 'moved', 'recounted'] as cons
 
 function SyllabusImport() {
   const courseId = useIdParam()
-  const lang = useSearchParams().get('lang') === 'ar' ? 'ar' : 'en'
+  const search = useSearchParams()
+  const stored = useStoredSetting<string>('language.locale')
+  const lang = (search.get('lang') ?? stored) === 'ar' ? 'ar' : 'en'
   const t = useAppTranslator(lang)
   const [markdown, setMarkdown] = useState('')
   const [state, setState] = useState<'idle' | 'running' | 'error'>('idle')
@@ -53,7 +56,6 @@ function SyllabusImport() {
       setPreview(res)
       setState('idle')
     } catch {
-      setPreview(null)
       setState('error')
     }
   }, [courseId, markdown])
@@ -156,7 +158,7 @@ function SyllabusImport() {
             <p className="text-sm text-secondary" data-testid="import-diff-counts">
               {DIFF_KINDS.map((kind) =>
                 t.t(`l9.outline.import.diff.${kind}`, {
-                  count: String(preview.diff[kind]),
+                  count: preview.diff[kind],
                 }),
               ).join(' · ')}
             </p>
@@ -172,7 +174,7 @@ function SyllabusImport() {
                     className="text-sm text-secondary"
                   >
                     <span className="text-xs uppercase text-tertiary">
-                      {t.t(`l9.outline.import.diff.${change.kind}`, { count: '' }).trim()}
+                      {t.t(`l9.outline.import.change.${change.kind}`)}
                     </span>{' '}
                     {change.module} › {change.lesson} - {change.detail}
                   </li>

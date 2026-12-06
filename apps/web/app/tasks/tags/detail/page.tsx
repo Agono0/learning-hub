@@ -13,13 +13,14 @@ import { useRouter } from 'next/navigation'
 import { useIdParam } from '@/lib/use-id-param'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Trash2 } from 'lucide-react'
-import { workContextTotals } from '@learning-hub/core'
+import { workContextTotals, dayKeyInZone } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { cx } from '@/ui/cx'
 import { writeFailureText } from '@/lib/write-failure'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 
 interface TagResponse {
   tag: { id: number; name: string; color: string | null }
@@ -76,10 +77,14 @@ function TagDetailPageInner() {
   const [today, setToday] = useState('')
   const [draft, setDraft] = useState<{ name: string; color: PaletteKey } | null>(null)
   const [pageError, setPageError] = useState<string | null>(null)
+  /** A name the server already holds (409) is shown on the field it belongs to, not at the foot of the page. */
+  const [nameError, setNameError] = useState<string | null>(null)
 
+  // The reader's calendar day, not the UTC date (#3143): `calendar.timezone`, else the device zone.
+  const { zone } = useCalendarPrefs()
   useEffect(() => {
-    setToday(new Date().toISOString().slice(0, 10))
-  }, [])
+    setToday(dayKeyInZone(new Date(), zone))
+  }, [zone])
 
   const tagQ = useQuery({
     queryKey: ['tasks-tags', 'one', tagId],
@@ -107,6 +112,14 @@ function TagDetailPageInner() {
     }
   }, [tagQ.data])
 
+  // Save is only useful when something differs from what the server holds (2776).
+  const savedTag = tagQ.data?.tag
+  const savedUnchanged =
+    !!savedTag &&
+    !!draft &&
+    draft.name.trim() === savedTag.name &&
+    draft.color === (PALETTE.includes(savedTag.color as PaletteKey) ? savedTag.color : 'indigo')
+
   function invalidate(): void {
     void qc.invalidateQueries({ queryKey: ['tasks-tags'] })
     void qc.invalidateQueries({ queryKey: ['tasks'] })
@@ -115,8 +128,15 @@ function TagDetailPageInner() {
   const saveM = useMutation({
     mutationFn: () =>
       apiSend(`/api/tasks-tags/${tagId}`, 'PATCH', { name: draft?.name, color: draft?.color }),
+    onMutate: () => {
+      setNameError(null)
+      setPageError(null)
+    },
     onSuccess: invalidate,
-    onError: (e) => setPageError(writeFailureText(e, 'failure.what.change')),
+    onError: (e) => {
+      if ((e as { status?: number }).status === 409) setNameError(t('s4r.tags.nameTaken'))
+      else setPageError(writeFailureText(e, 'failure.what.change'))
+    },
   })
 
   const deleteM = useMutation({
@@ -193,7 +213,11 @@ function TagDetailPageInner() {
             label={t('s4r.tags.01')}
             className="mb-3"
             value={draft.name}
-            onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+            error={nameError ?? undefined}
+            onChange={(e) => {
+              setNameError(null)
+              setDraft({ ...draft, name: e.target.value })
+            }}
           />
           <span className="label mb-1 block text-xs text-tertiary">{t('s4r.tags.03')}</span>
           <div className="mb-4 flex gap-1.5">
@@ -219,7 +243,7 @@ function TagDetailPageInner() {
               className="min-h-[44px]"
               onClick={() => saveM.mutate()}
               loading={saveM.isPending}
-              disabled={draft.name.trim().length === 0}
+              disabled={draft.name.trim().length === 0 || savedUnchanged}
             >
               {t('s4r.tags.04')}
             </Button>
