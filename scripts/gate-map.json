@@ -795,7 +795,7 @@
     },
     {
       "path": "scripts/check-touch-targets.mjs",
-      "sha256": "f2a4b63ea798a1c2d5cc0392f4a04fe271116a2635c54079211f44eb775ac606",
+      "sha256": "0b15c50dbc6e6af95f2a32de60812537e7c95e160589eb2faaab0c9772a58816",
       "directScriptReferences": [
         "check:touch-targets"
       ]
