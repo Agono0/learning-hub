@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1057,
     "methods": 1688,
-    "refuse": 980,
+    "refuse": 976,
     "scopes": 285,
     "seat": 83,
-    "capability": 169,
+    "capability": 173,
     "none": 171
   },
   "routes": {
@@ -2733,9 +2733,9 @@
       "PUT": "refuse"
     },
     "/api/reading/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/reading/[id]/search": {
       "GET": "refuse"
@@ -2760,7 +2760,7 @@
     "/api/reading": {
       "GET": "refuse",
       "POST": "refuse",
-      "DELETE": "refuse"
+      "DELETE": "capability:content.delete"
     },
     "/api/reading/sq3r": {
       "GET": "refuse",
