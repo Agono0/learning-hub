@@ -218,6 +218,8 @@ export const NOT_IN_RUNNER = {
   'check:members': 'is the runner itself',
   'check:export': 'is the runner, build group',
   'check:i18n': 'human-facing chain of the three i18n steps the runner runs separately',
+  'check:plural-args:test':
+    'its file, scripts/check-plural-args.test.mjs, is one of the files check:tooling runs; this alias runs that suite alone while working on the gate, and making it a runner step would run the same suite twice for no extra coverage',
   test: 'every workspace unit suite; its own CI job (ci.yml and release-ci.yml unit)',
   'test:dom': 'its own CI job (ci.yml dom)',
   'test:e2e': 'its own CI job (release-ci.yml e2e)',
