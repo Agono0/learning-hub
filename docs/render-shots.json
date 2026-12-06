@@ -1423,11 +1423,13 @@
     {
       "route": "practice",
       "name": "practice",
-      "sha": "e5cf3fe4729b3ebc116e83dc2ccff0425a1e1b71",
+      "sha": "1bb8f0d81b0bfaac353922f87d46942b6c89e6bc",
       "widths": [360, 1280],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
-      "states": []
+      "verdict": "rendered",
+      "states": [
+        "Rendered offline from apps/web/render-preview/practice-loaded-entry.tsx, a load at ?cardIds=1,2,3 because the page reads its queue from the query; 360/1280 dark+light, all four frames inspected, no horizontal overflow at either width. Data is a fixture shaped by the page's own PracticeResponse/PracticeInterval: one card, its front, the \"Practice 0 of 3\" position chip and the \"Run these cards for feedback only. Nothing is saved.\" line. The interval grades sit behind \"Show the answer\" and are NOT captured: clicking it in the harness threw TypeError \"Cannot read properties of undefined (reading 'replace')\" on the fixture's interval parts, so the reveal state is unproven here and needs the real IntervalParts shape. Backend not exercised."
+      ]
     },
     {
       "route": "practice-studio",
