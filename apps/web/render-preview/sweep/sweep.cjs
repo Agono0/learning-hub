@@ -13,6 +13,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const { execFileSync } = require('node:child_process')
+const { pathToFileURL } = require('node:url')
 
 const web = path.resolve(__dirname, '..', '..')
 const preview = path.join(web, 'render-preview')
@@ -237,7 +238,11 @@ ${batteryScript()}
   return file
 }
 
-function bundle(entry, slug) {
+async function bundle(entry, slug) {
+  // The extension list is the bundling contract's, not this file's: see bundle-contract.mjs.
+  const { RESOLVE_EXTENSIONS } = await import(
+    pathToFileURL(path.join(preview, 'bundle-contract.mjs')).href
+  )
   const out = path.join(gen, `${slug}.bundle.js`)
   try {
     execFileSync(
@@ -268,7 +273,7 @@ function bundle(entry, slug) {
         '--external:url',
         '--external:better-sqlite3',
         '--loader:.svg=dataurl',
-        '--resolve-extensions=.tsx,.ts,.jsx,.js,.mjs,.css,.json',
+        `--resolve-extensions=${RESOLVE_EXTENSIONS.join(',')}`,
         '--log-level=error',
       ],
       { cwd: web, stdio: ['ignore', 'pipe', 'pipe'], timeout: 120000 },
@@ -544,7 +549,7 @@ function writeBaseline(rows, file) {
       continue
     }
     const entry = writeEntry(page, slug)
-    const b = bundle(entry, slug)
+    const b = await bundle(entry, slug)
     if (!b.ok) {
       row.status = 'cannot-bundle'
       row.error = b.error
