@@ -5,17 +5,18 @@
  * moves to `broken`; the response lists them.
  */
 import { z } from 'zod'
-import { getForm, restoreFormVersion } from '@learning-hub/db/repos/forms'
+import { getFormInWorkspace, restoreFormVersion } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
-import { assertClaim, requirePrincipal } from '@/lib/auth'
-import { formParams, notFound, segmentAfter } from '../../../../guard'
+import { assertClaim } from '@/lib/auth'
+import { formScope, notFound, segmentAfter } from '../../../../guard'
 
 const bodySchema = z.object({ actorId: z.string().trim().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
-  const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  const scope = formScope(req)
+  if (!scope) return notFound()
+  const { principal, form } = scope
+  const id = form.id
   const { actorId } = await readJson(req, bodySchema)
   assertClaim(principal, actorId)
   const result = restoreFormVersion(id, segmentAfter(req, 'versions'), actorId)
@@ -24,7 +25,7 @@ export const POST = withRoute(async (req: Request) => {
     {
       versionId: result.version.id,
       brokenFieldIds: result.brokenFieldIds,
-      state: getForm(id)!.state,
+      state: getFormInWorkspace(id, form.workspaceId)!.state,
     },
     { status: 201 },
   )

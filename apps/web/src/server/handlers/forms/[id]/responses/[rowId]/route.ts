@@ -9,15 +9,9 @@
  * response is the row, so the confirmation offers archive first (rule 10).
  */
 import { z } from 'zod'
-import {
-  deleteSubmission,
-  getForm,
-  getSubmission,
-  setSubmissionStatus,
-} from '@learning-hub/db/repos/forms'
+import { deleteSubmission, getSubmission, setSubmissionStatus } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { formParams, notFound } from '../../../guard'
+import { formInScope, notFound } from '../../../guard'
 
 const patchSchema = z.object({
   status: z.enum(['new', 'read', 'archived']),
@@ -31,10 +25,9 @@ const rowIdParam = (req: Request) => {
 export const GET = withRoute(async (req: Request) => {
   // Rule 2: the check is the ordinary one, run now, not a permission carried
   // in the link. A signed-out visitor never reaches the response.
-  requirePrincipal(req)
-  const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
-  const row = getSubmission(id, rowIdParam(req))
+  const form = formInScope(req)
+  if (!form) return notFound()
+  const row = getSubmission(form.id, rowIdParam(req))
   // Rule 4: a deleted response is gone, so this is the plain not-found and
   // never a marker that something used to be here.
   if (!row) return notFound()
@@ -47,18 +40,22 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  const form = formInScope(req)
+  if (!form) return notFound()
+  const rowId = rowIdParam(req)
+  // The response is named by the path, and the repo takes its id alone, so the row is proved to be
+  // a response of the form the request named before anything is written.
+  if (!getSubmission(form.id, rowId)) return notFound()
   const { status } = await readJson(req, patchSchema)
-  setSubmissionStatus([rowIdParam(req)], status)
+  setSubmissionStatus([rowId], status)
   return Response.json({ status })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
-  deleteSubmission(rowIdParam(req))
+  const form = formInScope(req)
+  if (!form) return notFound()
+  const rowId = rowIdParam(req)
+  if (!getSubmission(form.id, rowId)) return notFound()
+  deleteSubmission(rowId)
   return Response.json({ deleted: true })
 })

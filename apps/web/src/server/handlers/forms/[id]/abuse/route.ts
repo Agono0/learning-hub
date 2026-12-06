@@ -5,21 +5,18 @@
  * against the daily cap (FFM-006 rule 10, builder only).
  */
 import {
-  getForm,
   listAbuseCounts,
   listFormLog,
   uploadBytesSince,
 } from '@learning-hub/db/repos/forms'
 import { effectiveDailyCap, uploadDayStart, type UploadRules } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { formParams, notFound } from '../../guard'
+import { formInScope, notFound } from '../../guard'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const { id } = formParams(req)
-  const form = getForm(id)
+  const form = formInScope(req)
   if (!form) return notFound()
+  const id = form.id
   // FFM-006 rule 10: the builder sees today's upload storage against the cap.
   const rules = (form.settings as { uploads?: UploadRules }).uploads
   const since = uploadDayStart()

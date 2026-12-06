@@ -4,17 +4,16 @@
  * repeats or invents an id is refused and nothing changes.
  */
 import { z } from 'zod'
-import { getForm, listFormFields, reorderFormFields } from '@learning-hub/db/repos/forms'
+import { listFormFields, reorderFormFields } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { formParams, notFound } from '../../../guard'
+import { formInScope, notFound } from '../../../guard'
 
 const bodySchema = z.object({ ids: z.array(z.string().trim().min(1).max(100)).max(200) })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  const form = formInScope(req)
+  if (!form) return notFound()
+  const id = form.id
   const { ids } = await readJson(req, bodySchema)
   if (!reorderFormFields(id, ids))
     return Response.json(
