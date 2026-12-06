@@ -30,8 +30,11 @@ const SCALE: Record<string, number> = {
   9: 0.5625,
   10: 0.625,
   11: 0.6875,
+  12: 0.75,
   13: 0.8125,
   15: 0.9375,
+  17: 1.0625,
+  21: 1.3125,
 }
 
 /** Every file under `dir` with one of the given extensions. */

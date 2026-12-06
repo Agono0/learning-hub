@@ -413,7 +413,7 @@ export function WidgetSettingsPanel({ locale: localeProp }: { locale?: string })
             <span className="text-xs font-semibold uppercase tracking-wide text-neutral-400">
               Learning HUB
             </span>
-            <span className="text-[11px] text-neutral-500">{syncedLine}</span>
+            <span className="text-11 text-neutral-500">{syncedLine}</span>
           </div>
           {previewRows.length === 0 ? (
             <p className="text-sm text-neutral-400">{t('widgets.preview.empty')}</p>
@@ -429,14 +429,14 @@ export function WidgetSettingsPanel({ locale: localeProp }: { locale?: string })
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-sm">{row.label}</span>
                   {!compact && row.detail ? (
-                    <span className="truncate text-[11px] text-neutral-400">{row.detail}</span>
+                    <span className="truncate text-11 text-neutral-400">{row.detail}</span>
                   ) : null}
                 </span>
               </div>
             ))
           )}
           {snapshot === null ? (
-            <p className="text-[11px] text-neutral-500">{t('widgets.preview.notSynced')}</p>
+            <p className="text-11 text-neutral-500">{t('widgets.preview.notSynced')}</p>
           ) : null}
         </div>
 
