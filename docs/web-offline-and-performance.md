@@ -53,7 +53,18 @@ Tests: `reachability.test.ts`.
 
 ## The offline write queue
 
-A write made while the server is unreachable is queued, not refused and not silently dropped.
+**Two write paths queue, and nothing else does.** `sendOrQueue` (`src/lib/offline-writes.ts:53`) is
+called from two places: a page save (`src/components/pages/PageWorkspace.tsx:1440`) and the focus
+session settle (`src/lib/focus-session-settle.ts:59`). Every other write goes through `apiSend`
+(`src/lib/transport.ts:685`), which sends and throws and persists nothing: a save attempted while the
+server is down fails at the call site, and whether the person sees an error depends on whether that
+component catches the throw. At `d5b0caa7c` that is 761 `apiSend` call sites in 348 files (364
+`apiSend(` and 397 `apiSend<` in `apps/web/src`, excluding `transport.ts` itself).
+
+What follows is the storage and the rules for the queue, and the three surfaces that read it:
+`OfflineQueueSection` in settings, the count in `ReachabilityBanner`, and `PlatformOutboxSection`.
+They are real. What they show is what a write path queued, and only those two paths queue.
+
 `src/lib/offline-queue.ts` owns the storage and the rules:
 
 - 50 entries maximum, oldest dropped first; 512 KB of stored bodies maximum, oldest dropped
@@ -74,7 +85,9 @@ A write made while the server is unreachable is queued, not refused and not sile
 
 `src/lib/offline-writes.ts` wraps this as `sendOrQueue`, `flushQueuedWrites` and
 `usePendingWrites`. The settings section `OfflineQueueSection` lists what is waiting, lets the
-user send it now or discard it, and shows the path with ids scrubbed.
+user send it now or discard it, and shows the path with ids scrubbed. `ReachabilityBanner` reads the
+same queue for its count (`src/components/ReachabilityBanner.tsx:46`), and `PlatformOutboxSection`
+shows it on the platform surface (`src/components/PlatformOutboxSection.tsx:55`).
 
 Tests: `offline-queue.test.ts`.
 
