@@ -110,7 +110,6 @@ registerLaneCatalogs({
     "s4l.tasks-detail.restored": "Project restored.",
     "s4l.tasks-detail.saved": "Saved.",
     "s4l.tasks-detail.tagDeleteBody": "The tag is removed from its {n} tasks. The tasks themselves are not deleted. This cannot be undone.",
-    "s4l.tasks-detail.tagDeleteTitle": "Delete this tag?",
     "s4l.tasks-detail.tagMissing": "Tag not found — it may have been deleted.",
     "s4l.weekly.01": "Weekly Review",
     "s4l.weekly.02": "Weakest cards",
