@@ -109,7 +109,6 @@ export const en: Record<string, string> = {
   'shell.navShort.sites': 'Sites',
   'shell.nav.workspace-admin': 'Workspace admin',
   'shell.nav.settings-platform-runtime': 'Platform runtime',
-  'shell.nav.settings-platform-failures': 'Platform failures',
 
   'subprocessors.title': 'Sub-processors',
   'subprocessors.intro':
