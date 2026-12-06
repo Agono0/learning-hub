@@ -5,8 +5,8 @@
     "methods": 1733,
     "refuse": 927,
     "scopes": 289,
-    "seat": 114,
-    "capability": 231,
+    "seat": 113,
+    "capability": 232,
     "none": 172
   },
   "routes": {
@@ -84,7 +84,7 @@
       "DELETE": "capability:audit.read"
     },
     "/api/admin/flags": {
-      "GET": "seat:requireSeat",
+      "GET": "capability:settings.workspace",
       "PATCH": "capability:settings.workspace"
     },
     "/api/admin/health": {
