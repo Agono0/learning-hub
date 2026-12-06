@@ -9,6 +9,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core'
 import { notes } from './01-content'
+import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 
 // ─── Curriculum ─────────────────────────────────────────────────────────────
 

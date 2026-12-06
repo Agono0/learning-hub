@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 import {
   activeOverride,
   addOverride,
@@ -107,7 +108,7 @@ describe('the note reads like a person wrote it', () => {
     // a digit run cannot reorder inside Arabic text. They are invisible; the words are what the
     // reader sees, so compare without them.
     const hours = (n: number) =>
-      overrideRemainingText(T0 + n * 60 * 60 * 1000, T0, ar).replace(/[\u2066-\u2069]/g, '')
+      stripIsolates(overrideRemainingText(T0 + n * 60 * 60 * 1000, T0, ar))
     expect(hours(1)).toContain('ساعة أخرى')
     expect(hours(2)).toContain('ساعتين')
     expect(hours(5)).toContain('ساعات')

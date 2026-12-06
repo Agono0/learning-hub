@@ -49,12 +49,12 @@ const doc = (id: string, name: string): LayoutDoc => ({
   name,
 })
 
-const A = doc('dashboard-default', 'Dashboard')
-const B = doc('dashboard-second', 'Second dashboard')
+const A = doc('board-default', 'Dashboard')
+const B = doc('board-second', 'Second dashboard')
 
 const ROWS = [
   {
-    id: 'dashboard-default',
+    id: 'board-default',
     name: 'Dashboard',
     surface: 'dashboard',
     position: 0,
@@ -62,7 +62,7 @@ const ROWS = [
     updatedAt: 't1',
   },
   {
-    id: 'dashboard-second',
+    id: 'board-second',
     name: 'Second dashboard',
     surface: 'dashboard',
     position: 1,
@@ -77,7 +77,7 @@ beforeEach(() => {
   apiSend.mockReset()
   apiGet.mockImplementation(async (path: string) => {
     if (path.includes('surface=dashboard')) return { layouts: ROWS }
-    if (path.includes('id=dashboard-second')) return { doc: B, updatedAt: 't2' }
+    if (path.includes('id=board-second')) return { doc: B, updatedAt: 't2' }
     return { doc: A, updatedAt: 't1' }
   })
   apiSend.mockImplementation(async (_path: string, _method: string, body?: unknown) => {
@@ -91,11 +91,11 @@ afterEach(cleanup)
 describe('a save after a dashboard switch', () => {
   it('writes the document the editor is holding, not the dashboard that became active', async () => {
     // The device was on the second dashboard when the editor opened on the first one.
-    window.localStorage.setItem(ACTIVE_KEY, 'dashboard-second')
+    window.localStorage.setItem(ACTIVE_KEY, 'board-second')
 
     const { result } = renderHook(() => useDashboardLayout(WIDGETS, ORDER))
     await waitFor(() => expect(result.current.loading).toBe(false))
-    expect(result.current.activeId).toBe('dashboard-second')
+    expect(result.current.activeId).toBe('board-second')
 
     await act(async () => {
       await result.current.save(A)
@@ -107,13 +107,13 @@ describe('a save after a dashboard switch', () => {
     expect(method).toBe('POST')
     const payload = body as { action: string; id: string; doc: LayoutDoc }
     expect(payload.action).toBe('save')
-    expect(payload.id).toBe('dashboard-default')
-    expect(payload.doc.id).toBe('dashboard-default')
-    expect(payload.id).not.toBe('dashboard-second')
+    expect(payload.id).toBe('board-default')
+    expect(payload.doc.id).toBe('board-default')
+    expect(payload.id).not.toBe('board-second')
   })
 
   it('reads the stale-save token for the dashboard it is writing, not for the active one', async () => {
-    window.localStorage.setItem(ACTIVE_KEY, 'dashboard-second')
+    window.localStorage.setItem(ACTIVE_KEY, 'board-second')
 
     const { result } = renderHook(() => useDashboardLayout(WIDGETS, ORDER))
     await waitFor(() => expect(result.current.loading).toBe(false))
@@ -131,15 +131,15 @@ describe('a draft and the dashboard it belongs to', () => {
   it('stores the dashboard it was written on beside the document', () => {
     writeDraft(A)
     const draft = readDraft()
-    expect(draft?.layoutId).toBe('dashboard-default')
-    expect(draft?.doc.id).toBe('dashboard-default')
+    expect(draft?.layoutId).toBe('board-default')
+    expect(draft?.doc.id).toBe('board-default')
   })
 
   it('reads a draft written before the owner was stored as belonging to its own dashboard', () => {
     // Drafts used to be the bare document; its own id is the only owner such a draft has.
     window.localStorage.setItem(DRAFT_KEY, JSON.stringify(B))
     const draft = readDraft()
-    expect(draft?.layoutId).toBe('dashboard-second')
-    expect(draft?.doc.id).toBe('dashboard-second')
+    expect(draft?.layoutId).toBe('board-second')
+    expect(draft?.doc.id).toBe('board-second')
   })
 })

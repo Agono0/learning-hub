@@ -9,7 +9,8 @@
  * learner stays the editor.
  */
 import { z } from 'zod'
-import { clozeCandidates, type ClozeDraft } from '@learning-hub/core'
+import { clozeCandidates } from '@learning-hub/core/sentence-mining'
+import { type ClozeDraft } from '@learning-hub/core'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

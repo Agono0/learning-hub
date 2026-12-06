@@ -7,6 +7,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -31,6 +32,8 @@ type Handlers = {
 let H: Handlers
 
 beforeAll(async () => {
+  seatWorkspace('ws-1')
+  seatWorkspace('ws-2')
   H = {
     quarantine: await import('@/server/handlers/security/quarantine/route'),
     queue: await import('@/server/handlers/security/quarantine/queue/route'),

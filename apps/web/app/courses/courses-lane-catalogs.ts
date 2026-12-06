@@ -18,6 +18,9 @@
  * defect this module exists to remove.
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
+import { en as en_courses_index } from '@learning-hub/core/i18n/catalogs/lanes/courses-index'
+import { en as en_courses_learner } from '@learning-hub/core/i18n/catalogs/lanes/courses-learner'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lanes/l9-courses-social'
 import { en as en_lms_discussion } from '@learning-hub/core/i18n/catalogs/lanes/lms-discussion'
 import { en as en_lms_feedback } from '@learning-hub/core/i18n/catalogs/lanes/lms-feedback'
@@ -25,6 +28,9 @@ import { en as en_s6an_placement } from '@learning-hub/core/i18n/catalogs/lanes/
 import { en as en_s6j_product_areas } from '@learning-hub/core/i18n/catalogs/lanes/s6j-product-areas'
 
 registerLaneCatalogs({
+  'courses-index': en_courses_index,
+  'courses-learner': en_courses_learner,
+  'failure-what': en_failure_what,
   'l9-courses-social': en_l9_courses_social,
   'lms-discussion': en_lms_discussion,
   'lms-feedback': en_lms_feedback,

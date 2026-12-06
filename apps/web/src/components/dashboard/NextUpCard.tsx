@@ -24,7 +24,8 @@ import {
   Flame,
   Timer,
 } from 'lucide-react'
-import { type createTranslator, isSkippableAgendaKind, type AgendaItem } from '@learning-hub/core'
+import { type createTranslator } from '@learning-hub/core/i18n'
+import { isSkippableAgendaKind, type AgendaItem } from '@learning-hub/core/agenda'
 import { isolate } from '@learning-hub/core/i18n/index'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'

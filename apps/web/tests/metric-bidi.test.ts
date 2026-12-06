@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { formatMetric, isolateFigure, svgMetricLabel } from '../src/lib/studio-a11y'
 import { MetricText } from '../src/ui/MetricText'
 

@@ -8,6 +8,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { formatNumber, type Translator } from '@learning-hub/core/i18n/index'
+import { retakeNoticeKey } from '@learning-hub/core/courses/exam-attempts'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -32,6 +33,7 @@ export interface ExamAttemptsData {
   passMark: number | null
   staff: boolean
   policy: { cooldownMinutes: number | null; maxAttempts: number | null }
+<<<<<<< HEAD
   retake: { allowed: boolean; message?: string }
   attempts: AttemptRow[]
 }
@@ -45,6 +47,28 @@ export interface DeletionPreviewRow {
   losesBest: boolean
   remaining: number
   certificateIssued: boolean
+=======
+  limitNotice: string
+  retake: {
+    allowed: boolean
+    message?: string
+    reason?: 'cooldown' | 'limit'
+    limit?: number
+    waitMs?: number
+  }
+  attempts: AttemptRow[]
+}
+
+/** The blocked-retake line in the reader's language; the server's English is the fallback. */
+function retakeText(r: ExamAttemptsData['retake'], t: Translator): string {
+  const n =
+    r.reason === 'limit' && r.limit !== undefined
+      ? retakeNoticeKey({ allowed: false, reason: 'limit', limit: r.limit, message: '' })
+      : r.reason === 'cooldown' && r.waitMs !== undefined
+        ? retakeNoticeKey({ allowed: false, reason: 'cooldown', waitMs: r.waitMs, message: '' })
+        : null
+  return n ? t.t(n.key, n.params) : (r.message ?? '')
+>>>>>>> origin/main
 }
 
 const percent = (n: number, locale: string) =>
@@ -313,7 +337,7 @@ export function ExamAttemptsPanel({
         <>
           {!data.retake.allowed && data.retake.message ? (
             <p className="text-sm" data-testid="exam-retake-blocked">
-              {data.retake.message}
+              {retakeText(data.retake, t)}
             </p>
           ) : null}
           {confirming ? (

@@ -7,17 +7,9 @@
 import { desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { cards, db, decks, revlog, withTransaction } from '@learning-hub/db'
-import {
-  LEECH_LAPSE_THRESHOLD,
-  candidateKeys,
-  cardPreviewText,
-  calculateTopicRetentionForecast,
-  decomposeLeechCard,
-  detectConfusionPairs,
-  partitionDuplicateCandidates,
-  type DecompositionCandidate,
-  type LeechDecomposition,
-} from '@learning-hub/core'
+import { LEECH_LAPSE_THRESHOLD } from '@learning-hub/core/doctor'
+import { candidateKeys, calculateTopicRetentionForecast, decomposeLeechCard, detectConfusionPairs, partitionDuplicateCandidates, type DecompositionCandidate, type LeechDecomposition } from '@learning-hub/core/weakness'
+import { cardPreviewText } from '@learning-hub/core/cards'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

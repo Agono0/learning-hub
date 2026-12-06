@@ -64,7 +64,7 @@ export function DatabaseTransfer({
     try {
       parsed = parseDatabaseDelimited(input.source, input)
     } catch (e) {
-      parseError = writeFailureText(e, 'that change')
+      parseError = writeFailureText(e, 'failure.what.change')
     }
   }
   function change(next: DatabaseImportInput) {
@@ -87,7 +87,7 @@ export function DatabaseTransfer({
       if (!decoded.ok) throw new Error(t('database.transfer.encoding'))
       await startFromText(decoded.text, n)
     } catch (e) {
-      if (n === generation.current) setError(writeFailureText(e, 'that change'))
+      if (n === generation.current) setError(writeFailureText(e, 'failure.what.change'))
     }
   }
   function resetForNewSource() {
@@ -106,7 +106,7 @@ export function DatabaseTransfer({
         throw new Error(t('database.transfer.limits'))
       await startFromText(csv, n)
     } catch (e) {
-      if (n === generation.current) setError(writeFailureText(e, 'that change'))
+      if (n === generation.current) setError(writeFailureText(e, 'failure.what.change'))
     }
   }
   /** Shared by CSV files and Excel sheets: parse, guess the mapping by name, then apply any remembered one. */
@@ -154,7 +154,7 @@ export function DatabaseTransfer({
       change({ ...next, mapping: p.header.map((_, i) => next.mapping[i] ?? null) })
     } catch (e) {
       change(next)
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     }
   }
   async function run(commit: boolean) {
@@ -179,7 +179,7 @@ export function DatabaseTransfer({
       }
     } catch (e) {
       if (n === generation.current) {
-        setError(writeFailureText(e, 'that change'))
+        setError(writeFailureText(e, 'failure.what.change'))
         setPlan(null)
       }
     } finally {
@@ -187,7 +187,7 @@ export function DatabaseTransfer({
     }
   }
   /** DBS-305: pasted cells go through the same mapping, preview and commit flow as a file. */
-  async function usePaste() {
+  async function importPasted() {
     setPasteCsv(null)
     setMemory({ status: 'none' })
     const out = pasteToImport(database, pasteText)
@@ -227,7 +227,7 @@ export function DatabaseTransfer({
       setVersion((v) => v + 1)
       changed()
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -246,7 +246,7 @@ export function DatabaseTransfer({
       )
       setVersion((v) => v + 1)
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -286,7 +286,7 @@ export function DatabaseTransfer({
               type="button"
               className={control}
               disabled={!pasteText.trim()}
-              onClick={() => void usePaste()}
+              onClick={() => void importPasted()}
             >
               {t('database.transfer.pasteUse')}
             </button>

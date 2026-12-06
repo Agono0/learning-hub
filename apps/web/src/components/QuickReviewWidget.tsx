@@ -130,7 +130,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
       {q.isLoading ? (
         <div className="h-20 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
       ) : q.isError ? (
-        <p className="text-xs text-danger-text dark:text-danger-text">
+        <p role="alert" className="text-xs text-danger-text dark:text-danger-text">
           {c('dash.quick.error', 'Could not load due cards.')}
         </p>
       ) : cards.length === 0 || !card ? (

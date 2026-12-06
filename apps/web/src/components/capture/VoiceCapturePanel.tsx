@@ -276,7 +276,9 @@ export function VoiceCapturePanel() {
             })}
           </Badge>
         </div>
-        {/* Our own question, once per device, before anything opens (CAP-23). */}
+        {/* Our own question, once per device, before anything opens (CAP-23). Inline, not modal:
+            it sits in the flow next to the Record button and the rest of the page stays usable, so
+            aria-modal would have told assistive tech the opposite. */}
         {asking && (
           <div
             role="dialog"

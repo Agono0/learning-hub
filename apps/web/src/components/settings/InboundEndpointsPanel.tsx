@@ -118,7 +118,9 @@ export function InboundEndpointsPanel() {
   // hash of the token, so nothing can show it again. It is printed with its origin, because a bare
   // `/api/hooks/...` path is not something a person can paste into another service.
   const address =
-    typeof window === 'undefined' ? '' : `${window.location.origin}/api/hooks/${once?.pathToken ?? ''}`
+    typeof window === 'undefined'
+      ? ''
+      : `${window.location.origin}/api/hooks/${once?.pathToken ?? ''}`
   const copyAddress = () => {
     if (typeof navigator === 'undefined' || !navigator.clipboard) return
     navigator.clipboard.writeText(address).then(
@@ -290,14 +292,16 @@ function EndpointRow({
               ? ep.lastStatus
                 ? t('l7.inbound.last.called', {
                     when:
-                      formatMoment(new Date(ep.lastCalledAt), currentAppLocale(), 'date-time') ?? '',
+                      formatMoment(new Date(ep.lastCalledAt), currentAppLocale(), 'date-time') ??
+                      '',
                     status: ep.lastStatus,
                   })
                 : // A call with no recorded outcome is not a successful one. The old code said
                   // "ok" for a status it had never read.
                   t('l7.inbound.last.calledUnknown', {
                     when:
-                      formatMoment(new Date(ep.lastCalledAt), currentAppLocale(), 'date-time') ?? '',
+                      formatMoment(new Date(ep.lastCalledAt), currentAppLocale(), 'date-time') ??
+                      '',
                   })
               : t('l7.inbound.last.never')}
           </p>

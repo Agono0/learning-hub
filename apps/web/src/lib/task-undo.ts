@@ -9,16 +9,9 @@
  * Session-scoped on purpose (the core module says so): reversing an operation on another device is a
  * conflict the sync layer never sees, so this never leaves the browser.
  */
-import {
-  UNDO_STACK_LIMIT,
-  peekUndo,
-  popUndo,
-  pushUndo,
-  trashEntrySchema,
-  type TrashEntry,
-  type UndoEntry,
-  type UndoOp,
-} from '@learning-hub/core'
+import { UNDO_STACK_LIMIT, peekUndo, popUndo, pushUndo, type UndoOp } from '@learning-hub/core/tasks/undo'
+import { trashEntrySchema } from '@learning-hub/core/tasks/trash'
+import { type TrashEntry, type UndoEntry } from '@learning-hub/core'
 
 const KEY = 'lh:task-undo'
 

@@ -9,7 +9,7 @@
  * is mounted here as it is on the main settings page.
  */
 import React, { useMemo, useState } from 'react'
-import { SETTINGS_REGISTRY } from '@learning-hub/core'
+import { SETTINGS_REGISTRY } from '@learning-hub/core/settings/registry'
 import { buildA11yHome, resetGroup, type A11yGroup } from '@learning-hub/core/discover/home'
 import { sameValue } from '@learning-hub/core/discover/explain'
 import { PageHeader } from '@/ui'

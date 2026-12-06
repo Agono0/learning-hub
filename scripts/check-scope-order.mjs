@@ -98,6 +98,18 @@ function tscBinary() {
   return null
 }
 
+/**
+ * tsc exits 0 clean, or 1 or 2 with diagnostics. Anything else (a signal, an abort from running out of
+ * heap, exit 134 or 137) means it never finished reading the files, and "no diagnostics parsed" then
+ * says nothing: a crashed scan must not read as a clean one. Returns the reason, or null when tsc finished.
+ */
+export function compilerCrash({ status, signal, stdout = '', stderr = '' }) {
+  if (signal) return `tsc was killed by ${signal}`
+  if (status === null || ![0, 1, 2].includes(status)) return `tsc exited ${status}`
+  if (/FATAL ERROR|heap out of memory/.test(`${stdout}${stderr}`)) return 'tsc ran out of memory'
+  return null
+}
+
 function scan() {
   const tsc = tscBinary()
   if (!tsc) {
@@ -140,6 +152,11 @@ function scan() {
     return 2
   }
   const seconds = ((Date.now() - started) / 1000).toFixed(1)
+  const crash = compilerCrash(run)
+  if (crash) {
+    console.error(`check-scope-order: ${crash}; this is not a clean scan`)
+    return 2
+  }
   const { useBeforeDeclaration, useBeforeAssignment } = parseDiagnostics(
     `${run.stdout ?? ''}${run.stderr ?? ''}`,
   )

@@ -1,11 +1,19 @@
 /**
  * Exam attempts of one course (LMS-224 to LMS-226). GET lists the attempts with the best and latest
  * labels, the retake decision and the limit notice; with `attemptId` it returns that attempt's
+<<<<<<< HEAD
  * question-by-question review, and with `deletePreview` the cost of a delete before it happens. POST
  * sets the retake rules (course staff only) or takes a delete back inside its window. DELETE removes
  * one attempt, or all of them, as a mark the learner can undo for ten seconds (LMS-228). Every read
  * and every write is scoped to the signed-in learner: another learner's attempt answers not_found,
  * never forbidden, so an attempt id cannot be used to learn that someone else sat the exam.
+=======
+ * question-by-question review. POST sets the retake rules and is course staff only.
+ *
+ * An attempt row does not name the learner who sat it, so these reads cannot be scoped to the
+ * caller. Until it does, both reads are for course staff only. Do not loosen the identity gate
+ * (`courseActor` admits only the owner today) without giving the attempt its learner first.
+>>>>>>> origin/main
  */
 import { z } from 'zod'
 import {
@@ -41,6 +49,14 @@ const deleteSchema = z.object({
 
 export const GET = withRoute(async (req: Request) => {
   const actor = await courseActor(req)
+  if (actor.role !== 'publisher') {
+    throw new ApiError(
+      403,
+      'Exam attempts do not record who sat them yet, so only course staff can read them',
+      undefined,
+      'staff_only',
+    )
+  }
   const url = new URL(req.url)
   const courseId = Number(url.searchParams.get('courseId'))
   if (!Number.isInteger(courseId) || courseId <= 0) {

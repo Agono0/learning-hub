@@ -150,8 +150,9 @@ export function getCourseReleaseNote(
 }
 
 function writeReleaseNote(workspaceId: string, id: string, note: ReleaseNote, db: LearningHubDB) {
-  const values = {
-    id,
+  // `id` is the note's public handle. It is set on the first write and left out of the conflict
+  // update, so an edit keeps the id a client already holds.
+  const edit = {
     workspaceId,
     courseId: note.courseId,
     edition: note.edition,
@@ -162,14 +163,16 @@ function writeReleaseNote(workspaceId: string, id: string, note: ReleaseNote, db
     updatedAt: new Date().toISOString(),
   }
   db.insert(courseReleaseNotes)
-    .values(values)
+    .values({ id, ...edit })
     .onConflictDoUpdate({
       target: [
         courseReleaseNotes.workspaceId,
         courseReleaseNotes.courseId,
         courseReleaseNotes.edition,
       ],
-      set: values,
+      // The id is left out of the update: it is the note's public id and stays what the first write
+      // gave it (#3839). An edit used to overwrite it with a recomputed one.
+      set: { ...edit, id: undefined },
     })
     .run()
 }

@@ -12,20 +12,10 @@
  */
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import {
-  BUILTIN_SCENES,
-  ROUTINE_MAX_STEPS,
-  beginStep,
-  closeIfStale,
-  endRoutineEarly,
-  finishStep,
-  formatNumber,
-  skipStep,
-  startRoutineRun,
-  validateRoutine,
-  type Routine,
-  type RoutineRun,
-} from '@learning-hub/core'
+import { BUILTIN_SCENES } from '@learning-hub/core/ambient/builtin-scenes'
+import { ROUTINE_MAX_STEPS, beginStep, closeIfStale, endRoutineEarly, finishStep, startRoutineRun, validateRoutine, type Routine, type RoutineRun } from '@learning-hub/core/habits/scene-link'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import { skipStep } from '@learning-hub/core'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../shared-lane-catalogs'
 

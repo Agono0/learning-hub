@@ -176,6 +176,18 @@ function bestExamScore(
   return best?.score ?? null
 }
 
+/**
+ * The exam score a learner has earned for themselves, which is what a certificate may rely on.
+ *
+ * An attempt counts only when it names the learner. No attempt names one yet, so this returns null
+ * and the exam leg of a certificate grants nothing until the attempt carries its learner. That is a
+ * deliberate regression: delayed beats wrong.
+ * `bestExamScore` above still feeds the display of the course's own figures.
+ */
+function ownBestExamScore(_db: LearningHubDB, _courseId: number, _learner: string): number | null {
+  return null
+}
+
 // ─── catalog ────────────────────────────────────────────────────────────────
 
 /** One course card on the catalog. */
@@ -348,7 +360,7 @@ export function getCourseOverview(
     rules,
     progress: courseProgress(ls),
     hasFinalExam: Boolean(spec?.finalExam),
-    bestExamScore: best,
+    bestExamScore: ownBestExamScore(db, courseId, learner),
     examPassScore: effectivePassMark(courseId, spec?.finalExam?.passScore ?? null, db) ?? 0.8,
     stagesTotal,
     stagesCompleted,
@@ -414,6 +426,20 @@ export interface LessonView {
   progress: typeof lessonProgress.$inferSelect | null
   prevLessonId: number | null
   nextLessonId: number | null
+  /** Titles of the neighbouring lessons, so the next step can name what comes next. */
+  neighbours: { prev: { id: number; title: string } | null; next: { id: number; title: string } | null }
+  /** Lessons of this course completed by this learner, out of all lessons in the course. */
+  courseProgress: { completed: number; total: number }
+  /** Every lesson of the course in study order, with this learner's status; `current` marks this one. */
+  track: { id: number; title: string; status: LessonStatus; current: boolean }[]
+  /** The course's final exam, or null when the course has none. Entry is never gated on lessons here. */
+  exam: {
+    questions: number
+    passScore: number
+    minutes: number | null
+    attempts: number
+    bestScore: number | null
+  } | null
 }
 
 /** Everything the lesson player needs. Null when the lesson does not exist. */
@@ -459,6 +485,46 @@ export function getLessonView(
         .get() ?? null,
     prevLessonId: ls[index - 1]?.id ?? null,
     nextLessonId: ls[index + 1]?.id ?? null,
+    neighbours: {
+      prev: ls[index - 1] ? { id: ls[index - 1]!.id, title: ls[index - 1]!.title } : null,
+      next: ls[index + 1] ? { id: ls[index + 1]!.id, title: ls[index + 1]!.title } : null,
+    },
+    courseProgress: courseProgress(ls),
+    track: ls.map((l, i) => ({
+      id: l.id,
+      title: l.title,
+      status: l.status,
+      current: i === index,
+    })),
+    exam: lessonExamSummary(db, course.id, course.spec as LhcfCourse | null),
+  }
+}
+
+/**
+ * The course's final exam as the lesson page needs it. Same figures getCourseOverview reads, but
+ * without its course listing, so the lesson payload stays one course read.
+ */
+function lessonExamSummary(
+  db: LearningHubDB,
+  courseId: number,
+  spec: LhcfCourse | null,
+): LessonView['exam'] {
+  const finalExam = spec?.finalExam
+  if (!finalExam) return null
+  // course_exam_attempts has no learner column, so these figures are per course, as
+  // getCourseOverview reads them. Scoping them per learner needs a schema change (not this lane).
+  const attempts = db
+    .select({ id: courseExamAttempts.id })
+    .from(courseExamAttempts)
+    .where(eq(courseExamAttempts.courseId, courseId))
+    .all().length
+  const best = bestExamScore(db, courseId)
+  return {
+    questions: finalExam.exercises.length,
+    passScore: effectivePassMark(courseId, finalExam.passScore, db) ?? finalExam.passScore,
+    minutes: finalExam.minutes ?? null,
+    attempts,
+    bestScore: best,
   }
 }
 
