@@ -4,10 +4,10 @@
     "routes": 1084,
     "methods": 1733,
     "refuse": 805,
-    "scopes": 292,
+    "scopes": 297,
     "seat": 114,
     "capability": 361,
-    "none": 161
+    "none": 156
   },
   "routes": {
     "/api/academic-calendars/[id]": {
@@ -924,19 +924,19 @@
       "POST": "none"
     },
     "/api/curriculum/classroom/gradebook-csv": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/classroom/guardian-preview": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/classroom/learner": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/classroom/overview": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/classroom/queue": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/completion-audits": {
       "GET": "none",

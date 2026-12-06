@@ -6,6 +6,10 @@
  * staff with no roster row, who act as the owner because the staff capability is what lets them
  * manage the course at all. The power a route asks for is decided by `can` in
  * `@learning-hub/core/teaching/roles`, so the roster screen and these routes cannot disagree.
+ *
+ * A key is held by that person, not equal to them: the roster branch names a person, so it is the
+ * session that takes it, and a key must hold the course-staff capability however its owner is
+ * rostered. Without that a `page:read` key minted by a rostered teacher read the whole cohort.
  */
 import { eq } from 'drizzle-orm'
 import { getDb } from '@learning-hub/db/client'
@@ -17,7 +21,8 @@ import { listAssignmentSubmissions, type SubmissionView } from '@learning-hub/db
 import { courses } from '@learning-hub/db/schema/04-curriculum'
 import { can, type Power, type Role } from '@learning-hub/core/teaching/roles'
 import { ApiError } from '@/lib/api'
-import { courseActor, type CourseActor } from '@/server/curriculum-identity'
+import { hasCapability } from '@learning-hub/core/auth/index'
+import { COURSE_STAFF_CAPABILITY, courseActor, type CourseActor } from '@/server/curriculum-identity'
 
 const ROLE_OF_ROSTER = {
   owner: 'owner',
@@ -55,6 +60,19 @@ export async function classroomStaff(
   power: Power,
 ): Promise<ClassroomStaff> {
   const actor = await courseActor(req)
+  // A key must hold the course-staff capability itself, however its owner is rostered: the roster
+  // names a person, and a key is a narrower credential held by that person, so without this none of
+  // its scopes were read and a `page:read` key exported every learner's marks (#2816). A session
+  // keeps the roster branch below, which is what lets a co-teacher who is not course staff open
+  // their own course.
+  if (actor.principal.via === 'api_key' && !hasCapability(actor.principal, COURSE_STAFF_CAPABILITY)) {
+    throw new ApiError(
+      403,
+      'An API key needs the course-staff capability to open a classroom',
+      undefined,
+      'capability_missing',
+    )
+  }
   const rostered = teacherRoleOf(courseId, actor.actorId)
   const role: Role | null = rostered
     ? ROLE_OF_ROSTER[rostered]
