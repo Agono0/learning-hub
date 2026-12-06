@@ -38,7 +38,13 @@ const EXT = /\.(ts|tsx|js|jsx|mjs)$/
  * next person to delete the assertion. The list is paths, never a pattern, so it cannot widen.
  */
 const FIXTURE_FILES = new Set(['apps/web/tests/rtl/i18n-isolation-boundaries.test.ts'])
-const KEY = /^[a-z][a-z0-9]*(\.[a-z0-9][a-z0-9_-]*)+$/
+/**
+ * A key is a dotted identifier and its segments may be camelCase: `a11.weaknessHistory.title` is a
+ * key in the catalogs, and the lowercase-only pattern this replaces read it as prose, so the key
+ * was never counted as used. Copied from the surface-lane gate's `KEY`
+ * (`scripts/check-surface-lanes.mjs:64`); change both together.
+ */
+const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALL = /\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g
 const CALL_DQ = /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g
 /** A surface's own catalog: a `*-copy.ts`, a `*-strings.ts`, a `strings.ts`, or a layered view. */
