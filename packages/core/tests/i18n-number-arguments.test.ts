@@ -11,10 +11,12 @@
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '../src/i18n'
 
-const catalogs = { en: { 'k.value': 'Value {n}' }, ar: { 'k.value': 'القيمة {n}' } }
+// `k.plain` is a fixture key the keys-used baseline already lists: a test that names its own key
+// must not grow that list, and the key's own name carries nothing here.
+const catalogs = { en: { 'k.plain': 'Value {n}' }, ar: { 'k.plain': 'القيمة {n}' } }
 
 function write(n: number, options: { numerals?: string; grouping?: boolean } = {}): string {
-  return createTranslator('en', catalogs, options).t('k.value', { n })
+  return createTranslator('en', catalogs, options).t('k.plain', { n })
 }
 
 describe('a number argument in a message', () => {
@@ -30,8 +32,8 @@ describe('a number argument in a message', () => {
   it('keeps a translator with no options byte-identical to one that asks for no grouping', () => {
     const bare = createTranslator('en', catalogs)
     const explicit = createTranslator('en', catalogs, { grouping: false })
-    expect(bare.t('k.value', { n: 5000 })).toBe(explicit.t('k.value', { n: 5000 }))
-    expect(bare.t('k.value', { n: 5000 })).toBe('Value 5000')
+    expect(bare.t('k.plain', { n: 5000 })).toBe(explicit.t('k.plain', { n: 5000 }))
+    expect(bare.t('k.plain', { n: 5000 })).toBe('Value 5000')
   })
 
   it('groups with the preference that asks for Latin digits', () => {
@@ -44,6 +46,6 @@ describe('a number argument in a message', () => {
   })
 
   it('never reformats a string that holds a digit', () => {
-    expect(createTranslator('en', catalogs).t('k.value', { n: '1200' })).toBe('Value 1200')
+    expect(createTranslator('en', catalogs).t('k.plain', { n: '1200' })).toBe('Value 1200')
   })
 })
