@@ -45,6 +45,25 @@ interface DigestStatusResponse {
   }
 }
 
+/**
+ * A body the server did not describe is not a digest. The panel reads `plan.plan`, `plan.window`,
+ * the subscriber list and `ledger` on every row, so a `{}` that passes `status.data` would throw
+ * mid-render; an unshaped body reads as no digest yet instead.
+ */
+function isDigestStatus(value: DigestStatusResponse | undefined): value is DigestStatusResponse {
+  return Boolean(
+    value &&
+      value.plan?.plan &&
+      value.plan.window &&
+      value.plan.summary &&
+      Array.isArray(value.plan.subscribers) &&
+      value.plan.delivery &&
+      Array.isArray(value.plan.delivery.skipped) &&
+      value.plan.retry &&
+      value.ledger,
+  )
+}
+
 interface RunResponse {
   ok: boolean
   runId: string
@@ -89,7 +108,7 @@ export function PlatformDigestPanel({ locale }: { locale?: string } = {}) {
     }
   }
 
-  const data = status.data
+  const data = isDigestStatus(status.data) ? status.data : undefined
   const week = data?.plan.summary.week ?? {}
   const number = (value: number | null | undefined) =>
     typeof value === 'number' ? format.number(value, { maximumFractionDigits: 2 }) : '—'

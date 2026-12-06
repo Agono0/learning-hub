@@ -134,7 +134,7 @@ export function NextSessionCard() {
         </Callout>
       )}
 
-      {data && (
+      {data?.next && data?.report && (
         <>
           <p className="mt-1 text-sm text-strong">{data.next.headline}</p>
           <p className="mt-1 text-xs text-secondary">
