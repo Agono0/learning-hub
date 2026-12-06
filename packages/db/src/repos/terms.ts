@@ -19,7 +19,7 @@ import {
   type TermInput,
 } from '@learning-hub/core/terms/index'
 import { getDb, type LearningHubDB } from '../client'
-import { assertScopeHeld, scopeHeld } from './scope-guard'
+import { assertScopeHeld } from './scope-guard'
 import { cards, decks, terms } from '../schema'
 import { withTransaction } from '../transaction'
 

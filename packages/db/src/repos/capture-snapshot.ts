@@ -23,7 +23,7 @@ import {
   type SnapshotSetting,
 } from '@learning-hub/core/convert/snapshot-retention'
 import { getDb, type LearningHubDB } from '../client'
-import { assertScopeHeld, scopeHeld } from './scope-guard'
+import { assertScopeHeld } from './scope-guard'
 import { captureSnapshotPurges, captureSnapshotSettings, captureSourceSnapshots } from '../schema'
 import { withTransaction } from '../transaction'
 
