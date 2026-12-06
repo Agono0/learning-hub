@@ -1,21 +1,22 @@
 /**
- * The two admin reads that name a workspace hand that id to a seat check, through the route.
+ * The two admin reads that name a workspace refuse a key pinned to a different one.
  *
- * `admin/settings` GET and `admin/roles` GET both call `requireWorkspaceMember(principal,
- * workspaceId)` (#2917). The only test that named these routes asserted the anonymous 401, and the
- * seat helper itself was tested directly (`tests/auth-workspace-scope.test.ts`), so removing either
- * call from the route left every test in the repo green: a seat check with no test is a check that
- * can be deleted silently.
+ * `admin/settings` GET and `admin/roles` GET both take `workspaceId` from the query (#2917). A key
+ * carries a pin, and the pin is the whole of its reach: a key made for one workspace and pointed at
+ * another is refused 403 `wrong_workspace`, and a key made for the workspace it names reads it.
  *
- * A key is the principal that can show the line working. It carries a pin, so a key made for one
- * workspace and pointed at another is refused `wrong_workspace` by the route's own call; a key made
- * for the workspace it names reads it. Delete the `requireWorkspaceMember` line and the first case
- * answers 200, because nothing else in the handler compares the pin with the query.
+ * What this file does not isolate, and used to claim it did: TWO guards refuse that request. The
+ * query parser holds a key to its pin (`holdKeyToItsWorkspace` in `lib/api.ts`), and the route's own
+ * `requireWorkspaceMember` checks the pin again before the seat lookup. Removing either one leaves
+ * these four cases green, which was measured by mutating each in turn, so the suite pins down the
+ * route's behaviour and not the line. The seat lookup inside `requireWorkspaceMember` cannot refuse
+ * the install owner, who belongs to every workspace, and cannot refuse a key whose pin matches the
+ * workspace it names, because the pin implies a seat there; that line is unproven here.
  *
  * Both keys are minted for real, one per workspace, and sent as bearers. They used to be a single
  * constant with a mocked `authenticateKey` and a `pin` variable; #4814 moved `lib/auth.ts` onto
  * `@learning-hub/db/repos/owner-auth`, the package-index mock stopped intercepting, and all four
- * cases answered 401. Two keys in the database need no mock to move.
+ * cases answered 401.
  *
  * Refs #3196 (row 2).
  */
