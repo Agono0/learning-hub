@@ -34,6 +34,7 @@ import {
 import { Badge, Button, Callout, EmptyState, Panel, SelectField, TextArea, TextField } from '@/ui'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { EDITION_EXAMPLE } from '@/lib/feedback-edition'
 import './shared-lane-catalogs'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
@@ -269,7 +270,7 @@ export function LearnerFeedbackPanel({ locale }: { locale?: string }) {
             onChange={(e) => setForm({ ...form, unitId: e.target.value })}
           />
           <TextField
-            label={t('lmsfb.edition')}
+            label={t('lmsfb.edition', { example: EDITION_EXAMPLE })}
             value={form.edition}
             onChange={(e) => setForm({ ...form, edition: e.target.value })}
           />

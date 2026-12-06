@@ -16,7 +16,7 @@ registerLaneCatalogs({
     "l7.forms.abuse.bursts.archive": "Archive {count}",
     "l7.forms.abuse.bursts.count": "{count, plural, one {# identical response} other {# identical responses}}",
     "l7.forms.abuse.bursts.none": "No bursts of identical responses.",
-    "l7.forms.abuse.bursts.preview": "Preview the last 24 hours",
+    "l7.forms.abuse.bursts.preview": "{hours, plural, one {Preview the last # hour} other {Preview the last # hours}}",
     "l7.forms.abuse.bursts.title": "Identical bursts",
     "l7.forms.abuse.bursts.would": "{count, plural, one {# response would be archived} other {# responses would be archived}}. They stay in the archive and can be restored.",
     "l7.forms.abuse.cancel": "Cancel",
