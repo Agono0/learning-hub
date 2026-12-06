@@ -72,6 +72,22 @@ const bundleRows = () =>
     .all()
     .filter((row) => row.workspaceId === workspaceId).length
 
+const settingValue = () =>
+  store
+    .getDb()
+    .select()
+    .from(store.workspaceSettings)
+    .all()
+    .find((row) => row.workspaceId === workspaceId && row.key === 'defaultLanguage')?.value
+
+const roleCount = () =>
+  store
+    .getDb()
+    .select()
+    .from(store.workspaceRoles)
+    .all()
+    .filter((row) => row.workspaceId === workspaceId).length
+
 const workspaceName = () =>
   store
     .getDb()
@@ -421,6 +437,38 @@ const DRIVEN: Row[] = [
       return m.GET(req(c, `/api/admin/flags?workspaceId=${c.workspaceId}`))
     },
   },
+  {
+    id: 'admin/settings',
+    method: 'PATCH',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/settings/route')
+      return m.PATCH(
+        req(c, '/api/admin/settings', 'PATCH', {
+          workspaceId: c.workspaceId,
+          key: 'defaultLanguage',
+          value: 'ar',
+        }),
+      )
+    },
+    untouched: () => settingValue(),
+  },
+  {
+    id: 'admin/roles',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/roles/route')
+      return m.POST(
+        req(c, '/api/admin/roles', 'POST', {
+          workspaceId: c.workspaceId,
+          actorId: ownerMemberId,
+          name: 'Refused role',
+          baseRole: 'member',
+          capabilities: [],
+        }),
+      )
+    },
+    untouched: () => roleCount(),
+  },
 ]
 
 /**
@@ -438,9 +486,7 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/members/import': 'covered by admin-member-invite-capability.test.ts',
   'admin/members/import/commit': 'covered by admin-member-invite-capability.test.ts',
   'admin/restore-points': 'covered by backup-safety-restore-capability.test.ts',
-  'admin/roles': 'gate in review: #4948 / PR #4949 — add the row when it lands',
   'admin/runtime': 'open, needs a capability name: #4957 — the handler asks for none at all',
-  'admin/settings': 'gate in review: #4952 / PR #4953 — add the row when it lands',
   'admin/storage':
     'broken, not refused: answers 500 for the owner too (#4978) — add the row when it answers',
   'admin/workspace/delete': 'covered by admin-danger-delete-steps-capability.test.ts',
