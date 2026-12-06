@@ -163,7 +163,7 @@ export function LiteratureNoteBar({ sourceId }: { sourceId: number }) {
           {noteLine}
         </span>
       ) : null}
-      <BookOpen aria-hidden className="ml-auto size-3.5 text-tertiary" />
+      <BookOpen aria-hidden className="ms-auto size-3.5 text-tertiary" />
     </div>
   )
 }
