@@ -20,35 +20,35 @@ import { createTranslator } from '../src/i18n/index'
 const iso = (text: string) => `\u2068${text}\u2069`
 
 const STORAGE = {
-  en: { 'settings.storage.used': 'Storage {used, number} GB of {total, number} GB used' },
+  en: { 'storageUsed': 'Storage {used, number} GB of {total, number} GB used' },
   ar: {
-    'settings.storage.used': 'التخزين {used, number} غيغابايت من {total, number} غيغابايت مستخدم',
+    'storageUsed': 'التخزين {used, number} غيغابايت من {total, number} غيغابايت مستخدم',
   },
 }
 
 describe('an ICU number argument renders as a number, not as the placeholder', () => {
   it('writes the Arabic-Indic digits the stored preference asks for', () => {
     const t = createTranslator('ar', STORAGE, { numerals: 'arab' })
-    expect(t.t('settings.storage.used', { used: 3.5, total: 64 })).toBe(
+    expect(t.t('storageUsed', { used: 3.5, total: 64 })).toBe(
       `التخزين ${iso('٣٫٥')} غيغابايت من ${iso('٦٤')} غيغابايت مستخدم`,
     )
   })
 
   it('writes Latin digits when the reader chose latn', () => {
     const t = createTranslator('ar', STORAGE, { numerals: 'latn' })
-    expect(t.t('settings.storage.used', { used: 3.5, total: 64 })).toBe(
+    expect(t.t('storageUsed', { used: 3.5, total: 64 })).toBe(
       `التخزين ${iso('3.5')} غيغابايت من ${iso('64')} غيغابايت مستخدم`,
     )
   })
 
   it('leaves a reader who never set the preference exactly as it was: String(), no grouping', () => {
     const t = createTranslator('en', STORAGE)
-    expect(t.t('settings.storage.used', { used: 5000, total: 9000 })).toBe(
+    expect(t.t('storageUsed', { used: 5000, total: 9000 })).toBe(
       'Storage 5000 GB of 9000 GB used',
     )
     // The same message with a preference set is a quantity: the formatter groups it.
     const grouped = createTranslator('en', STORAGE, { numerals: 'latn' })
-    expect(grouped.t('settings.storage.used', { used: 5000, total: 9000 })).toBe(
+    expect(grouped.t('storageUsed', { used: 5000, total: 9000 })).toBe(
       'Storage 5,000 GB of 9,000 GB used',
     )
   })
@@ -75,7 +75,7 @@ describe('an ICU number argument renders as a number, not as the placeholder', (
     // translated (FMT-004 rule 3). The key names where to look.
     const t = createTranslator('en', STORAGE, { numerals: 'latn' })
     expect(() =>
-      t.t('settings.storage.used', { used: '3.5' as unknown as number, total: 64 }),
+      t.t('storageUsed', { used: '3.5' as unknown as number, total: 64 }),
     ).toThrow(/in key settings\.storage\.used/)
   })
 })
