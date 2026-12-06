@@ -40,7 +40,7 @@ import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { workspaceNameOf } from '@/server/admin-console'
 import { appDataDir, nodeFs, nodePath } from '../../../backup-shared'
-import { requireWorkspaceOwner } from '../../pages/route'
+import { pageAction, requireWorkspaceOwner } from '../../pages/route'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -199,7 +199,9 @@ export const POST = withRoute(async (req: Request) => {
   await mkdir(dir, { recursive: true })
 
   if (body.action === 'snapshot') {
-    const built = buildArchive(body.workspaceId)
+    // A workspace with no page-workspace row makes the page read throw a PageError; as a 404 it
+    // matches the page routes, as an unmapped throw it was a 500 for the owner (#4978).
+    const built = await pageAction(() => buildArchive(body.workspaceId))
     const id = pointId(new Date())
     await writeFile(path.join(dir, `${id}.zip`), built.bytes)
     const points = await listPoints(body.workspaceId)
@@ -224,7 +226,9 @@ export const POST = withRoute(async (req: Request) => {
       'unverifiable',
     )
   }
-  const before = listStoredPages(body.workspaceId).length
+  const before = await pageAction(() => listStoredPages(body.workspaceId)).then(
+    (pages) => pages.length,
+  )
   // The gate runs before a single page is written: a wrong name restores nothing (WRS-002 rule 2).
   const decision = restoreWorkspace({
     actorId: principal.actorId,
