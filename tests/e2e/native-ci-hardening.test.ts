@@ -170,7 +170,9 @@ describe('Windows installer job (issue 2217)', () => {
 
   it('installs bun, at the version ci.yml pins, before the step that runs app:build', () => {
     const setup = windows.indexOf('oven-sh/setup-bun@')
-    const build = windows.indexOf('npm run app:build')
+    // The step, not the first mention of the string: the step above it explains in a comment that
+    // `npm run app:build` is a bun filter, and matching the bare string found that comment first.
+    const build = windows.indexOf('run: npm run app:build')
     expect(setup).toBeGreaterThan(-1)
     expect(build).toBeGreaterThan(setup)
     const pinned = read('.github/workflows/ci.yml').match(/bun-version:\s*([\d.]+)/)?.[1]
