@@ -439,7 +439,6 @@ export const ar: Record<string, string> = {
   'template.update.history.title': 'سجل التحديثات',
   'template.changelog.generated':
     '{count, plural, zero {لا تغييرات} one {تغيير واحد} two {تغييران} few {# تغييرات} many {# تغييرًا} other {# تغيير}}: {pages, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحةً} other {# صفحة}}، {widgets, plural, zero {صفر عنصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}، {strings, plural, zero {صفر نص} one {نص واحد} two {نصان} few {# نصوص} many {# نصًا} other {# نص}}',
-  'template.changelog.noteRequired': 'اكتب ملاحظة قصيرة، 10 أحرف على الأقل، لمن ثبّت هذا القالب.',
   'template.updates.title': 'تحديثات القوالب',
   'template.updates.loading': 'جارٍ تحميل قوالبك المثبَّتة',
   'template.updates.back': 'رجوع إلى القوالب',
