@@ -318,6 +318,36 @@ describe('drafts and the submitter token (FFM-004, FRS-009)', () => {
     expect((stillFirst.answers as Record<string, string>)[first.nameFieldId]).toBe('first')
   })
 
+  it('issues a token when the caller brings none, and that token resumes the draft', async () => {
+    const { formId, nameFieldId } = await makePublishedForm()
+    const saved = await H.draft.POST(
+      Req(url(`/api/forms/${formId}/draft`), post({ answers: { [nameFieldId]: 'issued' } })),
+    )
+    expect(saved.status).toBe(201)
+    const issued = (await readJson(saved)).token as string
+    // A server-issued token is recognisable in a log and is not a value the
+    // caller could have chosen.
+    expect(issued.startsWith('fdt.')).toBe(true)
+    const resumed = await readJson(
+      await H.draftToken.POST(Req(url('/api/forms/draft'), post({ token: issued }))),
+    )
+    expect(resumed.formId).toBe(formId)
+    expect((resumed.answers as Record<string, string>)[nameFieldId]).toBe('issued')
+    // Two saves with no token are two drafts, not one rewritten: the second
+    // token resumes the second save and leaves the first where it was.
+    const second = await readJson(
+      await H.draft.POST(
+        Req(url(`/api/forms/${formId}/draft`), post({ answers: { [nameFieldId]: 'again' } })),
+      ),
+    )
+    expect((second.token as string).startsWith('fdt.')).toBe(true)
+    expect(second.token).not.toBe(issued)
+    const firstStill = await readJson(
+      await H.draftToken.POST(Req(url('/api/forms/draft'), post({ token: issued }))),
+    )
+    expect((firstStill.answers as Record<string, string>)[nameFieldId]).toBe('issued')
+  })
+
   it('reads nothing from a token placed in the URL path', async () => {
     const { formId, nameFieldId } = await makePublishedForm()
     const token = 'draft-token-path-0001'
