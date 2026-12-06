@@ -43,8 +43,10 @@ describe('the last three click-needs-keyboard sites', () => {
     expect(day).toContain('tabIndex={0}')
     expect(day).toContain('dropOn(d.day)')
     expect(day).toContain('e.preventDefault()')
-    // Seven identically named controls would be useless to a screen reader.
-    expect(day).toContain('aria-label={`${dayLabel(d.day)}')
+    // Seven identically named controls would be useless to a screen reader, so the label names its
+    // day. The sentence itself is translated (lane `schedule-timeline`) and the day is interpolated
+    // already written in the reader's language, so an Arabic screen reads an Arabic weekday.
+    expect(day).toContain("t('scheduleTimeline.dropHint', { day: dayLabelIn(locale, d.day) })")
   })
 
   it('template editor: the exemption names the tree, and the tree is the keyboard path', () => {

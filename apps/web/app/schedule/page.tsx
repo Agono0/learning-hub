@@ -36,6 +36,8 @@ import { LoadFailure } from '@/ui/LoadFailure'
 import { NextSessionCard } from '@/components/schedule/NextSessionCard'
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import '../shell-lane-catalogs'
 
 /** One timed session on a day, as the server places it (minutes from the study-day start). */
 interface DaySession {
@@ -118,8 +120,6 @@ interface TasksResponse {
   tasks: Array<{ id: number; title: string; due: string | null }>
 }
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
-
 /** Colour for a session's state, so a missed block cannot read like a finished one. */
 const STATE_CLASS: Record<SessionState, string> = {
   done: 'text-status-success-text',
@@ -140,12 +140,23 @@ export function blockShare(estimateMs: number | null, dayTotalMs: number): numbe
 
 /** `Mon 09/03` label for a day key. */
 export function dayLabel(day: string): string {
+  return dayLabelIn('en', day)
+}
+
+/**
+ * The same label in the reader's language: the weekday name comes from `Intl`, so an Arabic screen
+ * names the day in Arabic instead of painting `Thu` inside an Arabic sentence. The date part is
+ * read off the key itself and the weekday is formatted in UTC, so no zone can shift the day.
+ */
+export function dayLabelIn(locale: string, day: string): string {
   const date = new Date(`${day}T12:00:00.000Z`)
-  return `${WEEKDAYS[date.getUTCDay()]} ${day.slice(8, 10)}/${day.slice(5, 7)}`
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(date)
+  return `${weekday} ${day.slice(8, 10)}/${day.slice(5, 7)}`
 }
 
 export default function SchedulePage() {
   const qc = useQueryClient()
+  const { t, locale } = useAppTranslator()
   // The learner's own day: the zone and the day-start hour decide which day a
   // row is, so the page asks the resolver instead of reading a UTC prefix.
   const prefs = useCalendarPrefs()
@@ -409,7 +420,7 @@ export default function SchedulePage() {
                     e.preventDefault()
                     dropOn(d.day)
                   }}
-                  aria-label={`${dayLabel(d.day)} — drop or press Enter on a selected task to schedule it here`}
+                  aria-label={t('scheduleTimeline.dropHint', { day: dayLabelIn(locale, d.day) })}
                   className={cx(
                     'panel rounded-xl px-3 py-2',
                     draggingTaskId !== null && 'ring-1 ring-(--ac-strong)',
