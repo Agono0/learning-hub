@@ -41,6 +41,7 @@ import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/en.ts'
 import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
 import { execFileSync } from 'node:child_process'
+import { SURFACE_KEY as KEY, calledSurfaceKeys } from './lib/surface-lane-keys.mjs'
 import { EXEMPT_ROOTS } from './surface-lane-exempt.mjs'
 
 const args = process.argv.slice(2)
@@ -74,8 +75,7 @@ const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/
  */
 const TEST_DIRS = new Set(['tests', '__tests__'])
 const MANIFEST = /-lanes\.ts$/
-const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
-const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
+
 
 function* walk(dir) {
   let entries
@@ -182,11 +182,7 @@ for (const file of files) {
   const dir = owner(file)
   const text = readFileSync(file, 'utf8')
   if (!text.includes('t(')) continue
-  for (const re of CALLS) {
-    re.lastIndex = 0
-    let m
-    while ((m = re.exec(text)) !== null) {
-      const key = m[1]
+  for (const key of calledSurfaceKeys(text)) {
       if (!KEY.test(key) || !allLaneKeys.has(key)) continue
       checked++
       if (!dir) {
@@ -199,7 +195,6 @@ for (const file of files) {
       )
       if (own.has(key) || eager.has(key) || legacy.has(key)) continue
       add('uncovered', file, key, keyToLanes(key).join(','))
-    }
   }
 }
 
