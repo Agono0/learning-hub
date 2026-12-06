@@ -5,11 +5,13 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   assertCommitIsOwner,
   assertMainUnmoved,
   assertNoTrailer,
   assertSameTree,
+  assertTreeChanges,
   composeSquashMessage,
   OWNER_EMAIL,
   OWNER_NAME,
@@ -138,4 +140,18 @@ test('an author or committer address that is not the owner stops the landing', (
   assert.throws(() => assertCommitIsOwner(authorRaw), /author address/)
   const committerRaw = [OWNER_NAME, OWNER_EMAIL, 'agono-instinct', 'tkbpm1@mail.instinct.com', 'subject'].join('\n')
   assert.throws(() => assertCommitIsOwner(committerRaw), /committer address/)
+})
+
+test('a tree identical to main is refused: the commit would describe a change it does not contain', () => {
+  assert.doesNotThrow(() => assertTreeChanges('aaa111', 'bbb222', 1))
+  assert.throws(() => assertTreeChanges('aaa111', 'aaa111', 4724), /nothing to land/)
+})
+
+test('land() checks the tree before it writes the commit', () => {
+  const source = readFileSync(new URL('./land.mjs', import.meta.url), 'utf8')
+  const guard = source.indexOf('assertTreeChanges(tree, git(')
+  const commit = source.indexOf("'commit-tree'")
+  assert.ok(guard > -1, 'land() does not call assertTreeChanges')
+  assert.ok(commit > -1, 'land() has no commit-tree call')
+  assert.ok(guard < commit, 'the tree check runs after the commit is written')
 })
