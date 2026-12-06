@@ -1,6 +1,11 @@
 /**
- * GET /api/admin/audit?workspaceId=&viewerMemberId= — one page of the workspace audit log
+ * GET /api/admin/audit?workspaceId= — one page of the workspace audit log
  * (PRM-040, PRM-041, PRM-045, PRM-046).
+ *
+ * The log needs `audit.read`, the capability admin/audit/summary already asks for. A session's
+ * reach is its seat, which the owner holds everywhere; a key's is its own scopes, so a key
+ * minted for something else cannot read the log as its owner. The pin check inside `readQuery`
+ * still answers first, so a key pointed at another workspace is refused as `wrong_workspace`.
  *
  * Filters combine with AND, values inside one filter with OR. Paging is keyset on (at, id), so
  * a new event never shifts the next page. A range older than the retention window is clamped
@@ -18,7 +23,7 @@ import {
 } from '@learning-hub/core/access/index'
 import { memberIdForActor, queryWorkspaceAudit } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const csv = (v: string | undefined) =>
   v
@@ -49,6 +54,8 @@ const querySchema = z.object({
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
+  // A key reads the log only if its own scopes carry audit.read; a session's reach is its seat.
+  requireKeyHolds(principal, 'audit.read')
   const filter: AuditFilter = {
     actors: csv(q.actors),
     actions: csv(q.actions),

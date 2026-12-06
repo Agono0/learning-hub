@@ -3,8 +3,8 @@
   "counts": {
     "routes": 1058,
     "methods": 1691,
-    "refuse": 973,
-    "scopes": 288,
+    "refuse": 972,
+    "scopes": 289,
     "seat": 83,
     "capability": 176,
     "none": 171
@@ -54,7 +54,7 @@
       "POST": "scopes:requireSessionOnly"
     },
     "/api/admin/audit": {
-      "GET": "refuse"
+      "GET": "scopes:requireKeyHolds"
     },
     "/api/admin/audit/summary": {
       "GET": "refuse"
