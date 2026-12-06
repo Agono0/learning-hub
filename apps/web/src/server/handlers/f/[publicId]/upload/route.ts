@@ -8,6 +8,7 @@
  * stays unclaimed until a submission names its id; a file that fails any
  * check writes nothing. Rules come from `settings.uploads` (owner opt-in). Public path (by link id), not by internal form id.
  */
+import '../public-form-lane-catalogs'
 import { z } from 'zod'
 import {
   countAbuseEvent,

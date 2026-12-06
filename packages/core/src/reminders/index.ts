@@ -8,7 +8,8 @@
  * 3. Anti-nag deduplication (suppressed if same kind sent within 120min or clicked today).
  * 4. Grounded triggers: Spaced repetition due, streak saver, 50m focus break, curriculum nudge.
  */
-import { z } from 'zod'
+import type { ReminderSettings } from './reminders.schema'
+export type { ReminderSettings } from './reminders.schema'
 
 export const REMINDER_KINDS = [
   'daily_review',
@@ -23,21 +24,7 @@ export const REMINDER_KINDS = [
 
 export type ReminderKind = (typeof REMINDER_KINDS)[number]
 
-export const reminderSettingsSchema = z.object({
-  enabled: z.boolean().default(true),
-  quietStart: z
-    .string()
-    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Must be HH:MM (24-hour)')
-    .default('22:00'),
-  quietEnd: z
-    .string()
-    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Must be HH:MM (24-hour)')
-    .default('08:00'),
-  dailyCap: z.number().int().min(1).max(10).default(3),
-  allowedKinds: z.array(z.enum(REMINDER_KINDS)).default([...REMINDER_KINDS]),
-})
 
-export type ReminderSettings = z.infer<typeof reminderSettingsSchema>
 
 export interface ReminderCandidate {
   kind: ReminderKind

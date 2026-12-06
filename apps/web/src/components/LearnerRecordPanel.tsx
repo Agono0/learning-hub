@@ -118,17 +118,15 @@ export function RecordBody({
   )
 }
 
-/** What a course never records about you, in one short section on the page. */
-export function NeverKeptList({ t }: { t: Translator }) {
+/**
+ * The limits on what a course keeps are stated once, in "What this course never keeps about you"
+ * (`CourseKeepsSection`, LMS-206). The record says where, in one line, instead of repeating the list.
+ */
+export function KeepsPointer({ t }: { t: Translator }) {
   return (
-    <section className="space-y-1" data-testid="never-kept">
-      <h3 className="text-sm font-semibold">{t.t('l9.rec.never.title')}</h3>
-      <ul className="list-disc space-y-1 ps-5 text-xs text-faint">
-        {['time', 'clicks', 'device', 'predict', 'compare'].map((k) => (
-          <li key={k}>{t.t(`l9.rec.never.${k}`)}</li>
-        ))}
-      </ul>
-    </section>
+    <p className="text-xs text-faint" data-testid="keeps-pointer">
+      {t.t('l9.rec.keepsPointer', { title: t.t('l9.keep.title') })}
+    </p>
   )
 }
 
@@ -198,7 +196,7 @@ export function LearnerRecordPanel({
           <RecordBody rec={rec} t={t} locale={locale} />
         </>
       )}
-      <NeverKeptList t={t} />
+      <KeepsPointer t={t} />
     </Panel>
   )
 }

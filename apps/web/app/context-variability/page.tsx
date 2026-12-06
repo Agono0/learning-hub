@@ -8,7 +8,8 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { MapPin } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
+import { EmptyState, PageHeader, Panel } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import type {
   CtxAudit,
   CtxGoal,
@@ -99,7 +100,11 @@ export default function ContextVariabilityPage() {
         subtitle="Memory is partly tied to where and when you learned it. Check whether yours travels."
       />
       {loadError ? (
-        <LoadFailure error={loadError} what="the context audit" onRetry={() => void load()} />
+        <LoadFailure
+          error={loadError}
+          what="failure.what.contextAudit"
+          onRetry={() => void load()}
+        />
       ) : null}
       {error ? (
         <p dir="auto" role="alert" className="text-sm text-rose-600">

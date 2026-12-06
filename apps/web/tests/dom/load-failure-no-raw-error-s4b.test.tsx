@@ -86,6 +86,7 @@ const FILES = [
   'src/components/forms/FormPublishBar.tsx',
   'src/components/forms/FormResponses.tsx',
   'src/components/forms/FormSettingsPanel.tsx',
+  'src/components/forms/FormWelcomePanel.tsx',
   'src/components/forms/FormVersions.tsx',
   'src/components/forms/FormsWorkspace.tsx',
   'src/components/habits/HabitPlanEditor.tsx',

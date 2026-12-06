@@ -44,7 +44,12 @@ const view = {
       ],
     },
   },
-  course: { id: 1, title: lang === 'ar' ? 'أساسيات علم التعلم' : 'Learning Science Essentials', emoji: '📘', language: lang },
+  course: {
+    id: 1,
+    title: lang === 'ar' ? 'أساسيات علم التعلم' : 'Learning Science Essentials',
+    emoji: '📘',
+    language: lang,
+  },
   module: { id: 1, title: lang === 'ar' ? 'الاسترجاع والاختبار' : 'Retrieval and testing' },
   position: { index: 3, total: 12 },
   status: 'in_progress',
@@ -53,6 +58,18 @@ const view = {
   progress: null,
   prevLessonId: 2,
   nextLessonId: 4,
+  neighbours: {
+    prev: { id: 2, title: lang === 'ar' ? 'الدرس 2' : 'Lesson 2' },
+    next: { id: 4, title: lang === 'ar' ? 'الدرس 4' : 'Lesson 4' },
+  },
+  courseProgress: { completed: 2, total: 12 },
+  track: Array.from({ length: 12 }, (_, i) => ({
+    id: i + 1,
+    title: lang === 'ar' ? `الدرس ${i + 1}` : `Lesson ${i + 1}`,
+    status: i < 2 ? 'completed' : 'not_started',
+    current: i === 2,
+  })),
+  exam: { questions: 20, passScore: 0.8, minutes: 30, attempts: 0, bestScore: null },
 }
 
 /** The reflections the fixture server holds for lesson 1, and every request the page made. */
@@ -90,7 +107,9 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       return asJson({ error: 'unsupported lesson action' }, 400, method, path, sent)
     }
     // The next read returns what was saved, the way the route does.
-    const progress = savedReflections ? { ...(view.progress ?? {}), reflections: savedReflections } : view.progress
+    const progress = savedReflections
+      ? { ...(view.progress ?? {}), reflections: savedReflections }
+      : view.progress
     return asJson({ ...view, progress }, 200, method, path)
   }
   if (url.includes('/discussion')) {
@@ -109,7 +128,9 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       { headers: { 'content-type': 'application/json' } },
     )
   }
-  return new Response(JSON.stringify({ ok: true }), { headers: { 'content-type': 'application/json' } })
+  return new Response(JSON.stringify({ ok: true }), {
+    headers: { 'content-type': 'application/json' },
+  })
 }) as typeof window.fetch
 
 const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })

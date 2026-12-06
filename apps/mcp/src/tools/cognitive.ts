@@ -8,6 +8,10 @@
  * (repos/cards, repos/workload, repos/cognitive-trials) — the same queries the
  * CLI commands and web handlers run.
  */
+import {
+  tzOffsetQueryValueSchema,
+  tzOffsetValueSchema,
+} from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import {
   applyWorkloadShifts,
@@ -20,49 +24,8 @@ import {
   reconstructCorrectionTrials,
   workloadCards,
 } from '@learning-hub/db'
-import {
-  auditDesirableDifficulty,
-  auditInterleaving,
-  auditSpacing,
-  balanceWorkload,
-  buildPretestQuestion,
-  cardPreviewText,
-  catchUpBacklog,
-  createGenerationLadder,
-  decomposeLeechCard,
-  detectConfusionPairs,
-  evaluateFeynmanExplanation,
-  buildTonightPlan,
-  evaluateGenerationTrial,
-  evaluateHypercorrection,
-  evaluateMetacognitiveCalibrationProfile,
-  evaluateMetacognitiveProfile,
-  judgmentOfLearningFromRevlogRows,
-  toTrialMetacognitiveRecords,
-  forecastWorkload,
-  fragilityScore,
-  prioritizeRelearningQueue,
-  sleepProfileSchema,
-  toConsolidationCandidates,
-  generationTierEnum,
-  pretestRelatedness,
-  CALIBRATED_INVARIANCE_CATEGORIES,
-  CALIBRATED_INVARIANCE_PROBLEMS,
-  computeCategoryContrastMatrix,
-  computeDiscriminationTelemetry,
-  computeSequenceMetrics,
-  exportFSRSInterleavingDeck,
-  generateContrastSchedule,
-  CALIBRATED_FLEXIBILITY_SUITES,
-  evaluateCognitiveFlexibility,
-  exportFlexibilityToFSRSCards,
-  CALIBRATED_INTERACTIVITY_SUITES,
-  CALIBRATED_EQUILIBRIUM_SUITES,
-  evaluateReflectiveEquilibrium,
-  exportEquilibriumToFSRSCards as exportEquilibriumCards,
-  analyzeElementInteractivity,
-  calculateInstructionalEfficiency,
-} from '@learning-hub/core'
+import { auditDesirableDifficulty, auditInterleaving, auditSpacing, balanceWorkload, buildPretestQuestion, cardPreviewText, catchUpBacklog, createGenerationLadder, decomposeLeechCard, detectConfusionPairs, evaluateFeynmanExplanation, buildTonightPlan, evaluateGenerationTrial, evaluateHypercorrection, evaluateMetacognitiveProfile, judgmentOfLearningFromRevlogRows, toTrialMetacognitiveRecords, forecastWorkload, fragilityScore, prioritizeRelearningQueue, sleepProfileSchema, toConsolidationCandidates, generationTierEnum, pretestRelatedness, CALIBRATED_INVARIANCE_CATEGORIES, CALIBRATED_INVARIANCE_PROBLEMS, computeCategoryContrastMatrix, computeDiscriminationTelemetry, computeSequenceMetrics, exportFSRSInterleavingDeck, generateContrastSchedule, CALIBRATED_FLEXIBILITY_SUITES, evaluateCognitiveFlexibility, exportFlexibilityToFSRSCards, CALIBRATED_INTERACTIVITY_SUITES, CALIBRATED_EQUILIBRIUM_SUITES, evaluateReflectiveEquilibrium, exportEquilibriumToFSRSCards as exportEquilibriumCards, analyzeElementInteractivity, calculateInstructionalEfficiency } from '@learning-hub/core'
+
 import {
   CALIBRATED_ANALOGICAL_SUITES,
   analogySuiteKeys,
@@ -77,6 +40,7 @@ import {
   determineParticipationLevel,
 } from '@learning-hub/core/apprenticeship'
 import { json, tool, type RegisteredTool } from '../tool-kit'
+import { evaluateMetacognitiveCalibrationProfile } from '@learning-hub/core/metacognition/hypercorrection-engine.schema'
 
 export const cognitiveTools: RegisteredTool[] = [
   tool(
@@ -403,7 +367,7 @@ export const cognitiveTools: RegisteredTool[] = [
         .describe(
           'Self-reported minutes per technique id (practice_testing, rereading, …); telemetry cannot see these',
         ),
-      tzOffset: z.number().int().min(-720).max(840).default(0),
+      tzOffset: tzOffsetValueSchema.default(0),
     },
     async ({ windowDays, minutesByTechnique, tzOffset }) => {
       const measured = deriveMeasuredBehavior(tzOffset, windowDays)

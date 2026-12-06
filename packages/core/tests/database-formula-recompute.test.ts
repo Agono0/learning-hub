@@ -13,7 +13,7 @@ const f = (id: string, name: string, formula: string): FormulaPropertyLike => ({
   config: { formula },
 })
 const base = (properties: FormulaPropertyLike[]): FormulaContext => ({
-  row: { title: 'T', values: { n: 5 }, createdAt: 0, updatedAt: 0 },
+  row: { id: 'row-1', title: 'T', values: { n: 5 }, createdAt: 0, updatedAt: 0 },
   properties: [{ id: 'n', name: 'N', type: 'number' }, ...properties],
   now: 0,
   timeZone: 'UTC',

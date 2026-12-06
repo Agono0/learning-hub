@@ -17,7 +17,6 @@ import { useStoredSetting } from '@/lib/settings-store'
 import {
   Button,
   Callout,
-  LoadFailure,
   PageHeader,
   SelectField,
   Skeleton,
@@ -26,7 +25,9 @@ import {
   TextField,
   useToast,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { InboxEmpty } from '@/components/capture/InboxEmpty'
 import { SnapshotRetentionPanel } from '@/components/conversion/SnapshotRetentionPanel'
 import {
@@ -99,6 +100,8 @@ function localDate(offsetDays = 0): string {
 function CaptureRow({
   item,
   decks,
+  decksError = null,
+  onRetryDecks,
   onChanged,
   onDiscarded,
   selectable = false,
@@ -107,6 +110,9 @@ function CaptureRow({
 }: {
   item: Item
   decks: DeckOption[]
+  /** Set when the decks read failed: an empty list then means "did not load", not "no decks" (#2396). */
+  decksError?: unknown
+  onRetryDecks?: () => void
   onChanged: () => void
   onDiscarded: (id: number) => void
   /** True on the tabs where a batch makes sense: New and Deferred (ITG-006). */
@@ -162,13 +168,15 @@ function CaptureRow({
     <li className="card space-y-3 rounded-lg border border-neutral-200 p-4 dark:border-neutral-700">
       <div className="flex items-start gap-2">
         {selectable && (
-          <input
-            type="checkbox"
-            checked={selected}
-            onChange={(e) => onToggle?.(item.id, e.target.checked)}
-            aria-label={t('s6m.inbox.selectCapture', { text: item.text.slice(0, 60) })}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-400"
-          />
+          <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+            <input
+              type="checkbox"
+              checked={selected}
+              onChange={(e) => onToggle?.(item.id, e.target.checked)}
+              aria-label={t('s6m.inbox.selectCapture', { text: item.text.slice(0, 60) })}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-400"
+            />
+          </label>
         )}
         {/* The badge sits with the title it describes, wrapping under it when the line is full. */}
         <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-1">
@@ -221,6 +229,13 @@ function CaptureRow({
             })
           }}
         >
+          {decksError !== null && (
+            <LocalizedLoadFailure
+              error={decksError}
+              what={t('failure.what.deckList')}
+              onRetry={onRetryDecks}
+            />
+          )}
           <SelectField
             label={t('s6m.inbox.deck')}
             value={deckId === '' && aliasDeck !== null ? String(aliasDeck.id) : deckId}
@@ -466,7 +481,7 @@ export default function InboxPage() {
             // An inbox that failed to load is not an empty inbox.
             <LoadFailure
               error={items.error}
-              what="your inbox"
+              what="failure.what.inbox"
               onRetry={() => void items.refetch()}
             />
           ) : items.data && rows.length > 0 ? (
@@ -476,6 +491,8 @@ export default function InboxPage() {
                   key={item.id}
                   item={item}
                   decks={decks.data?.decks ?? []}
+                  decksError={decks.isError ? decks.error : null}
+                  onRetryDecks={() => void decks.refetch()}
                   onChanged={refresh}
                   onDiscarded={(id) =>
                     setUndoAction({ kind: 'delete', itemId: String(id), at: Date.now() })

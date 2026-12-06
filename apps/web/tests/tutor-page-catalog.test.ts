@@ -9,7 +9,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { stripBidi } from './helpers/bidi'
+import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 const PAGE = readFileSync(
   join(fileURLToPath(new URL('..', import.meta.url)), 'app/tutor/page.tsx'),
@@ -86,6 +86,6 @@ describe('tutor page catalog', () => {
     expect(ladder).toHaveLength(8)
     for (const l of ladder) expect(l).toContain('{n} · ')
     const ar = createTranslator('ar', undefined, { numerals: 'latn' }).t
-    expect(stripBidi(ar('tutorChat.ladder.hint', { n: 2 }))).toContain('2 · ')
+    expect(stripIsolates(ar('tutorChat.ladder.hint', { n: 2 }))).toContain('2 · ')
   })
 })

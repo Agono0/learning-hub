@@ -9,14 +9,8 @@
  */
 import React, { useEffect, useRef, useState } from 'react'
 import { BellOff, RotateCcw } from 'lucide-react'
-import {
-  DEFAULT_SHORTCUTS,
-  detectConflicts,
-  effectiveShortcuts,
-  normalizeCombo,
-  comboFromEvent,
-  type ShortcutOverrides,
-} from '@learning-hub/core'
+import { detectConflicts, effectiveShortcuts, comboFromEvent } from '@learning-hub/core/tasks/shortcuts'
+import { DEFAULT_SHORTCUTS, normalizeCombo, type ShortcutOverrides } from '@learning-hub/core'
 import { loadShortcutOverrides, saveShortcutOverrides } from '@/lib/shortcut-overrides'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
@@ -171,6 +165,11 @@ export function ShortcutsSection() {
             : undefined
           const isRecording = capturing === binding.id
           const isOverridden = overrides[binding.id] !== undefined
+          const shown = isRecording
+            ? t('settings.shortcuts.recording')
+            : isOff
+              ? t('settings.shortcuts.off')
+              : combo
           return (
             <li key={binding.id} className="flex items-center justify-between gap-2 py-2">
               <div className="min-w-0">
@@ -192,15 +191,14 @@ export function ShortcutsSection() {
                   variant={isRecording ? 'primary' : 'secondary'}
                   className="px-2 py-1 font-mono text-xs"
                   onClick={() => setCapturing(isRecording ? null : binding.id)}
+                  // The visible text leads the name, so a voice-control user who says what the button
+                  // shows reaches it (WCAG 2.5.3, axe label-content-name-mismatch).
                   aria-label={t('settings.shortcuts.rebind', {
+                    key: shown,
                     action: t(`settings.shortcuts.binding.${binding.id}`),
                   })}
                 >
-                  {isRecording
-                    ? t('settings.shortcuts.recording')
-                    : isOff
-                      ? t('settings.shortcuts.off')
-                      : combo}
+                  {shown}
                 </Button>
                 {!isOff && (
                   <Button

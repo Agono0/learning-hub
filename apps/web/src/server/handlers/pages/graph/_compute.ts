@@ -4,10 +4,11 @@
  * fingerprint of the stored graph, so a repeat request with an unchanged
  * graph answers from memory instead of recomputing. The fingerprint is
  * read from the page and link rows only, so a cache hit never builds the
- * graph; any link or page write changes it and misses the cache, the
- * same invalidation rule core's compute-cache documents.
+ * graph; a link or page write in this workspace changes it and misses the
+ * cache, the same invalidation rule core's compute-cache documents, while a
+ * write in another workspace leaves this entry alone.
  */
-import { eq } from 'drizzle-orm'
+import { asc, eq } from 'drizzle-orm'
 import {
   cacheKey,
   putEntry,
@@ -54,6 +55,15 @@ export function graphFingerprint(workspaceId: string): number {
       occurrence: workspacePageLinks.occurrence,
     })
     .from(workspacePageLinks)
+    // A link row belongs to the workspace of the page it is written in: the graph draws an edge
+    // only when both ends are live pages of this workspace (core buildLinkGraph). Reading the whole
+    // table put every other workspace's links in this workspace's fingerprint, so their writes
+    // missed this cache and every call scanned the table.
+    .innerJoin(workspacePages, eq(workspacePages.id, workspacePageLinks.sourcePageId))
+    .where(eq(workspacePages.workspaceId, workspaceId))
+    // The hash follows row order, so pin it to the link key rather than whatever order the join
+    // returns: the same rows must always fingerprint the same.
+    .orderBy(asc(workspacePageLinks.sourceBlockId), asc(workspacePageLinks.occurrence))
     .all()
   for (const l of links) mix(`${l.from}>${l.to ?? ''}:${l.kind}:${l.occurrence}`)
   return (h ^ pages.length ^ links.length) >>> 0

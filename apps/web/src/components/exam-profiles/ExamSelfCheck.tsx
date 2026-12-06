@@ -13,7 +13,7 @@
  * the catalog, so the panel is Arabic on an Arabic screen.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { EXAM_SELF_CHECK_ITEMS, runExamSelfCheck, type ExamSelfCheckId } from '@learning-hub/core'
+import { EXAM_SELF_CHECK_ITEMS, runExamSelfCheck, type ExamSelfCheckId } from '@learning-hub/core/exam-sim/accessibility'
 import { readSelfCheck, writeSelfCheck } from '@/lib/exam-a11y-prefs'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'

@@ -23,25 +23,29 @@ export function DatabaseCheckbox({
 }) {
   const on = Boolean(checked) || mixed
   return (
-    <input
-      type="checkbox"
-      checked={Boolean(checked)}
-      // The DOM flag as well as the dash: assistive tech reads a checkbox as mixed from this, and
-      // an appearance-none box paints nothing for it on its own.
-      ref={(node) => {
-        if (node) node.indeterminate = mixed
-      }}
-      className={`h-5 w-5 shrink-0 cursor-pointer appearance-none rounded-[4px] border border-neutral-400 bg-white bg-center bg-no-repeat align-middle dark:border-neutral-500 dark:bg-neutral-900 ${className}`}
-      style={
-        on
-          ? {
-              backgroundColor: 'var(--ac-strong, #2563eb)',
-              borderColor: 'var(--ac-strong, #2563eb)',
-              backgroundImage: mixed ? DASH : TICK,
-            }
-          : undefined
-      }
-      {...rest}
-    />
+    <label
+      className={`inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 ${className}`}
+    >
+      <input
+        type="checkbox"
+        checked={Boolean(checked)}
+        // The DOM flag as well as the dash: assistive tech reads a checkbox as mixed from this, and
+        // an appearance-none box paints nothing for it on its own.
+        ref={(node) => {
+          if (node) node.indeterminate = mixed
+        }}
+        className={`h-5 w-5 shrink-0 cursor-pointer appearance-none rounded-[4px] border border-neutral-400 bg-white bg-center bg-no-repeat align-middle dark:border-neutral-500 dark:bg-neutral-900`}
+        style={
+          on
+            ? {
+                backgroundColor: 'var(--ac-strong, #2563eb)',
+                borderColor: 'var(--ac-strong, #2563eb)',
+                backgroundImage: mixed ? DASH : TICK,
+              }
+            : undefined
+        }
+        {...rest}
+      />
+    </label>
   )
 }

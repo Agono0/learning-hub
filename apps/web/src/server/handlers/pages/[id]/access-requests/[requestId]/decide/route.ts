@@ -4,10 +4,18 @@
  *   share row at the approver's level, so the person can open the page straight away (PGS-323).
  */
 import { z } from 'zod'
-import { decideAccessRequest, getAccessRequest, setPageGrant } from '@learning-hub/db'
+import {
+  decideAccessRequest,
+  getAccessRequest,
+  pageAccessFor,
+  setPageGrant,
+} from '@learning-hub/db'
+import { checkGrantCeiling } from '@learning-hub/core/access/ceiling'
+import { grantRoleForLevel } from '@learning-hub/core/access/grant-role'
+import { resolveRoleCapabilities } from '@learning-hub/core/workspace/capabilities'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { conflict, notFound, pageAction, pageScope } from '../../../../_collab'
+import { conflict, notFound, pageAction, pageScope, refuse } from '../../../../_collab'
 
 type Context = { params: Promise<{ id: string; requestId: string }> }
 
@@ -21,11 +29,28 @@ const bodySchema = z
 export const POST = withRoute(async (req: Request, ctx: Context) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const { id: pageId, requestId } = await ctx.params
-  pageScope(req)
+  // LH-AUTH: deciding writes a direct share row on the page, so it takes the capability that governs
+  // granting access (the list route asks the same), not a read. A viewer holds `content.read` and
+  // could otherwise approve their own request at any level.
+  const workspaceId = pageScope(req, 'sharing.invite')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     const request = getAccessRequest(requestId)
     if (!request || request.pageId !== pageId) notFound('Access request')
+    // PRM-107: an approver may grant only a role at or below their own on this page. Without this an
+    // editor (who holds sharing.invite) could approve at `full`, which stores the admin role.
+    if (input.approve) {
+      const access = pageAccessFor({ pageId, workspaceId, principalId: principal.actorId })
+      const actorRole = typeof access === 'string' || access.role === null ? null : access.role
+      const ceiling = checkGrantCeiling({
+        actorRole,
+        actorCapabilities: actorRole ? resolveRoleCapabilities({ baseRole: actorRole }) : [],
+        actorIsServiceToken: false,
+        targetRole: grantRoleForLevel(input.level ?? request.level),
+        existingRole: null,
+      })
+      if (!ceiling.ok) refuse('access.grant.ceiling')
+    }
     const decided = decideAccessRequest({
       id: requestId,
       approverId: principal.actorId,

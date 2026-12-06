@@ -15,7 +15,11 @@ import { ar as arHandMarks } from '@learning-hub/core/i18n/catalogs/lanes/a14-ha
 import { HandMarksStudio } from '../src/components/course-authoring/HandMarksStudio'
 import { courseToText } from '../src/components/course-authoring/analysis'
 import { EXAMPLE_COURSE } from '../src/components/course-authoring/example-course'
-import { AUTHORING_STORAGE_KEY, defaultState, serializeState } from '../src/components/course-authoring/state'
+import {
+  AUTHORING_STORAGE_KEY,
+  defaultState,
+  serializeState,
+} from '../src/components/course-authoring/state'
 import { emptyHandOverrides } from '@learning-hub/core/curriculum/authoring'
 import {
   HAND_MARKS_STORAGE_KEY,
@@ -40,7 +44,12 @@ if (state === 'marked') {
     AUTHORING_STORAGE_KEY,
     serializeState({ ...defaultState(), source: courseToText(EXAMPLE_COURSE) }),
   )
-  const marks = setLevel(emptyHandOverrides(), 'select-where', 'apply', 'The exercise asks for a worked case.')
+  const marks = setLevel(
+    emptyHandOverrides(),
+    'select-where',
+    'apply',
+    'The exercise asks for a worked case.',
+  )
   window.localStorage.setItem(
     HAND_MARKS_STORAGE_KEY,
     serializeHandMarks({ courses: { [EXAMPLE_COURSE.slug]: marks } }),

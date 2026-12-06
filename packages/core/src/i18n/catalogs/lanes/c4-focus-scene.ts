@@ -77,8 +77,10 @@ export const en: Record<string, string> = {
   'c4.lock.keepBoth':
     'Another device already has a session running. Both keep running, and their time is never added together.',
   'ambient.lock.exit-question': 'End this session?',
-  'ambient.lock.exit-end': 'End the session',
-  'ambient.lock.exit-keep': 'End it and keep the time so far',
+  // Both answers end the session; the difference is whether the time counts, so each
+  // answer says which it does instead of leaving the first one to imply it.
+  'ambient.lock.exit-end': 'End without keeping the time',
+  'ambient.lock.exit-keep': 'End and keep the time so far',
   'ambient.lock.other-device': 'A session is locked on {device}.',
   'ambient.lock.announce.start': 'Session started',
   'ambient.lock.announce.pause': 'Session paused',
@@ -111,4 +113,18 @@ export const en: Record<string, string> = {
   // The scene the Focus Time page names and opens (spec 08 file 46): one scene for both screens.
   'focScene.handoff.current': 'Scene: {name}',
   'focScene.handoff.none': 'No scene chosen on this device yet.',
+  // The immersive scene behind the Focus Time page (spec 08 file 46, AMB-046).
+  'settings.focus.scene.immersive.label': 'Scene during focus',
+  'settings.focus.scene.immersive.description':
+    'On by default. The chosen scene plays behind the Focus Time page while a block runs. Off: the page shows only the clock and the controls. Reduced motion shows a still picture.',
+  'c4.immersive.title': 'Immersive scene',
+  'c4.immersive.subtitle': 'The full scene plays behind the session while a block runs.',
+  'c4.immersive.toggle': 'Play the scene during focus',
+  'c4.immersive.off': 'The scene is off on this page. Turn it on to play it during a block.',
+  'c4.immersive.idle': 'The scene starts when a block runs. Nothing plays now.',
+  'c4.immersive.still': 'Reduced motion is on, so the scene shows as a still picture.',
+  'c4.immersive.noScene': 'No scene is chosen on this device yet. Choose one on the scene page.',
+  'c4.immersive.region': 'Scene: {name}',
+  'c4.immersive.sound': 'Sound stays off here. The scene page has the sound controls.',
+  'c4.immersive.open': 'Open the full scene',
 }

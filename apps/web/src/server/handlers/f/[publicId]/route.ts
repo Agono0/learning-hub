@@ -12,6 +12,7 @@
  * waited for. The same `formPhase` call the submit path makes decides it, so
  * the page and the API cannot disagree about whether the form is open.
  */
+import './public-form-lane-catalogs'
 import { countSubmissions, getFormByPublicId, listFormFields } from '@learning-hub/db'
 import {
   UPLOAD_DEFAULTS,

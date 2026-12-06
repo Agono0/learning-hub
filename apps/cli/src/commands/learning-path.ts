@@ -10,6 +10,7 @@ import { toICS } from '@learning-hub/core/ics'
 import { type SourceKind } from '@learning-hub/core/types'
 import { type WeeklyPlan } from '@learning-hub/core/study-plan'
 import { LOCAL_LEARNER } from '@learning-hub/db/learner'
+import { LOCAL_WORKSPACE_ID } from '@learning-hub/db/repos/plans-usage'
 import { createSource, listSources, updateSource } from '@learning-hub/db/repos/reading'
 import { generateAndSaveStudyPlan, getSavedStudyPlan } from '@learning-hub/db/repos/study-plan'
 import {
@@ -30,7 +31,8 @@ export function readingCommand(args: string[]): void {
   const sub = args[0] || 'list'
   if (sub === 'list') {
     const status = parseFlag(args, '--status') as 'queued' | 'reading' | 'done' | undefined
-    const sources = listSources({ status, limit: 30 })
+    // The CLI has no workspace of its own: it acts on the install's own, where its rows are written.
+    const sources = listSources({ workspaceId: LOCAL_WORKSPACE_ID, status, limit: 30 })
     if (sources.length === 0) {
       console.log('No reading sources found.')
       return
@@ -90,7 +92,11 @@ export function readingCommand(args: string[]): void {
       process.exitCode = 1
       return
     }
-    const updated = updateSource(id, { status: 'done', position: 100 })
+    const updated = updateSource(
+      id,
+      { status: 'done', position: 100 },
+      { workspaceId: LOCAL_WORKSPACE_ID },
+    )
     if (!updated) {
       console.error(`✖ Source #${id} not found.`)
       process.exitCode = 1

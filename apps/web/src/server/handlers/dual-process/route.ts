@@ -27,20 +27,11 @@
  */
 
 import { z } from 'zod'
-import {
-  CALIBRATED_DIAGNOSTIC_SCENARIOS,
-  CANONICAL_COGNITIVE_BIAS_CATALOG,
-  calculateBiasVulnerabilityScore,
-  calculateCognitiveDecouplingScore,
-  calculateReflectiveMindIndex,
-  evaluateReflectiveMindTier,
-  generateFSRSDebiasingDeck,
-  type DiagnosticScenario,
-  type DualProcessSessionMetrics,
-  type ReflectiveMindTier,
-} from '@learning-hub/core/dualprocess'
+import { CALIBRATED_DIAGNOSTIC_SCENARIOS, CANONICAL_COGNITIVE_BIAS_CATALOG, calculateBiasVulnerabilityScore, calculateCognitiveDecouplingScore, calculateReflectiveMindIndex, evaluateReflectiveMindTier, type DiagnosticScenario, type DualProcessSessionMetrics, type ReflectiveMindTier } from '@learning-hub/core/dualprocess'
+
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { generateFSRSDebiasingDeck } from '@learning-hub/core/dualprocess/cognitive-forcing-engine.schema'
 
 // -----------------------------------------------------------------------------
 // Boundary schemas (zod at every boundary; shapes mirror the studio's session

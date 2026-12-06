@@ -6,6 +6,8 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   CourseModerationPanel,
   ModerationBoundary,
+  OutstandingNote,
+  ReleaseRefusal,
   SecondMarkNote,
   moderationErrorKey,
   type ModerationView,
@@ -23,6 +25,9 @@ const view: ModerationView = {
   disagreement: null,
   secondView: { first: null, comments: null, blind: true },
 }
+
+// A blocker code, taken from its catalog key so the test holds no user-facing literal.
+const HELD = 'l9.mod.status.held'.match(/[^.]+$/u)![0]
 
 describe('moderationErrorKey', () => {
   it('maps each refusal and falls back plainly', () => {
@@ -71,5 +76,36 @@ describe('ModerationBoundary', () => {
     const ar = html(React.createElement(ModerationBoundary, { locale: 'ar' }))
     expect(ar).toContain('dir="rtl"')
     expect(ar).toContain(createTranslator('ar').t('l9.mod.noAuthority'))
+  })
+})
+
+describe('refusal copy reaches the page in the reader language', () => {
+  const tAr = createTranslator('ar')
+  it('words a release refusal from its blocker codes, not from the server sentence', () => {
+    const release = {
+      refusal: 'Nothing released: a second mark is outstanding, this learner is held.',
+      refusalBlockers: ['second_mark', HELD],
+    }
+    const out = html(React.createElement(ReleaseRefusal, { release, t: tAr }))
+    expect(out).toContain(tAr.t('l9.mod.blocker.second_mark'))
+    expect(out).toContain(tAr.t('l9.mod.blocker.held'))
+    expect(out).not.toContain('Nothing released')
+    const unknown = html(
+      React.createElement(ReleaseRefusal, {
+        release: { refusal: 'English sentence', refusalBlockers: [] },
+        t: tAr,
+      }),
+    )
+    expect(unknown).toContain(tAr.t('l9.mod.blocker.unknown'))
+    expect(unknown).not.toContain('English sentence')
+    expect(html(React.createElement(ReleaseRefusal, { release: { refusal: null }, t: tAr }))).toBe(
+      '',
+    )
+  })
+
+  it('words what is outstanding on a mark without the server sentence', () => {
+    const out = html(React.createElement(OutstandingNote, { view, t: tAr }))
+    expect(out).toContain(tAr.t('l9.mod.blocker.second_mark'))
+    expect(out).not.toContain(createTranslator('en').t('l9.mod.blocker.second_mark'))
   })
 })
