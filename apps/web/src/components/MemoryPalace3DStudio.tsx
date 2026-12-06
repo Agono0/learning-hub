@@ -682,7 +682,7 @@ export function MemoryPalace3DStudio({
             className={cx(
               'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm',
               isTourActive
-                ? 'border-indigo-500/40 bg-indigo-600/30 text-indigo-200'
+                ? 'border-indigo-500/40 bg-indigo-600/30 text-ac-text'
                 : 'border-white/10 bg-white/5 text-secondary hover:text-white',
             )}
           >
@@ -704,7 +704,7 @@ export function MemoryPalace3DStudio({
             className={cx(
               'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm',
               isReviewActive
-                ? 'border-emerald-500/40 bg-emerald-600/30 text-emerald-200'
+                ? 'border-emerald-500/40 bg-emerald-600/30 text-status-success-text'
                 : 'border-white/10 bg-white/5 text-faint hover:text-white',
             )}
             title="Toggle Active Review Mode"

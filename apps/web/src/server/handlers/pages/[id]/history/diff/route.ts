@@ -25,7 +25,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
   const to = params.has('to') ? parseVersion(params.get('to')) : null
   const download = params.get('download') === '1'
   return historyAction(() => {
-    const result = diffStoredPageVersions(id, pageScope(req), from, to, undefined, {
+    const result = diffStoredPageVersions(id, pageScope(req, 'content.read'), from, to, undefined, {
       full: download,
     })
     if (!download) return Response.json(result)

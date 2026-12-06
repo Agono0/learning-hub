@@ -11,7 +11,7 @@ import { ApiError, withRoute } from '@/lib/api'
 import { pageAction, pageScope, readableForCaller, requireWorkspaceOwner } from '../../pages/route'
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   requireWorkspaceOwner(req, workspaceId)
   return pageAction(() => {
     const params = new URL(req.url).searchParams

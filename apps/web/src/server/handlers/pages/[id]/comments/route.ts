@@ -65,7 +65,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
   // viewer id is the principal so "mine" and the reaction state belong to whoever asked.
   const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)

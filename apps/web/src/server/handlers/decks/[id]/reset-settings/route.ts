@@ -7,7 +7,7 @@
  * card's scheduling state, no tags, no notes. A deck already on the default says nothing is wrong
  * instead of writing a change that changes nothing. The previous values are kept for the undo.
  */
-import { eq } from 'drizzle-orm'
+import { desc, eq } from 'drizzle-orm'
 import { resetDecision } from '@learning-hub/core/deck-options/preset'
 import {
   attachDeckToPreset,
@@ -98,8 +98,15 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
 })
 
 export function latestUndo(deckId: number) {
-  const rows = db.select().from(deckSettingsUndos).where(eq(deckSettingsUndos.deckId, deckId)).all()
-  const newest = rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
+  // Newest first in SQL, one row back: the index on (deck_id, created_at) carries both the filter
+  // and the order, where this used to read every undo row for the deck and sort them here.
+  const [newest] = db
+    .select()
+    .from(deckSettingsUndos)
+    .where(eq(deckSettingsUndos.deckId, deckId))
+    .orderBy(desc(deckSettingsUndos.createdAt))
+    .limit(1)
+    .all()
   if (!newest) return null
   const age = Date.now() - Date.parse(newest.createdAt)
   return age <= UNDO_WINDOW_MS ? newest : null

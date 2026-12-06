@@ -81,7 +81,7 @@ import * as formsIdVersions from '../server/handlers/forms/[id]/versions/route'
 import * as formsIdResponses from '../server/handlers/forms/[id]/responses/route'
 import * as formsIdResponseRow from '../server/handlers/forms/[id]/responses/[rowId]/route'
 import * as formsIdDraft from '../server/handlers/forms/[id]/draft/route'
-import * as formsDraftToken from '../server/handlers/forms/draft/[token]/route'
+import * as formsDraft from '../server/handlers/forms/draft/route'
 import * as formsSubmissionToken from '../server/handlers/forms/submission/[token]/route'
 import * as fPublic from '../server/handlers/f/[publicId]/route'
 import * as fPublicSubmit from '../server/handlers/f/[publicId]/submit/route'
@@ -815,7 +815,7 @@ add('forms/[id]/deletion-requests/[requestId]', formsIdDeletionRequest)
 add('forms/[id]/responses', formsIdResponses)
 add('forms/[id]/responses/[rowId]', formsIdResponseRow)
 add('forms/[id]/draft', formsIdDraft)
-add('forms/draft/[token]', formsDraftToken)
+add('forms/draft', formsDraft)
 add('forms/submission/[token]', formsSubmissionToken)
 add('f/[publicId]', fPublic)
 add('f/[publicId]/submit', fPublicSubmit)
@@ -2091,6 +2091,7 @@ import * as decksIdResetSettingsReg from '../server/handlers/decks/[id]/reset-se
 import * as decksIdResetSettingsUndoReg from '../server/handlers/decks/[id]/reset-settings/undo/route'
 import * as meReg from '../server/handlers/me/route'
 import * as meHandleAvailableReg from '../server/handlers/me/handle-available/route'
+import * as meWorkspacesReg from '../server/handlers/me/workspaces/route'
 import * as nearbyConflictsReg from '../server/handlers/nearby/conflicts/route'
 import * as nearbyEventsReg from '../server/handlers/nearby/events/route'
 import * as nearbyHistoryReg from '../server/handlers/nearby/history/route'
@@ -2128,6 +2129,7 @@ add('decks/[id]/reset-settings', decksIdResetSettingsReg)
 add('decks/[id]/reset-settings/undo', decksIdResetSettingsUndoReg)
 add('me', meReg)
 add('me/handle-available', meHandleAvailableReg)
+add('me/workspaces', meWorkspacesReg)
 add('nearby/conflicts', nearbyConflictsReg)
 add('nearby/events', nearbyEventsReg)
 add('nearby/history', nearbyHistoryReg)

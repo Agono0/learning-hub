@@ -17,7 +17,7 @@ import {
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
     const settings = getPagePermissionSettings(pageId)

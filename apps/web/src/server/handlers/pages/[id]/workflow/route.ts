@@ -10,7 +10,7 @@ import { pageScope } from '../../route'
 import type { IdContext } from '../../_workflow'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const principal = requirePrincipal(req, { workspaceId })
   const { id } = await ctx.params
   const workflow = getPageWorkflow({ workspaceId, pageId: id, actorId: principal.actorId })

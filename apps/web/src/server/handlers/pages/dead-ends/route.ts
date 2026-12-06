@@ -33,7 +33,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 function deadEnds(req: Request, actorId: string) {
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.read')
   const db = getDb()
   // Trashed pages are gathered too: they land in the exempt group with their reason (rule 7).
   const pages = listStoredPages(workspaceId, true)

@@ -176,8 +176,8 @@ export default function PhysiologyPage() {
     <MotionSurface id="physiology.page" as="div" className="min-w-0 space-y-5">
       <PageHeader
         icon={<Activity className="h-6 w-6 text-indigo-400" />}
-        title="Physiology & Autonomic Resonance"
-        subtitle="Paced breathing at 0.1 Hz, sleep, and the physiology you log yourself."
+        title={t('physiology.page.title')}
+        subtitle={t('physiology.page.subtitle')}
       />
 
       {/* A log that failed to load is not an empty log: every panel below would read
@@ -205,7 +205,7 @@ export default function PhysiologyPage() {
           }`}
         >
           <Sun className="h-4 w-4" />
-          <span>Circadian & Cognitive Peaks</span>
+          <span>{t('physiology.tab.circadian')}</span>
         </button>
 
         <button
@@ -218,7 +218,7 @@ export default function PhysiologyPage() {
           }`}
         >
           <Wind className="h-4 w-4" />
-          <span>Coherence & Pacer Studio</span>
+          <span>{t('physiology.tab.coherence')}</span>
         </button>
 
         <button
@@ -231,7 +231,7 @@ export default function PhysiologyPage() {
           }`}
         >
           <Activity className="h-4 w-4" />
-          <span>Daily Log & Correlations</span>
+          <span>{t('physiology.tab.log')}</span>
         </button>
       </div>
 
