@@ -102,16 +102,26 @@ describe("revoking what a deleted account holds on other people's objects", () =
     const summary = run('u-gone')
     expect(summary.completed).toBe(1)
 
-    // Plan shares and plan-share invites belong to #3763's step: this one must leave them alone.
+    // A plan-share invite on someone else's share is the #3793 door: revoked, and no longer naming
+    // the account. An invite on the account's own share is revoked too, and keeps the invitee's
+    // handle because that handle is not the deleted account's identifier.
     const inv = Object.fromEntries(
       q('SELECT id, state, recipient_handle, accepted_by FROM plan_share_invites').map((r) => [
         r.id,
         r,
       ]),
     )
-    expect(inv['pi-gone']).toMatchObject({ state: 'accepted', accepted_by: 'Gone' })
-    expect(inv['pi-own']?.state).toBe('pending')
-    expect(inv['pi-stay']).toMatchObject({ state: 'accepted', accepted_by: 'stay' })
+    expect(inv['pi-gone']).toMatchObject({
+      state: 'revoked',
+      accepted_by: 'deleted',
+      recipient_handle: 'deleted',
+    })
+    expect(inv['pi-own']).toMatchObject({ state: 'revoked', recipient_handle: 'someone' })
+    expect(inv['pi-stay']).toMatchObject({
+      state: 'accepted',
+      accepted_by: 'stay',
+      recipient_handle: 'stay',
+    })
 
     const members = Object.fromEntries(
       q('SELECT id, state, email, handle, actor_id, display_name FROM workspace_members').map(
@@ -139,11 +149,12 @@ describe("revoking what a deleted account holds on other people's objects", () =
     expect(wi['wi-issued']?.revoked_at).not.toBeNull()
     expect(wi['wi-other']).toMatchObject({ email: 'friend@example.com', revoked_at: null })
 
-    expect(summary.counts.plan_shares_withdrawn).toBe(0)
+    expect(summary.counts.plan_shares_withdrawn).toBe(1)
     expect(summary.counts.workspace_memberships_removed).toBe(1)
     expect(summary.counts.presence_rows_removed).toBe(1)
     expect(summary.counts.buddy_pairings_ended).toBe(0)
     expect(summary.counts.plan_invites_voided).toBe(3)
+    expect(summary.counts.plan_share_invites_revoked).toBe(2)
   })
 
   it('revokes by id and drops presence for the member rows of the account', () => {
@@ -174,6 +185,7 @@ describe("revoking what a deleted account holds on other people's objects", () =
     expect(r).toEqual({
       sharesWithdrawn: 0,
       invitesVoided: 0,
+      planInvitesRevoked: 0,
       membershipsRemoved: 0,
       buddyPairingsEnded: 0,
       presenceRowsRemoved: 0,
