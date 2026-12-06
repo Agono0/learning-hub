@@ -89,7 +89,7 @@ export const en: Record<string, string> = {
   'taskspanels.trash-loading': 'Loading trash…',
   'taskspanels.trash-empty-title': 'Trash is empty',
   'taskspanels.trash-empty-body':
-    'Deleted tasks rest here for 30 days. Restore them any time before that.',
+    'Deleted tasks rest here for {days} days. Restore them any time before that.',
   'taskspanels.trash-row': 'deleted {date} · via {via}',
   'taskspanels.trash-via-task-row': 'task row',
   'taskspanels.trash-via-bulk': 'bulk action',

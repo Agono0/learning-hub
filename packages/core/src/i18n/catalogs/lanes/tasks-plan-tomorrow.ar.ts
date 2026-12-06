@@ -4,7 +4,7 @@
 export const ar: Record<string, string> = {
   'tomorrowplan.heading': 'تخطيط الغد',
   'tomorrowplan.field': 'مهمة للغد',
-  'tomorrowplan.placeholder': 'مراجعة طلبات الدمج #عمل 30د p2',
+  'tomorrowplan.placeholder': 'مراجعة طلبات الدمج #عمل p2',
   'tomorrowplan.hint': 'تستحق غدًا — حقول الصيغة المختصرة ما زالت تعمل.',
   'tomorrowplan.submit': 'خطّط',
   'tomorrowplan.empty': 'لا شيء مخطّط للغد بعد — يبقى الغد هادئًا افتراضيًا.',

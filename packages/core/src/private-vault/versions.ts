@@ -314,6 +314,8 @@ export function normalizeVersionLimit(value: unknown): {
   defaulted: boolean
   clamped: boolean
   key: 'vaultitems.history.limit' | 'vaultitems.history.limitRange'
+  /** The range the copy names, from the same constants the clamp uses. */
+  params: { min: number; max: number }
 } {
   if (typeof value !== 'number' || !Number.isInteger(value)) {
     return {
@@ -321,6 +323,7 @@ export function normalizeVersionLimit(value: unknown): {
       defaulted: true,
       clamped: false,
       key: 'vaultitems.history.limit',
+      params: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
     }
   }
   if (value < MIN_VERSIONS_PER_ITEM || value > MAX_VERSIONS_PER_ITEM) {
@@ -329,9 +332,16 @@ export function normalizeVersionLimit(value: unknown): {
       defaulted: false,
       clamped: true,
       key: 'vaultitems.history.limitRange',
+      params: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
     }
   }
-  return { limit: value, defaulted: false, clamped: false, key: 'vaultitems.history.limit' }
+  return {
+    limit: value,
+    defaulted: false,
+    clamped: false,
+    key: 'vaultitems.history.limit',
+    params: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
+  }
 }
 
 export interface AppendInput {
@@ -411,13 +421,24 @@ export function applyLoweredLimit(input: { versions: readonly VersionRecord[]; l
 export function pinVersion(input: { versions: readonly VersionRecord[]; version: number }): {
   pinned: boolean
   key: 'vaultitems.history.pinned' | 'vaultitems.history.pinLimit'
+  /** The pin limit the copy names, from the constant the refusal uses. */
+  params: { max: number }
 } {
   const pinnedCount = input.versions.filter((v) => v.pinned).length
   const target = input.versions.find((v) => v.version === input.version)
-  if (!target) return { pinned: false, key: 'vaultitems.history.pinned' }
+  if (!target)
+    return {
+      pinned: false,
+      key: 'vaultitems.history.pinned',
+      params: { max: PINNED_VERSIONS_LIMIT },
+    }
   if (pinnedCount >= PINNED_VERSIONS_LIMIT)
-    return { pinned: false, key: 'vaultitems.history.pinLimit' }
-  return { pinned: true, key: 'vaultitems.history.pinned' }
+    return {
+      pinned: false,
+      key: 'vaultitems.history.pinLimit',
+      params: { max: PINNED_VERSIONS_LIMIT },
+    }
+  return { pinned: true, key: 'vaultitems.history.pinned', params: { max: PINNED_VERSIONS_LIMIT } }
 }
 
 /**
@@ -562,10 +583,16 @@ export interface VersionListEntry {
   sizeBand: 'tiny' | 'small' | 'medium' | 'large'
 }
 
+/**
+ * The band edges, in kilobytes, named once so the label a reader sees and the comparison that
+ * chooses it cannot drift apart. The catalog strings take these as placeholders.
+ */
+export const SIZE_BAND_KB = { tiny: 4, smallTo: 64, mediumTo: 256 } as const
+
 export function sizeBand(bytes: number): VersionListEntry['sizeBand'] {
-  if (bytes <= 4 * 1024) return 'tiny'
-  if (bytes <= 64 * 1024) return 'small'
-  if (bytes <= 256 * 1024) return 'medium'
+  if (bytes <= SIZE_BAND_KB.tiny * 1024) return 'tiny'
+  if (bytes <= SIZE_BAND_KB.smallTo * 1024) return 'small'
+  if (bytes <= SIZE_BAND_KB.mediumTo * 1024) return 'medium'
   return 'large'
 }
 

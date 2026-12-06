@@ -31,6 +31,7 @@ import {
   historyLimits,
   restoreVersion,
   revealWindow,
+  SIZE_BAND_KB,
   versionCountHeader,
   versionListPage,
   type Comparison,
@@ -66,6 +67,14 @@ const BAND_KEY = {
   small: 'vaultitems.history.band.small',
   medium: 'vaultitems.history.band.medium',
   large: 'vaultitems.history.band.large',
+} as const
+
+/** The edges each band label names, taken from the constants `sizeBand` compares against. */
+const BAND_PARAMS = {
+  tiny: { kb: SIZE_BAND_KB.tiny },
+  small: { from: SIZE_BAND_KB.tiny, to: SIZE_BAND_KB.smallTo },
+  medium: { from: SIZE_BAND_KB.smallTo, to: SIZE_BAND_KB.mediumTo },
+  large: { kb: SIZE_BAND_KB.mediumTo },
 } as const
 
 export function VaultHistoryPanel({
@@ -142,7 +151,7 @@ export function VaultHistoryPanel({
                 <span className="text-xs text-muted-foreground">
                   {formatSavedAt(entry.savedAt)}
                 </span>
-                <Badge>{t(BAND_KEY[entry.sizeBand])}</Badge>
+                <Badge>{t(BAND_KEY[entry.sizeBand], BAND_PARAMS[entry.sizeBand])}</Badge>
                 {record?.pinned ? <Badge>{t('vaultitems.history.pinned')}</Badge> : null}
               </span>
               <span className="flex items-center gap-1">
