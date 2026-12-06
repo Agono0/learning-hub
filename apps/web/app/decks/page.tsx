@@ -807,10 +807,10 @@ export default function DecksPage() {
             {selectedBox
               ? t('l7.decks.count.box', {
                   shown: displayedCards.length,
-                  total: cards.data?.cards.length ?? 0,
+                  total: cards.data?.cards?.length ?? 0,
                   box: selectedBox,
                 })
-              : t('l7.decks.count.all', { count: cards.data?.cards.length ?? 0 })}
+              : t('l7.decks.count.all', { count: cards.data?.cards?.length ?? 0 })}
           </span>
         </div>
         {(cards.data?.cards.length ?? 0) > 0 && (
