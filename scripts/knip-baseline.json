@@ -6,9 +6,7 @@
     "apps/web/src/lib/theme-mode.ts::initialThemeChoice": "apps/web/tests/theme-palettes.test.ts"
   },
   "testFacingWhat": "Exports whose only reader is a test, one entry per symbol, keyed \"file::symbol\" with the one test file that imports it. check-unused-ratchet.mjs subtracts them from the count and fails when the named test stops importing the symbol. A directory or a glob is not an entry. Past five entries the list itself is the finding.",
-  "acceptedFiles": {
-    "apps/web/src/components/FlowStatePanel.tsx": "#4982"
-  },
+  "acceptedFiles": {},
   "acceptedFilesWhat": "Known orphans: one unused file against the issue that tracks it. check-unused-ratchet.mjs subtracts them from the unused file count, prints them on every run, and fails when the named file is gone. The ceiling is not raised for these; an entry says the file is known, tracked and still wrong.",
   "ceiling": {
     "Duplicate exports": 46,
