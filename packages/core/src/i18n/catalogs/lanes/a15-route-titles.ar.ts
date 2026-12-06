@@ -1,4 +1,12 @@
 export const ar: Record<string, string> = {
+  'route.title.anchored': 'استوديو التعليم المُرسى',
+  'route.title.argumentation': 'استوديو الحجاج المعرفي',
+  'route.title.courses.dependencies': 'تبعيات المقررات',
+  'route.title.inquiry': 'استوديو الاستقصاء العلمي',
+  'route.title.reciprocal-teaching': 'استوديو التعليم التبادلي',
+  'route.title.review-ahead': 'المراجعة المسبقة',
+  'route.title.settings.account': 'إعدادات الحساب',
+
   'route.title.card-schedule': 'جدول البطاقات',
   'route.title.blueprints': 'المخططات',
   'route.title.categorization': 'التصنيف',
