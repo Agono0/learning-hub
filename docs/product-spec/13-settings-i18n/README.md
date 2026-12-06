@@ -39,10 +39,10 @@ A setting is accepted only when a person would change it twice a year; everythin
 
 | disposition | count | meaning |
 | --- | --- | --- |
-| drop | 955 | internal or developer surface |
+| drop | 961 | internal or developer surface |
 | copy | 343 | catalog string, not a setting |
-| merge | 298 | covered by an existing setting or a sibling topic |
-| accept | 213 | a person would change it twice a year |
+| merge | 294 | covered by an existing setting or a sibling topic |
+| accept | 211 | a person would change it twice a year |
 | aggregate | 111 | page-level topic that restates its members |
 | engine | 14 | i18n behavior: code, not a preference |
 
@@ -64,20 +64,20 @@ A setting is accepted only when a person would change it twice a year; everythin
 
 | mark | entries |
 | --- | --- |
-| [~] | 89 |
-| [ ] | 59 |
+| [~] | 90 |
+| [ ] | 58 |
 | [x] | 22 |
 
 No mark was raised to [x]: existence is not proof. A [ ] became [~] only where a cited module now exists, or where a file of the same name moved to another package. The previous marks were checked at `37105ab`; the settings registry, the routed sections, settings search and section reset have landed since, so the cited paths exist even where the entry's own behavior is still unproven.
 
 ## What the work actually is
 
-- **213 accepted settings.** Each is one registry declaration in `packages/core/src/settings/`, three or four catalog keys in English and Arabic, and a test. The registry renders rows itself, so no page work per setting.
+- **211 accepted settings.** Each is one registry declaration in `packages/core/src/settings/`, three or four catalog keys in English and Arabic, and a test. The registry renders rows itself, so no page work per setting.
 - **14 i18n behaviors.** Code, not settings: matching, collation, numeral conversion, mixed-direction isolation, folding. `packages/core/src/i18n/` already has `normalize.ts`, `collation.ts`, `isolate.ts`, `direction-rules.ts` and `arabic-text.ts` to extend.
 - **343 copy rows.** Catalog strings inside another setting.
 - **111 page-level topics** that restate the settings inside them.
 - **0 rows need a product call** before they can be accepted or dropped; they are decorative surfaces where "would a person change this twice a year" is the whole question.
-- **298 rows merge** into an existing setting or a sibling topic.
+- **294 rows merge** into an existing setting or a sibling topic.
 
 ## Regenerating
 
