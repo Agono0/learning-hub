@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 798,
-    "scopes": 310,
-    "seat": 100,
-    "capability": 370,
+    "refuse": 783,
+    "scopes": 327,
+    "seat": 97,
+    "capability": 371,
     "none": 155
   },
   "routes": {
@@ -3712,48 +3712,48 @@
       "GET": "none"
     },
     "/api/webhooks/[id]/deliveries/[deliveryId]/replay": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/webhooks/[id]/deliveries": {
-      "GET": "refuse"
+      "GET": "scopes:requireKeyHolds"
     },
     "/api/webhooks/[id]/disable": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/webhooks/[id]/enable": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/webhooks/[id]/rotate": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/webhooks/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "PATCH": "scopes:requireKeyHolds",
+      "DELETE": "scopes:requireKeyHolds"
     },
     "/api/webhooks/catalog": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/webhooks/events": {
-      "GET": "seat:requireSeat"
+      "GET": "scopes:requireKeyHolds"
     },
     "/api/webhooks/inbound/[id]/rotate": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/webhooks/inbound/[id]": {
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "PATCH": "scopes:requireKeyHolds",
+      "DELETE": "scopes:requireKeyHolds"
     },
     "/api/webhooks/inbound/[id]/test": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/webhooks/inbound": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/webhooks": {
-      "GET": "seat:requireSeat",
-      "POST": "seat:requireSeat"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/weekly": {
       "GET": "refuse"
