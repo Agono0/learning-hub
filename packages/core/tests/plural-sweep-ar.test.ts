@@ -432,6 +432,19 @@ const SWEPT = [
   'database.importNew.warnings',
   'habits.insights.repair',
   'habits.practice.removed',
+  // batch 7 of the count transform: the rest of the settings, rooms and dashboard lane
+  // (l3-designer-settings), where the counted noun follows a limit, a repair count or a snapshot count.
+  'dash.loop.ofTarget',
+  'designer.checklist.full',
+  'designer.code.limit',
+  'designer.footer.limit',
+  'designer.links.full',
+  'designer.long.full',
+  'designer.long.help',
+  'diagnostics.integrity.confirm.all',
+  'pagesWs.snapCreated',
+  'settings.calendar.feeds.refreshed',
+  'settings.calendar.pauses.problem.too-many',
 ]
 
 const arabic = (key: string): string => {
@@ -817,6 +830,69 @@ describe('swept Arabic count messages', () => {
       expect(say('habits.insights.repair', 11)).toBe('إصلاح 11 يومًا فائتًا')
       expect(say('habits.practice.removed', 1)).toBe(
         'أُزيلت مراسي الصلاة من عادة واحدة. العادات وسجلها باقية.',
+      )
+    })
+  })
+
+  describe('batch 7: the rest of the settings, rooms and dashboard lane', () => {
+    it('agrees the noun in a limit, a repair count and a snapshot count', () => {
+      expect(say('designer.checklist.full', 1, { max: 1 })).toBe(
+        'تحتوي قائمة التحقق على عنصر واحد كحد أقصى.',
+      )
+      expect(say('designer.checklist.full', 2, { max: 2 })).toBe(
+        'تحتوي قائمة التحقق على عنصرين كحد أقصى.',
+      )
+      expect(say('designer.checklist.full', 11, { max: 11 })).toBe(
+        'تحتوي قائمة التحقق على 11 عنصرًا كحد أقصى.',
+      )
+      expect(say('designer.checklist.full', 100, { max: 100 })).toBe(
+        'تحتوي قائمة التحقق على 100 عنصر كحد أقصى.',
+      )
+      expect(say('designer.code.limit', 3, { max: 3 })).toBe('توقف عند 3 أحرف.')
+      expect(say('designer.code.limit', 11, { max: 11 })).toBe('توقف عند 11 حرفًا.')
+      expect(say('designer.footer.limit', 2, { max: 2 })).toBe('توقف عند حرفين.')
+      expect(say('designer.links.full', 2, { max: 2 })).toBe(
+        'يحتوي المكوّن على رابطين كحد أقصى. يبقى هذا الرابط كلمات.',
+      )
+      expect(say('designer.links.full', 3, { max: 3 })).toBe(
+        'يحتوي المكوّن على 3 روابط كحد أقصى. يبقى هذا الرابط كلمات.',
+      )
+      expect(say('designer.long.full', 2, { max: 2 })).toBe('تحتوي الصفحة على بطاقتين كحد أقصى.')
+      expect(say('designer.long.help', 2, { max: 2 })).toBe(
+        'تُمرَّر الصفحة ككتلة واحدة وتتسع إلى بطاقتين كحد أقصى.',
+      )
+      expect(say('designer.long.help', 100, { max: 100 })).toBe(
+        'تُمرَّر الصفحة ككتلة واحدة وتتسع إلى 100 بطاقة كحد أقصى.',
+      )
+      expect(say('diagnostics.integrity.confirm.all', 11, { checks: 11 })).toBe(
+        'يشغّل هذا 11 عملية إصلاح دفعة واحدة ويغيّر صفوفا مخزنة. لا يمكن التراجع.',
+      )
+      expect(say('pagesWs.snapCreated', 2)).toBe(
+        'تم إنشاء لقطتين للملاحظات. تبقى الملاحظات هي المرجع.',
+      )
+      expect(say('pagesWs.snapCreated', 100)).toBe(
+        'تم إنشاء 100 لقطة للملاحظات. تبقى الملاحظات هي المرجع.',
+      )
+    })
+
+    it('agrees both numbers when one sentence carries two counts', () => {
+      expect(say('dash.loop.ofTarget', 2)).toBe('مراجعتان من أصل 7 مراجعات اليوم')
+      expect(say('dash.loop.ofTarget', 11)).toBe('11 مراجعةً من أصل 7 مراجعات اليوم')
+      expect(say('dash.loop.ofTarget', 100)).toBe('100 مراجعة من أصل 7 مراجعات اليوم')
+      expect(say('dash.loop.ofTarget', 3, { target: 100 })).toBe(
+        '3 مراجعات من أصل 100 مراجعة اليوم',
+      )
+      expect(say('settings.calendar.feeds.refreshed', 2, { events: 2, todos: 3 })).toBe(
+        'تمت قراءة حدثين و3 مهام.',
+      )
+      expect(say('settings.calendar.feeds.refreshed', 11, { events: 11, todos: 2 })).toBe(
+        'تمت قراءة 11 حدثًا ومهمتين.',
+      )
+      expect(say('settings.calendar.pauses.problem.too-many', 2, { max: 2 })).toBe(
+        'وصلت إلى حد فترتي إيقاف.',
+      )
+      expect(say('settings.calendar.pauses.problem.too-many', 3, { max: 3 })).toBe(
+        'وصلت إلى حد 3 فترات إيقاف.',
       )
     })
   })
