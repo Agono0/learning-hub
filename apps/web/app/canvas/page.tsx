@@ -462,9 +462,14 @@ export default function CanvasPage() {
               }}
             />
           </div>
+          {/* The board and the panel are siblings: the panel used to be laid over the canvas inside
+              the board's own box, so it covered the top of the canvas at every height. */}
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-start">
+          {/* `overflow-clip` and not `overflow-hidden`: a hidden box is still a scroll container, so
+              focusing a note's control scrolls it and slides the whole canvas under the panel. */}
           <div
             ref={boardRef}
-            className="relative h-[60vh] overflow-hidden rounded-xl border border-neutral-200 bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22><circle cx=%222%22 cy=%222%22 r=%221%22 fill=%22%23333%22/></svg>')] dark:border-(--hub-border)"
+            className="relative h-[60vh] min-h-[320px] w-full overflow-clip rounded-xl border border-neutral-200 bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2224%22 height=%2224%22><circle cx=%222%22 cy=%222%22 r=%221%22 fill=%22%23333%22/></svg>')] dark:border-(--hub-border) lg:flex-1"
             onPointerMove={(e) => {
               onBoardPointerMove(e)
               onPointerMove(e)
@@ -581,8 +586,9 @@ export default function CanvasPage() {
                 setZoom(v.zoom)
               }}
             />
+          </div>
 
-            <div className="panel space-y-2 text-sm">
+            <div className="panel space-y-2 text-sm lg:w-72 lg:shrink-0">
               <div className="flex items-center justify-between">
                 <span className="label">Edges ({edges.length})</span>
                 <button
