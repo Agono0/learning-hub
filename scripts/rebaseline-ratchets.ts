@@ -156,7 +156,14 @@ function main(): void {
       process.stdout.write(`${target.name}: already current\n`)
       continue
     }
-    writeFileSync(target.path, rewritten(text, target.measured, measuredAt, commit as string))
+    // The write refuses on its own rather than trusting the check above it: a guard whose only
+    // failure mode is another guard is not a guard, and `commit as string` would otherwise write the
+    // literal 'undefined' into the baseline.
+    if (commit === undefined || commit === '')
+      throw new Error(
+        'REBASELINE_COMMIT must be set to the commit this measurement belongs to; refusing to write a baseline without one',
+      )
+    writeFileSync(target.path, rewritten(text, target.measured, measuredAt, commit))
     process.stdout.write(`${target.name}: wrote ${changed.length} count(s)\n`)
   }
 
