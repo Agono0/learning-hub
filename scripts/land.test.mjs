@@ -5,6 +5,7 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   assertCommitIsOwner,
   assertMainUnmoved,
@@ -12,6 +13,7 @@ import {
   assertNotDraft,
   assertHeadIsFetched,
   assertSameTree,
+  assertTreeChanges,
   composeSquashMessage,
   OWNER_EMAIL,
   OWNER_NAME,
