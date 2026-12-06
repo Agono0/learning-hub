@@ -28,14 +28,14 @@ export interface SpecHonestyBaseline {
 
 /** Measured on main over docs/product-spec; `commit` below names the exact commit. */
 export const SPEC_HONESTY_BASELINE: SpecHonestyBaseline = {
-  measuredAt: '2026-12-06T07:08:51.808Z',
-  commit: '8fbdc7eb70f51b76e52b7d9040c590895bd92806',
+  measuredAt: '2026-12-06T07:19:43.141Z',
+  commit: '62e59aa02',
   counts: {
     files: 7215,
     pinned: 3958,
     definitions: 31354,
-    citations: 126972,
-    dangling: 1076,
+    citations: 126971,
+    dangling: 1075,
     duplicates: 1,
   },
 }
