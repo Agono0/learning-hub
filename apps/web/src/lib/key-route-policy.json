@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1057,
     "methods": 1688,
-    "refuse": 976,
+    "refuse": 973,
     "scopes": 285,
     "seat": 83,
-    "capability": 173,
+    "capability": 176,
     "none": 171
   },
   "routes": {
@@ -152,14 +152,14 @@
       "POST": "capability:settings.workspace"
     },
     "/api/admin/workspace/delete/cancel": {
-      "POST": "refuse"
+      "POST": "capability:danger.delete-workspace"
     },
     "/api/admin/workspace/delete/confirm": {
-      "POST": "refuse"
+      "POST": "capability:danger.delete-workspace"
     },
     "/api/admin/workspace/delete": {
       "GET": "capability:danger.delete-workspace",
-      "POST": "refuse"
+      "POST": "capability:danger.delete-workspace"
     },
     "/api/admin/workspace/identity": {
       "PATCH": "capability:settings.workspace"
