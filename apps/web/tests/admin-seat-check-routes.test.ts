@@ -28,8 +28,12 @@ const OTHER = 'ws-other'
 /** The workspace the key is pinned to. Read at request time, so one file can show both answers. */
 const pin = vi.hoisted(() => ({ value: 'ws-seat' }))
 
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db')>()
+// The lookup is mocked where `apps/web/src/lib/auth.ts` imports it from. #4814 moved that import
+// off the `@learning-hub/db` index and onto this deep module, so a mock on the index no longer
+// reaches the resolver: the real key authentication ran and refused the test bearer as
+// `key_refused`, which is why every case here answered 401 on main.
+vi.mock('@learning-hub/db/repos/owner-auth', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@learning-hub/db/repos/owner-auth')>()
   return {
     ...real,
     principalLookup: () => {
