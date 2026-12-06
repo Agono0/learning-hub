@@ -35,8 +35,20 @@ type Handlers = {
 }
 
 let H: Handlers
+let dbm: typeof import('@learning-hub/db')
+// The form has to live in a workspace the caller holds a seat in. The old literal 'ws-paste' was
+// nobody's workspace, so the field save came back 404 - the form was created but could not be
+// reached from the caller's seat. Created here with the owner as its creator, which is a seat.
+let workspaceId: string
 
 beforeAll(async () => {
+  dbm = await import('@learning-hub/db')
+  workspaceId = dbm.createWorkspace({
+    name: `Paste ${Date.now().toString(36)}`,
+    creatorId: ownerActorId(),
+    creatorEmail: 'owner@example.test',
+    creatorLanguage: 'en',
+  }).workspaceId
   H = {
     forms: await import('@/server/handlers/forms/route'),
     fields: await import('@/server/handlers/forms/[id]/fields/route'),
@@ -56,7 +68,7 @@ async function makeForm() {
         url('/api/forms'),
         post({
           databaseId: 'db-paste',
-          workspaceId: 'ws-paste',
+          workspaceId,
           ownerId: ownerActorId(),
           title: 'Pasted',
           properties,
