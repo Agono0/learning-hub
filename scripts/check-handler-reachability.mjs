@@ -84,7 +84,7 @@ export function loadTree(root) {
   }))
   const apiSources = walk(join(root, 'apps/web/app/api')).map((f) => readFileSync(f, 'utf8'))
   const exFile = join(root, 'scripts/handler-reachability-exemptions.json')
-  const exemptions = existsSync(exFile) ? JSON.parse(readFileSync(exFile, 'utf8')) : {}
+  const exemptions = requireBaseline(exFile, 'exemptions file')
   return { handlers, apiSources, exemptions }
 }
 
@@ -96,4 +96,18 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     process.exit(1)
   }
   console.log('every handler is reachable from an app/api route or exempt with a reason')
+}
+
+/**
+ * A gate's baseline is its memory of what was already wrong. Absent, the gate would compare the
+ * tree against nothing and report no findings - "nothing is wrong" and "I have no baseline" would
+ * read the same, in the one situation where the baseline matters most. So an absent file is an
+ * error naming the file, not an empty baseline. A present file that is empty still means "no debt".
+ */
+function requireBaseline(file, what) {
+  if (!existsSync(file)) {
+    console.error(`check-handler-reachability: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    process.exit(1)
+  }
+  return JSON.parse(readFileSync(file, 'utf8'))
 }

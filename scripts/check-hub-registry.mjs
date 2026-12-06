@@ -173,7 +173,7 @@ export function loadTree(root) {
     .filter(Boolean)
   const registry = readFileSync(join(root, 'apps/web/src/hub/handlers-registry.ts'), 'utf8')
   const exFile = join(root, 'scripts/hub-registry-exemptions.json')
-  const exemptions = existsSync(exFile) ? JSON.parse(readFileSync(exFile, 'utf8')) : {}
+  const exemptions = requireBaseline(exFile, 'exemptions file')
   return {
     handlers,
     registry,
@@ -201,4 +201,18 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
       `unregistered ${tree.handlers.length - registered - nonApi}, exempt ${Object.keys(tree.exemptions).length}`,
   )
   console.log('every handler is registered in the hub registry, or exempt with a reason')
+}
+
+/**
+ * A gate's baseline is its memory of what was already wrong. Absent, the gate would compare the
+ * tree against nothing and report no findings - "nothing is wrong" and "I have no baseline" would
+ * read the same, in the one situation where the baseline matters most. So an absent file is an
+ * error naming the file, not an empty baseline. A present file that is empty still means "no debt".
+ */
+function requireBaseline(file, what) {
+  if (!existsSync(file)) {
+    console.error(`check-hub-registry: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    process.exit(1)
+  }
+  return JSON.parse(readFileSync(file, 'utf8'))
 }
