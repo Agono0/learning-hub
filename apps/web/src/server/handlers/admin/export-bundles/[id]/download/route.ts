@@ -18,6 +18,10 @@ export const GET = withRoute(async (req: Request, ctx: Ctx) => {
   // actor that row is linked to; the principal must also belong to this workspace.
   const principal = requirePrincipal(req)
   requirePrincipal(req, { workspaceId: workspaceId })
+  // The bytes are the export itself, so the download asks for `audit.read` like the rest of the
+  // surface (#4870). Asked for before the bundle is looked up, so a refusal cannot report whether an
+  // id exists.
+  requirePrincipal(req, { capability: 'audit.read', workspaceId: workspaceId })
   assertMemberClaim(principal, workspaceId, actorId)
   const { bytes, row } = l7Guard(() => exportBundlesRepo.getBundleBytes(workspaceId, actorId, id))
   return new Response(bytes as BodyInit, {

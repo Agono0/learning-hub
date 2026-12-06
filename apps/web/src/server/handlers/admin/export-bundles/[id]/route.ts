@@ -18,6 +18,9 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
   // actor that row is linked to; the principal must also belong to this workspace.
   const principal = requirePrincipal(req)
   requirePrincipal(req, { workspaceId: b.workspaceId })
+  // Pinning decides which bundles survive the retention sweep, so it asks for the same `audit.read`
+  // the rest of the export surface asks for (#4870).
+  requirePrincipal(req, { capability: 'audit.read', workspaceId: b.workspaceId })
   assertMemberClaim(principal, b.workspaceId, b.actorId)
   const bundle = l7Guard(() => exportBundlesRepo.setPinned(b.workspaceId, b.actorId, id, b.pinned))
   return Response.json({ bundle })
