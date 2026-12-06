@@ -9,7 +9,7 @@
  */
 import React from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { act, cleanup, render } from '@testing-library/react'
+import { act, cleanup, render, waitFor } from '@testing-library/react'
 import TabsBlock from '../../src/components/pages/editor/renderers/TabsBlock'
 import type { BlockRenderProps } from '../../src/components/pages/editor/contract'
 
@@ -58,5 +58,22 @@ describe('TabsBlock find-in-page', () => {
     expect(panels()[2]!.hasAttribute('hidden')).toBe(false)
     expect(panels()[0]!.getAttribute('hidden')).toBe('until-found')
     expect(container.textContent).toContain('third body')
+  })
+
+  it('switches when a reveal takes the attribute off a panel without any beforematch', async () => {
+    const { container } = render(<TabsBlock {...props} />)
+    const panels = () =>
+      Array.from(container.querySelectorAll('[role="tabpanel"]')) as HTMLElement[]
+    const tabs = () => Array.from(container.querySelectorAll('[role="tab"]')) as HTMLElement[]
+
+    // A browser reveal is defined as taking the attribute off the panel. The event is the notice;
+    // the removal is the fact, and the block must follow the fact on its own.
+    act(() => {
+      panels()[1]!.removeAttribute('hidden')
+    })
+
+    await waitFor(() => expect(tabs()[1]!.getAttribute('aria-selected')).toBe('true'))
+    expect(panels()[0]!.getAttribute('hidden')).toBe('until-found')
+    expect(panels()[1]!.hasAttribute('hidden')).toBe(false)
   })
 })

@@ -82,6 +82,26 @@ export function TabsBlock({
     return () => host.removeEventListener('beforematch', onBeforeMatch, true)
   }, [])
 
+  // The guarantee this block needs is one panel showing, not one event firing. A browser that
+  // reveals a panel takes the attribute off it, and that is observable even if `beforematch` never
+  // arrives, so a removal the block did not make switches to that panel too. Without this, a
+  // reveal with no event would leave two panels open at once.
+  useEffect(() => {
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.attributeName !== 'hidden') continue
+        const panel = record.target as HTMLDivElement
+        if (panel.getAttribute('hidden') !== null) continue
+        const index = panels.current.indexOf(panel)
+        if (index >= 0) setRequested(index)
+      }
+    })
+    panels.current.forEach((panel) => {
+      if (panel) observer.observe(panel, { attributes: true, attributeFilter: ['hidden'] })
+    })
+    return () => observer.disconnect()
+  }, [tabs.length])
+
   if (meta.kind !== 'tabs') return null
   const blockId = `tabs-${instanceId.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const select = (i: number) => {
@@ -225,7 +245,10 @@ export function TabsBlock({
             id={ids.panel}
             aria-labelledby={ids.tab}
             hidden={i !== active}
-            className="py-2 text-sm"
+            // An inactive panel is `content-visibility: hidden`, not `display: none`, so its box
+            // still lays out: the vertical padding would leave an empty strip under the tab bar for
+            // every tab that is not showing.
+            className={i === active ? 'py-2 text-sm' : 'text-sm'}
           >
             {tab.body.trim() === '' ? (
               <p className="text-secondary">{t('editor.render.tabs.empty')}</p>
