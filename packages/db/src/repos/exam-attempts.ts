@@ -187,7 +187,7 @@ export function getExamAttempts(
 
 /**
  * One attempt reviewed question by question. A question that is no longer in the exam is shown as
- * removed rather than hidden. The table holds scores only, so the learner's answers are not shown.
+ * removed rather than hidden. The learner's own answers are shown where the attempt kept them (migration 720); earlier rows show none.
  */
 export function reviewExamAttempt(
   courseId: number,
@@ -199,7 +199,7 @@ export function reviewExamAttempt(
    * so the attempt id cannot be used to learn that someone else sat the exam.
    */
   learner?: string | null,
-): { ok: true; lines: ReviewLine[] } | { ok: false; error: 'not_found' | 'review_expired' } {
+): { ok: true; lines: (ReviewLine & { answer: unknown })[] } | { ok: false; error: 'not_found' | 'review_expired' } {
   const row = storedAttempts(courseId, db, learner).find((r) => r.id === attemptId)
   if (!row) return { ok: false, error: 'not_found' }
   if (now - Date.parse(row.takenAt) > REVIEW_DAYS * DAY)
@@ -213,7 +213,12 @@ export function reviewExamAttempt(
     () => null,
     (q) => ids.includes(q),
   )
-  return { ok: true, lines }
+  // The learner's own answers, by line. Null where none were kept: a row written before migration 720.
+  const answers = row.answers
+  return {
+    ok: true,
+    lines: lines.map((l) => ({ ...l, answer: answers ? (answers[l.index] ?? null) : null })),
+  }
 }
 
 /** How long a learner has to take a deleted attempt back (LMS-228). */

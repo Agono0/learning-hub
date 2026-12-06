@@ -669,6 +669,8 @@ export interface RecordAttemptOptions {
    * own array is well formed. This is the reason the option is here rather than defaulted.
    */
   questionCount: number
+  /** What the learner answered, in exam order, kept for the review (LMS-226 rule 3). */
+  answers?: unknown[] | null
 }
 
 export type RecordAttemptResult =
@@ -702,6 +704,7 @@ export function recordExamAttempt(
         results,
         takenAt,
         learnerId: options.learner ?? null,
+        answers: options.answers ?? null,
         bankId: options.bank?.bankId ?? null,
         bankVersion: options.bank?.bankVersion ?? null,
       })

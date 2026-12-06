@@ -410,6 +410,11 @@ export const courseExamAttempts = table(
      * out. Nothing purges these rows here; a purge is the retention job's business, not a learner's.
      */
     deletedAt: text('deleted_at'),
+    /**
+     * What the learner answered, per question in exam order (LMS-226 rule 3), or null on a row written
+     * before this column existed. The learner's own text: read only with its own attempt's review.
+     */
+    answers: text('answers', { mode: 'json' }).$type<unknown[]>(),
     /** The bank and version this attempt was graded against, when the exam drew from one (LMS-210). */
     bankId: integer('bank_id'),
     bankVersion: integer('bank_version'),

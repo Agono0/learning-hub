@@ -136,6 +136,7 @@ import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { examAttemptLearnerMigration } from './717-exam-attempt-learner'
 import { examAttemptPassedNullableMigration } from './718-exam-attempt-passed-nullable'
 import { examAttemptDeletedAtMigration } from './719-exam-attempt-deleted-at'
+import { examAttemptAnswersMigration } from './720-exam-attempt-answers'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1021,6 +1022,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // A learner can delete an attempt. Number 719: one nullable `deleted_at` on `course_exam_attempts`,
   // so a delete is a mark the learner can take back for ten seconds instead of a row that is gone.
   examAttemptDeletedAtMigration,
+  // The learner's own answers per attempt. Number 720: one nullable JSON column on
+  // `course_exam_attempts`, null on every earlier row, so a review can show what was written.
+  examAttemptAnswersMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

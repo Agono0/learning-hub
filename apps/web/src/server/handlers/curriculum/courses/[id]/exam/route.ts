@@ -126,6 +126,8 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
       // database would see this score as their best and have this attempt count against their limit.
       learner: actorId,
       questionCount: exam.exercises.length,
+      // Kept so the review can show what the learner wrote (LMS-226 rule 3).
+      answers: exam.exercises.map((exercise, i) => restoreAnswer(exercise, answers[i])),
     },
   )
   // The write path validates the attempt itself (LMS-223), so a refusal is a real answer here and
