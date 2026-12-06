@@ -38,7 +38,8 @@ export const ar: Record<string, string> = {
   'capture.i18n.share.whatSavedHint': 'يُحفظ كما وصل: لا يتغير سوى نهايات الأسطر.',
   'capture.i18n.share.mixesDirection':
     'يجمع هذا النص بين حروف عربية ولاتينية، فيحتفظ كل مقطع باتجاهه.',
-  'capture.i18n.share.titleCut': 'قُصّ العنوان عند {characters} حرف، والقصّ لا يشطر أي حرف.',
+  'capture.i18n.share.titleCut':
+    'قُصّ العنوان عند {characters, plural, zero {صفر أحرف} one {حرف واحد} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}}، والقصّ لا يشطر أي حرف.',
   'capture.i18n.share.lastDecks':
     'آخر المجموعات التي استخدمتها. تحصل المجموعة على ملاحظة إلا إذا طلبت بطاقة.',
   'capture.i18n.share.readOnlyChip': '(للقراءة فقط)',

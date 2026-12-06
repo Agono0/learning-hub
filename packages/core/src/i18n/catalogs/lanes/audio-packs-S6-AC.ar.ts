@@ -79,7 +79,8 @@ export const ar: Record<string, string> = {
   'audioPacks.form.errVersion': 'عدد صحيح {n} أو أكثر.',
   'audioPacks.form.errPath': 'مسار داخل الحزمة، دون نقطتين.',
   'audioPacks.form.errBytes': 'عدد بايتات موجب.',
-  'audioPacks.form.errSha': '{n} حرفًا ست عشريًا صغيرًا.',
+  'audioPacks.form.errSha':
+    '{n, plural, zero {صفر أحرف ست عشرية} one {حرف واحد ست عشري} two {حرفان ست عشريان} few {# أحرف ست عشرية} many {# حرفًا ست عشريًا} other {# حرف ست عشري}} صغيرًا.',
   'audioPacks.form.errJson': 'هذا ليس JSON صالحًا.',
   'audioPacks.form.errMeasurements': 'تحتاج القياسات إلى peakDb و maxTransientDb رقميين.',
   'audioPacks.submit.action': 'افحص وانشر',

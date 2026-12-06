@@ -131,7 +131,8 @@ export const ar: Record<string, string> = {
   's4l.weekly.11': 'النقاط المكتسبة',
   's4l.weekly.12': 'هذا الأسبوع',
   's4l.weekly.13': 'التتابع',
-  's4l.weekly.14': 'المستحقة خلال {days} أيام',
+  's4l.weekly.14':
+    'المستحقة خلال {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   's4l.weekly.15': 'الحمل القادم',
   's4l.weekly.16': 'الاتجاه: المراجعات والاحتفاظ في اليوم',
   's4l.weekly.17': 'اليوم',
@@ -148,7 +149,8 @@ export const ar: Record<string, string> = {
   's4l.weekly.28': 'نقل الموجّه: ألصقه في أي ذكاء اصطناعي دون الحاجة إلى مزوّد',
   's4l.weekly.29': 'شكل الرد المتوقع:',
   's4l.weekly.range': 'من {start} إلى {end} · آخر {days} أيام محلية',
-  's4l.weekly.rangeShort': 'آخر {n} أيام محلية',
+  's4l.weekly.rangeShort':
+    'آخر {n, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} محلية',
   's4l.weekly.transportEmpty': 'قُرئ الرد ولم يذكر أي اقتراح.',
   's4l.weekly.transportMissing': 'وصل الرد بدون قائمة اقتراحات، فلم يُضف شيء. الصقه مرة أخرى.',
   's4l.weekly.loading': 'جارٍ تحميل أسبوعك…',

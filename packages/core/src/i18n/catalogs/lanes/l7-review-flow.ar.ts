@@ -93,7 +93,8 @@ export const ar: Record<string, string> = {
   'l7.review.summary.workloadForecast': 'العبء والتوقعات',
   'l7.review.dashboard': 'الرئيسية',
   'l7.review.load.optimal': 'دمج المعلومة تم كويس. ذاكرتك العاملة كانت في أحسن وقت للتثبيت.',
-  'l7.review.load.overload': 'في مقاومة ذهنية عالية. خد راحة {n} دقايق ترجّعلك طاقتك قبل ما تكمّل.',
+  'l7.review.load.overload':
+    'في مقاومة ذهنية عالية. خد راحة {n, plural, zero {صفر دقايق} one {دقيقة} two {دقيقتين} few {# دقايق} many {# دقيقة} other {# دقيقة}} ترجّعلك طاقتك قبل ما تكمّل.',
   'l7.review.load.moderate':
     'مقاومة متوسطة. ركّز على إشارات الاسترجاع للكروت اللي فاتتك في الجلسة الجاية.',
   'l7.review.session.building': 'بنجهّز الجلسة',
@@ -253,10 +254,14 @@ export const ar: Record<string, string> = {
   'l7.decks.box.5': 'متقن تمامًا (دائم)',
   'l7.decks.box.chipTitle': 'صندوق Leitner {box} ({label})',
   'l7.decks.interval.d1': 'يوم',
-  'l7.decks.interval.d3': '{days} أيام',
-  'l7.decks.interval.d7': '{days} أيام',
-  'l7.decks.interval.d14': '{days} يوم',
-  'l7.decks.interval.d30': 'أكتر من {n} يوم',
+  'l7.decks.interval.d3':
+    '{days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
+  'l7.decks.interval.d7':
+    '{days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
+  'l7.decks.interval.d14':
+    '{days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
+  'l7.decks.interval.d30':
+    'أكتر من {n, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'l7.decks.field.front': 'الوجه (السؤال)',
   'l7.decks.field.back': 'الظهر (الإجابة)',
   'l7.decks.field.variantsBasic':
@@ -347,8 +352,10 @@ export const ar: Record<string, string> = {
   'l7.study.howToRead': 'إزاي تقرا ده',
   'l7.study.due.any': 'أي تاريخ استحقاق',
   'l7.study.due.now': 'مستحق دلوقتي أو متأخر',
-  'l7.study.due.d7': 'مستحق خلال {days} أيام',
-  'l7.study.due.d30': 'مستحق خلال {days} يوم',
+  'l7.study.due.d7':
+    'مستحق خلال {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
+  'l7.study.due.d30':
+    'مستحق خلال {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'l7.study.sort.overdue': 'الأكثر تأخيرًا الأول',
   'l7.study.sort.recall': 'أقل تذكر متوقع الأول',
   'l7.study.sort.lapses': 'الأكثر غلطات الأول',

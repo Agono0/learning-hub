@@ -577,7 +577,8 @@ export const ar: Record<string, string> = {
   'notif.dnd.active': 'نشط · {left}',
   'notif.dnd.off': 'أوقف عدم الإزعاج',
   'notif.dnd.1h': 'ساعة واحدة',
-  'notif.dnd.3h': '{hours} ساعات',
+  'notif.dnd.3h':
+    '{hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'notif.dnd.until_tomorrow_morning': 'حتى صباح الغد',
   'notif.left.m': '{m} د',
   'notif.left.hm': '{h} س {m} د',
@@ -862,10 +863,13 @@ export const ar: Record<string, string> = {
   'updates.interval.label': 'فترة الفحص',
   'updates.interval.hint': 'كم مرة يبحث التطبيق عن نسخة أحدث.',
   'updates.interval.1': 'كل ساعة',
-  'updates.interval.6': 'كل {hours} ساعات',
-  'updates.interval.12': 'كل {hours} ساعة',
+  'updates.interval.6':
+    'كل {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
+  'updates.interval.12':
+    'كل {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'updates.interval.24': 'يوميًا',
-  'updates.interval.72': 'كل {days} أيام',
+  'updates.interval.72':
+    'كل {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'updates.interval.168': 'أسبوعيًا',
   'updates.wifi.label': 'نزّل عبر الواي فاي فقط',
   'updates.wifi.description': 'انتظر شبكة غير محدودة الاستهلاك قبل تنزيل التحديثات.',
@@ -1488,7 +1492,8 @@ export const ar: Record<string, string> = {
   'designer.print.comments': 'تبقى التعليقات خارج الورقة. افتح عرض المشاركة لطباعتها.',
   'notifications.snooze.action': 'ذكّرني لاحقًا',
   'notifications.snooze.1h': 'بعد ساعة',
-  'notifications.snooze.3h': 'بعد {hours} ساعات',
+  'notifications.snooze.3h':
+    'بعد {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'notifications.snooze.until_tomorrow_morning': 'صباح الغد',
   'notifications.snooze.title': 'مؤجَّلة',
   'notifications.snooze.empty': 'لا شيء مؤجَّل.',
@@ -1664,7 +1669,8 @@ export const ar: Record<string, string> = {
     'فوق {high}٪ يجدوَل المجدول مراجعات أكثر بكثير مقابل مكاسب ضئيلة — {sweet}٪ هي النقطة المثلى.',
   'settings.scheduler.sessionLength': 'طول جلسة التركيز',
   'settings.scheduler.reviewTarget': 'هدف المراجعات اليومي',
-  'settings.scheduler.reviewTargetHint': 'تمتلئ حلقة مراجعات اليوم حتى هذا العدد. الافتراضي {target}.',
+  'settings.scheduler.reviewTargetHint':
+    'تمتلئ حلقة مراجعات اليوم حتى هذا العدد. الافتراضي {target}.',
   'settings.scheduler.format.min':
     '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'settings.scheduler.format.reviews':

@@ -184,7 +184,8 @@ export const ar: Record<string, string> = {
   'l7.hooks.secret.title': 'سر التوقيع الخاص بك',
   'l7.hooks.secret.body': 'انسخه الآن. يظهر مرة واحدة ولا يمكن عرضه مجددًا.',
   'l7.hooks.rotate': 'تدوير السر',
-  'l7.hooks.rotating': 'السر القديم يعمل لمدة {hours} ساعة',
+  'l7.hooks.rotating':
+    'السر القديم يعمل لمدة {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'l7.hooks.disable': 'إيقاف',
   'l7.hooks.enable': 'تشغيل',
   'l7.hooks.disabled': 'أُوقفت بعد إخفاقات متكررة. شغّلها للاستئناف. لا تُعاد الأحداث الفائتة.',
@@ -293,7 +294,7 @@ export const ar: Record<string, string> = {
   'l7.ov.paused.owner-left': 'موقوفة: غادر مالكها',
   'l7.export.bundle.title': 'تصدير كامل',
   'l7.export.bundle.body':
-    'ملف مضغوط واحد فيه قائمة الأعضاء وسجل التدقيق وبيان المحتوى. الرسوم غير مشمولة. تُحفظ الملفات {days} أيام.',
+    'ملف مضغوط واحد فيه قائمة الأعضاء وسجل التدقيق وبيان المحتوى. الرسوم غير مشمولة. تُحفظ الملفات {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'l7.export.bundle.run': 'شغّل تصديرًا الآن',
   'l7.export.bundle.running': 'جارٍ إعداد التصدير',
   'l7.export.bundle.empty': 'لا توجد تصديرات بعد. شغّل واحدًا أو فعّل جدولًا بالأسفل.',
@@ -320,7 +321,8 @@ export const ar: Record<string, string> = {
   'l7.export.sched.day': 'يوم الشهر (من 1 إلى 28)',
   'l7.export.sched.hour': 'الساعة (من 0 إلى 23)',
   'l7.export.sched.zone': 'المنطقة الزمنية: {zone}. الساعة وقت بدء تقريبي وليست وعدًا.',
-  'l7.export.sched.storage': 'يُحفظ كل تصدير {days} أيام، وتُعرض أحدث {count} نسخة.',
+  'l7.export.sched.storage':
+    'يُحفظ كل تصدير {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}، وتُعرض أحدث {count, plural, zero {صفر نسخ} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخة} other {# نسخة}}.',
   'l7.export.sched.save': 'فعّل الجدول',
   'l7.export.sched.update': 'احفظ الجدول',
   'l7.export.sched.clear': 'إيقاف',

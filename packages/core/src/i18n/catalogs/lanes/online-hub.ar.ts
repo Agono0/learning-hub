@@ -88,7 +88,8 @@ export const ar: Record<string, string> = {
     'تعذر تحميل قائمة العشائر. تأسيس عشيرة يعمل بعد رجوع الخدمة.',
   'online.hub.clans.empty.title': 'لا توجد عشائر بعد',
   'online.hub.clans.empty.body': 'أسّس أول عشيرة دراسة وادعُ رفقاءك لجمع النقاط.',
-  'online.hub.clans.contribute': 'ساهم بـ {n} نقطة',
+  'online.hub.clans.contribute':
+    'ساهم بـ {n, plural, zero {صفر نقاط} one {نقطة واحدة} two {نقطتين} few {# نقاط} many {# نقطة} other {# نقطة}}',
   'online.hub.clans.join': 'انضم إلى العشيرة',
   'online.hub.clans.level': 'عشيرة المستوى {level}',
   'online.hub.clans.xpBonus': '+{pct}% نقاط',
