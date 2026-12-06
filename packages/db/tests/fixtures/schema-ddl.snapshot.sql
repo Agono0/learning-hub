@@ -5725,6 +5725,7 @@ CREATE TABLE IF NOT EXISTS `template_releases` (
   `template_id` text NOT NULL,
   `version` text NOT NULL,
   `hash` text NOT NULL,
+  `rights_confirmed_at` integer,
   `doc_json` text NOT NULL,
   `created_at` integer NOT NULL,
   `release_level` text NOT NULL DEFAULT 'patch',
@@ -5732,8 +5733,7 @@ CREATE TABLE IF NOT EXISTS `template_releases` (
   `changes_json` text NOT NULL DEFAULT '[]',
   `summary_json` text,
   `status` text NOT NULL DEFAULT 'published',
-  `yank_reason` text,
-  `rights_confirmed_at` integer
+  `yank_reason` text
 );
 CREATE TABLE IF NOT EXISTS `terms` (
   `workspace_id` text NOT NULL,

@@ -133,6 +133,7 @@ import { linkCardTargetsMigration } from './712-link-card-targets'
 import { skillSubjectGraphMigration } from './713-skill-subject-graph'
 import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
+import { templateRightsConfirmedMigration } from './733-template-rights-confirmed'
 import { vaultItemVersionsMigration } from './732-vault-item-versions'
 import { examAttemptLearnerMigration } from './741-exam-attempt-learner'
 import { examAttemptPassedNullableMigration } from './742-exam-attempt-passed-nullable'
@@ -1048,6 +1049,9 @@ export const MIGRATIONS: readonly Migration[] = [
   sourceTrashWorkspaceMigration,
   // indexes, nothing existing touched.
   vaultItemVersionsMigration,
+  // Rights confirmation, never shipped as provisional 717; 729/730 are reserved by open PRs and
+  // 732 went to the vault item versions above, so this takes the next free number, 733.
+  templateRightsConfirmedMigration,
   // (spec 20.19, LMS-194, LMS-196, LMS-198, LMS-199). Number 735, provisional.
   announcementDeliveryMigration,
   // Task templates (spec 19.6, PLN-151). Number 736: one new table and its last-used index.

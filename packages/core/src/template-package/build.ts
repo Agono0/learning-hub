@@ -6,6 +6,7 @@
 import { sha256Hex } from '../crypto-sync'
 import { TEMPLATE_LIMITS, parseTemplateDocument, type TemplateDocument } from '../template-doc'
 import { canonical } from './diff'
+import { computeNeeds, type ReleaseNeeds } from './needs'
 import { formatVersion, parseVersion } from './version'
 
 export const MAX_PACKAGE_BYTES = 10 * 1024 * 1024
@@ -25,6 +26,10 @@ export interface ReleaseManifest {
   files: PackageFile[]
   languages: string[]
   publishedAt: number
+  /** Computed from the document at build time (VTB-420), so it cannot undercount. */
+  needs: ReleaseNeeds
+  /** When the creator confirmed rights and no personal data (VTB-430 rule 5). */
+  rightsConfirmedAt?: number
 }
 
 export interface ReleasePackage {
@@ -45,6 +50,7 @@ export function buildRelease(
   doc: TemplateDocument,
   version: string,
   publishedAt: number,
+  options: { rightsConfirmedAt?: number } = {},
 ): BuildResult {
   const v = parseVersion(version)
   if (!v) return { ok: false, code: 'bad-version', message: 'version must look like 1.2.3' }
@@ -69,6 +75,10 @@ export function buildRelease(
         files: [{ role: 'document', hash, size }],
         languages,
         publishedAt,
+        needs: computeNeeds(doc).needs,
+        ...(options.rightsConfirmedAt !== undefined
+          ? { rightsConfirmedAt: options.rightsConfirmedAt }
+          : {}),
       },
       files: { [hash]: text },
     },

@@ -27,6 +27,7 @@ export const templateReleases = table(
     templateId: text('template_id').notNull(),
     version: text('version').notNull(),
     hash: text('hash').notNull(),
+    rightsConfirmedAt: integer('rights_confirmed_at'),
     docJson: text('doc_json').notNull(),
     createdAt: integer('created_at').notNull(),
     /** The level the creator claimed, checked against the diff (VTB-500). */

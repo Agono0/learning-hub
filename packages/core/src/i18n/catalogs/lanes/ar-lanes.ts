@@ -150,6 +150,7 @@ import { ar as ar_l11b_unsubscribe } from './l11b-unsubscribe.ar'
 import { ar as ar_l11b_weekly_pattern } from './l11b-weekly-pattern.ar'
 import { ar as ar_l11c_ambient_presets } from './l11c-ambient-presets.ar'
 import { ar as ar_l11c_template_links } from './l11c-template-links.ar'
+import { ar as ar_l11d_template_publish } from './l11d-template-publish.ar'
 import { ar as ar_l12_asset_credits } from './l12-asset-credits.ar'
 import { ar as ar_l12_device_discovery } from './l12-device-discovery.ar'
 import { ar as ar_l13_a2_databases } from './l13-a2-databases.ar'
@@ -466,6 +467,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l11b_weekly_pattern,
   ar_l11c_ambient_presets,
   ar_l11c_template_links,
+  ar_l11d_template_publish,
   ar_l12_asset_credits,
   ar_l12_device_discovery,
   ar_l13_a2_databases,

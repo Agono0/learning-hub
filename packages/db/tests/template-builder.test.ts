@@ -138,4 +138,43 @@ describe('template builder repo', () => {
     expect(repo.listInstallUpdates('i1', db)).toEqual([])
     expect(repo.applyTemplateUpdate('i1', '1.0.1', 40, db).ok).toBe(false)
   })
+
+  it('records the rights confirmation once and lists it with the release', async () => {
+    const db = await setup()
+    const { addTemplateRelease, confirmTemplateReleaseRights, listTemplateReleases } =
+      await import('../src/repos/template-builder')
+    const doc = release('a')
+    addTemplateRelease({ doc, version: '1.0.0' }, db)
+    expect(listTemplateReleases(doc.templateId, db)[0]?.rightsConfirmedAt).toBeUndefined()
+    expect(
+      confirmTemplateReleaseRights({ templateId: doc.templateId, version: '1.0.0', at: 111 }, db),
+    ).toEqual({
+      ok: true,
+      rightsConfirmedAt: 111,
+    })
+    expect(
+      confirmTemplateReleaseRights({ templateId: doc.templateId, version: '1.0.0', at: 222 }, db),
+    ).toEqual({
+      ok: true,
+      rightsConfirmedAt: 111,
+    })
+    expect(listTemplateReleases(doc.templateId, db)[0]?.rightsConfirmedAt).toBe(111)
+    expect(
+      confirmTemplateReleaseRights({ templateId: doc.templateId, version: '9.9.9' }, db).ok,
+    ).toBe(false)
+  })
+
+  it('migration 733 adds the column to a table made without it, twice over', async () => {
+    const { templateRightsConfirmedMigration } =
+      await import('../src/migrations/733-template-rights-confirmed')
+    const raw = new Database(':memory:')
+    const ctx = createMigrationContext(raw as unknown as RawSqliteHandle)
+    templateBuilderMigration.up(ctx)
+    templateRightsConfirmedMigration.up(ctx)
+    templateRightsConfirmedMigration.up(ctx)
+    const cols = (raw.pragma('table_info(template_releases)') as { name: string }[]).map(
+      (c) => c.name,
+    )
+    expect(cols).toContain('rights_confirmed_at')
+  })
 })

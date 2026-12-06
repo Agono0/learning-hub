@@ -152,6 +152,7 @@ import { en as en_l11b_unsubscribe } from './l11b-unsubscribe'
 import { en as en_l11b_weekly_pattern } from './l11b-weekly-pattern'
 import { en as en_l11c_ambient_presets } from './l11c-ambient-presets'
 import { en as en_l11c_template_links } from './l11c-template-links'
+import { en as en_l11d_template_publish } from './l11d-template-publish'
 import { en as en_l12_asset_credits } from './l12-asset-credits'
 import { en as en_l12_device_discovery } from './l12-device-discovery'
 import { en as en_l13_a2_databases } from './l13-a2-databases'
@@ -466,6 +467,7 @@ import { ar as ar_l11b_unsubscribe } from './l11b-unsubscribe.ar'
 import { ar as ar_l11b_weekly_pattern } from './l11b-weekly-pattern.ar'
 import { ar as ar_l11c_ambient_presets } from './l11c-ambient-presets.ar'
 import { ar as ar_l11c_template_links } from './l11c-template-links.ar'
+import { ar as ar_l11d_template_publish } from './l11d-template-publish.ar'
 import { ar as ar_l12_asset_credits } from './l12-asset-credits.ar'
 import { ar as ar_l12_device_discovery } from './l12-device-discovery.ar'
 import { ar as ar_l13_a2_databases } from './l13-a2-databases.ar'
@@ -791,6 +793,7 @@ export const LANE_FILES: Record<
   'l11b-weekly-pattern': { en: en_l11b_weekly_pattern, ar: ar_l11b_weekly_pattern },
   'l11c-ambient-presets': { en: en_l11c_ambient_presets, ar: ar_l11c_ambient_presets },
   'l11c-template-links': { en: en_l11c_template_links, ar: ar_l11c_template_links },
+  'l11d-template-publish': { en: en_l11d_template_publish, ar: ar_l11d_template_publish },
   'l12-asset-credits': { en: en_l12_asset_credits, ar: ar_l12_asset_credits },
   'l12-device-discovery': { en: en_l12_device_discovery, ar: ar_l12_device_discovery },
   'l13-a2-databases': { en: en_l13_a2_databases, ar: ar_l13_a2_databases },
