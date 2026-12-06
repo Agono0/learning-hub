@@ -127,3 +127,14 @@ describe('event results', () => {
     expect(ended.result?.met).toBe(false)
   })
 })
+
+describe('raid workspace scope', () => {
+  it('records the workspace a raid was opened in and names it back', () => {
+    const a = R.createPartyRaid({ target: 100, workspaceId: 'ws-a', database: db })
+    const b = R.createPartyRaid({ target: 100, database: db })
+    if (!a.ok || !b.ok) throw new Error('create failed')
+    expect(R.getPartyRaidWorkspace(a.id, db)).toBe('ws-a')
+    expect(R.getPartyRaidWorkspace(b.id, db)).toBe('local')
+    expect(R.getPartyRaidWorkspace('raid_missing', db)).toBeNull()
+  })
+})

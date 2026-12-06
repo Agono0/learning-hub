@@ -1,4 +1,5 @@
 'use client'
+import { formatDate } from '@learning-hub/core/i18n/format-dates'
 import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import {
@@ -26,12 +27,7 @@ import {
 } from '@/lib/database-view-drafts'
 import { DatabaseViewSettings } from './DatabaseViewSettings'
 import { databaseRequest, queryDatabaseDraft, databaseViewPayload } from '@/lib/databases-api'
-import {
-  mergeDuplicateGroup,
-  mergeSummaryLines,
-  undoMerge,
-  type MergeResponse,
-} from './merge-flow'
+import { mergeDuplicateGroup, mergeSummaryLines, undoMerge, type MergeResponse } from './merge-flow'
 import { DatabaseTimeline } from './DatabaseTimeline'
 import { DatabaseChart } from './DatabaseChart'
 import { DatabaseFeed } from './DatabaseFeed'
@@ -54,9 +50,13 @@ import {
 } from '@/lib/database-selection'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './databases-lane-catalogs'
-import { writeFailureText } from '@/lib/write-failure'
+import { loadFailureText, writeFailureText } from '@/lib/write-failure'
+import { previousOffset } from '@/components/cards/pager'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
+
+/** Rows asked for per page. The step back uses the rows the server served, this is only its floor. */
+const ROWS_PER_PAGE = 100
 type Summary = { id: string; title: string; pageId: string }
 export function DatabaseWorkspace() {
   const { ask, confirmDialog } = useConfirm()
@@ -88,6 +88,13 @@ export function DatabaseWorkspace() {
     [revision, setRevision] = useState(0)
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  // Stored range values are instants at UTC midnight; a reader sees a date, not the stored text.
+  const stampText = (value: string) => {
+    const date = new Date(value)
+    return Number.isNaN(date.getTime())
+      ? value
+      : formatDate(date, locale, { dateStyle: 'medium', timeZone: 'UTC' })
+  }
   const [selection, setSelection] = useState<RowSelection>({ ids: [], anchor: null })
   const sequence = useRef(0)
   useEffect(() => {
@@ -115,7 +122,7 @@ export function DatabaseWorkspace() {
         }
       })
       .catch((e) => {
-        if (alive) setError(writeFailureText(e, 'that change'))
+        if (alive) setError(loadFailureText(e, 'failure.what.workspaces'))
       })
     return () => {
       alive = false
@@ -140,13 +147,15 @@ export function DatabaseWorkspace() {
         }
       })
       .catch((e) => {
-        if (alive) setError(writeFailureText(e, 'that change'))
+        if (alive) setError(loadFailureText(e, 'failure.what.databases'))
       })
     return () => {
       alive = false
     }
   }, [scope])
   useEffect(() => {
+    // the local revision counter is the trigger: a bump re-runs this read
+    void revision
     if (!scope || !id) {
       setDatabase(null)
       return
@@ -174,7 +183,7 @@ export function DatabaseWorkspace() {
           scope,
           selected,
           local?.config ?? savedView.config,
-          { offset, limit: 100, search, locale: locale.startsWith('ar') ? 'ar' : 'en' },
+          { offset, limit: ROWS_PER_PAGE, search, locale: locale.startsWith('ar') ? 'ar' : 'en' },
         )
         if (!rows || !Array.isArray(rows.rows)) throw new Error('The rows did not load.')
         if (alive && n === sequence.current) {
@@ -187,7 +196,7 @@ export function DatabaseWorkspace() {
       .catch((e: unknown) => {
         // A refused row query is a state of this surface, not a blank grid: name it, in the
         // reader's language, even when the rejection carries no message of its own.
-        const message = writeFailureText(e, 'that change')
+        const message = loadFailureText(e, 'failure.what.databaseRows')
         if (alive && n === sequence.current) setError(message)
       })
       .finally(() => {
@@ -204,7 +213,7 @@ export function DatabaseWorkspace() {
       await fn()
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -250,7 +259,7 @@ export function DatabaseWorkspace() {
       setMergeUndo(outcome.result.undoToken)
       setRevision((n) => n + 1)
     } catch (failure) {
-      setError(writeFailureText(failure, 'that change'))
+      setError(writeFailureText(failure, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -267,7 +276,7 @@ export function DatabaseWorkspace() {
       setMergeUndo(null)
       setRevision((n) => n + 1)
     } catch (failure) {
-      setError(writeFailureText(failure, 'that change'))
+      setError(writeFailureText(failure, 'failure.what.change'))
     } finally {
       setBusy(false)
     }
@@ -335,7 +344,7 @@ export function DatabaseWorkspace() {
       setOffset(0)
       setRevision((r) => r + 1)
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     }
   }
 
@@ -746,7 +755,7 @@ export function DatabaseWorkspace() {
                 if (
                   !(await ask({
                     title: t('database.timeline.confirmWrite'),
-                    description: `${value.start}${value.end ? ` / ${value.end}` : ''}`,
+                    description: `${stampText(value.start)}${value.end ? ` / ${stampText(value.end)}` : ''}`,
                   }))
                 )
                   return null
@@ -813,7 +822,7 @@ export function DatabaseWorkspace() {
                 if (
                   !(await ask({
                     title: t('database.calendar.confirmWrite'),
-                    description: `${value.start}${value.end ? ` / ${value.end}` : ''}`,
+                    description: `${stampText(value.start)}${value.end ? ` / ${stampText(value.end)}` : ''}`,
                   }))
                 )
                   return null
@@ -1009,7 +1018,10 @@ export function DatabaseWorkspace() {
             <button
               className={control}
               disabled={busy || offset === 0}
-              onClick={() => setOffset(Math.max(0, offset - 100))}
+              // Step by the page this one started at, not by a constant: the server can serve a
+              // shorter window than asked for, and a fixed step then skips the rows in between
+              // (#2563). Same helper the card browser pages with.
+              onClick={() => setOffset(previousOffset(offset, result.rows.length || ROWS_PER_PAGE))}
             >
               {t('database.workspace.previousRows')}
             </button>

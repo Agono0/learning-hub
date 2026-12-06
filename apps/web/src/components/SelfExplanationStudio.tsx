@@ -19,7 +19,8 @@ import {
   SelfExplanationDerivationProblem,
   SelfExplanationSession,
 } from '@learning-hub/core/explanation/self-explanation-engine'
-import { Badge, Button, Panel, SelfExplanationHUD } from '@/ui'
+import { Badge, Button, Panel } from '@/ui'
+import { SelfExplanationHUD } from '@/ui/SelfExplanationHUD'
 import { Markdown } from '@/ui/Markdown'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'

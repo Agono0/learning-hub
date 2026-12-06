@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseStudySessionArgs } from '../../cli/src/commands/study-session'
-import { parseStudySessionFilter } from '@learning-hub/core'
+import { parseStudySessionFilter } from '@learning-hub/core/study-session/model'
 
 describe('study-session CLI argument parsing', () => {
   it('turns flags into the object core validates', () => {

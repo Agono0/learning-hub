@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import {
-  CALIBRATED_MISCONCEPTION_SCENARIOS,
-  generateFSRSConceptualShiftCards,
-} from '../src/conceptual-change/ontological-shift-engine'
+import { CALIBRATED_MISCONCEPTION_SCENARIOS } from '../src/conceptual-change/ontological-shift-engine'
+import { generateFSRSConceptualShiftCards } from '../src/conceptual-change/ontological-shift-engine.schema'
+
 
 const scenario = CALIBRATED_MISCONCEPTION_SCENARIOS[0]!
 

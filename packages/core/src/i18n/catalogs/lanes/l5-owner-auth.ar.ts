@@ -24,6 +24,8 @@ export const ar: Record<string, string> = {
     'مقترن في مكان آخر؟ شغّل "learning-hub auth pair-device" أو اطلب رمزا من الإعدادات.',
   'l5auth.error.bad': 'لم ينجح رمز الاقتران هذا.',
   'l5auth.error.locked': 'محاولات كثيرة. حاول لاحقا.',
+  'l5auth.error.lockedWithWait':
+    'محاولات كثيرة. حاول مرة أخرى بعد {seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتان} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
   'l5auth.error.owner': 'لهذا التثبيت مالك بالفعل. استخدم رمز اقتران جهاز.',
   'l5auth.error.network': 'تعذر الوصول إلى التطبيق. حاول مرة أخرى.',
   'l5auth.done': 'تم الاقتران. جارٍ فتح التطبيق.',

@@ -4,7 +4,7 @@
  * The English words sat in the page source, so an Arabic `/focus` showed `Standard Focus` and
  * `Max Focus Mode` beside Arabic panel labels - the frame `focus-notes-list-dark-rtl-390.png` in
  * ui-shots run 47524284732 is the before. A mode chip is a label a reader chooses between, not a
- * product name, so both are keys now: `focPhone.tab.standard` and `focPhone.tab.max`.
+ * product name, so both are keys now: `focPhone.page.tabStandard` and `focPhone.page.tabMax`.
  *
  * Two halves, because either one alone can pass while the page is still half-translated: the page
  * must take each label from the catalog, and the catalog must carry an Arabic label that is Arabic
@@ -17,7 +17,7 @@ import { en as laneEn } from '@learning-hub/core/i18n/catalogs/lanes/foc-phone'
 import { ar as laneAr } from '@learning-hub/core/i18n/catalogs/lanes/foc-phone.ar'
 
 const PAGE = readFileSync(resolve(__dirname, '../../app/focus/page.tsx'), 'utf8')
-const KEYS = ['focPhone.tab.standard', 'focPhone.tab.max'] as const
+const KEYS = ['focPhone.page.tabStandard', 'focPhone.page.tabMax'] as const
 const ARABIC = /[\u0600-\u06FF]/
 
 describe('the focus mode tabs', () => {

@@ -20,6 +20,9 @@ import { scenePrefs, scenes, sceneSlots } from '../schema'
 import { getDb, type LearningHubDB } from '../client'
 import { withTransaction } from '../transaction'
 
+/** Ids the app ships; a save may never create, replace or revive one of them. */
+const BUILTIN_SCENE_IDS: ReadonlySet<string> = new Set(BUILTIN_SCENES.map((scene) => scene.id))
+
 export type SceneRow = typeof scenes.$inferSelect
 
 /** All installed (not deleted) scenes, oldest first so the picker is stable. */
@@ -77,7 +80,8 @@ export function ensureBuiltinScenes(database?: LearningHubDB): void {
 /**
  * Validates and upserts a scene document. Returns the validation errors
  * instead of throwing when the document is invalid, so import and share
- * flows can show the list to the user (AMB-010 acceptance).
+ * flows can show the list to the user (AMB-010 acceptance). A built-in scene
+ * is refused: it can be neither replaced nor revived.
  */
 export function saveScene(
   input: unknown,
@@ -90,6 +94,16 @@ export function saveScene(
   }
   const scene = validation.scene
   const conn = database ?? getDb()
+  // A built-in is the app's own document, not a save target. The id check runs
+  // before the write because `ensureBuiltinScenes` skips an id that already has
+  // a row: a save that landed first would leave a look-alike row the shipped
+  // scene can never replace. The row check covers the second way in - the upsert
+  // below clears `deletedAt`, so a refused delete of a built-in could be undone
+  // by a save naming the same id.
+  const existing = conn.select().from(scenes).where(eq(scenes.id, scene.id)).get()
+  if (BUILTIN_SCENE_IDS.has(scene.id) || existing?.builtIn) {
+    return { ok: false, errors: [`${scene.id} is a built-in scene and cannot be saved over`] }
+  }
   const nowIso = new Date().toISOString()
   conn
     .insert(scenes)

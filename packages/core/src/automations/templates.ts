@@ -28,6 +28,8 @@ export interface TemplatePlaceholder {
   /** i18n keys for the one-line label and explanation (rule 1). */
   labelKey: string
   hintKey: string
+  /** Values the hint names (a range, a first and last day), so no catalog value carries a digit. */
+  hintParams?: Record<string, string | number>
   /** For `number` placeholders. */
   min?: number
   max?: number
@@ -150,6 +152,7 @@ export const RULE_TEMPLATES: readonly RuleTemplate[] = [
         default: '5',
         labelKey: 'l7.templates.weekly.weekday',
         hintKey: 'l7.templates.weekly.weekday.hint',
+        hintParams: { first: 0, last: 6 },
       },
       {
         key: 'hour',
@@ -160,6 +163,7 @@ export const RULE_TEMPLATES: readonly RuleTemplate[] = [
         default: '18',
         labelKey: 'l7.templates.weekly.hour',
         hintKey: 'l7.templates.weekly.hour.hint',
+        hintParams: { min: 0, max: 23 },
       },
       {
         key: 'timeZone',

@@ -10,6 +10,7 @@
  * 2. ctxv_session - start, end or log a study session
  * 3. ctxv_goal    - add or archive a performance goal (place and hours)
  */
+import { utcOffsetValueSchema } from '@learning-hub/core/platform-api-envelope'
 import { z } from 'zod'
 import {
   ContextLimitError,
@@ -41,13 +42,11 @@ export const contextVariabilityTools: RegisteredTool[] = [
     'Audit recall by study place and time of day: success rates with intervals, the home-versus-away gap, cards tied to one context, and readiness for performance goals. Observational, not causal.',
     {
       windowDays: z.number().int().min(7).max(365).default(60),
-      tzOffsetMinutes: z
-        .number()
-        .int()
-        .min(-720)
-        .max(840)
+      tzOffsetMinutes: utcOffsetValueSchema
         .optional()
-        .describe('Minutes east of UTC for time-of-day buckets. Defaults to the server offset.'),
+        .describe(
+          'Minutes east of UTC for time-of-day buckets (UTC+2 is 120, not -120). Defaults to the server offset.',
+        ),
     },
     ({ windowDays = 60, tzOffsetMinutes }) =>
       json({ ok: true, ...runContextAuditDb({ windowDays, tzOffsetMinutes }) }),

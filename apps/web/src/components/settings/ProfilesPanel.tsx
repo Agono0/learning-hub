@@ -6,7 +6,7 @@
  * device storage under one key; `core/discover/profiles` owns the shape and the refusals.
  */
 import React, { useEffect, useState } from 'react'
-import { SETTINGS_REGISTRY, type SettingValue } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, type SettingValue } from '@learning-hub/core/settings/registry'
 import {
   applyProfile,
   createProfile,

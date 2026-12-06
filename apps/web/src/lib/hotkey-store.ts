@@ -7,12 +7,7 @@
  * A tiny external store lets React components subscribe via
  * `useSyncExternalStore` and lets the hotkey hook see changes instantly.
  */
-import {
-  migrateV1Overrides,
-  parseKeymapFile,
-  serializeKeymapFile,
-  type KeymapOverrides,
-} from '@learning-hub/core'
+import { migrateV1Overrides, parseKeymapFile, serializeKeymapFile, type KeymapOverrides } from '@learning-hub/core/commands/keymap'
 
 export const HOTKEY_KEY = 'lh:hotkeys:v2'
 export const LEGACY_KEY = 'lh:shortcut-overrides'

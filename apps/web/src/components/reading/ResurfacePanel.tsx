@@ -206,7 +206,12 @@ export function ResurfacePanel({ className }: { className?: string }) {
     let alive = true
     void (async () => {
       try {
-        const w = await apiGet<{ overdueCount?: number }>('/api/workload', { days: 1 })
+        // The horizon here is not the question: `overdueCount` counts every card already due, and
+        // the handler computes it from the full candidate list whatever `days` says
+        // (handlers/workload/route.ts:74). It does have to be a horizon the schema accepts - the
+        // floor is 7 (handlers/workload/route.ts:23), so `days: 1` was refused with a 400 and the
+        // load figure was always unknown (#2947).
+        const w = await apiGet<{ overdueCount?: number }>('/api/workload', { days: 7 })
         if (alive) setDueNow(typeof w.overdueCount === 'number' ? w.overdueCount : null)
       } catch {
         if (alive) setDueNow(null)

@@ -17,7 +17,7 @@ import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
 import { CheckCircle2, FileCheck, Flame, Scale, ShieldAlert, Sparkles, Target } from 'lucide-react'
 import { MotionSurface } from '@/motion'
-import './lane-catalogs/s54-hud-keys'
+import './lane-catalogs/subsets/src-ui--s54-hud-keys'
 
 export interface ArgumentationHUDProps {
   evaluation: CEREvaluation

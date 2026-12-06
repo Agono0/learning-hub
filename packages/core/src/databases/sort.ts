@@ -40,10 +40,14 @@ export function defaultSortContext(locale = 'en'): SortContext {
 }
 
 function collator(locale: string): Intl.Collator {
-  // Variant-level comparison matches the query engine this replaced, so an accent or case
-  // difference is a real order and not a tie; numeric collation puts "item 2" before "item 10"
-  // (DBS-131 rule 1).
-  return new Intl.Collator(locale, { numeric: true, sensitivity: 'variant' })
+  // Base-letter comparison, because this sorts a list a person reads: a case, accent, Arabic
+  // diacritic or alef form must not split one name into two runs, and "أحمد" and "احمد" belong
+  // together. A pair that differs only below the base letter therefore ties and falls to row
+  // position and then id, which keeps the order total. Exact matching, where an accent has to
+  // count, is a different job and does not sort through here. Numeric collation still puts
+  // "item 2" before "item 10" (DBS-131 rule 1, #3783). The cards collator is base for the same
+  // reason (packages/core/src/cards/collation.ts).
+  return new Intl.Collator(locale, { numeric: true, sensitivity: 'base' })
 }
 
 function instant(value: CellValue): number | null {
