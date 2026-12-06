@@ -1,5 +1,11 @@
 # Route auth inventory
 
+> **Superseded by [authorisation-map.md](authorisation-map.md).** The unguarded count below does not
+> reproduce: a read of every handler at `b7c04114` finds no route without a guard, and the 296 here (261
+> after crediting two identity helpers) is an artifact of counting only the files that call
+> `requirePrincipal` themselves. Its public list is also wrong for at least `auth/step-up` and
+> `auth/session-region`, which call `requirePrincipal` on every method. Quote the map, not this file.
+
 Every handler under `apps/web/src/server/handlers` was walked and each one checked for a
 `requirePrincipal` call. This is the state after the collaboration sweep (PR #765), which fixed
 the collaboration surface: comments, threads, permissions, grants, link access, guests, history,
