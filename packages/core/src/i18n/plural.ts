@@ -254,9 +254,10 @@ function render(
         // A percent sign right after the pair belongs to the number it follows, so it goes inside
         // the same run: `{done}/{total}%` is one figure, not a figure and a stray mark beside it.
         const after = pieces[index + 3]
-        const sign = after?.kind === 'text' ? UNIT_AFTER.exec(after.text) : null
+        const afterText = after?.kind === 'text' ? after.text : null
+        const sign = afterText === null ? null : UNIT_AFTER.exec(afterText)
         const signText = sign ? (sign[1] ?? '') : ''
-        const rest = sign ? (after?.text ?? '').slice(signText.length) : ''
+        const rest = sign && afterText !== null ? afterText.slice(signText.length) : ''
         out +=
           joined.lead +
           iso(`${written(piece.name)}${joined.separator}${written(joined.name)}${signText}`) +

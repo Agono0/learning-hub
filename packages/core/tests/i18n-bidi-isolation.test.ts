@@ -23,14 +23,14 @@ const catalogs = {
     'accuracy.line': 'Accuracy {pct}% on {name}',
     'path.line': 'Saved to {path}',
     'plural.cards': '{count, plural, one {# card} other {# cards}}',
-    'ratio.plural': '{done}/{total} {total, plural, one {lesson} other {lessons}} done',
-    'range.plural': '{from}-{to} in {to, plural, one {week} other {weeks}}',
-    'names.dash': '{left} - {right} · {n, plural, one {one note} other {# notes}}',
-    'of.plural': '{done} of {total, plural, one {# lesson} other {# lessons}}',
+    'ratioPlural': '{done}/{total} {total, plural, one {lesson} other {lessons}} done',
+    'rangePlural': '{from}-{to} in {to, plural, one {week} other {weeks}}',
+    'namesDash': '{left} - {right} · {n, plural, one {one note} other {# notes}}',
+    'ofPlural': '{done} of {total, plural, one {# lesson} other {# lessons}}',
     'percent.plural':
       '{percent}% of the trial ({covered} of {total, plural, one {# week} other {# weeks}})',
-    'ratio.percent': '{done}/{total}% of {total, plural, one {lesson} other {lessons}}',
-    'range.plain': '{from}-{to} {to, plural, one {week} other {weeks}}',
+    'ratioPercent': '{done}/{total}% of {total, plural, one {lesson} other {lessons}}',
+    'rangePlain': '{from}-{to} {to, plural, one {week} other {weeks}}',
   },
   ar: {
     'cards.left': 'بقي {count} بطاقة في {deck}',
@@ -38,19 +38,19 @@ const catalogs = {
     'path.line': 'حُفظ في {path}',
     'plural.cards':
       '{count, plural, zero {لا بطاقات} one {# بطاقة} two {# بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
-    'ratio.plural':
+    'ratioPlural':
       '{done}/{total} {total, plural, zero {دروس مكتملة} one {درس مكتمل} two {درسان مكتملان} few {دروس مكتملة} many {درسًا مكتملًا} other {درس مكتمل}}',
-    'range.plural':
+    'rangePlural':
       '{from}-{to} في {to, plural, zero {أسابيع} one {أسبوع} two {أسبوعان} few {أسابيع} many {أسبوعًا} other {أسبوع}}',
-    'names.dash':
+    'namesDash':
       '{left} - {right} · {n, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتان} few {ملاحظات} many {ملاحظة} other {ملاحظة}}',
-    'of.plural':
+    'ofPlural':
       '{done} من {total, plural, zero {# دروس} one {# درس} two {# درسان} few {# دروس} many {# درسًا} other {# درس}}',
     'percent.plural':
       '{percent}% من التجربة ({covered} من {total, plural, zero {# أسابيع} one {# أسبوع} two {# أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}})',
-    'ratio.percent':
+    'ratioPercent':
       '{done}/{total}% من {total, plural, zero {دروس مكتملة} one {درس مكتمل} two {درسان مكتملان} few {دروس مكتملة} many {درسًا مكتملًا} other {درس مكتمل}}',
-    'range.plain':
+    'rangePlain':
       '{from}-{to} في {to, plural, zero {أسابيع} one {أسبوع} two {أسبوعان} few {أسابيع} many {أسبوعًا} other {أسبوع}}',
   },
 }
@@ -88,25 +88,25 @@ describe('bidi isolation of interpolated values', () => {
     // The slash sits between the two slots in the catalog message, so isolating each slot left two
     // neutral objects either side of it and an Arabic line drew 3/12 as 12/3 (#4785). The plural
     // path now folds the pair the way isolateNumberRuns already folded a template without a block.
-    const out = ar.t('ratio.plural', { done: 3, total: 12 })
+    const out = ar.t('ratioPlural', { done: 3, total: 12 })
     expect(out).toContain(`${FSI}3/12${PDI}`)
     expect(out).not.toContain(`${FSI}3${PDI}`)
   })
 
   it('isolates a range the same way, because a dash between two numbers is one figure', () => {
-    expect(ar.t('range.plural', { from: 3, to: 12 })).toContain(`${FSI}3-12${PDI}`)
+    expect(ar.t('rangePlural', { from: 3, to: 12 })).toContain(`${FSI}3-12${PDI}`)
   })
 
   it('leaves two words either side of a dash as two runs', () => {
     // Folding is for a pair of numbers. Two names joined by a dash are two runs in any direction,
     // and one isolate around both would reorder them.
-    const out = ar.t('names.dash', { left: 'سميرة', right: 'بشير', n: 2 })
+    const out = ar.t('namesDash', { left: 'سميرة', right: 'بشير', n: 2 })
     expect(out).toContain(`${FSI}سميرة${PDI}`)
     expect(out).toContain(`${FSI}بشير${PDI}`)
   })
 
   it('leaves the "X of Y" form as two runs, which reads correctly in Arabic', () => {
-    const out = ar.t('of.plural', { done: 3, total: 12 })
+    const out = ar.t('ofPlural', { done: 3, total: 12 })
     expect(out).toContain(`${FSI}3${PDI}`)
     expect(out).toContain(`${FSI}12${PDI}`)
   })
@@ -115,13 +115,13 @@ describe('bidi isolation of interpolated values', () => {
     // The pair folds first, then the sign attaches to the number it follows: one figure, `3/12%`.
     // Left outside the isolate the sign is a neutral mark beside a number, and an Arabic line may
     // draw it on the far side of the digits.
-    const out = ar.t('ratio.percent', { done: 3, total: 12 })
+    const out = ar.t('ratioPercent', { done: 3, total: 12 })
     expect(out).toContain(`${FSI}3/12%${PDI}`)
     expect(out).not.toContain(`${FSI}3/12${PDI}%`)
   })
 
   it('leaves a range with no percent folded, and nothing attached to it', () => {
-    const out = ar.t('range.plain', { from: 3, to: 12 })
+    const out = ar.t('rangePlain', { from: 3, to: 12 })
     expect(out).toContain(`${FSI}3-12${PDI}`)
     expect(out).not.toContain('%')
   })
@@ -135,8 +135,8 @@ describe('bidi isolation of interpolated values', () => {
   })
 
   it('writes an English ratio exactly as written', () => {
-    expect(en.t('ratio.plural', { done: 3, total: 12 })).toBe('3/12 lessons done')
-    expect(en.t('range.plural', { from: 3, to: 12 })).toBe('3-12 in weeks')
+    expect(en.t('ratioPlural', { done: 3, total: 12 })).toBe('3/12 lessons done')
+    expect(en.t('rangePlural', { from: 3, to: 12 })).toBe('3-12 in weeks')
   })
 
   it('leaves an English sentence exactly as written', () => {
