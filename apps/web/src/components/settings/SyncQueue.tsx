@@ -235,7 +235,7 @@ export function SyncQueueView({
               type="button"
               data-queue-filter={filter}
               aria-pressed={active}
-              className={`min-h-9 rounded-full border px-3 text-xs ${
+              className={`min-h-9 rounded-full border px-3 text-xs [@media(pointer:coarse)]:min-h-11 ${
                 active
                   ? 'border-neutral-800 bg-neutral-800 text-white dark:border-neutral-200 dark:bg-neutral-200 dark:text-neutral-900'
                   : 'border-neutral-300/80 dark:border-neutral-600/80'

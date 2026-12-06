@@ -56,6 +56,18 @@ export function useScrollEdges(
   ref: RefObject<HTMLElement | null>,
   edge: string = EDGE,
 ): string | undefined {
+  return useScrollState(ref, edge).mask
+}
+
+/**
+ * The same measurement, for callers that need to know which edges are live and not only what to
+ * fade: a mask can hint that a strip scrolls, but a strip whose next item is cut needs something a
+ * reader can also press. Returns the mask plus the two booleans behind it.
+ */
+export function useScrollState(
+  ref: RefObject<HTMLElement | null>,
+  edge: string = EDGE,
+): ScrollEdges & { mask: string | undefined } {
   const [state, setState] = useState<ScrollEdges & { rtl: boolean }>({
     start: false,
     end: false,
@@ -91,7 +103,11 @@ export function useScrollEdges(
       ro?.disconnect()
       mo?.disconnect()
     }
-  }, [ref])
+  }, [ref, edge])
 
-  return scrollEdgeMask(state, state.rtl, edge)
+  return {
+    start: state.start,
+    end: state.end,
+    mask: scrollEdgeMask(state, state.rtl, edge),
+  }
 }
