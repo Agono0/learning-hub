@@ -31,7 +31,7 @@ export function SystemSwitch({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="btn-ghost inline-flex h-10 min-w-0 items-center gap-2 px-3 text-[12px] sm:max-w-[15rem]"
+        className="btn-ghost inline-flex h-10 min-w-0 items-center gap-2 px-3 text-[12px] sm:max-w-[15rem] [@media(pointer:coarse)]:min-h-11"
       >
         <LayoutTemplate className="h-3.5 w-3.5 shrink-0" aria-hidden />
         <span className="min-w-0 truncate">{systemLabel(c, active)}</span>
