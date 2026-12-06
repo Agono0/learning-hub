@@ -144,7 +144,7 @@ async function seedRest(workspaceId: string): Promise<void> {
         method: 'POST',
         ...json({
           databaseId: 'db-fx',
-          workspaceId: 'ws-fx',
+          workspaceId,
           ownerId: ownerActorId(),
           title: 'Signup',
           properties: [
