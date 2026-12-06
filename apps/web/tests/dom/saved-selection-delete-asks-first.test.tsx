@@ -10,10 +10,11 @@ import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { en as l11b } from '@learning-hub/core/i18n/catalogs/lanes/l11b-saved-selections'
+import { LEGACY_EN as legacyEn } from '@learning-hub/core/i18n/catalogs/legacy-en'
 
-/** The row button's label and the question's action button, as the catalog spells them. */
+/** The row button's label and the question's two answers, as the catalogs spell them. */
 const DELETE = l11b['l11b.selection.delete']
-const CANCEL = l11b['l11b.selection.cancel'] ?? 'Cancel'
+const CANCEL = legacyEn['vault.files.cancel']
 
 const ROW = {
   id: 7,
