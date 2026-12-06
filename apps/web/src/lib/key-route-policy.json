@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 460,
-    "scopes": 386,
+    "refuse": 451,
+    "scopes": 392,
     "seat": 90,
-    "capability": 670,
+    "capability": 673,
     "none": 127
   },
   "routes": {
@@ -3075,7 +3075,7 @@
       "POST": "refuse"
     },
     "/api/share-channels": {
-      "POST": "refuse"
+      "POST": "capability:sharing.publish"
     },
     "/api/share/[token]": {
       "GET": "none"
@@ -3084,14 +3084,14 @@
       "POST": "scopes:pageScope"
     },
     "/api/share/export": {
-      "POST": "refuse"
+      "POST": "capability:content.read"
     },
     "/api/share/import": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/share/plan/copy": {
       "GET": "seat:requireWorkspaceMember",
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/share/plan/group": {
       "GET": "refuse"
@@ -3100,18 +3100,18 @@
       "POST": "refuse"
     },
     "/api/share/plan/invite": {
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "POST": "scopes:requireKeyHolds",
+      "DELETE": "scopes:requireKeyHolds"
     },
     "/api/share/plan": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/share/plan/view": {
       "GET": "refuse"
     },
     "/api/share/plan/withdraw": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/assets/[assetId]": {
       "DELETE": "scopes:requireKeyHolds"
