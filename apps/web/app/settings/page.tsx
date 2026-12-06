@@ -97,6 +97,7 @@ import {
   useToast,
 } from '@/ui'
 import { PermissionGate } from '@/ui/PermissionGate'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { motionOK } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import {
@@ -2065,9 +2066,19 @@ function AnkiConnectSection() {
                 <RefreshCw className={`h-3.5 w-3.5 ${isTesting ? 'animate-spin' : ''}`} />
                 {isTesting ? t('settings.anki.test.pending') : t('settings.anki.test.idle')}
               </button>
-              <span className="text-xs text-faint">
-                {t('settings.anki.mapped', { count: ankiQuery.data?.count ?? 0 })}
-              </span>
+              {ankiQuery.isError ? (
+                // A read that failed is not "0 mapped": the count is a statement about the
+                // person's library, and nothing was read (#2995).
+                <LoadFailure
+                  error={ankiQuery.error}
+                  what={t('settings.anki.heading')}
+                  onRetry={() => void ankiQuery.refetch()}
+                />
+              ) : (
+                <span className="text-xs text-faint">
+                  {t('settings.anki.mapped', { count: ankiQuery.data?.count ?? 0 })}
+                </span>
+              )}
               {testStatus && <span className="text-xs text-secondary">{testStatus}</span>}
             </div>
           </div>
