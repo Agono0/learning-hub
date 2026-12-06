@@ -110,4 +110,5 @@ export const en: Record<string, string> = {
   'failure.what.encryptionSetting': 'your encryption setting',
   'failure.what.drillSource': 'your drill',
   'failure.what.copiedPlans': 'your copied plans',
+  'failure.what.oralAnswers': 'your oral answers',
 }
