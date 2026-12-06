@@ -956,9 +956,15 @@ def main():
     if args.check_coverage:
         doc = json.load(open(args.check_coverage, encoding='utf-8'))
         faults = coverage_faults(doc.get('topics', []))
+        near_by_id = {t.get('id'): t.get('near_miss') for t in doc.get('topics', [])}
         for rid, cov in faults[:20]:
             print('  row %s: coverage %s scores %s' % (rid, cov.get('ref'), cov.get('score')),
                   file=sys.stderr)
+            near = near_by_id.get(rid)
+            if near and near.get('ref') != cov.get('ref'):
+                print('    the generator now reaches %s at %s - both are token matches, neither is '
+                      'a key that covers the topic' % (near.get('ref'), near.get('score')),
+                      file=sys.stderr)
         if faults:
             print('spec-13-manifest: %d row(s) claim coverage that is not an exact key match'
                   % len(faults), file=sys.stderr)
