@@ -1,6 +1,7 @@
 'use client'
 
 import { formatAppPercent } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React from 'react'
 import { AlertTriangle, Brain, CheckCircle2, Layers, Sparkles, Zap } from 'lucide-react'
 import {
@@ -38,6 +39,7 @@ export function FadedScaffoldingHUD({
   onStrategyChange,
   className,
 }: FadedScaffoldingHUDProps) {
+  const { t } = useAppTranslator()
   const {
     intrinsicLoad,
     extraneousLoad,
@@ -237,7 +239,7 @@ export function FadedScaffoldingHUD({
                     : 'text-faint hover:text-neutral-900 dark:hover:text-white',
                 )}
               >
-                Backward (Atkinson)
+                {t('studios.clt.fadingStrategyBackward')}
               </button>
               <button
                 onClick={() => onStrategyChange?.('forward')}
@@ -248,7 +250,7 @@ export function FadedScaffoldingHUD({
                     : 'text-faint hover:text-neutral-900 dark:hover:text-white',
                 )}
               >
-                Forward / Lemma
+                {t('studios.clt.fadingStrategyForward')}
               </button>
             </div>
           </div>
