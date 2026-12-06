@@ -16,7 +16,7 @@ import {
   listImages,
   listSyncDevices,
   listTombstones,
-  recordTombstone,
+  recordDeletionTombstone,
   saveSyncConfig,
   setDb,
   syncConfigs,
@@ -144,8 +144,8 @@ describe('sync-meta repository', () => {
   })
 
   it('records, queries, and deletes tombstones', () => {
-    recordTombstone('cards', 'card:uuid-100')
-    recordTombstone('decks', 'deck:math-101')
+    recordDeletionTombstone('cards', 'card:uuid-100')
+    recordDeletionTombstone('decks', 'deck:math-101')
 
     const all = listTombstones()
     expect(all).toHaveLength(2)
