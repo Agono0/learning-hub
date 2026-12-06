@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 473,
+    "refuse": 460,
     "scopes": 386,
     "seat": 90,
-    "capability": 657,
+    "capability": 670,
     "none": 127
   },
   "routes": {
@@ -1796,33 +1796,33 @@
       "GET": "refuse"
     },
     "/api/ideas/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/ideas/brainwrite": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/ideas/council": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/ideas/evolve": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/ideas/links": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/ideas/projects": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/ideas/resurface": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/ideas": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/images/[id]": {
       "GET": "refuse"
