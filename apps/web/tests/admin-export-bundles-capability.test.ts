@@ -17,35 +17,17 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
-import { restrictedBearerHeaders, restrictedPrincipalLookup } from './helpers/restricted-principal'
+import { mintRestrictedKey, type RestrictedKey } from './helpers/restricted-principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-export-bundles-')), 'test.db')
 
-const pin = vi.hoisted(() => ({ workspaceId: 'ws-test' }))
-
-// The specifier is the deep module, not the package index: `apps/web/src/lib/auth.ts` imports
-// `principalLookup` from `@learning-hub/db/repos/owner-auth` since 5e81df2a2, so a mock of the index
-// intercepts nothing and the real lookup answers 401 `unknown_key` for the test bearer.
-vi.mock('@learning-hub/db/repos/owner-auth', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db/repos/owner-auth')>()
-  return {
-    ...real,
-    principalLookup: () => {
-      const lookup = real.principalLookup()
-      return {
-        ...restrictedPrincipalLookup(lookup, {
-          scopes: ['page:read'],
-          workspaceId: pin.workspaceId,
-        }),
-        actorOwnsOrBelongs: lookup.actorOwnsOrBelongs,
-      }
-    },
-  }
-})
 
 const ORIGIN = 'http://localhost'
+
+/** A real key carrying only the scopes this case refuses. No mock: the lookup runs. */
+let key: RestrictedKey
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 
 let store: typeof import('@learning-hub/db')
@@ -59,7 +41,7 @@ let ownerMemberId: string
 const asKey = (path: string, method: string, body?: unknown) =>
   new Request(new URL(path, ORIGIN), {
     method,
-    headers: { ...restrictedBearerHeaders(ORIGIN), 'content-type': 'application/json' },
+    headers: { ...key.headers, 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 
@@ -85,7 +67,7 @@ beforeAll(async () => {
     creatorEmail: 'owner@example.test',
     creatorLanguage: 'en',
   }).workspaceId
-  pin.workspaceId = workspaceId
+  key = mintRestrictedKey(owner, { scopes: ['page:read'], workspaceId, origin: ORIGIN })
   ownerMemberId = store
     .getDb()
     .select()
