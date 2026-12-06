@@ -12,7 +12,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import { StudyRoom } from '../src/study-room'
 import type { StudyRoomState } from '@learning-hub/core/online'
-import { HOST_AWAY_MS, SEAT_OFFER_MS } from '@learning-hub/core/groups/room-host'
+import {
+  HOST_AWAY_MS,
+  SEAT_OFFER_MS,
+  type HostAction,
+  type HostActionFrame,
+} from '@learning-hub/core/groups/room-host'
 
 const T0 = Date.parse('2026-03-02T10:00:00.000Z')
 const MIN = 60_000
@@ -107,6 +112,11 @@ async function join(
   )
   const welcome = ws.framesOfType('welcome')[0]
   return String(welcome?.participantId ?? '')
+}
+
+/** The frame a host tool puts on the socket, typed by the union the room object parses. */
+function hostFrame(action: HostAction): HostActionFrame {
+  return { type: 'host_action', ...action }
 }
 
 async function send(room: StudyRoom, ws: ReturnType<typeof fakeSocket>, frame: unknown) {
@@ -231,7 +241,7 @@ describe('locking a room', () => {
     const host = fakeSocket()
     await join(room, sockets, host)
 
-    await send(room, host, { type: 'host_action', action: 'lock', locked: true })
+    await send(room, host, hostFrame({ action: 'lock', locked: true }))
     expect((await roomState(room)).locked).toBe(true)
 
     // A locked room refuses a join with the lock reason, not with "full".
@@ -243,7 +253,7 @@ describe('locking a room', () => {
 
     // Unlocking admits the next join again. A single named admission is a core rule: the room
     // grants it by participant id, which a socket cannot choose, so it is tested there.
-    await send(room, host, { type: 'host_action', action: 'lock', locked: false })
+    await send(room, host, hostFrame({ action: 'lock', locked: false }))
     const later = fakeSocket()
     await join(room, sockets, later, 'Later')
     expect(later.framesOfType('welcome')).toHaveLength(1)
@@ -262,7 +272,7 @@ describe('host tools', () => {
     await join(room, sockets, host)
     const guestId = await join(room, sockets, guest, 'Guest')
 
-    await send(room, host, { type: 'host_action', action: 'mute', target: guestId })
+    await send(room, host, hostFrame({ action: 'mute', target: guestId }))
     expect((await roomState(room)).mutedIds).toEqual([guestId])
 
     await send(room, guest, { type: 'chat', content: 'am I heard?' })
@@ -272,7 +282,7 @@ describe('host tools', () => {
     // A mute keeps the seat: the person is still in the roster.
     expect((await roomState(room)).participants).toHaveLength(2)
 
-    await send(room, host, { type: 'host_action', action: 'unmute', target: guestId })
+    await send(room, host, hostFrame({ action: 'unmute', target: guestId }))
     await send(room, guest, { type: 'chat', content: 'hello again' })
     expect(host.framesOfType('chat')).toHaveLength(1)
   })
@@ -287,7 +297,7 @@ describe('host tools', () => {
     await join(room, sockets, host)
     const guestId = await join(room, sockets, guest, 'Guest')
 
-    await send(room, host, { type: 'host_action', action: 'remove', target: guestId })
+    await send(room, host, hostFrame({ action: 'remove', target: guestId }))
     expect(guest.closed[0]?.reason).toBe('removed_by_host')
     const state = await roomState(room)
     expect(state.participants.map((p) => p.id)).not.toContain(guestId)
@@ -304,7 +314,7 @@ describe('host tools', () => {
     await join(room, sockets, host)
     await join(room, sockets, guest, 'Guest')
 
-    await send(room, guest, { type: 'host_action', action: 'capacity', value: 9 })
+    await send(room, guest, hostFrame({ action: 'capacity', value: 9 }))
     expect(guest.last()).toMatchObject({ type: 'host_refused', code: 'not_allowed' })
     expect((await roomState(room)).capacity).toBe(5)
   })
@@ -318,10 +328,10 @@ describe('host tools', () => {
     await join(room, sockets, host)
 
     // 99 is refused before the rules run: the frame is validated against the same range.
-    await send(room, host, { type: 'host_action', action: 'capacity', value: 99 })
+    await send(room, host, hostFrame({ action: 'capacity', value: 99 }))
     expect(host.last()).toMatchObject({ type: 'host_refused', code: 'invalid_action' })
 
-    await send(room, host, { type: 'host_action', action: 'capacity', value: 8 })
+    await send(room, host, hostFrame({ action: 'capacity', value: 8 }))
     expect((await roomState(room)).capacity).toBe(8)
   })
 
@@ -335,7 +345,7 @@ describe('host tools', () => {
     await join(room, sockets, host)
     const guestId = await join(room, sockets, guest, 'Guest')
 
-    await send(room, host, { type: 'host_action', action: 'co_host', target: guestId })
+    await send(room, host, hostFrame({ action: 'co_host', target: guestId }))
     expect((await roomState(room)).coHostIds).toEqual([guestId])
 
     // The host says nothing for longer than the away window; the co-host's heartbeat moves it.
@@ -368,11 +378,11 @@ describe('letting a waiting person in', () => {
 
     // Two more seats: the first waiter is offered one automatically, the second is still waiting
     // even though a seat is now free. The host picks the second one.
-    await send(room, host, { type: 'host_action', action: 'capacity', value: 4 })
+    await send(room, host, hostFrame({ action: 'capacity', value: 4 }))
     expect(first.framesOfType('seat_offered')).toHaveLength(1)
     expect(second.framesOfType('seat_offered')).toHaveLength(0)
 
-    await send(room, host, { type: 'host_action', action: 'admit', target: secondId })
+    await send(room, host, hostFrame({ action: 'admit', target: secondId }))
     expect(second.framesOfType('seat_offered')).toHaveLength(1)
     expect(host.framesOfType('host_refused')).toHaveLength(0)
 
@@ -399,14 +409,14 @@ describe('letting a waiting person in', () => {
     const waitingId = (await roomState(room)).queue[0]?.id ?? ''
     expect(waitingId).not.toBe('')
 
-    await send(room, host, { type: 'host_action', action: 'admit', target: waitingId })
+    await send(room, host, hostFrame({ action: 'admit', target: waitingId }))
     // A button that cannot do anything says why, rather than looking like it worked.
     expect(host.framesOfType('host_refused')[0]).toMatchObject({ code: 'room_full' })
     expect(waiting.framesOfType('seat_offered')).toHaveLength(0)
     expect((await roomState(room)).participants).toHaveLength(2)
 
     // Only the host and co-hosts may let anyone in.
-    await send(room, guest, { type: 'host_action', action: 'admit', target: waitingId })
+    await send(room, guest, hostFrame({ action: 'admit', target: waitingId }))
     expect(guest.framesOfType('host_refused').at(-1)).toMatchObject({ code: 'not_allowed' })
   })
 })
@@ -426,7 +436,7 @@ describe('a handler that throws', () => {
       .mockRejectedValueOnce(new Error('boom'))
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {})
 
-    await send(room, host, { type: 'host_action', action: 'lock', locked: true })
+    await send(room, host, hostFrame({ action: 'lock', locked: true }))
     expect(host.framesOfType('frame_refused')[0]).toMatchObject({
       code: 'internal_error',
       frame: 'host_action',

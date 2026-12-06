@@ -10,6 +10,10 @@
  * no memory pressure, and it names the file and line. It is a real typecheck with the app's own
  * options, not a transpile.
  *
+ * Each program extends the tsconfig of the package its file lives in, not always apps/web's: a
+ * worker file compiled against the web config cannot name Cloudflare's `D1Database`, so before this
+ * the gate could not check worker code at all and said so by failing on types the file never uses.
+ *
  * The unit is the closure, not the file list. A route handler under `apps/web/src/server` imports
  * `@learning-hub/db` and drags the server and database closure on top of the component tree; putting
  * one in the same program as a component is how a single program came to peak again. `--group` runs
@@ -23,9 +27,9 @@
  * touched", not "is the tree type-clean".
  */
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
@@ -95,19 +99,65 @@ if (files.length === 0) {
   process.exit(2)
 }
 
-/** One program per group; `--group` makes every file its own group. */
-const groups = group ? files.map((file) => [file]) : [files]
+/** The nearest tsconfig.json at or above a file, inside the repo; apps/web's is the last resort. */
+function projectFor(file) {
+  let dir = dirname(file)
+  for (;;) {
+    const candidate = join(dir, 'tsconfig.json')
+    if (existsSync(candidate)) return { dir, config: candidate }
+    if (dir === root) break
+    const parent = dirname(dir)
+    if (parent === dir) break
+    dir = parent
+  }
+  return { dir: join(root, 'apps/web'), config: join(root, 'apps/web/tsconfig.json') }
+}
+
+/**
+ * The package's own ambient declarations. `apps/worker/src/worker.d.ts` is how the worker names
+ * `D1Database`, and it is reached through that project's `include`, which a program built from an
+ * explicit `files` list does not carry. Skipping these would make the worker config fail on exactly
+ * the bindings it declares.
+ */
+function ambientDeclarations(projectDir) {
+  const found = []
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name === '.next' || entry.name === 'dist') continue
+      const full = join(dir, entry.name)
+      if (entry.isDirectory()) walk(full)
+      else if (entry.name.endsWith('.d.ts')) found.push(full)
+    }
+  }
+  walk(projectDir)
+  return found
+}
+
+/** One program per group, and every group extends the config of the package its files live in. */
+const programs = []
+if (group) {
+  for (const file of files) programs.push({ project: projectFor(file), files: [file] })
+} else {
+  const byProject = new Map()
+  for (const file of files) {
+    const project = projectFor(file)
+    if (!byProject.has(project.config)) byProject.set(project.config, { project, files: [] })
+    byProject.get(project.config).files.push(file)
+  }
+  programs.push(...byProject.values())
+}
 let failed = 0
 let killed = false
 
-for (const groupFiles of groups) {
+for (const { project, files: groupFiles } of programs) {
+  const declarations = ambientDeclarations(project.dir).filter((file) => !groupFiles.includes(file))
   const dir = mkdtempSync(join(tmpdir(), 'lh-closure-'))
   const config = join(dir, 'tsconfig.json')
   writeFileSync(
     config,
     JSON.stringify(
       {
-        extends: join(root, 'apps/web/tsconfig.json'),
+        extends: project.config,
         compilerOptions: {
           noEmit: true,
           skipLibCheck: true,
@@ -120,14 +170,16 @@ for (const groupFiles of groups) {
           typeRoots: [join(root, 'node_modules/@types')],
         },
         include: [],
-        files: groupFiles,
+        files: [...groupFiles, ...declarations],
       },
       null,
       2,
     ),
   )
 
-  console.log(`closure: ${groupFiles.length} file(s) in ${groupFiles[0]}`)
+  console.log(
+    `closure: ${groupFiles.length} file(s) in ${groupFiles[0]} (extends ${relative(root, project.config)})`,
+  )
   const run = spawnSync(process.execPath, [join(root, 'scripts/tsc-native.mjs'), '-p', config], {
     cwd: root,
     encoding: 'utf8',
