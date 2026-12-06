@@ -25,7 +25,7 @@ These entries expand the timeline view beyond DBS-205 (view details) and DBS-322
   - [ ] Model remap test.
 - **Test plan:** UI tests.
 - **Sources:** proposal within DBS-205.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] a timeline needs a date property with a range: `queryTimeline` in `packages/core/src/databases/timeline.ts` reads `DateValue.start` and `end`; covered by `packages/core/tests/database-timeline.test.ts`.
 - **Arabic and RTL:** bars flow inline-start to inline-end in RTL.
 
 ### DBS-485 Milestones
@@ -49,7 +49,7 @@ These entries expand the timeline view beyond DBS-205 (view details) and DBS-322
   - [ ] Dependency participation test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no milestones: `TimelineEvent` in `packages/core/src/databases/timeline.ts` has a start and an end and no milestone flag.
 - **Arabic and RTL:** the diamond is direction-neutral.
 
 ### DBS-486 Today marker and time display
@@ -73,7 +73,7 @@ These entries expand the timeline view beyond DBS-205 (view details) and DBS-322
   - [ ] Recenter test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] the today marker is `timelineTicks` plus the current day from the window (`packages/core/src/databases/timeline.ts`); covered by `packages/core/tests/database-timeline.test.ts`.
 - **Arabic and RTL:** the line renders at the mirrored position in RTL.
 
 ### DBS-487 Timeline grouping and swimlanes
@@ -97,7 +97,7 @@ These entries expand the timeline view beyond DBS-205 (view details) and DBS-322
   - [ ] Live lane move test.
 - **Test plan:** UI tests.
 - **Sources:** proposal applying DBS-206.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] the timeline is one lane ordered by start (`queryTimeline` in `packages/core/src/databases/timeline.ts`); grouping and swimlanes were not found.
 - **Arabic and RTL:** lane headers anchor inline-start, mirrored.
 
 ### DBS-488 Timeline scales and axis formatting
@@ -121,7 +121,7 @@ These entries expand the timeline view beyond DBS-205 (view details) and DBS-322
   - [ ] Sticky axis test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] scales are `day`, `week`, `month` and `quarter` (`TimelineZoom` in `packages/core/src/databases/timeline.ts`) with `timelineTicks` and `timelineShift`; covered by `packages/core/tests/database-timeline.test.ts`.
 - **Arabic and RTL:** this entry is mostly RTL behavior; axis flows right to left in RTL.
 
 ### DBS-489 Timeline export and print
@@ -145,7 +145,7 @@ These entries expand the timeline view beyond DBS-205 (view details) and DBS-322
   - [ ] Raster budget test.
 - **Test plan:** golden-file; print tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no timeline export or print: nothing under `apps/web/src/server/handlers/databases` produces a document from a timeline.
 - **Arabic and RTL:** prints mirror per the view direction.
 
 ### DBS-490 Timeline accessibility
@@ -169,7 +169,7 @@ These entries expand the timeline view beyond DBS-205 (view details) and DBS-322
   - [ ] axe inclusion per BLK-367.
 - **Test plan:** UI tests; axe.
 - **Sources:** proposal implementing BLK-107.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] the timeline is rendered as ordinary DOM in `apps/web/src/components/databases/DatabaseTimeline.tsx` with no dedicated accessibility test.
 - **Arabic and RTL:** the twin mirrors; announcements localize.
 
 ### DBS-491 Timeline performance budgets
@@ -193,7 +193,7 @@ These entries expand the timeline view beyond DBS-205 (view details) and DBS-322
   - [ ] Incremental layout test.
 - **Test plan:** performance tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `TIMELINE_LIMITS` in `packages/core/src/databases/timeline.ts` caps the window and event count; covered by `packages/core/tests/database-timeline.test.ts`.
 - **Arabic and RTL:** none.
 
 ### DBS-492 Timeline on mobile
@@ -217,7 +217,7 @@ These entries expand the timeline view beyond DBS-205 (view details) and DBS-322
   - [ ] Pinch test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] the timeline is a web component (`apps/web/src/components/databases/DatabaseTimeline.tsx`) and inherits the app shell; a mobile-specific layout was not found.
 - **Arabic and RTL:** the twin and controls mirror.
 
 ### DBS-493 Timeline empty and error states
@@ -241,5 +241,5 @@ These entries expand the timeline view beyond DBS-205 (view details) and DBS-322
   - [ ] No-torn-canvas test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] an empty timeline renders its axis with no bars; a dedicated empty or error state was not found.
 - **Arabic and RTL:** states mirror and localize.

@@ -24,7 +24,7 @@ These entries expand DBS-015 (checkbox and checklist), DBS-016 (URL, email, phon
   - [ ] Aggregation and sort semantics tested.
 - **Test plan:** unit; UI.
 - **Sources:** checkbox per DBS-015 (short entry citing Notion and AppFlowy, verified as concepts); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `checkbox` is a property type with `apps/web/src/components/databases/DatabaseCheckbox.tsx` and `checkbox.is` in `packages/core/src/databases/operators.ts:633`; covered by `packages/core/tests/database-cell-semantics.test.ts` and `database-filters.test.ts`.
 - **Arabic and RTL:** the control sits inline-start.
 
 ### DBS-286 Checklist property details
@@ -49,7 +49,7 @@ These entries expand DBS-015 (checkbox and checklist), DBS-016 (URL, email, phon
   - [ ] Rollup aggregation mapping tested.
 - **Test plan:** unit; UI.
 - **Sources:** checklist per DBS-015 (short entry citing AppFlowy, verified as a concept); details proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no checklist property: `PROPERTY_TYPES` in `packages/core/src/databases/types.ts:28` has none, and `packages/core/src/databases/checklist-value.ts` only parses checklist text on import.
 - **Arabic and RTL:** item text `dir="auto"`; drag and menu reorder mirror.
 
 ### DBS-287 URL property details
@@ -72,7 +72,7 @@ These entries expand DBS-015 (checkbox and checklist), DBS-016 (URL, email, phon
   - [ ] Warning-chip storage rule tested.
 - **Test plan:** unit.
 - **Sources:** URL property per DBS-016 (short entry, authority LANES and parent); normalization proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `url` is a property type validated in `packages/core/src/databases/properties.ts`; covered by `apps/web/tests/database-url-email-api.test.ts`.
 - **Arabic and RTL:** URLs render LTR inside RTL cells (BLK-117 pattern).
 
 ### DBS-288 Email and phone property details
@@ -95,7 +95,7 @@ These entries expand DBS-015 (checkbox and checklist), DBS-016 (URL, email, phon
   - [ ] Phone fixtures for EG, US, DE formats tested.
 - **Test plan:** unit fixtures.
 - **Sources:** phone with country-aware formatting per DBS-016.3 (short entry, authority LANES and parent); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `email` is a property type validated in `packages/core/src/databases/properties.ts` (`apps/web/tests/database-url-email-api.test.ts`); there is no phone type.
 - **Arabic and RTL:** numbers render LTR (phone numbers are always LTR, BLK-117 pattern).
 
 ### DBS-289 Created and edited stamp details
@@ -118,7 +118,7 @@ These entries expand DBS-015 (checkbox and checklist), DBS-016 (URL, email, phon
   - [ ] Import timestamp rule tested.
 - **Test plan:** unit; integration.
 - **Sources:** stamp behaviors per DBS-019 (short entry citing AppFlowy, verified as concepts); attribution rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `created_time` and `edited_time` are property types computed in `packages/core/src/databases/query.ts` (`computeCells`) and matched by the date operators (`DATE_TYPES` in `operators.ts:73`); covered by `packages/core/tests/database-filters.test.ts`.
 - **Arabic and RTL:** stamps format per the viewer's locale (CAL-004 family).
 
 ### DBS-290 Unique id and auto-number details
@@ -142,7 +142,7 @@ These entries expand DBS-015 (checkbox and checklist), DBS-016 (URL, email, phon
   - [ ] Numeric sort and search match tested.
 - **Test plan:** unit; two-device integration fixture.
 - **Sources:** unique id per DBS-024 (short entry, authority LANES and parent); block size and import rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `unique_id` and `auto_number` with `packages/core/src/databases/autonumber.ts` and the `db_auto_counters` table; covered by `packages/core/tests/database-autonumber.test.ts`.
 - **Arabic and RTL:** the id chip is LTR always (prefix is ASCII per rule 1); numerals in it stay Latin (identifier, not prose, proposal decision recorded).
 
 ### DBS-291 Property default values
@@ -164,7 +164,7 @@ These entries expand DBS-015 (checkbox and checklist), DBS-016 (URL, email, phon
   - [ ] Import default behavior tested.
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no property default values: no property config key carries a default and row creation takes values only.
 - **Arabic and RTL:** settings localize.
 
 ### DBS-292 Property descriptions and help text
@@ -186,7 +186,7 @@ These entries expand DBS-015 (checkbox and checklist), DBS-016 (URL, email, phon
   - [ ] Metadata-only rule tested (not in exports).
 - **Test plan:** UI; unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no property descriptions or help text: `DatabaseProperty` in `packages/core/src/databases/types.ts` has no description field and `properties.ts` validates none.
 - **Arabic and RTL:** descriptions `dir="auto"`.
 
 ### DBS-293 Property width and visibility per view
@@ -209,7 +209,7 @@ These entries expand DBS-015 (checkbox and checklist), DBS-016 (URL, email, phon
   - [ ] Reset action tested.
 - **Test plan:** UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] per-view visibility exists (`visiblePropertyIds` in `packages/core/src/databases/view-config.ts` and `apps/web/src/components/databases/DatabasePropertyVisibility.tsx`); there is no per-view column width in the config.
 - **Arabic and RTL:** resize handles mirror; RTL grid scrolls inline-start first.
 
 ### DBS-294 Property change propagation to dependent surfaces
@@ -232,5 +232,5 @@ These entries expand DBS-015 (checkbox and checklist), DBS-016 (URL, email, phon
   - [ ] Undo-restores-dependents tested.
 - **Test plan:** unit; integration.
 - **Sources:** proposal; grounded on the per-surface entries.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] a property rename rewrites formula references (`renameFormulaReferences` in `packages/core/src/databases/formula-bridge.ts`); filters, sorts and rollups are not rewritten and are re-validated on load instead.
 - **Arabic and RTL:** the report localizes and mirrors.
