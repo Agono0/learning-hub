@@ -2869,4 +2869,117 @@ export const PRESETS = {
         clicked: window.__clicked || null,
       })),
   },
+  // The /focus redesign brief: the page is not understandable, so the shot is read as a first-time
+  // visitor reads it. `baseline` is the page as it ships; the three directions are the proposals.
+  // The probe turns the brief's own test into a number: where the first primary action sits at 390,
+  // measured from the top of the page. Anything past one phone screen (844px) means a person has to
+  // scroll before the page tells them what to do.
+  // The eleven pages in the focus-and-sessions family, as they ship, at phone width in both themes.
+  // One render per page is what each page audit cites as its before state.
+  pages: {
+    legacy: null,
+    page: 'pages.html',
+    states: [
+      'focus-goals',
+      'focus-review',
+      'sessions',
+      'study-session',
+      'study-session-timer',
+      'session-regions',
+      'weekly',
+      'sleep-tmr',
+      'srl',
+      'motivation',
+      'readiness',
+    ].map((slug) => ({ label: slug, query: `p=${slug}`, vars: { slug } })),
+    widths: [{ width: 390, height: 844 }],
+    themes: ['light', 'dark'],
+    themeMode: 'both',
+    settle: 1400,
+    touch: true,
+    name: 'pages/{state}-{width}-{theme}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const root = document.getElementById('root')
+        const text = root?.innerText || ''
+        const main = root && root.firstElementChild
+        return {
+          docHeight: document.documentElement.scrollHeight,
+          headings: [...document.querySelectorAll('h1,h2,h3')].map((h) =>
+            (h.textContent || '').trim().slice(0, 60),
+          ),
+          buttons: document.querySelectorAll('button').length,
+          inputs: document.querySelectorAll('input,textarea,select').length,
+          panels: document.querySelectorAll('.panel').length,
+          primaryLabel: (document.querySelector('.btn')?.innerText || '').trim().slice(0, 40),
+          blank: text.trim().length === 0,
+          width: main ? Math.round(main.getBoundingClientRect().width) : null,
+        }
+      }),
+    check: (probe) => (probe.blank ? ['rendered nothing'] : []),
+  },
+
+  'focus-directions': {
+    legacy: null,
+    page: 'focus-directions.html',
+    states: [
+      // The idle screen a first-time reader meets, in both languages.
+      ...['baseline', 'one-block', 'today', 'lock-in'].flatMap((d) =>
+        ['en', 'ar'].map((lang) => ({
+          label: `${d}-${lang}`,
+          query: `d=${d}&lang=${lang}`,
+          vars: { d, lang },
+        })),
+      ),
+      // The same page after the one primary action: the state change each direction promises.
+      ...['one-block', 'today', 'lock-in'].flatMap((d) =>
+        ['en', 'ar'].map((lang) => ({
+          label: `${d}-running-${lang}`,
+          query: `d=${d}&lang=${lang}&running=1&task=${encodeURIComponent(
+            lang === 'ar' ? 'أعد كتابة الفقرة الأولى' : 'Rewrite the intro paragraph',
+          )}`,
+          vars: { d, lang },
+        })),
+      ),
+    ],
+    widths: [{ width: 390, height: 844 }],
+    themes: ['light', 'dark'],
+    // The app's boot script sets data-theme in both modes (`app/layout.tsx`), so atelier is the
+    // palette in light and dark alike; that is what a person sees on their phone.
+    themeMode: 'both',
+    settle: 1400,
+    touch: true,
+    name: 'focus-directions/{state}-{width}-{theme}.png',
+    probe: (page) =>
+      page.evaluate(() => {
+        const root = document.getElementById('root')
+        const text = root?.innerText || ''
+        const primary = document.querySelector('.btn')
+        const box = primary?.getBoundingClientRect()
+        return {
+          primaryTop: box ? Math.round(box.top + window.scrollY) : null,
+          primaryLabel: (primary?.innerText || '').trim().slice(0, 40),
+          panels: document.querySelectorAll('.panel').length,
+          buttons: document.querySelectorAll('button').length,
+          docHeight: document.documentElement.scrollHeight,
+          dir: document.documentElement.dir,
+          lang: document.documentElement.lang,
+          rawKeys: [
+            ...new Set(text.match(/\b[a-z][a-zA-Z0-9]*(?:\.[a-z][a-zA-Z0-9]*){2,}\b/g) || []),
+          ],
+          blank: text.trim().length === 0,
+        }
+      }),
+    check: (probe, ctx) => {
+      const failures = []
+      if (probe.blank) failures.push('rendered nothing')
+      if (probe.rawKeys.length) failures.push(`raw keys visible: ${probe.rawKeys.join(', ')}`)
+      if (ctx.state.vars.d !== 'baseline') {
+        if (probe.primaryTop === null) failures.push('no primary action on the page')
+        else if (probe.primaryTop > 844)
+          failures.push(`first primary action at ${probe.primaryTop}px, below one phone screen`)
+      }
+      return failures
+    },
+  },
 }
