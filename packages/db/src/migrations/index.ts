@@ -135,6 +135,7 @@ import { teachingSystemsMigration } from './715-teaching-systems'
 import { sourcesWorkspaceMigration } from './716-sources-workspace'
 import { vaultItemVersionsMigration } from './732-vault-item-versions'
 import { xpDedupeMigration } from './727-xp-dedupe'
+import { queueIndexesMigration } from './737-queue-indexes'
 import { partyRaidsWorkspaceMigration } from './718-party-raids-workspace'
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
@@ -1035,6 +1036,9 @@ export const MIGRATIONS: readonly Migration[] = [
   sourceTrashWorkspaceMigration,
   // indexes, nothing existing touched.
   vaultItemVersionsMigration,
+  // The two indexes the hot reads were missing (#3159 rows 11 and 12). Number 737: renumbered
+  // off 717, which main holds for `form-key-unique`.
+  queueIndexesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
