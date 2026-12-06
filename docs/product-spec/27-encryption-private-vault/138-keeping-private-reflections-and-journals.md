@@ -1,5 +1,7 @@
 # 27.138 Keeping private reflections and journals
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 4 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/insights.ts` exists and the import graph reaches it; `packages/core/tests/learning-insights.test.ts` imports it; not driven in a browser.
 
 A journal holds feelings and plans. These entries say how a journal is kept apart and shared with care.
@@ -31,7 +33,7 @@ A journal holds feelings and plans. These entries say how a journal is kept apar
   - [ ] The count limit is stated.
 - **Test plan:** an entry test, a digest test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no journal, and nothing the app creates into the vault by default.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/journal.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no journal, and nothing the app creates into the vault by default.
 - **Arabic and RTL:** Entries follow text direction.
 
 ### ENC-1301 Prompts
@@ -59,7 +61,7 @@ A journal holds feelings and plans. These entries say how a journal is kept apar
   - [ ] The topic limit is stated.
 - **Test plan:** a prompt test, a choice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no bundled writing prompts.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/journal.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no bundled writing prompts.
 - **Arabic and RTL:** Arabic prompts are written, not translated by machine.
 
 ### ENC-1302 Mood marks
@@ -115,7 +117,7 @@ A journal holds feelings and plans. These entries say how a journal is kept apar
   - [ ] The keep limit is stated.
 - **Test plan:** a share test, an end test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no share of chosen entries with a named person.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/journal.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no share of chosen entries with a named person.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1304 Reminders to write
@@ -171,7 +173,7 @@ A journal holds feelings and plans. These entries say how a journal is kept apar
   - [ ] The notice limit is stated.
 - **Test plan:** a scan test, a link test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no help links in settings for this area.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/journal.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no help links in settings for this area.
 - **Arabic and RTL:** Links are Arabic and regional.
 
 ### ENC-1306 Leaving the app

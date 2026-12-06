@@ -32,7 +32,14 @@ export interface BlockRenderProps {
 }
 
 export type BlockMeta =
-  | { kind: 'callout'; calloutKind: string; title: string; body: string }
+  | {
+      kind: 'callout'
+      calloutKind: string
+      title: string
+      body: string
+      /** '+' foldable and open, '-' foldable and closed, '' fixed. Absent from older callers. */
+      fold?: '+' | '-' | ''
+    }
   | { kind: 'math'; display: boolean; tex: string }
   | { kind: 'footnote'; label: string; body: string }
   | { kind: 'mermaid'; code: string }

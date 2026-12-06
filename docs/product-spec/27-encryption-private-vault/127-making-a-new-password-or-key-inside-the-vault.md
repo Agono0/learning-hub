@@ -1,5 +1,7 @@
 # 27.127 Making a new password or key inside the vault
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 A generator makes secrets. These entries say where randomness comes from and what is shown.
 
 ### ENC-1212 Randomness comes from the platform
@@ -57,7 +59,7 @@ A generator makes secrets. These entries say where randomness comes from and wha
   - [ ] The odd rule limit is stated.
 - **Test plan:** a set test, a custom test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no password generator, so no length or character-set rules, no function, caller or screen.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/generator.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no password generator, so no length or character-set rules, no function, caller or screen.
 - **Arabic and RTL:** Generated values use Latin characters and the screen is Arabic.
 
 ### ENC-1214 Word based passphrases
@@ -85,7 +87,7 @@ A generator makes secrets. These entries say where randomness comes from and wha
   - [ ] The hand limit is stated.
 - **Test plan:** a bits test, a list test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no word list in the tree (a grep for wordlist and WORDLIST returns nothing).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/generator.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no word list in the tree (a grep for wordlist and WORDLIST returns nothing).
 - **Arabic and RTL:** An Arabic word list is a separate list and shows right to left.
 
 ### ENC-1215 Checking a made value
@@ -113,7 +115,7 @@ A generator makes secrets. These entries say where randomness comes from and wha
   - [ ] The list limit is stated.
 - **Test plan:** a list test, a network test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no common-value check. `looksSecretShaped` (`packages/core/src/platform-security/secrets.ts:48`) and `redactSecrets` (52) classify text, they do not judge a new value.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/generator.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no common-value check. `looksSecretShaped` (`packages/core/src/platform-security/secrets.ts:48`) and `redactSecrets` (52) classify text, they do not judge a new value.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1216 Saving to an item
@@ -141,7 +143,7 @@ A generator makes secrets. These entries say where randomness comes from and wha
   - [ ] The site limit is stated.
 - **Test plan:** a save test, a history test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no generated value saved into a field in one step.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/generator.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no generated value saved into a field in one step.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1217 Old values and a changed site
@@ -169,7 +171,7 @@ A generator makes secrets. These entries say where randomness comes from and wha
   - [ ] The reject limit is stated.
 - **Test plan:** a pending test, a reminder test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no old-value record on a change.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/generator.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no old-value record on a change.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1218 Keys for other uses
@@ -197,7 +199,7 @@ A generator makes secrets. These entries say where randomness comes from and wha
   - [ ] The use limit is stated.
 - **Test plan:** a key test, an export test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no key generation for a file or a device.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/generator.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no key generation for a file or a device.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1219 What this cannot promise

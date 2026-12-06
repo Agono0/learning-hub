@@ -42,6 +42,7 @@ import { revealFailureMessageKey, vaultEpochReporter } from '@/lib/vault-epoch-r
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { VaultArchivePanel } from './VaultArchivePanel'
 import { VaultCsvImport } from './VaultCsvImport'
 import { VaultExpiryField } from './VaultExpiryField'
 import { VaultTotpCode } from './VaultTotpCode'
@@ -784,7 +785,7 @@ function Editor({
       )}
       <div aria-live="polite" className="min-h-5 space-y-1 text-sm text-secondary">
         <div data-testid="pv-saved">{saved ? t('privatevault.editor.saved') : ''}</div>
-        {copyState === 'done' && <div>{t('privatevault.copy.done')}</div>}
+        {copyState === 'done' && <div>{t('privatevault.copy.done', { n: 30 })}</div>}
         {copyState === 'done' && copyNote && <div>{t('privatevault.copy.note')}</div>}
         {copyState === 'failed' && <div>{t('privatevault.copy.failed')}</div>}
       </div>
@@ -932,8 +933,8 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
 
       <Toggle
         checked={wipeEnabled}
-        label={t('privatevault.settings.wipe')}
-        description={t('privatevault.settings.wipeHint')}
+        label={t('privatevault.settings.wipe', { n: 15 })}
+        description={t('privatevault.settings.wipeHint', { n: 15 })}
         onChange={(v: boolean) => {
           ctl.setWipeEnabled(v)
           force((n) => n + 1)
@@ -1014,6 +1015,7 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
         <p className="text-xs text-tertiary">{t('privatevault.mark.hint')}</p>
       </section>
       <VaultCsvImport ctl={ctl} onImported={() => force((n) => n + 1)} />
+      <VaultArchivePanel ctl={ctl} onImported={() => force((n) => n + 1)} />
       <VaultActivity ctl={ctl} t={t} />
     </section>
   )
@@ -1036,7 +1038,7 @@ function CaptureNote({ t }: { t: T }) {
           <li key={key}>{t(key)}</li>
         ))}
       </ul>
-      <p className="text-sm text-secondary">{t('privatevault.capture.clipboard')}</p>
+      <p className="text-sm text-secondary">{t('privatevault.capture.clipboard', { n: 30 })}</p>
       <p className="text-sm text-secondary">{t('privatevault.capture.print')}</p>
     </section>
   )

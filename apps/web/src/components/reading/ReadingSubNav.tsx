@@ -29,6 +29,9 @@ const ITEMS = [
   // Highlights had one way in: a card at the foot of the shelf. Pen settings had none at all, so
   // `/reading/pen` was a screen only a typed URL could open.
   { href: '/reading/highlights', key: 's5rv5y.hl.title' },
+  { href: '/reading/inbox', key: 'l18.inbox.title' },
+  // Review mode had no way in either: the route existed and nothing linked to it.
+  { href: '/reading/review', key: 'review.page.title' },
   { href: '/reading/pen', key: 'pen.title' },
 ] as const
 

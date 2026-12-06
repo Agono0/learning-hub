@@ -23,6 +23,7 @@ let POST_SUSPEND: (req: Request) => Promise<Response>
 let POST_RESTORE: (req: Request) => Promise<Response>
 let GET_HANDLE_AVAILABLE: (req: Request) => Promise<Response>
 let POST_MERGE: (req: Request) => Promise<Response>
+let GET_MY_WORKSPACES: (req: Request) => Promise<Response>
 
 const WS = 'w-principals'
 
@@ -35,6 +36,7 @@ beforeAll(async () => {
   POST_RESTORE = (await import('@/server/handlers/workspace/principals/restore/route')).POST
   GET_HANDLE_AVAILABLE = (await import('@/server/handlers/me/handle-available/route')).GET
   POST_MERGE = (await import('@/server/handlers/workspace/principals/merge/route')).POST
+  GET_MY_WORKSPACES = (await import('@/server/handlers/me/workspaces/route')).GET
   const db = getDb()
   const now = new Date().toISOString()
   db.insert(workspaces)
@@ -373,5 +375,57 @@ describe('a member in their own account settings', () => {
     )
     expect(elsewhere.status).toBe(403)
     expect(await elsewhere.json()).toMatchObject({ code: 'wrong_workspace' })
+  })
+})
+
+/** A session for an account that holds no seat anywhere: the state a screen has before a workspace. */
+function asUnseatedMember(method: string, url: string) {
+  const session = createVerifiedSession({
+    actorId: 'actor-no-seat',
+    kind: 'browser',
+    deviceLabel: 'spec-unseated',
+  })
+  return new Request(url, {
+    method,
+    headers: { cookie: `lh_session=${encodeURIComponent(session.token)}`, host: 'localhost' },
+  })
+}
+
+describe('GET /api/me/workspaces', () => {
+  // The account screen edits a handle and an address, and both are unique inside a workspace, so it
+  // has to name one before it can offer either. This route is what names it for a member.
+  it("names only the caller's own seats, refuses an unseated member, and refuses an anonymous caller", async () => {
+    getDb()
+      .update(workspaceMembers)
+      .set({ actorId: MEMBER_ACTOR })
+      .where(eq(workspaceMembers.id, 'm-viewer'))
+      .run()
+
+    const mine = await GET_MY_WORKSPACES(asMember('GET', 'http://localhost/api/me/workspaces'))
+    expect(mine.status).toBe(200)
+    const body = (await mine.json()) as {
+      memberships: { workspaceId: string; name: string; role: string }[]
+    }
+    const workspaceName = getDb()
+      .select()
+      .from(workspaces)
+      .all()
+      .find((w) => w.id === WS)!.name
+    expect(body.memberships).toEqual([
+      { workspaceId: WS, name: workspaceName, role: expect.any(String) },
+    ])
+    expect(JSON.stringify(body)).not.toContain(ELSEWHERE)
+
+    // A caller with no seat is told so rather than handed an empty list that reads as success.
+    const unseated = await GET_MY_WORKSPACES(
+      asUnseatedMember('GET', 'http://localhost/api/me/workspaces'),
+    )
+    expect(unseated.status).toBe(403)
+    expect(await unseated.json()).toMatchObject({ code: 'no_seat' })
+
+    // And the route refuses an anonymous caller before it answers anything.
+    expect(
+      (await GET_MY_WORKSPACES(new Request('http://localhost/api/me/workspaces'))).status,
+    ).toBe(401)
   })
 })

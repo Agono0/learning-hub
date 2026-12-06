@@ -26,7 +26,9 @@ import { requirePrincipal } from '@/lib/auth'
 import { db } from '@/lib/db'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // The card and its deck are content, so the read needs `content.read` (the decks read uses the
+  // same capability). An API key is bounded by its scopes; a session is unchanged.
+  requirePrincipal(req, { capability: 'content.read' })
   const raw = new URL(req.url).searchParams.get('cardId')
   if (raw === null || !/^[1-9]\d{0,14}$/.test(raw)) {
     return Response.json({ ok: false, code: 'bad-card-id' }, { status: 400 })

@@ -4,6 +4,8 @@
 
 Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Continues the id registry from earlier folder 13 files (PER block). Anchors: `packages/core/src/permissions/index.ts` (verified: PERMISSION_IDS = notifications, push, exact_alarms, battery_optimization; PERMISSION_STATUSES = granted, denied, undetermined, manual, unsupported; PERMISSION_DECISIONS = ask_now, later, never; PERMISSION_CATALOG with per-permission title, summary, deniedImpact, platforms, canQuery, canRequest, per-platform grantSteps; denied is never re-prompted automatically, the UI links to OS settings).
 
+Baseline re-checked at commit 68a0b66a on 2026-12-05 by `scripts/spec-13-manifest.py`: no mark was raised to [x]; a [ ] became [~] only where the cited module exists, because existence is not proof that the behavior was driven.
+
 ### PER-001 Permission center
 
 - **Parent / sub-features:** 13/01 general area.
@@ -22,7 +24,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Each catalog permission renders its summary and status (UI test).
 - **Test plan:** UI; unit.
 - **Sources:** Repo code (verified module).
-- **Baseline:** [x] catalog exists; [ ] center screen.
+- **Baseline:** [x] at 68a0b66a `packages/core/src/permissions` exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Summaries are catalog strings needing Arabic translations (TWF block).
 
 ### PER-002 Ask-later decisions are remembered
@@ -43,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A later decision re-asks once after the interval (unit test).
 - **Test plan:** Unit; UI.
 - **Sources:** Repo code (verified decisions and rule).
-- **Baseline:** [x] decision model exists; [ ] cadence surface.
+- **Baseline:** [x] at 68a0b66a no path is cited exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Grant steps translate per platform; step strings are catalog entries.
 
 ### PER-003 Notification permission and channel fallback
@@ -64,7 +66,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Denied state renders banners, not system notifications (UI test).
 - **Test plan:** UI; unit.
 - **Sources:** Repo code (verified impact list).
-- **Baseline:** [~] fallback concept exists in the catalog; [ ] wiring.
+- **Baseline:** [~] at 68a0b66a no cited path exists. (kept from the 37105ab pass)
 - **Arabic and RTL:** Banner strings are catalog entries.
 
 ### PER-004 Exact alarms and battery optimization guidance
@@ -85,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Manual status re-checks on app resume (unit test).
 - **Test plan:** Unit; manual.
 - **Sources:** Repo code (verified steps and statuses).
-- **Baseline:** [x] catalog steps exist; [ ] guidance screen.
+- **Baseline:** [x] at 68a0b66a no path is cited exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Step strings are catalog entries.
 
 ### PER-005 App lock
@@ -106,7 +108,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] A locked app shows generic notification text (manual check).
 - **Test plan:** Manual; unit (state).
 - **Sources:** Our design.
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Locked-screen strings are catalog entries.
 
 ### PER-006 Privacy dashboard
@@ -127,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Each section reflects its source setting within one render (UI test).
 - **Test plan:** UI; unit.
 - **Sources:** Repo code (verified device-local set).
-- **Baseline:** [ ] not built.
+- **Baseline:** [ ] at 68a0b66a no cited path and no registry entry.
 - **Arabic and RTL:** Section strings are catalog entries.
 
 ### PER-007 Signed-request identity surface
@@ -148,5 +150,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
   - [ ] Regeneration invalidates the old identity on the next signed call (handler test).
 - **Test plan:** Handler; unit.
 - **Sources:** Repo code (verified module).
-- **Baseline:** [x] identity crypto exists; [ ] settings surface.
+- **Baseline:** [x] at 68a0b66a `packages/core/src/identity-crypto.ts` exists. Not driven. (kept from the 37105ab pass)
 - **Arabic and RTL:** Strings are catalog entries; dates per CAL-024.

@@ -1,8 +1,9 @@
 # 13.301 Tooltip delay (detailed entries)
 
-Header: repo checked at commit 98d53cc. Template: `../00-entry-template.md`. Entry ids: BNK-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: BNK-001, BNK-002, BNK-003, BNK-004, BNK-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the BNK block: how soon hover and focus hints appear. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### BNK-001 Delay choices
 

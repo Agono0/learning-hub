@@ -148,7 +148,8 @@ export const ar: Record<string, string> = {
   'synthesis.context': 'لماذا يتصلان',
   'synthesis.accepted': 'تم ربط {a} و{b}.',
   'synthesis.dismiss': 'ليس هذا الزوج',
-  'synthesis.dismissed': 'استُبعد 90 يومًا.',
+  'synthesis.dismissed':
+    'استُبعد {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'synthesis.failed': 'تعذر قراءة الاقتراحات.',
   'synthesis.failed-write': 'تعذر تغيير ذلك الزوج.',
   'graph.insights.title': 'رؤى الرسم',
@@ -460,8 +461,10 @@ export const ar: Record<string, string> = {
   'backup.health.banner-never': 'لم تُنسخ مساحة العمل هذه احتياطيًا قط.',
   'backup.health.banner-days':
     'آخر نسخة كانت قبل {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
-  'backup.health.dismiss': 'إخفاء لمدة 7 أيام',
-  'backup.health.dismissed': 'أُخفي لمدة 7 أيام.',
+  'backup.health.dismiss':
+    'إخفاء لمدة {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
+  'backup.health.dismissed':
+    'أُخفي لمدة {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}.',
   'backup.health.failed-load': 'لم تُحمّل حالة النسخ الاحتياطي.',
   'a11y.panel.title': 'فحوص الوصول',
   'a11y.panel.hint': 'إرشادية فقط. لا شيء هنا يمنع الحفظ.',
@@ -508,7 +511,7 @@ export const ar: Record<string, string> = {
     'بُني هذا الفهرس بإصدار تطبيق آخر ({from} مقابل {to}). أعد بناءه ليطابق.',
   'diagnostics.version-current': 'إصدار الفهرس مطابق للتطبيق.',
   'diagnostics.quarantine':
-    '{count, plural, zero {لا صفوف تالفة معزولة.} one {عُزل صف تالف واحد، ويُحفظ 30 يومًا ولا يظهر كنتيجة أبدًا.} two {عُزل صفان تالفان، ويُحفظان 30 يومًا ولا يظهران كنتيجة أبدًا.} few {عُزلت # صفوف تالفة، وتُحفظ 30 يومًا ولا تظهر كنتيجة أبدًا.} many {عُزل # صفًا تالفًا، ويُحفظ 30 يومًا ولا يظهر كنتيجة أبدًا.} other {عُزل # صف تالف، ويُحفظ 30 يومًا ولا يظهر كنتيجة أبدًا.}}',
+    '{count, plural, zero {لا صفوف تالفة معزولة.} one {عُزل صف تالف واحد، ويُحفظ {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} ولا يظهر كنتيجة أبدًا.} two {عُزل صفان تالفان، ويُحفظان {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} ولا يظهران كنتيجة أبدًا.} few {عُزلت # صفوف تالفة، وتُحفظ {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} ولا تظهر كنتيجة أبدًا.} many {عُزل # صفًا تالفًا، ويُحفظ {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} ولا يظهر كنتيجة أبدًا.} other {عُزل # صف تالف، ويُحفظ {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} ولا يظهر كنتيجة أبدًا.}}',
   'diagnostics.quarantine-none': 'لا صفوف تالفة معزولة.',
 
   'pages.new.untitled': 'بلا عنوان',

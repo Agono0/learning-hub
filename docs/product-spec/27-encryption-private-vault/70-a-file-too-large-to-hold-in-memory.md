@@ -1,5 +1,7 @@
 # 27.70 A file too large to hold in memory
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 6 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/server/handlers/vault/files/[id]/route.ts` exists and the import graph reaches it; `apps/web/tests/storage.test.ts` imports it; not driven in a browser.
 
 The vault encrypts bytes, and some files do not fit in memory. These entries say how a large item is split, written, and checked without trusting a single buffer.
@@ -61,7 +63,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The overhead limit is stated.
 - **Test plan:** a size test, an old manifest test, a rewrite test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no chunk size for a vault item, so nothing to read as stored.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/large-file.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no chunk size for a vault item, so nothing to read as stored.
 - **Arabic and RTL:** No user facing text beyond the help, which is Arabic.
 
 ### ENC-692 A file that grows while it is being read
@@ -91,7 +93,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The undetected change limit is stated.
 - **Test plan:** an append test, a removal test, a retry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: nothing detects a file changing during a read.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/large-file.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: nothing detects a file changing during a read.
 - **Arabic and RTL:** The error is Arabic.
 
 ### ENC-693 A chunk that arrives corrupted
@@ -151,7 +153,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The store trust limit is stated.
 - **Test plan:** a resume test, a duplicate test, a cleanup test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no resumable upload for vault content.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/large-file.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no resumable upload for vault content.
 - **Arabic and RTL:** The resume action is Arabic.
 
 ### ENC-695 A large file opened in a browser tab
@@ -181,7 +183,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The disk paging limit is stated.
 - **Test plan:** a stream test, a fallback test, a name test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no streaming download in a tab.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/large-file.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no streaming download in a tab.
 - **Arabic and RTL:** The message is Arabic and the file name keeps its direction.
 
 ### ENC-696 A file that is one byte over the limit
@@ -241,7 +243,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The offline device limit is stated.
 - **Test plan:** a delete during write test, a cleanup test, a key destruction test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no delete-during-write handling.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/large-file.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no delete-during-write handling.
 - **Arabic and RTL:** The help note is Arabic.
 
 ### ENC-698 A large item copied between vaults
@@ -271,7 +273,7 @@ The vault encrypts bytes, and some files do not fit in memory. These entries say
   - [ ] The double storage limit is stated.
 - **Test plan:** a move test, a failure test, a size test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no copy of an item between vaults.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/large-file.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no copy of an item between vaults.
 - **Arabic and RTL:** The progress text is Arabic.
 
 ### ENC-699 What chunked encryption cannot promise

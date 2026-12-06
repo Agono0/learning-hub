@@ -1,5 +1,7 @@
 # 27.50 Split screen, drag and drop, and other windows
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/components/AppearanceApplier.tsx` exists and the import graph reaches it; `apps/web/tests/database-grid-ui.test.ts` imports it; not driven in a browser.
 
 A vault on a tablet or a desktop can be open next to something else. These entries keep that from becoming a leak.
@@ -31,7 +33,7 @@ A vault on a tablet or a desktop can be open next to something else. These entri
   - [ ] Quick hide clears only on unlock or show.
 - **Test plan:** a quick hide test per screen, a copy review of the settings text.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no quick hide exists: `apps/web/src/components/vault/` is not a directory at 9e1c04be41, and a grep for quick-hide or a vault blur toggle over apps/web/src and packages/core/src returns nothing.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-windows.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no quick hide exists: `apps/web/src/components/vault/` is not a directory at 9e1c04be41, and a grep for quick-hide or a vault blur toggle over apps/web/src and packages/core/src returns nothing.
 - **Arabic and RTL:** The hide action label is a short Arabic phrase and the covered state carries no text.
 
 ### ENC-491 Dragging content out and in
@@ -61,7 +63,7 @@ A vault on a tablet or a desktop can be open next to something else. These entri
   - [ ] The drag out off setting exists.
 - **Test plan:** a drag fixture test per direction, a temporary file cleanup test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no drag handling for vault content exists. The only drag code in the tree is the database grid's (`apps/web/src/lib/database-transfer-ui.ts`, `apps/web/src/lib/database-grid-ui.ts`), which moves database rows, not vault items or files.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-windows.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no drag handling for vault content exists. The only drag code in the tree is the database grid's (`apps/web/src/lib/database-transfer-ui.ts`, `apps/web/src/lib/database-grid-ui.ts`), which moves database rows, not vault items or files.
 - **Arabic and RTL:** The notice is one Arabic sentence.
 
 ### ENC-492 Screen sharing and recording
@@ -91,7 +93,7 @@ A vault on a tablet or a desktop can be open next to something else. These entri
   - [ ] Platforms without reporting are named in the limits.
 - **Test plan:** a marker state test per platform, a recheck test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no code reads a screen-share or screen-capture state. The only `isRecording` in the tree is `apps/web/src/components/settings/ShortcutsSection.tsx:172`, which records a key binding.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-windows.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no code reads a screen-share or screen-capture state. The only `isRecording` in the tree is `apps/web/src/components/settings/ShortcutsSection.tsx:172`, which records a key binding.
 - **Arabic and RTL:** The marker text is one Arabic sentence.
 
 ### ENC-493 An external keyboard and a second screen
@@ -121,7 +123,7 @@ A vault on a tablet or a desktop can be open next to something else. These entri
   - [ ] The per platform coverage is stated.
 - **Test plan:** a display fixture test per platform, a shortcut test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: nothing in apps/web distinguishes a second display or an external keyboard; there is no display or screen-size branch outside a math renderer's `displayMode` option (`apps/web/src/components/pages/editor/renderers/MathBlock.tsx:25`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-windows.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: nothing in apps/web distinguishes a second display or an external keyboard; there is no display or screen-size branch outside a math renderer's `displayMode` option (`apps/web/src/components/pages/editor/renderers/MathBlock.tsx:25`).
 - **Arabic and RTL:** The statement is one Arabic sentence and the shortcut keys stay Latin.
 
 ### ENC-494 Two vault windows at once
@@ -151,7 +153,7 @@ A vault on a tablet or a desktop can be open next to something else. These entri
   - [ ] Closing one window does not lock.
 - **Test plan:** a two window test per case, a conflict test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: there is no window registry and no cross-window channel for vault state. `BroadcastChannel` appears once in the tree, as an iframe allowlist string (`apps/web/src/ui/exercises/code-runner.ts:100`); the only cross-tab listeners are appearance (`apps/web/src/components/AppearanceApplier.tsx:57`) and hotkeys (`apps/web/src/lib/hotkey-store.ts:81`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-windows.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: there is no window registry and no cross-window channel for vault state. `BroadcastChannel` appears once in the tree, as an iframe allowlist string (`apps/web/src/ui/exercises/code-runner.ts:100`); the only cross-tab listeners are appearance (`apps/web/src/components/AppearanceApplier.tsx:57`) and hotkeys (`apps/web/src/lib/hotkey-store.ts:81`).
 - **Arabic and RTL:** Both windows render in the same direction for the same person.
 
 ### ENC-495 Drag and drop with a locked vault
@@ -181,7 +183,7 @@ A vault on a tablet or a desktop can be open next to something else. These entri
   - [ ] The temporary directory test exists.
 - **Test plan:** a refused drop test, a temporary directory assertion.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: there is no drag module and no locked-vault drop refusal.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-windows.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: there is no drag module and no locked-vault drop refusal.
 - **Arabic and RTL:** The refusal line is one Arabic sentence with the action as a button.
 
 ### ENC-496 Printing from the vault
@@ -211,7 +213,7 @@ A vault on a tablet or a desktop can be open next to something else. These entri
   - [ ] A locked vault refuses to print.
 - **Test plan:** a print content test, a temporary file cleanup test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` printing exists for orders, not for vault content: `packages/core/src/vault/print.ts` exports `PrintablePage` (line 9) and `printOrder` (line 18). It has no vault branch and there is no first-print notice.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-windows.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: printing exists for orders, not for vault content: `packages/core/src/vault/print.ts` exports `PrintablePage` (line 9) and `printOrder` (line 18). It has no vault branch and there is no first-print notice.
 - **Arabic and RTL:** The statement is one Arabic sentence and the label name renders in the reader's language.
 
 ### ENC-497 A vault in a web browser window
@@ -241,7 +243,7 @@ A vault on a tablet or a desktop can be open next to something else. These entri
   - [ ] The extension limit is stated.
 - **Test plan:** a storage scan test, a tab title test, a framing test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` a web vault client does exist: `apps/web/src/components/PrivateVaultStudio.tsx` and `apps/web/src/lib/private-vault-controller.ts`. What does not exist is a browser-window path: `apps/web/src/lib/vault/browser-tab.ts` is absent and `apps/web/src/lib/vault/` is not a directory.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/vault-windows.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: a web vault client does exist: `apps/web/src/components/PrivateVaultStudio.tsx` and `apps/web/src/lib/private-vault-controller.ts`. What does not exist is a browser-window path: `apps/web/src/lib/vault/browser-tab.ts` is absent and `apps/web/src/lib/vault/` is not a directory.
 - **Arabic and RTL:** The locked tab title is one Arabic word.
 
 ### ENC-498 Copying between the vault and another app

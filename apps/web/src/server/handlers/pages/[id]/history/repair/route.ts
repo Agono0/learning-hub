@@ -12,7 +12,7 @@ export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: 
   })
   const { id } = await ctx.params
   return historyAction(() => {
-    const result = repairStoredPageHistory(id, pageScope(req))
+    const result = repairStoredPageHistory(id, pageScope(req, 'content.edit'))
     if (result.repaired)
       eventBus.emit('history.repaired', {
         pageId: id,

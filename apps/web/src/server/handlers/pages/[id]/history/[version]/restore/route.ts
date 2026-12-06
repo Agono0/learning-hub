@@ -28,7 +28,7 @@ export const POST = withRoute(
     const json = (req.headers.get('content-type') ?? '').includes('application/json')
     const parsed: z.infer<typeof body> = declared > 0 || json ? await readJson(req, body) : {}
     return historyAction(() => {
-      const scope = pageScope(req)
+      const scope = pageScope(req, 'content.edit')
       // HIS-021 rule 7: with people on the page a restore asks first. Waiting means they have left
       // by now; only an explicit `notify` restores while they are still there, and tells them.
       const company = pageCompany(id, principal.actorId)

@@ -299,6 +299,14 @@ export function ContrastingCasesStudio() {
                 const isSelected = selectedDimensionIds.includes(dim.id)
                 return (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={dim.id}
                     onClick={() => toggleDimension(dim.id)}
                     className={`cursor-pointer rounded-lg border p-2.5 text-xs space-y-1 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
@@ -542,6 +550,14 @@ export function ContrastingCasesStudio() {
               <div className="space-y-1.5">
                 {activeSet.transferChallenge.options.map((opt, idx) => (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={idx}
                     onClick={() => !transferSubmitted && setSelectedTransferOption(idx)}
                     className={`cursor-pointer rounded border p-2.5 text-xs transition-colors ${

@@ -44,7 +44,8 @@ export const ar: Record<ReliabilityPanelKey, string> = {
   'reliability.nightlyEscalate': 'صعّد: فشل التشغيل الليلي مرات متتالية كثيرة.',
   'reliability.nightlyOk': 'لا حاجة للتصعيد.',
   'reliability.targetsHeading': 'الأهداف',
-  'reliability.minutesBudget': 'دقائق الإخفاق المسموحة في 30 يوماً',
+  'reliability.minutesBudget':
+    'دقائق الإخفاق المسموحة في {days, plural, zero {صفر أيام} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'reliability.source': 'أين يُقاس',
   'reliability.reason': 'سبب التغيير',
   'reliability.addTarget': 'احفظ الهدف',

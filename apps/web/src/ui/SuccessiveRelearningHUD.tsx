@@ -51,7 +51,7 @@ export function SuccessiveRelearningHUD({
               className="shrink-0 whitespace-nowrap"
             >
               {isAcquisition
-                ? t('s57.successiverelearninghud.02')
+                ? t('s57.successiverelearninghud.02', { n: 0 })
                 : t('s57.successiverelearninghud.03', {
                     current: currentSessionIndex,
                     total: totalSessions,
@@ -108,7 +108,7 @@ export function SuccessiveRelearningHUD({
           </div>
           <ProgressBar value={isAcquisition ? 0.05 : ebbinghausSavingsPercent / 100} />
           <div className="flex justify-between text-11 text-secondary">
-            <span>{t('s57.successiverelearninghud.13')}</span>
+            <span>{t('s57.successiverelearninghud.13', { n: 0 })}</span>
             <span className="text-secondary font-medium">
               {isAcquisition
                 ? t('s57.successiverelearninghud.14')

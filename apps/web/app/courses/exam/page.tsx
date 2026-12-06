@@ -27,6 +27,7 @@ import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { ReportMarkedAnswer } from '@/components/course-authoring/ReportMarkedAnswer'
+import { motionOK } from '@/lib/motion'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../courses-lane-catalogs'
@@ -91,7 +92,7 @@ function Exam() {
     onSuccess: (r) => {
       setResult(r)
       void qc.invalidateQueries({ queryKey: curriculumKeys.all })
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      window.scrollTo({ top: 0, behavior: motionOK() ? 'smooth' : 'auto' })
     },
   })
 
@@ -110,7 +111,8 @@ function Exam() {
   const examIds = data?.examIds ?? []
   const examMatches = requestedExam !== null && examIds.includes(requestedExam)
   useEffect(() => {
-    if (examMatches) examRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    if (examMatches)
+      examRef.current?.scrollIntoView({ block: 'start', behavior: motionOK() ? 'smooth' : 'auto' })
   }, [examMatches])
 
   if (id === null)
