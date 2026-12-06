@@ -156,6 +156,8 @@ export const en: Record<string, string> = {
   'sharedDetail.notFoundTitle': 'Channel not found',
   'sharedDetail.noId': 'No channel id was given.',
   'sharedDetail.notFound': 'This channel is neither hosted here nor in your subscriptions.',
+  'sharedDetail.readFailed.what': 'this channel',
+  'sharedDetail.readFailedTitle': 'This channel could not be read',
   'sharedDetail.hostedHere': 'hosted here',
   'sharedDetail.by': 'by {handle}',
   'sharedDetail.currentItems': 'Current items ({count})',
