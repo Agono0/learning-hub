@@ -52,7 +52,7 @@ const STATUS: Record<string, number> = {
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
-  const LEARNER = (await courseActor(req)).actorId
+  const LEARNER = (await courseActor(req, 'content.read')).actorId
   const url = new URL(req.url)
   const reference = url.searchParams.get('reference')
   if (reference !== null) {
@@ -113,7 +113,7 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'study.state' })
-  const LEARNER = (await courseActor(req)).actorId
+  const LEARNER = (await courseActor(req, 'study.state')).actorId
   const body = await readJson(req, bodySchema)
   const res = createSubmission({
     assignmentId: body.assignmentId,

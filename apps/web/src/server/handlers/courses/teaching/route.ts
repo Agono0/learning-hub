@@ -87,7 +87,7 @@ function view(courseId: number, actorId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const courseId = Number(new URL(req.url).searchParams.get('courseId'))
   if (!Number.isInteger(courseId) || courseId <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
@@ -106,7 +106,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const body = await readJson(req, bodySchema)
   const staff = actor.role === 'publisher'
 

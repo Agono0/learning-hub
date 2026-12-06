@@ -49,7 +49,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const url = new URL(req.url)
   const raw = url.searchParams.get('courseId')
   const id = Number(raw)
@@ -68,8 +68,8 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema)
-  const actor = await courseActor(req)
+  const body = await readCourseJson(req, bodySchema, 'courses.staff')
+  const actor = await courseActor(req, 'courses.staff')
   if (actor.role !== 'publisher') {
     throw new ApiError(403, 'Only course staff can change who teaches a course')
   }
