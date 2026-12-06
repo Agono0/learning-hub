@@ -54,6 +54,91 @@ const FIXTURES: Record<string, unknown> = {
     },
     bedtimeHour: 22,
   },
+  // The worklog with a week in it: five days, two tasks, and a rollup that agrees with the rows.
+  // An empty rollup renders the page's empty state, which proves nothing about the chart or the
+  // table it is meant to photograph.
+  '/api/tasks-worklog': {
+    from: '2026-11-30',
+    to: '2026-12-06',
+    totalMs: 9_450_000,
+    perDay: [
+      { day: '2026-12-01', totalMs: 3_600_000 },
+      { day: '2026-12-02', totalMs: 2_700_000 },
+      { day: '2026-12-03', totalMs: 900_000 },
+      { day: '2026-12-04', totalMs: 1_350_000 },
+      { day: '2026-12-05', totalMs: 900_000 },
+    ],
+    perTask: [
+      { taskId: 1, title: 'Raft safety proof', totalMs: 5_400_000 },
+      { taskId: 2, title: 'Chapter 4 exercises', totalMs: 4_050_000 },
+    ],
+    logCount: 6,
+  },
+  '/api/tasks-time': {
+    logs: [
+      { id: 1, taskId: 1, day: '2026-12-01', sessionMs: 1_800_000, startedAt: '2026-12-01T09:00:00Z', source: 'focus' },
+      { id: 2, taskId: 2, day: '2026-12-02', sessionMs: 1_500_000, startedAt: '2026-12-02T14:00:00Z', source: 'manual' },
+      { id: 3, taskId: 1, day: '2026-12-04', sessionMs: 1_350_000, startedAt: '2026-12-04T10:30:00Z', source: 'focus' },
+    ],
+    totalMs: 9_450_000,
+  },
+  // An arena player with a rank, a pace sample and a heatmap: the panel's whole point is those
+  // three, so a payload without them photographs three empty boxes.
+  '/api/arena/progress': {
+    bests: {
+      bestScore: { runId: 12, value: 980 },
+      bestCombo: { runId: 9, value: 14 },
+      bestAccuracy: { runId: 12, value: 0.94 },
+      fastestPerCard: { runId: 11, value: 2_100 },
+      longestWinStreak: 6,
+    },
+    pace: { sampleRuns: 12, medianMsPerCard: 4_200 },
+    rank: {
+      points: 1_840,
+      tier: { key: 'silver', name: 'Silver', min: 1_500 },
+      next: { key: 'gold', name: 'Gold', min: 2_500 },
+      intoTier: 340,
+      tierSpan: 1_000,
+      progressPct: 34,
+    },
+    heatmap: {
+      days: [
+        { date: '2026-12-01', runs: 4, level: 2 },
+        { date: '2026-12-02', runs: 2, level: 1 },
+        { date: '2026-12-03', runs: 9, level: 4 },
+        { date: '2026-12-04', runs: 0, level: 0 },
+        { date: '2026-12-05', runs: 6, level: 3 },
+      ],
+      totalRuns: 38,
+      activeDays: 5,
+      currentStreak: 3,
+      longestStreak: 9,
+      busiestDay: { date: '2026-12-03', runs: 9 },
+    },
+  },
+  // The nemesis panel reads a sampled-run summary. Zero runs is a true state for a new player, and
+  // the panel has its own copy for it.
+  '/api/arena/nemesis': { sampledRuns: 0, cardsSeen: 0, tiers: { new: 0, shaky: 0, solid: 0, strong: 0 }, nemeses: [], redeemed: [] },
+  // An empty reading library is a true state, and it is the one the welcome screen is for: the
+  // page's own empty copy is what should be photographed here, not an invented shelf.
+  '/api/reading': { sources: [] },
+  // Snapshots with two kept captures and the switch on, so the count and the list both have
+  // something in them.
+  '/api/snapshots': {
+    workspaceId: 'ws-1',
+    setting: { keepSource: true, updatedAt: '2026-12-04T10:00:00Z', updatedBy: 'Abdelrhman' },
+    defaultKeepSource: false,
+    explainerKey: 's6l.snapshot.explainer',
+    retentionDays: 30,
+    items: [
+      { captureId: 41, snapshotBytes: 1_048_576, keptAt: '2026-12-03T08:00:00Z', expiresAt: '2027-01-02T08:00:00Z', daysLeft: 27 },
+      { captureId: 44, snapshotBytes: 524_288, keptAt: '2026-12-05T19:30:00Z', expiresAt: '2027-01-04T19:30:00Z', daysLeft: 29 },
+    ],
+    totalBytes: 1_572_864,
+  },
+  // The ingest studio picks the first deck when none is chosen, so the list has to exist even when
+  // it is empty.
+  '/api/decks': { decks: [] },
   '/api/vault/metadata-policy': {
     learnable: [
       { field: 'vault_items.created_at', key: 'metadata.learn.createdAt' },
