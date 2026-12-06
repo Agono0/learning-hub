@@ -41,7 +41,7 @@ import {
 import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l48-practice-studios'
 
 type StudioTab = 'builder' | 'projection' | 'deck'
 
