@@ -174,7 +174,20 @@ describe('GET and PUT /api/reading/prefs', () => {
 describe('EPUB import stores the book', () => {
   it('opens as a book right after a JSON ingest', async () => {
     const epub = await import('@learning-hub/core').then((core) => core)
-    expect(typeof epub.buildBook).toBe('function')
+    // The spine the importer hands over, built here rather than only checked for being a function:
+    // an empty spine item is dropped and counted, and the book's title falls back to the first
+    // chapter's own heading, so a package with no dc:title still opens under a name.
+    const built = epub.buildBook({
+      title: '',
+      chapters: [
+        { id: 'c1', title: 'الأول', content: '## الأول\n\nنص' },
+        { id: 'c2', title: 'dropped item', content: '   ' },
+      ],
+    })
+    expect(built.chapters).toHaveLength(1)
+    expect(built.chapters[0]!.title).toBe('الأول')
+    expect(built.title).toBe('الأول')
+    expect(built.skipped).toBe(1)
     const source = db.createSource({ kind: 'epub', title: 'كتاب', content: ARABIC, priority: 50 })
     db.storeBook({
       sourceId: source.id,

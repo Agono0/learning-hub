@@ -596,15 +596,20 @@ describe('single key shortcuts', () => {
 })
 
 describe('the pages barrel the canvas imports', () => {
-  it('answers for the page rules the canvas calls', () => {
-    expect(typeof pageRules.expandTemplate).toBe('function')
-    expect(typeof pageRules.rankSwitch).toBe('function')
-    expect(typeof pageRules.outlinePanelView).toBe('function')
-    expect(typeof pageRules.printSheetBlocks).toBe('function')
-    expect(typeof pageRules.availablePageActions).toBe('function')
-    expect(typeof pageRules.applyStarter).toBe('function')
-    expect(typeof pageRules.messageFor).toBe('function')
-    expect(typeof pageRules.publicRender).toBe('function')
+  // Each of these functions is exercised against its own module import elsewhere in this file. What
+  // the barrel adds is the re-export, and a re-export is the one thing a `typeof` check cannot tell
+  // apart from a stub: a barrel that drops an entry, or shadows it with a placeholder, leaves every
+  // behaviour test above green while the canvas calls something else. Identity against the module
+  // import is the property the canvas actually depends on.
+  it('hands out the same functions the behaviour tests exercise', () => {
+    expect(pageRules.expandTemplate).toBe(expandTemplate)
+    expect(pageRules.rankSwitch).toBe(rankSwitch)
+    expect(pageRules.outlinePanelView).toBe(outlinePanelView)
+    expect(pageRules.printSheetBlocks).toBe(printSheetBlocks)
+    expect(pageRules.availablePageActions).toBe(availablePageActions)
+    expect(pageRules.applyStarter).toBe(applyStarter)
+    expect(pageRules.messageFor).toBe(messageFor)
+    expect(pageRules.publicRender).toBe(publicRender)
   })
 })
 
