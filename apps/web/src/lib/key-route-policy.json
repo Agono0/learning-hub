@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 553,
+    "refuse": 536,
     "scopes": 386,
     "seat": 94,
-    "capability": 573,
+    "capability": 590,
     "none": 127
   },
   "routes": {
@@ -2574,51 +2574,51 @@
       "DELETE": "refuse"
     },
     "/api/planner/blocks/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/planner/blocks": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/planner/busy": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/planner/day-store": {
-      "GET": "refuse",
-      "PUT": "refuse"
+      "GET": "capability:content.read",
+      "PUT": "capability:content.edit"
     },
     "/api/planner/deadlines": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/planner/export.ics": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/planner/history": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/planner/import.ics": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/planner/month": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/planner/rebalance": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/planner/reminders": {
       "GET": "seat:scope",
       "POST": "seat:scope"
     },
     "/api/planner/reschedule": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/planner/week-suggestions": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/planner/workload": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/plans/current": {
       "GET": "refuse"
