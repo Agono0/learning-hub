@@ -9,7 +9,8 @@ export const ar: Record<string, string> = {
   'capture.template.previewCut':
     '{count, plural, zero {لا يُعرض أي حرف.} one {يُعرض أول حرف.} two {يُعرض أول حرفين.} few {تُعرض أول # أحرف.} many {يُعرض أول # حرفًا.} other {يُعرض أول # حرف.}}',
   'capture.template.schemaBroken': 'يشير هذا القالب إلى خاصية لم تعد موجودة.',
-  'capture.mail.rotated': 'يبقى العنوان القديم يعمل {hours} ساعة.',
+  'capture.mail.rotated':
+    'يبقى العنوان القديم يعمل {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}.',
   'capture.mail.attachmentsDropped': 'بعض المرفقات كانت أكبر من أن تُحفظ.',
   'capture.mail.notPreviewable': 'يُحفظ هذا الملف لكن لا يمكن معاينته.',
   'capture.mail.emptyBody': 'لم يكن للرسالة نص.',

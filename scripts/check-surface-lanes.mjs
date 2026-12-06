@@ -29,6 +29,8 @@
  * the sections it does not own, because the manifest test writes `literalOnlyLanes` there. A run
  * that finds baselined entries gone says so, so the ratchet gets lowered rather than forgotten.
  *
+ * Harness directories that ship no route are not scanned: see `scripts/surface-lane-exempt.mjs`.
+ *
  * Usage: node scripts/check-surface-lanes.mjs [--root=<dir>] [--list] [--write-baseline]
  *   (run through tsx: npm run check:surface-lanes)
  */
@@ -39,6 +41,7 @@ import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/en.ts'
 import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
 import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
 import { execFileSync } from 'node:child_process'
+import { EXEMPT_ROOTS } from './surface-lane-exempt.mjs'
 
 const args = process.argv.slice(2)
 const rootArg = args.find((a) => a.startsWith('--root='))
@@ -51,12 +54,25 @@ const SKIP = new Set([
   '.render-preview',
   'coverage',
   '.turbo',
+  // A test cannot render a page, so a key a test calls is not a key a surface paints. Flagging one
+  // asked for a `*-lanes.ts` above `apps/web/tests`, which would be a manifest no surface reads
+  // (#3341). Tests that assert catalog keys are the other checks' business.
+  'tests',
+  '__tests__',
 ])
 const EXT = /\.(ts|tsx|js|jsx|mjs)$/
 // A test file never ships to a user, so a key it asserts on cannot render as the key itself. It was
 // scanned anyway, and 41 of the 48 new violations on main at 6bf81c30 were test files that read a
 // lane's copy to assert on it, which no surface manifest can or should name.
 const TEST_FILE = /\.(test|spec)\.[cm]?[jt]sx?$/
+/**
+ * Tests are not surfaces, and a whole test directory is test-only even when its files are not named
+ * like tests (`tests/helpers/...`). The walk covers all of `apps`, so a `t('k')` inside an assertion
+ * or a helper was read as a call site: on 2026-12-05 fifteen of the gate's entries were one test
+ * file asserting a translation exists, and no route renders it. The manifest suite
+ * (`apps/web/tests/surface-lane-manifests.test.ts`) already scans only `src/` and `app/`.
+ */
+const TEST_DIRS = new Set(['tests', '__tests__'])
 const MANIFEST = /-lanes\.ts$/
 const KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
@@ -74,8 +90,10 @@ function* walk(dir) {
     if (path.endsWith(join('render-preview', 'sweep', 'gen'))) continue
     const stat = statSync(path, { throwIfNoEntry: false })
     if (!stat) continue
-    if (stat.isDirectory()) yield* walk(path)
-    else if (EXT.test(name) && !TEST_FILE.test(name)) yield path
+    if (stat.isDirectory()) {
+      if (TEST_DIRS.has(name)) continue
+      yield* walk(path)
+    } else if (EXT.test(name) && !TEST_FILE.test(name)) yield path
   }
 }
 
@@ -104,7 +122,12 @@ function dropIgnored(paths) {
   }
 }
 
-const files = dropIgnored(ROOTS.flatMap((r) => [...walk(r)]))
+const isExempt = (path) =>
+  EXEMPT_ROOTS.some((root) => {
+    const rel = relative('.', path).split('\\').join('/')
+    return rel === root || rel.startsWith(`${root}/`)
+  })
+const files = dropIgnored(ROOTS.flatMap((r) => [...walk(r)])).filter((path) => !isExempt(path))
 const problems = []
 
 // Manifests: directory -> { file, lanes }.
@@ -243,4 +266,7 @@ if (stale.length > 0) {
     `surface lanes: ${stale.length} baselined violation(s) are gone - run with --write-baseline to lower the ratchet.`,
   )
 }
-process.exit(fresh.length === 0 ? 0 : 1)
+// Manifest problems are not ratcheted: a manifest that names a lane with no catalog file, or an
+// eager lane, is wrong whatever the baseline says. They were collected above and never read.
+for (const problem of problems) console.log(`  PROBLEM ${problem}`)
+process.exit(fresh.length === 0 && problems.length === 0 ? 0 : 1)

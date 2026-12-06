@@ -30,6 +30,7 @@ export function WebhooksPanel({
   const { ask, confirmDialog } = useConfirm()
 
   const load = useCallback(() => {
+    setError(false)
     l7.endpoints(workspaceId).then(setList, () => setError(true))
   }, [])
   useEffect(load, [load])

@@ -69,7 +69,7 @@ export function bestsLines(
   if (bests.fastestPerCard) {
     out.push([
       t.t('arena.progress.fastestPace'),
-      t.t('arena.progress.perCard', { seconds: (bests.fastestPerCard.value / 1000).toFixed(1) }),
+      t.t('arena.progress.perCard', { seconds: bests.fastestPerCard.value / 1000 }),
     ])
   }
   if (bests.longestWinStreak > 0)
@@ -126,6 +126,8 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
+    // the prop is the trigger: a new value re-runs this read
+    void refreshKey
     let live = true
     setFailed(false)
     apiGet<ProgressPayload>('/api/arena/progress', {

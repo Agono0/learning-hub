@@ -92,4 +92,7 @@ export const ar: Record<string, string> = {
   'pln.day.thu': 'الخميس',
   'pln.day.fri': 'الجمعة',
   'pln.day.sat': 'السبت',
+  'pln.board.capacity': 'السعة اليومية بالدقائق',
+  'pln.board.unscheduled': 'مهام غير مجدولة، اسحبها إلى يوم',
+  'pln.board.days': 'أيام المخطط',
 }

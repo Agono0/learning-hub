@@ -24,6 +24,7 @@
  * way is what lets the whole rule set be tested without a database.
  */
 import type { Grade } from '../types'
+import type { IntervalParts } from '../fsrs'
 
 /**
  * Where a card sits in the status family (RTD-001 owns the states; this is the read-only view practice
@@ -97,6 +98,11 @@ export interface PretendInterval {
   dueAt: string
   scheduledDays: number
   label: string
+  /**
+   * The same interval as data, so a surface can write the badge in the reader's locale instead of
+   * printing `label`, which is English by construction (#3222).
+   */
+  interval?: IntervalParts
   /** Always `true`; the marker travels with the number so a copied number keeps its context. */
   pretend: true
 }
@@ -106,7 +112,13 @@ export interface PretendInterval {
  * `previewGrades` returned, so the labels are the real ones the grade buttons show.
  */
 export function pretendIntervals(
-  preview: readonly { grade: Grade; dueAt: string; scheduledDays: number; label: string }[],
+  preview: readonly {
+    grade: Grade
+    dueAt: string
+    scheduledDays: number
+    label: string
+    interval?: IntervalParts
+  }[],
 ): PretendInterval[] {
   return preview.map((interval) => ({ ...interval, pretend: true as const }))
 }
@@ -154,7 +166,13 @@ export interface PracticeRun<TCard extends PracticeCardRow = PracticeCardRow> {
  */
 export function practiceRun<TCard extends PracticeCardRow>(input: {
   card: TCard
-  preview: readonly { grade: Grade; dueAt: string; scheduledDays: number; label: string }[]
+  preview: readonly {
+    grade: Grade
+    dueAt: string
+    scheduledDays: number
+    label: string
+    interval?: IntervalParts
+  }[]
   asOf?: Date
 }): PracticeRun<TCard> {
   const status = practiceStatus(input.card, input.asOf)

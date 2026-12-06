@@ -26,7 +26,8 @@ import {
   type CalibratedAnchoredDeck,
 } from '@learning-hub/core/anchored'
 import { apiSend } from '@/lib/transport'
-import { AnchoredInstructionHUD, Badge, Button, Panel, Tabs } from '@/ui'
+import { Badge, Button, Panel, Tabs } from '@/ui'
+import { AnchoredInstructionHUD } from '@/ui/AnchoredInstructionHUD'
 import {
   Activity,
   Anchor,
@@ -276,6 +277,14 @@ export function AnchoredInstructionStudio() {
                     const isExtracted = extractedValues[d.id] !== undefined
                     return (
                       <div
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            e.currentTarget.click()
+                          }
+                        }}
                         key={d.id}
                         onClick={() => {
                           setExtractedValues((prev) => {
@@ -513,7 +522,10 @@ export function AnchoredInstructionStudio() {
                       </div>
                       <p className="text-11 text-secondary">Margin: {imp.margin}</p>
                       {imp.warningMessage && (
-                        <p className="text-11 font-medium text-danger-text dark:text-danger-text">
+                        <p
+                          role="alert"
+                          className="text-11 font-medium text-danger-text dark:text-danger-text"
+                        >
                           {imp.warningMessage}
                         </p>
                       )}

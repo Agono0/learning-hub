@@ -1001,7 +1001,7 @@ function PlayerProfilePanel({
         {achievementsError ? (
           <LocalizedLoadFailure
             error={achievementsError}
-            what="achievements"
+            what="failure.what.achievements"
             onRetry={() => setAchievementsAttempt((n) => n + 1)}
           />
         ) : achievements.length > 0 ? (

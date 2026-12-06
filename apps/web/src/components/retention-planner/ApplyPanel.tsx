@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
-import type { CardCoverage } from '@learning-hub/core'
+import { type CardCoverage } from '@learning-hub/core/retention-planner/model'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -171,7 +171,7 @@ export function ApplyPanel({
       {nowError ? (
         <LocalizedLoadFailure
           error={nowError}
-          what="your current retention setting"
+          what="failure.what.retentionSetting"
           onRetry={loadNow}
         />
       ) : (

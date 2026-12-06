@@ -396,6 +396,8 @@ export const ar: Record<string, string> = {
   's4.el.backup.export.empty.link': 'المجموعات والبطاقات',
   's4.el.backup.export.empty.post': '.',
   's4.el.backup.restore.title': 'دمج ذكي أو استعادة نسخة كامل قاعدة البيانات',
+  's4.el.backup.link.safety': 'فتح نسخ الأمان الاحتياطية',
+  's4.el.backup.link.legacy': 'فحص ملف نسخة احتياطية أقدم',
   's4.el.backup.restore.body.pre': 'اختر أي نسخة احتياطية ',
   's4.el.backup.restore.body.mid':
     ' (صريحة أو مشفرة طرف-لطرف). الدمج الذكي يوحّد مراجعاتك دون اتصال ونقاط XP وملاحظاتك ومجموعاتك دون مسح التقدم المحلي؛ أما «استبدال الكل» فيجري استعادة إتلافية نظيفة.',
@@ -516,6 +518,23 @@ export const ar: Record<string, string> = {
   's4.el.failure.recovery.too_large':
     'صغّره أو قسّمه ثم أعد المحاولة. لن تفيد إعادة المحاولة كما هو.',
   's4.el.failure.recovery.unknown': 'أعد المحاولة. إن تكرر الأمر فانسخ التفاصيل أدناه وأبلغ عنه.',
+
+  // ---- عناوين الأخطاء نفسها: تنبيه العطل يسمّي الفشل لا الإجراء ----
+  's4.el.failure.title.offline': 'أنت غير متصل بالإنترنت',
+  's4.el.failure.title.server': 'حدثت مشكلة في الخادم',
+  's4.el.failure.title.not_found': 'هذا العنصر غير موجود (أو حُذف)',
+  's4.el.failure.title.validation': 'هذا الإدخال يحتاج تصحيحًا بسيطًا',
+  's4.el.failure.title.unauthorized': 'تحتاج إلى تسجيل الدخول لهذا',
+  's4.el.failure.title.timeout': 'استغرق هذا وقتًا طويلًا',
+  's4.el.failure.title.storage': 'تعذّر الحفظ على هذا الجهاز',
+  's4.el.failure.title.rate_limited': 'طلبات كثيرة في الوقت الحالي',
+  's4.el.failure.title.conflict': 'تغيّر هذا في مكان آخر',
+  's4.el.failure.title.too_large': 'هذا أكبر من أن يُرسَل',
+  's4.el.failure.title.unknown': 'حدث أمر غير متوقع',
+  's4.el.failure.reload': 'أعد تحميل الصفحة',
+  's4.el.failure.retry': 'حاول مرة أخرى',
+  's4.el.failure.problemCode': 'رمز المشكلة: ⁨{code}⁩',
+  's4.el.failure.reportIfRepeats': 'أبلغ عن هذا إن تكرر.',
 
   // ---- analytics units and the insights section ----
   's4.el.analytics.unit.seconds': '⁨{n}⁩ ث',

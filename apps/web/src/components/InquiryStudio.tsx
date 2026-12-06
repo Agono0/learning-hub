@@ -25,7 +25,8 @@ import {
   type InquiryTrialResult,
   runInquiryTrial,
 } from '@learning-hub/core/inquiry'
-import { Badge, Button, InquiryHUD, Panel, Tabs } from '@/ui'
+import { Badge, Button, Panel, Tabs } from '@/ui'
+import { InquiryHUD } from '@/ui/InquiryHUD'
 import {
   AlertTriangle,
   ArrowRight,
@@ -533,6 +534,14 @@ export function InquiryStudio() {
                   },
                 ].map((item) => (
                   <div
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        e.currentTarget.click()
+                      }
+                    }}
                     key={item.key}
                     onClick={() => setSelectedReaction(item.key)}
                     className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${

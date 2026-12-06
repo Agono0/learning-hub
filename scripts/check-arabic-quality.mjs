@@ -33,7 +33,11 @@ const BASELINE = join(root, 'scripts', 'arabic-quality-baseline.json')
 const LANES = join(root, 'packages', 'core', 'src', 'i18n', 'catalogs', 'lanes')
 
 const ARABIC = /[\u0600-\u06FF]/
-const LATIN_WORD = /[A-Za-z][A-Za-z0-9.+'-]{2,}/g
+/**
+ * A word of three or more characters starting with a letter of any script (the caller has already
+ * ruled out Arabic letters). Three, as the Latin rule always had, so a unit or an initial is not prose.
+ */
+const OTHER_SCRIPT_WORD = /\p{L}[\p{L}\p{N}.+'\u2019-]{2,}/gu
 
 /**
  * Latin tokens that are names, not untranslated prose. A product name stays in
@@ -171,14 +175,92 @@ export function isIdentifierDigit(text, index, length) {
  * Arabic prose. Years in a citation, a numbered-list label, and digits next to
  * an operator or an identifier are all literal on purpose.
  */
+
+/**
+ * The ICU argument that contains offset `i`, as {type, part, parts}: which brace argument it is
+ * inside, which comma-separated element of that argument, and how many elements there are.
+ *
+ * The containing argument is found by walking the braces up to `i` and keeping the ones still open,
+ * so an argument that already closed cannot be mistaken for the one the offset is in - a digit in
+ * prose sitting between two arguments is in neither of them.
+ */
+export function icuContextAt(text, i) {
+  const stack = []
+  for (let k = 0; k < i; k++) {
+    if (text[k] === '{') stack.push(k)
+    else if (text[k] === '}') stack.pop()
+  }
+  if (stack.length === 0) return null
+  const open = stack[stack.length - 1]
+  let depth = 0
+  let close = -1
+  for (let k = open; k < text.length; k++) {
+    if (text[k] === '{') depth++
+    else if (text[k] === '}') {
+      depth--
+      if (depth === 0) {
+        close = k
+        break
+      }
+    }
+  }
+  if (close === -1) return null
+  // Top-level elements only: a nested {plural branch} is one element, not several.
+  const parts = []
+  let current = ''
+  let nested = 0
+  for (const ch of text.slice(open + 1, close)) {
+    if (ch === '{') nested++
+    else if (ch === '}') nested--
+    if (ch === ',' && nested === 0) {
+      parts.push(current)
+      current = ''
+    } else current += ch
+  }
+  parts.push(current)
+  let acc = 0
+  for (let p = 0; p < parts.length; p++) {
+    const start = acc
+    const end = acc + parts[p].length
+    if (i - (open + 1) >= start && i - (open + 1) <= end) {
+      return { type: (parts[1] ?? '').trim(), part: p, parts: parts.length }
+    }
+    acc = end + 1
+  }
+  return null
+}
+
+/**
+ * True when offset `i` is in the style element of an ICU number, date, time, duration or percent
+ * argument, as in `{seconds, number, 1}`. That element says how the value is formatted, so a digit
+ * there is not a number written into the sentence and rewriting it would change the formatting.
+ *
+ * Only those types take a style element. `plural` and `select` take branches, whose prose is where a
+ * hardcoded number is exactly the defect the rule exists for, so their digits are never skipped.
+ */
+export function insideIcuStyle(text, i) {
+  const context = icuContextAt(text, i)
+  if (!context) return false
+  if (!/^(number|date|time|duration|percent|currency)$/.test(context.type)) return false
+  return context.part >= 2
+}
+
 export function quantityDigits(ar) {
   const out = []
   for (const m of ar.matchAll(/\d+/g)) {
     const i = m.index ?? 0
     const len = m[0].length
     if (isIdentifierDigit(ar, i, len)) continue
+    // {seconds, number, 1}: the third element of an ICU argument is its style, not a quantity. The
+    // digit run sits inside a brace argument that already has two commas behind it, so it is the
+    // fixed-fraction-digits setting the value is formatted with, never a number written into prose.
+    if (insideIcuStyle(ar, i)) continue
     const before = ar.slice(0, i)
     const after = ar.slice(i + len)
+    // "Windows 11", "HTTP 404", "Safari 17": a digit run that immediately follows a Latin-script
+    // word is a product or version name, not a quantity. A digit run beside an Arabic noun, or one
+    // that agrees with a count, is still a finding - this exempts the name, not the number.
+    if (/[A-Za-z][A-Za-z0-9.+\-]*\s*$/.test(before)) continue
     // (1971), (d = 0.47): a citation or an aside, not a quantity.
     if (before.lastIndexOf('(') > before.lastIndexOf(')') && after.includes(')')) continue
     // "1. " opening a numbered list.
@@ -186,8 +268,10 @@ export function quantityDigits(ar) {
     if (/^\s*\d+\.\s/m.test(ar)) continue
     // 404: the HTTP status code the page answers with, a name and not a count.
     if (m[0] === '404') continue
-    // 3xx / 5xx: the status class the server answers with, a name and not a count.
-    if (/^[1-5]xx$/.test(m[0])) continue
+    // 3xx / 5xx: the status class the server answers with, a name and not a count. The digit
+    // regex takes "3" out of "3xx", so the class is read from what follows the run as well as
+    // from the run itself - the older test could never match, which left every 3xx a finding.
+    if (/^[1-5]xx$/.test(m[0]) || /^[1-5]xx\b/.test(m[0] + after.slice(0, 2))) continue
     // "Butterfield & Metcalfe, 2008" and "Dörner (1996": a year in a citation.
     if (/^(?:1[5-9]|20)\d\d$/.test(m[0]) && /[(,،]\s*$/.test(before)) continue
     // "Type - or 1. then a space": an enumeration marker, not a quantity.
@@ -223,6 +307,12 @@ export function isInputSyntax(value) {
   return text.split(/\s+/).every((token) => /^[A-Za-z_][\w.-]*:\S+$/.test(token))
 }
 
+
+/** A generated file name: Latin, a {placeholder} somewhere, and a file extension at the end. */
+export function isFileName(text) {
+  return /\{/.test(text) && /^[\w{}.+-]+\.(json|csv|txt|md|pdf|zip|ics)$/.test(text)
+}
+
 /** Findings for one key, before the baseline is applied. */
 export function scanValue(key, en, ar) {
   const found = []
@@ -231,10 +321,20 @@ export function scanValue(key, en, ar) {
   // time estimates a respondent sees in the form's own language), so they are not Arabic prose.
   if (/\.en$/.test(key)) return found
 
+  // vault-archive-{date}.json - a file name the reader sees on disk, built from a placeholder and
+  // an extension. Translating it would break the export, the same class as the path and the query
+  // example isInputSyntax already exempts.
+  if (!ARABIC.test(ar) && isFileName(ar)) return found
+
   if (!ARABIC.test(ar) && !isInputSyntax(ar) && !isFormula(ar)) {
     // Placeholders are not prose: {title} must not read as the English word "title".
     const bare = ar.replace(PLACEHOLDER_ANY, ' ')
-    const prose = (bare.match(LATIN_WORD) ?? []).filter((w) => !PROPER_NOUNS.has(w.toLowerCase()))
+    // Any letter here is from a script other than Arabic: the value has no Arabic letters, so a
+    // French, Cyrillic, Greek, Han or Hebrew word is as untranslated as an English one. Digits and
+    // punctuation are not letters, so a count or a placeholder-only value is not reported.
+    const prose = (bare.match(OTHER_SCRIPT_WORD) ?? []).filter(
+      (w) => !PROPER_NOUNS.has(w.toLowerCase()),
+    )
     if (prose.length > 0) {
       found.push({ rule: 'untranslated', key, why: `no Arabic letters; carries "${prose[0]}"` })
     }

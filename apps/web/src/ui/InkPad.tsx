@@ -277,7 +277,7 @@ export function InkPad({
                 type="button"
                 onClick={() => setColor(c.value)}
                 style={{ backgroundColor: c.value }}
-                className={`h-5 w-5 rounded-full transition-transform ${
+                className={`h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 rounded-full transition-transform ${
                   color === c.value
                     ? 'scale-125 ring-2 ring-indigo-400 ring-offset-2 ring-offset-neutral-900'
                     : 'opacity-70 hover:opacity-100'

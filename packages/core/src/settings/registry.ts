@@ -77,6 +77,12 @@ export interface SettingDef {
   descriptionKey: string
   /** Values the description names (a limit, a count), so the number is not written into the sentence. */
   descriptionParams?: Record<string, string | number>
+  /**
+   * Values an option's label names, keyed by option value: `{ '12h': { hours: 12 } }`. A label
+   * that names a number gets it from here, so no catalog value carries a digit of its own and the
+   * number goes through the reader's own formatter.
+   */
+  optionParams?: Record<string, Record<string, string | number>>
   type: 'boolean' | 'number' | 'string' | 'enum' | 'string-list'
   /** Every setting must declare a default (build fails otherwise). */
   default: SettingValue
@@ -89,6 +95,11 @@ export interface SettingDef {
   audienceNote?: string
   /** Allowed values for type 'enum'. */
   options?: readonly string[]
+  /**
+   * Catalog key per enum option, so the row shows the words for a value instead of the raw
+   * stored value. An option with no key is shown as its raw value (never a missing string).
+   */
+  optionLabelKeys?: Readonly<Record<string, string>>
   /** Min/max for type 'number'. */
   min?: number
   max?: number
@@ -163,6 +174,14 @@ function isValidValue(def: SettingDef, value: unknown): value is SettingValue {
     case 'string-list':
       return Array.isArray(value) && value.every((v) => typeof v === 'string')
   }
+}
+
+/** The values an option's label names, for the renderer that draws that option. */
+export function settingOptionParams(
+  def: Pick<SettingDef, 'optionParams'>,
+  option: string,
+): Record<string, string | number> | undefined {
+  return def.optionParams?.[option]
 }
 
 /** The description a row shows: the catalog text with this setting's `descriptionParams` filled in. */

@@ -15,6 +15,10 @@
  */
 export const COMPONENT_TASKS_LANES = [
   'axs-planner-keyboard',
+  'failure-what',
   'l8-platform-a11y',
   'pln-page',
+  't2-plan-sharing',
+  'tasks-panels',
+  'tasks-plan-tomorrow',
 ] as const

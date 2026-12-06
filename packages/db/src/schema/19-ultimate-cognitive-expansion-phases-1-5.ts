@@ -12,6 +12,13 @@ import {
 import { cards, decks, notes } from './01-content'
 import { palaces } from './02-memory-systems'
 import { courses } from './04-curriculum'
+import type { SpatialLocus } from '@learning-hub/core/spatial/types'
+import type { DebateTurn } from '@learning-hub/core/dialectic/index'
+import type {
+  BinauralMode,
+  HandsFreeGradeEvent,
+  TmrEarcon,
+} from '@learning-hub/core/circadian/index'
 
 // ─── Ultimate Cognitive Expansion (Phases 1–5) ─────────────────────────────
 

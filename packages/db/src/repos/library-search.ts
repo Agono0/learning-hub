@@ -10,10 +10,19 @@ import { listStoredPages } from './pages'
 
 type Opts = { db?: LearningHubDB }
 
+/**
+ * The workspace a document or highlight read is scoped to.
+ *
+ * Required, like the source reads themselves. A highlight has no workspace column of its own: the
+ * join to its source is the only thing standing between two workspaces, which is why the filter is
+ * on that join and not optional.
+ */
+type ScopedOpts = { workspaceId: string; db?: LearningHubDB }
+
 /** The most documents one search reads, so a very large shelf cannot make a keystroke expensive. */
 export const MAX_SEARCH_DOCUMENTS = 5000
 
-export function listSearchableDocuments(opts: Opts = {}): DocumentRow[] {
+export function listSearchableDocuments(opts: ScopedOpts): DocumentRow[] {
   const db = opts.db ?? getDb()
   return db
     .select({
@@ -24,13 +33,14 @@ export function listSearchableDocuments(opts: Opts = {}): DocumentRow[] {
       addedAt: sources.addedAt,
     })
     .from(sources)
+    .where(eq(sources.workspaceId, opts.workspaceId))
     .orderBy(asc(sources.id))
     .limit(MAX_SEARCH_DOCUMENTS)
     .all()
     .map((row) => ({ ...row, id: String(row.id), author: null }))
 }
 
-export function listSearchableHighlights(opts: Opts = {}): HighlightRow[] {
+export function listSearchableHighlights(opts: ScopedOpts): HighlightRow[] {
   const db = opts.db ?? getDb()
   return db
     .select({
@@ -45,6 +55,7 @@ export function listSearchableHighlights(opts: Opts = {}): HighlightRow[] {
     })
     .from(highlights)
     .innerJoin(sources, eq(sources.id, highlights.sourceId))
+    .where(eq(sources.workspaceId, opts.workspaceId))
     .orderBy(asc(highlights.id))
     .all()
     .map((row) => ({

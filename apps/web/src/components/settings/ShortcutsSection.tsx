@@ -10,13 +10,11 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { BellOff, RotateCcw } from 'lucide-react'
 import {
-  DEFAULT_SHORTCUTS,
   detectConflicts,
   effectiveShortcuts,
-  normalizeCombo,
   comboFromEvent,
-  type ShortcutOverrides,
-} from '@learning-hub/core'
+} from '@learning-hub/core/tasks/shortcuts'
+import { DEFAULT_SHORTCUTS, normalizeCombo, type ShortcutOverrides } from '@learning-hub/core/tasks'
 import { loadShortcutOverrides, saveShortcutOverrides } from '@/lib/shortcut-overrides'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button } from '@/ui'

@@ -346,6 +346,11 @@ export const en: Record<string, string> = {
     'Built on this device. The server did not calibrate this deck.',
   's4m.deck.builtNotSaved': 'Built here, not saved',
   's4m.contrastingcases.05': 'PFL Preparation for Future Learning',
+  's4m.contrastingcases.prefill.metric': 'My Invented Rule',
+  's4m.contrastingcases.prefill.formula':
+    'Divide mass by volume to see how tightly packed each unit of space is.',
+  's4m.contrastingcases.prefill.notes':
+    'Comparing the extremes shows that heavy objects like large oak blocks can float if they occupy enough volume, while tiny lead sinks instantly.',
   's4m.contrastingcases.06': '1. Contrasting Cases & Discrimination',
   's4m.contrastingcases.07': '2. Invent Metric / Rule',
   's4m.contrastingcases.08': '4. Far Transfer & FSRS Deck',
@@ -592,6 +597,7 @@ export const en: Record<string, string> = {
   's4r.tags.01': 'Name',
   's4r.tags.02': 'Delete tag (tasks are unlinked, not deleted)',
   's4r.tags.03': 'Color',
+  's4r.tags.nameTaken': 'Another tag already uses this name.',
   's4r.tags.04': 'Save',
   's4r.tags.05': 'Delete',
   's4r.tags.06': 'No tasks carry this tag yet — add',
@@ -675,7 +681,7 @@ export const en: Record<string, string> = {
   's4n.dyn.pdlL': 'PDL: {n}%',
   's4n.dyn.overload': 'Overload: ~{n}%',
   's4n.dyn.zpdActive': '⚡ Active ZPD Bandwidth (+{n}%)',
-  's4n.dyn.autonomy': 'Autonomy Score: {n}%',
+  's4n.dyn.autonomy': 'Autonomy Score: {n, number, 0}%',
   's4n.dyn.near': 'Near Transfer (Surface Change)',
   's4n.dyn.medium': 'Medium Transfer (Context Shift)',
   's4n.dyn.far': 'Far Transfer (Cross-Domain Isomorphism)',
@@ -755,7 +761,7 @@ export const en: Record<string, string> = {
   's4q.lit.productive_impasse_primed': 'Productive Impasse Primed',
   's4q.lit.exploration_phase': 'Exploration Phase',
   's4q.eq.unresolved': '{n} unresolved contradiction(s)',
-  's4q.eq.score': 'Score: {n} (0=perfect)',
+  's4q.eq.score': 'Score: {n, number, 3} (0=perfect)',
   's4q.dd.halfLife': 'Half-life: {n} hrs',
   's4q.dd.access': 'Accessibility: {v}',
   's4q.dd.friction': 'Friction: {v}',
@@ -774,7 +780,7 @@ export const en: Record<string, string> = {
   's4q.cf.themes': '{n} Themes',
   's4q.cf.traps': '{n} Traps',
   's4q.cf.lensBadge': 'Lens: {l}',
-  's4q.cf.pdi': 'PDI Contribution: +{n}',
+  's4q.cf.pdi': 'PDI Contribution: +{n, number, 2}',
   's4q.hat.white_hat': 'WHITE HAT',
   's4q.hat.red_hat': 'RED HAT',
   's4q.hat.black_hat': 'BLACK HAT',
@@ -828,6 +834,17 @@ export const en: Record<string, string> = {
   's4m.analogy.04': 'Context-Free FSRS Stability',
   's4m.analogy.05': 'Analogical Problem Suite:',
   's4m.analogy.06': 'Articulate the Domain-Invariant Convergence Schema:',
+  's4m.analogy.07':
+    "Harness Gick & Holyoak's Convergence Induction (1980, 1983) and Gentner's Structure-Mapping Theory (1983): discover isomorphic relational systems across disparate domains, reject superficial false analogies, and synthesize enduring universal schemas.",
+  's4m.analogy.08':
+    'Analogies map systems of relational predicates (especially higher-order causal chains like CAUSE and PREVENTS) rather than superficial entity attributes (color, size, domain vocabulary).',
+  's4m.analogy.09':
+    'A single analog yields only ~30% spontaneous transfer. Juxtaposing two structurally isomorphic base stories with an explicit convergence schema surges spontaneous solution transfer to over 80%.',
+  's4m.analogy.10':
+    'Transferring solutions across disparate contexts de-biases memory from local retrieval cues, conferring up to a 2.50x initial stability bonus in FSRS spaced repetition scheduling.',
+  's4m.analogy.11': 'Gentner (1983)',
+  's4m.analogy.12': 'Gick & Holyoak (1983)',
+  's4m.analogy.13': 'Novick (1988)',
   's4m.anchored.01': 'Select Situated Macrocontext',
   's4m.anchored.02': 'Authentic Problem Macrocontext (CTGV 1990)',
   's4m.anchored.03': 'Authentic Narrative',
@@ -1054,4 +1071,7 @@ export const en: Record<string, string> = {
   's4l.audio-commute.gradeFailed': '{count} could not be graded (card removed?)',
   's4l.audio-commute.tmrQueued': '{count} queued for the sleep replay tonight',
   's4l.audio-commute.warnings': 'Bookkeeping warnings: {list}',
+  's4m.constellation.graphAria':
+    'Concept graph. Use the concept list below to inspect concepts with a keyboard.',
+  's4m.constellation.closeDetails': 'Close concept details',
 }

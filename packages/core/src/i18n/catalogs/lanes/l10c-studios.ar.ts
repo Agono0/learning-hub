@@ -249,7 +249,8 @@ export const ar: Record<string, string> = {
   'studios.repr.coreInvariant': 'الثابت الأساسي:',
   'studios.repr.sourceElement': 'العنصر المصدر:',
   'studios.repr.concretenessStep': 'مرحلة التجريد:',
-  'studios.spatial.fastRotation': 'دوران ذهني سريع (تقدم {ms} مللي ثانية)',
+  'studios.spatial.fastRotation':
+    'دوران ذهني سريع (تقدم {ms, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}})',
   'studios.spatial.slowRotation': 'زمن إضافي للتدوير على مراحل ({ms} مللي ثانية)',
 
   // ---- Cognitive load studio ----
