@@ -5,6 +5,8 @@ export const ar: Record<string, string> = {
   'l7.sites.empty.body': 'الموقع ينشر صفحة واحدة والصفحات الفرعية التي تحددها.',
   'l7.sites.empty.add': 'أضف أول موقع',
   'l7.sites.new': 'موقع جديد',
+  'l7.sites.load.failed': 'لم يتم تحميل مساحة العمل.',
+  'l7.sites.no.workspace': 'الموقع ينتمي إلى مساحة عمل، ولا توجد مساحة عمل في هذا الحساب بعد.',
   'l7.sites.title.label': 'عنوان الموقع',
   'l7.sites.root.label': 'الصفحة الجذر',
   'l7.sites.root.hint': 'الصفحة التي ينشر منها الموقع، وتُنشر دائمًا.',
@@ -110,8 +112,10 @@ export const ar: Record<string, string> = {
     'استُعيد. {count, plural, zero {لا حقول} one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}} تشير إلى خاصية تغيّرت أو حُذفت ({fields}). يبقى النموذج {state} حتى تصلحها.',
   'l7.forms.versions.latest': 'الأحدث',
   'l7.forms.versions.number': 'الإصدار {n}',
-  'l7.forms.versions.fields.one': '{count, plural, zero {لا حقول} one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}}',
-  'l7.forms.versions.fields.other': '{count, plural, zero {لا حقول} one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}}',
+  'l7.forms.versions.fields.one':
+    '{count, plural, zero {لا حقول} one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}}',
+  'l7.forms.versions.fields.other':
+    '{count, plural, zero {لا حقول} one {حقل واحد} two {حقلان} few {# حقول} many {# حقلًا} other {# حقل}}',
   'l7.forms.versions.hide': 'إخفاء التغييرات',
   'l7.forms.versions.compare': 'قارن بالحالي',
   'l7.forms.versions.confirm': 'تأكيد الاستعادة',

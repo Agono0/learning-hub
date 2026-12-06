@@ -104,7 +104,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   // top-right button is not repeated above it. Loading and failed reads keep the top-right button.
   const isEmpty = list !== null && list.length === 0
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-empty-page={isEmpty ? '' : undefined}>
       {!isEmpty && (
         <div className="flex justify-end">
           <Button onClick={() => setCreating(true)}>{t('l7.sites.new')}</Button>
@@ -121,6 +121,10 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
       {isEmpty && (
         <EmptyState
           title={t('l7.sites.empty.title')}
+          // With the background scatter gone the page is only this panel, so the panel takes a
+          // share of the viewport and centres its content instead of leaving the rest of the
+          // screen blank under a thin band.
+          className="min-h-[min(58vh,460px)] justify-center"
           action={<Button onClick={() => setCreating(true)}>{t('l7.sites.empty.add')}</Button>}
         >
           {t('l7.sites.empty.body')}
