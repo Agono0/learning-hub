@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 601,
+    "refuse": 580,
     "scopes": 386,
     "seat": 94,
-    "capability": 525,
+    "capability": 546,
     "none": 127
   },
   "routes": {
@@ -1521,51 +1521,51 @@
       "GET": "refuse"
     },
     "/api/focus/[id]": {
-      "PATCH": "refuse"
+      "PATCH": "capability:study.state"
     },
     "/api/focus/allowlists/[id]": {
-      "PUT": "refuse",
-      "DELETE": "refuse"
+      "PUT": "capability:study.state",
+      "DELETE": "capability:study.state"
     },
     "/api/focus/allowlists": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/focus/blocklist/[id]": {
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "PATCH": "capability:study.state",
+      "DELETE": "capability:study.state"
     },
     "/api/focus/blocklist/check": {
-      "POST": "refuse"
+      "POST": "capability:study.state"
     },
     "/api/focus/blocklist": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "PUT": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state",
+      "PUT": "capability:study.state"
     },
     "/api/focus/bridge": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/focus/goal": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/focus/max/exit": {
-      "POST": "refuse"
+      "POST": "capability:study.state"
     },
     "/api/focus/max/extend": {
-      "POST": "refuse"
+      "POST": "capability:study.state"
     },
     "/api/focus/max/history": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/focus/max": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/focus": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/forms/[id]/abuse": {
       "GET": "capability:content.read"
