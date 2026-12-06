@@ -54,10 +54,6 @@ export const REASONS = {
   'scripts/check-hub-registry.test.mjs':
     'a vitest file (describe/it/expect from vitest) in a directory no vitest project includes, so ' +
     'no runner can collect it; it needs converting to node:test or a vitest project over scripts/',
-  'scripts/sweep-baseline.test.mjs':
-    'cannot load: it imports ROUTES from ./ux-shots.mjs, which no longer exports it (discoverRoutes() ' +
-    'replaced it), and its 32-row assumption is stale against a 52-row baseline that now carries ' +
-    '200x250 and 300x640 widget variants. Broken by two refactors nobody saw because nothing ran it',
 }
 
 function walk(dir, out = []) {
