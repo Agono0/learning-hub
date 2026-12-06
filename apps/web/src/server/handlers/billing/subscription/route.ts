@@ -157,6 +157,7 @@ export const POST = withRoute(async (req: Request) => {
   const { workspaceId, role } = resolveBillingWorkspace(
     principal,
     input.workspaceId ?? query.workspaceId ?? null,
+    'billing.manage',
   )
   const now = new Date().toISOString()
 

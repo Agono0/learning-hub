@@ -43,7 +43,7 @@ function publicReport(report: DataIntegrityReport) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const report = findDataIntegrityProblems(db)
   return Response.json({
     ok: true,
@@ -66,7 +66,7 @@ const repairSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const body = await readJson(req, repairSchema)
   const result = repairDataIntegrity(db, { check: body.check })
   return Response.json({

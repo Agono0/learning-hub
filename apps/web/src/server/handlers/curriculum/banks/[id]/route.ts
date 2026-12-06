@@ -65,7 +65,7 @@ function messageFor(error: BankError): string {
 
 async function ownBank(req: Request, ctx: IdContext) {
   const id = await routeId(ctx)
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'courses.staff')
   const bank = id ? getBank(id) : null
   if (!id || !bank || bank.ownerId !== actor.actorId) throw new ApiError(404, 'Not found')
   return { id, actor, bank }
@@ -78,7 +78,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const { id, actor, bank } = await ownBank(req, ctx)
-  const body = await readCourseJson(req, bodySchema)
+  const body = await readCourseJson(req, bodySchema, 'courses.staff')
   if (body.action === 'preview') {
     const res = previewBankItemEdit(id, body.key, body.exercise)
     if (!res.ok) throw refusal(res.error)

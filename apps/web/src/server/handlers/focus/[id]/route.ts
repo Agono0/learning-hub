@@ -35,7 +35,7 @@ const endSessionSchema = z.object({
  * or a new task label must not stamp `endedAt`, or the block would end the moment it was extended.
  */
 export const PATCH = withRoute(async (req: Request, { params }: Params) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   await ensurePluginsLoaded() // plugins must be registered before events can fire
   const { id } = await params
   const sessionId = Number.parseInt(id, 10)

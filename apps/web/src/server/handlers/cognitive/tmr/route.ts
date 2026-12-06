@@ -91,7 +91,7 @@ export function selectVulnerableCandidates(limit = 12): ConsolidationCandidate[]
 
 /** GET /api/cognitive/tmr — vulnerable FSRS candidates + tonight's default plan. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const candidates = selectVulnerableCandidates(12)
   const plan: TonightPlan = buildTonightPlan({ ...DEFAULT_SLEEP_PROFILE }, candidates)
   // Legacy contract (plan.swsWindows / forecastedRetentionGain) stays present
@@ -125,7 +125,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/cognitive/tmr — plan an explicit or auto-selected night. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, tonightPlanInputSchema)
   const { cards: explicit, maxCuesPerBlock, ...profile } = body
 

@@ -3,11 +3,11 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 811,
-    "scopes": 292,
-    "seat": 116,
-    "capability": 353,
-    "none": 161
+    "refuse": 553,
+    "scopes": 386,
+    "seat": 94,
+    "capability": 573,
+    "none": 127
   },
   "routes": {
     "/api/academic-calendars/[id]": {
@@ -42,12 +42,12 @@
       "POST": "capability:audit.read"
     },
     "/api/admin/audit/export": {
-      "GET": "refuse"
+      "GET": "capability:audit.read"
     },
     "/api/admin/audit/filters": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:audit.read",
+      "POST": "capability:audit.read",
+      "DELETE": "capability:audit.read"
     },
     "/api/admin/audit/retention": {
       "GET": "scopes:requireSessionOnly",
@@ -57,10 +57,10 @@
       "GET": "scopes:key-scope-check"
     },
     "/api/admin/audit/summary": {
-      "GET": "seat:requireSeat"
+      "GET": "capability:audit.read"
     },
     "/api/admin/audit/verify": {
-      "POST": "seat:requireSeat"
+      "POST": "capability:audit.read"
     },
     "/api/admin/compliance": {
       "GET": "capability:settings.workspace"
@@ -84,7 +84,7 @@
       "DELETE": "capability:audit.read"
     },
     "/api/admin/flags": {
-      "GET": "seat:requireSeat",
+      "GET": "capability:settings.workspace",
       "PATCH": "capability:settings.workspace"
     },
     "/api/admin/health": {
@@ -134,15 +134,15 @@
       "POST": "scopes:requireWorkspaceOwner"
     },
     "/api/admin/roles": {
-      "GET": "seat:requireWorkspaceMember",
-      "POST": "refuse"
+      "GET": "capability:settings.roles",
+      "POST": "capability:settings.roles"
     },
     "/api/admin/runtime": {
-      "GET": "refuse"
+      "GET": "scopes:requireKeyHolds"
     },
     "/api/admin/settings": {
-      "GET": "seat:requireWorkspaceMember",
-      "PATCH": "refuse"
+      "GET": "capability:settings.workspace",
+      "PATCH": "capability:settings.workspace"
     },
     "/api/admin/storage": {
       "GET": "scopes:requireWorkspaceOwner"
@@ -403,36 +403,36 @@
       "POST": "scopes:pageScope"
     },
     "/api/billing/invoices/[id]/document": {
-      "GET": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace"
     },
     "/api/billing/invoices/archive": {
-      "GET": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace"
     },
     "/api/billing/invoices": {
-      "GET": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace"
     },
     "/api/billing/records": {
-      "GET": "seat:resolveBillingWorkspace",
-      "POST": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace",
+      "POST": "scopes:resolveBillingWorkspace"
     },
     "/api/billing/settings": {
       "GET": "none",
       "POST": "none"
     },
     "/api/billing/settlements": {
-      "GET": "seat:resolveBillingWorkspace",
-      "POST": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace",
+      "POST": "scopes:resolveBillingWorkspace"
     },
     "/api/billing/subscription": {
-      "GET": "seat:resolveBillingWorkspace",
-      "POST": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace",
+      "POST": "scopes:resolveBillingWorkspace"
     },
     "/api/billing/summary": {
-      "GET": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace"
     },
     "/api/billing/tax-exemption": {
-      "GET": "seat:resolveBillingWorkspace",
-      "POST": "seat:resolveBillingWorkspace"
+      "GET": "scopes:resolveBillingWorkspace",
+      "POST": "scopes:resolveBillingWorkspace"
     },
     "/api/blocks/[id]": {
       "PATCH": "scopes:pageScope"
@@ -499,8 +499,8 @@
       "POST": "refuse"
     },
     "/api/capture/attachments": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:capture.read",
+      "POST": "capability:capture.organize"
     },
     "/api/capture/auto-tags": {
       "GET": "capability:capture.read",
@@ -509,35 +509,35 @@
       "DELETE": "capability:capture.rules"
     },
     "/api/capture/items/[id]/accept": {
-      "POST": "refuse"
+      "POST": "capability:capture.organize"
     },
     "/api/capture/items/[id]/defer": {
-      "POST": "refuse"
+      "POST": "capability:capture.organize"
     },
     "/api/capture/items/[id]/discard": {
-      "POST": "refuse"
+      "POST": "capability:capture.organize"
     },
     "/api/capture/items/[id]/restore": {
-      "POST": "refuse"
+      "POST": "capability:capture.organize"
     },
     "/api/capture/items/bulk": {
-      "POST": "refuse"
+      "POST": "capability:capture.organize"
     },
     "/api/capture/items/export": {
-      "GET": "refuse"
+      "GET": "capability:capture.read"
     },
     "/api/capture/items": {
-      "GET": "refuse"
+      "GET": "capability:capture.read"
     },
     "/api/capture/link": {
-      "POST": "refuse"
+      "POST": "capability:capture.organize"
     },
     "/api/capture/mail/inbound": {
       "POST": "none"
     },
     "/api/capture/mail/settings": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:capture.read",
+      "POST": "capability:capture.rules"
     },
     "/api/capture/merge-log/undo": {
       "POST": "capability:capture.organize"
@@ -594,20 +594,20 @@
       "POST": "capability:capture.organize"
     },
     "/api/capture/queue/retry": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/capture/queue": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/capture/remove-tag": {
-      "POST": "refuse"
+      "POST": "capability:capture.organize"
     },
     "/api/capture/review": {
       "GET": "capability:capture.read"
     },
     "/api/capture/rules/preview": {
-      "GET": "refuse"
+      "GET": "capability:capture.rules"
     },
     "/api/capture/rules": {
       "GET": "capability:capture.rules",
@@ -619,27 +619,27 @@
       "POST": "capability:capture.rules"
     },
     "/api/capture/settings/export": {
-      "GET": "refuse"
+      "GET": "capability:capture.read"
     },
     "/api/capture/settings/import": {
-      "POST": "refuse"
+      "POST": "capability:capture.rules"
     },
     "/api/capture/sources/[id]/attach": {
-      "POST": "capability:capture.sources"
+      "POST": "capability:capture.rules"
     },
     "/api/capture/sources/[id]": {
-      "PATCH": "capability:capture.sources",
-      "DELETE": "capability:capture.sources"
+      "PATCH": "capability:capture.rules",
+      "DELETE": "capability:capture.rules"
     },
     "/api/capture/sources/bibliography": {
-      "GET": "capability:capture.sources"
+      "GET": "capability:capture.read"
     },
     "/api/capture/sources": {
-      "GET": "capability:capture.sources",
-      "POST": "capability:capture.sources"
+      "GET": "capability:capture.read",
+      "POST": "capability:capture.rules"
     },
     "/api/capture/usage": {
-      "GET": "refuse"
+      "GET": "capability:capture.read"
     },
     "/api/cards/[id]/explanation": {
       "GET": "capability:content.read"
@@ -718,60 +718,60 @@
       "PUT": "scopes:requireLearner"
     },
     "/api/cognitive-load": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/difficulty-audit": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/dual-coding": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/feynman-eval": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/flow-state": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/generation": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/gkt": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/hypercorrection": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/interleaving": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/load": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/metacognition": {
-      "GET": "capability",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/pretesting": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/structural-invariance": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/cognitive/tmr": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/collab/live": {
       "GET": "capability:collab.read",
@@ -889,16 +889,16 @@
       "POST": "refuse"
     },
     "/api/courses/teaching": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:content.read",
+      "POST": "capability:content.read"
     },
     "/api/curiosity": {
       "GET": "refuse",
       "POST": "refuse"
     },
     "/api/curriculum/accommodations": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:content.read",
+      "POST": "capability:content.read"
     },
     "/api/curriculum/announcements": {
       "GET": "capability:content.read",
@@ -910,47 +910,47 @@
     },
     "/api/curriculum/banks/[id]": {
       "GET": "none",
-      "POST": "none"
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/banks": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:courses.staff",
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/certificate-check": {
       "GET": "capability:exam.read"
     },
     "/api/curriculum/certificate-lifecycle": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:content.read",
+      "POST": "capability:content.read"
     },
     "/api/curriculum/classroom/gradebook-csv": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/classroom/guardian-preview": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/classroom/learner": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/classroom/overview": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/classroom/queue": {
-      "GET": "none"
+      "GET": "scopes:classroomStaff"
     },
     "/api/curriculum/completion-audits": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:content.read",
+      "POST": "capability:content.read"
     },
     "/api/curriculum/course-lifecycle": {
-      "GET": "none",
-      "POST": "none",
+      "GET": "capability:content.read",
+      "POST": "capability:content.read",
       "DELETE": "none"
     },
     "/api/curriculum/courses/[id]/bank": {
-      "GET": "none",
-      "POST": "none",
-      "DELETE": "none"
+      "GET": "capability:content.read",
+      "POST": "capability:courses.staff",
+      "DELETE": "capability:courses.staff"
     },
     "/api/curriculum/courses/[id]/certificate": {
       "GET": "capability:exam.read",
@@ -1003,7 +1003,7 @@
       "POST": "capability:study.state"
     },
     "/api/curriculum/exam-attempts": {
-      "GET": "none",
+      "GET": "capability:content.read",
       "POST": "capability:exam.sit",
       "DELETE": "capability:exam.sit"
     },
@@ -1016,19 +1016,19 @@
       "POST": "capability:exam.sit"
     },
     "/api/curriculum/extensions": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:courses.staff",
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/glossary": {
       "GET": "capability:content.read"
     },
     "/api/curriculum/gradebook": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:courses.staff",
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/grading": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:courses.staff",
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/graph/dependencies": {
       "GET": "capability:content.read",
@@ -1059,12 +1059,12 @@
       "POST": "capability:study.state"
     },
     "/api/curriculum/marks": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:courses.staff",
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/moderation": {
       "GET": "none",
-      "POST": "none"
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/my-certificates": {
       "GET": "capability:exam.read"
@@ -1077,7 +1077,7 @@
     },
     "/api/curriculum/pass-mark": {
       "GET": "capability:content.read",
-      "POST": "none"
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/practice": {
       "POST": "capability:study.state"
@@ -1117,8 +1117,8 @@
       "POST": "capability:study.state"
     },
     "/api/curriculum/teaching": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:content.read",
+      "POST": "capability:courses.staff"
     },
     "/api/curriculum/tracks/[id]/order": {
       "GET": "capability:content.read"
@@ -1298,33 +1298,33 @@
       "POST": "capability"
     },
     "/api/diagnostics/capacity": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/diagnostics/data-integrity": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:settings.workspace",
+      "POST": "capability:settings.workspace"
     },
     "/api/diagnostics/duplicates": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/diagnostics/note-card-links": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:settings.workspace",
+      "POST": "capability:settings.workspace"
     },
     "/api/diagnostics/outbound": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/diagnostics/platform-edges": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/diagnostics/platform-server": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/diagnostics/spec-honesty": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/diagnostics/verify": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/dialectic/arena/export": {
       "GET": "refuse"
@@ -1521,122 +1521,122 @@
       "GET": "refuse"
     },
     "/api/focus/[id]": {
-      "PATCH": "refuse"
+      "PATCH": "capability:study.state"
     },
     "/api/focus/allowlists/[id]": {
-      "PUT": "refuse",
-      "DELETE": "refuse"
+      "PUT": "capability:study.state",
+      "DELETE": "capability:study.state"
     },
     "/api/focus/allowlists": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/focus/blocklist/[id]": {
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "PATCH": "capability:study.state",
+      "DELETE": "capability:study.state"
     },
     "/api/focus/blocklist/check": {
-      "POST": "refuse"
+      "POST": "capability:study.state"
     },
     "/api/focus/blocklist": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "PUT": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state",
+      "PUT": "capability:study.state"
     },
     "/api/focus/bridge": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/focus/goal": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/focus/max/exit": {
-      "POST": "refuse"
+      "POST": "capability:study.state"
     },
     "/api/focus/max/extend": {
-      "POST": "refuse"
+      "POST": "capability:study.state"
     },
     "/api/focus/max/history": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/focus/max": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/focus": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:study.state"
     },
     "/api/forms/[id]/abuse": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/forms/[id]/copy": {
-      "POST": "refuse"
+      "POST": "capability:content.create"
     },
     "/api/forms/[id]/deletion-requests/[requestId]": {
-      "PATCH": "refuse"
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/forms/[id]/deletion-requests": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/forms/[id]/draft": {
-      "POST": "refuse"
+      "POST": "capability:content.create"
     },
     "/api/forms/[id]/embed": {
-      "GET": "refuse",
-      "PATCH": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/forms/[id]/export.csv": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/forms/[id]/fields/[fieldId]": {
-      "PATCH": "refuse"
+      "PATCH": "capability:content.edit"
     },
     "/api/forms/[id]/fields/order": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/forms/[id]/fields": {
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "POST": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/forms/[id]/publish": {
-      "POST": "seat:requireWorkspaceMember"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/forms/[id]/purge-burst": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/forms/[id]/responses/[rowId]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/forms/[id]/responses": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/forms/[id]/rotate-link": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/forms/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/forms/[id]/versions/[versionId]/restore": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/forms/[id]/versions": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/forms/draft": {
       "POST": "none"
     },
     "/api/forms/notices": {
-      "GET": "seat:requireSeat"
+      "GET": "scopes:requireKeyHolds"
     },
     "/api/forms": {
-      "GET": "refuse",
-      "POST": "seat:requireWorkspaceMember"
+      "GET": "capability:content.read",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/forms/submission/[token]/deletion-request": {
       "POST": "none"
@@ -1948,15 +1948,15 @@
       "GET": "scopes:pageScope"
     },
     "/api/marketplace/moderate": {
-      "POST": "refuse"
+      "POST": "scopes:moderationRefusal"
     },
     "/api/marketplace/moderators": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "scopes:ownerRefusal",
+      "POST": "scopes:ownerRefusal",
+      "DELETE": "scopes:ownerRefusal"
     },
     "/api/marketplace/reports": {
-      "GET": "refuse",
+      "GET": "scopes:moderationRefusal",
       "POST": "refuse"
     },
     "/api/marketplace": {
@@ -2642,15 +2642,15 @@
       "POST": "refuse"
     },
     "/api/platform/capabilities": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:settings.workspace",
+      "POST": "capability:settings.workspace"
     },
     "/api/platform/deliveries": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/platform/digest": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:settings.workspace",
+      "POST": "capability:settings.workspace"
     },
     "/api/platform/intake": {
       "GET": "capability",
@@ -2660,11 +2660,11 @@
       "GET": "none"
     },
     "/api/platform/runtime": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:settings.workspace",
+      "POST": "capability:settings.workspace"
     },
     "/api/platform/server-surface": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/plugins/contributions": {
       "GET": "refuse"
@@ -3017,7 +3017,7 @@
     },
     "/api/security/quarantine": {
       "GET": "seat:requireSeat",
-      "POST": "refuse"
+      "POST": "seat:requireSeat"
     },
     "/api/selections/[id]": {
       "PATCH": "refuse",
@@ -3114,63 +3114,63 @@
       "POST": "refuse"
     },
     "/api/sites/[id]/assets/[assetId]": {
-      "DELETE": "refuse"
+      "DELETE": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/assets": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/databases/[databaseId]": {
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "PATCH": "scopes:requireKeyHolds",
+      "DELETE": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/languages": {
-      "GET": "refuse",
-      "PATCH": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/mode": {
-      "PATCH": "refuse"
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/nav": {
-      "GET": "refuse",
-      "PATCH": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/not-found": {
-      "GET": "refuse",
-      "PATCH": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/pages/[pageId]/verify": {
-      "POST": "refuse",
-      "PATCH": "refuse"
+      "POST": "scopes:requireKeyHolds",
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/pages": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/publish": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/redirects": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds",
+      "DELETE": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/rotate": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "PATCH": "scopes:requireKeyHolds",
+      "DELETE": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/search": {
-      "GET": "refuse"
+      "GET": "scopes:requireKeyHolds"
     },
     "/api/sites/[id]/unpublish": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/sites": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/skill-graph": {
       "GET": "refuse",
@@ -3394,171 +3394,171 @@
       "POST": "refuse"
     },
     "/api/tasks-attachments/[id]": {
-      "DELETE": "refuse"
+      "DELETE": "capability:content.delete"
     },
     "/api/tasks-counters/[id]/increment": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks-counters/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/tasks-counters": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/tasks-finish-day": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks-metrics": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/tasks-planner": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/tasks-projects/[id]/archive": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks-projects/[id]/duplicate": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks-projects/[id]/restore": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks-projects/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/tasks-projects": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/tasks-reminders/[id]": {
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/tasks-reminders": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/tasks-repeat-cfgs/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/tasks-repeat-cfgs": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/tasks-schedule": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/tasks-sections/[id]": {
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/tasks-sections/assignments": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/tasks-sections": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/tasks-tags/[id]": {
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/tasks-tags": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/tasks-time/[id]": {
-      "DELETE": "refuse"
+      "DELETE": "capability:content.delete"
     },
     "/api/tasks-time": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/tasks-time/stop": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks-time/tick": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks-views/[id]": {
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/tasks-views": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/tasks-worklog/export": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/tasks-worklog": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/tasks/[id]/archive": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks/[id]/attachments": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/tasks/[id]/complete": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks/[id]/duplicate": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks/[id]/reopen": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks/[id]/restore": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/tasks/[id]/section": {
-      "PUT": "refuse"
+      "PUT": "capability:content.edit"
     },
     "/api/tasks/[id]/tags": {
-      "PUT": "refuse"
+      "PUT": "capability:content.edit"
     },
     "/api/tasks/archive": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/tasks/bulk": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks/import/[batchId]/undo": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks/import/commit": {
-      "POST": "refuse"
+      "POST": "capability:content.create"
     },
     "/api/tasks/import": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.create"
     },
     "/api/tasks/order": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks/paste": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/tasks": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit"
     },
     "/api/tasks/trash/restore": {
-      "POST": "refuse"
+      "POST": "capability:content.edit"
     },
     "/api/telemetry/policy": {
       "GET": "refuse"
@@ -3712,48 +3712,48 @@
       "GET": "none"
     },
     "/api/webhooks/[id]/deliveries/[deliveryId]/replay": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/webhooks/[id]/deliveries": {
-      "GET": "refuse"
+      "GET": "scopes:requireKeyHolds"
     },
     "/api/webhooks/[id]/disable": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/webhooks/[id]/enable": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/webhooks/[id]/rotate": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/webhooks/[id]": {
-      "GET": "refuse",
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "PATCH": "scopes:requireKeyHolds",
+      "DELETE": "scopes:requireKeyHolds"
     },
     "/api/webhooks/catalog": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/webhooks/events": {
-      "GET": "seat:requireSeat"
+      "GET": "scopes:requireKeyHolds"
     },
     "/api/webhooks/inbound/[id]/rotate": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/webhooks/inbound/[id]": {
-      "PATCH": "refuse",
-      "DELETE": "refuse"
+      "PATCH": "scopes:requireKeyHolds",
+      "DELETE": "scopes:requireKeyHolds"
     },
     "/api/webhooks/inbound/[id]/test": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/webhooks/inbound": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/webhooks": {
-      "GET": "seat:requireSeat",
-      "POST": "seat:requireSeat"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/weekly": {
       "GET": "refuse"
@@ -3801,51 +3801,51 @@
       "DELETE": "capability:settings.workspace"
     },
     "/api/workspaces/delete-empty": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/domains/join-switch": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/domains/join": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/domains": {
       "GET": "capability:settings.domains",
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/domains/verify": {
       "POST": "capability:settings.domains"
     },
     "/api/workspaces/identity": {
-      "GET": "refuse",
-      "PATCH": "refuse"
+      "GET": "capability:settings.workspace",
+      "PATCH": "scopes:requireKeyHolds"
     },
     "/api/workspaces/invites/extend": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/invites/resend": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/invites/revoke": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/invites": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/plan-requests/approve": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/plan-requests/decline": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/plan-requests": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "scopes:requireKeyHolds",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces": {
-      "GET": "refuse",
-      "POST": "refuse"
+      "GET": "capability:members.read",
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/session-summary/end": {
       "POST": "seat:requireWorkspaceMember"
@@ -3854,13 +3854,13 @@
       "GET": "seat:requireWorkspaceMember"
     },
     "/api/workspaces/slug-available": {
-      "GET": "refuse"
+      "GET": "capability:settings.workspace"
     },
     "/api/workspaces/slug": {
-      "POST": "refuse"
+      "POST": "scopes:requireKeyHolds"
     },
     "/api/workspaces/usage-members": {
-      "GET": "refuse"
+      "GET": "scopes:requireKeyHolds"
     },
     "/api/world/avatar": {
       "GET": "refuse",
