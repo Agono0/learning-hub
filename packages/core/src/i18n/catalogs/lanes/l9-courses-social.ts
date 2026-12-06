@@ -1403,6 +1403,12 @@ export const en: Record<string, string> = {
   'l9.exam.status.removed': 'removed from the exam since',
   'l9.exam.limit.none': 'You can take this exam as many times as you like.',
   'l9.exam.limit.some': 'You have {n} attempts for this exam.',
+  'l9.exam.retake.limit':
+    '{n, plural, one {This exam allows # attempt and you have used it.} other {This exam allows # attempts and you have used them.}}',
+  'l9.exam.retake.cooldownMinutes':
+    'You can retake this exam in {n, plural, one {# minute} other {# minutes}}. The course asks for a gap between attempts.',
+  'l9.exam.retake.cooldownHours':
+    'You can retake this exam in {n, plural, one {# hour} other {# hours}}. The course asks for a gap between attempts.',
   'l9.exam.cooldownLabel': 'Minutes between attempts',
   'l9.exam.limitLabel': 'Most attempts',
   'l9.exam.rulesHint': 'Leave a box empty for no gap or no limit.',
