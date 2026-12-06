@@ -4,7 +4,13 @@
  */
 import { decodeStroke, type InkStroke } from './index'
 
-export const INK_OWNER_TYPES = ['note', 'source', 'document', 'review', 'page'] as const
+/**
+ * What an ink page may hang off. `pdf-page` is the reader's per-page layer: owner id
+ * `<documentId>-<page>` (apps/web/src/ui/PdfReader.tsx:165), and the type spec 18/01 names for it
+ * (`pdf_page`, INK-001). It was missing here, so every load and every save from the reader was
+ * refused as a bad owner and the layer could never draw.
+ */
+export const INK_OWNER_TYPES = ['note', 'source', 'document', 'review', 'page', 'pdf-page'] as const
 export type InkOwnerType = (typeof INK_OWNER_TYPES)[number]
 
 export const MAX_BATCH_STROKES = 200
