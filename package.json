@@ -55,6 +55,8 @@
     "coverage": "bun run --filter '*' coverage",
     "check:gate-map": "node scripts/gate-map.mjs",
     "check:gate-map:test": "node --test scripts/gate-map.test.mjs",
+    "check:key-routes": "node scripts/check-key-route-ratchet.mjs",
+    "check:key-routes:test": "node --test scripts/check-key-route-ratchet.test.mjs",
     "check:members": "node scripts/run-checks.mjs",
     "check": "node scripts/check.mjs",
     "check:ci": "bun run check:members && bun run test:dom",
