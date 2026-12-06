@@ -120,6 +120,15 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
     ).toEqual([])
   })
 
+  it('english-name-needs-lang fails an English name with no language mark', () => {
+    const r = rule('english-name-needs-lang')
+    expect(r.check('<button aria-label="Close">x</button>')).toEqual([1])
+    expect(r.check('<button aria-label="Close" lang="en">x</button>')).toEqual([])
+    // A translated name is not an English literal, and a kit component has to forward lang itself.
+    expect(r.check('<button aria-label={t(k)}>x</button>')).toEqual([])
+    expect(r.check('<IconButton aria-label="Close" />')).toEqual([])
+  })
+
   it('the app source has no finding beyond the ratchet baseline, and the baseline only shrinks', () => {
     const files = ROOTS.flatMap((r) => walk(r))
     expect(files.length).toBeGreaterThan(50)
