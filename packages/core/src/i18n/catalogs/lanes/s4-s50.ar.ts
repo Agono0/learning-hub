@@ -23,7 +23,7 @@ export const ar: Record<string, string> = {
   'physiology.log.f.arousal': 'الاستنفار (1-10) · بطاقة المنطقة',
   'physiology.log.f.notes': 'ملاحظات',
   'physiology.log.card.sleep': 'النوم مقابل الاحتفاظ',
-  'physiology.log.metric.shortDays': 'أيام أقل من 6 ساعات',
+  'physiology.log.metric.shortDays': 'أيام أقل من {hours} ساعات',
   'physiology.log.metric.restedDays': 'أيام مرتاحة',
   'physiology.log.metric.gap': 'فارق الاحتفاظ',
   'physiology.log.card.exercise': 'توقيت التمرين (فان دونغن 2016)',
