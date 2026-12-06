@@ -69,7 +69,7 @@ beforeAll(async () => {
       workspaceId: WS,
       actorId: owner.actorId,
       email: 'owner@example.com',
-      displayName: 'Owner',
+      displayName: 'Workspace probe',
       role: 'owner',
       state: 'active',
       removedAt: null,
