@@ -25,7 +25,12 @@ import {
   VolumeX,
   Zap,
 } from 'lucide-react'
-import { simulateCircadianAlertness, simulateCaffeineDecay, type Chronotype, type CaffeineDose } from '@learning-hub/core/circadian/alertness'
+import {
+  simulateCircadianAlertness,
+  simulateCaffeineDecay,
+  type Chronotype,
+  type CaffeineDose,
+} from '@learning-hub/core/circadian/alertness'
 import { getBinauralFrequencies, type BinauralMode } from '@learning-hub/core/circadian'
 import { Badge, Button, Callout, Panel } from '@/ui'
 import { MotionSurface } from '@/motion'
