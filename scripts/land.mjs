@@ -153,6 +153,22 @@ export function assertCommitIsOwner(raw, where = 'the landed commit') {
 }
 
 /** The two merges must agree before either is trusted. */
+/**
+ * Refuse a draft.
+ *
+ * A draft is the author saying "not yet": the body is still being written, or the lane has not
+ * finished the work it means to add. Nothing in the commit makes that visible, so a landing that
+ * skips this check squashes work nobody offered - on 2026-12-06 a pass landed #4773 and #4812
+ * while both were still drafts. `--allow-draft` exists for the case where a draft is deliberate
+ * and somebody has said so out loud.
+ */
+export function assertNotDraft(pr, { allowDraft = false } = {}) {
+  if (!pr || pr.draft !== true || allowDraft) return
+  throw new Error(
+    `pull request #${pr.number} is a draft: the author has not marked it ready. Mark it ready, or pass --allow-draft when you mean to land it as it stands.`,
+  )
+}
+
 export function assertSameTree(first, second) {
   if (first !== second) {
     throw new Error(
@@ -248,8 +264,18 @@ export function buildMergeTree({ repo, mainSha, headSha, log = () => {} }) {
   }
 }
 
-export async function land({ number, token, tokenFile, repo, dryRun = false, remote = 'origin', log = console.log }) {
+export async function land({
+  number,
+  token,
+  tokenFile,
+  repo,
+  dryRun = false,
+  allowDraft = false,
+  remote = 'origin',
+  log = console.log,
+}) {
   const pr = await call(token, `/repos/${REPO}/pulls/${number}`)
+  assertNotDraft(pr, { allowDraft })
   const commits = await call(token, `/repos/${REPO}/pulls/${number}/commits?per_page=100`)
   const message = composeSquashMessage({ number, title: pr.title, commits })
   assertNoTrailer(message.title, 'the title')
@@ -347,11 +373,18 @@ if (isMain) {
   const repoIndex = argv.indexOf('--repo-dir')
   const repo = repoIndex >= 0 ? argv[repoIndex + 1] : git(['rev-parse', '--show-toplevel'], { cwd: process.cwd() })
   if (!number) {
-    console.error('usage: node scripts/land.mjs <pr-number> [--dry-run] [--token-file PATH] [--repo-dir PATH]')
+    console.error('usage: node scripts/land.mjs <pr-number> [--dry-run] [--allow-draft] [--token-file PATH] [--repo-dir PATH]')
     process.exit(2)
   }
   try {
-    await land({ number, token: tokenFrom(argv), tokenFile, repo, dryRun: argv.includes('--dry-run') })
+    await land({
+      number,
+      token: tokenFrom(argv),
+      tokenFile,
+      repo,
+      dryRun: argv.includes('--dry-run'),
+      allowDraft: argv.includes('--allow-draft'),
+    })
   } catch (err) {
     console.error(String(err.message || err))
     process.exit(1)
