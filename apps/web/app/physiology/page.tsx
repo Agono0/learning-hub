@@ -166,7 +166,7 @@ export default function PhysiologyPage() {
   const waiting = failed
     ? localizedFailureText('load', data.error, t('s4.failure.what.physio'), t)
     : 'Loading…'
-  const lastCutoff = data.data?.history.find(
+  const lastCutoff = data.data?.history?.find(
     (h) => h.caffeineCutoffHour != null,
   )?.caffeineCutoffHour
 
@@ -376,26 +376,26 @@ export default function PhysiologyPage() {
                   stop at the end of the sentence instead of flipping it to the other side in an
                   Arabic page. */}
               <p className="text-sm text-body">
-                <bdi dir="auto">{i?.sleep.insight ?? waiting}</bdi>
+                <bdi dir="auto">{i?.sleep?.insight ?? waiting}</bdi>
               </p>
               <KeyMetricRow
                 columns={3}
                 metrics={[
                   {
                     label: t('physiology.log.metric.shortDays', { hours: SHORT_SLEEP_MAX_H }),
-                    value: String(i?.sleep.nShort ?? 0),
+                    value: String(i?.sleep?.nShort ?? 0),
                   },
                   {
                     label: t('physiology.log.metric.restedDays'),
-                    value: String(i?.sleep.nRest ?? 0),
+                    value: String(i?.sleep?.nRest ?? 0),
                   },
                   {
                     label: t('physiology.log.metric.gap'),
                     // "18.0 pp" is a number and its unit: in an RTL card bidi puts the unit first
                     // ("pp 18.0") unless the pair is isolated LTR.
                     value:
-                      i?.sleep.deltaPct != null ? (
-                        <bdi dir="ltr">{`${Math.abs(i.sleep.deltaPct).toFixed(1)} pp`}</bdi>
+                      i?.sleep?.deltaPct != null ? (
+                        <bdi dir="ltr">{`${Math.abs(i?.sleep?.deltaPct ?? 0).toFixed(1)} pp`}</bdi>
                       ) : (
                         '—'
                       ),
@@ -406,11 +406,11 @@ export default function PhysiologyPage() {
             <div className="panel space-y-2">
               <p className="label">{t('physiology.log.card.exercise')}</p>
               <p className="text-sm text-body">
-                <bdi dir="auto">{i?.exercise.nudge ?? waiting}</bdi>
+                <bdi dir="auto">{i?.exercise?.nudge ?? waiting}</bdi>
               </p>
               <p className="text-xs text-tertiary">
-                {i?.exercise.hoursAfterLearning != null
-                  ? t('physiology.log.lastLogged', { h: i.exercise.hoursAfterLearning })
+                {i?.exercise?.hoursAfterLearning != null
+                  ? t('physiology.log.lastLogged', { h: i?.exercise?.hoursAfterLearning ?? 0 })
                   : failed
                     ? '—'
                     : t('physiology.log.noExercise')}
@@ -435,17 +435,17 @@ export default function PhysiologyPage() {
                 {/* A zone the catalog does not name yet keeps the value the API sent rather than
                     printing a key: a new zone should read as its own name, not as
                     "physiology.zone.x". */}
-                {i?.arousal.zone && i.arousal.zone !== 'unrated'
-                  ? has(`physiology.zone.${i.arousal.zone}`)
-                    ? t(`physiology.zone.${i.arousal.zone}`)
-                    : i.arousal.zone
+                {i?.arousal?.zone && i?.arousal?.zone !== 'unrated'
+                  ? has(`physiology.zone.${i?.arousal?.zone}`)
+                    ? t(`physiology.zone.${i?.arousal?.zone}`)
+                    : i?.arousal?.zone
                   : '—'}
-                {i?.arousal.value != null
-                  ? ` ${t('physiology.log.arousalValue', { value: i.arousal.value })}`
+                {i?.arousal?.value != null
+                  ? ` ${t('physiology.log.arousalValue', { value: i?.arousal?.value ?? 0 })}`
                   : ''}
               </p>
               <p className="text-xs text-tertiary">
-                <bdi dir="auto">{i?.arousal.advice ?? AROUSAL_UNRATED_ADVICE}</bdi>
+                <bdi dir="auto">{i?.arousal?.advice ?? AROUSAL_UNRATED_ADVICE}</bdi>
               </p>
             </div>
           </div>
@@ -457,7 +457,7 @@ export default function PhysiologyPage() {
               <p className="text-sm text-tertiary">{waiting}</p>
             ) : data.isPending ? (
               <p className="text-sm text-tertiary">{t('physiology.log.loading')}</p>
-            ) : (data.data?.history.length ?? 0) === 0 ? (
+            ) : (data.data?.history?.length ?? 0) === 0 ? (
               <p className="text-sm text-tertiary">{t('physiology.log.empty')}</p>
             ) : (
               <div className="overflow-x-auto">
@@ -477,7 +477,7 @@ export default function PhysiologyPage() {
                     </tr>
                   </thead>
                   <tbody className="text-secondary">
-                    {data.data?.history.slice(0, shown).map((h) => (
+                    {(data.data?.history ?? []).slice(0, shown).map((h) => (
                       <tr
                         key={h.id}
                         className="border-t border-neutral-200 dark:border-(--hub-border)"
@@ -518,7 +518,7 @@ export default function PhysiologyPage() {
                     ))}
                   </tbody>
                 </table>
-                {(data.data?.history.length ?? 0) > shown && (
+                {(data.data?.history?.length ?? 0) > shown && (
                   <button
                     type="button"
                     className="btn-secondary mt-2 text-xs"

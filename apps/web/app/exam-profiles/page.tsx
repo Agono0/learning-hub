@@ -96,7 +96,8 @@ export default function ExamProfilesPage() {
       // The route answers 400 with the violations; the transport lifts `detail`
       // and the message, so a report arrives under `detail.violations`.
       const detail = (err as { detail?: { violations?: ImportViolation[] } }).detail
-      setReport(detail?.violations ?? [])
+      const violations = detail?.violations
+      setReport(Array.isArray(violations) ? violations : [])
       setMessage(writeFailureText(err, 'failure.what.change'))
     },
   })
@@ -129,7 +130,7 @@ export default function ExamProfilesPage() {
         <h2 className="text-lg font-semibold">Your profiles</h2>
         {list.isLoading ? <Skeleton className="h-16 w-full" /> : null}
         {list.isError ? <Callout tone="danger">Profiles could not be loaded.</Callout> : null}
-        {list.data && list.data.profiles.length === 0 ? (
+        {list.data && (list.data.profiles?.length ?? 0) === 0 ? (
           <p className="mt-2 text-sm opacity-70">
             No profiles yet. Start from one of the bundled shapes below.
           </p>
