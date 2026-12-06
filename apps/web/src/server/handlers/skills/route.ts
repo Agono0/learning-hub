@@ -29,7 +29,7 @@ const executeSkillSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const skillsList = Object.values(CANONICAL_SKILLS)
   return Response.json({
     ok: true,
@@ -39,7 +39,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, executeSkillSchema)
 
   if (body.action === 'render') {

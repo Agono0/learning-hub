@@ -24,7 +24,8 @@ import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/s
 import { IconButton } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a16-capture-quick'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 
 export type HudStyle = 'spotlight' | 'tray' | 'palette'
 

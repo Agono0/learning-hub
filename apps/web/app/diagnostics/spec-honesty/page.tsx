@@ -39,6 +39,20 @@ interface SpecHonesty {
   unpinned: Array<{ path: string }>
 }
 
+/** A body the server did not describe is not a measurement: the report reads `commit`, `counts`
+ * and three lists on every row, so an unshaped one shows the same "unmeasured" callout a failed
+ * read shows instead of throwing. */
+function isSpecHonesty(value: SpecHonesty | undefined): value is SpecHonesty {
+  return Boolean(
+    value &&
+      typeof value.commit === 'string' &&
+      value.counts &&
+      Array.isArray(value.dangling) &&
+      Array.isArray(value.duplicates) &&
+      Array.isArray(value.unpinned),
+  )
+}
+
 const GITHUB = 'https://github.com/Agono0/learning-hub/blob'
 
 /**
@@ -91,9 +105,11 @@ export default function SpecHonestyPage() {
 
       {isLoading && <Skeleton className="h-40 w-full" />}
 
-      {isError && <Callout tone="warning">{t('diagnostics.spec.unmeasured')}</Callout>}
+      {(isError || (data !== undefined && !isSpecHonesty(data))) && (
+        <Callout tone="warning">{t('diagnostics.spec.unmeasured')}</Callout>
+      )}
 
-      {data && (
+      {isSpecHonesty(data) && (
         <>
           <div className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
             <Badge tone="neutral">

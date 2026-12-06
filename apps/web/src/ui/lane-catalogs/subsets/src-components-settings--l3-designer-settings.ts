@@ -72,5 +72,8 @@ registerLaneCatalogs({
     "settings.shortcuts.singleKey.hint": "A bare letter acts only with a selection or a list focused, never while typing.",
     "settings.shortcuts.singleKey.title": "Single key shortcuts",
     "settings.shortcuts.turnOff": "Turn off {action}",
+    "settings.study.readingPreview.eyebrow": "Live preview",
+    "settings.study.readingPreview.heading": "Reading is a rhythm",
+    "settings.study.readingPreview.hint": "These six choices set every page of reading text in the app.",
   },
 })

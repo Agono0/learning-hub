@@ -41,7 +41,7 @@ import {
 import { revealFailureMessageKey, vaultEpochReporter } from '@/lib/vault-epoch-reporter'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 import { VaultArchivePanel } from './VaultArchivePanel'
 import { VaultCsvImport } from './VaultCsvImport'
 import { VaultExpiryField } from './VaultExpiryField'

@@ -17,6 +17,8 @@ import { apiGet } from '@/lib/transport'
 import { formatAppDateTime, formatAppTime, formatAppSize } from '@/lib/format'
 import { Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
+import '@/ui/lane-catalogs/subsets/src-components--s40-diagnostics-copy'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SyncErrorEntry {
   at: string
@@ -115,6 +117,7 @@ const STATE_TEXT: Record<SyncDiagnosticsView['status']['state'], string> = {
 }
 
 export function SyncDiagnosticsPanel() {
+  const { t } = useAppTranslator()
   const [copied, setCopied] = useState(false)
   const query = useQuery({
     queryKey: ['sync-diagnostics'],
@@ -145,7 +148,7 @@ export function SyncDiagnosticsPanel() {
   return (
     <section
       className="panel space-y-3"
-      lang="en" aria-label="Sync diagnostics"
+      aria-label={t('s40.diag.syncPanel')}
       data-testid="sync-diagnostics"
     >
       <SectionHeader title="Sync diagnostics" />
@@ -159,7 +162,7 @@ export function SyncDiagnosticsPanel() {
 
         <div className="mt-3 space-y-4">
           {query.isPending && (
-            <div className="space-y-2" aria-busy="true" lang="en" aria-label="Loading sync diagnostics">
+            <div className="space-y-2" aria-busy="true" aria-label={t('s40.diag.loading')}>
               <Skeleton className="h-5" />
               <Skeleton className="h-5" />
             </div>
@@ -176,7 +179,7 @@ export function SyncDiagnosticsPanel() {
 
           {d && (
             <>
-              <div className="space-y-1.5" lang="en" aria-label="Status">
+              <div className="space-y-1.5" aria-label={t('s40.diag.status')}>
                 <Row label="State">{STATE_TEXT[d.status.state]}</Row>
                 <Row label="Pending changes">
                   {d.pendingChanges === null ? (
@@ -218,7 +221,7 @@ export function SyncDiagnosticsPanel() {
               </div>
 
               {d.lastPush && (
-                <div className="space-y-1.5" lang="en" aria-label="Last push">
+                <div className="space-y-1.5" aria-label={t('s40.diag.lastPush')}>
                   <h3 className="font-medium">Last push</h3>
                   <Row label="When">
                     <Time iso={d.lastPush.at} />
@@ -231,7 +234,7 @@ export function SyncDiagnosticsPanel() {
               )}
 
               {d.lastMerge && (
-                <div className="space-y-1.5" lang="en" aria-label="Last merge">
+                <div className="space-y-1.5" aria-label={t('s40.diag.lastMerge')}>
                   <h3 className="font-medium">Last merge into this device</h3>
                   <Row label="When">
                     <Time iso={new Date(d.lastMerge.at).toISOString()} />
@@ -287,7 +290,7 @@ export function SyncDiagnosticsPanel() {
               )}
 
               {d.status.recentErrors.length > 0 && (
-                <div className="space-y-1.5" lang="en" aria-label="Recent errors">
+                <div className="space-y-1.5" aria-label={t('s40.diag.recentErrors')}>
                   <h3 className="font-medium">Recent errors ({d.status.recentErrors.length})</h3>
                   <ul className="space-y-1">
                     {d.status.recentErrors.map((e, i) => (
@@ -302,7 +305,7 @@ export function SyncDiagnosticsPanel() {
               )}
 
               {d.recentConflicts.length > 0 && (
-                <div className="space-y-1.5" lang="en" aria-label="Recent conflicts">
+                <div className="space-y-1.5" aria-label={t('s40.diag.recentConflicts')}>
                   <h3 className="font-medium">
                     Recent conflicts ({d.recentConflicts.length}
                     {d.mergeTotals.conflicts > d.recentConflicts.length

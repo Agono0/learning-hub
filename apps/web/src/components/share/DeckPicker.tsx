@@ -9,6 +9,8 @@ import { apiGet } from '@/lib/transport'
 import { Badge, Callout, EmptyState, TextField } from '@/ui'
 import type { DeckOptionView } from './types'
 import { writeFailureText } from '@/lib/write-failure'
+import './share-lane-catalogs'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function DeckPicker({
   selectedId,
@@ -17,6 +19,7 @@ export function DeckPicker({
   selectedId: number | null
   onSelect: (deck: DeckOptionView) => void
 }) {
+  const { t } = useAppTranslator()
   const [decks, setDecks] = useState<DeckOptionView[] | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [filter, setFilter] = useState('')
@@ -61,7 +64,7 @@ export function DeckPicker({
         onChange={(e) => setFilter(e.target.value)}
         placeholder="Search by name"
       />
-      <ul className="space-y-2" role="listbox" lang="en" aria-label="Your decks">
+      <ul className="space-y-2" role="listbox" aria-label={t('l11b.share.deckPicker')}>
         {visible.map((deck) => {
           const active = deck.id === selectedId
           return (

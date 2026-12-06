@@ -29,7 +29,7 @@ import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { IconButton, Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l14-first-run'
 
 /** Per-device dismissal, the same pattern as the wizard's own flag. */
 export const FIRST_RUN_DISMISSED_KEY = 'lh-first-run-dismissed'

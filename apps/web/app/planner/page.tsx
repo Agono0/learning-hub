@@ -300,7 +300,7 @@ export default function PlannerPage() {
   // One planned block out of today's list (spec 08.05): the row carries the button, the route
   // removes that block and nothing else, and the day is refetched so the counts and the conflict
   // marks are read again rather than adjusted here.
-  const [deletingBlockId, setDeletingBlockId] = useState<number | null>(null)
+  const [deletingBlockId, setDeletingBlockId] = useState<string | null>(null)
   const deleteBlockMutation = useMutation({
     onError: (err) => {
       setDeletingBlockId(null)
