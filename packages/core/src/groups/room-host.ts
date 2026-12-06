@@ -51,6 +51,23 @@ export type RoomAction =
 
 const HOST_ONLY: RoomAction[] = ['capacity', 'co_host', 'end']
 
+/**
+ * A host action from a socket (spec SOC-1301 to SOC-1304): the frame a room's host tools send and
+ * the room object applies. Declared here, once, so the sender and the parser are checked against
+ * the same union: renaming a member fails to compile on both ends instead of silently on one, which
+ * is what two copies of the same literals allowed. The actor is never part of the frame; it is the
+ * participant the socket joined as.
+ */
+export type HostAction =
+  | { action: 'capacity'; value: number }
+  | { action: 'lock'; locked: boolean }
+  | { action: 'mute'; target: string }
+  | { action: 'unmute'; target: string }
+  | { action: 'remove'; target: string }
+  | { action: 'co_host'; target: string }
+  | { action: 'unco_host'; target: string }
+  | { action: 'admit'; target: string }
+
 /** Host and co-host share most controls. Only the host changes capacity, co-hosts or ends the room. */
 export function mayDo(role: RoomRole, action: RoomAction): boolean {
   if (role === 'host') return true

@@ -8,35 +8,32 @@
  * applies the rule and broadcasts the new state. A refusal comes back as `host_refused` and the
  * screen shows it, so a button that did nothing never looks like it worked.
  *
- * The seam that carries that frame is not proven end to end. The frame this panel sends is pinned
- * by `apps/web/tests/dom/online-room-host-tools.test.tsx`, and the handler that applies it by
- * `apps/worker/tests/study-room-host-tools.test.ts`, with the same literals written out in both:
- * rename `host_action` or one of its actions on either side and both suites stay green while the
- * control goes dead. A test that carried the page's own frame into a real `StudyRoom` was written
- * and dropped, because `apps/worker/src/study-room.ts` needs Cloudflare's `WebSocket` attachment
- * methods and `ResponseInit.webSocket`, which apps/web's tsconfig does not carry, so
- * `node scripts/typecheck-closure.mjs --changed --group` fails on the worker file the moment a web
- * test imports it. Closing the gap needs a shared frame type both sides are checked against, or a
- * harness that runs the room object outside the web program.
+ * The seam that carries that frame is pinned by the type, not by two suites agreeing on literals.
+ * `HostAction` lives in `@learning-hub/core/groups/room-host` and is the type of the frame this
+ * panel sends, of the action `/online` and `/study-session` pass to `send`, and of the value the
+ * room object's `parseHostAction` returns, so renaming a member fails to compile on both ends. It
+ * used to be two copies of the same union, pinned by `apps/web/tests/dom/online-room-host-tools.test.tsx`
+ * on this side and `apps/worker/tests/study-room-host-tools.test.ts` on the other, where a rename on
+ * either side left both suites green while the control went dead.
  */
 import type { StudyRoomState } from '@learning-hub/core/online'
-import { MAX_ROOM_CAPACITY, MIN_ROOM_CAPACITY } from '@learning-hub/core/groups/room-host'
+import {
+  MAX_ROOM_CAPACITY,
+  MIN_ROOM_CAPACITY,
+  type HostAction,
+} from '@learning-hub/core/groups/room-host'
 import { Badge, Button } from '@/ui'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
 import { isHost, mayUseHostTools, roleOf, seatCounts } from '@/lib/rooms-host-view'
 import './rooms-lane-catalogs'
 
 /** One request to the room. The server decides; the screen only asks. */
-export type RoomHostAction =
-  | { action: 'capacity'; value: number }
-  | { action: 'lock'; locked: boolean }
-  | { action: 'mute' | 'unmute' | 'remove' | 'co_host' | 'unco_host' | 'admit'; target: string }
 
 export interface RoomHostPanelProps {
   room: StudyRoomState
   ownId: string | null
   t: (key: string, params?: Record<string, string | number>) => string
-  onAction: (action: RoomHostAction) => void
+  onAction: (action: HostAction) => void
 }
 
 export function RoomHostPanel({ room, ownId, t, onAction }: RoomHostPanelProps) {
