@@ -31,66 +31,10 @@ export async function register(): Promise<void> {
   // drops the branch, so the Edge bundle never contains it. A guard clause (`!== 'nodejs'` return)
   // does not get that treatment, which is why this is not written as one.
   if (process.env.NEXT_RUNTIME === 'nodejs') {
-    const backup = await import('./server/backup-due')
-    await registerNodeRuntime(backup.runDueBackups)
+    // One import behind the positive test. Everything Node-only lives in that module: while
+    // registerNodeRuntime sat in this file, its dynamic imports were still traced into the Edge
+    // compilation, which stopped `next dev` on node:dns, node:http, node:https and node:zlib.
+    const node = await import('./instrumentation-node')
+    await node.registerNodeRuntime()
   }
-}
-
-type RunDueBackups = typeof import('./server/backup-due').runDueBackups
-
-async function registerNodeRuntime(runDueBackups: RunDueBackups): Promise<void> {
-  const [{ setPinnedFetch }, { setPinnedSender }, pin, mail] = await Promise.all([
-    import('./server/bounded-fetch'),
-    import('./server/pinned-sender'),
-    import('./server/pinned-fetch-node'),
-    import('@learning-hub/core/admin/invite-mail'),
-    // Registers the Arabic catalog for every handler before the first request (see the module).
-    import('./server/register-catalogs'),
-  ])
-  const tokenProblem = mail.mailWebhookTokenProblem(process.env[mail.MAIL_WEBHOOK_TOKEN_ENV])
-  if (tokenProblem) throw new Error(`[mail-webhook] ${tokenProblem}`)
-  setPinnedFetch(pin.createPinnedNodeFetch())
-  // A delivery POSTs a body, which the fetch wrapper refuses on purpose; the POST transport is the
-  // same resolver and the same refusal with a body.
-  setPinnedSender(pin.createPinnedNodePost())
-  startBackupTicker(runDueBackups)
-}
-
-const BACKUP_TICK_MS = 60_000
-let backupTicker: unknown = null
-
-/**
- * One tick at a time in this process, and the runner claims each slot with a conditional update
- * before it writes, so a second process cannot run the same slot. The first tick runs immediately: a
- * slot that passed while the server was down is still due, and taking it advances the stored next
- * run.
- */
-function startBackupTicker(runDueBackups: RunDueBackups): void {
-  if (process.env.LH_BACKUP_TICK === 'off' || backupTicker !== null) return
-  let running = false
-  const tick = (): void => {
-    if (running) return
-    running = true
-    void runDueBackups()
-      .then((results) => {
-        for (const result of results) {
-          if (result.outcome === 'failed')
-            console.error(
-              '[backup] scheduled run failed:',
-              result.workspaceId,
-              result.error ?? 'unknown error',
-            )
-        }
-      })
-      .catch((e) =>
-        console.error('[backup] schedule tick failed:', e instanceof Error ? e.message : e),
-      )
-      .finally(() => {
-        running = false
-      })
-  }
-  const timer = setInterval(tick, BACKUP_TICK_MS) as unknown as { unref?: () => void }
-  timer.unref?.()
-  backupTicker = timer
-  tick()
 }

@@ -22,6 +22,7 @@ import { SettingsHistoryBar } from '../../SettingsHistoryBar'
 import type { Announcement } from '../../use-designer-history'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../../designer-lane-catalogs'
+import type { MessageParams } from '@learning-hub/core/i18n/index'
 
 const STATE_KEY: Record<ReturnType<typeof saveState>, string> = {
   saved: 'designerPanels.history.saved',
@@ -40,7 +41,7 @@ export function HistoryPanel({
   onUndoQueuedDelete,
 }: {
   history: {
-    label: { key: string; params: Record<string, string> } | null
+    label: { key: string; params: MessageParams } | null
     canUndo: boolean
     canRedo: boolean
     announcement: Announcement | null

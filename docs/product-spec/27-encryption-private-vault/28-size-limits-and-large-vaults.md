@@ -1,5 +1,7 @@
 # 27.28 How big a vault may get
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 4 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/local-sync/chunks.ts` exists and the import graph reaches it; `packages/core/tests/local-sync-chunks.test.ts` imports it; not driven in a browser.
 
 Every encrypted structure has a size at which it stops being practical. These entries set the caps, what happens at the edge, and how the vault behaves when it is large.
@@ -169,7 +171,7 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The mode selection test exists.
 - **Test plan:** unit test for mode selection, manual script with a large fixture vault.
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no mode selection for a small device. Nearest are `QuotaLevel` and `nextWriteStep` (`packages/core/src/platform-storage/quota.ts:16`, 116).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scale.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no mode selection for a small device. Nearest are `QuotaLevel` and `nextWriteStep` (`packages/core/src/platform-storage/quota.ts:16`, 116).
 - **Arabic and RTL:** The mode explanation is Arabic and names the record count.
 
 ### ENC-276 Refusal codes for size
@@ -225,7 +227,7 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The version test exists.
 - **Test plan:** unit test on table consumption, a review of the reasons.
 - **Sources:** our design; no competitor number is used.
-- **Baseline:** `[ ]` NOT BUILT: the caps are literals and not a versioned set - `MAX_MANIFEST_BODY_BYTES`, `MAX_ITEM_CONTENT_BYTES`, `MAX_CONTENT_DEPTH`, `MAX_CONTENT_NODES` (`packages/core/src/share-channels/bounded-body.ts:16`, 18, 26, 28); `CAPS_VERSION|LIMITS_VERSION` over both trees: 0.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/limits.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: the caps are literals and not a versioned set - `MAX_MANIFEST_BODY_BYTES`, `MAX_ITEM_CONTENT_BYTES`, `MAX_CONTENT_DEPTH`, `MAX_CONTENT_NODES` (`packages/core/src/share-channels/bounded-body.ts:16`, 18, 26, 28); `CAPS_VERSION|LIMITS_VERSION` over both trees: 0.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ENC-278 Measuring the vault on the device
@@ -253,7 +255,7 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The sum test exists.
 - **Test plan:** unit test on a fixture vault, manual script freeing space.
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no storage report for the vault. Nearest are `WARNING_THRESHOLDS` and `decideWarnings` (`packages/core/src/usage/warnings.ts:37`, 90) and `QuotaLevel` (`packages/core/src/platform-storage/quota.ts:16`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/scale.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no storage report for the vault. Nearest are `WARNING_THRESHOLDS` and `decideWarnings` (`packages/core/src/usage/warnings.ts:37`, 90) and `QuotaLevel` (`packages/core/src/platform-storage/quota.ts:16`).
 - **Arabic and RTL:** The breakdown rows are Arabic, and sizes use Western digits with a unit word.
 
 ### ENC-279 What a cap does not promise
@@ -281,5 +283,5 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The limits test exists.
 - **Test plan:** unit test on the constant, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no statement of what a cap does not promise. Nearest is the honest-limits pair `AT_REST_LIMITS` (`packages/core/src/private-vault/at-rest.ts:198`), two sentences written for a different mechanism.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/limits.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: no statement of what a cap does not promise. Nearest is the honest-limits pair `AT_REST_LIMITS` (`packages/core/src/private-vault/at-rest.ts:198`), two sentences written for a different mechanism.
 - **Arabic and RTL:** The five points are Arabic sentences, each naming what the cap does not cover.

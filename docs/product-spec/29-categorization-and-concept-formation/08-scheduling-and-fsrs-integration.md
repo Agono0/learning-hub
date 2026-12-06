@@ -176,7 +176,7 @@ Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../0
   - [ ] A requested horizon of seven is honoured.
 - **Test plan:** planner test on the default and a handler test with an explicit horizon.
 - **Sources:** repo verified at e248f30: the options default and the panel title.
-- **Baseline:** `[~]` partial: both exist, the labels disagree.
+- **Baseline:** `[x]` resolved: the schedule panel title and the planner request both read one constant, `SCHEDULE_HORIZON_DAYS` (7), and the title is a translated plural string.
 - **Arabic and RTL:** the title is a translated string.
 
 ### CAT-808 The deck is four cards with stability scaled by the index
@@ -226,5 +226,5 @@ Header: repo checked at commit e248f30 of `docs/product-spec-1`. Template: `../0
   - [ ] The studio's deck has four cards, not six.
 - **Test plan:** unit tests on the calibration bounds and the deck summary.
 - **Sources:** repo verified at e248f30: the module's schemas and calibration function.
-- **Baseline:** `[~]` present in the module tree, unused by the studio.
+- **Baseline:** `[x]` implemented: `deck` with `enhanced: true` returns the six-card calibrated deck next to the four-card one; the two are not mixed.
 - **Arabic and RTL:** card text is English content.

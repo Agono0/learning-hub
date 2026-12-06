@@ -39,6 +39,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { OnboardingTipsPanel } from '@/components/onboarding/OnboardingTipsPanel'
+import { readerTodayKey } from '@/lib/reader-day'
 
 const DISMISSED_KEY = 'lh-onboarding-dismissed'
 
@@ -136,7 +137,7 @@ export function OnboardingWizard() {
   // (null until mounted — hydration-safe, same pattern as the timer page).
   const [todayIso, setTodayIso] = useState<string | null>(null)
   useEffect(() => {
-    setTodayIso(new Date().toISOString().slice(0, 10))
+    setTodayIso(readerTodayKey())
   }, [])
   const [theme, setTheme] = useState<ThemePreference>(() =>
     normalizeThemePreference(s?.theme ?? 'dark'),

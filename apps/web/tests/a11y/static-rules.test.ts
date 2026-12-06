@@ -84,6 +84,21 @@ describe('static accessibility rules (spec 22/06 REL-701)', () => {
     expect(smooth.check("el.scrollIntoView({ behavior: motionOK() ? 'smooth' : 'auto' })")).toEqual(
       [],
     )
+    // The guard has to be at the call, in the code that reaches it.
+    expect(
+      smooth.check(
+        "function f() {\n  if (!motionOK()) return\n  el.scrollIntoView({ behavior: 'smooth' })\n}",
+      ),
+    ).toEqual([])
+    expect(smooth.check("function f() {\n  el.scrollIntoView({ behavior: 'smooth' })\n}")).toEqual([
+      2,
+    ])
+    // A guard elsewhere in the file is not a guard: this is what the old whole-file check missed.
+    expect(
+      smooth.check(
+        "const allowed = motionOK()\nfunction f() {\n  el.scrollIntoView({ behavior: 'smooth' })\n}",
+      ),
+    ).toEqual([3])
   })
 
   it('modal-needs-trap fails a file that promises modality with no trap in it', () => {

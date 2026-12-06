@@ -18,6 +18,7 @@ import { checklistLabel, checklistProgress } from '@learning-hub/core/databases/
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { motionOK } from '@/lib/motion'
 import '../pages-lane-catalogs'
 
 export interface ChecklistItemView {
@@ -225,7 +226,10 @@ function ChecklistRow({ item, index, readOnly, onToggle, onText, onEnter, onMove
         onBlur={commit}
         onFocus={(event) => {
           // A phone keyboard covers half the screen: keep the item the user is typing in above it.
-          event.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' })
+          event.currentTarget.scrollIntoView({
+            block: 'center',
+            behavior: motionOK() ? 'smooth' : 'auto',
+          })
         }}
         onKeyDown={(event) => {
           if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {

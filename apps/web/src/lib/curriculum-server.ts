@@ -53,6 +53,7 @@ export function insertGeneratedCourse(
         title: parsed.title,
         description: parsed.description ?? null,
         order: 0,
+        ownerActorId: actorId ?? null,
       })
       .returning()
       .all()

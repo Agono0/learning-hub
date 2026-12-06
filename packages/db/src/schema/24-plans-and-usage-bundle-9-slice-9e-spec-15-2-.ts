@@ -500,5 +500,8 @@ export const workspacePageLinks = table(
   (t) => [
     primaryKey({ columns: [t.sourceBlockId, t.occurrence] }),
     index('workspace_page_links_target_idx').on(t.targetPageId),
+    // The primary key leads with the source BLOCK, so a read by source page could not use it
+    // (#3159 row 12): dead-ends and the graph fingerprint both filter on the page.
+    index('workspace_page_links_source_idx').on(t.sourcePageId),
   ],
 )

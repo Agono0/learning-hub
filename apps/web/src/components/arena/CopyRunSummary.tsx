@@ -14,12 +14,12 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import '../shared-lane-catalogs'
 
 export function CopyRunSummary({ run }: { run: ShareRunInput }): React.ReactElement {
-  const { t } = useAppTranslator()
+  const { t, dir } = useAppTranslator()
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
 
   async function copy(): Promise<void> {
     try {
-      await navigator.clipboard.writeText(formatRunShareText(run))
+      await navigator.clipboard.writeText(formatRunShareText(run, { t, dir }))
       setState('copied')
     } catch {
       setState('failed')

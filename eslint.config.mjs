@@ -77,7 +77,11 @@ export default tseslint.config(
       // Error-class rules from eslint:recommended that this config never turned on. The audit that
       // produced this list: 45 of 55 error-class rules were missing, and the duplicate object key
       // that cost a live 500 (#1549) was one of them. These 37 report a bug that cannot be intended
-      // and produce zero hits across apps and packages, so they cost nothing to hold.
+      // and cost nothing to hold, and they run on every lint. Do not read this list as rules that
+      // have never fired: `no-duplicate-case` earned its place by catching a second
+      // `case 'card_embed'` in PrintBlocks.tsx whose block the first label shadowed, so the printed
+      // sheet never reached the fallback it was written for (#3289). A rule that says zero hits in
+      // this file is a rule the next sweep skips.
       'no-duplicate-case': 'error',
       'no-unreachable-loop': 'error',
       'no-fallthrough': 'error',

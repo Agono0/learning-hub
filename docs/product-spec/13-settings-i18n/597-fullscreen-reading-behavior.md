@@ -1,31 +1,9 @@
 # 13.597 Fullscreen reading behavior (detailed entries)
 
-Header: repo checked at commit 9c036d3. Template: `../00-entry-template.md`. Entry ids: JBT-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: JBT-002, JBT-003, JBT-004. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the JBT block: how full screen reading looks. Every entry follows the entry template.
-
-### JBT-001 Style choices
-
-- **Parent / sub-features:** Settings -> Reading -> Fullscreen reading behavior
-- **What it does:** hide all chrome, keep a thin bar or keep the toolbar.
-- **Rules and edge cases:**
-  1. Keep a thin bar is the default, tested.
-  2. The choice persists per device, tested.
-  3. A preview shows each, tested.
-  4. Every choice works by keyboard, tested.
-  5. Values are proposals [unverified], tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Reading; reading.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Layout follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### JBT-002 Exit
 
@@ -41,7 +19,7 @@ This file details the JBT block: how full screen reading looks. Every entry foll
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Reading; reading.
-- **Dependencies:** JBT-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Exit behavior (unit tests).
   - [ ] Exit display (UI test).
@@ -64,7 +42,7 @@ This file details the JBT block: how full screen reading looks. Every entry foll
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Reading; reading.
-- **Dependencies:** JBT-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Clock behavior (unit tests).
   - [ ] Clock display (UI test).
@@ -87,7 +65,7 @@ This file details the JBT block: how full screen reading looks. Every entry foll
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Reading; reading.
-- **Dependencies:** JBT-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Focus behavior (unit tests).
   - [ ] Focus display (UI test).
@@ -95,26 +73,3 @@ This file details the JBT block: how full screen reading looks. Every entry foll
 - **Sources:** Platform and typography knowledge.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Direction independent.
-
-### JBT-005 Reset
-
-- **Parent / sub-features:** Settings -> Reading -> Fullscreen reading behavior
-- **What it does:** one action restores defaults.
-- **Rules and edge cases:**
-  1. Reset is a labeled button, tested.
-  2. It needs no confirmation, tested.
-  3. Other options stay unchanged, tested.
-  4. Reset is local, tested.
-  5. The preview updates, tested.
-- **Data:** Defaults.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Button.
-- **Repo placement:** Settings -> Reading; reading.
-- **Dependencies:** JBT-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Label localizes.

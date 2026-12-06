@@ -15,6 +15,7 @@ import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatIntervalParts, mergeGradedCard } from '@/lib/interval-label'
 import { useStoredSetting } from '@/lib/settings-store'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { ReviewHeatmap } from '@/components/analytics/ReviewHeatmap'
 import {
   ArrowRight,
@@ -72,6 +73,7 @@ import {
   type SuccessiveState,
 } from '@learning-hub/core/practice'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportLoad } from '@/lib/review-load-telemetry'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { CardNoteDisclosure } from '@/components/cards/CardNote'
 import { ReviewCapNotice } from '@/components/ReviewCapNotice'
@@ -275,6 +277,23 @@ const GRADES: { grade: Grade; labelKey: string; color: string }[] = [
 ]
 
 /** Front/prompt text of a card (voice review + the corrections restudy list). */
+/**
+ * The card's format label, keyed. The lane already carried these ten keys and nothing read them, so
+ * the card's metadata band showed the raw format id in every language.
+ */
+const REVIEW_FORMAT_KEYS: Record<string, string> = {
+  basic: 'l7.review.format.basic',
+  cloze: 'l7.review.format.cloze',
+  mcq: 'l7.review.format.mcq',
+  typein: 'l7.review.format.typein',
+  occlusion: 'l7.review.format.occlusion',
+  sketch: 'l7.review.format.sketch',
+  proof_step: 'l7.review.format.proof_step',
+  grammar: 'l7.review.format.grammar',
+  matching: 'l7.review.format.matching',
+  exercise: 'l7.review.format.exercise',
+}
+
 function getCardVoicePrompt(card: { content: CardContent; reps?: number }): string {
   const prompt = pickCardPrompt(card)
   if (prompt.text) return prompt.text
@@ -321,6 +340,9 @@ function useT() {
 
 function ReviewPageInner() {
   const locale = useStoredSetting<string>('language.locale')
+  // Digits come from the stored preference, like every other number on the screen: `toFixed` would
+  // print Latin digits even when the reader chose Arabic-Indic.
+  const numerals = useStoredSetting<string>('language.numerals')
   const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   // ?courseId=<id> → mixed practice across the whole course (auto-starts)
@@ -811,28 +833,13 @@ function ReviewPageInner() {
       gradeMutation.mutate({ cardId: current.id, grade, confidence })
 
       // Background cognitive telemetry & flow-state monitoring (Yerkes-Dodson DDA)
-      void apiSend<{
-        ok: boolean
-        evaluation?: {
-          flowZone: 'boredom' | 'flow' | 'overload'
-          interventionSuggestion?: string
-        }
-      }>('/api/cognitive/load', 'POST', {
+      void reportLoad(apiSend, {
         cardId: current.id,
         responseLatencyMs: elapsed,
-        recentErrorCount: results.slice(-5).filter((r) => r.grade === 1).length,
+        results,
+      }).then((alert) => {
+        if (alert) setFlowAlert(alert)
       })
-        .then((res) => {
-          if (res?.evaluation?.flowZone === 'overload' && res.evaluation.interventionSuggestion) {
-            setFlowAlert({
-              zone: 'overload',
-              message: res.evaluation.interventionSuggestion,
-            })
-          }
-        })
-        .catch(() => {
-          // Telemetry errors must never disrupt review flow
-        })
     },
     [current, gradeMutation, confidence, readRecallTimeMs, results],
   )
@@ -1255,7 +1262,9 @@ function ReviewPageInner() {
                     }`}
                   >
                     {d.emoji} {d.name}
-                    <span className="ms-2 text-xs text-tertiary">{d.due} due</span>
+                    <span className="ms-2 text-xs text-tertiary">
+                      {t('l7.review.dueCount', { count: d.due })}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -1276,13 +1285,15 @@ function ReviewPageInner() {
                         }}
                         className={`rounded-lg border px-3 py-2 text-sm transition-colors ${
                           isSelected
-                            ? 'border-indigo-500 bg-indigo-600/20 text-indigo-200 font-medium'
+                            ? 'border-indigo-500 bg-indigo-600/20 text-ac-text font-medium'
                             : 'border-neutral-200 text-neutral-600 hover:bg-neutral-100 dark:border-(--hub-border) dark:text-secondary dark:hover:bg-(--hub-panel-2)'
                         }`}
                       >
                         {isSelected ? '✓ ' : ''}
                         {d.emoji} {d.name}
-                        <span className="ms-2 text-xs text-tertiary">{d.due} due</span>
+                        <span className="ms-2 text-xs text-tertiary">
+                          {t('l7.review.dueCount', { count: d.due })}
+                        </span>
                       </button>
                     )
                   })}
@@ -1313,7 +1324,9 @@ function ReviewPageInner() {
                   mode: t(`l7.review.mode.${mode}`),
                   limit,
                 })}
-                {speedDrillActive ? ` · ${t('l7.review.speedDrill')} ${speedLimitSec}s` : ''}
+                {speedDrillActive
+                  ? ` · ${t('l7.review.speedDrill')} ${t('l7.review.speedDrill.seconds', { secs: speedLimitSec })}`
+                  : ''}
               </span>
             </summary>
             <div className="space-y-6 px-4 pb-4 pt-2">
@@ -1386,7 +1399,7 @@ function ReviewPageInner() {
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <Zap className="h-4 w-4 text-status-warning-text" />
-                      <span className="text-sm font-medium">⚡ Speed Drill Mode</span>
+                      <span className="text-sm font-medium">{t('l7.review.speedDrill')}</span>
                     </div>
                     <button
                       type="button"
@@ -1592,7 +1605,7 @@ function ReviewPageInner() {
                 stats.accuracy >= 80
                   ? t('l7.review.load.optimal')
                   : stats.accuracy <= 55
-                    ? t('l7.review.load.overload')
+                    ? t('l7.review.load.overload', { n: 10 })
                     : t('l7.review.load.moderate')
               }
             />
@@ -1776,15 +1789,24 @@ function ReviewPageInner() {
           transition={{ duration: duration.micro / 1000, ease: moveEase }}
         >
           <div className="panel min-h-[280px] space-y-4">
-            <div className="flex gap-2 text-xs uppercase tracking-widest text-tertiary">
+            <div className="flex flex-wrap gap-2 text-xs uppercase tracking-widest rtl:tracking-normal text-tertiary">
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
-                {current.type}
+                {REVIEW_FORMAT_KEYS[current.type]
+                  ? t(REVIEW_FORMAT_KEYS[current.type])
+                  : current.type}
               </span>
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
-                reps {current.reps}
+                {t('l7.review.meta.reps', { count: current.reps })}
               </span>
               <span className="rounded bg-neutral-100 px-1.5 py-0.5 dark:bg-(--hub-panel-2)">
-                stability {current.stability.toFixed(1)}d
+                {t('l7.review.meta.stability', {
+                  days: formatNumber(
+                    current.stability,
+                    locale,
+                    { maximumFractionDigits: 1 },
+                    numerals,
+                  ),
+                })}
               </span>
             </div>
 
@@ -1813,7 +1835,7 @@ function ReviewPageInner() {
                         <span className="font-semibold text-status-info-text">
                           {t('l7.review.flowPacing')}
                         </span>
-                        <p className="mt-0.5 text-xs text-sky-200/90">{flowAlert.message}</p>
+                        <p className="mt-0.5 text-xs text-strong">{flowAlert.message}</p>
                       </div>
                     </div>
                     <button
@@ -1821,7 +1843,7 @@ function ReviewPageInner() {
                       onClick={() => setFlowAlert(null)}
                       className="rounded px-2.5 py-1 text-xs text-status-info-text hover:bg-sky-500/20 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center"
                     >
-                      Dismiss
+                      {t('l7.review.dismiss')}
                     </button>
                   </div>
                 )}
@@ -1837,7 +1859,7 @@ function ReviewPageInner() {
                           {t('l7.review.hypercorrection')}
                         </p>
                         <p dir="ltr" className="text-11 font-normal text-secondary rtl:text-end">
-                          {t('l7.review.hypercorrection.cite')}
+                          {t('l7.review.hypercorrection.cite', { year: '2008' })}
                         </p>
                       </div>
                       <button
@@ -1847,7 +1869,7 @@ function ReviewPageInner() {
                            heading's 227px and the English title needs both of its lines. The
                            hit area is grown instead, 2px past each edge, by a pseudo-element
                            that is part of the button and takes no layout space. */
-                        className="relative shrink-0 rounded text-xs font-medium text-status-warning-text after:absolute after:inset-y-0 after:-end-0.5 after:-start-0.5 after:content-[''] hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center [@media(pointer:coarse)]:px-2"
+                        className="relative shrink-0 rounded text-xs font-medium text-status-warning-text after:absolute after:inset-y-0 after:-end-0.5 after:-start-0.5 after:content-[''] hover:text-status-warning-strong focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none [@media(pointer:coarse)]:min-h-11 inline-flex items-center [@media(pointer:coarse)]:px-2"
                       >
                         {t('l7.review.dismiss')}
                       </button>
@@ -1864,7 +1886,9 @@ function ReviewPageInner() {
                         <Zap className="h-3.5 w-3.5 text-status-warning-text" />{' '}
                         {t('l7.review.speedDrill.banner')}
                       </span>
-                      <span className="font-mono text-sm">{speedSecondsLeft}s</span>
+                      <span className="font-mono text-sm">
+                        {t('l7.review.speedDrill.seconds', { secs: speedSecondsLeft })}
+                      </span>
                     </div>
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
                       <div
@@ -1918,6 +1942,7 @@ function ReviewPageInner() {
                       )}
                       <Button
                         variant={oralListening ? 'danger' : 'ghost'}
+                        className="min-h-11 min-w-11"
                         onClick={() => void handleOralRecall()}
                         title={t('l7.review.oral.title')}
                       >
@@ -1986,7 +2011,7 @@ function ReviewPageInner() {
                     onClick={() => setKeyReferenceOpen(true)}
                     aria-label={keys.t('l6.reviewKeys.open')}
                     title={keys.t('l6.reviewKeys.open')}
-                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-ac-text"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-ac-text"
                   >
                     ?
                   </button>
@@ -2022,9 +2047,9 @@ function ReviewPageInner() {
                         setGenerationModalOpen(true)
                       }}
                       className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300"
-                      title={t('l7.review.ladder.title')}
+                      title={t('l7.review.ladder.title', { tiers: 4, year: '1978' })}
                     >
-                      <Sparkles className="h-3.5 w-3.5" /> Generation Practice
+                      <Sparkles className="h-3.5 w-3.5" /> {t('l7.review.generationPractice')}
                     </Button>
                   )}
                 </div>
@@ -2414,7 +2439,7 @@ function CardFront(props: {
           {isSpeechAvailable() && (
             <Button
               variant="ghost"
-              className="shrink-0 border p-2"
+              className="min-h-11 min-w-11 shrink-0 border p-2"
               aria-label={t('l7.review.readAloud.aria')}
               title={t('l7.review.readAloud')}
               onClick={() => speak(plainMathText(front))}
@@ -2804,7 +2829,7 @@ function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
 
   return (
     <div className="space-y-4">
-      <div className="text-base font-medium text-neutral-100">{sketch.prompt}</div>
+      <div className="text-base font-medium text-strong">{sketch.prompt}</div>
 
       <div className="space-y-1.5">
         <div className="text-xs text-faint">{t('l7.review.occlusion.draw')}</div>

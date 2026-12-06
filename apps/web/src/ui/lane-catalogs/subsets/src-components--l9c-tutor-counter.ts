@@ -21,7 +21,7 @@ registerLaneCatalogs({
     "l9.counter.send": "Suggest this time",
     "l9.counter.start": "New start",
     "l9.counter.title": "Suggest another time",
-    "l9.statement.paused": "New requests are paused until {until}. Three missed sessions inside 90 days pause them for 14 days. You missed {count}. Cancelling in time never counts as missed.",
+    "l9.statement.paused": "New requests are paused until {until}. Three missed sessions inside {window} days pause them for {pause} days. You missed {count}. Cancelling in time never counts as missed.",
     "l9.statement.title": "Before you ask a tutor",
   },
 })

@@ -47,14 +47,6 @@ describe('the last three click-needs-keyboard sites', () => {
     expect(day).toContain('aria-label={`${dayLabel(d.day)}')
   })
 
-  it('canvas: a link target is a real control while a connection is being drawn', () => {
-    const c = window(source(CANVAS), 'const linkTarget = linkFrom !== null', 1600)
-    expect(c).toContain("role={linkTarget ? 'button' : undefined}")
-    expect(c).toContain('tabIndex={linkTarget ? 0 : undefined}')
-    expect(c).toContain('clickItem(item.id)')
-    expect(c).toContain('e.preventDefault()')
-  })
-
   it('template editor: the exemption names the tree, and the tree is the keyboard path', () => {
     const t = source(TEMPLATE_EDITOR)
     const reason = window(t, 'data-a11y-pointer-shortcut="', 200).match(

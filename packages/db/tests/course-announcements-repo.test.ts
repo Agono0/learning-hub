@@ -68,7 +68,7 @@ describe('postAnnouncement', () => {
 })
 
 describe('listAnnouncements and withdrawAnnouncement', () => {
-  it('lists newest first and drops a withdrawn one', () => {
+  it('lists newest first and keeps a withdrawn one as a line with no body', () => {
     const second = repo.postAnnouncement(
       { courseId, authorId: 'teacher', title: 'Second', body: 'Later.' },
       2000,
@@ -76,7 +76,9 @@ describe('listAnnouncements and withdrawAnnouncement', () => {
     expect(repo.listAnnouncements(courseId).map((a) => a.title)).toEqual(['Second', 'Room change'])
     const id = second.ok ? second.announcement.id : 0
     expect(repo.withdrawAnnouncement(id, 3000)).toEqual({ ok: true })
-    expect(repo.listAnnouncements(courseId).map((a) => a.title)).toEqual(['Room change'])
+    const after = repo.listAnnouncements(courseId)
+    expect(after.map((a) => a.title)).toEqual(['Second', 'Room change'])
+    expect(after[0]).toMatchObject({ body: '', postedAt: 2000, withdrawnAt: 3000 })
     expect(repo.withdrawAnnouncement(id, 4000)).toEqual({
       ok: false,
       error: { code: 'not_found' },
@@ -96,6 +98,8 @@ describe('listAnnouncements and withdrawAnnouncement', () => {
       'posted_at',
       'recipients',
       'withdrawn_at',
+      'kind',
+      'corrects_id',
     ])
   })
 })

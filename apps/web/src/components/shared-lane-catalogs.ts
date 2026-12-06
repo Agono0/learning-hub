@@ -43,6 +43,8 @@ import { en as en_l2_pages_graph } from '@learning-hub/core/i18n/catalogs/lanes/
 import { en as en_l20_billing } from '@learning-hub/core/i18n/catalogs/lanes/l20-billing'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { en as en_l4_sync_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4-sync-collab'
+import { en as en_l47_debate_page } from '@learning-hub/core/i18n/catalogs/lanes/l47-debate-page'
+import { en as en_l48_practice_studios } from '@learning-hub/core/i18n/catalogs/lanes/l48-practice-studios'
 import { en as en_l4c_collab } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab'
 import { en as en_l5_access_overview } from '@learning-hub/core/i18n/catalogs/lanes/l5-access-overview'
 import { en as en_l5_security_vault } from '@learning-hub/core/i18n/catalogs/lanes/l5-security-vault'
@@ -58,6 +60,7 @@ import { en as en_l9_courses_social } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_l9b_tutor_attendance } from '@learning-hub/core/i18n/catalogs/lanes/l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from '@learning-hub/core/i18n/catalogs/lanes/l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from '@learning-hub/core/i18n/catalogs/lanes/l9d-tutor-lifecycle'
+import { en as en_lms_feedback } from '@learning-hub/core/i18n/catalogs/lanes/lms-feedback'
 import { en as en_remedial_panel } from '@learning-hub/core/i18n/catalogs/lanes/remedial-panel'
 import { en as en_s4_ar_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-ar-leftovers'
 import { en as en_s61_coherence_studio } from '@learning-hub/core/i18n/catalogs/lanes/s61-coherence-studio'
@@ -144,6 +147,8 @@ registerLaneCatalogs({
   'l20-billing': en_l20_billing,
   'l3-designer-settings': en_l3_designer_settings,
   'l4-sync-collab': en_l4_sync_collab,
+  'l47-debate-page': en_l47_debate_page,
+  'l48-practice-studios': en_l48_practice_studios,
   'l4c-collab': en_l4c_collab,
   'l5-access-overview': en_l5_access_overview,
   'l5-owner-auth': en_l5_owner_auth,
@@ -162,6 +167,7 @@ registerLaneCatalogs({
   'l9b-tutor-attendance': en_l9b_tutor_attendance,
   'l9c-tutor-counter': en_l9c_tutor_counter,
   'l9d-tutor-lifecycle': en_l9d_tutor_lifecycle,
+  'lms-feedback': en_lms_feedback,
   'remedial-panel': en_remedial_panel,
   's4-ar-leftovers': en_s4_ar_leftovers,
   't7-ambient-resurface': en_t7_ambient_resurface,

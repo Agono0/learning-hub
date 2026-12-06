@@ -9,13 +9,18 @@ import { validateMessage } from './plural'
 
 export interface MessageIssue {
   severity: 'error' | 'warning'
-  rule: 'syntax' | 'argument-type' | 'mf2' | 'apostrophe' | 'plural-category'
+  rule: 'syntax' | 'argument-type' | 'mf2' | 'apostrophe' | 'plural-category' | 'hash'
   message: string
 }
 
 const KNOWN_TYPES = ['plural', 'select', 'selectordinal', 'number', 'date', 'time']
 
-/** ICU 4.8: an apostrophe starts quoting only before a syntax character. */
+/**
+ * An apostrophe before a syntax character. Reported because the renderer does not implement ICU
+ * quoting: the apostrophe is printed literally and the character after it is still treated as
+ * syntax, so `'#'` in a plural case comes out as an apostrophe around the count. Keep a literal
+ * hash out of a plural case instead of escaping it.
+ */
 function apostropheIssues(template: string): MessageIssue[] {
   const out: MessageIssue[] = []
   for (let i = 0; i < template.length; i += 1) {
@@ -83,6 +88,35 @@ function pluralBlocks(template: string): { name: string; selectors: string[] }[]
 }
 
 /**
+ * A `#` inside a plural case is the count. A `#` that begins a placeholder (`#{tag}`) is a literal
+ * hash, and the renderer substitutes it with the count unless it is caught here - the tag becomes a
+ * number and nothing else fails. Found by walking each plural block's body.
+ */
+function literalHashIssues(template: string): MessageIssue[] {
+  const out: MessageIssue[] = []
+  const head = /\{\s*(\w+)\s*,\s*(?:plural|selectordinal)\s*,/g
+  let m: RegExpExecArray | null
+  while ((m = head.exec(template)) !== null) {
+    let depth = 1
+    let i = m.index + m[0].length
+    const start = i
+    for (; i < template.length && depth > 0; i += 1) {
+      if (template[i] === '{') depth += 1
+      else if (template[i] === '}') depth -= 1
+    }
+    const body = template.slice(start, i - 1)
+    if (/#\{/.test(body)) {
+      out.push({
+        severity: 'error',
+        rule: 'hash',
+        message: `a literal # before a placeholder inside the ${m[1]} plural block is replaced with the count; move the hash outside the block`,
+      })
+    }
+  }
+  return out
+}
+
+/**
  * Lints one message for a locale. An empty list means it can ship. Errors block
  * the save and fail CI; warnings are shown to the author.
  */
@@ -112,6 +146,7 @@ export function lintMessage(locale: string, template: string): MessageIssue[] {
     issues.push({ severity: 'error', rule: 'syntax', message: problem })
   }
   issues.push(...apostropheIssues(template))
+  issues.push(...literalHashIssues(template))
   const needed = requiredCategories(locale)
   for (const block of pluralBlocks(template)) {
     for (const category of needed) {

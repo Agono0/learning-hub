@@ -11,5 +11,9 @@ import { pageAction, pageScope } from '../../../pages/route'
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
   const force = new URL(req.url).searchParams.get('force') === '1'
-  return pageAction(() => Response.json(undoStoredVaultImport(pageScope(req, 'content.edit'), id, { force })))
+  // Undoing an import deletes content; forcing it can remove other people's edited work.
+  return pageAction(() => {
+    const workspaceId = pageScope(req, force ? 'settings.workspace' : 'content.delete')
+    return Response.json(undoStoredVaultImport(workspaceId, id, { force }))
+  })
 })

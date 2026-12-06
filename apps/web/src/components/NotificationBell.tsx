@@ -34,6 +34,7 @@ import { writeDeviceStorage } from '@/lib/device-storage'
 import { dismissFocusIndex } from '@/lib/dismiss-focus'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './shared-lane-catalogs'
+import { readerTodayKey } from '@/lib/reader-day'
 
 const REMINDERS_KEY = 'lh-reminders-enabled'
 const DISMISSED_KEY = 'lh-notifications-dismissed'
@@ -64,7 +65,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   const panelId = useId()
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
-  const today = new Date().toISOString().slice(0, 10)
+  const today = readerTodayKey()
 
   const { data, isPending, isError, refetch } = useQuery<DashboardData>({
     queryKey: queryKeys.dashboard,
@@ -120,7 +121,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   useEffect(() => {
     setReminders(localStorage.getItem(REMINDERS_KEY) === '1')
     setDismissed(
-      readDismissed(localStorage.getItem(DISMISSED_KEY), new Date().toISOString().slice(0, 10)),
+      readDismissed(localStorage.getItem(DISMISSED_KEY), readerTodayKey()),
     )
   }, [])
 
@@ -128,7 +129,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   // granted (checked at fire time, so a revoked permission can't spam).
   useEffect(() => {
     if (!reminders || !data) return
-    const today = new Date().toISOString().slice(0, 10)
+    const today = readerTodayKey()
     const due = data.dueCount
     const exam = data.notifications.find((n) => n.id.startsWith('exam:'))
     if (due === 0 && !exam) return

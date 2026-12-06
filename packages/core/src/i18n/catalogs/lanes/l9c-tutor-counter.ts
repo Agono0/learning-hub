@@ -36,5 +36,5 @@ export const en: Record<string, string> = {
   'l9.statement.safeguarding':
     'The app cannot make a session safe. Use the report button in a session if something is wrong.',
   'l9.statement.paused':
-    'New requests are paused until {until}. Three missed sessions inside 90 days pause them for 14 days. You missed {count}. Cancelling in time never counts as missed.',
+    'New requests are paused until {until}. Three missed sessions inside {window} days pause them for {pause} days. You missed {count}. Cancelling in time never counts as missed.',
 }

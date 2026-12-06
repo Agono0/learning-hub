@@ -55,4 +55,8 @@ export const en: Record<string, string> = {
   'tutorChat.hints.heading': 'Hint ladder — one rung at a time',
   'tutorChat.hints.locked': '(make an attempt to unlock reveal)',
   'tutorChat.hints.lockedTitle': 'Make at least one attempt first — retrieval before reveal.',
+  'tutorChat.error.reply': 'The reply could not be loaded. Try sending again.',
+  'tutorChat.error.session': 'Could not open that session. Try again.',
+  'tutorChat.error.summary': 'Could not build the summary. Try again.',
+  'tutorChat.error.cards': 'Could not save the cards. Try again.',
 }
