@@ -27,7 +27,7 @@ vi.mock('@/lib/transport', async (importOriginal) => {
 import { SiteBlockList } from '../../src/components/focus/SiteBlockList'
 
 /** The app's own translator over every English lane, so the notice is computed the app's way. */
-const t = createAppTranslator('en', '', { catalogs: { en: LANE_EN } })
+const t = createAppTranslator('en', '', { catalogs: { en: LANE_EN } }).t
 
 beforeEach(() => {
   stub.get.mockReset()
