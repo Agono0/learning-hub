@@ -690,7 +690,7 @@
     },
     {
       "path": "scripts/check-route-bytes.mjs",
-      "sha256": "54ca2a8a15db66feb3bb0f3920e6d71f41628ce5896a6e98128e4f39e552320d",
+      "sha256": "b11ac17a29727f6cbddb4a5c6f12b4603894ca05a166f11a9dc5045e5f3d098a",
       "directScriptReferences": [
         "check:route-bytes"
       ]
