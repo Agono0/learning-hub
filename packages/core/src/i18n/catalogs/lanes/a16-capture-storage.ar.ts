@@ -1,5 +1,5 @@
 export const ar: Record<string, string> = {
-  'capture.storage.value': 'المستخدم {used, number} {usedUnit} من {total, number} {totalUnit}',
+  'capture.storage.value': 'المستخدم {used} {usedUnit} من {total} {totalUnit}',
   'capture.storage.unit.b': 'بايت',
   'capture.storage.unit.kb': 'ك.ب',
   'capture.storage.unit.mb': 'م.ب',
