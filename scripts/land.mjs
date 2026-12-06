@@ -16,13 +16,31 @@
  *    wrong is the one failure nobody would notice later;
  * 2. write one commit on that tree with `origin/main` as its only parent, author and committer both
  *    the repository owner, and a message composed from the PR's own commits with every
- *    `Co-authored-by` line stripped;
+ *    `Co-authored-by` line stripped - then read the commit back and refuse to push it if it credits
+ *    anyone but the owner, because the squash message is assembled from other people's commits and
+ *    carries whatever they carried;
  * 3. push it as a fast-forward to `main`, refusing if main moved while we worked;
  * 4. comment the landed sha on the pull request and close it.
+ *
+ * A landed pull request therefore reads **closed**, not merged, and that is the shape to expect:
+ * `merged` is false on it for ever. Nothing in this repo keys on the difference - no workflow
+ * triggers on `closed`, none reads `merged_at`, and `main` carries no branch-protection rule - so
+ * the closed shape skips no check and hides no review. The proof that a landing happened is the
+ * comment's sha being an ancestor of `main`.
  *
  * Usage:
  *   node scripts/land.mjs 4530 --token-file ~/.gh-token        # land
  *   node scripts/land.mjs 4530 --token-file ~/.gh-token --dry-run
+ *
+ * ## The only diff that counts
+ *
+ * Do not decide a landing from `git diff origin/main...<head>`. Three dots is the branch's own
+ * changes since it diverged, and a branch that is days behind and has merged main into itself shows
+ * work main already got from another lane: on 2026-12-06 three pull requests landed whose three-dot
+ * diff named source files that had been on main for hours, so each added one test file and one
+ * added a generated tsconfig artifact. The diff that answers "what does this add" is the merge
+ * result against main - exactly the tree this script builds and prints. Read that file list, and
+ * compare it to what the pull request says it does before the merge goes in.
  *
  * The token is read from `GITHUB_TOKEN`, `GH_TOKEN`, or `--token-file`, and is also used as the git
  * credential for the fetch and the push, so one flag is enough in a clone with no credential
@@ -57,18 +75,31 @@ export function stripCoAuthors(text) {
  * Compose the squash commit's title and body from a pull request's own commits.
  *
  * `stripped` counts the commits that carried at least one trailer, which is the number the run
- * prints: it says how much was removed, and a zero says nothing was there to remove.
+ * prints: it says how much was removed, and a zero says nothing was there to remove. `merges`
+ * counts the commits left out because they merge: their message is bookkeeping, and the commits
+ * they brought in are in the same list under their own messages.
  */
 export function composeSquashMessage({ number, title, commits }) {
   const parts = []
   let stripped = 0
+  let merges = 0
   for (const commit of commits) {
+    // A merge commit's message is bookkeeping: "Merge main into feat/x" plus a conflict list that
+    // describes a state that no longer exists once the squash is written. The commits it merged
+    // are in this same list under their own messages, so nothing is lost by leaving it out.
+    if ((commit?.parents?.length ?? 0) > 1) {
+      merges += 1
+      continue
+    }
     const raw = commit?.commit?.message ?? commit?.message ?? ''
     const clean = stripCoAuthors(raw)
     if (clean !== raw.trim()) stripped += 1
     if (clean) parts.push(clean)
   }
-  return { title: `${title} (${number})`, body: parts.join('\n\n'), stripped }
+  // The parts are already stripped one by one; the join is stripped again because the check that
+  // matters is on the finished message, not on the pieces it was built from.
+  const body = stripCoAuthors(parts.join('\n\n'))
+  return { title: `${title} (${number})`, body, stripped, merges }
 }
 
 /** Throws rather than letting a trailer reach main. */
@@ -77,6 +108,30 @@ export function assertNoTrailer(text, where) {
   if (offending.length) {
     throw new Error(`${where} still carries a Co-authored-by line; refusing to push`)
   }
+}
+
+/**
+ * Read a `git log -1 --format=...` record and refuse it if it credits anyone but the owner.
+ *
+ * The message is checked, not only the commits it was built from: a trailer that survived the
+ * composer, or one the composer never saw, has to stop the landing here rather than reach main.
+ * Identity is the address, so only the address is compared.
+ *
+ * Format expected: author name, author email, committer name, committer email, then the message.
+ */
+export function assertCommitIsOwner(raw, where = 'the landed commit') {
+  const lines = String(raw ?? '').split('\n')
+  const [authorName, authorEmail, committerName, committerEmail, ...message] = lines
+  const problems = []
+  if (authorEmail !== OWNER_EMAIL) problems.push(`author address ${JSON.stringify(authorEmail)} (${authorName})`)
+  if (committerEmail !== OWNER_EMAIL) problems.push(`committer address ${JSON.stringify(committerEmail)} (${committerName})`)
+  const body = message.join('\n')
+  const trailer = body.split('\n').find((line) => CO_AUTHOR.test(line))
+  if (trailer) problems.push(`a co-author trailer: ${JSON.stringify(trailer.trim())}`)
+  if (problems.length > 0) {
+    throw new Error(`${where} credits someone other than the owner - ${problems.join('; ')}; refusing to push`)
+  }
+  return true
 }
 
 /** The two merges must agree before either is trusted. */
@@ -198,6 +253,11 @@ export async function land({ number, token, tokenFile, repo, dryRun = false, rem
   }
   const commit = git(['commit-tree', tree, '-p', mainSha, '-F', messageFile], { cwd: repo, env: identity })
 
+  // The commit exists and is not pushed yet: this is the last place a wrong identity can be caught
+  // without touching main.
+  const record = ['%an', '%ae', '%cn', '%ce', '%B'].join('\n')
+  assertCommitIsOwner(git(['log', '-1', `--format=${record}`, commit], { cwd: repo }), 'the commit about to be pushed')
+
   if (dryRun) {
     log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
     log(`title: ${message.title}`)
@@ -211,6 +271,10 @@ export async function land({ number, token, tokenFile, repo, dryRun = false, rem
   git([...creds, 'push', '--quiet', remote, `${commit}:refs/heads/main`], { cwd: repo })
   const pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
   if (pushed !== commit) throw new Error(`main is at ${pushed}, expected ${commit}`)
+
+  // Post-landing, on what the remote now holds rather than on what was written here.
+  git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+  assertCommitIsOwner(git(['log', '-1', `--format=${record}`, 'refs/remotes/origin/main'], { cwd: repo }), 'the commit now on main')
 
   const note = [
     `Landed as \`${commit}\` on main, squashed from this pull request by \`scripts/land.mjs\`: one commit, one parent (\`${mainSha}\`), author and committer \`${OWNER_NAME} <${OWNER_EMAIL}>\`, no co-author trailer.`,

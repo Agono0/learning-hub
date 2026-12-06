@@ -6,6 +6,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  assertCommitIsOwner,
   assertMainUnmoved,
   assertNoTrailer,
   assertSameTree,
@@ -93,4 +94,48 @@ test('a push is refused when main moved while the commit was built', () => {
 test('the landed commit is written as the repository owner', () => {
   assert.equal(OWNER_NAME, 'Abdelrhman Mohamed')
   assert.equal(OWNER_EMAIL, '100796146+Agono0@users.noreply.github.com')
+})
+
+test('a merge commit stays out of the body, and is counted', () => {
+  const message = composeSquashMessage({
+    number: 4888,
+    title: 'feat(cards): a sort control on the card browser, end to end',
+    commits: [
+      { commit: { message: 'feat(cards): a sort control on the card browser' }, parents: [{ sha: 'a' }] },
+      {
+        commit: { message: "Merge main into feat/cards-sort-control\n\n# Conflicts:\n#\tCardBrowser.tsx" },
+        parents: [{ sha: 'a' }, { sha: 'b' }],
+      },
+    ],
+  })
+  assert.equal(message.body, 'feat(cards): a sort control on the card browser')
+  assert.equal(message.merges, 1)
+  assert.doesNotMatch(message.body, /Merge main into/)
+})
+
+test('a single-parent commit is not treated as a merge', () => {
+  const message = composeSquashMessage({
+    number: 1,
+    title: 't',
+    commits: [{ commit: { message: 'only one' }, parents: [{ sha: 'a' }] }],
+  })
+  assert.equal(message.merges, 0)
+  assert.equal(message.body, 'only one')
+})
+
+test('a commit the owner wrote, with no trailer, passes the check', () => {
+  const raw = [OWNER_NAME, OWNER_EMAIL, OWNER_NAME, OWNER_EMAIL, 'feat(x): a subject', '', 'A body with nothing to hide.'].join('\n')
+  assert.equal(assertCommitIsOwner(raw), true)
+})
+
+test('a trailer that survived the composer stops the landing', () => {
+  const raw = [OWNER_NAME, OWNER_EMAIL, OWNER_NAME, OWNER_EMAIL, 'feat(x): a subject', '', 'Co-authored-by: Ag Lok <agonoo0@users.noreply.github.com>'].join('\n')
+  assert.throws(() => assertCommitIsOwner(raw), /co-author trailer/)
+})
+
+test('an author or committer address that is not the owner stops the landing', () => {
+  const authorRaw = ['Somebody', 'agent@instinct.local', OWNER_NAME, OWNER_EMAIL, 'subject'].join('\n')
+  assert.throws(() => assertCommitIsOwner(authorRaw), /author address/)
+  const committerRaw = [OWNER_NAME, OWNER_EMAIL, 'agono-instinct', 'tkbpm1@mail.instinct.com', 'subject'].join('\n')
+  assert.throws(() => assertCommitIsOwner(committerRaw), /committer address/)
 })
