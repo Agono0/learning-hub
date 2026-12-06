@@ -179,6 +179,7 @@ import { en as en_l3_page_designer_layout } from './l3-page-designer-layout'
 import { en as en_l34_card_browser_bulk } from './l34-card-browser-bulk'
 import { en as en_l3p_page_designer_blocks } from './l3p-page-designer-blocks'
 import { en as en_l4_sync_collab } from './l4-sync-collab'
+import { en as en_l48_practice_studios } from './l48-practice-studios'
 import { en as en_l4c_collab } from './l4c-collab'
 import { en as en_l4c_collab_editing } from './l4c-collab-editing'
 import { en as en_l4c_collab_status } from './l4c-collab-status'
@@ -204,6 +205,7 @@ import { en as en_l5v_vault_erase } from './l5v-vault-erase'
 import { en as en_l6_capture_triage_S6 } from './l6-capture-triage-S6'
 import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
 import { en as en_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W'
+import { en as en_l18_reading_inbox } from './l18-reading-inbox'
 import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
 import { en as en_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
@@ -491,6 +493,7 @@ import { ar as ar_l3_page_designer_layout } from './l3-page-designer-layout.ar'
 import { ar as ar_l34_card_browser_bulk } from './l34-card-browser-bulk.ar'
 import { ar as ar_l3p_page_designer_blocks } from './l3p-page-designer-blocks.ar'
 import { ar as ar_l4_sync_collab } from './l4-sync-collab.ar'
+import { ar as ar_l48_practice_studios } from './l48-practice-studios.ar'
 import { ar as ar_l4c_collab } from './l4c-collab.ar'
 import { ar as ar_l4c_collab_editing } from './l4c-collab-editing.ar'
 import { ar as ar_l4c_collab_status } from './l4c-collab-status.ar'
@@ -516,6 +519,7 @@ import { ar as ar_l5v_vault_erase } from './l5v-vault-erase.ar'
 import { ar as ar_l6_capture_triage_S6 } from './l6-capture-triage-S6.ar'
 import { ar as ar_l6_ink_S6_H } from './l6-ink-S6-H.ar'
 import { ar as ar_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W.ar'
+import { ar as ar_l18_reading_inbox } from './l18-reading-inbox.ar'
 import { ar as ar_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q.ar'
 import { ar as ar_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T.ar'
 import { ar as ar_l6_learning_capture } from './l6-learning-capture.ar'
@@ -814,6 +818,7 @@ export const LANE_FILES: Record<
   'l34-card-browser-bulk': { en: en_l34_card_browser_bulk, ar: ar_l34_card_browser_bulk },
   'l3p-page-designer-blocks': { en: en_l3p_page_designer_blocks, ar: ar_l3p_page_designer_blocks },
   'l4-sync-collab': { en: en_l4_sync_collab, ar: ar_l4_sync_collab },
+  'l48-practice-studios': { en: en_l48_practice_studios, ar: ar_l48_practice_studios },
   'l4c-collab': { en: en_l4c_collab, ar: ar_l4c_collab },
   'l4c-collab-editing': { en: en_l4c_collab_editing, ar: ar_l4c_collab_editing },
   'l4c-collab-status': { en: en_l4c_collab_status, ar: ar_l4c_collab_status },
@@ -839,6 +844,7 @@ export const LANE_FILES: Record<
   'l6-capture-triage-S6': { en: en_l6_capture_triage_S6, ar: ar_l6_capture_triage_S6 },
   'l6-ink-S6-H': { en: en_l6_ink_S6_H, ar: ar_l6_ink_S6_H },
   'l6-ink-pen-S6-W': { en: en_l6_ink_pen_S6_W, ar: ar_l6_ink_pen_S6_W },
+  'l18-reading-inbox': { en: en_l18_reading_inbox, ar: ar_l18_reading_inbox },
   'l6-ink-zones-S6-Q': { en: en_l6_ink_zones_S6_Q, ar: ar_l6_ink_zones_S6_Q },
   'l6-ink-zones-S6-T': { en: en_l6_ink_zones_S6_T, ar: ar_l6_ink_zones_S6_T },
   'l6-learning-capture': { en: en_l6_learning_capture, ar: ar_l6_learning_capture },

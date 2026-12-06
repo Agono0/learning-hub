@@ -108,6 +108,8 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 727 | main (#3217) | `xp-dedupe`, lesson XP awarded once per completion cycle, landed `c35f684a458`, row backfilled 06 Dec |
 | 728 | main (#4025) | `source-trash-workspace`, landed `da0fc0c14f9`, row backfilled 06 Dec |
 | 732 | #4507 `recut2/vault-versions` | `vault-item-versions`, the versions a private vault item keeps, allocated 06 Dec to the re-cut of #4454 |
+| 735 | #4509 `recut2/announcements-735` | `announcement-delivery`, moved 717 -> 733 -> 735 because 733 is #4452 and 734 is #4320, allocated 06 Dec to the re-cut of #4374 |
+| 720 | #4510 `recut2/reading-inbox` | `reading-inbox`, the reading queue and its two indexes, allocated 06 Dec to the re-cut of #4388 |
 | 736 | #4508 `recut2/task-templates` | `task-templates`, moved 729 -> 736 because 729 is claimed twice, here and the draft #4457, allocated 06 Dec to the re-cut of #4363; preserved during serialized main recovery |
 | 737 | #4320 `recut/4320-queue-indexes-737` | `queue-indexes`, the two indexes the hot reads were missing, renumbered off 717 because main holds it (`form-key-unique`) |
 | 741 | #3728 `feat/spec-20-courses-lms-feedback-offline-insight` | `exam-attempt-learner`, one nullable `learner_id` on `course_exam_attempts`, allocated 06 Dec in the 741-744 block |

@@ -130,11 +130,22 @@ export function ReaderDisplayPanel({
         </div>
         <p className="text-xs text-tertiary">
           {t('l6d.display.contrast', {
-            // A ratio is a number a reader reads, so it takes the interface's digits: `toFixed` alone
-            // printed 18.88 in Latin on the Arabic surface (#2326).            text: formatAppNumber(contrast.text, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-            muted: formatAppNumber(contrast.muted, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-            link: formatAppNumber(contrast.link, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-            ink: formatAppNumber(contrast.ink, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+            text: formatAppNumber(contrast.text, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }),
+            muted: formatAppNumber(contrast.muted, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }),
+            link: formatAppNumber(contrast.link, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }),
+            ink: formatAppNumber(contrast.ink, {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }),
           })}
         </p>
         <p className="text-xs text-tertiary">

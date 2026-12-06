@@ -178,6 +178,7 @@ import { en as en_l3_page_designer_layout } from './l3-page-designer-layout'
 import { en as en_l34_card_browser_bulk } from './l34-card-browser-bulk'
 import { en as en_l3p_page_designer_blocks } from './l3p-page-designer-blocks'
 import { en as en_l4_sync_collab } from './l4-sync-collab'
+import { en as en_l48_practice_studios } from './l48-practice-studios'
 import { en as en_l4c_collab } from './l4c-collab'
 import { en as en_l4c_collab_editing } from './l4c-collab-editing'
 import { en as en_l4c_collab_status } from './l4c-collab-status'
@@ -203,6 +204,7 @@ import { en as en_l5v_vault_erase } from './l5v-vault-erase'
 import { en as en_l6_capture_triage_S6 } from './l6-capture-triage-S6'
 import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
 import { en as en_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W'
+import { en as en_l18_reading_inbox } from './l18-reading-inbox'
 import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
 import { en as en_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
@@ -492,6 +494,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l34_card_browser_bulk,
   en_l3p_page_designer_blocks,
   en_l4_sync_collab,
+  en_l48_practice_studios,
   en_l4c_collab,
   en_l4c_collab_editing,
   en_l4c_collab_status,
@@ -517,6 +520,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l6_capture_triage_S6,
   en_l6_ink_S6_H,
   en_l6_ink_pen_S6_W,
+  en_l18_reading_inbox,
   en_l6_ink_zones_S6_Q,
   en_l6_ink_zones_S6_T,
   en_l6_learning_capture,

@@ -453,6 +453,8 @@ import { workspaceHomeNotesMigration } from './693-workspace-home-notes'
 import { workspaceHumanIdsMigration } from './694-workspace-human-ids'
 import { settingsSyncWritesMigration } from './696-settings-sync-writes'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
+import { announcementDeliveryMigration } from './735-announcement-delivery'
+import { readingInboxMigration } from './720-reading-inbox'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1028,6 +1030,8 @@ export const MIGRATIONS: readonly Migration[] = [
   formKeyUniqueMigration,
   // The workspace a party raid belongs to. Number 718 (provisional): one defaulted column on `party_raids`.
   partyRaidsWorkspaceMigration,
+  // The reading inbox (spec 18/06 RWF-009). Number 720: one new table, `reading_queue`, and its two indexes.
+  readingInboxMigration,
   // Template updates, the change log and the merge (spec 49.05). Number 722, from the ledger.
   templateUpdatesMigration,
   // Who accepted a workspace invite, from what the server knew (issue #3934). Number 725, provisional:
@@ -1044,6 +1048,8 @@ export const MIGRATIONS: readonly Migration[] = [
   sourceTrashWorkspaceMigration,
   // indexes, nothing existing touched.
   vaultItemVersionsMigration,
+  // (spec 20.19, LMS-194, LMS-196, LMS-198, LMS-199). Number 735, provisional.
+  announcementDeliveryMigration,
   // Task templates (spec 19.6, PLN-151). Number 736: one new table and its last-used index.
   taskTemplatesMigration,
   // The two indexes the hot reads were missing (#3159 rows 11 and 12). Number 737: renumbered

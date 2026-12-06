@@ -6,6 +6,7 @@
 export const en: Record<string, string> = {
   'shell.nav.home': 'Dashboard',
   'shell.nav.review': 'Review',
+  'shell.nav.review-ahead': 'Review ahead',
   'shell.nav.courses': 'Courses',
   'shell.nav.reading': 'Reading',
   'shell.nav.chunks': 'Chunks',
@@ -49,6 +50,7 @@ export const en: Record<string, string> = {
   'shell.navShort.readiness': 'Readiness',
   'shell.nav.exam-prep': 'Exam prep',
   'shell.navShort.exam-prep': 'Prep',
+  'shell.nav.practice-studio': 'Practice studio',
   'shell.nav.study-session': 'Study session',
   'shell.navShort.study-session': 'Session',
   'shell.nav.elaborative-interrogation': 'Elaborative Interrogation',
@@ -333,7 +335,8 @@ export const en: Record<string, string> = {
   'diagnostics.capacity.flags.title': 'Growth flags',
   'diagnostics.capacity.flags.row': '{table} grew {percent} percent week over week',
   'diagnostics.capacity.flags.emptyTitle': 'Nothing grew past the share',
-  'diagnostics.capacity.flags.emptyBody': 'Every table stayed inside {percent} percent week over week.',
+  'diagnostics.capacity.flags.emptyBody':
+    'Every table stayed inside {percent} percent week over week.',
   'diagnostics.capacity.tables.title': 'Tables',
   'diagnostics.capacity.tables.header.table': 'Table',
   'diagnostics.capacity.tables.header.rows': 'Rows (estimate)',
@@ -538,8 +541,11 @@ export const en: Record<string, string> = {
   'shell.nav.file-quarantine': 'Held files',
   'shell.nav.settings': 'Settings',
   'shell.nav.settings-sub-processors': 'Sub-processors',
+  'shell.nav.settings-account': 'Account',
   'shell.nav.settings-developer': 'Developer',
+  'shell.nav.settings-security': 'Security',
   'shell.nav.settings-residency': 'Data residency',
+  'shell.nav.settings-direction': 'Text direction',
   'shell.nav.settings-log-redaction': 'Log contents',
   'shell.nav.settings-vault-metadata': 'Vault metadata',
   'shell.nav.settings-capture': 'Capture settings',
@@ -1212,6 +1218,11 @@ export const en: Record<string, string> = {
   'notifications.channel.capture_waiting.maxFrequency': 'One notice that updates its count',
   'notifications.channel.capture_waiting.offConsequence':
     'You will not be told when a shared capture is waiting or fails to send',
+  'notifications.channel.course_announcement.description':
+    'Tells you when a teacher posts a message to a course you are enrolled in',
+  'notifications.channel.course_announcement.maxFrequency': 'Once per announcement',
+  'notifications.channel.course_announcement.offConsequence':
+    'Announcements still appear on the course page, but you will not be notified',
   'notifications.channel.league.description': 'Reports league results and rank changes',
   'notifications.channel.league.maxFrequency': 'At most once a week',
   'notifications.channel.league.offConsequence': 'League results show only inside the app',

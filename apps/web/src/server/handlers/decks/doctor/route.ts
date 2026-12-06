@@ -55,7 +55,7 @@ const BodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { deckId } = readQuery(req, QuerySchema)
 
   const [deck] = await db
@@ -115,7 +115,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, BodySchema)
 
   const [deck] = await db.select().from(decks).where(eq(decks.id, body.deckId)).limit(1)
