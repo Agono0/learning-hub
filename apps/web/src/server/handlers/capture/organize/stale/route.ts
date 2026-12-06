@@ -8,7 +8,7 @@
  *      archived captures move to the archive list and restore through ../archive.
  */
 import { z } from 'zod'
-import { captureOrganizeRepo } from '@learning-hub/db'
+import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { normalizeStaleDays } from '@learning-hub/core/capture/organize-digest'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

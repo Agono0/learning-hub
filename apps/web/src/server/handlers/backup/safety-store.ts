@@ -32,7 +32,8 @@ import {
   type SafetyReason,
   type SafetySnapshot,
 } from '@learning-hub/core/backup-safety/index'
-import { backupAll, resolveDbPath } from '@learning-hub/db'
+import { backupAll } from '@learning-hub/db/backup'
+import { resolveDbPath } from '@learning-hub/db/client'
 
 export function safetyDir(): string {
   return join(dirname(resolveDbPath()), 'restore-safety')

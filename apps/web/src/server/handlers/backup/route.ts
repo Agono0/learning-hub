@@ -8,8 +8,10 @@
  *        A replace first writes a pre-restore copy (see ./safety-store.ts, GET/POST /api/backup/safety).
  */
 import { isEncryptedSyncEnvelope } from '@learning-hub/core/sync-crypto'
-import { decryptSyncPayload } from '@learning-hub/core'
-import { getSyncConfig, inspectBackup, mergeBackupLogged } from '@learning-hub/db'
+import { decryptSyncPayload } from '@learning-hub/core/sync-crypto'
+import { inspectBackup } from '@learning-hub/db/backup'
+import { getSyncConfig } from '@learning-hub/db/sync'
+import { mergeBackupLogged } from '@learning-hub/db/sync-report'
 import { ApiError, markRouteHandler, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { readBoundedJson } from './bounded-json'

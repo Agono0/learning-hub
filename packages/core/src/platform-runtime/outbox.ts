@@ -39,6 +39,7 @@ import {
   type DrainState,
   type DrainSummary,
 } from '../offline/drain'
+import type { Translator } from '../i18n'
 import type { ConnectivityState } from '../platform-network/network'
 import { staleness, stalenessLabel, type StalenessBucket } from '../offlineuse/stale'
 import {
@@ -90,7 +91,7 @@ export interface OutboxOptions {
   drain?: DrainState
   /** False while the app is in the background, which pauses the drain rather than losing its place. */
   appInForeground?: boolean
-  locale?: string
+  t: Translator
 }
 
 /**
@@ -126,8 +127,8 @@ export function buildOutboxView(queue: readonly QueuedWrite[], options: OutboxOp
     staleIds: [...staleIds],
     nextBatch: canDrain ? nextBatch(queue, preview, 3) : [],
     canDrain,
-    summary: drainSummary(drain, options.locale ?? 'en'),
-    progress: drainProgressText(drain, options.locale ?? 'en'),
+    summary: drainSummary(drain, options.t),
+    progress: drainProgressText(drain, options.t),
   }
 }
 
@@ -154,6 +155,7 @@ export function applyDrainResults(
   queue: readonly QueuedWrite[],
   state: DrainState,
   outcomes: readonly DrainOutcome[],
+  t: Translator,
 ): { queue: QueuedWrite[]; state: DrainState; summary: DrainSummary | null; event?: string } {
   let next: QueuedWrite[] = [...queue]
   const accepted: string[] = []
@@ -169,7 +171,7 @@ export function applyDrainResults(
   return {
     queue: next,
     state: step.state,
-    summary: drainSummary(step.state),
+    summary: drainSummary(step.state, t),
     event: step.event,
   }
 }

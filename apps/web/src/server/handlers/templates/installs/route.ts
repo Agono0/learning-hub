@@ -14,7 +14,11 @@
  * DELETE `?id=`        removes the copy and its update history, 404 when it is gone.
  */
 import { z } from 'zod'
-import { listTemplateInstalls, removeTemplateInstall, saveTemplateInstall } from '@learning-hub/db'
+import {
+  listTemplateInstalls,
+  removeTemplateInstall,
+  saveTemplateInstall,
+} from '@learning-hub/db/repos/template-builder'
 import {
   TEMPLATE_APP_VERSION,
   checkInstallable,

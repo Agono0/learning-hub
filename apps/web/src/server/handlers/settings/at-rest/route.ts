@@ -17,7 +17,7 @@
  * storing a state the settings panel would read as stuck.
  */
 import { z } from 'zod'
-import { vaultAtRestRepo } from '@learning-hub/db'
+import * as vaultAtRestRepo from '@learning-hub/db/repos/vault-at-rest'
 import { AtRestError } from '@learning-hub/core/private-vault/at-rest'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'

@@ -5,7 +5,7 @@
  * once; 404 for an unknown or deleted source.
  */
 import { z } from 'zod'
-import { captureOrganizeRepo } from '@learning-hub/db'
+import * as captureOrganizeRepo from '@learning-hub/db/repos/capture-organize'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

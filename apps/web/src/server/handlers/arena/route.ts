@@ -38,37 +38,56 @@
  */
 import { queryInt } from '@/lib/query-params'
 import { and, desc, eq, inArray, lte } from 'drizzle-orm'
+import { db } from '@learning-hub/db/client'
 import {
-  awardXp,
-  cardEmbeddings,
-  cards,
   claimArenaSettlement,
   completeArenaSettlementInTx,
   createArenaSession,
-  db,
-  decks,
-  evaluateAndUnlockAchievements,
-  executeBatchReview,
   getArenaSession,
   getArenaStats,
   getWeakCardIdsForRun,
   listSettledGradeLogs,
   recordArenaRun,
-  recordCoinTransactionInTx,
   releaseArenaClaim,
-  studyCoinLedger,
-  latestActiveRevlogByCard,
-  userSettings,
+} from '@learning-hub/db/repos/arena'
+import { evaluateAndUnlockAchievements } from '@learning-hub/db/repos/quests'
+import { latestActiveRevlogByCard } from '@learning-hub/db/repos/review-recent'
+import { recordCoinTransactionInTx } from '@learning-hub/db/repos/world'
+import { awardXp } from '@learning-hub/db/repos/xp'
+import {
+  executeBatchReview,
   type ReviewPayload,
   type ReviewResult,
-} from '@learning-hub/db'
-import type { IntervalParts } from '@learning-hub/core'
-import { ARENA_DEFAULTS, ARENA_MODIFIER_INFO, BOSS_CHALLENGE_THRESHOLD, GUARDIANS, applyArenaModifier, arenaModifierForDate, arenaSettlementSchema, guardianConfig, guardianForRun, summarizeGradeLog, type ArenaGradeEvent, type ArenaModifier, type GuardianArchetype } from '@learning-hub/core/arena'
-import { NEMESIS_DRILL_SIZE, analyzeCardPerformance, rankNemeses } from '@learning-hub/core/arena/nemesis'
+} from '@learning-hub/db/review-service'
+import { cards, decks } from '@learning-hub/db/schema/01-content'
+import { userSettings } from '@learning-hub/db/schema/10-ai-canvas-chat'
+import { cardEmbeddings } from '@learning-hub/db/schema/15-desktop-mobile-power-tools-m12'
+import { studyCoinLedger } from '@learning-hub/db/schema/18-3d-low-poly-world-verified-study-coin-econom'
+import type { IntervalParts } from '@learning-hub/core/fsrs'
+import {
+  ARENA_DEFAULTS,
+  ARENA_MODIFIER_INFO,
+  BOSS_CHALLENGE_THRESHOLD,
+  GUARDIANS,
+  applyArenaModifier,
+  arenaModifierForDate,
+  arenaSettlementSchema,
+  guardianConfig,
+  guardianForRun,
+  summarizeGradeLog,
+  type ArenaGradeEvent,
+  type ArenaModifier,
+  type GuardianArchetype,
+} from '@learning-hub/core/arena'
+import {
+  NEMESIS_DRILL_SIZE,
+  analyzeCardPerformance,
+  rankNemeses,
+} from '@learning-hub/core/arena/nemesis'
 import { buildSession } from '@learning-hub/core/review'
 import { interleaveBySemanticDistance } from '@learning-hub/core/cognitive-load'
 import { type Grade } from '@learning-hub/core/types'
-import { previewGrades } from '@learning-hub/core'
+import { previewGrades } from '@learning-hub/core/fsrs'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -127,7 +146,6 @@ function toIntervalRecord(
   for (const item of items) out[item.grade] = item.interval
   return out
 }
-
 
 export const GET = withRoute(async function GET(req: Request) {
   // The queue is built from this person's due cards and the run is issued under their owner id.

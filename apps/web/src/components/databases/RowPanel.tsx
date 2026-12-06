@@ -18,6 +18,8 @@ import {
   type RowPanelTab,
 } from '@learning-hub/core/databases/row-page'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { useModalOverlay } from '@/lib/modal-overlay'
+import { FocusTrap } from '@/ui/FocusTrap'
 import { RowMenu } from './RowMenu'
 import { RowProperties } from './RowProperties'
 import './databases-lane-catalogs'
@@ -84,32 +86,9 @@ export function RowPanel({
   )
   const dragging = useRef(false)
   const dialog = useRef<HTMLElement | null>(null)
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null
-    dialog.current?.querySelector<HTMLElement>('button:not([disabled])')?.focus()
-    const trap = (event: KeyboardEvent) => {
-      if (event.key !== 'Tab') return
-      const controls = [
-        ...(dialog.current?.querySelectorAll<HTMLElement>(
-          'button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]',
-        ) ?? []),
-      ]
-      const first = controls[0],
-        last = controls.at(-1)
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault()
-        last?.focus()
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault()
-        first?.focus()
-      }
-    }
-    document.addEventListener('keydown', trap)
-    return () => {
-      document.removeEventListener('keydown', trap)
-      previous?.focus()
-    }
-  }, [])
+  // The panel is modal only as a sheet. Docked at the end of the row (inline-end) it sits beside the
+  // table, so the page behind it stays usable and the background is not made inert.
+  useModalOverlay(dialog, placement === 'sheet')
 
   const remember = useCallback((next: number) => {
     const clamped = clampPanelWidth(next)
@@ -171,10 +150,13 @@ export function RowPanel({
       {placement === 'sheet' ? (
         <div className="fixed inset-0 z-30 bg-black/30" aria-hidden="true" onClick={onClose} />
       ) : null}
-      <aside
-        ref={dialog}
-        aria-modal="true"
+      <FocusTrap
+        as="aside"
+        nodeRef={dialog}
+        onEscape={onClose}
         role="dialog"
+        // The modal claim is only true for the sheet placement (see useModalOverlay above).
+        aria-modal={placement === 'sheet' ? 'true' : undefined}
         aria-label={t('database.row.panelLabel')}
         className={chrome}
         style={style}
@@ -325,7 +307,7 @@ export function RowPanel({
             </section>
           )}
         </div>
-      </aside>
+      </FocusTrap>
     </>
   )
 }

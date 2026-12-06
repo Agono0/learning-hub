@@ -5,7 +5,11 @@
  */
 import { z } from 'zod'
 import { DEFAULT_DECK_OPTIONS, mergeDeckOptions } from '@learning-hub/core/deck-options/index'
-import { createDeckPreset, listDeckPresets, presetOptions } from '@learning-hub/db'
+import {
+  createDeckPreset,
+  listDeckPresets,
+  presetOptions,
+} from '@learning-hub/db/repos/deck-presets'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

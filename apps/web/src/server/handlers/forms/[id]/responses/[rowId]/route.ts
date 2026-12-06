@@ -9,7 +9,12 @@
  * response is the row, so the confirmation offers archive first (rule 10).
  */
 import { z } from 'zod'
-import { deleteSubmission, getForm, getSubmission, setSubmissionStatus } from '@learning-hub/db'
+import {
+  deleteSubmission,
+  getForm,
+  getSubmission,
+  setSubmissionStatus,
+} from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../../guard'

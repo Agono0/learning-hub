@@ -5,7 +5,7 @@ export {
   decodeChangeSet,
   runGuestSession,
   createHostSession,
-} from '@learning-hub/core'
+} from '@learning-hub/core/local-sync/session-runner'
 export type {
   ChunkCache,
   ObservedConflict,
@@ -16,4 +16,4 @@ export type {
   GuestSessionOptions,
   HostSessionOptions,
   HostSession,
-} from '@learning-hub/core'
+} from '@learning-hub/core/local-sync/session-runner'

@@ -5,7 +5,7 @@
  * POST /api/graph/filters?workspaceId=  { name, filter, scope? }  Save a filter by name.
  */
 import { z } from 'zod'
-import { listGraphFilters, saveGraphFilter } from '@learning-hub/db'
+import { listGraphFilters, saveGraphFilter } from '@learning-hub/db/repos/graph-presets'
 import { readJson, withRoute } from '@/lib/api'
 import { mapProblem, pageScope } from '../_shared'
 import { requirePrincipal } from '@/lib/auth'

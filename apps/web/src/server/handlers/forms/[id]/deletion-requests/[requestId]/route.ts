@@ -3,7 +3,7 @@
  * `delete` removes the response, `decline` keeps it. Both are logged.
  */
 import { z } from 'zod'
-import { getForm, resolveDeletionRequest } from '@learning-hub/db'
+import { getForm, resolveDeletionRequest } from '@learning-hub/db/repos/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'
 import { formParams, notFound, segmentAfter } from '../../../guard'

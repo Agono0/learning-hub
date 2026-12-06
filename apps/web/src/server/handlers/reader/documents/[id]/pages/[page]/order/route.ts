@@ -13,7 +13,7 @@
  * than stored.
  */
 import { z } from 'zod'
-import { pdfReadingOrderRepo } from '@learning-hub/db'
+import * as pdfReadingOrderRepo from '@learning-hub/db/repos/pdf-reading-order'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

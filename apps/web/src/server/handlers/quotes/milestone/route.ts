@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { milestoneQuote } from '@learning-hub/core/quotes'
-import { listQuotes } from '@learning-hub/db'
+import { listQuotes } from '@learning-hub/db/repos/quotes'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

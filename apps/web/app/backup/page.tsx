@@ -38,6 +38,7 @@ import { summarizeImport, summarizePreview } from '@/lib/import-summary'
 import { rememberLastImport } from '@/lib/last-import'
 import { ImportUndoPanel } from '@/components/backup/ImportUndoPanel'
 import { StatusLineView, type StatusLine } from '@/components/StatusLineView'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { ImportRejections } from '@/components/ImportRejections'
 import { ImportPreview } from '@/components/ImportPreview'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -246,6 +247,14 @@ export default function BackupPage() {
     },
   })
 
+  // This query is the form's only source of truth. A failed load used to leave `provider` at
+  // 'none' and `cfg` empty, which looked exactly like "no provider chosen" and let the next save
+  // write that empty state over the stored config (issue #2364). Everything that writes now
+  // waits for `syncConfigLoaded`.
+  const syncConfigLoaded = syncQuery.isSuccess && syncQuery.data != null
+  const syncConfigError = syncQuery.isError ? syncQuery.error : null
+  const syncConfigUnavailable = syncConfigError != null && !syncConfigLoaded
+
   useEffect(() => {
     const s = syncQuery.data?.sync
     if (!s) return
@@ -266,13 +275,16 @@ export default function BackupPage() {
   }
 
   const saveSyncMutation = useMutation({
-    mutationFn: () =>
-      apiSend<{ ok: boolean; sync: SyncConfigState }>('/api/sync', 'PUT', {
+    mutationFn: () => {
+      // A form the server never filled must never be written back (issue #2364).
+      if (!syncConfigLoaded) throw new Error('sync config not loaded')
+      return apiSend<{ ok: boolean; sync: SyncConfigState }>('/api/sync', 'PUT', {
         provider,
         config: cfg,
         encryptionEnabled,
         ...(passphrase.trim() ? { passphrase: passphrase.trim() } : {}),
-      }),
+      })
+    },
     onSuccess: (res) => {
       setPassphrase('')
       void qc.invalidateQueries({ queryKey: ['sync-config'] })
@@ -293,8 +305,10 @@ export default function BackupPage() {
 
   const runSyncMutation = useMutation({
     mutationFn: async (action: 'test' | 'pull' | 'push' | 'sync') => {
-      // Save unsaved config changes first if running a live sync/pull/push
+      // Save unsaved config changes first if running a live sync/pull/push. Never from a form
+      // the server never filled (issue #2364).
       if (action !== 'test') {
+        if (!syncConfigLoaded) throw new Error('sync config not loaded')
         await apiSend('/api/sync', 'PUT', {
           provider,
           config: cfg,
@@ -523,7 +537,10 @@ export default function BackupPage() {
     setRestorePassphrase('')
     if (file.name.endsWith('.apkg')) {
       if (file.size > APKG_MAX_BYTES) {
-        log({ kind: 'error', text: t('s4.el.backup.import.apkgTooLarge', { mb: 50, name: file.name }) })
+        log({
+          kind: 'error',
+          text: t('s4.el.backup.import.apkgTooLarge', { mb: 50, name: file.name }),
+        })
         return
       }
       const payload = bytesToBase64(new Uint8Array(await file.arrayBuffer()))
@@ -626,11 +643,13 @@ export default function BackupPage() {
             )}
           </div>
           <span className="text-xs text-tertiary">
-            {lastSynced
-              ? t('s4.el.backup.sync.lastSynced', {
-                  when: formatMoment(new Date(lastSynced), currentAppLocale(), 'date-time') ?? '',
-                })
-              : t('s4.el.backup.sync.notSynced')}
+            {/* A failed load is not "not synced yet": say nothing rather than something false. */}
+            {!syncConfigUnavailable &&
+              (lastSynced
+                ? t('s4.el.backup.sync.lastSynced', {
+                    when: formatMoment(new Date(lastSynced), currentAppLocale(), 'date-time') ?? '',
+                  })
+                : t('s4.el.backup.sync.notSynced'))}
           </span>
         </div>
 
@@ -685,45 +704,57 @@ export default function BackupPage() {
           </div>
         )}
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="space-y-1 text-xs">
-            <span className="font-medium text-faint">{t('s4.el.backup.sync.provider')}</span>
-            <select
-              className="input w-full"
-              value={provider}
-              onChange={(e) => setProvider(e.target.value as SyncProviderKind)}
-            >
-              <option value="none">{t('s4.el.backup.sync.provider.none')}</option>
-              <option value="github">{t('s4.el.backup.sync.provider.github')}</option>
-              <option value="dropbox">{t('s4.el.backup.sync.provider.dropbox', { gb: 2 })}</option>
-              <option value="gdrive">{t('s4.el.backup.sync.provider.gdrive', { gb: 15 })}</option>
-              <option value="webdav">{t('s4.el.backup.sync.provider.webdav')}</option>
-            </select>
-          </label>
-
-          <div className="space-y-1 text-xs">
-            <label className="flex items-center gap-2 font-medium text-faint">
-              <input
-                type="checkbox"
-                checked={encryptionEnabled}
-                onChange={(e) => setEncryptionEnabled(e.target.checked)}
-              />
-              {t('s4.el.backup.sync.encrypt')}
+        {syncConfigUnavailable ? (
+          <LocalizedLoadFailure
+            error={syncConfigError}
+            what={t('s4.el.backup.sync.title')}
+            onRetry={() => void syncQuery.refetch()}
+          />
+        ) : !syncConfigLoaded ? (
+          <Skeleton className="h-16" />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1 text-xs">
+              <span className="font-medium text-faint">{t('s4.el.backup.sync.provider')}</span>
+              <select
+                className="input w-full"
+                value={provider}
+                onChange={(e) => setProvider(e.target.value as SyncProviderKind)}
+              >
+                <option value="none">{t('s4.el.backup.sync.provider.none')}</option>
+                <option value="github">{t('s4.el.backup.sync.provider.github')}</option>
+                <option value="dropbox">
+                  {t('s4.el.backup.sync.provider.dropbox', { gb: 2 })}
+                </option>
+                <option value="gdrive">{t('s4.el.backup.sync.provider.gdrive', { gb: 15 })}</option>
+                <option value="webdav">{t('s4.el.backup.sync.provider.webdav')}</option>
+              </select>
             </label>
-            <input
-              type="password"
-              className="input w-full"
-              disabled={!encryptionEnabled}
-              placeholder={
-                syncQuery.data?.sync.hasPassphrase
-                  ? t('s4.el.backup.sync.passphrase.saved')
-                  : t('s4.el.backup.sync.passphrase.new')
-              }
-              value={passphrase}
-              onChange={(e) => setPassphrase(e.target.value)}
-            />
+
+            <div className="space-y-1 text-xs">
+              <label className="flex items-center gap-2 font-medium text-faint">
+                <input
+                  type="checkbox"
+                  checked={encryptionEnabled}
+                  onChange={(e) => setEncryptionEnabled(e.target.checked)}
+                />
+                {t('s4.el.backup.sync.encrypt')}
+              </label>
+              <input
+                type="password"
+                className="input w-full"
+                disabled={!encryptionEnabled}
+                placeholder={
+                  syncQuery.data?.sync.hasPassphrase
+                    ? t('s4.el.backup.sync.passphrase.saved')
+                    : t('s4.el.backup.sync.passphrase.new')
+                }
+                value={passphrase}
+                onChange={(e) => setPassphrase(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
+        )}
 
         {provider === 'github' && (
           <div className="grid gap-3 rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border) sm:grid-cols-2">
@@ -918,7 +949,7 @@ export default function BackupPage() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             className="btn"
-            disabled={provider === 'none' || runSyncMutation.isPending}
+            disabled={!syncConfigLoaded || provider === 'none' || runSyncMutation.isPending}
             onClick={() => runSyncMutation.mutate('sync')}
           >
             <RefreshCw className={`h-4 w-4 ${runSyncMutation.isPending ? 'animate-spin' : ''}`} />{' '}
@@ -928,14 +959,14 @@ export default function BackupPage() {
           </button>
           <button
             className="btn-ghost"
-            disabled={saveSyncMutation.isPending}
+            disabled={!syncConfigLoaded || saveSyncMutation.isPending}
             onClick={() => saveSyncMutation.mutate()}
           >
             {saveSyncMutation.isPending
               ? t('s4.el.backup.sync.save.pending')
               : t('s4.el.backup.sync.save')}
           </button>
-          {provider !== 'none' && (
+          {syncConfigLoaded && provider !== 'none' && (
             <>
               <button
                 className="btn-ghost"

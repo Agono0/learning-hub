@@ -1,5 +1,5 @@
 /** GET /api/vault/canvases/:id/export?workspaceId=... : the canvas as a JSON Canvas `.canvas` file. */
-import { exportStoredCanvas } from '@learning-hub/db'
+import { exportStoredCanvas } from '@learning-hub/db/repos/vault'
 import { contentDisposition } from '@learning-hub/core/export'
 import { safeSegment } from '@learning-hub/core/vault/index'
 import { withRoute } from '@/lib/api'

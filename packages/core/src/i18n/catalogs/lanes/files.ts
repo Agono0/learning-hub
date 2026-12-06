@@ -306,6 +306,7 @@ import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
 import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
 import { en as en_sync_queue } from './sync-queue'
+import { en as en_t1_schedule_sitting } from './t1-schedule-sitting'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
@@ -626,6 +627,7 @@ import { ar as ar_s6l_billing_snapshot } from './s6l-billing-snapshot.ar'
 import { ar as ar_s6m_inbox } from './s6m-inbox.ar'
 import { ar as ar_share_recipient_pages_S52 } from './share-recipient-pages-S52.ar'
 import { ar as ar_sync_queue } from './sync-queue.ar'
+import { ar as ar_t1_schedule_sitting } from './t1-schedule-sitting.ar'
 import { ar as ar_t1_study_sync } from './t1-study-sync.ar'
 import { ar as ar_t2_plan_sharing } from './t2-plan-sharing.ar'
 import { ar as ar_t4_reachability } from './t4-reachability.ar'
@@ -960,6 +962,7 @@ export const LANE_FILES: Record<
     ar: ar_share_recipient_pages_S52,
   },
   'sync-queue': { en: en_sync_queue, ar: ar_sync_queue },
+  't1-schedule-sitting': { en: en_t1_schedule_sitting, ar: ar_t1_schedule_sitting },
   't1-study-sync': { en: en_t1_study_sync, ar: ar_t1_study_sync },
   't2-plan-sharing': { en: en_t2_plan_sharing, ar: ar_t2_plan_sharing },
   't4-reachability': { en: en_t4_reachability, ar: ar_t4_reachability },

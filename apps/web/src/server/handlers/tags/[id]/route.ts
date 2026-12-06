@@ -15,7 +15,7 @@
  * contract slots into withRoute once with the security lane.
  */
 import { z } from 'zod'
-import { tagsRepo } from '@learning-hub/db'
+import * as tagsRepo from '@learning-hub/db/repos/tags'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

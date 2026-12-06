@@ -13,7 +13,7 @@
  * `validateExamProfile` rejects a well-typed but invalid paper and returns every
  * violation with the path that failed, so the editor can point at the row.
  */
-import { examProfilesRepo } from '@learning-hub/db'
+import * as examProfilesRepo from '@learning-hub/db/repos/exam-profiles'
 import {
   EXAM_PROFILE_PRESETS,
   PRESET_DISCLAIMER_KEY,

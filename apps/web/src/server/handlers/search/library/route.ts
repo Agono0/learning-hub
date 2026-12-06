@@ -15,16 +15,18 @@
  * and a duration may be kept, as `privacy.ts` states, and this route keeps neither.
  */
 import {
-  inkSearchRepo,
-  indexablePageIds,
   listAttachmentIndexRows,
-  listPageWorkspaces,
   listSearchableDocuments,
   listSearchableHighlights,
+} from '@learning-hub/db/repos/library-search'
+import {
+  indexablePageIds,
   rebuildProgressOf,
   rebuildRequired,
-  sitesRepo,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/search-index'
+import { listPageWorkspaces } from '@learning-hub/db/repos/workspaces'
+import * as inkSearchRepo from '@learning-hub/db/repos/ink-search'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import {
   HIGHLIGHT_STATE_FILTERS,
   type HighlightStateFilter,

@@ -1,7 +1,8 @@
 import { desc } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '@/lib/db'
-import { focusSessions, getOpenFocusSession } from '@learning-hub/db'
+import { getOpenFocusSession } from '@learning-hub/db/repos/focus-lock'
+import { focusSessions } from '@learning-hub/db/schema/08-addiction-helper'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

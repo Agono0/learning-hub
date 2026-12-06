@@ -10,7 +10,7 @@
  * header should not lie about how much is in the other section.
  */
 import { z } from 'zod'
-import { listArchivedTasks } from '@learning-hub/db'
+import { listArchivedTasks } from '@learning-hub/db/repos/tasks'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

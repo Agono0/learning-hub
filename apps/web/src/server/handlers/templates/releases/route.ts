@@ -13,7 +13,7 @@ import {
   addTemplateRelease,
   confirmTemplateReleaseRights,
   listTemplateReleases,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/template-builder'
 import type { TemplateDocument } from '@learning-hub/core/template-doc'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { mapTemplateStoreError } from '../store-error'

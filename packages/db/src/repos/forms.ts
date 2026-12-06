@@ -737,29 +737,60 @@ export function deleteSubmission(id: string, db: LearningHubDB = getDb()): void 
 
 // ─── Drafts (FFM-004) ───────────────────────────────────────────────────────
 
+/** A draft token: 192 bits from the platform CSPRNG in base64url, prefixed so
+ * a value seen in a log is recognisable as a draft token and nothing else. */
+function newDraftToken(): string {
+  return `fdt.${randomBytes(24).toString('base64url')}`
+}
+
 /** Save a draft (rule 5): kept 30 days (`proposal`), identified by a hashed
- * token; the answers never live in the browser token (rule 4). */
+ * token; the answers never live in the browser token (rule 4).
+ *
+ * The token is issued here, not chosen by the caller (#3518): the server is the
+ * only party that can guarantee a fresh one, so a save with no token gets a new
+ * token and a collision is retried instead of detected. A caller that still
+ * supplies a token is served as before - the token is used, and a token already
+ * bound to another form is refused rather than rewritten - so a legacy client or
+ * a replayed body cannot take over another form's draft. */
+export type SaveFormDraftResult =
+  | { ok: true; token: string }
+  | { ok: false; reason: 'draft_token_taken' | 'draft_token_unavailable' }
+
 export function saveFormDraft(
   formId: string,
-  token: string,
+  requestedToken: string | null,
   answers: Record<string, unknown>,
   retentionDays: number,
   db: LearningHubDB = getDb(),
-): boolean {
-  const tokenHash = hashSecret(token)
-  const existing = db.select().from(formDrafts).where(eq(formDrafts.tokenHash, tokenHash)).get()
-  // A token belongs to the form it first saved for (#3518 item 3): the same
-  // token sent for another form must not rewrite this form's answers.
-  if (existing && existing.formId !== formId) return false
+): SaveFormDraftResult {
   const expiresAt = new Date(Date.now() + retentionDays * 24 * 3600 * 1000).toISOString()
-  if (existing) {
-    db.update(formDrafts).set({ answers, expiresAt }).where(eq(formDrafts.id, existing.id)).run()
-    return true
+  if (requestedToken) {
+    const tokenHash = hashSecret(requestedToken)
+    const existing = db.select().from(formDrafts).where(eq(formDrafts.tokenHash, tokenHash)).get()
+    // A token belongs to the form it first saved for (#3518 item 3): the same
+    // token sent for another form must not rewrite this form's answers.
+    if (existing && existing.formId !== formId) return { ok: false, reason: 'draft_token_taken' }
+    if (existing) {
+      db.update(formDrafts).set({ answers, expiresAt }).where(eq(formDrafts.id, existing.id)).run()
+      return { ok: true, token: requestedToken }
+    }
+    db.insert(formDrafts)
+      .values({ id: newId('fd'), formId, tokenHash, answers, createdAt: nowIso(), expiresAt })
+      .run()
+    return { ok: true, token: requestedToken }
   }
-  db.insert(formDrafts)
-    .values({ id: newId('fd'), formId, tokenHash, answers, createdAt: nowIso(), expiresAt })
-    .run()
-  return true
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const token = newDraftToken()
+    const tokenHash = hashSecret(token)
+    // A collision must never rewrite another draft: issue a new token instead.
+    const existing = db.select().from(formDrafts).where(eq(formDrafts.tokenHash, tokenHash)).get()
+    if (existing) continue
+    db.insert(formDrafts)
+      .values({ id: newId('fd'), formId, tokenHash, answers, createdAt: nowIso(), expiresAt })
+      .run()
+    return { ok: true, token }
+  }
+  return { ok: false, reason: 'draft_token_unavailable' }
 }
 
 export function getFormDraft(token: string, now: string, db: LearningHubDB = getDb()) {

@@ -14,11 +14,11 @@
  */
 import {
   countNotificationsOnDay,
-  examDatesRepo,
-  examRemindersRepo,
   getNotificationPrefs,
   logNotification,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/notification-center'
+import * as examDatesRepo from '@learning-hub/db/repos/exam-dates'
+import * as examRemindersRepo from '@learning-hub/db/repos/exam-reminders'
 import { evaluateDelivery } from '@learning-hub/core/notification-center'
 import { buildDeepLink } from '@learning-hub/core/notification-center/gate'
 import { reminderNotice } from '@learning-hub/core/exam-dates'

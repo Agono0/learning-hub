@@ -23,6 +23,8 @@ const catalogs = {
     'accuracy.line': 'Accuracy {pct}% on {name}',
     'path.line': 'Saved to {path}',
     'plural.cards': '{count, plural, one {# card} other {# cards}}',
+    'percent.plural':
+      '{percent}% of the trial ({covered} of {total, plural, one {# week} other {# weeks}})',
   },
   ar: {
     'cards.left': 'بقي {count} بطاقة في {deck}',
@@ -30,6 +32,8 @@ const catalogs = {
     'path.line': 'حُفظ في {path}',
     'plural.cards':
       '{count, plural, zero {لا بطاقات} one {# بطاقة} two {# بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
+    'percent.plural':
+      '{percent}% من التجربة ({covered} من {total, plural, zero {# أسابيع} one {# أسبوع} two {# أسبوعان} few {# أسابيع} many {# أسبوعًا} other {# أسبوع}})',
   },
 }
 
@@ -59,6 +63,14 @@ describe('bidi isolation of interpolated values', () => {
 
   it('isolates the counted number inside an Arabic plural block', () => {
     const out = ar.t('plural.cards', { count: 3 })
+    expect(out).toContain(`${FSI}3${PDI}`)
+  })
+
+  it('isolates a percent sign with its number inside a plural message', () => {
+    // The same rule the plain path already applied to `{pct}%`. Left outside the isolate, the sign
+    // is a neutral mark beside one, and an Arabic line may draw it on the far side of the digits.
+    const out = ar.t('percent.plural', { percent: 50, covered: 3, total: 8 })
+    expect(out).toContain(`${FSI}50%${PDI}`)
     expect(out).toContain(`${FSI}3${PDI}`)
   })
 

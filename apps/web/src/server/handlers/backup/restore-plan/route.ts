@@ -7,7 +7,7 @@
  *   backup kept as dead links. A backup from a newer schema is refused. Nothing is written.
  */
 import { z } from 'zod'
-import { listStoredPages } from '@learning-hub/db'
+import { listStoredPages } from '@learning-hub/db/repos/pages'
 import {
   checkBackupSchema,
   planRestore,

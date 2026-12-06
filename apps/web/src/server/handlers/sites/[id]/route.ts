@@ -6,7 +6,8 @@
  */
 import { DEFAULT_REVIEW_INTERVAL_DAYS, pagesNeedingReview } from '@learning-hub/core/sites'
 import { z } from 'zod'
-import { siteNavRepo, sitesRepo } from '@learning-hub/db'
+import * as siteNavRepo from '@learning-hub/db/repos/site-nav'
+import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../guard'

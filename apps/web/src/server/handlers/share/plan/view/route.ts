@@ -16,7 +16,7 @@
 import { z } from 'zod'
 import { readQuery, withRoute } from '@/lib/api'
 import { ownerHandleIfOwner, resolvePrincipal } from '@/lib/auth'
-import { readSharedPlan } from '@learning-hub/db'
+import { readSharedPlan } from '@learning-hub/db/repos/plan-shares'
 import { SHARE_HEADERS, shareNotFound } from '@/server/share-headers'
 
 const querySchema = z.object({

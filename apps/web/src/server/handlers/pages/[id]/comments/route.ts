@@ -12,18 +12,18 @@
 import { isNull } from 'drizzle-orm'
 import { z } from 'zod'
 import { aggregateReactions } from '@learning-hub/core/comments/index'
+import { db } from '@learning-hub/db/client'
+import { listCommentReactions } from '@learning-hub/db/repos/comment-moderation'
 import {
   addThreadComment,
   countPageComments,
-  db,
   ensureFooterThread,
-  listCommentReactions,
   listCommentThreads,
   listMentionedThreadIds,
   listPageDiscussion,
   listThreadComments,
-  workspaceMembers,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/comments'
+import { workspaceMembers } from '@learning-hub/db/schema/26-workspace-tenancy-and-admin-bundle-9-slice-9'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {

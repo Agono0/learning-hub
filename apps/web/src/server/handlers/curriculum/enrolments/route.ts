@@ -16,7 +16,7 @@ import {
   listLearnerCourses,
   publishCourse,
   setCourseEnrolmentMode,
-} from '@learning-hub/db'
+} from '@learning-hub/db/repos/enrollments'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 import { requirePrincipal } from '@/lib/auth'

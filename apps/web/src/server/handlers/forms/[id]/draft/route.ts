@@ -1,20 +1,26 @@
 /**
  * POST /api/forms/:id/draft — save a draft for save-and-resume (FFM-004):
- * the answers live server-side for the stated period, the browser keeps
- * only the token (rule 4). POST /api/forms/draft resumes it, with the token in
- * the body: a token in a path segment would reach access logs and referrer
- * headers, so the read never takes one from the URL.
+ * the answers live server-side for the stated period and the server issues the
+ * token; the browser keeps it and sends it back (rule 4). A caller that brings
+ * its own token keeps that contract, and a token bound to another form is
+ * refused. POST /api/forms/draft resumes a draft, with the token in the body: a
+ * token in a path segment would reach access logs and referrer headers, so the
+ * read never takes one from the URL.
  */
 import { z } from 'zod'
-import { getForm, saveFormDraft } from '@learning-hub/db'
+import { getForm, saveFormDraft } from '@learning-hub/db/repos/forms'
 import { FORM_LIMITS, FormError, assertResumeAllowed } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
 import { errorJson, safeMessage } from '../../../errors'
 
+// The token is optional: when a caller brings none the server issues one, so no
+// request has to name a draft it was not given (#3518). A caller that does bring
+// one keeps the older contract, including the refusal when the token belongs to
+// another form.
 const bodySchema = z.object({
-  token: z.string().trim().min(16).max(300),
+  token: z.string().trim().min(16).max(300).optional(),
   answers: z.record(z.string(), z.unknown()),
 })
 
@@ -36,14 +42,18 @@ export const POST = withRoute(async (req: Request) => {
     throw e
   }
   const body = await readJson(req, bodySchema)
-  // A token already bound to another form is refused, not rewritten (#3518).
-  if (!saveFormDraft(id, body.token, body.answers, FORM_LIMITS.draftRetentionDays))
-    return errorJson(
-      { error: 'That draft token is already in use', code: 'draft_token_taken' },
-      409,
-    )
+  const saved = saveFormDraft(id, body.token ?? null, body.answers, FORM_LIMITS.draftRetentionDays)
+  // A token already bound to another form is refused, not rewritten (#3518),
+  // and a save with no token is refused only when no fresh one could be issued.
+  if (!saved.ok)
+    return saved.reason === 'draft_token_taken'
+      ? errorJson({ error: 'That draft token is already in use', code: 'draft_token_taken' }, 409)
+      : errorJson(
+          { error: 'A draft token could not be issued', code: 'draft_token_unavailable' },
+          503,
+        )
   return Response.json(
-    { saved: true, retentionDays: FORM_LIMITS.draftRetentionDays },
+    { saved: true, token: saved.token, retentionDays: FORM_LIMITS.draftRetentionDays },
     { status: 201 },
   )
 })

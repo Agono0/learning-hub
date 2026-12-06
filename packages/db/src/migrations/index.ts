@@ -149,6 +149,7 @@ import { templateUpdatesMigration } from './722-template-updates-change-log-and-
 import { inviteAcceptedIdentityMigration } from './725-invite-accepted-identity'
 import { sourceTrashWorkspaceMigration } from './728-source-trash-workspace'
 import { databaseTemplatesMigration } from './745-database-templates'
+import { guildMembersUniqueAliasMigration } from './747-guild-members-unique-alias'
 import { courseDiscussionMigration } from './710-course-discussion'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
@@ -1090,6 +1091,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // The break length a study session was run at. Number 746, from the ledger: 727 collided with
   // main's xp-dedupe, so this head renumbered and the ledger row is the claim.
   studySessionBreakMinutesMigration,
+  // One guild per person, kept by the database (issue #3954). Number 747: 729 collided with
+  // main while this was open, so it renumbers to main's next free number. It refuses to run
+  // while two rows share an alias, names them, and leaves the choice of survivor to a human;
+  // then it makes the alias unique. Exact alias, matching every repo's comparison.
+  guildMembersUniqueAliasMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

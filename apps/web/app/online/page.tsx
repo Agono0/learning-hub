@@ -111,6 +111,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './online-lane-catalogs'
+import { currentNumerals } from '@/lib/format'
 
 type OnlineTab = 'rooms' | 'raids' | 'guilds' | 'library' | 'buddies'
 
@@ -1461,7 +1462,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 )}
 
                 <div className="mt-3 flex items-center justify-between text-xs text-tertiary">
-                  <span>{t('rooms.guild.totalXp', { xp: formatNumber(g.totalXp, locale) })}</span>
+                  <span>{t('rooms.guild.totalXp', { xp: formatNumber(g.totalXp, locale, undefined, currentNumerals()) })}</span>
                   <span className="text-ac-text">{t('rooms.guild.viewRoster')}</span>
                 </div>
               </div>
@@ -1682,7 +1683,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                     </span>
                   </div>
                   <span className="font-mono text-xs text-ac-text">
-                    {t('rooms.guild.memberXp', { xp: formatNumber(m.xpContributed, locale) })}
+                    {t('rooms.guild.memberXp', { xp: formatNumber(m.xpContributed, locale, undefined, currentNumerals()) })}
                   </span>
                 </div>
               ))}

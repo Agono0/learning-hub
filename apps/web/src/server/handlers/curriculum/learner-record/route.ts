@@ -5,7 +5,7 @@
  * the one warning before the window ends.
  */
 import { z } from 'zod'
-import { acknowledgeWarning, getCourseRecord } from '@learning-hub/db'
+import { acknowledgeWarning, getCourseRecord } from '@learning-hub/db/repos/learner-record'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
