@@ -47,7 +47,14 @@ export function withNumberingSystem(
   locale: string,
   preference?: NumeralPreference | string | null,
 ): string {
-  return `${locale}-u-nu-${resolveNumberingSystem(locale, preference)}`
+  // A stored setting that has not resolved yet hands the formatters `undefined`, and interpolating
+  // it built "undefined-u-nu-latn" - a tag Intl rejects with RangeError: Invalid language tag, so
+  // the first paint of a billing or date surface threw instead of drawing. The fallback is the
+  // repo's own default locale (locale-negotiation.ts:45), because `und` is not a substitute here:
+  // Intl drops the numbering-system extension for an undetermined language, so `und-u-nu-arab`
+  // resolves back to latn and the reader would silently lose their digits.
+  const base = typeof locale === 'string' && locale.trim() !== '' ? locale : 'en'
+  return `${base}-u-nu-${resolveNumberingSystem(locale, preference)}`
 }
 
 /** A missing or non-finite number renders as a dash, never as "NaN" (FMT-001 rule 4). */
