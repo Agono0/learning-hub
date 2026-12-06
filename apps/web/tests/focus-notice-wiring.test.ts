@@ -7,7 +7,10 @@
  */
 import { describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const calls = {
   duringSession: vi.fn(() => ({ shown: 'normal' as const })),
@@ -99,7 +102,7 @@ describe('the gate consults the rule modules', () => {
 
 describe('the screen goes through the gate', () => {
   const source = readFileSync(
-    join(process.cwd(), 'src', 'components', 'focus', 'FocusLifecycle.tsx'),
+    join(WEB, 'src', 'components', 'focus', 'FocusLifecycle.tsx'),
     'utf8',
   )
 

@@ -1,6 +1,9 @@
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
+
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /**
  * Actual-route visual check of the /online join-room error states (PR #427): the rooms
@@ -11,7 +14,7 @@ import { expect, test, type Page } from '@playwright/test'
  * Covers EN and AR (`language.locale`, which also flips the document to RTL) in light and
  * dark. Screenshots land in visual-out/ and are uploaded as a CI artifact.
  */
-const OUT = path.resolve(process.cwd(), 'visual-out')
+const OUT = path.resolve(WEB, 'visual-out')
 mkdirSync(OUT, { recursive: true })
 
 const COPY = {

@@ -9,8 +9,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import React from 'react'
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { renderToString } from 'react-dom/server'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 vi.mock('@/lib/use-app-translator', async () => {
   const en = await import('@learning-hub/core/i18n/catalogs/en')
@@ -87,13 +90,13 @@ describe('the start summary', () => {
     const html = render()
     expect(html.split('Start session')).toHaveLength(2)
     // And the page's own panel no longer renders a second start control beside it.
-    const page = readFileSync(join(process.cwd(), 'app', 'focus', 'page.tsx'), 'utf8')
+    const page = readFileSync(join(WEB, 'app', 'focus', 'page.tsx'), 'utf8')
     expect(page).not.toContain('> Start session')
     expect(page).not.toContain('onClick={() => startSession.mutate()')
   })
 
   it('starts the session with the draft the summary shows, not the page copy of it (F2)', () => {
-    const page = readFileSync(join(process.cwd(), 'app', 'focus', 'page.tsx'), 'utf8')
+    const page = readFileSync(join(WEB, 'app', 'focus', 'page.tsx'), 'utf8')
     expect(page).toContain('onRequestLegacyStart={(draft) =>')
     expect(page).toContain('plannedMinutes: draft.plannedMinutes')
   })

@@ -15,11 +15,14 @@
  * violation, and a check that fires on line shifts is one people re-baseline without reading.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { expect, it } from 'vitest'
 import { scanSeatViolations, type Violation } from './helpers/seat-scan'
+import { fileURLToPath } from 'node:url'
 
-const ROOT = join(process.cwd(), 'src/server/handlers')
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+const ROOT = join(WEB, 'src/server/handlers')
 
 function walk(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -37,7 +40,7 @@ const files = Object.fromEntries(
 type BaselineEntry = { file: string; method: string }
 
 const baseline: BaselineEntry[] = JSON.parse(
-  readFileSync(join(process.cwd(), 'tests/fixtures/workspace-seat-baseline.json'), 'utf8'),
+  readFileSync(join(WEB, 'tests/fixtures/workspace-seat-baseline.json'), 'utf8'),
 )
 
 const key = (v: Violation | BaselineEntry) => `${v.file}:${v.method}`

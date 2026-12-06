@@ -1,10 +1,13 @@
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { checkOfflinePage } from '@learning-hub/core/platform/offline-page'
 import { checkManifest, type WebAppManifest } from '@learning-hub/core/platform/manifest'
+import { fileURLToPath } from 'node:url'
 
-const root = join(process.cwd(), 'public')
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+
+const root = join(WEB, 'public')
 
 describe('the shipped offline page', () => {
   const html = readFileSync(join(root, 'offline.html'), 'utf8')

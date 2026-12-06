@@ -9,7 +9,7 @@
  * member-removal path touches the table, and the resolver still reads only `pageShareGrants`.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -23,10 +23,13 @@ import {
   workspaceMembers,
 } from '@learning-hub/db'
 import { ownerActorId, ownerHeaders, seatOwnerIn } from './helpers/principal'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-grants-')), 'db.sqlite')
 
-const ROOT = join(process.cwd(), '../..')
+const ROOT = join(WEB, '../..')
 const MEMBER = 'mem-grants-removed-1'
 
 describe('the removed surface', () => {

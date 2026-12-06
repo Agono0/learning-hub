@@ -7,8 +7,11 @@
  * own again, which is the regression the spec's test plan asks for.
  */
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const ROUTES = [
   'src/server/handlers/curriculum/skills/route.ts',
@@ -18,7 +21,7 @@ const ROUTES = [
 describe('leech threshold is shared', () => {
   for (const rel of ROUTES) {
     it(`${rel} uses the core constant and no lapse number of its own`, () => {
-      const src = readFileSync(join(process.cwd(), rel), 'utf8')
+      const src = readFileSync(join(WEB, rel), 'utf8')
 
       expect(src).toContain('LEECH_LAPSE_THRESHOLD')
       // A bare number in a lapse comparison is the divergence this test exists to catch.

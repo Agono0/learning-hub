@@ -1,6 +1,9 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
+
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /**
  * Critical-path browser smoke (M19 hardening basket). One spec, ordered by the
@@ -12,7 +15,7 @@ import { expect, test } from '@playwright/test'
  * is illegal. Paths resolve from the cwd (apps/web).
  */
 
-const sampleCurriculum = path.resolve(process.cwd(), '../../curricula/examples/sql-essentials.yaml')
+const sampleCurriculum = path.resolve(WEB, '../../curricula/examples/sql-essentials.yaml')
 
 // Owner-session writes must look same-origin; the API request context sends neither Origin
 // nor Sec-Fetch-Site, and guarded routes refuse a session write that is not same-origin.

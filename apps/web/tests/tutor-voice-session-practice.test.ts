@@ -10,10 +10,13 @@
  */
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-tutor-practice-')), 'api.db')
 
@@ -216,7 +219,7 @@ describe('tutor voice session practice record', () => {
 
   it('keeps the route out of the grading path at the source level', () => {
     const source = readFileSync(
-      join(process.cwd(), 'src/server/handlers/tutor/voice-session/route.ts'),
+      join(WEB, 'src/server/handlers/tutor/voice-session/route.ts'),
       'utf8',
     )
     // Practice, not review: no revlog write, no review service, no FSRS reschedule anywhere in the route.

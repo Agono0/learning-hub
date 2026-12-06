@@ -1,6 +1,9 @@
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
+
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /**
  * Visual check of the SyncDiagnosticsPanel on /settings/developer (PR #423, spec
@@ -12,7 +15,7 @@ import { expect, test, type Page } from '@playwright/test'
  * passes only flip the document to RTL. Covers light and dark. Screenshots land in
  * visual-out/ and are uploaded as a CI artifact.
  */
-const OUT = path.resolve(process.cwd(), 'visual-out')
+const OUT = path.resolve(WEB, 'visual-out')
 mkdirSync(OUT, { recursive: true })
 
 const json = (status: number, body: unknown) => ({

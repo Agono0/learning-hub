@@ -13,7 +13,7 @@
  */
 import React from 'react'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { createTranslator } from '@learning-hub/core/i18n'
@@ -33,6 +33,9 @@ vi.mock('../../src/lib/transport', async (importOriginal) => {
 import { VoiceCapturePanel } from '../../src/components/capture/VoiceCapturePanel'
 import { CameraScanPanel } from '../../src/components/capture/intake/CameraScanPanel'
 import { CONSENT_KEY } from '../../src/lib/capture-consent-store'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 const { t } = createTranslator('en')
 
@@ -181,7 +184,7 @@ describe('the camera', () => {
 describe('the clipboard', () => {
   it('is never read outside a paste by any capture surface', () => {
     // The suite runs from apps/web, and this one case reads source rather than rendering it.
-    const root = join(process.cwd(), 'src/components/capture')
+    const root = join(WEB, 'src/components/capture')
     const offenders: string[] = []
     const walk = (dir: string) => {
       for (const name of readdirSync(dir)) {

@@ -10,8 +10,11 @@
  * is what keeps it from drifting back to two when nobody is looking.
  */
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const CONSOLE_MODULES = [
   'src/lib/console-workspace.ts',
@@ -20,7 +23,7 @@ const CONSOLE_MODULES = [
   'src/components/AdminRuntimePanel.tsx',
 ]
 
-const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8')
+const read = (path: string) => readFileSync(join(WEB, path), 'utf8')
 
 describe('the admin console and its workspace list', () => {
   it('calls /api/workspaces from exactly one module', () => {

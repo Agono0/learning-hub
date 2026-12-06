@@ -5,9 +5,12 @@
  * break in real overlays - a sibling that was already inert, and two overlays open at once.
  */
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { inertBackground, type InertTarget } from '@/lib/overlay-inert'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 function node(name: string) {
   const attributes = new Set<string>()
@@ -39,7 +42,7 @@ function state(nodes: Array<ReturnType<typeof node>>) {
   return nodes.map((n) => `${n.name}:${n.hasAttribute('inert') ? 'inert' : 'live'}`).join(' ')
 }
 
-const modalSource = readFileSync(join(process.cwd(), 'src/ui/Modal.tsx'), 'utf8')
+const modalSource = readFileSync(join(WEB, 'src/ui/Modal.tsx'), 'utf8')
 
 describe('inertBackground', () => {
   it('inerts the siblings at every level and never the dialog chain', () => {

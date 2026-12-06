@@ -6,9 +6,12 @@
  * a pure function and the component's use of it is pinned by reading the file. Both are here.
  */
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { announcementForVisibility } from '@/ui/offline-banner-announce'
+import { fileURLToPath } from 'node:url'
+
+const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 const MESSAGE = "You're offline. Saved data still works."
 const at = (wasVisible: boolean, isVisible: boolean) => ({ wasVisible, isVisible })
@@ -38,7 +41,7 @@ describe('offline banner announcement', () => {
 })
 
 describe('OfflineBanner wiring', () => {
-  const source = readFileSync(join(process.cwd(), 'src/ui/OfflineBanner.tsx'), 'utf8')
+  const source = readFileSync(join(WEB, 'src/ui/OfflineBanner.tsx'), 'utf8')
 
   it('announces through the shared announcer, not a local region', () => {
     expect(source).toContain("import { useAnnounce } from './LiveAnnouncer'")
@@ -58,7 +61,7 @@ describe('OfflineBanner wiring', () => {
  * duplication one layer down.
  */
 describe('ReachabilityBanner wiring', () => {
-  const pill = readFileSync(join(process.cwd(), 'src/components/ReachabilityBanner.tsx'), 'utf8')
+  const pill = readFileSync(join(WEB, 'src/components/ReachabilityBanner.tsx'), 'utf8')
 
   it('announces through the shared announcer with the same once-per-appearance rule', () => {
     expect(pill).toContain("from '@/ui/LiveAnnouncer'")

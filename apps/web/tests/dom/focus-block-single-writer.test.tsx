@@ -23,6 +23,9 @@ vi.mock('@/lib/transport', async (importOriginal) => {
 })
 
 import { FocusBlockCard } from '../../src/components/focus/FocusBlockCard'
+import { fileURLToPath } from 'node:url'
+
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 // A block that started a minute ago, so the clock is read the way the page reads it.
 const session = {
@@ -173,7 +176,7 @@ describe('FocusBlockCard', () => {
 
   it('has no writer of its own: no transport, no fetch, no mutation', () => {
     for (const file of ['FocusBlockCard.tsx', 'FocusLockPanel.tsx']) {
-      const source = readFileSync(path.join(process.cwd(), 'src/components/focus', file), 'utf8')
+      const source = readFileSync(path.join(WEB, 'src/components/focus', file), 'utf8')
       for (const forbidden of ['fetch(', 'apiSend', 'apiGet', 'XMLHttpRequest', 'useMutation']) {
         expect(source, `${file} must not carry ${forbidden}`).not.toContain(forbidden)
       }

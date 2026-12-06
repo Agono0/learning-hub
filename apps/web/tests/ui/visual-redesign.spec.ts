@@ -1,6 +1,9 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
+
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /**
  * Actual-route screenshots of the redesign (real `next dev`, real Chromium, the real pages on the
@@ -10,7 +13,7 @@ import { expect, test } from '@playwright/test'
  * uploaded as the "visual-screenshots" CI artifact. Pass/fail only asserts the page rendered a
  * level-1 heading with no horizontal overflow; the pixels are inspected by eye.
  */
-const OUT = path.resolve(process.cwd(), process.env.VISUAL_OUT ?? 'visual-out')
+const OUT = path.resolve(WEB, process.env.VISUAL_OUT ?? 'visual-out')
 mkdirSync(OUT, { recursive: true })
 
 const ROUTES: Array<{ slug: string; url: string }> = [

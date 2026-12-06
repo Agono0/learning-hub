@@ -1,13 +1,16 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
+import { fileURLToPath } from 'node:url'
+
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 
 /**
  * Learning-science studio pages at 390px (real fixtures, no external network). The route survey
  * found these pages scrolling horizontally on a phone; this spec captures the worst ones and
  * FAILS if the document is wider than the viewport.
  */
-const OUT = path.resolve(process.cwd(), process.env.VISUAL_OUT ?? 'visual-out')
+const OUT = path.resolve(WEB, process.env.VISUAL_OUT ?? 'visual-out')
 
 for (const slug of ['productive-failure', 'peer-instruction']) {
   test(`${slug} fits 390px without horizontal page scroll`, async ({ page, context }) => {

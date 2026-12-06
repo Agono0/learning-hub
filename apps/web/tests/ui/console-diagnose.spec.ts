@@ -1,8 +1,11 @@
 import { test, expect } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const OUT = path.resolve(process.cwd(), process.env.VISUAL_OUT ?? 'visual-out')
+const WEB = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+
+const OUT = path.resolve(WEB, process.env.VISUAL_OUT ?? 'visual-out')
 const targets = ['/contrasting', '/skills', '/constellation>/contrasting']
 
 test.describe('console diagnosis (fresh page per route)', () => {
