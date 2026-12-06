@@ -57,6 +57,11 @@ export function registryGaps(
   knownTables: readonly string[],
   registry: readonly RegistryEntry[],
 ): readonly string[] {
+  // Required, and enforced here rather than by the type checker alone: a run that falls back to the
+  // whole registry checks nothing, and no workflow type-checks a head (#4467, #4981, #5113).
+  if (registry === undefined) {
+    throw new TypeError('registryGaps needs the registry: omitting it checks against every kind')
+  }
   const registered = new Set(registry.map((entry) => entry.table))
   return knownTables.filter((table) => !registered.has(table))
 }
@@ -66,6 +71,9 @@ export function deletionPlan(
   counts: Readonly<Record<string, number>>,
   registry: readonly RegistryEntry[],
 ): DeletionPlan {
+  if (registry === undefined) {
+    throw new TypeError('deletionPlan needs the registry: omitting it plans nothing')
+  }
   const lines = registry.map((entry) => ({
     table: entry.table,
     key: entry.key,
