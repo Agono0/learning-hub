@@ -490,7 +490,7 @@
     },
     {
       "path": "scripts/check-esbuild-parses.mjs",
-      "sha256": "354eb69f45e5464dcd973a43374a648eac4fd84f118dcd182bdf500cf300355d",
+      "sha256": "756d38260604f194cea1d249197f6a0d96fc1bcf8df13349a802911c0cb2113f",
       "directScriptReferences": [
         "check:parses"
       ]
@@ -1451,7 +1451,7 @@
     },
     {
       "name": "check:plan-shape",
-      "command": "node --test scripts/check-plan-shape.test.mjs",
+      "command": "node --test scripts/check-plan-shape.test.mjs scripts/check-esbuild-parses.test.mjs",
       "groups": [
         "members"
       ],
