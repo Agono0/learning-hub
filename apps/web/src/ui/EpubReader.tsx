@@ -302,7 +302,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           onClick={() => changeTypography(stepLineHeight(typo, 1))}
           data-testid="epub-line-height"
         >
-          {t('l6.epub.lineHeight')} {typo.lineHeight.toFixed(1)}
+          {t('l6.epub.lineHeight', { value: typo.lineHeight })}
         </button>
         <button
           type="button"
@@ -310,7 +310,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           onClick={() => changeTypography(stepMeasure(typo, 1))}
           data-testid="epub-measure"
         >
-          {t('l6.epub.measure')} {typo.measure}
+          {t('l6.epub.measure', { value: typo.measure })}
         </button>
         <label className="flex items-center gap-1 text-xs">
           <span className="sr-only">{t('l6.epub.theme')}</span>
