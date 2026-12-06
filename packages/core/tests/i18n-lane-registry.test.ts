@@ -20,20 +20,25 @@ import { LANE_FILES } from '../src/i18n/catalogs/lanes/files'
  * A lane's Arabic map sits in `<lane>.ar.ts`, which is part of the lane and not a catalog itself.
  */
 /**
- * Registered catalogs still waiting for copy. It is empty: `l10a-arena-economy`, the last entry,
- * now carries its arena, dialectic and economy keys in both locales. A file registered with no copy
- * has to be listed here, so the gap stays visible; this list may only shrink.
+ * A lane with no copy is one of two things, and they need different answers. A **scaffold** is a
+ * reserved lane id for a surface that is not built yet: the file declares `export const scaffold =
+ * true` and the empty catalog is correct. A lane that **lost** its copy is a defect: the surface
+ * exists, its keys were deleted or never written, and the reader sees raw keys.
+ *
+ * The declaration lives in the lane file, not in a list here, so it cannot drift from the file it
+ * describes. The two cases below are the whole rule: every registered lane carries copy in both
+ * locales or declares itself a scaffold, and a scaffold that gains copy stops being a scaffold.
  */
-const KNOWN_EMPTY: string[] = []
 
 /** Files in the lanes directory that are the registry rather than a lane's copy. */
 const NOT_CATALOGS = new Set(['index', 'files', 'ar', 'en-lanes', 'ar-lanes', 'lane-loaders'])
 
 const LANES = join(dirname(fileURLToPath(import.meta.url)), '../src/i18n/catalogs/lanes')
-const modules = import.meta.glob<{ en?: Record<string, string>; ar?: Record<string, string> }>(
-  '../src/i18n/catalogs/lanes/*.ts',
-  { eager: true },
-)
+const modules = import.meta.glob<{
+  en?: Record<string, string>
+  ar?: Record<string, string>
+  scaffold?: boolean
+}>('../src/i18n/catalogs/lanes/*.ts', { eager: true })
 
 function catalogFiles(): string[] {
   return readdirSync(LANES)
@@ -72,12 +77,36 @@ describe('lane catalog registry', () => {
     expect(Object.keys(LANE_FILES).sort()).toEqual(catalogFiles())
   })
 
-  it('every registered catalog carries keys in both locales', () => {
+  it('every registered catalog carries keys in both locales, or declares itself a scaffold', () => {
     const empty = Object.entries(LANE_FILES)
       .filter(([, lane]) => Object.keys(lane.en).length === 0 || Object.keys(lane.ar).length === 0)
       .map(([name]) => name)
       .sort()
-    expect(empty, `registered but empty: ${empty.join(', ')}`).toEqual(KNOWN_EMPTY)
+    const undeclared = empty.filter(
+      (name) => modules[`../src/i18n/catalogs/lanes/${name}.ts`]?.scaffold !== true,
+    )
+    expect(
+      undeclared,
+      `registered with no copy and not declared a scaffold: ${undeclared.join(', ')}`,
+    ).toEqual([])
+  })
+
+  it('a scaffold carries no copy, so the declaration cannot outlive the reservation', () => {
+    const stale = Object.keys(modules)
+      .map((path) => path.split('/').pop()!.replace(/\.ts$/, ''))
+      .filter(
+        (name) =>
+          !name.endsWith('.ar') &&
+          modules[`../src/i18n/catalogs/lanes/${name}.ts`]?.scaffold === true,
+      )
+      .filter((name) => {
+        const lane = LANE_FILES[name]
+        return (
+          lane !== undefined && (Object.keys(lane.en).length > 0 || Object.keys(lane.ar).length > 0)
+        )
+      })
+      .sort()
+    expect(stale, `declared a scaffold but carries copy: ${stale.join(', ')}`).toEqual([])
   })
 
   it('finds the catalogs it is meant to check', () => {
