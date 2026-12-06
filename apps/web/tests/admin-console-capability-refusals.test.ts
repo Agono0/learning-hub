@@ -72,6 +72,23 @@ const bundleRows = () =>
     .all()
     .filter((row) => row.workspaceId === workspaceId).length
 
+const workspaceName = () =>
+  store
+    .getDb()
+    .select()
+    .from(store.workspaces)
+    .all()
+    .find((row) => row.id === workspaceId)?.name
+
+/** Every audit row in the workspace; an export appends one (`audit.exported`, AEX-003). */
+const auditRows = () =>
+  store
+    .getDb()
+    .select()
+    .from(store.workspaceAuditLog)
+    .all()
+    .filter((row) => row.workspaceId === workspaceId).length
+
 const req = (c: Ctx, path: string, method = 'GET', body?: unknown) =>
   new Request(new URL(path, ORIGIN), {
     method,
@@ -278,6 +295,49 @@ const DRIVEN: Row[] = [
       const m = await import('@/server/handlers/admin/flags/route')
       return m.GET(req(c, `/api/admin/flags?workspaceId=${c.workspaceId}`))
     },
+    id: 'admin/audit',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/route')
+      return m.GET(req(c, `/api/admin/audit?workspaceId=${c.workspaceId}`))
+    },
+  },
+  {
+    id: 'admin/audit-export',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit-export/route')
+      return m.GET(req(c, `/api/admin/audit-export?workspaceId=${c.workspaceId}`))
+    },
+  },
+  {
+    id: 'admin/audit-export',
+    method: 'POST',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit-export/route')
+      return m.POST(
+        req(c, '/api/admin/audit-export', 'POST', {
+          workspaceId: c.workspaceId,
+          actorId: ownerMemberId,
+          from: '2026-11-01',
+          to: '2026-12-01',
+        }),
+      )
+    },
+    untouched: () => auditRows(),
+  },
+  {
+    id: 'admin/workspace/identity',
+    method: 'PATCH',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/workspace/identity/route')
+      return m.PATCH(
+        req(c, `/api/admin/workspace/identity?workspaceId=${c.workspaceId}`, 'PATCH', {
+          name: 'Refused rename',
+        }),
+      )
+    },
+    untouched: () => workspaceName(),
   },
 ]
 
@@ -288,8 +348,6 @@ const DRIVEN: Row[] = [
  */
 const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/agreements': 'not yet driven: no fixture written; #4958 lists what the sweep measured',
-  'admin/audit': 'not yet driven: no fixture written',
-  'admin/audit-export': 'not yet driven: no fixture written',
   'admin/audit/export': 'gate in review: #4941 / PR #4943 — add the row when it lands',
   'admin/audit/filters': 'gate in review: #4944 / PR #4945 — add the row when it lands',
   'admin/audit/retention': 'not yet driven: no fixture written',
@@ -312,7 +370,6 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/workspace/delete': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/delete/cancel': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/delete/confirm': 'covered by admin-danger-delete-steps-capability.test.ts',
-  'admin/workspace/identity': 'not yet driven: no fixture written',
   'admin/workspaces': 'not yet driven: no fixture written',
 }
 
