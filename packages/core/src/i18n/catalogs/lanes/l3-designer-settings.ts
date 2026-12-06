@@ -1944,6 +1944,7 @@ export const en: Record<string, string> = {
   'dash.untested.mine': 'Mine cards',
   'dash.untested.more':
     'and {count, plural, one {# more read-but-untested item.} other {# more read-but-untested items.}}',
+  'dash.untested.notesExcluded': 'Sources only: notes are not part of a workspace view yet.',
   'dash.cat.title': 'Categorization',
   'dash.cat.studio': 'studio →',
   'dash.cat.error': "Couldn't load your categorization history — {reason}",

@@ -21,7 +21,7 @@ import { sourcesWorkspace } from '../../reading/_workspace'
 /** GET /api/insights/untested — the zod-validated untested-material list. */
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
-  const items = listUntestedMaterial({ workspaceId })
-  const response = untestedMaterialResponseSchema.parse({ items })
+  const { items, notesExcluded } = listUntestedMaterial({ workspaceId })
+  const response = untestedMaterialResponseSchema.parse({ items, notesExcluded })
   return Response.json(response)
 })
