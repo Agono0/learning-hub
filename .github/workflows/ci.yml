@@ -69,10 +69,14 @@ concurrency:
   # itself is not a record. The cost is that main runs queue, and that is the correct cost: a
   # completed run late beats a cancelled run never.
   #
-  # Pull requests keep one group per ref with cancel-in-progress, which is the whole point there: a
-  # newer push to a PR makes the older run worthless. A manual run gets a group of its own so a push
+  # Pull requests keep one group per ref AND EVENT ACTION with cancel-in-progress: a newer push
+  # (synchronize) makes the older test run worthless, so synchronize supersedes synchronize. An
+  # `edited` run plans an empty diff by design (CI_BASE is the head itself) and only re-validates
+  # the squash title, so it must never cancel the synchronize run that runs the tests - before
+  # 2026-12-06 a body edit did exactly that and the head went green with unit and DOM skipped
+  # (#3272). Like cancels like; nothing else does. A manual run gets a group of its own so a push
   # can never cancel it; two manual runs on the same ref still supersede each other, which is fine.
-  group: ${{ github.event_name == 'push' && format('ci-push-{0}', github.sha) || (github.event_name == 'workflow_dispatch' && format('ci-manual-{0}', github.ref) || format('ci-{0}', github.ref)) }}
+  group: ${{ github.event_name == 'push' && format('ci-push-{0}', github.sha) || (github.event_name == 'workflow_dispatch' && format('ci-manual-{0}', github.ref) || (github.event_name == 'pull_request' && format('ci-{0}-{1}', github.event.action, github.ref) || format('ci-{0}', github.ref))) }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
