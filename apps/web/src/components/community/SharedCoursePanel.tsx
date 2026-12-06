@@ -37,7 +37,7 @@ export interface SharedCoursePanelProps {
   busy: boolean
   enrolled: boolean
   onEnrol: () => void
-  t: { t: (key: string, vars?: Record<string, string>) => string }
+  t: { t: (key: string, vars?: Record<string, string | number>) => string }
 }
 
 export function SharedCoursePanel({
@@ -56,9 +56,7 @@ export function SharedCoursePanel({
         {[
           preview.level ? t.t(`l9.shared.level.${preview.level}`) : null,
           preview.language ? preview.language.toUpperCase() : null,
-          preview.estHours !== null
-            ? t.t('l9.shared.hours', { n: String(preview.estHours) })
-            : null,
+          preview.estHours !== null ? t.t('l9.shared.hours', { n: preview.estHours }) : null,
         ]
           .filter(Boolean)
           .join(' · ')}
@@ -70,7 +68,7 @@ export function SharedCoursePanel({
         <ul className="mt-2 list-disc ps-5">
           {preview.units.map((unit) => (
             <li key={unit.title}>
-              {unit.title} · {t.t('l9.shared.lessons', { n: String(unit.lessonCount) })}
+              {unit.title} · {t.t('l9.shared.lessons', { n: unit.lessonCount })}
             </li>
           ))}
         </ul>

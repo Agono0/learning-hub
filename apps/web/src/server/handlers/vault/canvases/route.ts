@@ -28,7 +28,8 @@ export const GET = withRoute(async (req: Request) =>
 export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, schema)
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    // A new canvas is content: the capability is the one a write asks for, not the read default.
+    const workspaceId = pageScope(req, 'content.create')
     const canvas = body.layout
       ? createPageTreeCanvas(workspaceId, body.layout, body.title || 'Page map')
       : createWorkspaceCanvas(workspaceId, { title: body.title, doc: body.doc })

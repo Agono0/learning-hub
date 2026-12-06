@@ -1,6 +1,6 @@
 'use client'
 import React, { useEffect, useMemo, useState } from 'react'
-import { formatNumber } from '@learning-hub/core'
+import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { countText, type PageCounts } from '@learning-hub/core/pages/counts'
 import {
   STALE_DAYS_DEFAULT,

@@ -21,14 +21,15 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   const { id } = await ctx.params
   const body = await readJson(req, patchSchema)
   return pageAction(() =>
-    Response.json({ canvas: updateWorkspaceCanvas(id, pageScope(req), body) }),
+    Response.json({ canvas: updateWorkspaceCanvas(id, pageScope(req, 'content.edit'), body) }),
   )
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   const { id } = await ctx.params
   return pageAction(() => {
-    if (!deleteWorkspaceCanvas(id, pageScope(req))) throw new ApiError(404, 'Canvas not found')
+    if (!deleteWorkspaceCanvas(id, pageScope(req, 'content.delete')))
+      throw new ApiError(404, 'Canvas not found')
     return Response.json({ deleted: true })
   })
 })

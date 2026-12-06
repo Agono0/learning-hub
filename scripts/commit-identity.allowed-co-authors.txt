@@ -1,0 +1,11 @@
+# Co-authors this repo admits besides the owner.
+#
+# Empty on purpose. A `Co-authored-by` trailer puts a second person's name on the owner's commit,
+# and the rule from 2026-12-01 is that a name nobody owns never appears on one. An entry is a
+# deliberate decision, so it is made here, in a diff someone reviews, in this exact form:
+#
+#   Name <email>
+#
+# A placeholder address is refused even if it is listed: this file admits people, and an address
+# nobody owns is not a person. `scripts/check-commit-identity.mjs` reads it; the tests that hold it
+# empty are in `scripts/check-commit-identity.test.mjs`.

@@ -15,7 +15,7 @@ import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Flame, Timer } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
-import { LoadFailure } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface FocusMetrics {
   range: number

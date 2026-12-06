@@ -1,4 +1,4 @@
-import type { PlannerResult } from '@learning-hub/core'
+import { type PlannerResult } from '@learning-hub/core/retention-planner/model'
 
 export type { PlannerResult }
 

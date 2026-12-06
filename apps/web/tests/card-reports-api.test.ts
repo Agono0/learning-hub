@@ -80,3 +80,51 @@ describe('/api/channels/:id/reports', () => {
     expect(queue.groups.map((group) => group.sourceKey)).not.toContain('card-c')
   })
 })
+
+describe('the publisher queue is one page, not the whole channel', () => {
+  const queue = async (query = '') =>
+    (await (
+      await R.GET(
+        owner.request(`/api/channels/chan-1/reports${query}`, { method: 'GET' }),
+        ctxFor('chan-1'),
+      )
+    ).json()) as {
+      groups: { sourceKey: string; count: number; reports: { id: string }[] }[]
+      total: number
+      reportTotal: number
+      limit: number
+      offset: number
+    }
+
+  it('states the channel totals beside the page it returned', async () => {
+    const all = await queue()
+    const page = await queue('?limit=1')
+    // One card on the page, every card on the channel: `total` is the channel's.
+    expect(page.groups).toHaveLength(1)
+    expect(page.total).toBe(all.total)
+    expect(page.total).toBeGreaterThan(1)
+    // `reportTotal` counts open reports, which is more than the one card on this page carries.
+    expect(page.reportTotal).toBe(all.reportTotal)
+    expect(page.reportTotal).toBeGreaterThan(1)
+    expect(page.limit).toBe(1)
+    expect(page.offset).toBe(0)
+  })
+
+  it('walks to the next page without repeating a card', async () => {
+    const first = await queue('?limit=1&offset=0')
+    const second = await queue('?limit=1&offset=1')
+    const keys = (page: { groups: { sourceKey: string }[] }) =>
+      page.groups.map((group) => group.sourceKey)
+    expect(second.offset).toBe(1)
+    expect(second.total).toBe(first.total)
+    expect(keys(first)).toHaveLength(1)
+    expect(keys(second)).toHaveLength(1)
+    // The second page is a different card, not the first one again.
+    expect(keys(second)[0]).not.toBe(keys(first)[0])
+  })
+
+  it('clamps a page size the caller makes up', async () => {
+    const page = await queue('?limit=9999')
+    expect(page.limit).toBe(200)
+  })
+})

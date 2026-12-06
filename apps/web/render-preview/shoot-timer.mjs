@@ -145,10 +145,14 @@ for (const state of states) {
           text: text.slice(0, 400),
           rawKeys: (text.match(/\b[a-z]+(\.[a-z0-9-]+){2,}\b/g) || []).slice(0, 6),
           latinOnArabic:
-            doc.lang === 'ar' ? (text.match(/[A-Za-z]{3,}(?:[ -][A-Za-z]{2,})*/g) || []).slice(0, 10) : [],
+            doc.lang === 'ar'
+              ? (text.match(/[A-Za-z]{3,}(?:[ -][A-Za-z]{2,})*/g) || []).slice(0, 10)
+              : [],
           overflowing: over,
           smallTargets: smallTargets.slice(0, 12),
-          fontsLoaded: [...document.fonts].filter((f) => f.family.includes('Plex')).map((f) => f.status),
+          fontsLoaded: [...document.fonts]
+            .filter((f) => f.family.includes('Plex'))
+            .map((f) => f.status),
         }
       })
 
@@ -163,7 +167,8 @@ for (const state of states) {
           (errors.length ? ` errors=${errors.length}` : ''),
       )
       if (numbers.rawKeys.length) console.log('  rawKeys', JSON.stringify(numbers.rawKeys))
-      if (numbers.latinOnArabic.length) console.log('  latin', JSON.stringify(numbers.latinOnArabic))
+      if (numbers.latinOnArabic.length)
+        console.log('  latin', JSON.stringify(numbers.latinOnArabic))
       if (errors.length) console.log('  errors', JSON.stringify(errors.slice(0, 2)))
       await context.close()
     }

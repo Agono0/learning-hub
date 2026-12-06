@@ -916,6 +916,9 @@ function PlayerProfilePanel({
   const [achievementsAttempt, setAchievementsAttempt] = useState(0)
 
   useEffect(() => {
+    // `achievementsAttempt` is the retry trigger, not a value this reads: bumping it is how the
+    // retry button asks for the achievements request again.
+    void achievementsAttempt
     setProfile(null)
     setAchievements([])
     setError(null)

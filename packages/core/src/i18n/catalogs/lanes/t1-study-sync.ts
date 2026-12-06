@@ -76,7 +76,7 @@ export const en: Record<string, string> = {
   'resurface.title': 'Resurface',
   'resurface.subtitle': 'One queue a day, from what you kept',
   'resurface.add.heading': 'Add an excerpt',
-  'resurface.add.placeholder': 'A passage worth coming back to',
+  'resurface.add.placeholder': 'A passage to revisit',
   'resurface.add.action': 'Add',
   'resurface.add.library':
     '{count, plural, one {# excerpt} other {# excerpts}} in your library. The queue is fixed for {day}.',

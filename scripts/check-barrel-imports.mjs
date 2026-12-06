@@ -78,10 +78,56 @@ export function barrelNames(barrel) {
   return { names: new Set(origins.keys()), unfollowed: unresolved.length }
 }
 
+/** The export targets a package's `exports` map gives for a subpath, exact keys first, then patterns. */
+function exportTargets(exportsMap, key) {
+  const pick = (v) => (typeof v === 'string' ? v : (v?.types ?? v?.default ?? null))
+  if (exportsMap[key] !== undefined) {
+    const t = pick(exportsMap[key])
+    return t ? [t] : []
+  }
+  const targets = []
+  for (const [pattern, value] of Object.entries(exportsMap)) {
+    const star = pattern.indexOf('*')
+    if (star < 0) continue
+    const prefix = pattern.slice(0, star)
+    const suffix = pattern.slice(star + 1)
+    if (key.length < prefix.length + suffix.length) continue
+    if (!key.startsWith(prefix) || !key.endsWith(suffix)) continue
+    const captured = key.slice(prefix.length, key.length - suffix.length)
+    const t = pick(value)
+    if (t) targets.push(t.replace('*', captured))
+  }
+  return targets
+}
+
+/**
+ * The module file a `@learning-hub/<pkg>/<subpath>` import reaches, read through the package's own
+ * `exports` map (for example `./*` -> `./src/*.ts`). A directory module resolves to its `index.ts`.
+ * Null when the map cannot reach a file: the caller then counts the import as not checked.
+ */
+export function subpathFile(spec, barrels) {
+  const parts = spec.split('/')
+  if (parts.length < 3) return null
+  const barrel = barrels.get(parts.slice(0, 2).join('/'))
+  if (!barrel) return null
+  const pkgDir = dirname(dirname(barrel))
+  const manifest = join(pkgDir, 'package.json')
+  if (!existsSync(manifest)) return null
+  const exportsMap = JSON.parse(readFileSync(manifest, 'utf8')).exports ?? {}
+  for (const target of exportTargets(exportsMap, `./${parts.slice(2).join('/')}`)) {
+    const candidates = [join(pkgDir, target)]
+    if (target.endsWith('.ts')) candidates.push(join(pkgDir, target.slice(0, -3), 'index.ts'))
+    const found = candidates.find((p) => existsSync(p) && statSync(p).isFile())
+    if (found) return found
+  }
+  return null
+}
+
 /**
  * Every named import (and re-export) from a workspace barrel that names something the barrel does
- * not export. `subpaths` counts imports that reach into a package by path, which are resolved by the
- * package's own files and are not this check's question.
+ * not export. A subpath import (`@learning-hub/<pkg>/<subpath>`) is checked against the module
+ * file its package's `exports` map reaches. `subpaths` counts every such import, `subpathsChecked`
+ * the ones whose file was found; the rest are printed as not checked.
  */
 export function checkImports(files, barrels, { root = process.cwd() } = {}) {
   const exportsByBarrel = new Map()
@@ -95,6 +141,8 @@ export function checkImports(files, barrels, { root = process.cwd() } = {}) {
   let imports = 0
   let names = 0
   let subpaths = 0
+  let subpathsChecked = 0
+  const moduleEntries = new Map()
   for (const file of files) {
     const source = readFileSync(file, 'utf8')
     if (!WORKSPACE_MENTION.test(source)) continue
@@ -124,15 +172,19 @@ export function checkImports(files, barrels, { root = process.cwd() } = {}) {
         }
       }
       if (!spec || !bindings) continue
-      if (spec.startsWith('@learning-hub/')) {
+      let entry
+      if (spec.startsWith('@learning-hub/') && spec !== spec.split('/').slice(0, 2).join('/')) {
         // '@learning-hub/core/reading/arabic-fonts' reaches a file, not the barrel.
-        if (spec !== spec.split('/').slice(0, 2).join('/')) {
-          subpaths++
-          continue
-        }
+        subpaths++
+        const target = subpathFile(spec, barrels)
+        if (!target) continue
+        if (!moduleEntries.has(target)) moduleEntries.set(target, barrelNames(target))
+        entry = moduleEntries.get(target)
+        subpathsChecked++
+      } else {
+        entry = exportsByBarrel.get(spec)
+        if (!entry) continue
       }
-      const entry = exportsByBarrel.get(spec)
-      if (!entry) continue
       imports++
       for (const el of bindings.elements) {
         const imported = (el.propertyName ?? el.name).text
@@ -150,7 +202,7 @@ export function checkImports(files, barrels, { root = process.cwd() } = {}) {
       }
     }
   }
-  return { missing, imports, names, subpaths, unfollowed }
+  return { missing, imports, names, subpaths, subpathsChecked, unfollowed }
 }
 
 function main() {
@@ -160,7 +212,11 @@ function main() {
     : dirname(dirname(fileURLToPath(import.meta.url)))
   const files = [...walk(join(root, 'apps')), ...walk(join(root, 'packages'))]
   const barrels = workspaceBarrels(root)
-  const { missing, imports, names, subpaths, unfollowed } = checkImports(files, barrels, { root })
+  const { missing, imports, names, subpaths, subpathsChecked, unfollowed } = checkImports(
+    files,
+    barrels,
+    { root },
+  )
   for (const m of missing) {
     console.error(
       `error: ${m.file}:${m.line}:${m.column} imports ${m.name} from ${m.from}, which does not export it`,
@@ -168,7 +224,8 @@ function main() {
   }
   const summary =
     `${names} names in ${imports} barrel imports across ${files.length} files, ` +
-    `${barrels.size} barrels; ${subpaths} subpath imports not checked, ` +
+    `${barrels.size} barrels; ${subpathsChecked} of ${subpaths} subpath imports checked ` +
+    `(the rest are not resolvable through the package's exports map), ` +
     `${unfollowed} star sources not followed`
   if (missing.length > 0) {
     console.error(`barrel imports: ${missing.length} missing of ${summary}`)

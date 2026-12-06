@@ -9,7 +9,8 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { MapPin } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
+import { EmptyState, PageHeader, Panel } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import type {
   CtxAudit,
   CtxGoal,

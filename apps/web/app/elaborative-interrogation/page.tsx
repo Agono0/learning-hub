@@ -10,7 +10,8 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
 import { writeDeviceStorage } from '@/lib/device-storage'
-import { EmptyState, LoadFailure, PageHeader, Panel } from '@/ui'
+import { EmptyState, PageHeader, Panel } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import type {
   CalibrationPoint,
   CalibrationReport,
@@ -71,6 +72,8 @@ export default function ElaborativeInterrogationPage() {
   }, [])
 
   useEffect(() => {
+    // retry counter: bumping it re-runs this effect
+    void queueAttempt
     if (!ready) return
     writeDeviceStorage(KEY, JSON.stringify(saved))
     if (saved.facts.length === 0) {

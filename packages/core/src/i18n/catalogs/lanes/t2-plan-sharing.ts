@@ -74,6 +74,9 @@ export const en: Record<string, string> = {
   'planShare.import.undone': 'Undone',
   'planShare.import.committed': 'Imported. You can undo it from the list below.',
   'planShare.import.refused': 'That did not go through. Try again.',
+  'planShare.import.loadFailed': 'Past imports could not be loaded.',
+  'planShare.import.retry': 'Try again',
+  'planShare.import.previewAgain': 'The file no longer matches the preview. Preview it again before importing.',
   'planShare.view.countdownTitle': 'Countdown',
   'planShare.view.noCoverage': 'No coverage figures were published with this plan.',
   'planShare.view.coverageNote': 'Coverage is what has been studied, not a prediction.',
@@ -87,4 +90,6 @@ export const en: Record<string, string> = {
   'planShare.view.gone': 'This link opens nothing. It may have been withdrawn.',
   'planShare.nav.shares': 'Share plan',
   'planShare.nav.import': 'Import tasks',
+  'shell.nav.tasks-import': 'Import tasks',
+  'shell.navShort.tasks-import': 'Import',
 }

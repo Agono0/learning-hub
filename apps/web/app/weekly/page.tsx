@@ -23,7 +23,8 @@ import {
   TrendingDown,
   Zap,
 } from 'lucide-react'
-import { LoadFailure, PageHeader, StatCard, Skeleton } from '@/ui'
+import { PageHeader, StatCard, Skeleton } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { reportWriteFailure } from '@/lib/write-failure'

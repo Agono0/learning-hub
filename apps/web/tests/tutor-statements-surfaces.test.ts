@@ -16,7 +16,7 @@ describe('the statement on every surface', () => {
       const t = createTranslator(locale)
       const sentences = STATEMENT_KEYS.map((k) => t.t(k))
       const askScreen = html(React.createElement(TutorStatements, { locale }))
-      const sessionRecord = html(React.createElement(TutorSessionsPanel, { alias: 'ann', locale }))
+      const sessionRecord = html(React.createElement(TutorSessionsPanel, { locale }))
       for (const sentence of sentences) {
         expect(askScreen).toContain(sentence)
         expect(sessionRecord).toContain(sentence)
