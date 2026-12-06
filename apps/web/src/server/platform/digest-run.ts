@@ -12,6 +12,7 @@
  * (`planDigestRun` composes them); what is here is the I/O the rules are not allowed to do: the
  * database reads for the week, the POST attempts, the notification decision, and the ledger.
  */
+import { getPinnedSender } from '@/server/pinned-sender'
 import { sql } from 'drizzle-orm'
 import { getDb } from '@learning-hub/db/client'
 import {
@@ -205,13 +206,17 @@ export interface DigestRunResult {
 }
 
 /** One POST attempt, with the delivery timeout the implementation uses. */
-async function attemptDelivery(
+export async function attemptDelivery(
   url: string,
 ): Promise<{ status?: number; error?: unknown; redirectHost?: string }> {
+  // The subscriber URL is stored, so the send goes through the address-pinned transport and is
+  // refused with none registered rather than sent with the global fetch (#2752).
+  const pinned = getPinnedSender()
+  if (!pinned) return { error: 'blocked' }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), DELIVERY_TIMEOUT_MS)
   try {
-    const response = await fetch(url, {
+    const response = await pinned(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ kind: 'weekly-digest' }),
@@ -226,7 +231,10 @@ async function attemptDelivery(
     }
     return { status: response.status }
   } catch (error) {
-    return { error }
+    // A refused address reads as blocked, so the delivery record does not blame the subscriber.
+    return {
+      error: error instanceof Error && error.name === 'AddressRefusedError' ? 'blocked' : error,
+    }
   } finally {
     clearTimeout(timer)
   }
