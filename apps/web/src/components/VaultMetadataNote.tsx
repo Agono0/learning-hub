@@ -33,20 +33,6 @@ interface PolicyBody {
   }
 }
 
-/** The note's own surface. The app ships a light theme as well as a dark one, so this reads from
- *  the same tokens the rest of the settings pages use rather than fixing itself to white. */
-const SECTION =
-  'rounded-2xl border border-neutral-200 bg-neutral-50/60 p-5 backdrop-blur dark:border-(--hub-border) dark:bg-(--hub-panel)/40'
-const HEADING = 'flex items-center gap-2 text-sm font-medium text-neutral-900 dark:text-neutral-100'
-const ICON = 'h-4 w-4 text-neutral-500 dark:text-neutral-400'
-const BODY_TEXT = 'text-neutral-600 dark:text-neutral-300'
-const FIELD_TEXT = 'font-mono text-neutral-700 dark:text-neutral-300'
-
-/**
- * `locale` is optional on purpose: the page renders this component with no prop, and
- * `useAppTranslator` reads the reader's stored language when it is given undefined. Defaulting the
- * prop to 'en' here pinned the whole note to English for an Arabic reader, whatever their setting.
- */
 export function VaultMetadataNote({ locale }: { locale?: string }) {
   const { t } = useAppTranslator(locale)
   const [body, setBody] = useState<PolicyBody | null>(null)
@@ -76,7 +62,7 @@ export function VaultMetadataNote({ locale }: { locale?: string }) {
             {t(body.paragraphKey)}
           </p>
 
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+          <section className="panel p-5">
             <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-900 dark:text-neutral-100">
               <Eye className="h-4 w-4 text-tertiary" aria-hidden />
               {t('metadata.learn.title')}
@@ -94,7 +80,7 @@ export function VaultMetadataNote({ locale }: { locale?: string }) {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+          <section className="panel p-5">
             <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-900 dark:text-neutral-100">
               <EyeOff className="h-4 w-4 text-tertiary" aria-hidden />
               {t('metadata.cannot.title')}
@@ -115,7 +101,7 @@ export function VaultMetadataNote({ locale }: { locale?: string }) {
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
+          <section className="panel p-5">
             <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-900 dark:text-neutral-100">
               <Timer className="h-4 w-4 text-tertiary" aria-hidden />
               {t('metadata.timing.title')}
