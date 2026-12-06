@@ -197,7 +197,14 @@ run_partition() {
     printf 'const gateProbe: number = "not a number"\nexport default gateProbe\n' > "$probe_file"
     printf '%s\n' "$probe_file" >> "$list"
   fi
-  cfg="$dir/tsconfig.gate-$name-$(date +%s).json"
+  # The config is written to a temp directory, not into the package. It used to be
+  # "$dir/tsconfig.gate-$name-$(date +%s).json", removed at the end of the partition - so a run
+  # that was killed before that line left a committable file in packages/db or apps/web, and one
+  # was committed (packages/db/tsconfig.gate-db_src_repos-*.json, caught by check:scripts). The
+  # `files` list and `paths` this writes are absolute, so the config does not have to sit beside
+  # the project.
+  cfgdir=$(mktemp -d)
+  cfg="$cfgdir/tsconfig.gate-$name.json"
   python3 - "$showconfig" "$cfg" "$list" "$type_roots" "$dir" <<'PY'
 import json, sys
 showconfig, cfg, listfile, type_roots, proj = sys.argv[1:6]
@@ -258,7 +265,8 @@ PY
   code=$(printf '%s' "$stats" | sed -n 's/.*exit=\([0-9]*\).*/\1/p')
   peak=$(printf '%s' "$stats" | sed -n 's/.*peakRSS=\([0-9]*\)MB.*/\1/p')
   program=$(grep -cE '\.(ts|tsx)$' "$out" || true)
-  rm -f "$cfg" "$list"
+  rm -rf "$cfgdir"
+  rm -f "$list"
   find "$dir" -maxdepth 2 -name '*.tsbuildinfo' -delete 2>/dev/null
   if [ "$probe" -eq 1 ]; then rm -f "$dir/src/__gate_probe__.ts"; fi
   if [ -n "${peak:-}" ] && [ "$peak" -gt "$maxpeak" ]; then maxpeak="$peak"; fi
