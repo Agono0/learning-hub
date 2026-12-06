@@ -16,7 +16,7 @@ const historyQuerySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const query = readQuery(req, historyQuerySchema)
   const sessions = listMaxFocusSessions({ limit: query.limit })
   const exits = listMaxFocusExits({ limit: query.limit })
