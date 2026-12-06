@@ -652,7 +652,16 @@ export const PRESETS = {
 
   // RV-3: every /settings/* route's own default export, inside AppShell's content box.
   settings: {
-    readOnly: true,
+    // Not `readOnly`, because two of these screens read their data over POST rather than GET:
+    // PlatformOutboxSection posts /api/platform/runtime (PlatformOutboxSection.tsx:63) and
+    // PlatformLinksPanel posts /api/platform/capabilities (PlatformLinksPanel.tsx:64, :84, :106).
+    // The wire recorder sees those as writes, so the preset declares them and stops claiming it makes
+    // no write claim. Declaring the endpoint does not change the app's API shape; that alternative is
+    // a lead's call and is left in #5186.
+    writes: [
+      { state: 'platform-runtime', method: 'POST', path: '/api/platform/runtime' },
+      { state: 'platform-intake', method: 'POST', path: '/api/platform/capabilities' },
+    ],
     page: 'settings-503.html',
     states: [
       { label: 'about', query: 'route=about', vars: { route: 'about' } },
