@@ -17,7 +17,6 @@ import { useStoredSetting } from '@/lib/settings-store'
 import {
   Button,
   Callout,
-  LoadFailure,
   PageHeader,
   SelectField,
   Skeleton,
@@ -26,6 +25,7 @@ import {
   TextField,
   useToast,
 } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { InboxEmpty } from '@/components/capture/InboxEmpty'
 import { SnapshotRetentionPanel } from '@/components/conversion/SnapshotRetentionPanel'

@@ -88,7 +88,6 @@ import {
   Callout,
   EmptyState,
   PageHeader,
-  PermissionGate,
   ProgressBar,
   Sheet,
   Slider,
@@ -97,6 +96,7 @@ import {
   Toggle,
   useToast,
 } from '@/ui'
+import { PermissionGate } from '@/ui/PermissionGate'
 import { motionOK } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import {

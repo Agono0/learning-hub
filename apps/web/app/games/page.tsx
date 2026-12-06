@@ -44,7 +44,6 @@ import {
   Button,
   Callout,
   EmptyState,
-  GenerationMatrixHUD,
   IconButton,
   PageHeader,
   Panel,
@@ -53,6 +52,7 @@ import {
   Tabs,
   TextField,
 } from '@/ui'
+import { GenerationMatrixHUD } from '@/ui/GenerationMatrixHUD'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import {
