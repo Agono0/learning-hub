@@ -27,6 +27,7 @@ import { en as en_l6z_lookup } from '@learning-hub/core/i18n/catalogs/lanes/l6z-
 import { en as en_l6_source_trash } from '@learning-hub/core/i18n/catalogs/lanes/l6-source-trash'
 import { en as en_s5_reading_callers } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-callers'
 import { en as en_l6_reading_literals } from '@learning-hub/core/i18n/catalogs/lanes/l6-reading-literals'
+import { en as en_l6_reading_sq3r } from '@learning-hub/core/i18n/catalogs/lanes/l6-reading-sq3r'
 import { en as en_s5_reading_pen } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-pen'
 import { en as en_s5_reading_welcome } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-welcome'
 import { en as en_l18_ocr_text_layer } from '@learning-hub/core/i18n/catalogs/lanes/l18-ocr-text-layer'
@@ -44,6 +45,7 @@ registerLaneCatalogs({
   'l6-source-trash': en_l6_source_trash,
   's5-reading-callers': en_s5_reading_callers,
   'l6-reading-literals': en_l6_reading_literals,
+  'l6-reading-sq3r': en_l6_reading_sq3r,
   's5-reading-pen': en_s5_reading_pen,
   's5-reading-welcome': en_s5_reading_welcome,
   'l18-ocr-text-layer': en_l18_ocr_text_layer,
