@@ -2731,41 +2731,41 @@
       "POST": "refuse"
     },
     "/api/reader/documents/[id]/bookmarks": {
-      "GET": "capability:reading.read",
-      "POST": "capability:reading.write",
-      "DELETE": "capability:reading.write"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "DELETE": "refuse"
     },
     "/api/reader/documents/[id]/export": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/reader/documents/[id]/outline": {
-      "GET": "capability:reading.read",
-      "PUT": "capability:reading.write"
+      "GET": "capability:content.read",
+      "PUT": "capability:content.edit"
     },
     "/api/reader/documents/[id]/pages/[page]/order": {
       "GET": "refuse",
       "PUT": "refuse"
     },
     "/api/reader/documents/[id]/pages": {
-      "GET": "capability:reading.read",
-      "PUT": "capability:reading.write"
+      "GET": "capability:content.read",
+      "PUT": "capability:content.edit"
     },
     "/api/reader/documents/[id]/position": {
-      "GET": "capability:reading.read",
-      "PUT": "capability:reading.write"
+      "GET": "capability:content.read",
+      "PUT": "capability:content.edit"
     },
     "/api/reader/documents/[id]/search": {
-      "GET": "capability:reading.read"
+      "GET": "capability:content.read"
     },
     "/api/reader/documents/[id]/text-layers": {
-      "POST": "capability:reading.write",
-      "PUT": "capability:reading.write"
+      "POST": "capability:content.edit",
+      "PUT": "capability:content.edit"
     },
     "/api/reader/highlights": {
-      "GET": "capability:reading.read",
-      "POST": "capability:reading.write",
-      "PATCH": "capability:reading.write",
-      "DELETE": "capability:reading.write"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "PATCH": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/readiness": {
       "GET": "refuse"
