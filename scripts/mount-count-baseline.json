@@ -1,0 +1,159 @@
+{
+  "generatedAt": "2026-12-06",
+  "multiMounted": 18,
+  "components": {
+    "PrototypeExemplarStudio": {
+      "def": "apps/web/src/components/PrototypeExemplarStudio.tsx",
+      "lines": 1341,
+      "routes": [
+        "app:categorization",
+        "app:prototype-exemplar"
+      ]
+    },
+    "GenerationPracticeModal": {
+      "def": "apps/web/src/components/GenerationPracticeModal.tsx",
+      "lines": 689,
+      "routes": [
+        "app:review",
+        "app:weakness"
+      ]
+    },
+    "CourseLifecyclePanel": {
+      "def": "apps/web/src/components/CourseLifecyclePanel.tsx",
+      "lines": 665,
+      "routes": [
+        "app:courses/course",
+        "app:online"
+      ]
+    },
+    "BreathingCoherenceStudio": {
+      "def": "apps/web/src/components/BreathingCoherenceStudio.tsx",
+      "lines": 593,
+      "routes": [
+        "app:physiology",
+        "app:review"
+      ]
+    },
+    "CourseAccommodationsPanel": {
+      "def": "apps/web/src/components/CourseAccommodationsPanel.tsx",
+      "lines": 574,
+      "routes": [
+        "app:courses/gradebook",
+        "app:online"
+      ]
+    },
+    "ReviewHeatmap": {
+      "def": "apps/web/src/components/analytics/ReviewHeatmap.tsx",
+      "lines": 520,
+      "routes": [
+        "app:analytics",
+        "app:review"
+      ]
+    },
+    "AddTaskBar": {
+      "def": "apps/web/src/components/tasks/AddTaskBar.tsx",
+      "lines": 457,
+      "routes": [
+        "app:boards",
+        "app:tasks"
+      ]
+    },
+    "CourseModerationPanel": {
+      "def": "apps/web/src/components/CourseModerationPanel.tsx",
+      "lines": 447,
+      "routes": [
+        "app:courses/moderation",
+        "app:online"
+      ]
+    },
+    "SettingsStateShell": {
+      "def": "apps/web/src/components/settings/SettingsStateShell.tsx",
+      "lines": 444,
+      "routes": [
+        "app:settings/accessibility",
+        "app:settings"
+      ]
+    },
+    "CourseMarkScalePanel": {
+      "def": "apps/web/src/components/CourseMarkScalePanel.tsx",
+      "lines": 425,
+      "routes": [
+        "app:courses/assignments",
+        "app:online"
+      ]
+    },
+    "CourseGradingPanel": {
+      "def": "apps/web/src/components/CourseGradingPanel.tsx",
+      "lines": 376,
+      "routes": [
+        "app:courses/assignments",
+        "app:courses/moderation",
+        "app:online"
+      ]
+    },
+    "CourseAssignmentPanel": {
+      "def": "apps/web/src/components/CourseAssignmentPanel.tsx",
+      "lines": 307,
+      "routes": [
+        "app:courses/assignments",
+        "app:online"
+      ]
+    },
+    "CourseTeacherSubmissionsPanel": {
+      "def": "apps/web/src/components/CourseTeacherSubmissionsPanel.tsx",
+      "lines": 284,
+      "routes": [
+        "app:courses/assignments",
+        "app:online"
+      ]
+    },
+    "TransportPanel": {
+      "def": "apps/web/src/components/TransportPanel.tsx",
+      "lines": 280,
+      "routes": [
+        "app:curriculum",
+        "app:decks",
+        "app:feynman",
+        "app:ideas",
+        "app:tutor"
+      ]
+    },
+    "CourseGradebookPanel": {
+      "def": "apps/web/src/components/CourseGradebookPanel.tsx",
+      "lines": 270,
+      "routes": [
+        "app:courses/gradebook",
+        "app:online"
+      ]
+    },
+    "CourseEnrolmentPanel": {
+      "def": "apps/web/src/components/CourseEnrolmentPanel.tsx",
+      "lines": 265,
+      "routes": [
+        "app:courses/course",
+        "app:online"
+      ]
+    },
+    "CardMinerSheet": {
+      "def": "apps/web/src/components/CardMinerSheet.tsx",
+      "lines": 177,
+      "routes": [
+        "app:notes",
+        "app:reading"
+      ]
+    },
+    "Play": {
+      "def": "apps/web/src/components/graph/Play.tsx",
+      "lines": 151,
+      "routes": [
+        "app:audio-commute",
+        "app:courses/course",
+        "app:decks",
+        "app:palace",
+        "app:planner",
+        "app:study-session/timer",
+        "app:world"
+      ]
+    }
+  }
+}

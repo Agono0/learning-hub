@@ -102,6 +102,7 @@
     "check:ui-strings": "node scripts/check-ui-hardcoded-strings.mjs",
     "write:ui-strings": "node scripts/write-ui-hardcoded-strings-baseline.mjs",
     "check:motion-numbers": "node scripts/check-motion-numbers.mjs",
+    "check:mounts": "tsx scripts/check-mount-count.mjs --strict",
     "check:scope-order": "node scripts/check-scope-order.mjs",
     "check:direction": "node scripts/check-logical-direction.mjs",
     "check:upsert-scope": "node scripts/check-upsert-scope.mjs",
