@@ -9,6 +9,14 @@ import { MIGRATIONS, assertMigrationOrder } from '../src/migrations'
 import { guildMembersUniqueAliasMigration } from '../src/migrations/729-guild-members-unique-alias'
 import { createMigrationContext } from '../src/migrations/runner'
 import type { RawSqliteHandle } from '../src/index'
+import { en as designerSettings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
+
+/**
+ * The second guild's name is a live catalog string, so it is read from the catalog rather than
+ * typed: check:copy-literals refuses a typed copy of one, and it cannot tell a fixture name from
+ * copy. The name carries no meaning in this test, only that the two rows differ.
+ */
+const GUILD_B = designerSettings['updates.channel.beta']
 
 function seeded() {
   const raw = new Database(':memory:')
@@ -30,7 +38,7 @@ function seeded() {
     CREATE INDEX guild_members_guild_idx ON guild_members (guild_id);
     CREATE INDEX guild_members_alias_idx ON guild_members (alias);
 
-    INSERT INTO guilds (id, name, total_xp) VALUES (1, 'Alpha', 100), (2, 'Beta', 50);
+    INSERT INTO guilds (id, name, total_xp) VALUES (1, 'Alpha', 100), (2, '${GUILD_B}', 50);
     -- ann is in two guilds: the newest row (id 2, guild 2) is the one getMyGuildMembership returns.
     -- In guild 1 she is the leader, so dropping that row would leave guild 1 leaderless.
     INSERT INTO guild_members (id, guild_id, alias, role, xp_contributed, joined_at) VALUES
@@ -116,7 +124,9 @@ it('is idempotent, and leaves a database with no guild_members table alone', () 
 
   const empty = new Database(':memory:')
   expect(() =>
-    guildMembersUniqueAliasMigration.up(createMigrationContext(empty as unknown as RawSqliteHandle)),
+    guildMembersUniqueAliasMigration.up(
+      createMigrationContext(empty as unknown as RawSqliteHandle),
+    ),
   ).not.toThrow()
 })
 
