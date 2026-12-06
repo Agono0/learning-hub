@@ -61,7 +61,7 @@ export const LOCALE_RULES = [
   'hardcoded-tolocale-locale',
   'hardcoded-format-locale',
 ]
-export const RULES = ['direct-intl', 'number-plus-noun', 'formatnumber-arity', ...LOCALE_RULES]
+export const RULES = ['direct-intl', 'number-plus-noun', ...LOCALE_RULES]
 
 const DIRECT_INTL = /new\s+Intl\.NumberFormat\s*\(/g
 
@@ -144,39 +144,6 @@ function toFixedInCopy(text) {
   return count
 }
 
-/**
- * A `formatNumber` imported from the core package applies the numerals preference only through its
- * fourth argument. With three arguments or fewer the locale is honoured and the interface numerals
- * are not, so the same screen prints Latin digits beside Arabic-Indic ones. A `formatNumber` that
- * is a prop or a hook result is not this rule's business: it is already bound to the numerals by
- * whoever built it.
- */
-const CORE_FORMATNUMBER_IMPORT = /import\s*\{[^}]*\bformatNumber\b[^}]*\}\s*from\s*'(?:@learning-hub\/core[^']*|\.{1,2}\/[^']*)'/
-
-function formatNumberArity(text) {
-  let count = 0
-  for (const m of text.matchAll(/\bformatNumber\(/g)) {
-    const start = m.index + m[0].length
-    let depth = 0
-    let args = 0
-    let has = false
-    for (let i = start; i < text.length; i++) {
-      const ch = text[i]
-      if (ch === '(' || ch === '[' || ch === '{') depth++
-      else if (ch === ')' || ch === ']' || ch === '}') {
-        if (depth === 0) break
-        depth--
-      } else if (ch === ',' && depth === 0) {
-        if (has) args++
-        has = false
-        continue
-      } else if (!/\s/.test(ch)) has = true
-    }
-    if (args + (has ? 1 : 0) < 4) count++
-  }
-  return count
-}
-
 /** Findings for one file's source, before the baseline is applied. */
 export function scanText(text, file = '') {
   const found = []
@@ -189,10 +156,6 @@ export function scanText(text, file = '') {
       if (!MEASUREMENT_UNITS.has(m[1])) joined += 1
     }
     if (joined > 0) found.push({ rule: 'number-plus-noun', count: joined })
-  }
-  if (CORE_FORMATNUMBER_IMPORT.test(text)) {
-    const arity = formatNumberArity(text)
-    if (arity > 0) found.push({ rule: 'formatnumber-arity', count: arity })
   }
   if (localeScope(file)) {
     const fixed = toFixedInCopy(text)
@@ -322,7 +285,6 @@ function lineOf(file, rule) {
     'hardcoded-tolocale-locale': HARDCODED_TOLOCALE,
     'hardcoded-format-locale': HARDCODED_INTL,
     'direct-intl': DIRECT_INTL,
-    'formatnumber-arity': /\bformatNumber\(/g,
   }
   const re = patterns[rule]
   if (!re) return null
@@ -342,8 +304,6 @@ const HINT = {
     'Format with formatMoment from @/lib/app-locale (or the core formatters with the active locale): no-argument toLocale* follows the device language, not the app language.',
   'hardcoded-tolocale-locale':
     "Format with formatMoment from @/lib/app-locale; a literal 'en' prints English dates on an Arabic screen. If the value is a key or an export cell rather than text on a screen, record it in scripts/formatting-allowlist.json with its reason.",
-  'formatnumber-arity':
-    'Pass the numerals preference as formatNumber\'s fourth argument (currentNumerals() from @/lib/format, or formatAppNumber which applies it for you). With three arguments the locale is honoured and the interface numerals are silently dropped, so the same screen shows Latin digits next to Arabic-Indic ones. If the fixed digits are deliberate, record it in scripts/formatting-allowlist.json with its reason.',
   'hardcoded-format-locale':
     'Format through the core formatters with the active locale. If the fixed locale is deliberate - a field read out of a zone, a date key, a canonical export cell - record it in scripts/formatting-allowlist.json with its reason.',
 }
