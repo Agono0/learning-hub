@@ -3,11 +3,11 @@
   "counts": {
     "routes": 1085,
     "methods": 1735,
-    "refuse": 402,
+    "refuse": 398,
     "scopes": 276,
     "seat": 101,
-    "capability": 829,
-    "none": 127
+    "capability": 830,
+    "none": 130
   },
   "routes": {
     "/api/academic-calendars/[id]": {
@@ -877,7 +877,7 @@
       "GET": "refuse"
     },
     "/api/courses/[id]": {
-      "DELETE": "none"
+      "DELETE": "capability:courses.staff"
     },
     "/api/courses/shared/[token]/enrol": {
       "POST": "refuse"
@@ -3905,12 +3905,12 @@
       "POST": "refuse"
     },
     "/capture/share-target": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "none",
+      "POST": "none",
+      "DELETE": "none"
     },
     "/offline": {
-      "GET": "refuse"
+      "GET": "none"
     },
     "/share/channels/[channelId]/manifest": {
       "GET": "none"
