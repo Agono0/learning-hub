@@ -129,6 +129,8 @@ describe('TaskRow indicators — S3-63/S3-45 semantics', () => {
         tagNames: new Map([[7, 'work']]),
         selected: false,
         today,
+        locale: 'en',
+        numerals: null,
         onToggleSelect: () => {},
         onComplete: () => {},
         onOpen: () => {},
@@ -146,7 +148,7 @@ describe('TaskRow indicators — S3-63/S3-45 semantics', () => {
     const html = visible(renderRow(base, '2026-03-10'))
     expect(html).toContain('Overdue')
     // S3-45 shared DeadlineBadge copy ("passed" now leads the label).
-    expect(html).toContain('Deadline passed 2026-03-08')
+    expect(html).toContain('Deadline passed Mar 8, 2026')
   })
 
   it('shows estimate-vs-tracked and tag names on the row', () => {

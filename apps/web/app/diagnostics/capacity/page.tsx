@@ -10,9 +10,11 @@
  */
 import React from 'react'
 import { formatAppNumber } from '@/lib/format'
+import { tKnown } from '@/lib/t-known'
 import { useQuery } from '@tanstack/react-query'
 import { Database, Gauge, HardDrive } from 'lucide-react'
 import { type createTranslator } from '@learning-hub/core/i18n'
+import { SIZE_FAMILIES, type SizeFamily } from '@learning-hub/core/diagnostics/size'
 import { apiGet } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -85,6 +87,10 @@ const WHY_KEY = {
 
 type Translate = ReturnType<typeof createTranslator>['t']
 
+const FAMILY_KEY = Object.fromEntries(
+  SIZE_FAMILIES.map((family) => [family, `diagnostics.space.family.${family}`]),
+) as Record<SizeFamily, `diagnostics.space.family.${SizeFamily}`>
+
 /** Sizes are numbers with a translated unit, never a hardcoded suffix. */
 function bytes(value: number, t: Translate): string {
   const gb = t('diagnostics.common.bytes.gb')
@@ -99,11 +105,8 @@ function bytes(value: number, t: Translate): string {
 export default function CapacityPage() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
-  const familyName = (family: string) => {
-    const key = `diagnostics.space.family.${family}`
-    const label = t(key)
-    return label === key ? family : label
-  }
+  const familyName = (family: string) =>
+    tKnown(t, FAMILY_KEY, family, 'diagnostics.space.family.rest')
   const { data, isLoading, isError } = useQuery({
     queryKey: ['diagnostics', 'capacity'],
     queryFn: () => apiGet<Capacity>('/api/diagnostics/capacity'),

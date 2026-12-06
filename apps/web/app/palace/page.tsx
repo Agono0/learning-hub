@@ -19,6 +19,7 @@ import type { CardContent, CardFormat } from '@learning-hub/core/types'
 import { palaceWalkOrder } from '@learning-hub/core/memory'
 import { apiGet, apiSend } from '@/lib/transport'
 import { EmptyState, FocusTrap, IconButton, PageHeader, Skeleton, TextField } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import {
   AlertDialog,
