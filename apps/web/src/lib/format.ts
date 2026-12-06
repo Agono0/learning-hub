@@ -57,6 +57,29 @@ export function formatAppPercent(fraction: number, options?: { fractionDigits?: 
   return formatPercent(fraction, currentLocale(), options, currentNumerals())
 }
 
+/**
+ * A byte count with its unit, in the active locale and numeral preference.
+ *
+ * Every surface that showed a size grew its own helper, and each one printed Latin digits and a
+ * hard-coded unit whatever the reader's numerals were set to. The unit steps stay (GB, MB, KB, B)
+ * because a list of two files must be comparable; only the digits and the separator follow the
+ * locale now.
+ */
+export function formatAppSize(bytes: number): string {
+  const n = Number.isFinite(bytes) ? Math.max(0, bytes) : 0
+  const steps: [string, number][] = [
+    ['GB', 1024 * 1024 * 1024],
+    ['MB', 1024 * 1024],
+    ['KB', 1024],
+  ]
+  for (const [unit, size] of steps) {
+    if (n >= size) {
+      return `${formatNumber(n / size, currentLocale(), { maximumFractionDigits: 1 }, currentNumerals())} ${unit}`
+    }
+  }
+  return `${formatNumber(n, currentLocale(), { maximumFractionDigits: 0 }, currentNumerals())} B`
+}
+
 export function formatAppMinutes(totalMinutes: number): string {
   return formatMinutes(totalMinutes, currentLocale(), currentNumerals())
 }
