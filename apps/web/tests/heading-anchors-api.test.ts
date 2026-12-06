@@ -116,3 +116,37 @@ it('answers 404 for an anchor the note does not hold', async () => {
   )
   expect(res.status).toBe(404)
 })
+
+it('hands back no href for a heading past the anchor cap', async () => {
+  // 201 headings on one note: the 201st is refused an anchor id, so there is no link for it.
+  const markdown = Array.from({ length: 201 }, (_, i) => `## Section ${i + 1}`).join('\n\n')
+  const created = await H.pages.POST(
+    req(`pages?workspaceId=${workspaceId}`, 'POST', { title: 'Over the cap', markdown }),
+  )
+  const overId = (await created.json()).page.id
+  const listed = await (
+    await H.anchors.GET(req(`pages/${overId}/heading-anchors?workspaceId=${workspaceId}`), ctx(overId))
+  ).json()
+  expect(listed.limit).toBe(200)
+  expect(listed.refused).toHaveLength(1)
+
+  const refused = await H.anchors.POST(
+    req(`pages/${overId}/heading-anchors?workspaceId=${workspaceId}`, 'POST', {
+      action: 'href',
+      blockId: listed.refused[0],
+    }),
+    ctx(overId),
+  )
+  expect(refused.status).toBe(404)
+  expect((await refused.json()).href).toBeNull()
+
+  const first = await H.anchors.POST(
+    req(`pages/${overId}/heading-anchors?workspaceId=${workspaceId}`, 'POST', {
+      action: 'href',
+      blockId: listed.anchors[0].blockId,
+    }),
+    ctx(overId),
+  )
+  expect(first.status).toBe(200)
+  expect((await first.json()).href).toBe(listed.anchors[0].href)
+})

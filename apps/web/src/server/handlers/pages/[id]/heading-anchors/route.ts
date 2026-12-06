@@ -71,6 +71,11 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     }
     const heading = headings.find((h) => h.blockId === body.blockId)
     if (!heading) return Response.json({ href: null }, { status: 404 })
+    // A heading past the note's anchor cap was refused an id, so there is no link to hand back:
+    // answering one would point at an anchor nobody minted.
+    if (!anchors.some((a) => a.blockId === heading.blockId)) {
+      return Response.json({ href: null }, { status: 404 })
+    }
     return Response.json({ href: anchorHref(heading), anchor: anchorFor(heading) })
   })
 })
