@@ -15,7 +15,7 @@ export const en: Record<string, string> = {
   's6l.billing.endedOn': 'Ended on {date}',
   's6l.billing.noRenewal': 'No paid period is open, so nothing will be charged.',
   's6l.billing.daysLeft':
-    '{count, plural, zero {The next charge is today} one {The next charge is tomorrow} other {The next charge is in # days}}',
+    '{count, plural, =0 {The next charge is today} one {The next charge is tomorrow} other {The next charge is in # days}}',
   's6l.billing.periodEnd': 'This period ends on {date}.',
   's6l.billing.cancel': 'Cancel renewal',
   's6l.billing.uncancel': 'Keep renewing',
@@ -46,10 +46,10 @@ export const en: Record<string, string> = {
   's6l.snapshot.count':
     '{count, plural, zero {No cleaned source is kept} one {# cleaned source is kept} other {# cleaned sources are kept}}',
   's6l.snapshot.daysLeft':
-    '{count, plural, zero {Deleted today} one {Deleted tomorrow} other {Deleted in # days}}',
+    '{count, plural, =0 {Deleted today} one {Deleted tomorrow} other {Deleted in # days}}',
   's6l.snapshot.kept': 'The cleaned source is kept.',
   's6l.snapshot.keptDaysLeft':
-    '{count, plural, zero {The cleaned source is kept and deleted today} one {The cleaned source is kept and deleted tomorrow} other {The cleaned source is kept and deleted in # days}}',
+    '{count, plural, =0 {The cleaned source is kept and deleted today} one {The cleaned source is kept and deleted tomorrow} other {The cleaned source is kept and deleted in # days}}',
   's6l.snapshot.notKeptOff': 'No cleaned source is kept: keeping it is off for this workspace.',
   's6l.snapshot.notKeptClean': 'Nothing was kept: the page converted without losing anything.',
   's6l.snapshot.notKeptGone': 'The cleaned source is no longer kept.',

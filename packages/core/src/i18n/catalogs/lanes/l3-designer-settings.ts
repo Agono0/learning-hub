@@ -1284,7 +1284,7 @@ export const en: Record<string, string> = {
   'pagesWs.snapConfirm': 'Create snapshots',
   'pagesWs.wsName': 'Workspace name',
     'pagesWs.snapCreated':
-    'Created {count, plural, zero {no} one {#} two {#} few {#} many {#} other {#}} note snapshots. Notes remains authoritative.',
+    'Created {count, plural, =0 {no note snapshots} one {# note snapshot} other {# note snapshots}}. Notes remains authoritative.',
   'designer.selection.lockedStayed': 'A locked block stayed.',
   'designer.code.label': 'Code',
   'designer.code.copy': 'Copy this code',

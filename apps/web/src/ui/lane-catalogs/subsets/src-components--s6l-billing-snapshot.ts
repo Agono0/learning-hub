@@ -11,7 +11,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "s6l-billing-snapshot": {
     "s6l.snapshot.count": "{count, plural, zero {No cleaned source is kept} one {# cleaned source is kept} other {# cleaned sources are kept}}",
-    "s6l.snapshot.daysLeft": "{count, plural, zero {Deleted today} one {Deleted tomorrow} other {Deleted in # days}}",
+    "s6l.snapshot.daysLeft": "{count, plural, =0 {Deleted today} one {Deleted tomorrow} other {Deleted in # days}}",
     "s6l.snapshot.deleteFailed": "The cleaned source could not be deleted.",
     "s6l.snapshot.deleteNow": "Delete it now",
     "s6l.snapshot.none": "No cleaned source is kept on this device.",
