@@ -20,7 +20,7 @@ import {
 export type PaletteMode = 'light' | 'dark'
 
 /** The palette a fresh install starts with, and the one whose mode is the last fallback. */
-export const DEFAULT_PALETTE_ID = 'atelier'
+const DEFAULT_PALETTE_ID = 'atelier'
 
 /** The mode each palette opens in. Mirrors `modes` in `src/ui/theme/palettes.json`. */
 export const PALETTE_MODES: Readonly<Record<string, PaletteMode>> = {
@@ -46,7 +46,7 @@ export function paletteMode(id: string | null | undefined): PaletteMode {
  * chosen `light`, `dark`, `system`, `e-ink` or `schedule` passes through untouched and junk still
  * falls back to the shipped default (dark) exactly as it did before.
  */
-export function initialThemeChoice(
+function initialThemeChoice(
   storedTheme: string | null | undefined,
   storedPalette: string | null | undefined,
 ): ThemePreference {
