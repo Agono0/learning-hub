@@ -1,5 +1,7 @@
 # 27.38 Working offline for a long time
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 7 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 A vault that syncs is easy to get wrong when a device disappears for weeks and comes back. These entries cover the catch up, what survives, and what the person is told.
 
 ### ENC-370 The offline horizon
@@ -29,7 +31,7 @@ A vault that syncs is easy to get wrong when a device disappears for weeks and c
   - [ ] The horizon is marked as a proposal.
 - **Test plan:** a test with a faked server clock for each boundary, a queue replay test after a resync.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no offline horizon and no envelope retention rule: `packages/core/src/vault/offline-horizon.ts` is absent. The one retention constant in the tree is the access log's own window (`packages/core/src/private-vault/access-log.ts:29`, 90 days), which is not about envelopes.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/catch-up.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no offline horizon and no envelope retention rule: `packages/core/src/vault/offline-horizon.ts` is absent. The one retention constant in the tree is the access log's own window (`packages/core/src/private-vault/access-log.ts:29`, 90 days), which is not about envelopes.
 - **Arabic and RTL:** The warning gives the day count in Arabic digits and names the size in the local unit.
 
 ### ENC-371 Catching up in order
@@ -59,7 +61,7 @@ A vault that syncs is easy to get wrong when a device disappears for weeks and c
   - [ ] Apply is resumable.
 - **Test plan:** a fixture log with a gap, a kill mid apply test, a batching test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no catch-up path: `packages/core/src/vault/catch-up.ts` is absent.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/catch-up.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no catch-up path: `packages/core/src/vault/catch-up.ts` is absent.
 - **Arabic and RTL:** The progress text puts the numbers first in Arabic order with the unit spelled out.
 
 ### ENC-372 Queued writes during a long absence
@@ -119,7 +121,7 @@ A vault that syncs is easy to get wrong when a device disappears for weeks and c
   - [ ] One outcome screen shows the result.
 - **Test plan:** tests for each of the three outcomes, an epoch mismatch test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no key state endpoint exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/catch-up.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no key state endpoint exists.
 - **Arabic and RTL:** The outcome screen uses "تمت الإزالة" for removed, with the date written out.
 
 ### ENC-374 Time drift on a returning device
@@ -179,7 +181,7 @@ A vault that syncs is easy to get wrong when a device disappears for weeks and c
   - [ ] The too large case names the web client.
 - **Test plan:** resync tests with a storage limit fixture and a cancel test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no resync path exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/catch-up.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no resync path exists.
 - **Arabic and RTL:** The size and space figures use Arabic digits with the unit spelled out.
 
 ### ENC-376 What a long absence does to the search index
@@ -209,7 +211,7 @@ A vault that syncs is easy to get wrong when a device disappears for weeks and c
   - [ ] The line clears at the head.
 - **Test plan:** an index test across a gap, an interrupted rebuild test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault search index exists, so a long absence has nothing to rebuild.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/catch-up.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no vault search index exists, so a long absence has nothing to rebuild.
 - **Arabic and RTL:** The incomplete line is one Arabic sentence with the count in Arabic digits.
 
 ### ENC-377 Long offline and shared vaults
@@ -239,7 +241,7 @@ A vault that syncs is easy to get wrong when a device disappears for weeks and c
   - [ ] No removed body stays cached.
 - **Test plan:** a fixture log with a removal and a grant, a locked state test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared vault exists in the tree.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/catch-up.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no shared vault exists in the tree.
 - **Arabic and RTL:** The access ended line is one Arabic sentence naming no content.
 
 ### ENC-378 Telling the person what happened
@@ -269,7 +271,7 @@ A vault that syncs is easy to get wrong when a device disappears for weeks and c
   - [ ] The activity view keeps it 30 days.
 - **Test plan:** a copy review, a fixture test for the counts, a test for the removal case.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no catch-up summary exists: `apps/web/src/components/vault/` does not exist as a directory.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/catch-up.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no catch-up summary exists: `apps/web/src/components/vault/` does not exist as a directory.
 - **Arabic and RTL:** The summary uses Arabic plural forms for each count band, since Arabic counts change the noun.
 
 ### ENC-379 What long offline support cannot promise
