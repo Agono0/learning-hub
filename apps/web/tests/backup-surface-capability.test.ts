@@ -7,6 +7,7 @@
  * Each route now names the capability it needs: `settings.workspace` for the ones that write the
  * backup row or take a path, `content.read` still for the health line a member may see.
  */
+import { en as l6bReadingPanelsEn } from '@learning-hub/core/i18n/catalogs/lanes/l6b-reading-panels'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -62,7 +63,7 @@ beforeAll(async () => {
   ).json()
   workspaceId = workspace.id
   await H.pages.POST(
-    req(`pages?workspaceId=${workspaceId}`, 'POST', { title: 'One', markdown: '# One\n' }),
+    req(`pages?workspaceId=${workspaceId}`, 'POST', { title: l6bReadingPanelsEn['l6b.tools.columns.one'], markdown: '# One\n' }),
   )
   for (const [principalId, role] of [
     [VIEWER, 'viewer'],
