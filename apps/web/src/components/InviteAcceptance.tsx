@@ -13,7 +13,8 @@ import { MotionSurface } from '@/motion/MotionSurface'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5d-invites'
+import '@/ui/lane-catalogs/subsets/src-components--s6e-workspace-rules'
 
 interface LinkView {
   state: 'acceptable' | 'expired' | 'revoked' | 'accepted'
