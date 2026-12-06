@@ -19,7 +19,8 @@ export const en: Record<string, string> = {
     'Open the course authoring page, paste or import a course, then come back here.',
   'a14.hand.empty.action': 'Go to course authoring',
   'a14.hand.error.title': 'This course could not be read',
-  'a14.hand.error.more': '{count} more problems not shown.',
+  'a14.hand.error.more':
+    'There {count, plural, zero {are no more problems} one {is # more problem} two {are # more problems} few {are # more problems} many {are # more problems} other {are # more problems}} not shown.',
   'a14.hand.copyFailed': 'Copying the marks failed. Try again.',
   'a14.hand.saveFailed':
     'Your browser blocked saving. Your marks work on this page but will be lost when you leave.',

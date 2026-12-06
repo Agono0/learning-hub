@@ -8,7 +8,8 @@
  * untracked line already exist as `focus.wrapup.restored` and `focus.wrapup.untracked`.
  */
 export const en: Record<string, string> = {
-  'focEnd.offer.line': '{n} of the planned minutes are left.',
+  'focEnd.offer.line':
+    '{n, plural, zero {no} one {#} two {#} few {#} many {#} other {#}} of the planned minutes are left.',
   'focEnd.offer.start': 'Start the remaining {n} min',
   'focEnd.offer.no': 'No',
   'focEnd.restore.sceneGone': 'That scene is no longer available. The default scene is playing.',

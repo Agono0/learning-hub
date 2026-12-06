@@ -153,15 +153,18 @@ export const en: Record<string, string> = {
   's4l.weekly.transportMissing':
     'The reply came back without a suggestions list, so nothing was added. Paste it again.',
   's4l.weekly.loading': 'Loading your week…',
-  's4l.weekly.passed': '{n} passed',
+  's4l.weekly.passed':
+    '{n, plural, zero {none passed} one {# passed} two {# passed} few {# passed} many {# passed} other {# passed}}',
   's4l.weekly.pasteLabel': 'The reply you got back',
   's4l.weekly.validateHint':
     'Checks the reply and uses it for this week. Nothing changes if it does not fit.',
-  's4l.weekly.mature': '{n} mature reviews · target {target}%',
+  's4l.weekly.mature':
+    '{n, plural, zero {no mature reviews} one {# mature review} two {# mature reviews} few {# mature reviews} many {# mature reviews} other {# mature reviews}} · target {target}%',
   's4l.weekly.streak': 'best {best} · {freezes} freeze(s)',
   's4l.weekly.atRisk': ' · at risk today!',
   's4l.weekly.dayTip': '{date}: {reviews} reviews, {correct} passed',
-  's4l.weekly.dueTip': '{date}: {count} cards due',
+  's4l.weekly.dueTip':
+    '{date}: {count, plural, zero {no cards due} one {# card due} two {# cards due} few {# cards due} many {# cards due} other {# cards due}}',
   's4l.weekly.ai': 'AI coach',
   's4l.weekly.manual': 'manual mode (rule-based)',
   's4l.weekly.copyEnvelope': 'Copy envelope',

@@ -14,7 +14,8 @@ export const ar: Record<string, string> = {
   'terms.filter.document': 'المستند',
   'terms.filter.course': 'المقرر',
   'terms.filter.tag': 'الوسم',
-  'terms.count': '{count} مصطلحًا',
+  'terms.count':
+    '{count, plural, zero {لا مصطلحات} one {مصطلح واحد} two {مصطلحان} few {# مصطلحات} many {# مصطلحًا} other {# مصطلح}}',
   'terms.count.one': 'مصطلح واحد',
   'terms.add': 'أضف مصطلحًا',
   'terms.add.term': 'المصطلح',

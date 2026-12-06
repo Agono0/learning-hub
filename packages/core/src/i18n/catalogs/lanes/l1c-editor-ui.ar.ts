@@ -35,7 +35,8 @@ export const ar: Record<string, string> = {
   'editor.block.duplicate': 'كرّر',
   'editor.block.undo': 'تراجع',
   'editor.block.redo': 'إعادة',
-  'editor.block.selected': '{count} كتل محددة',
+  'editor.block.selected':
+    '{count, plural, zero {لا كتل محددة} one {كتلة واحدة محددة} two {كتلتان محددتان} few {# كتل محددة} many {# كتلة محددة} other {# كتلة محددة}}',
   'editor.block.toggle.open': 'اطوِ',
   'editor.block.toggle.close': 'وسّع',
   'editor.block.callout.note': 'ملاحظة',
@@ -72,7 +73,8 @@ export const ar: Record<string, string> = {
   'editor.block.cards.restore': 'استعد البطاقة',
   'editor.block.cards.remove': 'احذف البطاقة',
   'editor.block.cards.empty': 'لا بطاقات بعد. أضف الأولى.',
-  'editor.block.cards.count': '{count} بطاقات للمراجعة',
+  'editor.block.cards.count':
+    '{count, plural, zero {لا بطاقات للمراجعة} one {بطاقة واحدة للمراجعة} two {بطاقتان للمراجعة} few {# بطاقات للمراجعة} many {# بطاقة للمراجعة} other {# بطاقة للمراجعة}}',
   'editor.block.cards.archived': 'مؤرشفة',
   'editor.block.cards.shuffle': 'اخلط ترتيب المراجعة',
   'editor.block.paragraph.aria': 'كتلة فقرة',

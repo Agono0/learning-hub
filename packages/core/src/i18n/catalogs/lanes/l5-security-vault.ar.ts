@@ -44,7 +44,8 @@ export const ar: Record<string, string> = {
   'privatevault.list.emptyTitle': 'لا شيء في الخزنة بعد',
   'privatevault.list.emptyBody':
     'أضف ملاحظة لأي شيء خاص: رمز، أو عبارة استرداد، أو بضعة أسطر صادقة.',
-  'privatevault.list.damaged': 'تعذّر فتح {count} من الملاحظات المحكمة وهي مخفية.',
+  'privatevault.list.damaged':
+    'تعذّر فتح {count, plural, zero {لا ملاحظات محكمة} one {ملاحظة محكمة واحدة} two {ملاحظتين محكمتين} few {# ملاحظات محكمة} many {# ملاحظة محكمة} other {# ملاحظة محكمة}} وهي مخفية.',
   'privatevault.list.untitled': 'بلا عنوان',
   'privatevault.editor.heading.new': 'ملاحظة جديدة',
   'privatevault.editor.heading.edit': 'تعديل الملاحظة',

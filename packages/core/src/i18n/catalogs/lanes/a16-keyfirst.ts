@@ -19,7 +19,8 @@ export const en: Record<string, string> = {
   'klm.flow.review.show': 'Show the answer',
   'klm.flow.review.grade': 'Grade the card',
   'klm.flow.review.undo': 'Undo the grade',
-  'klm.list.selected': 'Selected {count}',
+  'klm.list.selected':
+    '{count, plural, zero {none selected} one {# selected} two {# selected} few {# selected} many {# selected} other {# selected}}',
   'klm.list.allSelected': 'All {count} selected',
   'klm.list.cleared': 'Selection cleared',
   'klm.list.bulkMenu': 'Bulk actions',

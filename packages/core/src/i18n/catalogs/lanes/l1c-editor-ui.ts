@@ -40,7 +40,8 @@ export const en: Record<string, string> = {
   'editor.block.duplicate': 'Duplicate',
   'editor.block.undo': 'Undo',
   'editor.block.redo': 'Redo',
-  'editor.block.selected': '{count} blocks selected',
+  'editor.block.selected':
+    '{count, plural, zero {no blocks selected} one {# block selected} two {# blocks selected} few {# blocks selected} many {# blocks selected} other {# blocks selected}}',
   'editor.block.toggle.open': 'Collapse',
   'editor.block.toggle.close': 'Expand',
   'editor.block.callout.note': 'Note',
@@ -77,7 +78,8 @@ export const en: Record<string, string> = {
   'editor.block.cards.restore': 'Restore card',
   'editor.block.cards.remove': 'Delete card',
   'editor.block.cards.empty': 'No cards yet. Add the first one.',
-  'editor.block.cards.count': '{count} cards to review',
+  'editor.block.cards.count':
+    '{count, plural, zero {no cards to review} one {# card to review} two {# cards to review} few {# cards to review} many {# cards to review} other {# cards to review}}',
   'editor.block.cards.archived': 'Archived',
   'editor.block.cards.shuffle': 'Shuffle review order',
   'editor.block.paragraph.aria': 'paragraph block',

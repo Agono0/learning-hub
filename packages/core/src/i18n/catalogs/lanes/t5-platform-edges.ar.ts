@@ -1,6 +1,8 @@
 export const ar: Record<string, string> = {
-  't5.edges.find.count': '{count} صف يطابق',
-  't5.edges.find.idle': '{count} صف في التقرير',
+  't5.edges.find.count':
+    '{count, plural, zero {لا صفوف مطابقة} one {صف واحد مطابق} two {صفان مطابقان} few {# صفوف مطابقة} many {# صفًا مطابقًا} other {# صف مطابق}}',
+  't5.edges.find.idle':
+    '{count, plural, zero {لا صفوف في التقرير} one {صف واحد في التقرير} two {صفان في التقرير} few {# صفوف في التقرير} many {# صفًا في التقرير} other {# صف في التقرير}}',
   't5.edges.fact.shell': 'الغلاف: {value}',
   'platform.device.section.connection.title': 'الاتصال',
   'platform.device.section.connection.subtitle':
@@ -48,7 +50,8 @@ export const ar: Record<string, string> = {
   't5.edges.fact.form': 'الشكل: {value}',
   't5.edges.fact.pointer': 'المؤشر: {value}',
   't5.edges.fact.direction': 'الاتجاه: {value}',
-  't5.edges.fact.rows': '{count} قاعدة',
+  't5.edges.fact.rows':
+    '{count, plural, zero {لا قواعد} one {قاعدة واحدة} two {قاعدتان} few {# قواعد} many {# قاعدة} other {# قاعدة}}',
   't5.edges.section.os': 'نظام التشغيل',
   't5.edges.section.form': 'الشكل والشاشة',
   't5.edges.section.input': 'حدود الإدخال',

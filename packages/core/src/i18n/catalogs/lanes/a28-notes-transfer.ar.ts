@@ -17,8 +17,10 @@ export const ar: Record<string, string> = {
   'notes.transfer.reading': 'جارٍ قراءة الملف…',
   'notes.transfer.preview.heading': 'ما سيفعله هذا الاستيراد',
   'notes.transfer.preview.counts': '{notes} ملاحظة، {properties} خاصية، {links} رابطًا',
-  'notes.transfer.preview.issues': '{count} أمور تحتاج انتباهك',
-  'notes.transfer.preview.unrepresentable': '{count} أمور في الملف لا يمكن الاحتفاظ بها',
+  'notes.transfer.preview.issues':
+    '{count, plural, zero {لا أمور تحتاج انتباهك} one {أمر واحد يحتاج انتباهك} two {أمران يحتاجان انتباهك} few {# أمور تحتاج انتباهك} many {# أمرًا يحتاج انتباهك} other {# أمر يحتاج انتباهك}}',
+  'notes.transfer.preview.unrepresentable':
+    '{count, plural, zero {لا أمور في الملف لا يمكن الاحتفاظ بها} one {أمر واحد في الملف لا يمكن الاحتفاظ به} two {أمران في الملف لا يمكن الاحتفاظ بهما} few {# أمور في الملف لا يمكن الاحتفاظ بها} many {# أمرًا في الملف لا يمكن الاحتفاظ به} other {# أمر في الملف لا يمكن الاحتفاظ به}}',
   'notes.transfer.preview.nothing': 'هذا الملف لا يحتوي ملاحظات يستطيع التطبيق قراءتها.',
   'notes.transfer.choice.label': 'إذا كانت الملاحظة موجودة بالفعل',
   'notes.transfer.choice.skip': 'أبقِ التي عندي',
@@ -36,7 +38,7 @@ export const ar: Record<string, string> = {
   'notes.transfer.undoing': 'جارٍ التراجع…',
   'notes.transfer.undone': 'تمت إزالة {removed} ملاحظة أنشأها هذا الاستيراد.',
   'notes.transfer.undone.kept':
-    'تم الاحتفاظ بعدد {count} من الملاحظات لأنك حررتها بعد الاستيراد: {names}',
+    'تم الاحتفاظ بـ{count, plural, zero {لا ملاحظات} one {ملاحظة واحدة} two {ملاحظتين} few {# ملاحظات} many {# ملاحظة} other {# ملاحظة}} لأنك حررتها بعد الاستيراد: {names}',
   'notes.transfer.jobs.heading': 'أحدث عمليات الاستيراد',
   'notes.transfer.jobs.empty': 'لم تستورد أي ملاحظات بعد.',
   'notes.transfer.jobs.rolledback': 'تم التراجع',

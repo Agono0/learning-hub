@@ -21,12 +21,16 @@ export const ar: Record<string, string> = {
   'billing.next-due': 'الاستحقاق القادم',
   'billing.next-due.none': 'لا شيء مستحق',
   'billing.year': 'السنة',
-  'billing.count.invoices': '{count} فاتورة',
+  'billing.count.invoices':
+    '{count, plural, zero {لا فواتير} one {فاتورة واحدة} two {فاتورتان} few {# فواتير} many {# فاتورة} other {# فاتورة}}',
   'billing.count.invoices.one': 'فاتورة واحدة',
   'billing.count.invoices.zero': 'لا فواتير',
-  'billing.count.due': '{count} مستحقة',
-  'billing.count.overdue': '{count} متأخرة',
-  'billing.count.paid': '{count} مدفوعة',
+  'billing.count.due':
+    '{count, plural, zero {لا فواتير مستحقة} one {فاتورة واحدة مستحقة} two {فاتورتان مستحقتان} few {# فواتير مستحقة} many {# فاتورة مستحقة} other {# فاتورة مستحقة}}',
+  'billing.count.overdue':
+    '{count, plural, zero {لا فواتير متأخرة} one {فاتورة واحدة متأخرة} two {فاتورتان متأخرتان} few {# فواتير متأخرة} many {# فاتورة متأخرة} other {# فاتورة متأخرة}}',
+  'billing.count.paid':
+    '{count, plural, zero {لا فواتير مدفوعة} one {فاتورة واحدة مدفوعة} two {فاتورتان مدفوعتان} few {# فواتير مدفوعة} many {# فاتورة مدفوعة} other {# فاتورة مدفوعة}}',
   'billing.empty': 'لم تُسجَّل أي فاتورة بعد',
   'billing.empty.hint': 'حين تُسجَّل فاتورة لهذه المساحة تظهر هنا مع بنودها.',
   'billing.filtered-empty': 'لا فاتورة تطابق هذه المرشّحات',
@@ -49,7 +53,8 @@ export const ar: Record<string, string> = {
   'billing.status.past-due': 'متأخرة',
   'billing.payment.paid': 'مدفوعة',
   'billing.payment.due': 'مستحقة',
-  'billing.payment.overdue': 'متأخرة بـ{days}',
+  'billing.payment.overdue':
+    'متأخرة بـ{days, plural, zero {لا أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'billing.totals': 'هذه السنة',
   'billing.totals.net': 'الصافي',
   'billing.totals.tax': 'الضريبة',

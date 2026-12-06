@@ -46,7 +46,7 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لا مرات} one {مرة واحدة} two {مرتان} few {# مرات} many {# مرةً} other {# مرة}}',
   'platform.intake.resume.title': 'توقف استيراد في منتصفه',
   'platform.intake.resume.body':
-    'ما زال {pending} من {total} ملفًا ينتظر. لن يُستورد المنتهي منها مرة أخرى.',
+    'ما زال {pending} من {total, plural, zero {لا ملفات} one {ملف واحد} two {ملفين} few {# ملفات} many {# ملفًا} other {# ملف}} ينتظر. لن يُستورد المنتهي منها مرة أخرى.',
   'platform.intake.resume.discard': 'تجاهل الباقي',
   'platform.intake.resume.discard.failed': 'تعذّر تجاهل الاستيراد.',
   'platform.intake.resume.discard.confirm': 'أتجاهل بقية هذا الاستيراد؟',
@@ -149,7 +149,8 @@ export const ar: Record<string, string> = {
   'platform.device.summary': '{rows} قاعدة على {sections} أجزاء من الجهاز.',
   'platform.device.find.label': 'ابحث عن قاعدة',
   'platform.device.find.placeholder': 'ابحث في هذه الصفحة',
-  'platform.device.find.count': '{count} نتيجة',
+  'platform.device.find.count':
+    '{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}',
   'platform.device.find.none': 'لا نتيجة',
   'platform.device.find.next': 'النتيجة التالية',
   'platform.device.privacy.label': 'إخفاء صفوف الدخول والخزنة',
@@ -159,7 +160,8 @@ export const ar: Record<string, string> = {
   'platform.device.link.verdict': 'يفتح في',
   'platform.device.refresh': 'أعد قراءة هذا الجهاز',
   'platform.device.loading': 'جارٍ قراءة هذا الجهاز…',
-  'platform.device.section.rows': '{count} قاعدة',
+  'platform.device.section.rows':
+    '{count, plural, zero {لا قواعد} one {قاعدة واحدة} two {قاعدتان} few {# قواعد} many {# قاعدة} other {# قاعدة}}',
   'platform.device.section.layout.title': 'الشاشة والتخطيط',
   'platform.device.section.layout.subtitle':
     'كيف يرتّب الصفحة نفسه عند هذا العرض، وكيف ينعكس في العربية.',

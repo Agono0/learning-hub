@@ -32,7 +32,8 @@ export const en: Record<string, string> = {
   'l6u.lists.delete': 'Delete list',
   'l6u.lists.pages': '{read} of {total} pages',
   'l6u.lists.missingDoc': 'A document that is no longer on the shelf',
-  'l6u.lists.missingCount': '{count} documents in this list are no longer on the shelf.',
+  'l6u.lists.missingCount':
+    '{count, plural, zero {no documents} one {# document} two {# documents} few {# documents} many {# documents} other {# documents}} in this list are no longer on the shelf.',
   'l6u.lists.itemNote': 'Your line about it',
   'l6u.lists.up': 'Move up',
   'l6u.lists.down': 'Move down',
@@ -47,7 +48,8 @@ export const en: Record<string, string> = {
   'l6u.next.pin': 'Pin',
   'l6u.next.unpin': 'Unpin',
   'l6u.next.skip': 'Skip',
-  'l6u.next.skippedCount': '{count} skipped. Skipping leaves the list alone.',
+  'l6u.next.skippedCount':
+    '{count, plural, zero {none skipped} one {# skipped} two {# skipped} few {# skipped} many {# skipped} other {# skipped}}. Skipping leaves the list alone.',
   'l6u.next.restore': 'Bring skipped back',
   'l6u.views.title': 'Views',
   'l6u.views.intro': 'A view is a saved filter and a sort.',
@@ -72,7 +74,8 @@ export const en: Record<string, string> = {
   'l6u.export.plain': 'Plain text',
   'l6u.export.includeNotes': 'Include your lines',
   'l6u.export.includeNotesHint': 'Turn this off to export titles only.',
-  'l6u.export.preview': '{count} documents, saved as {filename}',
+  'l6u.export.preview':
+    '{count, plural, zero {no documents} one {# document} two {# documents} few {# documents} many {# documents} other {# documents}}, saved as {filename}',
   'l6u.export.confirm': 'This copies the list and downloads the file.',
   'l6u.export.confirmAction': 'Yes, export it',
   'l6u.export.cancel': 'Cancel',

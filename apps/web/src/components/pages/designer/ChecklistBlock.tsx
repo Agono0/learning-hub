@@ -68,7 +68,7 @@ export function ChecklistBlock({
     error === null
       ? null
       : error === 'full'
-        ? t('designer.checklist.full', { max: String(max) })
+        ? t('designer.checklist.full', { max })
         : error === 'load'
           ? t('designer.checklist.loadFailed')
           : t('designer.checklist.writeFailed')
@@ -129,7 +129,7 @@ export function ChecklistBlock({
 
       {!loading && full && (
         <p className="mt-1 px-2 py-1 text-xs text-secondary">
-          {t('designer.checklist.full', { max: String(max) })}
+          {t('designer.checklist.full', { max })}
         </p>
       )}
       {readOnly && items.length > 0 && (

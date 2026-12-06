@@ -68,7 +68,8 @@ export const en: Record<string, string> = {
   'notif.channel.collab_review_request.title': 'Review requests',
   'notif.channel.collab_review_request.description': 'Someone asks you to review a page.',
   'route.title.comments': 'Comments',
-  'comments.inbox.unread': '{count} unread',
+  'comments.inbox.unread':
+    '{count, plural, zero {nothing unread} one {# unread} two {# unread} few {# unread} many {# unread} other {# unread}}',
   'comments.inbox.unread-one': 'Unread',
   'comments.inbox.clear': 'Mark all read',
   'comments.inbox.filter.mentions': 'Mentions',
@@ -85,7 +86,8 @@ export const en: Record<string, string> = {
   'comments.inbox.empty.resolved': 'Nothing resolved yet.',
   'comments.inbox.empty.all': 'No comment threads yet.',
   'comments.inbox.resolved': 'Resolved',
-  'comments.inbox.comments': '{count} comments',
+  'comments.inbox.comments':
+    '{count, plural, zero {no comments} one {# comment} two {# comments} few {# comments} many {# comments} other {# comments}}',
   'comments.inbox.load-more': 'Load more',
   'comments.inbox.failed': 'The inbox did not load. Try again.',
   'notif.digest.title': 'Collaboration digest',

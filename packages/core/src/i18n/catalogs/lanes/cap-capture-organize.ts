@@ -65,8 +65,10 @@ export const en: Record<string, string> = {
   'caporg.tagTo': 'New name',
   'caporg.tagMergeInto': 'Merge into',
   'caporg.tagConfirmTitle': 'Confirm tag change',
-  'caporg.tagConfirmRename': 'Rename #{from} to #{to} on {n} captures?',
-  'caporg.tagConfirmRemove': 'Take #{tag} off {n} captures? No capture is deleted.',
+  'caporg.tagConfirmRename':
+    'Rename #{from} to #{to} on {n, plural, zero {no captures} one {# capture} two {# captures} few {# captures} many {# captures} other {# captures}}?',
+  'caporg.tagConfirmRemove':
+    'Take #{tag} off {n, plural, zero {no captures} one {# capture} two {# captures} few {# captures} many {# captures} other {# captures}}? No capture is deleted.',
   'caporg.tagTypeToConfirm': 'Type {tag} to confirm',
   'caporg.tagConfirm': 'Confirm',
   'caporg.tagCancel': 'Cancel',

@@ -27,12 +27,16 @@ export const en: Record<string, string> = {
   'billing.next-due': 'Next due',
   'billing.next-due.none': 'Nothing is due',
   'billing.year': 'Year',
-  'billing.count.invoices': '{count} invoices',
+  'billing.count.invoices':
+    '{count, plural, zero {no invoices} one {# invoice} two {# invoices} few {# invoices} many {# invoices} other {# invoices}}',
   'billing.count.invoices.one': '1 invoice',
   'billing.count.invoices.zero': 'No invoices',
-  'billing.count.due': '{count} due',
-  'billing.count.overdue': '{count} overdue',
-  'billing.count.paid': '{count} paid',
+  'billing.count.due':
+    '{count, plural, zero {none due} one {# due} two {# due} few {# due} many {# due} other {# due}}',
+  'billing.count.overdue':
+    '{count, plural, zero {none overdue} one {# overdue} two {# overdue} few {# overdue} many {# overdue} other {# overdue}}',
+  'billing.count.paid':
+    '{count, plural, zero {none paid} one {# paid} two {# paid} few {# paid} many {# paid} other {# paid}}',
   'billing.empty': 'No invoice has been recorded yet',
   'billing.empty.hint':
     'When an invoice is recorded for this workspace it appears here with its lines.',
@@ -57,7 +61,8 @@ export const en: Record<string, string> = {
   'billing.status.past-due': 'Past due',
   'billing.payment.paid': 'Paid',
   'billing.payment.due': 'Due',
-  'billing.payment.overdue': 'Overdue by {days}',
+  'billing.payment.overdue':
+    'Overdue by {days, plural, zero {no days} one {# day} two {# days} few {# days} many {# days} other {# days}}',
   'billing.totals': 'This year',
   'billing.totals.net': 'Net',
   'billing.totals.tax': 'Tax',

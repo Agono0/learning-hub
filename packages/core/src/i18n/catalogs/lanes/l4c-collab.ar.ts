@@ -63,7 +63,8 @@ export const ar: Record<string, string> = {
   'notif.channel.collab_review_request.title': 'طلبات المراجعة',
   'notif.channel.collab_review_request.description': 'شخص ما يطلب منك مراجعة صفحة.',
   'route.title.comments': 'التعليقات',
-  'comments.inbox.unread': '{count} غير مقروء',
+  'comments.inbox.unread':
+    '{count, plural, zero {لا شيء غير مقروء} one {عنصر واحد غير مقروء} two {عنصران غير مقروءين} few {# عناصر غير مقروءة} many {# عنصرًا غير مقروء} other {# عنصر غير مقروء}}',
   'comments.inbox.unread-one': 'غير مقروء',
   'comments.inbox.clear': 'تعليم الكل كمقروء',
   'comments.inbox.filter.mentions': 'الإشارات',
@@ -80,7 +81,8 @@ export const ar: Record<string, string> = {
   'comments.inbox.empty.resolved': 'لا شيء محلول بعد.',
   'comments.inbox.empty.all': 'لا سلاسل تعليقات بعد.',
   'comments.inbox.resolved': 'محلولة',
-  'comments.inbox.comments': '{count} تعليقات',
+  'comments.inbox.comments':
+    '{count, plural, zero {لا تعليقات} one {تعليق واحد} two {تعليقان} few {# تعليقات} many {# تعليقًا} other {# تعليق}}',
   'comments.inbox.load-more': 'تحميل المزيد',
   'comments.inbox.failed': 'لم يُحمَّل البريد. حاول مجددًا.',
   'notif.digest.title': 'ملخص التعاون',

@@ -31,7 +31,8 @@ export const ar: Record<string, string> = {
   'vaultkeys.atrest.status.converting': 'جارٍ التحويل',
   'vaultkeys.atrest.progress': 'جارٍ إعادة التشفير: {done} من {total}',
   'vaultkeys.atrest.failed': 'توقف التحويل. سيُستأنف من حيث توقف.',
-  'vaultkeys.atrest.error.short': 'استخدم {n} أحرف على الأقل.',
+  'vaultkeys.atrest.error.short':
+    'استخدم {n, plural, zero {لا أحرف} one {حرفًا واحدًا} two {حرفين} few {# أحرف} many {# حرفًا} other {# حرف}} على الأقل.',
   'vaultkeys.atrest.error.mismatch': 'عبارتا المرور غير متطابقتين.',
   'vaultkeys.atrest.error.typed': 'اكتب كلمة التأكيد كما هي تمامًا.',
 }
