@@ -37,12 +37,12 @@ export default function WorkloadStudioPage() {
       <MotionSurface id="workload.page">
         <PageHeader
           title={t('s4l.workload.01')}
-          subtitle={t('s4l.workload.02')}
+          subtitle={t('s4l.workload.02', { min: 14, max: 90 })}
           actions={
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-ac-text dark:text-indigo-300">
                 <BarChart3 className="h-3.5 w-3.5 text-indigo-400" />
-                <span>{t('s4l.workload.03')}</span>
+                <span>{t('s4l.workload.03', { days: 90 })}</span>
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-status-success-text">
                 <ShieldCheck className="h-3.5 w-3.5 text-status-success-text" />

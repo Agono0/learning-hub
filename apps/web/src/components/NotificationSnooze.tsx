@@ -84,7 +84,7 @@ export function SnoozeButtons({
           disabled={snooze.isPending}
           onClick={() => snooze.mutate(p)}
         >
-          {t(`notifications.snooze.${p}`)}
+          {t(`notifications.snooze.${p}`, p === '3h' ? { hours: 3 } : undefined)}
         </Button>
       ))}
       {msg ? (

@@ -182,9 +182,9 @@ export default function WeeklyPage() {
         title={t('s4l.weekly.01')}
         subtitle={
           m
-            ? t('s4l.weekly.range', { start: m.weekStart, end: m.weekEnd })
+            ? t('s4l.weekly.range', { days: 7, start: m.weekStart, end: m.weekEnd })
             : q.isError
-              ? t('s4l.weekly.rangeShort')
+              ? t('s4l.weekly.rangeShort', { n: 7 })
               : t('s4l.weekly.loading')
         }
       />
@@ -206,7 +206,7 @@ export default function WeeklyPage() {
             k: 'retention' as const,
             label: t('s4l.weekly.08'),
             value: m?.trueRetention.pct != null ? `${m.trueRetention.pct}%` : '—',
-            sub: t('s4l.weekly.mature', { n: m?.trueRetention.total ?? 0 }),
+            sub: t('s4l.weekly.mature', { target: 90, n: m?.trueRetention.total ?? 0 }),
           },
           {
             k: 'focus' as const,
@@ -230,7 +230,7 @@ export default function WeeklyPage() {
           },
           {
             k: 'upcoming' as const,
-            label: t('s4l.weekly.14'),
+            label: t('s4l.weekly.14', { days: 7 }),
             value: m?.upcomingTotal ?? '—',
             sub: t('s4l.weekly.15'),
           },
