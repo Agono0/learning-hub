@@ -25,7 +25,7 @@ import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { GlassPanel } from '@/components/ui/glass-panel'
 import { Reveal } from '@/components/ui/reveal'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5-access-overview'
 
 export interface OverviewRow {
   workspaceId: string

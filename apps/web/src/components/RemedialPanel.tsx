@@ -33,7 +33,7 @@ import {
 } from '@/lib/remedial-override'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--remedial-panel'
 
 export interface RemedialPanelProps {
   /** Skill/concept titles offered as quick checks (from the curriculum list) */

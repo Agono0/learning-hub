@@ -23,8 +23,9 @@ import {
   isDestructive,
 } from '@/lib/step-up-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
 import { GlassPanel } from '@/components/ui/glass-panel'
+import '@/ui/lane-catalogs/subsets/src-components--l20-billing'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 
 type Decisions = Record<string, StepUpDecision | undefined>
 

@@ -25,7 +25,7 @@ import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
 import { useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--reliability-panel'
 import {
   OUTAGE_DEFINITIONS,
   RELIABILITY_TARGETS,

@@ -25,7 +25,7 @@ import {
   openAccessibilitySettings,
 } from '@/platform/accessibility-watcher'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--s4-ar-studios'
 
 export interface MaxFocusDisclosuresProps {
   /** Called after the user acknowledges the accessibility disclosure. */
