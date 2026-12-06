@@ -22,7 +22,7 @@ type Context = { params: Promise<{ id: string }> }
 async function scopedCommentId(req: Request, ctx: Context): Promise<string> {
   const { id } = await ctx.params
   if (!id) notFound('Comment')
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.comment')
   if (getCommentWorkspace(id) !== workspaceId) notFound('Comment')
   return id
 }

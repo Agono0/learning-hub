@@ -21,7 +21,7 @@ registerLaneCatalogs({
     "reliability.intro": "Spend a surface against its error budget, decide whether a failure is an outage, read the nightly runs, and keep the targets with their sources. Type the numbers you measured; nothing is stored or sent.",
     "reliability.loosened": "This change loosened the target. The next review will list it.",
     "reliability.minutes": "Minutes it lasted",
-    "reliability.minutesBudget": "Allowed failure minutes in 30 days",
+    "reliability.minutesBudget": "Allowed failure minutes in {days} days",
     "reliability.nightlyAdd": "Add a run",
     "reliability.nightlyClear": "Clear",
     "reliability.nightlyEscalate": "Escalate: the nightly has failed too many times in a row.",

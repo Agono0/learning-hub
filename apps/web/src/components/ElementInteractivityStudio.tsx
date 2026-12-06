@@ -17,7 +17,8 @@ import {
   type FSRSElementCard,
   type ScaffoldPhase,
 } from '@learning-hub/core/interactivity'
-import { Badge, Button, ElementInteractivityHUD, Panel } from '@/ui'
+import { ElementInteractivityHUD } from '@/ui/ElementInteractivityHUD'
+import { Badge, Button, Panel } from '@/ui'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {

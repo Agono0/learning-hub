@@ -1,5 +1,7 @@
 # 27.80 An encrypted item with no owner
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 7 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/private-vault/recovery-key.ts` exists and the import graph reaches it; `packages/core/tests/sync-crypto.test.ts` imports it; not driven in a browser.
 
 When an owner is gone, an encrypted item can be left without anyone who can open it. These entries say what the vault can and cannot do about that.
@@ -61,7 +63,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The collusion limit is stated.
 - **Test plan:** a share test, a two custodian test, a use record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: nobody holds a recovery key for someone else. The nearest piece is `packages/core/src/private-vault/recovery-key.ts`, which is per person.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/custody.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: nobody holds a recovery key for someone else. The nearest piece is `packages/core/src/private-vault/recovery-key.ts`, which is per person.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-792 A custodian who is unavailable
@@ -91,7 +93,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The both lost limit is stated.
 - **Test plan:** a refusal test, a re-split test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: there is no custodian role, so no unavailability case. `TransferDecision` (`packages/core/src/workspace/ownership.ts:23`) decides a transfer between owners.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/custody.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: there is no custodian role, so no unavailability case. `TransferDecision` (`packages/core/src/workspace/ownership.ts:23`) decides a transfer between owners.
 - **Arabic and RTL:** The state line is Arabic.
 
 ### ENC-793 An item whose readers are all gone
@@ -121,7 +123,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The abandoned limit is stated.
 - **Test plan:** a state test, a custody open test, a report test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no reader set is tracked per item, so "all readers are gone" is not a state the product can be in.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/custody.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no reader set is tracked per item, so "all readers are gone" is not a state the product can be in.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-794 A personal item whose owner is gone
@@ -151,7 +153,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The privacy limit is stated.
 - **Test plan:** a state test, a deletion test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: a personal item has no custody path. `planOwnerlessHold` (`packages/core/src/workspace/ownership.ts:111`) applies to a workspace, not to an item.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/custody.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: a personal item has no custody path. `planOwnerlessHold` (`packages/core/src/workspace/ownership.ts:111`) applies to a workspace, not to an item.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-795 Adopting an ownerless item
@@ -181,7 +183,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The custodian need limit is stated.
 - **Test plan:** an adoption test, a wrap test, a share test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no adoption of an item. The nearest piece is `decideOwnershipTransfer` (`packages/core/src/workspace/ownership.ts:47`), which decides a workspace transfer.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/custody.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no adoption of an item. The nearest piece is `decideOwnershipTransfer` (`packages/core/src/workspace/ownership.ts:47`), which decides a workspace transfer.
 - **Arabic and RTL:** The action label is Arabic.
 
 ### ENC-796 An ownerless item under a hold
@@ -241,7 +243,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The blocking limit is stated.
 - **Test plan:** a refusal test, a record test, a count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no custody open to refuse. `refuseOwnerLeave` (`packages/core/src/workspace/ownership.ts:93`) refuses a leave, which is a different act.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/custody.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no custody open to refuse. `refuseOwnerLeave` (`packages/core/src/workspace/ownership.ts:93`) refuses a leave, which is a different act.
 - **Arabic and RTL:** The reason field is Arabic.
 
 ### ENC-798 A workspace with no custodians at all
@@ -271,7 +273,7 @@ When an owner is gone, an encrypted item can be left without anyone who can open
   - [ ] The no silent rewrite limit is stated.
 - **Test plan:** a warning test, a wrap count test, a report test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: a workspace with no custodians is not a state. `planOwnerlessHold` (`packages/core/src/workspace/ownership.ts:111`) covers losing the last owner, not the absence of a custodian role.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/custody.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: a workspace with no custodians is not a state. `planOwnerlessHold` (`packages/core/src/workspace/ownership.ts:111`) covers losing the last owner, not the absence of a custodian role.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-799 What custody cannot promise

@@ -1,5 +1,7 @@
 # 27.7 Recovery, re-encryption and rotation
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 1 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/app/settings/account/page.tsx` exists and the import graph reaches it; `apps/web/tests/bounded-fetch-address-classes.test.ts` imports it; not driven in a browser.
 
 Keys get lost, devices get replaced and defaults change. These entries say what happens then, and what is honestly unrecoverable.
@@ -131,7 +133,7 @@ Keys get lost, devices get replaced and defaults change. These entries say what 
   - [ ] Reset requires the typed confirmation.
 - **Test plan:** UI (two actions and copy), review checklist (no admin decrypt path), manual script (reset after losing keys).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: nearest are `RecoveryKeyError` (`packages/core/src/private-vault/recovery-key.ts:20`) and `planOwnerlessHold` (`packages/core/src/workspace/ownership.ts:111`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/session.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: NOT BUILT: nearest are `RecoveryKeyError` (`packages/core/src/private-vault/recovery-key.ts:20`) and `planOwnerlessHold` (`packages/core/src/workspace/ownership.ts:111`).
 - **Arabic and RTL:** The explanation is authored in Arabic and avoids euphemism; the two actions stack vertically in narrow layouts.
 
 ### ENC-065 Group sharing and key epochs

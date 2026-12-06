@@ -1,5 +1,7 @@
 # 27.63 What is left after an item is deleted
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 9 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 Deleting content leaves a trace on the service. These entries say exactly what remains, for how long, and what it can tell a reader of the logs.
 
 ### ENC-620 The deletion record is a row without content
@@ -29,7 +31,7 @@ Deleting content leaves a trace on the service. These entries say exactly what r
   - [ ] The person and admins can read it.
 - **Test plan:** a field set test, a band test, a transaction test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no deletion record exists: `packages/core/src/vault/deletion-record.ts` is absent, and a deletion leaves a soft-delete tombstone on the row instead (`deletedAt`, for example `packages/db/src/schema.ts:3277`, described at line 3259 as soft-deleted so tombstones sync). The nearest log entry is the `item_deleted` action at `packages/core/src/private-vault/access-log.ts:18`, whose row carries no size band and no reason class.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/deletion-record.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no deletion record exists: `packages/core/src/vault/deletion-record.ts` is absent, and a deletion leaves a soft-delete tombstone on the row instead (`deletedAt`, for example `packages/db/src/schema.ts:3277`, described at line 3259 as soft-deleted so tombstones sync). The nearest log entry is the `item_deleted` action at `packages/core/src/private-vault/access-log.ts:18`, whose row carries no size band and no reason class.
 - **Arabic and RTL:** The reason labels are short Arabic phrases.
 
 ### ENC-621 Why a hash is not kept
@@ -59,7 +61,7 @@ Deleting content leaves a trace on the service. These entries say exactly what r
   - [ ] The limits repeat it.
 - **Test plan:** a hash absence test, a copy review, an audit adequacy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no deletion record, so no rule about keeping a hash.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/deletion-record.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no deletion record, so no rule about keeping a hash.
 - **Arabic and RTL:** The one sentence is a single Arabic sentence.
 
 ### ENC-622 The record of a deleted version
@@ -89,7 +91,7 @@ Deleting content leaves a trace on the service. These entries say exactly what r
   - [ ] Retention matches the item.
 - **Test plan:** a version deletion test, a history test, a retention test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no per-version deletion record, and `packages/core/src/vault/` has no versions module.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/deletion-record.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no per-version deletion record, and `packages/core/src/vault/` has no versions module.
 - **Arabic and RTL:** The history entry is Arabic.
 
 ### ENC-623 The record of a workspace deletion
@@ -119,7 +121,7 @@ Deleting content leaves a trace on the service. These entries say exactly what r
   - [ ] The limit is stated.
 - **Test plan:** a workspace deletion test, a band test, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no workspace deletion record. Membership operations exist (`removeMember` at `packages/db/src/repos/workspace-admin.ts:417`, `transferOwnership` at `:471`) and neither records counts of deleted content.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/deletion-record.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no workspace deletion record. Membership operations exist (`removeMember` at `packages/db/src/repos/workspace-admin.ts:417`, `transferOwnership` at `:471`) and neither records counts of deleted content.
 - **Arabic and RTL:** The summary is Arabic with counts in Arabic digits.
 
 ### ENC-624 How long a deletion record lives
@@ -149,7 +151,7 @@ Deleting content leaves a trace on the service. These entries say exactly what r
   - [ ] The period is shown before confirmation.
 - **Test plan:** a retention test, a hold test, a screen copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no retention period for a deletion record. The retention that does exist is the access log's cap and window (`ACCESS_LOG_MAX_ROWS`, `ACCESS_LOG_RETENTION_DAYS` in `packages/core/src/private-vault/access-log.ts`).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/deletion-record.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no retention period for a deletion record. The retention that does exist is the access log's cap and window (`ACCESS_LOG_MAX_ROWS`, `ACCESS_LOG_RETENTION_DAYS` in `packages/core/src/private-vault/access-log.ts`).
 - **Arabic and RTL:** The period uses Arabic digits and the day label is Arabic.
 
 ### ENC-625 A deletion that fails after the record is written
@@ -179,7 +181,7 @@ Deleting content leaves a trace on the service. These entries say exactly what r
   - [ ] The limit is stated.
 - **Test plan:** a failure test, a repair test, an alert test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no deletion record, so no correcting second row.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/deletion-record.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no deletion record, so no correcting second row.
 - **Arabic and RTL:** Not applicable.
 
 ### ENC-626 A deletion record and a legal hold
@@ -209,7 +211,7 @@ Deleting content leaves a trace on the service. These entries say exactly what r
   - [ ] The attempt count is visible to admins.
 - **Test plan:** a refusal test, a release test, an audit count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no legal hold anywhere in the tree (a grep for legalHold and legal_hold returns nothing), so nothing blocks a deletion today.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/deletion-record.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no legal hold anywhere in the tree (a grep for legalHold and legal_hold returns nothing), so nothing blocks a deletion today.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-627 A deletion record that a person asks about
@@ -239,7 +241,7 @@ Deleting content leaves a trace on the service. These entries say exactly what r
   - [ ] The id recognition limit is stated.
 - **Test plan:** a response field test, a delivery test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no record to answer the question with. The nearest is the device-local `item_deleted` entry at `packages/core/src/private-vault/access-log.ts:18`.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/deletion-record.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no record to answer the question with. The nearest is the device-local `item_deleted` entry at `packages/core/src/private-vault/access-log.ts:18`.
 - **Arabic and RTL:** The file is generated in Arabic on request.
 
 ### ENC-628 A deletion record for a secret field
@@ -269,7 +271,7 @@ Deleting content leaves a trace on the service. These entries say exactly what r
   - [ ] Retention matches the item.
 - **Test plan:** a field deletion test, a reveal test, a wrapping removal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no secret field and no field key, so there is nothing to destroy in the same action.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/deletion-record.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no secret field and no field key, so there is nothing to destroy in the same action.
 - **Arabic and RTL:** The field label is shown in its own script.
 
 ### ENC-629 What a deletion record cannot promise

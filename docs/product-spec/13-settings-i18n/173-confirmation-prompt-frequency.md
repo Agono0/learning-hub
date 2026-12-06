@@ -1,8 +1,9 @@
 # 13.173 Confirmation prompt frequency (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: PRB-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: PRB-001, PRB-002, PRB-003, PRB-004, PRB-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the PRB block: which confirmation prompts the learner can quiet and which never quiet. Destructive-action rules (MNU-005, DLG block) own the safety floor; this file covers learner tuning above that floor. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### PRB-001 Prompt tiers model
 

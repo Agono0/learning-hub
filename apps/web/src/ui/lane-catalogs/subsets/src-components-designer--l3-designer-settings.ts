@@ -32,7 +32,7 @@ registerLaneCatalogs({
     "designer.inspector.noChange": "nothing",
     "designer.inspector.paste": "Paste a config to replace it",
     "designer.inspector.title": "Widget config",
-    "designer.inspector.truncated": "The config is long, so the view stops at 64 KB.",
+    "designer.inspector.truncated": "The config is long, so the view stops at {kb} KB.",
     "designer.inspector.validate": "Check it",
     "designer.panel.close": "Close settings",
     "designer.search.didYouMean": "Did you mean {label}?",

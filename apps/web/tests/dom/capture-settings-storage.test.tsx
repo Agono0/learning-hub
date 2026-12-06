@@ -55,7 +55,45 @@ vi.mock('@/lib/share-handoff-idb', () => ({
 
 ;(globalThis as unknown as { React: typeof React }).React = React
 
+import { ar as mergedAr } from '@learning-hub/core/i18n/catalogs/ar'
+import { en as mergedEn } from '@learning-hub/core/i18n/catalogs/en'
+import { ar as storageAr } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-storage.ar'
+import { en as storageEn } from '@learning-hub/core/i18n/catalogs/lanes/a16-capture-storage'
+import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
+import { createAppTranslator } from '@/lib/app-translator'
+
+// The storage row's sentence lives in the a16 lane, and the row hands the message two numbers, so the
+// digits come from the stored numerals preference through the translator rather than from the panel.
+// A test registers the lane the same way the suite registers the Arabic catalog, and then asserts the
+// sentence a reader sees, not the template.
+registerCatalog('en', { ...mergedEn, ...storageEn })
+registerCatalog('ar', { ...mergedAr, ...storageAr })
+
 import { CaptureSettingsPanel } from '@/components/capture/CaptureSettingsPanel'
+
+describe('the storage sentence in both locales', () => {
+  it('writes the two numbers as numbers, not as placeholders, in English and in Arabic', () => {
+    const en = createAppTranslator('en', 'latn').t(storageEn['capture.storage.value'], {
+      used: 1.2,
+      usedUnit: 'GB',
+      total: 1.5,
+      totalUnit: 'GB',
+    })
+    expect(en).not.toMatch(/[{}]/)
+    expect(en).toContain('1.2')
+    expect(en).toContain('1.5')
+
+    const ar = createAppTranslator('ar', 'arab').t(storageAr['capture.storage.value'], {
+      used: 1.2,
+      usedUnit: 'GB',
+      total: 1.5,
+      totalUnit: 'GB',
+    })
+    expect(ar).not.toMatch(/[{}]/)
+    // Arabic-Indic digits, so the sentence follows the numerals preference instead of the panel.
+    expect(ar).toMatch(/[\u0660-\u0669]/)
+  })
+})
 
 function stubEstimate(share: number, afterClear = 0.5 * QUOTA) {
   cache.usage = share * QUOTA

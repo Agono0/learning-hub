@@ -81,3 +81,7 @@ Existing coverage: DISC-609, DISC-949 and PLAT-1077 state the engine, route and 
 - **Sources:** `packages/core/src/anchored/anchored-engine.ts` (read, lines 475 to 563), `apps/web/src/server/handlers/anchored/route.ts` (read).
 - **Baseline:** [x] `generateAnchoredFSRSDeck` in `anchored-engine.ts`; the route wiring differs from the schema.
 - **Arabic and RTL:** Card text is English literals with bullet characters; no direction handling.
+
+**Dec 5 acceptance update:** CLO-112: keyword-only justifications no longer earn length credit (reasoning words only), and zero-length cases no longer divide by zero. CLO-113: the engine reports `parameterKnown` and a note for an unknown parameter, and the route answers 400. CLO-114: the constraint card prints "not set" instead of "undefined". All pinned in `load-scaffolding-spec43.test.ts` and `apps/web/tests/load-scaffolding-acceptance.test.ts`.
+
+**Dec 5 Arabic update:** CLO-112 constraint matching now also accepts Arabic keywords (`ARABIC_CONSTRAINT_KEYWORDS` in `anchored-engine.ts`, matched after `normalizeArabic`), so an Arabic justification that names the concepts scores like its English twin.

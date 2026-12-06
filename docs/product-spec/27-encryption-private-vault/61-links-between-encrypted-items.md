@@ -1,5 +1,7 @@
 # 27.61 Links between encrypted items
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 7 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/knowledge-graph/link-stats.ts` exists and the import graph reaches it; `packages/core/tests/link-stats.test.ts` imports it; not driven in a browser.
 
 Content often points at other content. These entries say how a link works when the target is encrypted, and what it reveals.
@@ -61,7 +63,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] It does not count as a denial.
 - **Test plan:** a not found test, a cache test, a count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no access check on a link target, because the target is a title-shaped reference rather than an id.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/item-links.ts`, `packages/core/src/private-vault/links.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no access check on a link target, because the target is a title-shaped reference rather than an id.
 - **Arabic and RTL:** The message is one Arabic sentence.
 
 ### ENC-602 A link to an item that was deleted
@@ -91,7 +93,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] The limit is stated.
 - **Test plan:** a deleted target test, a revive test, a mark scope test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no dead-link state. The nearest thing is the page link index, which counts an unresolved link rather than showing one to a reader (`packages/core/src/knowledge-graph/link-stats.ts`, header lines 1-13).
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/item-links.ts`, `packages/core/src/private-vault/links.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no dead-link state. The nearest thing is the page link index, which counts an unresolved link rather than showing one to a reader (`packages/core/src/knowledge-graph/link-stats.ts`, header lines 1-13).
 - **Arabic and RTL:** The unavailable label is a short Arabic phrase.
 
 ### ENC-603 A link inside a shared item
@@ -121,7 +123,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] The differing view limit is stated.
 - **Test plan:** a share test, a count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no rule for what sharing an item does to its links' targets.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/item-links.ts`, `packages/core/src/private-vault/links.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no rule for what sharing an item does to its links' targets.
 - **Arabic and RTL:** The count line is Arabic with the number in Arabic digits.
 
 ### ENC-604 What a link reveals to the service
@@ -151,7 +153,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] The timing limit is named.
 - **Test plan:** a request field test, a prefetch absence test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: nothing states what a link reveals to the service.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/item-links.ts`, `packages/core/src/private-vault/links.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: nothing states what a link reveals to the service.
 - **Arabic and RTL:** Not applicable.
 
 ### ENC-605 A link created by an import
@@ -211,7 +213,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] Access is not granted.
 - **Test plan:** a version link test, a destroyed version test, a marker test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no version-targeted link, and `packages/core/src/vault/` has no versions module.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/item-links.ts`, `packages/core/src/private-vault/links.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists: no version-targeted link, and `packages/core/src/vault/` has no versions module.
 - **Arabic and RTL:** The marker line is one Arabic sentence.
 
 ### ENC-607 Backlinks without a service index
@@ -274,7 +276,7 @@ Content often points at other content. These entries say how a link works when t
   - [ ] The timing limit is stated.
 - **Test plan:** a payload test, a lock screen copy review, a badge test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no id-only vault notification exists. The existing builder is right for what it serves today and is answering a different question: `packages/core/src/notifications.ts` carries `title` (line 15) and sets `title: exam.title` (line 114) for notifications whose content the device already holds in the clear, so nothing leaves that should not. A vault notification takes a different path, id-only in the payload and resolved on the device, and that path does not exist yet.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/item-links.ts`, `packages/core/src/private-vault/links.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: no id-only vault notification exists. The existing builder is right for what it serves today and is answering a different question: `packages/core/src/notifications.ts` carries `title` (line 15) and sets `title: exam.title` (line 114) for notifications whose content the device already holds in the clear, so nothing leaves that should not. A vault notification takes a different path, id-only in the payload and resolved on the device, and that path does not exist yet.
 - **Arabic and RTL:** The generic line is one Arabic sentence.
 
 ### ENC-609 What links between encrypted items cannot promise
@@ -304,5 +306,5 @@ Content often points at other content. These entries say how a link works when t
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/links.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: nothing exists.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
