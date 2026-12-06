@@ -1,6 +1,6 @@
 /** Split from schema.ts — // ─── Multiplayer Guilds, 1v1 Duels & Seasonal Progression (M14) ───────────── */
 
-import { sqliteTable as table, index, integer, text } from 'drizzle-orm/sqlite-core'
+import { sqliteTable as table, index, integer, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 // ─── Multiplayer Guilds, 1v1 Duels & Seasonal Progression (M14) ─────────────
 
@@ -43,7 +43,9 @@ export const guildMembers = table(
   },
   (t) => [
     index('guild_members_guild_idx').on(t.guildId),
-    index('guild_members_alias_idx').on(t.alias),
+    // One guild per person: the rule every join path keeps by moving the row, now also kept here
+    // (migration 729). Exact alias, because that is how every repo compares it.
+    uniqueIndex('guild_members_alias_unique').on(t.alias),
   ],
 )
 
