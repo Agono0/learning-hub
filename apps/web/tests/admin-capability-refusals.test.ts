@@ -26,8 +26,11 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-admin-caps-'))
 
 const pin = vi.hoisted(() => ({ workspaceId: 'ws-test' }))
 
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@learning-hub/db')>()
+// The specifier is the deep module, not the package index: `apps/web/src/lib/auth.ts` imports
+// `principalLookup` from `@learning-hub/db/repos/owner-auth` since 5e81df2a2, so a mock of the index
+// intercepts nothing and the real lookup answers 401 `unknown_key` for the test bearer (#4821).
+vi.mock('@learning-hub/db/repos/owner-auth', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@learning-hub/db/repos/owner-auth')>()
   return {
     ...real,
     principalLookup: () => {
