@@ -36,10 +36,13 @@ describe('dashboard.system registry entry', () => {
     const def = SETTINGS_REGISTRY.get(SETTING)
     expect(def).toBeDefined()
     expect(def?.type).toBe('enum')
-    // Account scope means "carried by the sync", which is every scope except device.
-    expect(def?.scope).not.toBe('device')
-    // apply is one of two values; not 'reload' means it applies live.
-    expect(def?.apply).not.toBe('reload')
+    // Account scope means the choice is saved to the member's account and carried by the sync.
+    // Assert the exact value: "not device" would pass if the scope silently became some third
+    // scope later, which is the case a reader most needs caught.
+    expect(def?.scope).toBe('account')
+    // 'live' means the choice applies without a reload. "not reload" would pass for any third
+    // value added to SettingApply later.
+    expect(def?.apply).toBe('live')
     expect(def?.default).toBe('choose')
     expect(DASHBOARD_SYSTEM_OPTIONS).toHaveLength(4)
     expect([...(def?.options ?? [])]).toEqual([...DASHBOARD_SYSTEM_OPTIONS])
