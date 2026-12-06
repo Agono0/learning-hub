@@ -24,7 +24,7 @@ These entries expand DBS-090 (convert in-page table to database, short entry) in
   - [ ] Auto-opened report test.
 - **Test plan:** UI tests; mechanics tested in DBS-338.
 - **Sources:** conversion concept per `appflowy-inventory-02-databases-views.md` (verified as concept); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no simple-table-to-database conversion: `packages/core/src/databases/convert.ts` converts a property type, and `apps/web/src/components/databases/DatabasePropertyConvert.tsx` is that flow.
 - **Arabic and RTL:** Arabic headers become property names unchanged; the report localizes.
 
 ### DBS-375 Type guessing detail for conversion
@@ -49,7 +49,7 @@ These entries expand DBS-090 (convert in-page table to database, short entry) in
   - [ ] Eastern Arabic digit fixture.
 - **Test plan:** fixture-based unit tests.
 - **Sources:** type guessing concept per `notion-inventory-01-databases.md` (ideas); thresholds proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no type guessing for a table conversion: there is no table conversion.
 - **Arabic and RTL:** rule 6 is the Arabic fixture.
 
 ### DBS-376 Reverse conversion: snapshot flattening detail
@@ -73,7 +73,7 @@ These entries expand DBS-090 (convert in-page table to database, short entry) in
   - [ ] 200-row refusal test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no reverse snapshot conversion: nothing renders a database as a simple table block.
 - **Arabic and RTL:** the snapshot table carries the page's direction; the caption localizes.
 
 ### DBS-377 Convert database row to page
@@ -97,7 +97,7 @@ These entries expand DBS-090 (convert in-page table to database, short entry) in
   - [ ] Comment migration test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] a row already has a page (`db_rows.page_id` in `packages/db/src/migrations/047-databases.ts`), so nothing needs converting; there is no action that opens it as a page.
 - **Arabic and RTL:** marker text localizes.
 
 ### DBS-378 Convert page to database row
@@ -121,7 +121,7 @@ These entries expand DBS-090 (convert in-page table to database, short entry) in
   - [ ] Locked-database permission test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no page-to-row conversion: nothing creates a database row from an existing page.
 - **Arabic and RTL:** none beyond standard localization.
 
 ### DBS-379 Move rows between databases
@@ -145,7 +145,7 @@ These entries expand DBS-090 (convert in-page table to database, short entry) in
   - [ ] Single undo step test for a 250-row move.
 - **Test plan:** unit; UI.
 - **Sources:** move concepts per `notion-inventory-01-databases.md` (ideas); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] rows can be exported from one database and imported into another (`exportDatabaseJson` and `planTransfer` in `packages/core/src/databases/json-transfer.ts`); there is no in-place move.
 - **Arabic and RTL:** the mapping dialog mirrors; property names match in both languages.
 
 ### DBS-380 Copy rows across databases
@@ -169,7 +169,7 @@ These entries expand DBS-090 (convert in-page table to database, short entry) in
   - [ ] New-id freshness test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] `packages/core/src/databases/duplicates.ts` copies rows inside one database, and `planTransfer` copies a whole database; copying selected rows across databases was not found.
 - **Arabic and RTL:** none beyond standard localization.
 
 ### DBS-381 Bulk conversion of rows to cards (deck interop)
@@ -192,7 +192,7 @@ These entries expand DBS-090 (convert in-page table to database, short entry) in
   - [ ] Decoupling test (row deletion leaves cards).
 - **Test plan:** unit; integration with the LRN lane contract.
 - **Sources:** flashcard concepts per `brilliant-inventory-01-assessment.md` (ideas only, proprietary source); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no bulk conversion of rows to cards: there is no deck adapter.
 - **Arabic and RTL:** Arabic fronts and backs render per the LRN lane's card rules.
 
 ### DBS-382 Conversion undo and trash retention
@@ -216,7 +216,7 @@ These entries expand DBS-090 (convert in-page table to database, short entry) in
   - [ ] Activity log entries test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `CONVERSION_UNDO_MS` is 30 days, and `undoConversion` plus `ConversionUndo` in `packages/core/src/databases/convert.ts` restore the previous values; covered by `apps/web/tests/database-convert-api.test.ts`.
 - **Arabic and RTL:** dialogs localize and mirror.
 
 ### DBS-383 The conversion report
@@ -240,5 +240,5 @@ These entries expand DBS-090 (convert in-page table to database, short entry) in
   - [ ] Clipboard form test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `ConversionPlan` and `ConversionSample` in `packages/core/src/databases/convert.ts` report what a conversion will change, and `CONVERSION_REFUSAL_MESSAGES` explains a refusal; covered by `apps/web/tests/database-convert-api.test.ts`.
 - **Arabic and RTL:** the panel localizes and mirrors.

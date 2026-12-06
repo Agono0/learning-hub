@@ -24,7 +24,7 @@ These entries own the property lifecycle flows: adding, renaming, deleting, reor
   - [ ] Read-time default test (no row writes on creation).
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] adding a property writes `db_properties` through `packages/core/src/databases/properties.ts` and `putView`; covered by `packages/core/tests/database-properties.test.ts` and `apps/web/tests/databases-api.test.ts`.
 - **Arabic and RTL:** type names localize; the dialog mirrors.
 
 ### DBS-425 The property settings dialog
@@ -48,7 +48,7 @@ These entries own the property lifecycle flows: adding, renaming, deleting, reor
   - [ ] Usage summary accuracy test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] the settings dialog is `apps/web/src/components/databases/DatabaseViewSettings.tsx` with `apps/web/src/components/databases/PropertyTypeOptions.tsx`; a single per-property dialog was not found.
 - **Arabic and RTL:** the dialog mirrors; Arabic property names are fixtures.
 
 ### DBS-426 Renaming a property
@@ -71,7 +71,7 @@ These entries own the property lifecycle flows: adding, renaming, deleting, reor
   - [ ] Duplicate refusal test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] renaming writes `db_properties.name` and rewrites formula references (`renameFormulaReferences` in `packages/core/src/databases/formula-bridge.ts`); covered by `packages/core/tests/database-properties.test.ts`.
 - **Arabic and RTL:** Arabic names with diacritics are fixtures.
 
 ### DBS-427 Deleting a property
@@ -95,7 +95,7 @@ These entries own the property lifecycle flows: adding, renaming, deleting, reor
   - [ ] Restore test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] deleting sets `deleted_at` (`db_properties` in `047-databases.ts`) and `activeProperty` hides it; covered by `packages/core/tests/database-properties.test.ts`.
 - **Arabic and RTL:** the dialog localizes and mirrors.
 
 ### DBS-428 Reordering properties
@@ -119,7 +119,7 @@ These entries own the property lifecycle flows: adding, renaming, deleting, reor
   - [ ] Keyboard reorder test.
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `position` on `db_properties` and reordering through `packages/core/src/databases/properties.ts`; covered by `packages/core/tests/database-properties.test.ts`.
 - **Arabic and RTL:** move actions mirror.
 
 ### DBS-429 Type change flows
@@ -143,7 +143,7 @@ These entries own the property lifecycle flows: adding, renaming, deleting, reor
   - [ ] Lossy undo test.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] type change is `planConversion` and `convertProperty` in `packages/core/src/databases/convert.ts` with route `[id]/properties/convert`; covered by `apps/web/tests/database-convert-api.test.ts`.
 - **Arabic and RTL:** the preview renders Arabic values correctly.
 
 ### DBS-430 Duplicating a property
@@ -166,7 +166,7 @@ These entries own the property lifecycle flows: adding, renaming, deleting, reor
   - [ ] Formula reference integrity test.
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] a view can be duplicated (`duplicateView`), but a property cannot be copied.
 - **Arabic and RTL:** the suffix localizes.
 
 ### DBS-431 Property usage analysis
@@ -190,7 +190,7 @@ These entries own the property lifecycle flows: adding, renaming, deleting, reor
   - [ ] Registry-driven extensibility test.
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no property usage analysis: nothing counts the views, filters or formulas that read a property.
 - **Arabic and RTL:** the summary localizes with plural rules.
 
 ### DBS-432 Property management permissions
@@ -214,7 +214,7 @@ These entries own the property lifecycle flows: adding, renaming, deleting, reor
   - [ ] Denial logging test.
 - **Test plan:** unit; integration.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] structure changes are refused under a structure lock (`assertStructureChange` in `packages/core/src/databases/structure-lock.ts`); there is no separate property-management permission.
 - **Arabic and RTL:** hints localize.
 
 ### DBS-433 Property management undo
@@ -237,5 +237,5 @@ These entries own the property lifecycle flows: adding, renaming, deleting, reor
   - [ ] Delete-not-session-undo test (trash path instead).
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] a property conversion can be undone for 30 days (`undoConversion` in `packages/core/src/databases/convert.ts`); add, rename and delete have no undo.
 - **Arabic and RTL:** the toast localizes.

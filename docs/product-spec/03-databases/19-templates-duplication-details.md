@@ -24,7 +24,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Exclusion test (no permissions or history in the payload).
 - **Test plan:** unit.
 - **Sources:** database templates exist per `notion-inventory-01-databases.md` (verified as a concept); payload design proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no database template model: no `db_templates` table in `packages/db/src/migrations/047-databases.ts` and no template code in `packages/core/src/databases`.
 - **Arabic and RTL:** names and descriptions `dir="auto"`.
 
 ### DBS-076 Row templates
@@ -47,7 +47,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Body block id freshness tested (two applications share no ids).
 - **Test plan:** unit; UI.
 - **Sources:** row templates exist as a concept per `notion-inventory-01-databases.md` (verified); rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no row templates: `db_row_templates` does not exist and nothing in `packages/core/src/databases` stores a set of values to apply to a new row.
 - **Arabic and RTL:** template names `dir="auto"`; body blocks keep their direction rules.
 
 ### DBS-077 Default templates and picker behavior
@@ -69,7 +69,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Per-entry-point template selection matrix tested (grid, form, automation, import).
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no default template and no template picker: the New-row path in `apps/web/src/components/databases/DatabaseWorkspace.tsx` creates a bare row.
 - **Arabic and RTL:** picker localizes and mirrors.
 
 ### DBS-078 Template placeholders, interpolation and duplication carry-over
@@ -94,7 +94,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Duplication copies rules disabled with the notice.
 - **Test plan:** unit.
 - **Sources:** proposal; this entry owns the rules referenced by DBS-240 and DBS-245.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no placeholders or interpolation: no template code exists to interpolate into.
 - **Arabic and RTL:** `{me}` resolves to the display name; date placeholders format per the applying user's locale.
 
 ### DBS-079 Applying templates to existing databases and rows
@@ -117,7 +117,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] One-undo application tested.
 - **Test plan:** unit; UI.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no applying templates to existing databases: there is no template model.
 - **Arabic and RTL:** notices localize.
 
 ### DBS-080 Duplicating databases
@@ -141,7 +141,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Self-relation and rollup rules tested.
 - **Test plan:** unit; integration.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [~] a database can be copied by exporting its JSON transfer document and importing it into a new database (`exportDatabaseJson` and `planTransfer` in `packages/core/src/databases/json-transfer.ts`); there is no duplicate command and no template carry-over.
 - **Arabic and RTL:** "(copy)" suffix localizes.
 
 ### DBS-081 Workspace template gallery
@@ -164,7 +164,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Opt-in gating tested for religious starters.
 - **Test plan:** UI tests.
 - **Sources:** proposal; no marketplace (nothing-paid rule, LANES).
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no workspace template gallery: nothing in `packages/core/src/databases` or `apps/web/app/databases` lists templates.
 - **Arabic and RTL:** the gallery mirrors; built-ins localize.
 
 ### DBS-082 Template versioning
@@ -185,7 +185,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Old-payload migration tested with a fixture.
 - **Test plan:** unit.
 - **Sources:** proposal; snapshot-over-propagation decision recorded.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no template versioning: no template model exists.
 - **Arabic and RTL:** compare view localizes (when built).
 
 ### DBS-083 Template permissions and sharing
@@ -207,7 +207,7 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] No-source-data-leak test (preview contains starter rows only).
 - **Test plan:** unit; API integration.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no template permissions or sharing: no template model exists.
 - **Arabic and RTL:** none beyond gallery.
 
 ### DBS-084 Template usage audit
@@ -227,5 +227,5 @@ These entries fill the DBS-075 to DBS-084 range (previously unassigned between D
   - [ ] Event fields tested; count accuracy tested.
 - **Test plan:** unit.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [ ] no template usage audit: no template model exists.
 - **Arabic and RTL:** counts per LAN-006.

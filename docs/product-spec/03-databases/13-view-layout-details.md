@@ -28,7 +28,7 @@ These entries deepen the short entries DBS-040 to DBS-049 with per-layout settin
   - [ ] Keyboard roving focus tested.
 - **Test plan:** UI tests; visual tests for density and narrow columns; performance test at 10,000 rows windowed.
 - **Sources:** grid views in `notion-inventory-01-databases.md` and `airtable-inventory-01-views-automations-interfaces.md` (verified as concepts); pixel rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseTable.tsx` over `packages/db/src/repos/database-grid.ts`; covered by `apps/web/tests/database-grid-ui.test.ts`, `database-grid-api.test.ts` and `packages/core/tests/database-grid-limits.test.ts`.
 - **Arabic and RTL:** the grid mirrors: title column freezes on the right, gutter on the right, resize handles mirrored; row numbers follow LAN-006.
 
 ### DBS-201 Board view details
@@ -54,7 +54,7 @@ These entries deepen the short entries DBS-040 to DBS-049 with per-layout settin
   - [ ] Setup-prompt state tested (no groupable property).
 - **Test plan:** UI tests with synthetic pointer drags; visual card sizes.
 - **Sources:** AppFlowy boards in `appflowy-inventory-03-boards.md` (verified); WIP limits proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseBoard.tsx` with `packages/core/src/databases/board-drag.ts`; covered by `packages/core/tests/database-board-drag.test.ts` and `apps/web/tests/database-board-drag.test.ts`.
 - **Arabic and RTL:** columns lay out right to left; drag affordances mirror; group headers per DBS-141.
 
 ### DBS-202 List view details
@@ -77,7 +77,7 @@ These entries deepen the short entries DBS-040 to DBS-049 with per-layout settin
   - [ ] Sticky headers tested (visual).
 - **Test plan:** UI tests.
 - **Sources:** list layouts verified as a concept in `appflowy-inventory-02-databases-views.md`; details proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseList.tsx` with `defaultListPresentation` in `packages/core/src/databases/presentation.ts`; covered by `packages/core/tests/database-presentation.test.ts`.
 - **Arabic and RTL:** rows mirror; sticky headers localize.
 
 ### DBS-203 Gallery view details
@@ -101,7 +101,7 @@ These entries deepen the short entries DBS-040 to DBS-049 with per-layout settin
   - [ ] Lazy load and failure retry tested.
 - **Test plan:** UI and visual tests.
 - **Sources:** gallery layouts verified as a concept in `notion-inventory-01-databases.md`; details proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseGallery.tsx` with `defaultGalleryPresentation` in `packages/core/src/databases/presentation.ts`; covered by `packages/core/tests/database-presentation.test.ts`.
 - **Arabic and RTL:** grid mirrors (first card top-right); placeholders are direction-neutral.
 
 ### DBS-204 Calendar view details
@@ -126,7 +126,7 @@ These entries deepen the short entries DBS-040 to DBS-049 with per-layout settin
   - [ ] Undated count card test.
 - **Test plan:** UI tests with a fixed clock; visual tests for both week starts and Hijri overlay.
 - **Sources:** AppFlowy calendar layouts in `appflowy-inventory-04-calendars.md` (verified); drag rules proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseCalendar.tsx`, `packages/core/src/databases/calendar.ts` and route `[id]/calendar`; covered by `packages/core/tests/database-calendar.test.ts` and `apps/web/tests/database-calendar-api.test.ts`.
 - **Arabic and RTL:** the calendar grid mirrors (week flows right to left); day numbers follow LAN-006 and the Hijri overlay when enabled.
 
 ### DBS-205 Timeline view details
@@ -151,7 +151,7 @@ These entries deepen the short entries DBS-040 to DBS-049 with per-layout settin
   - [ ] Range-intersection loading tested.
 - **Test plan:** UI tests; visual test for zoom levels.
 - **Sources:** timeline layouts verified as a concept in `notion-inventory-01-databases.md`; behaviors proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseTimeline.tsx`, `packages/core/src/databases/timeline.ts` and route `[id]/timeline`; covered by `packages/core/tests/database-timeline.test.ts` and `apps/web/tests/database-timeline-api.test.ts`.
 - **Arabic and RTL:** the time axis flows left to right in both directions (chronology is not mirrored); axis labels localize (proposal, pinned because mirroring time would mislead).
 
 ### DBS-206 Chart view details
@@ -177,7 +177,7 @@ These entries deepen the short entries DBS-040 to DBS-049 with per-layout settin
   - [ ] Data-table toggle test.
 - **Test plan:** unit aggregation tests; visual chart tests.
 - **Sources:** chart views verified as a concept in `notion-inventory-01-databases.md`; details proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseChart.tsx`, `packages/core/src/databases/chart.ts` and route `[id]/chart`; covered by `packages/core/tests/database-chart.test.ts` and `apps/web/tests/database-chart-api.test.ts`.
 - **Arabic and RTL:** charts keep LTR axes (same rule as DBS-205); labels and numerals localize.
 
 ### DBS-207 Feed view details
@@ -200,7 +200,7 @@ These entries deepen the short entries DBS-040 to DBS-049 with per-layout settin
   - [ ] New-rows pill behavior tested (at top versus scrolled).
 - **Test plan:** UI tests.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseFeed.tsx` with `defaultFeedPresentation` in `packages/core/src/databases/presentation.ts`; covered by `packages/core/tests/database-presentation.test.ts`.
 - **Arabic and RTL:** feed cards mirror; previews follow per-block direction (BLK-108).
 
 ### DBS-208 Form view details
@@ -227,7 +227,7 @@ These entries deepen the short entries DBS-040 to DBS-049 with per-layout settin
   - [ ] Unsupported-type hiding tested.
 - **Test plan:** unit; handler tests for the public route including rate limiting; manual logged-out submission.
 - **Sources:** forms as a database surface verified as a concept in `notion-inventory-01-databases.md` and `airtable-inventory-01-views-automations-interfaces.md`; anti-spam and closing behaviors proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `apps/web/src/components/databases/DatabaseForm.tsx` with `defaultFormPresentation` in `packages/core/src/databases/presentation.ts` and the write path in `packages/db/tests/database-via-form.test.ts`.
 - **Arabic and RTL:** the public form renders RTL when the workspace language is Arabic; field labels and errors localize; direction per field follows BLK-108.
 
 ### DBS-209 View layout conversion matrix
@@ -252,7 +252,7 @@ These entries deepen the short entries DBS-040 to DBS-049 with per-layout settin
   - [ ] Undo restores byte-equal config (test).
 - **Test plan:** pair matrix conformance tests.
 - **Sources:** layout conversion verified as a concept in `appflowy-inventory-02-databases-views.md`; matrix ours.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] `layoutDefaults` and `convertView` in `packages/core/src/databases/views.ts:267-315` define which settings survive a layout change; covered by `packages/core/tests/database-view-config.test.ts`.
 - **Arabic and RTL:** notices and prompts localize.
 
 ### DBS-210 View density, reading and performance settings
@@ -276,5 +276,5 @@ These entries deepen the short entries DBS-040 to DBS-049 with per-layout settin
   - [ ] Load-all limit and refusal tested.
 - **Test plan:** UI tests; performance benchmark at 10,000 rows.
 - **Sources:** proposal.
-- **Baseline:** [ ] new.
+- **Baseline:** [x] density and reading settings are part of the presentation config (`presentationRowHeight`, `presentationWindow`, `validatePresentation` in `packages/core/src/databases/presentation.ts`) with the panel at `apps/web/src/components/databases/DatabasePresentationSettings.tsx`; covered by `packages/core/tests/database-presentation-config.test.ts`.
 - **Arabic and RTL:** density settings mirror; counts follow LAN-006.
