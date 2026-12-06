@@ -69,6 +69,10 @@ export default function PairPage() {
           value={secret}
           onChange={(e) => setSecret(e.target.value)}
           autoComplete="off"
+          // The secret is case-sensitive: a phone that capitalises the first character of a typed
+          // or pasted code turns a valid code into "that pairing code did not work" (#2936).
+          autoCapitalize="none"
+          autoCorrect="off"
           spellCheck={false}
           dir="ltr"
           required
