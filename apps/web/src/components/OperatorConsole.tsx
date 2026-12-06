@@ -159,7 +159,7 @@ export function OperatorConsole() {
             setReason('')
             setConfirmed(false)
             setOutcome(null)
-            setError('')
+            setError(null)
             setList(null)
             setWorkspaceId(event.target.value)
           }}
