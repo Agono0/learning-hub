@@ -88,7 +88,8 @@ export const ar: Record<string, string> = {
   'taskspanels.trash-title': 'المحذوفة مؤخرًا (30 يومًا)',
   'taskspanels.trash-loading': 'جارٍ تحميل المحذوفات…',
   'taskspanels.trash-empty-title': 'سلة المحذوفات فارغة',
-  'taskspanels.trash-empty-body': 'تبقى المهام المحذوفة هنا 30 يومًا. استعدها في أي وقت قبل ذلك.',
+  'taskspanels.trash-empty-body':
+    'تبقى المهام المحذوفة هنا {days, plural, zero {صفر يوم} one {يومًا واحدًا} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}. استعدها في أي وقت قبل ذلك.',
   'taskspanels.trash-row': 'حُذفت في {date} · عبر {via}',
   'taskspanels.trash-via-task-row': 'صف المهمة',
   'taskspanels.trash-via-bulk': 'إجراء جماعي',

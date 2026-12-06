@@ -11,7 +11,7 @@
 import React, { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { RotateCcw, Trash2 } from 'lucide-react'
-import { TrashEntry } from '@learning-hub/core/tasks'
+import { TRASH_TTL_DAYS, TrashEntry } from '@learning-hub/core/tasks'
 import { daysLeft as retentionDaysLeft } from '@learning-hub/core/history-rules/trash'
 import { apiSend } from '@/lib/transport'
 import {
@@ -121,7 +121,7 @@ export function TrashView({ today, onRestored }: TrashViewProps) {
           icon={<Trash2 className="h-6 w-6" aria-hidden />}
           title={t('taskspanels.trash-empty-title')}
         >
-          {t('taskspanels.trash-empty-body')}
+          {t('taskspanels.trash-empty-body', { days: TRASH_TTL_DAYS })}
         </EmptyState>
       ) : (
         <ul className="divide-y divide-neutral-200 text-sm dark:divide-(--hub-border)">

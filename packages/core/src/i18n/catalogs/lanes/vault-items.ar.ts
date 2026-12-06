@@ -48,10 +48,12 @@ export const ar: Record<VaultItemsKey, string> = {
   'vaultitems.history.count':
     '{n, plural, zero {لا نسخ} one {نسخة واحدة} two {نسختان} few {# نسخ} many {# نسخة} other {# نسخة}}',
   'vaultitems.history.limit': 'الاحتفاظ بآخر {n} نسخة',
-  'vaultitems.history.limitRange': 'اختر بين 10 و200 نسخة',
+  'vaultitems.history.limitRange':
+    'اختر بين {min, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}} و{max, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}}',
   'vaultitems.history.dropped': 'حُذفت نسخة قديمة لتتسع الأحدث',
   'vaultitems.history.pinned': 'مثبّتة، فلا يحذفها العدّ',
-  'vaultitems.history.pinLimit': 'يمكنك تثبيت 10 نسخ كحد أقصى',
+  'vaultitems.history.pinLimit':
+    'يمكنك تثبيت {max, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخةً} other {# نسخة}} كحد أقصى',
   'vaultitems.history.quota':
     'يستخدم السجل {percent}% من مساحته. قلّل عدد النسخ المحفوظة أو ثبّت نسخًا أقل.',
   'vaultitems.history.restored': 'استُعيدت النسخة {n} كأحدث نسخة',

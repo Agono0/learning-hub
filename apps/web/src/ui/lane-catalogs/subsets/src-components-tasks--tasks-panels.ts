@@ -114,7 +114,7 @@ registerLaneCatalogs({
     "taskspanels.sv-another": "Save another",
     "taskspanels.sv-name-aria": "View name for the current filters",
     "taskspanels.sv-saved": "Saved “{name}”",
-    "taskspanels.trash-empty-body": "Deleted tasks rest here for 30 days. Restore them any time before that.",
+    "taskspanels.trash-empty-body": "Deleted tasks rest here for {days} days. Restore them any time before that.",
     "taskspanels.trash-empty-title": "Trash is empty",
     "taskspanels.trash-left": "{count, plural, one {# day left} other {# days left}}",
     "taskspanels.trash-loading": "Loading trash…",
