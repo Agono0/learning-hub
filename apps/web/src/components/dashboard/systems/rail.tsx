@@ -69,18 +69,18 @@ function Stop({
           className="flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
         >
           <span className="min-w-0 flex-1">
-            {label && <span className="block text-[11px] font-medium text-tertiary">{label}</span>}
+            {label && <span className="block text-11 font-medium text-tertiary">{label}</span>}
             <span
               className={
                 quiet
-                  ? 'mt-0.5 block text-[13px] font-medium leading-snug text-secondary'
-                  : 'mt-0.5 block text-[15px] font-semibold leading-snug text-strong'
+                  ? 'mt-0.5 block text-13 font-medium leading-snug text-secondary'
+                  : 'mt-0.5 block text-15 font-semibold leading-snug text-strong'
               }
             >
               {title}
             </span>
             {detail && (
-              <span className="mt-0.5 block text-[12px] leading-relaxed text-secondary">
+              <span className="mt-0.5 block text-12 leading-relaxed text-secondary">
                 {detail}
               </span>
             )}
@@ -108,7 +108,7 @@ function RailView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
 
   return (
     <div>
-      <p className="-mt-1 text-[13px] leading-relaxed text-secondary">
+      <p className="-mt-1 text-13 leading-relaxed text-secondary">
         {c('dash.rail.lede', 'Your day in order. Tap a step to open it.')}
       </p>
 
@@ -147,7 +147,7 @@ function RailView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
           return (
             <React.Fragment key={id}>
               {i === firstExtra && firstExtra > 0 && (
-                <li className="ps-7 pb-1 pt-3 text-[11px] font-medium uppercase tracking-wide text-tertiary">
+                <li className="ps-7 pb-1 pt-3 text-11 font-medium uppercase tracking-wide text-tertiary">
                   {c('dash.rail.also', 'Also on today')}
                 </li>
               )}
@@ -193,7 +193,7 @@ function RailView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
           )
         })}
         {shown.length === 0 && !edit && (
-          <li className="ps-7 text-[12px] text-tertiary">
+          <li className="ps-7 text-12 text-tertiary">
             {c('dash.rail.empty', 'Nothing else on today. Use the edit control to add steps back.')}
           </li>
         )}
@@ -201,7 +201,7 @@ function RailView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
 
       <WeekStrip data={data} />
 
-      <p className="mt-5 flex items-center justify-center text-[12px] text-tertiary">
+      <p className="mt-5 flex items-center justify-center text-12 text-tertiary">
         {c('dash.rail.footnote', 'You can stop any time. Nothing here expires today.')}
       </p>
     </div>
