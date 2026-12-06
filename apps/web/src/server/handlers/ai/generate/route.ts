@@ -28,7 +28,7 @@ const generateSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, generateSchema)
   const kind = body.kind
   const payload = body.payload ?? {}
@@ -114,7 +114,7 @@ export const POST = withRoute(async (req: Request) => {
       return aiErrorResponse(e)
     }
     const parsed = parseGeneratedCourse(raw)
-    const ids = insertGeneratedCourse(parsed)
+    const ids = insertGeneratedCourse(parsed, principal.actorId)
     return Response.json({ ok: true, ...ids, course: parsed })
   }
 

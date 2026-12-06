@@ -10,9 +10,10 @@
  *
  * Which of the three this tree can actually detect is a fact about the schema, not a choice: a plan
  * share records who owns it and how many times it was copied, and a guild membership records the
- * alias and the role, so both are provable. `courses` has no owner column at all (only `retired_by`),
- * so course ownership cannot be read here; the case is declared and the run never raises it. That is
- * written down rather than papered over, because a pause that can never fire is worse than none.
+ * alias and the role, so both are provable. A course records its owner in `owner_actor_id` (set from
+ * the verified principal when it is created), so the case fires for owned courses. A course made
+ * before that column has NULL there: it is unowned and unresolved, and the case does not fire for it
+ * until someone claims it. Nothing infers an owner.
  */
 
 export const MAX_PAUSE_DAYS = 14
