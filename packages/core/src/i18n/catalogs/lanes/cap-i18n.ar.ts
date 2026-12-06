@@ -30,7 +30,8 @@ export const ar: Record<string, string> = {
   'capture.i18n.tools.voice': 'الصوت',
   'capture.i18n.tools.queue': 'قائمة الانتظار',
   'capture.i18n.share.title': 'ورقة المشاركة',
-  'capture.i18n.share.openBudget': 'فُتحت خلال {ms} مللي ثانية (الهدف {target})',
+  'capture.i18n.share.openBudget':
+    'فُتحت خلال {ms, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}} (الهدف {target})',
   'capture.i18n.share.nothingShared':
     'لم يُشارَك شيء مع هذه الشاشة. شارك رابطًا أو نصًا أو ملفًا من تطبيق آخر وسيظهر هنا.',
   'capture.i18n.share.whatSaved': 'ما الذي سيُحفظ',

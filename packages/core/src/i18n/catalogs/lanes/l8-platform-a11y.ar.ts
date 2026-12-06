@@ -376,7 +376,8 @@ export const ar: Record<string, string> = {
   'settings.motion.colFull': 'الكامل',
   'settings.motion.colReduced': 'عند التقليل',
   'settings.motion.colNow': 'الآن',
-  'settings.motion.ms': '{ms} مِللي ثانية',
+  'settings.motion.ms':
+    '{ms, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}',
   'settings.motion.name.screen': 'تغيير الشاشة',
   'settings.motion.name.sheet': 'اللوحة المنبثقة',
   'settings.motion.name.page': 'تقليب الصفحة',
@@ -388,7 +389,8 @@ export const ar: Record<string, string> = {
   'settings.motion.turn.fade': 'تلاشٍ',
   'settings.motion.turn.slide': 'انزلاق',
   'settings.motion.turn.none': 'بلا',
-  'settings.motion.pageTurnNow': 'تقليب الصفحة الآن {style} ويستغرق {ms} مِللي ثانية.',
+  'settings.motion.pageTurnNow':
+    'تقليب الصفحة الآن {style} ويستغرق {ms, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}.',
   'settings.motion.sheet': 'اللوحة المنبثقة',
   'settings.motion.sheetNow':
     'لوحة مطلوب منها قطع {asked} بكسل تتحرك {capped} بكسل (الحد {cap})، وتصل بـ{motion}، ولها حاجب: {scrim}.',
@@ -400,7 +402,8 @@ export const ar: Record<string, string> = {
   'settings.motion.dismiss.button': 'زر',
   'settings.motion.dismiss.escape': 'مفتاح الهروب',
   'settings.motion.dismiss.gesture': 'سحب',
-  'settings.motion.budgetOk': 'لا يتجاوز أي انتقال {max} مِللي ثانية، ولكل انتقال نسخة مخففة.',
+  'settings.motion.budgetOk':
+    'لا يتجاوز أي انتقال {max, plural, zero {صفر مللي ثانية} one {مللي ثانية واحدة} two {مللي ثانيتين} few {# مللي ثانية} many {# مللي ثانية} other {# مللي ثانية}}، ولكل انتقال نسخة مخففة.',
   'settings.motion.budgetBad': 'تجاوز الحد أو تنقصه نسخة مخففة: {ids}',
   'settings.motion.noParallax': 'لا يستخدم التطبيق تأثير المنظور المتوازي أبدا.',
   'note-graph.alt.title': 'مسارات بديلة',
