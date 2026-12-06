@@ -1,6 +1,6 @@
 {
-  "note": "The accepted ceiling for `knip --production`, checked by scripts/check-unused-ratchet.mjs (check:unused). The counts are knip's own summary lines, so they are the numbers a reader of the report sees. A category above its ceiling fails check:members; a category under it is welcome and needs no change (run `node scripts/check-unused-ratchet.mjs --update` to tighten it, which prints every category it raises). This is a ratchet, not an exemption list: it exists so a standing backlog cannot grow while it is being burned down with features. Recorded here: 1514 unused exports and 553 unused files, the numbers this file carried before `0877a0011` raised them to 1518 and 560 without a reason in its message; the counts at `db4948bae` are 1504 exports and 79 files, so the restored ceiling is green on the merits. The ceiling sits above that tree by design only until the known removals land in their own PR - FlowStatePanel.tsx (#4982), the generated catalog subset, and the five programs in scripts/pr-checks that .github/workflows/pr-checks.yml runs by path - and the ratchet tightens to the count of that tree when they do.",
-  "measured": "2026-12-07, origin/main e49e6a271",
+  "note": "The accepted ceiling for `knip --production`, checked by scripts/check-unused-ratchet.mjs (check:unused). The counts are knip's own summary lines, so they are the numbers a reader of the report sees. A category above its ceiling fails check:members; a category under it is welcome and needs no change (run `node scripts/check-unused-ratchet.mjs --update` to tighten it, which prints every category it raises). This is a ratchet, not an exemption list: it exists so a standing backlog cannot grow while it is being burned down with features. The ceiling is the tree's count at the sha in `measured` - 1504 unused exports and 79 unused files at `db4948bae` - and not a historical number: `0877a0011` had raised it to 1518 and 560, above the tree it recorded, and that slack is what let a regression pass without moving. The known removals land in their own PRs - FlowStatePanel.tsx (#4982), the generated catalog subset, and the five programs in scripts/pr-checks that .github/workflows/pr-checks.yml runs by path - and the ratchet tightens with them.",
+  "measured": "2026-12-07, origin/main db4948bae",
   "testFacing": {
     "apps/web/src/components/NotificationDigest.tsx::isWorkspaceId": "apps/web/tests/notification-digest-date.test.ts",
     "apps/web/src/lib/theme-mode.ts::initialThemeChoice": "apps/web/tests/theme-palettes.test.ts"
@@ -14,10 +14,10 @@
     "Unlisted dependencies": 1,
     "Unused dependencies": 9,
     "Unused exported types": 442,
-    "Unused exports": 1514,
-    "Unused files": 553
+    "Unused exports": 1504,
+    "Unused files": 79
   },
-  "ceilingRule": "A ceiling only ever moves down; raising one needs the reason recorded in the same commit.",
+  "ceilingRule": "A ceiling only ever moves down, and it sits at what the tree counts: if it is above the count it is not a ceiling. Raising one needs the reason recorded in the same commit.",
   "what": {
     "Unused files": "Mostly the wiring backlog: modules written for a feature whose reader has not landed yet (docs/wiring-backlog.md, #1946). Burn it down with the features that reach them; do not delete a module to move this number.",
     "Unused exports": "Exports of live modules that nothing imports yet, the same backlog one level down.",
