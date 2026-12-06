@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1084,
     "methods": 1733,
-    "refuse": 806,
+    "refuse": 805,
     "scopes": 292,
-    "seat": 115,
-    "capability": 359,
+    "seat": 114,
+    "capability": 361,
     "none": 161
   },
   "routes": {
@@ -141,8 +141,8 @@
       "GET": "refuse"
     },
     "/api/admin/settings": {
-      "GET": "seat:requireWorkspaceMember",
-      "PATCH": "refuse"
+      "GET": "capability:settings.workspace",
+      "PATCH": "capability:settings.workspace"
     },
     "/api/admin/storage": {
       "GET": "scopes:requireWorkspaceOwner"
