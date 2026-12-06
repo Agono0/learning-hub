@@ -135,6 +135,7 @@ export const MEMBERS = [
   'test:shot-manifest',
   'check:copy-literals',
   'check:source-literals',
+  'check:ui-strings',
   'check:deps',
   'check:hub-registry',
   'check:motion',
@@ -195,6 +196,8 @@ export const GROUPS = { members: MEMBERS, build: BUILD }
 export const NOT_IN_RUNNER = {
   'check:identity':
     "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
+  'write:ui-strings':
+    "writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check",
   check:
     'local alias: typecheck, lint, check:members, test:dom, test. Every check in it is a runner step or a separate CI job',
   'check:ci': 'alias: check:members then test:dom',

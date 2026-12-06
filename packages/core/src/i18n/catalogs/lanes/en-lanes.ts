@@ -161,6 +161,7 @@ import { en as en_l15_security_settings } from './l15-security-settings'
 import { en as en_l15b_admin_console } from './l15b-admin-console'
 import { en as en_l15c_c8_workspace_admin } from './l15c-c8-workspace-admin'
 import { en as en_l18_ocr_text_layer } from './l18-ocr-text-layer'
+import { en as en_l18_reading_inbox } from './l18-reading-inbox'
 import { en as en_l18_review_mode } from './l18-review-mode'
 import { en as en_l18_terms_glossary } from './l18-terms-glossary'
 import { en as en_l18_terms_glossary_S6_I } from './l18-terms-glossary-S6-I'
@@ -206,7 +207,6 @@ import { en as en_l5v_vault_erase } from './l5v-vault-erase'
 import { en as en_l6_capture_triage_S6 } from './l6-capture-triage-S6'
 import { en as en_l6_ink_S6_H } from './l6-ink-S6-H'
 import { en as en_l6_ink_pen_S6_W } from './l6-ink-pen-S6-W'
-import { en as en_l18_reading_inbox } from './l18-reading-inbox'
 import { en as en_l6_ink_zones_S6_Q } from './l6-ink-zones-S6-Q'
 import { en as en_l6_ink_zones_S6_T } from './l6-ink-zones-S6-T'
 import { en as en_l6_learning_capture } from './l6-learning-capture'
@@ -250,9 +250,9 @@ import { en as en_onboarding_tips_S6_G } from './onboarding-tips-S6-G'
 import { en as en_online_hub } from './online-hub'
 import { en as en_p1_designer_panels } from './p1-designer-panels'
 import { en as en_p2_page_building } from './p2-page-building'
-import { en as en_pln_task_templates } from './pln-task-templates'
 import { en as en_p4_page_trash } from './p4-page-trash'
 import { en as en_pln_page } from './pln-page'
+import { en as en_pln_task_templates } from './pln-task-templates'
 import { en as en_pln_workload } from './pln-workload'
 import { en as en_pro_guest_reader } from './pro-guest-reader'
 import { en as en_quotes_library } from './quotes-library'
@@ -300,8 +300,8 @@ import { en as en_s6f_operator_console } from './s6f-operator-console'
 import { en as en_s6j_product_areas } from './s6j-product-areas'
 import { en as en_s6l_billing_snapshot } from './s6l-billing-snapshot'
 import { en as en_s6m_inbox } from './s6m-inbox'
-import { en as en_sync_queue } from './sync-queue'
 import { en as en_share_recipient_pages_S52 } from './share-recipient-pages-S52'
+import { en as en_sync_queue } from './sync-queue'
 import { en as en_t1_study_sync } from './t1-study-sync'
 import { en as en_t2_plan_sharing } from './t2-plan-sharing'
 import { en as en_t4_reachability } from './t4-reachability'
@@ -314,6 +314,7 @@ import { en as en_transport_panel } from './transport-panel'
 import { en as en_tutor_page } from './tutor-page'
 import { en as en_u1_duration_units } from './u1-duration-units'
 import { en as en_ui_exercises } from './ui-exercises'
+import { en as en_ui_kit_telemetry } from './ui-kit-telemetry'
 import { en as en_vault_archive_S27 } from './vault-archive-S27'
 import { en as en_vault_items } from './vault-items'
 import { en as en_vlt_epoch } from './vlt-epoch'
@@ -479,6 +480,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l15b_admin_console,
   en_l15c_c8_workspace_admin,
   en_l18_ocr_text_layer,
+  en_l18_reading_inbox,
   en_l18_review_mode,
   en_l18_terms_glossary,
   en_l18_terms_glossary_S6_I,
@@ -524,7 +526,6 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l6_capture_triage_S6,
   en_l6_ink_S6_H,
   en_l6_ink_pen_S6_W,
-  en_l18_reading_inbox,
   en_l6_ink_zones_S6_Q,
   en_l6_ink_zones_S6_T,
   en_l6_learning_capture,
@@ -568,9 +569,9 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_online_hub,
   en_p1_designer_panels,
   en_p2_page_building,
-  en_pln_task_templates,
   en_p4_page_trash,
   en_pln_page,
+  en_pln_task_templates,
   en_pln_workload,
   en_pro_guest_reader,
   en_quotes_library,
@@ -618,8 +619,8 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_s6j_product_areas,
   en_s6l_billing_snapshot,
   en_s6m_inbox,
-  en_sync_queue,
   en_share_recipient_pages_S52,
+  en_sync_queue,
   en_t1_study_sync,
   en_t2_plan_sharing,
   en_t4_reachability,
@@ -632,6 +633,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_tutor_page,
   en_u1_duration_units,
   en_ui_exercises,
+  en_ui_kit_telemetry,
   en_vault_archive_S27,
   en_vault_items,
   en_vlt_epoch,

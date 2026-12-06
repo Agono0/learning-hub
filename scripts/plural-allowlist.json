@@ -227,6 +227,8 @@
   "studios.notes.count": "a fraction (\"{count} / {max}\"); no noun agrees with the number",
   "studios.repr.exploredCount": "a fraction (\"{count}/5\"); no noun agrees with the number",
   "template.input.checked": "a fraction (\"{done} of {total}\"); no noun agrees with the number",
+  "ui.kit.radar.over": "a signed percentage (\"+{n}% Over\"); no counted noun agrees with it",
+  "ui.kit.radar.under": "a percentage (\"{n}% Under\"); no counted noun agrees with it",
   "ux.difficulty": "a position on a fixed five-point scale (\"{n} of 5\"); no counted noun",
   "ux.exercise": "an ordinal label (\"Exercise {n}\"); it names which exercise",
   "ux.ofTotal": "a position (\"{index} of {total}\"); both are bare numerals and no counted noun agrees with them",
