@@ -155,6 +155,7 @@ export const NAV: NavGroup[] = [
         shortLabel: 'Report',
       },
       { href: '/reading', label: 'Reading', icon: BookOpen },
+      { href: '/bookmarks', label: 'Bookmarks', icon: BookOpen },
       { href: '/chunks', label: 'Chunks', icon: ListOrdered },
       { href: '/resurface', label: 'Resurface', icon: Repeat },
       {
@@ -169,6 +170,12 @@ export const NAV: NavGroup[] = [
         label: 'Decks & Cards',
         icon: Layers,
         shortLabel: 'Decks',
+      },
+      {
+        href: '/card-schedule',
+        label: 'Card schedule',
+        icon: CalendarClock,
+        shortLabel: 'Schedule',
       },
       { href: '/planner', label: 'Planner', icon: CalendarRange },
       { href: '/boards', label: 'Boards', icon: Columns3, shortLabel: 'Boards' },
@@ -211,6 +218,12 @@ export const NAV: NavGroup[] = [
         icon: BarChart3,
         shortLabel: 'Board',
       },
+      {
+        href: '/exam-sim/disputes',
+        label: 'Exam disputes',
+        icon: Scale,
+        shortLabel: 'Disputes',
+      },
       { href: '/feynman', label: 'Feynman', icon: NotebookPen },
       { href: '/audio-packs', label: 'Sound packs', icon: Package, shortLabel: 'Packs' },
       {
@@ -234,6 +247,12 @@ export const NAV: NavGroup[] = [
       },
       { href: '/readiness', label: 'Exam readiness', icon: Target, shortLabel: 'Readiness' },
       { href: '/exam-prep', label: 'Exam prep', icon: CalendarClock, shortLabel: 'Prep' },
+      {
+        href: '/exam-profiles',
+        label: 'Exam profiles',
+        icon: GraduationCap,
+        shortLabel: 'Profiles',
+      },
       { href: '/study-session', label: 'Study session', icon: ListFilter, shortLabel: 'Session' },
       { href: '/study-session/timer', label: 'Study timer', icon: ListFilter, shortLabel: 'Timer' },
       { href: '/elaborative-interrogation', label: 'Elaborative Interrogation', icon: Sparkles },
@@ -531,6 +550,7 @@ export const NAV: NavGroup[] = [
       // Filed with the discovery screens rather than the create/analyze tools. Both groups collapse,
       // so this is about where a maintainer looks for it, not about reaching it in one click.
       { href: '/diagnostics', label: 'Diagnostics', icon: FileWarning, shortLabel: 'Diag' },
+      { href: '/diagnostics/reliability', label: 'Reliability', icon: Activity },
     ],
   },
   {
@@ -594,6 +614,12 @@ export const NAV: NavGroup[] = [
         shortLabel: 'Syllabus',
       },
       { href: '/backup', label: 'Backup', icon: DatabaseBackup },
+      {
+        href: '/backup/safety',
+        label: 'Backup safety',
+        icon: DatabaseBackup,
+        shortLabel: 'Safety',
+      },
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
       { href: '/session-regions', label: 'Session regions', icon: MapPin },
@@ -609,6 +635,7 @@ export const NAV: NavGroup[] = [
       { href: '/access', label: 'What I can reach', icon: ShieldCheck },
       { href: '/access/grants', label: 'Access grants', icon: ShieldCheck, shortLabel: 'Grants' },
       { href: '/settings/admin', label: 'Admin settings', icon: ShieldCheck },
+      { href: '/settings/security', label: 'Security', icon: ShieldCheck },
       { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
       { href: '/file-quarantine', label: 'Held files', icon: FileWarning },
@@ -625,6 +652,7 @@ export const NAV: NavGroup[] = [
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
       { href: '/settings/capture', label: 'Capture settings', icon: Inbox },
       { href: '/settings/vault-erasure', label: 'Erase vault', icon: ShieldOff },
+      { href: '/settings/deletions', label: 'Deletions', icon: ScrollText },
       { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
       { href: '/settings/support', label: 'Help and support', icon: LifeBuoy },
       { href: '/feedback-studio', label: 'Feedback Studio', icon: Sparkles },
