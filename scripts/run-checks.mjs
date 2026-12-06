@@ -75,6 +75,12 @@ export const MEMBERS = [
   // lang="en", and nine translator shapes it must not report as defects.
   'check:a11y-labels:test',
   'check:surface-lanes',
+  // check-surface-lanes checks each surface's manifest; this checks what the surface actually
+  // registers, the half that was unguarded. The script shipped without an npm script, so nothing
+  // ran it: seven findings sat in the tree, six of them one harness entry filling the English
+  // catalog with Arabic lane maps.
+  'check:lane-registrations',
+  'check:lane-registrations:test',
   'check:route-baseline',
   'check:honest-refusal',
   'check:anonymous-refusal',
