@@ -36,8 +36,8 @@ export function label(): { key: string } {
   return { key: 'l7d.resurface.suggestLabel' }
 }
 
-export function countText(list: Suggestion[]): { key: string; params: Record<string, string> } {
-  return { key: 'l7d.resurface.suggestCount', params: { n: String(list.length) } }
+export function countText(list: Suggestion[]): { key: string; params: Record<string, string | number> } {
+  return { key: 'l7d.resurface.suggestCount', params: { n: list.length } }
 }
 
 /** The strength a saved suggestion starts at, so an accepted suggestion is not treated as a strong highlight. */
