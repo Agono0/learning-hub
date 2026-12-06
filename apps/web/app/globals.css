@@ -948,8 +948,15 @@ html.theme-e-ink .panel-solid {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
 }
-.panel table {
-  min-width: 100%;
+/* Layered on purpose. Unlayered, this rule beat every `min-w-*` utility, so a table that asked for a
+   floor width (`min-w-[28rem]` on the retention planner's cost table) silently got 100% instead and
+   its `overflow-x-auto` wrapper had nothing to scroll - the columns crushed into three lines on a
+   phone. In `components` the utility wins again, and a table that asks for no floor still fills its
+   panel. Same trap the `.btn` family hit; no `!important`, no utility dropped. */
+@layer components {
+  .panel table {
+    min-width: 100%;
+  }
 }
 @media (max-width: 767px) {
   /* Page titles: phone-sized, and title rows let their action buttons drop

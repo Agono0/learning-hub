@@ -53,6 +53,43 @@ export default {
       const curve = page.locator('[data-testid="retention-curve"]')
       check((await curve.count()) === 1, 'the retention curve did not render')
 
+      // The cost table asks for a 28rem floor (`min-w-[28rem]`) inside an `overflow-x-auto` wrapper.
+      // `.panel table { min-width: 100% }` was unlayered, which beats every layered Tailwind utility,
+      // so the floor was silently dropped: at 360 the wrapper never scrolled and every cell broke
+      // after its number. Both halves are asserted, because either one alone can regress.
+      const costTable = await page.evaluate(() => {
+        const table = [...document.querySelectorAll('table')].find((t) =>
+          /Retention/.test(t.textContent || ''),
+        )
+        if (!table) return null
+        const wrap = table.parentElement
+        return {
+          minWidth: getComputedStyle(table).minWidth,
+          tableWidth: Math.round(table.getBoundingClientRect().width),
+          wrapWidth: Math.round(wrap.getBoundingClientRect().width),
+          wrapScrolls: wrap.scrollWidth > wrap.clientWidth + 1,
+          overflowX: getComputedStyle(wrap).overflowX,
+        }
+      })
+      check(costTable !== null, 'the cost table is not on the page')
+      if (costTable) {
+        check(
+          costTable.minWidth === '448px',
+          `the cost table's floor is ${costTable.minWidth}, not the 448px it asks for`,
+        )
+        check(costTable.overflowX === 'auto', `the table wrapper does not scroll: ${costTable.overflowX}`)
+        if (look.width < 500) {
+          check(
+            costTable.tableWidth > costTable.wrapWidth,
+            'the cost table fits its wrapper on a phone, so the 28rem floor was lost',
+          )
+          check(
+            costTable.wrapScrolls,
+            'the cost table is wider than its wrapper and the wrapper does not scroll',
+          )
+        }
+      }
+
       // The CTA's label against its own fill, at rest. `.btn` lightens to `--ac-mid` on hover,
       // where the white label drops to 3.28:1; at rest the fill is `--ac-strong` and 5.06:1. This
       // asserts the state a reader sees, and survives a palette change because it reads the
