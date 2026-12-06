@@ -10,7 +10,8 @@ export const ar: Record<string, string> = {
   'auditTrail.integrity.note':
     'يبيّن هذا إن كانت أحداث قد عُدّلت أو حُذفت. لكنه لا يمنع من يصل إلى ملف قاعدة البيانات من إعادة كتابة السجل كله.',
   'auditTrail.integrity.failed': 'تعذّر تشغيل الفحص. حاول مرة أخرى.',
-  'auditTrail.retention.line': 'تُحفظ الأحداث {days} يومًا، ثم تُزال على دفعات كاملة.',
+  'auditTrail.retention.line':
+    'تُحفظ الأحداث {days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}، ثم تُزال على دفعات كاملة.',
   'auditTrail.retention.range': 'يمكنك الاختيار بين {min} و{max} يومًا.',
   'auditTrail.denials.banner': 'سُجّلت مؤخرًا {n} محاولات مرفوضة لاستخدام {what}. تحقق ممن يطلب ذلك.',
   'auditTrail.filters.heading': 'المرشحات المحفوظة',

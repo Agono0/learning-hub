@@ -24,6 +24,7 @@ export const en: Record<string, string> = {
   'l9.raid.title': 'The raid',
   'l9.raid.loading': 'Loading the raid',
   'l9.raid.missing': 'That raid is not here. It may have been closed.',
+  'l9.raid.noId': 'No raid is selected. Open one from the community list.',
   'l9.raid.places': '{joined} of {limit} places taken, {left} left',
   'l9.raid.targetTitle': 'The target',
   'l9.raid.target': '{total} of {target} so far',
@@ -1402,6 +1403,12 @@ export const en: Record<string, string> = {
   'l9.exam.status.removed': 'removed from the exam since',
   'l9.exam.limit.none': 'You can take this exam as many times as you like.',
   'l9.exam.limit.some': 'You have {n} attempts for this exam.',
+  'l9.exam.retake.limit':
+    '{n, plural, one {This exam allows # attempt and you have used it.} other {This exam allows # attempts and you have used them.}}',
+  'l9.exam.retake.cooldownMinutes':
+    'You can retake this exam in {n, plural, one {# minute} other {# minutes}}. The course asks for a gap between attempts.',
+  'l9.exam.retake.cooldownHours':
+    'You can retake this exam in {n, plural, one {# hour} other {# hours}}. The course asks for a gap between attempts.',
   'l9.exam.cooldownLabel': 'Minutes between attempts',
   'l9.exam.limitLabel': 'Most attempts',
   'l9.exam.rulesHint': 'Leave a box empty for no gap or no limit.',
@@ -1459,14 +1466,8 @@ export const en: Record<string, string> = {
   'l9.rec.noFeedback': 'No feedback has been released yet.',
   'l9.rec.correction': 'Mark corrected from {from} to {to}. Reason: {reason}',
   'l9.rec.warning':
-    'Your record in this course will be deleted soon. Download or note what you need before the date above.',
+    'Your record in this course will be deleted soon. Download or note what you need before the date below.',
   'l9.rec.warningOk': 'I have read this',
-  'l9.rec.never.title': 'What a course never records about you',
-  'l9.rec.never.time': 'No reading time, time on page or scroll depth.',
-  'l9.rec.never.clicks': 'No clickstream. A lesson view counts as completion, not as a recording.',
-  'l9.rec.never.device': 'No device fingerprint, IP history or location.',
-  'l9.rec.never.predict': 'No prediction of your ability.',
-  'l9.rec.never.compare': 'No comparison between learners.',
   'l9.pm.title': 'Pass mark',
   'l9.pm.loading': 'Loading the pass mark',
   'l9.pm.loadError': 'The pass mark could not load. Try again.',
@@ -1551,6 +1552,9 @@ export const en: Record<string, string> = {
   'l9.verify.privacy':
     'The check shows the course title, the state and the dates. It shows a name only if the holder chose to show one. It never shows scores.',
   'l9.verify.title.page': 'Check a certificate',
+  'l9.rec.keepsPointer':
+    'What this record holds is limited. The limits are listed once, under “{title}”, on this page.',
+  'l9.exp.sameLimits': 'The same limits apply to this file.',
   'l9.exp.title': 'Export everything you have',
   'l9.exp.intro': 'One file with your own work, marks, released feedback and certificates.',
   'l9.exp.loading': 'Loading the export details',
@@ -1562,7 +1566,7 @@ export const en: Record<string, string> = {
   'l9.exp.download': 'Download the file',
   'l9.exp.failed': 'The export could not be made. Nothing changed. Try again.',
   'l9.exp.ready':
-    'Ready. {courses} courses, {submissions} submissions, {certificates} certificates. Your account keeps everything.',
+    'Ready. {courses, plural, one {# course} other {# courses}}, {submissions, plural, one {# submission} other {# submissions}}, {certificates, plural, one {# certificate} other {# certificates}}. Your account keeps everything.',
   'l9.cert.title': 'Certificate',
   'l9.cert.loading': 'Loading the certificate',
   'l9.cert.loadError': 'Could not load the certificate. Try again in a moment.',
@@ -1715,6 +1719,13 @@ export const en: Record<string, string> = {
   'l9.outline.import.diff.moved': '{count} moved',
   'l9.outline.import.diff.recounted': '{count} recounted',
   'l9.outline.import.diff.none': 'No change: it matches the course as it stands.',
+  // The kind on its own, for a row that lists one change: the diff.* keys above carry a count and
+  // are plural blocks in Arabic, so they cannot be called without one.
+  'l9.outline.import.change.added': 'Added',
+  'l9.outline.import.change.removed': 'Removed',
+  'l9.outline.import.change.renamed': 'Renamed',
+  'l9.outline.import.change.moved': 'Moved',
+  'l9.outline.import.change.recounted': 'Recounted',
   'l9.outline.import.health-link': 'Syllabus health across the catalog',
   'l9.outline.progresspage.title': 'Your progress',
   'l9.outline.progresspage.lead': 'Where you stand across the course, module by module.',
@@ -1724,6 +1735,9 @@ export const en: Record<string, string> = {
   'l9.outline.progresspage.open': 'Open the lesson',
   'l9.outline.progresspage.module.counts': '{done} of {total} done, {percent}%',
   'l9.outline.progresspage.module.remaining': '{minutes} minutes left here',
+  'l9.outline.health.retry': 'Try again',
+  'l9.certificate.claimNote':
+    'Claiming records this course on your certificate with its title, the issue date and a verification code. It is a personal record of completion, not an accredited credential.',
   'l9.bank.listTitle': 'Question banks',
   'l9.bank.title': 'Question bank',
   'l9.bank.intro':
@@ -1805,7 +1819,8 @@ export const en: Record<string, string> = {
   'l9.deps.error': 'Could not load this view. Try again in a moment.',
   'l9.mod.blocker.first_mark': 'The first mark is outstanding.',
   'l9.mod.blocker.second_mark': 'A second mark is outstanding.',
-  'l9.mod.blocker.adjudication': 'The two marks differ by more than one band; an adjudicator decides.',
+  'l9.mod.blocker.adjudication':
+    'The two marks differ by more than one band; an adjudicator decides.',
   'l9.mod.blocker.unmarked_criterion': 'A criterion is unmarked.',
   'l9.mod.blocker.held': 'This learner is held.',
   'l9.mod.blocker.unknown': 'Something is still outstanding before this can be released.',

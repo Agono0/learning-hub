@@ -1,6 +1,7 @@
 export const ar: Record<string, string> = {
   'planner.page.title': 'مخطط الدراسة',
-  'planner.page.subtitle': 'عبء المقررات وضغط الاختبارات، محوّلان إلى خطة أسبوعية متباعدة يمكن الالتزام بها',
+  'planner.page.subtitle':
+    'عبء المقررات وضغط الاختبارات، محوّلان إلى خطة أسبوعية متباعدة يمكن الالتزام بها',
   'planner.failure.what': 'خطتك الدراسية',
   'planner.remove.title': 'أتريد حذف الخطة الدراسية المحفوظة؟',
   'planner.remove.cancel': 'أبقها',

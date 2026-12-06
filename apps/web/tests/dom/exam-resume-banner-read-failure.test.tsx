@@ -47,7 +47,9 @@ describe('ExamResumeBanner when the read fails', () => {
   it('still renders nothing when the read succeeded and no sitting is open', async () => {
     mode.read = 'none'
     const view = mount()
-    await waitFor(() => expect(apiGet).toHaveBeenCalledWith(expect.stringContaining('/api/exam-attempts')))
+    await waitFor(() =>
+      expect(apiGet).toHaveBeenCalledWith(expect.stringContaining('/api/exam-attempts')),
+    )
     await new Promise((r) => setTimeout(r, 50))
     expect(view.container.innerHTML).toBe('')
   })

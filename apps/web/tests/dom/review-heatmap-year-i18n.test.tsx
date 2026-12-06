@@ -35,16 +35,23 @@ const PAYLOAD = {
 }
 
 let locale: 'en' | 'ar' = 'en'
+let numerals: 'auto' | 'arab' = 'auto'
 
 vi.mock('@/lib/use-app-translator', () => ({
-  useAppTranslator: () => createTranslator(locale, { en: laneEn, ar: laneAr }),
+  useAppTranslator: () => createTranslator(locale, { en: laneEn, ar: laneAr }, { numerals }),
 }))
 vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => locale }))
+// Digits follow the numeral preference, like the real formatters: `auto` is Latin, `arab` is not.
+const digits = (text: string) =>
+  numerals === 'arab'
+    ? text.replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)))
+    : text
+
 vi.mock('@/lib/format', () => ({
   useAppFormatters: () => ({
-    number: (value: number) => String(value),
-    minutes: (value: number) => String(value),
-    date: (value: Date) => value.toISOString().slice(0, 10),
+    number: (value: number) => digits(String(value)),
+    minutes: (value: number) => digits(String(value)),
+    date: (value: Date) => digits(value.toISOString().slice(0, 10)),
   }),
 }))
 vi.mock('@/lib/transport', () => ({
@@ -80,6 +87,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   locale = 'en'
+  numerals = 'auto'
   delete (HTMLElement.prototype as unknown as Record<string, unknown>).scrollWidth
   delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientWidth
 })
@@ -102,11 +110,24 @@ describe('review heatmap year strip copy', () => {
     renderHeatmap()
     expect(await screen.findByTestId('review-heatmap-strip')).toBeTruthy()
     await waitFor(() => {
-      expect(screen.getByTestId('review-heatmap-hint').textContent).toMatch(
-        /لرؤية أسابيع أقدم/,
-      )
+      expect(screen.getByTestId('review-heatmap-hint').textContent).toMatch(/لرؤية أسابيع أقدم/)
     })
     expect(document.body.textContent ?? '').not.toMatch(/s4\.el\.rh\./)
     expect(document.body.textContent ?? '').not.toMatch(/Scroll sideways/)
+  })
+
+  it("gives the picture label its week count in the reader's digits", async () => {
+    locale = 'ar'
+    numerals = 'arab'
+    const { container } = renderHeatmap()
+    const label = await waitFor(() => {
+      const img = container.querySelector('[data-testid="review-heatmap"] [role="img"]')
+      if (!img) throw new Error('no picture label yet')
+      return img.getAttribute('aria-label') ?? ''
+    })
+    // The count used to be written into the catalog as "53", so it stayed Latin while the dates
+    // beside it followed the preference.
+    expect(label).toMatch(/[٠-٩]/)
+    expect(label).not.toMatch(/[0-9]/)
   })
 })

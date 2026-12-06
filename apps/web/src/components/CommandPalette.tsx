@@ -32,7 +32,7 @@ import {
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { effectiveKeymap, frecencyBonus, topCommands, type UsageMap } from '@learning-hub/core'
-import { NAV } from './nav'
+import { useVisibleNav } from './nav/use-visible-nav'
 import { Highlight } from './notes/Highlight'
 import { TagChip } from './TagChip'
 import type { TagChip as TagChipModel } from '@learning-hub/core/search/tag-chips'
@@ -65,6 +65,7 @@ interface SearchHit {
 const KIND_LABEL = SEARCH_KIND_LABELS
 
 export function CommandPalette() {
+  const sections = useVisibleNav()
   const router = useRouter()
   // A request that arrived while this chunk was loading still opens the dialog (see
   // src/lib/on-demand-dialogs.ts); the shell mounts this component on the first ⌘K or button press.
@@ -545,7 +546,7 @@ export function CommandPalette() {
           )}
 
           {!parsed.commandsOnly &&
-            NAV.map((section) => (
+            sections.map((section) => (
               <Command.Group
                 key={section.group}
                 heading={

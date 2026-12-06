@@ -66,7 +66,7 @@ export const en: Record<string, string> = {
   's4.el.rh.empty':
     'No reviews in this range yet. The cells stay empty rather than shading activity that never happened.',
   's4.el.rh.aria.year':
-    'Review activity for the last 53 weeks, one column per week, ⁨{from}⁩ to ⁨{to}⁩',
+    'Review activity for the last {count, plural, one {# week} other {# weeks}}, one column per week, ⁨{from}⁩ to ⁨{to}⁩',
   's4.el.rh.aria.month': 'Review activity for the month, ⁨{from}⁩ to ⁨{to}⁩',
   's4.el.rh.aria.week': 'Review activity for the week, ⁨{from}⁩ to ⁨{to}⁩',
   's4.el.rh.scrollHint': 'Scroll sideways to see earlier weeks.',
@@ -519,6 +519,29 @@ export const en: Record<string, string> = {
     'Make it smaller or split it, then try again. Retrying as it is will not help.',
   's4.el.failure.recovery.unknown':
     'Try again. If it repeats, copy the details below and report it.',
+
+  // ---- the taxonomy's own titles: a crash callout names the failure itself, not the action ----
+  // Each English value is core's `COPY[code].title` character for character (pinned by
+  // apps/web/tests/errors-ar-i18n.test.ts); the recovery half above is the same taxonomy's second
+  // sentence and was already keyed.
+  's4.el.failure.title.offline': "You're offline",
+  's4.el.failure.title.server': 'The server hit a problem',
+  's4.el.failure.title.not_found': "That item doesn't exist (or was deleted)",
+  's4.el.failure.title.validation': 'That input needs a small fix',
+  's4.el.failure.title.unauthorized': 'You need to sign in for this',
+  's4.el.failure.title.timeout': 'This took too long',
+  's4.el.failure.title.storage': "Couldn't save to this device",
+  's4.el.failure.title.rate_limited': 'Too many requests right now',
+  's4.el.failure.title.conflict': 'This changed somewhere else',
+  's4.el.failure.title.too_large': 'That is too large to send',
+  's4.el.failure.title.unknown': 'Something unexpected happened',
+  's4.el.failure.reload': 'Reload the page',
+  // The kit's own retry action: `s4.failure.retry` is the same sentence in lane s4-s50, which the
+  // shared UI surface does not load, and a boundary inside the kit cannot depend on a lane the kit
+  // does not paint. Same wording, so the two cannot read differently.
+  's4.el.failure.retry': 'Try again',
+  's4.el.failure.problemCode': 'Problem code: {code}',
+  's4.el.failure.reportIfRepeats': 'Report this if it repeats.',
 
   // ---- analytics units and the insights section ----
   's4.el.analytics.unit.seconds': '{n}s',

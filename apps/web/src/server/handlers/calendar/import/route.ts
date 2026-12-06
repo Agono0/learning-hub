@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { parseCalendarResponseBody } from '@learning-hub/core/ics'
-import { buildFeedImportReport } from '@learning-hub/core'
+import { buildFeedImportReport } from '@learning-hub/core/time-prefs/feeds'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'
 import { requirePrincipal } from '@/lib/auth'

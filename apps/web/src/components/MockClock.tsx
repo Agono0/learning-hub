@@ -8,13 +8,18 @@
 import { useEffect, useState } from 'react'
 import { formatExamClock } from '@learning-hub/core/exam-sim/timing'
 
-/** Milliseconds left on a paper of `limitMinutes` that started at `startedAt`, never below zero. */
+/**
+ * Milliseconds left on a paper of `limitMinutes` that started at `startedAt`, never below zero.
+ * Exported for apps/web/tests/dom/mock-clock.test.tsx, which unit-tests the clamp edges; nothing in
+ * production imports it.
+ * @public
+ */
 export function mockRemainingMs(limitMinutes: number, startedAt: number, now: number): number {
   return Math.max(0, Math.round(limitMinutes * 60_000) - Math.max(0, now - startedAt))
 }
 
-/** Two minutes or less are left (the warning tone). */
-export const MOCK_LOW_MS = 120_000
+/** Two minutes or less are left (the warning tone). Internal to the clock; nothing imports it. */
+const MOCK_LOW_MS = 120_000
 
 export function MockClock({
   limitMinutes,

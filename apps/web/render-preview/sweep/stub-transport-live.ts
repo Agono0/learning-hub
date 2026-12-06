@@ -28,7 +28,13 @@ export class HubApiError extends Error {
   detail?: unknown
   code?: string
   retryAfterMs?: number
-  constructor(status: number, message: string, detail?: unknown, code?: string, retryAfterMs?: number) {
+  constructor(
+    status: number,
+    message: string,
+    detail?: unknown,
+    code?: string,
+    retryAfterMs?: number,
+  ) {
     super(message)
     this.name = 'HubApiError'
     this.status = status
@@ -84,7 +90,11 @@ function buildSearch(query?: Record<string, string | number | undefined>): strin
   return s ? `?${s}` : ''
 }
 
-async function tunnel(path: string, init: RequestInit, options?: RequestOptions): Promise<HubTunnelResponse> {
+async function tunnel(
+  path: string,
+  init: RequestInit,
+  options?: RequestOptions,
+): Promise<HubTunnelResponse> {
   const controller = new AbortController()
   const timeoutMs = options?.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS
   const timer = setTimeout(() => controller.abort(), timeoutMs)
@@ -146,9 +156,17 @@ export async function apiSendWithProgress<T>(
   return out
 }
 
-export async function apiUpload<T>(path: string, form: FormData, options?: RequestOptions): Promise<T> {
+export async function apiUpload<T>(
+  path: string,
+  form: FormData,
+  options?: RequestOptions,
+): Promise<T> {
   return expectJson<T>(
-    await tunnel(path, { method: 'POST', body: form }, { timeoutMs: LONG_REQUEST_TIMEOUT_MS, ...options }),
+    await tunnel(
+      path,
+      { method: 'POST', body: form },
+      { timeoutMs: LONG_REQUEST_TIMEOUT_MS, ...options },
+    ),
   )
 }
 

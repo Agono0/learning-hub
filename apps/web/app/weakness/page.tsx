@@ -13,7 +13,7 @@ import {
   Sparkles,
   Split,
 } from 'lucide-react'
-import type { ConfusionPair, TopicDecayForecast, LeechDecomposition } from '@learning-hub/core'
+import { type ConfusionPair, type TopicDecayForecast, type LeechDecomposition } from '@learning-hub/core/weakness'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
   Button,
@@ -106,11 +106,15 @@ export default function WeaknessRadarPage() {
       cardId: number
       candidates: Array<{ front: string; back: string; format: 'basic' | 'cloze' }>
     }) =>
-      apiSend<{ createdCount?: number; originalSuspended?: boolean }>('/api/curriculum/skills/weakness-v2', 'POST', {
-        action: 'apply_decomposition',
-        originalCardId: variables.cardId,
-        candidates: variables.candidates,
-      }),
+      apiSend<{ createdCount?: number; originalSuspended?: boolean }>(
+        '/api/curriculum/skills/weakness-v2',
+        'POST',
+        {
+          action: 'apply_decomposition',
+          originalCardId: variables.cardId,
+          candidates: variables.candidates,
+        },
+      ),
     onSuccess: (res, variables) => {
       // The route answers with what it did. When every candidate already existed nothing was created
       // and the leech was not suspended, so the card is not "decomposed" and keeps its button.

@@ -64,7 +64,7 @@ export function DatabaseBoard({
         if (drop) await edit(id, group.id, drop.value)
       }
     } catch (e) {
-      setError(writeFailureText(e, 'that change'))
+      setError(writeFailureText(e, 'failure.what.change'))
     }
   }
   const cardKey = (row: DatabaseRow) => (group ? boardRowKey(group, row) : '')

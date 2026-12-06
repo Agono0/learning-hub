@@ -146,5 +146,6 @@ export const en: Record<string, string> = {
   'admin.import.failedRefused': 'could not be invited',
   'admin.import.failed.noSeat': 'no free seat: ask an owner to raise the limit',
   'admin.import.failed.rateLimited': 'too many invites just now: try again later',
-  'admin.import.failed.invalid': 'the invite was refused (already a member, already pending or not allowed)',
+  'admin.import.failed.invalid':
+    'the invite was refused (already a member, already pending or not allowed)',
 }

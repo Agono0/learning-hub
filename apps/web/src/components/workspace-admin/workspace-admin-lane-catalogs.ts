@@ -22,12 +22,12 @@ import { en as en_bil_documents } from '@learning-hub/core/i18n/catalogs/lanes/b
 import { en as en_l15_security_settings } from '@learning-hub/core/i18n/catalogs/lanes/l15-security-settings'
 import { en as en_l15c_c8_workspace_admin } from '@learning-hub/core/i18n/catalogs/lanes/l15c-c8-workspace-admin'
 import { en as en_l7_forms_export } from '@learning-hub/core/i18n/catalogs/lanes/l7-forms-export'
-import { en as en_l15_security_settings } from '@learning-hub/core/i18n/catalogs/lanes/l15-security-settings'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
 registerLaneCatalogs({
   'bil-documents': en_bil_documents,
+  'failure-what': en_failure_what,
   'l15-security-settings': en_l15_security_settings,
   'l15c-c8-workspace-admin': en_l15c_c8_workspace_admin,
   'l7-forms-export': en_l7_forms_export,
-  'l15-security-settings': en_l15_security_settings,
 })

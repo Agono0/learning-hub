@@ -24,6 +24,7 @@ export const en: Record<string, string> = {
   'pln.blocks.error': 'Could not load today’s blocks.',
   'pln.blocks.retry': 'Try again',
   'pln.blocks.moveTo': 'Start {label} at',
+  'pln.blocks.startAt': 'Start at',
   'pln.blocks.finishedEarly': 'Finished early',
   'pln.blocks.finishedEarlyFor': 'Finished {label} early',
   'pln.blocks.moveFailed': 'Could not move the block. The day is unchanged.',

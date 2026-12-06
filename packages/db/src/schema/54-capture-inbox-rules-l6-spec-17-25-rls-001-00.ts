@@ -11,6 +11,7 @@ import {
 import { sql } from 'drizzle-orm'
 import { canvases } from './10-ai-canvas-chat'
 import { pageWorkspaces } from './24-plans-and-usage-bundle-9-slice-9e-spec-15-2-'
+import type { MergeRecord } from '@learning-hub/core/capture/organize-merge'
 
 // ─── Capture: inbox rules (L6, spec 17.25 RLS-001/002, migration 230) ───────
 
