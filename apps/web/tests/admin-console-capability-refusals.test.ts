@@ -307,6 +307,17 @@ const DRIVEN: Row[] = [
     },
     untouched: () => workspaceName(),
   },
+  {
+    id: 'admin/audit/export',
+    method: 'GET',
+    // The export writes `audit.exported` into the log before it returns the file, so the refusal
+    // has to leave the log as it was, not only answer 403.
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/export/route')
+      return m.GET(req(c, `/api/admin/audit/export?workspaceId=${c.workspaceId}&format=json`))
+    },
+    untouched: () => auditRows(),
+  },
 ]
 
 /**
@@ -316,7 +327,6 @@ const DRIVEN: Row[] = [
  */
 const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/agreements': 'not yet driven: no fixture written; #4958 lists what the sweep measured',
-  'admin/audit/export': 'gate in review: #4941 / PR #4943 — add the row when it lands',
   'admin/audit/filters': 'gate in review: #4944 / PR #4945 — add the row when it lands',
   'admin/audit/retention': 'not yet driven: no fixture written',
   'admin/audit/summary': 'not yet driven: no fixture written',
