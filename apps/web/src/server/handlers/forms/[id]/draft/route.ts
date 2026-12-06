@@ -8,11 +8,10 @@
  * read never takes one from the URL.
  */
 import { z } from 'zod'
-import { getForm, saveFormDraft } from '@learning-hub/db/repos/forms'
+import { saveFormDraft } from '@learning-hub/db/repos/forms'
 import { FORM_LIMITS, FormError, assertResumeAllowed } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { formParams, notFound } from '../../guard'
+import { formInScope, notFound } from '../../guard'
 import { errorJson, safeMessage } from '../../../errors'
 
 // The token is optional: when a caller brings none the server issues one, so no
@@ -25,10 +24,9 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const { id } = formParams(req)
-  const form = getForm(id)
+  const form = formInScope(req)
   if (!form) return notFound()
+  const id = form.id
   // TMF-001 rule 6: a resumable timed form is a contradiction. The draft is
   // refused here rather than silently ignored, and the refusal carries the
   // reason so the builder can explain the switch instead of hiding it.

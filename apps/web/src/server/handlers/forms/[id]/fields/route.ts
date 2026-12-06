@@ -8,7 +8,7 @@ import { z } from 'zod'
 import {
   addFormField,
   deleteFormField,
-  getForm,
+  getFormField,
   listFormFields,
 } from '@learning-hub/db/repos/forms'
 import {
@@ -18,9 +18,8 @@ import {
   FORM_LIMITS,
 } from '@learning-hub/core/forms'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import type { PropertyType } from '@learning-hub/core/databases/types'
-import { formParams, guardFormError, notFound } from '../../guard'
+import { formInScope, guardFormError, notFound } from '../../guard'
 
 const addSchema = z.object({
   propertyId: z.string().trim().min(1).max(100),
@@ -35,10 +34,9 @@ const addSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const { id } = formParams(req)
-  const form = getForm(id)
+  const form = formInScope(req)
   if (!form) return notFound()
+  const id = form.id
   const body = await readJson(req, addSchema)
   return guardFormError(() => {
     const fields = listFormFields(id)
@@ -77,10 +75,13 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  const form = formInScope(req)
+  if (!form) return notFound()
   const { fieldId } = readQuery(req, z.object({ fieldId: z.string().trim().min(1).max(100) }))
+  // The field id travels in the query and the repo takes it alone, so it is proved to belong to the
+  // form the request named before the delete runs.
+  const field = getFormField(fieldId)
+  if (!field || field.formId !== form.id) return notFound()
   deleteFormField(fieldId)
   return Response.json({ deleted: true })
 })

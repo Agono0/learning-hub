@@ -3,14 +3,12 @@
  * each entry carries the field snapshot that submissions of that version
  * were validated against. Restore is a `[~]` gap in this slice.
  */
-import { getForm, listFormVersions } from '@learning-hub/db/repos/forms'
+import { listFormVersions } from '@learning-hub/db/repos/forms'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
-import { formParams, notFound } from '../../guard'
+import { formInScope, notFound } from '../../guard'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
-  return Response.json({ versions: listFormVersions(id) })
+  const form = formInScope(req)
+  if (!form) return notFound()
+  return Response.json({ versions: listFormVersions(form.id) })
 })
