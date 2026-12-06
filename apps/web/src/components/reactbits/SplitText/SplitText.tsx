@@ -1,12 +1,9 @@
 'use client'
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { SplitText as GSAPSplitText } from 'gsap/SplitText'
-import { useGSAP } from '@gsap/react'
-
-gsap.registerPlugin(ScrollTrigger, GSAPSplitText, useGSAP)
+// Type-only: erased at build time, so the gsap namespace never executes at module scope.
+import type { gsap } from '@/lib/gsap'
+import { loadGsapSplitText } from '@/lib/gsap'
 
 export type SplitTextEffect = 'rise' | 'fade' | 'blur' | 'flip' | 'pop' | 'skew' | 'wave'
 
@@ -132,10 +129,19 @@ const SplitText = ({
     }
   }, [fontsLoaded])
 
-  useGSAP(
-    () => {
-      const el = ref.current
-      if (!el || !text || !fontsLoaded) return
+  useEffect(() => {
+    const el = ref.current
+    if (!el || !text || !fontsLoaded) return undefined
+
+    let cancelled = false
+    let teardown: (() => void) | undefined
+
+    void (async () => {
+      // gsap is loaded, never imported: the chunk arrives after mount, so the server render and
+      // the Node-env integration tests see plain text and never execute the library.
+      const lib = await loadGsapSplitText().catch(() => null)
+      if (!lib || cancelled || ref.current !== el) return
+      const { gsap, ScrollTrigger, SplitText: GSAPSplitText } = lib
       el.getBoundingClientRect()
       if (!fontsAreLoaded()) {
         setFontsLoaded(false)
@@ -370,7 +376,7 @@ const SplitText = ({
         wordsClass: 'split-word',
         charsClass: 'split-char',
         reduceWhiteSpace: false,
-        onSplit: (self: GSAPSplitText) => {
+        onSplit: (self: InstanceType<typeof GSAPSplitText>) => {
           pieces =
             [self[unit], self.chars, self.words, self.lines].find((list) => list.length) || []
           movers = (
@@ -410,7 +416,7 @@ const SplitText = ({
       el.addEventListener('pointerleave', onLeave)
       el.addEventListener('click', onClick)
 
-      return () => {
+      teardown = () => {
         cancelAnimationFrame(raf)
         queued?.kill()
         busy?.kill()
@@ -426,30 +432,30 @@ const SplitText = ({
         })
         splitInstance.revert()
       }
-    },
-    {
-      dependencies: [
-        text,
-        delay,
-        duration,
-        ease,
-        splitType,
-        JSON.stringify(from),
-        JSON.stringify(to),
-        threshold,
-        rootMargin,
-        staggerFrom,
-        mask,
-        effect,
-        trigger,
-        loop,
-        loopDelay,
-        fontsLoaded,
-      ],
-      scope: ref,
-      revertOnUpdate: true,
-    },
-  )
+    })()
+
+    return () => {
+      cancelled = true
+      teardown?.()
+    }
+  }, [
+    text,
+    delay,
+    duration,
+    ease,
+    splitType,
+    JSON.stringify(from),
+    JSON.stringify(to),
+    threshold,
+    rootMargin,
+    staggerFrom,
+    mask,
+    effect,
+    trigger,
+    loop,
+    loopDelay,
+    fontsLoaded,
+  ])
 
   const Tag = tag || 'p'
   const clip =

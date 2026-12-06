@@ -733,17 +733,21 @@ export function saveFormDraft(
   answers: Record<string, unknown>,
   retentionDays: number,
   db: LearningHubDB = getDb(),
-): void {
+): boolean {
   const tokenHash = hashSecret(token)
   const existing = db.select().from(formDrafts).where(eq(formDrafts.tokenHash, tokenHash)).get()
+  // A token belongs to the form it first saved for (#3518 item 3): the same
+  // token sent for another form must not rewrite this form's answers.
+  if (existing && existing.formId !== formId) return false
   const expiresAt = new Date(Date.now() + retentionDays * 24 * 3600 * 1000).toISOString()
   if (existing) {
     db.update(formDrafts).set({ answers, expiresAt }).where(eq(formDrafts.id, existing.id)).run()
-    return
+    return true
   }
   db.insert(formDrafts)
     .values({ id: newId('fd'), formId, tokenHash, answers, createdAt: nowIso(), expiresAt })
     .run()
+  return true
 }
 
 export function getFormDraft(token: string, now: string, db: LearningHubDB = getDb()) {

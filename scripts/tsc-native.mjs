@@ -106,4 +106,13 @@ if (result.error) {
   console.error(`tsc-native: could not run ${found.bin}: ${result.error.message}`)
   process.exit(2)
 }
+// A signal is the memory wall, not a type error: the kernel kills the compiler when the box runs out,
+// and the exit status is null. Reporting that as 2 made a kill look like a compiler that failed in
+// silence, so it gets the conventional OOM code and a line that says which it was.
+if (result.signal) {
+  console.error(
+    `tsc-native: the compiler was killed by ${result.signal}, which is the memory wall on this box and not a type error. Typecheck fewer files (scripts/typecheck-closure.mjs --group), or run it where there is more memory.`,
+  )
+  process.exit(137)
+}
 process.exit(result.status === null ? 2 : result.status)
