@@ -72,7 +72,10 @@ export const GET = withRoute(async (req: Request) => {
   }
   const view = courseEnrolmentView(id, LEARNER, now)
   if (!view) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
-  return Response.json({ ok: true, view, learners: listCourseEnrolments(id) })
+  // The caller's own view only. The roster above is staff-only, and this branch used to hand the
+  // whole course back with it: a learner read every other learner's enrolment (id, state and the
+  // two timestamps) by naming a course they were enrolled in.
+  return Response.json({ ok: true, view })
 })
 
 export const POST = withRoute(async (req: Request) => {
