@@ -130,3 +130,33 @@ describe('/api/platform/runtime', () => {
     expect(res.status).toBe(400)
   })
 })
+
+/**
+ * The empty-queue outbox view is a read, so it is a GET (#5186).
+ *
+ * The settings screen asks for the outbox view on mount. When nothing is queued it needs no rows
+ * from the browser, so it must not post: the render harness treats an undeclared POST as a write,
+ * and a read has no business in that list. A queue with rows still posts them, because the server
+ * cannot see what the browser holds.
+ */
+describe('/api/platform/runtime outbox read', () => {
+  it('answers the empty-queue view over GET', async () => {
+    const res = await H.get(
+      new Request(`${URL_}?action=outbox&connection=online`, { headers: ownerHeaders() }),
+    )
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      ok: boolean
+      view: { counts: { pending: number; failed: number }; rows: unknown[]; progress: string }
+    }
+    expect(body.ok).toBe(true)
+    expect(body.view.counts).toEqual({ pending: 0, failed: 0 })
+    expect(body.view.rows).toEqual([])
+    expect(typeof body.view.progress).toBe('string')
+  })
+
+  it('still needs a principal', async () => {
+    const res = await H.get(new Request(`${URL_}?action=outbox`))
+    expect(res.status).toBe(401)
+  })
+})
