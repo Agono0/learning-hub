@@ -282,10 +282,16 @@ export function FormsWorkspace() {
                 saved={loadForms}
               />
               <FormSettingsPanel
-                key={form.id + JSON.stringify(form.settings) + String(form.timeLimitMinutes)}
+                key={
+                  form.id +
+                  JSON.stringify(form.settings) +
+                  String(form.timeLimitMinutes) +
+                  String(form.oneResponsePer)
+                }
                 formId={form.id}
                 settings={form.settings}
                 timeLimitMinutes={form.timeLimitMinutes}
+                oneResponsePer={form.oneResponsePer}
                 saved={loadForms}
                 locale={tr.locale}
               />

@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { seatWorkspace } from './helpers/workspace-fixture'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 const en = createTranslator('en').t
 
@@ -45,6 +46,7 @@ type H = {
   embed: typeof import('@/server/handlers/forms/[id]/embed/route')
   question: typeof import('@/server/handlers/f/[publicId]/q/[fieldId]/route')
   submitPlain: typeof import('@/server/handlers/f/[publicId]/submit-plain/route')
+  submit: typeof import('@/server/handlers/f/[publicId]/submit/route')
   responses: typeof import('@/server/handlers/forms/[id]/responses/route')
   exportCsv: typeof import('@/server/handlers/forms/[id]/export.csv/route')
 }
@@ -65,9 +67,13 @@ beforeAll(async () => {
     embed: await import('@/server/handlers/forms/[id]/embed/route'),
     question: await import('@/server/handlers/f/[publicId]/q/[fieldId]/route'),
     submitPlain: await import('@/server/handlers/f/[publicId]/submit-plain/route'),
+    submit: await import('@/server/handlers/f/[publicId]/submit/route'),
     responses: await import('@/server/handlers/forms/[id]/responses/route'),
     exportCsv: await import('@/server/handlers/forms/[id]/export.csv/route'),
   }
+  // The forms routes check the caller's seat in the workspace the body names, and this suite was
+  // written before that guard existed, so it answered 403/404 from a fixture with no row behind it.
+  seatWorkspace('ws-eq')
   const created = await h.forms.POST(
     owner('/api/forms', {
       databaseId: 'db-eq',
@@ -254,6 +260,25 @@ describe('a single-question submission', () => {
       }),
     )
     expect(res.status).toBe(400)
+  })
+
+  it('refuses a partial marker that no plain post signed (rule 2)', async () => {
+    // The marker is the server's decision from the URL it rendered. Without the signature the
+    // plain post sends, it is just a field in a body: set it and every required question on the
+    // form is skipped, which is what this route did before the proof existed.
+    const res = await h.submit.POST(
+      new Request(url(`/api/f/${publicId}/submit`), {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          answers: { [nameField]: 'Ada' },
+          partialOnly: nameField,
+          idempotencyKey: 'key-unsigned-1',
+        }),
+      }),
+    )
+    expect(res.status).toBe(400)
+    expect(((await res.json()) as { code?: string }).code).toBe('partial_unproven')
   })
 
   it('answers a post that names a question the form no longer has', async () => {
