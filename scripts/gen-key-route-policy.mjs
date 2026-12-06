@@ -143,6 +143,25 @@ function exportedBodies(source) {
   return bodies
 }
 
+/** The module a handler re-exports this method from, or null. `export { DELETE } from '../x/route'`. */
+function reExportSpec(source, method) {
+  const re = new RegExp(`export\\s*\\{[^}]*\\b${method}\\b[^}]*\\}\\s*from\\s*'([^']+)'`)
+  return re.exec(source)?.[1] ?? null
+}
+
+/** Resolve a relative re-export spec against the module that names it. */
+function reExportTarget(handlerFile, spec) {
+  const base = resolve(dirname(handlerFile), spec)
+  for (const candidate of [`${base}.ts`, join(base, 'index.ts'), join(base, 'route.ts')]) {
+    try {
+      if (statSync(candidate).isFile()) return candidate
+    } catch {
+      // try the next shape
+    }
+  }
+  return null
+}
+
 /** Split a handler module into its exported method bodies. */
 function methodBlocks(source) {
   const bodies = exportedBodies(source)
@@ -258,6 +277,9 @@ function helperBounds(root, handlerFile, body) {
       const bound = keyBoundReason(helperBody)
       if (bound?.kind === 'scopes') return { kind: 'scopes', reason: name }
       if (bound?.kind === 'seat') seat = { kind: 'seat', reason: name }
+      const inner = bound ? null : helperVerdict(helperBody)
+      if (inner?.kind === 'capability') return { kind: 'capability', reason: inner.reason ?? name }
+      if (inner?.kind === 'refuse') return { kind: 'refuse', reason: name }
     }
   }
   return seat
@@ -371,7 +393,16 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
     const blocks = handler ? methodBlocks(readFileSync(handler, 'utf8')) : new Map()
     const policy = {}
     for (const method of exported.length > 0 ? exported : METHODS) {
-      const verdict = handler ? policyOfBody(blocks.get(method), root, handler) : 'refuse'
+      let block = blocks.get(method)
+      if (handler && block === undefined) {
+        // A handler that re-exports a method has no body of its own: the module it names does.
+        // Following that is mechanical - the name is written in the source - so it is read rather
+        // than guessed, and a route whose handler lives one module over stops reading as unmeasured.
+        const spec = reExportSpec(readFileSync(handler, 'utf8'), method)
+        const target = spec ? reExportTarget(handler, spec) : null
+        if (target) block = methodBlocks(readFileSync(target, 'utf8')).get(method)
+      }
+      const verdict = handler ? policyOfBody(block, root, handler) : 'refuse'
       policy[method] = verdict
       counts[verdict.split(':')[0]] += 1
       counts.methods += 1
