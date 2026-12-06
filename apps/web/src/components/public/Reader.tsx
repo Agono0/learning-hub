@@ -578,7 +578,7 @@ export function PublicReader({
   const [reporting, setReporting] = useState(false)
   const [reason, setReason] = useState<(typeof REASONS)[number]>('spam')
   const [detail, setDetail] = useState('')
-  const [reported, setReported] = useState<'sent' | 'limited' | null>(null)
+  const [reported, setReported] = useState<'sent' | 'limited' | 'failed' | null>(null)
   const address = `/p/${token}`
   const article = useRef<HTMLElement | null>(null)
   // A shared link opens a guest session only when the payload says the workspace allows it. A
@@ -670,7 +670,9 @@ export function PublicReader({
       setReporting(false)
       setDetail('')
     } catch (failure) {
-      if (failure instanceof HubApiError && failure.status === 429) setReported('limited')
+      // Any failure other than the rate limit must say so: the form stays open with the text in it,
+      // so the visitor knows to send it again rather than believing it went.
+      setReported(failure instanceof HubApiError && failure.status === 429 ? 'limited' : 'failed')
     }
   }, [detail, reason, token])
 
@@ -746,10 +748,21 @@ export function PublicReader({
 
   if (refused) {
     if (refused === 'gone') return <ReaderRefusal t={t} />
-    const message = messageFor({
-      id: refused === 'denied' ? 'page.denied.view' : 'page.denied.view',
+    // A permission denial and a payload refused by the render-side check are different causes, so
+    // they never share copy: the leak notice says what happened and that the owner can be told.
+    const denied = messageFor({
+      id: 'page.denied.view',
       language: locale === 'ar' ? 'ar' : 'en',
     })
+    const message =
+      refused === 'leak'
+        ? {
+            ...denied,
+            action: t('publish.reader.leakAction'),
+            reason: t('publish.reader.leakReason'),
+            nextStep: t('publish.reader.leakNextStep'),
+          }
+        : denied
     return (
       <div className="mx-auto max-w-lg px-6 py-24" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
         <h1 className="text-xl font-semibold">{message.action}</h1>
@@ -845,6 +858,11 @@ export function PublicReader({
             ) : null}
             {reported === 'limited' ? (
               <p className="mb-2 text-tertiary">{t('publish.reader.reportLimited')}</p>
+            ) : null}
+            {reported === 'failed' ? (
+              <p role="alert" className="mb-2 text-tertiary">
+                {t('publish.reader.reportFailed')}
+              </p>
             ) : null}
             {reporting ? (
               <form
