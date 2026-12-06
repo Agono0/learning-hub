@@ -1,5 +1,7 @@
 # 27.4 The private vault
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 2 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `apps/web/src/components/VaultActivity.tsx` exists and the import graph reaches it; `apps/web/tests/private-vault-controller.test.ts` imports it; not driven in a browser.
 
 The vault stores secrets the learner needs for study: exam portal logins, a school account, recovery codes, a card for a paid course, an identity number. It is a local store, encrypted per item, unlocked by the app lock secret. No vault exists in the repo today; `packages/core/src/focus-lock/pin.ts` provides the PIN record this folder builds on.
@@ -107,7 +109,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
   - [ ] Arabic normalization is applied.
 - **Test plan:** unit (normalization, index lifetime), db test (no index table), UI (result chips), benchmark (2,000 items).
 - **Sources:** our design.
-- **Baseline:** `[ ]` accurate: there is no vault search module in `packages/core/src/vault` (no `search.ts`), so search over the vault does not exist yet.
+- **Baseline:** `[x]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/components/PrivateVaultStudio.tsx`, `apps/web/src/components/VaultSearch.tsx`, `packages/core/src/vault/search.ts`. 2 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: accurate: there is no vault search module in `packages/core/src/vault` (no `search.ts`), so search over the vault does not exist yet.
 - **Arabic and RTL:** The normalization table is shared with the app search in PRM-034, so both find the same Arabic spellings.
 
 ### ENC-034 Field validation per kind
@@ -133,7 +135,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
   - [ ] Invalid items produce no blob.
 - **Test plan:** unit (bounds at each edge, duplicate codes), UI (field errors), manual script (paste a card number with spaces).
 - **Sources:** our design.
-- **Baseline:** `[ ]` not located in this read: no per-kind field validation was found in `packages/core/src/vault`. This line says where the read looked, not that nothing anywhere validates.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `apps/web/src/lib/private-vault-controller.ts`, `packages/core/src/vault-items/item-validation.ts`. 1 tagged test file(s). Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not located in this read: no per-kind field validation was found in `packages/core/src/vault`. This line says where the read looked, not that nothing anywhere validates.
 - **Arabic and RTL:** Card and id fields are LTR; the holder and issuer fields accept Arabic; error sentences are translated and never include the typed value.
 
 ### ENC-035 Copying a secret to the clipboard
@@ -185,7 +187,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
   - [ ] The conflict question is asked once.
 - **Test plan:** unit (round trip, tamper, wrong passphrase), db test (transaction rollback), UI (count preview), manual script (export, edit one byte, import).
 - **Sources:** our design.
-- **Baseline:** `[~]` the export exists and is **not** encrypted: `buildVaultArchive` in `packages/core/src/vault/export.ts` writes a plain Markdown archive (frontmatter, `[[wikilinks]]`, `attachments/`, `canvases/`), `exportStoredVault` in `packages/db/src/repos/vault.ts` feeds it, `GET /api/vault/export` serves it, and `vault/import.ts` reads a plain archive back. This is the workspace vault export (pages, attachments, canvases) and it is the only export in the tree: `packages/core/src/private-vault` has no export module and the panel has no key for one, so the sealed-item envelope these rules describe is missing rather than misplaced. The export screen (`apps/web/src/components/pages/VaultExportOptions.tsx`) now says, above the download button and before anything is written, that the file is not encrypted and that anyone who gets it can read every page in it (`vault.export.plaintextWarning`, English and Arabic). Still to do: the encrypted envelope in the rules above, and the `[ ]` rule "no plaintext export exists" is not met by today's code.
+- **Baseline:** `[~]` the export exists and is **not** encrypted: `buildVaultArchive` in `packages/core/src/vault/export.ts` writes a plain Markdown archive (frontmatter, `[[wikilinks]]`, `attachments/`, `canvases/`), `exportStoredVault` in `packages/db/src/repos/vault.ts` feeds it, `GET /api/vault/export` serves it, and `vault/import.ts` reads a plain archive back. This is the workspace vault export (pages, attachments, canvases) and it is the only export in the tree: `packages/core/src/private-vault` has no export module and the panel has no key for one, so the sealed-item envelope these rules describe is missing rather than misplaced. The export screen (`apps/web/src/components/pages/VaultExportOptions.tsx`) now says, above the download button and before anything is written, that the file is not encrypted and that anyone who gets it can read every page in it (`vault.export.plaintextWarning`, English and Arabic). Still to do: the encrypted envelope in the rules above, and the `[ ]` rule "no plaintext export exists" is not met by today's code. **Lane S27, Dec 5 2026:** the private vault now exports as one sealed file with its own passphrase - `packages/core/src/vault-items/sealed-archive.ts` and the settings panel `apps/web/src/components/VaultArchivePanel.tsx`, rules and tests in `140-sealed-archive-and-import.md` (ENC-1317..1320). This is the private-vault envelope; the plaintext workspace export above is unchanged and still carries its warning.
 - **Arabic and RTL:** The count sentence uses the Arabic plural rules and the file name keeps its direction.
 
 ### ENC-037 The vault is not shared in release 1

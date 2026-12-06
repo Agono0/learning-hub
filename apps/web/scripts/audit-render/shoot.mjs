@@ -20,8 +20,12 @@ for (const spec of specs) {
     deviceScaleFactor: 2,
   })
   const page = await ctx.newPage()
+  // A page that opens on one of several views (e.g. /physiology?view=coherence) needs the view in
+  // the URL, not a click: the tab's label is translated, so a click by text only works in one
+  // language. `state` of `view-<name>` passes it through.
+  const view = state?.startsWith('view-') ? `&view=${state.slice(5)}` : ''
   await page.goto(
-    `file://${path.resolve(dir, 'index.html')}?lang=${lang}&theme=${theme}&ws=${ws ?? 'ok'}`,
+    `file://${path.resolve(dir, 'index.html')}?lang=${lang}&theme=${theme}&ws=${ws ?? 'ok'}${view}`,
   )
   await page.waitForTimeout(900)
   // `sheet` opens the first row's detail sheet. The sheet's panels fetch on mount, so a fixture

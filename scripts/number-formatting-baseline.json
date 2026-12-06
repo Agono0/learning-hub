@@ -1,1 +1,74 @@
-{}
+{
+  "apps/web/app/resurface/page.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/components/arena/ArenaProgressPanel.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/components/arena/CardTimeline.tsx": {
+    "tofixed-in-copy": 2
+  },
+  "apps/web/src/components/arena/NemesisPanel.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/components/BreathingCoherenceStudio.tsx": {
+    "tofixed-in-copy": 2
+  },
+  "apps/web/src/components/CognitiveFlexibilityStudio.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/components/designer/layout/panels/a11y-panel.tsx": {
+    "tofixed-in-copy": 2
+  },
+  "apps/web/src/components/DynamicAssessmentStudio.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/components/forms/FormResponses.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/components/ink/InkPenSettings.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/components/online/LibraryPanels.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/components/planner/EnergyCurveCard.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/components/retention-planner/AssumptionsBlock.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/components/settings/AccentPicker.tsx": {
+    "tofixed-in-copy": 3
+  },
+  "apps/web/src/components/settings/DiagnosticsSection.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/components/settings/PaletteContrastMarks.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/ui/AdaptiveExamHUD.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/ui/DesirableDifficultyHUD.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/ui/DynamicAssessmentHUD.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/ui/InterleavingHUD.tsx": {
+    "tofixed-in-copy": 4
+  },
+  "apps/web/src/ui/ReflectiveEquilibriumHUD.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "apps/web/src/ui/SpatialLocusHUD.tsx": {
+    "tofixed-in-copy": 2
+  },
+  "apps/web/src/ui/TechniqueAuditHUD.tsx": {
+    "tofixed-in-copy": 1
+  },
+  "packages/core/src/capture/share-payload.ts": {
+    "tofixed-in-copy": 3
+  }
+}

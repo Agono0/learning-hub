@@ -1,31 +1,9 @@
 # 13.394 Print header and footer (detailed entries)
 
-Header: repo checked at commit 6875932. Template: `../00-entry-template.md`. Entry ids: LRV-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: LRV-002, LRV-003, LRV-004. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the LRV block: what small lines print at the top and bottom. Every entry follows the entry template.
-
-### LRV-001 Style choices
-
-- **Parent / sub-features:** Settings -> Data -> Print headers
-- **What it does:** headers show the title and date, page numbers only or nothing.
-- **Rules and edge cases:**
-  1. Title and date is the default, tested.
-  2. The choice persists per device, tested.
-  3. A preview shows each, tested.
-  4. Every choice works by keyboard, tested.
-  5. Values are proposals [unverified], tested.
-- **Data:** Per-device choice.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Picker with preview.
-- **Repo placement:** Settings -> Data; print.
-- **Dependencies:** the Settings interface options.
-- **Acceptance:**
-  - [ ] Style choices behavior (unit tests).
-  - [ ] Style choices display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Layout follows the reading direction.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### LRV-002 Page numbers
 
@@ -41,7 +19,7 @@ This file details the LRV block: what small lines print at the top and bottom. E
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Data; print.
-- **Dependencies:** LRV-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Page numbers behavior (unit tests).
   - [ ] Page numbers display (UI test).
@@ -64,7 +42,7 @@ This file details the LRV block: what small lines print at the top and bottom. E
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Data; print.
-- **Dependencies:** LRV-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Position behavior (unit tests).
   - [ ] Position display (UI test).
@@ -87,7 +65,7 @@ This file details the LRV block: what small lines print at the top and bottom. E
 - **API and events:** Local persistence; no network calls.
 - **UI:** None.
 - **Repo placement:** Settings -> Data; print.
-- **Dependencies:** LRV-001, the Settings interface options.
+- **Dependencies:** , the Settings interface options.
 - **Acceptance:**
   - [ ] Privacy behavior (unit tests).
   - [ ] Privacy display (UI test).
@@ -95,26 +73,3 @@ This file details the LRV block: what small lines print at the top and bottom. E
 - **Sources:** Platform and typography knowledge.
 - **Baseline:** [ ] not built.
 - **Arabic and RTL:** Text localizes.
-
-### LRV-005 Reset
-
-- **Parent / sub-features:** Settings -> Data -> Print headers
-- **What it does:** one action restores defaults.
-- **Rules and edge cases:**
-  1. Reset is a labeled button, tested.
-  2. It needs no confirmation, tested.
-  3. Other options stay unchanged, tested.
-  4. Reset is local, tested.
-  5. The preview updates, tested.
-- **Data:** Defaults.
-- **API and events:** Local persistence; no network calls.
-- **UI:** Button.
-- **Repo placement:** Settings -> Data; print.
-- **Dependencies:** LRV-001, the Settings interface options.
-- **Acceptance:**
-  - [ ] Reset behavior (unit tests).
-  - [ ] Reset display (UI test).
-- **Test plan:** Unit; UI.
-- **Sources:** Platform and typography knowledge.
-- **Baseline:** [ ] not built.
-- **Arabic and RTL:** Label localizes.

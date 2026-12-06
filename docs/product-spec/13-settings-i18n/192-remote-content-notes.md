@@ -1,8 +1,9 @@
 # 13.192 Remote content display in notes (detailed entries)
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Entry ids: RMU-001+.
+Header: generated topic stub (spec batch 1, commit 026c3f7). Template: `../00-entry-template.md`. Entry ids: RMU-001, RMU-002, RMU-003, RMU-004, RMU-005. The four stock behaviors (style choices, scope, reset, screen readers) are defined once in `../00-standard-behaviors.md`; ids keep their batch-1 numbers, so gaps are expected.
 
 This file details the RMU block: how notes handle remote content (linked images and embeds), the loading choices, privacy behavior and offline display. Every entry follows the entry template.
+This file is one topic from a generated list, not a baselined work item. `../manifest.json` carries its section, type, coverage and disposition; `../README.md` says what the folder is.
 
 ### RMU-001 Remote content loading choices
 

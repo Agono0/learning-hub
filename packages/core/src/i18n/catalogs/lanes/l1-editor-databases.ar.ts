@@ -33,6 +33,14 @@ export const ar: Record<string, string> = {
   'editor.notes.backlinks': 'روابط خلفية',
   'editor.notes.backlinksEmpty': 'لا شيء يشير إلى هنا بعد.',
   'editor.notes.createFailed': 'تعذر إنشاء الملاحظة. جرّب ملاحظة جديدة مرة أخرى.',
+  'editor.notes.unsaved.title': 'تغييرات غير محفوظة في الملاحظة',
+  'editor.notes.unsaved.body':
+    'احفظ هذه الملاحظة قبل المتابعة، أو تخلَّ عن تعديلاتها غير المحفوظة، أو واصل التحرير. لا توجد نسخة استرداد تلقائية. وقد يكتمل حفظ جارٍ حتى لو غادرت.',
+  'editor.notes.unsaved.save': 'حفظ ومتابعة',
+  'editor.notes.unsaved.saving': 'جارٍ الحفظ…',
+  'editor.notes.unsaved.discard': 'تجاهل التعديلات ومتابعة',
+  'editor.notes.unsaved.keep': 'متابعة التحرير',
+  'editor.notes.unsaved.failed': 'تعذّر الحفظ: {error}. تعديلاتك ما زالت هنا.',
   'editor.notes.deleteTitle': 'حذف الملاحظة؟',
   'editor.notes.deleteBody':
     'يحذف هذه الملاحظة ونقاطها نهائيًا. ستختفي الروابط الخلفية التي تشير إلى هنا.',

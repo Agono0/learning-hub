@@ -130,7 +130,7 @@ registerLaneCatalogs({
     "s4q.dd.q3": "(Low SS / Low RS)",
     "s4q.dd.q4": "(Low SS / High RS)",
     "s4q.dd.ssrs": "SS: {ss} | RS: {rs}%",
-    "s4q.eq.score": "Score: {n} (0=perfect)",
+    "s4q.eq.score": "Score: {n, number, 3} (0=perfect)",
     "s4q.eq.unresolved": "{n} unresolved contradiction(s)",
     "s4q.gm.title": "Generation Effect Matrix: {c}",
   },

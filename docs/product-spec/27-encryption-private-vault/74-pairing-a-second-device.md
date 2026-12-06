@@ -1,5 +1,7 @@
 # 27.74 Pairing a second device
 
+**Baseline recheck, 2026-12-05, main 02520e002e:** 8 entries in this file moved from `[ ]` to `[~]` or `[x]` after finding code tagged with the entry id. Only the Baseline line changed; acceptance boxes and all other fields are as they were. Entries with no tagged code stay `[ ]`.
+
 **Status:** reachable - `packages/core/src/identity-crypto.ts` exists and the import graph reaches it; `packages/core/tests/identity-crypto.test.ts` imports it; not driven in a browser.
 
 A new device has no key. These entries say how it gets one, what the person confirms on the old device, and what pairing does not give.
@@ -61,7 +63,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The trust limit is stated.
 - **Test plan:** a wrap test, an empty list test, a discard test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: nothing wraps the vault key to another device. `KeyRing` at `packages/core/src/private-vault/key-ring.ts:37` has exactly two slots, passphrase and recovery, so there is no third destination to wrap to.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/pairing.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: nothing wraps the vault key to another device. `KeyRing` at `packages/core/src/private-vault/key-ring.ts:37` has exactly two slots, passphrase and recovery, so there is no third destination to wrap to.
 - **Arabic and RTL:** The note is Arabic.
 
 ### ENC-732 Two devices that compare words
@@ -91,7 +93,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The skipped check limit is stated.
 - **Test plan:** a word derivation test, a mismatch test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no short-authentication-string derivation exists anywhere in the tree; nothing derives four words from a pairing.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/pairing.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no short-authentication-string derivation exists anywhere in the tree; nothing derives four words from a pairing.
 - **Arabic and RTL:** The words are Arabic words and each is shown on its own line.
 
 ### ENC-733 A pairing the person did not start
@@ -121,7 +123,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The approval limit is stated.
 - **Test plan:** a denial test, an expiry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no pairing prompt exists, so there is no deny action and no record of one.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/pairing.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no pairing prompt exists, so there is no deny action and no record of one.
 - **Arabic and RTL:** The prompt is Arabic.
 
 ### ENC-734 Pairing when the old device is gone
@@ -151,7 +153,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The no copy limit is stated.
 - **Test plan:** a recovery test, a notice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: pairing needs a flow that does not exist, and the recovery path (`packages/core/src/private-vault/recovery-key.ts`) has no screen to be the alternative.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/pairing.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: pairing needs a flow that does not exist, and the recovery path (`packages/core/src/private-vault/recovery-key.ts`) has no screen to be the alternative.
 - **Arabic and RTL:** Both lines are Arabic.
 
 ### ENC-735 The list of paired devices
@@ -181,7 +183,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The no wipe limit is stated.
 - **Test plan:** a list test, a removal test, a stale mark test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no paired-device list exists, and `packages/db` has no device-pairing table.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/pairing.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no paired-device list exists, and `packages/db` has no device-pairing table.
 - **Arabic and RTL:** The list is Arabic and device names keep their direction.
 
 ### ENC-736 Pairing over a network someone is watching
@@ -211,7 +213,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The both screens limit is stated.
 - **Test plan:** a replace test, a connection test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no pairing transcript exists to protect, so the untrusted-network rules have nothing to apply to.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/pairing.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no pairing transcript exists to protect, so the untrusted-network rules have nothing to apply to.
 - **Arabic and RTL:** The words are Arabic and the code uses Latin digits.
 
 ### ENC-737 Pairing a device with no keyboard
@@ -241,7 +243,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The shared screen limit is stated.
 - **Test plan:** a reversed flow test, a words test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no pairing flow, and nothing in the tree reverses the direction of a code.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/pairing.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no pairing flow, and nothing in the tree reverses the direction of a code.
 - **Arabic and RTL:** The warning is Arabic.
 
 ### ENC-738 A paired device that never syncs
@@ -271,7 +273,7 @@ A new device has no key. These entries say how it gets one, what the person conf
   - [ ] The risk limit is stated.
 - **Test plan:** a pending test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: no pending-device state exists, so nothing ages out after 30 days.
+- **Baseline:** `[~]` Verified 2026-12-05 at main 02520e002e: code tagged with this id exists in `packages/core/src/private-vault/pairing.ts`. Not every acceptance box was run, so the boxes are untouched. Earlier note, stale: not built: no pending-device state exists, so nothing ages out after 30 days.
 - **Arabic and RTL:** The pending mark is Arabic.
 
 ### ENC-739 What pairing cannot promise
