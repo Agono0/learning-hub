@@ -237,6 +237,7 @@ import { en as en_l8_platform_a11y } from './l8-platform-a11y'
 import { en as en_l8d_platform } from './l8d-platform'
 import { en as en_l8e_perf } from './l8e-perf'
 import { en as en_l9_courses_social } from './l9-courses-social'
+import { en as en_l9_duels_local } from './l9-duels-local'
 import { en as en_l9b_tutor_attendance } from './l9b-tutor-attendance'
 import { en as en_l9c_tutor_counter } from './l9c-tutor-counter'
 import { en as en_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle'
@@ -553,6 +554,7 @@ import { ar as ar_l8_platform_a11y } from './l8-platform-a11y.ar'
 import { ar as ar_l8d_platform } from './l8d-platform.ar'
 import { ar as ar_l8e_perf } from './l8e-perf.ar'
 import { ar as ar_l9_courses_social } from './l9-courses-social.ar'
+import { ar as ar_l9_duels_local } from './l9-duels-local.ar'
 import { ar as ar_l9b_tutor_attendance } from './l9b-tutor-attendance.ar'
 import { ar as ar_l9c_tutor_counter } from './l9c-tutor-counter.ar'
 import { ar as ar_l9d_tutor_lifecycle } from './l9d-tutor-lifecycle.ar'
@@ -880,6 +882,7 @@ export const LANE_FILES: Record<
   'l8d-platform': { en: en_l8d_platform, ar: ar_l8d_platform },
   'l8e-perf': { en: en_l8e_perf, ar: ar_l8e_perf },
   'l9-courses-social': { en: en_l9_courses_social, ar: ar_l9_courses_social },
+  'l9-duels-local': { en: en_l9_duels_local, ar: ar_l9_duels_local },
   'l9b-tutor-attendance': { en: en_l9b_tutor_attendance, ar: ar_l9b_tutor_attendance },
   'l9c-tutor-counter': { en: en_l9c_tutor_counter, ar: ar_l9c_tutor_counter },
   'l9d-tutor-lifecycle': { en: en_l9d_tutor_lifecycle, ar: ar_l9d_tutor_lifecycle },

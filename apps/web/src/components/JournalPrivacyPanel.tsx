@@ -10,7 +10,7 @@ import { Callout, Skeleton, Toggle } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a11-metacognition'
 
 interface JournalPrivacyState {
   searchEnabled: boolean

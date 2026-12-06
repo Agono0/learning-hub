@@ -6,6 +6,8 @@
  * else.
  */
 export const ar: Record<string, string> = {
+  's60.section.focusedMinutes': 'دقائق التركيز يوميًا، آخر 7 أيام',
+  's60.section.focusMetrics': 'مقاييس التركيز',
   's60.unit.percent': '٪',
   's60.radar.adl': 'ADL',
   's60.radar.pdl': 'PDL',

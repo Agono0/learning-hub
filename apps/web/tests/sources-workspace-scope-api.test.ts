@@ -205,14 +205,22 @@ describe('the read but never tested panel', () => {
   it('lists the source only in its own workspace', async () => {
     const mine = (await (
       await UNTESTED.GET(keyRequest(homeKey, '/api/insights/untested'))
-    ).json()) as { items: { kind: string; id: number }[] }
+    ).json()) as { items: { kind: string; id: number }[]; notesExcluded: boolean }
     expect(mine.items.filter((i) => i.kind === 'source').map((i) => i.id)).toContain(homeSourceId)
+    // Notes have no workspace of their own, so no tenant key sees the notes half, and the
+    // response says so instead of looking complete. The install owner path is in
+    // insights-untested.test.ts.
+    expect(mine.notesExcluded).toBe(true)
+    expect(mine.items.filter((i) => i.kind === 'note')).toEqual([])
 
     const foreign = (await (
       await UNTESTED.GET(keyRequest(otherKey, '/api/insights/untested'))
-    ).json()) as { items: { kind: string; id: number }[] }
+    ).json()) as { items: { kind: string; id: number }[]; notesExcluded: boolean }
     expect(foreign.items.filter((i) => i.kind === 'source').map((i) => i.id)).not.toContain(
       homeSourceId,
     )
+    // A tenant workspace gets no notes, and the response says so rather than looking complete.
+    expect(foreign.notesExcluded).toBe(true)
+    expect(foreign.items.filter((i) => i.kind === 'note')).toEqual([])
   })
 })

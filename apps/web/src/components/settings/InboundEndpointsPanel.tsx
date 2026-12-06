@@ -21,6 +21,7 @@ import {
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import './settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 interface WorkspaceRow {
   id: string
@@ -144,7 +145,7 @@ export function InboundEndpointsPanel() {
   }
 
   return (
-    <section className="glass rounded-3xl p-4 sm:p-5">
+    <GlassPanel as="section" radius={24} className="p-4 sm:p-5">
       <h2 className="text-base font-medium">{t('l7.inbound.title')}</h2>
       <p className="mt-1 text-xs text-tertiary">{t('l7.inbound.subtitle')}</p>
 
@@ -260,7 +261,7 @@ export function InboundEndpointsPanel() {
           else remove(ep.id)
         }}
       />
-    </section>
+    </GlassPanel>
   )
 }
 

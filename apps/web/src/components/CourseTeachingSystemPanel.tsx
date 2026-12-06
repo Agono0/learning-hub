@@ -23,7 +23,7 @@ import {
   systemCopyKey,
 } from '@learning-hub/core/teaching-systems/copy-keys'
 import { teachingCopy } from './teaching-copy'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--tch-teaching'
 
 const API = '/api/courses/teaching'
 
