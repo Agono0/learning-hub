@@ -113,7 +113,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "backup/safety",
@@ -624,7 +626,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "dev/accessibility-overlays",
@@ -633,7 +637,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "diagnostics",
@@ -696,7 +702,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "diagnostics/platform-server",
@@ -939,7 +947,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "flexibility",
@@ -984,7 +994,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "free-recall",
@@ -1245,7 +1257,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "notes",
@@ -1335,7 +1349,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "pages/designer",
@@ -1344,7 +1360,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "pages/print",
@@ -1353,7 +1371,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "pair",
@@ -1465,7 +1485,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "productive-failure",
@@ -1797,7 +1819,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/capture",
@@ -1806,7 +1830,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/compliance",
@@ -1815,7 +1841,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/deletions",
@@ -1842,7 +1870,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/devices",
@@ -1851,7 +1881,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/direction",
@@ -1860,7 +1892,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/log-redaction",
@@ -1869,7 +1903,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/performance",
@@ -1878,7 +1914,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/platform-failures",
@@ -1887,7 +1925,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/platform-intake",
@@ -1896,7 +1936,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/platform-runtime",
@@ -1905,7 +1947,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/policy",
@@ -1914,7 +1958,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/privacy",
@@ -1932,7 +1978,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/security",
@@ -1950,7 +1998,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/storage",
@@ -1977,7 +2027,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/telemetry",
@@ -1986,7 +2038,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/updates",
@@ -1995,7 +2049,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/vault-erasure",
@@ -2004,7 +2060,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/vault-metadata",
@@ -2013,7 +2071,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "settings/windows",
@@ -2022,7 +2082,9 @@
       "widths": [360, 1280],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "share/sample",
@@ -2040,7 +2102,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "shared/detail",
@@ -2058,7 +2122,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "shared/plan/sample",
@@ -2332,7 +2398,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "verify",
@@ -2415,7 +2483,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "workspace-members",
@@ -2424,7 +2494,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "workspace-roles",
@@ -2433,7 +2505,9 @@
       "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+      ]
     },
     {
       "route": "world",
