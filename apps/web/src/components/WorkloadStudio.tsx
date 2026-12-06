@@ -363,7 +363,14 @@ export function WorkloadStudio() {
                         <div
                           role="img"
                           tabIndex={0}
-                          aria-label={`${item.day} (${t(`s4n.workload.wd.${weekday}`)}): ${item.count} cards, ${isSpike ? 'over' : 'under'} the daily target`}
+                          aria-label={t(
+                            isSpike ? 's4n.workload.bar.over' : 's4n.workload.bar.under',
+                            {
+                              day: item.day,
+                              weekday: t(`s4n.workload.wd.${weekday}`),
+                              count: item.count,
+                            },
+                          )}
                           style={{ height: `${heightPct}%` }}
                           className={`w-full rounded-t transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${barColor} group-hover:brightness-125`}
                         />
