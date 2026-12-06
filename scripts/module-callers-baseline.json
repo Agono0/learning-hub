@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-06",
-  "unreachable": 471,
+  "unreachable": 467,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/access/expiry-notice.ts",
@@ -59,8 +59,6 @@
     "packages/core/src/data-lifecycle.ts",
     "packages/core/src/data-lifecycle/index.ts",
     "packages/core/src/deck-options/interval-fuzz.ts",
-    "packages/core/src/deletion/registry.ts",
-    "packages/core/src/deletion/request.ts",
     "packages/core/src/deletion/shared.ts",
     "packages/core/src/deps.ts",
     "packages/core/src/deps/index.ts",
@@ -441,10 +439,8 @@
     "packages/core/src/shelf/views.ts",
     "packages/core/src/srl/srl-session-record.ts",
     "packages/core/src/tasks/occurrence.ts",
-    "packages/core/src/template-doc/assets.ts",
     "packages/core/src/template-doc/fonts.ts",
     "packages/core/src/template-doc/text.ts",
-    "packages/core/src/template-package/update-check.ts",
     "packages/core/src/test-health.ts",
     "packages/core/src/test-health/index.ts",
     "packages/core/src/test-support/determinism.ts",
