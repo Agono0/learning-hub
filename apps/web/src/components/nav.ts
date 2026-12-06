@@ -714,6 +714,9 @@ export const NAV: NavGroup[] = [
       // eleven settings screens were reachable only by typing the path. They sit with the other
       // /settings/* entries above, which is where the shell already files that family.
       { href: '/settings/account', label: 'Account', icon: UserCog },
+      // Audit #4218: the account-deletion screen was reachable only by typing the path. It sits
+      // beside Account, the screen that would send someone here.
+      { href: '/settings/account-deletion', label: 'Delete account', icon: ShieldOff },
       { href: '/settings/browser', label: 'Browser support', icon: Globe },
       { href: '/settings/compliance', label: 'Compliance checklist', icon: ShieldCheck },
       // Audit #2751: the paired-devices screen had no nav entry.
