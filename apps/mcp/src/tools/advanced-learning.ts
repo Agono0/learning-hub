@@ -210,7 +210,16 @@ export const advancedLearningTools: RegisteredTool[] = [
         .describe('Optional code snippet to audit against architectural invariants.'),
     },
     async ({ skillName, inputs, codeAuditFilepath, codeSnippet }) => {
-      const skill = CANONICAL_SKILLS[skillName] ?? Object.values(CANONICAL_SKILLS)[0]!
+      // An unknown name used to run the first canonical skill (#5851). A bare index is also how a
+      // prototype key got through: `CANONICAL_SKILLS['constructor']` is Object.prototype's, which the
+      // REST route refuses with Object.hasOwn. A tool has no status code, so the refusal is the same
+      // throw the other lookups in this file answer with.
+      const skill = canonicalOrThrow(
+        Object.values(CANONICAL_SKILLS),
+        skillName,
+        'skill',
+        (s) => s.meta.name,
+      )
 
       let ruleViolations: unknown[] = []
       if (codeSnippet && codeAuditFilepath) {

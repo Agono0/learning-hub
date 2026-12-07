@@ -8,7 +8,6 @@
  * 3. Semantic Distance Interleaving using cosine similarity (Rohrer 2020; Kang & Pashler 2012).
  * 4. Socratic Hypercorrection contrast drills (Butterfield & Metcalfe 2001).
  */
-import { z } from 'zod'
 import { cosineSimilarity } from '../embeddings'
 import { computeCognitiveLoadIndex } from './intrinsic-load-engine'
 
@@ -149,14 +148,15 @@ export function interleaveBySemanticDistance<T extends EmbeddableCard>(cards: T[
 
 // ─── Socratic Hypercorrection ───────────────────────────────────────────────
 
-export const hypercorrectionTriggerSchema = z.object({
-  cardId: z.number().int().positive(),
-  confidence: z.number().int().min(1).max(5), // 1=guess, 5=certain
-  grade: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
-  userGivenAnswer: z.string().optional(),
-  correctAnswer: z.string(),
-})
-export type HypercorrectionTrigger = z.infer<typeof hypercorrectionTriggerSchema>
+/** A high-confidence error: the signal the hypercorrection effect works on. */
+export interface HypercorrectionTrigger {
+  cardId: number
+  /** 1 = guess, 5 = certain. */
+  confidence: number
+  grade: 1 | 2 | 3 | 4
+  userGivenAnswer?: string
+  correctAnswer: string
+}
 
 export interface HypercorrectionDrill {
   isEligible: boolean

@@ -17,41 +17,49 @@
  * vs exemplar model arbitration (AIC/BIC).
  */
 
-import { z } from 'zod'
+// ── Domain Types ─────────────────────────────────────────────────────────────
+//
+// These were zod schemas until #2089. Nothing parsed them - the computations below build
+// these values and their callers read them - so they are plain types now, with the
+// ranges the schemas carried kept as comments.
 
-// ── Zod Schemas ──────────────────────────────────────────────────────────────
+/** A category's prototype: its feature means and variances. */
+export interface PrototypeCentroid {
+  category: string
+  featureMeans: number[]
+  featureVariances: number[]
+  /** 1 or more. */
+  exemplarCount: number
+}
 
-export const prototypeCentroidSchema = z.object({
-  category: z.string(),
-  featureMeans: z.array(z.number()),
-  featureVariances: z.array(z.number()),
-  exemplarCount: z.number().int().min(1),
-})
-export type PrototypeCentroid = z.infer<typeof prototypeCentroidSchema>
+/** One stimulus scored against every prototype. */
+export interface PrototypeDistanceEvaluation {
+  stimulusId: string
+  /** Category name to distance. */
+  distancesToPrototypes: Record<string, number>
+  closestPrototypeCategory: string
+  /** Category name to classification probability. */
+  prototypeClassificationProbabilities: Record<string, number>
+  /** 1-7. */
+  typicalityScore: number
+  familyResemblanceScore: number
+  isPrototypeCore: boolean
+}
 
-export const prototypeDistanceEvaluationSchema = z.object({
-  stimulusId: z.string(),
-  distancesToPrototypes: z.record(z.string(), z.number()),
-  closestPrototypeCategory: z.string(),
-  prototypeClassificationProbabilities: z.record(z.string(), z.number()),
-  typicalityScore: z.number().min(1).max(7),
-  familyResemblanceScore: z.number(),
-  isPrototypeCore: z.boolean(),
-})
-export type PrototypeDistanceEvaluation = z.infer<typeof prototypeDistanceEvaluationSchema>
-
-export const prototypeVsExemplarComparisonSchema = z.object({
-  preferredModel: z.enum(['prototype', 'exemplar', 'undifferentiated']),
-  prototypeLogLikelihood: z.number(),
-  exemplarLogLikelihood: z.number(),
-  prototypeAic: z.number(),
-  exemplarAic: z.number(),
-  deltaAic: z.number(), // AIC_proto - AIC_exemplar (negative favours prototype)
-  deltaBic: z.number(),
-  evidenceRatio: z.number(), // Relative likelihood exp(0.5 * |deltaAic|)
-  subsystemSummary: z.string(),
-})
-export type PrototypeVsExemplarComparison = z.infer<typeof prototypeVsExemplarComparisonSchema>
+/** Which model explains a study's responses better, with the AIC and BIC evidence. */
+export interface PrototypeVsExemplarComparison {
+  preferredModel: 'prototype' | 'exemplar' | 'undifferentiated'
+  prototypeLogLikelihood: number
+  exemplarLogLikelihood: number
+  prototypeAic: number
+  exemplarAic: number
+  /** AIC_proto - AIC_exemplar; negative favours the prototype model. */
+  deltaAic: number
+  deltaBic: number
+  /** Relative likelihood, exp(0.5 * |deltaAic|). */
+  evidenceRatio: number
+  subsystemSummary: string
+}
 
 // ── Prototype Centroid & Distance Computation ─────────────────────────────────
 

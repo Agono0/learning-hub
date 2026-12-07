@@ -61,6 +61,7 @@ export const ar: Record<string, string> = {
     'ملف Markdown، مجمّع حسب الصفحة، وكل ملاحظة تحت اقتباسها. هذا العدد من الملاحظات يُبنى في الخلفية.',
   'l6b.notes.keptOnly': 'المحفوظة فقط',
   'l6b.notes.loadError': 'تعذر تحميل الملاحظات.',
+  'l6b.notes.retry': 'حاول مرة أخرى',
   'l6b.notes.notice.exported':
     '{n, plural, zero {لم تُصدَّر أي ملاحظة.} one {صُدّرت ملاحظة واحدة.} two {صُدّرت ملاحظتان.} few {صُدّرت # ملاحظات.} many {صُدّرت # ملاحظة.} other {صُدّرت # ملاحظة.}}',
   'l6b.notes.background': 'عدد الملاحظات {n} يتجاوز {max}؛ يُبنى الملف في الخلفية.',
