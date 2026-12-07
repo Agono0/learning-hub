@@ -120,6 +120,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
     [pending],
   )
   const [editorsText, setEditorsText] = useState('')
+  const [copied, setCopied] = useState(false)
 
   const load = useCallback(() => {
     setError(false)
@@ -296,8 +297,22 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 </Button>
               ) : (
                 <>
-                  <Button onClick={() => navigator.clipboard?.writeText(`/s/${open.publicId}`)}>
-                    {t('l7.sites.link.copy')}
+                  <Button
+                    onClick={() => {
+                      // #2794: this copied `/s/<id>`, a path, so a reader who pasted it into a
+                      // message sent something that resolves nowhere for the recipient, and nothing
+                      // said the copy happened. Copy the absolute address and say so.
+                      const written = navigator.clipboard?.writeText(
+                        `${window.location.origin}/s/${open.publicId}`,
+                      )
+                      if (!written) return
+                      void written.then(() => {
+                        setCopied(true)
+                        window.setTimeout(() => setCopied(false), 2000)
+                      })
+                    }}
+                  >
+                    {t(copied ? 'l7.common.copied' : 'l7.sites.link.copy')}
                   </Button>
                   <Button
                     onClick={() =>
@@ -879,11 +894,15 @@ function AssetsSection({ t, site, onSaved, onError }: SiteSectionProps) {
         }}
         onCancel={() => setConfirmRemove(null)}
       />
-      <input
-        type="file"
-        className="text-xs text-secondary"
-        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-      />
+      {/* #2794: the file input had no label, so a screen reader announced an unnamed control. */}
+      <label className="text-xs text-secondary">
+        {t('l7.sites.assets.add')}
+        <input
+          type="file"
+          className="mt-1 block text-xs text-secondary"
+          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        />
+      </label>
       <TextField
         label={t('l7.sites.assets.licence')}
         hint={t('l7.sites.assets.licence.hint')}
