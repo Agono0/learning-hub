@@ -120,4 +120,5 @@ export const en: Record<string, string> = {
   'failure.what.taskPlanner': 'your planner',
   'failure.what.probeResult': 'the probe result',
   'failure.what.installNumbers': 'your install numbers',
+  'failure.what.reminders': 'your reminders',
 }

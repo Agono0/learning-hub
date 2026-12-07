@@ -12,6 +12,7 @@
  * moment, so the card sends ids only.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { BellRing } from 'lucide-react'
 import type { CatchupItem, ReminderCatchupPlan } from '@learning-hub/core/reminders/catchup'
@@ -131,7 +132,7 @@ export function MissedRemindersCard() {
   const f = useAppFormatters()
   const qc = useQueryClient()
 
-  const { data } = useQuery({
+  const { data, isError, error, refetch } = useQuery({
     queryKey: KEY,
     queryFn: () => apiGet<CatchupPayload>('/api/reminders/catchup'),
     staleTime: 60_000,
@@ -146,6 +147,20 @@ export function MissedRemindersCard() {
     },
     onError: (err) => reportWriteFailure(err, 'that reminder dismiss'),
   })
+
+  // A read that failed is not "nothing came due". Without this the card renders nothing at all, and
+  // a person coming back to the app cannot tell an empty catch-up from one that never loaded.
+  if (isError) {
+    return (
+      <Panel className="min-w-0 p-4">
+        <LocalizedLoadFailure
+          error={error}
+          what={t('failure.what.reminders')}
+          onRetry={() => void refetch()}
+        />
+      </Panel>
+    )
+  }
 
   const plan = data?.plan
   if (!plan) return null

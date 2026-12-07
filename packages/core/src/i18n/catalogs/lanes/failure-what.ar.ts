@@ -120,4 +120,5 @@ export const ar: Record<string, string> = {
   'failure.what.taskPlanner': 'مخططك',
   'failure.what.probeResult': 'نتيجة الفحص',
   'failure.what.installNumbers': 'أعداد التثبيت الخاصة بك',
+  'failure.what.reminders': 'تذكيراتك',
 }
