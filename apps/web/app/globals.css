@@ -24,9 +24,13 @@
   --color-hub-accent: var(--ac-strong);
   --color-hub-accent-soft: var(--ac-soft);
 
-  /* border-subtle / border-border-subtle / ring-border-subtle / divide-subtle: about 35 call sites
-     name the subtle border and nothing defined the utility, so they drew the default colour. These
-     alias the same --border-subtle ramp as the :root and .dark aliases, not a new colour. */
+  /* border-subtle / border-border-subtle / ring-border-subtle / divide-subtle: 61 call sites in 35
+     files name the subtle border and nothing defined the utility, so they drew the default colour.
+     These alias the same --border-subtle ramp as the :root and .dark aliases, not a new colour, and
+     a border is the only thing this name is for: `text-subtle` would paint the hairline as ink
+     (1.20:1 on white) and `bg-subtle` as a fill, so design-laws.test.ts fails on either. A fill has
+     its own token, --bg-subtle. */
+
   --color-subtle: var(--border-subtle);
   --color-border-subtle: var(--border-subtle);
 
