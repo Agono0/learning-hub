@@ -153,6 +153,17 @@ export function requirePrincipal(
   if (opts.capability && !hasCapability(p, opts.capability)) {
     throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   }
+  // A key must name a capability to reach a route at all. Every route starts here, and a key
+  // admitted on identity alone acts with its owner's seat while its own scopes go unread: that
+  // was the defect, not the missing parameter. A route that means to accept a key names what it
+  // asks for, and the routes that have not been given one yet refuse keys rather than admit them.
+  //
+  // This is judged before the pin because it is the refusal no action can change: a client told
+  // `wrong_workspace` would correct its pin and retry, and on a route that accepts no keys the
+  // retry fails the same way. The pin is the refinement, for routes that do name a capability.
+  if (p.via === 'api_key' && !opts.capability) {
+    throw new ApiError(403, 'This route does not accept keys', undefined, 'key_route_ungated')
+  }
   // A key is pinned to its workspace: it may not act on another one.
   if (opts.workspaceId && p.workspaceId !== null && p.workspaceId !== opts.workspaceId) {
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
