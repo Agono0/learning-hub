@@ -22,6 +22,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
 import { conversionReport } from '@learning-hub/core/convert/report'
 import type { ConversionState, LossList } from '@learning-hub/core/convert/loss'
+import { classifyError } from '@learning-hub/core/errors'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { snapshotReportKey } from '@learning-hub/core/convert/snapshot-retention'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button } from '@/ui'
@@ -42,6 +44,17 @@ type SnapshotState =
   | { status: 'loading' }
   | { status: 'none' }
   | { status: 'kept'; daysLeft: number; bytes: number }
+  // A read that never answered is not "nothing is kept": a 404 is the honest none, anything else
+  // is a failure (#5662 census).
+  | { status: 'failed'; error: unknown }
+
+/** A 404 is the honest "nothing is kept"; every other failure is a failure. */
+function snapshotFailure(err: unknown): SnapshotState {
+  const online = typeof navigator === 'undefined' ? true : navigator.onLine
+  return classifyError(err, { online }).code === 'not_found'
+    ? { status: 'none' }
+    : { status: 'failed', error: err }
+}
 
 function readDismissed(): number[] {
   try {
@@ -122,8 +135,8 @@ export function ConversionReport({
         captureId: id,
       })
       setSnapshot({ status: 'kept', daysLeft: kept.daysLeft, bytes: kept.bytes })
-    } catch {
-      setSnapshot({ status: 'none' })
+    } catch (err) {
+      setSnapshot(snapshotFailure(err))
     }
   }, [id, snapshot.status])
 
@@ -135,8 +148,8 @@ export function ConversionReport({
       })
       setSource(kept.source)
       setSnapshot({ status: 'kept', daysLeft: kept.daysLeft, bytes: kept.source.length })
-    } catch {
-      setSnapshot({ status: 'none' })
+    } catch (err) {
+      setSnapshot(snapshotFailure(err))
     } finally {
       setBusy(false)
     }
@@ -207,17 +220,23 @@ export function ConversionReport({
           text: report.counts.textChars,
         })}
       </p>
-      <p className="mt-1 text-tertiary" data-testid="snapshot-line">
-        {t(
-          snapshotReportKey({
-            hasSnapshot,
-            daysLeft: snapshot.status === 'kept' ? snapshot.daysLeft : null,
-            state: conversion.state as ConversionState,
-            settingEnabled: true,
-          }),
-          { count: snapshot.status === 'kept' ? snapshot.daysLeft : 0 },
-        )}
-      </p>
+      {snapshot.status === 'failed' ? (
+        <div className="mt-1">
+          <LocalizedLoadFailure error={snapshot.error} what={t('s6l.snapshot.state')} />
+        </div>
+      ) : (
+        <p className="mt-1 text-tertiary" data-testid="snapshot-line">
+          {t(
+            snapshotReportKey({
+              hasSnapshot,
+              daysLeft: snapshot.status === 'kept' ? snapshot.daysLeft : null,
+              state: conversion.state as ConversionState,
+              settingEnabled: true,
+            }),
+            { count: snapshot.status === 'kept' ? snapshot.daysLeft : 0 },
+          )}
+        </p>
+      )}
 
       {hasSnapshot ? (
         <div className="mt-2 flex flex-wrap items-center gap-2">

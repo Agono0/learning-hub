@@ -523,7 +523,7 @@ export const ar: Record<string, string> = {
   'notif.dnd.title': 'عدم الإزعاج',
   'notif.dnd.active': 'نشط · {left}',
   'notif.dnd.off': 'أوقف عدم الإزعاج',
-  'notif.dnd.1h': 'ساعة واحدة',
+  'notif.dnd.1h': '{hours, number} ساعة',
   'notif.dnd.3h':
     '{hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'notif.dnd.until_tomorrow_morning': 'حتى صباح الغد',
@@ -913,7 +913,7 @@ export const ar: Record<string, string> = {
   'settings.appearance.arabicFace.option.system': 'خط النظام',
   'settings.appearance.arabicFace.systemWarning':
     'خط النظام يختلف من جهاز لآخر، وتشكيله يجلس على غير ما اعتدته. قد تظهر الحركات متزاحمة أو مقصوصة على بعض الأجهزة.',
-  'settings.appearance.arabicFace.previewLabel': 'معاينة بحجم نص ١٥٠٪',
+  'settings.appearance.arabicFace.previewLabel': 'معاينة بحجم نص {percent, number}٪',
   'settings.appearance.arabicFace.reset': 'العودة إلى الخط الافتراضي',
   'settings.appearance.arabicFace.attribution': '{family}، {license}',
   'settings.appearance.editorWidth.label': 'عرض المحرر',
@@ -1259,7 +1259,7 @@ export const ar: Record<string, string> = {
   'designer.print.help': 'تتم الطباعة عبر مربع حوار الطباعة في المتصفح. ولا يُنشئ التطبيق أي ملف.',
   'designer.print.comments': 'تبقى التعليقات خارج الورقة. افتح عرض المشاركة لطباعتها.',
   'notifications.snooze.action': 'ذكّرني لاحقًا',
-  'notifications.snooze.1h': 'بعد ساعة',
+  'notifications.snooze.1h': 'بعد {hours, number} ساعة',
   'notifications.snooze.3h':
     'بعد {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'notifications.snooze.until_tomorrow_morning': 'صباح الغد',
@@ -1549,7 +1549,7 @@ export const ar: Record<string, string> = {
   'settings.reminders.kind.streak_saver': 'حماية السلسلة (تحذير مسائي)',
   'settings.reminders.kind.break_reminder':
     'استراحة تركيز (بعد {minutes, plural, zero{صفر دقيقة} one{دقيقة واحدة} two{دقيقتين} few{{minutes} دقائق} many{{minutes} دقيقة} other{{minutes} دقيقة}} عمل)',
-  'settings.reminders.kind.curriculum_nudge': 'تنبيه المنهج (خامل منذ يومين أو أكثر)',
+  'settings.reminders.kind.curriculum_nudge': 'تنبيه المنهج (خامل منذ {days, number} أيام أو أكثر)',
   'settings.reminders.format.perDay':
     '{count, plural, zero {لا شيء} one {مرة واحدة} two {مرتان} few {# مرات} many {# مرة} other {# مرة}} / يوم',
   'settings.reminders.test.send': 'أرسل إشعارًا تجريبيًا',
