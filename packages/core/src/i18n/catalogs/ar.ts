@@ -906,6 +906,7 @@ export const ar: Record<string, string> = {
   'focus.plan.now': 'الآن',
   'focus.plan.length':
     '{minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'focus.max.allowlistSites': 'القوالب والمواقع المحظورة',
   'focus.plan.start': 'ابدأ هذه',
   'focus.plan.more':
     '{count, plural, zero {لا كتلة أخرى في خطتك} one {كتلة أخرى في خطتك} two {كتلتان أخريان في خطتك} few {# كتل أخرى في خطتك} many {# كتلة أخرى في خطتك} other {# كتلة أخرى في خطتك}}',

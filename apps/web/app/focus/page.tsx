@@ -995,7 +995,11 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
       )}
 
       {/* The immersive scene plays here during a block and can be turned off (AMB-046). */}
-      <ImmersiveFocusScene running={session !== null} />
+      <ImmersiveFocusScene
+        running={session !== null}
+        inRoom={room.inRoom}
+        onLeaveRoom={() => writeRoom(leaveRoom())}
+      />
 
       {/* The small entries a person reaches for before starting, or instead of it: the breathing
           break, the scene, the pacer (#3087) and the study room (#3045 sends it to /online). Four
@@ -1033,22 +1037,6 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
               {tShared('focPhone.draft.pacer')}
             </Link>
           </>
-        )}
-        {room.inRoom ? (
-          <button
-            type="button"
-            onClick={() => writeRoom(leaveRoom())}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
-          >
-            {tShared('c4.lock.leaveRoom')}
-          </button>
-        ) : (
-          <Link
-            href="/online"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
-          >
-            {tShared('focRoom.open')}
-          </Link>
         )}
       </div>
 
@@ -1586,10 +1574,19 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
 
                 {/* Allowlist editor (M2-22): presets CRUD — a preset chosen
                     at start is frozen into the lock snapshot. */}
-                <MaxFocusAllowlistEditor />
+                {/* What Max Focus allows and what it blocks, behind one disclosure: two panels
+                    a person configures once, not two things to read before every session. */}
+                <details className="rounded-xl border border-neutral-200 px-4 py-3 dark:border-(--hub-border)">
+                  <summary className="cursor-pointer text-xs font-semibold text-secondary">
+                    {tShared('focus.max.allowlistSites')}
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <MaxFocusAllowlistEditor />
 
-                {/* Site block list (spec 37): what blocks outside a session. */}
-                <SiteBlockList />
+                    {/* Site block list (spec 37): what blocks outside a session. */}
+                    <SiteBlockList />
+                  </div>
+                </details>
 
                 {/* Companion Chrome Extension Bridge Card */}
                 <div className="panel space-y-3 text-xs">

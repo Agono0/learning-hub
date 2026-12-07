@@ -47,17 +47,34 @@ interface SceneRow {
  * "try again" card and the rest of the Focus Time page keeps running (the timer, the locked
  * screen and the session controls do not depend on it).
  */
-export function ImmersiveFocusScene({ running }: { running: boolean }) {
+export function ImmersiveFocusScene({
+  running,
+  inRoom,
+  onLeaveRoom,
+}: {
+  running: boolean
+  /** The study room the person is in, if any: it is part of the scene, so it is named here. */
+  inRoom: boolean
+  onLeaveRoom: () => void
+}) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   return (
     <ErrorBoundary label={t('c4.immersive.title')}>
-      <ImmersiveFocusSceneCard running={running} />
+      <ImmersiveFocusSceneCard running={running} inRoom={inRoom} onLeaveRoom={onLeaveRoom} />
     </ErrorBoundary>
   )
 }
 
-function ImmersiveFocusSceneCard({ running }: { running: boolean }) {
+function ImmersiveFocusSceneCard({
+  running,
+  inRoom,
+  onLeaveRoom,
+}: {
+  running: boolean
+  inRoom: boolean
+  onLeaveRoom: () => void
+}) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const enabled = useStoredSetting<boolean>('focus.scene.immersive') !== false
@@ -137,15 +154,35 @@ function ImmersiveFocusSceneCard({ running }: { running: boolean }) {
                 : t('c4.immersive.sound')}
       </p>
 
-      {row !== null && (
-        <Link
-          href="/scene"
-          className="inline-flex items-center gap-1.5 text-xs text-tertiary hover:text-ac-text"
-        >
-          <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{t('c4.immersive.open')}</span>
-        </Link>
-      )}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        {row !== null && (
+          <Link
+            href="/scene"
+            className="inline-flex items-center gap-1.5 text-xs text-tertiary hover:text-ac-text"
+          >
+            <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t('c4.immersive.open')}</span>
+          </Link>
+        )}
+        {/* The room is where the scene happens, so it is one quiet line here rather than a fourth
+            peer in the row above. */}
+        {inRoom ? (
+          <button
+            type="button"
+            onClick={onLeaveRoom}
+            className="inline-flex items-center gap-1.5 text-xs text-tertiary hover:text-ac-text"
+          >
+            {t('c4.lock.leaveRoom')}
+          </button>
+        ) : (
+          <Link
+            href="/online"
+            className="inline-flex items-center gap-1.5 text-xs text-tertiary hover:text-ac-text"
+          >
+            {t('focRoom.open')}
+          </Link>
+        )}
+      </div>
     </section>
   )
 }
