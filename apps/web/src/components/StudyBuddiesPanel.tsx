@@ -10,6 +10,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { type Translator } from '@learning-hub/core/i18n/index'
 import { PEER_VERDICTS, PEER_CHECK_TEXT_MAX } from '@learning-hub/core/buddies'
 import { Button, Panel, TextField } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
@@ -164,15 +165,31 @@ export function PeerCheckList({
 function PairingDetail({ pairing, t }: { pairing: BuddyPairingView; t: Translator }) {
   const [share, setShare] = useState<ShareView | null>(null)
   const [checks, setChecks] = useState<BuddyCheckView[]>([])
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [text, setText] = useState('')
   const [note, setNote] = useState<string | null>(null)
 
+  // A read that failed and a read that answered without its two fields are the same failure, and
+  // both are reported as one. Left alone, the first drew the detail with the share switches missing
+  // and "no checks yet" - a failed read reported as an empty pairing - and the second threw in
+  // `PeerCheckList` on `checks.length` and took the route down (#7008).
   const load = useCallback(async () => {
-    const res = await apiGet<{ share: ShareView; checks: BuddyCheckView[] }>(
-      `/api/social/buddies?pairingId=${pairing.id}`,
-    )
-    setShare(res.share)
-    setChecks(res.checks)
+    setLoadError(null)
+    try {
+      const res = await apiGet<{ share?: ShareView; checks?: BuddyCheckView[] }>(
+        `/api/social/buddies?pairingId=${pairing.id}`,
+      )
+      if (!res || !res.share || !Array.isArray(res.checks))
+        throw Object.assign(new Error('the buddies answer carried no shape'), {
+          code: 'malformed_response',
+        })
+      setShare(res.share)
+      setChecks(res.checks)
+    } catch (err) {
+      setShare(null)
+      setChecks([])
+      setLoadError(err)
+    }
   }, [pairing.id])
 
   useEffect(() => {
@@ -225,6 +242,15 @@ function PairingDetail({ pairing, t }: { pairing: BuddyPairingView; t: Translato
     }
     await load()
   }
+
+  if (loadError)
+    return (
+      <LocalizedLoadFailure
+        error={loadError}
+        what={t.t('failure.what.buddyPairing')}
+        onRetry={() => void load()}
+      />
+    )
 
   return (
     <div className="space-y-4 pt-2">

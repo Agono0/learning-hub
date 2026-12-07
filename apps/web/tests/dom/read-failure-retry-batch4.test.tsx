@@ -104,3 +104,37 @@ describe('StudyBuddiesPanel', () => {
     await waitFor(() => expect(reads).toBeGreaterThan(before))
   })
 })
+
+describe('PairingDetail', () => {
+  const pairing = { id: 'p1', courseId: 'c1', state: 'active', buddy: 'sam', incoming: false }
+
+  it('reports a read that failed instead of drawing an empty pairing', async () => {
+    get.mockImplementation(async (url: string) => {
+      if (url.includes('pairingId=')) throw new Error('boom')
+      if (url.startsWith('/api/social/buddies')) return { pairings: [pairing] }
+      return {}
+    })
+    render(<StudyBuddiesPanel />)
+
+    fireEvent.click(await screen.findByRole('button', { name: l9['l9.buddies.share.title']! }))
+
+    expect(await screen.findByTestId('localized-load-failure')).toBeTruthy()
+    // The old read drew the share switches missing and "no checks yet": a failed read as an empty
+    // pairing. Neither may appear (#7008).
+    expect(screen.queryByText(l9['l9.buddies.check.empty']!)).toBeNull()
+  })
+
+  it('reports an answer that carries neither field, rather than throwing on the missing list', async () => {
+    get.mockImplementation(async (url: string) => {
+      if (url.includes('pairingId=')) return {}
+      if (url.startsWith('/api/social/buddies')) return { pairings: [pairing] }
+      return {}
+    })
+    render(<StudyBuddiesPanel />)
+
+    fireEvent.click(await screen.findByRole('button', { name: l9['l9.buddies.share.title']! }))
+
+    expect(await screen.findByTestId('localized-load-failure')).toBeTruthy()
+    expect(screen.queryByText(l9['l9.buddies.check.empty']!)).toBeNull()
+  })
+})

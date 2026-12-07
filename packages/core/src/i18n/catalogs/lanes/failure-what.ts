@@ -124,6 +124,7 @@ export const en: Record<string, string> = {
   'failure.what.allowlistPresets': 'your allowlist presets',
   'failure.what.relatedContent': 'related content',
   'failure.what.courseStaff': 'the course staff',
+  'failure.what.buddyPairing': 'the pairing details',
   'failure.what.ambientScenes': 'the ambient scenes',
   'failure.what.taskPlanner': 'your planner',
   'failure.what.probeResult': 'the probe result',
