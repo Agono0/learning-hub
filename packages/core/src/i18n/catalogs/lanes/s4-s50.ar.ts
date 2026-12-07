@@ -61,6 +61,14 @@ export const ar: Record<string, string> = {
   'physiology.circadian.barLabel': '{hour}:00، يقظة {alertness}%، {zone}',
   'physiology.tab.coherence': 'استوديو الاتساق والمنظّم',
   'physiology.tab.log': 'السجل اليومي والارتباطات',
+  'physiology.priming.title': 'جلسات التحضير',
+  'physiology.priming.summary':
+    'الجلسات: {sessions, number} · دقايق على الإيقاع: {minutes, number}',
+  'physiology.priming.empty':
+    'مفيش جلسة تحضير متسجلة لسه. الجلسة بتتسجل لما المنظّم يوصل لآخر الوقت اللي اخترته.',
+  'physiology.priming.loading': 'بيحمّل سجل التحضير…',
+  'physiology.priming.failed': 'سجل التحضير مش راضي يتحمّل.',
+  'physiology.priming.row': '{minutes, number} دقيقة · {cycles, number} دورة',
   's4.failure.what.telemetry': 'بيانات سجل المراجعة',
   's4.failure.what.commentInbox': 'صندوق تعليقاتك',
   's4.failure.what.orphans': 'التعليقات التي فقدت موضعها',

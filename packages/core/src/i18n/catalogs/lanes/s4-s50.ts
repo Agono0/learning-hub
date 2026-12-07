@@ -66,6 +66,13 @@ export const en: Record<string, string> = {
   'physiology.circadian.barLabel': '{hour}:00, {alertness}% alertness, {zone}',
   'physiology.tab.coherence': 'Coherence & Pacer Studio',
   'physiology.tab.log': 'Daily Log & Correlations',
+  'physiology.priming.title': 'Priming sessions',
+  'physiology.priming.summary': 'Sessions: {sessions, number} · Minutes paced: {minutes, number}',
+  'physiology.priming.empty':
+    'No priming session recorded yet. A session is written when the pacer reaches the end of the time you chose.',
+  'physiology.priming.loading': 'Loading priming history…',
+  'physiology.priming.failed': 'The priming history could not be loaded.',
+  'physiology.priming.row': '{minutes, number} min · {cycles, number} cycles',
   's4.failure.what.telemetry': 'your review-log telemetry',
   's4.failure.what.commentInbox': 'your comment inbox',
   's4.failure.what.orphans': 'the orphaned comments',
