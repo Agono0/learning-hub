@@ -119,6 +119,57 @@ function besidePluralNoun(en, arg) {
  * either language. The name list stays as the second signal, because a message with no English (an
  * Arabic-only key) has no noun to read.
  */
+/**
+ * A plural noun within a few words after a placeholder, not just the word beside it.
+ *
+ * `besidePluralNoun` reads only the token that follows the placeholder, which is why
+ * "Showing the {shown} most-missed questions" is invisible to it: the word after `{shown}` is
+ * `most-missed`, and the counted noun is two words further on. Hyphenated compounds are skipped
+ * rather than read as nouns.
+ */
+function pluralNounAfter(en, arg, words = 4) {
+  if (typeof en !== 'string') return null
+  const re = new RegExp('\\{\\s*' + arg + '\\s*\\}', 'g')
+  let m
+  while ((m = re.exec(en))) {
+    const after = en.slice(m.index + m[0].length, m.index + m[0].length + 80)
+    const tokens = after.split(/[\s,;:.!?()]+/).filter(Boolean).slice(0, words)
+    for (const token of tokens) {
+      if (!/^[A-Za-z][A-Za-z'-]*$/.test(token)) break
+      if (token.includes('-')) continue
+      if (/s$/.test(token) && !STOP_WORDS.has(token.toLowerCase())) return token
+    }
+  }
+  return null
+}
+
+/**
+ * Counts this rule can see the shape of but cannot classify.
+ *
+ * The rule finds a count by shape, and the shape it reads is one word wide. A value whose counted
+ * noun sits further from its number is neither a finding nor a clean value: it is a value the rule
+ * cannot judge. Reported as its own class with a recorded ceiling, never as an immediate failure,
+ * because a gate that goes red for a class nobody has ruled on gets reverted, and then the class is
+ * invisible again.
+ */
+export function unclassifiedFindings(catalog, en = {}) {
+  const out = {}
+  for (const [key, ar] of Object.entries(catalog)) {
+    if (typeof ar !== 'string') continue
+    const { args, blocks } = analyse(ar)
+    const declared = new Set([...args, ...analyse(typeof en === 'string' ? en : '').args])
+    for (const arg of declared) {
+      const kind = blocks.get(arg)
+      if (kind === 'plural' || kind === 'selectordinal') continue
+      if (COUNT_ARGS.has(arg)) continue
+      if (besidePluralNoun(en[key], arg)) continue
+      const noun = pluralNounAfter(en[key], arg)
+      if (noun) out[key] = `count-not-plural-unclassified: {${arg}} sits before "${noun}"`
+    }
+  }
+  return out
+}
+
 export function scanValue(key, ar, en) {
   if (typeof ar !== 'string') return []
   const { args, blocks } = analyse(ar)

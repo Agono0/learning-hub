@@ -67,6 +67,7 @@ import {
   pluralisedCounts,
   regressions,
   scannedCount,
+  unclassifiedFindings,
 } from './plural-rules.mjs'
 import { reportSlack } from './lib/baseline-slack.mjs'
 
@@ -179,6 +180,35 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       if (listed) for (const key of unclassified) console.log(`plural: unclassified ${key}`)
       console.log(
         `plural: unclassified ${unclassified.length} value(s) carry a placeholder and no plural block, against a baseline of ${recorded} - a list to classify, and it may only fall. Each is a counted noun to fix with its plural categories or a non-count to allowlist with a reason someone can disagree with${listed ? '' : ' (--list-unclassified to print them)'}`,
+      )
+    }
+    // A count whose noun sits further from it than one word is neither a finding nor a clean value:
+    // it is a value this rule cannot judge. Counted, printed, and enforced only against a recorded
+    // ceiling - a class nobody has ruled on must not turn main red, or it gets reverted and becomes
+    // invisible again. This is the window rule's number; the block above is the name rule's, and they
+    // count different sets, which is why both are printed rather than one being folded into the other.
+    const windowUnclassified = Object.keys(unclassifiedFindings(ALL_AR, ALL_EN)).filter(
+      (id) => !(id in allowlist),
+    )
+    const WINDOW_CEILING = join(root, 'scripts', 'plural-unclassified.json')
+    const windowRecorded = existsSync(WINDOW_CEILING)
+      ? JSON.parse(readFileSync(WINDOW_CEILING, 'utf8'))
+      : null
+    if (windowRecorded && typeof windowRecorded.ceiling === 'number') {
+      if (windowUnclassified.length > windowRecorded.ceiling) {
+        for (const id of windowUnclassified.slice(0, 20)) console.error(`plural-unclassified: ${id}`)
+        console.error(
+          `plural: ${windowUnclassified.length} value(s) sit beside a counted noun this rule cannot classify, above the recorded ${windowRecorded.ceiling} - each one needs a plural block, or the rule needs widening; a name list is not the instrument`,
+        )
+        process.exit(1)
+      }
+      if (windowUnclassified.length < windowRecorded.ceiling)
+        console.log(
+          `plural: unclassified counts fell from ${windowRecorded.ceiling} to ${windowUnclassified.length}: lower scripts/plural-unclassified.json`,
+        )
+    } else {
+      console.log(
+        `plural: ${windowUnclassified.length} value(s) sit beside a counted noun this rule cannot classify; no ceiling recorded in scripts/plural-unclassified.json, so this is reported and not enforced`,
       )
     }
     const { keys: pluralKeys, blocks: pluralBlocks } = pluralisedCounts(ALL_AR)
