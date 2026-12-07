@@ -160,7 +160,6 @@ export function CourseTeachingSystemPanel({
         action: 'adaptation',
         courseId,
         teaching,
-        presentation: view?.adaptation?.presentation ?? {},
         label: view?.adaptation?.label ?? null,
       })
       setView(data)
@@ -181,7 +180,6 @@ export function CourseTeachingSystemPanel({
         action: 'adaptation',
         courseId,
         profile: profileId,
-        presentation: view?.adaptation?.presentation ?? {},
       })
       setView(data)
       const mine = data.adaptation?.teaching ?? {}
@@ -221,7 +219,9 @@ export function CourseTeachingSystemPanel({
   if (failed) {
     return (
       <Panel className="space-y-3 rounded-3xl" dir={t.dir}>
-        <p role="alert" className="text-sm text-danger-text">{t.t('tch.error')}</p>
+        <p role="alert" className="text-sm text-danger-text">
+          {t.t('tch.error')}
+        </p>
         <Button onClick={() => void load()}>{t.t('tch.error')}</Button>
       </Panel>
     )
