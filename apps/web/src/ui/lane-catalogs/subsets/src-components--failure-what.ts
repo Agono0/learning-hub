@@ -10,7 +10,8 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "failure-what": {
-    "failure.what.courseStaff": "the course staff",
+    "failure.what.history": "your history",
+    "failure.what.probeResult": "the probe result",
     "failure.what.workspaces": "your workspaces",
   },
 })

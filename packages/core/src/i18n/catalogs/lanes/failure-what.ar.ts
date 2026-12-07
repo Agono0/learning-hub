@@ -118,4 +118,6 @@ export const ar: Record<string, string> = {
   'failure.what.courseStaff': 'طاقم المقرر الدراسي',
   'failure.what.ambientScenes': 'المشاهد المحيطة',
   'failure.what.taskPlanner': 'مخططك',
+  'failure.what.probeResult': 'نتيجة الفحص',
+  'failure.what.installNumbers': 'أعداد التثبيت الخاصة بك',
 }
