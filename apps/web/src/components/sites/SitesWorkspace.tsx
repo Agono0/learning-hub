@@ -69,12 +69,26 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   }, [creating, loadPages])
   // One confirmation surface for the sheet's irreversible actions (#2314): the copy already
   // shipped for each one, so the dialog only has to show it.
+  // `run` returns its request so the dialog can stay open until the answer lands (#2794): closing
+  // on the click made a refused delete look exactly like a done one, and the rejection went nowhere.
   const [confirm, setConfirm] = useState<{
     title: string
     description: string
     label: string
-    run: () => void
+    fail: string
+    run: () => Promise<unknown>
   } | null>(null)
+  const [confirmPending, setConfirmPending] = useState(false)
+  const [confirmError, setConfirmError] = useState<string | null>(null)
+  // Every ask starts from the question, never from the previous action's failure.
+  const askConfirm = (next: NonNullable<typeof confirm>) => {
+    setConfirmError(null)
+    setConfirm(next)
+  }
+  // Failures raised inside the publish sheet are drawn in the sheet. The list-level banner sits on
+  // the page behind an inert, open sheet, so nobody ever read it (#2794).
+  const [sheetError, setSheetError] = useState<string | null>(null)
+  const [createError, setCreateError] = useState<string | null>(null)
   // A switch from edit to view waits for the owner's confirmation (SIT-002 rule 5).
   const [pendingView, setPendingView] = useState(false)
   /**
@@ -121,11 +135,17 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   }
 
   const create = async () => {
-    const site = await sitesApi.create({ workspaceId, rootPageId: rootPageId.trim(), title })
-    setCreating(false)
-    setRootPageId('')
-    setTitle('')
-    refresh(site)
+    setCreateError(null)
+    try {
+      const site = await sitesApi.create({ workspaceId, rootPageId: rootPageId.trim(), title })
+      setCreating(false)
+      setRootPageId('')
+      setTitle('')
+      refresh(site)
+    } catch {
+      // The sheet keeps the fields the reader typed, and says the create did not run.
+      setCreateError(t('l7.sites.create.failed'))
+    }
   }
 
   // With no sites, the empty state carries the one action that adds the first site (#2268), so the
@@ -135,7 +155,14 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
     <div className="space-y-4" data-empty-page={isEmpty ? '' : undefined}>
       {!isEmpty && (
         <div className="flex justify-end">
-          <Button onClick={() => setCreating(true)}>{t('l7.sites.new')}</Button>
+          <Button
+            onClick={() => {
+              setCreateError(null)
+              setCreating(true)
+            }}
+          >
+            {t('l7.sites.new')}
+          </Button>
         </div>
       )}
       {error && (
@@ -192,7 +219,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
         title={t('l7.sites.new')}
         footer={
           <Button
-            onClick={create}
+            onClick={() => void create()}
             disabled={rootPageId.trim().length === 0 || title.trim().length === 0}
           >
             {t('l7.common.create')}
@@ -200,6 +227,11 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
         }
       >
         <div className="space-y-3">
+          {createError && (
+            <Callout tone="danger" title={t('l7.sites.sheet.failed')}>
+              {createError}
+            </Callout>
+          )}
           <TextField
             label={t('l7.sites.title.label')}
             value={title}
@@ -234,6 +266,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
         onClose={() => {
           setOpen(null)
           setWaiting(null)
+          setSheetError(null)
         }}
         title={open?.title ?? ''}
         footer={
@@ -250,7 +283,10 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                         (err: unknown) => {
                           const pages = waitingPages(err)
                           if (pages) setWaiting(pages)
-                          else fail('l7.sites.publish', err)
+                          else {
+                            fail('l7.sites.publish', err)
+                            setSheetError(t('l7.sites.action.failed'))
+                          }
                         },
                       ),
                     )
@@ -265,11 +301,13 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                   </Button>
                   <Button
                     onClick={() =>
-                      setConfirm({
+                      askConfirm({
                         title: t('l7.sites.rotate'),
                         description: t('l7.sites.rotate.warn'),
                         label: t('l7.sites.rotate'),
-                        run: () => void run('rotate', () => sitesApi.rotate(open.id).then((r) => refresh(r.site))),
+                        fail: t('l7.sites.rotate.failed'),
+                        run: () =>
+                          run('rotate', () => sitesApi.rotate(open.id).then((r) => refresh(r.site))),
                       })
                     }
                   >
@@ -277,11 +315,12 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                   </Button>
                   <Button
                     onClick={() =>
-                      setConfirm({
+                      askConfirm({
                         title: t('l7.sites.unpublish'),
                         description: t('l7.sites.unpublish.confirm'),
                         label: t('l7.sites.unpublish'),
-                        run: () => void run('unpublish', () => sitesApi.unpublish(open.id).then(refresh)),
+                        fail: t('l7.sites.unpublish.failed'),
+                        run: () => run('unpublish', () => sitesApi.unpublish(open.id).then(refresh)),
                       })
                     }
                   >
@@ -295,6 +334,11 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
       >
         {open && (
           <MotionSurface id="sites.publish-sheet" className="space-y-4">
+            {sheetError && (
+              <Callout tone="danger" title={t('l7.sites.sheet.failed')}>
+                {sheetError}
+              </Callout>
+            )}
             {open.publicId && <p className="text-xs text-tertiary">/s/{open.publicId}</p>}
             {waiting && waiting.length > 0 && (
               <Callout tone="warning" title={t('l7.sites.waiting.title')}>
@@ -322,7 +366,12 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                   return
                 }
                 setPendingView(false)
-                sitesApi.update(open.id, { mode: next }).then(refresh, (err) => fail('l7.sites.mode.label', err))
+                void run('mode', () =>
+                  sitesApi.update(open.id, { mode: next }).then(refresh, (err) => {
+                    fail('l7.sites.mode.label', err)
+                    setSheetError(t('l7.sites.action.failed'))
+                  }),
+                )
               }}
             >
               <option value="view">{t('l7.sites.mode.view')}</option>
@@ -339,7 +388,10 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                       void run('mode', () =>
                         sitesApi
                           .update(open.id, { mode: 'view', confirmSwitchToView: true })
-                          .then(refresh, (err) => fail('l7.sites.mode.label', err)),
+                          .then(refresh, (err) => {
+                            fail('l7.sites.mode.label', err)
+                            setSheetError(t('l7.sites.action.failed'))
+                          }),
                       )
                     }
                   >
@@ -374,7 +426,10 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                           .map((id) => id.trim())
                           .filter((id) => id.length > 0),
                       })
-                      .then(refresh, (err) => fail('l7.sites.editors.save', err)),
+                      .then(refresh, (err) => {
+                        fail('l7.sites.editors.save', err)
+                        setSheetError(t('l7.sites.action.failed'))
+                      }),
                   )
                 }
               >
@@ -385,7 +440,11 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
               label={t('l7.sites.index.label')}
               description={t(open.indexable ? 'l7.sites.index.on.warn' : 'l7.sites.index.off.note')}
               checked={open.indexable}
-              onChange={(next) => sitesApi.update(open.id, { indexable: next }).then(refresh)}
+              onChange={(next) =>
+                sitesApi
+                  .update(open.id, { indexable: next })
+                  .then(refresh, () => setSheetError(t('l7.sites.action.failed')))
+              }
             />
             <section className="space-y-2">
               <h3 className="text-sm font-medium">{t('l7.sites.pages.label')}</h3>
@@ -428,7 +487,10 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                               open.id,
                               ticksWith(open, row.pageId, next, row.includeChildren),
                             )
-                            .then(refresh, (err) => fail('l7.sites.tree.subpages', err))
+                            .then(refresh, (err) => {
+                              fail('l7.sites.tree.subpages', err)
+                              setSheetError(t('l7.sites.action.failed'))
+                            })
                         }
                       />
                       {row.included && !isRoot && !row.coveredByAncestor && (
@@ -442,7 +504,10 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                                   open.id,
                                   ticksWith(open, row.pageId, true, !row.includeChildren),
                                 )
-                                .then(refresh, (err) => fail('l7.sites.tree.subpages', err)),
+                                .then(refresh, (err) => {
+                                  fail('l7.sites.tree.subpages', err)
+                                  setSheetError(t('l7.sites.action.failed'))
+                                }),
                             )
                           }
                         >
@@ -462,7 +527,10 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                               sitesApi
                                 .verify(open.id, row.pageId)
                                 .then(() => sitesApi.detail(open.id).then(refresh))
-                                .catch((err) => fail('l7.sites.verify', err)),
+                                .catch((err) => {
+                                  fail('l7.sites.verify', err)
+                                  setSheetError(t('l7.sites.action.failed'))
+                                }),
                             )
                           }
                         >
@@ -481,28 +549,59 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 sitesApi
                   .verify(open.id, pageId)
                   .then(() => sitesApi.detail(open.id).then(refresh))
-                  .catch((err) => fail('l7.sites.verify', err))
+                  .catch((err) => {
+                    fail('l7.sites.verify', err)
+                    setSheetError(t('l7.sites.action.failed'))
+                  })
               }
               onSetInterval={(pageId, days) =>
                 sitesApi
                   .setReviewInterval(open.id, pageId, days)
                   .then(() => sitesApi.detail(open.id).then(refresh))
-                  .catch((err) => fail('l7.sites.verify', err))
+                  .catch((err) => {
+                    fail('l7.sites.verify', err)
+                    setSheetError(t('l7.sites.action.failed'))
+                  })
               }
             />
             <SiteLanguagesPanel t={t} siteId={open.id} />
-            <DatabasesSection t={t} site={open} onSaved={refresh} onError={() => fail('l7.sites.list.failed', undefined)} />
-            <ThirdPartySection t={t} site={open} onSaved={refresh} onError={() => fail('l7.sites.list.failed', undefined)} />
-            <AssetsSection t={t} site={open} onSaved={refresh} onError={() => fail('l7.sites.list.failed', undefined)} />
+            <DatabasesSection
+              t={t}
+              site={open}
+              onSaved={refresh}
+              onError={() => {
+                fail('l7.sites.list.failed', undefined)
+                setSheetError(t('l7.sites.action.failed'))
+              }}
+            />
+            <ThirdPartySection
+              t={t}
+              site={open}
+              onSaved={refresh}
+              onError={() => {
+                fail('l7.sites.list.failed', undefined)
+                setSheetError(t('l7.sites.action.failed'))
+              }}
+            />
+            <AssetsSection
+              t={t}
+              site={open}
+              onSaved={refresh}
+              onError={() => {
+                fail('l7.sites.list.failed', undefined)
+                setSheetError(t('l7.sites.action.failed'))
+              }}
+            />
             <Button
               variant="danger"
               onClick={() =>
-                setConfirm({
+                askConfirm({
                   title: t('l7.sites.delete.title'),
                   description: t('l7.sites.delete.body'),
                   label: t('l7.common.delete'),
+                  fail: t('l7.sites.delete.failed'),
                   run: () =>
-                    void run('delete', () =>
+                    run('delete', () =>
                       sitesApi.remove(open.id).then(() => {
                         setOpen(null)
                         load()
@@ -521,16 +620,35 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
       <ConfirmDialog
         open={confirm !== null}
         title={confirm?.title ?? ''}
-        description={confirm?.description ?? ''}
+        // A failure replaces the question with what happened, in the dialog the reader is on.
+        description={confirmError ?? confirm?.description ?? ''}
         confirmLabel={confirm?.label ?? ''}
         cancelLabel={t('l7.common.cancel')}
         destructive
+        pending={confirmPending}
         onConfirm={() => {
-          const run = confirm?.run
-          setConfirm(null)
-          run?.()
+          const current = confirm
+          if (!current) return
+          setConfirmPending(true)
+          setConfirmError(null)
+          current.run().then(
+            () => {
+              setConfirmPending(false)
+              setConfirm(null)
+            },
+            () => {
+              // The dialog stays open on the failure, so the sentence lands where the reader is
+              // looking and the sheet behind it keeps the site it was acting on.
+              setConfirmPending(false)
+              setConfirmError(current.fail)
+            },
+          )
         }}
-        onCancel={() => setConfirm(null)}
+        onCancel={() => {
+          if (confirmPending) return
+          setConfirm(null)
+          setConfirmError(null)
+        }}
       />
     </div>
   )
