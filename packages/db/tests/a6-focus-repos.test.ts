@@ -113,10 +113,32 @@ describe('scene catalog repo (AMB-1203, AMB-1206)', () => {
   })
 
   it('binds a scene to a part of the day and clears it', () => {
-    db.setSceneSlot('morning', 'scene-a')
+    db.setSceneSlot('morning', 'scene-a', 'local')
     expect(db.listSceneSlots().morning).toBe('scene-a')
-    db.setSceneSlot('morning', null)
+    db.setSceneSlot('morning', null, 'local')
     expect(db.listSceneSlots().morning).toBeNull()
+  })
+
+  it('refuses a slot write from another workspace, and leaves the row where it was', () => {
+    // The conflict target is the slot name, which is the table's primary key and not the
+    // workspace: without the guard, a write in ws-b rewrites ws-a's binding and moves the row
+    // into ws-b (#6955).
+    db.setSceneSlot('evening', 'scene-a', 'ws-a')
+    expect(() => db.setSceneSlot('evening', 'scene-b', 'ws-b')).toThrow(/belongs to ws-a/)
+    expect(db.listSceneSlots().evening).toBe('scene-a')
+  })
+
+  it('refuses a hidden-preference write from another workspace', () => {
+    expect(db.setSceneHidden('scene-a', true, 'ws-a')).toBe(true)
+    expect(() => db.setSceneHidden('scene-a', false, 'ws-b')).toThrow(/belongs to ws-a/)
+    expect(db.listHiddenSceneIds()).toContain('scene-a')
+  })
+
+  it("refuses a save that would take another workspace's scene", () => {
+    const doc = createDefaultScene('scene-foreign', 'Foreign')
+    expect(db.saveScene(doc, { workspaceId: 'ws-a' }).ok).toBe(true)
+    expect(() => db.saveScene(doc, { workspaceId: 'ws-b' })).toThrow(/belongs to ws-a/)
+    expect(db.getScene('scene-foreign')?.workspaceId).toBe('ws-a')
   })
 
   it('records when a scene was last opened', () => {

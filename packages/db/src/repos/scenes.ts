@@ -18,6 +18,7 @@ import {
 import { validateScene, type Scene } from '@learning-hub/core/ambient/scene'
 import { scenePrefs, scenes, sceneSlots } from '../schema'
 import { getDb, type LearningHubDB } from '../client'
+import { assertScopeHeld, scopeHeld } from './scope-guard'
 import { withTransaction } from '../transaction'
 
 /** Ids the app ships; a save may never create, replace or revive one of them. */
@@ -129,6 +130,16 @@ export function saveScene(
     return { ok: false, errors: [`${scene.id} is a built-in scene and cannot be saved over`] }
   }
   const nowIso = new Date().toISOString()
+  // The conflict target is the id, which is the table's primary key and not the workspace: a save
+  // naming another workspace's scene would rewrite that row and, with `workspaceId` in the update
+  // set, move it into the caller's workspace. Both halves are guarded (#6955).
+  assertScopeHeld(conn, {
+    table: scenes,
+    tableName: 'scenes',
+    key: eq(scenes.id, scene.id),
+    column: scenes.workspaceId,
+    expected: opts.workspaceId,
+  })
   conn
     .insert(scenes)
     .values({
@@ -142,6 +153,7 @@ export function saveScene(
     })
     .onConflictDoUpdate({
       target: scenes.id,
+      setWhere: scopeHeld(scenes.workspaceId, opts.workspaceId),
       // An update clears a previous tombstone: re-saving a deleted scene
       // restores it, matching how the editor's save button behaves.
       set: {
@@ -270,28 +282,52 @@ export function listSceneSlotBoundaries(database?: LearningHubDB): SlotBoundarie
 export function setSceneSlotBoundary(
   slot: SceneSlot,
   startMinute: number,
+  workspaceId: string,
   database?: LearningHubDB,
 ): void {
   const conn = database ?? getDb()
   const nowIso = new Date().toISOString()
+  assertScopeHeld(conn, {
+    table: sceneSlots,
+    tableName: 'scene_slots',
+    key: eq(sceneSlots.slot, slot),
+    column: sceneSlots.workspaceId,
+    expected: workspaceId,
+  })
   conn
     .insert(sceneSlots)
-    .values({ slot, sceneId: null, startMinute, updatedAt: nowIso })
-    .onConflictDoUpdate({ target: sceneSlots.slot, set: { startMinute, updatedAt: nowIso } })
+    .values({ slot, sceneId: null, startMinute, updatedAt: nowIso, workspaceId })
+    .onConflictDoUpdate({
+      target: sceneSlots.slot,
+      set: { startMinute, updatedAt: nowIso, workspaceId },
+      setWhere: scopeHeld(sceneSlots.workspaceId, workspaceId),
+    })
     .run()
 }
 
 export function setSceneSlot(
   slot: SceneSlot,
   sceneId: string | null,
+  workspaceId: string,
   database?: LearningHubDB,
 ): void {
   const conn = database ?? getDb()
   const nowIso = new Date().toISOString()
+  assertScopeHeld(conn, {
+    table: sceneSlots,
+    tableName: 'scene_slots',
+    key: eq(sceneSlots.slot, slot),
+    column: sceneSlots.workspaceId,
+    expected: workspaceId,
+  })
   conn
     .insert(sceneSlots)
-    .values({ slot, sceneId, updatedAt: nowIso })
-    .onConflictDoUpdate({ target: sceneSlots.slot, set: { sceneId, updatedAt: nowIso } })
+    .values({ slot, sceneId, updatedAt: nowIso, workspaceId })
+    .onConflictDoUpdate({
+      target: sceneSlots.slot,
+      set: { sceneId, updatedAt: nowIso, workspaceId },
+      setWhere: scopeHeld(sceneSlots.workspaceId, workspaceId),
+    })
     .run()
 }
 
@@ -320,16 +356,28 @@ export function listHiddenSceneIds(database?: LearningHubDB): string[] {
 export function setSceneHidden(
   sceneId: string,
   hidden: boolean,
+  workspaceId: string,
   database?: LearningHubDB,
 ): boolean {
   const conn = database ?? getDb()
   const existing = getScene(sceneId, conn)
   if (!existing) return false
   const nowIso = new Date().toISOString()
+  assertScopeHeld(conn, {
+    table: scenePrefs,
+    tableName: 'scene_prefs',
+    key: eq(scenePrefs.sceneId, sceneId),
+    column: scenePrefs.workspaceId,
+    expected: workspaceId,
+  })
   conn
     .insert(scenePrefs)
-    .values({ sceneId, hidden, updatedAt: nowIso })
-    .onConflictDoUpdate({ target: scenePrefs.sceneId, set: { hidden, updatedAt: nowIso } })
+    .values({ sceneId, hidden, updatedAt: nowIso, workspaceId })
+    .onConflictDoUpdate({
+      target: scenePrefs.sceneId,
+      set: { hidden, updatedAt: nowIso, workspaceId },
+      setWhere: scopeHeld(scenePrefs.workspaceId, workspaceId),
+    })
     .run()
   return true
 }

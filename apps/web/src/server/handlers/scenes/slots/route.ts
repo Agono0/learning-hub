@@ -75,7 +75,7 @@ export const PUT = withRoute(async (req: Request) => {
   if (body.sceneId && !listScenes(workspaceId).some((row) => row.id === body.sceneId)) {
     return Response.json({ ok: false, error: 'unknown-scene' }, { status: 404 })
   }
-  setSceneSlot(body.slot, body.sceneId)
+  setSceneSlot(body.slot, body.sceneId, workspaceId)
   return Response.json({ ok: true, slots: listSceneSlots() })
 })
 
@@ -89,12 +89,13 @@ export const PUT = withRoute(async (req: Request) => {
  * session or plays audio (rule 5).
  */
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
+  const workspaceId = sceneWorkspaceId(principal.workspaceId)
   const body = await readJson(req, patchSchema)
   const boundaries = body.boundaries as SlotBoundaries
   if (!slotBoundariesValid(boundaries)) {
     return Response.json({ ok: false, error: 'invalid-boundaries' }, { status: 400 })
   }
-  for (const slot of SCENE_SLOTS) setSceneSlotBoundary(slot, boundaries[slot])
+  for (const slot of SCENE_SLOTS) setSceneSlotBoundary(slot, boundaries[slot], workspaceId)
   return Response.json({ ok: true, boundaries: listSceneSlotBoundaries() })
 })
