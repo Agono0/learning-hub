@@ -15,7 +15,7 @@ registerLaneCatalogs({
     "s4.el.failure.recovery.not_found": "Go back and refresh the list. If it keeps happening, the item may have been removed.",
     "s4.el.failure.recovery.offline": "Showing what was already loaded. Reconnect and retry — nothing was lost.",
     "s4.el.failure.recovery.rate_limited": "Wait a moment, then try again. It will retry by itself after the pause.",
-    "s4.el.failure.recovery.server": "Wait a moment and try again. If it keeps failing, try again in a few minutes.",
+    "s4.el.failure.recovery.server": "Wait a moment, then try again.",
     "s4.el.failure.recovery.storage": "Free up storage or close other tabs, then try again. Your work in the current session is safe.",
     "s4.el.failure.recovery.timeout": "Try again — a retry is usually faster than the first attempt.",
     "s4.el.failure.recovery.too_large": "Make it smaller or split it, then try again. Retrying as it is will not help.",

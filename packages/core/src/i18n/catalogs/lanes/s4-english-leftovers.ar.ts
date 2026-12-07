@@ -507,8 +507,7 @@ export const ar: Record<string, string> = {
   's4.el.failure.what.decks': 'مجموعاتك',
   's4.el.failure.recovery.offline':
     'نعرض ما جرى تحميله سابقًا. أعد الاتصال ثم أعد المحاولة، فلم يضِع شيء.',
-  's4.el.failure.recovery.server':
-    'انتظر قليلًا ثم أعد المحاولة. إن استمر الفشل فأعد المحاولة بعد بضع دقائق.',
+  's4.el.failure.recovery.server': 'انتظر لحظة، ثم حاول مرة أخرى.',
   's4.el.failure.recovery.not_found':
     'ارجع وحدّث القائمة. لو استمرت المشكلة، يمكن العنصر يكون اتشال.',
   's4.failure.remedy.motivation': 'لم يتغيّر شيء في هذه الصفحة، ولم يُرسل ما كتبته.',

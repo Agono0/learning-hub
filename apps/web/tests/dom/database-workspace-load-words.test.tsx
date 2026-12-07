@@ -16,13 +16,14 @@ vi.mock('@/lib/transport', async (importOriginal) => ({
 }))
 
 import { DatabaseWorkspace } from '@/components/databases/DatabaseWorkspace'
+import { en as s4En } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 
 afterEach(() => {
   cleanup()
   apiGet.mockReset()
 })
 
-const SERVER = 'Wait a moment and try again. If it keeps failing, try again in a few minutes.'
+const SERVER = s4En['s4.el.failure.recovery.server']!
 
 /**
  * The failure line is the shared `<LoadFailure>` (#3953), which splits it into a title that names
