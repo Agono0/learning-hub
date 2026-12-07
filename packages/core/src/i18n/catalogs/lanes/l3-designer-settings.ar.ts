@@ -631,7 +631,7 @@ export const ar: Record<string, string> = {
     'مُنحت {granted} من {total, plural, zero {لا أذونات} one {إذن واحد} two {إذنين} few {# أذونات} many {# إذنًا} other {# إذن}}',
   'permission.center.readiness.limited': 'مقيّد حاليًا: {features}.',
   'permission.center.needs': 'يحتاج إلى {name}',
-  'permission.center.without': 'من دونه:',
+  'permission.center.without': 'بدون هذا الإذن:',
   'permission.center.grant': 'امنح الإذن',
   'permission.center.sendTest': 'أرسل إشعارًا تجريبيًا',
   'permission.center.howTo': 'كيف تسمح',
@@ -656,7 +656,7 @@ export const ar: Record<string, string> = {
   'permission.center.announce.claimed':
     '{name}: سُجّل أنك فعّلته. لا نستطيع التحقق منه من هنا، لذا يبقى السطر يطلب التحقق من إعدادات النظام.',
   'permission.nudge.label': 'اقتراح إذن',
-  'permission.nudge.without': 'من دونه: {impact}. يمكنك تغيير ذلك في أي وقت من',
+  'permission.nudge.without': 'بدون هذا الإذن: {impact}. يمكنك تغيير ذلك في أي وقت من',
   'permission.nudge.allow': 'اسمح',
   'permission.nudge.later': 'لاحقًا',
   'permission.nudge.review': 'راجع',

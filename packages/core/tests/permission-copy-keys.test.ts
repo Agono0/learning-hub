@@ -30,6 +30,14 @@ function wantedKeys(): string[] {
   return keys
 }
 
+/**
+ * Keys whose Arabic value is legitimately the same string as its English twin, by name.
+ *
+ * Empty today: every key the panel can ask for is translated. Add a key here only when the value
+ * itself is language-neutral, and say why on the line above it.
+ */
+const IDENTICAL_BY_DESIGN = new Set<string>([])
+
 describe('permission copy', () => {
   it('has a catalog entry in both locales for every key the panel can ask for', () => {
     const keys = wantedKeys()
@@ -62,9 +70,11 @@ describe('permission copy', () => {
 
   it('does not leave an Arabic value identical to its English twin', () => {
     // An untranslated string copied across looks like a filled key and reads as English on the page.
-    const same = wantedKeys().filter(
-      (k) => k.includes('.summary') || k.includes('.denied.') || k.includes('.enable.'),
-    )
-    expect(same.filter((k) => ar[k] === en[k])).toEqual([])
+    // Every wanted key is compared, steps included, and the comparison stays exact: a value that is
+    // legitimately the same in both languages (a brand, an acronym, a bare number) is named in
+    // IDENTICAL_BY_DESIGN instead, because a loosened comparison stops catching the case it was
+    // written for. Nothing is named today, so every key must differ.
+    const same = wantedKeys().filter((k) => !IDENTICAL_BY_DESIGN.has(k) && ar[k] === en[k])
+    expect(same).toEqual([])
   })
 })
