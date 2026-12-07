@@ -2,9 +2,11 @@
  * The ratchet: no handler takes a workspace id from the request without passing it to something
  * that proves the caller belongs to that workspace.
  *
- * Thirty-four handlers reached main reading a workspace id without a seat check, and none of them
- * was a slip: the rule was not enforced anywhere. A list in a document is enforced by people
- * remembering, so this is the list, executable.
+ * The handlers in the baseline reached main reading a workspace id without a seat check, and none of
+ * them was a slip: the rule was not enforced anywhere. A list in a document is enforced by people
+ * remembering, so this is the list, executable. The number has moved every time the scanner learned
+ * to recognise a guard it had been counting as absent, so it is read from the fixture rather than
+ * repeated here, and `measuredAt` says which tree it describes.
  *
  * Baseline first: the tree as it stands is recorded in `fixtures/workspace-seat-baseline.json`, and
  * the test fails only on a violation that is not in it. A ratchet that cannot land until every old
@@ -13,6 +15,28 @@
  *
  * Entries key on file and method, not line. A guarded handler that moves down its file is not a new
  * violation, and a check that fires on line shifts is one people re-baseline without reading.
+ *
+ * What the number is not. It counts one thing: handlers the scanner reads as taking a workspace id
+ * and asking for no seat in it. It is not a count of exploits, and reading it as one is the mistake
+ * this comment exists to prevent. Three kinds of entry sit in the list and they are worth different
+ * amounts:
+ *
+ * - Fixed, and proved live. A real key, pinned to another workspace, drove the route and read the
+ *   other workspace's row before the fix: `cards/[id]` PATCH (200, and it rewrote the content),
+ *   `capture/items/[id]/accept` POST (200), `decks/[id]/reset-settings` GET and POST (200). Each
+ *   carries a PR with the before and the after.
+ * - Pin-only. `requireDeckInWorkspace(deckId, principal.workspaceId)` compares the row's workspace
+ *   against the caller's pin. That refuses a key pinned elsewhere, but it never asks for a seat, so
+ *   it does not cover a session whose workspace label and seat disagree. Eight entries, all in the
+ *   deck family.
+ * - Unclassified. The other forty-one. No probe has been run on any of them. They may be reachable
+ *   cross-tenant, or guarded by a shape the scanner does not recognise - it has already learned
+ *   `requireVaultHistoryScope`, `getOwnedForm` and `requireInstallRowSessionOnly` that way - or they
+ *   may name a workspace in the request and check membership by some other means. Until each one is
+ *   read, the count says only that that many handlers look alike to a regex.
+ *
+ * What the file does guarantee: the number cannot go up silently. A new handler that reads a
+ * workspace id and checks no seat fails the test the day it is written.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
