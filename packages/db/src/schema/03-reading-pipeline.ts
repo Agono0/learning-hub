@@ -311,6 +311,6 @@ export const readingQueue = table(
   },
   (t) => [
     index('reading_queue_reason_idx').on(t.reason),
-    uniqueIndex('reading_queue_url_key_idx').on(t.urlKey),
+    uniqueIndex('reading_queue_workspace_url_key_idx').on(t.workspaceId, t.urlKey),
   ],
 )

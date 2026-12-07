@@ -221,6 +221,30 @@ export function InterleavingStudio({
     void handleCopyDeck()
   }
 
+  /**
+   * Writes the learner's own session order for the course this deck belongs to, when it does.
+   *
+   * A course's exercise cards live in one deck (`courses.deckId`), so the deck names the course and
+   * the learner's own adaptation for it is what the review route resolves. The deck's cards are
+   * saved either way; this is the extra that makes the session serve interleaved instead of the
+   * order the queue would have chosen. A deck that belongs to no course writes nothing.
+   */
+  const applyOrderToCourse = async (deck: number) => {
+    try {
+      const found = await apiGet<{ ok: boolean; courseId?: number | null }>(
+        `/api/courses/teaching?deckId=${deck}`,
+      )
+      if (!found.courseId) return
+      await apiSend('/api/courses/teaching', 'POST', {
+        action: 'adaptation',
+        courseId: found.courseId,
+        teaching: { order: 'interleaved' },
+      })
+    } catch {
+      // A course the learner cannot adapt refuses; the deck's cards are already saved.
+    }
+  }
+
   /** Persists the identify-the-invariant deck through `PUT /api/cards?bulk=1`. */
   const handleSaveDeck = async () => {
     const pending = deckCards.filter((c) => !savedCardIds.has(c.id))
@@ -240,6 +264,9 @@ export function InterleavingStudio({
       setSavedCardIds((prev) => new Set([...prev, ...pending.map((c) => c.id)]))
       hapticMedium()
       onCardsSaved?.(pending.length)
+      // Only a deck the learner picked by hand names a course they meant. The default deck is a
+      // guess, and a guess must not change how their sessions are served.
+      if (selectedDeckId !== '') await applyOrderToCourse(selectedDeckId)
     } catch {
       // offline fallback: the copy-to-clipboard export remains available
     } finally {

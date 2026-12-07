@@ -61,6 +61,14 @@ export interface OpenLoop {
    * (`formatCalendarDay`) instead of the handler printing the stored string (#3188).
    */
   examDate?: string
+  /**
+   * lessons only: seconds recorded against this lesson's progress row
+   * (`lesson_progress.time_spent_sec`), the one place the app already stores how long a learner
+   * has spent on a lesson. Raw seconds, not a sentence, for the same reason as `examDate`: the
+   * surface writes the minutes in the reader's language and digits (#3912). A lesson with no
+   * recorded time is 0 and the card falls back to its older line.
+   */
+  timeSpentSec?: number
 }
 
 /** The exact shape app/page.tsx consumed. */
@@ -165,6 +173,9 @@ export const GET = withRoute(async (req: Request) => {
           courseTitle: courses.title,
           courseId: courses.id,
           startedAt: lessonProgress.startedAt,
+          // The same row already carries the elapsed time; selecting it is what makes the
+          // continue card able to say how far in the lesson is (#3912).
+          timeSpentSec: lessonProgress.timeSpentSec,
         })
         .from(lessonProgress)
         .innerJoin(lessons, eq(lessonProgress.lessonId, lessons.id))
@@ -204,6 +215,7 @@ export const GET = withRoute(async (req: Request) => {
       title: l.lessonTitle,
       context: l.courseTitle,
       at: l.startedAt,
+      timeSpentSec: l.timeSpentSec,
     })),
     ...upcomingExams.slice(0, 2).map((e): OpenLoop => ({
       kind: 'exam',

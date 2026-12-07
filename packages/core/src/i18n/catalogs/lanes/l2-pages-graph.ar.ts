@@ -271,6 +271,8 @@ export const ar: Record<string, string> = {
   'search.scope.notes': 'ملاحظات',
   'search.scope.reading': 'قراءات',
   'search.scope.cards': 'بطاقات',
+  // الأنواع التي لا يغطيها أي نطاق (#5074)، تظهر في قسم ختامي داخل نظرة «الكل».
+  'search.scope.ungrouped': 'أخرى',
   'search.results.see-all':
     '{count, plural, zero {لا نتائج في {scope}} one {عرض النتيجة الوحيدة في {scope}} two {عرض النتيجتين في {scope}} few {عرض كل # نتائج في {scope}} many {عرض كل # نتيجة في {scope}} other {عرض كل # نتيجة في {scope}}}',
   'search.results.load-more': 'تحميل المزيد في {scope}',

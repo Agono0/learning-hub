@@ -833,7 +833,7 @@ html.theme-e-ink .panel-solid {
   }
 }
 .celebrate {
-  animation: pop-in 0.5s var(--ease-clay) both;
+  animation: pop-in var(--duration-slow) var(--ease-clay) both;
 }
 
 /* breathing circle for the friction gate */
@@ -2388,7 +2388,7 @@ html[data-lh-contrast='more'] :focus-visible {
 .settings-search-hit {
   outline: 2px solid var(--ac-strong, currentColor);
   outline-offset: 3px;
-  transition: outline-color var(--duration-fast, 150ms) ease-out;
+  transition: outline-color var(--duration-fast) ease-out;
   scroll-margin-block: 6rem;
 }
 @media (prefers-reduced-motion: reduce) {
