@@ -17,7 +17,7 @@
  *   node scripts/check-land-ready.mjs --base HEAD~1      # a different landing base
  *   node scripts/check-land-ready.mjs --root /tmp/other  # another checkout (a worktree at an old commit)
  *
- * Four sections, reported separately so a failure names its own artifact:
+ * Six sections, reported separately so a failure names its own artifact:
  *   1. generated artifacts - every generator's own `--check`, one line each.
  *   2. registry symbols - in a file this landing touches, a top-level array of bare identifiers (a
  *      registry) must have every element bound: imported, declared, or an enum member. The 750
@@ -47,6 +47,14 @@
  *      catch it, and this file is the thing a landing runs on the tree it is about to push. It is
  *      here rather than in a workflow because Actions does not run on this repo, and a check that
  *      never runs is the defect this file exists to stop.
+ *   6. the identity the commits this landing would push carry. `check:identity` runs
+ *      `check-commit-identity.mjs` against the clone's *config*; the range half of the same script is
+ *      the one that reads commits, and it ran only in `.github/workflows/pr-checks.yml`, which does
+ *      not run here. So a commit authored by `instinct <instinct@agono.dev>` reached main
+ *      (820602ddc) with nothing at the door refusing it, and the only thing that caught the next one
+ *      was the merger reading it by eye. The identities are named in the message, because "the
+ *      owner" is not obvious to a lane: author on the owner's address, committer the owner's or
+ *      `GitHub <noreply@github.com>`, any display name.
  *
  * Exit 0 when every section passes, 1 when any fails, 2 when it could not run (a base git cannot
  * resolve). 2 is the repo's could-not-run, and a landing must not read it as a pass.
@@ -620,6 +628,48 @@ function checkTemplateGates() {
   }
 }
 
+/**
+ * 6. The identity the commits this landing would push carry.
+ *
+ * The two identities are the ones `check-commit-identity.mjs` accepts and the only two GitHub writes
+ * for the owner's account. A range is the half that matters: the config half cannot see a commit that
+ * was already made, and a `-c user.name=...` on the commit command overrides the config entirely, so
+ * the clone can be configured correctly while every commit in it is wrong.
+ */
+function checkCommitIdentity() {
+  const before = failures.length
+  const from = diffFrom()
+  const range = `${from}..HEAD`
+  const script = join(root, 'scripts', 'check-commit-identity.mjs')
+  if (!existsSync(script)) {
+    couldNotRun.push(`commit identity: could not run - scripts/check-commit-identity.mjs is missing`)
+    return
+  }
+  const result = run(process.execPath, [script, '--range', range, '--no-merge-check'])
+  if (result.status === 0) {
+    lines.push(`commit identity: ok (every commit in ${range} carries the owner)`)
+    return
+  }
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+  if (result.status === 2) {
+    couldNotRun.push(`commit identity: ${output[0] || 'exited 2'} (--range ${range})`)
+    return
+  }
+  // The acceptable identities in this line, not only in the script's own report: a lane reads the
+  // lander's output, and "the owner" is not a fact a lane can look up from here.
+  const detail = output.find((line) => /author |commit\(s\) in /.test(line)) ?? output[0] ?? ''
+  if (failures.length === before) {
+    failures.push(
+      `commit identity: the commits this landing would push are not the owner's - author must be ` +
+        `100796146+Agono0@users.noreply.github.com or Agono0@users.noreply.github.com under any display name, ` +
+        `committer one of those or GitHub <noreply@github.com> (${detail || `--range ${range} exited ${result.status}`})`,
+    )
+  }
+}
+
 /** 2 and 3. The touched files: a registry entry nothing binds, a binding or key declared twice. */
 async function checkTouchedFiles() {
   const from = diffFrom()
@@ -828,6 +878,7 @@ if (args.includes('--touched-only')) {
 checkGenerators()
 checkBuild()
 checkTemplateGates()
+checkCommitIdentity()
 await checkTouchedFiles()
 checkLint(touchedFiles())
 
