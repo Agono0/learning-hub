@@ -43,7 +43,33 @@ const ZONE_TONE: Record<string, string> = {
  * documents, so the panel adds zero new server surface.
  */
 export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: FlowStatePanelProps) {
-  const { t, has } = useAppTranslator()
+  const { t } = useAppTranslator()
+  // The four sets below are closed enums and every member has a catalog key, so each label is a
+  // static key: a member the catalog does not carry yet falls back to its raw value instead of
+  // printing a dotted key.
+  const zoneLabels: Record<FlowStateEvaluation['zone'], string> = {
+    flow: t('s54.flowstate.zone.flow'),
+    boredom: t('s54.flowstate.zone.boredom'),
+    anxiety: t('s54.flowstate.zone.anxiety'),
+    fatigue: t('s54.flowstate.zone.fatigue'),
+  }
+  const phaseLabels: Record<FlowStateEvaluation['ultradianPhase'], string> = {
+    peak_focus: t('s54.flowstate.phase.peak_focus'),
+    sustained_effort: t('s54.flowstate.phase.sustained_effort'),
+    restorative_break_due: t('s54.flowstate.phase.restorative_break_due'),
+  }
+  const actionLabels: Record<FlowStateEvaluation['suggestedAction'], string> = {
+    continue: t('s54.flowstate.action.continue'),
+    increase_difficulty: t('s54.flowstate.action.increase_difficulty'),
+    ease_difficulty: t('s54.flowstate.action.ease_difficulty'),
+    take_rest: t('s54.flowstate.action.take_rest'),
+  }
+  const recommendationLabels: Record<FlowStateEvaluation['recommendationCode'], string> = {
+    rest_due: t('s54.flowstate.recommend.rest-due'),
+    ease_off: t('s54.flowstate.recommend.ease-off'),
+    ramp_up: t('s54.flowstate.recommend.ramp-up'),
+    hold_flow: t('s54.flowstate.recommend.hold-flow'),
+  }
   // #2258: no default percentage and no minimum of one minute. Both used to be invented here, so a
   // freshly opened card printed "1 min / 85%" and a zone before anything had been graded. Both now
   // start unstated and the card says so.
@@ -84,10 +110,7 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
    * rather than printing a key (#6012).
    */
   const recommendation = flow
-    ? (() => {
-        const key = `s54.flowstate.recommend.${flow.recommendationCode.replace(/_/g, '-')}`
-        return has(key) ? t(key) : flow.recommendation
-      })()
+    ? (recommendationLabels[flow.recommendationCode] ?? flow.recommendation)
     : ''
 
   return (
@@ -105,7 +128,7 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
                 ZONE_TONE[flow.zone] ?? ZONE_TONE.recovery,
               )}
             >
-              {t(`s54.flowstate.zone.${flow.zone}`)}
+              {zoneLabels[flow.zone] ?? flow.zone}
             </span>
           )}
         </div>
@@ -170,7 +193,7 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
             <p className="flex items-center gap-1.5 text-11 text-tertiary dark:text-faint">
               <Activity className="h-3.5 w-3.5" />
               {t('s54.flowstate.phaseLine', {
-                phase: t(`s54.flowstate.phase.${flow.ultradianPhase}`),
+                phase: phaseLabels[flow.ultradianPhase] ?? flow.ultradianPhase,
                 minutes: flow.remainingFocusMinutes,
               })}
             </p>
@@ -186,7 +209,7 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
             </div>
             <p className="text-11 text-tertiary dark:text-faint">
               {t('s54.flowstate.suggested', {
-                action: t(`s54.flowstate.action.${flow.suggestedAction}`),
+                action: actionLabels[flow.suggestedAction] ?? flow.suggestedAction,
               })}
               {flow.latencyKnown
                 ? t('s54.flowstate.ratio', { ratio: flow.challengeSkillRatio.toFixed(2) })
