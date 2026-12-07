@@ -2,11 +2,13 @@
  * Learning HUB: numeral preference (LAN-006).
  *
  * `latn` renders Western digits, `arab` Arabic-Indic, and `auto` - the registry
- * default, so the state of a reader who never opened the setting - follows the
- * locale's own CLDR system: `ar-EG` gives Arabic-Indic, `ar` and `en` give
- * Western. `auto` used to resolve to Western digits whatever the locale, which
- * meant the default state of the product showed Latin digits on every Arabic
- * screen. An explicit `latn` or `arab` still wins over the locale.
+ * default, so the state of a reader who never opened the setting - gives an
+ * Arabic base language Arabic-Indic and everything else its own locale's system:
+ * `ar` and `ar-EG` give Arabic-Indic, `en` gives Western. CLDR alone would leave
+ * bare `ar` on Western digits (`ar-EG` is the tag that carries Arabic-Indic), and
+ * `auto` used to follow that literally, which meant the default state of the
+ * product showed Latin digits on every Arabic screen. An explicit `latn` or
+ * `arab` still wins over the locale in both directions.
  */
 
 import { DEFAULT_LOCALE } from './locales'

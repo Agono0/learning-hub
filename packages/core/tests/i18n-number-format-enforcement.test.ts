@@ -38,7 +38,7 @@ describe('one entry point for every style (FMT-001 rule 1)', () => {
     expect(formatNumber(0.42, 'en', { style: 'percent', maximumFractionDigits: 0 })).toBe('42%')
     expect(formatNumber(1234.5, 'en', { style: 'currency', currency: 'EGP' })).toContain('1,234.50')
     expect(formatNumber(1234.5, 'ar', { style: 'currency', currency: 'EGP' })).toContain('ج.م.')
-    expect(formatNumber(1234.5, 'ar', { maximumFractionDigits: 1 })).toBe('1,234.5')
+    expect(formatNumber(1234.5, 'ar', { maximumFractionDigits: 1 })).toBe('١٬٢٣٤٫٥')
   })
 
   it('applies the numeral setting inside every style', () => {
