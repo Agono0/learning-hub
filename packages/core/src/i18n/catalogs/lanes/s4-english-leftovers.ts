@@ -656,7 +656,6 @@ export const en: Record<string, string> = {
   's4.el.metrics.consistency.body':
     'Every day your streak counted, and every day a freeze or a pause covered it.',
   's4.el.metrics.consistency.open': 'Open consistency',
-  's4.el.metrics.duration.none': '0m',
   's4.el.metrics.duration.minutes': '{count, plural, one {#m} other {#m}}',
   's4.el.metrics.duration.hours': '{count, plural, one {#h} other {#h}}',
   's4.el.metrics.duration.hoursMinutes':

@@ -73,7 +73,8 @@ type Translate = (key: string, params?: Record<string, string | number>) => stri
 /** Calm duration text for the tracked-time series. */
 function formatMs(ms: number, t: Translate): string {
   const minutes = Math.round(ms / 60_000)
-  if (minutes <= 0) return t('s4.el.metrics.duration.none')
+  // Zero is the minutes key's own zero plural form, so no second key carries a literal 0.
+  if (minutes <= 0) return t('s4.el.metrics.duration.minutes', { count: 0 })
   if (minutes < 60) return t('s4.el.metrics.duration.minutes', { count: minutes })
   const h = Math.floor(minutes / 60)
   const m = minutes % 60

@@ -645,7 +645,6 @@ export const ar: Record<string, string> = {
   's4.el.metrics.consistency.title': 'الاستمرارية',
   's4.el.metrics.consistency.body': 'كل يوم احتُسب فيه تتابعك، وكل يوم غطّاه تجميد أو إيقاف.',
   's4.el.metrics.consistency.open': 'افتح الاستمرارية',
-  's4.el.metrics.duration.none': '0 د',
   's4.el.metrics.duration.minutes':
     '{count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {{count} دقائق} many {{count} دقيقة} other {{count} دقيقة}}',
   's4.el.metrics.duration.hours':
@@ -674,14 +673,14 @@ export const ar: Record<string, string> = {
   's4.el.examProfiles.importTitle': 'استورد ملف اختبار',
   's4.el.examProfiles.importBody': 'ملف صُدّر من مساحة عمل أخرى، أو نشره زميل.',
   's4.el.examProfiles.importAria': 'استورد ملف اختبار',
-  's4.el.srl.badge.zimmerman': 'Zimmerman (2000)',
+  's4.el.srl.badge.zimmerman': 'زيمرمان (2000)',
   's4.el.srl.badge.copes': 'بنية COPES',
   's4.el.srl.badge.volition': 'التحكم الإرادي',
   's4.el.srl.badge.weiner': 'إسناد وينر',
   's4.el.srl.badge.fsrs': 'مجموعة FSRS التنظيمية',
-  's4.el.skills.badge.pocock': 'Matt Pocock /skills',
+  's4.el.skills.badge.pocock': 'مات بوكوك /skills',
   's4.el.skills.badge.linter': 'مدقق AGENTS.md',
-  's4.el.skills.badge.ericsson': 'Ericsson (1993)',
+  's4.el.skills.badge.ericsson': 'إريكسون (1993)',
   's4.el.skills.foundations.title': 'أسس هندسة الوكلاء المستقلة وعلم التعلّم',
   's4.el.skills.foundations.spine.title': 'عمود الفكرة-إلى-الإطلاق (Pocock 2024)',
   's4.el.skills.foundations.spine.body':
@@ -810,8 +809,8 @@ export const ar: Record<string, string> = {
   's4.el.modelEstimate': 'تقدير النموذج',
 
   // ---- /interleaving, /self-explanation, /world ----
-  's4.el.interleaving.badge.rohrer': 'Rohrer (2007)',
-  's4.el.interleaving.badge.kornell': 'Kornell-Bjork (2008)',
+  's4.el.interleaving.badge.rohrer': 'روهرر (2007)',
+  's4.el.interleaving.badge.kornell': 'كورنيل-بيورك (2008)',
   's4.el.interleaving.badge.matrix': 'مصفوفة التباين',
   's4.el.interleaving.foundations.title': 'أسس علم التعلّم: لماذا يتفوق الخلط على التجميع',
   's4.el.interleaving.foundations.interleaving.title': 'التشابك والتمييز (Rohrer وTaylor 2007)',
@@ -826,7 +825,7 @@ export const ar: Record<string, string> = {
   's4.el.interleaving.foundations.surface.body':
     'يتطلب النقل التناظري استنباط مخطط على سمات علائقية بنيوية لا على سمات سطحية. وهذا المنهج يوازن ثلاث عائلات قصصية عبر أربع بنى عميقة، فلا يمكن للسطح أن يتنبأ بالحل — على غرار تصميم Rohrer وآخرين (2014) المتشابه سطحيًا.',
   's4.el.selfExplanation.badge.chi': 'Chi وآخرون (1989)',
-  's4.el.selfExplanation.badge.aleven': 'Aleven (2002)',
+  's4.el.selfExplanation.badge.aleven': 'أليفن (2002)',
   's4.el.selfExplanation.badge.renkl': 'عكس المخطط عند Renkl',
   's4.el.selfExplanation.foundations.title': 'أسس علم التعلّم: البناء التوليدي للمخططات',
   's4.el.selfExplanation.foundations.chi.title': 'أثر الشرح الذاتي (Chi وآخرون 1989)',
