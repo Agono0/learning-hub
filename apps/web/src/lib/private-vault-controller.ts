@@ -799,6 +799,9 @@ export class PrivateVaultController {
       author: null,
       authorUnverified: false,
       pinned: false,
+      // The version in force is what the item holds now, not a revision: the store cannot pin it
+      // (`pinVersion` addresses kept revisions only), so the panel must not offer the control.
+      inForce: true,
       restoredFrom: null,
       fingerprint: sealedFingerprint(item.sealed),
       bytes: sealedBytes(item.sealed),

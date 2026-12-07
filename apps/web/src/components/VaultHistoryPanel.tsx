@@ -209,7 +209,7 @@ export function VaultHistoryPanel({
                 {record?.pinned ? <Badge>{t('vaultitems.history.pinned')}</Badge> : null}
               </span>
               <span className="flex items-center gap-1">
-                {onPin && record && !record.pinned ? (
+                {onPin && record && !record.pinned && !record.inForce ? (
                   <Button
                     size="sm"
                     variant="ghost"

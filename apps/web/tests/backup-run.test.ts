@@ -61,6 +61,8 @@ it('writes a verified backup and plans its restore', async () => {
     req(`backup/run?${scope}`, 'POST', { destination: join(await shared.appDataDir(), 'inside') }),
   )
   expect(refused.status).toBe(400)
+  // The refusal carries the catalog's destination sentence; the problem code is not part of the key.
+  expect((await refused.json()).detail.messageId).toBe('backup.plan.destination-problem')
 
   const body = await (
     await run.POST(req(`backup/run?${scope}`, 'POST', { destination: dest }))

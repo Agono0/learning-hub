@@ -90,6 +90,7 @@
         "check:i18n-keys-used:test",
         "check:i18n-namespaces",
         "check:i18n-parity",
+        "check:jsx-entities",
         "check:jsx-scope",
         "check:key-routes",
         "check:key-routes:test",
@@ -117,6 +118,7 @@
         "check:plural-calls",
         "check:plural-calls:test",
         "check:plural:test",
+        "check:prop-names",
         "check:render-manifest",
         "check:route-baseline",
         "check:route-bytes",
@@ -136,6 +138,8 @@
         "check:surface-manifests",
         "check:sweep-baseline",
         "check:tests",
+        "check:text-scale",
+        "check:text-scale:test",
         "check:tooling",
         "check:touch-targets",
         "check:touch-targets:test",
@@ -152,6 +156,7 @@
         "check:wiring",
         "check:workflow-routing",
         "check:workflow-shape",
+        "check:zod-doors",
         "ci:changes:test",
         "db:push",
         "format:check",
@@ -219,14 +224,18 @@
     },
     {
       "path": ".github/workflows/pr-checks.yml",
-      "sha256": "5872b275388a4dc6b866db2fd2027e900f7a6d3563f04ae7a231375d5eab9fe4",
-      "directScripts": [],
+      "sha256": "eb05e36a762a0cfe91246740b194788552849d8ed9bed126676168d978f56834",
+      "directScripts": [
+        "--filter"
+      ],
       "directScriptPaths": [
         "scripts/check-commit-identity.mjs",
         "scripts/check-render-manifest.mjs",
         "scripts/check-route-bytes.mjs"
       ],
-      "scriptClosure": []
+      "scriptClosure": [
+        "--filter"
+      ]
     },
     {
       "path": ".github/workflows/promote.yml",
@@ -325,6 +334,7 @@
         "check:i18n-keys-used:test",
         "check:i18n-namespaces",
         "check:i18n-parity",
+        "check:jsx-entities",
         "check:jsx-scope",
         "check:key-routes",
         "check:key-routes:test",
@@ -352,6 +362,7 @@
         "check:plural-calls",
         "check:plural-calls:test",
         "check:plural:test",
+        "check:prop-names",
         "check:render-manifest",
         "check:route-baseline",
         "check:route-bytes",
@@ -371,6 +382,8 @@
         "check:surface-manifests",
         "check:sweep-baseline",
         "check:tests",
+        "check:text-scale",
+        "check:text-scale:test",
         "check:tooling",
         "check:touch-targets",
         "check:touch-targets:test",
@@ -387,6 +400,7 @@
         "check:wiring",
         "check:workflow-routing",
         "check:workflow-shape",
+        "check:zod-doors",
         "ci:changes:test",
         "db:push",
         "db:seed",
@@ -686,7 +700,9 @@
     {
       "path": "scripts/check-jsx-entities.mjs",
       "sha256": "3fc21a27b47592a6f94a7f751c077ee72c75b2bbd44a682be6974b37328e9fac",
-      "directScriptReferences": []
+      "directScriptReferences": [
+        "check:jsx-entities"
+      ]
     },
     {
       "path": "scripts/check-jsx-scope.mjs",
@@ -841,7 +857,9 @@
     {
       "path": "scripts/check-prop-names.mjs",
       "sha256": "08f411b60468f9ac0bb21aafab0b68b6ca3326f006c5e18d73aef63483fc9738",
-      "directScriptReferences": []
+      "directScriptReferences": [
+        "check:prop-names"
+      ]
     },
     {
       "path": "scripts/check-render-manifest.mjs",
@@ -934,8 +952,11 @@
     },
     {
       "path": "scripts/check-text-scale.mjs",
-      "sha256": "c3847672eb1778308f4c0e42fd66401291bb548256a0366350e14c725af8b8ec",
-      "directScriptReferences": []
+      "sha256": "70e5ea83d7e3e3cb04274daa634284835a513a7b2605276bfc025de10b715a99",
+      "directScriptReferences": [
+        "check:text-scale",
+        "check:text-scale:test"
+      ]
     },
     {
       "path": "scripts/check-tooling-shards.mjs",
@@ -1017,7 +1038,9 @@
     {
       "path": "scripts/check-zod-doors.mjs",
       "sha256": "6b3766bd8ef8181a9502e00f6c1b4c4ce1b4ac7acf4c50a8e47d4ab0fdbbc847",
-      "directScriptReferences": []
+      "directScriptReferences": [
+        "check:zod-doors"
+      ]
     }
   ],
   "gates": [
@@ -1591,6 +1614,18 @@
       ]
     },
     {
+      "name": "check:jsx-entities",
+      "command": "node scripts/check-jsx-entities.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:jsx-scope",
       "command": "node scripts/check-jsx-scope.mjs",
       "groups": [
@@ -1920,6 +1955,18 @@
       ]
     },
     {
+      "name": "check:prop-names",
+      "command": "node scripts/check-prop-names.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:render-manifest",
       "command": "node scripts/check-render-manifest.mjs",
       "groups": [
@@ -2150,6 +2197,30 @@
       ]
     },
     {
+      "name": "check:text-scale",
+      "command": "node scripts/check-text-scale.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:text-scale:test",
+      "command": "node scripts/check-text-scale.mjs --self-test",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:tooling",
       "command": "node --test scripts/ui-shard-plan.test.mjs scripts/check-bundle-budget.test.mjs scripts/hub-worker-lazy-registry.test.mjs scripts/check-prerender-raw-keys.test.mjs scripts/check-jsx-entities.test.mjs scripts/check-handler-reachability.test.mjs scripts/check-stray-python.test.mjs scripts/check-test-hygiene.test.mjs scripts/check-test-collection.test.mjs scripts/check-supply-chain.test.mjs scripts/check-backfill-verification.test.mjs scripts/check-logical-direction.test.mjs scripts/run-checks.test.mjs scripts/check-duplicate-exports.test.mjs scripts/check-duplicate-keys.test.mjs scripts/check-duplicate-bindings.test.mjs scripts/check-export-ambiguity.test.mjs scripts/check-barrel-imports.test.mjs scripts/check-core-barrel-imports.test.mjs scripts/module-callers.test.mjs scripts/i18n-placeholders.test.mjs scripts/check-i18n-namespaces.test.mjs scripts/new-locale.test.mjs scripts/perf/compare.test.mjs scripts/lib/quarantine-rules.test.mjs scripts/lib/flake-report.test.mjs scripts/lib/migration-collisions.test.mjs scripts/route-bytes-domains.test.mjs scripts/check-motion-numbers.test.mjs scripts/format-check-changed.test.mjs scripts/check-plural-args.test.mjs scripts/check-plural-calls.test.mjs scripts/gates-fail-on-findings.test.mjs scripts/gates-need-their-tools.test.mjs scripts/check-scope-order.test.mjs scripts/check-commit-identity.test.mjs scripts/check-copy-literals.test.mjs scripts/check-percent-signs.test.mjs scripts/check-source-literals.test.mjs scripts/check-jsx-scope.test.mjs scripts/check-number-formatting.test.mjs scripts/check-package-scripts.test.mjs scripts/check-unrun-tests.test.mjs scripts/check-close-proof.test.mjs scripts/check-workflow-routing.test.mjs scripts/cross-branch-collisions.test.mjs scripts/motion-notes-bundle.test.mjs scripts/run-node-tests.test.mjs scripts/static-check-verdict.test.mjs scripts/check-aria-labels.test.mjs scripts/check-baseline-quantity.test.mjs scripts/ux-shots.test.mjs scripts/typecheck-closure.test.mjs scripts/typescript-tool.test.mjs scripts/project-partition-tsc.test.mjs scripts/check.test.mjs scripts/tsc-native.test.mjs scripts/check-surface-lanes.test.mjs scripts/check-workflow-shape.test.mjs scripts/check-plan-shape.test.mjs scripts/lib/baseline-slack.test.mjs scripts/check-arabic-quality.test.mjs scripts/check-test-runners.test.mjs scripts/surface-lane-keys.test.mjs scripts/route-smoke/run.test.mjs scripts/lib/migration-file-ids.test.mjs scripts/opaque-document-init.test.mjs scripts/check-unused-ratchet.test.mjs scripts/land.test.mjs",
       "groups": [
@@ -2339,6 +2410,18 @@
     {
       "name": "check:workflow-shape",
       "command": "node scripts/check-workflow-shape.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:zod-doors",
+      "command": "node scripts/check-zod-doors.mjs",
       "groups": [
         "members"
       ],
