@@ -2,13 +2,16 @@
  * The ratchet has to fire on the thing it exists to catch. A gate that only ever reads code that
  * passes is not a gate, so each case below plants the input rather than describing it.
  */
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  catalogEntries,
   catalogStrings,
+  englishTemplates,
   isCopyShaped,
   literalsIn,
   motionCopyFindings,
@@ -501,4 +504,31 @@ test('the shape floor keeps a fragment assertion', () => {
     rendered,
   )
   assert.equal(found.length, 1)
+})
+
+/**
+ * The baseline is a ceiling on this tree, not a record of what the matcher once saw. When a land
+ * narrows what counts as copy (`isCopyShaped`), every entry the narrower matcher can no longer reach
+ * becomes allowance a later regression spends without this check noticing, and the failure surfaces
+ * on the next person's PR instead of the change that caused it: 75e81378b did exactly that to two
+ * entries, and #5330 and #5520 went red without touching them.
+ *
+ * So the tree is asserted here as it stands. This fails on the commit that orphans an entry, which is
+ * the commit that should fix it, rather than on the next one to re-run the gate.
+ */
+test('no baselined entry is unreachable under the current matcher', () => {
+  const file = join(dirname(fileURLToPath(import.meta.url)), 'copy-literal-baseline.json')
+  const real = JSON.parse(readFileSync(file, 'utf8'))
+  const stale = staleEntries(
+    real,
+    catalogEntries(),
+    undefined,
+    buildRenderedIndex(englishTemplates()),
+  )
+  assert.deepEqual(
+    stale,
+    [],
+    `baselined entries the matcher can no longer reach: ${stale.join(', ')}. ` +
+      'Prune them in the land that narrowed the matcher: node scripts/check-copy-literals.mjs --prune',
+  )
 })
