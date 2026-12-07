@@ -29,6 +29,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Columns3, GripVertical, Plus, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { Badge, Button, EmptyState, PageHeader, Sheet, Skeleton, Tabs } from '@/ui'
 import { AddTaskBar, type ProjectRow, type TagRow } from '@/components/tasks/AddTaskBar'
 import {
@@ -247,13 +248,13 @@ export default function BoardsPage() {
   const [boardOnly, setBoardOnly] = useState(false)
 
   useEffect(() => {
-    setBoardOnly(window.localStorage.getItem(BOARD_ONLY_KEY) === '1')
+    setBoardOnly(readDeviceStorage(BOARD_ONLY_KEY) === '1')
   }, [])
 
   const toggleBoardOnly = (): void => {
     const next = !boardOnly
     setBoardOnly(next)
-    window.localStorage.setItem(BOARD_ONLY_KEY, next ? '1' : '0')
+    writeDeviceStorage(BOARD_ONLY_KEY, next ? '1' : '0')
   }
 
   /** Apply a chip and PATCH the row — optimistic core patch first. */

@@ -17,6 +17,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Search, X } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { formatAppNumber } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, SelectField, Skeleton } from '@/ui'
@@ -165,7 +166,7 @@ export function BillingScreen() {
   const [owners, setOwners] = useState<string[]>([])
 
   useEffect(() => {
-    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
+    setWorkspaceId(readDeviceStorage(WORKSPACE_KEY))
   }, [])
 
   useEffect(() => {

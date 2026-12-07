@@ -34,6 +34,7 @@ import {
   X,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -70,7 +71,7 @@ const WORKSPACE_KEY = 'pages-active-workspace'
 
 /** Resolve the workspace the /p page last used, else the first one (QuickSwitcher rule). */
 async function activeWorkspaceId(): Promise<string | null> {
-  const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(WORKSPACE_KEY)
+  const stored = typeof window === 'undefined' ? null : readDeviceStorage(WORKSPACE_KEY)
   if (stored) return stored
   const r = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
   return r.workspaces[0]?.id ?? null

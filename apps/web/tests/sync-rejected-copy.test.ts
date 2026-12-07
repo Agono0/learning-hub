@@ -55,15 +55,23 @@ describe('a refused change', () => {
     expect(html).toContain('Copy the change')
   })
 
-  it('copies the change text, not the reason', () => {
+  it('copies the change text, not the reason', async () => {
     const writeText = vi.fn(async () => {})
     vi.stubGlobal('navigator', { clipboard: { writeText } })
-    expect(copyRejectedText('the paragraph the server refused')).toBe(true)
+    expect(await copyRejectedText('the paragraph the server refused')).toBe(true)
     expect(writeText).toHaveBeenCalledWith('the paragraph the server refused')
   })
 
-  it('says so when the browser has no clipboard', () => {
+  it('says so when the browser has no clipboard', async () => {
     vi.stubGlobal('navigator', {})
-    expect(copyRejectedText('anything')).toBe(false)
+    expect(await copyRejectedText('anything')).toBe(false)
+  })
+
+  it('says so when the browser refuses the write', async () => {
+    const writeText = vi.fn(async () => {
+      throw new Error('denied')
+    })
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    expect(await copyRejectedText('anything')).toBe(false)
   })
 })

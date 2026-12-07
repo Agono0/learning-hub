@@ -11,6 +11,7 @@
  * about rather than to every appearance of the same word.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { writeClipboardText } from '@/lib/clipboard'
 import { formatAppNumber } from '@/lib/format'
 import { Button, Panel, SelectField, TextArea, TextField, Toggle } from '@/ui'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
@@ -124,10 +125,15 @@ export function WordsPanel({
   const [noteDraft, setNoteDraft] = useState('')
   const [target, setTarget] = useState('ar')
   const [translated, setTranslated] = useState('')
+  const [copyFailed, setCopyFailed] = useState(false)
   const [translateError, setTranslateError] = useState<string | null>(null)
   const [text, setText] = useState('')
   const [voices, setVoices] = useState<{ lang: string }[]>([])
   const rate = useRef(1)
+
+  const copy = (value: string): void => {
+    void writeClipboardText(value).then((ok) => setCopyFailed(!ok))
+  }
 
   useEffect(() => {
     setText(pageText())
@@ -298,6 +304,11 @@ export function WordsPanel({
   return (
     <Panel className={className} title={t('l6d.words.title')} data-testid="words-panel">
       <p className="text-xs text-tertiary">{t('l6d.words.hint')}</p>
+      {copyFailed ? (
+        <p className="text-xs text-status-danger-text" role="status">
+          {t('clipboard.copyFailed')}
+        </p>
+      ) : null}
 
       <div className="flex flex-wrap items-end gap-2">
         <TextField
@@ -678,11 +689,6 @@ function sentenceAround(text: string, position: number): string {
   const stop = text.indexOf('.', position)
   const to = stop === -1 ? Math.min(text.length, position + 120) : stop + 1
   return text.slice(from, to).trim()
-}
-
-function copy(value: string): void {
-  if (typeof navigator === 'undefined' || navigator.clipboard === undefined) return
-  void navigator.clipboard.writeText(value)
 }
 
 interface OnDeviceTranslator {
