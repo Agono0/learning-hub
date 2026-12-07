@@ -16,6 +16,7 @@ import {
 import { templateFormVariables } from '@learning-hub/core/templates/variables'
 import { starterValues } from '@learning-hub/core/templates/builtins/index'
 import type { Translate } from './SuggestionPanel'
+import { REFRESH_AFTER_WRITE_FAILED } from '@/lib/write-failure'
 import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
@@ -561,7 +562,9 @@ export function TemplateGalleryPanel({
   const [packReport, setPackReport] = useState<string | null>(null)
   const [importId, setImportId] = useState('')
 
-  const load = useCallback(async () => {
+  // `afterWrite` marks the read that shows a write that already landed: its failure is a stale list,
+  // not a failed action, and it must not say the action failed while the notice says it worked.
+  const load = useCallback(async (afterWrite = false) => {
     if (!workspaceId) return
     try {
       const body = await apiGet<{ templates: TemplateRecord[] }>(
@@ -569,7 +572,7 @@ export function TemplateGalleryPanel({
       )
       setTemplates(body.templates)
     } catch {
-      setError(translate('template.gallery.failed-load'))
+      setError(translate(afterWrite ? REFRESH_AFTER_WRITE_FAILED : 'template.gallery.failed-load'))
     }
   }, [workspaceId, translate])
 
@@ -627,7 +630,7 @@ export function TemplateGalleryPanel({
       })
       setNotice(translate('template.gallery.saved', { title: saveName.trim() }))
       setSaveName('')
-      await load()
+      await load(true)
     } catch (failure) {
       const named = serverMessage(failure)
       setError(
@@ -667,7 +670,7 @@ export function TemplateGalleryPanel({
       setPackReport(body.report)
       setPack(null)
       setPackBase64('')
-      await load()
+      await load(true)
     } catch (failure) {
       const named = serverMessage(failure)
       setError(named ? translate(named.key, named.params) : translate('template.pack.failed'))
@@ -686,7 +689,7 @@ export function TemplateGalleryPanel({
       setImportId('')
       setPackReport(null)
       setNotice(translate('template.gallery.deleted'))
-      await load()
+      await load(true)
     } catch {
       setError(translate('template.pack.failed'))
     }
@@ -720,7 +723,7 @@ export function TemplateGalleryPanel({
       )
       setNotice(translate('template.gallery.deleted'))
       if (form?.templateId === id) setForm(null)
-      await load()
+      await load(true)
     } catch {
       setError(translate('template.gallery.failed-delete'))
     }

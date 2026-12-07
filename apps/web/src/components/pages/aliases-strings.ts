@@ -26,6 +26,8 @@ export const ALIAS_STRINGS: Record<AliasLocale, Record<string, string>> = {
     limit: 'Up to {n} other names for one page.',
     count: '{n} of {max} names',
     added: 'The name was added.',
+    refreshFailed:
+      'The change went through, but the list could not be refreshed, so it may be out of date.',
     removed: 'The name was removed.',
     pending: '{n} typed link(s) still use that name and have no page.',
     keptLinks: 'Links already pointing at this page are untouched.',
@@ -55,6 +57,7 @@ export const ALIAS_STRINGS: Record<AliasLocale, Record<string, string>> = {
     limit: 'حتى {n} اسماً آخر للصفحة الواحدة.',
     count: '{n} من {max} اسماً',
     added: 'أُضيف الاسم.',
+    refreshFailed: 'نُفِّذ التغيير، لكن تعذّر تحديث القائمة، فقد تكون قديمة.',
     removed: 'حُذف الاسم.',
     pending: 'لا يزال {n} رابطاً مكتوباً بهذا الاسم بلا صفحة.',
     keptLinks: 'الروابط التي تشير إلى هذه الصفحة لا تتأثر.',

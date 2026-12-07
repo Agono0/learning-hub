@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { flattenTagTree, expandedPathFor, type TagNode } from '@learning-hub/core/note-system/index'
 import { noteTags, type TaggedPage } from '@/lib/notes-system-api'
 import { useNotesText } from './useNotesText'
+import { REFRESH_AFTER_WRITE_FAILED } from '@/lib/write-failure'
 import './pages-lane-catalogs'
 
 interface Props {
@@ -117,10 +118,35 @@ export function TagPane({ workspaceId, classes, version, mayLeave, onOpenPage, o
       )
       setSelected(to)
       setRenameTo('')
-      const tr = await noteTags.tree(workspaceId)
-      setTree(tr.tree)
     } catch (e) {
       onError(e instanceof Error ? e.message : String(e))
+      return
+    }
+    // The rename landed. A tree read that fails now leaves this pane's list stale, which is a
+    // different thing to say than "the rename failed" while the status line says it worked.
+    try {
+      const tr = await noteTags.tree(workspaceId)
+      setTree(tr.tree)
+    } catch {
+      setStatus(t(REFRESH_AFTER_WRITE_FAILED))
+    }
+  }
+
+  // Rebuilding the tag index is a write; the tree read after it shows the result. Split for the same
+  // reason as the rename above: only the rebuild itself can fail as an action.
+  async function rebuild() {
+    try {
+      await noteTags.rebuild(workspaceId)
+      setStatus(t('notes.tags.rebuilt'))
+    } catch (e) {
+      onError(e instanceof Error ? e.message : String(e))
+      return
+    }
+    try {
+      const r = await noteTags.tree(workspaceId)
+      setTree(r.tree)
+    } catch {
+      setStatus(t(REFRESH_AFTER_WRITE_FAILED))
     }
   }
 
@@ -180,16 +206,7 @@ export function TagPane({ workspaceId, classes, version, mayLeave, onOpenPage, o
       )}
       <button
         className="min-h-11 text-sm underline"
-        onClick={() =>
-          noteTags
-            .rebuild(workspaceId)
-            .then(async () => {
-              setStatus(t('notes.tags.rebuilt'))
-              const r = await noteTags.tree(workspaceId)
-              setTree(r.tree)
-            })
-            .catch((e) => onError(e instanceof Error ? e.message : String(e)))
-        }
+        onClick={() => void rebuild()}
       >
         {t('notes.tags.rebuild')}
       </button>

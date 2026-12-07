@@ -46,13 +46,15 @@ export function PageAliasesSection({ workspaceId, pageId, canEdit }: PageAliases
   const [problem, setProblem] = useState<string | null>(null)
   const base = `/api/pages/${encodeURIComponent(pageId)}/aliases?workspaceId=${encodeURIComponent(workspaceId)}`
 
-  const load = useCallback(async () => {
+  // `afterWrite` marks the read that shows a write that already landed: its failure is a stale list,
+  // not a failed action, and it must not say the action failed while the notice says it worked.
+  const load = useCallback(async (afterWrite = false) => {
     try {
       const body = await apiGet<AliasBody>(base)
       setAliases(body.aliases)
       setLimit(body.limit)
     } catch {
-      setProblem(s.failed)
+      setProblem(afterWrite ? s.refreshFailed : s.failed)
     }
   }, [base, s])
 
@@ -70,7 +72,7 @@ export function PageAliasesSection({ workspaceId, pageId, canEdit }: PageAliases
       try {
         await apiSend<{ alias: string }>(base, 'POST', { alias })
         setNotice(s.added)
-        await load()
+        await load(true)
       } catch (error) {
         const refusal = error as Refusal
         if (refusal.code)
@@ -98,7 +100,7 @@ export function PageAliasesSection({ workspaceId, pageId, canEdit }: PageAliases
             ? s.removed
             : `${s.removed} ${aliasFill(s.pending, { n: body.pendingTargets.length })}`,
         )
-        await load()
+        await load(true)
       } catch {
         setProblem(s.failed)
       } finally {

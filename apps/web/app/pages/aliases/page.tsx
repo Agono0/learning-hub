@@ -99,7 +99,9 @@ export default function PageAliasesScreen() {
     }
   }, [workspaceId])
 
-  const loadAliases = useCallback(async () => {
+  // `afterWrite` marks the read that shows a write that already landed: its failure is a stale list,
+  // not a failed action, and it must not say the action failed while the notice says it worked.
+  const loadAliases = useCallback(async (afterWrite = false) => {
     if (workspaceId === '' || pageId === '') return
     try {
       const body = await apiGet<AliasBody>(
@@ -109,9 +111,10 @@ export default function PageAliasesScreen() {
       setLimit(body.limit)
       setLoadFailed(false)
     } catch {
-      setLoadFailed(true)
+      if (afterWrite) setProblem(s.refreshFailed)
+      else setLoadFailed(true)
     }
-  }, [pageId, workspaceId])
+  }, [pageId, s, workspaceId])
 
   useEffect(() => {
     setNotice(null)
@@ -132,7 +135,7 @@ export default function PageAliasesScreen() {
           { alias },
         )
         setNotice(s.added)
-        await loadAliases()
+        await loadAliases(true)
       } catch (error) {
         const refusal = error as Refusal
         if (refusal.code)
@@ -161,7 +164,7 @@ export default function PageAliasesScreen() {
             ? s.removed
             : `${s.removed} ${aliasFill(s.pending, { n: body.pendingTargets.length })}`,
         )
-        await loadAliases()
+        await loadAliases(true)
       } catch {
         setProblem(s.failed)
       } finally {

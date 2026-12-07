@@ -46,6 +46,16 @@ export function writeFailureNotice(
   }
 }
 
+/**
+ * What to say when the read that shows a write did not land, after the write itself did.
+ *
+ * This is not a failed write and must not borrow the write's words: the change is saved, and telling
+ * the person it was not is both alarming and false. It is not a failed load either - the list is
+ * stale, not missing. One key, because the same thing went wrong on every surface that shows a list
+ * after a write, and one wording is what makes it recognisable.
+ */
+export const REFRESH_AFTER_WRITE_FAILED = 'm1.pages.refreshAfterWriteFailed'
+
 /** Fired on `window` when a write reports that it did not land. */
 export const WRITE_FAILED_EVENT = 'lh:write-failed'
 

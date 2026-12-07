@@ -16,4 +16,6 @@ export const en: Record<string, string> = {
   'm1.share.noWebAddress': 'This window has no web address to fetch the channel from.',
   'm1.share.channelNotFound': 'That channel was not found on its host.',
   'm1.study.listNotChecked': 'Could not check the list. Preview again and try once more.',
+  'm1.pages.refreshAfterWriteFailed':
+    'The change went through, but the list could not be refreshed, so it may be out of date.',
 }

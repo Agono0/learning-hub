@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
+import { REFRESH_AFTER_WRITE_FAILED } from '@/lib/write-failure'
 import './pages-lane-catalogs'
 
 const FALLBACK: Record<string, string> = {
@@ -145,7 +146,9 @@ export function SynthesisPanel({ workspaceId = '', t }: { workspaceId?: string; 
   const [done, setDone] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const load = useCallback(async () => {
+  // `afterWrite` marks the read that shows a write that already landed: its failure is a stale list,
+  // not a failed action, and it must not say the action failed while the notice says it worked.
+  const load = useCallback(async (afterWrite = false) => {
     if (!workspaceId) return
     try {
       const body = await apiGet<{ rows: SynthesisRow[]; total: number }>(
@@ -155,7 +158,7 @@ export function SynthesisPanel({ workspaceId = '', t }: { workspaceId?: string; 
       setTotal(body.total)
       setError(null)
     } catch {
-      setError(translate('synthesis.failed'))
+      setError(translate(afterWrite ? REFRESH_AFTER_WRITE_FAILED : 'synthesis.failed'))
     }
   }, [workspaceId, translate])
 
@@ -173,7 +176,7 @@ export function SynthesisPanel({ workspaceId = '', t }: { workspaceId?: string; 
         body,
       )
       setDone(message)
-      await load()
+      await load(true)
     } catch {
       setError(translate('synthesis.failed-write'))
     }

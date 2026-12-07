@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { pagesRequest } from '@/lib/pages-api'
+import { REFRESH_AFTER_WRITE_FAILED } from '@/lib/write-failure'
 import {
   actionName,
   announcementText,
@@ -423,7 +424,9 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
     mismatch: boolean
   } | null>(null)
 
-  const load = useCallback(async () => {
+  // `afterWrite` says this read is showing a write that already landed, so its failure is a stale
+  // list rather than a failed action: it must not borrow the sentence the action's own failure uses.
+  const load = useCallback(async (afterWrite = false) => {
     setLoading(true)
     try {
       const body = await pagesRequest<{
@@ -464,7 +467,7 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
       )
       setError(null)
     } catch {
-      setError(translate('diagnostics.failed'))
+      setError(translate(afterWrite ? REFRESH_AFTER_WRITE_FAILED : 'diagnostics.failed'))
     } finally {
       setLoading(false)
     }
@@ -493,7 +496,7 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
         { action: 'prune-orphans' },
       )
       setNotice(translate('diagnostics.pruned', { count: body.removed }))
-      await load()
+      await load(true)
     } catch {
       setError(translate('diagnostics.failed'))
     } finally {
@@ -522,7 +525,7 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
           rows: body.summary.rows,
         }),
       )
-      await load()
+      await load(true)
     } catch {
       setError(translate('diagnostics.rebuild-failed'))
       setRebuildLine(null)
@@ -547,7 +550,7 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
           : translate('diagnostics.repair-done', { pages: body.repaired }) +
               (body.full ? ` ${translate('diagnostics.repair-full')}` : ''),
       )
-      await load()
+      await load(true)
     } catch {
       setError(translate('diagnostics.repair-failed'))
     } finally {
