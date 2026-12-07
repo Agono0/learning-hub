@@ -1377,6 +1377,14 @@ export const ar: Record<string, string> = {
   'settings.save.success.title': 'حُفظت الإعدادات',
   'settings.save.success.body': 'حُدّثت تفضيلات المزوّد والمجدول والتذكيرات.',
   'settings.save.fail.title': 'فشل الحفظ',
+  'settings.read.loading.title': 'جارٍ تحميل إعداداتك',
+  'settings.read.loading.body': 'الحفظ متوقف حتى تُحمَّل إعداداتك المخزّنة.',
+  'settings.read.failed.title': 'تعذّر تحميل إعداداتك',
+  'settings.read.failed.body':
+    'القيم أدناه افتراضية وليست المخزّنة. الحفظ متوقف حتى لا تستبدل إعداداتك الفعلية.',
+  'settings.read.failed.retry': 'حاول مرة أخرى',
+  'settings.read.blocked.loading': 'بانتظار تحميل إعداداتك المخزّنة.',
+  'settings.read.blocked.failed': 'الحفظ متوقف: تعذّر تحميل إعداداتك المخزّنة.',
   'settings.lock.title': 'الإعدادات مقفلة أثناء Max Focus',
   'settings.lock.body':
     'جلسة Max Focus قيد التشغيل — إعدادات هذا الجهاز مجمدة حتى تنتهي. اخرج من الجلسة عبر Focus Studio لإجراء تغييرات.',
