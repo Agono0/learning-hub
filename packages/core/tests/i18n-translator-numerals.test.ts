@@ -39,11 +39,13 @@ describe('digits inside a translated string (DSG-2803 rule 4)', () => {
     expect(t.t('k.page', { page: 2, total: 4 })).toBe(`صفحة ${iso('٢')} من ${iso('٤')}`)
   })
 
-  it('keeps the digits the app has always shown for latn and auto', () => {
-    for (const numerals of ['latn', 'auto'] as const) {
-      const t = createTranslator('ar', catalogs, { numerals })
-      expect(t.t('k.page', { page: 12, total: 40 })).toBe(`صفحة ${iso('12')} من ${iso('40')}`)
-    }
+  it('keeps Latin digits for latn, and follows the reader for auto', () => {
+    const latn = createTranslator('ar', catalogs, { numerals: 'latn' })
+    expect(latn.t('k.page', { page: 12, total: 40 })).toBe(`صفحة ${iso('12')} من ${iso('40')}`)
+    // 'auto' is the default state of a reader who never opened the setting, and since ff6c96a9f it
+    // resolves an Arabic base language to Arabic-Indic rather than Latin (format-options.ts, LAN-006).
+    const auto = createTranslator('ar', catalogs, { numerals: 'auto' })
+    expect(auto.t('k.page', { page: 12, total: 40 })).toBe(`صفحة ${iso('١٢')} من ${iso('٤٠')}`)
   })
 
   it('never rewrites a string param, so a name keeps its own digits', () => {

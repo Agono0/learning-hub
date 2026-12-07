@@ -36,17 +36,22 @@ describe('TZN-005 numbers and units', () => {
   })
 
   it('keeps a percent one unit inside Arabic text', () => {
-    // The isolate is what a caller gets: the formatted percent is one run, so the sign cannot
-    // drift away from its number in whatever sentence it is dropped into.
-    expect(formatPercent(0.41, 'ar')).toMatch(/^\u2068[^\u2069]*%[^\u2069]*\u2069$/)
+    // 'auto' is the default state, and since ff6c96a9f it gives an Arabic reader Arabic-Indic digits.
+    // The sign that comes with them is the Arabic ٪, written straight after the number, so the whole
+    // value is one Arabic run: there is nothing for the bidi algorithm to reorder and no isolate to
+    // add. An explicit 'arab' is the same string, and the sign sits to the left of the digits in an
+    // RTL line - after the number in reading order, which is what CLDR's ar pattern says.
+    expect(formatPercent(0.41, 'ar')).toBe('٤١٪؜')
+    expect(formatPercent(0.41, 'ar')).toBe(formatPercent(0.41, 'ar', undefined, 'arab'))
+    expect(formatPercent(0.41, 'ar')).not.toContain('\u2068')
+    // The isolate is for the other case: a Latin number and a Latin sign dropped into Arabic text.
     expect(formatPercent(0.41, 'en')).toBe('41%')
-    // Arabic-Indic digits already carry their own mark, so they are left alone.
-    expect(formatPercent(0.41, 'ar', undefined, 'arab')).not.toContain('\u2068')
+    expect(formatPercent(0.41, 'ar', undefined, 'latn')).toMatch(/^\u2068[^\u2069]*%[^\u2069]*\u2069$/)
   })
 
   it('keeps the locale marks and the numeral preference from the number owner', () => {
     expect(formatNumber(1234.5, 'en', { minimumFractionDigits: 1 })).toBe('1,234.5')
-    expect(formatPercent(0.25, 'ar')).toContain('%')
+    expect(formatPercent(0.25, 'ar')).toBe('٢٥٪؜')
     expect(formatFileSize(MB, 'ar')).toContain('MB')
   })
 })

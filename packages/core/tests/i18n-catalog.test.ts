@@ -83,9 +83,12 @@ describe('i18n core (I18N-001, LAN-002)', () => {
     }
   })
 
-  it('formats numbers and durations with Latin digits in every locale', () => {
-    expect(formatNumber(1234.5, 'ar')).toContain('1')
-    expect(formatMinutes(75, 'ar')).toBe('1:15')
+  it('writes a number in the reader\'s digits and keeps a duration\'s separators', () => {
+    // 'auto' is the default state: an Arabic reader gets Arabic-Indic digits and the Arabic
+    // decimal separator that comes with them (format-options.ts, LAN-006).
+    expect(formatNumber(1234.5, 'ar')).toBe('١٬٢٣٤٫٥')
+    expect(formatNumber(1234.5, 'en')).toBe('1,234.5')
+    expect(formatMinutes(75, 'ar')).toBe('١:١٥')
     expect(formatMinutes(9, 'en')).toBe('0:09')
   })
 })
