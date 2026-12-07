@@ -11,19 +11,11 @@
  * stored setting. `?code=` is the code the POST answers with, so one entry covers the four refusals.
  */
 import React from 'react'
-import { createRoot } from 'react-dom/client'
-import { Providers } from '../../../src/components/Providers'
-import { LocaleBootstrap } from '../../../src/components/LocaleBootstrap'
-import { ensureCatalog } from '@learning-hub/core/i18n/index'
 import Page from '../../../app/backup/safety/page'
+import { frameJson, frameLocale, frameMount, frameRequests, frameUrl } from './frame-mount'
 
-const params = new URLSearchParams(window.location.search)
-const locale = params.get('locale') === 'ar' ? 'ar' : 'en'
-const code = params.get('code') ?? 'unknown_safety_copy'
-
-// The screen's language is a stored setting: useStoredSetting reads localStorage in its first
-// effect, so writing it here is what a device that chose Arabic holds.
-window.localStorage.setItem('language.locale', JSON.stringify(locale))
+const locale = frameLocale()
+const code = new URLSearchParams(window.location.search).get('code') ?? 'unknown_safety_copy'
 
 const snapshots = [
   {
@@ -40,46 +32,23 @@ const snapshots = [
   },
 ]
 
-const json = (payload: unknown, status = 200) =>
-  new Response(JSON.stringify(payload), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  })
+const requests = frameRequests()
 
 window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-  const url = String(
-    typeof input === 'string' ? input : input instanceof URL ? input.href : input.url,
-  )
+  const url = frameUrl(input)
+  requests.push(url)
   const method = (init?.method ?? 'GET').toUpperCase()
   if (url.includes('/api/backup/safety')) {
     if (method === 'POST') {
       // The API's own wording, which the screen must not paint: the frame proves the code decides.
-      return json({ error: 'the sentence the API used to paint', code }, 400)
+      return frameJson({ error: 'the sentence the API used to paint', code }, 400)
     }
-    return json({ snapshots })
+    return frameJson({ snapshots })
   }
-  return json({ ok: true })
+  return frameJson({ ok: true })
 }) as typeof window.fetch
 
-/**
- * The catalog chunk, awaited before the spec presses anything.
- *
- * The screen's own copy comes from `safety-strings.ts` and needs no chunk, but the write-failure
- * toast beside it does: it resolves through the translator, and without the chunk in memory it says
- * its English sentence on an Arabic screen. A frame that shows that is a frame of a broken harness,
- * not of the screen, so the spec waits for this promise and the frame carries the real state.
- */
-const frame: Record<string, unknown> = { locale, code, catalog: 'pending' }
-;(window as unknown as Record<string, unknown>).__safetyFrame = frame
-void ensureCatalog(locale).then((ok) => {
-  frame.catalog = ok === true ? 'ready' : 'failed'
-})
+/** The frame's own facts, for the spec to assert on. */
+;(window as unknown as Record<string, unknown>).__safetyFrame = { locale, code }
 
-createRoot(document.getElementById('root')!).render(
-  <>
-    <LocaleBootstrap />
-    <Providers>
-      <Page />
-    </Providers>
-  </>,
-)
+frameMount(<Page />)

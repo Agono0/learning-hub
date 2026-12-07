@@ -70,7 +70,7 @@ export default {
         // harness rather than of the screen.
         const catalog = await page.waitForFunction(
           () => {
-            const state = window.__safetyFrame?.catalog
+            const state = window.__frameCatalog?.catalog
             return state === 'pending' ? false : state
           },
           undefined,
