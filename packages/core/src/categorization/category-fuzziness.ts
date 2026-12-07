@@ -16,58 +16,64 @@
  * overlap, and typicality gradients across category systems.
  */
 
-import { z } from 'zod'
+// ── Domain Types ─────────────────────────────────────────────────────────────
+//
+// These were zod schemas until #2089. Nothing parsed them - the analysers below build
+// these values and their callers read them - so they are plain types now, with the
+// ranges the schemas carried kept as comments.
 
-// ── Zod Schemas ──────────────────────────────────────────────────────────────
+/** One stimulus's graded membership in the category set it was classified into. */
+export interface CategoryMembership {
+  stimulusId: string
+  assignedCategory: string
+  /** Category name to membership probability, each 0-1. */
+  categoryProbabilities: Record<string, number>
+  /** Shannon boundary entropy in bits; 0 or more. */
+  boundaryEntropy: number
+  /** 0-1. */
+  normalizedFuzziness: number
+  /** 0-1. */
+  classificationMargin: number
+  /** 1-7. */
+  typicalityScore: number
+  isBorderline: boolean
+  fuzzinessBand:
+    'crisp' | 'low_fuzziness' | 'moderate_fuzziness' | 'high_fuzziness' | 'maximally_ambiguous'
+}
 
-export const categoryMembershipSchema = z.object({
-  stimulusId: z.string(),
-  assignedCategory: z.string(),
-  categoryProbabilities: z.record(z.string(), z.number().min(0).max(1)),
-  boundaryEntropy: z.number().min(0),
-  normalizedFuzziness: z.number().min(0).max(1),
-  classificationMargin: z.number().min(0).max(1),
-  typicalityScore: z.number().min(1).max(7),
-  isBorderline: z.boolean(),
-  fuzzinessBand: z.enum([
-    'crisp',
-    'low_fuzziness',
-    'moderate_fuzziness',
-    'high_fuzziness',
-    'maximally_ambiguous',
-  ]),
-})
-export type CategoryMembership = z.infer<typeof categoryMembershipSchema>
+/** Two categories and how much boundary they share. */
+export interface CategoryOverlapPair {
+  categoryA: string
+  categoryB: string
+  /** 0-1. */
+  overlapCoefficient: number
+  sharedBoundaryStimuli: string[]
+}
 
-export const categoryOverlapPairSchema = z.object({
-  categoryA: z.string(),
-  categoryB: z.string(),
-  overlapCoefficient: z.number().min(0).max(1),
-  sharedBoundaryStimuli: z.array(z.string()),
-})
-export type CategoryOverlapPair = z.infer<typeof categoryOverlapPairSchema>
+/** The slope of a membership transition fitted around a category boundary. */
+export interface BoundarySharpness {
+  slope: number
+  inflectionPoint: number
+  /** 0-1. */
+  rSquared: number
+  sharpnessTier: 'cliff_like' | 'steep' | 'gradual' | 'diffuse'
+}
 
-export const boundarySharpnessSchema = z.object({
-  slope: z.number(),
-  inflectionPoint: z.number(),
-  rSquared: z.number().min(0).max(1),
-  sharpnessTier: z.enum(['cliff_like', 'steep', 'gradual', 'diffuse']),
-})
-export type BoundarySharpness = z.infer<typeof boundarySharpnessSchema>
-
-export const categorySetFuzzinessSchema = z.object({
-  setId: z.string(),
-  stimulusCount: z.number().int(),
-  overallFuzzinessIndex: z.number().min(0).max(1),
-  meanBoundaryEntropy: z.number().min(0),
-  categoryOverlaps: z.array(categoryOverlapPairSchema),
-  boundarySharpness: boundarySharpnessSchema.optional(),
-  borderlineStimuli: z.array(z.string()),
-  crispCoreStimuli: z.array(z.string()),
-  memberships: z.array(categoryMembershipSchema),
-  diagnosticSummary: z.string(),
-})
-export type CategorySetFuzziness = z.infer<typeof categorySetFuzzinessSchema>
+/** A whole category set's boundary diagnostics. */
+export interface CategorySetFuzziness {
+  setId: string
+  stimulusCount: number
+  /** 0-1. */
+  overallFuzzinessIndex: number
+  /** 0 or more. */
+  meanBoundaryEntropy: number
+  categoryOverlaps: CategoryOverlapPair[]
+  boundarySharpness?: BoundarySharpness
+  borderlineStimuli: string[]
+  crispCoreStimuli: string[]
+  memberships: CategoryMembership[]
+  diagnosticSummary: string
+}
 
 // ── Entropy & Graded Membership Calculations ─────────────────────────────────
 
