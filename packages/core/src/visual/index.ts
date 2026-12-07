@@ -6,7 +6,6 @@
  * 2. Radial mindmap layout geometry & Markdown outline parser.
  * 3. Mindmap to spaced-repetition flashcards converter.
  */
-import { z } from 'zod'
 import type { CardContent, CardFormat, Rect } from '../types.js'
 
 // ─── Image Occlusion ────────────────────────────────────────────────────────
@@ -70,16 +69,15 @@ export function expandOcclusionToCards(input: ExpandOcclusionInput): GeneratedOc
 
 // ─── Mindmap Data & Layout ──────────────────────────────────────────────────
 
-export const mindmapNodeSchema = z.object({
-  id: z.string(),
-  text: z.string(),
-  x: z.number(),
-  y: z.number(),
-  parentId: z.string().nullable().optional(),
-  color: z.string().optional(),
-})
-
-export type MindmapNode = z.infer<typeof mindmapNodeSchema>
+/** One node of a mind map. */
+export interface MindmapNode {
+  id: string
+  text: string
+  x: number
+  y: number
+  parentId?: string | null
+  color?: string
+}
 
 export interface MindmapData {
   title: string

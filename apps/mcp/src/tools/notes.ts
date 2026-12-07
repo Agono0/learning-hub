@@ -22,7 +22,10 @@ export const noteTools: RegisteredTool[] = [
       // The repo resolves wikilinks (and parses bullet outlines) for every
       // host; unresolved targets are computed here for the tool report.
       const targets = wikilinkParse(content)
-      const { note, links } = createNote({ title, content, supertag, fields })
+      const { note, links } = createNote(
+        { workspaceId: null },
+        { title, content, supertag, fields },
+      )
       const resolved = new Set(links.map((l) => l.target))
       const unresolved = targets.filter((t) => !resolved.has(t))
       return json({ ok: true, note, wikilinksResolved: links, wikilinksUnresolved: unresolved })

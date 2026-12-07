@@ -18,6 +18,7 @@ registerLaneCatalogs({
     "l11b.vacation.needDate": "Pick the day you come back.",
     "l11b.vacation.running": "Every deck is paused until {date}. Nothing is lost: the cards wait and due dates keep passing.",
     "l11b.vacation.start": "Start the break",
+    "l11b.vacation.state": "vacation mode",
     "l11b.vacation.title": "Vacation mode",
     "l11b.vacation.until": "Back on",
   },

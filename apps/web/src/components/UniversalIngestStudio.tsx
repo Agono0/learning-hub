@@ -253,23 +253,36 @@ export function UniversalIngestStudio() {
     if (media === 'code') setFilename(sample.urlOrFile ?? 'code.ts')
   }
 
+  // #2813: after a successful save the button stayed disabled, so a second pass - a different
+  // deck, or the cards left unselected - meant pasting and extracting the whole document again.
+  // Any edit after a save starts a new save, so the guard clears on the first change and still
+  // holds until then, which is what stops a double write.
+  const startNewSave = () => {
+    if (saveMutation.isSuccess) saveMutation.reset()
+  }
+
   const toggleSelectCard = (id: string) => {
+    startNewSave()
     setCards((prev) => prev.map((c) => (c.id === id ? { ...c, selected: !c.selected } : c)))
   }
 
   const selectAll = (selected: boolean) => {
+    startNewSave()
     setCards((prev) => prev.map((c) => ({ ...c, selected })))
   }
 
   const updateCardContent = (id: string, front: string, back: string) => {
+    startNewSave()
     setCards((prev) => prev.map((c) => (c.id === id ? { ...c, front, back } : c)))
   }
 
   const removeCard = (id: string) => {
+    startNewSave()
     setCards((prev) => prev.filter((c) => c.id !== id))
   }
 
   const selectedCount = cards.filter((c) => c.selected).length
+  const savedDeckName = decks.data?.decks.find((d) => d.id === deckId)?.name ?? ''
   const isYoutube = media === 'youtube'
   const isCode = media === 'code'
 
@@ -334,7 +347,10 @@ export function UniversalIngestStudio() {
                 hint={t('studios.ingest.tagsHint')}
                 value={customTags}
                 placeholder={t('studios.ingest.tagsPlaceholder')}
-                onChange={(e) => setCustomTags(e.target.value)}
+                onChange={(e) => {
+                  startNewSave()
+                  setCustomTags(e.target.value)
+                }}
               />
             )}
           </div>
@@ -422,7 +438,10 @@ export function UniversalIngestStudio() {
                 label={t('studios.ingest.deckLabel')}
                 className="flex-1"
                 value={deckId}
-                onChange={(e) => setDeckId(e.target.value ? Number(e.target.value) : '')}
+                onChange={(e) => {
+                  startNewSave()
+                  setDeckId(e.target.value ? Number(e.target.value) : '')
+                }}
               >
                 {(decks.data?.decks ?? []).length === 0 ? (
                   <option value="">{t('studios.ingest.noDecks')}</option>
@@ -457,8 +476,8 @@ export function UniversalIngestStudio() {
                 <div className="flex items-center gap-2 text-xs">
                   <CheckCircle2 className="h-4 w-4 text-status-success-text" />
                   <span>
-                    Saved <strong>{saveMutation.data.created} cards</strong> directly to your review
-                    queue.
+                    Saved <strong>{saveMutation.data.created} cards</strong> to{' '}
+                    <strong>{savedDeckName || 'the selected deck'}</strong>.
                   </span>
                 </div>
               </Callout>

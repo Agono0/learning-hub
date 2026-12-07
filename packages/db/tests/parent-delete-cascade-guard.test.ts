@@ -108,7 +108,7 @@ function functionBody(source: string, name: string): string {
   if (start < 0) throw new Error(`no function ${name}`)
   // Skip the parameter list first: a destructured parameter's type is a brace pair of its own, and
   // starting at its `{` ends the body at the type instead of at the function.
-  let paren = source.indexOf('(', start)
+  const paren = source.indexOf('(', start)
   let parens = 0
   let k = paren
   while (k < source.length) {

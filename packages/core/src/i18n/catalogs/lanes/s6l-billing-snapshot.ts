@@ -43,6 +43,7 @@ export const en: Record<string, string> = {
   's6l.snapshot.switchOff': 'Off: nothing is kept.',
   's6l.snapshot.retentionLine': 'Deleted automatically thirty days after it was kept.',
   's6l.snapshot.none': 'No cleaned source is kept on this device.',
+  's6l.snapshot.state': 'the kept source',
   's6l.snapshot.count':
     '{count, plural, zero {No cleaned source is kept} one {# cleaned source is kept} other {# cleaned sources are kept}}',
   's6l.snapshot.daysLeft':
@@ -57,4 +58,5 @@ export const en: Record<string, string> = {
   's6l.snapshot.deleteNow': 'Delete it now',
   's6l.snapshot.deleteFailed': 'The cleaned source could not be deleted.',
   's6l.snapshot.totalBytes': 'Stored on this device: {size}',
+  'notifications.channel.billing_renewal.title': 'Subscription dates',
 }

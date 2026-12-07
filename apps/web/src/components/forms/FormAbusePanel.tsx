@@ -9,7 +9,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
-import { abuseTotals, abuseKindKey, abuseActionKey } from '@/lib/form-owner'
+import { abuseTotals, abuseKindCode, abuseActionCode } from '@/lib/form-owner'
 import { formatBytes } from '@/lib/form-fill'
 import { Button, Callout } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -124,7 +124,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
           <ul className="space-y-1">
             {totals.map((row) => (
               <li key={row.kind} className="flex justify-between gap-2">
-                <span>{t(abuseKindKey(row.kind))}</span>
+                <span>{t(`l7.forms.abuse.kind.${abuseKindCode(row.kind)}`)}</span>
                 <strong>{row.count}</strong>
               </li>
             ))}
@@ -199,7 +199,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
           <ul className="space-y-1 text-sm">
             {data.log.map((l) => (
               <li key={l.id}>
-                {t(abuseActionKey(l.action))},{' '}
+                {t(`l7.forms.abuse.action.${abuseActionCode(l.action)}`)},{' '}
                 <time dateTime={l.createdAt}>
                   {formatMoment(new Date(l.createdAt), currentAppLocale(), 'date-time') ?? ''}
                 </time>

@@ -128,6 +128,13 @@ describe('validateExamDate', () => {
   })
 })
 
+describe('the weight refusal', () => {
+  it('carries the bounds its sentence names', () => {
+    const [bad] = validateExamDate(examDate({ weight: -1 }))
+    expect(bad).toMatchObject({ code: 'weight_invalid', details: { min: 0, max: 100 } })
+  })
+})
+
 describe('validateAcademicCalendar (ARE-081)', () => {
   it('accepts two clean terms', () => {
     expect(validateAcademicCalendar(calendar())).toEqual([])

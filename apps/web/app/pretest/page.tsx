@@ -65,8 +65,8 @@ export default function PretestPage() {
           <PretestingLab candidates={q.data.candidates} />
           {/* The protocol name, citation and note are engine output, always English: LTR block. */}
           <p dir="ltr" className="px-1 text-start text-xs text-tertiary dark:text-faint">
-            {t('s4.el.pretest.protocolLabel')} {q.data.protocol.name} · {q.data.protocol.citation}.{' '}
-            {q.data.protocol.note}
+            {t('s4.el.pretest.protocolLabel')} {q.data.protocol?.name} · {q.data.protocol?.citation}.{' '}
+            {q.data.protocol?.note}
           </p>
         </>
       )}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { OBJECT_CHAR, type Run } from '../src/blocks/text'
 
 import { markdownToRuns, runsToMarkdown, wikilinkTarget } from '../src/blocks/markdown-inline'
-import { runsSchema } from '../src/blocks/text-schema.schema'
+import { parseStoredRuns } from '../src/blocks/runs-validate'
 
 
 // OLG-001 acceptance and rules 1, 2, 4, 5, 6 and 7 (the round trip test lives in obsidian-links.test.ts).
@@ -158,20 +158,20 @@ describe('OLG-001 write rules', () => {
   })
 })
 
-describe('OLG-001 ref schema', () => {
-  const runWith = (ref: unknown) => runsSchema.safeParse([{ t: OBJECT_CHAR, ref }])
+describe('OLG-001 ref rules', () => {
+  // These rules lived in the zod half of the schema, which no production code read. `parseStoredRuns`
+  // is the door that actually runs on a stored row, and it holds the same rules.
+  const runWith = (ref: unknown) => parseStoredRuns([{ t: OBJECT_CHAR, ref }]) !== null
 
   it('accepts embed only as the literal true (rule 7)', () => {
-    expect(runWith({ kind: 'page', title: 'Plan', embed: true }).success).toBe(true)
-    expect(runWith({ kind: 'page', title: 'Plan', embed: false }).success).toBe(false)
-    expect(runWith({ kind: 'page', title: 'Plan', embed: 'true' }).success).toBe(false)
+    expect(runWith({ kind: 'page', title: 'Plan', embed: true })).toBe(true)
+    expect(runWith({ kind: 'page', title: 'Plan', embed: false })).toBe(false)
+    expect(runWith({ kind: 'page', title: 'Plan', embed: 'true' })).toBe(false)
   })
 
   it('accepts heading and blockId as strings (rule 7)', () => {
-    expect(runWith({ kind: 'page', title: 'Plan', heading: 'Intro', blockId: BLOCK }).success).toBe(
-      true,
-    )
-    expect(runWith({ kind: 'page', title: 'Plan', heading: 3 }).success).toBe(false)
-    expect(runWith({ kind: 'page', title: 'Plan', blockId: 3 }).success).toBe(false)
+    expect(runWith({ kind: 'page', title: 'Plan', heading: 'Intro', blockId: BLOCK })).toBe(true)
+    expect(runWith({ kind: 'page', title: 'Plan', heading: 3 })).toBe(false)
+    expect(runWith({ kind: 'page', title: 'Plan', blockId: 3 })).toBe(false)
   })
 })

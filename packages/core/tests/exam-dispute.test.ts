@@ -292,7 +292,7 @@ describe('ARE-170 and ARE-470 deciding', () => {
       credit: 1.5,
       nowMs: T0,
     })
-    expect(result).toEqual({ ok: false, code: 'bad_credit' })
+    expect(result).toEqual({ ok: false, code: 'bad_credit', params: { min: 0, max: 1 } })
   })
 
   it('refuses a learner deciding and a grader withdrawing', () => {

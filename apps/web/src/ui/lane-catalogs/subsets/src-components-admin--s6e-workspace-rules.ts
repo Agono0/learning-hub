@@ -10,14 +10,21 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "s6e-workspace-rules": {
+    "s6e.limits.ai": "Hosted AI requests this month",
     "s6e.limits.approaching": "This limit is nearly reached. Nothing is blocked yet.",
     "s6e.limits.at": "This limit is reached. New work of this kind is refused until it comes down.",
+    "s6e.limits.automation": "Automation runs this month",
     "s6e.limits.body": "The same numbers the refusal uses, so a warning never disagrees with it.",
     "s6e.limits.dismiss": "Dismiss this notice",
     "s6e.limits.none": "No limit is near.",
+    "s6e.limits.pages": "Published pages",
+    "s6e.limits.seats": "Seats",
+    "s6e.limits.storage": "Hosted storage",
     "s6e.limits.threshold": "A limit warns once it reaches 90% and once more at the limit. Nothing is slowed before the limit.",
     "s6e.limits.title": "Plan limits",
     "s6e.limits.uncapped": "no limit",
+    "s6e.limits.way.reduce": "Remove what you no longer need",
+    "s6e.limits.way.upgrade": "Move to a larger plan",
     "s6e.mail.action.fix_address": "Correct the address and invite again",
     "s6e.mail.action.resend": "Send it again to the same address",
     "s6e.mail.action.revoke": "Revoke the invitation",

@@ -18,6 +18,7 @@ export const en: Record<string, string> = {
   'l11b.pause.endFailed': 'The pause was not ended. Try again.',
   'l11b.pause.needDate': 'Pick the day the deck comes back.',
   'l11b.vacation.title': 'Vacation mode',
+  'l11b.vacation.state': 'vacation mode',
   'l11b.vacation.hint':
     'One switch pauses {decks, plural, =0 {no decks} one {# deck} other {# decks}} and {cards, plural, =0 {no cards} one {# card} other {# cards}} due until the day you come back.',
   'l11b.vacation.until': 'Back on',

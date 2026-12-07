@@ -383,7 +383,7 @@ export const ar: Record<string, string> = {
   'studios.proto.classifyTitle': 'محاولات التصنيف (قديمة + نقل)',
   'studios.proto.mapTitle': 'خريطة الفئة',
   'studios.proto.planTitle': 'مخطِّط المحاولات التشخيصية',
-  'studios.proto.deckTitle': 'حزمة مراجعة ⁨FSRS⁩',
+  'studios.proto.deckTitle': 'مجموعة مراجعة ⁨FSRS⁩',
   'studios.proto.diagnosticsTitle': 'تشخيص النموذج',
   'studios.proto.historyEmptyTitle': 'لا جلسات مسجّلة بعد',
   'studios.proto.analyzing': 'جارٍ التحليل…',
@@ -460,7 +460,7 @@ export const ar: Record<string, string> = {
   'studios.cps.noCascades':
     'لا توجد سلاسل مؤجلة في الانتظار الآن. ستظهر الآثار الجانبية المستقبلية للسياسات هنا.',
   'studios.cps.advanceHint': 'تقدّم بدورة قرار لفحص التنفيذ وحلّ السلاسل المؤجلة.',
-  'studios.cps.deckTitle': 'حزمة تدريب ⁨Dörner⁩ ⁨(FSRS-6)⁩',
+  'studios.cps.deckTitle': 'مجموعة تدريب ⁨Dörner⁩ ⁨(FSRS-6)⁩',
   'studios.cps.deckNote':
     'يحوّل إخفاقات العالم المصغّر والاستبصارات النظامية إلى بطاقات تكرار متباعد ⁨FSRS⁩ معايَرة.',
   'studios.srl.weiner':
@@ -490,25 +490,25 @@ export const ar: Record<string, string> = {
   'studios.ingest.tagsFieldLabel': 'الوسوم',
   'studios.ingest.previewHeading': 'معاينة البطاقات المولّدة',
   'studios.ingest.ingestFailed': 'فشل الاستيراد',
-  'studios.ingest.deckLabel': 'الحزمة الهدف',
+  'studios.ingest.deckLabel': 'المجموعة الهدف',
   'studios.ingest.deckPlaceholder': 'استيراد، محاضرة١',
   'studios.ingest.saved': 'حُفظت البطاقات بنجاح',
   'studios.ingest.saveFailed': 'فشل الحفظ',
   'studios.ingest.editCard': 'حرّر البطاقة',
   'studios.ingest.removeCard': 'احذف البطاقة',
-  'studios.ingest.noDecks': 'لا حزم موجودة',
+  'studios.ingest.noDecks': 'لا توجد مجموعات',
   'studios.share.intro':
-    'اختر الحزمة التي تريد مشاركتها. يحصل المشتركون على نسخة يدرسونها، وتصلهم تحديثاتك اللاحقة دون المساس بملاحظاتهم أو تقدّمهم أو جدولهم.',
+    'اختر المجموعة التي تريد مشاركتها. يحصل المشتركون على نسخة يدرسونها، وتصلهم تحديثاتك اللاحقة دون المساس بملاحظاتهم أو تقدّمهم أو جدولهم.',
   'studios.share.whoCanJoin': 'من يستطيع الانضمام',
   'studios.share.anyone': 'أي شخص يملك الرابط',
-  'studios.share.anyoneNote': 'مناسب لصف دراسي أو حزمة عامة. يمكنك إيقاف استضافتها لاحقًا.',
+  'studios.share.anyoneNote': 'مناسب لصف دراسي أو مجموعة عامة. يمكنك إيقاف استضافتها لاحقًا.',
   'studios.share.inviteOnly': 'بدعوة فقط',
   'studios.share.inviteNote':
     'يتحقّق هذا المركز من كل دعوة ويرفض من لا يملك دعوة سارية. يمكنك إلغاء الرابط في أي وقت.',
   'studios.share.inviteLinks': 'روابط الدعوة',
   'studios.share.versionNote':
-    'عند تغيّر الحزمة، انشر الإصدار التالي من الاستضافة. يراه المشتركون في المرة التالية التي يتحقّقون فيها.',
-  'studios.share.another': 'شارك حزمة أخرى',
+    'عند تغيّر المجموعة، انشر الإصدار التالي من الاستضافة. يراه المشتركون في المرة التالية التي يتحقّقون فيها.',
+  'studios.share.another': 'شارك مجموعة أخرى',
   'studios.share.title': 'شارك مواد الدراسة',
   'studios.share.publishSteps': 'خطوات النشر',
   'studios.share.handleLabel': 'معرّفك العام',
@@ -554,7 +554,7 @@ export const ar: Record<string, string> = {
   // ---- Hosting panel ----
   'studios.hosting.loading': 'جارٍ تحميل القنوات المستضافة…',
   'studios.hosting.none':
-    'لا شيء مستضاف هنا بعد. انشر حزمة من «مشاركة» فتظهر هنا مع رابطها وروابط الدعوة وأدوات التحديث.',
+    'لا شيء مستضاف هنا بعد. انشر مجموعة من «مشاركة» فتظهر هنا مع رابطها وروابط الدعوة وأدوات التحديث.',
   'studios.hosting.publishUpdate': 'انشر تحديثًا',
   'studios.hosting.stop': 'أوقف الاستضافة',
   'studios.hosting.noProposals': 'لا مقترحات بعد.',
@@ -562,5 +562,5 @@ export const ar: Record<string, string> = {
   'studios.hosting.changedPlaceholder': 'ما الذي تغيّر؟',
   'studios.hosting.noteLabel': 'ملاحظة للمشتركين (اختياري، سطر واحد)',
   'studios.hosting.noteHint': 'حتى ١٤٠ حرفًا، بلا روابط. تظهر في سجل تحديثاتهم فوق الأعداد.',
-  'studios.hosting.notePlaceholder': 'أصلحت اثني عشر خطأً مطبعيًا في الحزمة الإسبانية',
+  'studios.hosting.notePlaceholder': 'أصلحت اثني عشر خطأً مطبعيًا في المجموعة الإسبانية',
 }

@@ -4,16 +4,7 @@
  * Implements speech grading with phonetic & Levenshtein fuzzy matching,
  * audio digest script generation for hands-free commute listening, and schemas.
  */
-import { z } from 'zod'
-
-export const speechEngineSchema = z.enum([
-  'webspeech',
-  'openai',
-  'gemini',
-  'elevenlabs',
-  'local_wasm',
-])
-export type SpeechEngine = z.infer<typeof speechEngineSchema>
+export type SpeechEngine = 'webspeech' | 'openai' | 'gemini' | 'elevenlabs' | 'local_wasm'
 
 export interface AudioDigestCue {
   id: string

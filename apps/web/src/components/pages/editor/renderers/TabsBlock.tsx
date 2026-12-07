@@ -61,11 +61,12 @@ export function TabsBlock({
   // here. A browser that does not know `until-found` treats the panel as hidden, which is what
   // every panel did before this.
   useEffect(() => {
-    panels.current.forEach((panel, i) => {
-      if (!panel) return
+    for (let i = 0; i < tabs.length; i += 1) {
+      const panel = panels.current[i]
+      if (!panel) continue
       if (i === active) panel.removeAttribute('hidden')
       else panel.setAttribute('hidden', 'until-found')
-    })
+    }
   }, [active, tabs.length])
 
   // `beforematch` does not bubble, so the listener sits on the wrapper in the capture phase and
@@ -96,9 +97,10 @@ export function TabsBlock({
         if (index >= 0) setRequested(index)
       }
     })
-    panels.current.forEach((panel) => {
+    for (let i = 0; i < tabs.length; i += 1) {
+      const panel = panels.current[i]
       if (panel) observer.observe(panel, { attributes: true, attributeFilter: ['hidden'] })
-    })
+    }
     return () => observer.disconnect()
   }, [tabs.length])
 

@@ -36,7 +36,7 @@ let deckSeq = 0
 
 /** A card in its own deck, with the natural key the tombstone has to carry. */
 function makeCard(front: string): { id: number; key: string } {
-  const deck = db.findOrCreateDeck(`Delete deck ${++deckSeq}`)
+  const deck = db.findOrCreateDeck({ workspaceId: null }, `Delete deck ${++deckSeq}`)
   const [row] = db.db
     .insert(db.cards)
     .values({

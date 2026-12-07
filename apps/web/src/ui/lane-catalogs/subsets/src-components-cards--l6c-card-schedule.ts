@@ -26,6 +26,7 @@ registerLaneCatalogs({
     "l6c.cs.loading": "Loading cards",
     "l6c.cs.noDecks": "There are no decks yet. Make a deck and add cards to it first.",
     "l6c.cs.reps": "{count, plural, one {# review} other {# reviews}}",
+    "l6c.cs.retry": "Try again",
     "l6c.cs.setDue": "Set due date",
     "l6c.cs.setDue.confirm": "Set to {date}",
     "l6c.cs.setDue.day": "Due on",
@@ -41,6 +42,5 @@ registerLaneCatalogs({
     "l6c.cs.subtitle": "Forget a card, or choose the day it is next due. Each action shows what changes before it runs, and each one can be undone.",
     "l6c.cs.title": "Card schedule",
     "l6c.cs.undo": "Undo",
-    "l6c.cs.undone": "Undone. The card is back as it was.",
   },
 })

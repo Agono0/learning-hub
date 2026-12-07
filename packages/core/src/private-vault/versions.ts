@@ -127,6 +127,11 @@ export interface VersionRecord {
   /** True when the signature did not verify. The version is kept and flagged (ENC-1081 rule 2). */
   authorUnverified: boolean
   pinned: boolean
+  /**
+   * True on the version in force, which is not a kept revision: it is what the item holds now, so
+   * it is not a pin target (ENC-381 rule 5). Absent means a kept revision.
+   */
+  inForce?: boolean
   /** The version this one was restored from, else null (ENC-383 rule 3). */
   restoredFrom: number | null
   fingerprint: string

@@ -10,6 +10,11 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "u1-duration-units": {
+    "unit.duration.days": "{count, plural, one {#d} other {#d}}",
+    "unit.duration.hours": "{count, plural, one {#h} other {#h}}",
     "unit.duration.lessThanAMinute": "<1m",
+    "unit.duration.minutes": "{count, plural, one {#m} other {#m}}",
+    "unit.duration.months": "{count, plural, one {#mo} other {#mo}}",
+    "unit.duration.years": "{count, plural, one {#y} other {#y}}",
   },
 })

@@ -214,6 +214,11 @@ export function createCardsFromTerms(
   const outcome: TermCardOutcome = { created: [], skippedExisting: [], skippedInvalid: [] }
   const seen = new Set<string>()
   withTransaction((tx) => {
+    const scopedDeck = tx
+      .select({ workspaceId: decks.workspaceId })
+      .from(decks)
+      .where(eq(decks.id, deckId))
+      .get()
     for (const item of items) {
       if (seen.has(item.termId)) continue
       seen.add(item.termId)
@@ -238,6 +243,7 @@ export function createCardsFromTerms(
         .insert(cards)
         .values({
           deckId,
+          workspaceId: scopedDeck?.workspaceId ?? null,
           type: 'basic',
           content: { basic: { front, back } },
           due,
