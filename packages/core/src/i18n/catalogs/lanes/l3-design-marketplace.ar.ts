@@ -295,6 +295,7 @@ export const ar: Record<string, string> = {
   'design.export.identical': 'تصديران لهذا التصميم متطابقان بايتاً ببايت.',
   'design.export.notIdentical': 'جاء التصديران مختلفين، فالملف غير قابل للتكرار.',
   'design.grayscale.title': 'المعنى بلا لون',
+  'design.grayscale.check': 'فحص الألوان',
   'design.grayscale.toggle': 'افحص هذا التصميم بلا لون',
   'design.grayscale.close': '‏{a} و{b} متشابهان بلا لون ({distance}).',
   'design.grayscale.none': 'لا يتصادم لونا حالة بعد إزالة اللون.',

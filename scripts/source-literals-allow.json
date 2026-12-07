@@ -153,5 +153,10 @@
     "file": "apps/web/src/components/PrimingHistoryPanel.tsx",
     "text": "sessions?: readonly PrimingSessionView[]",
     "reason": "A prop's type annotation, not copy: this is a field inside an interface, and the heuristic reads the colon and the capital letters as prose. Nothing on this line is rendered."
+  },
+  {
+    "file": "apps/web/src/components/AuditIntegrityPanel.tsx",
+    "text": ": !v.ok",
+    "reason": "A code-shaped false positive, not copy: the heuristic reads the second arm of a nested ternary (`verdict = !v ? ... : !v.ok ? ... : ...`) as a quoted sentence. Every sentence in this function is rendered through t(); the fragment is the condition of the branch, not a string the app can paint. Delete this entry if the ternary is rewritten and the fragment stops matching."
   }
 ]

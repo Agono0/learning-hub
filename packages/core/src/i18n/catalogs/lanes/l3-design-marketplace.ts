@@ -302,6 +302,7 @@ export const en: Record<string, string> = {
   'design.export.identical': 'Two exports of this design are byte identical.',
   'design.export.notIdentical': 'Two exports came out different, so the file is not reproducible.',
   'design.grayscale.title': 'Meaning without colour',
+  'design.grayscale.check': 'the colour check',
   'design.grayscale.toggle': 'Check this design without colour',
   'design.grayscale.close': '{a} and {b} look alike without colour ({distance}).',
   'design.grayscale.none': 'No two status colours collide once colour is removed.',

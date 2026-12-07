@@ -9,6 +9,7 @@
  * check that silently refused a design would be a different feature from this one.
  */
 import React from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { Panel } from '@/ui'
 import './marketplace-lane-catalogs'
 
@@ -36,11 +37,20 @@ export function GrayscalePanel({
   facts,
   on,
   onToggle,
+  error,
+  onRetry,
 }: {
   t: T
   facts: GrayscaleFacts | null
   on: boolean
   onToggle: (next: boolean) => void
+  /**
+   * The check's own failure. `facts` is null both for "not asked yet" and for "asked and got
+   * nothing back", and those must not look the same: the panel used to say nothing at all about a
+   * check that never answered (#5662 census).
+   */
+  error?: unknown
+  onRetry?: () => void
 }) {
   return (
     <Panel title={t('design.grayscale.title')}>
@@ -48,6 +58,15 @@ export function GrayscalePanel({
         <input type="checkbox" checked={on} onChange={(e) => onToggle(e.currentTarget.checked)} />
         <span>{t('design.grayscale.toggle')}</span>
       </label>
+      {on && error ? (
+        <div className="mt-3">
+          <LocalizedLoadFailure
+            error={error}
+            what={t('design.grayscale.check')}
+            onRetry={onRetry}
+          />
+        </div>
+      ) : null}
       {on && facts && (
         <div className="mt-3 space-y-2 text-xs">
           {MODES.map((mode) => {
