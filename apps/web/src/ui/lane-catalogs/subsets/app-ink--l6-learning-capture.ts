@@ -21,5 +21,6 @@ registerLaneCatalogs({
     "l6.ink.saving": "Saving",
     "l6.ink.subtitleSynced": "Write or sketch with a pen. Strokes stay editable and are saved to your database, so every device you sync sees them.",
     "l6.ink.title": "Ink",
+    "l6.ink.undoClear": "Undo",
   },
 })
