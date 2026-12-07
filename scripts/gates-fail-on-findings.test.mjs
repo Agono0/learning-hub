@@ -11,6 +11,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
+import { SOURCE_ROOTS } from './check-load-failure-adoption.mjs'
 import { fileURLToPath } from 'node:url'
 
 const scripts = dirname(fileURLToPath(import.meta.url))
@@ -173,6 +174,27 @@ for (const [label, tag] of [
     const { status, out } = run(gate.script, root)
     rmSync(root, { recursive: true })
     assert.notEqual(status, 0, `the gate printed a noun finding and exited 0:\n${out}`)
+    assert.match(out, /noun\(s\) written in the source/)
+  })
+}
+
+for (const rootName of SOURCE_ROOTS) {
+  test(`check-load-failure-adoption: a literal noun under apps/web/${rootName} exits non-zero`, () => {
+    const gate = GATES.find((g) => g.name === 'check-load-failure-adoption')
+    assert.ok(gate, 'the load-failure gate is in GATES')
+    const [baselinePath, encode] = gate.baseline
+    // One planted finding per declared root: the noun scan's first version read `src` alone and
+    // missed nine call sites in `app`, so a root dropped from the walk has to fail here rather than
+    // quietly shrink what the gate reads.
+    const root = scratch({
+      ...gate.clean,
+      [baselinePath]: encode([]),
+      [`apps/web/${rootName}/Bad.tsx`]:
+        'export const a = () => <LocalizedLoadFailure error={null} what="the ratings" />\n',
+    })
+    const { status, out } = run(gate.script, root)
+    rmSync(root, { recursive: true })
+    assert.notEqual(status, 0, `the gate read no finding under apps/web/${rootName}:\n${out}`)
     assert.match(out, /noun\(s\) written in the source/)
   })
 }

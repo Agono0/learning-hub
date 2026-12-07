@@ -44,6 +44,23 @@ export const SENTENCE_ALLOWED = [
   'apps/web/src/lib/localized-failure.ts',
 ]
 
+/**
+ * The source roots this gate reads, relative to `apps/web`.
+ *
+ * A gate that walks one of two roots is the failure mode this list exists to stop: the first version
+ * of the noun scan covered `src` alone and missed nine call sites in `app`. `SOURCE_ROOTS` is asserted
+ * from both sides - a finding planted under each root has to fail the gate, and every directory under
+ * `apps/web` that holds code has to be either scanned here or excused below with a reason.
+ */
+export const SOURCE_ROOTS = ['app', 'src']
+
+/** Code-bearing directories this gate deliberately does not read, each with the reason it is out. */
+export const NOT_SCANNED_ROOTS = {
+  tests: 'assertions about the surfaces, not a surface a reader meets',
+  scripts: 'build and check tooling that ships nothing',
+  'render-preview': 'screenshot harnesses, run by hand and never bundled',
+}
+
 /** The identifier, not the import: a file that re-exports it is as much a caller as one that calls it. */
 const USES_SENTENCE = /\bloadFailureText\b/
 
@@ -127,9 +144,10 @@ function walk(dir, out = []) {
 function main() {
   const relative = (file) => file.slice(ROOT.length + 1)
   const source = new Map(
-    walk(join(WEB, 'app'))
-      .concat(walk(join(WEB, 'src')))
-      .map((file) => [relative(file), readFileSync(file, 'utf8')]),
+    SOURCE_ROOTS.flatMap((root) => walk(join(WEB, root))).map((file) => [
+      relative(file),
+      readFileSync(file, 'utf8'),
+    ]),
   )
 
   const findings = loadFailureAdoptionFindings(source)
