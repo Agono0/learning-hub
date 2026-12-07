@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { REASONS } from './check-unrun-tests.mjs'
+import { REASONS, findUnrun } from './check-unrun-tests.mjs'
 
 const gate = join(dirname(fileURLToPath(import.meta.url)), 'check-unrun-tests.mjs')
 
@@ -100,17 +100,28 @@ test('finding fewer files than the floor fails instead of passing', () => {
   }
 })
 
-test('a stated reason for a file that does not exist fails', () => {
+test('a stated reason for a file that does not exist is stale', () => {
+  // Through findUnrun's own reason map rather than the CLI: REASONS is empty since #6958 wired the
+  // last entry's file into `check:tooling`, so there is no real entry left to delete from a scratch
+  // tree. The CLI passes the module's REASONS unchanged, which the repo-state test below covers.
   const { root } = tree()
   try {
-    const [first] = Object.keys(REASONS)
-    rmSync(join(root, first))
-    const { code, out } = run(root)
-    assert.equal(code, 1)
-    assert.match(out, new RegExp(`${first} has a stated reason but does not exist`))
+    const result = findUnrun(root, { 'scripts/gone.test.mjs': 'A reason that is long enough.' })
+    assert.deepEqual(result.stale, ['scripts/gone.test.mjs'])
+    assert.deepEqual(result.unrun, [], 'a reasoned file must not also be reported as unrun')
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('this repository has no unrun script test file and no stale reason', () => {
+  // The gate's own verdict on the real tree, in the suite that guards the gate: a green
+  // `check:unrun-tests` in CI is the same judgement, but a regression here names the file.
+  const result = findUnrun(join(dirname(fileURLToPath(import.meta.url)), '..'))
+  assert.deepEqual(result.unrun, [])
+  assert.deepEqual(result.stale, [])
+  assert.deepEqual(result.uncalled, [])
+  assert.ok(result.files >= 50, `found ${result.files} script test files`)
 })
 
 test('a script nothing calls is not a route, and the gate names the script', () => {

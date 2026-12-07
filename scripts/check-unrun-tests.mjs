@@ -62,11 +62,7 @@ const TEST_FILE = /\.test\.(?:mjs|cjs|js|ts)$/
  * fact that a reader can check, not a waiver: when the file starts being run, delete its entry, and
  * the gate fails if an entry names a file that no longer exists.
  */
-export const REASONS = {
-  'scripts/check-hub-registry.test.mjs':
-    'a vitest file (describe/it/expect from vitest) in a directory no vitest project includes, so ' +
-    'no runner can collect it; it needs converting to node:test or a vitest project over scripts/',
-}
+export const REASONS = {}
 
 function walk(dir, out = []) {
   let entries
@@ -139,7 +135,13 @@ function workflowLines(root) {
   return out
 }
 
-export function findUnrun(root = ROOT) {
+/**
+ * The reason map is a parameter so the rule that a reason for a missing file is stale can still be
+ * exercised now that REASONS itself is empty: #6958 wired the last entry's file into
+ * `check:tooling` under node:test. The CLI always passes the module's own REASONS; only a test
+ * supplies a different map.
+ */
+export function findUnrun(root = ROOT, reasons = REASONS) {
   const files = walk(join(root, 'scripts'))
   const workflows = workflowLines(root).join('\n')
   const scripts = rootScripts(root)
@@ -181,11 +183,11 @@ export function findUnrun(root = ROOT) {
       continue
     }
 
-    if (REASONS[rel]) reasoned.push([rel, REASONS[rel]])
+    if (reasons[rel]) reasoned.push([rel, reasons[rel]])
     else unrun.push(rel)
   }
 
-  const stale = Object.keys(REASONS).filter((rel) => !files.some((f) => relative(root, f) === rel))
+  const stale = Object.keys(reasons).filter((rel) => !files.some((f) => relative(root, f) === rel))
   return { files: files.length, unrun, uncalled, reasoned, reasonedByScript, stale }
 }
 

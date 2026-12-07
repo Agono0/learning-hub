@@ -1,4 +1,11 @@
-import { describe, expect, it } from 'vitest'
+// Run: node --test scripts/check-hub-registry.test.mjs
+//
+// Converted from vitest: `scripts/` has no vitest project, so the vitest import made this file
+// impossible to collect under the only runner that reaches it (`node --test`), and it died in
+// vitest's `initSuite` before a single case ran. `check-unrun-tests` carried a stated reason for it
+// rather than running it, which recorded the problem instead of fixing it.
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
 import { findProblems } from './check-hub-registry.mjs'
 
 const handler = (rel) => ({ rel, source: 'export const POST = withRoute(async () => {})' })
@@ -17,7 +24,7 @@ describe('findProblems', () => {
       registry: registryWith([['databases/[id]/views', 'databaseViews']]),
       exemptions: {},
     })
-    expect(problems).toEqual([])
+    assert.deepEqual(problems, [])
   })
 
   it('names a handler the registry never imports', () => {
@@ -26,9 +33,10 @@ describe('findProblems', () => {
       registry: registryWith([]),
       exemptions: {},
     })
-    expect(problems).toEqual([
-      { rel: 'nearby/conflicts', kind: 'unregistered', note: expect.any(String) },
-    ])
+    assert.equal(problems.length, 1)
+    assert.equal(problems[0].rel, 'nearby/conflicts')
+    assert.equal(problems[0].kind, 'unregistered')
+    assert.equal(typeof problems[0].note, 'string')
   })
 
   it('names an import that is never add()ed', () => {
@@ -37,7 +45,10 @@ describe('findProblems', () => {
       registry: `import * as ab from '../server/handlers/a/b/route'\n`,
       exemptions: {},
     })
-    expect(problems.map((p) => p.kind)).toEqual(['imported-not-added'])
+    assert.deepEqual(
+      problems.map((p) => p.kind),
+      ['imported-not-added'],
+    )
   })
 
   it('names an add() of a variable no import defines', () => {
@@ -46,7 +57,10 @@ describe('findProblems', () => {
       registry: `add('a/b', nothingImported)\n`,
       exemptions: {},
     })
-    expect(problems.map((p) => p.kind)).toEqual(['added-not-imported'])
+    assert.deepEqual(
+      problems.map((p) => p.kind),
+      ['added-not-imported'],
+    )
   })
 
   it('names the same module added twice at one path', () => {
@@ -55,7 +69,10 @@ describe('findProblems', () => {
       registry: `${registryWith([['a/b', 'ab']])}\nadd('a/b', ab)`,
       exemptions: {},
     })
-    expect(problems.map((p) => p.kind)).toEqual(['duplicate-add'])
+    assert.deepEqual(
+      problems.map((p) => p.kind),
+      ['duplicate-add'],
+    )
   })
 
   it('accepts an exemption that states a reason', () => {
@@ -64,7 +81,7 @@ describe('findProblems', () => {
       registry: registryWith([]),
       exemptions: { 'web/only': 'Serves a Next-only edge the hub runtime never exposes.' },
     })
-    expect(problems).toEqual([])
+    assert.deepEqual(problems, [])
   })
 
   it('rejects a bare or short exemption', () => {
@@ -73,7 +90,10 @@ describe('findProblems', () => {
       registry: registryWith([]),
       exemptions: { 'web/only': 'web' },
     })
-    expect(problems.map((p) => p.kind)).toEqual(['bare-exemption'])
+    assert.deepEqual(
+      problems.map((p) => p.kind),
+      ['bare-exemption'],
+    )
   })
 
   it('rejects an exemption for a handler that is now registered or gone', () => {
@@ -82,12 +102,18 @@ describe('findProblems', () => {
       registry: registryWith([['a/b', 'ab']]),
       exemptions: { 'a/b': 'A reason that is long enough to count.' },
     })
-    expect(registered.map((p) => p.kind)).toEqual(['stale-exemption'])
+    assert.deepEqual(
+      registered.map((p) => p.kind),
+      ['stale-exemption'],
+    )
     const gone = findProblems({
       handlers: [],
       registry: registryWith([]),
       exemptions: { 'x/y': 'A reason that is long enough to count.' },
     })
-    expect(gone.map((p) => p.kind)).toEqual(['stale-exemption'])
+    assert.deepEqual(
+      gone.map((p) => p.kind),
+      ['stale-exemption'],
+    )
   })
 })
