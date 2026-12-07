@@ -29,7 +29,12 @@ import {
   type AccountHoldings,
   type PauseCase,
 } from '@learning-hub/core/deletion/pauses'
-import { openRequest, remindersDue, type DeletionScope } from '@learning-hub/core/deletion/request'
+import {
+  openRequest,
+  remindersDue,
+  type DeletionRequest,
+  type DeletionScope,
+} from '@learning-hub/core/deletion/request'
 import {
   deletionPlan,
   type DeletionPlan,
@@ -138,6 +143,31 @@ function toRow(row: typeof deletionRequests.$inferSelect): DeletionRequestRow {
   }
 }
 
+/**
+ * The same request in the shape core's decisions reason about.
+ *
+ * Two types describe one request. `DeletionRequestRow` is the row: it names the person `accountId`
+ * and carries the columns only the store needs (`attempts`, `remindersSent`, `lastError`, and the
+ * timestamps a terminal state writes). `DeletionRequest` is the domain type: `userId`, and none of
+ * those columns. Core takes the domain type and this module stores the row type, so a call that
+ * hands one to the other has to say which shape it means. It did not, at three call sites: the open
+ * requests passed back into `openRequest`, and the rows `remindersDue` was asked about.
+ *
+ * Not a widening: the fields the domain type has and the row does not are exactly the fields core
+ * never reads, and the one it renames (`accountId` -> `userId`) is named here once, on purpose.
+ */
+function toDomain(row: DeletionRequestRow): DeletionRequest {
+  return {
+    id: row.id,
+    userId: row.accountId,
+    scope: row.scope,
+    counts: row.counts,
+    requestedAt: row.requestedAt,
+    scheduledFor: row.scheduledFor,
+    state: row.state,
+  }
+}
+
 /** The request that is still live for this account, if any. */
 export function currentDeletionRequest(
   accountId: string,
@@ -187,11 +217,13 @@ export function fileDeletionRequest(
     counts: deletionCountsFor(input.accountId, { db, registry }),
     requestedAt: input.requestedAt,
     registry,
-    openRequests: open ? [open] : [],
+    openRequests: open ? [toDomain(open)] : [],
   })
   if (!decided.ok) {
+    // Core echoes the open request it was given, and the row we gave it is still here: converting
+    // the domain type back would mean inventing the columns it does not carry.
     return decided.openRequest
-      ? { ok: false, reason: decided.reason, openRequest: decided.openRequest }
+      ? { ok: false, reason: decided.reason, openRequest: open ?? undefined }
       : { ok: false, reason: decided.reason }
   }
   const row: typeof deletionRequests.$inferInsert = {
@@ -423,7 +455,7 @@ export function deletionRemindersDue(
     .map(toRow)
   const due = candidates.filter(
     (request) =>
-      remindersDue(request, { now: input.now, remindersSent: request.remindersSent }) > 0,
+      remindersDue(toDomain(request), { now: input.now, remindersSent: request.remindersSent }) > 0,
   )
   for (const request of due) {
     db.update(deletionRequests)
