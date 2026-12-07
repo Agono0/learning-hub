@@ -298,6 +298,7 @@ export const ROUTE_CAPABILITIES = {
   leaguesRemote: 'leagues.remote',
   membersInvite: 'members.invite',
   membersRead: 'members.read',
+  membersRole: 'members.role',
   pushManage: 'push.manage',
   settingsDomains: 'settings.domains',
   settingsRead: 'settings.read',
