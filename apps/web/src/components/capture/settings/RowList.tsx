@@ -41,7 +41,7 @@ export function SettingsRowList({
             data-state={entry.state}
             className={entry.state === 'warning' ? 'rounded border border-current p-2' : undefined}
           >
-            <span className="text-sm font-medium">{t(entry.labelKey)}</span>
+            <span className="text-sm font-medium">{entry.labelText ?? t(entry.labelKey)}</span>
             <span className="ms-2 text-sm">{entry.value}</span>
             <p
               className={entry.state === 'warning' ? 'text-sm font-medium' : 'text-sm opacity-70'}
