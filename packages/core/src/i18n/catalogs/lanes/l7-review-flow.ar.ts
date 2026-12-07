@@ -365,8 +365,11 @@ export const ar: Record<string, string> = {
   'l7.study.sort.lapses': 'الأكثر غلطات الأول',
   'l7.study.sort.newest': 'الأحدث الأول',
   'l7.decks.error.upload': 'الرفع فشل. اتأكد من الملف ومن النت وجرب تاني.',
+  'l7.decks.error.upload.size': 'الصورة دي أكبر من 8 م.ب. اختار صورة أصغر.',
   'l7.decks.error.network': 'مقدرناش نوصل للسيرفر. اتأكد من النت وجرب تاني.',
   'l7.decks.error.generate': 'مقدرناش نطلع بطاقات من النص ده. جرب تاني.',
+  'l7.decks.error.generate.needsSetup':
+    'مفيش مزوّد ذكاء اصطناعي متظبط. ضيف واحد، أو اعمل البطاقات من مسار الطلب اليدوي.',
   'l7.decks.error.save': 'البطاقة ما اتحفظش. جرب تاني.',
   'l7.review.insights': 'ما قاسته هذه الجلسة',
   'l7.review.insights.hint': 'الحمل والمعايرة والثقة، محسوبة من إجاباتك',
