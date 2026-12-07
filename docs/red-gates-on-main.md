@@ -45,9 +45,9 @@ because a tool or token was missing; that is not a pass).
 | `check:plural-calls` | `String(report.counts.fail)` where a plural needs a number: `themes/HarnessReport.tsx:56-57` |
 | `check:route-bytes` | 271 routes over their own budget, tree 3413 KB over the baseline, 12 routes whose recorded number exceeds the measurement |
 | `check:land-ready` | 3 failures, two named: surface-manifest registration coverage for `src/components/admin`, and `key-route-policy.json` not matching the handlers |
-| `check:a11y-labels:test` | its own suite exits 1 |
-| `check:key-routes:test` | its own suite exits 1 |
-| `check:anonymous-refusal` | a web test collection exits 1 |
+| `check:a11y-labels:test` | its own suite exits 1 at case 14, "this repository is green against its own baseline" - the suite asserts the tree is clean, and `check:a11y-labels` above shows it is not |
+| `check:key-routes:test` | its own suite exits 1 at case 3, "a read on identity alone is not this ratchet question" |
+| `check:anonymous-refusal` | `apps/web/tests/every-route-refuses-anonymous.test.ts` -> "has no route answering anonymous with anything but 401/403, or refusing without a principal": 1 failed, 3 passed |
 
 ## Drift: the baseline is stale
 
