@@ -25,6 +25,8 @@ let homeKey: string
 let otherKey: string
 let homeSourceId: number
 let otherSourceId: number
+/** A page workspace no key in this file is pinned to, holding a file only its reader may search. */
+let foreignPages: string
 let dbm: typeof import('@learning-hub/db')
 let READING: typeof import('../src/server/handlers/reading/route')
 let SOURCE: typeof import('../src/server/handlers/reading/[id]/route')
@@ -40,6 +42,13 @@ function keyRequest(key: string, path: string, init: RequestInit = {}): Request 
     headers: { ...owner.bearer(key), ...(init.headers as Record<string, string>) },
   })
 }
+
+/** The library search route, answering with its status and parsed body. */
+const librarySearch = (request: Request) =>
+  LIBRARY.GET(request).then(async (res) => ({
+    status: res.status,
+    body: (await res.json()) as any,
+  }))
 
 const json = (body: unknown): RequestInit => ({
   method: 'PATCH',
@@ -89,6 +98,44 @@ beforeAll(async () => {
 
   READING = await import('../src/server/handlers/reading/route')
   SOURCE = await import('../src/server/handlers/reading/[id]/route')
+  // A page workspace with an attachment in its index: the library search reads that index, so a
+  // foreign id named there is a cross-workspace read unless the seat is checked.
+  foreignPages = dbm.createPageWorkspace('Foreign pages').id
+  const { embedMarkdown } = await import('@learning-hub/core/vault/embeds')
+  const file = dbm.storeWorkspaceFile(foreignPages, {
+    name: 'handout.txt',
+    bytes: new TextEncoder().encode('The mitochondrion is the powerhouse of the cell.'),
+  })
+  const page = dbm.createStoredPage({
+    workspaceId: foreignPages,
+    title: 'Foreign reading',
+    markdown: `Reading notes.\n\n${embedMarkdown(file.id, 'handout')}`,
+  })
+  dbm.reindexPage({ pageId: page.id, workspaceId: foreignPages, nowMs: 1 })
+
+  // Handwriting on a note, opted in and recognized: the install's ink, with no workspace of its own.
+  dbm.inkRepo.savePage({
+    ownerType: 'note',
+    ownerId: 'note-with-ink',
+    pageNo: 0,
+    width: 10,
+    height: 10,
+    authorId: owner.actorId,
+  })
+  dbm.inkSearchRepo.setInkSearchOptIn({
+    ownerType: 'note',
+    ownerId: 'note-with-ink',
+    enabled: true,
+  })
+  dbm.inkSearchRepo.saveRecognizedPage({
+    ownerType: 'note',
+    ownerId: 'note-with-ink',
+    pageNo: 0,
+    text: 'the integral of sine',
+    confidence: 0.95,
+    modelVersion: 'm1',
+  })
+
   LIBRARY = await import('../src/server/handlers/search/library/route')
   UNTESTED = await import('../src/server/handlers/insights/untested/route')
 })
@@ -222,5 +269,59 @@ describe('the read but never tested panel', () => {
     // A tenant workspace gets no notes, and the response says so rather than looking complete.
     expect(foreign.notesExcluded).toBe(true)
     expect(foreign.items.filter((i) => i.kind === 'note')).toEqual([])
+  })
+})
+
+describe('the library search over a page workspace', () => {
+  it('refuses a page workspace a key is not pinned to, and returns nothing of it', async () => {
+    const foreign = await librarySearch(
+      keyRequest(
+        homeKey,
+        `/api/search/library?q=mitochondrion&kind=attachment&workspaceId=${foreignPages}`,
+      ),
+    )
+    // 403 `wrong_workspace`, the answer every other route that takes a workspace id gives
+    // (`requireWorkspaceMember`, auth.ts:222-233). A 404 here would hide that the id exists, and
+    // that trade was made repo-wide rather than by this route.
+    expect(foreign.status).toBe(403)
+    expect(JSON.stringify(foreign.body)).toContain('wrong_workspace')
+    // Nothing of the foreign workspace's index comes back with the refusal.
+    expect(JSON.stringify(foreign.body)).not.toContain('mitochondrion')
+  })
+
+  it('still searches that workspace for a reader who has a seat in it', async () => {
+    const own = await librarySearch(
+      owner.request(
+        `/api/search/library?q=mitochondrion&kind=attachment&workspaceId=${foreignPages}`,
+      ),
+    )
+    expect(own.status).toBe(200)
+    const attachments = own.body.groups.filter((g: any) => g.kind === 'attachment')
+    expect(attachments).toHaveLength(1)
+    expect(attachments[0].hits.length).toBeGreaterThan(0)
+  })
+
+  it('answers an id that names no page workspace the same way', async () => {
+    const missing = await librarySearch(
+      keyRequest(homeKey, '/api/search/library?q=mitochondrion&workspaceId=no-such-workspace'),
+    )
+    expect(missing.status).toBe(404)
+  })
+})
+
+describe('handwriting in the library search', () => {
+  it('is searched for the install owner and named as not searched for a key', async () => {
+    const own = await librarySearch(owner.request('/api/search/library?q=integral&kind=ink'))
+    expect(own.status).toBe(200)
+    expect(own.body.groups.map((g: any) => g.kind)).toContain('ink')
+
+    const keyed = await librarySearch(
+      keyRequest(homeKey, '/api/search/library?q=integral&kind=ink'),
+    )
+    expect(keyed.status).toBe(200)
+    // Not another tenant's handwriting, and not a silent empty answer either.
+    expect(keyed.body.groups.map((g: any) => g.kind)).not.toContain('ink')
+    expect(keyed.body.skippedKinds).toContain('ink')
+    expect(JSON.stringify(keyed.body)).not.toContain('integral of sine')
   })
 })
