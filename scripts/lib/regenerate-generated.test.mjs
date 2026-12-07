@@ -185,3 +185,98 @@ test('a regenerated surface manifest names the lanes that moved, not the line co
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('a generator that reads another generator\'s output is regenerated again, not once', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'regen-chain-'))
+  const env = {
+    ...process.env,
+    GIT_AUTHOR_NAME: 'T',
+    GIT_AUTHOR_EMAIL: 't@e',
+    GIT_COMMITTER_NAME: 'T',
+    GIT_COMMITTER_EMAIL: 't@e',
+  }
+  const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', env }).trim()
+  const commit = (message) => {
+    git('add', '-A')
+    git('commit', '-q', '-m', message)
+    return git('rev-parse', 'HEAD')
+  }
+  try {
+    git('init', '-q', '-b', 'main')
+    mkdirSync(join(dir, 'scripts'), { recursive: true })
+    writeFileSync(
+      join(dir, 'scripts', 'generated-paths.json'),
+      JSON.stringify(
+        {
+          files: [
+            { path: 'lanes.ts', generator: 'scripts/gen-manifests.mjs' },
+            { path: 'subsets.ts', generator: 'scripts/gen-catalogs.mjs' },
+          ],
+        },
+        null,
+        2,
+      ),
+    )
+    // manifests reads lanes.txt and writes lanes.ts
+    writeFileSync(
+      join(dir, 'scripts', 'gen-manifests.mjs'),
+      [
+        "import { readFileSync, writeFileSync } from 'node:fs'",
+        "const lanes = readFileSync('lanes.txt', 'utf8').split('\\n').filter(Boolean)",
+        "const out = lanes.map((l) => `export const ${l} = true`).join('\\n') + '\\n'",
+        'const mode = process.argv[2]',
+        "const cur = (() => { try { return readFileSync('lanes.ts', 'utf8') } catch { return null } })()",
+        'if (mode === "--check") {',
+        '  if (cur !== out) { console.error("lanes.ts is stale"); process.exit(1) }',
+        '  process.exit(0)',
+        '}',
+        "writeFileSync('lanes.ts', out)",
+      ].join('\n'),
+    )
+    // catalogs reads lanes.ts - another generator's output - and writes subsets.ts
+    writeFileSync(
+      join(dir, 'scripts', 'gen-catalogs.mjs'),
+      [
+        "import { readFileSync, writeFileSync } from 'node:fs'",
+        "const lanes = readFileSync('lanes.ts', 'utf8').split('\\n').filter(Boolean)",
+        "const out = 'export const SUBSETS = [\\n' + lanes.map((l) => `  '${l}',`).join('\\n') + '\\n]\\n'",
+        'const mode = process.argv[2]',
+        "const cur = (() => { try { return readFileSync('subsets.ts', 'utf8') } catch { return null } })()",
+        'if (mode === "--check") {',
+        '  if (cur !== out) { console.error("subsets.ts is stale"); process.exit(1) }',
+        '  process.exit(0)',
+        '}',
+        "writeFileSync('subsets.ts', out)",
+      ].join('\n'),
+    )
+    writeFileSync(join(dir, 'lanes.txt'), 'alpha\n')
+    writeFileSync(join(dir, 'lanes.ts'), 'export const alpha = true\n')
+    writeFileSync(join(dir, 'subsets.ts'), "export const SUBSETS = [\n  'alpha',\n]\n")
+    writeFileSync(join(dir, 'own.txt'), 'x\n')
+    const mainSha = commit('base')
+    // A lane lands above this: lanes.ts is stale, and so is any subset built from lanes.ts - but only
+    // after the manifest generator has rewritten lanes.ts, which is the ordering the real repo has.
+    writeFileSync(join(dir, 'lanes.txt'), 'alpha\nvault-items\n')
+    const headSha = commit('main adds a lane')
+    const tree = git('rev-parse', `${headSha}^{tree}`)
+    const out = regenerateGeneratedFiles({
+      repo: dir,
+      tree,
+      mainSha,
+      headSha,
+      generators: [
+        { label: 'catalogs', script: 'scripts/gen-catalogs.mjs', via: 'node' },
+        { label: 'manifests', script: 'scripts/gen-manifests.mjs', via: 'node' },
+      ],
+      log: () => {},
+    })
+    const subsets = execFileSync('git', ['show', `${out.tree}:subsets.ts`], {
+      cwd: dir,
+      encoding: 'utf8',
+    })
+    // One pass would have written the subset from the old lanes.ts and left it stale.
+    assert.match(subsets, /vault-items/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
