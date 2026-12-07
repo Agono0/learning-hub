@@ -108,10 +108,11 @@ export interface NavItem {
   label: string
   icon: LucideIcon
   /**
-   * Offered only when the screen behind it can resolve what it needs for this viewer. The one
-   * entry that sets it, `/settings/admin`, acts on a workspace that comes from
-   * `GET /api/workspaces`, which is owner-only (`src/lib/auth.ts`); for anyone else the entry
-   * opens a console whose every panel refuses. See {@link navForViewer}.
+   * Offered only when the screen behind it can resolve what it needs for this viewer. Two entries
+   * set it, `/settings/admin` and `/settings/operator`, and both act on a workspace that comes from
+   * `GET /api/workspaces`, which is owner-only (`src/lib/auth.ts`); `/api/operator/actions` refuses
+   * a member session outright (`actor_not_owner`). For anyone else the entry opens a screen whose
+   * every read refuses. See {@link navForViewer}.
    */
   ownerOnly?: boolean
   /**
@@ -698,7 +699,14 @@ export const NAV: NavGroup[] = [
       // active route, so neither is behind a collapsed group when a person is on it.
       { href: '/workspace-members', label: 'Members', icon: Users, capability: 'members.read' },
       { href: '/workspace-roles', label: 'Roles', icon: UserCog, capability: 'settings.roles' },
-      { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
+      // The console's own first read is `GET /api/admin/workspaces` (`audit.read`); without it the
+      // page could only show a load error, so the entry is gated on the same row in core.
+      {
+        href: '/workspace-admin',
+        label: 'Workspace admin',
+        icon: Building2,
+        capability: 'audit.read',
+      },
       { href: '/access', label: 'What I can reach', icon: ShieldCheck },
       { href: '/access/grants', label: 'Access grants', icon: ShieldCheck, shortLabel: 'Grants' },
       { href: '/settings/admin', label: 'Admin settings', icon: ShieldCheck, ownerOnly: true },
@@ -709,7 +717,7 @@ export const NAV: NavGroup[] = [
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/settings/developer', label: 'Developer', icon: KeyRound },
       { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
-      { href: '/settings/operator', label: 'Operator console', icon: ServerCog },
+      { href: '/settings/operator', label: 'Operator console', icon: ServerCog, ownerOnly: true },
       { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
       // Audit #3103: the nearby-devices panel had a home but the screen had no door.
       { href: '/nearby', label: 'Nearby devices', icon: Radar, shortLabel: 'Nearby' },

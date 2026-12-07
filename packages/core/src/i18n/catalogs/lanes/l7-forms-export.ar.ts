@@ -722,6 +722,7 @@ export const ar: Record<string, string> = {
   'l7.admin.common.actingAs': 'تعمل باسم {name}',
   'l7.admin.common.noSeat': 'حسابك ليس له مقعد في مساحة العمل هذه، لذلك لا يمكن تغيير أي شيء هنا.',
   'l7.admin.common.membersRefused': 'دورك لا يسمح بقراءة قائمة أعضاء مساحة العمل هذه.',
+  'l7.admin.common.notOffered': 'لوحة الإدارة هذه غير متاحة لدورك، لذلك لا يمكن عرض أي شيء هنا.',
   'l7.admin.common.noWorkspace.title': 'لا توجد مساحة عمل بعد',
   'l7.admin.common.noWorkspace.body': 'أنشئ مساحة عمل أولًا، ثم يظهر أعضاؤها وحدودها هنا.',
   'l7.admin.members.title': 'الأعضاء',
