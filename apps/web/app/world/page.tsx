@@ -748,14 +748,14 @@ export default function WorldPage() {
                   {!timerRunning ? (
                     <button
                       onClick={handleStartTimer}
-                      className="btn bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs px-3 py-2 flex items-center gap-1 rounded-lg"
+                      className="btn bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs px-3 py-2 flex items-center gap-1 rounded-lg [@media(pointer:coarse)]:min-h-11"
                     >
                       <Play className="w-4 h-4 me-1.5" /> {t('s4.el.world.start')}
                     </button>
                   ) : (
                     <button
                       onClick={handlePauseTimer}
-                      className="btn-ghost border border-amber-500/50 text-status-warning-text text-xs px-3 py-2 flex items-center gap-1 rounded-lg"
+                      className="btn-ghost border border-amber-500/50 text-status-warning-text text-xs px-3 py-2 flex items-center gap-1 rounded-lg [@media(pointer:coarse)]:min-h-11"
                     >
                       <Pause className="w-4 h-4 me-1.5" /> {t('s4.el.world.pause')}
                     </button>
