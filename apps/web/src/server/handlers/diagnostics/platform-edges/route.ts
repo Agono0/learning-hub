@@ -11,6 +11,11 @@
  *
  * It adds no rule of its own. `w` is the viewport width in CSS pixels, `dir` is `rtl` or `ltr`,
  * `lang` is the UI locale tag.
+ *
+ * What the request cannot carry is not reported: the crash counts, the biometric age, the build age
+ * and the pairing state stay null, and the rows that read them answer `not-reported` rather than a
+ * healthy default. A report that says "no crash loop" about a server is the one answer a support
+ * engineer must never be given.
  */
 import {
   buildDeviceReport,
