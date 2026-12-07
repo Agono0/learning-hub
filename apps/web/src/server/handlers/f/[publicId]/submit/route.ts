@@ -46,7 +46,8 @@ import {
 } from '@learning-hub/core/forms'
 import type { FormField } from '@learning-hub/core/forms'
 import type { DatabaseProperty } from '@learning-hub/core/databases/types'
-import { readJson, withRoute, ApiError } from '@/lib/api'
+import { readJson, withRoute } from '@/lib/api'
+import { refuseApiKey } from '@/lib/refuse-api-key'
 import { resolvePrincipal } from '@/lib/auth'
 import { constantTimeEqual, hmacSha256, toHex, utf8 } from '@learning-hub/core/crypto-sync'
 import {
@@ -144,9 +145,7 @@ export const POST = withRoute(async (req: Request) => {
   // would be recorded under the owner's account - an escalation on a door that needs no account at
   // all. Refused before the body is parsed, because identity comes before a payload.
   const keyed = resolvePrincipal(req)
-  if (keyed.ok && keyed.principal.via === 'api_key') {
-    throw new ApiError(403, 'This route does not accept keys', undefined, 'key_route_ungated')
-  }
+  if (keyed.ok) refuseApiKey(keyed.principal)
   const body = await readJson(req, bodySchema)
 
   // FRS-005 rules 1 and 6: refused and counted, with a generic message that

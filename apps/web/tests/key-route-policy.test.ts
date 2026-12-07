@@ -149,13 +149,17 @@ describe('the classification matches what the handlers do', () => {
     expect(verdict('/api/databases', 'GET')).toBe('seat:databaseScope')
   })
 
-  it('leaves one `refuse`, and it refuses a key in its own words', () => {
+  it('leaves no `refuse`: the last one refuses a key through the shared helper', () => {
     // `/api/focus`, then `/api/ambient/presets`, then `/api/settings/at-rest`, then the reader's
     // page-order route were this control until their handlers named a capability at the identity
-    // call. One is left: the public form submit, which reads the caller with `resolvePrincipal` and
-    // refuses a key itself rather than asking it for a capability.
-    expect(committed.counts.refuse).toBe(1)
-    expect(verdict('/api/f/[publicId]/submit', 'POST')).toBe('refuse')
+    // call. The public form submit was the last one, and it was never a key admitted on identity
+    // alone: it reads the caller with `resolvePrincipal` and refuses a key itself, in the same words
+    // `withRoute`'s backstop answers with. That refusal is one call now (`lib/refuse-api-key.ts`),
+    // so the generator reads it as the bound it is instead of calling the route ungated, and the
+    // ratchet stopped counting it as a new ungated mutating method. Nothing is left for `refuse` to
+    // describe, which is what this control stands for.
+    expect(committed.counts.refuse).toBe(0)
+    expect(verdict('/api/f/[publicId]/submit', 'POST')).toBe('scopes:refuseApiKey')
     expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe(
       'capability:content.read',
     )

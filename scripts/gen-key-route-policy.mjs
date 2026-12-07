@@ -5,7 +5,7 @@
  * A key is admitted by `requirePrincipal` on identity alone: the call reads the caller and, when no
  * capability is named, asks nothing about the key's scopes. Routes that name a capability, or that
  * call a helper which reads the key's capabilities or scopes or refuses it (`pageScope`,
- * `requireKeyHolds`, `requireSessionPrincipal`, `requireWorkspaceMember`, `requireLearner`, ...),
+ * `requireKeyHolds`, `requireSessionPrincipal`, `refuseApiKey`, `requireWorkspaceMember`, `requireLearner`, ...),
  * bound the key themselves. Every other route answers a key on identity alone, and the key's owner's
  * seat decides the rest.
  *
@@ -213,6 +213,12 @@ const KEY_CHECKS = [
   // key gets that far: that is a bound, and it is not a capability the table can name.
   { name: 'requireSessionPrincipal', kind: 'scopes' },
   { name: 'requireSessionOnly', kind: 'scopes' },
+  // `refuseApiKey(principal)` - lib/api.ts, the one place the 403 for a key on a route that will not
+  // take one is written. It throws for a key and returns for a session or for nobody, reading
+  // nothing of the key's scopes, so a method that calls it has bounded the key the way
+  // `requireSessionPrincipal` does: no key gets past it. The call is what is read, not the name: a
+  // route that calls it and then names a capability keeps the capability, which outranks this bound.
+  { name: 'refuseApiKey', kind: 'scopes' },
   // Seat and pin checks answer for the key's OWNER or for its workspace pin, and read nothing about
   // its scopes. A seat-only route is not a bound at all, and the table says so instead of counting it
   // as safe.

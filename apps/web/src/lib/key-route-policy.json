@@ -3,9 +3,9 @@
   "counts": {
     "routes": 1096,
     "methods": 1748,
-    "refuse": 1,
+    "refuse": 0,
     "public": 1,
-    "scopes": 301,
+    "scopes": 302,
     "seat": 85,
     "capability": 1223,
     "none": 137
@@ -3473,7 +3473,7 @@
       "POST": "none"
     },
     "/api/f/[publicId]/submit": {
-      "POST": "refuse"
+      "POST": "scopes:refuseApiKey"
     },
     "/api/f/[publicId]/upload": {
       "POST": "none"
