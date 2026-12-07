@@ -561,10 +561,9 @@ export async function land({
   const pushed = git(['ls-remote', remote, 'refs/heads/main'], { cwd: repo }).split('\t')[0]
   if (pushed !== commit) throw new Error(`main is at ${pushed}, expected ${commit}`)
 
-  // Post-landing, on what the remote now holds rather than on what was written here.
-  git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
-  assertCommitIsOwner(git(['log', '-1', `--format=${record}`, 'refs/remotes/origin/main'], { cwd: repo }), 'the commit now on main')
-
+  // Post-landing, on what the remote now holds rather than on what was written here. Everything
+  // from the push down is bookkeeping: the commit is on main whether or not any of it succeeds, and
+  // a lane that reads a bookkeeping error as a failed landing re-lands work that is already there.
   const landerLine = lander.overridden
     ? `Gate: the lander that ran this was \`${lander.running}\`, not main's \`${lander.onMain}\` - overridden: ${lander.override}. land-ready checked base \`${mainSha}\`.`
     : `Gate: lander \`${lander.running}\` (main's copy), land-ready checked base \`${mainSha}\`.`
@@ -577,8 +576,38 @@ export async function land({
       ? `${message.stripped} commit${message.stripped === 1 ? '' : 's'} in this pull request carried a \`Co-authored-by\` line; it was removed from the landed message.`
       : 'No commit in this pull request carried a `Co-authored-by` line.',
   ].join('\n')
-  await call(token, `/repos/${REPO}/issues/${number}/comments`, { method: 'POST', body: { body: note } })
-  await call(token, `/repos/${REPO}/pulls/${number}`, { method: 'PATCH', body: { state: 'closed' } })
+
+  const retrying = async (label, fn, attempts = 3) => {
+    let lastError
+    for (let attempt = 1; attempt <= attempts; attempt += 1) {
+      try {
+        return await fn()
+      } catch (err) {
+        lastError = err
+        log(`${label} failed (attempt ${attempt}/${attempts}): ${err.message}`)
+        if (attempt < attempts) await new Promise((resolve) => setTimeout(resolve, 1000 * attempt))
+      }
+    }
+    throw lastError
+  }
+
+  try {
+    await retrying('post-landing fetch', async () => {
+      git([...creds, 'fetch', '--quiet', remote, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+    })
+    assertCommitIsOwner(git(['log', '-1', `--format=${record}`, 'refs/remotes/origin/main'], { cwd: repo }), 'the commit now on main')
+    await retrying('landed comment', () =>
+      call(token, `/repos/${REPO}/issues/${number}/comments`, { method: 'POST', body: { body: note } }),
+    )
+    await retrying('pull request close', () =>
+      call(token, `/repos/${REPO}/pulls/${number}`, { method: 'PATCH', body: { state: 'closed' } }),
+    )
+  } catch (err) {
+    log(`LANDING SUCCEEDED: ${commit} is on main. The bookkeeping after it did not complete: ${err.message}`)
+    log(`Verify with: git fetch origin && git merge-base --is-ancestor ${commit} origin/main`)
+    log(`Then post "ahmed: landed ${commit}" on #${number} and close it yourself. Do not re-land: the content is already on main.`)
+    return { ...message, commit, tree, mainSha, closed: false, bookkeepingFailed: true }
+  }
 
   log(`landed ${number} sha=${commit} stripped_trailers=${message.stripped} tree=${tree.slice(0, 10)}`)
   return { ...message, commit, tree, mainSha, closed: true }
