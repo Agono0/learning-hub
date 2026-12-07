@@ -12,23 +12,31 @@
  * an action marked "no route yet" that a handler starts naming fails too, so the row has to be
  * changed in the same commit as the route.
  *
+ * A third failure is the gate list's own: a name in `GATE_CALLS` that no file in this tree declares
+ * fails the test. Without it a deleted gate leaves a fossil - two names deleted with
+ * `step-up-gate.ts` in `ee82c9356` sat in the list for weeks because nothing read it (#7022).
+ *
  * Nothing here runs a route or a gate. The check is over source text: a handler that names the
  * action and calls a gate.
  */
-import { readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { STEP_UP_ACTIONS, type StepUpAction } from '@learning-hub/core/auth/index'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const ROOTS = [
-  join(here, '..', 'src', 'server', 'handlers'),
-  join(here, '..', 'app', 'api'),
-]
+const ROOTS = [join(here, '..', 'src', 'server', 'handlers'), join(here, '..', 'app', 'api')]
 
-/** Calls that ask for a proof before the work happens. */
-const GATE_CALLS = ['requireMoneyProof(', 'moneyProofState(', 'stepUpDecision(']
+/**
+ * Calls that ask for a proof before the work happens.
+ *
+ * `requireMoneyProof(` and `moneyProofState(` were here until #7022. `ee82c9356` deleted both with
+ * `step-up-gate.ts` when step-up left 0.1, and the list kept naming them because the only assertion
+ * that reads it skips null rows and every row is null since #3127. The assertion at the bottom of
+ * this file is what keeps the next deletion from leaving the same fossil.
+ */
+const GATE_CALLS = ['stepUpDecision(']
 
 interface Source {
   /** Path relative to the web app, so a failure names the file a reader can open. */
@@ -49,6 +57,39 @@ function sources(dir: string, root: string): Source[] {
 }
 
 const SOURCES: Source[] = ROOTS.flatMap((root) => sources(root, join(here, '..')))
+
+/**
+ * Where a gate has to be declared to count: this repo's own source, not a dependency.
+ *
+ * `sources` skips test files and non-TS files, which is what this wants - a gate named in a test is
+ * the thing being checked, not a definition of it.
+ */
+const REPO = join(here, '..', '..', '..')
+
+/** Every workspace's source directory, so a gate declared in an app counts the same as in a package. */
+function sourceDirs(parent: string): string[] {
+  return readdirSync(parent, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && existsSync(join(parent, entry.name, 'src')))
+    .map((entry) => join(parent, entry.name, 'src'))
+}
+
+const DECLARATION_ROOTS = [
+  join(here, '..', 'src'),
+  ...sourceDirs(join(REPO, 'packages')),
+  ...sourceDirs(join(REPO, 'apps')),
+]
+const DECLARATION_SOURCES: Source[] = DECLARATION_ROOTS.flatMap((root) => sources(root, REPO))
+
+/**
+ * A declaration of `name`, as source text: a function, const, let, var, class, type, interface or
+ * enum, optionally exported. Deliberately narrow - a name that arrives only through a re-export
+ * alias fails, because the list should name something this tree declares.
+ */
+function declares(text: string, name: string): boolean {
+  return new RegExp(
+    `(?:^|[^\\w$.])(?:export\\s+)?(?:declare\\s+)?(?:async\\s+)?(?:function|const|let|var|class|type|interface|enum)\\s+${name}\\b`,
+  ).test(text)
+}
 
 /**
  * One decision per action in the constant.
@@ -102,6 +143,18 @@ describe('PRM-351 every step-up action has a gate or a stated reason it has none
         `${action}: ${decision.gate} does not name ${decision.names}`,
       ).toBe(true)
     }
+  })
+
+  it('names a gate this tree declares, so a deleted gate fails here instead of passing quietly', () => {
+    // The general check, not a patch for the two names in #7022: every entry, every time, against
+    // every declaration in the repo's own source. A gate that no longer exists cannot be a gate.
+    const missing = GATE_CALLS.map((call) => call.replace(/\($/, '')).filter(
+      (name) => !DECLARATION_SOURCES.some((entry) => declares(entry.text, name)),
+    )
+    expect(
+      missing,
+      `GATE_CALLS names ${missing.join(', ')}, which no file in this tree declares`,
+    ).toEqual([])
   })
 
   it('finds no handler naming an action recorded as having no route', () => {
