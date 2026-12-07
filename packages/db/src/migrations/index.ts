@@ -468,6 +468,7 @@ import { readingInboxMigration } from './720-reading-inbox'
 import { readingQueueWorkspaceUrlKeyMigration } from './751-reading-queue-workspace-url-key'
 import { marketplaceListingOwnerMigration } from './752-marketplace-listing-owner'
 import { pageAssignmentsMigration } from './753-page-assignments'
+import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1124,6 +1125,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // The assignment a page is turned in to, so the teachers and the deadline are the assignment's and
   // not the request's (#5695). Number 753, allocated in docs/migrations/reserved.md.
   pageAssignmentsMigration,
+  // One nullable `workspace_id` on the thirteen content tables of `schema/01-content.ts`, backfilled
+  // only where a single workspace makes the answer knowable (#2421, MIG-002 expand step). Number 754,
+  // the ledger's next free number above 753.
+  contentTenancyExpandMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
