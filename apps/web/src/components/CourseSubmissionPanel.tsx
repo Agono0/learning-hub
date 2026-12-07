@@ -231,7 +231,7 @@ export function CourseSubmissionPanel({
               />
             </label>
             <p className="text-xs text-faint">
-              {20_000 - text.length} {t.t('l9.sub.remaining')}
+              {t.t('l9.sub.remaining', { n: 20_000 - text.length })}
             </p>
             <label className="block space-y-1 text-xs text-faint">
               {t.t('l9.sub.files')}

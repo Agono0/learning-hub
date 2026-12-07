@@ -936,7 +936,8 @@ export const ar: Record<string, string> = {
   'l9.sub.none': 'مفيش تسليم لسه.',
   'l9.sub.text': 'شغلك',
   'l9.sub.files': 'الملفات',
-  'l9.sub.remaining': 'حرف فاضل',
+  'l9.sub.remaining':
+    '{n, plural, zero {مفيش حروف باقية} one {فاضل حرف واحد} two {فاضل حرفين} few {فاضل # حروف} many {فاضل # حرف} other {فاضل # حرف}}',
   'l9.sub.submit': 'سلّم',
   'l9.sub.submitting': 'بنبعت',
   'l9.sub.notSubmitted': 'الشغل ده ما اتسلّمش لسه. احتفظ بيه وجرّب تاني.',
@@ -1179,7 +1180,8 @@ export const ar: Record<string, string> = {
   'l9.grade.export': 'صدّر سجل الدرجات',
   'l9.grade.columns': 'الملف فيه الأعمدة دي',
   'l9.grade.exported': 'اتصدّر',
-  'l9.grade.rows': 'صف',
+  'l9.grade.rows':
+    '{n, plural, zero {مفيش صفوف} one {صف واحد} two {صفين} few {# صفوف} many {# صف} other {# صف}}',
   'l9.grade.pending': 'ما اتطلقش حاجة لسه.',
   'l9.grade.err.orphan': 'كل ملاحظة محتاجة معيار تكون اختارته.',
   'l9.grade.err.long': 'ملاحظة أطول من ٢٠٠٠ حرف.',
