@@ -1340,10 +1340,12 @@
       "route": "p/sample",
       "name": "p-sample",
       "sha": "cb9b7a2a8a96f0c24d73d73be2e8c4146c50028f",
-      "widths": [360, 1280],
+      "widths": [360],
       "themes": ["dark", "light"],
       "verdict": "unrun",
-      "states": []
+      "states": [
+        "Still unrun, and this row is not a verdict: no frame for it was inspected, so nothing is claimed about how it looks. The refusal path is a code reading only - Reader.tsx:811 asks /api/public/pages/<token>, refusalFor (Reader.tsx:734-740) maps a 404 to gone, and ReaderRefusal (Reader.tsx:718-731) renders \"This page is not available\" with \"The address may have been taken down, or it may never have existed.\" The FIXTURES entry declared for this route was dead code until a plain shot learned to apply fixtures (scripts/ux-shots.mjs, plainSeed); with that wiring in place a plain shot of this route draws the fixture's published page rather than the refusal."
+      ]
     },
     {
       "route": "pages/canvas",
@@ -1351,9 +1353,9 @@
       "sha": "3c15460d4ce7ba4de0da8550f44a3baa4ad1626b",
       "widths": [360],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": [
-        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+        "360 light and dark frames inspected. With no workspace id the route names the missing page - pageCanvas.needPage, PageCanvas.tsx:565, \"Choose a page to open the canvas.\" - and the page select is empty, but nothing names the missing workspace: the screen shows \"Page canvas\", Print view and Back to pages, the empty Page select, \"Jump to\" with its field, then the Canvases section with New canvas, Page tree layout, Page grid layout, Import .canvas and Open a canvas. At 360 the toolbar overflows: the page select clips \"Choose a p\" mid-word, \"Jump to\" wraps onto two lines and the jump field is cut off at the right edge. \"Back to pages\" appears twice, a button at the top and a link under the Canvases heading. Frames come from the pages render harness with only the network leg stubbed, and its shell applies the theme class after load rather than booting the app's own theme path, so treat the pixels as evidence of what the component renders, not of the boot sequence."
       ]
     },
     {
@@ -1362,9 +1364,9 @@
       "sha": "1bfcfb42e7141599d14b4a1b2ed5b3834e0ee905",
       "widths": [360],
       "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "verdict": "rendered",
       "states": [
-        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+        "360 light and dark frames inspected. With no workspace id the route returns the !workspaceId branch (PageDesigner.tsx:535-543): the heading, the description and \"Pick a workspace first\", and nothing else - no control to choose a workspace, so the screen tells the reader what to do and offers no way to do it. It is a settled empty state, not a spinner. The \"Loading...\" line (PageDesigner.tsx:720-723) is only reachable once a workspace id is set: when that read fails, error is set (PageDesigner.tsx:138, 156) and loaded never becomes true, so the error paragraph at 610-614 and \"Loading...\" sit on the screen together and the loading line never resolves. Frames come from the pages render harness with only the network leg stubbed, and its shell applies the theme class after load rather than booting the app's own theme path, so treat the pixels as evidence of what the component renders, not of the boot sequence."
       ]
     },
     {
@@ -1372,10 +1374,10 @@
       "name": "pages-print",
       "sha": "42cf88731945407922571c322fcfc3ed2a4fc7ab",
       "widths": [360],
-      "themes": ["dark", "light"],
-      "verdict": "unrun",
+      "themes": ["light"],
+      "verdict": "rendered",
       "states": [
-        "Was recorded as \"seen\" with a 360-only frame and no states list. The manifest gate never accepted that word - SEEN_VERDICTS held rendered and captured only - so this row was never counted as reviewed, while reading to a person as though someone had looked. Downgraded to unrun rather than re-labelled rendered: nobody has re-verified this page."
+        "360 light frame inspected; the dark frame was not in the set, so this row claims light only. The controls render - \"Print a page\", a Choose a page select, Include the sub-pages, Print or save as PDF, Export page, Back to pages - and the sheet below them is blank, with no message saying there is nothing to print. With no workspace id the load effects return early (PrintView.tsx:57-62) and loaded stays empty, so the blank sheet is the state and not a slow render. Frames come from the pages render harness with only the network leg stubbed, and its shell applies the theme class after load rather than booting the app's own theme path, so treat the pixels as evidence of what the component renders, not of the boot sequence."
       ]
     },
     {

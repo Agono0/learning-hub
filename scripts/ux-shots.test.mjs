@@ -6,34 +6,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
 import { test } from 'node:test'
-import {
-  DEFAULT_OUT,
-  DEFAULT_BASE,
-  WIDTHS,
-  THEMES,
-  STATES,
-  FIXTURES,
-  pageProblem,
-  parseSeeded,
-  ROUTE_FORBID,
-  seededQuery,
-  discoverRoutes,
-  routeSegments,
-  selectRoutes,
-  summaryLine,
-  totalShots,
-  shotName,
-  stateUrl,
-  seedArg,
-  seedPage,
-  buildManifest,
-  routeInventoryErrors,
-  stateInventoryErrors,
-  isLocalBaseUrl,
-  isReadyResponse,
-  waitUp,
-  captureUxShots,
-} from './ux-shots.mjs'
+import { DEFAULT_BASE, DEFAULT_OUT, FIXTURES, ROUTE_FORBID, STATES, THEMES, WIDTHS, buildManifest, captureUxShots, discoverRoutes, isLocalBaseUrl, isReadyResponse, pageProblem, parseSeeded, plainSeed, routeInventoryErrors, routeSegments, seedArg, seedPage, seededQuery, selectRoutes, shotName, stateInventoryErrors, stateUrl, summaryLine, totalShots, waitUp } from './ux-shots.mjs'
 
 const tick = async () => new Promise((resolveTick) => setTimeout(resolveTick, 0))
 
@@ -748,4 +721,24 @@ test('a seeded run shoots the seeded ids, and fails a page that still says it ha
   assert.equal(real.results['courses-lesson'], 'captured')
   assert.ok(seen.urls.some((u) => u.endsWith('/courses/lesson?id=9003')))
   assert.ok(seen.urls.some((u) => u.endsWith('/courses/course?id=9001')))
+})
+
+test('a declared fixture reaches the plain shot, so no payload is dead code', () => {
+  const seed = plainSeed('light', 'pages-canvas')
+  assert.ok(seed, 'pages/canvas declares a fixture and must be shot with it')
+  assert.equal(seed.storage['pages-active-workspace'], 'ws-render-sample')
+  assert.ok(
+    seed.fetch.some((rule) => rule.match.endsWith('/blocks')),
+    'the stub answers the block tree the three pages screens read',
+  )
+  assert.equal(
+    plainSeed('light', 'dashboard'),
+    undefined,
+    'a route with no fixture keeps the shared page, which is what makes the sweep cheap',
+  )
+  // These four declared payloads were unreachable while a fixture only applied to a state shot:
+  // each route has no STATES entry, so it was shot against the real API with a synthetic address.
+  for (const name of ['p-sample', 'share-sample', 'reading-sample', 's-sample']) {
+    assert.ok(plainSeed('light', name), `${name} declares a fixture and must be shot with it`)
+  }
 })

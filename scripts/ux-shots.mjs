@@ -426,18 +426,133 @@ export const STATES = {
 }
 
 /**
- * The eight dynamic routes cannot be shot without seed data (RV-2). Each fixture is seeded through
- * the same addInitScript path as the theme: localStorage entries plus a window.fetch wrapper that
+ * The dynamic routes cannot be shot without seed data (RV-2). Each fixture is seeded through the
+ * same addInitScript path as the theme: localStorage entries plus a window.fetch wrapper that
  * answers the route's own API reads with a payload shaped by the component's types (sources:
  * public-reader-entry.tsx for /api/public/pages, fixtures-reader.js for /api/reading/<id>/book,
  * and the view interfaces next to each route's component for the rest). The payloads are invented;
  * the shapes are not.
  *
+ * A fixture applies to the route's plain shot as well as to its states: a route that declares one
+ * is shot in a context of its own with the stub installed (see `plainSeed`). It used to be that a
+ * fixture only reached a state shot, so a route with no STATES entry was shot against the real
+ * API with a synthetic address and the declared payload was dead code - p-sample, share-sample,
+ * reading-sample and s-sample were all photographed as their refusal or empty state while the
+ * manifest read as though the payload had been rendered.
+ *
  * reading/book/sample: the page refuses a non-numeric id before it fetches
  * (app/reading/book/[id]/ReaderBookRoute.tsx), so the fixture is wired but the shot is the
  * invalid-address alert until the sweep learns a numeric sample.
  */
+/**
+ * The ids the pages stubs answer for. Nothing real: the three pages screens only need something to
+ * ask the API for, and the payload shapes are the components' own types (Page, StoredPageDetail,
+ * Block from packages/core).
+ */
+const SAMPLE_WORKSPACE = 'ws-render-sample'
+const SAMPLE_PAGE = 'pg-render-sample'
+const SAMPLE_AT = 1_767_225_600_000
+
+const SAMPLE_PAGE_ROW = {
+  id: SAMPLE_PAGE,
+  workspaceId: SAMPLE_WORKSPACE,
+  parentId: null,
+  kind: 'doc',
+  title: 'Week 3 - Forces and motion',
+  icon: null,
+  cover: null,
+  properties: {},
+  position: 'a0',
+  locked: false,
+  width: null,
+  createdAt: SAMPLE_AT,
+  updatedAt: SAMPLE_AT,
+  deletedAt: null,
+  deletedRootId: null,
+}
+
+const SAMPLE_BLOCKS = [
+  {
+    id: 'blk-render-1',
+    pageId: SAMPLE_PAGE,
+    parentId: null,
+    type: 'heading',
+    props: { level: 1 },
+    text: [{ t: 'Week 3 - Forces and motion' }],
+    position: 'a0',
+    createdAt: SAMPLE_AT,
+    updatedAt: SAMPLE_AT,
+    deletedAt: null,
+  },
+  {
+    id: 'blk-render-2',
+    pageId: SAMPLE_PAGE,
+    parentId: null,
+    type: 'paragraph',
+    props: {},
+    text: [
+      {
+        t: 'A body keeps moving unless a force acts on it. This page collects the worked examples from week 3.',
+      },
+    ],
+    position: 'a1',
+    createdAt: SAMPLE_AT,
+    updatedAt: SAMPLE_AT,
+    deletedAt: null,
+  },
+  {
+    id: 'blk-render-3',
+    pageId: SAMPLE_PAGE,
+    parentId: null,
+    type: 'bulleted',
+    props: {},
+    text: [{ t: 'A push and a pull are both forces.' }],
+    position: 'a2',
+    createdAt: SAMPLE_AT,
+    updatedAt: SAMPLE_AT,
+    deletedAt: null,
+  },
+]
+
+const SAMPLE_DETAIL = {
+  page: SAMPLE_PAGE_ROW,
+  markdown: '# Week 3 - Forces and motion. A body keeps moving unless a force acts on it.',
+  bodyError: null,
+  legacyContent: null,
+  legacyNoteId: null,
+  backlinks: [],
+}
+
+/**
+ * The seed for the three pages screens (pages/canvas, pages/designer, pages/print).
+ *
+ * All three take the workspace id from localStorage (`pages-active-workspace`, written by the pages
+ * workspace screen) and the page id from the query, and all three return before making a single
+ * request when either is missing: the designer then shows `blocks.loading` for as long as the tab
+ * is open, and the print view shows a blank sheet. Neither says why. The stub answers the routes
+ * they call, most specific first, because a rule matches on a substring of the URL.
+ */
+function pagesFixture() {
+  return {
+    query: `pageId=${SAMPLE_PAGE}`,
+    storage: { 'pages-active-workspace': SAMPLE_WORKSPACE },
+    fetch: [
+      { match: '/api/note-tags', body: { tree: [] } },
+      { match: `/api/pages/${SAMPLE_PAGE}/blocks`, body: { blocks: SAMPLE_BLOCKS } },
+      {
+        match: `/api/pages/${SAMPLE_PAGE}/link-access`,
+        body: { link: { state: 'private', address: null } },
+      },
+      { match: `/api/pages/${SAMPLE_PAGE}`, body: SAMPLE_DETAIL },
+      { match: '/api/pages?', body: { pages: [SAMPLE_PAGE_ROW] } },
+    ],
+  }
+}
+
 export const FIXTURES = {
+  'pages-canvas': pagesFixture(),
+  'pages-designer': pagesFixture(),
+  'pages-print': pagesFixture(),
   'p-sample': {
     fetch: [
       {
@@ -1040,6 +1155,56 @@ async function captureRoute(
 }
 
 /** One state shot: its own context, because the media feature is a context option. */
+/**
+ * The init script for a plain shot, or undefined when the route has no fixture and can share the
+ * page the sweep already has open.
+ */
+export function plainSeed(theme, name, fixtures = FIXTURES) {
+  const fixture = fixtures[name]
+  return fixture ? seedArg(theme, { fixture }) : undefined
+}
+
+/**
+ * One plain shot. A route that declares a fixture is shot in a context of its own, because the stub
+ * is an init script and has to be in place before the route's first request - the shared page has
+ * already booted the previous route's app. Everything else keeps the shared page, which is what
+ * makes the sweep cheap.
+ */
+async function capturePlainShot({
+  browser,
+  page,
+  base,
+  out,
+  route,
+  name,
+  width,
+  theme,
+  count,
+  fixture,
+  storageState,
+  seeded,
+}) {
+  const options = {
+    query: seededQuery(name, seeded) || fixture?.query || '',
+    forbid: seeded ? (ROUTE_FORBID[name] ?? []) : [],
+  }
+  if (!fixture) {
+    await captureRoute(page, base, out, route, name, width, theme, count, options)
+    return
+  }
+  const context = await browser.newContext({
+    viewport: { width, height: 900 },
+    ...(storageState ? { storageState } : {}),
+  })
+  try {
+    await context.addInitScript(seedPage, seedArg(theme, { fixture }))
+    const shotPage = await context.newPage()
+    await captureRoute(shotPage, base, out, route, name, width, theme, count, options)
+  } finally {
+    await context.close()
+  }
+}
+
 async function captureStateShot(
   browser,
   { base, out, route, name, width, theme, state, fixture, count, storageState, seeded },
@@ -1124,9 +1289,19 @@ export async function captureUxShots({
           for (const [route, name] of routes) {
             count++
             try {
-              await captureRoute(page, base, out, route, name, width, theme, count, {
-                query: seededQuery(name, seeded),
-                forbid: seeded ? (ROUTE_FORBID[name] ?? []) : [],
+              await capturePlainShot({
+                browser,
+                page,
+                base,
+                out,
+                route,
+                name,
+                width,
+                theme,
+                count,
+                fixture: fixtures[name],
+                storageState,
+                seeded,
               })
               if (results[name] !== 'failed') results[name] = 'captured'
             } catch (error) {
