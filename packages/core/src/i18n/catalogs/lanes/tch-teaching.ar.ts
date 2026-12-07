@@ -12,6 +12,8 @@ export const ar: Record<string, string> = {
   'tch.resolved': 'ما ستفعله جلستك القادمة',
   'tch.why': 'حدّده',
   'tch.profile.layer': 'ملفك',
+  'tch.profile.mechanisms': 'ما يفعله، وحدّ كل منها',
+  'tch.profile.notYet': 'ما لم يُبنَ بعد، وما يحتاجه كل منها أولًا',
   'tch.mine.title': 'تكييفك لهذا المساق',
   'tch.mine.hint':
     'أنت وحدك من يضبطه، وأنت وحدك من يراه. وهو يتقدّم على اختيار المساق عند الاختلاف.',
