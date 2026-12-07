@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import {
   ACCEPTED_CAP,
   baselineGuards,
+  baselineSlack,
   exitCodeFor,
   firstLoadBytes,
   paidDownEntries,
@@ -428,6 +429,31 @@ test('the gate goes red on a route that grows past its recorded bytes, and green
   }
 })
 
+test('a recorded row above the measurement beyond the band is slack, and one inside it is not', () => {
+  // The growth rule only bites where the recorded number is below the tree, so a row above the tree
+  // is allowance a regression spends without this check noticing (#5213, audit rank 3).
+  const rows = [
+    { route: '/cushion', bytes: 1_000_000 },
+    { route: '/rounding', bytes: 1_000_000 },
+    { route: '/unrecorded', bytes: 1_000_000 },
+  ]
+  const baseline = { routes: { '/cushion': 1_800_000, '/rounding': 1_001_500 } }
+  const failures = baselineSlack(rows, baseline)
+  assert.equal(failures.length, 1, JSON.stringify(failures))
+  assert.equal(failures[0].kind, 'baseline-slack')
+  assert.equal(failures[0].route, '/cushion')
+  assert.equal(failures[0].slack, 800_000)
+})
+
+test('an accepted route is not slack: its ceiling is a stated debt with its own removal rule', () => {
+  const rows = [{ route: '/debt', bytes: 1_000_000 }]
+  const baseline = {
+    routes: { '/debt': 2_000_000 },
+    accepted: { '/debt': { bytes: 2_000_000, reason: 'temporary' } },
+  }
+  assert.deepEqual(baselineSlack(rows, baseline), [])
+})
+
 test('baselineGuards fails an emptied baseline and a shrunk one, with the counts', () => {
   const rows = Array.from({ length: 30 }, (_, i) => ({ route: `/r${i}`, bytes: 1000 }))
   const full = { routes: Object.fromEntries(rows.map((r) => [r.route, 1000])) }
@@ -474,6 +500,35 @@ test('baselineGuards fails an emptied baseline and a shrunk one, with the counts
     ),
     [],
   )
+})
+
+test('the gate goes red on a row that records more than the tree measures, and green once the row is lowered', () => {
+  const { root, weights } = fixtureApp()
+  try {
+    writeWeights(weights, 48)
+    const recorded = runGate(root, '--write-baseline')
+    assert.equal(recorded.status, 0, recorded.stderr)
+
+    // The change under review: the fixture route shrinks. The recorded 48 KB is now allowance.
+    writeWeights(weights, 1)
+    const red = runGate(root, '--strict')
+    assert.equal(red.status, 1, `expected the gate to fail\n${red.stdout}`)
+    assert.match(
+      red.stdout,
+      /FAIL \/heavy records \d+ KB and measures \d+ KB: \d+ KB of that recorded number/,
+    )
+    assert.match(red.stdout, /1 route\(s\) record more than the tree measures/)
+    assert.doesNotMatch(red.stdout, /FAIL \/heavy grew/)
+
+    // Lowering the row is the fix: a recorded number is a ceiling, not a cushion.
+    const lowered = runGate(root, '--write-baseline')
+    assert.equal(lowered.status, 0, lowered.stderr)
+    const green = runGate(root, '--strict')
+    assert.equal(green.status, 3, `expected not-run without a base branch\n${green.stdout}`)
+    assert.doesNotMatch(green.stdout, /FAIL /)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
 test('baselineGuards fails a baseline that has no entry for many measured routes, with no git (issue #5161)', () => {

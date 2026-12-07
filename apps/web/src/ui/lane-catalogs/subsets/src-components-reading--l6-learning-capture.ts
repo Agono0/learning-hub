@@ -70,7 +70,6 @@ registerLaneCatalogs({
     "l6.nav.label": "Reading sections",
     "l6.nav.shelf": "Shelf",
     "l6.nav.studio": "Studio",
-    "l6.nav.tools": "Tools",
     "l6.rcopy.hlCopied": "Copied {count}.",
     "l6.rcopy.hlCopyBlocked": "Copy is blocked in this browser.",
     "l6.rcopy.hlCreated": "Cards created: {count}.",
