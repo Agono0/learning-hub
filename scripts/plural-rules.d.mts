@@ -4,13 +4,13 @@
  */
 
 /** Argument names that carry a number a reader counts. */
-export const COUNT_ARGS: Set<string>
+export declare const COUNT_ARGS: Set<string>
 
 /** The arguments a message interpolates, and the ICU block kind each one selects on. */
-export function analyse(message: string): { args: string[]; blocks: Map<string, string> }
+export declare function analyse(message: string): { args: string[]; blocks: Map<string, string> }
 
 /** Findings for one value, before the allowlist and the baseline. */
-export function scanValue(
+export declare function scanValue(
   key: string,
   ar: unknown,
   en: unknown,
