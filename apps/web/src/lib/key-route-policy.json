@@ -3,10 +3,10 @@
   "counts": {
     "routes": 1085,
     "methods": 1735,
-    "refuse": 42,
+    "refuse": 33,
     "scopes": 277,
     "seat": 87,
-    "capability": 1202,
+    "capability": 1211,
     "none": 127
   },
   "routes": {
@@ -1877,25 +1877,25 @@
       "POST": "capability:content.edit"
     },
     "/api/journal/ai": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "PUT": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "PUT": "capability:content.edit"
     },
     "/api/journal/privacy": {
       "GET": "capability",
       "POST": "capability"
     },
     "/api/journal/reflections": {
-      "GET": "refuse",
-      "PUT": "refuse"
+      "GET": "capability:content.read",
+      "PUT": "capability:content.edit"
     },
     "/api/journal": {
-      "GET": "refuse",
-      "POST": "refuse",
-      "DELETE": "refuse"
+      "GET": "capability:content.read",
+      "POST": "capability:content.edit",
+      "DELETE": "capability:content.delete"
     },
     "/api/journal/weekly": {
-      "GET": "refuse"
+      "GET": "capability:content.read"
     },
     "/api/knowledge-space": {
       "GET": "capability:content.read",
