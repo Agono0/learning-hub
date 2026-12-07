@@ -52,13 +52,15 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
 
   /** Both values are the person's own statement; the GET is not sent until both are stated. */
   const measured = minutes > 0 && lastAccuracy !== null
+  /** One ratio for both requests, so the POST cannot divide a null the GET already guarded. */
+  const accuracyRatio = (lastAccuracy ?? 0) / 100
 
   const current = useQuery({
     queryKey: ['cognitive-flow-state', minutes, lastAccuracy],
     enabled: measured,
     queryFn: () =>
       apiGet<{ ok: boolean; flow: FlowStateEvaluation }>(
-        `/api/cognitive/flow-state?elapsedMinutes=${minutes}&accuracy=${(lastAccuracy ?? 0) / 100}`,
+        `/api/cognitive/flow-state?elapsedMinutes=${minutes}&accuracy=${accuracyRatio}`,
       ),
   })
 
@@ -66,7 +68,7 @@ export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: Flow
     onError: (err) => reportWriteFailure(err, 'your focus state'),
     mutationFn: (input: { strain: number }) =>
       apiSend<{ ok: boolean; flow: FlowStateEvaluation }>('/api/cognitive/flow-state', 'POST', {
-        accuracy: lastAccuracy / 100,
+        accuracy: accuracyRatio,
         elapsedFocusMinutes: minutes,
         subjectiveStrain: input.strain,
       }),
