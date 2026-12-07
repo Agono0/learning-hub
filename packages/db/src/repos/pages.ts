@@ -308,6 +308,14 @@ function deletePageIdColumns(raw: Raw, keys: readonly string[]) {
  * names them. Only pages that are in trash and carry one of the named operation ids go; a live page,
  * another workspace's page and an unknown id are never touched. One transaction: a failure leaves
  * the trash as it was. Returns the page ids removed.
+ *
+ * The purge is final, and final without a tombstone of its own (#5903). The one record that outlives
+ * the page on purpose is the collaboration op log (`collab_ops.page_id` sits in
+ * `PAGE_ID_COLUMNS_UNDECIDED`), and a peer that still holds those ops cannot rebuild the page from
+ * them: `POST /api/collab/ops` resolves the page before it appends, so a push for a purged page is a
+ * 404, and no path in this tree creates a `workspace_pages` row out of a peer's ops.
+ * `apps/web/tests/page-purge-sync-finality.test.ts` pins that. A backup restore or a workspace
+ * transfer does create page rows from stored data, and that is a different question.
  */
 export function purgeStoredPageOperations(
   workspaceId: string,
