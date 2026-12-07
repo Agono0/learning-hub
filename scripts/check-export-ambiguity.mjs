@@ -34,8 +34,10 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve as resolvePath } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 const EXTENSIONS = ['.ts', '.tsx', '.mts', '.cts']
 
 /** A module can only be ambiguous with two or more star exports, so this prefilter is exact. */

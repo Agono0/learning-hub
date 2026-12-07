@@ -1,8 +1,10 @@
 /** Check the source registration before the registry is evaluated, without opening a database. */
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import ts from 'typescript'
 
+import { loadTypeScript } from '../lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 export function migrationFileIds(directory) {
   const findings = []
   let checked = 0
