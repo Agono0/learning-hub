@@ -3,10 +3,13 @@
 /**
  * TaskDetail (S3-21) — the full task panel behind a row click.
  *
- * One Sheet, five surfaces, every write through the S3-16..S3-19 routes:
+ * One Sheet, six surfaces, every write through the S3-16..S3-19 routes:
  * - FIELDS: title/notes/priority/estimate/due(+timed)/deadline/project,
  *   saved with PATCH (the one Save button — one primary action).
  * - TAGS: chip toggles rewriting the whole set via PUT /api/tasks/[id]/tags.
+ * - REPEAT: the task's repeat rule (S3-47) - read from repeatCfgId, edited in
+ *   RepeatConfigDialog, linked back with PATCH, removed through the config's
+ *   own DELETE (which clears it on any task sharing the rule).
  * - SUBTASKS: the one-nesting-level checklist (S3-04) — complete toggles
  *   and an inline add input (POST with parentId).
  * - REMINDERS: at_time (datetime) or relative (minutes from due), Android
@@ -18,12 +21,14 @@
 import React, { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useConfirm } from '@/components/ui/use-confirm'
-import { Bell, Check, Link2, ListPlus, Trash2 } from 'lucide-react'
+import { Bell, Check, Link2, ListPlus, Repeat, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, IconButton, SelectField, Sheet, Skeleton, TextArea, TextField } from '@/ui'
 import { writeFailureText } from '@/lib/write-failure'
 import { useTasksText } from './use-tasks-text'
+import { formatDayKey } from './format-day'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { RepeatConfigDialog, type RepeatCfgRow } from './RepeatConfigDialog'
 
 export interface TaskDetailTask {
   id: number
@@ -36,6 +41,8 @@ export interface TaskDetailTask {
   deadline: string | null
   projectId: number | null
   tagIds: number[]
+  /** The detail route returns the row, so the repeat link is on it. */
+  repeatCfgId?: number | null
 }
 
 interface DetailTaskResponse {
@@ -87,6 +94,14 @@ const PRIORITY_OPTIONS: Array<{ value: TaskDetailTask['priority']; label: string
   { value: 'low', label: 'taskspanels.detail-prio-low' },
 ]
 
+/** The summary line's unit keys, one per repeat cycle. */
+const EVERY_KEY: Record<RepeatCfgRow['cycle'], string> = {
+  d: 'taskspanels.repeat-every-d',
+  w: 'taskspanels.repeat-every-w',
+  m: 'taskspanels.repeat-every-m',
+  y: 'taskspanels.repeat-every-y',
+}
+
 /** Editable copy of the task fields; null until loaded. */
 type Draft = Omit<TaskDetailTask, 'estimateMs'> & { estimateMinutes: string }
 
@@ -98,7 +113,7 @@ function toDraft(task: TaskDetailTask): Draft {
 }
 
 export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: TaskDetailProps) {
-  const { t } = useTasksText()
+  const { t, locale, numerals } = useTasksText()
   const qc = useQueryClient()
   const { ask, confirmDialog } = useConfirm()
   const [draft, setDraft] = useState<Draft | null>(null)
@@ -109,6 +124,9 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
   const [reminderOffset, setReminderOffset] = useState('')
   const [attachmentType, setAttachmentType] = useState<'file' | 'url' | 'command'>('url')
   const [attachmentValue, setAttachmentValue] = useState('')
+  const [repeatOpen, setRepeatOpen] = useState(false)
+  // The dialog anchors new rules on today; the clock is an effect read so SSR stays pure.
+  const [todayKey, setTodayKey] = useState('')
 
   const taskQ = useQuery({
     queryKey: ['tasks', 'detail', taskId],
@@ -141,6 +159,17 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
     enabled: open,
   })
 
+  const repeatCfgId = taskQ.data?.task.repeatCfgId ?? null
+  const repeatCfgQ = useQuery({
+    queryKey: ['tasks-repeat-cfgs', repeatCfgId],
+    queryFn: () => apiGet<{ repeatCfg: RepeatCfgRow }>(`/api/tasks-repeat-cfgs/${repeatCfgId}`),
+    enabled: open && repeatCfgId !== null,
+  })
+
+  useEffect(() => {
+    setTodayKey(new Date().toISOString().slice(0, 10))
+  }, [])
+
   // Reload the draft when a different task opens (client data only).
   useEffect(() => {
     if (taskQ.data?.task) setDraft(toDraft(taskQ.data.task))
@@ -160,6 +189,25 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
       invalidate()
     },
     onError: (e) => setSaveError(writeFailureText(e, 'failure.what.change')),
+  })
+
+  const repeatLinkM = useMutation({
+    mutationFn: (cfg: RepeatCfgRow) =>
+      apiSend(`/api/tasks/${taskId}`, 'PATCH', { repeatCfgId: cfg.id }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['tasks-repeat-cfgs'] })
+      invalidate()
+    },
+    onError: (e) => setSaveError(writeFailureText(e, 'failure.what.taskRepeat')),
+  })
+
+  const repeatRemoveM = useMutation({
+    mutationFn: (id: number) => apiSend(`/api/tasks-repeat-cfgs/${id}`, 'DELETE'),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['tasks-repeat-cfgs'] })
+      invalidate()
+    },
+    onError: (e) => setSaveError(writeFailureText(e, 'failure.what.taskRepeat')),
   })
 
   const tagM = useMutation({
@@ -251,6 +299,24 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
   // for ever with the delete button live (#5663). The two are separate states now.
   const failed = taskQ.isError || (!loading && draft === null)
 
+  const repeatCfg = repeatCfgQ.data?.repeatCfg ?? null
+  const repeatSummary =
+    repeatCfg === null
+      ? t('taskspanels.repeat-none')
+      : [
+          t(EVERY_KEY[repeatCfg.cycle], { count: repeatCfg.interval }),
+          t('taskspanels.repeat-summary-from', {
+            date: formatDayKey(repeatCfg.startDate, locale, numerals),
+          }),
+          repeatCfg.endDate === null
+            ? null
+            : t('taskspanels.repeat-summary-until', {
+                date: formatDayKey(repeatCfg.endDate, locale, numerals),
+              }),
+        ]
+          .filter((part): part is string => part !== null)
+          .join(' · ')
+
   return (
     <Sheet
       open={open}
@@ -272,7 +338,8 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
             onClick={() => {
               void ask({
                 title: 'Delete this task?',
-                description: 'It is removed for good: this path keeps no trash snapshot to restore from.',
+                description:
+                  'It is removed for good: this path keeps no trash snapshot to restore from.',
                 confirmLabel: 'Delete',
                 cancelLabel: 'Cancel',
                 destructive: true,
@@ -511,6 +578,53 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
             </form>
           </div>
 
+          {/* ── Repeat ── */}
+          <div>
+            <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium">
+              <Repeat className="size-4" aria-hidden />
+              {t('taskspanels.detail-repeat')}
+            </p>
+            {repeatCfgQ.isError && (
+              <LocalizedLoadFailure
+                error={repeatCfgQ.error}
+                what={t('failure.what.taskRepeat')}
+                onRetry={() => void repeatCfgQ.refetch()}
+              />
+            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm text-neutral-700 dark:text-neutral-200">
+                {repeatSummary}
+              </span>
+              <Button
+                variant="ghost"
+                className="min-h-[44px] px-2 py-1 text-xs"
+                disabled={repeatLinkM.isPending || repeatRemoveM.isPending}
+                onClick={() => setRepeatOpen(true)}
+              >
+                {repeatCfg === null ? t('taskspanels.repeat-add') : t('taskspanels.repeat-edit')}
+              </Button>
+              {repeatCfg !== null && (
+                <Button
+                  variant="ghost"
+                  className="min-h-[44px] px-2 py-1 text-xs"
+                  disabled={repeatRemoveM.isPending}
+                  onClick={() => {
+                    void ask({
+                      title: t('taskspanels.repeat-remove-title'),
+                      description: t('taskspanels.repeat-remove-body'),
+                      confirmLabel: t('taskspanels.repeat-remove'),
+                      destructive: true,
+                    }).then((ok) => {
+                      if (ok && repeatCfg !== null) repeatRemoveM.mutate(repeatCfg.id)
+                    })
+                  }}
+                >
+                  {t('taskspanels.repeat-remove')}
+                </Button>
+              )}
+            </div>
+          </div>
+
           {/* ── Reminders ── */}
           <div>
             <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium">
@@ -697,6 +811,15 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
             </div>
           </div>
         </div>
+      )}
+      {repeatOpen && todayKey !== '' && (
+        <RepeatConfigDialog
+          cfg={repeatCfg}
+          open={repeatOpen}
+          onClose={() => setRepeatOpen(false)}
+          onSaved={(row) => repeatLinkM.mutate(row)}
+          today={todayKey}
+        />
       )}
       {confirmDialog}
     </Sheet>
