@@ -87,6 +87,9 @@ export function HistoryPanel({
         </p>
       </GlassPanel>
 
+      {/* The queue card is drawn only when it has something to say. Empty, it was a blank
+          pane: a rim, the field behind it and no content, which reads as a broken card. */}
+      {(order.length > 0 || deleted.hidden || !online) && (
       <GlassPanel as="section" radius={16} className="p-4">
         <ul className="flex flex-col gap-1">
           {order.map((entry) => (
@@ -117,6 +120,7 @@ export function HistoryPanel({
           </p>
         )}
       </GlassPanel>
+      )}
     </div>
   )
 }
