@@ -261,5 +261,9 @@
   "vaultitems.history.restored": "an ordinal label (\"Restored version {n}\"); it names which version, not how many",
   "a16.offline.drain.progress": "a fraction or position (\"x of y\"); no noun agrees with the number",
   "l11b.reset.row": "a before-and-after value (\"{current} becomes {next}\") with no noun agreeing with the number",
-  "l9.catalogue.band.under20": "a range (\"{min} to {max} hours\"); no single noun agrees with one number"
+  "l9.catalogue.band.under20": "a range (\"{min} to {max} hours\"); no single noun agrees with one number",
+  "capture.i18n.share.slowOpen": "a duration in a fixed unit (\"{limit} مللي ثانية\"); the unit does not agree with the number",
+  "capture.scan.qr.description": "a module size pair (\"{size} في {size} وحدة\") - dimensions, not a count",
+  "capture.scan.qr.tooLong": "a byte size (\"{max} بايت\"); the unit does not agree with the number",
+  "capture.settings.attemptLine": "a byte size (\"{size} بايت\") in a status line; the unit does not agree with the number"
 }

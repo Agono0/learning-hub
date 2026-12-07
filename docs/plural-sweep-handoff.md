@@ -105,3 +105,9 @@ a count", which is not what this is.
 **Batching.** Six rows a branch is too much overhead for a lane. Take 20 to 30 rows per branch
 where they sit in one or two lanes, and read the rendered Arabic at 0, 1, 2, 3, 10, 11 and 100
 before committing - the gate going green is not the check, it is the floor.
+
+**Two more false positives, same shape as the one above.** `l9.bank.reach.line` flags `{course}`
+and `l9.catalogue.empty.language` flags `{language}`: both are names, and the English word beside
+the placeholder ("attempts", "matches") reads as a plural noun to the shape rule. They stay in the
+baseline. The rule fix is the same one `graph.common.bridges.row` needs: a word after a placeholder
+can be a verb, and a placeholder can be a name rather than a number.
