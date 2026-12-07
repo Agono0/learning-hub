@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { apiGet } from '@/lib/transport'
-import { Badge, Callout, EmptyState, TextField } from '@/ui'
+import { Badge, EmptyState, TextField } from '@/ui'
 import type { DeckOptionView } from './types'
 import { LoadFailure } from '@/ui/LoadFailure'
 import './share-lane-catalogs'
