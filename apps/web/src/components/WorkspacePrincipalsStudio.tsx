@@ -83,6 +83,10 @@ export function WorkspacePrincipalsStudio() {
   // A member or an admin holds a session too, and the workspace list is owner-only, so a 403 here is
   // a permission answer rather than a failed load.
   const [refused, setRefused] = useState(false)
+  // A retry has to re-run the read that failed. The member list and the workspace list are two
+  // reads and the panel cannot tell which one failed, so it runs both: this key re-runs the
+  // workspace read, and `load` below re-runs the members.
+  const [reloadKey, setReloadKey] = useState(0)
   const [failed, setFailed] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   // PRM-103 rule 1: the removal dialog needs a target before confirm enables.
@@ -122,7 +126,7 @@ export function WorkspacePrincipalsStudio() {
     return () => {
       alive = false
     }
-  }, [])
+  }, [reloadKey])
 
   // The seat cap belongs to the plan, so it comes from the billing summary, which reports it as
   // `seats.limit` (null when the plan sets no limit). A refusal leaves the cap unknown, not zero.
@@ -166,6 +170,7 @@ export function WorkspacePrincipalsStudio() {
         `/api/workspace/principals?workspaceId=${workspaceId}${includeRemoved ? '&includeRemoved=1' : ''}`,
       )
       setPrincipals(list.principals ?? [])
+      setFailed(false)
     } catch {
       setFailed(true)
       setPrincipals([])
@@ -173,6 +178,16 @@ export function WorkspacePrincipalsStudio() {
   }, [workspaceId, includeRemoved])
 
   useEffect(() => {
+    void load()
+  }, [load])
+
+  // Members stay null while this runs, so the panel shows its skeleton rather than an empty list:
+  // a retry that has not answered yet is not a member list with nobody in it.
+  const retry = useCallback(() => {
+    setFailed(false)
+    setRefused(false)
+    setPrincipals(null)
+    setReloadKey((key) => key + 1)
     void load()
   }, [load])
 
@@ -288,6 +303,11 @@ export function WorkspacePrincipalsStudio() {
         <Callout tone="danger">
           {refused ? t('principals.refused.ownerOnly') : t('principals.failed')}
         </Callout>
+        {refused ? null : (
+          <Button variant="secondary" onClick={retry}>
+            {t('principals.retry')}
+          </Button>
+        )}
       </div>
     )
   }

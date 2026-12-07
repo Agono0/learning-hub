@@ -25,6 +25,7 @@ registerLaneCatalogs({
     "l6b.notes.filterKept": "kept highlights only",
     "l6b.notes.keptOnly": "Kept only",
     "l6b.notes.notice.exported": "Exported {n} notes.",
+    "l6b.notes.retry": "Try again",
     "l6b.notes.section": "Export notes",
     "l6b.notes.title": "Export notes",
     "l6b.progress.barLabel": "{title}: {label}",
