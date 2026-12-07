@@ -34,6 +34,7 @@ export const READING_LANES = [
   'l6m-multidoc',
   'l6u-reading-lists',
   'l6z-lookup',
+  's4-s50',
   's5-reading-callers',
   's5-reading-pen',
   's5-reading-welcome',
