@@ -42,6 +42,11 @@ test('the gate runs under plain node, not only under tsx (#5185)', () => {
   // the process die before it read a single component, so the gate reported nothing, its suite died
   // the same way, and the `node scripts/check-touch-targets.mjs --update` it tells people to run
   // was the one command that could not run. A verdict line is the proof it reached the tree.
+  //
+  // Note for whoever widens the rules next: this test asserts a *clean* tree, not only a
+  // working one. The gate prints findings instead of the verdict line the moment the rules see a
+  // control with no baseline entry, so a rule change that finds real controls fails here first and
+  // reads as a broken gate (#3931). Write the baseline, then re-run; do not change the code.
   const run = spawnSync(process.execPath, [GATE], { encoding: 'utf8' })
   const out = run.stdout + run.stderr
   assert.doesNotMatch(out, /ERR_MODULE_NOT_FOUND/, out)
