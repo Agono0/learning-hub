@@ -78,6 +78,8 @@ registerLaneCatalogs({
     "l7.admin.identity.name.label": "Workspace name",
     "l7.admin.identity.refused": "Changing the workspace name needs the settings.workspace permission.",
     "l7.admin.identity.rename": "Rename workspace",
+    "l7.admin.identity.rename.cancel": "Cancel",
+    "l7.admin.identity.rename.save": "Save the name",
     "l7.admin.identity.renamed": "Renamed to {name}.",
     "l7.admin.members.branch.archive": "Archive in the workspace",
     "l7.admin.members.branch.archive.hint": "The pages move to the workspace archive, readable to admins only, with the author name kept.",
