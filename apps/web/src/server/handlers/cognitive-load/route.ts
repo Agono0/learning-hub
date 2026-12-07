@@ -41,7 +41,7 @@ const CognitiveLoadRequestSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     success: true,
     capacityLimit: 4.0, // Cowan (2001) working memory chunk capacity
@@ -88,7 +88,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, CognitiveLoadRequestSchema)
   const scenario =
     CALIBRATED_COGNITIVE_LOAD_SCENARIOS[body.scenarioId] ??

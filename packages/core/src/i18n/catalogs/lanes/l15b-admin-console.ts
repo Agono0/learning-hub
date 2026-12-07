@@ -5,7 +5,6 @@
  * (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'admin.title': 'Admin console',
   'admin.intro':
     'What this workspace is doing right now: its health, where its content lives, the agreement it accepted, a member import, and the security policies that apply to everyone in it.',
 

@@ -21,7 +21,7 @@ import {
 import { Button, Callout } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a16-shared-device'
 
 /** The stored list, tolerating anything a previous build or a hand edit left behind. */
 export function parseProfiles(raw: string): Profile[] {

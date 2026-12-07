@@ -94,7 +94,7 @@ function LineChart({
       viewBox={`0 0 ${width} ${height}`}
       className="h-32 w-full select-none"
       role="img"
-      aria-label="Daily values line chart"
+      lang="en" aria-label="Daily values line chart"
     >
       <line
         x1="8"
@@ -172,7 +172,7 @@ export default function MetricsPage() {
   /** Review counts per day within the window. */
   const reviewDays: MetricDay[] = useMemo(() => {
     if (!reviews.data || today === '') return []
-    return reviews.data.heatmap
+    return (reviews.data.heatmap ?? [])
       .map((p) => ({ day: p.date.slice(0, 10), value: p.count }))
       .filter((d) => d.day >= rangeStart && d.day <= today)
   }, [reviews.data, rangeStart, today])
@@ -240,7 +240,7 @@ export default function MetricsPage() {
 
       {/* Tracked time series (S3-18 time log) */}
       <MotionSurface id="metrics.page">
-        <section className="panel space-y-4" aria-label="Tracked time metrics">
+        <section className="panel space-y-4" lang="en" aria-label="Tracked time metrics">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-strong">
               <BarChart3 className="h-4 w-4" aria-hidden /> Tracked time
@@ -279,7 +279,7 @@ export default function MetricsPage() {
                       viewBox={`0 0 ${heatmap.columns * 16} 112`}
                       className="h-28 w-full min-w-[480px] select-none"
                       role="img"
-                      aria-label="Tracked-time activity heatmap, one column per week"
+                      lang="en" aria-label="Tracked-time activity heatmap, one column per week"
                     >
                       {heatmap.cells.map((cell) => (
                         <rect
@@ -313,7 +313,7 @@ export default function MetricsPage() {
 
       {/* Review volume series (analytics payload, reused) */}
       <MotionSurface id="metrics.page">
-        <section className="panel space-y-4" aria-label="Review metrics">
+        <section className="panel space-y-4" lang="en" aria-label="Review metrics">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-strong">Reviews</h2>
             <Badge tone="neutral">last {HEATMAP_WEEKS} weeks</Badge>
@@ -353,7 +353,7 @@ export default function MetricsPage() {
                       viewBox={`0 0 ${reviewHeatmap.columns * 16} 112`}
                       className="h-28 w-full min-w-[480px] select-none"
                       role="img"
-                      aria-label="Review activity heatmap, one column per week"
+                      lang="en" aria-label="Review activity heatmap, one column per week"
                     >
                       {reviewHeatmap.cells.map((cell) => (
                         <rect
@@ -378,7 +378,7 @@ export default function MetricsPage() {
 
         {/* S3-96: the evaluation sheet for today + the impact-star strip
             across the chart window (writes ride POST /api/tasks-metrics). */}
-        <section className="panel space-y-4" aria-label="Daily evaluation">
+        <section className="panel space-y-4" lang="en" aria-label="Daily evaluation">
           <h2 className="text-sm font-semibold text-strong">Daily evaluation</h2>
           <div className="flex flex-wrap items-center gap-3">
             {(metricDayRows ?? []).slice(-7).map((row) => (
@@ -401,7 +401,7 @@ export default function MetricsPage() {
           )}
         </section>
         {/* PLN-242: the streak day by day, on its own screen. */}
-        <section className="panel space-y-2" aria-label="Consistency">
+        <section className="panel space-y-2" lang="en" aria-label="Consistency">
           <h2 className="text-sm font-semibold text-strong">Consistency</h2>
           <p className="text-xs text-tertiary">
             Every day your streak counted, and every day a freeze or a pause covered it.

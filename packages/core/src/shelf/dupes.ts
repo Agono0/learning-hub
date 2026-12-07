@@ -60,10 +60,10 @@ export function mergeByHash(group: DuplicateGroup, survivorId: string): MergeRes
 /** Rule 3: what the review screen says before anything is merged. */
 export function mergeSummary(group: DuplicateGroup): {
   key: string
-  params: Record<string, string>
+  params: Record<string, string | number>
 } {
   return {
     key: 'l6y.shelf.duplicates',
-    params: { count: String(group.rows.length), annotations: String(group.annotationCount) },
+    params: { count: group.rows.length, annotations: group.annotationCount },
   }
 }

@@ -13,11 +13,11 @@
 
 import { NOTIFICATION_CHANNEL_IDS, type NotificationChannelId, type NotificationLogEntry, type NotificationPrefs } from '@learning-hub/core/notification-center'
 import { CHANNEL_POLICY, SUPPRESSION_RETENTION_DAYS, buildSuppressionFeed } from '@learning-hub/core/notification-center/gate'
-import { NOTIFICATION_CHANNELS } from '@learning-hub/core'
+import { NOTIFICATION_CHANNELS } from '@learning-hub/core/notification-center'
 import { Button } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 type Hours = { start: string; end: string }
 

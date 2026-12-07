@@ -37,6 +37,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
 import { Button, Callout, EmptyState, PageHeader, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { trackEvent } from '@/lib/analytics'
 import '../study-session-lane-catalogs'
 
 /** The rounded glass surface the rest of the hub uses, with its dark-mode counterpart. */
@@ -139,6 +140,7 @@ export default function StudyTimerPage() {
         },
       ),
     onSuccess: (r) => {
+      void trackEvent('session.started', '/study-session/timer', { kind: 'timer' })
       setSessionId(r.session?.id ?? r.sessionId ?? null)
       lastTick.current = Date.now()
       setTimer(
@@ -400,7 +402,7 @@ export default function StudyTimerPage() {
                 {t('l6.studyTimer.retry')}
               </Button>
             </Callout>
-          ) : sessions.sessions.length === 0 ? (
+          ) : (sessions?.sessions?.length ?? 0) === 0 ? (
             <EmptyState title={t('l6.studyTimer.todayEmpty')} />
           ) : (
             <div data-testid="sessions-today" className="space-y-2">
@@ -410,7 +412,7 @@ export default function StudyTimerPage() {
                   ` ${t('l6.studyTimer.corrected', { n: sessions.correctedMinutes })}`}
               </p>
               <ul className="m-0 list-none space-y-2 p-0">
-                {sessions.sessions.map((s) => (
+                {(sessions?.sessions ?? []).map((s) => (
                   <li key={s.id} className={`flex items-center gap-2 p-3 text-sm ${GLASS}`}>
                     <span className="flex-1" dir="ltr">
                       {new Date(s.startedAt).toLocaleTimeString([], {

@@ -2,11 +2,13 @@
 import React from 'react'
 import Link from 'next/link'
 import { type CalendarPrefs } from '@learning-hub/core/settings/calendar-prefs'
-import type { PaceResult } from '@learning-hub/core'
+import type { PaceResult } from '@learning-hub/core/exam-prep/pace'
 import { formatDatePref } from '@learning-hub/core/settings/calendar-prefs'
 import { paceLine } from '@/lib/pace-line'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { useStoredSetting } from '@/lib/settings-store'
+import './planner-lane-catalogs'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface CoursePaceView extends PaceResult {
   courseId: number
@@ -34,12 +36,13 @@ export function ExamPaceLines({
   /** Resolved calendar preferences; the hook supplies them in the app. */
   prefs?: CalendarPrefs
 }) {
+  const { t } = useAppTranslator()
   const stored = useCalendarPrefs()
   const calendar = prefs ?? stored
   const locale = useStoredSetting<string>('language.locale')
   if (paces.length === 0) return null
   return (
-    <section aria-label="Coverage pace" className="panel mb-4">
+    <section aria-label={t('planner.day.coveragePace')} className="panel mb-4">
       <div className="label mb-2">Coverage pace</div>
       <ul className="space-y-2">
         {paces.map((p) => {

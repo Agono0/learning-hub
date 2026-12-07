@@ -475,10 +475,7 @@ export function listWorkspacesForAdmin(
     .all()
 }
 
-/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */ export function listMembers(
-  workspaceId: string,
-  opts: { db?: LearningHubDB } = {},
-) {
+/** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
   const db = opts.db ?? getDb()
   const members = db
     .select()
@@ -1700,25 +1697,6 @@ export function revokeInvite(
  * token is consumed in the same transaction, so a second use grants nothing
  * (INV-001 rule 2).
  */
-/**
- * The workspace an invite token names, or null when the token matches no invite.
- *
- * The accept route needs this before it can derive the plan's seat limit: `acceptInvite` looks the
- * invite up inside its own transaction, and the limit has to be in hand when it is called (#2758).
- */
-export function workspaceIdForInviteToken(
-  token: string,
-  opts: { db?: LearningHubDB } = {},
-): string | null {
-  const db = opts.db ?? getDb()
-  const row = db
-    .select({ workspaceId: workspaceInvites.workspaceId })
-    .from(workspaceInvites)
-    .where(eq(workspaceInvites.tokenHash, hashInviteToken(token)))
-    .get()
-  return row?.workspaceId ?? null
-}
-
 export function acceptInvite(
   input: {
     token: string
@@ -1731,7 +1709,18 @@ export function acceptInvite(
     /** The account accepting the invite. The seat is bound to it so a session can speak for it. */
     actorId?: string | null
   },
-  opts: { db?: LearningHubDB; now?: string; seatLimit?: number | null } = {},
+  opts: {
+    db?: LearningHubDB
+    now?: string
+    seatLimit?: number | null
+    /**
+     * The cap, derived from the workspace the invite belongs to. Acceptance is where a seat is
+     * taken, and the workspace is only known after the invite resolves, so a caller that holds the
+     * plan's number for a workspace hands the derivation in and it runs inside this transaction.
+     * Without it the guard sees `null` and counts nothing, which is the gap this closes (#2758).
+     */
+    seatLimitOf?: (workspaceId: string) => number | null
+  } = {},
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
@@ -1783,7 +1772,7 @@ export function acceptInvite(
       assertInviteSeat(
         {
           workspaceId: invite.workspaceId,
-          seatLimit: opts.seatLimit ?? null,
+          seatLimit: opts.seatLimit ?? opts.seatLimitOf?.(invite.workspaceId) ?? null,
           excludingInviteId: invite.id,
         },
         { db: tx as unknown as LearningHubDB, now },

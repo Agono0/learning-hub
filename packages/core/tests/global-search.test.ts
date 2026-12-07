@@ -4,8 +4,10 @@ import {
   SCOPE_COUNT_CAP,
   SCOPE_KINDS,
   SCOPE_PAGE_SIZE,
+  SEARCH_GROUPS,
   SEARCH_KINDS,
   TASK_KIND,
+  UNGROUPED_KINDS,
   countLabel,
   defaultScopeForArea,
   kindsForScope,
@@ -25,6 +27,16 @@ describe('QRY-006 scopes', () => {
     expect(ALL_KINDS).toHaveLength(18)
     // A task is never one of a scope's kinds: only All shows tasks, through the route.
     expect(covered.has(TASK_KIND)).toBe(false)
+  })
+
+  it('leaves no kind out of both a named scope and the ungrouped section (#5074)', () => {
+    const grouped = SEARCH_GROUPS.flatMap((group) => [...SCOPE_KINDS[group]])
+    // A kind in a named scope and in the trailing section would render twice; a kind in neither
+    // renders nowhere, which is the defect: project, mindmap, canvas and palace sat in neither,
+    // so the All overview fetched them and dropped every one.
+    for (const kind of UNGROUPED_KINDS) expect(grouped).not.toContain(kind)
+    expect([...grouped, ...UNGROUPED_KINDS].sort()).toEqual([...SEARCH_KINDS].sort())
+    expect(UNGROUPED_KINDS).toEqual(['project', 'mindmap', 'canvas', 'palace'])
   })
 
   it('keeps a task out of every scope except All', () => {

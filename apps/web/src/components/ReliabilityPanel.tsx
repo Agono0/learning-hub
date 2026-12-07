@@ -25,7 +25,7 @@ import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
 import { useAppFormatters } from '@/lib/format'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--reliability-panel'
 import {
   OUTAGE_DEFINITIONS,
   RELIABILITY_TARGETS,
@@ -245,7 +245,7 @@ export function ReliabilityPanel() {
               onChange={(e) => setAffected(e.target.value)}
             />
           </label>
-          <label className="flex items-center gap-2 self-end">
+          <label className="flex items-center gap-2 self-end py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={coreFailed}

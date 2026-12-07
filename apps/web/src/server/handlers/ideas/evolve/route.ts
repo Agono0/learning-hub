@@ -19,7 +19,7 @@ const evolveSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, evolveSchema)
   const a = getIdea(body.aId)
   const b = getIdea(body.bId)

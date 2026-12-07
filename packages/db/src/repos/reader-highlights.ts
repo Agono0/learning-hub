@@ -202,6 +202,24 @@ export function createHighlight(
   }, opts.db)
 }
 
+/**
+ * The live highlight a key names, or null when the key is unknown or already removed.
+ *
+ * A route that acts on a key alone (PATCH and DELETE carry no source id) has nothing to check a
+ * seat against, so it reads the row here first and asks the guard about `sourceId`. Without this
+ * the key was the whole of what the write path saw, and a caller holding the capability could edit
+ * or tombstone a highlight in a workspace it has no seat in.
+ */
+export function highlightByKey(key: string, opts: Opts = {}): ReaderHighlight | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select()
+    .from(readerHighlights)
+    .where(and(eq(readerHighlights.highlightKey, key), isNull(readerHighlights.deletedAt)))
+    .get()
+  return row ? toHighlight(row) : null
+}
+
 /** Change a highlight's color or note. Returns the new view, or null for an unknown or removed key. */
 export function updateHighlight(
   key: string,

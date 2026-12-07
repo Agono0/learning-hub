@@ -15,7 +15,7 @@ const createRaidSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createRaidSchema)
   const server = getDefaultOnlineServer()
   const identity = getOnlineIdentity()

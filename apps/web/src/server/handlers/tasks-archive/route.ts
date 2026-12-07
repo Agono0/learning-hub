@@ -17,7 +17,7 @@ import { requirePrincipal } from '@/lib/auth'
 const querySchema = z.object({ tier: z.enum(['young', 'old', 'all']).default('all') })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const all = listArchivedTasks({})
   const rows = q.tier === 'all' ? all : all.filter((row) => row.tier === q.tier)

@@ -5,7 +5,7 @@
  */
 import { z } from 'zod'
 import { setSessionPersistent } from '@learning-hub/db/repos/auth-sessions'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 import { assertClaim, requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
@@ -16,6 +16,10 @@ const bodySchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  // A session is what this route acts on, and a key has none: no catalog capability stands for
+  // session management, so the gate is the credential itself, the same refusal audit retention uses.
+  if (principal.via === 'api_key')
+    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   const body = await readJson(req, bodySchema)
   assertClaim(principal, body.actorId)
   return Response.json(setSessionPersistent(body))

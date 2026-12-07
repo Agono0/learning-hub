@@ -54,7 +54,7 @@ async function newBank(title: string) {
 describe('the banks route', () => {
   it('declares its access and makes a bank for the verified caller', async () => {
     expect(B.access.visibility).toBe('workspace')
-    expect(B.access.capability).toBe('courses.bank.manage')
+    expect(B.access.capability).toBe('courses.staff')
     const id = await newBank('Geometry')
     const listed = (await (await B.GET(new Request('http://x/api/curriculum/banks'))).json()) as {
       banks: { id: number; title: string; version: number }[]

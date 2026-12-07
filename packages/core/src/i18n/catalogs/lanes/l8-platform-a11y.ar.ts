@@ -15,8 +15,18 @@ export const ar: Record<string, string> = {
   'counter.undo': 'تراجع عن آخر نقرة على {label}',
   'counter.saveFailed': 'لم يُحفظ ذلك. حاول مرة أخرى.',
   'counter.skippedOne': 'تم تخطي إدخال واحد في المجاميع لأن البيانات بدت خاطئة.',
-    'counter.skippedMany':
+  'counter.skippedMany':
     'تم تخطي {count, plural, zero {لا إدخالات} one {إدخال واحد} two {إدخالين} few {# إدخالات} many {# إدخالًا} other {# إدخال}} في المجاميع لأن البيانات بدت خاطئة.',
+  'counter.stats.title': 'سلاسل العدّ، آخر أسبوعين',
+  'counter.stats.streak':
+    '{days, plural, zero {لا أيام متتالية} one {سلسلة يوم واحد} two {سلسلة يومين} few {سلسلة # أيام} many {سلسلة # يومًا} other {سلسلة # يوم}}',
+  'counter.stats.best':
+    '{best, plural, zero {الأفضل: صفر أيام} one {الأفضل: يوم واحد} two {الأفضل: يومان} few {الأفضل: # أيام} many {الأفضل: # يومًا} other {الأفضل: # يوم}} · المجموع {total, plural, zero {صفر أيام} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
+  'counter.stats.tap': 'سجّل نقرة على {label}',
+  'counter.stats.logged': 'تم التسجيل.',
+  'counter.stats.empty.title': 'لا توجد عدّادات بعد',
+  'counter.stats.empty.body':
+    'العدّادات البسيطة — الماء والصفحات وتمارين الضغط — تتبّع النقرات اليومية مع السلاسل. أضف عدّادًا من صفّ العدّادات.',
   'exam.profiles.title': 'أوراق الامتحان',
   'exam.profiles.subtitle': 'صِف الورقة الحقيقية مرة واحدة، ثم تدرّب عليها كما تشاء.',
   'exam.profiles.empty.title': 'لا توجد ورقة امتحان بعد',
@@ -126,7 +136,6 @@ export const ar: Record<string, string> = {
   'exam.sitting.noQuestions': 'لا أسئلة في هذه الورقة.',
   'exam.sitting.locked': 'هذا القسم مغلق، وإجاباته محفوظة.',
   'exam.sitting.noDecks': 'لا توجد مجموعات بعد. أضف بطاقات أولا.',
-  'exam.result.title': 'النتيجة',
   'exam.result.score': '{points} من {max}',
   'exam.result.band': 'الفئة',
   'exam.result.passed': 'ناجح',
@@ -418,7 +427,6 @@ export const ar: Record<string, string> = {
     'توقف البحث بعد {count} ملاحظة قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.',
   'note-graph.alt.reason.no-disjoint':
     'كل مسار آخر يعيد استخدام ملاحظة من مسار أعلاه، فلا يوجد طريق منفصل.',
-  'route.title.notes.paths': 'مسارات الملاحظات',
   'notes.paths.title': 'مسارات الملاحظات',
   'notes.paths.subtitle':
     'العنوان هو المسار. تنقّل في مساحة العمل بالفئات، واعرف أي العناوين لا يصلح مسارا، وشاهد شكل الرابط إلى ملاحظة.',
@@ -444,7 +452,7 @@ export const ar: Record<string, string> = {
   'notes.paths.noNotesHint': 'أنشئ ملاحظة وستظهر هنا مرتبة حسب مسارها.',
   'notes.paths.createNote': 'أنشئ ملاحظة',
   'notes.paths.previewOf': 'معاينة للملاحظة "{page}"',
-    'notes.paths.deeper':
+  'notes.paths.deeper':
     '{count, plural, zero {لا ملاحظات أعمق} one {ملاحظة أعمق واحدة} two {ملاحظتان أعمق} few {# ملاحظات أعمق} many {# ملاحظة أعمق} other {# ملاحظة أعمق}}',
   'notes.paths.linkTitle': 'رابط إلى ملاحظة',
   'notes.paths.targetLabel': 'عنوان الملاحظة المرتبطة',

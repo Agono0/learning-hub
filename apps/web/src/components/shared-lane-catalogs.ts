@@ -26,6 +26,7 @@ import { en as en_a16_support_surface } from '@learning-hub/core/i18n/catalogs/l
 import { en as en_a17_shell_mobile } from '@learning-hub/core/i18n/catalogs/lanes/a17-shell-mobile'
 import { en as en_a8_vault_keys } from '@learning-hub/core/i18n/catalogs/lanes/a8-vault-keys'
 import { en as en_audio_packs_S6_AC } from '@learning-hub/core/i18n/catalogs/lanes/audio-packs-S6-AC'
+import { en as en_bil_integrity } from '@learning-hub/core/i18n/catalogs/lanes/bil-integrity'
 import { en as en_c1_capture_intake } from '@learning-hub/core/i18n/catalogs/lanes/c1-capture-intake'
 import { en as en_c6_platform_server } from '@learning-hub/core/i18n/catalogs/lanes/c6-platform-server'
 import { en as en_insights_method } from '@learning-hub/core/i18n/catalogs/lanes/insights-method'
@@ -121,6 +122,7 @@ registerLaneCatalogs({
   'a16-support-surface': en_a16_support_surface,
   'a17-shell-mobile': en_a17_shell_mobile,
   'audio-packs-S6-AC': en_audio_packs_s6_ac,
+  'bil-integrity': en_bil_integrity,
   's6ad-library-copy': en_s6ad_library_copy,
   's61-coherence-studio': en_s61_coherence_studio,
   'a8-vault-keys': en_a8_vault_keys,

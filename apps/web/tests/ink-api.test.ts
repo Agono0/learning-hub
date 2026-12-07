@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { encodeStroke, type InkStroke } from '@learning-hub/core/ink/index'
+import { pdfPageOwnerId } from '@learning-hub/core/ink/page'
+import { en as l8A11y } from '../../../packages/core/src/i18n/catalogs/lanes/l8-platform-a11y'
 import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ink-')), 'api.db')
@@ -111,6 +113,56 @@ describe('/api/ink strokes', () => {
   it('removes a stroke by id', async () => {
     const res = await S.PUT(withBody('PUT', { remove: ['a'] }), ctx('note', 'n1'))
     expect(await res.json()).toMatchObject({ removed: 1, strokes: 2 })
+  })
+})
+
+describe('/api/ink on a page of a PDF (#5116)', () => {
+  let mine = 0
+  let theirs = 0
+  const pdfCtx = (ownerId: string) => ctx('pdf-page', ownerId)
+  const pdfSend = (method: string, ownerId: string, body?: unknown, q = '') =>
+    S[method as 'PUT'](
+      new Request(`http://localhost/api/ink/pdf-page/${ownerId}/strokes${q}`, {
+        method,
+        headers: { 'content-type': 'application/json', ...ownerHeaders() },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      }),
+      pdfCtx(ownerId),
+    )
+
+  beforeAll(async () => {
+    ownerHeaders()
+    const { createSource } = await import('@learning-hub/db/repos/reading')
+    mine = createSource({ title: l8A11y['exam.history.profile'], content: 'The page text.' }).id
+    // A document in a workspace this session holds no seat in.
+    theirs = createSource({ title: 'Elsewhere', content: 'x', workspaceId: 'tenant-x' }).id
+  })
+
+  it('saves and reloads the strokes of one page of a document', async () => {
+    const id = pdfPageOwnerId(mine, 1)
+    const put = await pdfSend('PUT', id, { width: 1000, height: 640, append: [item('p1')] })
+    expect(put.status).toBe(201)
+    const got = await pdfSend('GET', id)
+    expect(got.status).toBe(200)
+    const body = (await got.json()) as { page: { width: number }; strokes: { id: string }[] }
+    expect(body.strokes.map((s) => s.id)).toEqual(['p1'])
+    expect(body.page.width).toBe(1000)
+    // The next page is its own owner, so it starts with nothing on it.
+    expect((await pdfSend('GET', pdfPageOwnerId(mine, 2))).status).toBe(404)
+  })
+
+  it('refuses a page of a document in another workspace, and writes nothing', async () => {
+    const id = pdfPageOwnerId(theirs, 1)
+    expect((await pdfSend('GET', id)).status).toBe(404)
+    const put = await pdfSend('PUT', id, { width: 1000, height: 640, append: [item('x1')] })
+    expect(put.status).toBe(404)
+    const inkRepo = await import('@learning-hub/db/repos/ink')
+    expect(inkRepo.getPage('pdf-page', id, 0)).toBeNull()
+  })
+
+  it('refuses an id that names no page of any document', async () => {
+    expect((await pdfSend('GET', 'not-a-document-1')).status).toBe(404)
+    expect((await pdfSend('GET', `${mine}-0`)).status).toBe(404)
   })
 })
 

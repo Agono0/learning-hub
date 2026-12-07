@@ -142,11 +142,11 @@ export function PlanImportPanel({
 
       <section className="space-y-2">
         <h2 className="font-medium">{t.t('planShare.import.batches')}</h2>
-        {batches.length === 0 ? (
+        {!batches?.length ? (
           <p className="text-sm opacity-70">{t.t('planShare.import.noBatches')}</p>
         ) : null}
         <ul className="space-y-2">
-          {batches.map((batch) => (
+          {(batches ?? []).map((batch) => (
             <li
               key={batch.id}
               className="flex flex-wrap items-center gap-3 rounded-xl border p-3 text-sm"

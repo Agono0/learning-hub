@@ -3,7 +3,6 @@
  * Add this lane's keys here, in both locales, and nowhere else.
  */
 export const en: Record<string, string> = {
-  'focusGoal.title': 'Daily focus goal',
   'focusGoal.subtitle':
     'A number of focused minutes you choose for yourself. It is yours: missing it breaks nothing.',
   'focusGoal.todayHeading': 'Today',

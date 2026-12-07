@@ -21,7 +21,10 @@
 import { z } from 'zod'
 import { inArray } from 'drizzle-orm'
 
-import { evaluateMetacognitiveProfile } from '@learning-hub/core/metacognition'
+import {
+  evaluateMetacognitiveProfile,
+  judgmentOfLearningFromRevlogRows,
+} from '@learning-hub/core/metacognition'
 
 import { toTrialMetacognitiveRecords } from '@learning-hub/core/metacognition/correction-crucible'
 import { getRevlogTrialRows } from '@learning-hub/db/repos/cognitive-trials'
@@ -41,7 +44,7 @@ const METACOGNITION_CAPABILITY = 'cognitive.metacognition'
 
 /** GET /api/cognitive/metacognition — real calibration profile from revlog. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   requirePrincipal(req, { capability: METACOGNITION_CAPABILITY })
   // Shared repo query: undone reviews excluded, so every host derives the
   // same trials from the same effective history (packages/db repos/cognitive-trials).
@@ -75,15 +78,18 @@ export const GET = withRoute(async (req: Request) => {
   return Response.json({
     ok: true,
     profile,
+    // The same rows the profile came from, in the shape a calibration card plots, so a caller can
+    // draw the reader's own curve instead of a sample one.
+    trials: judgmentOfLearningFromRevlogRows(rows),
+    sampleSize: records.length,
     crucibleDrillIds: confidentMissIds,
     cruciblePreviews: previewRows,
-    sampleSize: records.length,
   })
 })
 
 /** POST /api/cognitive/metacognition — evaluate explicit JOL trials. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const { trials } = await readJson(req, metacognitionInputSchema)
   const report = evaluateMetacognitiveProfile(trials)
   return Response.json({ ok: true, report })

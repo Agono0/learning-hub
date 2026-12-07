@@ -109,6 +109,7 @@ export const ar: Record<string, string> = {
   's4.el.forms.database': 'قاعدة البيانات',
   's4.el.forms.form': 'النموذج',
   's4.el.forms.empty': 'لا نماذج في قاعدة البيانات هذه بعد.',
+  's4.el.forms.missing': 'هذا النموذج غير موجود: {id}. ربما حُذف أو هو في مساحة عمل أخرى.',
   's4.el.forms.tabsLabel': 'أدوات النموذج',
   's4.el.forms.tab.fields': 'الحقول',
   's4.el.forms.tab.responses': 'الردود',

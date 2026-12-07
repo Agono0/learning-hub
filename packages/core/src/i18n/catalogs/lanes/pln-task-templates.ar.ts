@@ -19,6 +19,7 @@ export const ar: Record<string, string> = {
   'pln.templates.saved': 'حُفظ القالب.',
   'pln.templates.saveFailed': 'تعذّر حفظ القالب.',
   'pln.templates.deleted': 'حُذف القالب.',
+  'pln.templates.deleteTitle': 'أتحذف القالب «{name}»؟',
   'pln.templates.deleteFailed': 'تعذّر حذف القالب.',
   'pln.templates.copied': 'نُسخ ملف JSON للقالب.',
   'pln.templates.copyFailed': 'تعذّر نسخ القالب.',

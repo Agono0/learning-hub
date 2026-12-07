@@ -19,6 +19,76 @@ export const CRASH_REDACTION_RULES = [
   { field: 'queryUrl', key: 'telemetry.redact.queryUrl' },
 ] as const
 
+/**
+ * A PEM private key block, from BEGIN to END. It is multi-line, so it needs the dotall flag, and
+ * it is redacted before the base64 rule sees it: the body of a key is base64, and leaving the
+ * header behind would say exactly what was removed.
+ */
+const PEM_PRIVATE_KEY = /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g
+
+/**
+ * Credential-shaped runs, and the floors behind them.
+ *
+ * A floor chosen for one token format and blind to another reads as safety without being any, so
+ * three rules cover the three shapes this app can actually emit:
+ *
+ *   - known prefixes at the shorter of the two floors the tree had (16 for `ghp_`-style, 20 for
+ *     `github_pat_`): a missed secret is a breach, a stripped word is cosmetic;
+ *   - a general run of 20+ characters with mixed case and at least three digits, which is what a
+ *     random API key looks like and what `CardScheduleStudio2` (one digit) and `useAppTranslator`
+ *     (none) do not;
+ *   - a base32 run of 32+ characters, which is a TOTP secret: upper case and 2-7 only, and never
+ *     a word in any text this app produces.
+ */
+const KNOWN_PREFIX_TOKENS = [
+  /\bgh[pousr]_[A-Za-z0-9]{16,}\b/g,
+  /\bgithub_pat_[A-Za-z0-9_]{20,}\b/g,
+  /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/g,
+  /\bsk-[A-Za-z0-9]{20,}\b/g,
+]
+const MIXED_CASE_TOKEN = /\b(?=[A-Za-z0-9]*[A-Z])(?=[A-Za-z0-9]*[a-z])(?=[A-Za-z0-9]*(?:[0-9][A-Za-z0-9]*){3})[A-Za-z0-9]{20,}\b/g
+const BASE32_TOKEN = /\b[A-Z2-7]{32,}\b/g
+
+/**
+ * Redact credential-shaped runs. Exported so a caller that only wants the token rule (a log line,
+ * a URL) does not have to run the whole crash redactor to get it.
+ */
+export function redactTokenRuns(text: string): string {
+  let out = text.replace(PEM_PRIVATE_KEY, '[redacted:private-key]')
+  for (const pattern of KNOWN_PREFIX_TOKENS) out = out.replace(pattern, '[redacted:token]')
+  out = out.replace(MIXED_CASE_TOKEN, '[redacted:token]')
+  out = out.replace(BASE32_TOKEN, '[redacted:token]')
+  return out
+}
+
+/**
+ * Redacts the password in `scheme://user:password@host` in a single linear pass.
+ * (The previous regex backtracked quadratically on long inputs.) The userinfo ends at the
+ * last `@` inside the authority, which stops at the first `/`, `?`, `#` or whitespace.
+ */
+export function redactUrlCredentials(text: string): string {
+  let out = ''
+  let pos = 0
+  for (;;) {
+    const i = text.indexOf('://', pos)
+    if (i < 0) break
+    const start = i + 3
+    let end = start
+    while (end < text.length && !/[\/?#\s]/.test(text[end] as string)) end++
+    const authority = text.slice(start, end)
+    const at = authority.lastIndexOf('@')
+    const colon = authority.indexOf(':')
+    if (at > 0 && colon > 0 && colon < at) {
+      out += text.slice(pos, start + colon + 1) + '[REDACTED]'
+      pos = start + at
+    } else {
+      out += text.slice(pos, start)
+      pos = start
+    }
+  }
+  return out + text.slice(pos)
+}
+
 /** A base64 or base64url run long enough to be content rather than an id. */
 const LONG_BASE64 = /[A-Za-z0-9+/_-]{41,}={0,2}/g
 
@@ -51,7 +121,11 @@ export function redactCrashText(
   text: string,
   known: { itemIds?: readonly string[]; titles?: readonly string[] } = {},
 ): string {
+  // Base64 first: a long run of one character is content, not a credential, and the token rules
+  // below would otherwise claim it as a base32 secret and change a label an existing test asserts.
   let out = text.replace(LONG_BASE64, '[redacted:base64]')
+  out = redactUrlCredentials(out)
+  out = redactTokenRuns(out)
   out = out.replace(QUERY_URL, '[redacted:url]')
   out = out.replace(EMAIL, '[redacted:email]')
   for (const id of known.itemIds ?? []) {

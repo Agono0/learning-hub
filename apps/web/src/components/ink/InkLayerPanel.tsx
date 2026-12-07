@@ -85,7 +85,7 @@ export function InkLayerPanel({ objects, hide, onToggle, onPin, locale }: InkLay
               {canHide ? (
                 <button
                   type="button"
-                  className="flex items-center gap-1 rounded border px-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
+                  className="flex items-center gap-1 rounded border px-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                   onClick={() => onToggle(row.kind)}
                   aria-pressed={hiddenNow}
                   aria-label={
@@ -126,7 +126,7 @@ export function InkLayerPanel({ objects, hide, onToggle, onPin, locale }: InkLay
               {t('s5ink.layers.show')}
             </button>
           </p>
-          <label className="mt-1 flex items-center gap-1 text-xs">
+          <label className="mt-1 flex items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={hide.pinned}
