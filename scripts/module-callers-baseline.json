@@ -472,7 +472,6 @@
     "packages/db/src/migrations/registry-ids.ts",
     "packages/db/src/push.ts",
     "packages/db/src/repos/exam-grading.ts",
-    "packages/db/src/repos/vault-versions.ts",
     "packages/db/src/schema/tenancy.ts",
     "packages/db/src/seed.ts"
   ],
