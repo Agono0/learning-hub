@@ -105,7 +105,8 @@ describe('a missing or non-number count renders a sentence instead of blanking a
       [AR, 'ar'],
       [EN, 'en'],
     ] as const) {
-      for (const params of [{}, { count: Number.NaN }, { count: '5,000' }]) {
+      const odd: Record<string, string | number>[] = [{}, { count: Number.NaN }, { count: '5,000' }]
+      for (const params of odd) {
         const out = formatMessage(template, params, locale, 'auto')
         const where = JSON.stringify({ locale, params })
         expect(typeof out).toBe('string')
