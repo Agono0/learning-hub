@@ -162,6 +162,71 @@ describe('slugs (WCR-002)', () => {
       ),
     ).toThrow(/already changed once/)
   })
+
+  it('refuses a suspended workspace until the suspension is lifted (SUS-001 rule 7)', () => {
+    const { created, owner } = setup()
+    const id = created.workspaceId
+    workspaceRulesRepo.suspendByOwnerRequest(
+      { workspaceId: id, actorId: owner.id },
+      { db, now: NOW },
+    )
+
+    let message = ''
+    try {
+      changeWorkspaceSlug(
+        { workspaceId: id, newSlug: 'team-after-suspension', actorId: owner.id },
+        { db, now: NOW },
+      )
+    } catch (error) {
+      message = (error as Error).message
+    }
+    expect(message).toMatch(/suspended/i)
+    // The sentence names the rename. A person renaming a suspended workspace was not refused a delete.
+    expect(message).toMatch(/cannot be renamed/)
+    expect(message).not.toMatch(/deleted/)
+    expect(isSlugAvailable(created.slug, NOW, db)).toBe(false)
+
+    workspaceRulesRepo.liftOwnerSuspension({ workspaceId: id, actorId: owner.id }, { db, now: NOW })
+    const changed = changeWorkspaceSlug(
+      { workspaceId: id, newSlug: 'team-after-suspension', actorId: owner.id },
+      { db, now: NOW },
+    )
+    expect(changed.redirectFrom).toBe(created.slug)
+  })
+
+  it('refuses a rename under a legal hold, without naming the authority (SUS-002 rule 5)', () => {
+    const { created, owner } = setup()
+    const id = created.workspaceId
+    // This row is inserted directly because nothing in the tree writes a legal hold yet - it has a
+    // schema, readers and the retention path, and a migration or a direct write can produce the
+    // state - so the guard is the only thing standing between that state and a rename. Seeded the
+    // way the retention and delete-cascade tests seed it. What stays untested is the production
+    // path that would create a hold; the guard's hold branch is covered here.
+    db.insert(workspaceLegalHolds)
+      .values({
+        workspaceId: id,
+        authorityRef: 'CASE-42',
+        endsAtMs: null,
+        openEnded: true,
+        sinceMs: Date.parse(NOW),
+        setBy: 'operator',
+      })
+      .run()
+
+    let message = ''
+    try {
+      changeWorkspaceSlug(
+        { workspaceId: id, newSlug: 'team-under-hold', actorId: owner.id },
+        { db, now: NOW },
+      )
+    } catch (error) {
+      message = (error as Error).message
+    }
+    expect(message).toMatch(/legal hold/i)
+    expect(message).toMatch(/cannot be renamed/)
+    // SUS-002 rule 5: the authority reference is the operator's view, not the owner's message.
+    expect(message).not.toContain('CASE-42')
+  })
 })
 
 describe('member admin (ADX-001/003/004)', () => {
