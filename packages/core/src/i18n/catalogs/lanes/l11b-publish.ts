@@ -10,6 +10,7 @@
 export const en: Record<string, string> = {
   'publish.privateCountNone': 'No blocks are marked private',
   'publish.open': 'Publish',
+  'publish.shareFirst': 'Share first',
   'publish.title': 'Publish to the web',
   'publish.close': 'Close',
   'publish.loading': 'Loading the publish settings',
