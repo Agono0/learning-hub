@@ -40,6 +40,12 @@ export function PageTrash() {
   const [search, setSearch] = useState('')
   const [notice, setNotice] = useState<Notice | null>(null)
   const [emptying, setEmptying] = useState(false)
+  /** What the last "restore the last 30 days" call answered, so the reasons can be read (#3811). */
+  const [recent, setRecent] = useState<{
+    restored: { id: string; title: string }[]
+    notRestored: { id: string; title: string; reason: string }[]
+    statement: string
+  } | null>(null)
   const [typed, setTyped] = useState('')
   useEffect(() => setWorkspaceId(activeWorkspace()), [])
 
@@ -74,6 +80,23 @@ export function PageTrash() {
       void refresh()
     },
     onError: () => setNotice({ tone: 'danger', key: 'ptrash.delete.failed' }),
+  })
+  // The policy restore (#3811): every page this workspace deleted in the last 30 days, which is a
+  // different question from the per-row restore above. The server decides what is eligible; this
+  // only asks and shows the answer, including the pages it could not bring back and why.
+  const restoreRecent = useMutation({
+    mutationFn: () =>
+      apiSend<{
+        restored: { id: string; title: string }[]
+        notRestored: { id: string; title: string; reason: string }[]
+        statement: string
+      }>('/api/deletion-restore', 'POST', { workspaceId }),
+    onSuccess: (result) => {
+      setRecent(result)
+      setNotice({ tone: 'success', key: 'ptrash.restore.done' })
+      void refresh()
+    },
+    onError: () => setNotice({ tone: 'danger', key: 'ptrash.restore.failed' }),
   })
   const entries = list.data?.entries ?? []
   const emptyAll = useMutation({
@@ -140,12 +163,40 @@ export function PageTrash() {
               </Button>
               <Button
                 variant="ghost"
+                disabled={workspaceId === '' || restoreRecent.isPending}
+                onClick={() => restoreRecent.mutate()}
+              >
+                <RotateCcw className="h-4 w-4" /> {t('ptrash.restore')}
+              </Button>
+              <Button
+                variant="ghost"
                 disabled={entries.length === 0}
                 onClick={() => setEmptying(true)}
               >
                 <Trash2 className="h-4 w-4" /> {t('ptrash.emptyAll')}
               </Button>
             </form>
+
+            {recent ? (
+              <Callout tone="info" title={t('ptrash.restore')}>
+                <p>{recent.statement}</p>
+                <p>
+                  {recent.restored.length} restored
+                  {recent.notRestored.length > 0
+                    ? `, ${recent.notRestored.length} left in the trash`
+                    : ''}
+                </p>
+                {recent.notRestored.length > 0 ? (
+                  <ul className="mt-1 list-disc ps-5">
+                    {recent.notRestored.map((row) => (
+                      <li key={row.id}>
+                        {row.title || row.id} ({row.reason})
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </Callout>
+            ) : null}
 
             {emptying ? (
               <Callout tone="danger" title={t('ptrash.emptyAll')}>
