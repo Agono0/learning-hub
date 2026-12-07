@@ -109,3 +109,49 @@ test('a check fixed on this change is reported so the inherited set can shrink',
   assert.equal(r.failed, false)
   assert.match(renderVerdict(r, BASE_SHA), /Green here, red on the base: check:numbers/)
 })
+
+// #4728, ruled 2026-12-07: "Fail the job when the inherited count grows." The count is the ratchet,
+// not the individual reds, because every red that lands is inherited by the next push.
+const LEDGER = { ceiling: 2, names: ['check:hooks', 'check:perf'] }
+const redPair = (names) =>
+  rows(names.map((n) => [n, 'FAIL']))
+
+test('an inherited set at the ceiling passes', () => {
+  const both = rows([
+    ['check:hooks', 'FAIL'],
+    ['check:perf', 'FAIL'],
+    ['check:parses', 'pass'],
+  ])
+  const r = compare({ head: both, base: both, baseSha: BASE_SHA, ledger: LEDGER })
+  assert.equal(r.failed, false)
+  assert.deepEqual(r.problems, [])
+  assert.deepEqual(r.notes, [])
+})
+
+test('an inherited set that grows fails, and names what appeared', () => {
+  const head = redPair(['check:hooks', 'check:perf', 'check:arabic'])
+  const base = redPair(['check:hooks', 'check:perf', 'check:arabic'])
+  const r = compare({ head, base, baseSha: BASE_SHA, ledger: LEDGER })
+  assert.equal(r.failed, true)
+  assert.match(r.problems.join(' '), /the inherited set grew from 2 to 3: check:arabic/)
+  const text = renderVerdict(r, BASE_SHA)
+  assert.match(text, /the inherited set grew from 2 to 3: check:arabic/)
+})
+
+test('a set that shrinks passes and says to lower the ledger', () => {
+  const r = compare({
+    head: redPair(['check:hooks']),
+    base: redPair(['check:hooks']),
+    baseSha: BASE_SHA,
+    ledger: LEDGER,
+  })
+  assert.equal(r.failed, false)
+  assert.match(r.notes.join(' '), /shrank from 2 to 1: lower scripts\/inherited-reds.json/)
+})
+
+test('with no ledger there is no ratchet, and the inherited reds still pass', () => {
+  const head = redPair(['check:hooks', 'check:perf', 'check:arabic'])
+  const r = compare({ head, base: head, baseSha: BASE_SHA })
+  assert.equal(r.failed, false)
+  assert.deepEqual(r.problems, [])
+})

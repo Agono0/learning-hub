@@ -248,6 +248,7 @@ interface StoredVault {
    * The epoch this device's wrap is at, as the server last answered. Undefined means this device has
    * never reported, so its wrap reads as the first epoch.
    */
+  vaultEpoch?: number
   /**
    * The key that fingerprints plaintext for this vault (ENC-380 rule 4), wrapped by the vault key.
    * It exists so two versions with the same content are recognised without storing the second, and

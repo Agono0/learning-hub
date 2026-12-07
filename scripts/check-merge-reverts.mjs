@@ -12,11 +12,13 @@
  * 200 files and 3545 lines, and nothing went red. This gate exists so the next
  * one does not have to be found by hand.
  *
- * Two modes:
+ * Three modes:
  *   (default) branch mode - would merging this branch into the base delete work
  *             the base gained after the branch point? Run it on a PR branch.
  *   --range   history mode - audit squashes that already landed, e.g.
  *             `--range origin/main~40..origin/main`.
+ *   --refs    queue mode - the same test over every branch about to land, reported
+ *             as two numbers. See queueMode below.
  *
  * A deletion is reported with the commit that added the file, and a line-level
  * revert is reported with the commit whose change it undoes. Both are proven
@@ -24,6 +26,7 @@
  * restored exactly the pre-add version.
  */
 import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 
 const args = process.argv.slice(2)
 const opt = (name, fallback) => {
@@ -32,6 +35,7 @@ const opt = (name, fallback) => {
 }
 const BASE = opt('--base', 'origin/main')
 const RANGE = opt('--range', null)
+const REFS = opt('--refs', null)
 const LIMIT = Number(opt('--limit', '40'))
 const MIN_LINE = 12
 const MIN_LINES = 3
@@ -196,7 +200,116 @@ function rangeMode() {
   return range
 }
 
-const scope = RANGE ? rangeMode() : branchMode()
+/**
+ * Queue mode: the same test over every branch that is about to land.
+ *
+ *   node scripts/check-merge-reverts.mjs --base origin/main --refs ready-refs.txt
+ *
+ * A queue run cannot fail a merge that has not happened, so it reports two numbers instead: how many
+ * branches the coarse test flags, and how many of those carry a file with the stale-snapshot
+ * signature. On 2026-12-07 the coarse test flagged 22 of 83 ready branches and none carried the
+ * signature. All 22 were false: twenty were package.json, gate-map.json and baseline JSON where both
+ * sides had edited the same file, and two were import lines that moved inside a rewritten block,
+ * which the branch's own diff shows as both a removal and an addition. A first version of this mode
+ * counted any line the base still had that the branch removed, and reported five: four renames and a
+ * dropped binding, every one an ordinary edit. The signature is what separates a stale tree from an
+ * edit, and the number it produces is the one worth reading.
+ *
+ * A file is reported only when the branch removes at least 3 lines the base still has, does not add
+ * them back (a reorder is not a loss), and removes more lines in that file than it adds: the shape of
+ * a stale snapshot, not of an edit. It is printed as a note and never refuses anything.
+ *
+ * Why not "the base added it after the merge-base": that condition cannot be met. A line the base
+ * added after the merge-base is not in the merge base, so the branch cannot remove it; the only
+ * lines matching both sides are ones the base's own diff re-marked as added when it rewrote a hunk.
+ * Both of the 2026-12-07 hits were exactly that - import lines the branch kept and moved. What can
+ * be met, and is the loss a squash actually causes, is a line the base still has that the branch
+ * removes: merging would delete it from the base. The coarse filter already requires the base to
+ * have changed that file after the branch point, so "recent" is carried there.
+ *
+ * Blind spot: a branch that has already merged the base has merge-base == base, so nothing counts
+ * as changed after it and this mode reports 0 for that branch. Branch mode and the landing gate's
+ * recent-work refusal cover that case.
+ */
+function queueMode() {
+  const refs = lines(readFileSync(REFS, 'utf8'))
+  const SOURCE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/
+  const coarse = []
+  const real = []
+  const skipped = []
+  for (const ref of refs) {
+    const head = git('rev-parse', '--verify', '--quiet', `${ref}^{commit}`).trim()
+    if (!head) {
+      skipped.push(ref)
+      continue
+    }
+    const mb = git('merge-base', BASE, head).trim()
+    if (!mb) {
+      skipped.push(ref)
+      continue
+    }
+    const touched = new Set(lines(git('diff', '--name-only', mb, BASE)))
+    if (!touched.size) continue
+    const stat = git('diff', '--numstat', mb, head)
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => l.split('\t'))
+    const hit = stat.filter(([, del, file]) => Number(del) > 0 && touched.has(file))
+    if (!hit.length) continue
+    coarse.push(ref)
+    const lost = []
+    for (const [adds, dels, file] of hit) {
+      if (!SOURCE.test(file)) continue
+      // The stale-snapshot signature: a tree that was cut before the base's work and carried forward
+      // loses several of the base's lines at once and takes away more than it puts back. An ordinary
+      // edit - a rename, a dropped binding, a rewritten test - removes a line or two and usually
+      // adds at least as much. Five of tonight's six line-level hits were the second kind.
+      if (Number(dels) <= Number(adds)) continue
+      const baseLines = new Set(
+        git('show', `${BASE}:${file}`)
+          .split('\n')
+          .map((l) => l.trim()),
+      )
+      if (!baseLines.size) continue
+      const branchAdded = addedLines(mb, head, file)
+      const gone = [...removedLines(mb, head, file)].filter(
+        (l) => l.length > MIN_LINE && baseLines.has(l) && !branchAdded.has(l),
+      )
+      if (gone.length >= 3) lost.push({ file, gone, adds: Number(adds), dels: Number(dels) })
+    }
+    if (lost.length) real.push({ ref, mb, lost })
+  }
+  const note = skipped.length
+    ? ` (${skipped.length} not fetched: ${skipped.slice(0, 3).join(', ')})`
+    : ''
+  console.log(`merge-reverts: queue of ${refs.length} ref(s) against ${BASE}${note}`)
+  console.log(
+    `merge-reverts: ${coarse.length} flagged by the coarse scan (any file), of which ${real.length} carry a file with the stale-snapshot signature (3+ lines ${BASE} still has, more removed than added) - a heuristic note, not a verdict`,
+  )
+  for (const { ref, mb, lost } of real) {
+    for (const { file, gone } of lost) {
+      const add = git(
+        'log',
+        '-1',
+        '--format=%H',
+        `-G${gone[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`,
+        `${mb}..${BASE}`,
+        '--',
+        file,
+      )
+        .trim()
+        .split('\n')[0]
+      const from = add ? `${short(add)} ${subject(add)}` : 'a commit git could not name'
+      console.log(`  ${ref} ${file}: ${gone.length} line(s) from ${from}`)
+      console.log(`    - ${gone[0].trim().slice(0, 100)}`)
+    }
+  }
+  // A note, never a refusal: the signature is a heuristic and this mode is a report over a queue,
+  // not a gate on one tree.
+  process.exit(0)
+}
+
+const scope = REFS ? queueMode() : RANGE ? rangeMode() : branchMode()
 
 if (findings.length === 0) {
   console.log(`merge-reverts: clean across ${scope}`)

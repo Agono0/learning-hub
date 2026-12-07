@@ -62,7 +62,11 @@ export interface VaultItemRef {
 export interface SealedVersionInput {
   version: number
   savedAt: number
-  author: string | null
+  /**
+   * Who saved it, as the device named them. Absent and null mean the same thing here: nothing on the
+   * device could name the person. Both request schemas treat it as optional, so the store does too.
+   */
+  author?: string | null
   authorUnverified?: boolean
   pinned?: boolean
   restoredFrom?: number | null

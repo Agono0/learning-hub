@@ -14,7 +14,11 @@
 
 export type SystemCopyField = 'label' | 'blurb' | 'changes' | 'evidence' | 'caveat'
 export type RejectedCopyField = 'label' | 'reason'
-export type ProfileCopyField = 'label' | 'blurb'
+/**
+ * A profile field a screen paints. `mechanism` and `notYet` are lists, so their keys carry the
+ * paragraph's index: the registry holds several paragraphs under each.
+ */
+export type ProfileCopyField = 'label' | 'blurb' | 'mechanism' | 'notYet'
 
 export function systemCopyKey(systemId: string, field: SystemCopyField): string {
   return `tch.sys.${systemId}.${field}`
@@ -24,8 +28,13 @@ export function rejectedCopyKey(approachId: string, field: RejectedCopyField): s
   return `tch.rejected.${approachId}.${field}`
 }
 
-export function profileCopyKey(profileId: string, field: ProfileCopyField): string {
-  return `tch.profile.${profileId}.${field}`
+export function profileCopyKey(
+  profileId: string,
+  field: ProfileCopyField,
+  index?: number,
+): string {
+  const base = `tch.profile.${profileId}.${field}`
+  return index === undefined ? base : `${base}.${index}`
 }
 
 /**

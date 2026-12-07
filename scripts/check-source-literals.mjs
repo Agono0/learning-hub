@@ -269,12 +269,20 @@ const IDENTIFIER = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/
  * space in front of its parenthesis cannot be prose - `Save your work (optional)` has three - and a
  * line that ends in `)` is a statement rather than a line of text.
  *
+ * A call that is one arm of a ternary is the same shape with the operator in front of it:
+ * `? diffHistory(pageId, workspaceId, selected)` is an expression, and the operator is dropped before
+ * the callee is read, exactly as the quoted ternary arm below is read for its value alone.
+ *
  * The one thing this does not exempt is a call that carries copy. `setMessage('Your card is due')`
  * is a sentence in an argument list, so a quoted argument that reads as copy keeps the line a
  * finding, which is the case this gate exists for.
  */
 export function isCallExpression(text) {
-  const line = text.trim().replace(CALL_PREFIX, '').replace(/[,;]$/, '')
+  const line = text
+    .trim()
+    .replace(CALL_PREFIX, '')
+    .replace(/^[?:]\s+/, '')
+    .replace(/[,;]$/, '')
   if (!/\)$/.test(line)) return false
   const open = line.indexOf('(')
   if (open <= 0) return false
@@ -883,6 +891,33 @@ export function sourceFiles(root = ROOT) {
   return out
 }
 
+/**
+ * Whether the same text already sits in the file at `base`, whitespace-normalized.
+ *
+ * A formatting pass is not a change of copy. `TaskDetail.tsx` is not prettier-clean, so running
+ * prettier over it rewraps one long `description:` line; the rewrap lands the pre-existing sentence
+ * on a line of its own, which is the bare-JSX-text shape, and the gate read that as a new hardcoded
+ * string. The sentence was on main before the branch existed, so the honest question is not "is this
+ * line new" but "is this sentence new", and the base file answers it. Whitespace is collapsed on
+ * both sides because the rewrap is exactly a change of whitespace.
+ */
+export function textAlreadyInBase(base, file, text, root = ROOT) {
+  let before
+  try {
+    before = execFileSync('git', ['show', `${base}:${file}`], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      maxBuffer: 64 * 1024 * 1024,
+    })
+  } catch {
+    return false
+  }
+  const norm = (value) => value.replace(/\s+/g, ' ').trim()
+  const wanted = norm(text)
+  return wanted.length > 0 && norm(before).includes(wanted)
+}
+
 /** Findings for one file: hardcoded strings on the given lines, or on every line when none given. */
 export function findingsFor(file, src, lines) {
   // A `.ts` file is read for its quoted strings and nothing else; `.tsx` keeps the three shapes it
@@ -951,7 +986,7 @@ function main(argv) {
   }
 
   const unclosed = []
-  const findings = files.flatMap((file) => {
+  const scanned = files.flatMap((file) => {
     const path = join(ROOT, file)
     if (!existsSync(path)) return [{ file, line: 0, text: '(named by the diff, but not readable)' }]
     const src = readFileSync(path, 'utf8')
@@ -959,6 +994,23 @@ function main(argv) {
     return findingsFor(file, src, wholeTree ? null : changed.get(file))
   })
 
+  // A sentence the base version of the same file already carried is not this branch's copy: a
+  // formatter moved it, and reporting it tells the author their formatting pass added English.
+  const rewrapped = []
+  const findings = wholeTree
+    ? scanned
+    : scanned.filter((finding) => {
+        if (finding.line === 0) return true
+        if (!textAlreadyInBase(base, finding.file, finding.text)) return true
+        rewrapped.push(finding)
+        return false
+      })
+
+  for (const finding of rewrapped) {
+    console.log(
+      `${finding.file}:${finding.line}: not new - "${finding.text}" is already in ${base}'s copy of this file, re-wrapped by this change`,
+    )
+  }
   for (const file of unclosed) {
     console.log(
       `${file}: ends inside an import list - the construct never closed, so every line after it was read as a member rather than as copy`,

@@ -74,7 +74,27 @@ export type PolicyChangeDecision =
       /** Rule 3. */
       appliesToSsoMembers: false
     }
-  | { ok: false; reason: string }
+  | {
+      ok: false
+      /** The server's own sentence: the CLI, MCP and the headless server print it as it stands. */
+      reason: string
+      /** The same refusal as a catalog key, so a translated screen can say it in its own language. */
+      reasonKey: PasswordPolicyRefusalKey
+      /** The numbers the refusal names, for the key's placeholders. */
+      params?: Record<string, string>
+    }
+
+/**
+ * The refusals a policy change can return, as catalog keys (#4229).
+ *
+ * A template literal in core is a string no catalog can reach, so the form showed an English
+ * sentence beside its own translated hints. `reason` stays for the surfaces that print it as it
+ * stands; `reasonKey` is for the one that translates.
+ */
+export type PasswordPolicyRefusalKey =
+  | 's39.pw.refusal.ownerOnly'
+  | 's39.pw.refusal.minLength'
+  | 's39.pw.refusal.reuseHorizon'
 
 /** Set the policy. Owner only, bounds from the closed set (rule 1). */
 export function decidePasswordPolicy(input: {
@@ -82,7 +102,12 @@ export function decidePasswordPolicy(input: {
   actorId: string
   next: PasswordPolicy
 }): PolicyChangeDecision {
-  if (!input.actorIsOwner) return { ok: false, reason: 'only the owner sets the password policy' }
+  if (!input.actorIsOwner)
+    return {
+      ok: false,
+      reason: 'only the owner sets the password policy',
+      reasonKey: 's39.pw.refusal.ownerOnly',
+    }
   const minRule = PASSWORD_POLICY_RULES['min-length']
   const reuseRule = PASSWORD_POLICY_RULES['reuse-horizon']
   if (
@@ -90,7 +115,12 @@ export function decidePasswordPolicy(input: {
     input.next.minLength < minRule.min ||
     input.next.minLength > minRule.max
   ) {
-    return { ok: false, reason: `the minimum length is between ${minRule.min} and ${minRule.max}` }
+    return {
+      ok: false,
+      reason: `the minimum length is between ${minRule.min} and ${minRule.max}`,
+      reasonKey: 's39.pw.refusal.minLength',
+      params: { min: String(minRule.min), max: String(minRule.max) },
+    }
   }
   if (
     !Number.isInteger(input.next.reuseHorizon) ||
@@ -100,6 +130,8 @@ export function decidePasswordPolicy(input: {
     return {
       ok: false,
       reason: `the reuse horizon is between ${reuseRule.min} and ${reuseRule.max}`,
+      reasonKey: 's39.pw.refusal.reuseHorizon',
+      params: { min: String(reuseRule.min), max: String(reuseRule.max) },
     }
   }
   return {
