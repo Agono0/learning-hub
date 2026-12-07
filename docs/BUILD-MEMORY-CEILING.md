@@ -124,24 +124,34 @@ package barrel, not the route. `packages/db/src/index.ts` re-exports every servi
 and `packages/core/src/index.ts` re-exports 73 namespaces, so one bare import buys the whole surface:
 969 files under `packages/db` and 2,036 under `packages/core` in that program.
 
-| program rooted at                                                 | files | wall   | peak RSS | verdict                            |
-| ----------------------------------------------------------------- | ----- | ------ | -------- | ---------------------------------- |
-| `apps/server/src/routes/review.ts`, imports on the barrel         | 3,008 | 12.9 s | 1,761 MB | killed (SIGKILL), nothing verified |
-| `apps/server/src/routes/review.ts`, imports on the modules        | 1,195 | 8.0 s  | 1,102 MB | exit 0, 0 errors                   |
-| `packages/db/src/client.ts` (the floor a route needing `db` pays) | 1,175 | 5.4 s  | 875 MB   | exit 0, 0 errors                   |
+| program rooted at                                                                      | files | wall   | peak RSS | verdict                            |
+| -------------------------------------------------------------------------------------- | ----- | ------ | -------- | ---------------------------------- |
+| `apps/server/src/routes/review.ts`, imports on the barrel                              | 3,008 | 12.9 s | 1,761 MB | killed (SIGKILL), nothing verified |
+| `apps/server/src/routes/review.ts`, imports on the modules                             | 1,195 | 8.0 s  | 1,102 MB | exit 0, 0 errors                   |
+| `packages/db/src/client.ts` (the floor a route needing `db` pays)                      | 1,175 | 5.4 s  | 875 MB   | exit 0, 0 errors                   |
+| `apps/server/src/routes/review.ts`, after `client.ts` stopped importing the migrations | 728   | 7.6 s  | 1,075 MB | exit 0, 0 errors                   |
+| `packages/db/src/client.ts`, same change                                               | 708   | —      | —        | exit 0, 0 errors                   |
 
 Every file under `apps/server/src` now imports the module that declares each name instead of the
-barrel, and `scripts/check-server-barrel-imports.mjs` (in `check:members`) keeps it that way. 23 of
-the 25 files under `apps/server/src/routes` typecheck as their own program. Two do not, and neither
-is a barrel problem:
+barrel, and `scripts/check-server-barrel-imports.mjs` (in `check:members`) keeps it that way.
+`client.ts` no longer imports the migration list either: the list registers itself when the package
+entry point (or `@learning-hub/db/migrations`) is imported, and a client-only import that meets a
+database needing work throws one sentence naming the fix instead of opening a schema-less database.
+Both `apps/web` boot paths that can open a database register explicitly — `src/instrumentation-node.ts`
+for the Node server, `src/hub/worker.ts` for the browser hub — and neither goes through `lib/db.ts`
+for it, so the migrations stay out of the type closure of its 28 server-side importers.
 
-- `share-channels.ts` — 1,320 files, killed at 1,685 MB. It imports nine
-  `packages/db/src/repos/share-channel-*` modules; each already sits on the 1,175-file `client.ts`
-  floor, and the protocol adds about 145 files of zod-inferred types. The next lever is that floor:
-  `client.ts` imports `./migrations` eagerly for `runMigrations`, which is 462 files every program
-  that touches `db` pays for.
-- `index.ts` — the composition root, which imports every route module, so its closure is the union
-  (1,635 files) and it cannot fit until every module it imports does.
+**24 of the 25 files under `apps/server/src/routes` typecheck as their own program.** One does not,
+and it is a named exception rather than a remaining cost:
+
+- `index.ts` — the composition root. It imports every route module, so its closure is the union of
+  every route's types by construction: 1,635 files before these changes, 1,169 after, and still
+  killed at this box's ceiling. That shape cannot go below the union without splitting the router,
+  which is a design change for a file that holds no logic. It is covered when the whole server is
+  typechecked, not as a program of its own.
+- `share-channels.ts` used to be the second one: 1,320 files, killed at 1,685 MB. With the 462
+  migrations off the `client.ts` floor it is 853 files, 12.0 s, 1,664 MB, exit 0. The floor, not the
+  route, was the whole problem.
 
 The four `apps/web/tests/page-history-*.test.ts` files still cannot be typechecked, and the
 measurement corrects the earlier diagnosis: their closure is 4,803 files and no file in it imports
