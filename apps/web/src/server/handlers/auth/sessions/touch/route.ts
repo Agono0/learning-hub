@@ -6,9 +6,9 @@
 import { z } from 'zod'
 import { requestDecision } from '@learning-hub/core/auth/index'
 import { touchSession } from '@learning-hub/db/repos/auth-sessions'
-import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { readJson, withRoute } from '@/lib/api'
 import { requireSessionOwner } from '@/server/session-claim'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 
 const bodySchema = z.object({
   sessionId: z.string().trim().min(1).max(200),
@@ -16,11 +16,9 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
   // A session is what this route acts on, and a key has none: no catalog capability stands for
   // session management, so the gate is the credential itself, the same refusal audit retention uses.
-  if (principal.via === 'api_key')
-    throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
+  const principal = requireSessionOnly(req)
   const body = await readJson(req, bodySchema)
   // The idle clock belongs to the session's own actor: a caller cannot keep somebody else's
   // session alive by touching its id.
