@@ -1,6 +1,7 @@
 'use client'
 
 import { formatAppPercent } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useCallback, useMemo, useRef, useState } from 'react'
 import { Download, FileText, Network, Plus, Save, Sparkles } from 'lucide-react'
 import {
@@ -43,6 +44,7 @@ export function InteractiveMindmapStudio({
   onExportCards,
   className,
 }: InteractiveMindmapStudioProps) {
+  const { t } = useAppTranslator()
   const [title, setTitle] = useState(initialTitle)
   const [markdown, setMarkdown] = useState(initialMarkdown)
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
@@ -163,7 +165,7 @@ export function InteractiveMindmapStudio({
               className="bg-transparent text-sm font-bold text-white tracking-tight outline-none focus:border-b focus:border-sky-400 focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
             />
             <p className="text-11 text-faint">
-              Interactive radial concept editor with automated flashcard mining
+              {t('s4m.mindmap.01')}
             </p>
           </div>
         </div>
@@ -202,7 +204,7 @@ export function InteractiveMindmapStudio({
               className="flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-600/20 px-3 py-1.5 text-xs font-semibold text-status-success-text hover:bg-emerald-600/30 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
             >
               <Save className="h-3.5 w-3.5" />
-              <span>Save Map</span>
+              <span>{t('s4m.mindmap.02')}</span>
             </button>
           )}
         </div>
@@ -331,7 +333,7 @@ export function InteractiveMindmapStudio({
               }}
               className="px-2 h-7 [@media(pointer:coarse)]:min-h-11 rounded-lg hover:bg-white/10 text-11"
             >
-              Reset
+              {t('s4m.mindmap.03')}
             </button>
           </div>
         </div>
@@ -342,7 +344,7 @@ export function InteractiveMindmapStudio({
           {selectedNode && (
             <div className="panel p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white tracking-tight">Active Node</span>
+                <span className="text-xs font-bold text-white tracking-tight">{t('s4m.mindmap.04')}</span>
                 <span className="text-10 text-faint font-mono">{selectedNode.id}</span>
               </div>
               <input
@@ -358,7 +360,7 @@ export function InteractiveMindmapStudio({
                   className="flex-1 flex items-center justify-center gap-1 rounded-xl border border-indigo-500/30 bg-indigo-600/20 py-1.5 text-xs font-semibold text-indigo-300 hover:bg-indigo-600/30 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] h-6 [@media(pointer:coarse)]:min-h-11"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>Add Branch</span>
+                  <span>{t('s4m.mindmap.05')}</span>
                 </button>
               </div>
             </div>
@@ -385,7 +387,7 @@ export function InteractiveMindmapStudio({
                     }
                     className="rounded-lg bg-indigo-600 px-2.5 py-1 text-11 font-semibold text-white hover:bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
                   >
-                    Export to Deck
+                    {t('s4m.mindmap.06')}
                   </button>
                 )}
               </div>
@@ -408,9 +410,9 @@ export function InteractiveMindmapStudio({
           <div className="flex-1 flex flex-col gap-2">
             <div className="flex items-center justify-between text-xs text-faint">
               <span className="flex items-center gap-1.5 font-semibold text-secondary">
-                <FileText className="h-3.5 w-3.5 text-indigo-400" /> Outline Source
+                <FileText className="h-3.5 w-3.5 text-indigo-400" /> {t('s4m.mindmap.07')}
               </span>
-              <span className="text-11">Markdown format</span>
+              <span className="text-11">{t('s4m.mindmap.08')}</span>
             </div>
             <textarea
               value={markdown}
