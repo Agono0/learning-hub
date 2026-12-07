@@ -2,6 +2,17 @@
   "note": "What every committed baseline file counts, how a check compares it, and what measures it. scripts/check-baseline-quantity.mjs reads this: a baseline-shaped file in the tree with no entry here fails, an entry whose file is gone fails, an entry whose count does not match the file fails, a measuredBy path that does not exist fails, and an aggregate that no longer equals the sum of the rows it names fails. The point is not paperwork. A baseline that cannot say what number it recorded, what produced it, or how a check compares it cannot be told apart from a stale one, and a stale baseline is a gate that passes for the wrong reason (#5213, #5161, #4932). The other two sections are the honest remainder: `unstated` is a baseline that cannot state a quantity, with the reason and the issue that holds it, printed on every run and never counted as a pass; `notARatchet` is a file whose name says baseline and which is not one. Nothing in the tree is silent: every baseline-shaped file is in one of the three, and the walk that finds them skips only installed packages and build output. What is not here on purpose: a file whose name does not say baseline is not discovered, which is why knip.json is registered through scripts/knip-baseline.json (its ceilings), and why tests/quarantine.json and tests/gate-required.json are policy lists whose emptiness is the assertion, not records of a measurement.",
   "unitNote": "count is the number of units the file records, not a score. For a map-shaped file it is the number of entries, which is what the checker walks; for a counts record (the observability baselines) it is the number of counts the record holds, because that is what the file records and a dropped count is the change a reader has to see. measured is the date the number was measured: the record's own date where the file carries one, otherwise the date of the commit that last changed the numbers, which is the closest thing to a measurement date a hand-edited baseline has. aggregate is the total a map of rows adds up to, the half of #5213 that per-entry checks cannot see.",
   "baselines": {
+    "scripts/arg-order-baseline.json": {
+      "quantity": "calls whose argument name matches a different parameter than the slot it sits in, each read at the call site and accepted as standing",
+      "unit": "calls",
+      "shape": "entries",
+      "count": 19,
+      "measuredBy": "scripts/check-arg-order.mjs",
+      "command": "node scripts/check-arg-order.mjs",
+      "measured": "2026-12-07",
+      "compared": "per-entry",
+      "note": "The file also carries the rule an entry has to meet: a call whose order is right and whose variable is named after a different parameter than the slot it fills. A run fails on a flagged call that is not in the file, and an entry whose call no longer reads that way leaves with the call site."
+    },
     "scripts/arabic-quality-baseline.json": {
       "quantity": "catalog keys whose Arabic string breaks a quality rule",
       "unit": "keys",
@@ -41,6 +52,17 @@
       "command": "node scripts/check-copy-literals.mjs",
       "measured": "2026-12-07",
       "compared": "per-entry"
+    },
+    "scripts/hardcoded-white.baseline.json": {
+      "quantity": "per-file count of hardcoded white values on a dark surface, held as a ceiling per file",
+      "unit": "files",
+      "shape": "map",
+      "count": 14,
+      "measuredBy": "scripts/check-hardcoded-white.mjs",
+      "command": "node scripts/check-hardcoded-white.mjs",
+      "measured": "2026-12-07",
+      "compared": "per-entry",
+      "note": "Not a flat count: each key is a file and its value is that file's ceiling, 42 violations across the 14 files on 2026-12-07. A run fails on a file above its recorded number or a file the baseline does not name, and reports a file whose number dropped as slack so the ceiling is lowered rather than kept as allowance."
     },
     "scripts/hooks-baseline.json": {
       "quantity": "React hook dependency findings accepted as standing",
@@ -114,11 +136,12 @@
       "quantity": "files holding a hardcoded locale literal",
       "unit": "files",
       "shape": "map",
-      "count": 28,
+      "count": 27,
       "measuredBy": "apps/web/tests/translator-locale-ratchet.test.ts",
       "command": "npx vitest run apps/web/tests/translator-locale-ratchet.test.ts",
-      "measured": "2026-12-05",
-      "compared": "per-entry"
+      "measured": "2026-12-07",
+      "compared": "per-entry",
+      "note": "27 after 04f3b59d2 (#6593) deleted the src/platform/cache.ts row with the file, which took the entry out of the record and left the registry at the pre-change 28."
     },
     "scripts/logical-direction-baseline.json": {
       "quantity": "files holding a physical-direction CSS property where a logical one belongs",
@@ -134,12 +157,12 @@
       "quantity": "modules with no production reader, accepted as standing",
       "unit": "modules",
       "shape": "modules",
-      "count": 472,
+      "count": 471,
       "measuredBy": "scripts/module-callers.mjs",
       "command": "node scripts/module-callers.mjs",
       "measured": "2026-12-07",
       "compared": "per-entry",
-      "note": "472 at 8f82876ba (#6204), which deleted the annotations barrel nothing imported, so the module row left the file with the module. The registry landed with the pre-change 473. The same correction is in #6460."
+      "note": "471 after 7d98df460 (#6678) pruned packages/db/src/repos/vault-versions.ts, whose row nine importers had earned back (fb6950ad1, #6424). Before that, 472 at 8f82876ba (#6204), which deleted the annotations barrel nothing imported and took its row with it; the registry landed with the pre-change 473. A row leaves this file with the module it names, so the count follows the rows."
     },
     "scripts/motion-baseline.json": {
       "quantity": "files still importing motion directly instead of the lazy loader",
@@ -223,8 +246,8 @@
       "aggregate": {
         "path": "routes",
         "unit": "bytes",
-        "recorded": 262120039,
-        "note": "The sum of the 294 recorded rows: the total eager bytes this baseline says the tree loads. check-route-bytes.mjs compares the measured total against the pinned total when the file has one and against this sum otherwise, and a row that moves without the total moving is the failure #3987 describes."
+        "recorded": 257338441,
+        "note": "The sum of the 294 recorded rows: the total eager bytes this baseline says the tree loads, and the number check-route-bytes.mjs compares a fresh measurement against when the file carries no pinned total. It read 262120039 until ff4d820c9 (#6396) lowered twelve rows by 4,781,598 B for recording more than the tree measures, and the registry kept the pre-change total. Not headroom: this field is the sum of the rows, and it was the rows that moved. totalDrift() counts a route at its row, accepted or not; accepted.bytes is the fallback for a route the row map does not name (#6800)."
       }
     },
     "scripts/settings-device-key-baseline.json": {
@@ -411,16 +434,27 @@
       "measured": "2026-12-03",
       "note": "The file carries its own measurement: measuredAt names the sha and measuredOn the branch. It states where it was measured but not what it counts, which is what this entry adds. The writer is the one baseline in the tree with a --write-baseline command of its own."
     },
+    "apps/web/tests/fixtures/parse-before-principal-baseline.json": {
+      "quantity": "handler route-methods that read the request before they ask who is calling",
+      "unit": "entries",
+      "shape": "array",
+      "count": 70,
+      "measuredBy": "apps/web/tests/parse-before-principal.test.ts",
+      "command": "npx vitest run apps/web/tests/parse-before-principal.test.ts",
+      "measured": "2026-12-07",
+      "compared": "per-entry",
+      "note": "One entry per handler file and method still to be reordered. The test fails only on a violation that is not in the file, and each fix deletes its own entry, so the list only shrinks."
+    },
     "apps/web/tests/fixtures/workspace-seat-baseline.json": {
       "quantity": "handler route-methods that read a workspace seat without taking one, one entry per handler and method",
       "unit": "entries",
-      "shape": "array",
-      "count": 30,
+      "shape": "entries",
+      "count": 54,
       "compared": "per-entry",
       "measuredBy": "apps/web/tests/workspace-seat-ratchet.test.ts",
-      "command": "bun run --filter @learning-hub/web test:dom",
-      "measured": "2026-12-06",
-      "note": "No writer: the number is edited by hand when the test reports a rise, so the measurement is the test run itself. measured is the date of the commit that last changed the numbers, because the file carries no date of its own. The test fails on a new violation and on an entry whose handler is gone, so the list only shrinks."
+      "command": "cd apps/web && npx vitest run tests/workspace-seat-ratchet.test.ts",
+      "measured": "2026-12-07",
+      "note": "The record is a wrapper, { measuredAt, entries }, not a bare list: it carried its own measurement date after 1024d37cd (#6768) re-measured it on main, and that commit also took the list from 39 entries to 54. This entry said \"array\" and 30, so it had never read the file: \"array\" reads a bare list and this is not one, and the count had been behind since before #6768. The reader was right and the record was wrong. The file's own measuredAt records the same command with the entries emptied, so the failure diff prints the whole list rather than only the new rows. The test fails on a new violation and on an entry whose handler is gone."
     },
     "apps/web/tests/rtl/physical-direction-baseline.json": {
       "quantity": "files holding a physical-direction CSS property, with the count per file",

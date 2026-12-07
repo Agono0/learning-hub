@@ -61,6 +61,7 @@
         "check:backfill-verification",
         "check:barrel-imports",
         "check:baseline-quantity",
+        "check:bundle-budget",
         "check:callers",
         "check:client-graph",
         "check:client-graph:test",
@@ -92,6 +93,7 @@
         "check:i18n-key-domain:test",
         "check:i18n-key-families",
         "check:i18n-key-families:test",
+        "check:i18n-keys",
         "check:i18n-keys-used",
         "check:i18n-keys-used:test",
         "check:i18n-namespaces",
@@ -314,6 +316,7 @@
         "check:backfill-verification",
         "check:barrel-imports",
         "check:baseline-quantity",
+        "check:bundle-budget",
         "check:callers",
         "check:client-graph",
         "check:client-graph:test",
@@ -346,6 +349,7 @@
         "check:i18n-key-domain:test",
         "check:i18n-key-families",
         "check:i18n-key-families:test",
+        "check:i18n-keys",
         "check:i18n-keys-used",
         "check:i18n-keys-used:test",
         "check:i18n-namespaces",
@@ -586,7 +590,9 @@
     {
       "path": "scripts/check-bundle-budget.mjs",
       "sha256": "9e03e6229a0aec43d01c26dbcca9ab69590307087e72b184c009a1909a25b44d",
-      "directScriptReferences": []
+      "directScriptReferences": [
+        "check:bundle-budget"
+      ]
     },
     {
       "path": "scripts/check-client-graph.mjs",
@@ -731,7 +737,9 @@
     {
       "path": "scripts/check-i18n-keys.mjs",
       "sha256": "7be9e4c266b8988b3f624137688dedfbc5b1df02d7004be681ffbaa71d5fd9f2",
-      "directScriptReferences": []
+      "directScriptReferences": [
+        "check:i18n-keys"
+      ]
     },
     {
       "path": "scripts/check-i18n-namespaces.mjs",
@@ -927,7 +935,7 @@
     },
     {
       "path": "scripts/check-route-bytes.mjs",
-      "sha256": "b6bf05b24ab4e9e683ba5af5b18b7357b8fd9fc5c60d719e46e45933b1645bf7",
+      "sha256": "14919beee4089527ea84b1461590980a32c0b119aa888847924b25357d49e2ca",
       "directScriptReferences": [
         "check:route-bytes"
       ]
@@ -1007,7 +1015,7 @@
     },
     {
       "path": "scripts/check-test-collection.mjs",
-      "sha256": "4c73438550008cb0ed8db26bf7a8cdd4207d7495d4aabebd7a79df3fd0594e27",
+      "sha256": "f82f9d21a485b0f1217038f3f33ef58d0481b14e1b8002199239b25bb45f11bd",
       "directScriptReferences": [
         "test:e2e"
       ]
@@ -1291,6 +1299,18 @@
     {
       "name": "check:baseline-quantity",
       "command": "node scripts/check-baseline-quantity.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:bundle-budget",
+      "command": "node scripts/check-bundle-budget.mjs",
       "groups": [
         "members"
       ],
@@ -1687,6 +1707,18 @@
     {
       "name": "check:i18n-key-families:test",
       "command": "node --test scripts/check-i18n-key-families.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:i18n-keys",
+      "command": "node scripts/check-i18n-keys.mjs --strict",
       "groups": [
         "members"
       ],
