@@ -5,9 +5,24 @@
     "reason": "A developer log call, not copy: the message names a diagnostic note and the error object. The heuristic reads the argument list as prose because of the quoted word and the comma."
   },
   {
+    "file": "apps/web/src/components/pages/PublishDialog.tsx",
+    "text": "t: T",
+    "reason": "A type annotation, not copy: this is a parameter's type in a helper's signature, and the heuristic reads the colon and the capital letter as prose. Nothing on this line is rendered."
+  },
+  {
+    "file": "apps/web/src/components/workspace-admin/WorkspaceAdminConsole.tsx",
+    "text": ": writeFailureText(error, 'failure.what.newName'),",
+    "reason": "An object property whose value is a call: the catalog key is the argument, not copy. The heuristic reads the property and its call as prose because of the colon and the comma."
+  },
+  {
     "file": "apps/web/src/lib/auth.ts",
     "text": "This route does not accept keys",
     "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. #5687's four are the opposite - a member reads them on the submissions surface - which is why those carry a catalog key and these do not."
+  },
+  {
+    "file": "apps/web/src/server/handlers/forms/guard.ts",
+    "text": "A valid workspaceId is required",
+    "reason": "Developer-facing: the 400 body returned when a request names a malformed workspaceId, and no screen renders it. Same class as the key-refusal bodies in the nearby and webhooks handlers."
   },
   {
     "file": "apps/web/src/server/handlers/nearby/history/route.ts",
@@ -33,15 +48,5 @@
     "file": "apps/web/src/server/handlers/webhooks/inbound/[id]/route.ts",
     "text": "Deleting a webhook is not a key action",
     "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. #5687's four are the opposite - a member reads them on the submissions surface - which is why those carry a catalog key and these do not."
-  },
-  {
-    "file": "apps/web/src/components/workspace-admin/WorkspaceAdminConsole.tsx",
-    "text": ": writeFailureText(error, 'failure.what.newName'),",
-    "reason": "An object property whose value is a call: the catalog key is the argument, not copy. The heuristic reads the property and its call as prose because of the colon and the comma."
-  },
-  {
-    "file": "apps/web/src/components/pages/PublishDialog.tsx",
-    "text": "t: T",
-    "reason": "A type annotation, not copy: this is a parameter's type in a helper's signature, and the heuristic reads the colon and the capital letter as prose. Nothing on this line is rendered."
   }
 ]

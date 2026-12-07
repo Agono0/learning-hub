@@ -6,8 +6,8 @@
     "refuse": 14,
     "scopes": 292,
     "seat": 90,
-    "capability": 1213,
-    "none": 131
+    "capability": 1193,
+    "none": 151
   },
   "bounds": {
     "POST /api/ai/ask": {
@@ -3528,65 +3528,65 @@
       "POST": "capability:study.state"
     },
     "/api/forms/[id]/abuse": {
-      "GET": "capability:content.read"
+      "GET": "none"
     },
     "/api/forms/[id]/copy": {
-      "POST": "capability:content.create"
+      "POST": "none"
     },
     "/api/forms/[id]/deletion-requests/[requestId]": {
       "PATCH": "capability:content.delete"
     },
     "/api/forms/[id]/deletion-requests": {
-      "GET": "capability:content.read"
+      "GET": "none"
     },
     "/api/forms/[id]/draft": {
-      "POST": "capability:content.create"
+      "POST": "none"
     },
     "/api/forms/[id]/embed": {
-      "GET": "capability:content.read",
+      "GET": "none",
       "PATCH": "capability:content.edit"
     },
     "/api/forms/[id]/export.csv": {
-      "GET": "capability:content.read"
+      "GET": "none"
     },
     "/api/forms/[id]/fields/[fieldId]": {
-      "PATCH": "capability:content.edit"
+      "PATCH": "none"
     },
     "/api/forms/[id]/fields/order": {
-      "POST": "capability:content.edit"
+      "POST": "none"
     },
     "/api/forms/[id]/fields": {
-      "POST": "capability:content.edit",
-      "DELETE": "capability:content.delete"
+      "POST": "none",
+      "DELETE": "none"
     },
     "/api/forms/[id]/publish": {
       "POST": "capability:content.edit"
     },
     "/api/forms/[id]/purge-burst": {
-      "GET": "capability:content.read",
+      "GET": "none",
       "POST": "capability:content.delete"
     },
     "/api/forms/[id]/responses/[rowId]": {
-      "GET": "capability:content.read",
-      "PATCH": "capability:content.edit",
-      "DELETE": "capability:content.delete"
+      "GET": "none",
+      "PATCH": "none",
+      "DELETE": "none"
     },
     "/api/forms/[id]/responses": {
-      "GET": "capability:content.read"
+      "GET": "none"
     },
     "/api/forms/[id]/rotate-link": {
-      "POST": "capability:content.edit"
+      "POST": "none"
     },
     "/api/forms/[id]": {
-      "GET": "capability:content.read",
-      "PATCH": "capability:content.edit",
-      "DELETE": "capability:content.delete"
+      "GET": "none",
+      "PATCH": "none",
+      "DELETE": "none"
     },
     "/api/forms/[id]/versions/[versionId]/restore": {
       "POST": "capability:content.edit"
     },
     "/api/forms/[id]/versions": {
-      "GET": "capability:content.read"
+      "GET": "none"
     },
     "/api/forms/draft": {
       "POST": "none"
