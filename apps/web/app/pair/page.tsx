@@ -124,6 +124,11 @@ export default function PairPage() {
           {busy ? t('l5auth.submitting') : t('l5auth.submit')}
         </Button>
       </form>
+      {secret.trim().length > 0 && secret.trim().length < SECRET_MIN ? (
+        <p className="text-xs opacity-70" data-hint="code-length">
+          {t('l5auth.help.codeLength', { min: SECRET_MIN })}
+        </p>
+      ) : null}
       <p className="text-xs opacity-70">{t('l5auth.help.more')}</p>
     </div>
   )
