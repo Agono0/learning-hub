@@ -1565,6 +1565,9 @@ describe('Host Parity Suite — Advanced Cognitive Engines', () => {
     it('POST /cognitive/pi/evaluate computes Hake gain and Mazur PI via REST', async () => {
       const mock = createMockHttp('POST', '/cognitive/pi/evaluate', {
         suiteId: 'ct-thermal-expansion-plate',
+        q1InitialOptionId: 'opt-a',
+        q1RevoteOptionId: 'opt-b',
+        q2TransferOptionId: 'opt-q2-a',
         q1InitialConfidence: 3,
         q1RevoteConfidence: 5,
         peerDiscussionOccurred: true,
@@ -1576,6 +1579,19 @@ describe('Host Parity Suite — Advanced Cognitive Engines', () => {
       expect(result.data.ok).toBe(true)
       expect(result.data.metrics.hakeNormalizedGain).toBeGreaterThan(0.5)
       expect(result.data.metrics.smithLearningVerification).toBe(true)
+    })
+
+    it('POST /cognitive/pi/evaluate refuses a request that omits the answers (#5850)', async () => {
+      // The route used to fill an omitted answer with the suite's correct option, so a caller who
+      // sent nothing was scored as having answered both questions correctly.
+      const mock = createMockHttp('POST', '/cognitive/pi/evaluate', {
+        suiteId: 'ct-thermal-expansion-plate',
+      })
+      const result = await mock.execute()
+      // The harness reports `res.statusCode` as 200 whatever the handler writes (the mock's
+      // writeHead only records a local), so the refusal is asserted on the body.
+      expect(result.data.ok).toBeUndefined()
+      expect(result.data.error).toBeTruthy()
     })
 
     it('POST /cognitive/pi/deck generates calibrated FSRS-6 review cards via REST', async () => {

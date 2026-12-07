@@ -158,11 +158,14 @@ const piDialogueBodySchema = z.object({
 
 const piEvaluateBodySchema = z.object({
   suiteId: z.string().default('ct-thermal-expansion-plate'),
-  q1InitialOptionId: z.string().optional(),
+  // Required, not optional: the route used to fill an omitted answer with the suite's correct
+  // option, so a caller who sent nothing was scored as having answered both questions correctly
+  // (#5850). A metric about an episode the caller did not describe is not a metric.
+  q1InitialOptionId: z.string(),
   q1InitialConfidence: z.number().min(1).max(5).default(3),
-  q1RevoteOptionId: z.string().optional(),
+  q1RevoteOptionId: z.string(),
   q1RevoteConfidence: z.number().min(1).max(5).default(4),
-  q2TransferOptionId: z.string().optional(),
+  q2TransferOptionId: z.string(),
   peerDiscussionOccurred: z.boolean().default(true),
   vote1AccuracyPct: z.number().min(0).max(100).default(38),
   vote2AccuracyPct: z.number().min(0).max(100).default(82),
@@ -735,12 +738,10 @@ async function postPIEvaluate(req: IncomingMessage, res: ServerResponse): Promis
   const body = await readJson(req, piEvaluateBodySchema)
   const suite = canonicalOr404(getCanonicalConcepTestSuites(), body.suiteId, 'concep test suite')
 
-  const q1Correct = suite.q1Options.find((o) => o.isCorrect)?.id
-  const q2Correct = suite.q2Options.find((o) => o.isCorrect)?.id
-
-  const q1Initial = body.q1InitialOptionId ?? suite.q1Options[0]!.id
-  const q1Revote = body.q1RevoteOptionId ?? q1Correct ?? q1Initial
-  const q2Transfer = body.q2TransferOptionId ?? q2Correct ?? suite.q2Options[0]!.id
+  // The schema requires all three (#5850). Nothing here invents an answer on the caller's behalf.
+  const q1Initial = body.q1InitialOptionId
+  const q1Revote = body.q1RevoteOptionId
+  const q2Transfer = body.q2TransferOptionId
 
   const metrics = calculatePIMetrics({
     suite,
