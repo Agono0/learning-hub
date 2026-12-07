@@ -20,6 +20,7 @@ import { cancelSettlement, createStartLatch } from './timer-settle'
 import {
   advance,
   addTimerLeak,
+  applyLiveTimerAction,
   canAdoptRunningSession,
   cancelTimer,
   channelForEvent,
@@ -28,6 +29,8 @@ import {
   formatClock,
   idleTimerState,
   isFocusing,
+  liveTimerNotificationKey,
+  liveTimerPayload,
   pauseTimer,
   remainingSeconds,
   resumeTimer,
@@ -38,6 +41,7 @@ import {
   timerStartConfigSchema,
   describePhase,
   type FocusTimerState,
+  type LiveTimerAction,
   type RunningSessionRow,
   type TimerStartConfigInput,
 } from '@learning-hub/core/focus-timer'
@@ -53,6 +57,7 @@ import { useToast } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { settleFocusSession, type FocusSettlement } from './focus-session-settle'
 import { deliverLocalNotification } from '@/platform/permissions'
+import { onLiveTimerAction, syncLiveTimer, takePendingLiveTimerAction } from '@/platform/live-timer'
 
 const STORAGE_KEY = 'lh-focus-timer-state'
 
@@ -137,6 +142,11 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
   const prefsRef = useRef<NotificationPrefs | null>(null)
   /** The wall and monotonic readings the current deadline was written at. */
   const clockRef = useRef<{ endsAt: string; wall: number; mono: number } | null>(null)
+  /**
+   * Latest handler for a notification action (pause/resume/stop from the shade). Assigned below,
+   * once the callbacks it needs exist, and read through the ref so the subscription is set up once.
+   */
+  const applyRemoteRef = useRef<(action: LiveTimerAction) => void>(() => {})
   /** Latest completion handler (avoids stale closures in the 1s interval). */
   const eventsHandlerRef = useRef<
     (from: FocusTimerState, to: FocusTimerState, events: string[]) => Promise<void>
@@ -357,8 +367,81 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
     [toast],
   )
 
-  // One start at a time: a second press while the first is still waiting for the server is
-  // ignored, so it cannot create a second session row.
+  /**
+   * The OS countdown — an ongoing Android notification whose chronometer SystemUI renders from the
+   * end instant, or the Windows tray tooltip. Pushed on every transition and never on a tick.
+   *
+   * `liveTimerNotificationKey` is the identity of what the device is showing (phase, deadline,
+   * task), so the 1 Hz render tick above costs the bridge nothing: the digits come from a deadline
+   * the platform already has, which is why the countdown keeps moving with the screen off and the
+   * webview paused. A null payload withdraws the notification.
+   */
+  const pushedLiveKey = useRef<string | null | undefined>(undefined)
+  useEffect(() => {
+    const key = liveTimerNotificationKey(state)
+    if (key === pushedLiveKey.current) return
+    // First render after a reload starts idle. There is nothing to withdraw yet, and the restored
+    // session is about to be pushed: touching the shade here would only flicker it.
+    if (pushedLiveKey.current === undefined && key === null) {
+      pushedLiveKey.current = null
+      return
+    }
+    pushedLiveKey.current = key
+    void syncLiveTimer(liveTimerPayload(state, new Date()))
+  }, [state])
+
+  /**
+   * An action the notification took while no webview was listening — Pause or Stop pressed with
+   * the app backgrounded and its process reclaimed. Applied once on mount, through the same
+   * handler as the live event, so the timer never comes back showing a block the user stopped.
+   */
+  const consumedPendingAction = useRef(false)
+  useEffect(() => {
+    if (consumedPendingAction.current) return
+    consumedPendingAction.current = true
+    void takePendingLiveTimerAction().then((action) => {
+      if (action !== null) applyRemoteRef.current(action)
+    })
+  }, [])
+
+  /**
+   * Notification actions taken while this webview IS alive. The shell fires them as an event, and
+   * they land on the same engine a button on the page uses, so the shade and the page cannot
+   * disagree about whether the block is running.
+   */
+  useEffect(() => {
+    let unlisten: (() => void) | null = null
+    let cancelled = false
+    void onLiveTimerAction((action) => {
+      applyRemoteRef.current(action)
+      // The parked copy exists for a webview that was not running; this one just handled it.
+      void takePendingLiveTimerAction()
+    }).then((stop) => {
+      if (cancelled) stop?.()
+      else unlisten = stop
+    })
+    return () => {
+      cancelled = true
+      unlisten?.()
+    }
+  }, [])
+
+  /**
+   * One place where an OS action becomes engine state. `stop` settles the server row exactly as the
+   * page's cancel does — a block stopped from the shade keeps the minutes it spent — while pause
+   * and resume are the same pure transitions the page calls. Read through a ref so the effects
+   * above never need to be re-subscribed when a dependency changes.
+   */
+  applyRemoteRef.current = (action: LiveTimerAction) => {
+    if (action === 'stop') {
+      settleStopped(stateRef.current)
+      setState((prev) => applyLiveTimerAction(prev, 'stop', new Date()))
+      void queryClient.invalidateQueries({ queryKey: ['focus'] })
+      return
+    }
+    setState((prev) => applyLiveTimerAction(prev, action, new Date()))
+  }
+
   const startLatch = useRef(createStartLatch())
 
   const start = useCallback(
@@ -489,8 +572,7 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
       type?: 'pomodoro' | 'deep' | 'custom'
     }) => {
       const prev = stateRef.current
-      const open =
-        prev.phase === 'focusing' || prev.phase === 'breaking' || prev.phase === 'paused'
+      const open = prev.phase === 'focusing' || prev.phase === 'breaking' || prev.phase === 'paused'
       const sameSession = prev.serverSessionId !== null && prev.serverSessionId === input.sessionId
       // Read before `setState`: settling is a side effect, and React may run an updater twice.
       if (open && !sameSession) settleStopped(prev)

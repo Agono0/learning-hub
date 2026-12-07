@@ -83,6 +83,21 @@
                 android:value="Max Focus device-lock session guard" />
         </service>
 
+        <!-- Focus timer countdown: the ongoing notification whose chronometer SystemUI renders
+             from the block's end instant, so it keeps counting with the screen off and the
+             WebView suspended. It reuses the specialUse type and the permissions already declared
+             for the Max Focus session service above (FOREGROUND_SERVICE,
+             FOREGROUND_SERVICE_SPECIAL_USE, POST_NOTIFICATIONS) and asks for nothing new; its
+             end-of-block alarm is inexact, so it needs no exact-alarm permission either. -->
+        <service
+            android:name=".FocusTimerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Focus timer countdown notification" />
+        </service>
+
         <!-- Boot resume (M2-14): relaunch the app when a session was active
              at power-off; BOOT_COMPLETED is a protected system broadcast. -->
         <receiver
