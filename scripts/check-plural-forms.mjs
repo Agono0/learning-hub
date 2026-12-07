@@ -80,6 +80,8 @@ const ALL_EN = englishCatalog
 
 const BASELINE = join(root, 'scripts', 'plural-baseline.json')
 const ALLOWLIST = join(root, 'scripts', 'plural-allowlist.json')
+// The unclassified count is a ratchet, not a fact: it may only fall (#6849).
+const UNCLASSIFIED_BASELINE = join(root, 'scripts', 'plural-unclassified-baseline.json')
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const scanned = scannedCount(ALL_AR)
@@ -155,11 +157,28 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       )
       .map(([key]) => key)
       .sort()
+    const recorded = existsSync(UNCLASSIFIED_BASELINE)
+      ? JSON.parse(readFileSync(UNCLASSIFIED_BASELINE, 'utf8')).count
+      : unclassified.length
+    if (process.argv.includes('--update-unclassified')) {
+      writeFileSync(
+        UNCLASSIFIED_BASELINE,
+        JSON.stringify({ count: unclassified.length }, null, 2) + '\n',
+      )
+      console.log(`plural: unclassified baseline written: ${unclassified.length}`)
+    } else if (unclassified.length > recorded) {
+      // The list may only fall. A rise means a new value arrived that the rule cannot see, and that is
+      // the failure - not the absolute number, which is a tranche to shrink family by family.
+      console.error(
+        `plural: unclassified rose from ${recorded} to ${unclassified.length} - ${unclassified.length - recorded} new value(s) carry a placeholder and no plural block`,
+      )
+      process.exit(1)
+    }
     if (unclassified.length) {
       const listed = process.argv.includes('--list-unclassified')
       if (listed) for (const key of unclassified) console.log(`plural: unclassified ${key}`)
       console.log(
-        `plural: unclassified ${unclassified.length} value(s) carry a placeholder and no plural block - a list to classify, not a failure. Each is a counted noun to fix or a non-count to allowlist with a reason${listed ? '' : ' (--list-unclassified to print them)'}`,
+        `plural: unclassified ${unclassified.length} value(s) carry a placeholder and no plural block, against a baseline of ${recorded} - a list to classify, and it may only fall. Each is a counted noun to fix with its plural categories or a non-count to allowlist with a reason someone can disagree with${listed ? '' : ' (--list-unclassified to print them)'}`,
       )
     }
     const { keys: pluralKeys, blocks: pluralBlocks } = pluralisedCounts(ALL_AR)
