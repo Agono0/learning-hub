@@ -564,6 +564,9 @@ export async function land({
   // Post-landing, on what the remote now holds rather than on what was written here. Everything
   // from the push down is bookkeeping: the commit is on main whether or not any of it succeeds, and
   // a lane that reads a bookkeeping error as a failed landing re-lands work that is already there.
+  const landerLine = lander.overridden
+    ? `Gate: the lander that ran this was \`${lander.running}\`, not main's \`${lander.onMain}\` - overridden: ${lander.override}. land-ready checked base \`${mainSha}\`.`
+    : `Gate: lander \`${lander.running}\` (main's copy), land-ready checked base \`${mainSha}\`.`
   const note = [
     `Landed as \`${commit}\` on main, squashed from this pull request by \`scripts/land.mjs\`: one commit, one parent (\`${mainSha}\`), author and committer \`${OWNER_NAME} <${OWNER_EMAIL}>\`, no co-author trailer.`,
     '',
