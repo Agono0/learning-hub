@@ -18,10 +18,12 @@
  * created; nothing encrypts workspace content with them, and a removal's protection is the session
  * revocation and grant deletion that happen in the same transaction, not this row.
  *
- * Who may read: a role that holds `members.remove`. This screen is the removal screen, and the person
- * who can remove a member is the person who needs to see whether the revocation reached the other
- * devices. A member is refused with its own code rather than shown an empty list, because an empty
- * list reads as "nothing to see" and that is a different claim.
+ * Who may read: a session whose role holds `members.remove`. This screen is the removal screen, and
+ * the person who can remove a member is the person who needs to see whether the revocation reached
+ * the other devices. A member is refused with its own code rather than shown an empty list, because
+ * an empty list reads as "nothing to see" and that is a different claim. An API key is refused
+ * `session_required`: what this route answers is this device's own wrap keyed by `deviceId`, and a
+ * key has no device.
  *
  * Who may write: any member of the workspace may record a wrap for their own member row and their own
  * device. The custodian id is the caller's member row id, never the auth actor id, and it is never
@@ -43,6 +45,7 @@ import {
 } from '@learning-hub/core/private-vault/vault-epoch'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import type { Principal } from '@learning-hub/core/auth/principal'
 
 const querySchema = z
@@ -103,8 +106,12 @@ function thisDeviceView(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
-  requireKeyHolds(principal, 'vault.read')
+  // A session and nothing else. The payload is this device's own wrap, keyed by `deviceId`, and a
+  // key has no device: there is no caller a key could be for on this route. It used to ask a key for
+  // `vault.read`, which no scope in `publicapi/scopes.ts` can grant, so the refusal was real and the
+  // branch dead - a check that read as a permission the system cannot have. `members.remove` below
+  // still decides which session may read it.
+  const principal = requireSessionOnly(req, { allowMember: true })
   const query = readQuery(req, querySchema)
   const { workspaceId, memberId } = resolveWorkspace(principal, query.workspaceId ?? null)
   try {
