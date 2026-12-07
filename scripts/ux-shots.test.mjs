@@ -115,6 +115,30 @@ test('a row the run did not shoot keeps its verdict, states and sha; a shot row 
   assert.equal(shot.routes[0].reason, undefined)
 })
 
+test('a row keeps every width it was shot at, and a shot adds to the record instead of filtering it', () => {
+  const rows = [['dashboard', 'dashboard', null]]
+  // dashboard was shot at 390 and 1280; this run shot it at 1280 only. The 390 is a width the row was
+  // rendered at, so it stays: the generator's default list is not a filter over what happened (#6650).
+  const afterShot = buildManifest(rows, {
+    previous: {
+      routes: [{ route: 'dashboard', sha: 'none', verdict: 'captured', widths: [390, 1280] }],
+    },
+    results: { dashboard: 'captured' },
+    widths: [1280],
+  })
+  assert.deepEqual(afterShot.routes[0].widths, [390, 1280])
+  // A row this run did not shoot keeps what it declared, whole.
+  const untouched = buildManifest(rows, {
+    previous: {
+      routes: [{ route: 'dashboard', sha: 'none', verdict: 'pass', widths: [390, 1280] }],
+    },
+  })
+  assert.deepEqual(untouched.routes[0].widths, [390, 1280])
+  // A row with nothing recorded starts from the widths this run used.
+  const fresh = buildManifest(rows, {})
+  assert.deepEqual(fresh.routes[0].widths, WIDTHS)
+})
+
 test('a failed shot records its error on its own row and leaves the other rows alone', () => {
   const rows = [
     ['review', 'review', null],
