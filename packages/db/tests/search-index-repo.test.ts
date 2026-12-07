@@ -13,6 +13,7 @@ import {
   indexedWithinWindow,
 } from '@learning-hub/core/search/index-freshness'
 import {
+  dumpIndex,
   indexPage,
   indexablePageIds,
   readIndexState,
@@ -102,5 +103,46 @@ describe('a failed index write', () => {
     // The content the failed index write was covering is still there.
     expect(listStoredPages(workspaceId, false, db).some((page) => page.id === fresh.id)).toBe(true)
     expect(readPageBlocks(fresh.id, db).length).toBeGreaterThan(0)
+  })
+})
+
+/**
+ * `dumpIndex` is the caller-less read from #5173: it takes no caller and filters on nothing, because
+ * the job it exists for is comparing two rebuilds of the whole index. This pins that shape - rows
+ * from two workspaces come back in one call - so a caller that adds a workspace filter has to change
+ * this test on purpose.
+ *
+ * Its own database: the failed-write case above drops `page_search_index` on the shared one and
+ * never recreates it, so anything reading the index after it has to start from a fresh file.
+ */
+describe('dumpIndex, the caller-less read', () => {
+  it("returns every workspace's rows in one call, ordered by page and block", async () => {
+    const { initDb } = await import('../src/index')
+    const fresh = await initDb({
+      path: join(mkdtempSync(join(tmpdir(), 'search-index-dump-')), 'db.sqlite'),
+    })
+    const first = createPageWorkspace('First', fresh).id
+    const second = createPageWorkspace('Second', fresh).id
+    const mine = createStoredPage({
+      workspaceId: first,
+      title: 'Mine',
+      markdown: 'The pemmican marker in the first workspace.',
+    }).id
+    const theirs = createStoredPage({
+      workspaceId: second,
+      title: 'Elsewhere',
+      markdown: 'The pemmican marker in the second workspace.',
+    }).id
+    expect(reindexPage({ pageId: mine, workspaceId: first, nowMs: Date.now() }, fresh).ok).toBe(
+      true,
+    )
+    expect(reindexPage({ pageId: theirs, workspaceId: second, nowMs: Date.now() }, fresh).ok).toBe(
+      true,
+    )
+    const rows = dumpIndex(fresh)
+    const pageIds = [...new Set(rows.map((row) => row.pageId))]
+    expect(pageIds).toEqual(expect.arrayContaining([mine, theirs]))
+    // Stable order, which is what makes two dumps comparable.
+    expect(pageIds).toEqual([...pageIds].sort())
   })
 })
