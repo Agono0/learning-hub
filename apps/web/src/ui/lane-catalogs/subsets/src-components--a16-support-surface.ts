@@ -52,6 +52,7 @@ registerLaneCatalogs({
     "support.crash.sample": "The preview uses a sample event and a sample stack line, so you can see what the filter does.",
     "support.crash.settingsLine": "version, platform, event codes and a filtered stack trace; never a memory snapshot or the workspace id",
     "support.crash.title": "Crash reports",
+    "support.error.copy": "Could not copy the check. Select it above and copy it yourself.",
     "support.error.load": "The check could not run just now. Nothing was sent.",
     "support.intro": "Check the app yourself, put together a file for support, and read what support will and will not ask you for. Everything here runs on this device.",
     "support.localOnly": "Nothing on this page is sent anywhere. Files are saved where you choose.",
