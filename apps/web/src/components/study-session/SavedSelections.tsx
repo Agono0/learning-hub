@@ -8,10 +8,12 @@
  * preview the builder uses, so a card's deck, scheduling state and history stay where they are, and a
  * selection that now matches nothing says so instead of opening an empty session.
  */
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { BookmarkPlus, Play, Trash2 } from 'lucide-react'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Button, Panel, TextField } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
+import { useReadResult } from '@/lib/read-state'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -34,23 +36,15 @@ export function SavedSelections({ applied }: { applied: Record<string, string> |
   const locale = useStoredSetting<string>('language.locale')
   const t = useAppTranslator(locale)
   const { ask, confirmDialog } = useConfirm()
-  const [rows, setRows] = useState<SelectionRow[]>([])
   const [name, setName] = useState('')
   const [note, setNote] = useState<string | null>(null)
   const [busy, setBusy] = useState<number | 'save' | null>(null)
 
-  const load = useCallback(async () => {
-    try {
-      const res = await apiGet<{ selections: SelectionRow[] }>('/api/selections')
-      setRows(res.selections ?? [])
-    } catch {
-      setRows([])
-    }
-  }, [])
-
-  useEffect(() => {
-    void load()
-  }, [load])
+  const read = useReadResult(async () => {
+    const res = await apiGet<{ selections: SelectionRow[] }>('/api/selections')
+    return res.selections ?? []
+  }, 'saved-selections')
+  const rows = read.state.status === 'ready' ? read.state.data : []
 
   const describe = (row: SelectionRow) =>
     row.description.map((part) => t.t(part.key, part.values)).join(' · ')
@@ -62,7 +56,7 @@ export function SavedSelections({ applied }: { applied: Record<string, string> |
     try {
       await apiSend('/api/selections', 'POST', { name, query: applied })
       setName('')
-      await load()
+      read.reload()
       setNote(t.t('l11b.selection.saved'))
     } catch {
       setNote(t.t('l11b.selection.saveErr'))
@@ -104,7 +98,7 @@ export function SavedSelections({ applied }: { applied: Record<string, string> |
     setBusy(row.id)
     try {
       await apiSend(`/api/selections/${row.id}`, 'DELETE')
-      await load()
+      read.reload()
     } finally {
       setBusy(null)
     }
@@ -137,7 +131,13 @@ export function SavedSelections({ applied }: { applied: Record<string, string> |
           ) : (
             <p className="text-xs text-tertiary">{t.t('l11b.selection.previewFirst')}</p>
           )}
-          {rows.length === 0 ? (
+          {read.state.status === 'failed' ? (
+            <LocalizedLoadFailure
+              error={read.state.error}
+              what={t.t('l11b.selection.title')}
+              onRetry={read.reload}
+            />
+          ) : rows.length === 0 ? (
             <p className="text-xs text-tertiary">{t.t('l11b.selection.none')}</p>
           ) : (
             <ul className="space-y-1.5">

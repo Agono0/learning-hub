@@ -305,4 +305,40 @@ export const en: Record<string, string> = {
   's54.concept-schema.assimilation-body':
     'Meaningful learning subsumes concepts into hierarchical propositions rather than rote associations.',
   's54.concept-schema.counts': '{nodes} concepts • {props} propositions',
+  // Flow-state card on /focus (#6012). The card is translated whole: a sentence in the reader's
+  // language inside English furniture reads as broken, not as untranslated.
+  's54.flowstate.title': 'Flow readiness',
+  's54.flowstate.minutes.label': 'Focus minutes this block',
+  's54.flowstate.minutes.aria': 'Focus minutes',
+  's54.flowstate.minutes.value': '{minutes} min',
+  's54.flowstate.accuracy.label': 'Last stretch accuracy',
+  's54.flowstate.accuracy.aria': 'Accuracy percent',
+  's54.flowstate.notStated': 'not stated',
+  's54.flowstate.handSet': 'Based on the values in these sliders, not on measured review data.',
+  's54.flowstate.nothingMeasured':
+    'Nothing measured yet. State the two values above and this card will assess the block; until then it prints no zone, no score and no recommendation.',
+  's54.flowstate.phaseLine': 'Ultradian phase: {phase} · {minutes} min left in block',
+  's54.flowstate.suggested': 'Suggested: {action}',
+  's54.flowstate.ratio': ' (challenge–skill ratio {ratio})',
+  's54.flowstate.strain': 'Grade strain {strain}/5',
+  's54.flowstate.failed': 'Flow assessment failed to load — check the connection and retry.',
+  's54.flowstate.zone.flow': 'in flow',
+  's54.flowstate.zone.boredom': 'under-challenged',
+  's54.flowstate.zone.anxiety': 'stretched',
+  's54.flowstate.zone.fatigue': 'tiring',
+  's54.flowstate.phase.peak_focus': 'peak focus',
+  's54.flowstate.phase.sustained_effort': 'sustained effort',
+  's54.flowstate.phase.restorative_break_due': 'a break is due',
+  's54.flowstate.action.continue': 'keep going as you are',
+  's54.flowstate.action.increase_difficulty': 'make it harder',
+  's54.flowstate.action.ease_difficulty': 'make it easier',
+  's54.flowstate.action.take_rest': 'take a rest',
+  's54.flowstate.recommend.rest-due':
+    'You have been at this long enough that working memory is filling up. A 15-minute rest now will do more for the next block than pushing on.',
+  's54.flowstate.recommend.ease-off':
+    'The work is asking more than you can retrieve right now. Slow the drills down, or go back over the cards you already know.',
+  's54.flowstate.recommend.ramp-up':
+    'You are answering fast and right, which means this has stopped teaching you. Raise the difficulty, or test yourself on putting it together.',
+  's54.flowstate.recommend.hold-flow':
+    'The difficulty and your skill are lined up: this is the state where it sticks. Stay with it.',
 }
