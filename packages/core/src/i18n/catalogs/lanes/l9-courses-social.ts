@@ -1663,6 +1663,7 @@ export const en: Record<string, string> = {
   'l9.outline.checks': 'Outline checks',
   'l9.outline.clean': 'No structural problems found.',
   'l9.outline.copy': 'Copy as Markdown',
+  'l9.outline.copy-failed': 'Could not copy the outline. Allow clipboard access and try again.',
   'l9.outline.copied': 'Copied',
   'l9.outline.download': 'Download outline',
   'l9.outline.error': 'Could not load the outline. Try again in a moment.',

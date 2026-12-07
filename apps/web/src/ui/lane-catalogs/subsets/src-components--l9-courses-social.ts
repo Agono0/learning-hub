@@ -805,6 +805,7 @@ registerLaneCatalogs({
     "l9.outline.clean": "No structural problems found.",
     "l9.outline.copied": "Copied",
     "l9.outline.copy": "Copy as Markdown",
+    "l9.outline.copy-failed": "Could not copy the outline. Allow clipboard access and try again.",
     "l9.outline.csv": "Download as spreadsheet",
     "l9.outline.download": "Download outline",
     "l9.outline.empty": "This course has no lessons yet.",
