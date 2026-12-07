@@ -244,6 +244,7 @@ export const en: Record<string, string> = {
   'history.diff': '{added} added, {removed} removed, {changed} changed, {moved} moved',
   'history.diff-none': 'No differences from now.',
   'history.failed': 'The history could not be read.',
+  'history.retry': 'Try again',
   'history.name': 'Name this version',
   'history.cleanup': 'Clean up old versions',
   'history.cleanup-none': 'Nothing to clean up: every version is still kept.',
