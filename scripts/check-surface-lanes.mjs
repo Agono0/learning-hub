@@ -210,8 +210,12 @@ function dropIgnored(paths) {
   } catch (error) {
     // Exit 1 is git saying "none of these are ignored", which is the common case and not a failure.
     if (error?.status === 1) return paths
-    console.warn(`warn: could not ask git which paths are ignored (${error?.message ?? error})`)
-    return paths
+    // A filter this gate cannot apply changes the population it scans, so continuing would report on
+    // a different tree than the one it names. Exit 2 is the repo's code for could not run.
+    console.error(
+      `could not check: git could not say which paths are ignored (${error?.message ?? error}), so the files this gate scans are not the files it would have scanned`,
+    )
+    process.exit(2)
   }
 }
 
