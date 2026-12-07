@@ -177,12 +177,25 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
     clockRef.current = { endsAt: state.endsAt, wall: Date.now(), mono: monotonicNow() }
   }, [state])
 
+  /**
+   * Is a deadline counting down right now? Only `focusing` and `breaking` are: idle has no deadline
+   * at all, and a paused block carries the seconds it stopped at in `pausedRemainingSeconds`.
+   */
+  const counting = state.phase === 'focusing' || state.phase === 'breaking'
+
   // 1Hz tick + visibility reconciliation (background tabs throttle intervals, so the next visible
-  // frame reconciles). A block's length is real elapsed time, not clock digits: when the wall clock
-  // jumps away from the monotonic clock the deadline moves with the jump, so a forward jump cannot
-  // end the block and a backward jump cannot lengthen it (AMB-5300 rules 1 and 2, AMB-5303 rules 1
-  // and 2). A state an action changed since the last tick re-anchors instead of correcting: that
-  // action already wrote a deadline from the wall clock at the moment the person pressed it.
+  // frame reconciles). The tick is scheduled only while a deadline is counting down. It used to run
+  // from mount, forever, which committed a render every second on every page — including the ones
+  // where nothing is running — to redraw a number that could not change. Nothing goes stale while
+  // it is off: the deadline is absolute (`endsAt`), so the tick that resumes with a block reads the
+  // same instant the platform was handed, and a paused block's remaining time is frozen in state
+  // rather than derived from the clock.
+  //
+  // A block's length is real elapsed time, not clock digits: when the wall clock jumps away from
+  // the monotonic clock the deadline moves with the jump, so a forward jump cannot end the block
+  // and a backward jump cannot lengthen it (AMB-5300 rules 1 and 2, AMB-5303 rules 1 and 2). A
+  // state an action changed since the last tick re-anchors instead of correcting: that action
+  // already wrote a deadline from the wall clock at the moment the person pressed it.
   useEffect(() => {
     const reconcile = (writeBack: boolean) => {
       const current = stateRef.current
@@ -213,10 +226,12 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
         setState(next) // always write back: recompute keeps persisted endsAt fresh
       }
     }
-    const t = setInterval(() => {
-      reconcile(false)
-      setTick((n) => n + 1)
-    }, 1000)
+    const t = counting
+      ? setInterval(() => {
+          reconcile(false)
+          setTick((n) => n + 1)
+        }, 1000)
+      : null
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return
       reconcile(true)
@@ -224,11 +239,14 @@ export function GlobalTimerProvider({ children }: { children: React.ReactNode })
     document.addEventListener('visibilitychange', onVisible)
     window.addEventListener('focus', onVisible)
     return () => {
-      clearInterval(t)
+      if (t !== null) clearInterval(t)
       document.removeEventListener('visibilitychange', onVisible)
       window.removeEventListener('focus', onVisible)
     }
-  }, [])
+    // `counting` is the whole switch: the listeners stay mounted while idle (a block restored from
+    // another screen, or one whose tab was throttled while hidden, reconciles on the next visible
+    // frame rather than waiting for a tick that is not running).
+  }, [counting])
 
   /** Settle the server session + notify, honoring the Notification Center gate. */
   const handleEvents = async (from: FocusTimerState, _to: FocusTimerState, events: string[]) => {
