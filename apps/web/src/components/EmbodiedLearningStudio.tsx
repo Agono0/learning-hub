@@ -245,12 +245,12 @@ export function EmbodiedLearningStudio() {
         onChange={setTab}
         items={(
           [
-            { key: 'scenarios', label: 'Scenarios' },
-            { key: 'ground', label: 'Ground' },
-            { key: 'gesture', label: 'Gesture' },
-            { key: 'mismatch', label: 'Mismatch' },
-            { key: 'fade', label: 'Fade' },
-            { key: 'enact', label: 'Enact' },
+            { key: 'scenarios', label: t('s4m.embodiedlearning.39') },
+            { key: 'ground', label: t('s4m.embodiedlearning.40') },
+            { key: 'gesture', label: t('s4m.embodiedlearning.41') },
+            { key: 'mismatch', label: t('s4m.embodiedlearning.42') },
+            { key: 'fade', label: t('s4m.embodiedlearning.43') },
+            { key: 'enact', label: t('s4m.embodiedlearning.44') },
           ] as const
         ).filter((item) => item.key === 'scenarios' || scenario !== null)}
       />
