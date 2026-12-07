@@ -17,13 +17,11 @@ import {
   type NotificationLogEntry,
   type NotificationPrefs,
 } from '@learning-hub/core/notification-center'
+import {
   CHANNEL_POLICY,
   SUPPRESSION_RETENTION_DAYS,
   buildSuppressionFeed,
 } from '@learning-hub/core/notification-center/gate'
-import { NOTIFICATION_CHANNEL_IDS, type NotificationChannelId, type NotificationLogEntry, type NotificationPrefs } from '@learning-hub/core/notification-center'
-import { CHANNEL_POLICY, SUPPRESSION_RETENTION_DAYS, buildSuppressionFeed } from '@learning-hub/core/notification-center/gate'
-import { NOTIFICATION_CHANNELS } from '@learning-hub/core/notification-center'
 import { Button } from '@/ui'
 import { channelTitle } from '@/lib/notification-channel-copy'
 import { useStoredSetting } from '@/lib/settings-store'
