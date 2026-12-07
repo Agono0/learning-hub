@@ -12,6 +12,7 @@ import { z } from 'zod'
 import { joinViaDomain } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requireOwnAddress, requirePrincipal } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 import { seatLimit } from '@/server/admin-console'
 
 const bodySchema = z.object({
@@ -25,6 +26,9 @@ export const POST = withRoute(async (req: Request) => {
   requireKeyHolds(principal, 'settings.domains')
   const body = await readJson(req, bodySchema)
   const email = requireOwnAddress(principal, body.email)
+  // A domain join seats a new person, so it is new hosted work (SUS-001 rule 2). No member claim
+  // sits in front of this route - the joiner is not a member yet - so the state is the only gate.
+  assertHostedWorkAllowed(body.workspaceId)
   // The cap is the workspace's plan, not a number the joiner sends: the join route has no member
   // claim in front of it, so a request-carried limit let anyone with a domain address fill a
   // workspace past its seats (INV-004 rules 4 and 5).
