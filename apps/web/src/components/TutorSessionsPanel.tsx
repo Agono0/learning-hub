@@ -189,29 +189,35 @@ export function TutorSessionsPanel({ locale: requestedLocale }: { locale?: strin
   } | null>(null)
   const [ratingsError, setRatingsError] = useState<unknown>(null)
 
+  // The ratings are their own read, so the retry can repeat exactly that read instead of the
+  // sessions beside it.
+  const loadRatings = useCallback(async () => {
+    try {
+      const agg = await apiGet<{
+        tutor: RatingAggregateView | null
+        learner: RatingAggregateView | null
+      }>(`/api/social/tutor-sessions?ratings=1`)
+      setRatings({ tutor: agg.tutor ?? null, learner: agg.learner ?? null })
+      setRatingsError(null)
+    } catch (e) {
+      // The aggregates stay best effort, but "no ratings" is not what a failed read found: the
+      // sessions are still shown, and the line says which read did not come back.
+      setRatings(null)
+      setRatingsError(e)
+    }
+  }, [])
+
   const load = useCallback(async () => {
     try {
       const res = await apiGet<{ sessions: SessionView[] }>(`/api/social/tutor-sessions`)
       setRows(res.sessions)
       setState('ok')
       // The aggregates are best effort: a failed read leaves them out, never the sessions.
-      try {
-        const agg = await apiGet<{
-          tutor: RatingAggregateView | null
-          learner: RatingAggregateView | null
-        }>(`/api/social/tutor-sessions?ratings=1`)
-        setRatings({ tutor: agg.tutor ?? null, learner: agg.learner ?? null })
-        setRatingsError(null)
-      } catch (e) {
-        // The aggregates stay best effort, but "no ratings" is not what a failed read found: the
-        // sessions are still shown, and the line says which read did not come back.
-        setRatings(null)
-        setRatingsError(e)
-      }
+      await loadRatings()
     } catch {
       setState('error')
     }
-  }, [])
+  }, [loadRatings])
 
   useEffect(() => {
     setState('loading')
@@ -241,7 +247,7 @@ export function TutorSessionsPanel({ locale: requestedLocale }: { locale?: strin
         <StatementList locale={locale} />
       </div>
       {!ratings && ratingsError ? (
-        <LocalizedLoadFailure error={ratingsError} what="the ratings" onRetry={() => void load()} />
+        <LocalizedLoadFailure error={ratingsError} what="the ratings" onRetry={() => void loadRatings()} />
       ) : null}
       {ratings?.tutor || ratings?.learner ? (
         <div className="space-y-1" data-testid="session-ratings">
