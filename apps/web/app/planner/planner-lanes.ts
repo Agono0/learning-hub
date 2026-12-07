@@ -14,6 +14,7 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const APP_PLANNER_LANES = [
+  'a16-destructive',
   'a17-route-planner',
   'failure-what',
   'm1-state-messages',

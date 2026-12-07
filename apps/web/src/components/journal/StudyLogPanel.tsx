@@ -13,11 +13,13 @@
  * a "corrected" badge (AMB-900 rule 4).
  */
 import { useState } from 'react'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { secondsToDisplayMinutes } from '@learning-hub/core/focus/stats-rules'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 interface SessionRow {
   id: string
@@ -51,6 +53,8 @@ function startTime(iso: string): string {
 const RATING_LABELS = ['', 'rough', 'ok', 'good', 'great', 'flow'] as const
 
 export function StudyLogPanel() {
+  const { t } = useAppTranslator()
+  const { ask, confirmDialog } = useConfirm()
   const qc = useQueryClient()
   const tz = new Date().getTimezoneOffset()
   const [adding, setAdding] = useState(false)
@@ -138,14 +142,16 @@ export function StudyLogPanel() {
               className="input"
               value={fDate}
               onChange={(e) => setFDate(e.target.value)}
-              lang="en" aria-label="session date"
+              lang="en"
+              aria-label="session date"
             />
             <input
               type="time"
               className="input"
               value={fStart}
               onChange={(e) => setFStart(e.target.value)}
-              lang="en" aria-label="start time"
+              lang="en"
+              aria-label="start time"
             />
             <input
               type="number"
@@ -154,7 +160,8 @@ export function StudyLogPanel() {
               max={720}
               value={fMinutes}
               onChange={(e) => setFMinutes(Number(e.target.value))}
-              lang="en" aria-label="minutes focused"
+              lang="en"
+              aria-label="minutes focused"
             />
             <input
               type="text"
@@ -259,7 +266,8 @@ export function StudyLogPanel() {
                     <button
                       type="button"
                       className="btn-ghost p-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
-                      lang="en" aria-label="edit rating"
+                      lang="en"
+                      aria-label="edit rating"
                       onClick={() => setEditingId(editingId === s.id ? null : s.id)}
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -267,8 +275,18 @@ export function StudyLogPanel() {
                     <button
                       type="button"
                       className="btn-ghost p-1 text-status-warning-text h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
-                      lang="en" aria-label="delete session"
-                      onClick={() => remove.mutate(s.id)}
+                      lang="en"
+                      aria-label="delete session"
+                      onClick={() => {
+                        void ask({
+                          title: t('destructive.journal.session.title'),
+                          confirmLabel: t('destructive.confirm.delete'),
+                          cancelLabel: t('destructive.confirm.cancel'),
+                          destructive: true,
+                        }).then((ok) => {
+                          if (ok) remove.mutate(s.id)
+                        })
+                      }}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -279,6 +297,7 @@ export function StudyLogPanel() {
           </table>
         </div>
       )}
+      {confirmDialog}
     </div>
   )
 }
