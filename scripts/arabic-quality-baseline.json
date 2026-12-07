@@ -1,7 +1,6 @@
 {
   "packages/core/src/i18n/catalogs/lanes/a6-ambient-blocklist.ts:ambient.presets.nameTooLong": "hardcoded-quantity: \"60\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/a6-ambient-blocklist.ts:scenes.name.tooLong": "hardcoded-quantity: \"80\" written into the sentence",
-  "packages/core/src/i18n/catalogs/lanes/are-disputes.ts:exam.dispute.code.bad_credit": "hardcoded-quantity: \"0\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/cap-i18n.ts:capture.i18n.voice.rewind": "hardcoded-quantity: \"10\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/l1-editor-databases.ts:blocks.off": "hardcoded-quantity: \"1\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/l10b-inbox-insights.ts:journal.date.tooOld": "hardcoded-quantity: \"7\" written into the sentence",
