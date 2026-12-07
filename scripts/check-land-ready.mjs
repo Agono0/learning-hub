@@ -364,10 +364,68 @@ function checkLint(touched) {
   lines.push(`eslint on the touched files: FAIL (${files.length} file(s), warnings as errors)`)
 }
 
+/**
+ * 5. The hub worker still bundles, both route tables still agree, and the boot closure still fits.
+ *
+ * Why a bundle in the landing path: on 2026-12-07 main was unbuildable from 15:48 to 16:31 -
+ * `breathingProtocolSchema` and `updateTagInputSchema` were deleted with their importers left in
+ * place - and three landings went into that tree. Nothing else in this script compiles anything: it
+ * checks manifests, registries, duplicate bindings, eslint on the touched files and generated
+ * artifacts, so a green run of all of it is not a build verdict. This test is. It failed naming the
+ * file, the line and the missing export on both breaks, in seconds, when nothing else did.
+ */
+function checkWorkerRegistry() {
+  const before = failures.length
+  const script = join(root, 'scripts/hub-worker-lazy-registry.test.mjs')
+  if (!existsSync(script)) {
+    couldNotRun.push('hub worker registry: scripts/hub-worker-lazy-registry.test.mjs is missing')
+    lines.push('hub worker registry: COULD-NOT-RUN (the test that proves the build is missing)')
+    return
+  }
+  // esbuild's service dies under the box's default old-space ceiling on a cold run, which reads as a
+  // broken worker rather than a starved one. Same reason as GATE_NODE_OPTIONS above.
+  const env = { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS }
+  // A `node --test` started from inside another test runner is skipped with a warning and exits 0, so
+  // the build verdict would be a green with no tests run. The lander is not a test runner, but a test
+  // that exercises this step is, so the context is cleared for the child either way.
+  delete env.NODE_TEST_CONTEXT
+  const result = run(process.execPath, ['--test', script], { env, maxBuffer: 32 * 1024 * 1024 })
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+  if (result.status === 0 && /skipping running files|^# pass 0$/m.test(output)) {
+    couldNotRun.push('hub worker registry: node --test skipped the file, so nothing proved the build')
+    lines.push('hub worker registry: COULD-NOT-RUN (the test runner skipped the file)')
+    return
+  }
+  if (result.status === 0) {
+    lines.push(
+      'hub worker registry: ok (the worker bundles, the eager and lazy route tables agree, the boot closure is under budget)',
+    )
+    return
+  }
+  // Both bundle tests report the same esbuild errors, so the same line arrives twice; a reader needs
+  // it once. The `not ok` lines are kept only when nothing named the cause.
+  const named = [...new Set(output.split('\n').map((line) => line.trim()).filter((line) => /ERROR:/.test(line)))]
+  for (const line of (named.length ? named : [`the build test exited ${result.status} with no named failure`]).slice(0, 6)) {
+    failures.push(`hub worker registry: ${line}`)
+  }
+  lines.push(`hub worker registry: FAIL (${failures.length - before} finding(s)) - this tree does not build`)
+}
+
+// A diagnostic mode for the build verdict alone: it is the step that costs seconds, and it is what
+// proved tonight's two breaks, so it can be asked for on its own.
+if (args.includes('--worker-only')) {
+  checkWorkerRegistry()
+  for (const line of lines) console.log(`land-ready: ${line}`)
+  for (const failure of failures) console.error(`land-ready: FAIL ${failure}`)
+  for (const blocked of couldNotRun) console.error(`land-ready: COULD-NOT-RUN ${blocked}`)
+  process.exit(failures.length ? 1 : couldNotRun.length ? 2 : 0)
+}
+
 checkGenerators()
 checkTemplateGates()
 await checkTouchedFiles()
 checkLint(touchedFiles())
+checkWorkerRegistry()
 
 for (const line of lines) console.log(`land-ready: ${line}`)
 if (!failures.length && !couldNotRun.length) {

@@ -28,6 +28,12 @@ function plantedRepo(generatorSource) {
     // A box without node_modules will fail these tests loudly on the typescript message instead.
   }
   writeFileSync(join(root, 'scripts/gen-lane-catalogs.mjs'), generatorSource)
+  // The build verdict runs `node --test` on this file, so a fixture without it reports the step as
+  // could-not-run instead of exercising it.
+  writeFileSync(
+    join(root, 'scripts/hub-worker-lazy-registry.test.mjs'),
+    "import test from 'node:test'\ntest('the worker bundles', () => {})\n",
+  )
   writeFileSync(join(root, 'apps/web/example.ts'), 'export const a = 1\n')
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
   git('init', '-q')
@@ -70,4 +76,43 @@ test('a generator that is current does not fail that step', () => {
   const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
   const { output } = landReady(repo)
   assert.doesNotMatch(output, /lane catalogs:/, 'a passing generator is not reported as a failure')
+})
+
+test('a tree that does not build is a refusal, naming the file, the line and the export', () => {
+  const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
+  writeFileSync(
+    join(repo.root, 'scripts/hub-worker-lazy-registry.test.mjs'),
+    [
+      "import test from 'node:test'",
+      "import assert from 'node:assert/strict'",
+      "test('the lazy registry serves the same route table as the eager one', () => {",
+      "  assert.equal(1, 0, 'packages/core/src/coherence/priming.ts:20:9: ERROR: No matching export in \"coherence.schema.ts\" for import \"breathingProtocolSchema\"')",
+      '})',
+      '',
+    ].join('\n'),
+  )
+  const { status, output } = landReady(repo)
+  assert.notEqual(status, 0, 'a tree that does not build must not land')
+  assert.match(output, /hub worker registry: .*priming\.ts:20:9/, 'the failure names the file and the line')
+  assert.match(output, /No matching export/, 'and the export that is missing')
+  assert.match(output, /does not build/, 'the step says what it means')
+})
+
+test('a tree that builds reports the step as ok', () => {
+  const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
+  const { output } = landReady(repo)
+  assert.match(output, /hub worker registry: ok/)
+  assert.doesNotMatch(output, /hub worker registry: FAIL/)
+})
+
+test('a skipped worker test is could-not-run, never a green build', () => {
+  const repo = plantedRepo("console.log('every lane catalog is current')\nprocess.exit(0)\n")
+  writeFileSync(
+    join(repo.root, 'scripts/hub-worker-lazy-registry.test.mjs'),
+    "import test from 'node:test'\ntest('x', () => {})\nconsole.log('skipping running files')\n",
+  )
+  const { status, output } = landReady(repo)
+  assert.match(output, /hub worker registry: COULD-NOT-RUN/)
+  assert.doesNotMatch(output, /hub worker registry: ok/)
+  assert.notEqual(status, 0, 'a verdict that proved nothing is not a pass')
 })
