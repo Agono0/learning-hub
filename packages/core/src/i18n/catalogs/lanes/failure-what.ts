@@ -114,4 +114,5 @@ export const en: Record<string, string> = {
   'failure.what.plannedBlock': 'that planned block',  'failure.what.freeRecallScore': 'the score for this round',
   'failure.what.freeRecallHandoff': 'sending the gaps to the bank',
   'failure.what.relatedContent': 'related content',
+  'failure.what.reminders': 'your reminders',
 }
