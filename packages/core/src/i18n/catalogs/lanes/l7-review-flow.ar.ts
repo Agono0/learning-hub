@@ -175,6 +175,8 @@ export const ar: Record<string, string> = {
   'l7.review.grade.hard': 'صعب',
   'l7.review.grade.good': 'كويس',
   'l7.review.grade.easy': 'سهل',
+  'l7.decks.system.selfExplanation': 'الشرح الذاتي',
+  'l7.decks.system.dualCoding': 'الترميز المزدوج',
   'l7.decks.title': 'المجموعات والكروت',
   'l7.decks.loading': 'بنحمّل المجموعات',
   'l7.decks.newCard': 'كارت جديد',

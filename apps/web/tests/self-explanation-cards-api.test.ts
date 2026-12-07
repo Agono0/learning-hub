@@ -24,6 +24,8 @@ const ORIGIN = 'http://localhost'
 const URL_PATH = '/api/self-explanation/cards'
 
 let route: typeof import('../src/server/handlers/self-explanation/cards/route')
+let decksTable: typeof import('@learning-hub/db/schema/01-content')['decks']
+let getDb: typeof import('@learning-hub/db')['getDb']
 let owner: TestOwner
 let key: RestrictedKey
 let writer: RestrictedKey
@@ -41,6 +43,8 @@ const payload = {
 
 beforeAll(async () => {
   route = await import('../src/server/handlers/self-explanation/cards/route')
+  decksTable = (await import('@learning-hub/db/schema/01-content')).decks
+  getDb = (await import('@learning-hub/db')).getDb
   owner = await makeTestOwner({ origin: ORIGIN })
   key = mintRestrictedKey(owner, { scopes: ['deck:read'], origin: ORIGIN })
   // The same gate, from the other side: a key that does hold content.edit files the cards, so the
@@ -54,7 +58,17 @@ describe('POST /api/self-explanation/cards', () => {
       owner.request(URL_PATH, { method: 'POST', json: payload }),
     )
     expect(first.status).toBe(201)
-    expect(await first.json()).toMatchObject({ ok: true, created: 1, skipped: 0 })
+    const firstBody = await first.json()
+    expect(firstBody).toMatchObject({ ok: true, created: 1, skipped: 0 })
+
+    // The row stores the id, not a sentence: the name a person reads comes from the catalog, so the
+    // deck is not written in English into the learner's own data.
+    const row = getDb()
+      .select()
+      .from(decksTable)
+      .all()
+      .find((d) => d.id === firstBody.deckId)
+    expect(row?.name).toBe('self-explanation')
 
     const second = await route.POST(
       owner.request(URL_PATH, { method: 'POST', json: payload }),

@@ -1,7 +1,7 @@
 /**
  * /api/self-explanation/cards: "Export to Review Engine" from the self-explanation studio.
  *
- * POST { cards: [{ id, front, back, tags }] } files the cards in the "Self Explanation" deck
+ * POST { cards: [{ id, front, back, tags }] } files the cards in the "self-explanation" deck
  * (created on first use). Each card carries `sourceKey` = `selfexplanation:<id>`, so exporting the
  * same problem twice adds nothing and reports `skipped`.
  *
@@ -19,7 +19,9 @@ import { validateCardContent } from '@learning-hub/core/cards'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
-const DECK_NAME = 'Self Explanation'
+// The deck row stores this id, never a display name: the list draws it through the catalog
+// (`systemDeckNameKey`), so an Arabic reader sees an Arabic name and the row is not language.
+const DECK_ID = 'self-explanation'
 const SOURCE = 'self-explanation'
 const KEY_PREFIX = 'selfexplanation:'
 
@@ -55,10 +57,10 @@ export const POST = withRoute(async (req: Request) => {
   let created = 0
 
   withTransaction((tx) => {
-    const found = tx.select().from(decks).where(eq(decks.name, DECK_NAME)).get()
+    const found = tx.select().from(decks).where(eq(decks.name, DECK_ID)).get()
     deckId = found
       ? found.id
-      : tx.insert(decks).values({ name: DECK_NAME, emoji: '🧠' }).returning().get().id
+      : tx.insert(decks).values({ name: DECK_ID, emoji: '🧠' }).returning().get().id
     for (const c of fresh) {
       const validated = validateCardContent('basic', { basic: { front: c.front, back: c.back } })
       if (!validated.ok) throw new ApiError(400, `invalid card ${c.id}`)
