@@ -129,38 +129,53 @@ export function regenerateGeneratedFiles({
       }
     }
     const failed = []
-    for (const generator of present) {
+    const run = (generator, mode) => {
       const command =
         generator.via === 'tsx' ? join(scratch, 'node_modules', '.bin', 'tsx') : process.execPath
       if (generator.via === 'tsx' && !existsSync(command)) {
-        failed.push(`${generator.label}: could not run - node_modules/.bin/tsx is missing`)
-        continue
+        return `${generator.label}: could not run - node_modules/.bin/tsx is missing`
       }
-      execFileSync(command, [join(scratch, generator.script), '--write'], {
-        cwd: scratch,
-        encoding: 'utf8',
-        maxBuffer: 1 << 28,
-        stdio: 'pipe',
-      })
       try {
-        execFileSync(command, [join(scratch, generator.script), '--check'], {
+        execFileSync(command, [join(scratch, generator.script), mode], {
           cwd: scratch,
           encoding: 'utf8',
           maxBuffer: 1 << 28,
           stdio: 'pipe',
         })
+        return ''
       } catch (err) {
         const out = `${err.stdout ?? ''}${err.stderr ?? ''}`
           .split('\n')
           .map((l) => l.trim())
           .filter(Boolean)
-        failed.push(
-          `${generator.label}: ${out[0] ?? `--check exited ${err.status}`} (still stale after --write)`,
-        )
+        return `${generator.label}: ${out[0] ?? `${mode} exited ${err.status}`}`
       }
+    }
+    // Generators feed each other, so one pass is not enough. On main on 2026-12-07 a single pass left
+    // `src-lib--vault-items.ts` stale: surface catalogs ran, then surface manifests rewrote
+    // `lib-lanes.ts`, and the subset built from that lane list was stale the moment it was written.
+    // Regenerate to a fixed point instead of assuming an order; the pass cap is what keeps a
+    // generator that never settles from looping forever.
+    let previous = null
+    for (let pass = 1; pass <= 3; pass += 1) {
+      const writeErrors = present.map((generator) => run(generator, '--write')).filter(Boolean)
+      if (writeErrors.length) {
+        failed.push(...writeErrors.map((e) => `${e} (--write failed)`))
+        break
+      }
+      git(['add', '-A'], scratch)
+      const current = git(['write-tree'], scratch)
+      if (current === previous) break
+      previous = current
     }
     // Rule 1: regenerate then re-verify. A generator that disagrees with itself after writing is a
     // finding about the branch, not a stale artifact to paper over.
+    if (!failed.length) {
+      for (const generator of present) {
+        const error = run(generator, '--check')
+        if (error) failed.push(`${error} (still stale after --write)`)
+      }
+    }
     if (failed.length) {
       throw new Error(`generated artifacts could not be regenerated: ${failed.join('; ')}`)
     }
