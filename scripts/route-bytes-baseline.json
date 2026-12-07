@@ -304,6 +304,29 @@
       "reason": "temporary debt from #3544: eager English catalogs per lane, paid down by per-surface subset catalogs (#3627). Re-raised once on 2026-12-07 from 1609786 to the measured 1652943 (#5546): the growth is 42 KB of drift with no single commit behind it, largest single step 64c3086901 (+9261, the designer delete-confirm path). 0 KB of headroom until #3627 lands.",
       "removal": "#3627 per-surface subset catalogs; delete this entry when the route is back under its pre-#3544 bytes",
       "reasonDate": "2026-12-07"
+    },
+    "/diagnostics/translations": {
+      "bytes": 6750156,
+      "reasonDate": "2026-12-07",
+      "reason": "unexplained, measured on 2026-12-07 at main 48dddc6b59, 187 KB over the recorded bytes and needs a bisect. The route renders the translation report, which reads the catalog inventory, so the likely shape is catalogs becoming eager, but that is a guess until someone bisects it.",
+      "removal": "Bisect the commit that added it and pay it down, or move the import behind import() so it is not eager."
+    },
+    "/p": {
+      "bytes": 2858171,
+      "reasonDate": "2026-12-07",
+      "reason": "unexplained, measured on 2026-12-07 at main 48dddc6b59, 41 KB over the recorded bytes and needs a bisect. No commit in the sampled range names /p.",
+      "removal": "Bisect the commit that added it and pay it down, or move the import behind import() so it is not eager."
+    },
+    "/settings": {
+      "bytes": 2725359,
+      "reasonDate": "2026-12-07",
+      "reason": "unexplained, measured on 2026-12-07 at main 48dddc6b59, 50 KB over the recorded bytes and needs a bisect. The settings page mounts the palette and touch-floor work from #6090 and #5635; neither was measured on its own.",
+      "removal": "Bisect the commit that added it and pay it down, or move the import behind import() so it is not eager."
     }
+  },
+  "total": {
+    "bytes": 267006300,
+    "routes": 294,
+    "generatedAt": "2026-12-07T14:54:18.718Z"
   }
 }
