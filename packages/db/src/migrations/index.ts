@@ -237,6 +237,7 @@ import { studySessionEditsMigration } from './326-study-session-edits'
 import { studySessionBreakMinutesMigration } from './746-study-session-break-minutes'
 import { focusSessionProtocolMigration } from './748-focus-session-protocol'
 import { actorPreferencesMigration } from './749-actor-preferences'
+import { intakeOwnerMigration } from './750-intake-owner'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -1110,6 +1111,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // the owner's AI key. Number 749, the ledger's next free number. The backfill copies the owner's
   // three values in and is idempotent (`ON CONFLICT DO NOTHING`).
   actorPreferencesMigration,
+  // Intake ownership: one owner column on the intake log and on the import manifests, backfilled
+  // from `owner_identity`, so a batch id or a clear can no longer reach another principal's rows.
+  // Number 750, the ledger's next free number above 749.
+  intakeOwnerMigration,
   // Make duplicate URL keys unique within, not across, workspace inboxes.
   readingQueueWorkspaceUrlKeyMigration,
   // The workspace that published a marketplace listing, so only it can unpublish (#5751). Number

@@ -94,6 +94,23 @@ describe('practice studio strings (EN and AR)', () => {
     }
   })
 
+  it('paints only its own keys, so the page carries no lane registry (#5486)', () => {
+    // The page imported `../shared-lane-catalogs`, the registry that registers all ninety lanes at
+    // module scope, and then resolved every word from `strings.ts` instead. Nothing in its key set
+    // is a lane key, so the import only put the whole English catalog in this route's graph. This
+    // holds both halves: no blanket registration, and no key the local map cannot answer.
+    const src = readFileSync(
+      join(__dirname, '../src/components/practice-studio/PracticeStudio.tsx'),
+      'utf8',
+    )
+    expect(src).not.toMatch(/shared-lane-catalogs/)
+    const keys = [...src.matchAll(/\bt\(\s*`([^`]+)`|\bt\(\s*'([^']+)'/g)].map(
+      (match) => match[1] ?? match[2] ?? '',
+    )
+    expect(keys.length).toBeGreaterThan(20)
+    expect(keys.filter((key) => !key.startsWith('practiceStudio.'))).toEqual([])
+  })
+
   it('uses logical layout classes only, so the page mirrors in RTL', () => {
     const src = readFileSync(
       join(__dirname, '../src/components/practice-studio/PracticeStudio.tsx'),

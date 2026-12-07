@@ -164,9 +164,9 @@ export const MEMBERS = [
   'check:migration-ids',
   // Migrations are numbered by hand on separate branches, so two open PRs can claim the same number
   // and no single PR's CI can see it (#3796). The script reads every open PR from the API, so it
-  // needs GITHUB_TOKEN: on CI it refuses without one rather than passing quietly, and locally it
-  // prints that it skipped. It fails on a collision that could land; a draft-only collision is
-  // printed and passes, because a draft cannot merge and `ready_for_review` re-runs CI.
+  // needs GITHUB_TOKEN and refuses without one rather than passing quietly, locally too: that is a
+  // COULD-NOT-RUN row, not a clean pass. It fails on a collision that could land; a draft-only
+  // collision is printed and passes, because a draft cannot merge and `ready_for_review` re-runs CI.
   'check:migration-collisions',
   'check:platform-mobile',
   'check:merge-reverts',
@@ -184,6 +184,7 @@ export const MEMBERS = [
   'test:conflict-markers',
   'test:shot-manifest',
   'check:copy-literals',
+  'check:percent-signs',
   'check:source-literals',
   'check:transactions-immediate',
   'check:ui-strings',

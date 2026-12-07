@@ -15,6 +15,7 @@ import {
   newFindings,
   siteKey,
   staleEntries,
+  uncomparableRange,
 } from './check-copy-literals.mjs'
 
 const catalogs = catalogStrings()
@@ -182,7 +183,7 @@ test('a finding is keyed on the catalog pair, not on the rendered text', () => {
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { buildRenderedIndex, isTestTitle, renderedHit } from './lib/copy-templates.mjs'
-import { GateError, changedTestLines } from './check-copy-literals.mjs'
+import { GateError, changedTestLines, diffRange } from './check-copy-literals.mjs'
 
 const tpl = (value, pair = 'cat.ts:some.key') => buildRenderedIndex([{ pair, value }])
 
@@ -253,6 +254,82 @@ test('--base HEAD sees the working tree, and an unreachable base fails loudly', 
   const changed = changedTestLines('HEAD', dir)
   assert.deepEqual([...changed.get('packages/core/tests/a.test.ts')], [2])
   assert.throws(() => changedTestLines('no-such-ref', dir), GateError)
+})
+
+test('a base that resolves to HEAD on a clean tree is refused, because the range would be empty', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-clean-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  writeFileSync(join(dir, 'a.txt'), 'one\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  assert.match(
+    uncomparableRange(diffRange('HEAD', dir), dir),
+    /cannot verify against HEAD: it resolves to HEAD and the working tree is clean/,
+  )
+})
+
+test('a base that resolves to HEAD is still compared when the working tree has a change', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-dirty-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  mkdirSync(join(dir, 'packages/core/tests'), { recursive: true })
+  writeFileSync(join(dir, 'packages/core/tests/a.test.ts'), 'export {}\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  writeFileSync(join(dir, 'packages/core/tests/a.test.ts'), "export {}\nconst x = 'added'\n")
+  assert.equal(uncomparableRange(diffRange('HEAD', dir), dir), null)
+  assert.deepEqual([...changedTestLines('HEAD', dir).get('packages/core/tests/a.test.ts')], [2])
+})
+
+test('a base that is a real commit is never refused, however clean the tree', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-first-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  writeFileSync(join(dir, 'a.txt'), 'one\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  const first = git('rev-parse', 'HEAD').toString().trim()
+  writeFileSync(join(dir, 'a.txt'), 'two\n')
+  git('commit', '-q', '-am', 'two')
+  assert.equal(uncomparableRange(diffRange(first, dir), dir), null)
+})
+
+test('the range a run compares is named: base, merge base and HEAD (#3944)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-range-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  writeFileSync(join(dir, 'a.txt'), 'one\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  const first = git('rev-parse', 'HEAD').toString().trim()
+  writeFileSync(join(dir, 'a.txt'), 'two\n')
+  git('commit', '-q', '-am', 'two')
+  const head = git('rev-parse', 'HEAD').toString().trim()
+
+  assert.deepEqual(diffRange(first, dir), {
+    base: first,
+    baseSha: first,
+    mergeBase: first,
+    head,
+    worktree: false,
+  })
+  assert.deepEqual(diffRange('HEAD', dir), {
+    base: 'HEAD',
+    baseSha: head,
+    mergeBase: head,
+    head,
+    worktree: true,
+  })
+  assert.throws(() => diffRange('no-such-ref', dir), GateError)
 })
 
 test('the baseline can only shrink: every entry counts against the ceiling', async () => {

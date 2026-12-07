@@ -23,7 +23,6 @@ import {
 } from '@learning-hub/core'
 import {
   getCanonicalInquiryLabs,
-  getInquiryLabById,
   runInquiryTrial,
   InquiryTrialResultSchema,
   findInquirySettingViolations,
@@ -63,24 +62,22 @@ import {
   ZpdPromptInputSchema,
   calculateZpdMetrics,
   listZpdScenarios,
-  getZpdScenarioById,
   getGraduatedPromptAtTier,
   generateFSRSZpdDeck,
 } from '@learning-hub/core/dynamic-assessment'
 import {
   getCanonicalConcepTestSuites,
-  getConcepTestSuiteById,
   calculatePIMetrics,
   generatePIFSRSCards,
 } from '@learning-hub/core/peer-instruction'
 import {
   getCanonicalPFScenarios,
-  getPFScenarioById,
   calculatePFMetrics,
   evaluateStudentRepresentation,
   generatePFFSRSCards,
 } from '@learning-hub/core/productive-failure'
 import { ApiError, sendJson, readJson, readQuery } from '../http'
+import { canonicalOr404 } from './_canonical'
 import type { Route } from './shared'
 
 const skillsCatalogQuerySchema = z.object({
@@ -323,7 +320,17 @@ async function postSkillsAudit(req: IncomingMessage, res: ServerResponse): Promi
 /** POST /cognitive/skills/run — simulates execution of an autonomous skill drill */
 async function postSkillsRun(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, skillsRunBodySchema)
-  const skill = CANONICAL_SKILLS[body.skillName] ?? Object.values(CANONICAL_SKILLS)[0]!
+  // An unknown name is refused, not run as the first skill: core's executeSkillSimulation removed
+  // that fallback on purpose. hasOwn keeps 'constructor' and 'toString' from reading as skills.
+  if (!Object.hasOwn(CANONICAL_SKILLS, body.skillName)) {
+    throw new ApiError(
+      404,
+      `Unknown skill '${body.skillName}'. Known skills: ${Object.keys(CANONICAL_SKILLS).sort().join(', ')}.`,
+      undefined,
+      'unknown_skill',
+    )
+  }
+  const skill = CANONICAL_SKILLS[body.skillName]!
   const simulation = executeSkillSimulation(skill.meta.name, {
     topic: body.topic,
     context: body.context ?? '',
@@ -366,10 +373,13 @@ async function postRelearningSavings(req: IncomingMessage, res: ServerResponse):
 /** POST /cognitive/srl/evaluate — Zimmerman 3-phase cyclical SRL matrix */
 async function postSrlEvaluate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, srlEvaluateBodySchema)
+  // The engine takes 0..1 and clamps; the body is 0..10. Passed raw, every score from 1 up
+  // saturated to 1 and every learner came back an autonomous master. The goal-attainment call
+  // below already divides by ten.
   const index = calculateSRLMaturityIndex(
-    body.forethoughtScore,
-    body.performanceScore,
-    body.reflectionScore,
+    body.forethoughtScore / 10,
+    body.performanceScore / 10,
+    body.reflectionScore / 10,
   )
   const tier = evaluateSRLMaturityTier(index)
   const gas = calculateGoalAttainmentScale(
@@ -467,7 +477,7 @@ async function postCausalCounterfactual(req: IncomingMessage, res: ServerRespons
 async function postThresholdLiminal(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, thresholdLiminalBodySchema)
   const concepts = getStandardThresholdConcepts()
-  const concept = concepts.find((c) => c.id === body.conceptId) ?? concepts[0]!
+  const concept = canonicalOr404(concepts, body.conceptId, 'threshold concept')
   const diagnostic = evaluateLiminalTrajectory(concept.id, body.probeResponses)
   const bridge = bridgeThresholdToCurriculum(
     body.baseMastery,
@@ -520,7 +530,7 @@ async function getZpdScenarios(_req: IncomingMessage, res: ServerResponse): Prom
 /** POST /cognitive/zpd/evaluate — evaluate ZPD metrics & learning potential */
 async function postZpdEvaluate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, ZpdEvaluationInputSchema)
-  const scenario = getZpdScenarioById(body.scenarioId) || listZpdScenarios()[0]!
+  const scenario = canonicalOr404(listZpdScenarios(), body.scenarioId, 'zpd scenario')
   const metrics = calculateZpdMetrics(
     body.preTestScore,
     body.postTestScore,
@@ -542,7 +552,7 @@ async function postZpdEvaluate(req: IncomingMessage, res: ServerResponse): Promi
 /** POST /cognitive/zpd/prompt — request graduated prompt at tier level */
 async function postZpdPrompt(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, ZpdPromptInputSchema)
-  const scenario = getZpdScenarioById(body.scenarioId) || listZpdScenarios()[0]!
+  const scenario = canonicalOr404(listZpdScenarios(), body.scenarioId, 'zpd scenario')
   const prompt = getGraduatedPromptAtTier(scenario.mediatedProblem, body.tierLevel)
   sendJson(res, 200, {
     ok: true,
@@ -556,7 +566,7 @@ async function postZpdPrompt(req: IncomingMessage, res: ServerResponse): Promise
 /** POST /cognitive/zpd/deck — generate calibrated FSRS-6 review deck */
 async function postZpdDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, ZpdEvaluationInputSchema)
-  const scenario = getZpdScenarioById(body.scenarioId) || listZpdScenarios()[0]!
+  const scenario = canonicalOr404(listZpdScenarios(), body.scenarioId, 'zpd scenario')
   const metrics = calculateZpdMetrics(
     body.preTestScore,
     body.postTestScore,
@@ -596,7 +606,7 @@ async function getPFScenarios(_req: IncomingMessage, res: ServerResponse): Promi
 /** POST /cognitive/pf/evaluate — evaluate student representation against invariants */
 async function postPFEvaluate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, pfEvaluateBodySchema)
-  const scenario = getPFScenarioById(body.scenarioId) || getCanonicalPFScenarios()[0]!
+  const scenario = canonicalOr404(getCanonicalPFScenarios(), body.scenarioId, 'productive failure scenario')
   const representation = evaluateStudentRepresentation(scenario.id, {
     title: body.title,
     description: body.description,
@@ -614,7 +624,7 @@ async function postPFEvaluate(req: IncomingMessage, res: ServerResponse): Promis
 /** POST /cognitive/pf/metrics — compute quantitative Productive Failure metrics */
 async function postPFMetrics(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, pfMetricsBodySchema)
-  const scenario = getPFScenarioById(body.scenarioId) || getCanonicalPFScenarios()[0]!
+  const scenario = canonicalOr404(getCanonicalPFScenarios(), body.scenarioId, 'productive failure scenario')
   const representations = scenario.exemplarStudentRepresentations.slice(0, body.representationCount)
   const impasse = {
     impasseEncountered: body.impasseEncountered,
@@ -653,7 +663,7 @@ async function postPFMetrics(req: IncomingMessage, res: ServerResponse): Promise
 /** POST /cognitive/pf/deck — generate calibrated FSRS-6 deck */
 async function postPFDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, pfDeckBodySchema)
-  const scenario = getPFScenarioById(body.scenarioId) || getCanonicalPFScenarios()[0]!
+  const scenario = canonicalOr404(getCanonicalPFScenarios(), body.scenarioId, 'productive failure scenario')
   const dummyMetrics = calculatePFMetrics({
     representations: scenario.exemplarStudentRepresentations,
     impasse: {
@@ -709,7 +719,7 @@ async function getPIConceptests(_req: IncomingMessage, res: ServerResponse): Pro
 /** POST /cognitive/pi/dialogue — retrieve simulated peer discussion dialogue */
 async function postPIDialogue(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, piDialogueBodySchema)
-  const suite = getConcepTestSuiteById(body.suiteId) ?? getCanonicalConcepTestSuites()[0]!
+  const suite = canonicalOr404(getCanonicalConcepTestSuites(), body.suiteId, 'concep test suite')
   sendJson(res, 200, {
     ok: true,
     suiteId: suite.id,
@@ -723,7 +733,7 @@ async function postPIDialogue(req: IncomingMessage, res: ServerResponse): Promis
 /** POST /cognitive/pi/evaluate — evaluate peer instruction trajectory metrics (Hake g, Mazur PI, DCR, ITP) */
 async function postPIEvaluate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, piEvaluateBodySchema)
-  const suite = getConcepTestSuiteById(body.suiteId) ?? getCanonicalConcepTestSuites()[0]!
+  const suite = canonicalOr404(getCanonicalConcepTestSuites(), body.suiteId, 'concep test suite')
 
   const q1Correct = suite.q1Options.find((o) => o.isCorrect)?.id
   const q2Correct = suite.q2Options.find((o) => o.isCorrect)?.id
@@ -755,7 +765,7 @@ async function postPIEvaluate(req: IncomingMessage, res: ServerResponse): Promis
 /** POST /cognitive/pi/deck — generate calibrated FSRS-6 ConcepTest flashcards */
 async function postPIDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, piDeckBodySchema)
-  const suite = getConcepTestSuiteById(body.suiteId) ?? getCanonicalConcepTestSuites()[0]!
+  const suite = canonicalOr404(getCanonicalConcepTestSuites(), body.suiteId, 'concep test suite')
   const dummyMetrics = calculatePIMetrics({
     suite,
     q1InitialOptionId: suite.q1Options[0]!.id,
@@ -802,7 +812,7 @@ async function getInquiryLabs(_req: IncomingMessage, res: ServerResponse): Promi
 /** POST /cognitive/inquiry/trial — execute simulation trial and check VOTAT isolation */
 async function postInquiryTrial(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, inquiryTrialBodySchema)
-  const lab = getInquiryLabById(body.labId) ?? getCanonicalInquiryLabs()[0]!
+  const lab = canonicalOr404(getCanonicalInquiryLabs(), body.labId, 'inquiry lab')
   const outOfRange = describeInquirySettingViolation(
     findInquirySettingViolations(lab, body.previousSettings, body.variableSettings),
   )
@@ -820,7 +830,7 @@ async function postInquiryTrial(req: IncomingMessage, res: ServerResponse): Prom
 /** POST /cognitive/inquiry/evaluate — evaluate SDDS discovery metrics (VOTAT, CBI, ADRI, SDI) */
 async function postInquiryEvaluate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, inquiryEvaluateBodySchema)
-  const lab = getInquiryLabById(body.labId) ?? getCanonicalInquiryLabs()[0]!
+  const lab = canonicalOr404(getCanonicalInquiryLabs(), body.labId, 'inquiry lab')
 
   const t1 = runInquiryTrial(lab, 0, { length: 1.0, mass: 0.2, angle: 15, gravity: 9.81 })
   const t2Settings =
@@ -857,7 +867,7 @@ async function postInquiryEvaluate(req: IncomingMessage, res: ServerResponse): P
 /** POST /cognitive/inquiry/deck — generate calibrated FSRS-6 review flashcards */
 async function postInquiryDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, inquiryDeckBodySchema)
-  const lab = getInquiryLabById(body.labId) ?? getCanonicalInquiryLabs()[0]!
+  const lab = canonicalOr404(getCanonicalInquiryLabs(), body.labId, 'inquiry lab')
   const dummyMetrics = calculateInquiryMetrics({
     lab,
     trials: [
@@ -911,8 +921,7 @@ async function getReciprocalPassages(_req: IncomingMessage, res: ServerResponse)
 /** POST /cognitive/rt/peer — generate Socratic peer response */
 async function postReciprocalPeer(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, rtPeerBodySchema)
-  const passage =
-    CANONICAL_TEXT_PASSAGES.find((p) => p.id === body.passageId) ?? CANONICAL_TEXT_PASSAGES[0]!
+  const passage = canonicalOr404(CANONICAL_TEXT_PASSAGES, body.passageId, 'text passage')
   const history: DialogueTurn[] = [
     {
       id: 'turn-user-hist',
@@ -940,8 +949,7 @@ async function postReciprocalPeer(req: IncomingMessage, res: ServerResponse): Pr
 /** POST /cognitive/rt/evaluate — evaluate dialogue session (ICAP, RSBS, EDI, MRR, RDMS) */
 async function postReciprocalEvaluate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, rtEvaluateBodySchema)
-  const passage =
-    CANONICAL_TEXT_PASSAGES.find((p) => p.id === body.passageId) ?? CANONICAL_TEXT_PASSAGES[0]!
+  const passage = canonicalOr404(CANONICAL_TEXT_PASSAGES, body.passageId, 'text passage')
   const turns: DialogueTurn[] = body.turns.map((r, i) => {
     const { icapLevel, causalScore } = classifyICAPEngagement(r.text, i > 0)
     return {
@@ -975,8 +983,7 @@ async function postReciprocalEvaluate(req: IncomingMessage, res: ServerResponse)
 /** POST /cognitive/rt/deck — generate calibrated FSRS-6 review deck */
 async function postReciprocalDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, rtDeckBodySchema)
-  const passage =
-    CANONICAL_TEXT_PASSAGES.find((p) => p.id === body.passageId) ?? CANONICAL_TEXT_PASSAGES[0]!
+  const passage = canonicalOr404(CANONICAL_TEXT_PASSAGES, body.passageId, 'text passage')
   const turns: DialogueTurn[] = [
     {
       id: 'turn-sample',
@@ -1023,9 +1030,7 @@ async function getScientificDebates(_req: IncomingMessage, res: ServerResponse):
 /** POST /cognitive/cer/counter — generate adversarial counter-argument */
 async function postCERCounter(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, cerCounterBodySchema)
-  const debate =
-    CANONICAL_SCIENTIFIC_DEBATES.find((d) => d.id === body.debateId) ??
-    CANONICAL_SCIENTIFIC_DEBATES[0]!
+  const debate = canonicalOr404(CANONICAL_SCIENTIFIC_DEBATES, body.debateId, 'scientific debate')
   const counter = generateAdversarialCounterArgument(debate, body.claimId)
   sendJson(res, 200, {
     ok: true,
@@ -1038,9 +1043,7 @@ async function postCERCounter(req: IncomingMessage, res: ServerResponse): Promis
 /** POST /cognitive/cer/evaluate — evaluate CER argument telemetry */
 async function postCEREvaluate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, cerEvaluateBodySchema)
-  const debate =
-    CANONICAL_SCIENTIFIC_DEBATES.find((d) => d.id === body.debateId) ??
-    CANONICAL_SCIENTIFIC_DEBATES[0]!
+  const debate = canonicalOr404(CANONICAL_SCIENTIFIC_DEBATES, body.debateId, 'scientific debate')
   const submission: CERArgumentSubmission = {
     debateId: debate.id,
     selectedClaimId: body.selectedClaimId,
@@ -1064,9 +1067,7 @@ async function postCEREvaluate(req: IncomingMessage, res: ServerResponse): Promi
 /** POST /cognitive/cer/deck — generate calibrated FSRS-6 review deck */
 async function postCERDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, cerDeckBodySchema)
-  const debate =
-    CANONICAL_SCIENTIFIC_DEBATES.find((d) => d.id === body.debateId) ??
-    CANONICAL_SCIENTIFIC_DEBATES[0]!
+  const debate = canonicalOr404(CANONICAL_SCIENTIFIC_DEBATES, body.debateId, 'scientific debate')
   const submission: CERArgumentSubmission = {
     debateId: debate.id,
     selectedClaimId: debate.competingClaims[0]!.id,

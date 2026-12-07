@@ -1,6 +1,8 @@
 /**
  * Diagnostics > Translations. Runs the message lint (FMT-004) over every English message in the
- * whole catalog and hands the result to the report. It also lists the lanes whose Arabic half lacks keys the English half has.
+ * whole catalog and hands the result to the report. It also lists the lanes whose Arabic half lacks keys the English half has,
+ * and the sources that carry interface copy in a mechanism this page cannot lint (#2587): the report
+ * says which mechanisms it does not read, so its coverage number is not read as the whole tree's.
  *
  * This is a server component on purpose. The whole English catalog (the legacy keys plus every lane)
  * is too large to ship to a reader, which is why no ordinary route imports it. Here it is read once,
@@ -16,6 +18,7 @@ import {
   type LaneCoverage,
   type LintFinding,
 } from '@/components/diagnostics/TranslationLintReport'
+import { UNCHECKED_COPY_SOURCES } from '@/components/diagnostics/unchecked-copy'
 
 /** How many findings the page lists. The count above the list is always the full count. */
 const LISTED = 40
@@ -53,6 +56,7 @@ export default function TranslationsDiagnosticsPage() {
       errorCount={errorCount}
       warningCount={warningCount}
       findings={errors}
+      unchecked={UNCHECKED_COPY_SOURCES}
     />
   )
 }

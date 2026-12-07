@@ -231,6 +231,7 @@ export const ar: Record<string, string> = {
   'shell.nav.notes': 'الملاحظات',
   'shell.nav.notifications': 'الإشعارات',
   'shell.nav.online': 'المركز المباشر',
+  'shell.nav.pages-trash': 'سلة المحذوفات',
   'shell.nav.palace': 'القصر',
   'shell.nav.palace-3d': 'القصر ثلاثي الأبعاد',
   'shell.nav.peer-instruction': 'التعليم بين الأقران',

@@ -1679,54 +1679,73 @@ function ReviewPageInner() {
             <SessionRecap recap={recap} cardsById={cardsById} />
           </MotionSurface>
         )}
-        {/* Audit S8: the meter is fed ONLY honest, session-derived shares
-            (loadReadout) — the fabricated intrinsic 35 / extraneous 10 inputs
-            are gone; the zone/recommendation stay keyed to real accuracy. */}
-        {stats.total > 0 && loadReadout && (
-          <MotionSurface id="review.panel" delayS={staggerDelay(2)}>
-            <CognitiveLoadMeter
-              totalLoad={loadReadout.totalLoad}
-              zone={
-                stats.accuracy >= 80
-                  ? 'optimal_flow'
-                  : stats.accuracy <= 55
-                    ? 'overload'
-                    : 'underload'
-              }
-              germaneLoad={loadReadout.germaneLoad}
-              intrinsicLoad={loadReadout.intrinsicLoad}
-              extraneousLoad={loadReadout.extraneousLoad}
-              recommendation={
-                stats.accuracy >= 80
-                  ? t('l7.review.load.optimal')
-                  : stats.accuracy <= 55
-                    ? t('l7.review.load.overload', { n: 10 })
-                    : t('l7.review.load.moderate')
-              }
-            />
-          </MotionSurface>
-        )}
-        {calibrationReport && (
-          <MotionSurface id="review.panel" delayS={staggerDelay(3)}>
-            <MetacognitionRadar
-              brierScore={calibrationReport.brierScore}
-              bias={calibrationReport.bias}
-              status={calibrationReport.status}
-              difficultyAdjustment={calibrationReport.difficultyAdjustment}
-              guidance={calibrationReport.guidance}
-              sampleSize={calibrationReport.sampleSize}
-            />
-          </MotionSurface>
-        )}
-        {calibration.data !== undefined && calibration.data.sampleSize > 0 && (
-          <MotionSurface id="review.panel" delayS={staggerDelay(4)}>
-            <MetacognitiveCalibrationCard
-              initialJudgments={calibration.data.trials}
-              deckName={deckId ? decksData?.decks?.find((d) => d.id === deckId)?.name : undefined}
-              className="mt-4"
-            />
-          </MotionSurface>
-        )}
+        {/* #2275: a finished session used to be a ~2100px wall of telemetry - the recap, the
+            load meter, the radar and the calibration card stacked after the result card, with
+            nothing saying the numbers were there. The three panels now sit behind one disclosure
+            that starts closed: the result and the per-card recap stay on screen, and the
+            measurements are one tap away instead of a scroll. */}
+        {stats.total > 0 ? (
+          <details className="group/insights rounded-xl border border-neutral-200 dark:border-(--hub-border)">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold [@media(pointer:coarse)]:min-h-11 [&::-webkit-details-marker]:hidden">
+              <span>{t('l7.review.insights')}</span>
+              <span className="text-xs font-normal text-tertiary">
+                {t('l7.review.insights.hint')}
+              </span>
+            </summary>
+            <div className="space-y-4 px-4 pb-4">
+              {/* Audit S8: the meter is fed ONLY honest, session-derived shares
+                  (loadReadout) — the fabricated intrinsic 35 / extraneous 10 inputs
+                  are gone; the zone/recommendation stay keyed to real accuracy. */}
+              {stats.total > 0 && loadReadout && (
+                <MotionSurface id="review.panel" delayS={staggerDelay(2)}>
+                  <CognitiveLoadMeter
+                    totalLoad={loadReadout.totalLoad}
+                    zone={
+                      stats.accuracy >= 80
+                        ? 'optimal_flow'
+                        : stats.accuracy <= 55
+                          ? 'overload'
+                          : 'underload'
+                    }
+                    germaneLoad={loadReadout.germaneLoad}
+                    intrinsicLoad={loadReadout.intrinsicLoad}
+                    extraneousLoad={loadReadout.extraneousLoad}
+                    recommendation={
+                      stats.accuracy >= 80
+                        ? t('l7.review.load.optimal')
+                        : stats.accuracy <= 55
+                          ? t('l7.review.load.overload', { n: 10 })
+                          : t('l7.review.load.moderate')
+                    }
+                  />
+                </MotionSurface>
+              )}
+              {calibrationReport && (
+                <MotionSurface id="review.panel" delayS={staggerDelay(3)}>
+                  <MetacognitionRadar
+                    brierScore={calibrationReport.brierScore}
+                    bias={calibrationReport.bias}
+                    status={calibrationReport.status}
+                    difficultyAdjustment={calibrationReport.difficultyAdjustment}
+                    guidance={calibrationReport.guidance}
+                    sampleSize={calibrationReport.sampleSize}
+                  />
+                </MotionSurface>
+              )}
+              {calibration.data !== undefined && calibration.data.sampleSize > 0 && (
+                <MotionSurface id="review.panel" delayS={staggerDelay(4)}>
+                  <MetacognitiveCalibrationCard
+                    initialJudgments={calibration.data.trials}
+                    deckName={
+                      deckId ? decksData?.decks?.find((d) => d.id === deckId)?.name : undefined
+                    }
+                    className="mt-4"
+                  />
+                </MotionSurface>
+              )}
+            </div>
+          </details>
+        ) : null}
         <WorkloadBalancerModal
           isOpen={showWorkloadModal}
           onClose={() => setShowWorkloadModal(false)}

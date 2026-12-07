@@ -158,7 +158,9 @@ export function ExcerptsPanel() {
           onChange={(e) => setMeta({ ...meta, text: e.target.value })}
         />
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={saveSource}>{t('t7.excerpts.saveSource')}</Button>
+          <Button onClick={saveSource} disabled={!meta.text.trim()}>
+            {t('t7.excerpts.saveSource')}
+          </Button>
           <input
             className="input w-28"
             value={page}

@@ -5,7 +5,7 @@
  * set aside (counts and reason codes only, never content), and the import batch manifests that let an
  * interrupted import resume per file. The rules live in `@learning-hub/core/platform-intake`.
  */
-import { asc, desc, eq, isNull, lt, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, isNull, lt, sql } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../client'
 import {
   importManifests,
@@ -27,6 +27,8 @@ export const INTAKE_OUTCOMES = ['rejected', 'dropped', 'held', 'expired', 'faile
 export type IntakeOutcome = (typeof INTAKE_OUTCOMES)[number]
 
 export interface IntakeLogInput {
+  /** The principal the row belongs to. Every read and write here is scoped to one actor. */
+  ownerId: string
   kind: IntakeKind
   outcome: IntakeOutcome
   /** A short code such as `unknown_action` or `too_large`. Never a link, a name or content. */
@@ -41,6 +43,7 @@ export function recordIntakeEvent(input: IntakeLogInput, opts: Opts = {}): Platf
   const row = db
     .insert(platformIntakeLog)
     .values({
+      ownerId: input.ownerId,
       at: (opts.now ?? new Date()).toISOString(),
       kind: input.kind,
       outcome: input.outcome,
@@ -50,25 +53,33 @@ export function recordIntakeEvent(input: IntakeLogInput, opts: Opts = {}): Platf
     })
     .returning()
     .get()
+  // The cap is per actor: one principal's flood cannot evict another principal's rows.
   const cutoff = db
     .select({ id: platformIntakeLog.id })
     .from(platformIntakeLog)
+    .where(eq(platformIntakeLog.ownerId, input.ownerId))
     .orderBy(desc(platformIntakeLog.id))
     .limit(1)
     .offset(INTAKE_LOG_CAP)
     .get()
   if (cutoff)
     db.delete(platformIntakeLog)
-      .where(lt(platformIntakeLog.id, cutoff.id + 1))
+      .where(
+        and(eq(platformIntakeLog.ownerId, input.ownerId), lt(platformIntakeLog.id, cutoff.id + 1)),
+      )
       .run()
   return row
 }
 
-export function listIntakeEvents(opts: Opts & { limit?: number } = {}): PlatformIntakeLogRow[] {
+export function listIntakeEvents(
+  ownerId: string,
+  opts: Opts & { limit?: number } = {},
+): PlatformIntakeLogRow[] {
   const db = opts.db ?? getDb()
   return db
     .select()
     .from(platformIntakeLog)
+    .where(eq(platformIntakeLog.ownerId, ownerId))
     .orderBy(desc(platformIntakeLog.id))
     .limit(Math.min(Math.max(opts.limit ?? 50, 1), INTAKE_LOG_CAP))
     .all()
@@ -76,6 +87,7 @@ export function listIntakeEvents(opts: Opts & { limit?: number } = {}): Platform
 
 /** Totals by kind, outcome and reason, for the diagnostics summary. */
 export function intakeTotals(
+  ownerId: string,
   opts: Opts = {},
 ): { kind: string; outcome: string; reason: string; total: number }[] {
   const db = opts.db ?? getDb()
@@ -87,76 +99,122 @@ export function intakeTotals(
       total: sql<number>`sum(${platformIntakeLog.count})`,
     })
     .from(platformIntakeLog)
+    .where(eq(platformIntakeLog.ownerId, ownerId))
     .groupBy(platformIntakeLog.kind, platformIntakeLog.outcome, platformIntakeLog.reason)
     .orderBy(desc(sql`sum(${platformIntakeLog.count})`))
     .all()
 }
 
-export function clearIntakeLog(opts: Opts = {}): number {
+/**
+ * Empty one actor's log. Scoped, not global: a caller can only empty the rows it wrote.
+ *
+ * Rows written before the owner column existed carry the install owner's id, written by migration
+ * 750, so the owner still clears its own history after the upgrade.
+ */
+export function clearIntakeLog(ownerId: string, opts: Opts = {}): number {
   const db = opts.db ?? getDb()
-  return db.delete(platformIntakeLog).run().changes
+  return db
+    .delete(platformIntakeLog)
+    .where(eq(platformIntakeLog.ownerId, ownerId))
+    .run().changes
 }
 
 /** Create or replace the manifest of one batch. `finished` stamps `finished_at` the first time. */
 export function saveImportManifest(
+  ownerId: string,
   batchId: string,
   manifestJson: string,
   startedAt: string,
   finished: boolean,
   opts: Opts = {},
-): ImportManifestRow {
+): ImportManifestRow | null {
   const db = opts.db ?? getDb()
   const at = (opts.now ?? new Date()).toISOString()
-  const prev = getImportManifest(batchId, { db })
+  const prev = getImportManifest(ownerId, batchId, { db })
+  // A batch id is a client-chosen string, so a second principal naming an existing one is refused
+  // rather than allowed to replace or take over the first principal's batch.
+  if (prev && prev.ownerId !== ownerId) return null
   const finishedAt = finished ? (prev?.finishedAt ?? at) : null
   const row = prev
     ? db
         .update(importManifests)
         .set({ manifest: manifestJson, updatedAt: at, finishedAt })
-        .where(eq(importManifests.batchId, batchId))
+        .where(and(eq(importManifests.ownerId, ownerId), eq(importManifests.batchId, batchId)))
         .returning()
         .get()
     : db
         .insert(importManifests)
-        .values({ batchId, manifest: manifestJson, startedAt, updatedAt: at, finishedAt })
+        .values({
+          ownerId,
+          batchId,
+          manifest: manifestJson,
+          startedAt,
+          updatedAt: at,
+          finishedAt,
+        })
         .returning()
         .get()
   const finishedRows = db
     .select({ batchId: importManifests.batchId })
     .from(importManifests)
-    .where(sql`${importManifests.finishedAt} is not null`)
+    .where(
+      and(eq(importManifests.ownerId, ownerId), sql`${importManifests.finishedAt} is not null`),
+    )
     .orderBy(desc(importManifests.finishedAt))
     .all()
   for (const old of finishedRows.slice(FINISHED_MANIFEST_CAP)) {
-    db.delete(importManifests).where(eq(importManifests.batchId, old.batchId)).run()
+    db.delete(importManifests)
+      .where(and(eq(importManifests.ownerId, ownerId), eq(importManifests.batchId, old.batchId)))
+      .run()
   }
   return row!
 }
 
-export function getImportManifest(batchId: string, opts: Opts = {}): ImportManifestRow | undefined {
-  const db = opts.db ?? getDb()
-  return db.select().from(importManifests).where(eq(importManifests.batchId, batchId)).get()
-}
-
-/** The newest batch that has not finished, or undefined. This is what the resume prompt reads. */
-export function latestUnfinishedManifest(opts: Opts = {}): ImportManifestRow | undefined {
+export function getImportManifest(
+  ownerId: string,
+  batchId: string,
+  opts: Opts = {},
+): ImportManifestRow | undefined {
   const db = opts.db ?? getDb()
   return db
     .select()
     .from(importManifests)
-    .where(isNull(importManifests.finishedAt))
+    .where(and(eq(importManifests.ownerId, ownerId), eq(importManifests.batchId, batchId)))
+    .get()
+}
+
+/** The newest batch that has not finished, or undefined. This is what the resume prompt reads. */
+export function latestUnfinishedManifest(
+  ownerId: string,
+  opts: Opts = {},
+): ImportManifestRow | undefined {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(importManifests)
+    .where(and(eq(importManifests.ownerId, ownerId), isNull(importManifests.finishedAt)))
     .orderBy(desc(importManifests.startedAt))
     .limit(1)
     .get()
 }
 
-export function listImportManifests(opts: Opts = {}): ImportManifestRow[] {
+export function listImportManifests(ownerId: string, opts: Opts = {}): ImportManifestRow[] {
   const db = opts.db ?? getDb()
-  return db.select().from(importManifests).orderBy(asc(importManifests.startedAt)).all()
+  return db
+    .select()
+    .from(importManifests)
+    .where(eq(importManifests.ownerId, ownerId))
+    .orderBy(asc(importManifests.startedAt))
+    .all()
 }
 
 /** Drop a batch the user chose not to resume. Returns false for an unknown batch. */
-export function discardImportManifest(batchId: string, opts: Opts = {}): boolean {
+export function discardImportManifest(ownerId: string, batchId: string, opts: Opts = {}): boolean {
   const db = opts.db ?? getDb()
-  return db.delete(importManifests).where(eq(importManifests.batchId, batchId)).run().changes > 0
+  return (
+    db
+      .delete(importManifests)
+      .where(and(eq(importManifests.ownerId, ownerId), eq(importManifests.batchId, batchId)))
+      .run().changes > 0
+  )
 }

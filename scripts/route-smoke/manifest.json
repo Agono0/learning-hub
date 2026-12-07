@@ -2,8 +2,8 @@
   "generatedBy": "scripts/route-smoke/manifest.mjs",
   "appDir": "apps/web/app",
   "counts": {
-    "page": 294,
-    "api": 1088,
+    "page": 293,
+    "api": 1089,
     "total": 1382,
     "dynamicPages": 6
   },
@@ -1917,6 +1917,11 @@
     {
       "path": "/api/deletion-requests/run",
       "file": "apps/web/app/api/deletion-requests/run/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/deletion-restore",
+      "file": "apps/web/app/api/deletion-restore/route.ts",
       "kind": "api"
     },
     {
@@ -6723,11 +6728,6 @@
     {
       "path": "/reading/studio",
       "file": "apps/web/app/reading/studio/page.tsx",
-      "kind": "page"
-    },
-    {
-      "path": "/reading/tools",
-      "file": "apps/web/app/reading/tools/page.tsx",
       "kind": "page"
     },
     {

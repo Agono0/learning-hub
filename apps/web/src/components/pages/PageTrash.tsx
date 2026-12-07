@@ -12,6 +12,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RotateCcw, Search, Trash2 } from 'lucide-react'
 import type { PageTrashEntry } from '@learning-hub/core/pages/trash'
 import { TRASH_RETENTION_DAYS } from '@learning-hub/core/trash/retention'
+import { CONTENT_RESTORE_WINDOW_DAYS } from '@learning-hub/core/deletion/restore-window'
 import { formatDate, formatTime } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -20,7 +21,39 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { useConfirm } from '@/components/ui/use-confirm'
 import './pages-lane-catalogs'
 
-type Notice = { tone: 'success' | 'danger'; key: string }
+type Notice = {
+  tone: 'success' | 'danger'
+  kind:
+    | 'restoreTopLevel'
+    | 'restoreDone'
+    | 'restoreFailed'
+    | 'deleteFailed'
+    | 'emptyAllFailed'
+    | 'emptyAllMismatch'
+}
+
+/**
+ * The notice's line from the catalog, one literal call per kind.
+ *
+ * The key used to travel in state and reach `t(notice.key)`, which the subset generator cannot see:
+ * the line was dropped from the surface it built and the notice painted a dotted key.
+ */
+function noticeTitle(notice: Notice, t: (key: string) => string): string {
+  switch (notice.kind) {
+    case 'restoreTopLevel':
+      return t('ptrash.restore.topLevel')
+    case 'restoreDone':
+      return t('ptrash.restore.done')
+    case 'restoreFailed':
+      return t('ptrash.restore.failed')
+    case 'deleteFailed':
+      return t('ptrash.delete.failed')
+    case 'emptyAllFailed':
+      return t('ptrash.emptyAll.failed')
+    case 'emptyAllMismatch':
+      return t('ptrash.emptyAll.mismatch')
+  }
+}
 
 function activeWorkspace(): string {
   if (typeof window === 'undefined') return ''
@@ -40,6 +73,14 @@ export function PageTrash() {
   const [search, setSearch] = useState('')
   const [notice, setNotice] = useState<Notice | null>(null)
   const [emptying, setEmptying] = useState(false)
+  /** What the last "restore the last 30 days" call answered, so the reasons can be read (#3811). */
+  const [recent, setRecent] = useState<{
+    restored: { id: string; title: string }[]
+    notRestored: { id: string; title: string; reason: string }[]
+    statement: string
+    /** The catalog key for `statement`, when the route sends one (#5781). */
+    statementKey?: string
+  } | null>(null)
   const [typed, setTyped] = useState('')
   useEffect(() => setWorkspaceId(activeWorkspace()), [])
 
@@ -60,11 +101,11 @@ export function PageTrash() {
     onSuccess: (_r, e) => {
       setNotice({
         tone: 'success',
-        key: e.restoreTo === 'parent-missing' ? 'ptrash.restore.topLevel' : 'ptrash.restore.done',
+        kind: e.restoreTo === 'parent-missing' ? 'restoreTopLevel' : 'restoreDone',
       })
       void refresh()
     },
-    onError: () => setNotice({ tone: 'danger', key: 'ptrash.restore.failed' }),
+    onError: () => setNotice({ tone: 'danger', kind: 'restoreFailed' }),
   })
   const remove = useMutation({
     mutationFn: (e: PageTrashEntry) =>
@@ -73,8 +114,39 @@ export function PageTrash() {
       setNotice(null)
       void refresh()
     },
-    onError: () => setNotice({ tone: 'danger', key: 'ptrash.delete.failed' }),
+    onError: () => setNotice({ tone: 'danger', kind: 'deleteFailed' }),
   })
+  // The policy restore (#3811): every page this workspace deleted in the last 30 days, which is a
+  // different question from the per-row restore above. The server decides what is eligible; this
+  // only asks and shows the answer, including the pages it could not bring back and why.
+  const restoreRecent = useMutation({
+    mutationFn: () =>
+      apiSend<{
+        restored: { id: string; title: string }[]
+        notRestored: { id: string; title: string; reason: string }[]
+        statement: string
+        statementKey?: string
+      }>('/api/deletion-restore', 'POST', { workspaceId }),
+    onSuccess: (result) => {
+      setRecent(result)
+      // Nothing came back: no green banner. The panel below says "0 pages restored" and names why
+      // each page stayed gone; a success notice on top of that congratulates someone for a restore
+      // that did not happen, and they read the banner and stop before the reasons (#3811).
+      setNotice(result.restored.length > 0 ? { tone: 'success', kind: 'restoreDone' } : null)
+      void refresh()
+    },
+    onError: () => setNotice({ tone: 'danger', kind: 'restoreFailed' }),
+  })
+  /**
+   * The reason a page stayed gone, in the reader's language (#3811). A reason the catalogs do not
+   * know is shown as the server sent it rather than as a missing key.
+   */
+  const restoreSkipReason = (reason: string): string => {
+    const known = ['older-than-window', 'not-found', 'anonymised', 'restore-failed']
+    return known.includes(reason)
+      ? t(`ptrash.restore.reason.${reason}`, { days: CONTENT_RESTORE_WINDOW_DAYS })
+      : reason
+  }
   const entries = list.data?.entries ?? []
   const emptyAll = useMutation({
     mutationFn: () => apiSend(base, 'POST', { confirm: typed.trim() }),
@@ -87,10 +159,8 @@ export function PageTrash() {
     onError: () =>
       setNotice({
         tone: 'danger',
-        key:
-          typed.trim() === String(entries.length)
-            ? 'ptrash.emptyAll.failed'
-            : 'ptrash.emptyAll.mismatch',
+        kind:
+          typed.trim() === String(entries.length) ? 'emptyAllFailed' : 'emptyAllMismatch',
       }),
   })
 
@@ -140,12 +210,50 @@ export function PageTrash() {
               </Button>
               <Button
                 variant="ghost"
+                disabled={workspaceId === '' || restoreRecent.isPending}
+                onClick={() => restoreRecent.mutate()}
+              >
+                <RotateCcw className="h-4 w-4" /> {t('ptrash.restore')}
+              </Button>
+              <Button
+                variant="ghost"
                 disabled={entries.length === 0}
                 onClick={() => setEmptying(true)}
               >
                 <Trash2 className="h-4 w-4" /> {t('ptrash.emptyAll')}
               </Button>
             </form>
+
+            {recent ? (
+              <Callout tone="info" title={t('ptrash.restore.result')}>
+                {/*
+                  The statement is the server's sentence, in its own language: `dir="auto"` lets it
+                  run the way its first strong character says, so an English sentence keeps its full
+                  stop at the end instead of the bidi algorithm moving it to the front in an RTL page.
+                  It is English in every locale until the sentence moves into the catalog (#5781).
+                */}
+                <p dir={recent.statementKey ? undefined : 'auto'}>
+                  {recent.statementKey
+                    ? t(recent.statementKey, { days: CONTENT_RESTORE_WINDOW_DAYS })
+                    : recent.statement}
+                </p>
+                <p>
+                  {t('ptrash.restore.summary', {
+                    restored: recent.restored.length,
+                    left: recent.notRestored.length,
+                  })}
+                </p>
+                {recent.notRestored.length > 0 ? (
+                  <ul className="mt-1 list-disc ps-5">
+                    {recent.notRestored.map((row) => (
+                      <li key={row.id}>
+                        {row.title || row.id} ({restoreSkipReason(row.reason)})
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </Callout>
+            ) : null}
 
             {emptying ? (
               <Callout tone="danger" title={t('ptrash.emptyAll')}>
@@ -182,7 +290,7 @@ export function PageTrash() {
             ) : null}
 
             {notice ? (
-              <Callout tone={notice.tone} title={t(notice.key)}>
+              <Callout tone={notice.tone} title={noticeTitle(notice, t)}>
                 {null}
               </Callout>
             ) : null}
