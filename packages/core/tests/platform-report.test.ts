@@ -12,6 +12,7 @@ import {
   type DeviceSection,
   type DeviceSnapshot,
 } from '../src/platform-report'
+import { VERSION_FLOORS } from '../src/platform-versions'
 
 const snapshot = (overrides: Partial<DeviceSnapshot> = {}): DeviceSnapshot => ({
   ...defaultDeviceSnapshot(),
@@ -224,5 +225,36 @@ describe('shell detection', () => {
     expect(shellKindOf('Mozilla/5.0 (Linux; Android 14; Pixel 8)')).toBe('android')
     expect(shellKindOf('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe('desktop')
     expect(shellKindOf(null)).toBe('web')
+  })
+})
+
+describe('updates.support row', () => {
+  const support = (overrides: Partial<DeviceSnapshot> = {}): string | undefined =>
+    valueOf(buildDeviceReport(snapshot(overrides)), 'updates.support')
+
+  it('reads unknown when the shell reported no version', () => {
+    // On main this row passed the floor as the current version, so every device read `supported`.
+    expect(support()).toBe('unknown')
+    expect(support({ shell: 'android', osVersion: null })).toBe('unknown')
+    expect(support({ shell: 'ios', osVersion: Number.NaN })).toBe('unknown')
+  })
+
+  it('answers from the version the shell reported', () => {
+    expect(support({ shell: 'android', osVersion: VERSION_FLOORS.androidApi })).toBe('supported')
+    expect(support({ shell: 'android', osVersion: VERSION_FLOORS.androidApi - 1 })).toBe(
+      'warn-ends-soon',
+    )
+    expect(support({ shell: 'android', osVersion: VERSION_FLOORS.androidApi - 2 })).toBe(
+      'below-floor-final-version',
+    )
+    expect(support({ shell: 'ios', osVersion: VERSION_FLOORS.iosMajor - 1 })).toBe('warn-ends-soon')
+    expect(support({ shell: 'desktop', osVersion: VERSION_FLOORS.macosMajor - 1 })).toBe(
+      'warn-ends-soon',
+    )
+  })
+
+  it('keeps the row a note rather than a pass when it cannot tell', () => {
+    const rows = buildDeviceReport(snapshot()).flatMap((section) => section.rows)
+    expect(rows.find((row) => row.id === 'updates.support')?.tone).toBe('note')
   })
 })

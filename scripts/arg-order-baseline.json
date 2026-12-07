@@ -131,14 +131,6 @@
       "why": "`sharedOrderDiffers(a, b)` filters each side to the keys the other holds and compares element by element, so it answers the same either way round. Both calls pass the base first because that is how the merge reads."
     },
     {
-      "key": "packages/core/src/platform-report/index.ts|versionSupport|floor|current",
-      "file": "packages/core/src/platform-report/index.ts",
-      "fn": "versionSupport",
-      "arg": "floor",
-      "slot": "current",
-      "why": "KNOWN DEFECT, not a name coincidence: the report has no version to compare, so it passes the floor as the current version and every device reads as supported. Filed as its own issue with the two ways out (thread the probe's version through DeviceSnapshot, or answer unknown). Remove this entry when the fix lands; the stale-entry check will fail until it goes."
-    },
-    {
       "key": "packages/db/src/automation-executors.ts|updateStoredDatabaseCell|id|propertyId",
       "file": "packages/db/src/automation-executors.ts",
       "fn": "updateStoredDatabaseCell",

@@ -523,7 +523,7 @@
       "quantity": "calls check-arg-order flags as candidates, each read at its call site",
       "unit": "calls",
       "shape": "entries",
-      "count": 19,
+      "count": 18,
       "measuredBy": "scripts/check-arg-order.mjs",
       "command": "node scripts/check-arg-order.mjs",
       "measured": "2026-12-07",
