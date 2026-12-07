@@ -117,7 +117,7 @@ export function MaxFocusPrecheck({
 
       {/* Permission audit — granted vs needed for the reachable tier (M2-32). */}
       <div className="space-y-1.5">
-        <p className="text-xs text-secondary">Permission audit:</p>
+        <p dir="auto" className="text-xs text-secondary">Permission audit:</p>
         {!audit ? (
           <p className="text-xs text-tertiary">Checking what this device can enforce…</p>
         ) : audit.tier && checklist ? (
