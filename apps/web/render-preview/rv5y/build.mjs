@@ -33,7 +33,6 @@ const args = Object.fromEntries(
 const SURFACES = {
   reading: { file: 'app/reading/page.tsx', name: 'Page', kind: 'default' },
   highlights: { file: 'app/reading/highlights/page.tsx', name: 'Page', kind: 'default' },
-  tools: { file: 'app/reading/tools/page.tsx', name: 'Page', kind: 'default' },
   book: {
     file: 'app/reading/book/[id]/ReaderBookRoute.tsx',
     name: 'ReaderBookRoute',
