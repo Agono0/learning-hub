@@ -5,9 +5,9 @@
     "methods": 1740,
     "refuse": 1,
     "public": 1,
-    "scopes": 299,
+    "scopes": 300,
     "seat": 85,
-    "capability": 1223,
+    "capability": 1222,
     "none": 131
   },
   "bounds": {
@@ -4409,7 +4409,7 @@
     },
     "/api/settings/at-rest": {
       "GET": "capability:settings.read",
-      "POST": "capability:settings.write"
+      "POST": "scopes:requireSessionPrincipal"
     },
     "/api/settings/capacity": {
       "GET": "capability:settings.read",
