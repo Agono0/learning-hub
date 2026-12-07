@@ -53,6 +53,7 @@ import {
   requestHomeWidgetPin,
   saveHomeWidgetConfig,
 } from '@/platform/widgets'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 /**
  * The accent swatches, in the same order as `WIDGET_ACCENTS`. The Android renderer holds the same
@@ -416,7 +417,15 @@ export function WidgetSettingsPanel({ locale: localeProp }: { locale?: string })
             <span className="text-11 text-neutral-500">{syncedLine}</span>
           </div>
           {previewRows.length === 0 ? (
-            <p className="text-sm text-neutral-400">{t('widgets.preview.empty')}</p>
+            dashboard.error && !dashboard.data ? (
+              <LocalizedLoadFailure
+                error={dashboard.error}
+                what={t('widgets.preview.title')}
+                onRetry={() => void dashboard.refetch()}
+              />
+            ) : (
+              <p className="text-sm text-neutral-400">{t('widgets.preview.empty')}</p>
+            )
           ) : (
             previewRows.map((row) => (
               <div key={row.id} className="flex items-baseline gap-2">
