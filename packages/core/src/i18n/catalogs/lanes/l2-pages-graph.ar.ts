@@ -469,6 +469,8 @@ export const ar: Record<string, string> = {
   'workflow.error.bad-reviewer': 'اسم مراجع غير صالح.',
   'workflow.error.note-too-long': 'الملاحظة طويلة جدًا.',
   'workflow.error.bad-due-date': 'يوم الاستحقاق غير صالح.',
+  'workflow.error.invalid-body': 'لم يفهم الخادم شكل الطلب. أعد تحميل الصفحة ثم حاول مرة أخرى.',
+  'workflow.error.invalid-json': 'تعذّرت قراءة الطلب. أعد تحميل الصفحة ثم حاول مرة أخرى.',
   'copy.title': 'النسخ والتكرار',
   'copy.action.link': 'نسخ الرابط',
   'copy.action.page-link': 'نسخ رابط الصفحة',
