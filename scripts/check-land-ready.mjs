@@ -362,7 +362,7 @@ function testCaseDelta() {
   const touched = touchedFiles().filter((file) => /\.test\.[mc]?[jt]sx?$/.test(file))
   const warnings = []
   for (const file of touched) {
-    const diff = run('git', ['diff', '--unified=0', base, '--', file])
+    const diff = run('git', ['diff', '--unified=0', diffFrom(), '--', file])
     if (diff.status !== 0) continue
     let removed = 0
     let added = 0
@@ -379,6 +379,30 @@ function testCaseDelta() {
     }
   }
   return warnings
+}
+
+/**
+ * The commit this branch forked from the base, once per run.
+ *
+ * A two-dot diff against a moving base is not "what this landing changes". On a branch that is behind
+ * main it carries main's own work backwards, so every gate below reads main's edits as this branch's
+ * deletions and reports files the landing never touches - a branch behind main printed six
+ * `test cases: ... loses` lines for test files it had not opened, and the touched list ran to 12,878
+ * files where the branch had changed 7. A check that cries about innocent files trains its reader to
+ * skim, and then the one real line goes past. The merge base is the only ref that means "what I
+ * changed".
+ */
+let forkPointCache
+function forkPoint() {
+  if (forkPointCache !== undefined) return forkPointCache
+  const result = run('git', ['merge-base', 'HEAD', base])
+  forkPointCache = result.status === 0 ? result.stdout.trim() : ''
+  return forkPointCache
+}
+
+/** The ref to diff against: the fork point, or the base itself when there is no common ancestor. */
+function diffFrom() {
+  return forkPoint() || base
 }
 
 /** 1. Every generator's own verdict, named separately. */
@@ -426,9 +450,9 @@ function checkGenerators() {
   )
 }
 
-/** The files this landing changes, relative to the base. */
+/** The files this landing changes: its own commits, not the base's. */
 function touchedFiles() {
-  const diff = run('git', ['diff', '--name-only', '--diff-filter=ACMR', base])
+  const diff = run('git', ['diff', '--name-only', '--diff-filter=ACMR', diffFrom()])
   if (diff.status !== 0) return []
   return diff.stdout
     .split('\n')
@@ -492,10 +516,11 @@ function checkTemplateGates() {
 
 /** 2 and 3. The touched files: a registry entry nothing binds, a binding or key declared twice. */
 async function checkTouchedFiles() {
-  const diff = run('git', ['diff', '--name-only', '--diff-filter=ACMR', base])
+  const from = diffFrom()
+  const diff = run('git', ['diff', '--name-only', '--diff-filter=ACMR', from])
   if (diff.status !== 0) {
     console.error(
-      `land-ready: could not diff against ${base} (${(diff.stderr ?? '').trim() || `exit ${diff.status}`}), so no touched file was checked`,
+      `land-ready: could not diff against ${from} (${(diff.stderr ?? '').trim() || `exit ${diff.status}`}), so no touched file was checked`,
     )
     process.exit(2)
   }
@@ -682,10 +707,77 @@ if (args.includes('--deletions-only')) {
   process.exit(failures.length ? 1 : 0)
 }
 
+/**
+ * 5. The hub worker still bundles, both route tables still agree, and the boot closure still fits.
+ *
+ * Why a bundle in the landing path: on 2026-12-07 main was unbuildable from 15:48 to 16:31 -
+ * `breathingProtocolSchema` and `updateTagInputSchema` were deleted with their importers left in
+ * place - and three landings went into that tree. Nothing else in this script compiles anything: it
+ * checks manifests, registries, duplicate bindings, eslint on the touched files and generated
+ * artifacts, so a green run of all of it is not a build verdict. This test is. It failed naming the
+ * file, the line and the missing export on both breaks, in seconds, when nothing else did.
+ */
+function checkWorkerRegistry() {
+  const before = failures.length
+  const script = join(root, 'scripts/hub-worker-lazy-registry.test.mjs')
+  if (!existsSync(script)) {
+    couldNotRun.push('hub worker registry: scripts/hub-worker-lazy-registry.test.mjs is missing')
+    lines.push('hub worker registry: COULD-NOT-RUN (the test that proves the build is missing)')
+    return
+  }
+  // esbuild's service dies under the box's default old-space ceiling on a cold run, which reads as a
+  // broken worker rather than a starved one. Same reason as GATE_NODE_OPTIONS above.
+  const env = { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS }
+  // A `node --test` started from inside another test runner is skipped with a warning and exits 0, so
+  // the verdict would be a green with no tests run. The lander is not a test runner; anything that
+  // shells out to `node --test` from inside one inherits this, so the context is cleared either way.
+  delete env.NODE_TEST_CONTEXT
+  const result = run(process.execPath, ['--test', script], { env, maxBuffer: 32 * 1024 * 1024 })
+  const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
+  if (result.status === 0 && /skipping running files|^# pass 0$/m.test(output)) {
+    couldNotRun.push('hub worker registry: node --test skipped the file, so nothing proved the build')
+    lines.push('hub worker registry: COULD-NOT-RUN (the test runner skipped the file)')
+    return
+  }
+  if (result.status === 0) {
+    lines.push(
+      'hub worker registry: ok (the worker bundles, the eager and lazy route tables agree, the boot closure is under budget)',
+    )
+    return
+  }
+  // Both bundle tests report the same esbuild errors, so the same line arrives twice; a reader needs
+  // it once.
+  const named = [...new Set(output.split('\n').map((line) => line.trim()).filter((line) => /ERROR:/.test(line)))]
+  for (const line of (named.length ? named : [`the build test exited ${result.status} with no named failure`]).slice(0, 6)) {
+    failures.push(`hub worker registry: ${line}`)
+  }
+  lines.push(`hub worker registry: FAIL (${failures.length - before} finding(s)) - this tree does not build`)
+}
+
+// Diagnostic modes for the steps that can be asked on their own. The build verdict costs seconds, and
+// the touched list is what shows a branch behind main is judged on its own commits.
+if (args.includes('--worker-only')) {
+  checkWorkerRegistry()
+  for (const line of lines) console.log(`land-ready: ${line}`)
+  for (const failure of failures) console.error(`land-ready: FAIL ${failure}`)
+  for (const blocked of couldNotRun) console.error(`land-ready: COULD-NOT-RUN ${blocked}`)
+  process.exit(failures.length ? 1 : couldNotRun.length ? 2 : 0)
+}
+if (args.includes('--touched-only')) {
+  const from = diffFrom()
+  const touched = touchedFiles()
+  console.log(
+    `land-ready: ${touched.length} touched file(s), diffed from ${from}${from === base ? ' (the base; no merge base)' : ` (the merge base with ${base})`}`,
+  )
+  for (const file of touched) console.log(`land-ready:   ${file}`)
+  process.exit(0)
+}
+
 checkGenerators()
 checkTemplateGates()
 await checkTouchedFiles()
 checkLint(touchedFiles())
+checkWorkerRegistry()
 
 for (const line of lines) console.log(`land-ready: ${line}`)
 if (!failures.length && !couldNotRun.length) {
