@@ -43,6 +43,7 @@ import {
 import { planCategorizationStudy } from '@learning-hub/core/prototype-exemplar/study-plan'
 import { type StudyPlan } from '@learning-hub/core/prototype-exemplar'
 import type { StoredPrototypeExemplarSession } from '@learning-hub/db/repos/prototype-exemplar'
+import { scheduleBlockLabel } from './prototype-exemplar-schedule-label'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, Panel, Skeleton, Tabs } from '@/ui'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
@@ -876,11 +877,12 @@ export function PrototypeExemplarStudio() {
                             className="flex flex-wrap items-center gap-1.5 text-secondary"
                           >
                             <Badge tone={block.kind === 'frontier' ? 'accent' : 'cyan'}>
-                              {block.kind === 'frontier'
-                                ? t('s4m.categorization.schedule.frontier')
-                                : t('s4m.categorization.schedule.refresh', {
-                                    ordinal: block.retrievalOrdinal,
-                                  })}
+                              {(() => {
+                                const label = scheduleBlockLabel(block)
+                                return label.key === 's4m.categorization.schedule.refreshNumbered'
+                                  ? t(label.key, { ordinal: label.ordinal })
+                                  : t(label.key)
+                              })()}
                             </Badge>
                             <span className="min-w-0 flex-1 truncate">{block.setTitle}</span>
                             <span className="text-tertiary">
