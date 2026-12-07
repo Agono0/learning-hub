@@ -12,10 +12,10 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { abuseTotals, abuseKindCode, abuseActionCode } from '@/lib/form-owner'
 import { formatBytes } from '@/lib/form-fill'
 import { Button, Callout } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
 
 interface AbuseData {
   counts: { kind: string; day: string; count: number }[]
@@ -32,7 +32,10 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
   const [bursts, setBursts] = useState<{ sampleId: string; count: number }[]>([])
   const [preview, setPreview] = useState<{ sampleId: string; count: number } | null>(null)
   const [message, setMessage] = useState('')
+  // A write that failed keeps its sentence; a read that failed keeps the error itself, so the
+  // shared <LoadFailure> can say whether a retry helps and offer the read that actually failed.
   const [error, setError] = useState('')
+  const [readError, setReadError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
@@ -45,9 +48,9 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       ])
       setData(a)
       setBursts(b.suggestions)
-      setError('')
+      setReadError(null)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
+      setReadError(e)
     }
   }, [formId])
   useEffect(() => {
@@ -99,7 +102,9 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
   }
 
   if (!data)
-    return error ? (
+    return readError ? (
+      <LoadFailure error={readError} what="failure.what.this" onRetry={() => void load()} />
+    ) : error ? (
       <Callout tone="danger">{error}</Callout>
     ) : (
       <p role="status">{t('l7.common.loading')}</p>
@@ -113,6 +118,9 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
       <h2 id="fa-title" className="text-lg font-semibold">
         {t('l7.forms.abuse.title')}
       </h2>
+      {readError ? (
+        <LoadFailure error={readError} what="failure.what.this" onRetry={() => void load()} />
+      ) : null}
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {message ? <Callout tone="success">{message}</Callout> : null}
 

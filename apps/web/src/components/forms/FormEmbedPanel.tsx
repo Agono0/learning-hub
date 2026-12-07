@@ -15,14 +15,14 @@
  * conditional one, or a file one), and the owner chooses whether the answer
  * page offers the full form afterwards (rule 4).
  */
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { writeClipboardText } from '@/lib/clipboard'
 import { Button, Callout, SelectField, TextArea, Toggle } from '@/ui'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
 
 /** One question's own embed state, as the settings route reports it. */
 interface QuestionEmbed {
@@ -58,7 +58,10 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
   const [mode, setMode] = useState<'restricted' | 'anyone'>('restricted')
   const [origins, setOrigins] = useState('')
   const [message, setMessage] = useState('')
+  // A write that failed keeps its sentence; a read that failed keeps the error itself, so the
+  // shared <LoadFailure> can say whether a retry helps and offer the read that actually failed.
   const [error, setError] = useState('')
+  const [readError, setReadError] = useState<unknown>(null)
   const [copied, setCopied] = useState(false)
   const [copyFailed, setCopyFailed] = useState(false)
   // Which snippet was copied last, so one question's button does not light up
@@ -68,22 +71,22 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
   const [fullLink, setFullLink] = useState(true)
   const [busy, setBusy] = useState(false)
 
-  useEffect(() => {
-    let live = true
-    apiGet<{ embed: EmbedState }>(`/api/forms/${formId}/embed`).then(
-      ({ embed }) => {
-        if (!live) return
-        setState(embed)
-        setMode(embed.mode)
-        setOrigins(embed.origins.join('\n'))
-        setFullLink(embed.singleQuestionFullLink)
-      },
-      (e) => setError(loadFailureText(e, 'failure.what.this')),
-    )
-    return () => {
-      live = false
+  const load = useCallback(async () => {
+    try {
+      const { embed } = await apiGet<{ embed: EmbedState }>(`/api/forms/${formId}/embed`)
+      setState(embed)
+      setMode(embed.mode)
+      setOrigins(embed.origins.join('\n'))
+      setFullLink(embed.singleQuestionFullLink)
+      setReadError(null)
+    } catch (e) {
+      setReadError(e)
     }
   }, [formId])
+
+  useEffect(() => {
+    void load()
+  }, [load])
 
   async function save(event: React.FormEvent) {
     event.preventDefault()
@@ -147,6 +150,9 @@ export function FormEmbedPanel({ formId }: { formId: string }) {
       <h2 id="fe-title" className="text-lg font-semibold">
         {t('l7.forms.embed.title')}
       </h2>
+      {readError ? (
+        <LoadFailure error={readError} what="failure.what.this" onRetry={() => void load()} />
+      ) : null}
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {message ? <Callout tone="success">{message}</Callout> : null}
       {state?.hasFileUpload ? (

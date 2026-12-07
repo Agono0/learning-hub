@@ -74,7 +74,8 @@ import { keepInView, useBlockArrows } from './use-block-arrows'
 import { useAddBlockShortcut } from './use-add-block-shortcut'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../pages-lane-catalogs'
-import { loadFailureText, writeFailureText } from '@/lib/write-failure'
+import { writeFailureText } from '@/lib/write-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useActivePagesWorkspace } from '@/lib/use-active-pages-workspace'
 
 const btn = 'min-h-9 rounded-lg border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-600'
@@ -108,6 +109,11 @@ export function PageDesigner() {
   const [loaded, setLoaded] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // A write that failed keeps its sentence; the page list and the page's own read keep their own
+  // errors, so a retry re-runs the read that failed instead of the whole component.
+  const [listError, setListError] = useState<unknown>(null)
+  const [pageError, setPageError] = useState<unknown>(null)
+  const pageRun = useRef(0)
   const [selected, setSelected] = useState<string[]>([])
   const [activeId, setActiveId] = useState<string | null>(null)
   const [findOpen, setFindOpen] = useState(false)
@@ -125,37 +131,45 @@ export function PageDesigner() {
     setPageId(q.get('pageId') ?? '')
   }, [setWorkspaceId])
 
-  useEffect(() => {
+  const loadPages = useCallback(async () => {
     if (!workspaceId) return
-    pagesRequest<{ pages: Page[] }>('pages', workspaceId)
-      .then((r) => {
-        const live = r.pages.filter((p) => p.deletedAt === null)
-        setPages(live)
-        setPageId((current) => current || (live[0]?.id ?? ''))
-      })
-      .catch((e) => setError(loadFailureText(e, 'failure.what.page')))
+    try {
+      const r = await pagesRequest<{ pages: Page[] }>('pages', workspaceId)
+      const live = r.pages.filter((p) => p.deletedAt === null)
+      setPages(live)
+      setPageId((current) => current || (live[0]?.id ?? ''))
+      setListError(null)
+    } catch (e) {
+      setListError(e)
+    }
   }, [workspaceId])
 
-  useEffect(() => {
+  const loadPage = useCallback(async () => {
     if (!workspaceId || !pageId) return
-    let alive = true
+    const run = ++pageRun.current
     setLoaded(false)
-    setError(null)
-    Promise.all([
-      pagesRequest<{ pages: Page[] }>('pages', workspaceId),
-      fetchPageBlocks(pageId, workspaceId),
-    ])
-      .then(([list, tree]) => {
-        if (!alive) return
-        setPage(list.pages.find((p) => p.id === pageId) ?? null)
-        setBlocks(tree)
-        setLoaded(true)
-      })
-      .catch((e) => alive && setError(loadFailureText(e, 'failure.what.page')))
-    return () => {
-      alive = false
+    setPageError(null)
+    try {
+      const [list, tree] = await Promise.all([
+        pagesRequest<{ pages: Page[] }>('pages', workspaceId),
+        fetchPageBlocks(pageId, workspaceId),
+      ])
+      if (pageRun.current !== run) return
+      setPage(list.pages.find((p) => p.id === pageId) ?? null)
+      setBlocks(tree)
+      setLoaded(true)
+    } catch (e) {
+      if (pageRun.current === run) setPageError(e)
     }
   }, [workspaceId, pageId])
+
+  useEffect(() => {
+    void loadPages()
+  }, [loadPages])
+
+  useEffect(() => {
+    void loadPage()
+  }, [loadPage])
 
   const save = useCallback(
     async (ops: BlockOp[]) => {
@@ -564,6 +578,16 @@ export function PageDesigner() {
           </a>
         </div>
 
+        {listError !== null ? (
+          <LoadFailure
+            error={listError}
+            what="failure.what.page"
+            onRetry={() => void loadPages()}
+          />
+        ) : null}
+        {pageError !== null ? (
+          <LoadFailure error={pageError} what="failure.what.page" onRetry={() => void loadPage()} />
+        ) : null}
         {error !== null ? (
           <p dir="auto" role="alert" className="rounded border border-rose-300 p-2 text-sm">
             {error}

@@ -27,7 +27,7 @@ import { Badge, Button, Callout, SelectField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './forms-lane-catalogs'
 import { writeFailureText } from '@/lib/write-failure'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface Row {
   id: string
@@ -73,6 +73,11 @@ export function FormResponses({
   // (rule 4), never as a marker that something used to be here.
   const [linked, setLinked] = useState<Row | null>(null)
   const [linkedMissing, setLinkedMissing] = useState(false)
+  // A write that failed keeps its sentence; each read that failed keeps its own error, because a
+  // retry has to be the read that failed: the list, the linked response, or the next page.
+  const [readError, setReadError] = useState<unknown>(null)
+  const [linkedError, setLinkedError] = useState<unknown>(null)
+  const [moreError, setMoreError] = useState<unknown>(null)
 
   const page = useCallback(
     async (after: string | null) => {
@@ -97,9 +102,9 @@ export function FormResponses({
       setRows(r.rows)
       setCursor(r.nextCursor)
       setCounts(r.counts)
-      setError('')
+      setReadError(null)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
+      setReadError(e)
     } finally {
       setLoaded(true)
     }
@@ -120,7 +125,7 @@ export function FormResponses({
       // no longer exists (FRS-001 rule 9 answers 404 for a deleted row); anything else is a load
       // that did not happen, and this panel already has a line for that.
       if (e instanceof HubApiError && e.status === 404) setLinkedMissing(true)
-      else setError(loadFailureText(e, 'failure.what.this'))
+      else setLinkedError(e)
     }
   }, [formId])
 
@@ -141,12 +146,13 @@ export function FormResponses({
   async function more() {
     if (!cursor) return
     setBusy(true)
+    setMoreError(null)
     try {
       const r = await page(cursor)
       setRows((cur) => [...cur, ...r.rows])
       setCursor(r.nextCursor)
     } catch (e) {
-      setError(loadFailureText(e, 'failure.what.this'))
+      setMoreError(e)
     } finally {
       setBusy(false)
     }
@@ -214,6 +220,9 @@ export function FormResponses({
           {filter === 'all' ? '' : ` (${tr.t(`l7.forms.responses.filter.${filter}`)})`}
         </a>
       </div>
+      {readError ? (
+        <LoadFailure error={readError} what="failure.what.this" onRetry={() => void reload()} />
+      ) : null}
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {ratingFields.length > 0 ? (
         <section aria-labelledby="fr-ratings" className="panel space-y-3">
@@ -267,6 +276,13 @@ export function FormResponses({
           })}
           <p className="text-xs text-tertiary">{tr.t('l7.forms.rating.summary.loaded')}</p>
         </section>
+      ) : null}
+      {linkedError ? (
+        <LoadFailure
+          error={linkedError}
+          what="failure.what.this"
+          onRetry={() => void openLinked()}
+        />
       ) : null}
       {linked ? (
         <section aria-labelledby="fr-linked" className="panel space-y-2">
@@ -386,6 +402,9 @@ export function FormResponses({
           </li>
         ))}
       </ol>
+      {moreError ? (
+        <LoadFailure error={moreError} what="failure.what.this" onRetry={() => void more()} />
+      ) : null}
       {cursor ? (
         <Button variant="secondary" loading={busy} onClick={more}>
           {tr.t('l7.forms.responses.more')}
