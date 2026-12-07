@@ -611,6 +611,11 @@
       ]
     },
     {
+      "path": "scripts/check-land-ready.mjs",
+      "sha256": "efe504157b39f85373b57acb646bf18e64787d829a315ab94ee837d28d5025cc",
+      "directScriptReferences": []
+    },
+    {
       "path": "scripts/check-lane-registrations.mjs",
       "sha256": "22c864aca15262a53f9e5d984ea439aed02ce5147bcfb7cc3ca5512ee2dd4957",
       "directScriptReferences": [
