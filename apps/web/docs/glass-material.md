@@ -31,6 +31,22 @@ bright on the lit arc, dark opposite, chromatic fringe on the lit arc only) and 
 - **The inside of a card.** Its own text and chips are painted above the surface; the displacement
   map never sees them.
 
+
+## Legibility on a text-heavy overlay: frost, not opacity
+
+A pane carrying text needs the backdrop unreadable, and the parameter that does it is **frost**, not
+tint. Measured on the command palette over `/access`: at tint 0.28 with the default frost, the page
+text behind read straight through and collided with the palette's own results. At **tint 0.22 with a
+6px frost** the backdrop smears into a wash and the palette is legible, while the rim still bends
+what is behind it.
+
+So the rule for any new overlay on the material: keep the tint low and raise `frost` until the text
+behind stops competing. Raising the tint instead makes the pane milky in dark mode and washes out
+light-mode text, and it buys nothing the blur does not buy more cheaply.
+
+The command palette was `bg-white` / `dark:bg-(--hub-panel)` before this - an opaque panel - so this
+is a real visual change on every route that opens with Cmd-K, not a new surface being added.
+
 ## The cost rule
 
 A `backdrop-filter` pane re-runs its displacement map whenever **anything animating overlaps it**,
