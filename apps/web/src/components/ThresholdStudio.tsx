@@ -185,10 +185,10 @@ export function ThresholdStudio() {
       <Tabs
         label={t('s4m.threshold.02')}
         items={[
-          { key: 'benchmarks', label: 'Benchmark Gateways (Meyer & Land)' },
-          { key: 'mimicry', label: 'Mimicry vs Integration Probes' },
-          { key: 'trajectory', label: 'Liminal Space Trajectory' },
-          { key: 'curriculum', label: 'Downstream Gateway Multiplier' },
+          { key: 'benchmarks', label: t('s4m.threshold.37') },
+          { key: 'mimicry', label: t('s4m.threshold.38') },
+          { key: 'trajectory', label: t('s4m.threshold.39') },
+          { key: 'curriculum', label: t('s4m.threshold.40') },
         ]}
         value={activeTab}
         onChange={(key) => setActiveTab(key)}
@@ -205,8 +205,7 @@ export function ThresholdStudio() {
                   {t('s4m.threshold.36')}
                 </h3>
                 <p className="text-xs text-secondary mt-0.5">
-                  Meyer &amp; Land (2003, 2005): Transformative portals that reorganize a learner’s
-                  worldview.
+                  {t('s4m.threshold.41')}
                 </p>
               </div>
 
@@ -232,7 +231,7 @@ export function ThresholdStudio() {
                     {currentConcept.discipline}
                   </span>
                   <Badge tone="accent">
-                    TSI:{' '}
+                    {t('s4m.threshold.42')}{' '}
                     {computeThresholdSignificanceIndex(currentConcept.criteriaScores).toFixed(2)}
                   </Badge>
                 </div>
@@ -245,7 +244,7 @@ export function ThresholdStudio() {
                 <div className="panel-inset p-3 space-y-2">
                   <div className="text-xs font-semibold text-strong flex items-center gap-1.5">
                     <AlertTriangle className="h-3.5 w-3.5 text-status-warning-text" />
-                    Troublesome Nature: {currentConcept.troublesomeType}
+                    {t('s4m.threshold.43', { name: currentConcept.troublesomeType })}
                   </div>
                   <p className="text-xs text-secondary italic">
                     {currentConcept.troublesomeNature}
