@@ -59,6 +59,7 @@ export const ar: Record<string, string> = {
   'failure.what.automationRule': 'هذه القاعدة الآلية',
   'failure.what.workLog': 'سجل عملك',
   'failure.what.weeklyReview': 'مراجعتك الأسبوعية',
+  'failure.what.reflectionAnswers': 'إجاباتك المحفوظة في المراجعة الأسبوعية',
   'failure.what.streakPause': 'إيقاف سلسلتك مؤقتًا',
   'failure.what.starterCourses': 'دورات البداية لديك',
   'failure.what.settings': 'إعداداتك',

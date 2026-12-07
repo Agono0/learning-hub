@@ -659,34 +659,45 @@ function JournalPageInner() {
                 },
               ]}
             />
-            <ul className="space-y-2">
-              {/* One answerable prompt per row: the answer is stored against this week and this
+            {/* The rows below are seeded from a read, so they wait for it. Drawn before the read
+                answers, every box opens blank over an answer that exists, and the blur that follows
+                saves the blankness back over it. */}
+            {reflections.isError ? (
+              <LocalizedLoadFailure
+                error={reflections.error}
+                what={t('failure.what.reflectionAnswers')}
+                onRetry={() => void reflections.refetch()}
+              />
+            ) : reflections.data === undefined ? null : (
+              <ul className="space-y-2">
+                {/* One answerable prompt per row: the answer is stored against this week and this
                   prompt, so it never mixes into the day's other writing (JRA-602). */}
-              {(weekly.data?.prompts ?? []).map((p, i) => {
-                const stored = answersByPrompt.get(i)
-                return (
-                  <li key={`${weekly.data?.weekStart ?? weekStart}:${i}`} className="space-y-1.5">
-                    <p
-                      dir="auto"
-                      className="rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-600 dark:bg-(--hub-sunken) dark:text-secondary"
-                    >
-                      {p}
-                    </p>
-                    <textarea
-                      dir="auto"
-                      className="input min-h-16 text-sm"
-                      placeholder="Your answer — leave it empty to skip this prompt"
-                      defaultValue={stored?.answer ?? ''}
-                      onBlur={(e) => {
-                        const answer = e.target.value
-                        if (answer === (stored?.answer ?? '')) return
-                        saveAnswer.mutate({ promptIndex: i, promptText: p, answer })
-                      }}
-                    />
-                  </li>
-                )
-              })}
-            </ul>
+                {(weekly.data?.prompts ?? []).map((p, i) => {
+                  const stored = answersByPrompt.get(i)
+                  return (
+                    <li key={`${weekly.data?.weekStart ?? weekStart}:${i}`} className="space-y-1.5">
+                      <p
+                        dir="auto"
+                        className="rounded-lg bg-neutral-100 px-3 py-2 text-sm text-neutral-600 dark:bg-(--hub-sunken) dark:text-secondary"
+                      >
+                        {p}
+                      </p>
+                      <textarea
+                        dir="auto"
+                        className="input min-h-16 text-sm"
+                        placeholder="Your answer — leave it empty to skip this prompt"
+                        defaultValue={stored?.answer ?? ''}
+                        onBlur={(e) => {
+                          const answer = e.target.value
+                          if (answer === (stored?.answer ?? '')) return
+                          saveAnswer.mutate({ promptIndex: i, promptText: p, answer })
+                        }}
+                      />
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
             {saveAnswer.isError && (
               <p role="alert" className="text-xs text-status-warning-text">
                 Could not save that answer. It stays in the box — try again.
