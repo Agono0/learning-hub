@@ -4,18 +4,25 @@
  * The member is the caller: the id comes from `requirePrincipal`, never from the body, so a request
  * cannot add somebody else to a party. The limit is the one constant in the rules; a full raid answers
  * 409 with the limit and the number joined, so the page can say why rather than just refusing.
+ *
+ * A member joins the raid they are seated for, the same way the read is scoped (#2832): the seat is
+ * checked in the workspace the raid lives in, and the capability is still `content.edit`, so a seat
+ * that may read the raid but not write to it is refused with `capability_missing` rather than
+ * `not_owner`.
  */
 import { z } from 'zod'
-import { joinPartyRaid } from '@learning-hub/db/repos/party-raids'
+import { getPartyRaidWorkspace, joinPartyRaid } from '@learning-hub/db/repos/party-raids'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 const bodySchema = z.object({ alias: z.string().min(1).max(40).optional() })
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  // Awaited so the suite's principal mock, which is async, hands over the acting account rather than a promise.
-  const principal = await requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.edit' })
   const { id } = await ctx.params
+  const workspaceId = getPartyRaidWorkspace(id)
+  if (workspaceId === null) throw new ApiError(404, 'No such raid')
+  if (!principal.isOwner) requireWorkspaceMember(principal, workspaceId)
   const body = await readJson(req, bodySchema).catch(() => ({ alias: undefined }))
   const joined = joinPartyRaid(id, {
     id: principal.actorId,
