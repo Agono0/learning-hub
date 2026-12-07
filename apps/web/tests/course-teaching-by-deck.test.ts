@@ -87,3 +87,18 @@ describe('a deck names its course', () => {
     expect(JSON.stringify(after.resolved)).toContain('interleaved')
   })
 })
+
+describe('what the teaching payload carries (#5937)', () => {
+  it('sends each profile label, blurb and teaching, and not the cited mechanisms or notYet prose', async () => {
+    const res = await R.GET(new Request(`http://x/api/courses/teaching?deckId=${courseDeckId}`))
+    const body = (await res.json()) as { profiles: Record<string, unknown>[] }
+    expect(Array.isArray(body.profiles)).toBe(true)
+    expect(body.profiles.length).toBeGreaterThan(0)
+    // The cited reasoning stays in core as the next agent's note. It used to cross the wire here to
+    // a client that declared it in its type and never rendered it, which is the state #5937 was
+    // filed about: not that the prose was written, but that it was sent.
+    for (const profile of body.profiles) {
+      expect(Object.keys(profile).sort()).toEqual(['blurb', 'id', 'label', 'teaching'])
+    }
+  })
+})

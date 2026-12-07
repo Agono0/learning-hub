@@ -111,7 +111,10 @@ export const GET = withRoute(async (req: Request) => {
     canManage: actor.role === 'publisher',
     systems: TEACHING_SYSTEMS,
     rejected: REJECTED_APPROACHES,
-    profiles: TEACHING_PROFILES,
+    // The profiles' cited reasoning (`mechanisms`, `notYet`) stays in core as the note for
+    // whoever gives the panel something to teach with. It used to cross the wire here to a client
+    // that declared it and never rendered it (#5937); the payload carries only what the panel paints.
+    profiles: TEACHING_PROFILES.map(({ id, label, blurb, teaching }) => ({ id, label, blurb, teaching })),
     default: DEFAULT_TEACHING_CONFIG,
   })
 })

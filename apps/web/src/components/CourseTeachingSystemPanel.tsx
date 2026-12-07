@@ -58,8 +58,10 @@ interface TeachingView {
     label: string
     blurb: string
     teaching: Record<string, unknown>
-    mechanisms: string[]
-    notYet: string[]
+    // `mechanisms` and `notYet` are deliberately absent: the cited reasoning lives in
+    // packages/core/src/teaching-systems/profiles.ts and is not sent to this panel (#5937). If the
+    // panel is ever given something to teach with, it travels again as learner-facing lines in both
+    // locales, not as the cited paragraphs.
   }[]
   rejected: { id: string; label: string; reason: string }[]
   /** The server's own staff answer for this caller: the same check its write path enforces. */
