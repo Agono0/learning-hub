@@ -389,6 +389,10 @@ function checkGenerators() {
     { label: 'surface manifests', script: 'scripts/gen-surface-manifests.mjs', via: 'tsx' },
     { label: 'lane catalogs', script: 'scripts/gen-lane-catalogs.mjs', via: 'node' },
     { label: 'key-route policy', script: 'scripts/gen-key-route-policy.mjs', via: 'node' },
+    // A schema change that does not regenerate the DDL snapshot reaches main with nothing in the
+    // merge path to notice; check:schema-ddl is a check:members member, so the red arrives after
+    // the landing. It renders from the schema sources and needs no database: 1.0s on this box.
+    { label: 'schema ddl snapshot', script: 'scripts/gen-schema-ddl-snapshot.ts', via: 'tsx' },
   ]
   let ran = 0
   for (const generator of generators) {
@@ -418,7 +422,11 @@ function checkGenerators() {
       : result.status === null
         ? 'did not exit'
         : `exit ${result.status}`
-    const verdict = named ? '' : ' - this is the crash, not a verdict on the tree'
+    // The stack is the signal, not the absence of an Error name. A generator that found a problem
+    // prints a sentence ("is not what schema.ts renders"), names no Error, and was being reported
+    // as a possible crash, which reads as "ignore me" on a real refusal.
+    const crashed = Boolean(result.signal) || result.status === null || /^\s+at\s|node:internal/m.test(output)
+    const verdict = named || !crashed ? '' : ' - this is the crash, not a verdict on the tree'
     failures.push(`${generator.label}: ${reason} (${generator.script} --check, ${how})${verdict}`)
   }
   lines.push(
