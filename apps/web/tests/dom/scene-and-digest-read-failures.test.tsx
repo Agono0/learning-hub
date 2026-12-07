@@ -19,6 +19,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { en as failureWhatEn } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 import { en as focusSceneEn } from '@learning-hub/core/i18n/catalogs/lanes/c4-focus-scene'
 import { en as retryLaneEn } from '@learning-hub/core/i18n/catalogs/lanes/s4-s50'
+import { en as collabEn } from '@learning-hub/core/i18n/catalogs/lanes/l4c-collab'
 
 const h = vi.hoisted(() => ({ apiGet: vi.fn(), apiSend: vi.fn(async () => ({ ok: true })) }))
 
@@ -65,7 +66,7 @@ describe('a failed scene or digest read', () => {
       if (String(path).includes('/api/scenes')) throw new Error('Request failed (500)')
       return {}
     })
-    mount(<ImmersiveFocusScene />)
+    mount(<ImmersiveFocusScene running={false} />)
 
     const retry = await screen.findByRole('button', { name: retryLaneEn['s4.failure.retry']! })
     expect(screen.getByText(focusSceneEn['c4.immersive.loadFailed']!)).toBeTruthy()
@@ -91,6 +92,10 @@ describe('a failed scene or digest read', () => {
     const notice = await screen.findByTestId('localized-load-failure')
     expect(notice.textContent).toContain(failureWhatEn['failure.what.digestStatus']!)
     expect(notice.textContent).not.toContain('Request failed')
+
+    // The notice is not contradicted below it: no "no next digest scheduled", no empty preview.
+    expect(screen.queryByText(collabEn['notif.digest.nextNone']!)).toBeNull()
+    expect(screen.queryByText(collabEn['notif.digest.empty']!)).toBeNull()
 
     const statusReads = () =>
       h.apiGet.mock.calls.filter(([p]) => String(p).includes('/api/notifications/prefs')).length
