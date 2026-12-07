@@ -223,6 +223,7 @@ export interface CrashCopy {
    */
   readonly boundaryTitle: string
   readonly boundaryBody: string
+  readonly boundaryBodyShort: string
   readonly digestLabel: string
   readonly retry: string
   readonly dashboard: string
@@ -255,6 +256,7 @@ export const CRASH_COPY: Readonly<Record<CrashLocale, CrashCopy>> = {
       'You are offline. We can keep the report for 24 hours and send it when you are back online.',
     boundaryTitle: 'Something went wrong',
     boundaryBody: 'An unexpected error interrupted this page. Your data is safe — try again.',
+    boundaryBodyShort: 'The app hit an unexpected error.',
     digestLabel: 'digest',
     retry: 'Try again',
     dashboard: 'Dashboard',
@@ -284,6 +286,7 @@ export const CRASH_COPY: Readonly<Record<CrashLocale, CrashCopy>> = {
     heldOffline: 'أنت غير متصل. يمكننا الاحتفاظ بالتقرير 24 ساعة وإرساله عند عودة الاتصال.',
     boundaryTitle: 'حدث خطأ ما',
     boundaryBody: 'أوقف خطأ غير متوقع هذه الصفحة. بياناتك في أمان، حاول مرة أخرى.',
+    boundaryBodyShort: 'واجه التطبيق خطأ غير متوقع.',
     digestLabel: 'البصمة',
     retry: 'حاول مرة أخرى',
     dashboard: 'لوحة التحكم',
