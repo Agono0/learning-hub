@@ -7,7 +7,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { SafetySnapshot } from '@learning-hub/core/backup-safety/index'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { SafetyCopiesPanel } from '@/components/backup/SafetyCopiesPanel'
 import { SAFETY_STRINGS, type SafetyLocale } from '@/components/backup/safety-strings'
@@ -22,6 +22,31 @@ import dynamic from 'next/dynamic'
  * does not count a dynamic import as first-load.
  */
 const MotionSurface = dynamic(() => import('@/motion/MotionSurface').then((m) => m.MotionSurface))
+
+/**
+ * The refusal the restore answered with, as a sentence in the reader's language.
+ *
+ * The route sends a code beside its English, and the code is what picks the sentence here: the
+ * message the route also sends is the API's own wording, written for a caller reading JSON, and this
+ * screen does not render it. The four refusals are four different situations - an instruction to
+ * confirm, a copy that is not in the list, a copy that has gone, and a restore that was refused with
+ * the data untouched - so each keeps its own sentence rather than sharing a generic one.
+ */
+function refusalSentence(err: unknown, s: Record<string, string>): string {
+  const code = err instanceof HubApiError ? err.code : undefined
+  switch (code) {
+    case 'restore_needs_undo':
+      return s.refusalNeedsUndo
+    case 'unknown_safety_copy':
+      return s.refusalUnknown
+    case 'safety_copy_gone':
+      return s.refusalGone
+    case 'safety_refused':
+      return s.refusalRefused
+    default:
+      return s.failed
+  }
+}
 
 export default function BackupSafetyPage() {
   const raw = useStoredSetting<string>('language.locale')
@@ -62,13 +87,7 @@ export default function BackupSafetyPage() {
           snapshots={list.data.snapshots}
           now={new Date()}
           busy={restore.isPending}
-          doneMessage={
-            restore.isError
-              ? restore.error instanceof Error
-                ? restore.error.message
-                : s.failed
-              : done
-          }
+          doneMessage={restore.isError ? refusalSentence(restore.error, s) : done}
           onRestore={(id, confirm) => restore.mutate({ id, confirm })}
         />
       )}
