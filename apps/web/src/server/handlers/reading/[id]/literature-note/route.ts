@@ -10,7 +10,6 @@
  * second one.
  */
 import { z } from 'zod'
-import { getSourceDetail } from '@learning-hub/db/repos/reading'
 import * as literatureNoteRepo from '@learning-hub/db/repos/literature-note'
 import { sourceLinkState } from '@learning-hub/core/reading/literature-note'
 import { ApiError, readJson, withRoute } from '@/lib/api'

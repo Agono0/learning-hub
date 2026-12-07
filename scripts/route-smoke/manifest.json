@@ -3,8 +3,8 @@
   "appDir": "apps/web/app",
   "counts": {
     "page": 294,
-    "api": 1088,
-    "total": 1382,
+    "api": 1089,
+    "total": 1383,
     "dynamicPages": 6
   },
   "routes": [
@@ -3842,6 +3842,11 @@
     {
       "path": "/api/physio",
       "file": "apps/web/app/api/physio/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/physio/priming",
+      "file": "apps/web/app/api/physio/priming/route.ts",
       "kind": "api"
     },
     {

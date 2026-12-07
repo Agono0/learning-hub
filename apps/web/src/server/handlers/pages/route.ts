@@ -82,6 +82,13 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
  * with (PRM-085: a refusal never confirms that the target exists).
  */
 export function pageScope(req: Request, need: PageNeed): string {
+  // The `need` is required so a caller has to say what it is asking for, and nothing but the type
+  // checker enforces that: typecheck does not fit on this box (#4467) and no workflow runs on a head
+  // (#4981), so restoring a `'content.read'` default leaves every test green (#5113). A permission
+  // scope that falls back to read is the wrong default to have in silence, so it fails here instead.
+  if (need === undefined) {
+    throw new TypeError('pageScope needs the need: omitting it falls back to read access')
+  }
   // A member may reach this far: the seat check below and the page check after it are what decide,
   // which is the whole point of the grant table.
   const principal = requirePrincipal(req, { allowMember: true })
