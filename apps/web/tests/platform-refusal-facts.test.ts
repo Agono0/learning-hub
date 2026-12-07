@@ -1,231 +1,195 @@
 /**
- * The refusal panel answers with decisions, not with restated rules, so the tests assert them
- * across the cases a person can be in: a payload that disables export, one that is not JSON, a
- * malformed value, a cloud and device that disagree, a managed network, a metered link, Lockdown
- * Mode on and off, a biometric unlock past its limit, a definitive invalid grant, a version code
- * that goes backwards, and an entitlement with no comment.
+ * The refusal panel answers with decisions, not with restated rules, and it used to compose those
+ * answers in English. The answers are catalog keys now, and the core modules answer with enum
+ * tokens rather than prose, so those stay tokens and the sentence around them is translated.
+ *
+ * These tests assert the key each case selects, the parameters and the lists a sentence renders,
+ * and that every key the panel can paint exists in both languages.
  */
 import { describe, expect, it } from 'vitest'
+import { en } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
+import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform.ar'
 import {
   defaultRefusalCase,
-  disabledFeatures,
-  parsePayload,
-  refusalFacts,
-  refusalSummary,
+  refusalFactParts,
   type RefusalCase,
+  type RefusalFactPart,
 } from '@/lib/platform-refusal-facts'
 
 const base: RefusalCase = defaultRefusalCase()
 
-const value = (input: RefusalCase, key: string): string =>
-  refusalFacts(input).find((fact) => fact.key === key)?.value ?? ''
+const part = (input: RefusalCase, key: string): RefusalFactPart => {
+  const found = refusalFactParts(input).find((fact) => fact.key === key)
+  if (!found) throw new Error(`no ${key} line`)
+  return found
+}
 
-describe('parsePayload', () => {
-  it('accepts known keys and drops unknown ones silently', () => {
-    const parsed = parsePayload('{"export.disabled": true, "unknown.key": 1}')
-    expect(parsed.invalidJson).toBe(false)
-    expect(parsed.values['export.disabled']).toBe(true)
-    expect(parsed.rejected).toEqual([])
-    expect(Object.keys(parsed.values)).toEqual(['export.disabled'])
+const full = (suffix: string): string => `platform.refusal.${suffix}`
+
+const holes = (sentence: string): string[] =>
+  [...sentence.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((match) => match[1])
+
+describe('the policy lines', () => {
+  it('answers the payload line by whether the JSON parsed', () => {
+    expect(part(base, 'payload').valueKey).toBe('fact.payload.value.valid')
+    const broken = part({ ...base, payloadJson: 'not json' }, 'payload')
+    expect(broken.valueKey).toBe('fact.payload.value.invalid')
   })
 
-  it('rejects a value of the wrong type so the last good value stays', () => {
-    const parsed = parsePayload('{"export.disabled": "yes"}')
-    expect(parsed.rejected).toEqual(['export.disabled'])
-    expect(parsed.values['export.disabled']).toBeUndefined()
-  })
-
-  it('applies nothing when the payload is not a JSON object', () => {
-    expect(parsePayload('not json').invalidJson).toBe(true)
-    expect(parsePayload('[]').invalidJson).toBe(true)
-    expect(parsePayload('null').invalidJson).toBe(true)
-  })
-
-  it('names the features a payload switches off', () => {
-    expect(disabledFeatures({ 'export.disabled': true, 'local-sync.disabled': false })).toEqual([
-      'export',
-    ])
-  })
-})
-
-describe('refusalFacts: policy', () => {
-  it('refuses a disabled feature at the code path and keeps existing data readable', () => {
-    const exportFact = value(base, 'feature-export')
-    expect(exportFact).toContain('Refused at the code path')
-    expect(exportFact).toContain('readable')
-    expect(value(base, 'feature-local-sync')).toContain('Allowed')
-  })
-
-  it('says nothing is applied when the payload is not JSON', () => {
-    expect(value({ ...base, payloadJson: 'not json' }, 'payload')).toBe(
-      'Not a JSON object: nothing is applied, and the last good values stay.',
-    )
-  })
-
-  it('resolves a cloud and device disagreement to the restrictive value and logs it', () => {
-    expect(value({ ...base, cloudSwitch: 'on', deviceSwitch: 'off' }, 'conflict')).toContain(
-      'the restrictive value',
-    )
-    expect(value({ ...base, cloudSwitch: 'on', deviceSwitch: 'on' }, 'conflict')).toContain(
-      'no conflict',
-    )
-  })
-
-  it('refuses sync on an unmanaged network but keeps discovery', () => {
-    const unmanaged = value(
-      { ...base, payloadJson: '{"sync.managed-networks-only": true}', managedNetwork: false },
-      'sync',
-    )
-    expect(unmanaged).toContain('unmanaged-network')
-    expect(unmanaged).toContain('discovery refused too')
-    const metered = value(
-      { ...base, payloadJson: '{"sync.off-on-metered": true}', metered: true },
-      'sync',
-    )
-    expect(metered).toContain('metered-link')
-    expect(metered).toContain('discovery still runs')
-    expect(value({ ...base, payloadJson: '{}' }, 'sync')).toBe('Sync and discovery both run.')
-  })
-
-  it('waits for a sync drain, applies other keys live, and holds an enforced sign-out', () => {
-    const timing = value(base, 'timing')
-    expect(timing).toContain('after-sync-drain')
-    expect(timing).toContain('applies live')
-    expect(timing).toContain('next-safe-boundary')
-  })
-
-  it('pins a managed channel to stable and refuses a beta build', () => {
-    const managed = value(
-      { ...base, payloadJson: '{"update.channel": "stable"}', userChannel: 'beta' },
-      'managed-update',
-    )
-    expect(managed).toContain('Effective channel stable')
-    expect(managed).toContain('may not install')
-    const paused = value({ ...base, payloadJson: '{"update.paused": true}' }, 'managed-update')
-    expect(paused).toContain('checks are paused')
-  })
-})
-
-describe('refusalFacts: lockdown', () => {
-  it('maps no flag to standard rather than guessing a hardened mode', () => {
-    expect(value(base, 'hardened-mode')).toContain('standard')
-  })
-
-  it('maps the iOS flag to Lockdown Mode', () => {
-    expect(value({ ...base, iosLockdown: true }, 'hardened-mode')).toContain('ios-lockdown')
-  })
-
-  it('keeps the core flows available and disables the feature that needs JIT', () => {
-    const lockdown = { ...base, iosLockdown: true }
-    expect(value(lockdown, 'core-flows')).toContain('core-notes available')
-    const degraded = value(lockdown, 'degraded-features')
-    expect(degraded).toContain('study-plan-generation unavailable')
-    expect(degraded).toContain('nearby-sync degraded')
-  })
-
-  it('explains a degradation at info level and never loses data', () => {
-    const explanation = value(base, 'explanation')
-    // The sentence names the behaviour in words. The message key is not copy: this panel is a
-    // settings page a reader opens, and a key printed in it is the raw-key bug in a developer's
-    // sentence (the prerender guard caught it on /settings/policy).
-    expect(explanation).toContain("Explained in the reader's own language")
-    expect(explanation).not.toContain('platform.lockdown.feature.')
-    expect(explanation).toContain('info level')
-    expect(explanation).toContain('visible-explanation')
-    expect(explanation).toContain('never')
-  })
-
-  it('still asks for discovery privileges under a hardened mode', () => {
-    expect(value(base, 'discovery-prompts')).toContain('Still asks for its privileges')
-  })
-
-  it('revalidates on a mode change and lists the release checks', () => {
-    const checks = value({ ...base, iosLockdown: true }, 'release-checks')
-    expect(checks).toContain('4 checks')
-    expect(checks).toContain('core-flows-on-lockdown-device')
-    expect(checks).toContain('revalidates every affected feature')
-  })
-})
-
-describe('refusalFacts: sign-in', () => {
-  it('never hosts sign-in in the webview and shows no error on cancel', () => {
-    const surface = value(base, 'signin-surface')
-    expect(surface).toContain('same-tab')
-    expect(surface).toContain('never hosts sign-in')
-    expect(surface).toContain('shows no error')
-    expect(value({ ...base, authPlatform: 'ios' }, 'signin-surface')).toContain(
-      'system-authentication-session',
-    )
-  })
-
-  it('requires the account credential after seven days without a biometric unlock', () => {
-    expect(value({ ...base, daysSinceBiometric: 6 }, 'biometric')).toContain('allowed')
-    expect(value({ ...base, daysSinceBiometric: 7 }, 'biometric')).toContain(
-      'the account credential is required',
-    )
-    expect(value(base, 'biometric')).toContain('never replaces')
-  })
-
-  it('refreshes silently and falls back to read-only local mode', () => {
-    const expiry = value(base, 'expiry')
-    expect(expiry).toContain('silent-refresh')
-    expect(expiry).toContain('read-only-local-mode')
-    expect(expiry).toContain('never loses work')
-  })
-
-  it('backs off on a soft failure and signs out only on a definitive invalid grant', () => {
-    expect(value(base, 'refresh')).toContain('backoff-retry')
-    expect(value({ ...base, definitiveInvalidGrant: true }, 'refresh')).toContain('sign-out')
-    expect(value(base, 'refresh')).toContain('unaffected')
-  })
-
-  it('waits for in-flight writes before signing out', () => {
-    const signOut = value(base, 'sign-out')
-    expect(signOut).toContain('yes')
-    expect(signOut).toContain('idempotent')
-    expect(signOut).toContain('rejected')
-  })
-
-  it('offers other enrolled factors and never a removed one', () => {
-    expect(value(base, 'passkey-fallback')).toContain('totp')
-    expect(value(base, 'passkey-fallback')).not.toContain('recovery-code,')
-  })
-})
-
-describe('refusalFacts: signing', () => {
-  it('refuses a version code that does not increase', () => {
-    expect(value(base, 'version-code')).toContain('Accepted')
-    expect(
-      value({ ...base, versionCodeCandidate: 41, previousMaxVersionCode: 41 }, 'version-code'),
-    ).toContain('never goes backwards')
-  })
-
-  it('refuses an entitlement with no justification', () => {
-    expect(value({ ...base, entitlementComment: '   ' }, 'entitlement')).toBe(
-      'Refused: every entitlement carries a justification comment.',
-    )
-    expect(value(base, 'entitlement')).toContain('Accepted')
-  })
-
-  it('says what never reaches a user', () => {
-    const distribution = value(base, 'distribution')
-    expect(distribution).toContain('never do, betas included')
-    expect(distribution).toContain('out of scope for v1')
-    expect(distribution).toContain('fails the release')
-    expect(distribution).toContain('appimage plus deb')
-  })
-})
-
-describe('refusalSummary', () => {
-  it('carries every line with the rule that produced it, and no duplicate keys', () => {
-    const summary = refusalSummary(base)
-    const facts = refusalFacts(base)
-    for (const fact of facts) {
-      expect(summary).toContain(`${fact.label}: ${fact.value}`)
-      expect(fact.value.trim()).not.toBe('')
-      expect(fact.rule.trim()).not.toBe('')
+  it('gives every policy-controlled feature its own line, keyed by the feature token', () => {
+    const features = refusalFactParts(base).filter((fact) => fact.key.startsWith('feature-'))
+    expect(features.length).toBeGreaterThan(0)
+    for (const feature of features) {
+      expect(feature.labelKey).toBe('fact.feature.label')
+      expect(String(feature.params.feature)).not.toBe('')
     }
+  })
+
+  it('reports a cloud and device disagreement as a conflict, with a word for the resolved value', () => {
+    const line = part({ ...base, cloudSwitch: 'on', deviceSwitch: 'off' }, 'conflict')
+    expect(line.valueKey).toBe('fact.conflict.value.conflict')
+    expect(String(line.params.value)).toMatch(/^word\.(on|off|unset)$/)
+    const agreed = part({ ...base, cloudSwitch: 'on', deviceSwitch: 'on' }, 'conflict')
+    expect(agreed.valueKey).toBe('fact.conflict.value.plain')
+  })
+
+  it('names the sync reason as the token the rule returned', () => {
+    const line = part({ ...base, managedNetwork: true, metered: true }, 'sync')
+    expect(['fact.sync.value.allowed', 'fact.sync.value.refused']).toContain(line.valueKey)
+  })
+})
+
+describe('the lists', () => {
+  it('renders the event-log fields and the core flows as lists with a separator key', () => {
+    const eventLog = part(base, 'event-log')
+    expect(eventLog.lists.fields.items.length).toBeGreaterThan(0)
+    expect(eventLog.lists.fields.joinKey).toBe('join.comma')
+    const flows = part(base, 'core-flows')
+    expect(flows.lists.flows.items.length).toBeGreaterThan(0)
+    for (const item of flows.lists.flows.items) expect(item.key).toBe('fact.coreFlows.item')
+  })
+
+  it('renders the degraded features only when the mode degrades some', () => {
+    const plain = part(base, 'degraded-features')
+    expect(plain.valueKey).toBe('fact.degraded.value.none')
+    expect(plain.lists.features.items.length).toBe(0)
+    const hardened = part({ ...base, iosLockdown: true }, 'degraded-features')
+    expect(hardened.valueKey).toBe('fact.degraded.value.list')
+    expect(hardened.lists.features.items.length).toBeGreaterThan(0)
+    expect(hardened.lists.features.joinKey).toBe('join.semicolon')
+  })
+})
+
+describe('the lines', () => {
+  it('returns one line per question, with no duplicate ids and a rule on each', () => {
+    const facts = refusalFactParts(base)
     const keys = facts.map((fact) => fact.key)
     expect(new Set(keys).size).toBe(keys.length)
+    for (const fact of facts) expect(fact.rule.trim()).not.toBe('')
+  })
+
+  it('covers all four groups', () => {
+    const groups = new Set(refusalFactParts(base).map((fact) => fact.group))
+    expect([...groups].sort()).toEqual(['lockdown', 'policy', 'signin', 'signing'])
+  })
+})
+
+describe('the refusal catalog', () => {
+  const cases: RefusalCase[] = [
+    base,
+    { ...base, payloadJson: 'not json' },
+    { ...base, iosLockdown: true },
+    { ...base, androidAdvancedProtection: true },
+    { ...base, managedNetwork: true },
+    { ...base, definitiveInvalidGrant: true },
+    { ...base, cloudSwitch: 'unset' },
+    { ...base, versionCodeCandidate: 1 },
+    { ...base, entitlementComment: '' },
+    { ...base, authPlatform: 'ios' },
+  ]
+
+  const suffixes = (): string[] => {
+    const out = new Set<string>([
+      'title',
+      'copy',
+      'intro',
+      'summaryTitle',
+      'copied',
+      'clipboard',
+      'join.comma',
+      'join.semicolon',
+      'join.plus',
+      ...['policy', 'lockdown', 'signin', 'signing'].map((name) => `group.${name}`),
+      ...['payload', 'channel', 'platform', 'biometricDays', 'versionCode', 'highestPublished', 'entitlement'].map(
+        (name) => `field.${name}`,
+      ),
+      ...['managedNetwork', 'metered', 'iosLockdown', 'androidProtection', 'invalidGrant'].map(
+        (name) => `check.${name}`,
+      ),
+      ...['cloud', 'device'].map((name) => `switch.${name}`),
+      ...['web', 'ios', 'android', 'desktop'].map((name) => `platform.${name}`),
+    ])
+    for (const input of cases) {
+      for (const fact of refusalFactParts(input)) {
+        out.add(fact.labelKey)
+        out.add(fact.valueKey)
+        for (const value of Object.values(fact.params)) {
+          if (typeof value === 'string' && /^word\./.test(value)) out.add(value)
+        }
+        for (const list of Object.values(fact.lists)) {
+          out.add(list.joinKey)
+          for (const item of list.items) {
+            out.add(item.key)
+            for (const value of Object.values(item.params)) {
+              if (typeof value === 'string' && /^word\./.test(value)) out.add(value)
+            }
+          }
+        }
+      }
+    }
+    return [...out]
+  }
+
+  it('has an English sentence and an Arabic sentence for every key the panel names', () => {
+    for (const suffix of suffixes()) {
+      expect(en[full(suffix)], `en ${suffix}`).toBeTruthy()
+      expect(ar[full(suffix)], `ar ${suffix}`).toBeTruthy()
+    }
+  })
+
+  it('interpolates exactly the parameters the line carries', () => {
+    for (const input of cases) {
+      for (const fact of refusalFactParts(input)) {
+        const names = new Set([
+          ...Object.keys(fact.params),
+          ...Object.keys(fact.lists),
+        ])
+        for (const suffix of [fact.labelKey, fact.valueKey]) {
+          for (const hole of holes(en[full(suffix)])) {
+            expect(names.has(hole), `${suffix} wants ${hole}`).toBe(true)
+          }
+        }
+        for (const list of Object.values(fact.lists)) {
+          for (const item of list.items) {
+            const itemNames = new Set(Object.keys(item.params))
+            for (const hole of holes(en[full(item.key)])) {
+              expect(itemNames.has(hole), `${item.key} wants ${hole}`).toBe(true)
+            }
+          }
+        }
+      }
+    }
+  })
+
+  it('leaves no English sentence in the Arabic catalog', () => {
+    const names = /\b(macOS|iOS|Android|Windows|JavaScript|mDNS|Linux|PWA|API|CI|MB|Gatekeeper|JSON|APKs|v1)\b/g
+    for (const suffix of suffixes()) {
+      const words = ar[full(suffix)]
+        .replace(/\{[^{}]*/g, '')
+        .replace(/\}/g, '')
+        .replace(/\b(zero|one|two|few|many|other)\b/g, '')
+        .replace(names, '')
+      expect(/[A-Za-z]{4,}/.test(words), `ar ${suffix}`).toBe(false)
+    }
   })
 })

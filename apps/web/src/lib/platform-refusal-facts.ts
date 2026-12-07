@@ -86,12 +86,29 @@ import {
 /** Which question a line answers, so the panel can head it. */
 export type RefusalGroup = 'policy' | 'lockdown' | 'signin' | 'signing'
 
-/** One line of the answer: what was decided, and which rule decided it. */
-export interface RefusalFact {
+/** A list a sentence renders item by item, joined with a separator the catalog owns. */
+export interface RefusalList {
+  /** Catalog key suffix for the separator, under `platform.refusal.`. */
+  joinKey: string
+  /** One entry per item; each is translated with its own parameters before joining. */
+  items: Array<{ key: string; params: Record<string, string | number> }>
+}
+
+/** One line of the answer, as catalog keys and parameters: no English is composed here. */
+export interface RefusalFactPart {
+  /** Stable id for the row, and the suffix of its label and value keys. */
   key: string
+  /** Which section of the panel the line belongs to. */
   group: RefusalGroup
-  label: string
-  value: string
+  /** Catalog key suffix under `platform.refusal.` for the label. */
+  labelKey: string
+  /** Catalog key suffix under `platform.refusal.` for the value. */
+  valueKey: string
+  /** Values the sentence interpolates; a value that names another key is translated first. */
+  params: Record<string, string | number>
+  /** Lists the sentence renders, keyed by the parameter name the sentence uses. */
+  lists: Record<string, RefusalList>
+  /** The rule that decided the answer: an id, not copy, so it is never translated. */
   rule: string
 }
 
@@ -177,8 +194,20 @@ export function disabledFeatures(values: Record<string, boolean | string>): stri
   return POLICY_CONTROLLED_FEATURES.filter((feature) => values[`${feature}.disabled`] === true)
 }
 
-/** The decisions that depend on the case in front of us. */
-export function refusalFacts(input: RefusalCase): RefusalFact[] {
+/**
+ * The decisions that depend on the case in front of us, as keys the catalog owns.
+ *
+ * `refusalFacts` used to compose these sentences in English and the panel painted them. The
+ * sentences live in the `l8d-platform` lane in both languages now, and this file decides which key
+ * answers the case and which words the sentence is built from.
+ *
+ * The core modules answer with enum tokens, not prose (`managed-line`, `keep-user-value`,
+ * `silent-refresh`, `after-sync-drain`), so those render as the tokens they are and the sentence
+ * around them is translated. A boolean that reads as a word in a sentence (`readable`, `never`,
+ * `idempotent`) is its own key. Lists are `lists`, joined by a separator key, because Arabic and
+ * English do not join lists the same way.
+ */
+export function refusalFactParts(input: RefusalCase): RefusalFactPart[] {
   const payload = parsePayload(input.payloadJson)
   const disabled = disabledFeatures(payload.values)
   const conflict = resolveBooleanConflict(
@@ -200,203 +229,362 @@ export function refusalFacts(input: RefusalCase): RefusalFact[] {
     state: featureState(feature, mode),
   }))
   const coreStates = CORE_FLOWS.map((flow) => ({ flow, state: featureState(flow, mode) }))
+  const degraded = states.filter((entry) => entry.state !== 'available')
+  const checklist = releaseChecklist()
+  const conflictWord =
+    conflict.value === undefined ? 'word.unset' : conflict.value ? 'word.on' : 'word.off'
 
   return [
     {
       key: 'payload',
       group: 'policy',
-      label: 'The pushed payload',
-      value: payload.invalidJson
-        ? 'Not a JSON object: nothing is applied, and the last good values stay.'
-        : `${Object.keys(payload.values).length} key${Object.keys(payload.values).length === 1 ? '' : 's'} accepted, ${payload.rejected.length} rejected for a type mismatch, unknown keys dropped. The schema holds ${Object.keys(POLICY_SCHEMA).length} keys.`,
+      labelKey: 'fact.payload.label',
+      valueKey: payload.invalidJson ? 'fact.payload.value.invalid' : 'fact.payload.value.valid',
+      params: {
+        count: Object.keys(payload.values).length,
+        rejected: payload.rejected.length,
+        schema: Object.keys(POLICY_SCHEMA).length,
+      },
+      lists: {},
       rule: 'platform-policy: parsePolicyPayload, PLAT-618',
     },
     ...POLICY_CONTROLLED_FEATURES.map((feature) => ({
       key: `feature-${feature}`,
       group: 'policy' as const,
-      label: `${feature}`,
-      value: featureCodePathAllowed(feature, disabled)
-        ? 'Allowed: the code path runs, not just the interface.'
-        : `Refused at the code path, not only hidden. Data made with it stays ${existingDataReadable() ? 'readable' : 'unreadable'}, and nothing is deleted.`,
+      labelKey: 'fact.feature.label',
+      valueKey: featureCodePathAllowed(feature, disabled)
+        ? 'fact.feature.value.allowed'
+        : 'fact.feature.value.refused',
+      params: {
+        feature,
+        readable: existingDataReadable() ? 'word.readable' : 'word.unreadable',
+      },
+      lists: {},
       rule: 'platform-policy: featureCodePathAllowed, PLAT-272',
     })),
     {
       key: 'conflict',
       group: 'policy',
-      label: 'Cloud and device disagree on export',
-      value: conflict.conflict
-        ? `Resolved to ${conflict.value ? 'on' : 'off'} - the restrictive value - and the conflict is logged.`
-        : `Resolved to ${conflict.value === undefined ? 'unset' : conflict.value ? 'on' : 'off'} with no conflict.`,
+      labelKey: 'fact.conflict.label',
+      valueKey: conflict.conflict
+        ? 'fact.conflict.value.conflict'
+        : 'fact.conflict.value.plain',
+      params: { value: conflictWord },
+      lists: {},
       rule: 'platform-policy: resolveBooleanConflict, PLAT-619',
     },
     {
       key: 'sync',
       group: 'policy',
-      label: 'Local sync on this network',
-      value: sync.syncAllowed
-        ? 'Sync and discovery both run.'
-        : `Sync refused (${sync.reason}), discovery ${sync.discoveryAllowed ? 'still runs' : 'refused too'}.`,
+      labelKey: 'fact.sync.label',
+      valueKey: sync.syncAllowed ? 'fact.sync.value.allowed' : 'fact.sync.value.refused',
+      params: {
+        reason: String(sync.reason ?? ''),
+        discovery: sync.discoveryAllowed ? 'word.stillRuns' : 'word.refusedToo',
+      },
+      lists: {},
       rule: 'platform-policy: decideSyncPolicy, PLAT-624',
     },
     {
       key: 'timing',
       group: 'policy',
-      label: 'When a policy change lands',
-      value: `Disabling local sync takes effect ${policyApplyTiming('local-sync.disabled')}; disabling export applies ${policyApplyTiming('export.disabled')}; an enforced sign-out waits for the ${policyApplyTiming('sign-out.enforced')}.`,
+      labelKey: 'fact.timing.label',
+      valueKey: 'fact.timing.value',
+      params: {
+        sync: policyApplyTiming('local-sync.disabled'),
+        export: policyApplyTiming('export.disabled'),
+        signOut: policyApplyTiming('sign-out.enforced'),
+      },
+      lists: {},
       rule: 'platform-policy: policyApplyTiming, PLAT-620',
     },
     {
       key: 'event-log',
       group: 'policy',
-      label: 'What a policy event records',
-      value: `${policyEventFields().join(', ')} - never a value that could carry content.`,
+      labelKey: 'fact.eventLog.label',
+      valueKey: 'fact.eventLog.value',
+      params: {},
+      lists: {
+        fields: {
+          joinKey: 'join.comma',
+          items: policyEventFields().map((field) => ({ key: 'fact.eventLog.item', params: { field } })),
+        },
+      },
       rule: 'platform-policy: policyEventFields, PLAT-620 rule 4',
     },
     {
       key: 'unenroll',
       group: 'policy',
-      label: 'When the device stops being managed',
-      value: `A setting the person chose is ${unenrollSetting({ userChose: true, policyForced: true })}; one policy forced and the person never chose is ${unenrollSetting({ userChose: false, policyForced: true })}.`,
+      labelKey: 'fact.unenroll.label',
+      valueKey: 'fact.unenroll.value',
+      params: {
+        chosen: unenrollSetting({ userChose: true, policyForced: true }),
+        forced: unenrollSetting({ userChose: false, policyForced: true }),
+      },
+      lists: {},
       rule: 'platform-policy: unenrollSetting, PLAT-623',
     },
     {
       key: 'managed-line',
       group: 'policy',
-      label: 'A managed device in settings',
-      value: `${managedSettingsLine(true)}, naming the organization. An organization-bound network call is ${organizationEndpointAllowed() ? 'allowed' : 'not allowed in v1'}.`,
+      labelKey: 'fact.managedLine.label',
+      valueKey: 'fact.managedLine.value',
+      params: {
+        line: managedSettingsLine(true) ?? '',
+        endpoint: organizationEndpointAllowed() ? 'word.allowed' : 'word.notAllowedInV1',
+      },
+      lists: {},
       rule: 'platform-policy: managedSettingsLine, PLAT-270, PLAT-273',
     },
     {
       key: 'managed-update',
       group: 'policy',
-      label: `Updates while managed (you chose ${input.userChannel})`,
-      value: `Effective channel ${channel}; checks are ${updateCheckAllowed(updatePolicy) ? 'allowed' : 'paused'}; a ${input.userChannel} build ${buildInstallAllowed({ channel: input.userChannel }, updatePolicy) ? 'may install' : 'may not install'}. A change takes effect at the ${policyEffectPoint()}, with no restart.`,
+      labelKey: 'fact.managedUpdate.label',
+      valueKey: 'fact.managedUpdate.value',
+      params: {
+        userChannel: input.userChannel,
+        channel,
+        checks: updateCheckAllowed(updatePolicy) ? 'word.allowed' : 'word.paused',
+        install: buildInstallAllowed({ channel: input.userChannel }, updatePolicy)
+          ? 'word.mayInstall'
+          : 'word.mayNotInstall',
+        effectPoint: policyEffectPoint(),
+      },
+      lists: {},
       rule: 'platform-policy: effectiveUpdateChannel, PLAT-271',
     },
     {
       key: 'hardened-mode',
       group: 'lockdown',
-      label: 'This device',
-      value: `${mode}: one of ${HARDENED_MODES.join(', ')}. A missing flag means standard, never a guess at a hardened mode.`,
+      labelKey: 'fact.hardenedMode.label',
+      valueKey: 'fact.hardenedMode.value',
+      params: { mode, modes: HARDENED_MODES.join(', ') },
+      lists: {},
       rule: 'platform-lockdown: detectHardenedMode, PLAT-875 rule 1',
     },
     {
       key: 'core-flows',
       group: 'lockdown',
-      label: 'The core flows',
-      value: `${coreStates.map((entry) => `${entry.flow} ${entry.state}`).join(', ')}; none of them needs just-in-time compilation (${coreFlowNeedsJit() ? 'one does' : 'none does'}).`,
+      labelKey: 'fact.coreFlows.label',
+      valueKey: 'fact.coreFlows.value',
+      params: { jit: coreFlowNeedsJit() ? 'word.oneDoes' : 'word.noneDoes' },
+      lists: {
+        flows: {
+          joinKey: 'join.comma',
+          items: coreStates.map((entry) => ({
+            key: 'fact.coreFlows.item',
+            params: { flow: entry.flow, state: entry.state },
+          })),
+        },
+      },
       rule: 'platform-lockdown: featureState, PLAT-028 rule 1',
     },
     {
       key: 'degraded-features',
       group: 'lockdown',
-      label: 'Features the mode affects',
-      value:
-        states
-          .filter((entry) => entry.state !== 'available')
-          .map(
-            (entry) =>
-              `${entry.feature} ${entry.state} (needs ${FEATURE_REQUIREMENTS[entry.feature].join(', ')})`,
-          )
-          .join('; ') || 'None: every feature keeps working.',
+      labelKey: 'fact.degraded.label',
+      valueKey: degraded.length === 0 ? 'fact.degraded.value.none' : 'fact.degraded.value.list',
+      params: {},
+      lists: {
+        features: {
+          joinKey: 'join.semicolon',
+          items: degraded.map((entry) => ({
+            key: 'fact.degraded.item',
+            params: {
+              feature: entry.feature,
+              state: entry.state,
+              needs: FEATURE_REQUIREMENTS[entry.feature].join(', '),
+            },
+          })),
+        },
+      },
       rule: 'platform-lockdown: featureState, PLAT-028 rule 1',
     },
     {
       key: 'explanation',
       group: 'lockdown',
-      label: 'How a degraded feature reports itself',
-      // The sentence names the behaviour, not the message key. This panel is a settings page a reader
-      // can open, and a key printed in it is the raw-key bug with a developer's sentence around it
-      // (`scripts/check-prerender-raw-keys.mjs` caught exactly this one on /settings/policy). A reader
-      // learns that the explanation is written in their own language; a developer who needs the key
-      // itself has `degradationExplanationKey` and the diagnostics surface.
-      value: `${requiresExplanation('degraded') ? "Explained in the reader's own language" : 'Silent'}, at ${degradationSeverity()} level, failing as ${degradationFailureMode()}. Data loss: ${degradationLosesData() ? 'possible' : 'never'}.`,
+      labelKey: 'fact.explanation.label',
+      valueKey: 'fact.explanation.value',
+      params: {
+        explained: requiresExplanation('degraded') ? 'word.explained' : 'word.silent',
+        severity: degradationSeverity(),
+        failureMode: degradationFailureMode(),
+        dataLoss: degradationLosesData() ? 'word.possible' : 'word.never',
+      },
+      lists: {},
       rule: 'platform-lockdown: degradationExplanationKey, PLAT-028 rule 2, PLAT-875 rule 3',
     },
     {
       key: 'discovery-prompts',
       group: 'lockdown',
-      label: 'Local discovery under a hardened mode',
-      value: `Still asks for its privileges: ${discoveryPromptRequired() ? 'yes, the mode does not remove the ask' : 'no'}.`,
+      labelKey: 'fact.discoveryPrompts.label',
+      valueKey: 'fact.discoveryPrompts.value',
+      params: { answer: discoveryPromptRequired() ? 'word.yesAsks' : 'word.no' },
+      lists: {},
       rule: 'platform-lockdown: discoveryPromptRequired, PLAT-028 rule 3',
     },
     {
       key: 'release-checks',
       group: 'lockdown',
-      label: 'The release checklist',
-      value: `${releaseChecklist().length} checks, including ${releaseChecklist().join(', ')}; a mode change ${needsRevalidation(mode, 'standard') ? 'revalidates every affected feature' : 'changes nothing'}.`,
+      labelKey: 'fact.releaseChecks.label',
+      valueKey: 'fact.releaseChecks.value',
+      params: {
+        count: checklist.length,
+        revalidation: needsRevalidation(mode, 'standard') ? 'word.revalidates' : 'word.changesNothing',
+      },
+      lists: {
+        checks: {
+          joinKey: 'join.comma',
+          items: checklist.map((id) => ({ key: 'fact.releaseChecks.item', params: { id } })),
+        },
+      },
       rule: 'platform-lockdown: releaseChecklist, PLAT-028 rule 4',
     },
     {
       key: 'signin-surface',
       group: 'signin',
-      label: `Signing in on ${input.authPlatform}`,
-      value: `${SIGNIN_SURFACE[input.authPlatform]}; the embedded webview ${webviewHostsSignIn() ? 'hosts sign-in' : 'never hosts sign-in'}, cancelling ${signInCancelShowsError() ? 'shows an error' : 'shows no error'}, and ${multiAccountSupported() ? 'several accounts are supported' : 'one account per install'} with the token in the ${sessionTokenStorage()}.`,
+      labelKey: 'fact.signinSurface.label',
+      valueKey: 'fact.signinSurface.value',
+      params: {
+        platform: input.authPlatform,
+        surface: SIGNIN_SURFACE[input.authPlatform],
+        webview: webviewHostsSignIn() ? 'word.hostsSignIn' : 'word.neverHosts',
+        cancel: signInCancelShowsError() ? 'word.showsError' : 'word.showsNoError',
+        accounts: multiAccountSupported() ? 'word.severalAccounts' : 'word.onePerInstall',
+        tokenStorage: sessionTokenStorage(),
+      },
+      lists: {},
       rule: 'platform-auth: SIGNIN_SURFACE, PLAT-330, PLAT-331',
     },
     {
       key: 'biometric',
       group: 'signin',
-      label: `${input.daysSinceBiometric} days since the last biometric unlock`,
-      value: `Biometric unlock is ${biometricUnlockAllowed(input.daysSinceBiometric) ? 'allowed' : 'refused, and the account credential is required'} (the limit is ${BIOMETRIC_REAUTH_DAYS} days); it ${biometricReplacesSignIn() ? 'replaces' : 'never replaces'} sign-in, a changed biometric set ${biometricSetChangeInvalidates() ? 'invalidates it' : 'does not'}, and no biometric data is ${biometricDataCached() ? 'cached' : 'ever cached'}.`,
+      labelKey: 'fact.biometric.label',
+      valueKey: 'fact.biometric.value',
+      params: {
+        days: input.daysSinceBiometric,
+        unlock: biometricUnlockAllowed(input.daysSinceBiometric)
+          ? 'word.allowed'
+          : 'word.refusedCredential',
+        limit: BIOMETRIC_REAUTH_DAYS,
+        replaces: biometricReplacesSignIn() ? 'word.replaces' : 'word.neverReplaces',
+        setChange: biometricSetChangeInvalidates() ? 'word.invalidates' : 'word.doesNot',
+        cached: biometricDataCached() ? 'word.cached' : 'word.everCached',
+      },
+      lists: {},
       rule: 'platform-auth: biometricUnlockAllowed, PLAT-332, PLAT-577',
     },
     {
       key: 'expiry',
       group: 'signin',
-      label: 'A session that expires mid-use',
-      value: `${expiryFirstResponse()}, then ${refreshFailedMode()}; re-authenticating ${reauthLosesWork() ? 'loses work' : 'never loses work'}.`,
+      labelKey: 'fact.expiry.label',
+      valueKey: 'fact.expiry.value',
+      params: {
+        first: expiryFirstResponse(),
+        refreshMode: refreshFailedMode(),
+        losesWork: reauthLosesWork() ? 'word.losesWork' : 'word.neverLosesWork',
+      },
+      lists: {},
       rule: 'platform-auth: expiryFirstResponse, PLAT-570',
     },
     {
       key: 'refresh',
       group: 'signin',
-      label: input.definitiveInvalidGrant ? 'A definitive invalid grant' : 'A refresh that fails',
-      value: `${refreshFailureAction(input.definitiveInvalidGrant)}, backing off over ${REFRESH_BACKOFF_MS.map((ms) => `${ms / 1000}s`).join(', ')}; concurrent refreshes ${concurrentRefreshCollapses() ? 'collapse to one' : 'all run'}. Local sync during an outage is ${authOutageLocalSyncAffected() ? 'affected' : 'unaffected'}, and clock skew over ${CLOCK_SKEW_NOTICE_MS / 60000} minutes ${skewCausesSignOut() ? 'signs out' : 'shows a notice and never signs out'}.`,
+      labelKey: input.definitiveInvalidGrant
+        ? 'fact.refresh.label.definitive'
+        : 'fact.refresh.label.failing',
+      valueKey: 'fact.refresh.value',
+      params: {
+        action: refreshFailureAction(input.definitiveInvalidGrant),
+        backoff: REFRESH_BACKOFF_MS.map((ms) => `${ms / 1000}s`).join(', '),
+        collapse: concurrentRefreshCollapses() ? 'word.collapseToOne' : 'word.allRun',
+        syncAffected: authOutageLocalSyncAffected() ? 'word.affected' : 'word.unaffected',
+        skewMinutes: CLOCK_SKEW_NOTICE_MS / 60000,
+        skew: skewCausesSignOut() ? 'word.signsOut' : 'word.noticeNeverSignsOut',
+      },
+      lists: {},
       rule: 'platform-auth: refreshFailureAction, PLAT-571, PLAT-573, PLAT-574',
     },
     {
       key: 'sign-out',
       group: 'signin',
-      label: 'Signing out',
-      value: `Waits for in-flight writes: ${signOutWaitsForWrites() ? 'yes' : 'no'}; a second sign-out is ${signOutIdempotent() ? 'idempotent' : 'an error'}, and signing in during it is ${signInDuringSignOut()}.`,
+      labelKey: 'fact.signOut.label',
+      valueKey: 'fact.signOut.value',
+      params: {
+        waits: signOutWaitsForWrites() ? 'word.yes' : 'word.no',
+        second: signOutIdempotent() ? 'word.idempotent' : 'word.anError',
+        during: signInDuringSignOut(),
+      },
+      lists: {},
       rule: 'platform-auth: signOutWaitsForWrites, PLAT-575',
     },
     {
       key: 'passkey-fallback',
       group: 'signin',
-      label: 'A passkey that fails',
-      value: `Other enrolled factors are offered: ${passkeyFallback(['passkey', 'totp', 'recovery-code'], ['recovery-code']).join(', ')} - and a factor the person removed is never offered.`,
+      labelKey: 'fact.passkey.label',
+      valueKey: 'fact.passkey.value',
+      params: {},
+      lists: {
+        factors: {
+          joinKey: 'join.comma',
+          items: passkeyFallback(['passkey', 'totp', 'recovery-code'], ['recovery-code']).map(
+            (factor) => ({ key: 'fact.passkey.item', params: { factor } }),
+          ),
+        },
+      },
       rule: 'platform-auth: passkeyFallback, PLAT-576',
     },
     {
       key: 'version-code',
       group: 'signing',
-      label: `Version code ${input.versionCodeCandidate} after ${input.previousMaxVersionCode}`,
-      value: `${versionCodeValid(input.versionCodeCandidate, input.previousMaxVersionCode) ? 'Accepted: it only increases, across every channel' : 'Refused: a version code never goes backwards'}. Direct-distribution APKs use ${directApkSigningKey()}, and a debug keystore is ${debugKeystoreShipped() ? 'shipped' : 'never shipped or committed'}.`,
+      labelKey: 'fact.versionCode.label',
+      valueKey: versionCodeValid(input.versionCodeCandidate, input.previousMaxVersionCode)
+        ? 'fact.versionCode.value.accepted'
+        : 'fact.versionCode.value.refused',
+      params: {
+        candidate: input.versionCodeCandidate,
+        previous: input.previousMaxVersionCode,
+        key: directApkSigningKey(),
+        debug: debugKeystoreShipped() ? 'word.shipped' : 'word.neverShipped',
+      },
+      lists: {},
       rule: 'platform-signing: versionCodeValid, PLAT-230',
     },
     {
       key: 'entitlement',
       group: 'signing',
-      label: 'An entitlement with no justification',
-      value: `${entitlementJustified(input.entitlementComment) ? 'Accepted: the comment says why' : 'Refused: every entitlement carries a justification comment'}.`,
+      labelKey: 'fact.entitlement.label',
+      valueKey: entitlementJustified(input.entitlementComment)
+        ? 'fact.entitlement.value.accepted'
+        : 'fact.entitlement.value.refused',
+      params: {},
+      lists: {},
       rule: 'platform-signing: entitlementJustified, PLAT-231 rule 4',
     },
     {
       key: 'distribution',
       group: 'signing',
-      label: 'What never reaches a user',
-      value: `Unsigned Windows builds ${unsignedBuildReachesUsers() ? 'reach users' : 'never do, betas included'}; the Windows store is ${windowsStoreInScope() ? 'in scope' : 'out of scope for v1'}; an unstapled macOS build ${unstapledBuildReleasable() ? 'is releasable' : 'fails the release'}; Gatekeeper ${supportedPathGatekeeperWarning() ? 'warns' : 'never warns on a supported path'}; ad-hoc iOS ${iosAdHocChannel() ? 'is a channel' : 'is not a channel'}. Linux v1 is ${LINUX_V1_FORMATS.join(' plus ')}; checksums ${checksumsPublished() ? 'publish with the notes' : 'do not publish'}, and a post-install step needs ${postInstallNeedsExtraRoot() ? 'extra root' : 'no root beyond what the format needs'}.`,
+      labelKey: 'fact.distribution.label',
+      valueKey: 'fact.distribution.value',
+      params: {
+        unsigned: unsignedBuildReachesUsers() ? 'word.reachUsers' : 'word.neverReach',
+        store: windowsStoreInScope() ? 'word.inScope' : 'word.outOfScope',
+        unstapled: unstapledBuildReleasable() ? 'word.releasable' : 'word.failsRelease',
+        gatekeeper: supportedPathGatekeeperWarning() ? 'word.warns' : 'word.neverWarns',
+        adHoc: iosAdHocChannel() ? 'word.isChannel' : 'word.notChannel',
+        checksums: checksumsPublished() ? 'word.publishWithNotes' : 'word.doNotPublish',
+        root: postInstallNeedsExtraRoot() ? 'word.extraRoot' : 'word.noExtraRoot',
+      },
+      lists: {
+        formats: {
+          joinKey: 'join.plus',
+          items: LINUX_V1_FORMATS.map((format) => ({
+            key: 'fact.distribution.item',
+            params: { format },
+          })),
+        },
+      },
       rule: 'platform-signing: PLAT-232, PLAT-233, PLAT-234',
     },
   ]
-}
-
-/** Every line, in one text block, for a support report the person copies themselves. */
-export function refusalSummary(input: RefusalCase): string {
-  return [
-    'What this install refuses, and what still works',
-    ...refusalFacts(input).map((fact) => `${fact.label}: ${fact.value} (${fact.rule})`),
-  ].join('\n')
 }

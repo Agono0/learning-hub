@@ -13,45 +13,86 @@ import { Copy } from 'lucide-react'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   defaultRefusalCase,
-  refusalFacts,
-  refusalSummary,
+  refusalFactParts,
   type RefusalCase,
-  type RefusalFact,
+  type RefusalFactPart,
   type RefusalGroup,
 } from '@/lib/platform-refusal-facts'
+import '@/ui/lane-catalogs/subsets/src-components--l8d-platform'
 
-const GROUPS: Array<{ id: RefusalGroup; title: string }> = [
-  { id: 'policy', title: 'A managed device' },
-  { id: 'lockdown', title: 'A hardened mode' },
-  { id: 'signin', title: 'A session' },
-  { id: 'signing', title: 'A release' },
+const GROUPS: RefusalGroup[] = ['policy', 'lockdown', 'signin', 'signing']
+
+const CHECKS: Array<{ key: keyof RefusalCase; labelKey: string }> = [
+  { key: 'managedNetwork', labelKey: 'check.managedNetwork' },
+  { key: 'metered', labelKey: 'check.metered' },
+  { key: 'iosLockdown', labelKey: 'check.iosLockdown' },
+  { key: 'androidAdvancedProtection', labelKey: 'check.androidProtection' },
+  { key: 'definitiveInvalidGrant', labelKey: 'check.invalidGrant' },
 ]
 
-const CHECKS: Array<{ key: keyof RefusalCase; label: string }> = [
-  { key: 'managedNetwork', label: 'The network is managed' },
-  { key: 'metered', label: 'The connection is metered' },
-  { key: 'iosLockdown', label: 'iOS Lockdown Mode is on' },
-  { key: 'androidAdvancedProtection', label: 'Android Advanced Protection is on' },
-  { key: 'definitiveInvalidGrant', label: 'The refresh failed with an invalid grant' },
+const SWITCHES: Array<{ key: 'cloudSwitch' | 'deviceSwitch'; labelKey: string }> = [
+  { key: 'cloudSwitch', labelKey: 'switch.cloud' },
+  { key: 'deviceSwitch', labelKey: 'switch.device' },
 ]
 
-const SWITCHES: Array<{ key: 'cloudSwitch' | 'deviceSwitch'; label: string }> = [
-  { key: 'cloudSwitch', label: 'Cloud says export' },
-  { key: 'deviceSwitch', label: 'Device says export' },
-]
+type Translate = (key: string, values?: Record<string, string | number>) => string
 
-function FactList({ facts }: { facts: RefusalFact[] }) {
+/**
+ * A parameter that names another catalog key is translated here; one that is a value a rule
+ * returned (an enum token, a count, a channel name) is passed through untouched, because it is the
+ * token the code uses and not prose.
+ */
+function localize(
+  t: Translate,
+  params: RefusalFactPart['params'],
+): Record<string, string | number> {
+  const out: Record<string, string | number> = {}
+  for (const [name, value] of Object.entries(params)) {
+    out[name] =
+      typeof value === 'string' && /^word\./.test(value)
+        ? t(`platform.refusal.${value}`)
+        : value
+  }
+  return out
+}
+
+/** The parameters a line hands its sentence, with every list joined by the separator it names. */
+function renderParams(t: Translate, fact: RefusalFactPart): Record<string, string | number> {
+  const out = localize(t, fact.params)
+  for (const [name, list] of Object.entries(fact.lists)) {
+    out[name] = list.items
+      .map((item) => t(`platform.refusal.${item.key}`, localize(t, item.params)))
+      .join(t(`platform.refusal.${list.joinKey}`))
+  }
+  return out
+}
+
+function FactList({
+  facts,
+  t,
+  dir,
+}: {
+  facts: RefusalFactPart[]
+  t: Translate
+  dir: 'ltr' | 'rtl'
+}) {
   return (
-    <dl className="grid gap-2 text-sm sm:grid-cols-2">
-      {facts.map((fact) => (
-        <div key={fact.key} className="flex flex-col gap-0.5">
-          <dt className="text-tertiary">{fact.label}</dt>
-          <dd>{fact.value}</dd>
-          <dd className="text-xs text-tertiary">{fact.rule}</dd>
-        </div>
-      ))}
+    <dl className="grid gap-2 text-sm sm:grid-cols-2" dir={dir}>
+      {facts.map((fact) => {
+        const params = renderParams(t, fact)
+        return (
+          <div key={fact.key} className="flex flex-col gap-0.5">
+            <dt className="text-tertiary">{t(`platform.refusal.${fact.labelKey}`, params)}</dt>
+            <dd>{t(`platform.refusal.${fact.valueKey}`, params)}</dd>
+            <dd className="text-xs text-tertiary" dir="ltr">
+              {fact.rule}
+            </dd>
+          </div>
+        )
+      })}
     </dl>
   )
 }
@@ -60,11 +101,22 @@ export function PlatformRefusalPanel() {
   const [input, setInput] = useState<RefusalCase>(() => defaultRefusalCase())
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
-  const facts = useMemo(() => refusalFacts(input), [input])
+  const { t, dir } = useAppTranslator()
+  const facts = useMemo(() => refusalFactParts(input), [input])
 
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(refusalSummary(input))
+      const text = [
+        t('platform.refusal.summaryTitle'),
+        ...facts.map((fact) => {
+          const params = renderParams(t, fact)
+          return `${t(`platform.refusal.${fact.labelKey}`, params)}: ${t(
+            `platform.refusal.${fact.valueKey}`,
+            params,
+          )} (${fact.rule})`
+        }),
+      ].join('\n')
+      await navigator.clipboard.writeText(text)
       setCopied('copied')
     } catch {
       setCopied('failed')
@@ -73,21 +125,18 @@ export function PlatformRefusalPanel() {
 
   return (
     <Panel
-      title="What this install refuses"
+      title={t('platform.refusal.title')}
       actions={
         <Button variant="secondary" onClick={() => void copy()}>
           <Copy aria-hidden className="size-4" />
-          Copy summary
+          {t('platform.refusal.copy')}
         </Button>
       }
     >
-      <p className="text-sm text-tertiary">
-        What a managed policy, a hardened mode, an expired session and a release each refuse, and
-        what still works when they do. Set the case below; nothing here is applied, stored or sent.
-      </p>
+      <p className="text-sm text-tertiary">{t('platform.refusal.intro')}</p>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-tertiary">A pushed policy payload</span>
+        <span className="text-tertiary">{t('platform.refusal.field.payload')}</span>
         <textarea
           className="min-h-24 rounded border px-2 py-1 font-mono text-xs"
           value={input.payloadJson}
@@ -100,7 +149,7 @@ export function PlatformRefusalPanel() {
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         {SWITCHES.map((entry) => (
           <label key={entry.key} className="flex flex-col gap-1">
-            <span className="text-tertiary">{entry.label}</span>
+            <span className="text-tertiary">{t(`platform.refusal.${entry.labelKey}`)}</span>
             <select
               className="rounded border px-2 py-1"
               value={input[entry.key]}
@@ -118,7 +167,7 @@ export function PlatformRefusalPanel() {
           </label>
         ))}
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Channel you chose</span>
+          <span className="text-tertiary">{t('platform.refusal.field.channel')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.userChannel}
@@ -134,7 +183,7 @@ export function PlatformRefusalPanel() {
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Signing in on</span>
+          <span className="text-tertiary">{t('platform.refusal.field.platform')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.authPlatform}
@@ -145,14 +194,14 @@ export function PlatformRefusalPanel() {
               }))
             }
           >
-            <option value="web">web</option>
-            <option value="ios">iOS</option>
-            <option value="android">Android</option>
-            <option value="desktop">desktop</option>
+            <option value="web">{t('platform.refusal.platform.web')}</option>
+            <option value="ios">{t('platform.refusal.platform.ios')}</option>
+            <option value="android">{t('platform.refusal.platform.android')}</option>
+            <option value="desktop">{t('platform.refusal.platform.desktop')}</option>
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Days since a biometric unlock</span>
+          <span className="text-tertiary">{t('platform.refusal.field.biometricDays')}</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -168,7 +217,7 @@ export function PlatformRefusalPanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Version code</span>
+          <span className="text-tertiary">{t('platform.refusal.field.versionCode')}</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -184,7 +233,7 @@ export function PlatformRefusalPanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Highest published</span>
+          <span className="text-tertiary">{t('platform.refusal.field.highestPublished')}</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -202,7 +251,7 @@ export function PlatformRefusalPanel() {
       </div>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-tertiary">An entitlement justification</span>
+        <span className="text-tertiary">{t('platform.refusal.field.entitlement')}</span>
         <input
           className="rounded border px-2 py-1"
           value={input.entitlementComment}
@@ -222,25 +271,25 @@ export function PlatformRefusalPanel() {
                 setInput((current) => ({ ...current, [check.key]: event.target.checked }))
               }
             />
-            {check.label}
+            {t(`platform.refusal.${check.labelKey}`)}
           </label>
         ))}
       </div>
 
       {GROUPS.map((group) => (
-        <div key={group.id} className="space-y-2">
+        <div key={group} className="space-y-2">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-            {group.title}
+            {t(`platform.refusal.group.${group}`)}
           </h3>
-          <FactList facts={facts.filter((fact) => fact.group === group.id)} />
+          <FactList facts={facts.filter((fact) => fact.group === group)} t={t} dir={dir} />
         </div>
       ))}
 
-      {copied === 'copied' ? <Callout tone="success">Summary copied.</Callout> : null}
+      {copied === 'copied' ? (
+        <Callout tone="success">{t('platform.refusal.copied')}</Callout>
+      ) : null}
       {copied === 'failed' ? (
-        <Callout tone="warning">
-          The clipboard is unavailable here; select the lines above instead.
-        </Callout>
+        <Callout tone="warning">{t('platform.refusal.clipboard')}</Callout>
       ) : null}
     </Panel>
   )
