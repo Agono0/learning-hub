@@ -42,6 +42,12 @@
  *   exemption  An exemption is a string value in BRAND_ALLOWLIST with the reason it must stay
  *              English, never a file. A file-wide exemption hides the next English sentence in that
  *              file, and the one after it.
+ *   language   This gate is the only owner of the language of a name, and the two bullets above are
+ *              the whole policy: prose is translated, and a name that must stay English keeps Latin
+ *              script and no tag. No static rule in `apps/web/src/lib/a11y-rules.ts` may ask for
+ *              `lang="en"` on the same elements. One did, the two gates then contradicted each
+ *              other, and eighteen files sat in a ratchet holding the contradiction in place
+ *              (#5244); the rule is gone and that ratchet with it.
  *
  * Known sites are held in a baseline (`scripts/aria-label-baseline.json`), keyed by file, rule and
  * text, so this gate lands green on a repo that has debt and fails on anything new. A baseline entry
@@ -106,12 +112,12 @@ export const EXCLUDED_PATHS = [
   {
     path: 'apps/web/src/components/accessibility/ControlAccessibilityFixture.tsx',
     reason:
-      'dev-only: mounted from apps/web/app/dev/accessibility-controls/page.tsx inside an if (process.env.NODE_ENV === \'development\') branch that calls notFound() otherwise, so no production build renders it',
+      "dev-only: mounted from apps/web/app/dev/accessibility-controls/page.tsx inside an if (process.env.NODE_ENV === 'development') branch that calls notFound() otherwise, so no production build renders it",
   },
   {
     path: 'apps/web/src/components/accessibility/OverlayAccessibilityFixture.tsx',
     reason:
-      'dev-only: mounted from apps/web/app/dev/accessibility-overlays/page.tsx inside an if (process.env.NODE_ENV === \'development\') branch that calls notFound() otherwise, so no production build renders it',
+      "dev-only: mounted from apps/web/app/dev/accessibility-overlays/page.tsx inside an if (process.env.NODE_ENV === 'development') branch that calls notFound() otherwise, so no production build renders it",
   },
 ]
 
@@ -407,7 +413,9 @@ if (fresh.length) {
     )
       .filter(([, n]) => n)
       .map(([rule, n]) => `${rule} ${n}`)
-      .join(', ')}; ${excludedNames} name${excludedNames === 1 ? '' : 's'} dropped by ${excluded.size} excluded path${excluded.size === 1 ? '' : 's'}):`,
+      .join(
+        ', ',
+      )}; ${excludedNames} name${excludedNames === 1 ? '' : 's'} dropped by ${excluded.size} excluded path${excluded.size === 1 ? '' : 's'}):`,
   )
   for (const hit of fresh) {
     console.error(`  ${hit.file}:${hit.line}  ${hit.rule}  ${hit.message}`)
@@ -444,7 +452,9 @@ if (stale.length) {
  */
 function requireBaseline(file, what) {
   if (!existsSync(file)) {
-    console.error(`check-aria-labels: no ${what} at ${file} - refusing to report "no findings" against nothing`)
+    console.error(
+      `check-aria-labels: no ${what} at ${file} - refusing to report "no findings" against nothing`,
+    )
     process.exit(1)
   }
   return JSON.parse(readFileSync(file, 'utf8'))
