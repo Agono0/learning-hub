@@ -185,10 +185,15 @@ export function resolvePrincipal(
     if (owner === null) return { ok: false, refusal: 'actor_not_owner' }
     // A session speaks for the actor it belongs to. Until now only the install owner could hold
     // one, which made every other principal unreachable: a member of a page workspace could be
-    // admitted by `principalActive` and still never reach a route. Identity is settled here; what
-    // the actor may DO is not, and must not be: only the owner's own session carries every
-    // capability, and a member's come from their seat in the workspace a route names, checked
-    // route by route (PRM-002 rule 5, PRM-007). Nothing here may widen them.
+    // admitted by `principalActive` and still never reach a route.
+    //
+    // What the actor may DO comes from their seat, and from nothing else: a member's session carries
+    // the capabilities of the seat they hold in the workspace it is pinned to (`seatCapabilities`),
+    // which is the same set the roles screen shows them. It used to carry nothing at all, so a
+    // member route that named a capability refused the member one line after `allowMember` let them
+    // in, and the capability line could never be reached by anyone but the owner (#2860). The owner's
+    // seat is `*`, so an owner's session is unchanged. A route that needs a row still checks the row
+    // (PRM-002 rule 5, PRM-007): this settles what the actor holds, not what this request may touch.
     const isOwner = constantTimeEqual(row.actorId, owner)
     lookup.touchSession(row.id, new Date(nowMs).toISOString())
     return {
@@ -196,7 +201,9 @@ export function resolvePrincipal(
       principal: {
         actorId: row.actorId,
         workspaceId: row.workspaceId ?? null,
-        capabilities: isOwner ? [CAP_ALL] : [],
+        capabilities: isOwner
+          ? [CAP_ALL]
+          : lookup.seatCapabilities(row.actorId, row.workspaceId ?? null),
         isOwner,
         via: 'session',
         sessionId: row.id,

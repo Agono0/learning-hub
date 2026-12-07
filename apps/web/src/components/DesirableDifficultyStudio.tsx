@@ -49,6 +49,8 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
 
 export interface DesirableDifficultyStudioProps {
   initialChallenges?: Record<string, GenerativeChallengeItem>
@@ -220,10 +222,10 @@ export function DesirableDifficultyStudio({
   // Copy FSRS cards JSON
   const handleCopyCardsJSON = async () => {
     hapticMedium()
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
-    } catch {
-      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+    const ok = await writeClipboardText(JSON.stringify(fsrsCards, null, 2))
+    if (!ok) {
+      setCopyStatus(t('common.copy.failed'))
+      setTimeout(() => setCopyStatus(null), 3000)
       return
     }
     setCopyStatus('Copied JSON to clipboard!')

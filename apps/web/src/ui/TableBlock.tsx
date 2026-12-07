@@ -9,6 +9,9 @@
  * `@learning-hub/core/reading/tables`; this file measures, renders and calls them.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   isLargeGrid,
   offersRowMode,
@@ -53,6 +56,8 @@ export interface TableSurfaceProps {
 
 /** The table itself: sticky header, row mode, copy. Presentational, so a test can pin each state. */
 export function TableSurface({ children, grid, width, columns, storage }: TableSurfaceProps) {
+  const { t } = useAppTranslator()
+  const [copyFailed, setCopyFailed] = useState(false)
   const canRowMode = offersRowMode(columns, width)
   const large = isLargeGrid(grid)
   const key = useMemo(() => headerHash(grid.header), [grid.header])
@@ -81,11 +86,9 @@ export function TableSurface({ children, grid, width, columns, storage }: TableS
   }
 
   async function copy(text: string) {
-    try {
-      await navigator.clipboard.writeText(text)
-    } catch {
-      // Blocked clipboard: the table stays readable and selectable.
-    }
+    const ok = await writeClipboardText(text)
+    setCopyFailed(!ok)
+    if (!ok) window.setTimeout(() => setCopyFailed(false), 3000)
   }
 
   return (
@@ -104,6 +107,11 @@ export function TableSurface({ children, grid, width, columns, storage }: TableS
         )}
         {large && <span>large table</span>}
       </div>
+      {copyFailed && (
+        <p role="status" className="text-xs text-rose-700 dark:text-rose-400">
+          {t('common.copy.failed')}
+        </p>
+      )}
       {rowMode ? (
         <div className="space-y-2">
           {rowsAsBlocks(grid).map((lines, index) => (

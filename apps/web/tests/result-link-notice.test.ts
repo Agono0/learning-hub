@@ -72,4 +72,22 @@ describe('what a dead link shows', () => {
     expect(markup).toContain(en('collab.search.link.block-gone'))
     expect(markup).toContain('href="/pages/pg-1"')
   })
+
+  it('draws the notice with the app kit, not class names no stylesheet defines', () => {
+    const revoked = {
+      ...base,
+      state: 'revoked' as const,
+      messageKey: 'collab.search.link.revoked',
+      requestAccess: true,
+      openPath: '/pages/pg-1',
+    }
+    for (const outcome of [base, revoked]) {
+      const markup = html(outcome, 'Quarterly plan', () => {})
+      expect(markup).not.toContain('result-link-notice')
+      expect(markup).toContain('role="status"')
+    }
+    // The actions are kit buttons: the gone state's link and the revoked state's request button.
+    expect(html(base)).toMatch(/<a [^>]*class="[^"]*\S[^"]*"[^>]*href="\/search\?q=/)
+    expect(html(revoked, 'Quarterly plan', () => {})).toMatch(/<button [^>]*class="[^"]*\S/)
+  })
 })

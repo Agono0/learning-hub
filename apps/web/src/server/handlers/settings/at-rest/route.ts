@@ -68,7 +68,7 @@ function badTransition(err: unknown): never {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.read' })
   return Response.json(view(), { headers: noStore })
 })
 

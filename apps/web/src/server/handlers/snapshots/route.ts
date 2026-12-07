@@ -53,7 +53,9 @@ function workspaceOf(req: Request) {
   // The workspace id comes from the query, so it is the caller's claim and not the key's pin. A key
   // pinned to one workspace would otherwise read and write another one's snapshot settings.
   if (query.workspaceId) requireWorkspaceMember(principal, query.workspaceId)
-  return { principal, query, workspaceId: query.workspaceId ?? 'local' }
+  // With no workspace named, a key answers for the workspace it was minted for and a session for the
+  // device's own ('local'). The pin is not a claim to prove, it is what the caller is.
+  return { principal, query, workspaceId: query.workspaceId ?? principal.workspaceId ?? 'local' }
 }
 
 export const GET = withRoute(async (req: Request) => {
@@ -61,7 +63,7 @@ export const GET = withRoute(async (req: Request) => {
   const now = new Date().toISOString()
 
   if (query.captureId !== undefined) {
-    const snapshot = readCaptureSnapshot(query.captureId, now)
+    const snapshot = readCaptureSnapshot({ captureId: query.captureId, workspaceId, now })
     if (snapshot === null) {
       throw new ApiError(
         404,

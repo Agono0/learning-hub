@@ -15,6 +15,7 @@ import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatIntervalParts, mergeGradedCard } from '@/lib/interval-label'
 import { voiceLoopMayWrite } from '@/lib/review-voice-loop'
+import { useApiError } from '@/lib/use-api-error'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import type { JudgmentOfLearning } from '@learning-hub/core/metacognition'
@@ -1679,51 +1680,83 @@ function ReviewPageInner() {
             <SessionRecap recap={recap} cardsById={cardsById} />
           </MotionSurface>
         )}
-        {/* Audit S8: the meter is fed ONLY honest, session-derived shares
-            (loadReadout) — the fabricated intrinsic 35 / extraneous 10 inputs
-            are gone; the zone/recommendation stay keyed to real accuracy. */}
-        {stats.total > 0 && loadReadout && (
-          <MotionSurface id="review.panel" delayS={staggerDelay(2)}>
-            <CognitiveLoadMeter
-              totalLoad={loadReadout.totalLoad}
-              zone={
-                stats.accuracy >= 80
-                  ? 'optimal_flow'
-                  : stats.accuracy <= 55
-                    ? 'overload'
-                    : 'underload'
-              }
-              germaneLoad={loadReadout.germaneLoad}
-              intrinsicLoad={loadReadout.intrinsicLoad}
-              extraneousLoad={loadReadout.extraneousLoad}
-              recommendation={
-                stats.accuracy >= 80
-                  ? t('l7.review.load.optimal')
-                  : stats.accuracy <= 55
-                    ? t('l7.review.load.overload', { n: 10 })
-                    : t('l7.review.load.moderate')
-              }
-            />
-          </MotionSurface>
-        )}
-        {calibrationReport && (
-          <MotionSurface id="review.panel" delayS={staggerDelay(3)}>
-            <MetacognitionRadar
-              brierScore={calibrationReport.brierScore}
-              bias={calibrationReport.bias}
-              status={calibrationReport.status}
-              difficultyAdjustment={calibrationReport.difficultyAdjustment}
-              guidance={calibrationReport.guidance}
-              sampleSize={calibrationReport.sampleSize}
-            />
-          </MotionSurface>
-        )}
-        {calibration.data !== undefined && calibration.data.sampleSize > 0 && (
+        {/* #2275: a finished session used to be a ~2100px wall of telemetry - the recap, the
+            load meter, the radar and the calibration card stacked after the result card, with
+            nothing saying the numbers were there. The three panels now sit behind one disclosure
+            that starts closed: the result and the per-card recap stay on screen, and the
+            measurements are one tap away instead of a scroll. */}
+        {stats.total > 0 ? (
+          <details className="group/insights rounded-xl border border-neutral-200 dark:border-(--hub-border)">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold [@media(pointer:coarse)]:min-h-11 [&::-webkit-details-marker]:hidden">
+              <span>{t('l7.review.insights')}</span>
+              <span className="text-xs font-normal text-tertiary">
+                {t('l7.review.insights.hint')}
+              </span>
+            </summary>
+            <div className="space-y-4 px-4 pb-4">
+              {/* Audit S8: the meter is fed ONLY honest, session-derived shares
+                  (loadReadout) — the fabricated intrinsic 35 / extraneous 10 inputs
+                  are gone; the zone/recommendation stay keyed to real accuracy. */}
+              {stats.total > 0 && loadReadout && (
+                <MotionSurface id="review.panel" delayS={staggerDelay(2)}>
+                  <CognitiveLoadMeter
+                    totalLoad={loadReadout.totalLoad}
+                    zone={
+                      stats.accuracy >= 80
+                        ? 'optimal_flow'
+                        : stats.accuracy <= 55
+                          ? 'overload'
+                          : 'underload'
+                    }
+                    germaneLoad={loadReadout.germaneLoad}
+                    intrinsicLoad={loadReadout.intrinsicLoad}
+                    extraneousLoad={loadReadout.extraneousLoad}
+                    recommendation={
+                      stats.accuracy >= 80
+                        ? t('l7.review.load.optimal')
+                        : stats.accuracy <= 55
+                          ? t('l7.review.load.overload', { n: 10 })
+                          : t('l7.review.load.moderate')
+                    }
+                  />
+                </MotionSurface>
+              )}
+              {calibrationReport && (
+                <MotionSurface id="review.panel" delayS={staggerDelay(3)}>
+                  <MetacognitionRadar
+                    brierScore={calibrationReport.brierScore}
+                    bias={calibrationReport.bias}
+                    status={calibrationReport.status}
+                    difficultyAdjustment={calibrationReport.difficultyAdjustment}
+                    guidance={calibrationReport.guidance}
+                    sampleSize={calibrationReport.sampleSize}
+                  />
+                </MotionSurface>
+              )}
+              {calibration.data !== undefined && calibration.data.sampleSize > 0 && (
+                <MotionSurface id="review.panel" delayS={staggerDelay(4)}>
+                  <MetacognitiveCalibrationCard
+                    initialJudgments={calibration.data.trials}
+                    deckName={
+                      deckId ? decksData?.decks?.find((d) => d.id === deckId)?.name : undefined
+                    }
+                    className="mt-4"
+                  />
+                </MotionSurface>
+              )}
+            </div>
+          </details>
+        ) : null}
+        {/* #5887: a calibration read that failed is not a reader with no calibration history. The card
+            inside the disclosure renders nothing when there are no samples, so a failed read looked
+            exactly like an empty one; the failure names what did not load and offers the retry. It sits
+            outside the disclosure because a failure is not a measurement to opt into. */}
+        {calibration.isError && (
           <MotionSurface id="review.panel" delayS={staggerDelay(4)}>
-            <MetacognitiveCalibrationCard
-              initialJudgments={calibration.data.trials}
-              deckName={deckId ? decksData?.decks?.find((d) => d.id === deckId)?.name : undefined}
-              className="mt-4"
+            <LoadFailure
+              error={calibration.error}
+              what="failure.what.calibrationHistory"
+              onRetry={() => void calibration.refetch()}
             />
           </MotionSurface>
         )}
@@ -2965,6 +2998,13 @@ function OcclusionView({ card, revealed }: { card: CardRow; revealed: boolean })
 function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
   const t = useT()
   const sketch = card.content.sketch
+  const { present } = useApiError()
+  /**
+   * InkPad reports once per pointer-up, so two quick strokes send two writes. Chaining them keeps
+   * the stored attempt the newest image instead of whichever request happened to land last, and a
+   * failed write is shown rather than becoming an unhandled rejection (audit 5675).
+   */
+  const writeChain = useRef<Promise<unknown>>(Promise.resolve())
   if (!sketch) return null
 
   return (
@@ -2977,10 +3017,16 @@ function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
           height={220}
           readOnly={revealed}
           onChange={(url) => {
-            void apiSend('/api/review/attempt-image', 'POST', {
-              cardId: card.id,
-              imageData: url,
-            })
+            writeChain.current = writeChain.current
+              .then(() =>
+                apiSend('/api/review/attempt-image', 'POST', {
+                  cardId: card.id,
+                  imageData: url,
+                }),
+              )
+              .catch((err) => {
+                present(err, { toast: true })
+              })
           }}
         />
       </div>

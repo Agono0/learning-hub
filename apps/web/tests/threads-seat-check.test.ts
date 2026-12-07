@@ -21,6 +21,13 @@ vi.mock('@/lib/auth', async () => {
   }
 })
 
+// The page grant has its own proof (threads-page-grant.test.ts and the roles test). This file is
+// about the workspace seat, so the page check is a pass here and the seat refusal stays the subject.
+vi.mock('../src/server/handlers/pages/route', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/server/handlers/pages/route')>()),
+  requirePageAccess: () => undefined,
+}))
+
 type Post = { POST: (req: Request, ctx: { params: Promise<{ id: string }> }) => Promise<Response> }
 let resolve: Post
 let reopen: Post

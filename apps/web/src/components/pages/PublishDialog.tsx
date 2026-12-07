@@ -33,7 +33,7 @@ export interface PublishState {
   revokedReason: string | null
 }
 
-export interface PublishPageInfo {
+interface PublishPageInfo {
   id: string
   title: string
   locked: boolean
@@ -83,20 +83,55 @@ const field =
   'min-h-11 w-full rounded-lg border border-neutral-300 bg-transparent px-2 dark:border-neutral-600'
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 text-sm dark:border-neutral-600'
 
+/**
+ * The pill that says a page is live, or was taken down. One definition, because the page header and
+ * the toolbar control both show it and two copies of a status are two chances to disagree.
+ */
+export function PublishedBadge({
+  t,
+  status = 'live',
+}: {
+  t: T
+  status?: Exclude<PublishStatus, 'off'>
+}) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs text-emerald-700 dark:text-emerald-300">
+      <span aria-hidden>●</span>
+      {/* Both branches are literals, so each is written as its own call: a key chosen inside a
+          ternary is invisible to the subset generator, which then drops it and paints the raw
+          dotted key on the badge. */}
+      {status === 'live' ? t('publish.badge.live') : t('publish.badge.gone')}
+    </span>
+  )
+}
+
 export function PublishControl({
   workspaceId,
   pageId,
   t,
   onRequestShare,
+  onPublishedChange,
 }: {
   workspaceId: string
   pageId: string
   t: T
   /** Open the share surface beside this control; the page has to be link-shared to publish. */
   onRequestShare: () => void
+  /**
+   * Told what the server says about this page, so the tree row and the page header can mark it
+   * without a second read. Held in a ref: an inline callback from the host would otherwise rebuild
+   * `load` on every render and the read would loop.
+   */
+  onPublishedChange?: (pageId: string, published: boolean) => void
 }) {
   const [payload, setPayload] = useState<PublishPayload | null>(null)
   const [open, setOpen] = useState(false)
+  const notify = useRef(onPublishedChange)
+  // Assigned in an effect, not during render: the host may pass a fresh arrow every render and the
+  // read must still not see a stale callback.
+  useEffect(() => {
+    notify.current = onPublishedChange
+  })
 
   const load = useCallback(async () => {
     try {
@@ -105,6 +140,7 @@ export function PublishControl({
         workspaceId,
       )
       setPayload(next)
+      notify.current?.(pageId, next.publish.status === 'live')
     } catch {
       // A failed read leaves the control on its plain "Publish" label; the dialog reports its own
       // load failure rather than this button guessing at a refusal.

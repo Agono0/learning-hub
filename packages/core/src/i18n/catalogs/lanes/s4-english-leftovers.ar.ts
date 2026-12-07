@@ -387,6 +387,8 @@ export const ar: Record<string, string> = {
   's4.el.backup.export.title': 'تصدير المجموعات',
   's4.el.backup.export.count':
     '{count, plural, zero {لا مجموعات} one {مجموعة واحدة} two {مجموعتان} few {# مجموعات} many {# مجموعة} other {# مجموعة}}',
+  's4.el.backup.export.decks':
+    '{count, plural, zero {لا مجموعات} one {مجموعة} two {مجموعتان} few {مجموعات} many {مجموعة} other {مجموعة}}',
   's4.el.backup.export.loadError': 'تعذّر تحميل المجموعات',
   's4.el.backup.export.cards':
     '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
@@ -506,7 +508,8 @@ export const ar: Record<string, string> = {
     'نعرض ما جرى تحميله سابقًا. أعد الاتصال ثم أعد المحاولة، فلم يضِع شيء.',
   's4.el.failure.recovery.server':
     'انتظر قليلًا ثم أعد المحاولة. إن استمر الفشل فأعد المحاولة بعد بضع دقائق.',
-  's4.el.failure.recovery.not_found': 'أعد المحاولة بعد لحظة.',
+  's4.el.failure.recovery.not_found':
+    'ارجع وحدّث القائمة. لو استمرت المشكلة، يمكن العنصر يكون اتشال.',
   's4.failure.remedy.motivation': 'لم يتغيّر شيء في هذه الصفحة، ولم يُرسل ما كتبته.',
   's4.failure.remedy.projects': 'لم تتغيّر مشاريعك: لم يُنشأ أو يُعَدَّل أو يُحذف شيء.',
   's4.failure.remedy.difficulty': 'لا تُعرض أرقام قبل أن يكتمل التحميل، ولم يتغيّر شيء.',
@@ -839,6 +842,8 @@ export const ar: Record<string, string> = {
   's4.el.selfExplanation.foundations.renkl.body':
     'سؤال «ماذا لو لم يتحقق هذا الشرط؟ ما الذي سينهار؟» يحوّل القبول السلبي إلى تحقق بنيوي فعّال، ويرسّخ الشروط المسبقة الضرورية والكافية للمعرفة.',
   's4.el.world.loading': 'جارٍ تحميل العالم…',
+  's4.el.world.canvas.label':
+    'جزيرة الدراسة التفاعلية. استخدم لوحة استكشاف الجزيرة للتنقل بلوحة المفاتيح.',
   's4.el.world.category.all': 'الكل',
   's4.el.world.category.character': 'الدارسون',
   's4.el.world.category.companion': 'الرفاق',
@@ -918,13 +923,13 @@ export const ar: Record<string, string> = {
   's4.el.world.needMore':
     'تحتاج {count, plural, zero {لا شيء إضافي} one {واحدًا إضافيًا} two {اثنين إضافيين} few {{count} إضافية} many {{count} إضافيًا} other {{count} إضافي}}',
   's4.el.world.plotsEmptyTitle': 'لا أشجار مزروعة بعد',
-  's4.el.world.plotsEmptyBody':
-    'أكمل جلسات تركيز موثّقة في العالم ثلاثي الأبعاد لتنمّي ملاذ غابتك.',
+  's4.el.world.plotsEmptyBody': 'أكمل جلسات تركيز موثّقة في العالم ثلاثي الأبعاد لتنمّي ملاذ غابتك.',
   's4.el.world.plot.duration':
     'المدة: {count, plural, zero {لا دقائق} one {دقيقة واحدة} two {دقيقتان} few {{count} دقائق} many {{count} دقيقة} other {{count} دقيقة}}',
   's4.el.world.plot.planted': 'زُرعت: {date}',
   's4.el.world.rarity.common': 'عادي',
   's4.el.world.rarity.rare': 'نادر',
   's4.el.world.rarity.epic': 'ملحمي',
-  's4.el.world.rarity.legendary': 'أسطوري',  's4.el.metrics.value': '{value}',
+  's4.el.world.rarity.legendary': 'أسطوري',
+  's4.el.metrics.value': '{value}',
 }

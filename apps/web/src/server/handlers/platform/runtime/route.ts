@@ -51,6 +51,28 @@ export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const params = url.searchParams
 
+  // The outbox view for a queue with nothing in it, which is the settings screen's mount read. It
+  // needs no rows from the browser, so it is a GET; a queue with rows still posts them, because the
+  // server cannot see what the browser is holding (#5186).
+  if (params.get('action') === 'outbox') {
+    const connection = oneOf(
+      params.get('connection'),
+      ['online', 'offline', 'server_down'] as const,
+      'online',
+    )
+    // The reader's own numerals, through the factory's sanitizer, exactly as the POST path below
+    // does it (#5186 follow-up). An empty string here meant "auto": a reader who chose Arabic-Indic
+    // digits got Latin ones from this mount read while the posted view honoured the choice, so the
+    // same screen wrote numbers two ways depending on whether the queue was empty.
+    const t = createAppTranslator(
+      params.get('locale') ?? 'en',
+      numeralsPreference(params.get('numerals')),
+      { grouping: true },
+    )
+    const view = buildOutboxView([], { nowMs: Date.now(), connection, appInForeground: true, t })
+    return Response.json({ ok: true, view }, { headers: noStore })
+  }
+
   const input: Partial<RuntimeReportInput> = {
     locale: params.get('locale') ?? req.headers.get('accept-language')?.split(',')[0] ?? 'en',
     batteryLevel: numberParam(params.get('battery')),

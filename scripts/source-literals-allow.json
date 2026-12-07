@@ -5,9 +5,9 @@
     "reason": "A developer log call, not copy: the message names a diagnostic note and the error object. The heuristic reads the argument list as prose because of the quoted word and the comma."
   },
   {
-    "file": "apps/web/src/lib/auth.ts",
+    "file": "apps/web/src/lib/api.ts",
     "text": "This route does not accept keys",
-    "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. #5687's four are the opposite - a member reads them on the submissions surface - which is why those carry a catalog key and these do not."
+    "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. It moved here from `auth.ts` when the refusal moved to the end of the request (#5718): a route that names no capability is refused by `withRoute` after the handler returns."
   },
   {
     "file": "apps/web/src/server/handlers/nearby/history/route.ts",
@@ -33,5 +33,110 @@
     "file": "apps/web/src/server/handlers/webhooks/inbound/[id]/route.ts",
     "text": "Deleting a webhook is not a key action",
     "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. #5687's four are the opposite - a member reads them on the submissions surface - which is why those carry a catalog key and these do not."
+  },
+  {
+    "file": "apps/web/src/components/workspace-admin/WorkspaceAdminConsole.tsx",
+    "text": ": writeFailureText(error, 'failure.what.newName'),",
+    "reason": "An object property whose value is a call: the catalog key is the argument, not copy. The heuristic reads the property and its call as prose because of the colon and the comma."
+  },
+  {
+    "file": "apps/web/src/components/FlowStatePanel.tsx",
+    "text": "Focus minutes",
+    "reason": "A surface with no translator yet: the whole FlowStatePanel card is untranslated (issue #5812, filed with the frames), so keying these three strings here would leave the rest of the card in English around them and still give an Arabic reader reordered English. The entry is to be removed when #5812 lands the card's translator, at which point these strings become catalog keys with the rest."
+  },
+  {
+    "file": "apps/web/src/components/FlowStatePanel.tsx",
+    "text": "Accuracy percent",
+    "reason": "A surface with no translator yet: the whole FlowStatePanel card is untranslated (issue #5812, filed with the frames), so keying these three strings here would leave the rest of the card in English around them and still give an Arabic reader reordered English. The entry is to be removed when #5812 lands the card's translator, at which point these strings become catalog keys with the rest."
+  },
+  {
+    "file": "apps/web/src/components/FlowStatePanel.tsx",
+    "text": "until then it prints no zone, no score and no recommendation.",
+    "reason": "A surface with no translator yet: the whole FlowStatePanel card is untranslated (issue #5812, filed with the frames), so keying these three strings here would leave the rest of the card in English around them and still give an Arabic reader reordered English. The entry is to be removed when #5812 lands the card's translator, at which point these strings become catalog keys with the rest."
+  },
+  {
+    "file": "apps/web/src/components/community/SharedCoursePanel.tsx",
+    "text": "preview.language ? languageName(preview.language, t.locale) : null,",
+    "reason": "A ternary expression passed as a prop value, not copy: both arms are code - a call into languageName and a null - and the heuristic reads the spaced question mark and colon as a sentence. Nothing on this line is a string a person reads."
+  },
+  {
+    "file": "apps/web/src/components/capture/CaptureSettingsPanel.tsx",
+    "text": "...row(key, value, consequence, undefined, labelText),",
+    "reason": "Not a sentence: the scanner matched a spread of the row(...) helper call inside the base() arrow in #5785. The visible strings in that call are parameters, not copy. Delete this entry when the line stops matching."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "not-found': 'workflow.error.not-found",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "unknown-status': 'workflow.error.unknown-status",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "review-open': 'workflow.error.review-open",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "already-open': 'workflow.error.already-open",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "not-reviewer': 'workflow.error.not-reviewer",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "not-author': 'workflow.error.not-author",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "comment-too-long': 'workflow.error.comment-too-long",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "bad-interval': 'workflow.error.bad-interval",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "bad-days': 'workflow.error.bad-days",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "no-reviewers': 'workflow.error.no-reviewers",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "too-many-reviewers': 'workflow.error.too-many-reviewers",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "duplicate-reviewer': 'workflow.error.duplicate-reviewer",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "bad-reviewer': 'workflow.error.bad-reviewer",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "note-too-long': 'workflow.error.note-too-long",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
+  },
+  {
+    "file": "apps/web/src/components/pages/PageWorkflow.tsx",
+    "text": "bad-due-date': 'workflow.error.bad-due-date",
+    "reason": "A Record literal maps each wire code to its copy key (#6097): the left side is the code the route sends and the right side is a catalog key, not a sentence, so there is no copy here to key and render through t(). Delete this entry if the map is reshaped."
   }
 ]

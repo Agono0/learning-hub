@@ -18,6 +18,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionSurface } from '@/motion'
+import { readDeviceStorage } from '@/lib/device-storage'
 import * as pageRules from '@learning-hub/core/pages/index'
 import * as shareSurface from '@learning-hub/core/pages/share-surface'
 import { toPlainText } from '@learning-hub/core/blocks/text'
@@ -134,7 +135,7 @@ export function PageCanvas() {
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search)
     setWorkspaceId(
-      fromUrl.get('workspaceId') || localStorage.getItem('pages-active-workspace') || '',
+      fromUrl.get('workspaceId') || readDeviceStorage('pages-active-workspace') || '',
     )
     setPageId(fromUrl.get('pageId') ?? '')
     setWindowWidth(window.innerWidth)

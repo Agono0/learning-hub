@@ -13,11 +13,12 @@
  * day given and touches nothing else: no provider call, no document change, no plan change, and no
  * retraction of an overdue notice already sent.
  *
- * Both writes change what an invoice says about money, so both go through the step-up gate
- * (PRM-351, `../step-up-gate`): `mark` needs a fresh proof for `billing.settle` and `reverse` one
- * for `billing.reverse`, and the proof store keys by action so one never authorizes the other. The
- * check runs on the server against the session that made the request; `confirmed` stays the owner's
- * explicit yes on the screen and is not a proof of identity.
+ * What protects a write here in 0.1: the caller's seat in the workspace and the owner role
+ * (`resolveBillingWorkspace`), `requireKeyHolds(principal, 'billing.manage')` so a narrower key
+ * cannot mark an invoice paid, `confirmed: true` in the body, and the audit row the write appends
+ * in its own transaction. There is no fresh proof of identity in front of these two writes: step-up
+ * is out of 0.1 because nothing in this tree can verify a credential (#3127), and it returns as its
+ * own piece when something can.
  */
 import { z } from 'zod'
 import { SETTLEMENT_METHODS } from '@learning-hub/core/billing/settle-by-hand'
@@ -27,16 +28,10 @@ import {
   markInvoiceSettled,
   reverseInvoiceSettlement,
 } from '@learning-hub/db/repos/invoice-settlements'
-import { getDb, type LearningHubDB } from '@learning-hub/db/client'
+import type { LearningHubDB } from '@learning-hub/db/client'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import {
-  MONEY_STEP_UP,
-  MONEY_STEP_UP_CODES,
-  auditMoneyProof,
-  moneyProofState,
-  requireMoneyProof,
-} from '../step-up-gate'
 import { resolveBillingWorkspace } from '../workspace'
 
 const idPart = z.string().trim().min(1).max(200)
@@ -85,13 +80,6 @@ export const GET = withRoute(async (req: Request) => {
       ...state,
       settlements: listInvoiceSettlements(workspaceId, query.invoiceId),
       methods: SETTLEMENT_METHODS,
-      stepUp: {
-        // The caller's own session id. It stays a claim: POST /api/auth/step-up refuses to record a
-        // proof until a credential can be verified, so this id arms no money write today.
-        sessionId: principal.sessionId ?? null,
-        settle: moneyProofState(principal, MONEY_STEP_UP.settle),
-        reverse: moneyProofState(principal, MONEY_STEP_UP.reverse),
-      },
     },
     { headers: noStore },
   )
@@ -109,14 +97,9 @@ export const POST = withRoute(async (req: Request) => {
     throw new ApiError(403, 'Not allowed', undefined, 'billing.settlements.owner_only')
 
   if (body.action === 'mark') {
-    const proof = requireMoneyProof(
-      principal,
-      MONEY_STEP_UP.settle,
-      MONEY_STEP_UP_CODES.settlements,
-    )
-    // The mark and the proof that let it through are one transaction: the row that says the money
-    // arrived cannot exist without the row that says who proved it, and neither exists alone.
-    const settlement = getDb().transaction((tx) => {
+    // The mark and the audit row it appends are one transaction, so a failure while writing the
+    // trail cannot leave a settlement with nothing saying who made it.
+    const settlement = withTransaction((tx) => {
       const t = tx as unknown as LearningHubDB
       const marked = markInvoiceSettled(
         {
@@ -131,7 +114,6 @@ export const POST = withRoute(async (req: Request) => {
         },
         { db: t },
       )
-      auditMoneyProof(t, principal, workspaceId, proof, body.invoiceId)
       return marked
     })
     return Response.json(
@@ -139,8 +121,7 @@ export const POST = withRoute(async (req: Request) => {
       { status: 201, headers: noStore },
     )
   }
-  const proof = requireMoneyProof(principal, MONEY_STEP_UP.reverse, MONEY_STEP_UP_CODES.settlements)
-  const settlement = getDb().transaction((tx) => {
+  const settlement = withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const reversed = reverseInvoiceSettlement(
       {
@@ -153,7 +134,6 @@ export const POST = withRoute(async (req: Request) => {
       },
       { db: t },
     )
-    auditMoneyProof(t, principal, workspaceId, proof, body.invoiceId)
     return reversed
   })
   return Response.json(

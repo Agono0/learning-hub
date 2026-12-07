@@ -6,6 +6,7 @@ import { Eye, EyeOff, Pencil, Plus, Quote, Search, Star, Trash2 } from 'lucide-r
 import { QUOTE_TAGS, filterQuotes, quoteLanguageOf, quoteTagVocabulary, type QuoteLanguage } from '@learning-hub/core/quotes'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { readerDayKey } from '@/lib/reader-day'
 import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { localizedRecovery } from '@/lib/localized-failure'
@@ -32,12 +33,6 @@ interface QuoteRow {
 
 type LanguageFilter = 'all' | QuoteLanguage
 
-/** The browser's own calendar day, so the quote of the day follows the user's day (QTS-506). */
-function localDayKey(d = new Date()): string {
-  const mm = String(d.getMonth() + 1).padStart(2, '0')
-  const dd = String(d.getDate()).padStart(2, '0')
-  return `${d.getFullYear()}-${mm}-${dd}`
-}
 
 /** Arabic quotes get the Arabic language tag, so screen readers and fonts treat them as Arabic. */
 const langTagOf = (q: { language?: string | null }) =>
@@ -63,7 +58,7 @@ export default function QuotesPage() {
   const [editingId, setEditingId] = useState<number | null>(null)
   const [editForm, setEditForm] = useState(EMPTY_ADD)
   const { ask, confirmDialog } = useConfirm()
-  const today = localDayKey()
+  const today = readerDayKey()
 
   const daily = useQuery({
     queryKey: ['quotes', 'daily', today],
@@ -308,7 +303,7 @@ export default function QuotesPage() {
           <button
             type="button"
             aria-pressed={showFavorites}
-            className={`ms-auto inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium transition-colors [@media(pointer:coarse)]:min-h-11 ${
+            className={`ms-auto inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium transition-colors [@media(pointer:coarse)]:min-h-11  [@media(pointer:coarse)]:min-w-11 ${
               showFavorites
                 ? 'bg-amber-500/20 text-status-warning-text ring-2 ring-(--ac-strong)'
                 : 'text-tertiary hover:text-body'

@@ -14,6 +14,7 @@
  */
 import { z } from 'zod'
 import { getDb, type LearningHubDB } from '@learning-hub/db/client'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { markBackupRestored } from '@learning-hub/db/repos/backup-schedule'
 import { storedLinkGraph } from '@learning-hub/db/repos/page-graph'
 import { createStoredPage, getStoredPage, listStoredPages } from '@learning-hub/db/repos/pages'
@@ -243,7 +244,7 @@ export const POST = withRoute(async (req: Request) => {
 
   // One transaction, so a failed restore leaves the workspace exactly as it was (rule 3), and the
   // permanent record is written inside it (rule 5).
-  const created = getDb().transaction((tx) => {
+  const created = withTransaction((tx) => {
     // drizzle types a transaction handle without the `$client` that LearningHubDB carries, though
     // the helpers below run the same session either way; packages/db narrows it the same way at
     // every repo boundary (215 sites), so this is the one place this route needs the same line.

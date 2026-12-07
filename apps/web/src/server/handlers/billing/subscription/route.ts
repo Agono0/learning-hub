@@ -14,8 +14,12 @@ import './subscription-lane-catalogs'
  * `packages/core/src/billing/subscription-row.ts`, so there is one answer to "when do we charge
  * again" and no second source.
  *
- * The money writes go through the step-up gate like every other billing write (PRM-351): a session
- * without a fresh proof for `billing.subscription` is refused here, and the GET says so in advance.
+ * What protects a money write here in 0.1: the seat in the workspace and the owner role from
+ * `resolveBillingWorkspace`, `requireKeyHolds(principal, 'billing.manage')` for a key, the rule
+ * module's own decision for the action, and the audit row the write appends in its transaction.
+ * There is no fresh proof of identity in front of these writes: step-up is out of 0.1 because
+ * nothing in this tree can verify a credential (#3127), and it returns as its own piece when
+ * something can.
  *
  * Two honest gaps, stated rather than papered over:
  * - There is no payment provider in this tree, so a pause is executed by our own scheduling
@@ -50,17 +54,12 @@ import {
   saveWorkspaceSubscription,
   settleWorkspaceSubscription,
 } from '@learning-hub/db/repos/subscriptions'
-import { getDb, type LearningHubDB } from '@learning-hub/db/client'
+import type { LearningHubDB } from '@learning-hub/db/client'
+import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'
-import {
-  MONEY_STEP_UP,
-  MONEY_STEP_UP_CODES,
-  auditMoneyProof,
-  moneyProofState,
-  requireMoneyProof,
-} from '../step-up-gate'
 
 const querySchema = z.object({ workspaceId: z.string().min(1).max(64).optional() }).strict()
 
@@ -97,6 +96,31 @@ const bodySchema = z.discriminatedUnion('action', [
 /** The pause periods the screen offers (PSB-001: one, two or three whole periods). */
 const PROVIDER_SUPPORTS_PAUSE = false
 
+/**
+ * One audit row per money write, in the same transaction as the row it changed: the subscription row
+ * says what the state is now, and this says who changed it and which change it was. Step-up is out of
+ * 0.1 (#3127), so this row is what the trail has to say a change was made on the record.
+ */
+function recordSubscriptionChange(
+  db: LearningHubDB,
+  input: {
+    workspaceId: string
+    memberId: string
+    change: string
+    id: number | string
+    at: string
+  },
+): void {
+  appendAuditEvent(db, {
+    workspaceId: input.workspaceId,
+    actor: input.memberId,
+    action: 'billing.subscription.changed',
+    target: String(input.id),
+    newValue: { change: input.change },
+    at: input.at,
+  })
+}
+
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const query = readQuery(req, querySchema)
@@ -112,11 +136,6 @@ export const GET = withRoute(async (req: Request) => {
       line: null,
       daysLeft: null,
       pause: { periods: [1, 2, 3], providerSupportsPause: PROVIDER_SUPPORTS_PAUSE, note: null },
-      stepUp: {
-        ...moneyProofState(principal, MONEY_STEP_UP.subscription),
-        // The proof form needs the session it proves on; the decision itself carries no id.
-        sessionId: principal.sessionId ?? null,
-      },
       // No row means no paid period has opened, so nothing will be charged and the screen says so
       // instead of showing an empty renewal date.
       statement: 's6l.billing.noRenewal',
@@ -143,11 +162,6 @@ export const GET = withRoute(async (req: Request) => {
       providerSupportsPause: PROVIDER_SUPPORTS_PAUSE,
       note: pauseOffer({ providerSupportsPause: PROVIDER_SUPPORTS_PAUSE }).note,
     },
-    stepUp: {
-      ...moneyProofState(principal, MONEY_STEP_UP.subscription),
-      // The proof form needs the session it proves on; the decision itself carries no id.
-      sessionId: principal.sessionId ?? null,
-    },
     statement: null,
   })
 })
@@ -156,19 +170,12 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const query = readQuery(req, querySchema)
   const input = await readJson(req, bodySchema)
-  const { workspaceId, role } = resolveBillingWorkspace(
+  const { workspaceId, memberId, role } = resolveBillingWorkspace(
     principal,
     input.workspaceId ?? query.workspaceId ?? null,
     'billing.manage',
   )
   const now = new Date().toISOString()
-
-  // The gate first: nothing below runs for a session that has not proved itself for this action.
-  const proof = requireMoneyProof(
-    principal,
-    MONEY_STEP_UP.subscription,
-    MONEY_STEP_UP_CODES.subscription,
-  )
 
   const row = settleWorkspaceSubscription(workspaceId, now)
   if (row === null) {
@@ -198,11 +205,17 @@ export const POST = withRoute(async (req: Request) => {
       reasonChoice: input.reasonChoice ?? null,
       reasonText: input.reasonText ?? null,
     })
-    // The row and the proof that let the change through are one transaction.
-    getDb().transaction((tx) => {
+    // The row and its audit entry are one transaction.
+    withTransaction((tx) => {
       const t = tx as unknown as LearningHubDB
       const saved = saveWorkspaceSubscription(applied.row, now, t)
-      auditMoneyProof(t, principal, workspaceId, proof, String(saved.id))
+      recordSubscriptionChange(t, {
+        workspaceId,
+        memberId,
+        change: input.action,
+        id: saved.id,
+        at: now,
+      })
     })
     return Response.json({
       ok: true,
@@ -211,7 +224,6 @@ export const POST = withRoute(async (req: Request) => {
       confirm: decision.confirm,
       subscription: applied.row,
       event: applied.event,
-      proof: { action: proof.action, satisfiedBy: proof.satisfiedBy },
     })
   }
 
@@ -229,10 +241,16 @@ export const POST = withRoute(async (req: Request) => {
       throw new ApiError(422, decision.reason, undefined, 'billing.subscription.refused')
     }
     const next = applyUncancel(row, decision, { at: now })
-    getDb().transaction((tx) => {
+    withTransaction((tx) => {
       const t = tx as unknown as LearningHubDB
       const saved = saveWorkspaceSubscription(next, now, t)
-      auditMoneyProof(t, principal, workspaceId, proof, String(saved.id))
+      recordSubscriptionChange(t, {
+        workspaceId,
+        memberId,
+        change: input.action,
+        id: saved.id,
+        at: now,
+      })
     })
     return Response.json({ ok: true, action: 'uncancel', subscription: next })
   }
@@ -250,10 +268,16 @@ export const POST = withRoute(async (req: Request) => {
       throw new ApiError(422, decision.reason, undefined, 'billing.subscription.refused')
     }
     const next = applyPause(row, decision, { at: now })
-    getDb().transaction((tx) => {
+    withTransaction((tx) => {
       const t = tx as unknown as LearningHubDB
       const saved = saveWorkspaceSubscription(next, now, t)
-      auditMoneyProof(t, principal, workspaceId, proof, String(saved.id))
+      recordSubscriptionChange(t, {
+        workspaceId,
+        memberId,
+        change: input.action,
+        id: saved.id,
+        at: now,
+      })
     })
     return Response.json({
       ok: true,
@@ -307,10 +331,16 @@ export const POST = withRoute(async (req: Request) => {
     throw new ApiError(422, decision.reason, undefined, 'billing.subscription.refused')
   }
   const next = applyResume(row, decision, { now })
-  getDb().transaction((tx) => {
+  withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const saved = saveWorkspaceSubscription(next, now, t)
-    auditMoneyProof(t, principal, workspaceId, proof, String(saved.id))
+    recordSubscriptionChange(t, {
+      workspaceId,
+      memberId,
+      change: input.action,
+      id: saved.id,
+      at: now,
+    })
   })
   return Response.json({
     ok: true,

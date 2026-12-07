@@ -36,7 +36,7 @@ async function setup(): Promise<{ db: LearningHubDB; courseId: number }> {
   const file = resolve(__dirname, '../../../curricula/examples/sql-essentials.yaml')
   const parsed = parseCurriculum(readFileSync(file, 'utf8'), { filename: file })
   if (!parsed.ok) throw new Error('fixture invalid')
-  return { db, courseId: importCurriculum(parsed.course, db).courseId }
+  return { db, courseId: importCurriculum({ workspaceId: null }, parsed.course, db).courseId }
 }
 
 afterEach(() => {

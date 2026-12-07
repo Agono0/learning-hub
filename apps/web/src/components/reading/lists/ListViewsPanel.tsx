@@ -23,6 +23,7 @@ import {
 } from '@learning-hub/core/lists/views'
 import { useStudioSources } from '@/components/reading/studio/use-studio-sources'
 import { useLists } from './use-lists'
+import { dueDayLabel } from './due-day'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import '../reading-lane-catalogs'
 
@@ -159,7 +160,7 @@ export function ListViewsPanel({ className }: { className?: string }) {
                 </span>
                 <span className="text-xs text-tertiary">{row.listTitle}</span>
                 {row.dayKey !== null ? (
-                  <span className="text-xs text-tertiary">{row.dayKey}</span>
+                  <span className="text-xs text-tertiary">{dueDayLabel(row.dayKey)}</span>
                 ) : null}
               </li>
             ))}

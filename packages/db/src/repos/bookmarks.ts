@@ -26,6 +26,7 @@ import { bookmarkGroups, bookmarks, type BookmarkGroupRow, type BookmarkRow } fr
 import { listStoredPages } from './pages'
 import { getTag } from './tags'
 import { appendEvent } from './webhooks'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB; now?: string }
 
@@ -413,7 +414,7 @@ export function deleteGroup(
   if (!row || row.workspaceId !== scope.workspaceId || row.userId !== scope.userId)
     return { ok: false, error: { code: 'not_found' } }
   const now = nowIso(opts)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     if (opts.keep !== false) {
       tx.update(bookmarks)
         .set({ groupId: null, updatedAt: now })
@@ -429,7 +430,7 @@ export function deleteGroup(
       .set({ deletedAt: now, updatedAt: now })
       .where(eq(bookmarkGroups.id, id))
       .run()
-  })
+  }, db)
   changed(db, scope, { op: 'group.delete', id, keep: opts.keep !== false })
   return { ok: true }
 }

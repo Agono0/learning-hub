@@ -886,9 +886,6 @@ export const en: Record<string, string> = {
     'Strips navigation, ads, and scripts into clean Markdown headings & paragraphs.',
   'l6.rpage.youtubeHint':
     'Imports caption tracks grouped into timestamped {minutes}-minute sections ready for SQ3R.',
-  'l6.rtools.back': 'Back to Reading',
-  'l6.rtools.seeEmpty': 'See the empty state',
-  'l6.rtools.seeContent': 'See it with content',
   'l6.rlib.searchTitles': 'Search titles only',
   'l6.rlib.sourceKindLabel': 'Source kind',
   'l6.rlib.statusLabel': 'Reading status',
@@ -910,9 +907,6 @@ export const en: Record<string, string> = {
   'l6.rpage.ambientNote':
     "Grounded in Krashen's comprehensible input (1985) and incidental vocabulary research (Nation 2001, Webb 2007). Words encountered naturally across {encounters}+ spaced sessions over ≥{days} distinct days acquire deep conceptual anchoring.",
   'l6.rpage.threshold': 'Threshold: ≥{encounters} encounters across ≥{days} days',
-  'l6.rtools.inkTitle': 'Ink regions, in reading order',
-  'l6.rtools.inkCaption':
-    'Three strokes on page 4, grouped into regions and ordered for the page direction. Arabic pages start at the right edge, so the order is mirrored.',
 
   // RV-5b: copy that was built inside expressions.
   'l6.rcopy.libAllKinds': 'All kinds',
@@ -1015,4 +1009,20 @@ export const en: Record<string, string> = {
   'l6.rcopy.err.rateLimited': 'Too many requests. Wait a moment and try again.',
   'l6.rcopy.err.server': 'The server had a problem. Try again in a moment.',
   'l6.ink.penSize': 'Pen size',
+  'l6.related.title': 'Related',
+  'l6.related.notFound':
+    'The semantic index has not seen this item yet. Build it in Settings, under Semantic search index.',
+  'l6.related.empty': 'No close neighbours yet.',
+  'l6.related.kind.note': 'Note',
+  'l6.related.kind.card': 'Card',
+  'l6.related.kind.lesson': 'Lesson',
+  'l6.related.kind.highlight': 'Highlight',
+  'l6.related.kind.journal': 'Journal',
+  'l6.related.kind.source': 'Reading',
+  'l6.related.kind.idea': 'Idea',
+  'l6.related.kind.mindmap': 'Mind map',
+  'l6.related.kind.canvas': 'Canvas',
+  'l6.related.kind.palace': 'Palace',
+  'l6.related.kind.goal': 'Goal',
+  'l6.related.kind.capture': 'Capture',
 }

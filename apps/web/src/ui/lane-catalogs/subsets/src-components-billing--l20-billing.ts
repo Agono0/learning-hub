@@ -58,6 +58,5 @@ registerLaneCatalogs({
     "billing.records.void.reason": "Voided from the billing screen.",
     "billing.records.voided": "The invoice was voided.",
     "common.list.separator": ", ",
-    "stepup.unavailable": "Proving it is you is not available in this build yet, so nothing was recorded and no attempt was counted.",
   },
 })

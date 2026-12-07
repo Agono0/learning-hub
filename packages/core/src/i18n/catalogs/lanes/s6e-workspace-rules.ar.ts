@@ -15,6 +15,7 @@ export const ar: Record<string, string> = {
   's6e.rules.suspend.hint':
     'الإيقاف يمنع العمل الجديد فقط. يستطيع الجميع القراءة والتصدير. لا يُرفع هنا إلا إيقاف طلبته أنت.',
   's6e.rules.refused': 'تم رفض الطلب.',
+  's6e.rules.wrongWorkspace': 'هذا الطلب يخص مساحة عمل أخرى. أعد تحميل الصفحة وحاول مرة أخرى.',
 
   's6e.rules.deletion.title': 'الحذف',
   's6e.rules.deletion.none': 'لا يوجد حذف مجدول.',

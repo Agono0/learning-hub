@@ -45,6 +45,7 @@ import { L3_SETTING_DEFS } from './l3-definitions'
 import { LOCAL_SYNC_SETTING_DEFS } from './local-sync-defaults'
 import { STUDY_DEFAULT_DEFS } from './study-defaults'
 import { DASHBOARD_SETTING_DEFS } from './dashboard-defaults'
+import { MAX_VERSIONS_PER_ITEM, MIN_VERSIONS_PER_ITEM } from '../private-vault/version-limits'
 
 export const SETTINGS_SECTIONS = [
   'account',
@@ -347,6 +348,23 @@ export const SETTINGS_REGISTRY = defineRegistry(
       default: 0,
       min: 0,
       max: 24,
+      scope: 'device',
+      apply: 'live',
+    },
+    {
+      // How many revisions this device keeps beside one vault item (ENC-1079 rule 7). The vault
+      // history panel owns the range, not this row: it clamps the stored count to the range the
+      // vault rules allow and says which range that is, so a count outside it is a sentence a
+      // person can read rather than a silent fallback to the default. Declaring min/max here
+      // would make `isValidValue` reject the stored number and hand back the default, and the
+      // panel would never see the count the person asked for.
+      id: 'vault.history.limit',
+      section: 'privacy',
+      labelKey: 'settings.vault.historyLimit.label',
+      descriptionKey: 'settings.vault.historyLimit.description',
+      descriptionParams: { min: MIN_VERSIONS_PER_ITEM, max: MAX_VERSIONS_PER_ITEM },
+      type: 'number',
+      default: MAX_VERSIONS_PER_ITEM,
       scope: 'device',
       apply: 'live',
     },

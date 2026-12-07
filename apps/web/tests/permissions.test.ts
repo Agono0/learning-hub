@@ -134,10 +134,12 @@ describe('platform permissions adapter (web)', () => {
     p.recordPermissionDecision('notifications', 'never')
     expect(p.getPermissionPrefs().decisions.notifications).toBe('never')
     store.set('lh-permission-prefs', '{broken')
-    expect(p.getPermissionPrefs()).toMatchObject({ decisions: {}, lastAskedAt: {} })
+    // The whole shape, not a subset: a caller reads `prefs.claims[id]`, and the corrupt and
+    // no-window fallbacks used to come back without it (issue #5682).
+    expect(p.getPermissionPrefs()).toEqual({ decisions: {}, lastAskedAt: {}, claims: {} })
     p.recordPermissionDecision('notifications', 'later')
-    expect(p.resetPermissionPrefs()).toMatchObject({ decisions: {}, lastAskedAt: {} })
-    expect(p.getPermissionPrefs()).toMatchObject({ decisions: {}, lastAskedAt: {} })
+    expect(p.resetPermissionPrefs()).toEqual({ decisions: {}, lastAskedAt: {}, claims: {} })
+    expect(p.getPermissionPrefs()).toEqual({ decisions: {}, lastAskedAt: {}, claims: {} })
   })
 
   it('onPermissionsMaybeChanged unsubscribes both listeners', async () => {

@@ -235,7 +235,22 @@ async function githubPull(
         { content?: string; truncated?: boolean; raw_url?: string } | undefined
       >
     }
-    const fileObj = data.files?.[filename] ?? Object.values(data.files ?? {})[0]
+    // A gist the user points at may name its file anything, so one file is unambiguous and is
+    // taken as the snapshot. Several files with none of them named `filename` is not: the old
+    // `?? Object.values(files)[0]` restored whichever the API listed first, a different file than
+    // the one configured, and the merge then read its bytes as the sync payload.
+    const named = data.files?.[filename]
+    const available = Object.values(data.files ?? {}).filter(
+      (f): f is NonNullable<typeof f> => f !== undefined,
+    )
+    if (!named && available.length > 1) {
+      throw new Error(
+        `GitHub Gist ${gistId} has no file named "${filename}". It holds: ${Object.keys(
+          data.files ?? {},
+        ).join(', ')}. Rename one to "${filename}" or change the filename in Cloud Sync settings.`,
+      )
+    }
+    const fileObj = named ?? available[0]
     if (!fileObj) return { content: null, revision: data.updated_at ?? null }
     if (fileObj.truncated && fileObj.raw_url) {
       const rawRes = await fetchFn(fileObj.raw_url, {
@@ -739,16 +754,9 @@ export async function executeCloudSync(opts: {
       'db_auto_counters',
       'sync_merge_reports',
       'sync_merge_conflicts',
-      // Credentials. `backupAll()` does not name these as device-local, so without this line the
-      // push uploaded session token hashes, API key hashes, pairing code hashes and the
-      // `install_secrets` values to the provider (encrypted only when E2EE is on). The durable
-      // fix is naming them in `DEVICE_LOCAL_TABLES`; on a merge conflict in this file keep this.
-      'user_sessions',
-      'owner_identity',
-      'owner_pairings',
-      'owner_pairing_failures',
-      'api_keys',
-      'install_secrets',
+      // Credentials are not named here: `user_sessions`, `owner_identity`, `owner_pairings`,
+      // `owner_pairing_failures`, `api_keys` and `install_secrets` are in `DEVICE_LOCAL_TABLES`,
+      // so `backupAll()` already exports them empty and no caller has to remember them.
     ]) {
       delete snapshot.tables[table]
     }

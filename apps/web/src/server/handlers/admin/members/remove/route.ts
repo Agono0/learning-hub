@@ -14,6 +14,7 @@ import { memberIdForActor, removeMember } from '@learning-hub/db/repos/workspace
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 import { emitAccessChanged } from '@/server/handlers/workspace/access/events'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -42,6 +43,8 @@ export const POST = withRoute(async (req: Request) => {
     throw new ApiError(403, 'Not allowed', undefined, 'actor_mismatch')
   }
   assertMemberClaim(principal, body.workspaceId, selfMemberId)
+  // Removing a member is a change to the workspace's people (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   if (body.reassignTo === body.memberId) {
     throw new ApiError(400, 'content cannot be reassigned to the member being removed')
   }

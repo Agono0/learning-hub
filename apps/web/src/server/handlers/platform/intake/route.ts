@@ -13,7 +13,9 @@
  * POST { action: 'clear-log' }                 empty the log.
  *
  * Every method needs an owner principal (requirePrincipal first): no credential is 401, a session of anyone but
- * the owner is 403. Nothing here reads or writes learning content, and both tables are on the sync skip list.
+ * the owner is 403. Every read and write is scoped to that principal's own rows, so a batch id or a clear
+ * cannot reach another principal's log or batch. Nothing here reads or writes learning content, and both
+ * tables are on the sync skip list.
  */
 import { z } from 'zod'
 import * as platformIntakeRepo from '@learning-hub/db/repos/platform-intake'
@@ -52,8 +54,9 @@ const MAX_MANIFEST_FILES = 5000
 const MAX_MANIFEST_BYTES = 2 * 1024 * 1024
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: CAPABILITY })
-  const events = platformIntakeRepo.listIntakeEvents({ limit: 50 }).map((row) => ({
+  const principal = requirePrincipal(req, { capability: CAPABILITY })
+  const rows = platformIntakeRepo.listIntakeEvents(principal.actorId, { limit: 50 })
+  const events = rows.map((row) => ({
     at: row.at,
     kind: row.kind,
     outcome: row.outcome,
@@ -61,8 +64,8 @@ export const GET = withRoute(async (req: Request) => {
     platform: row.platform,
     count: row.count,
   }))
-  const totals = platformIntakeRepo.intakeTotals()
-  const open = platformIntakeRepo.latestUnfinishedManifest()
+  const totals = platformIntakeRepo.intakeTotals(principal.actorId)
+  const open = platformIntakeRepo.latestUnfinishedManifest(principal.actorId)
   const unfinished = open ? parseManifest(open.manifest) : null
   return Response.json(
     {
@@ -83,10 +86,11 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: CAPABILITY })
+  const principal = requirePrincipal(req, { capability: CAPABILITY })
   const body = await readJson(req, postSchema)
   if (body.action === 'log') {
     platformIntakeRepo.recordIntakeEvent({
+      ownerId: principal.actorId,
       kind: body.kind,
       outcome: body.outcome,
       reason: body.reason,
@@ -105,20 +109,23 @@ export const POST = withRoute(async (req: Request) => {
     ) {
       return Response.json({ ok: false, error: 'invalid import manifest' }, { status: 400 })
     }
-    platformIntakeRepo.saveImportManifest(
+    const saved = platformIntakeRepo.saveImportManifest(
+      principal.actorId,
       manifest.batchId,
       text,
       manifest.startedAt,
       manifest.finished,
     )
+    // A batch id belongs to the principal that opened it; another principal naming it is refused.
+    if (!saved) return Response.json({ ok: false, error: 'no such import batch' }, { status: 404 })
     return Response.json({ ok: true }, { headers: noStore })
   }
   if (body.action === 'discard') {
-    if (!platformIntakeRepo.discardImportManifest(body.batchId)) {
+    if (!platformIntakeRepo.discardImportManifest(principal.actorId, body.batchId)) {
       return Response.json({ ok: false, error: 'no such import batch' }, { status: 404 })
     }
     return Response.json({ ok: true }, { headers: noStore })
   }
-  const removed = platformIntakeRepo.clearIntakeLog()
+  const removed = platformIntakeRepo.clearIntakeLog(principal.actorId)
   return Response.json({ ok: true, removed }, { headers: noStore })
 })

@@ -1169,6 +1169,8 @@ export const ar: Record<string, string> = {
   'palette.recentCommands': 'الأوامر الأخيرة',
   'hotkeys.copyMarkdown': 'نسخ بصيغة ماركداون',
   'hotkeys.copied': 'تم النسخ.',
+  'clipboard.copyFailed': 'تعذّر النسخ. حدّد النص وانسخه بنفسك.',
+  'storage.writeFailed': 'تعذّر على هذا الجهاز حفظ ذلك، فلم يُحفظ شيء. أفرِغ بعض المساحة أو اسمح بالتخزين ثم حاول مرة أخرى.',
   'hotkeys.sheetTitle': 'اختصارات Learning Hub',
   'editor.core.placeholder': 'ابدأ الكتابة. اكتب / للكتل و [[ لربط صفحة.',
   'editor.core.task.toggle': 'تبديل المهمة',
@@ -1287,6 +1289,7 @@ export const ar: Record<string, string> = {
   'vault.print.pick': 'اختر صفحة',
   'vault.print.subpages': 'تضمين الصفحات الفرعية',
   'vault.print.title': 'طباعة صفحة',
+  'vault.print.exportUnavailable': 'تعذّرت قراءة كتل هذه الصفحة، فلا شيء لتصديره. الصفحة نفسها لم تتغيّر.',
   'vault.print.blocksFailed':
     '{count, plural, zero {تعذّرت قراءة # صفحة، فتُطبع أوراقها بلا محتواها.} one {تعذّرت قراءة صفحة واحدة، فتُطبع ورقتها بلا محتواها.} two {تعذّرت قراءة صفحتين، فتُطبع ورقتاهما بلا محتواهما.} few {تعذّرت قراءة # صفحات، فتُطبع أوراقها بلا محتواها.} many {تعذّرت قراءة # صفحة، فتُطبع أوراقها بلا محتواها.} other {تعذّرت قراءة # صفحة، فتُطبع أوراقها بلا محتواها.}}',
   'notes.tags.rename': 'أعد تسمية هذا الوسم أو ادمجه',
@@ -1317,7 +1320,8 @@ export const ar: Record<string, string> = {
   'editor.render.bookmark.plain': 'لا توجد معاينة. تفتح هذه البطاقة العنوان مباشرة.',
   'editor.render.card.field': 'عنوان الويب',
   'editor.render.card.submit': 'إضافة',
-  'editor.render.card.invalid': 'لا يمكن استخدام هذا العنوان. أدخل عنوان ويب يبدأ بـ http أو https.',
+  'editor.render.card.invalid':
+    'لا يمكن استخدام هذا العنوان. أدخل عنوان ويب يبدأ بـ http أو https.',
   'editor.render.card.empty': 'لا يوجد عنوان بعد.',
   'editor.render.embed.empty': 'لا يوجد عنوان بعد.',
   'editor.render.embed.field': 'العنوان المراد تضمينه',

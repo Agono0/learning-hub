@@ -38,6 +38,7 @@ import {
   type WebhookDeliveryRow,
   type WebhookEndpointRow,
 } from '../schema'
+import { withTransaction } from '../transaction'
 
 /** Events stay in the pull stream this long (WHK-005 rule 2, `proposal`: 7 days). */
 export const EVENT_RETENTION_MS = 7 * 24 * 3_600_000
@@ -231,10 +232,10 @@ export function deleteEndpoint(
 ): boolean {
   const cur = raw(id, workspaceId, db)
   if (!cur) return false
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.delete(webhookDeliveries).where(eq(webhookDeliveries.endpointId, id)).run()
     tx.delete(webhookEndpoints).where(eq(webhookEndpoints.id, id)).run()
-  })
+  }, db)
   return true
 }
 
@@ -325,7 +326,7 @@ export function recordAttempt(
   db: LearningHubDB = getDb(),
 ): { delivery: WebhookDeliveryRow; justDisabled: boolean } {
   const now = input.now ?? Date.now()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const ep = t
       .select()
@@ -374,7 +375,7 @@ export function recordAttempt(
       .where(eq(webhookEndpoints.id, input.endpointId))
       .run()
     return { delivery, justDisabled: upd.justDisabled }
-  })
+  }, db)
 }
 
 export function listDeliveries(
@@ -624,7 +625,7 @@ export function setEndpointEnabled(
   const now = o.now ?? Date.now()
   const cur = raw(id, workspaceId, db)
   if (!cur) return null
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     if (enabled) {
       const h = reenable(health(cur))
@@ -655,7 +656,7 @@ export function setEndpointEnabled(
       target: id,
       at: new Date(now).toISOString(),
     })
-  })
+  }, db)
   return getEndpoint(id, workspaceId, db, now)
 }
 
@@ -675,7 +676,7 @@ export function rotateEndpointSecretAudited(
   if (!cur) return null
   const next = generateSecret()
   const slots = rotateSecret({ secret: unseal(cur.secretEnc, db) }, now, next)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     t.update(webhookEndpoints)
       .set({
@@ -692,7 +693,7 @@ export function rotateEndpointSecretAudited(
       target: id,
       at: new Date(now).toISOString(),
     })
-  })
+  }, db)
   return { endpoint: getEndpoint(id, workspaceId, db, now)!, secret: next }
 }
 

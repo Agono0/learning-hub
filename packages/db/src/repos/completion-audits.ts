@@ -169,7 +169,7 @@ export function setCompletionRule(
       summary: { ...input },
     })
     return version
-  })
+  }).immediate
   const version = run()
   return { ok: true, rule: { version, ...input } }
 }
@@ -291,7 +291,7 @@ export function runAudit(
       },
     })
     return row
-  })
+  }).immediate
   const row = write()
   return { ok: true, audit: viewOf(row, currentVersions(courseId, db)) }
 }

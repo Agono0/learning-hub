@@ -66,6 +66,12 @@ host or website id to set; a `UMAMI_HOST` or `UMAMI_WEBSITE_ID` in the environme
 request leaves the device at all, and the browser's Do Not Track or Global Privacy Control signal
 has the same effect.
 
+Two keys carry that consent and both are required. `privacy.telemetry` is the switch on settings >
+privacy, which is the one a person can see and press; `privacy.analytics.mode` is the device key the
+analytics module reads. Until #5882 only the device key was consulted, so the switch said off while
+the counts went out, and the key had no control on any screen. The switch now vetoes on its own, the
+privacy row writes both keys together, and the default a person sees is the default that governs.
+
 ### The worker
 
 The Cloudflare Worker reads its own `GLITCHTIP_DSN`, `GLITCHTIP_ENVIRONMENT` and `GLITCHTIP_RELEASE`

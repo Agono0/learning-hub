@@ -425,6 +425,43 @@ export function acceptPlanInvite(
   return { ok: true, invite: i }
 }
 
+/**
+ * Who owns the share an invite belongs to, which handle the invite names, and whether it is still
+ * open.
+ *
+ * A plan-share invite carries no workspace of its own: the share names an owner and the invite names
+ * a handle. Acceptance needs both to know whose seat the new member joins, so this is the one read
+ * that answers them. The state and expiry come back with it because accepting now writes a member
+ * row first: a member must not be created for an invite that is already spent, and the caller cannot
+ * see that from the handle alone. `acceptInvite` still makes the decision; this only lets a caller
+ * refuse before it writes.
+ */
+export function planShareInviteContext(
+  inviteId: string,
+  opts: { db?: LearningHubDB } = {},
+): {
+  shareId: number
+  ownerId: string
+  recipientHandle: string
+  state: 'pending' | 'accepted' | 'revoked' | 'expired'
+  expiresAt: number
+  shareRevokedAt: number | null
+} | null {
+  const db = opts.db ?? getDb()
+  const row = db.select().from(planShareInvites).where(eq(planShareInvites.id, inviteId)).get()
+  if (!row) return null
+  const share = db.select().from(planShares).where(eq(planShares.id, row.shareId)).get()
+  if (!share) return null
+  return {
+    shareId: row.shareId,
+    ownerId: share.ownerId,
+    recipientHandle: row.recipientHandle,
+    state: row.state,
+    expiresAt: row.expiresAt,
+    shareRevokedAt: share.revokedAt,
+  }
+}
+
 /** Revoke exactly one invite; the share and the other invites are untouched (PLN-231 rule 4). */
 export function revokePlanInvite(
   input: { inviteId: string; actorId: string },
@@ -674,6 +711,25 @@ export function readSharedPlan(
     planId: Number(share.planId),
     ownerId: share.ownerId,
   }
+}
+
+/**
+ * The account that owns the share a presented token names, or null when the token names no share.
+ *
+ * A share link carries no workspace: the owner's seat is where a member row for this share lives, so
+ * a reader who is not the owner needs the owner before they can be answered as a member at all.
+ */
+export function planShareOwnerForToken(
+  token: string,
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ ownerId: planShares.ownerId })
+    .from(planShares)
+    .where(eq(planShares.tokenHash, hashShareToken(token)))
+    .get()
+  return row?.ownerId ?? null
 }
 
 /**

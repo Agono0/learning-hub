@@ -123,6 +123,3 @@ export const CAPTURE_ARTIFACTS: readonly string[] = [
 ]
 
 /** The names the sign-out line is allowed to promise, so the copy and the code agree. */
-export function guestArtifacts(): readonly string[] {
-  return [...GUEST_ARTIFACTS, ...CAPTURE_ARTIFACTS]
-}

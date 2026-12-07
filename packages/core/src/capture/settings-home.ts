@@ -16,6 +16,11 @@ export interface SettingRow {
   key: string
   /** The catalog key this row's label resolves from. A raw key is never rendered as its label. */
   labelKey: string
+  /**
+   * A label that is not a catalog sentence: a name the row is about, such as a language written the
+   * way its own readers write it. When set, it is rendered instead of `labelKey`.
+   */
+  labelText?: string
   value: string
   /** One line of consequence, in a message key plus its values. */
   consequence: string
@@ -36,8 +41,11 @@ export function row(
   value: string,
   consequence: string,
   labelKey: string = rowLabelKey(key),
+  labelText?: string,
 ): SettingRow {
-  return { key, labelKey, value, consequence, permission: null }
+  return labelText === undefined
+    ? { key, labelKey, value, consequence, permission: null }
+    : { key, labelKey, value, consequence, permission: null, labelText }
 }
 
 /** A row that depends on a permission shows the state and where to fix it (rule 2). */

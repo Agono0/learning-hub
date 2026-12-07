@@ -116,7 +116,7 @@ export function PlatformRuntimePanel() {
         <button
           type="button"
           onClick={() => void query.refetch()}
-          className="inline-flex items-center gap-2 rounded-lg border border-(--ac-soft) px-3 py-2 text-sm hover:bg-(--ac-soft)"
+          className="inline-flex items-center gap-2 rounded-lg border border-(--ac-soft) px-3 py-2 text-sm hover:bg-(--ac-soft) [@media(pointer:coarse)]:min-h-11"
         >
           <RefreshCw aria-hidden className="size-4" />
           Refresh

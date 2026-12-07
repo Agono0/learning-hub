@@ -392,6 +392,8 @@ export const en: Record<string, string> = {
   's4.el.backup.import.log': '{headline} into “{deck}”.{warningSuffix}',
   's4.el.backup.export.title': 'Export decks',
   's4.el.backup.export.count': '{count, plural, one {# deck} other {# decks}}',
+  // The word alone: the header draws the number itself, so a message carrying '#' prints it twice.
+  's4.el.backup.export.decks': '{count, plural, one {deck} other {decks}}',
   's4.el.backup.export.loadError': "Couldn't load decks",
   's4.el.backup.export.cards': '{count, plural, one {# card} other {# cards}}',
   's4.el.backup.export.ankiTxt': 'Anki txt',
@@ -507,7 +509,10 @@ export const en: Record<string, string> = {
     'Showing what was already loaded. Reconnect and retry — nothing was lost.',
   's4.el.failure.recovery.server':
     'Wait a moment and try again. If it keeps failing, try again in a few minutes.',
-  's4.el.failure.recovery.not_found': 'Try again in a moment.',
+  // A 404 is not a slow server: the item is gone, so retrying the same write cannot help.
+  // The words follow the classification in packages/core/src/errors ("Go back and try again...").
+  's4.el.failure.recovery.not_found':
+    'Go back and refresh the list. If it keeps happening, the item may have been removed.',
   's4.failure.remedy.motivation':
     'Nothing on this page was changed, and nothing you typed was sent.',
   's4.failure.remedy.projects':
@@ -853,6 +858,8 @@ export const en: Record<string, string> = {
   's4.el.selfExplanation.foundations.renkl.body':
     'Asking "What if this condition did not hold? What would break?" converts passive acceptance into active structural verification, cementing the necessary and sufficient preconditions of knowledge.',
   's4.el.world.loading': 'Loading world…',
+  's4.el.world.canvas.label':
+    'Interactive study island. Use the Discover the island panel for keyboard navigation.',
   's4.el.world.category.all': 'All',
   's4.el.world.category.character': 'Scholars',
   's4.el.world.category.companion': 'Companions',
@@ -938,5 +945,6 @@ export const en: Record<string, string> = {
   's4.el.world.rarity.common': 'Common',
   's4.el.world.rarity.rare': 'Rare',
   's4.el.world.rarity.epic': 'Epic',
-  's4.el.world.rarity.legendary': 'Legendary',  's4.el.metrics.value': '{value}',
+  's4.el.world.rarity.legendary': 'Legendary',
+  's4.el.metrics.value': '{value}',
 }

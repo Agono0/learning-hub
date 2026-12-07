@@ -21,9 +21,12 @@
  *                          never edited, renumbered or withdrawn.
  *
  * Only the owner writes (IVL-003, MKP-001's rule for the same screen). `confirmed` is the owner's
- * explicit yes on the screen; it is not proof of identity. The two writes that change money state,
- * `void` and `correct`, go through the step-up gate (PRM-351, `../step-up-gate`) as `billing.void`
- * and `billing.correct`, checked here against the session that made the request.
+ * explicit yes on the screen; it is not proof of identity. What protects the two writes that change
+ * money state, `void` and `correct`, in 0.1: the seat and owner role from `resolveBillingWorkspace`,
+ * `requireKeyHolds(principal, 'billing.manage')` for a key, the `confirmed` yes, `void`'s own
+ * `reauthenticated` assertion, and the audit row each write appends in its transaction. Step-up is
+ * out of 0.1 because nothing in this tree can verify a credential (#3127); it returns as its own
+ * piece when something can.
  */
 import { z } from 'zod'
 import { renderMessage } from '@learning-hub/core/i18n/message'
@@ -39,15 +42,9 @@ import {
   type StoredRecord,
 } from '@learning-hub/core/billing/records'
 import { CORRECTION_REASONS } from '@learning-hub/core/billing/correction'
-import {
-  MONEY_STEP_UP,
-  MONEY_STEP_UP_CODES,
-  auditMoneyProof,
-  moneyProofState,
-  requireMoneyProof,
-} from '../step-up-gate'
 import { EXEMPTION_STATES } from '@learning-hub/core/billing/tax-exemption'
-import { getDb, type LearningHubDB } from '@learning-hub/db/client'
+import type { LearningHubDB } from '@learning-hub/db/client'
+import { withTransaction } from '@learning-hub/db/transaction'
 import { appendAuditEvent } from '@learning-hub/db/repos/workspace-audit-trail'
 import {
   asSummaryInvoice,
@@ -243,13 +240,6 @@ export const GET = withRoute(async (req: Request) => {
         issuedOn: record.issuedAt.slice(0, 10),
       })),
       canWrite: role === 'owner',
-      stepUp: {
-        // The caller's own session id. It stays a claim: POST /api/auth/step-up refuses to record a
-        // proof until a credential can be verified, so this id arms no money write today.
-        sessionId: principal.sessionId ?? null,
-        void: moneyProofState(principal, MONEY_STEP_UP.void),
-        correct: moneyProofState(principal, MONEY_STEP_UP.correct),
-      },
       exemptionStates: EXEMPTION_STATES,
       correctionReasons: CORRECTION_REASONS,
     },
@@ -344,7 +334,6 @@ export const POST = withRoute(async (req: Request) => {
   if (!record) throw new ApiError(404, 'No such invoice', undefined, 'billing.records.missing')
 
   if (body.action === 'void') {
-    const proof = requireMoneyProof(principal, MONEY_STEP_UP.void, MONEY_STEP_UP_CODES.records)
     const view = voidView(input, record, {
       reauthenticated: body.reauthenticated,
       reason: body.reason,
@@ -359,11 +348,10 @@ export const POST = withRoute(async (req: Request) => {
         'billing.records.void_refused',
       )
     }
-    // One transaction for the whole write: the status change, the row that says this invoice
-    // became void, and the row that says which proof let it through. A failure in any of them
-    // leaves none of them, so the trail can never hold a void nobody proved or a proof of a void
-    // that did not happen.
-    const voided = getDb().transaction((tx) => {
+    // One transaction for the whole write: the status change and the row that says this invoice
+    // became void. A failure in either leaves neither, so the trail cannot hold a void that did not
+    // happen.
+    const voided = withTransaction((tx) => {
       const t = tx as unknown as LearningHubDB
       const result = markInvoiceVoided({ workspaceId, invoiceId: record.id }, { db: t })
       if (!result.ok) return result
@@ -376,7 +364,6 @@ export const POST = withRoute(async (req: Request) => {
         newValue: { number: result.number, reason: body.reason },
         at: input.now,
       })
-      auditMoneyProof(t, principal, workspaceId, proof, record.id)
       return result
     })
     if (!voided.ok)
@@ -392,7 +379,6 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
-  const proof = requireMoneyProof(principal, MONEY_STEP_UP.correct, MONEY_STEP_UP_CODES.records)
   const correction = correctionView(input, record, {
     reason: body.reason,
     correctedAmountMinor: body.correctedAmountMinor,
@@ -407,9 +393,9 @@ export const POST = withRoute(async (req: Request) => {
       'billing.records.correction_refused',
     )
   }
-  // The credit note, the row that says which invoice it corrects, and the row that says which
-  // proof let it through are one transaction: a failure in any of them leaves none of them.
-  const saved = getDb().transaction((tx) => {
+  // The credit note and the row that says which invoice it corrects are one transaction: a failure
+  // in either leaves neither.
+  const saved = withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const note = recordInvoice(
       {
@@ -447,7 +433,6 @@ export const POST = withRoute(async (req: Request) => {
       },
       at: input.now,
     })
-    auditMoneyProof(t, principal, workspaceId, proof, note.id)
     return note
   })
   return Response.json(

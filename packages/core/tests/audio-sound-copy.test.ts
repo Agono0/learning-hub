@@ -7,12 +7,15 @@
  * from the generator sources rather than listed here, so a new sound without copy fails this test.
  */
 import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { CATALOGS } from '@learning-hub/core/i18n'
 
+// Relative to this file, not to the working directory: run from the repo root (which is how the
+// sharded runner and a plain `vitest run` reach it), `process.cwd()` is not packages/core, the
+// reads threw ENOENT in the module body, and the file reported as one failed suite with no tests.
 const GENERATORS = ['tonal', 'textures', 'places'].map((name) =>
-  readFileSync(resolve(process.cwd(), `src/audio/generators/${name}.ts`), 'utf8'),
+  readFileSync(fileURLToPath(new URL(`../src/audio/generators/${name}.ts`, import.meta.url)), 'utf8'),
 )
 
 const ids = Array.from(

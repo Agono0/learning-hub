@@ -43,10 +43,13 @@
 import { hmacSha256, toHex, utf8 } from '../crypto-sync'
 import { MAX_ITEM_BYTES } from '../vault/padding'
 import { VaultCryptoError } from './vault-key'
+import { MAX_VERSIONS_PER_ITEM, MIN_VERSIONS_PER_ITEM } from './version-limits'
 
-/** The count of versions an item keeps by default, and the range a workspace may set. */
-export const MAX_VERSIONS_PER_ITEM = 200
-export const MIN_VERSIONS_PER_ITEM = 10
+// The count of versions an item keeps by default, and the range a device may set, live in
+// `./version-limits`, which imports nothing, so the settings registry can read them without
+// pulling this module's sealing code and its crypto. Re-exported here because this is the file
+// that documents the rules they belong to.
+export { MAX_VERSIONS_PER_ITEM, MIN_VERSIONS_PER_ITEM }
 /** ENC-381 rule 5 / ENC-1079 rule 4: how many versions one person may pin. */
 export const PINNED_VERSIONS_LIMIT = 10
 /** ENC-384 rule 5: the list is paginated at 50 versions a page. */
@@ -128,7 +131,13 @@ export interface VersionRecord {
   restoredFrom: number | null
   fingerprint: string
   bytes: number
-  sealed: SealedVersion
+  /**
+   * The version's own seal, with the content key wrapped by the item key. Absent on a store that
+   * seals whole bodies under the item key instead of one content key per version: the device-local
+   * vault (`apps/web/src/lib/private-vault-controller.ts`) keeps its revisions that way. The list,
+   * the count and the pin rules need nothing from it; only opening a version does.
+   */
+  sealed?: SealedVersion
 }
 
 /**

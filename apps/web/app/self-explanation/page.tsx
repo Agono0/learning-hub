@@ -15,6 +15,7 @@ import React from 'react'
 import { Brain, Sparkles, Target, Zap } from 'lucide-react'
 import { Badge, PageHeader } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { apiSend } from '@/lib/transport'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { SelfExplanationStudio } from '@/components/SelfExplanationStudio'
 import { MotionSurface } from '@/motion'
@@ -51,7 +52,16 @@ export default function SelfExplanationPage() {
       />
 
       {/* Main Interactive Studio Workbench */}
-      <SelfExplanationStudio />
+      <SelfExplanationStudio
+        // The studio builds FSRS cards from the learner's own explanations. Without this the
+        // export button has no sink: it says the cards went to the review engine and nothing is
+        // filed. The route files them in their own deck, the way the dual coding studio does.
+        onExportCards={async (cards) => {
+          await apiSend('/api/self-explanation/cards', 'POST', {
+            cards: cards.map((c) => ({ id: c.id, front: c.front, back: c.back, tags: c.tags })),
+          })
+        }}
+      />
 
       {/* Learning Science Foundations Card */}
       <div

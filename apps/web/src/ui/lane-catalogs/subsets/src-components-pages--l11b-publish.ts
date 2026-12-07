@@ -13,6 +13,8 @@ registerLaneCatalogs({
     "publish.address": "Address",
     "publish.addressLost": "The address was shown once, when you published this page, and is not stored. Make a new one if you need it again; the old one stops working.",
     "publish.anyoneSentence": "Anyone with the address can read this page. It stays out of search engines unless you turn indexing on.",
+    "publish.badge.gone": "Taken down",
+    "publish.badge.live": "Published",
     "publish.close": "Close",
     "publish.copied": "Copied",
     "publish.copy": "Copy address",

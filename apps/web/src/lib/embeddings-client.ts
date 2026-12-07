@@ -76,7 +76,3 @@ export function getEmbeddingEngine(onProgress?: ProgressFn): Promise<EmbeddingEn
 }
 
 /** Test hook: reset the cached engine promise. */
-export function resetEmbeddingEngine(): void {
-  enginePromise = null
-  progressListeners = []
-}

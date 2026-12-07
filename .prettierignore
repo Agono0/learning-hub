@@ -34,3 +34,10 @@ docs/handoffs/
 # Deliberately broken fixture: scripts/project-partition-tsc.test.mjs needs a file that does not
 # parse, and a formatter cannot read it by definition.
 scripts/fixtures/partition-tsc/
+
+# Generated, and regenerated rather than formatted: scripts/gate-map.mjs writes it with
+# `JSON.stringify(map, null, 2)` and prettier collapses the short arrays that serializer keeps one
+# per line, so a hand format is undone by the next `node scripts/gate-map.mjs --write` - which is
+# exactly what check:gate-map tells a person to run whenever a script, a runner entry or a workflow
+# moves. The generated file is the output of its generator, not prose.
+scripts/gate-map.json

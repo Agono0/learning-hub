@@ -7,6 +7,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { ArrowLeft, Download, History, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
 import {
   Badge,
@@ -164,7 +165,7 @@ export function MarketplaceDetail({
   const [reportNote, setReportNote] = useState('')
   // Default the preview to the app's current theme (lh-theme, see ThemeSync); the selector overrides it.
   const [mode, setMode] = useState<'light' | 'dark'>(() =>
-    typeof window !== 'undefined' && window.localStorage.getItem('lh-theme') === 'dark'
+    typeof window !== 'undefined' && readDeviceStorage('lh-theme') === 'dark'
       ? 'dark'
       : 'light',
   )

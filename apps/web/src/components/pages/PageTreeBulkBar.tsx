@@ -1,6 +1,6 @@
 'use client'
 import React, { useMemo, useState } from 'react'
-import { apiSend } from '@/lib/transport'
+import { HubApiError, apiSend } from '@/lib/transport'
 import type { Page } from '@learning-hub/core/pages/index'
 import {
   BULK_TYPED_CONFIRM_OVER,
@@ -57,6 +57,28 @@ const SKIP_REASONS = [
   'missing',
 ] as const
 
+/**
+ * The refusal a bulk action answered with, as a sentence in the reader's language.
+ *
+ * The route sends a code beside its English, and each of the three means something different to the
+ * person: one asks for the count to be typed, one says the typed number did not match, and one says
+ * the target is inside the selection so another has to be picked. They keep separate sentences for
+ * that reason, and none of them reads like the generic failure.
+ */
+function bulkRefusal(error: unknown, t: Translate): string {
+  const code = error instanceof HubApiError ? error.code : undefined
+  switch (code) {
+    case 'confirm':
+      return t('s6d.bulk.needsConfirm')
+    case 'confirm-mismatch':
+      return t('s6d.bulk.confirmMismatch')
+    case 'target-in-selection':
+      return t('s6d.bulk.targetInSelection')
+    default:
+      return t('s6d.bulk.failed')
+  }
+}
+
 export function PageTreeBulkBar({
   workspaceId,
   pages,
@@ -110,7 +132,7 @@ export function PageTreeBulkBar({
           setUndo({ action: 'unarchive', ids: [...response.result.done] })
         else setUndo(null)
       } catch (error) {
-        onError(error instanceof Error ? error.message : t('s6d.bulk.failed'))
+        onError(bulkRefusal(error, t))
       }
     })
   }

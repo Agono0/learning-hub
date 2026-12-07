@@ -22,6 +22,7 @@ import { roleCan } from '@learning-hub/core/workspace'
 import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { planChangeRequests, workspaceAuditLog, workspaceMembers, workspaces } from '../schema'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB; now?: string }
 type Action =
@@ -103,7 +104,7 @@ export function askForPlanChange(
 ): { request: PlanRequest; created: boolean } {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     // Any active member may ask: the ask is for people who cannot change the plan themselves (PLC-001 rule 1).
     activeMember(t, input.workspaceId, input.memberId)
@@ -177,7 +178,7 @@ export function askForPlanChange(
       at: now,
     })
     return { request: toRequest(row), created: true }
-  })
+  }, db)
 }
 
 /** PLC-003 rule 4: deciders see every request, a member sees their own. */
@@ -224,7 +225,7 @@ export function decidePlanRequest(
 ): PlanRequest {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const decider = activeMember(t, input.workspaceId, input.deciderId)
     if (!can(decider.role, PLAN_REQUEST_DECIDE_CAPABILITY)) {
@@ -277,7 +278,7 @@ export function decidePlanRequest(
       at: now,
     })
     return toRequest(updated)
-  })
+  }, db)
 }
 
 function closeRow(tx: LearningHubDB, r: PlanRequest, state: 'expired' | 'moot', now: string) {
@@ -302,7 +303,7 @@ export function sweepPlanRequests(
 ): { expired: PlanRequest[]; moot: PlanRequest[] } {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const open = t
       .select()
@@ -326,5 +327,5 @@ export function sweepPlanRequests(
       }
     }
     return out
-  })
+  }, db)
 }

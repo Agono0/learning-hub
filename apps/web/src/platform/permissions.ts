@@ -12,7 +12,11 @@
  */
 import { isTauri } from '@/lib/transport'
 import { PERMISSION_CATALOG, PERMISSION_IDS, emptySnapshot, claimManualPermission, type PermissionDecision, type PermissionId, type PermissionPromptPrefs, type PermissionPromptDecision, type PermissionSnapshot, type PermissionStatus } from '@learning-hub/core/permissions'
-import { parsePermissionPrefs, withDecision } from '@learning-hub/core/permissions/permissions.schema'
+import {
+  emptyPermissionPrefs,
+  parsePermissionPrefs,
+  withDecision,
+} from '@learning-hub/core/permissions/permissions.schema'
 
 
 
@@ -234,11 +238,14 @@ export async function sendTestNotification(): Promise<boolean> {
 
 /** Read the stored ask preferences; corrupt storage degrades to defaults. */
 export function getPermissionPrefs(): PermissionPromptPrefs {
-  if (typeof window === 'undefined') return { decisions: {}, lastAskedAt: {} }
+  // Every path returns the same shape, `claims` included: a caller reads `prefs.claims[id]`, and
+  // the two fallbacks used to omit it, so a corrupt store answered with a different object than a
+  // good one (issue #5682).
+  if (typeof window === 'undefined') return emptyPermissionPrefs()
   try {
     return parsePermissionPrefs(JSON.parse(window.localStorage.getItem(PREFS_STORAGE_KEY) ?? '{}'))
   } catch {
-    return { decisions: {}, lastAskedAt: {} }
+    return emptyPermissionPrefs()
   }
 }
 
@@ -277,7 +284,7 @@ export function recordManualClaim(id: PermissionId, at: string = new Date().toIS
  * ('never' → ask again, with a fresh throttle).
  */
 export function resetPermissionPrefs(): PermissionPromptPrefs {
-  const fresh: PermissionPromptPrefs = { decisions: {}, lastAskedAt: {} }
+  const fresh: PermissionPromptPrefs = emptyPermissionPrefs()
   savePermissionPrefs(fresh)
   return fresh
 }

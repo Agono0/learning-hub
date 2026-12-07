@@ -32,6 +32,7 @@ type Handlers = {
   unpublish: typeof import('@/server/handlers/sites/[id]/unpublish/route')
   search: typeof import('@/server/handlers/s/[publicId]/search/route')
   publicPage: typeof import('@/server/handlers/s/[publicId]/route')
+  plainSearch: typeof import('@/server/handlers/s/[publicId]/plain/search/route')
 }
 
 let store: Store
@@ -39,6 +40,22 @@ let H: Handlers
 let siteId = ''
 let publicId = ''
 const pageIds: string[] = []
+
+/**
+ * Publishing more pages than the free plan's five is not what this suite is about: the hosted
+ * `published_pages` limit blocks the sixth publish (USE-001 rule 8), so the workspace gets the paid
+ * set. The limit itself is proved against the route in plan-*.test.ts.
+ */
+function paidPlan(workspaceId: string): void {
+  store.saveEntitlementInputs({
+    workspaceId,
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: null,
+    source: 'local-default',
+  })
+}
 
 beforeAll(async () => {
   store = await import('@learning-hub/db')
@@ -49,8 +66,10 @@ beforeAll(async () => {
     unpublish: await import('@/server/handlers/sites/[id]/unpublish/route'),
     search: await import('@/server/handlers/s/[publicId]/search/route'),
     publicPage: await import('@/server/handlers/s/[publicId]/route'),
+    plainSearch: await import('@/server/handlers/s/[publicId]/plain/search/route'),
   }
   const workspace = store.createPageWorkspace('Site search')
+  paidPlan(workspace.id)
   const root = store.createStoredPage({
     workspaceId: workspace.id,
     title: 'Install guide',
@@ -145,6 +164,7 @@ describe('a visitor search that answers', () => {
 describe('the search box follows the index it reads (NAV-002 rules 8 and 9)', () => {
   it('drops the box when a page leaves the site without a second publish', async () => {
     const workspace = store.createPageWorkspace('Shrinking site')
+    paidPlan(workspace.id)
     const rootPage = store.createStoredPage({
       workspaceId: workspace.id,
       title: 'Shrinking root',
@@ -210,5 +230,26 @@ describe('after the owner unpublishes', () => {
     const after = await search('install')
     expect(after.status).toBe(404)
     expect(await after.text()).toBe(beforeBody)
+  })
+})
+
+describe('a visitor who searches too fast', () => {
+  it('is turned away by the JSON search, and by the plain one from the same budget', async () => {
+    // Every search walks the whole index, so the budget is per visitor per minute, and the two
+    // endpoints share it: same key, same bucket (#2391).
+    let last: Response | null = null
+    for (let i = 0; i < 25; i += 1) last = await search('installer')
+    expect(last!.status).toBe(429)
+    expect(last!.headers.get('retry-after')).toBe('60')
+    expect(await last!.json()).toEqual({ error: 'too_many_requests' })
+
+    // The plain sibling keeps its own words and its own content type, with the same status and wait.
+    const plain = await H.plainSearch.GET(
+      new Request(url(`/api/s/${publicId}/plain/search?q=installer`)),
+    )
+    expect(plain.status).toBe(429)
+    expect(plain.headers.get('retry-after')).toBe('60')
+    expect(plain.headers.get('content-type')).toContain('text/plain')
+    expect(await plain.text()).toContain('Too many searches')
   })
 })

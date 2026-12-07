@@ -47,6 +47,13 @@ export interface DisputeActor {
 }
 
 /** Why a call was refused. Each one is its own code so a screen can say what happened. */
+/**
+ * The credit bounds a decision may use. Exported so a route can refuse bad input with the same
+ * numbers the domain check applies, instead of restating them (#3946).
+ */
+export const CREDIT_MIN = 0
+export const CREDIT_MAX = 1
+
 export type DisputeRefusal =
   | 'sitting_open'
   | 'window_closed'
@@ -352,7 +359,7 @@ export function applyAction(
         return { ok: false, code: 'illegal_transition' }
       }
       if (input.reason.trim() === '') return { ok: false, code: 'reason_required' }
-      if (!Number.isFinite(input.credit) || input.credit < 0 || input.credit > 1) {
+      if (!Number.isFinite(input.credit) || input.credit < CREDIT_MIN || input.credit > CREDIT_MAX) {
         return { ok: false, code: 'bad_credit' }
       }
       // A second review is a different person: ARE-554.

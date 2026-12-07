@@ -55,6 +55,35 @@ export function ledgerReasonKey(reason: string): string | null {
   }
 }
 
+/**
+ * The reason's word from the catalog, one literal call per reason, and the stored label for a reason
+ * this build does not know. Literal calls because the subset generator cannot see a key that arrives
+ * through a lookup, and these keys were dropped from the surface it built.
+ */
+export function ledgerReasonText(
+  reason: string,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  switch (reason) {
+    case 'verified_review':
+      return t('s4.el.worldCoins.reason.verifiedReview')
+    case 'verified_focus_block':
+      return t('s4.el.worldCoins.reason.verifiedFocusBlock')
+    case 'market_purchase':
+      return t('s4.el.worldCoins.reason.marketPurchase')
+    case 'daily_study_goal':
+      return t('s4.el.worldCoins.reason.dailyStudyGoal')
+    case 'welcome_bonus':
+      return t('s4.el.worldCoins.reason.welcomeBonus')
+    case 'arena_session':
+      return t('s4.el.worldCoins.reason.arenaSession')
+    case 'study_quest_reward':
+      return t('s4.el.worldCoins.reason.studyQuestReward')
+    default:
+      return ledgerReasonLabel(reason)
+  }
+}
+
 /** Human label for a ledger reason; unknown reasons show as stored. */
 export function ledgerReasonLabel(reason: string): string {
   switch (reason) {
@@ -178,7 +207,6 @@ export default function WorldCoinsPage() {
         <>
           <ul className="space-y-2" data-testid="world-coins-list">
             {rows.map((row) => {
-              const reasonKey = ledgerReasonKey(row.reason)
               return (
                 <li
                   key={row.id}
@@ -187,7 +215,7 @@ export default function WorldCoinsPage() {
                 >
                   <div className="min-w-0">
                     <div className="font-medium text-strong">
-                      {reasonKey ? t(reasonKey) : ledgerReasonLabel(row.reason)}
+                      {ledgerReasonText(row.reason, t)}
                     </div>
                     <div className="text-xs text-tertiary">
                       {formatMoment(row.createdAt, currentAppLocale(), 'date', {

@@ -25,7 +25,10 @@
  *                         operation floor, or a refusal of every key
  *   'seat:<helper>'     - a helper checks a seat or the workspace pin, and never the key's scopes
  *   'refuse'            - the method resolves an identity and nothing reads the key's scopes
- *   'none'              - the method resolves no identity at all (public, or its own credential)
+ *   'public'            - the method resolves an identity it does not need, because the credential
+ *                         is in the request itself: a share link's token, not who is calling. No key
+ *                         is admitted by asking, so the answer says that instead of `refuse`
+ *   'none'              - the method resolves no identity at all (its own credential, or no reader)
  *
  * A method that gates through a page bound (`pageScope`, `requirePageAccess`) needs one thing more
  * than its policy string can say: which capabilities a key is judged on. The bound is the page need
@@ -46,12 +49,43 @@
  * (`apps/web/src/lib/auth.ts:175`), so a route that gates through it names a capability, and the key
  * is bounded by the one it names.
  */
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const defaultRoot = resolve(here, '..')
+
+/**
+ * Route-methods that resolve an identity without needing one, because the credential is in the
+ * request itself.
+ *
+ * The generator reads calls, not intent: a handler that calls `resolvePrincipal` and then asks
+ * nothing of the caller reads as `refuse`, the table's word for a key admitted on identity alone.
+ * For a share link that is backwards. The token in the address is the whole credential, and the
+ * caller's identity only decides whether an invite share opens for the owner - a signed-out reader
+ * and a key read the same payload (#3478). `public` says that, and stops the table reporting a
+ * finding about a route that refuses nobody.
+ *
+ * The map is a claim the file checks: a seeded pair the code no longer reads as `refuse` or `none`
+ * fails the build, so a route that starts bounding keys has to lose its seed instead of keeping a
+ * `public` nobody re-read. Each entry carries the one line a reader needs to check it.
+ */
+const PUBLIC_BY_DESIGN = new Map([
+  [
+    'GET /api/share/plan/view',
+    'the share token is the whole credential; `resolvePrincipal` only decides whether an invite share opens for the owner (#3478)',
+  ],
+])
+
+/** The verdict for one method, once the by-design claim above is applied. */
+function publicByDesign(method, path, read) {
+  const why = PUBLIC_BY_DESIGN.get(`${method} ${path}`)
+  if (why === undefined) return read
+  // Only the two answers that say nothing bounds the caller can be overridden. A method the code now
+  // bounds keeps what the code says, and the seed is reported as stale at the end of the build.
+  return read === 'refuse' || read === 'none' ? 'public' : read
+}
 
 export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
 
@@ -283,7 +317,10 @@ const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
  */
 function pageBoundFloor(root) {
   const file = join(root, 'apps/web/src/server/handlers/pages/route.ts')
-  const source = readFileSync(file, 'utf8')
+  // A tree without the pages handler is a fixture the generator's own tests build under /tmp. There is
+  // no floor to read there, so the bound stays unnamed instead of the build dying with ENOENT before it
+  // can report the route it was asked about.
+  const source = existsSync(file) ? readFileSync(file, 'utf8') : ''
   const write = /const\s+KEY_WRITE_CAPABILITY[^=]*=\s*'([a-z][\w]*(?:\.[\w-]+)+)'/.exec(source)
   const legacy = /const\s+LEGACY_KEY_NEED_FLOOR[^=]*=\s*new Set<[^>]*>\(\[([\s\S]*?)\]\)/.exec(
     source,
@@ -363,7 +400,12 @@ function importedModule(where, name) {
   const re = /import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g
   let m
   while ((m = re.exec(readFileSync(where.from, 'utf8')))) {
-    const names = m[1].split(',').map((n) => n.trim().split(/\s+as\s+/).pop())
+    const names = m[1].split(',').map((n) =>
+      n
+        .trim()
+        .split(/\s+as\s+/)
+        .pop(),
+    )
     if (!names.includes(name)) continue
     return moduleFileFor(where.root, where.from, m[2])
   }
@@ -394,7 +436,9 @@ function constantCapability(where, expression, depth = 0) {
     ).exec(readFileSync(where.from, 'utf8'))
     if (declared) return constantCapability(where, declared[1], depth + 1)
     const module = importedModule(where, plain[1])
-    return module ? constantCapability({ root: where.root, from: module }, plain[1], depth + 1) : null
+    return module
+      ? constantCapability({ root: where.root, from: module }, plain[1], depth + 1)
+      : null
   }
   const member = /^([A-Za-z_$][\w$]*)\.([A-Za-z_$][\w$]*)$/.exec(text)
   if (!member) return null
@@ -413,7 +457,8 @@ function constantCapability(where, expression, depth = 0) {
  */
 function checkVerdict(check, args, where = {}) {
   if (check.kind) return { kind: check.kind, reason: check.name }
-  if (typeof check.capability !== 'number') return { kind: 'capability', capability: check.capability }
+  if (typeof check.capability !== 'number')
+    return { kind: 'capability', capability: check.capability }
   const argument = args[check.capability]
   const named = quotedCapability(argument) ?? constantCapability(where, argument)
   if (named) return { kind: 'capability', capability: named }
@@ -463,7 +508,14 @@ function keyBoundReason(body, where = {}) {
       if (callsHelper(body, check.name)) return { kind, reason: check.name }
     }
   }
-  if (body.includes("via === 'api_key'")) return { kind: 'seat', reason: 'key-pin-check' }
+  if (body.includes("via === 'api_key'")) {
+    // `withRoute`'s end-of-request backstop is not this route's bound. A key that reaches the end of
+    // a route with nothing reading its scopes is refused there, so the wrapper reads as a refusal
+    // and the route is still classified by what its own body does (the share routes that resolve an
+    // identity only to answer a token are `public` by design, not seat-only).
+    if (body.includes('key_route_ungated')) return null
+    return { kind: 'seat', reason: 'key-pin-check' }
+  }
   return null
 }
 
@@ -553,7 +605,10 @@ function helperBounds(root, handlerFile, body) {
     // Only a helper whose OWN body bounds the key counts. A module that merely contains a bound
     // somewhere (lib/api.ts holds `ApiError` next to other helpers) is not a bound on this call.
     if (!helperBody) continue
-    best = preferBound(best, boundOf(body, name, helperBody, { root, callFrom: handlerFile, defineIn: module }))
+    best = preferBound(
+      best,
+      boundOf(body, name, helperBody, { root, callFrom: handlerFile, defineIn: module }),
+    )
   }
   return best
 }
@@ -620,6 +675,32 @@ function pathFor(root, appRoute) {
 }
 
 /**
+ * The routes `@learning-hub/core` already declares public, read from `permissions/guard.ts`.
+ *
+ * Read as text because this file runs under plain node and that module is TypeScript. It is the
+ * authority the seed map below answers to: a route is not public because it was seeded here, it is
+ * public because `PUBLIC_ROUTES` says so and this table agrees about the method.
+ */
+function publicRoutesInCore(root) {
+  const file = join(root, 'packages/core/src/permissions/guard.ts')
+  // A root without core is a fake tree the generator's own tests build (`key-route-policy-reexport`
+  // writes one under /tmp). There is no list to answer to there, so the seed is not checked against
+  // one - the real tree always has the file, and a real tree that lost it fails below.
+  if (!existsSync(file)) return null
+  const source = readFileSync(file, 'utf8')
+  const start = source.indexOf('export const PUBLIC_ROUTES')
+  const end = start === -1 ? -1 : source.indexOf('\n}', start)
+  if (start === -1 || end === -1) {
+    throw new Error(`gen-key-route-policy: cannot read PUBLIC_ROUTES in ${file}`)
+  }
+  const keys = [...source.slice(start, end).matchAll(/^ {2}'([^']+)':/gm)].map((m) => m[1])
+  if (keys.length === 0) {
+    throw new Error(`gen-key-route-policy: PUBLIC_ROUTES in ${file} parsed to no routes`)
+  }
+  return new Set(keys)
+}
+
+/**
  * Build the policy for every app route under `apps/web/app`.
  *
  * A route whose handler cannot be resolved is classified `refuse` rather than skipped: a route the
@@ -627,10 +708,20 @@ function pathFor(root, appRoute) {
  */
 export function buildKeyRoutePolicy(root = defaultRoot) {
   const appRoutes = walk(join(root, 'apps/web/app')).sort()
+  const declaredPublic = publicRoutesInCore(root)
   const pageFloor = pageBoundFloor(root)
   const routes = {}
   const bounds = {}
-  const counts = { routes: 0, methods: 0, refuse: 0, scopes: 0, seat: 0, capability: 0, none: 0 }
+  const counts = {
+    routes: 0,
+    methods: 0,
+    refuse: 0,
+    public: 0,
+    scopes: 0,
+    seat: 0,
+    capability: 0,
+    none: 0,
+  }
   const unresolved = []
   const unreadable = []
   for (const appRoute of appRoutes) {
@@ -667,7 +758,7 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
         unreadable.push(`${path} ${method}`)
         continue
       }
-      const verdict = policyOfBody(body, root, handler)
+      const verdict = publicByDesign(method, path, policyOfBody(body, root, handler))
       policy[method] = verdict
       counts[verdict.split(':')[0]] += 1
       counts.methods += 1
@@ -677,7 +768,32 @@ export function buildKeyRoutePolicy(root = defaultRoot) {
     routes[path] = policy
     counts.routes += 1
   }
-  return { routes, counts, bounds, unresolved, unreadable }
+  // A seed whose route moved, or whose method the code now bounds, is a claim about code that is no
+  // longer there. It is reported rather than dropped: a `public` that outlived its reason is the
+  // table telling the next reader a route refuses nobody when it may have started refusing keys.
+  const staleSeeds = []
+  for (const [key, why] of PUBLIC_BY_DESIGN) {
+    const space = key.indexOf(' ')
+    const method = key.slice(0, space)
+    const path = key.slice(space + 1)
+    const read = routes[path]?.[method]
+    if (read !== 'public') {
+      staleSeeds.push(
+        `${key} is seeded public (${why}), but the table reads ${read ?? 'no such route'}`,
+      )
+    }
+    if (declaredPublic && !declaredPublic.has(path.replace(/^\//, ''))) {
+      staleSeeds.push(
+        `${key} is seeded public here, but PUBLIC_ROUTES in packages/core/src/permissions/guard.ts does not list it`,
+      )
+    }
+  }
+  // The gap the seed leaves on purpose, printed rather than fixed: a route core already calls public
+  // whose method still reads `refuse` is the next one to seed, and the number says how many there are.
+  const unseededPublic = [...(declaredPublic ?? [])].filter((path) =>
+    Object.values(routes[`/${path}`] ?? {}).includes('refuse'),
+  )
+  return { routes, counts, bounds, unresolved, unreadable, staleSeeds, unseededPublic }
 }
 
 /** Order-insensitive stringify, so a comparison is about the content and not about key order. */
@@ -708,7 +824,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error('gen-key-route-policy: --write and --check are different jobs; ask for one.')
     process.exit(2)
   }
-  const { routes, counts, bounds, unresolved, unreadable } = buildKeyRoutePolicy()
+  const { routes, counts, bounds, unresolved, unreadable, staleSeeds, unseededPublic } =
+    buildKeyRoutePolicy()
+  if (staleSeeds.length > 0) {
+    console.error(
+      `gen-key-route-policy: ${staleSeeds.length} by-design claim(s) no longer match the code, so the table will not say \`public\` on their word:\n  ${staleSeeds.join('\n  ')}`,
+    )
+    process.exit(1)
+  }
   if (unreadable.length > 0) {
     console.error(
       `gen-key-route-policy: ${unreadable.length} route-methods have no body this file can read, so it will not guess a policy for them:\n  ${unreadable.join('\n  ')}`,
@@ -748,6 +871,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log('gen-key-route-policy: the table matches the handlers')
   }
   console.log(JSON.stringify(counts))
+  console.log(
+    `public by design in core but still reading refuse here: ${unseededPublic.length} ${unseededPublic.join(' ')}`,
+  )
   console.log(`page bounds: ${Object.keys(bounds).length} methods`)
   console.log(`unresolved handlers: ${unresolved.length} ${unresolved.slice(0, 5).join(' ')}`)
   for (const key of ['GET /api/pages', 'POST /api/pages']) {

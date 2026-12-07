@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { createNote, listNotes } from '@learning-hub/db/repos/notes'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { writeScope } from '@/server/write-scope'
 
 const createNoteSchema = z.object({
   title: z.string().trim().min(1, 'title required'),
@@ -30,9 +31,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.create' })
+  const principal = requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, createNoteSchema)
-  const res = createNote({
+  const res = createNote(writeScope(principal), {
     title: body.title,
     content: body.content,
     supertag: body.supertag,

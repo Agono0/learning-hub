@@ -15,6 +15,7 @@ import {
   listStoredPages,
   searchStoredPages,
 } from '@learning-hub/db/repos/pages'
+import { listLivePublishedPages } from '@learning-hub/db/repos/published-pages'
 import { PageError as CorePageError } from '@learning-hub/core/pages/index'
 import {
   DEFAULT_NEW_PAGE_SETTINGS,
@@ -28,6 +29,7 @@ import { hasCapability } from '@learning-hub/core/auth/index'
 import { scopesGranting } from '@learning-hub/core/publicapi'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { markCapabilityChecked } from '@/lib/key-scope-mark'
 import type { Principal } from '@learning-hub/core/auth/index'
 
 /**
@@ -81,6 +83,13 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
  * with (PRM-085: a refusal never confirms that the target exists).
  */
 export function pageScope(req: Request, need: PageNeed): string {
+  // The `need` is required so a caller has to say what it is asking for, and nothing but the type
+  // checker enforces that: typecheck does not fit on this box (#4467) and no workflow runs on a head
+  // (#4981), so restoring a `'content.read'` default leaves every test green (#5113). A permission
+  // scope that falls back to read is the wrong default to have in silence, so it fails here instead.
+  if (need === undefined) {
+    throw new TypeError('pageScope needs the need: omitting it falls back to read access')
+  }
   // A member may reach this far: the seat check below and the page check after it are what decide,
   // which is the whole point of the grant table.
   const principal = requirePrincipal(req, { allowMember: true })
@@ -175,6 +184,9 @@ export function requirePageAccess(
   operation: PageOperation = 'read',
 ): void {
   requireKeyCapability(principal, need, operation)
+  // The page need is the key's authority here: a key that passed this is bounded by its scopes even
+  // though no route-level `capability` was named (`withRoute` refuses a key nothing marked).
+  markCapabilityChecked(principal)
   const actorId = principal.actorId
   // A collection route (`/api/pages`) names no page, so there is no page role to read: the
   // workspace role is the seat that decides, and a viewer still may not create.
@@ -376,7 +388,16 @@ export const GET = withRoute(async (req: Request) => {
       workspaceId,
       found.map((p) => p.id),
     )
-    return Response.json({ pages: found.filter((p) => readable.has(p.id)) })
+    const pages = found.filter((p) => readable.has(p.id))
+    // One read for the whole list, not one per page: the tree marks every page it is showing, and a
+    // request per row would be the price of that. This answers it in the response the tree already
+    // asks for, and the publish route stays the owner of the fact - a page is named here only when
+    // that route would answer "live" for it, so an expired or revoked row is not named (PGS-290 r8).
+    const live = new Set(listLivePublishedPages(workspaceId, Date.now()).map((row) => row.pageId))
+    return Response.json({
+      pages,
+      publishedPageIds: pages.filter((p) => live.has(p.id)).map((p) => p.id),
+    })
   })
 })
 /** The Inbox page a new page falls back to: a live page at the root named Inbox. */

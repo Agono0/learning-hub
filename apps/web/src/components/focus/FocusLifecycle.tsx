@@ -60,7 +60,7 @@ import {
 } from '@/lib/focus-notice-decisions'
 import { useMinuteOfDay, useNoticeSettings, useQuietWindow } from '@/lib/use-notice-policy'
 import { apiGet, apiSend } from '@/lib/transport'
-import { writeDeviceStorage } from '@/lib/device-storage'
+import { readDeviceStorage, removeDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import {
   createFocusSessionController,
   type FinishExtra,
@@ -451,7 +451,7 @@ export function FocusLifecycle({
   useEffect(() => {
     const show = () => {
       if (document.visibilityState !== 'visible') return
-      const raw = window.localStorage.getItem(AWAY_KEY)
+      const raw = readDeviceStorage(AWAY_KEY)
       if (!raw) return
       const timing = dueNow({
         kind: 'session-end',
@@ -462,7 +462,7 @@ export function FocusLifecycle({
       // Held: keep the note and let the next tick (or the window ending) show it.
       if (timing === 'held') return
       // Read once and remove at once: it is never shown a second time.
-      window.localStorage.removeItem(AWAY_KEY)
+      removeDeviceStorage(AWAY_KEY)
       if (timing === 'dropped') return
       try {
         const saved = JSON.parse(raw) as { minutes?: number }

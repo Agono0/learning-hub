@@ -2,9 +2,9 @@
   "generatedBy": "scripts/route-smoke/manifest.mjs",
   "appDir": "apps/web/app",
   "counts": {
-    "page": 294,
-    "api": 1087,
-    "total": 1381,
+    "page": 293,
+    "api": 1089,
+    "total": 1382,
     "dynamicPages": 6
   },
   "routes": [
@@ -1917,6 +1917,11 @@
     {
       "path": "/api/deletion-requests/run",
       "file": "apps/web/app/api/deletion-requests/run/route.ts",
+      "kind": "api"
+    },
+    {
+      "path": "/api/deletion-restore",
+      "file": "apps/web/app/api/deletion-restore/route.ts",
       "kind": "api"
     },
     {
@@ -4524,6 +4529,11 @@
       "probe": "/api/selections/1/run"
     },
     {
+      "path": "/api/self-explanation/cards",
+      "file": "apps/web/app/api/self-explanation/cards/route.ts",
+      "kind": "api"
+    },
+    {
       "path": "/api/session-notes",
       "file": "apps/web/app/api/session-notes/route.ts",
       "kind": "api"
@@ -6718,11 +6728,6 @@
     {
       "path": "/reading/studio",
       "file": "apps/web/app/reading/studio/page.tsx",
-      "kind": "page"
-    },
-    {
-      "path": "/reading/tools",
-      "file": "apps/web/app/reading/tools/page.tsx",
       "kind": "page"
     },
     {

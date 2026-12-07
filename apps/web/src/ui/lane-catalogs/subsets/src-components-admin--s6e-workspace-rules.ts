@@ -75,5 +75,6 @@ registerLaneCatalogs({
     "s6e.rules.terms.none": "No terms are set, so joining has no gate.",
     "s6e.rules.terms.save": "Save as a new version",
     "s6e.rules.terms.title": "Workspace terms",
+    "s6e.rules.wrongWorkspace": "That request belongs to a different workspace. Reload the page and try again.",
   },
 })

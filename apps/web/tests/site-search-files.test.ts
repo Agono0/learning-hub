@@ -38,6 +38,22 @@ const FILE_WORD = 'mitochondrion'
 
 let store: Store
 let H: Handlers
+
+/**
+ * Publishing more pages than the free plan's five is not what this suite is about: the hosted
+ * `published_pages` limit blocks the sixth publish (USE-001 rule 8), so the workspace gets the paid
+ * set. The limit itself is proved against the route in plan-*.test.ts.
+ */
+function paidPlan(workspaceId: string): void {
+  store.saveEntitlementInputs({
+    workspaceId,
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: null,
+    source: 'local-default',
+  })
+}
 let publicId = ''
 let smallPublicId = ''
 let fileBlockId = ''
@@ -85,6 +101,7 @@ beforeAll(async () => {
     search: await import('@/server/handlers/s/[publicId]/search/route'),
   }
   const workspace = store.createPageWorkspace('Site file search')
+  paidPlan(workspace.id)
   const file = store.storeWorkspaceFile(workspace.id, {
     name: 'week-3-handout.txt',
     bytes: new TextEncoder().encode(`Week three handout.\n\nThe ${FILE_WORD} is the powerhouse.`),
@@ -122,6 +139,7 @@ beforeAll(async () => {
 
   // A second site, too small to offer search, whose one page carries the same kind of file.
   const small = store.createPageWorkspace('Small site')
+  paidPlan(small.id)
   const smallFile = store.storeWorkspaceFile(small.id, {
     name: 'note.txt',
     bytes: new TextEncoder().encode(`A short note about the ${FILE_WORD}.`),

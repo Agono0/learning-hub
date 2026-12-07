@@ -10,6 +10,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { useStoredSetting } from '@/lib/settings-store'
 import { LinkIndexPanel } from './LinkIndexPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -19,7 +20,7 @@ const WORKSPACE_KEY = 'pages-active-workspace'
 
 /** The workspace /p last used, else the first one. */
 async function activeWorkspaceId(): Promise<string | null> {
-  const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(WORKSPACE_KEY)
+  const stored = typeof window === 'undefined' ? null : readDeviceStorage(WORKSPACE_KEY)
   if (stored) return stored
   const body = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
   return body.workspaces[0]?.id ?? null

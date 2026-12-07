@@ -30,7 +30,7 @@ const DASHBOARD = {
 function savedDashboard() {
   const doc = {
     v: 1,
-    id: 'dashboard-default',
+    id: 'board-default',
     name: 'Morning',
     surface: 'dashboard',
     grid: { columns: 12, rowHeight: 24, gap: 12 },
@@ -96,7 +96,7 @@ function fakeLayouts(seed: 'none' | 'one') {
     string,
     { doc: Record<string, unknown> & { name: string }; updatedAt: string }
   >()
-  if (seed === 'one') store.set('dashboard-default', savedDashboard())
+  if (seed === 'one') store.set('board-default', savedDashboard())
   const list = (): Row[] =>
     [...store.entries()].map(([id, entry], i) => ({
       id,
@@ -165,7 +165,7 @@ async function open(page: Page, look: (typeof LOOKS)[number], seed: 'none' | 'on
   await page.addInitScript(() => window.localStorage.setItem('lh-onboarding-dismissed', '1'))
   if (seed === 'one') {
     await page.addInitScript(() =>
-      window.localStorage.setItem('lh.dashboard.layout.active.v1', 'dashboard-default'),
+      window.localStorage.setItem('lh.dashboard.layout.active.v1', 'board-default'),
     )
   }
   await page.route('**/api/layouts**', fakeLayouts(seed))
