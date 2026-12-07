@@ -18,6 +18,14 @@ State stores absolute `endsAt` instants; remaining time is _derived_
 sleep and reloads therefore cannot drift the clock, and any surface can show
 the timer without owning it.
 
+Only a counting-down phase ticks. The provider schedules its 1 Hz re-render
+while the phase is `focusing` or `breaking` and clears it otherwise: an idle
+timer has no deadline at all, and a paused one carries the seconds it stopped
+at in `pausedRemainingSeconds`, so there is no number for a tick to move. An
+idle app therefore does no per-second work, and because the deadline is
+absolute, switching the tick off cannot let anything go stale - the tick that
+resumes with a block reads the same `endsAt` the platform was handed.
+
 ## Persistence
 
 Device-local `localStorage` (`lh-focus-timer-state`), validated by zod on
