@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { ar } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-callers.ar'
 import { en } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-callers'
@@ -124,5 +127,64 @@ describe('reading error codes', () => {
     )
     expect(failure.params).toEqual({ mb: 50 })
     expect(readingErrorText(tArFilled, failure)).toBe(ar[FILE_TOO_LARGE].replace('{mb}', '50'))
+  })
+})
+
+/**
+ * A key this module can paint must not be its own name, and its Arabic must not be its English.
+ *
+ * The sentences are chosen by machine code and HTTP status, so every key is built at the call site
+ * and no `t('...')` call in the tree names one. The surface catalog generator only collects literal
+ * keys, so the reading surface's subset carried none of these and a failure painted its own dotted
+ * key - in English too, because the fallback chain ends at the key. The subset is the artifact that
+ * decides the shipped page (the whole catalog is importable from disk in a Node test, so asking a
+ * translator here would pass against the bug), so that is what this reads.
+ */
+const SUBSET = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  'src/ui/lane-catalogs/subsets/src-components-reading--s5-reading-callers.ts',
+)
+
+const subsetText = readFileSync(SUBSET, 'utf8')
+
+/** The value the generated subset gives a key, or undefined when it does not carry it. */
+function valueInSubset(key: string): string | undefined {
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const found = new RegExp(`"${escaped}"\\s*:\\s*"([^"]*)"`).exec(subsetText)
+  return found?.[1]
+}
+
+/** Every key `readingErrorKey` can hand a translator for a response. */
+const PAINTABLE_KEYS = [
+  READING_ERROR_DEFAULT_KEY,
+  ...[400, 404, 409, 410, 413, 422, 502].map((s) => `s5.reading-callers.error.status.${s}`),
+  ...READING_ERROR_CODES.map(readingCodeKey),
+]
+
+describe('the reading error sentences a surface can paint', () => {
+  it('carries every one of them in the subset the surface registers, as a sentence', () => {
+    expect(PAINTABLE_KEYS.length).toBe(43)
+    const missingOrRaw = PAINTABLE_KEYS.filter((key) => {
+      const value = valueInSubset(key)
+      return value === undefined || value === key
+    })
+    expect(missingOrRaw).toEqual([])
+  })
+
+  it('says each one in Arabic, in Arabic and not in the English words', () => {
+    const englishOrMissing = PAINTABLE_KEYS.filter((key) => {
+      const arabic = ar[key]
+      if (arabic === undefined) return true
+      if (arabic === en[key]) return true
+      return !/[\u0621-\u064A]/.test(arabic)
+    })
+    expect(englishOrMissing).toEqual([])
+  })
+
+  it('answers a failure it has nothing specific for with a sentence, never a key', () => {
+    const text = readingErrorText(tAr, { status: 503 })
+    expect(text).toBe(ar[READING_ERROR_DEFAULT_KEY])
+    expect(text).not.toContain('s5.reading-callers.')
   })
 })
