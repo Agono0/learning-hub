@@ -15,6 +15,8 @@ export interface MergeReportView {
   tombstoned: number
   rescheduledCards: number
   error: string | null
+  /** Why it was refused, as a code; null on rows written before the column existed. */
+  errorCode?: 'payload' | 'storage' | 'unknown' | null
 }
 
 export interface MergeConflictView {

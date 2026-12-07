@@ -8,11 +8,13 @@ import {
   listMergeConflicts,
   listMergeReports,
   mergeBackupLogged,
+  mergeFailureCode,
   MERGE_CONFLICT_KEEP,
   MERGE_REPORT_KEEP,
   recordMergeConflicts,
   recordMergeReport,
 } from '../src/sync-report'
+import { ValidationError } from '../src/review-service'
 
 function createDb() {
   const sqlite = new Database(':memory:')
@@ -44,6 +46,7 @@ describe('sync merge report log (migration 082)', () => {
         'at',
         'details',
         'error',
+        'errorCode',
         'id',
         'inserted',
         'ok',
@@ -65,7 +68,39 @@ describe('sync merge report log (migration 082)', () => {
     const [row] = listMergeReports(10, raw)
     expect(row).toMatchObject({ source: 'cloud-pull', ok: false, inserted: 0 })
     expect(row!.error).toMatch(/invalid backup file/)
+    expect(row!.errorCode).toBe('payload')
     sqlite.close()
+  })
+
+  it('names why a merge was refused, and keeps the message beside the name', () => {
+    const { raw, sqlite } = createDb()
+    // The message is a diagnostic, so it is kept; the code is what a sentence is built from.
+    const payload = recordMergeReport(
+      { source: 'cloud-sync', error: 'backup contains unknown table(s): nope', errorCode: 'payload' },
+      raw,
+    )
+    expect(payload.errorCode).toBe('payload')
+    expect(payload.error).toContain('unknown table')
+
+    const storage = recordMergeReport(
+      { source: 'cloud-sync', error: 'database or disk is full', errorCode: 'storage' },
+      raw,
+    )
+    expect(storage.errorCode).toBe('storage')
+
+    // A caller that says nothing gets `unknown`, never a guess.
+    const silent = recordMergeReport({ source: 'cloud-sync', error: 'x' }, raw)
+    expect(silent.errorCode).toBe('unknown')
+    sqlite.close()
+  })
+
+  it('classifies a refusal from the error it caught', () => {
+    expect(mergeFailureCode(new ValidationError('invalid backup file'))).toBe('payload')
+    expect(mergeFailureCode(Object.assign(new Error('disk'), { code: 'SQLITE_FULL' }))).toBe(
+      'storage',
+    )
+    expect(mergeFailureCode(new Error('something else'))).toBe('unknown')
+    expect(mergeFailureCode('not an error')).toBe('unknown')
   })
 
   it('prunes to the newest MERGE_REPORT_KEEP rows and orders newest first', () => {

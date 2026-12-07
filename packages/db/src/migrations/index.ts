@@ -474,6 +474,7 @@ import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
 import { primingSessionsMigration } from './755-priming-sessions'
 import { captureAddressFormatMigration } from './756-capture-address-format'
 import { deckNamePerWorkspaceMigration } from './757-deck-name-per-workspace'
+import { mergeReportErrorCodeMigration } from './758-merge-report-error-code'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1146,6 +1147,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // hold "Biology" (#2421). Number 757: 755 and 756 were taken above this branch. No data fix - the
   // old index was stricter than the new one.
   deckNamePerWorkspaceMigration,
+  // A merge report keeps a code beside the message the caught error carried, so the sync card can
+  // say it in the person's language and keep the message as a technical detail (#6445 class 2).
+  mergeReportErrorCodeMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

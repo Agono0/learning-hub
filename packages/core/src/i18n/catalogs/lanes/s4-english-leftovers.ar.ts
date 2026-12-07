@@ -434,6 +434,11 @@ export const ar: Record<string, string> = {
   's4.el.sync.source.cloud-pull': 'سحب من السحابة',
   's4.el.sync.source.cloud-sync': 'مزامنة سحابية',
   's4.el.sync.report.mergeFailed': 'فشل الدمج',
+  's4.el.sync.report.refusedPayload':
+    'هذه النسخة الاحتياطية ليست مما يستطيع التطبيق قراءته. لم يتغيّر شيء.',
+  's4.el.sync.report.refusedStorage':
+    'تعذّر على الجهاز كتابة البيانات المدموجة. لم يتغيّر شيء.',
+  's4.el.sync.report.technical': 'تفصيل تقني',
   's4.el.sync.report.refused': 'رُفض الدمج: ⁨{error}⁩. لم يتغيّر شيء.',
   's4.el.sync.report.sep': '، ',
   's4.el.sync.report.added': 'أُضيف {n}',

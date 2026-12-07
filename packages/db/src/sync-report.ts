@@ -7,9 +7,13 @@
  */
 import { randomUUID } from 'node:crypto'
 import { getRawDb, type RawSqliteHandle } from './client'
+import { ValidationError } from './review-service'
 import { mergeBackup, type MergeConflict, type MergeResult, type MergeTableStat } from './sync'
 
 export type MergeReportSource = 'restore-merge' | 'cloud-pull' | 'cloud-sync' | 'local-session'
+
+/** The fixed set of reasons a merge is refused. Never a sentence: the words come from the reader's catalog. */
+export type MergeFailureCode = 'payload' | 'storage' | 'unknown'
 
 export interface MergeReport {
   id: string
@@ -22,6 +26,8 @@ export interface MergeReport {
   tombstoned: number
   rescheduledCards: number
   error: string | null
+  /** Why the merge was refused, as a fixed code a sentence can be built from; null on older rows. */
+  errorCode: MergeFailureCode | null
   /** Per-table breakdown of the merge (HIS-049); null on rows from before migration 217. */
   details: MergeTableStat[] | null
 }
@@ -42,6 +48,7 @@ interface ReportRow {
   tombstoned: number
   rescheduled_cards: number
   error: string | null
+  error_code: string | null
   details: string | null
 }
 
@@ -57,6 +64,7 @@ function toReport(r: ReportRow): MergeReport {
     tombstoned: r.tombstoned,
     rescheduledCards: r.rescheduled_cards,
     error: r.error,
+    errorCode: (r.error_code as MergeFailureCode | null) ?? null,
     details: parseDetails(r.details),
   }
 }
@@ -75,11 +83,25 @@ function parseDetails(raw: string | null): MergeTableStat[] | null {
   }
 }
 
+/**
+ * Why a merge was refused, as a code. `ValidationError` is this package rejecting the payload;
+ * anything carrying a SQLite code is the device failing to write; the rest is unexplained and says
+ * so rather than guessing. The message itself is kept beside the code for support, never as the
+ * sentence a person reads.
+ */
+export function mergeFailureCode(err: unknown): MergeFailureCode {
+  if (err instanceof ValidationError) return 'payload'
+  const code = (err as { code?: unknown } | null)?.code
+  if (typeof code === 'string' && code.startsWith('SQLITE_')) return 'storage'
+  return 'unknown'
+}
+
 export function recordMergeReport(
   input: {
     source: MergeReportSource
     result?: MergeResult
     error?: string
+    errorCode?: MergeFailureCode
     at?: number
   },
   raw: RawSqliteHandle = getRawDb(),
@@ -92,8 +114,8 @@ export function recordMergeReport(
   raw
     .prepare(
       `INSERT INTO "sync_merge_reports"
-       ("id","at","source","ok","tables_processed","inserted","updated","tombstoned","rescheduled_cards","error","details")
-       VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+       ("id","at","source","ok","tables_processed","inserted","updated","tombstoned","rescheduled_cards","error","error_code","details")
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
     )
     .run(
       id,
@@ -106,6 +128,7 @@ export function recordMergeReport(
       r?.tombstoned ?? 0,
       r?.rescheduledCards ?? 0,
       error,
+      ok ? null : (input.errorCode ?? 'unknown'),
       r ? JSON.stringify(r.tables) : null,
     )
   raw
@@ -125,6 +148,7 @@ export function recordMergeReport(
     tombstoned: r?.tombstoned ?? 0,
     rescheduledCards: r?.rescheduledCards ?? 0,
     error,
+    errorCode: ok ? null : (input.errorCode ?? 'unknown'),
     details: r?.tables ?? null,
   }
 }
@@ -236,7 +260,14 @@ export async function mergeBackupLogged(
     })
   } catch (err) {
     try {
-      recordMergeReport({ source, error: err instanceof Error ? err.message : String(err) }, raw)
+      recordMergeReport(
+        {
+          source,
+          error: err instanceof Error ? err.message : String(err),
+          errorCode: mergeFailureCode(err),
+        },
+        raw,
+      )
     } catch {
       // The log must never hide the real failure.
     }

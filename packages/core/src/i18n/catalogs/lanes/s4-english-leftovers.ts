@@ -438,6 +438,11 @@ export const en: Record<string, string> = {
   's4.el.sync.source.cloud-pull': 'Cloud pull',
   's4.el.sync.source.cloud-sync': 'Cloud sync',
   's4.el.sync.report.mergeFailed': 'merge failed',
+  's4.el.sync.report.refusedPayload':
+    'This backup is not one this app can read. Nothing was changed.',
+  's4.el.sync.report.refusedStorage':
+    'The device could not write the merged data. Nothing was changed.',
+  's4.el.sync.report.technical': 'Technical detail',
   's4.el.sync.report.refused': 'Refused: ⁨{error}⁩. Nothing was changed.',
   's4.el.sync.report.sep': ', ',
   's4.el.sync.report.added': '{n} added',
