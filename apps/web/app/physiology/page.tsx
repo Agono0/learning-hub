@@ -13,6 +13,11 @@ import { CardiacCoherenceHUD } from '@/ui/CardiacCoherenceHUD'
 import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { BreathingCoherenceStudio } from '@/components/BreathingCoherenceStudio'
+import {
+  PrimingHistoryPanel,
+  type PrimingSessionView,
+  type PrimingSummaryView,
+} from '@/components/PrimingHistoryPanel'
 import { CircadianAlertnessStudio } from '@/components/CircadianAlertnessStudio'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -56,31 +61,9 @@ interface PhysioResponse {
 /** History rows shown at first, and how many each "Show older" adds. */
 const PAGE_ROWS = 14
 
-/** One recorded priming session, as `/api/physio/priming` returns it. */
-interface PrimingSessionRow {
-  id: string
-  protocol: string
-  startedAt: string
-  endedAt: string
-  localDate: string
-  plannedSeconds: number
-  practicedSeconds: number
-  completedCycles: number
-  taps: number
-  source: string
-}
-
 interface PrimingResponse {
-  sessions: PrimingSessionRow[]
-  summary: {
-    sessions: number
-    pacedSeconds: number
-    pacedMinutes: number
-    cycles: number
-    lastEndedAt: string | null
-    lastProtocol: string | null
-    todayCount: number
-  }
+  sessions: PrimingSessionView[]
+  summary: PrimingSummaryView
 }
 
 const numOrEmpty = (v: string): number | null => (v.trim() === '' ? null : Number(v))
@@ -296,57 +279,12 @@ export default function PhysiologyPage() {
             />
           </div>
 
-          {/* What the pacer recorded. Counts and time only: minutes paced and cycles counted, never a
-              reading of the body. The empty state says when a row is written, so nobody reads an
-              empty list as "the pacer did nothing". */}
-          <section className="panel space-y-3" aria-labelledby="priming-history-heading">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p id="priming-history-heading" className="label">
-                {t('physiology.priming.title')}
-              </p>
-              {priming.data && priming.data.summary.sessions > 0 ? (
-                <span className="text-xs text-tertiary">
-                  {t('physiology.priming.summary', {
-                    sessions: priming.data.summary.sessions,
-                    minutes: priming.data.summary.pacedMinutes,
-                  })}
-                </span>
-              ) : null}
-            </div>
-            {priming.isError ? (
-              <p role="alert" className="text-xs text-rose-700 dark:text-rose-400">
-                {t('physiology.priming.failed')}
-              </p>
-            ) : !priming.data ? (
-              <p className="text-xs text-tertiary">{t('physiology.priming.loading')}</p>
-            ) : priming.data.sessions.length === 0 ? (
-              <p className="text-xs text-tertiary">{t('physiology.priming.empty')}</p>
-            ) : (
-              <ul className="space-y-1.5">
-                {priming.data.sessions.map((session) => (
-                  <li
-                    key={session.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-(--glass-border) px-3 py-2 text-xs"
-                  >
-                    <span className="text-body">
-                      {t(`s61.coherence.protocol.${session.protocol}`)}
-                    </span>
-                    <span className="text-tertiary">
-                      {formatAppDate(new Date(session.endedAt), {
-                        month: 'short',
-                        day: 'numeric',
-                      })}
-                      {' · '}
-                      {t('physiology.priming.row', {
-                        minutes: Math.round(session.practicedSeconds / 60),
-                        cycles: session.completedCycles,
-                      })}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+          <PrimingHistoryPanel
+            className="panel"
+            state={priming.isError ? 'failed' : priming.data ? 'ready' : 'loading'}
+            sessions={priming.data?.sessions}
+            summary={priming.data?.summary}
+          />
         </div>
       ) : (
         <>
