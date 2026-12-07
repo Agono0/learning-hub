@@ -179,6 +179,8 @@ export const ar: Record<string, string> = {
   'l6.ink.subtitle': 'اكتب أو ارسم بالقلم. تبقى الخطوط قابلة للتعديل ويُحفظ كل شيء على هذا الجهاز.',
   'l6.ink.download': 'تنزيل SVG',
   'l6.ink.clear': 'مسح الصفحة',
+  'l6.ink.cleared': 'مُسحت الصفحة.',
+  'l6.ink.undoClear': 'تراجع',
   'l6.ink.pen': 'قلم',
   'l6.ink.highlighter': 'قلم تظليل',
   'l6.ink.strokeEraser': 'مسح الخط كاملاً',
