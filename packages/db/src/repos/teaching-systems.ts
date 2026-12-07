@@ -30,7 +30,9 @@ export interface TeachingAdaptationRecord {
   /** Fields that change what the session does. */
   teaching: TeachingConfigPatch
   /** Fields that change what the session shows: compact mode, the warm-up phase. */
-  presentation: Record<string, unknown>
+  /** Deprecated (docs/adr/0006): nothing reads it. Optional so a write can leave the stored value
+   * alone; an absent value is carried forward, never blanked. */
+  presentation?: Record<string, unknown>
   /** The profile that produced it, for the learner's own line. Never a diagnosis. */
   label: string | null
 }
@@ -135,11 +137,12 @@ export function setTeachingAdaptation(
   if (!merged.ok) return { ok: false, error: merged.error, field: String(merged.field) }
   const db = getDb()
   const now = new Date().toISOString()
+  const existing = teachingAdaptation(courseId, userId)
   const adaptations = {
     teaching: next.teaching as Record<string, unknown>,
-    presentation: next.presentation,
+    // Deprecated half: a write that does not name it keeps what is stored.
+    presentation: next.presentation ?? existing?.presentation ?? {},
   }
-  const existing = teachingAdaptation(courseId, userId)
   if (existing) {
     db.update(courseTeachingAdaptations)
       .set({ adaptations, label: next.label, updatedAt: now })

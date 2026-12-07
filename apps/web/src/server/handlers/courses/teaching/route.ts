@@ -154,11 +154,10 @@ export const POST = withRoute(async (req: Request) => {
       teaching = { ...profile.teaching, ...teaching }
       label = profile.label
     }
-    const saved = setTeachingAdaptation(body.courseId, actor.actorId, {
-      teaching,
-      presentation: body.presentation ?? {},
-      label,
-    })
+    // #2238: the `presentation` half is deprecated (docs/adr/0006). Nothing ever read it, so the
+    // route no longer writes one; `body.presentation` stays accepted and ignored so an older client
+    // cannot 400, and the stored value is carried forward untouched by the repo.
+    const saved = setTeachingAdaptation(body.courseId, actor.actorId, { teaching, label })
     if (!saved.ok) {
       return Response.json({ ok: false, error: saved.error, field: saved.field }, { status: 400 })
     }

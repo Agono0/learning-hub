@@ -57,6 +57,8 @@ registerLaneCatalogs({
     "l7.review.generationPractice": "Generation practice",
     "l7.review.hypercorrection": "Metacognitive hypercorrection",
     "l7.review.hypercorrection.cite": "Butterfield & Metcalfe, {year}",
+    "l7.review.insights": "What this session measured",
+    "l7.review.insights.hint": "Load, calibration and confidence, from the answers you gave",
     "l7.review.interleave.hint": "Select 2 or more decks to blend into an interleaved study session.",
     "l7.review.interleave.many": "Interleaving {count} decks with round-robin subject rotation (Rohrer 2020: d=0.83 over blocked practice).",
     "l7.review.interleave.off": "← Back to single deck",
