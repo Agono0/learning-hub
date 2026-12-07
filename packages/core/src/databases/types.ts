@@ -39,6 +39,7 @@ export const PROPERTY_TYPES = [
   'edited_time',
   'formula',
   'relation',
+  'files',
   'rollup',
   'unique_id',
   'auto_number',
@@ -226,6 +227,11 @@ export type FilterOperator =
   | 'relation.count_gt'
   | 'relation.is_empty'
   | 'relation.is_not_empty'
+  | 'files.has_any'
+  | 'files.is_empty'
+  | 'files.count_eq'
+  | 'files.count_lt'
+  | 'files.count_gt'
   | 'formula.has_error'
   | 'formula.is_empty'
   | 'formula.is_not_empty'
