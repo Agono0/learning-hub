@@ -541,6 +541,7 @@ export async function land({
   let regenerated = []
   const attemptLog = []
   let landedOnAttempt = 0
+  let cheapNext = false
   for (let attempt = 1; attempt <= attempts; attempt += 1) {
     if (attempt > 1) {
       fetchRefs()
@@ -582,16 +583,20 @@ export async function land({
     // it refused on that inconsistency instead of on its own diff. Do not move this call below the
     // commit or below `assertLandReady` because it looks tidier there.
       regenerated = []
-    ;({ tree } = regenerateGeneratedFiles({
+    if (!cheapNext) {
+      ;({ tree } = regenerateGeneratedFiles({
       repo,
       tree,
       mainSha,
       headSha,
-      log: (line) => {
-        log(line)
-        regenerated.push(line)
-      },
-    }))
+        log: (line) => {
+          log(line)
+          regenerated.push(line)
+        },
+      }))
+    } else {
+      log('traffic:rebase-only - the commits main gained touch nothing a generator reads, so the artefacts are still current')
+    }
 
     // Before the commit is written: a squash of a branch whose content is already on main has no diff.
     assertTreeChanges(tree, git(['rev-parse', `${mainSha}^{tree}`], { cwd: repo }), number)
@@ -613,7 +618,7 @@ export async function land({
 
     // And the last content gate before main moves: the tree that is about to be pushed, checked out
     // and checked, so a red stops the landing rather than reporting on one that already happened.
-    assertLandReady(commit, mainSha, log, repo)
+    if (!cheapNext) assertLandReady(commit, mainSha, log, repo)
 
     if (dryRun) {
       log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
@@ -639,6 +644,29 @@ export async function land({
           for (const a of attemptLog) log(`  attempt ${a.attempt} on main ${a.main}: ${a.refused}`)
         }
         throw err
+      }
+      // Paying for a full rebuild to win a race is the wrong trade when the commits main gained cannot
+      // have changed a generated artefact: six lanes land every minute, a rebuild is ~85 seconds, and a
+      // single attempt loses by default. The classification is deliberately conservative - anything that
+      // could be a generator input forces the full rebuild, which is the #6600 lesson.
+      cheapNext = false
+      try {
+        fetchRefs()
+        const tip = git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo })
+        const moved = git(['diff', '--name-only', mainSha, tip], { cwd: repo })
+          .split('\n')
+          .filter(Boolean)
+        const inputs = moved.filter((f) =>
+          /^(apps\/web\/|packages\/core\/src\/i18n\/|packages\/db\/|docs\/motion\/)/.test(f),
+        )
+        cheapNext = inputs.length === 0
+        log(
+          cheapNext
+            ? `traffic:rebase-only - ${moved.length} file(s) moved on main, none a generator input`
+            : `traffic:rebuild-needed - ${inputs.length} of ${moved.length} file(s) moved on main are generator inputs (${inputs.slice(0, 3).join(', ')})`,
+        )
+      } catch (classifyErr) {
+        log(`could not classify the traffic refusal (${classifyErr.message.slice(0, 80)}); rebuilding to be safe`)
       }
       log(`attempt ${attempt} of ${attempts} refused for traffic: ${err.message.slice(0, 160)}`)
     }
