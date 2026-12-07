@@ -89,6 +89,7 @@
         "check:hooks:test",
         "check:hub-registry",
         "check:i18n-coverage",
+        "check:i18n-duplicate-keys",
         "check:i18n-dynamic-keys",
         "check:i18n-dynamic-keys:test",
         "check:i18n-key-domain:test",
@@ -361,6 +362,7 @@
         "check:hooks:test",
         "check:hub-registry",
         "check:i18n-coverage",
+        "check:i18n-duplicate-keys",
         "check:i18n-dynamic-keys",
         "check:i18n-dynamic-keys:test",
         "check:i18n-key-domain:test",
@@ -541,7 +543,7 @@
   "gateSources": [
     {
       "path": "scripts/check-access-declarations.mjs",
-      "sha256": "b132bad15c56db5cfbb1fc8830c502e66231adb9710fd8c22023bb030446287d",
+      "sha256": "2ac36ed87e827513b9091ec0475c2a431962e6dd14f4891fdc4a1e68abd3e3ec",
       "directScriptReferences": [
         "check:access-declarations"
       ]
@@ -654,7 +656,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "2e3aea6ae8c7259ca49eb47ee0394446b629bada8eb6bf64f1c448a52264b2cf",
+      "sha256": "b4b737b75f801b13109b3afce4a6737979b5a7fe814c5a7eeb27d1af8965590f",
       "directScriptReferences": [
         "check:copy-literals"
       ]
@@ -734,6 +736,13 @@
       "sha256": "8b0c3109c593f3743af3484f49ee91b23dfc5df181158bbd6dbf3b0950f60c8d",
       "directScriptReferences": [
         "check:hub-registry"
+      ]
+    },
+    {
+      "path": "scripts/check-i18n-duplicate-keys.mjs",
+      "sha256": "492b1f21c03dc2e90266e480d5994e19df0aa8b43fbff81621566709c8e137cc",
+      "directScriptReferences": [
+        "check:i18n-duplicate-keys"
       ]
     },
     {
@@ -1716,6 +1725,25 @@
         ".github/workflows/ci.yml",
         ".github/workflows/release-ci.yml"
       ]
+    },
+    {
+      "name": "check:i18n-duplicate-keys",
+      "command": "tsx scripts/check-i18n-duplicate-keys.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:i18n-duplicate-keys:test",
+      "command": "node --test scripts/check-i18n-duplicate-keys.test.mjs",
+      "groups": [],
+      "exclusionReason": null,
+      "workflowReferences": []
     },
     {
       "name": "check:i18n-dynamic-keys",
