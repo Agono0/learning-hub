@@ -441,14 +441,20 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
 
   return (
     <section dir={dir} className="flex min-h-0 flex-col gap-3" data-testid="pdf-reader">
-      <header className="flex flex-wrap items-center gap-2">
+      {/* The chrome is a pane, the page is not: nothing refracting sits under the body copy,
+          because a bending layer under text costs legibility and legibility wins. */}
+      <GlassPanel
+        as="header"
+        radius={18}
+        className="flex flex-wrap items-center gap-2 p-3"
+      >
         <h1 className="me-auto text-lg font-semibold">{title}</h1>
         <span className="text-xs opacity-70" data-testid="reader-progress">
           {t('l6.reader.progress', {
             percent: progressPercent({ page, fraction: 0 }, Math.max(1, pageCount)),
           })}
         </span>
-      </header>
+      </GlassPanel>
 
       <GlassPanel
         as="div"
@@ -612,8 +618,10 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
         />
       ) : null}
 
-      <div
-        className="flex gap-1 overflow-x-auto pb-1"
+      <GlassPanel
+        as="div"
+        radius={18}
+        className="flex gap-1 overflow-x-auto p-2"
         role="list"
         aria-label={t('l6.reader.pages')}
         data-testid="reader-page-rail"
@@ -644,7 +652,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                 </button>
               )
             })}
-      </div>
+      </GlassPanel>
 
       <div className="grid min-h-0 gap-4 md:grid-cols-[minmax(0,1fr)_16rem]">
         <div
@@ -830,7 +838,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
           )}
         </div>
 
-        <aside className="flex min-h-0 flex-col gap-3 text-sm">
+        <GlassPanel as="aside" radius={18} className="flex min-h-0 flex-col gap-3 p-3 text-sm">
           <InkLayerPanel
             objects={layerObjects}
             hide={hide}
@@ -979,7 +987,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
               {note}
             </p>
           ) : null}
-        </aside>
+        </GlassPanel>
       </div>
     </section>
   )
