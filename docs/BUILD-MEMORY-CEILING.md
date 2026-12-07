@@ -19,6 +19,11 @@ free, so any other process on the machine kills it. The build itself was killed 
 **A 4 GB box (or a build run somewhere else and the output copied in) is the practical requirement.**
 This is not a flag that can be tuned down.
 
+The ceiling is not only a typecheck floor. A running `next-server` sits at 1.5-1.7 GB on its own, so
+no headless browser can start beside it and no route frame can be photographed on a box this size;
+`next build` dies around 1.8 GB. The practical consequence is wider than the numbers below: here,
+neither a route frame nor a production build can be produced at all.
+
 ## What one file actually costs
 
 A single `apps/web` route file run through `scripts/project-partition-tsc.sh` reports `files=1` and
@@ -111,7 +116,6 @@ as six bounded partitions (`scripts/typecheck-web.sh`), each its own program: 89
 partition script resolves there is the native one (7.0.2), so `--max-old-space-size` is inert on
 those runs and the box, not a flag, is the bound.
 
-
 ## The barrel at the server boundary, measured (2026-12-07)
 
 `apps/server/src/routes` had never been typechecked on a box like this: a program rooted at one
@@ -120,11 +124,11 @@ package barrel, not the route. `packages/db/src/index.ts` re-exports every servi
 and `packages/core/src/index.ts` re-exports 73 namespaces, so one bare import buys the whole surface:
 969 files under `packages/db` and 2,036 under `packages/core` in that program.
 
-| program rooted at                                              | files | wall   | peak RSS | verdict                               |
-| -------------------------------------------------------------- | ----- | ------ | -------- | ------------------------------------- |
-| `apps/server/src/routes/review.ts`, imports on the barrel      | 3,008 | 12.9 s | 1,761 MB | killed (SIGKILL), nothing verified    |
-| `apps/server/src/routes/review.ts`, imports on the modules     | 1,195 | 8.0 s  | 1,102 MB | exit 0, 0 errors                      |
-| `packages/db/src/client.ts` (the floor a route needing `db` pays) | 1,175 | 5.4 s | 875 MB   | exit 0, 0 errors                      |
+| program rooted at                                                 | files | wall   | peak RSS | verdict                            |
+| ----------------------------------------------------------------- | ----- | ------ | -------- | ---------------------------------- |
+| `apps/server/src/routes/review.ts`, imports on the barrel         | 3,008 | 12.9 s | 1,761 MB | killed (SIGKILL), nothing verified |
+| `apps/server/src/routes/review.ts`, imports on the modules        | 1,195 | 8.0 s  | 1,102 MB | exit 0, 0 errors                   |
+| `packages/db/src/client.ts` (the floor a route needing `db` pays) | 1,175 | 5.4 s  | 875 MB   | exit 0, 0 errors                   |
 
 Every file under `apps/server/src` now imports the module that declares each name instead of the
 barrel, and `scripts/check-server-barrel-imports.mjs` (in `check:members`) keeps it that way. 23 of
