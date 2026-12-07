@@ -63,16 +63,17 @@ export const GET = withRoute(async (req: Request) => {
   }
   // Who the course has, for course staff only: a learner reads their own view below and never the
   // list of everybody else. The role is derived from the verified principal, never from the request.
+  const staff = (await courseActor(req, 'content.read')).role === 'publisher'
   if (url.searchParams.get('roster') === '1') {
-    const actor = await courseActor(req, 'content.read')
-    if (actor.role !== 'publisher') {
+    if (!staff) {
       throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
     }
     return Response.json({ ok: true, learners: listCourseEnrolments(id) })
   }
   const view = courseEnrolmentView(id, LEARNER, now)
   if (!view) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
-  return Response.json({ ok: true, view, learners: listCourseEnrolments(id) })
+  // The same rule below: the view is the caller's own, and the roster is not part of it.
+  return Response.json({ ok: true, view, learners: staff ? listCourseEnrolments(id) : null })
 })
 
 export const POST = withRoute(async (req: Request) => {
