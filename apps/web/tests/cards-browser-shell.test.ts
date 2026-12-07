@@ -48,7 +48,11 @@ const fx = vi.hoisted(() => {
     emptyPage,
     page,
     /** The fixture the read answers with; a test flips it to photograph the empty state. */
-    current: { page, clamp: null } as { page: typeof emptyPage; clamp: number | null },
+    current: { page, clamp: null, failApply: false } as {
+      page: typeof emptyPage
+      clamp: number | null
+      failApply: boolean
+    },
     sent: [] as { path: string; method: string; body: unknown }[],
     /** Every browser read, with the params it asked for: the pager's step is only visible there. */
     gets: [] as { path: string; params?: Record<string, unknown> }[],
@@ -75,6 +79,18 @@ vi.mock('@/lib/transport', () => ({
     fx.sent.push({ path, method, body })
     if (path === '/api/cards' && method === 'POST')
       return { ok: true, card: { id: 9, deckId: 1 }, lint: [] }
+    // An apply answers with the undo record the page holds on to, or refuses when the test asks.
+    if ((body as { mode?: string } | null)?.mode === 'apply') {
+      if (fx.current.failApply) throw new Error('500')
+      return {
+        applied: 2,
+        unchanged: 0,
+        skipped: [],
+        missing: [],
+        undo: { action: 'suspend', at: '2026-12-07T00:00:00.000Z', cards: [] },
+        audited: true,
+      }
+    }
     return {
       fingerprint: 'fp',
       preview: {
@@ -102,6 +118,7 @@ afterEach(() => {
   fx.sent.length = 0
   fx.current.page = fx.page
   fx.current.clamp = null
+  fx.current.failApply = false
 })
 
 function mount() {
@@ -220,6 +237,31 @@ describe('card browser shell', () => {
         ).toBe(true),
       { timeout: 3000 },
     )
+  })
+
+  it('keeps the undo on its own line when a later report replaces the notice (#2796)', async () => {
+    // The undo record outlives the sentence it arrived with: the file's docblock says the undo stays
+    // on screen until it is used or the server refuses it. Rendering the button inside the notice
+    // callout broke both halves - a failure that changed nothing wore an Undo button, and the next
+    // report took the affordance away while the record was still there.
+    mount()
+    await search()
+    fireEvent.click(screen.getAllByRole('checkbox', { name: t('cards.browser.selectRow') })[0]!)
+    fireEvent.click(screen.getByRole('button', { name: t('cards.browser.action.suspend') }))
+    fireEvent.click(await screen.findByRole('button', { name: t('cards.browser.preview.confirm') }))
+    await screen.findByRole('button', { name: t('cards.browser.undo') })
+
+    // A second action that reports and changes nothing: the undo record is still the first one's.
+    fx.current.failApply = true
+    fireEvent.click(screen.getByRole('button', { name: t('cards.browser.action.delete') }))
+    fireEvent.click(await screen.findByRole('button', { name: t('cards.browser.preview.confirm') }))
+
+    const failure = await screen.findByRole('alert')
+    expect(failure.textContent).toContain(t('cards.browser.actionFailed'))
+    // The failure says nothing was changed, so it must not carry an undo for an earlier change.
+    expect(within(failure).queryByRole('button', { name: t('cards.browser.undo') })).toBeNull()
+    // And the record is still reachable, on its own line.
+    expect(screen.getByRole('button', { name: t('cards.browser.undo') })).toBeTruthy()
   })
 
   it('puts a bulk bar on screen for the selection, and the action runs on the selected ids', async () => {

@@ -814,12 +814,19 @@ export function CardBrowser() {
       )}
 
       {notice && (
-        <Callout tone={notice.tone === 'ok' ? 'info' : 'danger'} title={notice.text}>
-          {undo && (
-            <button className="btn" onClick={() => undoMutation.mutate(undo)}>
-              {t('cards.browser.undo')}
-            </button>
-          )}
+        <Callout tone={notice.tone === 'ok' ? 'info' : 'danger'} title={notice.text} />
+      )}
+
+      {/* The undo record is what the server can still reverse, so the affordance follows the record
+          and nothing else. It used to render inside the notice callout, which put an Undo button
+          under whatever sentence was last on screen - including a failure that had changed nothing -
+          and took it away the moment another report replaced that notice, while `undo` still held a
+          record the docblock above promises stays until it is used or refused. */}
+      {undo && (
+        <Callout tone="info" title={t('cards.browser.undo.lastChange')}>
+          <button className="btn" onClick={() => undoMutation.mutate(undo)}>
+            {t('cards.browser.undo')}
+          </button>
         </Callout>
       )}
 
