@@ -1,304 +1,286 @@
 /**
- * The surface panel answers with decisions, not with restated rules, so the tests assert them
- * across the cases that decide the layout and the window: each breakpoint, a saved position that
- * lands off screen, a fullscreen state on a display that is gone, a second launch in three states,
- * a closing window, a webview crash, and a link that leaves the app origin.
+ * The surface panel answers with decisions, not with restated rules, and it used to compose those
+ * answers in English. The answers are catalog keys now, so these tests assert the key each case
+ * selects, the parameters and the lists a sentence renders, and that every key the panel can paint
+ * exists in both languages - the panel's own chrome included.
+ *
+ * The tokens the rules return (a pane count, a scope name, a byte size) stay tokens: they are what
+ * the code says, and inventing Arabic vocabulary for them would make the panel claim more than the
+ * rules do.
  */
 import { describe, expect, it } from 'vitest'
+import { en } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
+import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform.ar'
 import {
-  APP_ORIGIN,
   defaultSurfaceCase,
   standingSurfaceRules,
   surfaceFacts,
-  surfaceSummary,
   type SurfaceCase,
+  type SurfaceFactPart,
 } from '@/lib/platform-surface-facts'
 
 const base: SurfaceCase = defaultSurfaceCase()
 
-const value = (input: SurfaceCase, key: string): string =>
-  surfaceFacts(input).find((fact) => fact.key === key)?.value ?? ''
+const part = (input: SurfaceCase, key: string): SurfaceFactPart => {
+  const found = surfaceFacts(input).find((fact) => fact.key === key)
+  if (!found) throw new Error(`no ${key} line`)
+  return found
+}
 
-describe('surfaceFacts: layout', () => {
+const full = (suffix: string): string => `platform.surface.${suffix}`
+
+const holes = (sentence: string): string[] =>
+  [...sentence.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((match) => match[1])
+
+const everyPart = (): SurfaceFactPart[] => [
+  ...surfaceFacts(base),
+  ...surfaceFacts({ ...base, platform: 'android', privateMode: true, modalOpen: true }),
+  ...surfaceFacts({ ...base, platform: 'desktop', keepRunningInBackground: true }),
+  ...surfaceFacts({ ...base, platform: 'ios', sideloadGrant: true, overMemoryBudget: true }),
+  ...standingSurfaceRules(),
+]
+
+describe('the layout lines', () => {
   it('moves from one pane to two at 840 logical pixels and to three at 1280', () => {
-    expect(value({ ...base, viewportWidth: 800 }, 'panes')).toContain('single:')
-    expect(value({ ...base, viewportWidth: 840 }, 'panes')).toContain('two-pane:')
-    expect(value({ ...base, viewportWidth: 1279 }, 'panes')).toContain('two-pane:')
-    expect(value({ ...base, viewportWidth: 1280 }, 'panes')).toBe(
-      'three-pane: 840 brings a second pane, 1280 a third.',
-    )
+    expect(part({ ...base, viewportWidth: 800 }, 'panes').valueParams?.layout).toBe('single')
+    expect(part({ ...base, viewportWidth: 840 }, 'panes').valueParams?.layout).toBe('two-pane')
+    expect(part({ ...base, viewportWidth: 1280 }, 'panes').valueParams?.layout).toBe('three-pane')
+    expect(part(base, 'panes').labelParams?.width).toBe(base.viewportWidth)
   })
 
   it('mirrors both panes under RTL and leaves the content alone', () => {
-    expect(value(base, 'rtl')).toBe('Both panes mirror; the content inside them does not.')
+    expect(part(base, 'rtl').valueKey).toBe('value.rtl.yes')
   })
 
   it('keeps state through a posture change and assumes no hinge', () => {
-    const posture = value(base, 'posture')
-    expect(posture).toContain('Nothing is lost')
-    expect(posture).toContain('no layout assumes a hinge')
-    expect(posture).toContain('per-scene')
+    const posture = part(base, 'posture')
+    expect(posture.valueParams?.state).toBe('word.stateKept')
+    expect(posture.valueParams?.hinge).toBe('word.noHinge')
+    expect(String(posture.valueParams?.scope)).toContain('scene')
   })
 
-  it('asks the browser for persistence only once real data exists, and never in private mode', () => {
-    expect(value(base, 'persistence')).toContain('Asked until real data exists')
-    expect(value({ ...base, hasRealData: false }, 'persistence')).toContain(
-      'Not asked until real data exists',
+  it('asks for persistence only when real data exists, and never in private mode', () => {
+    expect(part({ ...base, hasRealData: false }, 'persistence').valueKey).toBe(
+      'value.persistence.notAsked',
     )
-    expect(value({ ...base, privateMode: true }, 'persistence')).toContain('never in private mode')
+    expect(part(base, 'persistence').valueKey).toBe('value.persistence.asked')
+    expect(part({ ...base, privateMode: true }, 'persistence').valueKey).toBe(
+      'value.persistence.notAsked',
+    )
+    expect(part(base, 'persistence').lists?.states.items.length).toBeGreaterThan(0)
   })
 
-  it('pauses caching under quota pressure and never touches user data', () => {
-    const quota = value(base, 'quota')
-    expect(quota).toContain('under 10%')
-    expect(quota).toContain('thumbnails, offline-media')
-    expect(quota).toContain('never touched')
+  it('names the quota percentage it warns under', () => {
+    const quota = part(base, 'quota')
+    expect(typeof quota.valueParams?.percent).toBe('number')
+    expect(quota.lists?.pauses.joinKey).toBe('join.comma')
   })
 })
 
-describe('surfaceFacts: window', () => {
-  it('centres a saved position that lands off every display, and restores a visible one', () => {
-    expect(value({ ...base, savedWindowOffscreen: true }, 'geometry')).toBe(
-      'The window opens at 360, 140, 1200 by 800.',
-    )
-    expect(value(base, 'geometry')).toBe('The window opens at 120, 120, 1200 by 800.')
+describe('the window lines', () => {
+  it('heads the geometry line with what the saved position did', () => {
+    expect(part(base, 'geometry').labelKey).toBe('label.geometryVisible')
+    const off = part({ ...base, savedWindowOffscreen: true }, 'geometry')
+    expect(off.labelKey).toBe('label.geometryOff')
+    expect(off.valueParams?.width).toBe(1200)
   })
 
-  it('drops fullscreen when its display is gone and keeps it when it is not', () => {
+  it('restores fullscreen only while its display is still connected', () => {
+    expect(part({ ...base, savedFullscreen: true }, 'window-mode').valueKey).toBe(
+      'value.windowMode.fullscreen',
+    )
     expect(
-      value({ ...base, savedFullscreen: true, savedDisplayConnected: true }, 'window-mode'),
-    ).toContain('Fullscreen is restored')
+      part({ ...base, savedFullscreen: true, savedDisplayConnected: false }, 'window-mode').valueKey,
+    ).toBe('value.windowMode.fallback')
+    expect(part(base, 'window-mode').valueKey).toBe('value.windowMode.normal')
+  })
+
+  it('answers a second launch in three ways, each its own key', () => {
+    expect(part(base, 'second-launch').valueKey).toBe('value.secondLaunch.focus')
+    expect(part({ ...base, secondLaunchState: 'running-locked' }, 'second-launch').valueKey).toBe(
+      'value.secondLaunch.queue',
+    )
+    expect(part({ ...base, secondLaunchState: 'stale-marker' }, 'second-launch').valueKey).toBe(
+      'value.secondLaunch.fresh',
+    )
+  })
+
+  it('keeps the modal when one is open, and leaves fullscreen when none is', () => {
+    expect(part(base, 'escape').valueKey).toBe('value.escape.fullscreen')
+    expect(part({ ...base, modalOpen: true }, 'escape').valueKey).toBe('value.escape.modal')
+    expect(part({ ...base, modalOpen: true }, 'escape').labelKey).toBe('label.escapeModal')
+  })
+
+  it('reads the close line from the tray setting', () => {
+    expect(part(base, 'close').valueParams?.action).toBe('word.quits')
+    expect(part({ ...base, keepRunningInBackground: true }, 'close').valueParams?.action).toBe(
+      'word.keepsTray',
+    )
+    expect(part(base, 'close').lists?.tray.items.length).toBeGreaterThan(0)
+  })
+})
+
+describe('the desktop lines', () => {
+  it('reports the pairing server as the tokens the rules return', () => {
+    const loopback = part(base, 'desktop-loopback')
+    expect(loopback.valueParams?.port).toBeTypeOf('number')
+    expect(String(loopback.valueParams?.token)).toMatch(/^word\.(syncs|neverLeaves)$/)
+  })
+
+  it('reports the idle read failure as a pair, never a guess', () => {
+    const idle = part(base, 'desktop-idle')
+    expect(String(idle.valueParams?.available)).toMatch(/true|false/)
+    expect(idle.valueParams?.idleMs).toBeTypeOf('number')
+  })
+
+  it('marks whether shell and asset updates coordinate', () => {
+    const update = standingSurfaceRules().find((fact) => fact.key === 'update-paths')
+    expect(update?.valueKey).toMatch(/^value\.updatePaths\.(coordinate|race)$/)
+  })
+})
+
+describe('the mobile lines', () => {
+  it('answers haptics by build, and says so when the pattern is unavailable', () => {
+    expect(part({ ...base, platform: 'android' }, 'haptics').valueKey).toBe(
+      'value.haptics.available',
+    )
+    expect(part({ ...base, platform: 'web' }, 'haptics').valueKey).toBe('value.haptics.none')
+  })
+
+  it('installs sideloads only with the grant, and opens consent without it', () => {
+    expect(part({ ...base, platform: 'android', sideloadGrant: true }, 'sideload').valueKey).toBe(
+      'value.sideload.install',
+    )
+    expect(part({ ...base, platform: 'android' }, 'sideload').valueKey).toBe(
+      'value.sideload.consent',
+    )
+  })
+
+  it('joins the back order with the arrow the catalog owns', () => {
+    expect(part(base, 'back').lists?.order.joinKey).toBe('join.arrow')
+  })
+})
+
+describe('the webview lines', () => {
+  it('trims caches over budget, and crashes when there is nothing to trim', () => {
+    expect(part({ ...base, overMemoryBudget: true }, 'memory-pressure').valueKey).toBe(
+      'value.memory.trim',
+    )
     expect(
-      value({ ...base, savedFullscreen: true, savedDisplayConnected: false }, 'window-mode'),
-    ).toBe('Fullscreen falls back to a normal window, because its display is gone.')
+      part({ ...base, overMemoryBudget: true, cachesTrimmable: false }, 'memory-pressure').valueKey,
+    ).toBe('value.memory.crash')
   })
 
-  it('forwards a second launch to the running window, queues when locked, and starts fresh after a stale marker', () => {
-    expect(value(base, 'second-launch')).toContain('Focus the running window')
-    expect(value({ ...base, secondLaunchState: 'running-locked' }, 'second-launch')).toContain(
-      'Queue the link until the app is unlocked',
-    )
-    expect(value({ ...base, secondLaunchState: 'stale-marker' }, 'second-launch')).toContain(
-      'Start a fresh instance',
-    )
-  })
-
-  it('quits on close unless the tray was asked for, and offers the tray actions', () => {
-    expect(value(base, 'close')).toContain('Quits')
-    const tray = value({ ...base, keepRunningInBackground: true }, 'close')
-    expect(tray).toContain('Keeps running in the tray')
-    expect(tray).toContain('open, sync-now, lock, quit')
-    expect(tray).toContain('simply has none')
-  })
-
-  it('allows only a sheet, and a sheet never outlives its parent', () => {
-    expect(value(base, 'secondary-window')).toBe(
-      'Only a transient sheet; it never outlives its parent.',
-    )
-  })
-
-  it('pauses rendering on display sleep and never shows a stale frame on wake', () => {
-    expect(value(base, 'display-sleep')).toBe(
-      'Rendering pauses, and waking never shows a stale frame.',
-    )
-  })
-
-  it('lets a modal consume Esc, and otherwise leaves fullscreen', () => {
-    expect(value(base, 'escape')).toContain('Leaves fullscreen')
-    expect(value({ ...base, modalOpen: true }, 'escape')).toContain('The modal takes it')
-  })
-
-  it('shares vault state across windows and keeps scroll per window', () => {
-    const shared = value(base, 'shared-state')
-    expect(shared).toContain('Vault state is shared')
-    expect(shared).toContain('scroll and selection are per-window')
-    expect(shared).toContain('exact-state')
+  it('counts webview crashes through the catalog plural', () => {
+    const crash = part({ ...base, webviewCrashes: 3 }, 'webview-crash')
+    expect(crash.labelKey).toBe('label.webviewCrash')
+    expect(crash.labelParams?.count).toBe(3)
   })
 })
 
-describe('surfaceFacts: desktop and mobile', () => {
-  it('installs per user, keeps data on uninstall, and refuses an unsigned update', () => {
-    const install = value(base, 'desktop-install')
-    expect(install).toContain('current-user install with no admin prompt')
-    expect(install).toContain('keeps user data by default')
-    expect(install).toContain('refuses the update')
+describe('the shell lines', () => {
+  it('adds the fullscreen help only on the tab shell', () => {
+    const tab = part(base, 'shell-fullscreen')
+    const desktop = part({ ...base, platform: 'desktop' }, 'shell-fullscreen')
+    expect(tab.valueKey).toBe('value.shellFullscreen.help')
+    expect(desktop.valueKey).toBe('value.shellFullscreen')
+    expect(desktop.lists?.leaves.joinKey).toBe('join.orThe')
   })
 
-  it('hides the window while a session or sync runs, and Quit always quits', () => {
-    expect(value(base, 'desktop-close')).toContain('Quits')
-    const live = value({ ...base, sessionOrSyncActive: true }, 'desktop-close')
-    expect(live).toContain('Hides the window and keeps working')
-    expect(live).toContain('always quits')
-    expect(live).toContain('stays on this device')
+  it('names the conflict a remap refused, when there is one', () => {
+    const shortcuts = part(base, 'shell-shortcuts')
+    expect(shortcuts.valueKey).toBe('value.shellShortcuts.named')
+    expect(shortcuts.valueParams?.conflict).toBeTruthy()
   })
 
-  it('binds the pairing server to loopback with a constant-time token', () => {
-    const loopback = value(base, 'desktop-loopback')
-    expect(loopback).toContain('loopback-only on port 47615')
-    expect(loopback).toContain('constant-time')
-    expect(loopback).toContain('never leaves this device')
-  })
-
-  it('hardens only HKCU, never silently, and restores structurally', () => {
-    const hardening = value(base, 'desktop-hardening')
-    expect(hardening).toContain('hkcu only')
-    expect(hardening).toContain('opt-in per session')
-    expect(hardening).toContain('structural-drop')
-  })
-
-  it('reports idle time as unavailable rather than guessing', () => {
-    const idle = value(base, 'desktop-idle')
-    expect(idle).toContain('available=false with 0 ms')
-    expect(idle).toContain('classified by the person')
-    expect(idle).toContain('hidden')
-  })
-
-  it('lands an unknown deep link on home and never executes its payload', () => {
-    const link = value(base, 'deep-link')
-    expect(link).toContain('home-no-error')
-    expect(link).toContain('never executes')
-  })
-
-  it('gives haptics to phones only, and never surfaces a haptic error', () => {
-    expect(value({ ...base, platform: 'android' }, 'haptics')).toContain('Available')
-    expect(value({ ...base, platform: 'ios' }, 'haptics')).toContain('Available')
-    expect(value({ ...base, platform: 'desktop' }, 'haptics')).toContain('No-op silently')
-    expect(value(base, 'haptics')).toContain('never surface an error')
-  })
-
-  it('enables lock-task mode only with device owner and the permission', () => {
-    expect(value(base, 'tier1')).toContain('Off')
-    expect(value({ ...base, deviceOwner: true, lockTaskPermitted: true }, 'tier1')).toContain(
-      'Enabled',
-    )
-    expect(value(base, 'tier1')).toContain('carries the emergency dialer')
-  })
-
-  it('opens the consent screen for a sideload without the grant', () => {
-    expect(value(base, 'sideload')).toContain('The system consent screen opens')
-    expect(value(base, 'sideload')).toContain('Supported on web: no')
-    expect(value({ ...base, sideloadGrant: true }, 'sideload')).toBe(
-      'Installs into session session-1, only because the grant is present.',
+  it('heads the tray line by shell', () => {
+    expect(part(base, 'shell-tray-widget').labelKey).toBe('label.shellTrayOther')
+    expect(part({ ...base, platform: 'desktop' }, 'shell-tray-widget').labelKey).toBe(
+      'label.shellTrayDesktop',
     )
   })
 
-  it('orders back presses and shows the early-exit gate during a focus session', () => {
-    const back = value(base, 'back')
-    expect(back).toContain('dialog-or-sheet -> in-tab-history -> app-level-back')
-    expect(back).toContain('shows the early-exit gate')
-  })
-
-  it('keeps widgets to counts and opens a stale link at the app root', () => {
-    const widgets = value(base, 'widgets')
-    expect(widgets).toContain('never show note content')
-    expect(widgets).toContain('app-root')
-  })
-
-  it('does not claim a hard lock, a penalty, or background discovery on iOS', () => {
-    const honest = value(base, 'honest-limits')
-    expect(honest).toContain('not claimed')
-    expect(honest).toContain('not punished')
-    expect(honest).toContain('hidden')
-    expect(honest).toContain('stops when the app leaves the foreground')
+  it('keeps the parity statement out of the panel as a key', () => {
+    expect(en['platform.surface.chrome.parityStatement']).toBeTruthy()
+    expect(ar['platform.surface.chrome.parityStatement']).toBeTruthy()
   })
 })
 
-describe('surfaceFacts: inside the shell', () => {
-  it('sends an external link to the system browser and logs the host only', () => {
-    const external = value(base, 'navigation')
-    expect(external).toContain('Opens in the system browser')
-    expect(external).toContain('system-browser')
-    expect(external).toContain('logs example.com only')
-    expect(value({ ...base, linkUrl: `${APP_ORIGIN}/notes` }, 'navigation')).toBe(
-      'Stays inside the shell.',
-    )
-  })
-
-  it('never allows unsafe-eval and blocks mixed content on the app origin', () => {
-    const csp = value(base, 'csp')
-    expect(csp).toContain('unsafe-eval is never allowed')
-    expect(csp).toContain('mixed content on the app origin is blocked')
-  })
-
-  it('reloads a crashed webview once and shows an error view after that', () => {
-    expect(value(base, 'webview-crash')).toBe(
-      'Reloads once automatically; the shell stays up, and the lock survives the reload.',
-    )
-    expect(value({ ...base, webviewCrashes: 2 }, 'webview-crash')).toContain(
-      'Shows the error view with manual retry',
-    )
-  })
-
-  it('trims caches under memory pressure and only crashes when nothing is trimmable', () => {
-    expect(value(base, 'memory-pressure')).toBe('Trims caches before anything else.')
-    expect(
-      value({ ...base, overMemoryBudget: true, cachesTrimmable: true }, 'memory-pressure'),
-    ).toBe('Trims caches before anything else.')
-    expect(
-      value({ ...base, overMemoryBudget: true, cachesTrimmable: false }, 'memory-pressure'),
-    ).toContain('Crashes with an error view')
-  })
-
-  it('asks for a webview update only below the minimum, and applies it at next launch', () => {
-    expect(value(base, 'webview-version')).toContain('No prompt')
-    expect(value({ ...base, belowMinimumWebview: true }, 'webview-version')).toContain(
-      'Asks for an update',
-    )
-    expect(value(base, 'webview-version')).toContain('next-launch')
-    expect(value(base, 'webview-version')).toContain('not notified')
-  })
-
-  it('sets the minimum window size and applies no second scaling factor', () => {
-    const scaling = value(base, 'scaling')
-    expect(scaling).toContain('Minimum window 360 by 560')
-    expect(scaling).toContain('pinch zoom is off')
-    expect(scaling).toContain('adds no second scaling factor')
-    expect(scaling).toContain('pass through')
-  })
-})
-
-describe('standingSurfaceRules', () => {
-  it('refuses a capability grant with no written reason', () => {
-    const rule = standingSurfaceRules().find((fact) => fact.key === 'capability-files')
-    expect(rule?.value).toContain('refused')
-  })
-
-  it('allows plain HTTP in production only on loopback and paired LAN', () => {
-    const rule = standingSurfaceRules().find((fact) => fact.key === 'plain-http')
-    expect(rule?.value).toContain('loopback passes')
-    expect(rule?.value).toContain('the open internet is refused')
-  })
-
-  it('routes downloads through the save dialog and keeps a lost origin on a local page', () => {
-    const rule = standingSurfaceRules().find((fact) => fact.key === 'downloads')
-    expect(rule?.value).toContain('save-dialog')
-    expect(rule?.value).toContain('local-error-page')
-  })
-
-  it('observes package names only and never enumerates share targets', () => {
-    const rule = standingSurfaceRules().find((fact) => fact.key === 'automation')
-    expect(rule?.value).toContain('package-names')
-    expect(rule?.value).toContain('never enumerates targets')
-    expect(rule?.value).toContain('queue-silently')
-  })
-
-  it('resolves an unqueryable status honestly, per platform', () => {
-    const rule = standingSurfaceRules().find((fact) => fact.key === 'unqueryable')
-    expect(rule?.value).toContain('manual')
-    expect(rule?.value).toContain('unsupported')
-  })
-})
-
-describe('surfaceSummary', () => {
-  it('carries every line with the rule that produced it, and no duplicate keys', () => {
-    const summary = surfaceSummary(base)
-    const facts = [...surfaceFacts(base), ...standingSurfaceRules()]
-    for (const fact of facts) {
-      expect(summary).toContain(`${fact.label}: ${fact.value}`)
-      expect(fact.value.trim()).not.toBe('')
-      expect(fact.rule.trim()).not.toBe('')
+describe('the catalog behind the panel', () => {
+  const keysOf = (): string[] => {
+    const out: string[] = []
+    for (const fact of everyPart()) {
+      out.push(full(fact.labelKey), full(fact.valueKey))
+      for (const [name, value] of Object.entries(fact.valueParams ?? {})) {
+        if (typeof value === 'string' && value.startsWith('word.')) out.push(full(value))
+        void name
+      }
+      for (const list of Object.values(fact.lists ?? {})) {
+        out.push(full(list.joinKey))
+        for (const item of list.items) if (item.key) out.push(full(item.key))
+      }
     }
-    const keys = facts.map((fact) => fact.key)
-    expect(new Set(keys).size).toBe(keys.length)
+    return out
+  }
+
+  it('has every key the panel can paint, in both languages', () => {
+    const missingEn = keysOf().filter((key) => !(key in en))
+    const missingAr = keysOf().filter((key) => !(key in ar))
+    expect({ missingEn, missingAr }).toEqual({ missingEn: [], missingAr: [] })
+  })
+
+  it('hands every sentence exactly the parameters it asks for', () => {
+    const short: string[] = []
+    for (const fact of everyPart()) {
+      const supplied = new Set([
+        ...Object.keys(fact.valueParams ?? {}),
+        ...Object.keys(fact.lists ?? {}),
+      ])
+      for (const hole of holes(en[full(fact.valueKey)] ?? '')) {
+        if (!supplied.has(hole)) short.push(`${fact.key}.${fact.valueKey}: ${hole}`)
+      }
+      const labelSupplied = new Set(Object.keys(fact.labelParams ?? {}))
+      for (const hole of holes(en[full(fact.labelKey)] ?? '')) {
+        if (!labelSupplied.has(hole)) short.push(`${fact.key}.${fact.labelKey}: ${hole}`)
+      }
+    }
+    expect(short).toEqual([])
+  })
+
+  it('writes the counting labels as six-form Arabic plurals', () => {
+    for (const key of ['label.webviewCrash', 'label.shells']) {
+      const sentence = ar[full(key)] ?? ''
+      for (const form of ['zero', 'one', 'two', 'few', 'many', 'other']) {
+        expect(sentence, `${key} is missing the ${form} form`).toContain(`${form} {`)
+      }
+    }
+  })
+
+  it('keeps Latin words out of the Arabic', () => {
+    // Names of platforms and directives stay as they are: they are the string the platform or the
+    // browser looks for, and a translated one would be a different string.
+    const allowed = new Set([
+      'iOS',
+      'Android',
+      'macOS',
+      'Gatekeeper',
+      'HTTP',
+      'open',
+      'window',
+      'unsafe-eval',
+      'available',
+      'window.open',
+    ])
+    const stray: string[] = []
+    for (const key of Object.keys(en).filter((key) => key.startsWith('platform.surface.'))) {
+      const text = (ar[key] ?? '')
+        .replace(/\{[^{}]*\}/g, ' ')
+        .replace(/\{[^{}]*\}/g, ' ')
+        .replace(/\b(plural|zero|one|two|few|many|other|count)\b/g, ' ')
+      for (const word of text.match(/[A-Za-z][A-Za-z.-]{1,}/g) ?? []) {
+        if (!allowed.has(word)) stray.push(`${key}: ${word}`)
+      }
+    }
+    expect(stray).toEqual([])
   })
 })

@@ -13,73 +13,113 @@ import { Copy } from 'lucide-react'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
-  SHELL_PARITY_STATEMENT,
   defaultSurfaceCase,
   standingSurfaceRules,
   surfaceFacts,
-  surfaceSummary,
   type SurfaceCase,
-  type SurfaceFact,
+  type SurfaceFactPart,
   type SurfaceGroup,
 } from '@/lib/platform-surface-facts'
+import '@/ui/lane-catalogs/subsets/src-components--l8d-platform'
 
-const GROUPS: Array<{ id: SurfaceGroup; title: string }> = [
-  { id: 'layout', title: 'On this screen' },
-  { id: 'window', title: 'In this window' },
-  { id: 'desktop', title: 'On the desktop build' },
-  { id: 'mobile', title: 'On the mobile builds' },
-  { id: 'webview', title: 'Inside the shell' },
-  { id: 'shells', title: 'Across the three shells' },
+const GROUPS: SurfaceGroup[] = ['layout', 'window', 'desktop', 'mobile', 'webview', 'shells']
+
+const PLATFORMS: Array<{ id: SurfaceCase['platform']; labelKey: string }> = [
+  { id: 'web', labelKey: 'chrome.option.web' },
+  { id: 'android', labelKey: 'chrome.option.android' },
+  { id: 'ios', labelKey: 'chrome.option.ios' },
+  { id: 'desktop', labelKey: 'chrome.option.desktop' },
 ]
 
-const PLATFORMS: Array<{ id: SurfaceCase['platform']; label: string }> = [
-  { id: 'web', label: 'Web' },
-  { id: 'android', label: 'Android' },
-  { id: 'ios', label: 'iOS' },
-  { id: 'desktop', label: 'Desktop' },
+const SECOND_LAUNCH: Array<{ id: SurfaceCase['secondLaunchState']; labelKey: string }> = [
+  { id: 'running-unlocked', labelKey: 'chrome.option.runningUnlocked' },
+  { id: 'running-locked', labelKey: 'chrome.option.runningLocked' },
+  { id: 'stale-marker', labelKey: 'chrome.option.staleMarker' },
 ]
 
-const SECOND_LAUNCH: Array<{ id: SurfaceCase['secondLaunchState']; label: string }> = [
-  { id: 'running-unlocked', label: 'Already running, unlocked' },
-  { id: 'running-locked', label: 'Already running, locked' },
-  { id: 'stale-marker', label: 'A stale marker after a crash' },
+const CHECKS: Array<{ key: keyof SurfaceCase; labelKey: string }> = [
+  { key: 'savedWindowOffscreen', labelKey: 'chrome.check.savedWindowOffscreen' },
+  { key: 'savedFullscreen', labelKey: 'chrome.check.savedFullscreen' },
+  { key: 'savedDisplayConnected', labelKey: 'chrome.check.savedDisplayConnected' },
+  { key: 'keepRunningInBackground', labelKey: 'chrome.check.keepRunningInBackground' },
+  { key: 'sessionOrSyncActive', labelKey: 'chrome.check.sessionOrSyncActive' },
+  { key: 'modalOpen', labelKey: 'chrome.check.modalOpen' },
+  { key: 'belowMinimumWebview', labelKey: 'chrome.check.belowMinimumWebview' },
+  { key: 'overMemoryBudget', labelKey: 'chrome.check.overMemoryBudget' },
+  { key: 'cachesTrimmable', labelKey: 'chrome.check.cachesTrimmable' },
+  { key: 'deviceOwner', labelKey: 'chrome.check.deviceOwner' },
+  { key: 'lockTaskPermitted', labelKey: 'chrome.check.lockTaskPermitted' },
+  { key: 'sideloadGrant', labelKey: 'chrome.check.sideloadGrant' },
+  { key: 'hasRealData', labelKey: 'chrome.check.hasRealData' },
+  { key: 'privateMode', labelKey: 'chrome.check.privateMode' },
 ]
 
-const CHECKS: Array<{ key: keyof SurfaceCase; label: string }> = [
-  { key: 'savedWindowOffscreen', label: 'The saved window position is off every display' },
-  { key: 'savedFullscreen', label: 'The saved window mode was fullscreen' },
-  { key: 'savedDisplayConnected', label: 'That display is still connected' },
-  { key: 'keepRunningInBackground', label: 'Keep running in the tray when closed' },
-  { key: 'sessionOrSyncActive', label: 'A session or sync is running' },
-  { key: 'modalOpen', label: 'A modal is open' },
-  { key: 'belowMinimumWebview', label: 'The webview is below the minimum version' },
-  { key: 'overMemoryBudget', label: 'The webview is over its memory budget' },
-  { key: 'cachesTrimmable', label: 'Caches can still be trimmed' },
-  { key: 'deviceOwner', label: 'This device is the device owner' },
-  { key: 'lockTaskPermitted', label: 'Lock-task mode is permitted' },
-  { key: 'sideloadGrant', label: 'The sideload grant is present' },
-  { key: 'hasRealData', label: 'Real data exists' },
-  { key: 'privateMode', label: 'Private mode' },
+const NUMBERS: Array<{ key: keyof SurfaceCase; labelKey: string }> = [
+  { key: 'viewportWidth', labelKey: 'chrome.field.viewport' },
+  { key: 'screenWidth', labelKey: 'chrome.field.screenWidth' },
+  { key: 'screenHeight', labelKey: 'chrome.field.screenHeight' },
+  { key: 'webviewCrashes', labelKey: 'chrome.field.crashes' },
 ]
 
-const NUMBERS: Array<{ key: keyof SurfaceCase; label: string }> = [
-  { key: 'viewportWidth', label: 'Viewport width (logical px)' },
-  { key: 'screenWidth', label: 'Display width' },
-  { key: 'screenHeight', label: 'Display height' },
-  { key: 'webviewCrashes', label: 'Webview crashes in a minute' },
-]
+type Translate = (key: string, values?: Record<string, string | number>) => string
 
-function FactList({ facts }: { facts: SurfaceFact[] }) {
+/**
+ * A parameter that names another catalog key is translated here; one that is a value a rule
+ * returned (an enum token, a count, a width) is passed through untouched, because it is the token
+ * the code uses and not prose.
+ */
+function localize(
+  t: Translate,
+  params: SurfaceFactPart['valueParams'],
+): Record<string, string | number> {
+  const out: Record<string, string | number> = {}
+  for (const [name, value] of Object.entries(params ?? {})) {
+    out[name] =
+      typeof value === 'string' && /^word\./.test(value) ? t(`platform.surface.${value}`) : value
+  }
+  return out
+}
+
+/** The parameters a line hands its sentence, with every list joined by the separator it names. */
+function renderParams(t: Translate, fact: SurfaceFactPart): Record<string, string | number> {
+  const out = localize(t, fact.valueParams)
+  for (const [name, list] of Object.entries(fact.lists ?? {})) {
+    out[name] = list.items
+      .map((item) =>
+        item.text !== undefined ? item.text : t(`platform.surface.${item.key}`, localize(t, item.params)),
+      )
+      .join(t(`platform.surface.${list.joinKey}`))
+  }
+  return out
+}
+
+function FactList({
+  facts,
+  t,
+  dir,
+}: {
+  facts: SurfaceFactPart[]
+  t: Translate
+  dir: 'ltr' | 'rtl'
+}) {
   return (
-    <dl className="grid gap-2 text-sm sm:grid-cols-2">
-      {facts.map((fact) => (
-        <div key={fact.key} className="flex flex-col gap-0.5">
-          <dt className="text-tertiary">{fact.label}</dt>
-          <dd>{fact.value}</dd>
-          <dd className="text-xs text-tertiary">{fact.rule}</dd>
-        </div>
-      ))}
+    <dl className="grid gap-2 text-sm sm:grid-cols-2" dir={dir}>
+      {facts.map((fact) => {
+        const params = renderParams(t, fact)
+        return (
+          <div key={fact.key} className="flex flex-col gap-0.5">
+            <dt className="text-tertiary">
+              {t(`platform.surface.${fact.labelKey}`, { ...params, ...localize(t, fact.labelParams) })}
+            </dt>
+            <dd>{t(`platform.surface.${fact.valueKey}`, params)}</dd>
+            <dd className="text-xs text-tertiary" dir="ltr">
+              {fact.rule}
+            </dd>
+          </div>
+        )
+      })}
     </dl>
   )
 }
@@ -88,37 +128,47 @@ export function PlatformSurfacePanel() {
   const [input, setInput] = useState<SurfaceCase>(() => defaultSurfaceCase())
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
+  const { t, dir } = useAppTranslator()
   const facts = useMemo(() => surfaceFacts(input), [input])
   const standing = useMemo(() => standingSurfaceRules(), [])
 
   const copy = useCallback(async () => {
     try {
-      await navigator.clipboard.writeText(surfaceSummary(input))
+      const all = [...facts, ...standing]
+      const text = [
+        t('platform.surface.chrome.summaryTitle'),
+        ...all.map((fact) => {
+          const params = renderParams(t, fact)
+          const label = t(`platform.surface.${fact.labelKey}`, {
+            ...params,
+            ...localize(t, fact.labelParams),
+          })
+          return `${label}: ${t(`platform.surface.${fact.valueKey}`, params)} (${fact.rule})`
+        }),
+      ].join('\n')
+      await navigator.clipboard.writeText(text)
       setCopied('copied')
     } catch {
       setCopied('failed')
     }
-  }, [input])
+  }, [facts, standing, t])
 
   return (
     <Panel
-      title="Screens and windows"
+      title={t('platform.surface.chrome.title')}
       actions={
         <Button variant="secondary" onClick={() => void copy()}>
           <Copy aria-hidden className="size-4" />
-          Copy summary
+          {t('platform.surface.chrome.copy')}
         </Button>
       }
     >
-      <p className="text-sm text-tertiary">
-        What the platform layer does with the screen it is on, the window it is in, and the shell
-        around the page. Set the case below; nothing here is stored, sent, or changed.
-      </p>
+      <p className="text-sm text-tertiary">{t('platform.surface.chrome.subtitle')}</p>
 
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         {NUMBERS.map((field) => (
           <label key={field.key} className="flex flex-col gap-1">
-            <span className="text-tertiary">{field.label}</span>
+            <span className="text-tertiary">{t(`platform.surface.${field.labelKey}`)}</span>
             <input
               className="rounded border px-2 py-1"
               type="number"
@@ -135,7 +185,7 @@ export function PlatformSurfacePanel() {
           </label>
         ))}
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Build</span>
+          <span className="text-tertiary">{t('platform.surface.chrome.field.build')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.platform}
@@ -148,13 +198,13 @@ export function PlatformSurfacePanel() {
           >
             {PLATFORMS.map((platform) => (
               <option key={platform.id} value={platform.id}>
-                {platform.label}
+                {t(`platform.surface.${platform.labelKey}`)}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">Second launch</span>
+          <span className="text-tertiary">{t('platform.surface.chrome.field.secondLaunch')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.secondLaunchState}
@@ -167,16 +217,17 @@ export function PlatformSurfacePanel() {
           >
             {SECOND_LAUNCH.map((state) => (
               <option key={state.id} value={state.id}>
-                {state.label}
+                {t(`platform.surface.${state.labelKey}`)}
               </option>
             ))}
           </select>
         </label>
         <label className="flex flex-col gap-1 sm:col-span-2">
-          <span className="text-tertiary">A link to open</span>
+          <span className="text-tertiary">{t('platform.surface.chrome.field.link')}</span>
           <input
             className="rounded border px-2 py-1"
             type="url"
+            dir="ltr"
             value={input.linkUrl}
             onChange={(event) =>
               setInput((current) => ({ ...current, linkUrl: event.target.value }))
@@ -195,37 +246,37 @@ export function PlatformSurfacePanel() {
                 setInput((current) => ({ ...current, [check.key]: event.target.checked }))
               }
             />
-            {check.label}
+            {t(`platform.surface.${check.labelKey}`)}
           </label>
         ))}
       </div>
 
       {GROUPS.map((group) => (
-        <div key={group.id} className="space-y-2">
+        <div key={group} className="space-y-2">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-            {group.title}
+            {t(`platform.surface.chrome.group.${group}`)}
           </h3>
-          {group.id === 'shells' ? (
+          {group === 'shells' ? (
             <p className="text-sm text-secondary" data-testid="shell-parity-statement">
-              {SHELL_PARITY_STATEMENT}
+              {t('platform.surface.chrome.parityStatement')}
             </p>
           ) : null}
-          <FactList facts={facts.filter((fact) => fact.group === group.id)} />
+          <FactList facts={facts.filter((fact) => fact.group === group)} t={t} dir={dir} />
         </div>
       ))}
 
       <div className="space-y-2">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-          Whatever the case is
+          {t('platform.surface.chrome.whatever')}
         </h3>
-        <FactList facts={standing} />
+        <FactList facts={standing} t={t} dir={dir} />
       </div>
 
-      {copied === 'copied' ? <Callout tone="success">Summary copied.</Callout> : null}
+      {copied === 'copied' ? (
+        <Callout tone="success">{t('platform.surface.chrome.copied')}</Callout>
+      ) : null}
       {copied === 'failed' ? (
-        <Callout tone="warning">
-          The clipboard is unavailable here; select the lines above instead.
-        </Callout>
+        <Callout tone="warning">{t('platform.surface.chrome.copyFailed')}</Callout>
       ) : null}
     </Panel>
   )
