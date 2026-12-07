@@ -427,3 +427,107 @@ describe('settings (ADX-005)', () => {
     )
   })
 })
+
+describe('deletion may start (SUS-001 rule 7, SUS-002)', () => {
+  // No repo function writes `workspace_legal_holds` yet (issue #5885): an operator puts a hold on
+  // the row, so the fixture is a row in the shape the table stores.
+  function placeHold(workspaceId: string) {
+    db.insert(workspaceLegalHolds)
+      .values({
+        workspaceId,
+        authorityRef: 'CASE-2026-14',
+        endsAtMs: null,
+        openEnded: true,
+        sinceMs: Date.parse(NOW),
+        setBy: 'operator',
+      })
+      .run()
+  }
+
+  const workspaceRow = (id: string) => db.select().from(workspaces).all().find((w) => w.id === id)!
+  const schedules = (id: string) =>
+    db
+      .select()
+      .from(workspaceDeletions)
+      .all()
+      .filter((row) => row.workspaceId === id)
+
+  it('refuses to schedule a delete for a suspended workspace, and schedules once it is lifted', () => {
+    const { created, owner } = setup()
+    workspaceRulesRepo.suspendByOwnerRequest(
+      { workspaceId: created.workspaceId, actorId: owner.id },
+      { db, now: NOW },
+    )
+    expect(() =>
+      scheduleWorkspaceDelete(
+        { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
+        { db, now: NOW },
+      ),
+    ).toThrow(/suspended/)
+    // Refused before anything was written: no schedule, and the workspace is not read-only-deleting.
+    expect(schedules(created.workspaceId)).toHaveLength(0)
+    expect(workspaceRow(created.workspaceId).state).toBe('active')
+    // The guard is the state, not the function: lifting the suspension reopens the path.
+    workspaceRulesRepo.liftOwnerSuspension(
+      { workspaceId: created.workspaceId, actorId: owner.id },
+      { db, now: NOW },
+    )
+    expect(
+      scheduleWorkspaceDelete(
+        { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
+        { db, now: NOW },
+      ).scheduledFor,
+    ).toBeTruthy()
+  })
+
+  it('refuses to schedule a delete for a workspace on legal hold', () => {
+    const { created, owner } = setup()
+    placeHold(created.workspaceId)
+    expect(() =>
+      scheduleWorkspaceDelete(
+        { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
+        { db, now: NOW },
+      ),
+    ).toThrow(/legal hold/)
+    expect(schedules(created.workspaceId)).toHaveLength(0)
+    expect(workspaceRow(created.workspaceId).state).toBe('active')
+  })
+
+  it('refuses to confirm a delete when the workspace was suspended during the grace period', () => {
+    const { created, owner } = setup()
+    scheduleWorkspaceDelete(
+      { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
+      { db, now: NOW },
+    )
+    workspaceRulesRepo.suspendByOwnerRequest(
+      { workspaceId: created.workspaceId, actorId: owner.id },
+      { db, now: NOW },
+    )
+    expect(() =>
+      confirmWorkspaceDelete(
+        { workspaceId: created.workspaceId, actorId: owner.id, freshConfirmation: true },
+        { db, now: '2026-03-01T12:00:00.000Z' },
+      ),
+    ).toThrow(/suspended/)
+    // The deletion record is untouched and the workspace is not marked deleted.
+    expect(schedules(created.workspaceId)[0].completedAt).toBeNull()
+    expect(workspaceRow(created.workspaceId).deletedAt).toBeNull()
+  })
+
+  it('refuses to confirm a delete when a legal hold is placed during the grace period', () => {
+    const { created, owner } = setup()
+    scheduleWorkspaceDelete(
+      { workspaceId: created.workspaceId, actorId: owner.id, typedName: 'Team' },
+      { db, now: NOW },
+    )
+    placeHold(created.workspaceId)
+    expect(() =>
+      confirmWorkspaceDelete(
+        { workspaceId: created.workspaceId, actorId: owner.id, freshConfirmation: true },
+        { db, now: '2026-03-01T12:00:00.000Z' },
+      ),
+    ).toThrow(/legal hold/)
+    expect(schedules(created.workspaceId)[0].completedAt).toBeNull()
+    expect(workspaceRow(created.workspaceId).deletedAt).toBeNull()
+  })
+})
