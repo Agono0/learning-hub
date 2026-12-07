@@ -31,7 +31,7 @@ describe('an id the canonical set does not contain', () => {
     ],
     [
       '/cognitive/pi/evaluate',
-      { suiteId: 'nope' },
+      { suiteId: 'nope', q1InitialOptionId: 'opt-a', q1RevoteOptionId: 'opt-b', q2TransferOptionId: 'opt-q2-a' },
       'concep test suite',
       ['ct-thermal-expansion-plate'],
     ],
