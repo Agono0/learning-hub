@@ -46,7 +46,7 @@ export const DELETE = withRoute(async (req: Request) => {
     return Response.json({ ok: true, purged: purgeSourceTrash() })
   }
   const id = Number(params.get('id'))
-  if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'id required')
+  if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'id required', undefined, 'invalid_source_id')
   if (!purgeSource(id, { workspaceId }))
     return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json({ ok: true })

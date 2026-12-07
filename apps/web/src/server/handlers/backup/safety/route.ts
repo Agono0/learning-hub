@@ -29,17 +29,17 @@ export const POST = withRoute(async (req: Request) => {
     id?: unknown
     confirm?: unknown
   }
-  if (!isSnapshotId(id)) throw new ApiError(400, 'unknown safety copy')
+  if (!isSnapshotId(id)) throw new ApiError(400, 'unknown safety copy', undefined, 'unknown_safety_copy')
   if (typeof confirm !== 'string' || !undoConfirmed(confirm)) {
-    throw new ApiError(400, 'type UNDO to put this copy back')
+    throw new ApiError(400, 'type UNDO to put this copy back', undefined, 'restore_needs_undo')
   }
   const envelope = await readSafety(id)
-  if (envelope === null) throw new ApiError(404, 'that safety copy is gone')
+  if (envelope === null) throw new ApiError(404, 'that safety copy is gone', undefined, 'safety_copy_gone')
   let safety
   try {
     safety = await takeSafety('undo')
   } catch (err) {
-    if (err instanceof SafetyRefusal) throw new ApiError(409, err.message)
+    if (err instanceof SafetyRefusal) throw new ApiError(409, err.message, undefined, 'safety_refused')
     throw err
   }
   const result = restoreKeepingAuth(envelope)
