@@ -1,5 +1,6 @@
 export * from './types'
 export * from './save'
+export * from './library'
 export * from './insert'
 export * from './formula'
 export * from './diagram'

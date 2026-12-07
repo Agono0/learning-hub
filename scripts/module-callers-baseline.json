@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-07",
-  "unreachable": 476,
+  "unreachable": 478,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/a11y/settings.ts",
@@ -16,6 +16,7 @@
     "packages/core/src/ambient/scene-meta.ts",
     "packages/core/src/ambient/storage-budget.ts",
     "packages/core/src/analytics-retention.ts",
+    "packages/core/src/annotations/index.ts",
     "packages/core/src/announce/index.ts",
     "packages/core/src/assignments/states.ts",
     "packages/core/src/audio/catalogue.ts",
@@ -150,6 +151,7 @@
     "packages/core/src/fragments/formula.ts",
     "packages/core/src/fragments/index.ts",
     "packages/core/src/fragments/insert.ts",
+    "packages/core/src/fragments/library.ts",
     "packages/core/src/fragments/save.ts",
     "packages/core/src/fragments/sync.ts",
     "packages/core/src/fragments/types.ts",
@@ -590,9 +592,10 @@
       "prefixes": [
         "packages/core/src/a11y/settings.ts",
         "packages/core/src/footnotes/",
-        "packages/core/src/fragments/"
+        "packages/core/src/fragments/",
+        "packages/core/src/annotations/index.ts"
       ],
-      "why": "Unmounted features, not invisible readers. a11y/settings.ts resolves toggle defaults (spec 16.01 A11-002/A11-004) with no settings surface; footnotes/ (spec 47 FTR-001..FTR-008, 10 files) and fragments/ (spec 65 FRG-001..FRG-008, 8 files) have nothing in apps or packages that mounts them. Checked three ways: no dynamic import of either subtree, no consumer of the @learning-hub/core/footnotes or /fragments subpath, and neither subtree was ever namespace-exported from packages/core/src/index.ts. Recorded rather than deleted because the alternatives are removing about 1,494 lines of spec-covered code or building three product surfaces, and that choice is the owner's; tracked in issues."
+      "why": "Unmounted in production, not invisible readers. a11y/settings.ts resolves toggle defaults (spec 16.01 A11-002/A11-004) with no settings surface; footnotes/ (spec 47 FTR-001..FTR-008) and fragments/ (spec 65 FRG-001..FRG-008) have nothing in apps or packages that mounts them in production. Checked three ways: no dynamic import of either subtree, no consumer of the @learning-hub/core/footnotes or /fragments subpath, and neither subtree is re-exported from packages/core/src/index.ts. The one importer of fragments/ and of annotations/index.ts is a test that imports the subtree's own index directly (packages/core/tests/fragments.test.ts from '../src/fragments', tests/annotations.test.ts from '../src/annotations'), which this gate does not count by design. Recorded rather than deleted because the alternatives are removing spec-covered code or building product surfaces, and that choice is the owner's."
     }
   ]
 }
