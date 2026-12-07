@@ -24,6 +24,8 @@ import {
   regeneratedNote,
   staleBaseCollisions,
   stripCoAuthors,
+  generatedPathMatches,
+  verdictReuseBlockers,
 } from './land.mjs'
 
 test('a trailer line is removed, whatever its case or indentation', () => {
@@ -350,4 +352,70 @@ test('a file main moved is not a collision when the branch already carries main\
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }
+})
+
+// A `land-ready` verdict is about one tree. These are the cases that decide whether it can be reused
+// when main moves: the answer is empty only when nothing main gained can change what the check says.
+
+const INPUTS = {
+  generatedPaths: ['apps/web/src/**/*-lanes.ts', 'apps/web/src/ui/lane-catalogs/subsets/', 'scripts/gate-map.json'],
+  generatorScripts: ['scripts/gen-surface-manifests.mjs'],
+  baselines: ['scripts/i18n-keys-baseline.json'],
+  gateSources: ['scripts/check-aria-labels.mjs', 'scripts/check-land-ready.mjs'],
+}
+
+test('a moved document is not a reason to re-gate', () => {
+  assert.deepEqual(
+    verdictReuseBlockers({ moved: ['docs/spec-inventory.md', 'AGENTS.md'], prFiles: ['apps/web/x.ts'], ...INPUTS }),
+    [],
+  )
+})
+
+test('a moved generated artefact is a reason, because the landing would carry the other copy', () => {
+  const blockers = verdictReuseBlockers({
+    moved: ['apps/web/src/ui/lane-catalogs/subsets/src-components--l2-pages-graph.ts'],
+    prFiles: [],
+    ...INPUTS,
+  })
+  assert.equal(blockers.length, 1)
+  assert.equal(blockers[0].reason, 'generated artefact')
+})
+
+test('a moved baseline, gate source or generator script is a reason each', () => {
+  const reasons = ['scripts/i18n-keys-baseline.json', 'scripts/check-aria-labels.mjs', 'scripts/gen-surface-manifests.mjs'].map(
+    (path) => verdictReuseBlockers({ moved: [path], prFiles: [], ...INPUTS })[0].reason,
+  )
+  assert.deepEqual(reasons, ['ratchet baseline', 'gate source', 'generator script'])
+})
+
+test('a moved file this pull request also edits is a reason, whatever it is', () => {
+  const blockers = verdictReuseBlockers({
+    moved: ['apps/web/src/server/handlers/exam-dates/_shared.ts'],
+    prFiles: ['apps/web/src/server/handlers/exam-dates/_shared.ts'],
+    ...INPUTS,
+  })
+  assert.deepEqual(blockers, [
+    { path: 'apps/web/src/server/handlers/exam-dates/_shared.ts', reason: 'this pull request touches it too' },
+  ])
+})
+
+test('the manifests and the build inputs are reasons, because a gate can read them', () => {
+  for (const path of ['package.json', 'pnpm-lock.yaml', 'tsconfig.json', '.github/workflows/ci.yml']) {
+    assert.equal(verdictReuseBlockers({ moved: [path], prFiles: [], ...INPUTS }).length, 1, path)
+  }
+})
+
+test('a listed path matches as a directory, a glob, or one file, and nothing else', () => {
+  assert.ok(generatedPathMatches('apps/web/src/ui/lane-catalogs/subsets/deep/file.ts', 'apps/web/src/ui/lane-catalogs/subsets/'))
+  assert.ok(generatedPathMatches('apps/web/src/a/b/c-lanes.ts', 'apps/web/src/**/*-lanes.ts'))
+  assert.ok(generatedPathMatches('scripts/gate-map.json', 'scripts/gate-map.json'))
+  assert.ok(!generatedPathMatches('scripts/gate-map.json.bak', 'scripts/gate-map.json'))
+  assert.ok(!generatedPathMatches('apps/web/src/a/b/c-lanes.ts.bak', 'apps/web/src/**/*-lanes.ts'))
+})
+
+test('a moved product source file is not a reason by itself - the branch decides', () => {
+  assert.deepEqual(
+    verdictReuseBlockers({ moved: ['apps/web/src/components/AppShell.tsx'], prFiles: ['apps/worker/x.ts'], ...INPUTS }),
+    [],
+  )
 })
