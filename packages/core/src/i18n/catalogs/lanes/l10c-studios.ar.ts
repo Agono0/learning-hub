@@ -493,6 +493,9 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {مفيش بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'studios.ingest.selected':
     '{n, plural, zero {مفيش حاجة مختارة} one {واحدة مختارة} two {اتنين مختارين} few {# مختارين} many {# مختارة} other {# مختارة}}',
+  'studios.ingest.saveButton':
+    'احفظ {count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} في الحزمة',
+  'studios.ingest.cardHeading': 'بطاقة {index}',
   'studios.ingest.formatLabel': 'صيغة المصدر',
   'studios.ingest.titleLabel': 'عنوان المصدر',
   'studios.ingest.titlePlaceholder': 'مثال: محاضرة ١ من CS229',

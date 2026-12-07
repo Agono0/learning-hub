@@ -355,8 +355,8 @@ export function UniversalIngestStudio() {
             onChange={(e) => setRawText(e.target.value)}
           />
 
-          <div className="flex items-center justify-between pt-2">
-            <span className="text-xs text-tertiary">
+          <div className="flex flex-col-reverse items-stretch gap-2 pt-2 sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-xs text-tertiary whitespace-nowrap">
               {t('capture.intake.characters', { count: rawText.length })} ·{' '}
               {t('capture.intake.lines', {
                 count: rawText.split(/\r?\n/).filter(Boolean).length,
@@ -448,7 +448,7 @@ export function UniversalIngestStudio() {
                 disabled={deckId === '' || selectedCount === 0 || saveMutation.isSuccess}
                 onClick={() => saveMutation.mutate(cards.filter((c) => c.selected))}
               >
-                Save {selectedCount} Cards to Deck
+                {t('studios.ingest.saveButton', { count: selectedCount })}
               </Button>
             </div>
 
@@ -492,8 +492,8 @@ export function UniversalIngestStudio() {
                             className="rounded border-neutral-300 text-ac-text focus:ring-indigo-500"
                           />
                         </label>
-                        <span className="font-semibold text-neutral-600 dark:text-faint">
-                          Card #{idx + 1}
+                        <span className="whitespace-nowrap font-semibold text-neutral-600 dark:text-faint">
+                          {t('studios.ingest.cardHeading', { index: idx + 1 })}
                         </span>
                         <Badge tone={card.format === 'cloze' ? 'accent' : 'neutral'}>
                           {card.format.toUpperCase()}

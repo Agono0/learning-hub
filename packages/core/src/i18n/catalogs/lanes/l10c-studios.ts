@@ -519,6 +519,9 @@ export const en: Record<string, string> = {
   'studios.ingest.extracted':
     '{n, plural, one {# card extracted} other {# cards extracted}}',
   'studios.ingest.selected': '{n, plural, one {# card selected} other {# cards selected}}',
+  'studios.ingest.saveButton':
+    'Save {count, plural, one {# card} other {# cards}} to deck',
+  'studios.ingest.cardHeading': 'Card #{index}',
   'studios.ingest.formatLabel': 'Source format',
   'studios.ingest.titleLabel': 'Source Title',
   'studios.ingest.titlePlaceholder': 'e.g. CS229 Lecture 1',
