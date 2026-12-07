@@ -35,6 +35,7 @@ import {
   type UpcomingView,
 } from '@/lib/l7-api'
 import './automations-lane-catalogs'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 const RUN_TONE: Record<string, 'success' | 'danger' | 'warning' | 'neutral'> = {
   success: 'success',
@@ -116,9 +117,20 @@ export function RulesPanel({
     const view = await l7.upcoming(workspaceId, r.id).catch(() => ({ zone: null, fires: [] }))
     setUpcoming((m) => ({ ...m, [r.id]: view }))
   }
+  const [runsFailed, setRunsFailed] = useState<Record<string, unknown>>({})
   const showRuns = async (r: RuleView) => {
-    const list = await l7.runs(workspaceId, r.id).catch(() => [])
-    setRuns((m) => ({ ...m, [r.id]: list }))
+    try {
+      const list = await l7.runs(workspaceId, r.id)
+      setRuns((m) => ({ ...m, [r.id]: list }))
+      setRunsFailed((m) => {
+        const next = { ...m }
+        delete next[r.id]
+        return next
+      })
+    } catch (err) {
+      // A failed read used to arrive as an empty list, and the row then said there were no runs.
+      setRunsFailed((m) => ({ ...m, [r.id]: err }))
+    }
   }
 
   return (
@@ -208,7 +220,14 @@ export function RulesPanel({
               </Button>
             </div>
             {upcoming[r.id] && <UpcomingList t={t} view={upcoming[r.id]!} />}
-            {runs[r.id] && (
+            {runsFailed[r.id] ? (
+              <LocalizedLoadFailure
+                error={runsFailed[r.id]}
+                what={t('l7.rules.runs')}
+                onRetry={() => void showRuns(r)}
+              />
+            ) : null}
+            {!runsFailed[r.id] && runs[r.id] && (
               <ul className="mt-2 space-y-1 text-sm">
                 {runs[r.id]!.length === 0 && (
                   <li className="text-tertiary">{t('l7.rules.runs.none')}</li>

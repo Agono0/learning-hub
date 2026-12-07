@@ -61,6 +61,7 @@ import {
 } from '@learning-hub/core/firstread/state'
 import { TOUR_IDLE, startTour, type TourState } from '@learning-hub/core/firstread/tour'
 import './reading-lane-catalogs'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 const HINT_FOR_TYPE: Record<SampleAnnotationType, HintId> = {
   highlight: 'select',
@@ -266,7 +267,13 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
         ) : null}
       </section>
 
-      {library.data && library.data.sources.length === 0 && !added ? (
+      {library.error && !library.data ? (
+        <LocalizedLoadFailure
+          error={library.error}
+          what={t('wlc.title')}
+          onRetry={() => void library.refetch()}
+        />
+      ) : library.data && library.data.sources.length === 0 && !added ? (
         <ReadingEmptyState kind="library" />
       ) : null}
 

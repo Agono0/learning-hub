@@ -51,6 +51,7 @@ import {
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './exam-profiles-lane-catalogs'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 interface DatesResponse {
   dates: Array<ExamDate & { daysLeft: number | null; countdownZone: string }>
@@ -470,7 +471,13 @@ export function ExamDatesStudio() {
         }
       />
 
-      {activeDates.length === 0 ? (
+      {datesQ.error && !datesQ.data ? (
+        <LocalizedLoadFailure
+          error={datesQ.error}
+          what={t('exam.dates.title')}
+          onRetry={() => void datesQ.refetch()}
+        />
+      ) : activeDates.length === 0 ? (
         <EmptyState title={t('exam.dates.empty.title')}>{t('exam.dates.empty.body')}</EmptyState>
       ) : (
         <ul className="space-y-3">
