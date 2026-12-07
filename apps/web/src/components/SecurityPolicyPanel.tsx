@@ -314,7 +314,9 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
     const decision = decidePasswordPolicy({ actorIsOwner: isOwner, actorId, next })
     if (!decision.ok) {
       setSaved(false)
-      setRefusal(decision.reason)
+      // The refusal is translated here, in the panel's own language (#4229); `reason` stays the
+      // sentence the CLI and the headless server print.
+      setRefusal(t(decision.reasonKey, decision.params ?? {}))
       return
     }
     write('security.passwordPolicy', decision.policy)

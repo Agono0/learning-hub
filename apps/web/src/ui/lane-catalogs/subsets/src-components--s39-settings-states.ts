@@ -77,6 +77,9 @@ registerLaneCatalogs({
     "s39.pw.reason.breach-check": "A password already in a breach list is a password someone else already has.",
     "s39.pw.reason.min-length": "Length is the only rule that reliably slows guessing down.",
     "s39.pw.reason.reuse-horizon": "Reusing a recent password makes an old leak work again.",
+    "s39.pw.refusal.minLength": "The minimum length is between {min} and {max}.",
+    "s39.pw.refusal.ownerOnly": "Only the workspace owner can change the password policy.",
+    "s39.pw.refusal.reuseHorizon": "The reuse horizon is between {min} and {max}.",
     "s39.sec.lostFactor": "Recover your account through account recovery. Break-glass access is for a workspace locked out of itself, not for a lost phone.",
   },
 })
