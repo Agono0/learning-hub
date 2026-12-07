@@ -6,8 +6,8 @@ import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'settings-regressions-')), 'test.db')
 const provider = vi.hoisted(() => ({ generateText: vi.fn() }))
-vi.mock('@learning-hub/core', async (original) => ({
-  ...(await original<typeof import('@learning-hub/core')>()),
+vi.mock('@learning-hub/core/ai/registry', async (original) => ({
+  ...(await original<typeof import('@learning-hub/core/ai/registry')>()),
   getAIClient: (options: { provider: string }) => (options.provider === 'none' ? null : provider),
 }))
 let settings: typeof import('@/server/handlers/settings/route')

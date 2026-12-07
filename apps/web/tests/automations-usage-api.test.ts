@@ -19,8 +19,8 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'automations-usage
 
 // A switch the unreadable-cap case flips: the real resolver, with the cap key taken out.
 const lostKey = { on: false }
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@learning-hub/db')>()
+vi.mock('@learning-hub/db/repos/plans-usage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@learning-hub/db/repos/plans-usage')>()
   return {
     ...actual,
     resolveWorkspaceEntitlements: (

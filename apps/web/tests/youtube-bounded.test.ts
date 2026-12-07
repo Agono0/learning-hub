@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setPinnedFetch } from '../src/server/bounded-fetch'
 
 const createSource = vi.fn((v: Record<string, unknown>) => ({ id: 1, ...v }))
-vi.mock('@learning-hub/db', async (orig) => ({
+vi.mock('@learning-hub/db/repos/reading', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   createSource: (v: Record<string, unknown>) => createSource(v),
 }))

@@ -12,7 +12,7 @@ import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-commute-fail-')), 'c.db')
 
-vi.mock('@learning-hub/db', async (importOriginal) => {
+vi.mock('@learning-hub/db/repos/circadian', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>()
   return {
     ...actual,

@@ -27,8 +27,8 @@ let identity: Identity
 type Worker = 'ok' | 'not-ok' | 'throws' | 'garbage' | 'missing'
 let worker: Worker = 'ok'
 
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@learning-hub/db')>()
+vi.mock('@learning-hub/db/repos/online', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@learning-hub/db/repos/online')>()
   return {
     ...actual,
     getOnlineIdentity: () => identity,
