@@ -225,3 +225,79 @@ it('counts a page once when it is published alone and inside a live site', async
   expect(published.status).toBe(200)
   expect(meterFor(workspace.id)).toBe(1)
 })
+
+it('refuses a page list that would pass the cap on a live site, and sets nothing', async () => {
+  const workspace = store.createPageWorkspace('Limits live site list')
+  const root = store.createStoredPage({
+    workspaceId: workspace.id,
+    title: 'Root',
+    markdown: 'Root.',
+  })
+  const siteId = await makeSite(workspace.id, root.id)
+  const published = await H.sitePublish.POST(
+    owner(`/api/sites/${siteId}/publish`, { method: 'POST' }),
+    ctx(siteId),
+  )
+  expect(published.status).toBe(200)
+  // The live site's root plus four standalone pages fill the free plan exactly.
+  for (let i = 1; i <= 4; i += 1) await publishPage(workspace.id, `Standalone ${i}`)
+  expect(meterFor(workspace.id)).toBe(5)
+
+  const extra = [1, 2].map(
+    (i) =>
+      store.createStoredPage({
+        workspaceId: workspace.id,
+        parentId: root.id,
+        title: `Extra ${i}`,
+        markdown: `Extra ${i}.`,
+      }).id,
+  )
+  const refused = await H.sitePages.POST(
+    owner(`/api/sites/${siteId}/pages`, {
+      method: 'POST',
+      ...json({ pages: [root.id, ...extra].map((pageId) => ({ pageId })) }),
+    }),
+    ctx(siteId),
+  )
+  expect(refused.status).toBe(403)
+  const body = (await refused.json()) as {
+    code: string
+    detail: { limitKey: string; usage: number; limit: number }
+  }
+  expect(body.code).toBe('plan.limit.exceeded')
+  expect(body.detail.limitKey).toBe('published_pages')
+  expect(body.detail.usage).toBe(5)
+  expect(body.detail.limit).toBe(5)
+  // A refusal changes nothing: the include list is the one it had (ENT-003 rule 2).
+  expect(store.sitesRepo.sitePageIds(siteId)).toEqual([root.id])
+})
+
+it('charges nothing for a page a live site adds that already answers on its own', async () => {
+  const workspace = store.createPageWorkspace('Limits site list union')
+  const standalone = await publishPage(workspace.id, 'Standalone 1')
+  for (let i = 2; i <= 4; i += 1) await publishPage(workspace.id, `Standalone ${i}`)
+  const root = store.createStoredPage({
+    workspaceId: workspace.id,
+    title: 'Root',
+    markdown: 'Root.',
+  })
+  const siteId = await makeSite(workspace.id, root.id)
+  const published = await H.sitePublish.POST(
+    owner(`/api/sites/${siteId}/publish`, { method: 'POST' }),
+    ctx(siteId),
+  )
+  expect(published.status).toBe(200)
+  expect(meterFor(workspace.id)).toBe(5)
+
+  // One hosted page whether it answers alone or inside the site, so the list costs nothing and a
+  // workspace at its cap can still be edited.
+  const set = await H.sitePages.POST(
+    owner(`/api/sites/${siteId}/pages`, {
+      method: 'POST',
+      ...json({ pages: [{ pageId: root.id }, { pageId: standalone }] }),
+    }),
+    ctx(siteId),
+  )
+  expect(set.status).toBe(200)
+  expect(meterFor(workspace.id)).toBe(5)
+})
