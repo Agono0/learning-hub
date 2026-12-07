@@ -413,13 +413,20 @@ export const advancedLearningTools: RegisteredTool[] = [
         .describe('Factual observed evidence (e.g., { StudyHours: 6, ExamScore: 48 }).'),
       interventions: z
         .record(z.string(), z.number())
+        .refine((v) => Object.keys(v).length > 0, 'name at least one intervention')
         .describe('Hypothetical intervention do(X=x*) (e.g., { StudyHours: 18 }).'),
       targetVariableId: z
         .string()
         .default('ExamScore')
         .describe('Outcome variable to predict under counterfactual condition.'),
+      adjustmentSet: z
+        .array(z.string())
+        .optional()
+        .describe(
+          'Variables the caller conditioned on for the admissibility and d-separation answers. Absent means none.',
+        ),
     },
-    async ({ evidence, interventions, targetVariableId }) => {
+    async ({ evidence, interventions, targetVariableId, adjustmentSet }) => {
       const model = createStandardEducationSCM()
       const result = evaluateCounterfactual(model, {
         modelId: model.id,
@@ -428,17 +435,14 @@ export const advancedLearningTools: RegisteredTool[] = [
         targetVariableId,
       })
 
-      const dsep = checkDSeparation(
-        model,
-        Object.keys(interventions)[0] ?? 'StudyHours',
-        targetVariableId,
-        ['Aptitude'],
-      )
+      const interventionKey = Object.keys(interventions)[0]!
+      const conditioned = adjustmentSet ?? []
+      const dsep = checkDSeparation(model, interventionKey, targetVariableId, conditioned)
       const backdoor = evaluateBackdoorAdmissibility(
         model,
-        Object.keys(interventions)[0] ?? 'StudyHours',
+        interventionKey,
         targetVariableId,
-        ['Aptitude'],
+        conditioned,
       )
 
       return json({
@@ -449,6 +453,7 @@ export const advancedLearningTools: RegisteredTool[] = [
         narrativeExplanation: result.narrativeExplanation,
         isBackdoorAdmissible: backdoor.isAdmissible,
         dSeparationPathsEvaluated: dsep.paths.length,
+        adjustmentSet: conditioned,
       })
     },
   ),

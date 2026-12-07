@@ -123,8 +123,16 @@ const epistemicAnalyzeBodySchema = z.object({
 
 const causalCounterfactualBodySchema = z.object({
   evidence: z.record(z.string(), z.number()),
-  interventions: z.record(z.string(), z.number()),
+  // At least one, so the route never has to pick an intervention for the caller: the fallback this
+  // replaced made `{}` mean `do(StudyHours = ...)` on a model the caller had not described (#5850).
+  interventions: z
+    .record(z.string(), z.number())
+    .refine((v) => Object.keys(v).length > 0, 'name at least one intervention'),
   targetVariableId: z.string().default('ExamScore'),
+  // The set the caller conditioned on. Absent means they conditioned on nothing, which is not the
+  // same answer as one this route chose for them: the admissibility verdict and the d-separation
+  // count below are both about this set, and the response says which one it used (#5850).
+  adjustmentSet: z.array(z.string().trim().min(1)).max(20).optional(),
 })
 
 const thresholdLiminalBodySchema = z.object({
@@ -466,11 +474,15 @@ async function postCausalCounterfactual(req: IncomingMessage, res: ServerRespons
     interventions: body.interventions,
     targetVariableId: body.targetVariableId,
   })
-  const interventionKey = Object.keys(body.interventions)[0] ?? 'StudyHours'
-  const backdoor = evaluateBackdoorAdmissibility(model, interventionKey, body.targetVariableId, [
-    'Aptitude',
-  ])
-  const dsep = checkDSeparation(model, interventionKey, body.targetVariableId, ['Aptitude'])
+  const interventionKey = Object.keys(body.interventions)[0]!
+  const adjustmentSet = body.adjustmentSet ?? []
+  const backdoor = evaluateBackdoorAdmissibility(
+    model,
+    interventionKey,
+    body.targetVariableId,
+    adjustmentSet,
+  )
+  const dsep = checkDSeparation(model, interventionKey, body.targetVariableId, adjustmentSet)
   sendJson(res, 200, {
     ok: true,
     factualValue: result.factualValue,
@@ -480,6 +492,7 @@ async function postCausalCounterfactual(req: IncomingMessage, res: ServerRespons
     narrativeExplanation: result.narrativeExplanation,
     isBackdoorAdmissible: backdoor.isAdmissible,
     dSeparationPathsCount: dsep.paths.length,
+    adjustmentSet,
   })
 }
 

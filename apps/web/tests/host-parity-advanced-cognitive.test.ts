@@ -216,12 +216,27 @@ describe('Host Parity Suite — Advanced Cognitive Engines', () => {
         causalLift: number
         isBackdoorAdmissible: boolean
         dSeparationPathsEvaluated: number
+        adjustmentSet: string[]
       }
       expect(data.factualValue).toBe(48)
       expect(data.counterfactualValue).toBeGreaterThan(48)
       expect(data.causalLift).toBeGreaterThan(0)
       expect(data.isBackdoorAdmissible).toBe(true)
       expect(data.dSeparationPathsEvaluated).toBeGreaterThan(0)
+      // The set the verdict is about is the caller's, and it is echoed: nothing is chosen here (#5850).
+      expect(data.adjustmentSet).toEqual([])
+
+      const conditioned = JSON.parse(
+        (
+          (await tool.handler({
+            evidence: { StudyHours: 6, PriorKnowledge: 45, ExamScore: 48 },
+            interventions: { StudyHours: 18 },
+            targetVariableId: 'ExamScore',
+            adjustmentSet: ['Aptitude'],
+          })) as unknown as McpResultEnvelope
+        ).content[0]!.text,
+      ) as { adjustmentSet: string[] }
+      expect(conditioned.adjustmentSet).toEqual(['Aptitude'])
     })
 
     it('threshold_liminal_evaluate computes liminal phase and unlocks downstream concepts', async () => {
@@ -1474,6 +1489,9 @@ describe('Host Parity Suite — Advanced Cognitive Engines', () => {
       expect(result.data.factualValue).toBe(50)
       expect(result.data.counterfactualValue).toBeGreaterThan(50)
       expect(result.data.isBackdoorAdmissible).toBe(true)
+      // Absent from the request means the caller conditioned on nothing, not that this route picked a
+      // set for them; the answer says which set it used (#5850).
+      expect(result.data.adjustmentSet).toEqual([])
     })
 
     it('POST /cognitive/threshold/liminal evaluates threshold concept liminality via REST', async () => {
