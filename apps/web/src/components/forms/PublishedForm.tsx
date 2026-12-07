@@ -121,8 +121,8 @@ export function PublishedForm({
 
   useEffect(() => {
     let alive = true
-    apiGet<PublicForm>(linkBase)
-      .then((f) => {
+    apiGet<PublicForm>(linkBase).then(
+      (f) => {
         if (!alive) return
         setForm(f)
         setPhase('ready')
@@ -131,8 +131,12 @@ export function PublishedForm({
         const start = startFromLink(f.fields ?? [], prefill ?? {})
         setAnswers(start.answers)
         setPrefilled(start.answers)
-      })
-      .catch(() => alive && setPhase('missing'))
+      },
+      // Only the read's own rejection means the form is unavailable. A throw after the answer
+      // arrived (a field shape this page does not understand) is a bug on this page, not a
+      // missing form, and must not be drawn as one.
+      () => alive && setPhase('missing'),
+    )
     return () => {
       alive = false
     }

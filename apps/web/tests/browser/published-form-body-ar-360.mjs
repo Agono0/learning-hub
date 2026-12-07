@@ -60,6 +60,13 @@ export default {
         check(state.text.includes('إرفاق ملفات'), 'the attach-files label is not the lane Arabic')
         check(state.text.includes('إرسال الرد'), 'the send button is not the lane Arabic')
 
+        // The one sentence on a public form that has to be unambiguous, in the register the rest
+        // of the notice uses.
+        check(
+          state.text.includes('شارك فقط ما لا تمانع مشاركته'),
+          'the sensitive-data notice is not the lane sentence',
+        )
+
         // TMF-001: the stated window, with the plural branch for five and Arabic-Indic digits.
         check(
           state.text.includes('لهذا النموذج حد زمني'),
