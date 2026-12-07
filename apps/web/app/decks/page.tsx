@@ -61,7 +61,7 @@ import { DeckOptionsSheet } from '@/components/DeckOptionsSheet'
 import { InterleavingSchedulerModal } from '@/components/InterleavingSchedulerModal'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
-import { refusalCode, refusalKeyForCode } from '@/lib/server-refusal'
+import { refusalCode, refusalKeyForCode, refusalNumber } from '@/lib/server-refusal'
 import { readerTodayKey } from '@/lib/reader-day'
 import {
   Button,
@@ -1755,7 +1755,13 @@ function OcclusionEditor({
     const form = new FormData()
     form.set('file', file)
     try {
-      const data = await apiUpload<{ ok?: boolean; id?: number; error?: string; code?: string }>(
+      const data = await apiUpload<{
+        ok?: boolean
+        id?: number
+        error?: string
+        code?: string
+        limitMb?: number
+      }>(
         '/api/images',
         form,
       )
@@ -1763,13 +1769,21 @@ function OcclusionEditor({
         setDraft({ occlusion: { imageId: data.id, rects: [] } })
       } else {
         const key = refusalKeyForCode(data.code, DECK_REFUSAL_KEYS)
-        setUploadError(key ? t(key) : t('l7.decks.error.upload'))
+        setUploadError(key ? t(key, data.limitMb === undefined ? {} : { limitMb: data.limitMb }) : t('l7.decks.error.upload'))
       }
     } catch (e) {
       // The refusal the server named ("that image is larger than 8 MB") is worth more than a
-      // sentence that only says the upload did not go through.
+      // sentence that only says the upload did not go through. The cap rides with the refusal, so
+      // the sentence states the limit the server enforced; a refusal that arrives without one falls
+      // back to the sentence that names no number rather than showing a raw `{limitMb}`.
       const key = refusalKeyForCode(refusalCode(e), DECK_REFUSAL_KEYS)
-      setUploadError(key ? t(key) : t('l7.decks.error.upload'))
+      const limitMb = refusalNumber(e, 'limitMb')
+      const named = key === 'l7.decks.error.upload.size' && limitMb === undefined
+      setUploadError(
+        key && !named
+          ? t(key, limitMb === undefined ? {} : { limitMb })
+          : t('l7.decks.error.upload'),
+      )
     } finally {
       setUploading(false)
     }
@@ -1920,7 +1934,13 @@ function BasicImageAttach({
     const form = new FormData()
     form.set('file', file)
     try {
-      const data = await apiUpload<{ ok?: boolean; id?: number; error?: string; code?: string }>(
+      const data = await apiUpload<{
+        ok?: boolean
+        id?: number
+        error?: string
+        code?: string
+        limitMb?: number
+      }>(
         '/api/images',
         form,
       )
