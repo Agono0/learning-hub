@@ -11,6 +11,7 @@ import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award } from 'lucide-react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { curriculumApi, curriculumKeys } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
@@ -32,7 +33,7 @@ function displayExpiry(expiresAt: string | null): 'issued' | 'expired' {
   return expiresAt !== null && Date.parse(expiresAt) <= Date.now() ? 'expired' : 'issued'
 }
 
-function Certificate() {
+export function Certificate() {
   const id = useIdParam()
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
@@ -176,7 +177,13 @@ function Certificate() {
           >
             {t.t('l9.sheet.listTitle')}
           </Link>
-          {plan ? (
+          {appliedPrint.isError ? (
+            <LocalizedLoadFailure
+              error={appliedPrint.error}
+              what={t.t('failure.what.printSet')}
+              onRetry={() => void appliedPrint.refetch()}
+            />
+          ) : plan ? (
             <CertificatePrintControls
               plan={plan}
               acknowledged={acknowledged}
