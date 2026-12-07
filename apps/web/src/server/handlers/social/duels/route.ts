@@ -32,7 +32,7 @@ function localeFor(req: Request): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 10, 50)
   const duels = listRecentDuels(limit)
@@ -44,7 +44,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   // Parsed before the refusal so a malformed body still answers 400, and so the refusal below is
   // about the record, not about the shape of the request.
   await readJson(req, recordDuelSchema)
