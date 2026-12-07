@@ -495,7 +495,7 @@
     },
     {
       "path": "scripts/check-copy-literals.mjs",
-      "sha256": "73547225a967a8191d67d0264db54ca21bd10fae9b45ba56c250bd2630d8e6e1",
+      "sha256": "070890c06361d7bd689cb41e79104538b938c454a4edc82d56bcba47924f83d8",
       "directScriptReferences": [
         "check:copy-literals"
       ]
@@ -572,7 +572,7 @@
     },
     {
       "path": "scripts/check-i18n-keys-used.mjs",
-      "sha256": "ee8f4d60e22aaf6350900635092c5f1025a0d317766e6ae8c4a4bdb2c6d949f9",
+      "sha256": "a5d612887b51a98e79938ad861f13d6d6205df2a45493639bc20c28ff9baf87a",
       "directScriptReferences": [
         "check:i18n-keys-used"
       ]
@@ -631,7 +631,7 @@
     },
     {
       "path": "scripts/check-migration-collisions.mjs",
-      "sha256": "5333cf59be6629ffcef0721c09276350cd2c15ed7e531173d53fd94c44d9f904",
+      "sha256": "bec5c4af685c28ec63c6542c0af3206c026c79d865af80f4575e540d0bd2261d",
       "directScriptReferences": [
         "check:migration-collisions"
       ]
@@ -715,7 +715,7 @@
     },
     {
       "path": "scripts/check-plural-forms.mjs",
-      "sha256": "6f22e190345a8a35815f9e1b50ef916a16aff6e970ffd7811d4171d3045b700f",
+      "sha256": "69f79872472de2a53be5bcfe3c39282ed2abbd31044d25f1fe9d063385f1c216",
       "directScriptReferences": [
         "check:plural"
       ]
@@ -737,14 +737,14 @@
     },
     {
       "path": "scripts/check-render-manifest.mjs",
-      "sha256": "9770d3917ef76a0514290eea53d7e9c238301e72128e934cb110f2ed113def79",
+      "sha256": "8c0d1e60f86152eaf1e7b1d27ad31214cfd806ab0ae3454ce196bd11aada693f",
       "directScriptReferences": [
         "check:render-manifest"
       ]
     },
     {
       "path": "scripts/check-route-bytes.mjs",
-      "sha256": "770cfc5b3b8ca29cf4f4d415a20aa8fb114b192cd872f20cbcda50b0242a1367",
+      "sha256": "08f6838cfe12f277ebe83ba6777d2b89ea597d978519c4c63b7c1eaa35401e0f",
       "directScriptReferences": [
         "check:route-bytes"
       ]
@@ -812,7 +812,7 @@
     },
     {
       "path": "scripts/check-test-collection.mjs",
-      "sha256": "7a6779ea9eb5e4e32d7d5d8914f37a54d752314b9704f83df014c60c0bdaf60a",
+      "sha256": "4c73438550008cb0ed8db26bf7a8cdd4207d7495d4aabebd7a79df3fd0594e27",
       "directScriptReferences": [
         "test:e2e"
       ]

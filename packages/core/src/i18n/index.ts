@@ -145,13 +145,29 @@ export function createTranslator(
 ): Translator {
   const chain = localeChain(locale)
   const resolved: SupportedLocale = chain.find(isSupportedLocale) ?? DEFAULT_LOCALE
-  const lookup = (key: string): string | undefined => {
+  const lookupWithTag = (key: string): { text: string; tag: string } | undefined => {
     for (const tag of chain) {
       const hit = catalogs[tag]?.[key]
-      if (hit !== undefined) return hit
+      if (hit !== undefined) return { text: hit, tag }
     }
     return undefined
   }
+  const lookup = (key: string): string | undefined => lookupWithTag(key)?.text
+  /**
+   * True when a value came from a locale that runs the other way: an Arabic reader looking at a
+   * sentence that only exists in English.
+   *
+   * That state is reachable by design - the Arabic catalog is a chunk loaded on demand
+   * (`LocaleBootstrap`), so a screen paints before it arrives and falls back to English until it
+   * does. An English sentence left unisolated inside an RTL paragraph is reordered by the bidi
+   * algorithm around its numbers ("12 Lesson 3 of" for "Lesson 3 of 12"), which reads as broken
+   * data rather than as a sentence in another language. Wrapping the value in FSI/PDI makes it one
+   * left-to-right run, so the words and the digits keep their order inside the Arabic page.
+   */
+  const fallbackRunsTheOtherWay = (tag: string | undefined): boolean =>
+    tag !== undefined &&
+    directionFor(resolved) === 'rtl' &&
+    directionFor(tag as SupportedLocale) !== 'rtl'
   const numerals = options.numerals
   const numberOptions = options.grouping === false ? { useGrouping: false } : undefined
   // A number goes through the app's own number formatter, so the digits and the grouping are
@@ -167,23 +183,21 @@ export function createTranslator(
     locale: resolved,
     dir: directionFor(resolved),
     t(key, params, options) {
-      const template = lookup(key) ?? key
-      if (!params) return template
+      const found = lookupWithTag(key)
+      const template = found?.text ?? key
+      // A value that came from a locale running the other way is one run, isolated at the edge, so
+      // the paragraph's direction cannot reorder it. A value in the reader's own language is left
+      // exactly as the catalog wrote it: it already belongs to the paragraph.
+      const keepOrder = fallbackRunsTheOtherWay(found?.tag) ? isolate : (value: string) => value
+      if (!params) return keepOrder(template)
       // Bidi isolation of the values is on by default in an RTL locale: in Arabic a Latin name,
       // a `50%` or a `3` is a run of the opposite direction and the bidi algorithm may move it
       // across the surrounding words. A call site whose result is not text on screen (a URL, a
       // path, an attribute code reads back) passes isolate: false.
       const isolateValues = options?.isolate ?? directionFor(resolved) === 'rtl'
       if (hasMessageBlock(template))
-        return formatMessage(
-          template,
-          params,
-          resolved,
-          numerals,
-          key,
-          write,
-          isolateValues,
-          numberOptions,
+        return keepOrder(
+          formatMessage(template, params, resolved, numerals, key, write, isolateValues, numberOptions),
         )
       // A number with its sign, percent sign or ratio is one isolated run, so the mark stays on it.
       const folded = isolateValues
@@ -191,11 +205,13 @@ export function createTranslator(
             params[name] === undefined ? undefined : write(params[name]),
           )
         : template
-      return folded.replace(/\{(\w+)\}/g, (m, name: string) => {
-        if (params[name] === undefined) return m
-        const written = write(params[name])
-        return isolateValues ? isolate(written) : written
-      })
+      return keepOrder(
+        folded.replace(/\{(\w+)\}/g, (m, name: string) => {
+          if (params[name] === undefined) return m
+          const written = write(params[name])
+          return isolateValues ? isolate(written) : written
+        }),
+      )
     },
     has: (key) => lookup(key) !== undefined,
   }

@@ -2,9 +2,9 @@
   "generatedBy": "scripts/route-smoke/manifest.mjs",
   "appDir": "apps/web/app",
   "counts": {
-    "page": 294,
+    "page": 293,
     "api": 1089,
-    "total": 1383,
+    "total": 1382,
     "dynamicPages": 6
   },
   "routes": [
@@ -6728,11 +6728,6 @@
     {
       "path": "/reading/studio",
       "file": "apps/web/app/reading/studio/page.tsx",
-      "kind": "page"
-    },
-    {
-      "path": "/reading/tools",
-      "file": "apps/web/app/reading/tools/page.tsx",
       "kind": "page"
     },
     {

@@ -577,6 +577,8 @@ export const platformIntakeLog = table(
   'platform_intake_log',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The principal the row belongs to (migration 750). Null only on rows older than the column. */
+    ownerId: text('owner_id'),
     at: text('at').notNull(),
     kind: text('kind').notNull(),
     outcome: text('outcome').notNull(),
@@ -594,6 +596,8 @@ export type PlatformIntakeLogRow = typeof platformIntakeLog.$inferSelect
  */
 export const importManifests = table('import_manifests', {
   batchId: text('batch_id').primaryKey(),
+  /** The principal the batch belongs to (migration 750). Null only on rows older than the column. */
+  ownerId: text('owner_id'),
   manifest: text('manifest').notNull(),
   startedAt: text('started_at').notNull(),
   updatedAt: text('updated_at').notNull(),

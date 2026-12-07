@@ -98,6 +98,10 @@ export function DeadlinesCard() {
     setTime('')
   }
 
+  // The button says what it needs before it can add anything. It used to stay enabled and return
+  // silently, so a press with no name or no date changed nothing and explained nothing (#2949).
+  const ready = Boolean(label.trim()) && /^\d{4}-\d{2}-\d{2}$/.test(day)
+
   const standing = new Map((check.data?.deadlines ?? []).map((d) => [d.id, d.standing]))
   return (
     <section
@@ -185,7 +189,7 @@ export function DeadlinesCard() {
           <option value="soft">{t('pln.deadlines.kindSoft')}</option>
           <option value="hard">{t('pln.deadlines.kindHard')}</option>
         </SelectField>
-        <Button variant="secondary" onClick={add}>
+        <Button variant="secondary" onClick={add} disabled={!ready}>
           {t('pln.deadlines.add')}
         </Button>
       </div>

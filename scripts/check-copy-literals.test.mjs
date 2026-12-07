@@ -182,7 +182,7 @@ test('a finding is keyed on the catalog pair, not on the rendered text', () => {
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { buildRenderedIndex, isTestTitle, renderedHit } from './lib/copy-templates.mjs'
-import { GateError, changedTestLines } from './check-copy-literals.mjs'
+import { GateError, changedTestLines, diffRange } from './check-copy-literals.mjs'
 
 const tpl = (value, pair = 'cat.ts:some.key') => buildRenderedIndex([{ pair, value }])
 
@@ -253,6 +253,37 @@ test('--base HEAD sees the working tree, and an unreachable base fails loudly', 
   const changed = changedTestLines('HEAD', dir)
   assert.deepEqual([...changed.get('packages/core/tests/a.test.ts')], [2])
   assert.throws(() => changedTestLines('no-such-ref', dir), GateError)
+})
+
+test('the range a run compares is named: base, merge base and HEAD (#3944)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cl-range-'))
+  const git = (...a) => execFileSync('git', a, { cwd: dir, stdio: 'pipe' })
+  git('init', '-q')
+  git('config', 'user.email', 'a@b.c')
+  git('config', 'user.name', 'n')
+  writeFileSync(join(dir, 'a.txt'), 'one\n')
+  git('add', '.')
+  git('commit', '-q', '-m', 'one')
+  const first = git('rev-parse', 'HEAD').toString().trim()
+  writeFileSync(join(dir, 'a.txt'), 'two\n')
+  git('commit', '-q', '-am', 'two')
+  const head = git('rev-parse', 'HEAD').toString().trim()
+
+  assert.deepEqual(diffRange(first, dir), {
+    base: first,
+    baseSha: first,
+    mergeBase: first,
+    head,
+    worktree: false,
+  })
+  assert.deepEqual(diffRange('HEAD', dir), {
+    base: 'HEAD',
+    baseSha: head,
+    mergeBase: head,
+    head,
+    worktree: true,
+  })
+  assert.throws(() => diffRange('no-such-ref', dir), GateError)
 })
 
 test('the baseline can only shrink: every entry counts against the ceiling', async () => {

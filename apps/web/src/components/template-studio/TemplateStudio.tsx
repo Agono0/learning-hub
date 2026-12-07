@@ -16,13 +16,14 @@ import {
   type StoredDraft,
 } from '@learning-hub/core/template-editor'
 import type { TemplateDocument } from '@learning-hub/core/template-doc'
-import { getWidget } from '@learning-hub/core/template-runtime'
+import { getWidget, sampleSource } from '@learning-hub/core/template-runtime'
 import { Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { TemplateEditor } from './TemplateEditor'
 import { InstalledPanel } from './InstalledPanel'
 import { InstallSheet, type InstallSheetStatus } from '@/components/template-runtime/InstallSheet'
 import type { DeckOption } from '@/components/template-runtime/NeedsMapping'
+import { TemplateRender } from '@/components/template-runtime/TemplateRender'
 import { HubApiError, apiGet } from '@/lib/transport'
 import {
   installFromRelease,
@@ -54,6 +55,13 @@ import './template-studio-lane-catalogs'
 export const TEMPLATE_DRAFTS_KEY = 'learning-hub.template-drafts.v1'
 /** Installed copies, kept apart from drafts so an update only touches creator-owned data. */
 export const TEMPLATE_INSTALLS_KEY = 'learning-hub.template-installs.v1'
+
+/**
+ * The width the install sheet draws a template at: a phone, the size most of these templates are read
+ * at, and the width that picks the narrow breakpoint. A preview at desktop width would show a reader
+ * a layout they will not see.
+ */
+const INSTALL_PREVIEW_WIDTH = 390
 
 export function StarterPicker({
   t,
@@ -301,9 +309,33 @@ export function TemplateStudio() {
     })
   }, [pendingInstall, installs, saveInstalls, mapping])
 
+  /**
+   * What installing will do, drawn before the Install button (#2584). The sheet already says what
+   * installing creates; this is the part no sentence carries, because a template decides the look of
+   * every page in the workspace. It renders the release's own document through the same renderer the
+   * editor's canvas uses, with sample data, so nothing here is a second implementation of the look.
+   */
+  const installPreview = pendingInstall ? (
+    <Panel title={t('template.canvas.title')}>
+      <div className="overflow-x-auto rounded-2xl bg-neutral-50 p-3 dark:bg-(--hub-sunken)">
+        <div className="mx-auto" style={{ width: INSTALL_PREVIEW_WIDTH, maxWidth: '100%' }}>
+          <TemplateRender
+            doc={pendingInstall.release.doc}
+            width={INSTALL_PREVIEW_WIDTH}
+            t={t}
+            // A learner with cards due, not the empty fixture: an empty sample shows a reader
+            // nothing about what the template does.
+            data={{ source: sampleSource('new') }}
+          />
+        </div>
+      </div>
+    </Panel>
+  ) : null
+
   const installSheet = pendingInstall && (
     <InstallSheet
       title={pendingInstall.release.doc.title}
+      preview={installPreview}
       level="install"
       licence={null}
       status={pendingInstall.status}
