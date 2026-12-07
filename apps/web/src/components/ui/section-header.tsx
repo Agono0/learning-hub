@@ -14,6 +14,7 @@
 import React from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { cn } from './lib'
+import { formatCount } from '@/lib/count-format'
 
 /** Props for {@link SectionHeader}. */
 export interface SectionHeaderProps {
@@ -62,7 +63,7 @@ export function SectionHeader({
             'normal-case tabular-nums text-secondary dark:bg-(--hub-border) dark:text-faint',
           )}
         >
-          {count}
+          {formatCount(undefined, count)}
         </span>
       ) : null}
       {action ? <span className="ms-auto flex shrink-0 items-center gap-1.5">{action}</span> : null}
