@@ -238,6 +238,14 @@ and `docs/curriculum/`. New exercise type = schema + `grade()` in
   never orphaned).
 - Calm by default: one primary action per screen, honest empty states, no dark patterns.
 
+### Change failure, empty-state or retry copy
+
+After any change to failure, empty-state or retry words, run the failure-state DOM suites, not just
+the test for the component you touched: the test is often the last place the old contract is
+written down. When one fails, establish first whether the page or the test is the last holder of
+that contract — a page that moved to better words is not a bug, and a test that pins the old shape
+is not an assertion to relax — and say in the PR body which of the two it was.
+
 ### Add an interface language
 
 `npm run new-locale -- <code> <English name> <native name> <ltr|rtl>`, then translate keys into the
