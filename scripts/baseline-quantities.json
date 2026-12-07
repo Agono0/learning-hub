@@ -186,7 +186,7 @@
       "quantity": "route payload size in KB per route, with the accepted tolerance",
       "unit": "routes",
       "shape": "routes",
-      "count": 294,
+      "count": 293,
       "measuredBy": "scripts/check-route-bytes.mjs",
       "command": "node scripts/check-route-bytes.mjs",
       "measured": "2026-12-07"
