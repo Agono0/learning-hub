@@ -58,7 +58,7 @@ vi.mock('@/lib/transport', async (importOriginal) => ({
       id: `p${stored.length + 1}`,
       protocol: String(body.protocol),
       startedAt: '2026-12-07T09:00:00.000Z',
-      endedAt: '2026-12-07T09:00:10.000Z',
+      endedAt: '2026-12-07T09:00:30.000Z',
       localDate: '2026-12-07',
       plannedSeconds: Number(body.plannedSeconds),
       practicedSeconds: Number(body.practicedSeconds),
@@ -71,6 +71,7 @@ vi.mock('@/lib/transport', async (importOriginal) => ({
   },
 }))
 
+import { primingSessionInputSchema } from '@learning-hub/core/coherence/priming'
 import { en as s61 } from '@learning-hub/core/i18n/catalogs/lanes/s61-coherence-studio'
 import { BreathingCoherenceStudio } from '../../src/components/BreathingCoherenceStudio'
 import {
@@ -126,10 +127,10 @@ function Host() {
         sessions: [...stored],
         summary: {
           sessions: 1,
-          pacedSeconds: 10,
-          pacedMinutes: 0,
-          cycles: 1,
-          lastEndedAt: '2026-12-07T09:00:10.000Z',
+          pacedSeconds: 30,
+          pacedMinutes: 1,
+          cycles: 3,
+          lastEndedAt: '2026-12-07T09:00:30.000Z',
           lastProtocol: 'resonance_0_1hz',
           todayCount: 1,
         },
@@ -139,7 +140,7 @@ function Host() {
   return (
     <div>
       <BreathingCoherenceStudio
-        targetDurationSeconds={10}
+        targetDurationSeconds={30}
         onSessionComplete={record.record}
         recordState={record.state}
       />
@@ -177,7 +178,7 @@ describe('the priming write path', () => {
       </QueryClientProvider>,
     )
     fireEvent.click(screen.getByRole('button', { name: s61['s61.coherence.begin'] }))
-    now += 10_050
+    now += 30_050
     runFrames(1)
 
     expect(posted).toHaveLength(1)
@@ -185,14 +186,27 @@ describe('the priming write path', () => {
     expect(posted[0].method).toBe('POST')
     expect(posted[0].body).toMatchObject({
       protocol: 'resonance_0_1hz',
-      plannedSeconds: 10,
-      practicedSeconds: 10,
-      completedCycles: 1,
+      plannedSeconds: 30,
+      practicedSeconds: 30,
+      completedCycles: 3,
       taps: 0,
       source: 'physiology',
     })
+    // Thirty seconds is the shortest session the route accepts (PRIMING_LIMITS.plannedSeconds.min),
+    // so the body asserted here is one the schema would take rather than one it would 400.
+    // The two instants are required by that schema, and they span the session the pacer ran.
+    const started = Date.parse(String(posted[0].body.startedAt))
+    const ended = Date.parse(String(posted[0].body.endedAt))
+    expect(Number.isFinite(started)).toBe(true)
+    expect(Math.round((ended - started) / 1000)).toBe(30)
     // The offset is the reader's, so the row lands on their own calendar day rather than UTC's.
     expect(typeof posted[0].body.tzOffset).toBe('number')
+    // And the body is one the route's own schema accepts, held to that schema rather than to a copy
+    // of its rules. The transport is stubbed here, so this is the only way the test can say the
+    // write would not be turned away before it reached the store. It is also the assertion that
+    // would have caught #6291, which deleted the protocol validator and left this body unparseable.
+    const parsed = primingSessionInputSchema.safeParse(posted[0].body)
+    expect(parsed.success, parsed.success ? '' : JSON.stringify(parsed.error.issues)).toBe(true)
   })
 
   it('shows the row that came back from the write, not an empty history', async () => {
@@ -203,16 +217,18 @@ describe('the priming write path', () => {
       </QueryClientProvider>,
     )
     fireEvent.click(screen.getByRole('button', { name: s61['s61.coherence.begin'] }))
-    now += 10_050
+    now += 30_050
     runFrames(1)
 
     // The hook invalidates the `priming` query on success, so the panel refetches and renders the
     // row without the person doing anything.
-    // The interpolated numbers carry bidi isolates (U+2068/U+2069), so the text is compared with
-    // those removed rather than by a regex that would have to spell them out.
-    const clean = () => (container.textContent || '').replace(/[\u2068\u2069]/g, '')
-    await waitFor(() => expect(clean()).toContain('0 min · 1 cycles'), { timeout: 3000 })
-    expect(clean()).toContain('Sessions: 1')
-    expect(clean()).not.toContain('No priming session recorded yet')
+    // Asserted on the raw text, with no bidi characters stripped: measured on this component, the
+    // row is `Dec 7 · 1 min · 3 cycles` with plain Latin digits and no U+2068/U+2069 around them.
+    // The live driver reads the page the same way, so an isolate appearing here would break it too
+    // and this is where that should show up first.
+    const text = () => container.textContent || ''
+    await waitFor(() => expect(text()).toContain('1 min · 3 cycles'), { timeout: 3000 })
+    expect(text()).toContain('Sessions: 1')
+    expect(text()).not.toContain('No priming session recorded yet')
   })
 })
