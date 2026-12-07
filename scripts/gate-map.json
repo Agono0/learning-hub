@@ -700,7 +700,7 @@
     },
     {
       "path": "scripts/check-hardcoded-white.mjs",
-      "sha256": "8ab9693ace67af7a696b60bebaebd936ca78a1e719894286c3e4db762c963ea7",
+      "sha256": "e6479393b8402f57677a07101df2c4d22491431a39e3e61aa217c5c2e119dabf",
       "directScriptReferences": [
         "check:hardcoded-white"
       ]
@@ -763,7 +763,7 @@
     },
     {
       "path": "scripts/check-ink-on-fill.mjs",
-      "sha256": "12aece82712139865894688f761048b5dd08489e9085466287b052edfb3a333e",
+      "sha256": "ed70759d73bb505afc84c26065c37a8b45cab8ba3ec4eccde46097b600f1adfd",
       "directScriptReferences": [
         "check:ink-on-fill"
       ]
