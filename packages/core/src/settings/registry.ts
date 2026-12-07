@@ -101,6 +101,13 @@ export interface SettingDef {
    * stored value. An option with no key is shown as its raw value (never a missing string).
    */
   optionLabelKeys?: Readonly<Record<string, string>>
+  /**
+   * Catalog key per option that cannot act on every platform this app runs on, with the reason
+   * shown beside it. Such an option renders disabled and says why; it is never hidden (#5906).
+   * The reason is per option, not per platform, because a platform claim nothing can check is a
+   * claim the app makes about itself that no test backs.
+   */
+  optionReasons?: Readonly<Record<string, string>>
   /** Min/max for type 'number'. */
   min?: number
   max?: number

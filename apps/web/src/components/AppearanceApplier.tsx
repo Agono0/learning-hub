@@ -48,6 +48,8 @@ export function AppearanceApplier() {
           reducedMotion: readStoredSetting('appearance.reduced-motion'),
           reducedTransparency: readStoredSetting('appearance.reduced-transparency'),
           increasedContrast: readStoredSetting('appearance.increased-contrast'),
+          captions: readStoredSetting('appearance.captions'),
+          srHints: readStoredSetting('appearance.sr-hints'),
           // Reading typography (settings > study) and the text floor: the same resolver writes
           // them, so one pass keeps every custom property on <html> in step.
           readingLeading: readStoredSetting('study.reading-leading'),
