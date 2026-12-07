@@ -65,6 +65,7 @@ export const en: Record<string, string> = {
   's6ak.grants.readRecording': 'Recording…',
   's6ak.grants.readRecorded': 'The read is in the log.',
   's6ak.grants.refused': 'The grant was refused.',
+  's6ak.grants.readRefused': 'The grant read could not be recorded.',
   's6ak.grants.empty': 'No break-glass grant has been opened on this workspace.',
   's6ak.grants.used': 'used',
   's6ak.grants.unused': 'unused',

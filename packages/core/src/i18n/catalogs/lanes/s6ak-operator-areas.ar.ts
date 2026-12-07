@@ -62,6 +62,7 @@ export const ar: Record<string, string> = {
   's6ak.grants.readRecording': 'جارٍ التسجيل…',
   's6ak.grants.readRecorded': 'سُجلت القراءة في السجل.',
   's6ak.grants.refused': 'رُفضت المنحة.',
+  's6ak.grants.readRefused': 'تعذّر تسجيل قراءة المنحة.',
   's6ak.grants.empty': 'لم تُفتح أي منحة كسر زجاج على مساحة العمل هذه.',
   's6ak.grants.used': 'مستخدمة',
   's6ak.grants.unused': 'غير مستخدمة',
