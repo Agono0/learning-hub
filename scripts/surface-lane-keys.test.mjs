@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { calledSurfaceKeys, deriveSurfaceLanes } from './lib/surface-lane-keys.mjs'
+import { calledSurfaceKeys, deriveSurfaceLanes, stripComments } from './lib/surface-lane-keys.mjs'
 
 const key = 's4.el.failure.loadTitle'
 const lanes = new Map([
@@ -82,4 +82,49 @@ test('repeated calls stay countable and scans do not share regex state', () => {
   const source = `t('${key}'); t('${key}');`
   assert.deepEqual(calledSurfaceKeys(source), [key, key])
   assert.deepEqual(calledSurfaceKeys(source), [key, key])
+})
+
+test('a docstring that shows the shape of a call is not a call', () => {
+  // The instance from #6037: a prop's docstring explains the translator by writing the call it
+  // wants. Counted as a call, it failed the surface gate over a key no lane defines.
+  const source = [
+    '/**',
+    " * `what` is already translated: pass `t('some.title')`, not a raw key.",
+    ' */',
+    'export function ReadOutcome({ what }: Props) {',
+    "  return <p>{t('s4.el.failure.loadTitle')}</p>",
+    '}',
+  ].join('\n')
+  assert.deepEqual(calledSurfaceKeys(source), ['s4.el.failure.loadTitle'])
+})
+
+test('a line comment is blanked, and a call on the same line still counts', () => {
+  const source = [
+    "// t('commented.out.line')",
+    "const title = t('s4.el.failure.loadTitle') // t('commented.out.trailing')",
+  ].join('\n')
+  assert.deepEqual(calledSurfaceKeys(source), ['s4.el.failure.loadTitle'])
+})
+
+test('a double slash inside a string or a template is not a comment', () => {
+  const source = [
+    "const url = 'https://example.test/a//b'",
+    'const href = `https://example.test/${id}//x`',
+    "const title = t('s4.el.failure.loadTitle')",
+  ].join('\n')
+  assert.deepEqual(calledSurfaceKeys(source), ['s4.el.failure.loadTitle'])
+})
+
+test('a call inside a template expression is a call, and template text is not code', () => {
+  const source = [
+    'const line = `${t(\'s4.el.failure.loadTitle\')} // not a comment`',
+    '/* t(\'commented.out.block\') */',
+  ].join('\n')
+  assert.deepEqual(calledSurfaceKeys(source), ['s4.el.failure.loadTitle'])
+})
+
+test('blanking keeps every line where it was', () => {
+  const source = ['/**', ' * t(\'a.b\')', ' */', "const x = t('c.d')"].join('\n')
+  assert.equal(stripComments(source).split('\n').length, source.split('\n').length)
+  assert.deepEqual(calledSurfaceKeys(source), ['c.d'])
 })

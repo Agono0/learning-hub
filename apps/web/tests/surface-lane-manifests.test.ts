@@ -28,6 +28,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { calledSurfaceKeys, stripComments } from '../../../scripts/lib/surface-lane-keys.mjs'
 import { LEGACY_EN } from '@learning-hub/core/i18n/catalogs/en'
 import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes/files'
 import {
@@ -64,7 +65,12 @@ const SKIP = new Set([
  * named a lane the test could not derive, and the two disagreed about the same tree.
  */
 const KEY = /^[a-z][A-Za-z0-9_-]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
-const CALLS = [/\bt\(\s*'([^'\\]{1,120})'\s*[,)]/g, /\bt\(\s*"([^"\\]{1,120})"\s*[,)]/g]
+/**
+ * The calls come from the gate's own scanner (`calledSurfaceKeys`), which reads the file with its
+ * comments blanked first: a docstring that shows the shape of a call is not a call, and a scan that
+ * counted it failed a branch over a key nothing defines (#6037). The literal scan reads the same
+ * blanked text, so a key a comment names is not a lane the surface mentions.
+ */
 const LITERALS = [/'([^'\\\n]{1,120})'/g, /"([^"\\\n]{1,120})"/g]
 /**
  * Server code registers the whole Arabic catalog synchronously (`apps/web/src/lib/api.ts`) and
@@ -160,11 +166,9 @@ for (const file of scanned) {
   const surface = surfaces.get(owner(file) ?? '')
   if (!surface) continue
   const where = relative(WEB, file)
-  const text = readFileSync(file, 'utf8')
-  for (const pattern of CALLS) {
-    for (const match of text.matchAll(pattern)) {
-      surface.called.set(match[1], [...(surface.called.get(match[1]) ?? []), where])
-    }
+  const text = stripComments(readFileSync(file, 'utf8'))
+  for (const called of calledSurfaceKeys(text)) {
+    surface.called.set(called, [...(surface.called.get(called) ?? []), where])
   }
   for (const pattern of LITERALS) {
     for (const match of text.matchAll(pattern)) {
@@ -182,13 +186,11 @@ describe('the surface lane manifests', () => {
     for (const file of scanned) {
       if (file.startsWith(SERVER_ONLY + sep)) continue
       if (owner(file)) continue
-      const text = readFileSync(file, 'utf8')
-      for (const pattern of CALLS) {
-        for (const match of text.matchAll(pattern)) {
-          if (!KEY.test(match[1]) || !lanesOfKey.has(match[1])) continue
-          if (baselineEntries.has(baselineKey('orphan', relative(WEB, file), match[1]))) continue
-          orphans.push(`${relative(WEB, file)}: t('${match[1]}')`)
-        }
+      const text = stripComments(readFileSync(file, 'utf8'))
+      for (const called of calledSurfaceKeys(text)) {
+        if (!KEY.test(called) || !lanesOfKey.has(called)) continue
+        if (baselineEntries.has(baselineKey('orphan', relative(WEB, file), called))) continue
+        orphans.push(`${relative(WEB, file)}: t('${called}')`)
       }
     }
     expect(orphans, 'a surface that renders lane keys without a *-lanes.ts').toEqual([])
