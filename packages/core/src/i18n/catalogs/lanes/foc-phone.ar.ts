@@ -35,7 +35,8 @@ export const ar: Record<string, string> = {
   'focPhone.block.start':
     'ابدأ {minutes, plural, zero {دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{minutes} دقائق} many {{minutes} دقيقة} other {{minutes} دقيقة}}',
   'focPhone.block.afterStart':
-    'بعدها تتحول الصفحة إلى ساعة وتُحسب مرات تبديل التبويب. الخروج المبكر يسألك عن السبب قبل أن يسمح لك بالخروج.',
+    'تُحسب مرات تبديل التبويب، والخروج المبكر يسألك عن السبب قبل أن يسمح لك بالخروج.',
+  'focPhone.block.endsAt': 'ينتهي {time}',
   'focPhone.block.more': 'كل ما تبقى في هذه الصفحة',
   'focPhone.page.tabStandard': 'التركيز العادي',
   'focPhone.page.tabMax': 'وضع التركيز الأقصى',

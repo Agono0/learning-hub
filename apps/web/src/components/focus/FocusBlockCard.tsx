@@ -49,6 +49,11 @@ export interface FocusBlockCardProps {
    * block's own minutes.
    */
   blockMinutes?: number | null
+  /**
+   * When the block the button starts ends, already formatted. Only a planned block has an honest
+   * end time: with nothing planned the length is the person's to pick, so there is nothing to say.
+   */
+  endsAt?: string | null
 }
 
 /** A draft card never ends a session; the panel can only reach this while one runs. */
@@ -64,6 +69,7 @@ export function FocusBlockCard({
   locale,
   running = null,
   blockMinutes = null,
+  endsAt = null,
 }: FocusBlockCardProps) {
   const { t } = useAppTranslator(locale)
   const isRunning = running !== null
@@ -139,6 +145,12 @@ export function FocusBlockCard({
           >
             {t('focPhone.block.start', { minutes })}
           </button>
+
+          {endsAt !== null && (
+            <p className="text-sm text-secondary" data-testid="focus-block-ends">
+              {t('focPhone.block.endsAt', { time: endsAt })}
+            </p>
+          )}
 
           <p className="max-w-[58ch] text-sm text-secondary">{t('focPhone.block.afterStart')}</p>
         </>

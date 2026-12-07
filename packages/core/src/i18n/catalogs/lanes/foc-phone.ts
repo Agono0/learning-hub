@@ -35,7 +35,8 @@ export const en: Record<string, string> = {
   'focPhone.block.minutes': '{n} min',
   'focPhone.block.start': 'Start {minutes} minutes',
   'focPhone.block.afterStart':
-    'Then this page becomes the clock and tab switches are counted. Leaving early asks you why before it lets you go.',
+    'Tab switches are counted, and leaving early asks you why before it lets you go.',
+  'focPhone.block.endsAt': 'Ends {time}',
   'focPhone.block.more': 'Everything else on this page',
   'focPhone.page.tabStandard': 'Standard Focus',
   'focPhone.page.tabMax': 'Max Focus Mode',
