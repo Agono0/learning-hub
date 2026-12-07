@@ -20,6 +20,12 @@
  * PATCH and DELETE name a key and no source, so they read the row first (`highlightByKey`) and ask
  * the guard about the source the key belongs to. A key in a workspace the caller has no seat in
  * answers the same 404 an unknown key does.
+ *
+ * The capability is named at the identity call as well as at the guard, because a bare
+ * `requirePrincipal` refuses every key with `key_route_ungated` (403) before the row is read - which
+ * told a key pinned to another workspace that the source existed, the one thing this route's 404 is
+ * there to hide. The two checks answer different questions: this one says whether the credential may
+ * act at all, `sourceFor` says on which row.
  */
 import { z } from 'zod'
 import * as readerHighlightsRepo from '@learning-hub/db/repos/reader-highlights'
@@ -56,7 +62,7 @@ const deleteSchema = z.object({ key: keySchema })
 const notFound = () => Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.read' })
   const raw = new URL(req.url).searchParams.get('sourceId')
   const sourceId = Number(raw)
   if (!raw || !Number.isInteger(sourceId) || sourceId <= 0)
@@ -69,7 +75,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   sourceFor(principal, body.sourceId, 'content.edit')
   let rects = null
@@ -101,7 +107,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.edit' })
   const body = await readJson(req, patchSchema)
   const existing = readerHighlightsRepo.highlightByKey(body.key)
   if (!existing) return notFound()
@@ -115,7 +121,7 @@ export const PATCH = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'content.delete' })
   const body = await readJson(req, deleteSchema)
   const existing = readerHighlightsRepo.highlightByKey(body.key)
   if (!existing) return notFound()
