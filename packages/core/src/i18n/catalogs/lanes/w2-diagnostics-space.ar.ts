@@ -11,7 +11,7 @@ export const ar: Record<string, string> = {
   'diagnostics.space.tablesUnavailable':
     'هذا الإصدار من قاعدة البيانات لا يستطيع الإبلاغ عن أحجام الجداول، لذلك تظهر العائلات أدناه غير متاحة بدل تخمين.',
   'diagnostics.space.unavailable': 'غير متاح',
-  'diagnostics.space.family.row': '{family}: {size} في {tables} جدولا',
+  'diagnostics.space.family.row': '{family}: {size} في {tables, plural, zero {صفر جدول} one {جدول واحد} two {جدولين} few {# جداول} many {# جدولًا} other {# جدول}}',
   'diagnostics.space.unbounded': 'هذه تنمو إلى الأبد بالتصميم وتُحفظ: {tables}.',
   'diagnostics.space.vacuum': 'ضغط الملف يحتاج {needs} من مساحة القرص الحرة. {verdict}',
   'diagnostics.space.vacuum.allowed': 'المساحة كافية.',
@@ -19,7 +19,7 @@ export const ar: Record<string, string> = {
   'diagnostics.space.vacuum.writeInProgress': 'هناك عملية كتابة جارية، لذلك لا يمكن التنفيذ الآن.',
   'diagnostics.space.backup.title': 'حجم النسخة الاحتياطية',
   'diagnostics.space.backup.line':
-    'ستكون النسخة الاحتياطية نحو {size}. الحد الأقصى {limit}، ويُحتفظ بـ {kept} نسخ.',
+    'ستكون النسخة الاحتياطية نحو {size}. الحد الأقصى {limit}، ويُحتفظ بـ {kept, plural, zero {صفر نسخة} one {نسخة واحدة} two {نسختين} few {# نسخ} many {# نسخة} other {# نسخة}}.',
   'diagnostics.space.backup.write': 'تناسب الحد، وتوجد مساحة على القرص.',
   'diagnostics.space.backup.tooLarge': 'تتجاوز الحد، لذلك سيُرفض النسخ الاحتياطي.',
   'diagnostics.space.backup.noSpace': 'لا توجد مساحة كافية على القرص، لذلك سيُرفض النسخ الاحتياطي.',

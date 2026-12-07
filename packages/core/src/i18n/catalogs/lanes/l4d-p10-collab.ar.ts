@@ -12,7 +12,7 @@ export const ar: Record<string, string> = {
   'diagnostics.failed-pages': 'صفحات تعذّر فهرستها',
   'diagnostics.quarantined-rows': 'صفوف معزولة',
   'diagnostics.announce.busy': 'جارٍ العمل على فهرس الروابط.',
-  'diagnostics.announce.done': 'تم. كُتبت {pages} صفحة.',
+  'diagnostics.announce.done': 'تم. كُتبت {pages, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}.',
   'diagnostics.action.rebuild': 'أعد بناء الفهرس',
   'diagnostics.action.prune': 'احذف صفوف الصفحات المحذوفة',
   'diagnostics.estimate.rebuild':

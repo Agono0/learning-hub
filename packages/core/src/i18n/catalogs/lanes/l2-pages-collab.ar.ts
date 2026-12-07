@@ -414,7 +414,7 @@ export const ar: Record<string, string> = {
   'diagnostics.rebuild': 'أعد بناء الفهرس',
   'diagnostics.rebuild-progress': '{done} من {total} صفحة',
   'diagnostics.rebuild-done':
-    'بُنيت {done} صفحة: {changed} متغيرة، {skipped} متجاوزة، {failed} فاشلة، {rows} صفًا.',
+    'بُنيت {done, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}: {changed, plural, zero {صفر صفحة متغيرة} one {صفحة واحدة متغيرة} two {صفحتين متغيرتين} few {# صفحات متغيرة} many {# صفحة متغيرة} other {# صفحة متغيرة}}، و{skipped, plural, zero {صفر صفحة متجاوزة} one {صفحة واحدة متجاوزة} two {صفحتين متجاوزتين} few {# صفحات متجاوزة} many {# صفحة متجاوزة} other {# صفحة متجاوزة}}، و{failed, plural, zero {صفر صفحة فاشلة} one {صفحة واحدة فاشلة} two {صفحتين فاشلتين} few {# صفحات فاشلة} many {# صفحة فاشلة} other {# صفحة فاشلة}}، و{rows, plural, zero {صفر صف} one {صف واحد} two {صفين} few {# صفوف} many {# صفًا} other {# صف}}.',
   'diagnostics.rebuild-failed': 'لم يكتمل إعادة البناء.',
   'history.day': '{date} ({count})',
   'history.load-more': 'حمّل المزيد',
@@ -490,7 +490,7 @@ export const ar: Record<string, string> = {
   'diagnostics.resolution-card-id': 'ببطاقة: {count}',
   'diagnostics.repair': 'إصلاحات أبلغ عنها إعادة البناء',
   'diagnostics.repair-alias-removed': 'الاسم البديل {alias} لم يبق موجودًا، فالرابط إليه غير محلول.',
-  'diagnostics.stale': 'تغيرت {pages} صفحة منذ آخر بناء كامل، وأقدمها قبل {seconds} ثانية.',
+  'diagnostics.stale': 'تغيرت {pages, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} منذ آخر بناء كامل، وأقدمها قبل {seconds, plural, zero {صفر ثانية} one {ثانية واحدة} two {ثانيتين} few {# ثوانٍ} many {# ثانية} other {# ثانية}}.',
   'diagnostics.stale-now': 'الفهرس مطابق للصفحات.',
   'diagnostics.corruption': 'صفوف فهرس تالفة',
   'diagnostics.corruption-none': 'صفوف الفهرس متسقة.',
@@ -505,7 +505,7 @@ export const ar: Record<string, string> = {
   'diagnostics.corruption-foreign-key':
     '{count, plural, zero {لا صفوف تفشل في مفتاح خارجي} one {صف واحد يفشل في مفتاح خارجي} two {صفان يفشلان في مفتاح خارجي} few {# صفوف تفشل في مفتاح خارجي} many {# صفًا يفشل في مفتاح خارجي} other {# صف يفشل في مفتاح خارجي}}',
   'diagnostics.repair-index': 'أصلح الصفحات المتأثرة',
-  'diagnostics.repair-done': 'أُصلحت {pages} صفحة، والمحتوى لم يُمس.',
+  'diagnostics.repair-done': 'أُصلحت {pages, plural, zero {صفر صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}، والمحتوى لم يُمس.',
   'diagnostics.repair-full': 'التلف غير محدد المكان، فأُعيد بناء الفهرس كله.',
   'diagnostics.repair-none': 'لا شيء لإصلاحه.',
   'diagnostics.repair-failed': 'لم يكتمل الإصلاح.',

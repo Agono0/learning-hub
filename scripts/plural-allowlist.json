@@ -274,5 +274,11 @@
   "l7.review.alternate": "a position in a list (\"{index}/{total}\"), not a count",
   "exam.error.band_gap": "a score threshold (\"درجة قريبة من {from}\"), not a count",
   "exam.error.retake_hours_invalid": "a range (\"من {min} إلى {max} ساعة\"); no single noun agrees with one number",
-  "exam.error.timing_total_invalid": "a range (\"بين {min} و{max} دقيقة\"); no single noun agrees with one number"
+  "exam.error.timing_total_invalid": "a range (\"بين {min} و{max} دقيقة\"); no single noun agrees with one number",
+  "consistency.reconcile.historyAhead": "the counted variable already carries its block; {digits} is the preformatted number handed in for the numerals preference, not a second count",
+  "consistency.reconcile.recordAhead": "the counted variable already carries its block; {digits} is the preformatted number handed in for the numerals preference, not a second count",
+  "consistency.source.days": "the counted variable already carries its block; {digits} is the preformatted number handed in for the numerals preference, not a second count",
+  "consistency.standing.counted": "the counted variable already carries its block; {digits} is the preformatted number handed in for the numerals preference, not a second count",
+  "consistency.window": "the counted variable already carries its block; {digits} is the preformatted number handed in for the numerals preference, not a second count",
+  "consistency.reconcile.agrees": "a streak length in parentheses; no noun agrees with it in the sentence"
 }

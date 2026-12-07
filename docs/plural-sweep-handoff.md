@@ -128,3 +128,8 @@ normally.
 Two of the l9 keys swept here - `l9.preview.facts` and `l9.raid.places` - sit in groups that
 commit converted, but their text on main was still standard Arabic when they were swept. If the
 dialect pass rewrites them, the blocks go with them.
+
+**A lane that keeps its Arabic beside its English.** `l6d-reading-studio.ts` holds both: an `en`
+export and, below it, an `ar` export, unlike every other lane's `<lane>.ar.ts`. Editing by key
+alone hits the English string first, because the same key appears twice in the file. Search for the
+key after the `export const ar` marker.
