@@ -98,6 +98,7 @@
         "check:i18n-keys-used:test",
         "check:i18n-namespaces",
         "check:i18n-parity",
+        "check:ink-on-fill",
         "check:jsx-entities",
         "check:jsx-scope",
         "check:key-routes",
@@ -176,6 +177,7 @@
         "test:conflict-markers",
         "test:dom",
         "test:hardcoded-white",
+        "test:ink-on-fill",
         "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
@@ -354,6 +356,7 @@
         "check:i18n-keys-used:test",
         "check:i18n-namespaces",
         "check:i18n-parity",
+        "check:ink-on-fill",
         "check:jsx-entities",
         "check:jsx-scope",
         "check:key-routes",
@@ -432,6 +435,7 @@
         "test:conflict-markers",
         "test:dom",
         "test:hardcoded-white",
+        "test:ink-on-fill",
         "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
@@ -582,7 +586,7 @@
     },
     {
       "path": "scripts/check-baseline-quantity.mjs",
-      "sha256": "3f857a558cb77707caaeec89a88b0d8a11a9f4802297eed5592e416eb4502a47",
+      "sha256": "5773e5d8506f10a222b77356ff50930a07a3ad13a4243e3d2594027c7274448f",
       "directScriptReferences": [
         "check:baseline-quantity"
       ]
@@ -756,6 +760,13 @@
       ]
     },
     {
+      "path": "scripts/check-ink-on-fill.mjs",
+      "sha256": "12aece82712139865894688f761048b5dd08489e9085466287b052edfb3a333e",
+      "directScriptReferences": [
+        "check:ink-on-fill"
+      ]
+    },
+    {
       "path": "scripts/check-jsx-entities.mjs",
       "sha256": "3fc21a27b47592a6f94a7f751c077ee72c75b2bbd44a682be6974b37328e9fac",
       "directScriptReferences": [
@@ -778,7 +789,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "5ac64d28568ab719de3c72a9d9189382f5752ba185b19f910e7a1709e6113d1b",
+      "sha256": "c944319b7466d8cc9c56d99fa3fb378cb9c70981c3269b3f0618556db2c4d83c",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -1787,6 +1798,18 @@
       ]
     },
     {
+      "name": "check:ink-on-fill",
+      "command": "node scripts/check-ink-on-fill.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
       "name": "check:jsx-entities",
       "command": "node scripts/check-jsx-entities.mjs",
       "groups": [
@@ -2667,6 +2690,18 @@
     {
       "name": "test:hardcoded-white",
       "command": "node --test scripts/check-hardcoded-white.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "test:ink-on-fill",
+      "command": "node --test scripts/check-ink-on-fill.test.mjs",
       "groups": [
         "members"
       ],

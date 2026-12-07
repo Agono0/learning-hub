@@ -362,7 +362,7 @@ export function SuccessiveRelearningStudio() {
                   <button
                     type="button"
                     onClick={() => handleTrial(true)}
-                    className="flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-700 transition-colors shadow-sm"
+                    className="flex items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-3 text-sm font-semibold text-white hover:bg-emerald-800 transition-colors shadow-sm"
                   >
                     <CheckCircle2 className="h-5 w-5" />
                     Recalled Correctly (+1 Streak towards Criterion)

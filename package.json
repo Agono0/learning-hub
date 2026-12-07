@@ -30,6 +30,8 @@
     "check:a11y-labels": "node scripts/check-aria-labels.mjs",
     "check:hardcoded-white": "node scripts/check-hardcoded-white.mjs",
     "test:hardcoded-white": "node --test scripts/check-hardcoded-white.test.mjs",
+    "check:ink-on-fill": "node scripts/check-ink-on-fill.mjs",
+    "test:ink-on-fill": "node --test scripts/check-ink-on-fill.test.mjs",
     "check:a11y-labels:test": "node --test scripts/check-aria-labels.test.mjs",
     "check:unrun-tests": "node scripts/check-unrun-tests.mjs",
     "check:bundle-budget": "node scripts/check-bundle-budget.mjs",

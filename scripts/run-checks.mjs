@@ -224,6 +224,11 @@ export const MEMBERS = [
   'test:conflict-markers',
   'check:hardcoded-white',
   'test:hardcoded-white',
+  // The same class lists, asked the question the gate above answers with a shade: white ink on a
+  // fill, as a measured ratio in both palettes. `bg-amber-600 text-white` was a "solid surface" to
+  // the shade proxy at 3.20:1, and 37 sites shipped that way with every gate green.
+  'check:ink-on-fill',
+  'test:ink-on-fill',
   'test:shot-manifest',
   'check:copy-literals',
   'check:percent-signs',

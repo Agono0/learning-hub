@@ -502,7 +502,7 @@ export function FeynmanSocraticStudio({
                 type="button"
                 onClick={() => void handleSaveAllGapCards()}
                 disabled={isSaving || decksError}
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-600 text-white shadow-xs flex items-center gap-1 transition disabled:opacity-50"
+                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-800 text-white shadow-xs flex items-center gap-1 transition disabled:opacity-50"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Save All Gap Cards</span>

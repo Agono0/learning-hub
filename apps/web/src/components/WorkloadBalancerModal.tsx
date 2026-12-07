@@ -312,7 +312,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
               type="button"
               disabled={catchUpMutation.isPending || overdueCount === 0}
               onClick={() => catchUpMutation.mutate()}
-              className="w-full mt-2 flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-500 text-white transition-colors disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
+              className="w-full mt-2 flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold rounded-lg bg-amber-700 hover:bg-amber-800 text-white transition-colors disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
             >
               <Flame className="h-4 w-4" />
               {catchUpMutation.isPending ? 'Rescheduling...' : 'Recover Overdue Backlog'}

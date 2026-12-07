@@ -222,8 +222,13 @@
   --status-success-text: #065f46; /* emerald-800: AA on the emerald/15 badge tint */
   --status-warning-text: #92400e; /* amber-800 */
   --status-info-text: #0369a1; /* sky-700 */
-  /* 500-level equivalents: darker in light (AA as text + 3:1 as fills), the
-     raw 500 steps in dark (no dark-mode visual change). */
+  /* 500-level equivalents: one step darker than the raw 500, and the SAME value in
+     both modes. `-strong` is a fill role - `bg-emerald-500` paints it - and white
+     ink on the raw 500 steps measured 2.15:1 (amber), 2.54:1 (emerald) and 2.77:1
+     (sky) in dark, so a fill cannot be brighter there than it is here. The same
+     value still clears 3:1 as an icon on the dark page (3.30-3.89:1), which is
+     what the `text-emerald-500` call sites are. Danger already works this way:
+     `--danger-strong` is rose-600 in both modes. */
   --status-success-strong: #047857; /* emerald-700 */
   --status-warning-strong: #b45309; /* amber-700 */
   --status-info-strong: #0369a1; /* sky-700 */
@@ -358,8 +363,13 @@
   --status-success-text: #065f46; /* emerald-800: AA on the emerald/15 badge tint */
   --status-warning-text: #92400e; /* amber-800 */
   --status-info-text: #0369a1; /* sky-700 */
-  /* 500-level equivalents: darker in light (AA as text + 3:1 as fills), the
-     raw 500 steps in dark (no dark-mode visual change). */
+  /* 500-level equivalents: one step darker than the raw 500, and the SAME value in
+     both modes. `-strong` is a fill role - `bg-emerald-500` paints it - and white
+     ink on the raw 500 steps measured 2.15:1 (amber), 2.54:1 (emerald) and 2.77:1
+     (sky) in dark, so a fill cannot be brighter there than it is here. The same
+     value still clears 3:1 as an icon on the dark page (3.30-3.89:1), which is
+     what the `text-emerald-500` call sites are. Danger already works this way:
+     `--danger-strong` is rose-600 in both modes. */
   --status-success-strong: #047857; /* emerald-700 */
   --status-warning-strong: #b45309; /* amber-700 */
   --status-info-strong: #0369a1; /* sky-700 */
@@ -471,9 +481,11 @@
   --status-success-text: #34d399; /* emerald-400 */
   --status-warning-text: #fbbf24; /* amber-400 */
   --status-info-text: #38bdf8; /* sky-400 */
-  --status-success-strong: #10b981; /* emerald-500 (raw step, unchanged) */
-  --status-warning-strong: #f59e0b; /* amber-500 */
-  --status-info-strong: #0ea5e9; /* sky-500 */
+  /* The fill steps are the light ones, on purpose: white on the raw 500 measured
+     2.54:1 / 2.15:1 / 2.77:1 here (see the light block). */
+  --status-success-strong: #047857; /* emerald-700, same as light */
+  --status-warning-strong: #b45309; /* amber-700 */
+  --status-info-strong: #0369a1; /* sky-700 */
   --danger-text: #fb7185; /* rose-400 */
   /* Alias tokens, dark side (see the light block above). `--hub-surface` is the raised surface a
      track or a hover sits on, so it is `--hub-panel-2` and not a wash of the panel it covers. */
