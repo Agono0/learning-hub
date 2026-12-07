@@ -36,6 +36,26 @@ describe('CertificateSheet', () => {
     expect(out).toContain('dir="ltr"')
   })
 
+  it('prints where the code can be checked when the caller has an origin', () => {
+    const withUrl = html(
+      React.createElement(CertificateSheet, {
+        facts: facts({ snapshot: { title: 'Drawing', lessons: 5, estHours: 3, examScore: 0.9 } }),
+        t: createTranslator('en'),
+        locale: 'en',
+        verifyUrl: 'https://app.example/verify?code=ABCD234567',
+      }),
+    )
+    expect(withUrl).toContain('https://app.example/verify?code=ABCD234567')
+    const withoutUrl = html(
+      React.createElement(CertificateSheet, {
+        facts: facts({ snapshot: { title: 'Drawing', lessons: 5, estHours: 3, examScore: 0.9 } }),
+        t: createTranslator('en'),
+        locale: 'en',
+      }),
+    )
+    expect(withoutUrl).not.toContain('/verify?code=')
+  })
+
   it('reads right to left in Arabic with the code kept left to right', () => {
     const out = html(
       React.createElement(CertificateSheet, {
