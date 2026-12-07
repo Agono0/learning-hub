@@ -55,6 +55,7 @@ function Card({ label, children }: { label: string; children: React.ReactNode })
 function App() {
   return (
     <div className="relative min-h-screen bg-neutral-50 p-4 dark:bg-(--hub-bg)">
+      <div className="ambient-mesh" aria-hidden />
       <Grid />
       <div className="relative mx-auto flex w-full max-w-4xl flex-col gap-5">
         <div className="text-sm">

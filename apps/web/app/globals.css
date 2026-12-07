@@ -1537,8 +1537,18 @@ html.theme-e-ink .glass-field {
 }
 
 .glass-surface::after {
-  /* Specular rim: light gathering along the edge that faces the light, drawn as a gradient ring
-     rather than a uniform stroke, so the top-left edge catches and the opposite edge only glints.
+  /* Specular rim: light gathering along the edge that faces the light, drawn as a ring rather than a
+     uniform stroke. Two layers, because a real pane does two things at that edge and a single
+     gradient did neither convincingly:
+
+     1. A conic sweep, so the rim is bright where the surface turns toward the light (top-left),
+        falls away through the sides, and is *dark* on the far edge rather than merely less bright.
+        A rim of one brightness all the way round reads as a border, which is what a flat gradient
+        and a uniform hairline both looked like.
+     2. A fringe on the lit arc only: cyan at the very corner, warm just past it, gone by a third of
+        the way round. Real chromatic separation happens on the edge the light is entering, not on
+        the edge it is leaving.
+
      Masked to a 1.25px band so it follows whatever border-radius the surface was given. The vendored
      component computes a rim-specular channel in its displacement map (B) but its filter never reads
      it, so the highlight has to be drawn here. */
@@ -1547,13 +1557,26 @@ html.theme-e-ink .glass-field {
   inset: 0;
   border-radius: inherit;
   padding: 1.25px;
-  background: linear-gradient(
-    155deg,
-    rgb(255 255 255 / 0.72) 0%,
-    rgb(255 255 255 / 0.14) 24%,
-    rgb(255 255 255 / 0) 52%,
-    rgb(255 255 255 / 0.22) 100%
-  );
+  --glass-light: 315deg;
+  background-image:
+    linear-gradient(
+      155deg,
+      rgb(120 212 255 / 0.5) 0%,
+      rgb(120 212 255 / 0.12) 7%,
+      rgb(255 226 150 / 0) 12%,
+      rgb(255 226 150 / 0.34) 20%,
+      rgb(255 226 150 / 0) 33%
+    ),
+    conic-gradient(
+      from var(--glass-light),
+      rgb(255 255 255 / 0.85) 0deg,
+      rgb(255 255 255 / 0.32) 52deg,
+      rgb(255 255 255 / 0.06) 118deg,
+      rgb(0 0 0 / 0.26) 180deg,
+      rgb(255 255 255 / 0.05) 242deg,
+      rgb(255 255 255 / 0.36) 306deg,
+      rgb(255 255 255 / 0.85) 360deg
+    );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -1566,13 +1589,25 @@ html.theme-e-ink .glass-field {
 }
 
 .dark .glass-surface::after {
-  background: linear-gradient(
-    155deg,
-    rgb(255 255 255 / 0.42) 0%,
-    rgb(255 255 255 / 0.08) 26%,
-    rgb(255 255 255 / 0) 55%,
-    rgb(255 255 255 / 0.16) 100%
-  );
+  background-image:
+    linear-gradient(
+      155deg,
+      rgb(110 200 255 / 0.34) 0%,
+      rgb(110 200 255 / 0.08) 7%,
+      rgb(255 220 150 / 0) 12%,
+      rgb(255 220 150 / 0.24) 20%,
+      rgb(255 220 150 / 0) 33%
+    ),
+    conic-gradient(
+      from var(--glass-light),
+      rgb(255 255 255 / 0.5) 0deg,
+      rgb(255 255 255 / 0.18) 52deg,
+      rgb(255 255 255 / 0.03) 118deg,
+      rgb(0 0 0 / 0.34) 180deg,
+      rgb(255 255 255 / 0.03) 242deg,
+      rgb(255 255 255 / 0.2) 306deg,
+      rgb(255 255 255 / 0.5) 360deg
+    );
 }
 
 .glass-panel {
@@ -2666,3 +2701,62 @@ html[data-lh-tier='off'] .lh-star-border {
   animation: none;
   transform: rotate(0.55turn);
 }
+
+/* ---------------------------------------------------------------------------
+ * Ambient mesh: the background worth refracting.
+ *
+ * A pane can only bend what is behind it, and a flat wash refracts to a flat wash. This is a slow
+ * gradient mesh in the palette's own tokens with a fine grain over it, so a card edge crosses real
+ * colour boundaries and the lens has something to pull. Every colour is a token, so a palette switch
+ * re-tints it with the rest of the UI.
+ *
+ * Cost discipline: the drift is a transform on an oversized pseudo-element (compositor only), the
+ * grain is a static data-URI image at low opacity, and nothing here repaints per frame.
+ * ------------------------------------------------------------------------- */
+.ambient-mesh {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ambient-mesh::before {
+  content: '';
+  position: absolute;
+  inset: -35%;
+  background:
+    radial-gradient(38% 44% at 22% 18%, color-mix(in oklab, var(--aura-1) 88%, transparent) 0%, transparent 70%),
+    radial-gradient(34% 38% at 78% 26%, color-mix(in oklab, var(--aura-2) 76%, transparent) 0%, transparent 72%),
+    radial-gradient(46% 42% at 62% 78%, color-mix(in oklab, var(--aura-3) 58%, transparent) 0%, transparent 74%),
+    radial-gradient(30% 34% at 12% 84%, color-mix(in oklab, var(--aura-2) 62%, transparent) 0%, transparent 70%);
+  filter: blur(18px) saturate(1.15);
+  will-change: transform;
+  animation: ambient-mesh-drift 44s ease-in-out infinite alternate;
+}
+
+.ambient-mesh::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+@keyframes ambient-mesh-drift {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 3%, 0) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-mesh::before {
+    animation: none;
+  }
+}
+
