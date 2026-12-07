@@ -8,7 +8,7 @@ import { dismissReport, type CardReport } from '@learning-hub/core/share/card-re
 import { db } from '@learning-hub/db/client'
 import { cardReports } from '@learning-hub/db/schema/20-shared-material-channels-lh-share-v2'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const asReport = (row: typeof cardReports.$inferSelect): CardReport => ({
   id: row.id,
@@ -25,8 +25,13 @@ const asReport = (row: typeof cardReports.$inferSelect): CardReport => ({
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   // The principal comes first: a lookup before it answers 404 to a stranger and tells them nothing
   // true about the report, and an ungated POST closes anyone's report.
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
+  // Closing a report is moderation of the channel the card was shared into, so it asks the
+  // capability that names that authority. No scope grants `channel.moderate`, so no key holds it
+  // however it was minted. The check sits before the lookup on purpose: a stranger learns nothing
+  // about which report ids exist.
+  requireKeyHolds(principal, 'channel.moderate')
   const row = db.select().from(cardReports).where(eq(cardReports.id, id)).get()
   if (!row) return Response.json({ error: 'not found' }, { status: 404 })
   const next = dismissReport(asReport(row), new Date().toISOString())
