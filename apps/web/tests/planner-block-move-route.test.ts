@@ -26,6 +26,10 @@ let dbm: typeof import('@learning-hub/db')
 const tonight = '2026-12-03'
 const tomorrow = '2026-12-04'
 
+// Fixture tokens, not copy: the labels are rows in the test's own database, and a catalog
+// sentence here would read as an assertion on the app's words (#3751).
+const MOVING = 'fixture-alpha'
+
 const stored = () => dbm.listPlannedBlocks({ from: tonight, to: tomorrow })
 const snapshot = () => JSON.stringify(stored())
 
@@ -33,12 +37,12 @@ const seed = (extra: Parameters<typeof dbm.replacePlannedBlocks>[0] = []) =>
   dbm.replacePlannedBlocks(
     [
       // The block the guard would move: 21:00 to 21:45, still open.
-      { date: tonight, startMinute: 1260, endMinute: 1305, minutes: 45, courseId: 7, label: 'Statistics' },
+      { date: tonight, startMinute: 1260, endMinute: 1305, minutes: 45, courseId: 7, label: MOVING },
       // A neighbour on the same day, which a move must leave exactly as it is.
-      { date: tonight, startMinute: 540, endMinute: 600, minutes: 60, courseId: 8, label: 'Algebra' },
+      { date: tonight, startMinute: 540, endMinute: 600, minutes: 60, courseId: 8, label: 'fixture-beta' },
       // Tomorrow already has its own blocks, so the move has to find a slot rather than land on one.
-      { date: tomorrow, startMinute: 540, endMinute: 600, minutes: 60, courseId: 9, label: 'Geometry' },
-      { date: tomorrow, startMinute: 600, endMinute: 660, minutes: 60, courseId: 10, label: 'History' },
+      { date: tomorrow, startMinute: 540, endMinute: 600, minutes: 60, courseId: 9, label: 'fixture-gamma' },
+      { date: tomorrow, startMinute: 600, endMinute: 660, minutes: 60, courseId: 10, label: 'fixture-delta' },
       ...extra,
     ],
     { from: tonight, to: tomorrow },
@@ -50,7 +54,7 @@ const move = (id: string, date: string) =>
     { params: Promise.resolve({ id }) },
   )
 
-const statistics = () => stored().find((block) => block.label === 'Statistics')!
+const moving = () => stored().find((block) => block.label === MOVING)!
 
 beforeAll(async () => {
   dbm = await import('@learning-hub/db')
@@ -79,7 +83,7 @@ describe('PATCH /api/planner/blocks/:id { date }', () => {
   })
 
   it('moves the one block to the earliest free time on the next day and keeps its id', async () => {
-    const before = statistics()
+    const before = moving()
     const res = await move(String(before.id), tomorrow)
     expect(res.status).toBe(200)
     const body = (await res.json()) as Record<string, unknown>
@@ -89,7 +93,7 @@ describe('PATCH /api/planner/blocks/:id { date }', () => {
       startMinute: 1260,
       endMinute: 1305,
     })
-    const after = statistics()
+    const after = moving()
     expect(after.id).toBe(before.id)
     expect(after.date).toBe(tomorrow)
     // 06:00 is the earliest free time tomorrow that holds 45 minutes.
@@ -98,26 +102,26 @@ describe('PATCH /api/planner/blocks/:id { date }', () => {
       endMinute: 405,
     })
     expect(after.minutes).toBe(45)
-    expect(after.label).toBe('Statistics')
+    expect(after.label).toBe(MOVING)
   })
 
   it('leaves the day it left and the day it joined otherwise untouched', async () => {
-    const before = stored().filter((block) => block.label !== 'Statistics')
-    await move(String(statistics().id), tomorrow)
-    const after = stored().filter((block) => block.label !== 'Statistics')
+    const before = stored().filter((block) => block.label !== MOVING)
+    await move(String(moving().id), tomorrow)
+    const after = stored().filter((block) => block.label !== MOVING)
     expect(after).toEqual(before)
   })
 
   it('says so and writes nothing when the block is already on that day', async () => {
     const before = snapshot()
-    const res = await move(String(statistics().id), tonight)
+    const res = await move(String(moving().id), tonight)
     expect(res.status).toBe(200)
     expect(((await res.json()) as Record<string, unknown>).moved).toBe(false)
     expect(snapshot()).toBe(before)
   })
 
   it('refuses a block that already has time on it and writes nothing', async () => {
-    const block = statistics()
+    const block = moving()
     dbm.setPlannedBlockStatus(block.id, 'in-progress')
     const before = snapshot()
     const res = await move(String(block.id), tomorrow)
@@ -130,8 +134,8 @@ describe('PATCH /api/planner/blocks/:id { date }', () => {
     // Tomorrow filled from 06:00 to 23:00 in whole hours, and nothing else on it, so no gap holds
     // 45 minutes and no two rows share a start minute.
     const full: Parameters<typeof dbm.replacePlannedBlocks>[0] = [
-      { date: tonight, startMinute: 1260, endMinute: 1305, minutes: 45, courseId: 7, label: 'Statistics' },
-      { date: tonight, startMinute: 540, endMinute: 600, minutes: 60, courseId: 8, label: 'Algebra' },
+      { date: tonight, startMinute: 1260, endMinute: 1305, minutes: 45, courseId: 7, label: MOVING },
+      { date: tonight, startMinute: 540, endMinute: 600, minutes: 60, courseId: 8, label: 'fixture-beta' },
     ]
     for (let minute = 360; minute + 60 <= 1380; minute += 60) {
       full.push({
@@ -140,12 +144,12 @@ describe('PATCH /api/planner/blocks/:id { date }', () => {
         endMinute: minute + 60,
         minutes: 60,
         courseId: 9,
-        label: `Fill ${minute}`,
+        label: `fixture-fill-${minute}`,
       })
     }
     dbm.replacePlannedBlocks(full, { from: tonight, to: tomorrow })
     const before = snapshot()
-    const res = await move(String(statistics().id), tomorrow)
+    const res = await move(String(moving().id), tomorrow)
     expect(res.status).toBe(409)
     expect(((await res.json()) as Record<string, unknown>).code).toBe('no_room_on_day')
     expect(snapshot()).toBe(before)
