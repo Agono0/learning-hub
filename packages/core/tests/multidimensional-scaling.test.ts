@@ -148,3 +148,39 @@ describe('full multidimensional scaling & psychological space recovery', () => {
     expect(dissimilarityMatrix[0]![1]).toBeLessThan(dissimilarityMatrix[0]![2]!)
   })
 })
+
+describe('MDS configuration defaults and bounds (#2089)', () => {
+  const D = [
+    [0.0, 1.0, 1.414],
+    [1.0, 0.0, 1.0],
+    [1.414, 1.0, 0.0],
+  ]
+
+  it('fills every default when a caller passes no configuration', () => {
+    // These are the values `mdsConfigurationSchema.parse({})` used to supply: two
+    // dimensions, 300 iterations, a 1e-5 stress tolerance, a 0.15 learning rate, the
+    // euclidean metric and Minkowski p = 2.
+    const mds = performMultidimensionalScaling(D)
+    expect(mds.dimensionCount).toBe(2)
+    expect(mds.iterations).toBeLessThanOrEqual(300)
+    expect(mds.coordinates[0]).toHaveLength(2)
+  })
+
+  it('rejects a configuration outside the bounds the schema enforced', () => {
+    expect(() => performMultidimensionalScaling(D, { targetDimensions: 11 })).toThrow(
+      /targetDimensions must be between 1 and 10/,
+    )
+    expect(() => performMultidimensionalScaling(D, { maxIterations: 5 })).toThrow(
+      /maxIterations must be between 10 and 2000/,
+    )
+    expect(() => performMultidimensionalScaling(D, { stressTolerance: 0.5 })).toThrow(
+      /stressTolerance must be between/,
+    )
+    expect(() => performMultidimensionalScaling(D, { learningRate: 0 })).toThrow(
+      /learningRate must be between/,
+    )
+    expect(() => performMultidimensionalScaling(D, { targetDimensions: 2.5 })).toThrow(
+      /must be an integer/,
+    )
+  })
+})
