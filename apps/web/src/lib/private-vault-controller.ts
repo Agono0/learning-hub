@@ -47,6 +47,7 @@ import {
   recordWrong,
 } from '@learning-hub/core/private-vault/unlock-attempts'
 import type { LockReason } from '@learning-hub/core/private-vault/relock'
+import { MAX_VERSIONS_PER_ITEM, type VersionRecord } from '@learning-hub/core/private-vault/versions'
 import type { AttemptState } from '@learning-hub/core/private-vault/unlock-attempts'
 import {
   createVaultKey,
@@ -91,6 +92,35 @@ interface StoredItem {
    * could already read stays readable to them.
    */
   epoch?: number
+  /** The revisions this item replaced, oldest first. Capped at `MAX_VERSIONS_PER_ITEM`. */
+  history?: StoredRevision[]
+}
+
+/**
+ * One earlier sealed revision of an item, kept on this device beside the item it belongs to.
+ *
+ * Why here and not on the server: the vault key never leaves the device, so a server that held
+ * revisions would hold ciphertext it can never open and a wrapped key it could never rewrap. The
+ * history is as local as the item is.
+ */
+export interface StoredRevision {
+  sealed: SealedItem
+  savedAt: number
+  pinned: boolean
+}
+
+/** The stored size of a seal: the ciphertext is base64, so its byte count is the decoded length. */
+function sealedBytes(sealed: SealedItem): number {
+  const b64 = sealed.ciphertext.replace(/=+$/, '')
+  return Math.floor((b64.length * 3) / 4)
+}
+
+/**
+ * A short, stable label for a revision. It identifies which blob a row is; it is not a hash of the
+ * plaintext and the panel never presents it as one.
+ */
+function sealedFingerprint(sealed: SealedItem): string {
+  return `${sealed.v}-${sealed.iv.slice(0, 12)}`
 }
 
 interface StoredVault {
@@ -611,14 +641,81 @@ export class PrivateVaultController {
       JSON.stringify({ title, body: input.body, expiry }),
     )
     const updatedAt = this.deps.now()
+    const previous = v.items[id]
+    // The blob this save replaces becomes a revision. The list is capped at the count a workspace
+    // may keep (`MAX_VERSIONS_PER_ITEM`), and a pinned revision is kept past the cap, because the
+    // pin is the person saying this one is worth more than the count.
+    const kept = previous
+      ? [
+          ...(previous.history ?? []),
+          { sealed: previous.sealed, savedAt: previous.updatedAt, pinned: false },
+        ]
+      : []
+    const pinnedKept = kept.filter((r) => r.pinned)
+    const unpinnedKept = kept.filter((r) => !r.pinned)
+    const room = Math.max(0, MAX_VERSIONS_PER_ITEM - 1 - pinnedKept.length)
+    const history = [...pinnedKept, ...unpinnedKept.slice(Math.max(0, unpinnedKept.length - room))].sort(
+      (a, b) => a.savedAt - b.savedAt,
+    )
     this.write({
       ...v,
-      items: { ...v.items, [id]: { sealed, updatedAt, epoch: v.vaultEpoch ?? FIRST_EPOCH } },
+      items: {
+        ...v.items,
+        [id]: { sealed, updatedAt, epoch: v.vaultEpoch ?? FIRST_EPOCH, history },
+      },
     })
     this.log(input.id ? 'item_updated' : 'item_created', { itemId: id })
     this.touch()
     this.emit()
     return { ok: true, item: { id, title, body: input.body, updatedAt, expiry } }
+  }
+
+  /**
+   * The revisions kept beside one item, newest first, with the version in force last. The history
+   * panel renders this list; nothing here opens a revision, so nothing here needs the key.
+   */
+  versions(id: string): VersionRecord[] {
+    const v = this.read()
+    const item = v?.items[id]
+    if (!item) return []
+    const kept = item.history ?? []
+    const rows: VersionRecord[] = kept.map((revision, index) => ({
+      itemId: id,
+      version: index + 1,
+      savedAt: revision.savedAt,
+      author: null,
+      authorUnverified: false,
+      pinned: revision.pinned,
+      restoredFrom: null,
+      fingerprint: sealedFingerprint(revision.sealed),
+      bytes: sealedBytes(revision.sealed),
+    }))
+    rows.push({
+      itemId: id,
+      version: kept.length + 1,
+      savedAt: item.updatedAt,
+      author: null,
+      authorUnverified: false,
+      pinned: false,
+      restoredFrom: null,
+      fingerprint: sealedFingerprint(item.sealed),
+      bytes: sealedBytes(item.sealed),
+    })
+    return rows.reverse()
+  }
+
+  /** Pin or unpin a kept revision. The version in force is not a revision, so it cannot be pinned. */
+  pinVersion(id: string, version: number, pinned: boolean): boolean {
+    const v = this.read()
+    const item = v?.items[id]
+    if (!v || !item) return false
+    const history = item.history ?? []
+    const index = version - 1
+    if (index < 0 || index >= history.length) return false
+    const next = history.map((revision, i) => (i === index ? { ...revision, pinned } : revision))
+    this.write({ ...v, items: { ...v.items, [id]: { ...item, history: next } } })
+    this.emit()
+    return true
   }
 
   /** Items opened in this unlocked session, with the expiry each carried when it was opened. */
