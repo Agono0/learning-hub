@@ -37,6 +37,22 @@ export function SceneHandoff() {
     queryFn: () => apiGet<{ scenes: SceneRow[] }>('/api/scenes'),
     retry: false,
   })
+  // A failed read is not "no scene chosen": the row used to fall through to the `none` line,
+  // which told the reader something about their own choices that was not true.
+  if (list.isError) {
+    return (
+      <div
+        className="flex flex-wrap items-center gap-2 text-xs text-tertiary"
+        data-scene-handoff="unknown"
+      >
+        <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>{t('focScene.handoff.failed')}</span>
+        <button type="button" className="btn-ghost text-xs" onClick={() => void list.refetch()}>
+          {t('c4.failure.retry')}
+        </button>
+      </div>
+    )
+  }
   const rows = list.data?.scenes ?? []
   const row = rows.find((candidate) => candidate.id === chosen) ?? rows[0] ?? null
   const name = row === null ? null : contentName(row.id, locale).name || row.name

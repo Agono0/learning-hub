@@ -22,6 +22,7 @@ import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import '@/ui/lane-catalogs/subsets/src-components--l4c-collab'
 
 /**
@@ -134,6 +135,13 @@ export function DigestPanel({
         {on && status?.held ? <Badge tone="warning">{t('notif.digest.held')}</Badge> : null}
       </div>
       <p className="text-sm text-tertiary">{t('notif.digest.description')}</p>
+      {statusQ.isError ? (
+        <LocalizedLoadFailure
+          error={statusQ.error}
+          what={t('failure.what.digestStatus')}
+          onRetry={() => void statusQ.refetch()}
+        />
+      ) : null}
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-44">
           <SelectField
