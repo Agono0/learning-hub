@@ -29,6 +29,26 @@ export type RimMapOptions = {
   dpr?: number
 }
 
+
+/**
+ * How much of the bend a point gets, by its distance from the nearest corner.
+ *
+ * Smootherstep, not a linear or squared ease: `6t^5 - 15t^4 + 10t^3` has zero first AND second
+ * derivative at both ends, so the gain leaves full with no step and arrives at zero with no step. A
+ * squared falloff arrives with a non-zero slope, and a gain that reaches zero with a slope folds at
+ * the point it reaches zero - which shows up as a soft wedge wherever a content edge crosses the
+ * zone's boundary. `corner-gain.test.ts` asserts that, so the property survives someone tuning the
+ * numbers later.
+ */
+export function smootherstep(t: number) {
+  const x = Math.max(0, Math.min(1, t))
+  return x * x * x * (x * (x * 6 - 15) + 10)
+}
+
+export function cornerGain(distanceFromCorner: number, zone: number) {
+  return smootherstep(1 - distanceFromCorner / zone)
+}
+
 /** Signed distance to a rounded box centred on the origin. Negative inside. */
 function sdRoundedBox(px: number, py: number, halfW: number, halfH: number, r: number) {
   const qx = Math.abs(px) - halfW + r
@@ -94,6 +114,10 @@ export function buildRimMapDataUrl({
       const len = Math.hypot(nx, ny) || 1
       // Falloff: full strength at the rim, zero at the inner edge of the band. Squared so the bend
       // concentrates where a lens would bend hardest.
+      // Feather the displacement itself to zero at the band's inner edge, with zero derivative there:
+      // a band with a defined width has two boundaries, and the inner one sits in the middle of the
+      // pane with nothing to hide it, so it reads as a drawn second border unless the gain arrives at
+      // zero smoothly rather than ending.
       const t = 1 - depth / bandPx
       // Gain varies around the perimeter: full near the corners, about a quarter through the middle
       // of each straight edge. A uniform band bends every horizontal edge it crosses by the same
@@ -113,10 +137,8 @@ export function buildRimMapDataUrl({
       // A flat edge does not refract: refraction comes from curvature, and a rounded rectangle has
       // curvature only at its corners. The bend therefore lives in the corner zones and goes to zero
       // by the end of them; along a straight edge the rim highlight carries the material instead.
-      const zone = r + 24 * dpr
-      const fall = Math.max(0, Math.min(1, 1 - dc / zone))
-      const perimeterGain = fall * fall
-      const s = gainPx * t * t * perimeterGain
+      const perimeterGain = cornerGain(dc, r + 120 * dpr)
+      const s = gainPx * smootherstep(t) * perimeterGain
       // Pull the backdrop inward, which is what a magnifying rim does.
       const dx = (-nx / len) * s
       const dy = (-ny / len) * s

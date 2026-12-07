@@ -113,7 +113,7 @@ export function GlassRimSurface({
           boxShadow:
             mode === 'opaque'
               ? undefined
-              : 'inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -1px 0 rgb(0 0 0 / 0.10)',
+              : 'inset 0 0 0 1px rgb(255 255 255 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.40), inset 0 0 8px rgb(0 0 0 / 0.07)',
           ...maskStyle(masks.ring),
         }}
       />
@@ -141,11 +141,16 @@ export function GlassRimSurface({
             inset: 0,
             borderRadius: radius,
             pointerEvents: 'none',
+            // Even on all four sides: a pooled highlight at every corner and a uniform thin edge, with
+            // the directional light only as an extra on the top, never as the thing that decides
+            // whether a side reads at all.
             background:
-              'radial-gradient(64px 64px at 0% 0%, rgb(255 255 255 / 0.40), transparent 72%),' +
-              'radial-gradient(64px 64px at 100% 0%, rgb(255 255 255 / 0.40), transparent 72%),' +
-              'linear-gradient(to bottom, rgb(255 255 255 / 0.16), transparent 22%),' +
-              'linear-gradient(to top, rgb(0 0 0 / 0.10), transparent 18%)',
+              'radial-gradient(64px 64px at 0% 0%, rgb(255 255 255 / 0.34), transparent 72%),' +
+              'radial-gradient(64px 64px at 100% 0%, rgb(255 255 255 / 0.34), transparent 72%),' +
+              'radial-gradient(64px 64px at 0% 100%, rgb(255 255 255 / 0.30), transparent 72%),' +
+              'radial-gradient(64px 64px at 100% 100%, rgb(255 255 255 / 0.30), transparent 72%),' +
+              'linear-gradient(to bottom, rgb(255 255 255 / 0.14), transparent 18%),' +
+              'linear-gradient(to top, rgb(255 255 255 / 0.10), transparent 16%)',
             ...maskStyle(masks.ring),
           }}
         />
