@@ -49,6 +49,24 @@ test('a translated string is not counted as untranslated', () => {
   assert.equal(measure(file).strings, 0)
 })
 
+test('a string carrying an HTML entity is counted', () => {
+  const file = fixture('<p>Save &amp; close</p>')
+
+  assert.ok(measure(file).strings >= 1)
+})
+
+test('the tail of a sentence after an inline element is counted', () => {
+  const file = fixture(`<p>{t('head')} <strong>{t('term')}</strong> continues past the tag</p>`)
+
+  assert.ok(measure(file).strings >= 1)
+})
+
+test('a sentence with an interpolated value is counted', () => {
+  const file = fixture('<span>Deck ({count} Cards)</span>')
+
+  assert.ok(measure(file).strings >= 1)
+})
+
 test('the committed baseline matches the tree', () => {
   assert.ok(table().length > 0)
   assert.equal(main([]), 0)

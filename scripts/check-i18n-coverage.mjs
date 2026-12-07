@@ -28,10 +28,40 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const COMPONENTS = join(ROOT, 'apps/web/src/components')
 const BASELINE = join(ROOT, 'scripts/i18n-coverage-baseline.json')
 
-/** English prose between two tags: `>Save changes<`. Three letters minimum, so `<b>` and `</b>` miss. */
-const TEXT_NODE = />\s*[A-Z][A-Za-z0-9 ,.'’!?&:/()-]{3,}\s*</g
+/**
+ * English prose between two tags: `>Save changes<`.
+ *
+ * Three shapes are counted separately because the first version of this scanner counted only the
+ * first one and reported 0 left in files that still printed English. Each is a different reason:
+ *
+ * - `TEXT_NODE` stops at braces, so an interpolated sentence (`Deck ({n} Cards)`) is invisible to it.
+ * - The character class has no `;`, so a string carrying an entity (`Save &amp; close`,
+ *   `&ldquo;quoted&rdquo;`) breaks the match at the semicolon.
+ * - Prose that continues after an inline `<strong>` starts lowercase, and the capital-start rule
+ *   skipped it - the tail of the sentence stayed English while the head was keyed.
+ */
+const TEXT_NODE = />\s*([A-Z][^<>{}]{3,}?)\s*</g
+/** The tail of a sentence after an inline element closes: `... </strong> continues past the tag<`. */
+const FRAGMENT = /<\/[a-z]+>\s*([a-z][^<>{}]{3,}?)\s*</g
+/** A sentence with a value in the middle: `>Deck ({n} Cards)<`. */
+const INTERPOLATED = />\s*([A-Z][^<>{}]{5,}?)\{\s*[A-Za-z]/g
 /** Copy attributes written as plain strings rather than through a key. */
-const COPY_ATTRIBUTE = /\b(?:aria-label|placeholder|title|alt|label|hint)=\{?"[A-Z][^"]{3,}"/g
+const COPY_ATTRIBUTE = /\b(?:aria-label|placeholder|title|alt|label|hint)=\{?"([A-Z][^"]{3,})"/g
+
+/** A match is prose when it holds a word, is not code, and is not an expression. */
+function isProse(text) {
+  return (
+    /[A-Za-z]{3,}/.test(text) &&
+    !text.includes('=') &&
+    !/^\s*(?:const|let|var|return|type|import|export|function|interface)\b/.test(text)
+  )
+}
+
+function count(re, src) {
+  let found = 0
+  for (const match of src.matchAll(re)) if (isProse(match[1])) found += 1
+  return found
+}
 
 function studioFiles(dir, out = []) {
   for (const entry of readdirSync(dir)) {
@@ -45,7 +75,11 @@ function studioFiles(dir, out = []) {
 function measure(file) {
   const src = readFileSync(file, 'utf8')
   const calls = (src.match(/\bt\(/g) ?? []).length
-  const strings = (src.match(TEXT_NODE) ?? []).length + (src.match(COPY_ATTRIBUTE) ?? []).length
+  const strings =
+    count(TEXT_NODE, src) +
+    count(FRAGMENT, src) +
+    count(INTERPOLATED, src) +
+    count(COPY_ATTRIBUTE, src)
   return { file: relative(ROOT, file), lines: src.split('\n').length, calls, strings }
 }
 

@@ -1,5 +1,6 @@
 'use client'
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useState, useMemo } from 'react'
 import {
   Play,
@@ -18,6 +19,7 @@ import { createStandardEducationSCM, simulateIntervention, evaluateCounterfactua
 import { MotionSurface } from '@/motion'
 
 export function CounterfactualStudio() {
+  const { t } = useAppTranslator()
   const [activeTab, setActiveTab] = useState<'dag' | 'counterfactual' | 'dsep' | 'diagnostics'>(
     'counterfactual',
   )
@@ -129,7 +131,7 @@ export function CounterfactualStudio() {
 
       {/* Main Studio Tabs */}
       <Tabs
-        label="Causal inference studio tabs"
+        label={t('s4m.counterfactual.01')}
         items={[
           { key: 'counterfactual', label: 'Level 3: Counterfactual What-If' },
           { key: 'dag', label: 'Level 2: Graph Surgery do(X)' },
@@ -148,7 +150,7 @@ export function CounterfactualStudio() {
               <div>
                 <h3 className="text-base font-semibold text-strong flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-status-warning-text" />
-                  Pearl’s 3-Step Counterfactual Simulator (Abduction-Action-Prediction)
+                  {t('s4m.counterfactual.02')}
                 </h3>
                 <p className="text-xs text-secondary mt-0.5">
                   Hold individual latent exogenous conditions U invariant while altering historical
@@ -157,7 +159,7 @@ export function CounterfactualStudio() {
               </div>
               <Button onClick={handleRunCounterfactual}>
                 <Play className="h-4 w-4 me-1.5" />
-                Compute Counterfactual
+                {t('s4m.counterfactual.03')}
               </Button>
             </div>
 
@@ -166,15 +168,15 @@ export function CounterfactualStudio() {
               <div className="panel-inset space-y-4 p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                    Step 1: Factual Evidence (Observed History)
+                    {t('s4m.counterfactual.04')}
                   </span>
-                  <Badge tone="neutral">Actual Reality</Badge>
+                  <Badge tone="neutral">{t('s4m.counterfactual.05')}</Badge>
                 </div>
 
                 <div className="space-y-3">
                   <div>
                     <label className="text-xs font-medium text-strong flex justify-between">
-                      <span>Prior Aptitude / Schema Foundation</span>
+                      <span>{t('s4m.counterfactual.06')}</span>
                       <span className="font-bold">{factualEvidence.Aptitude ?? 45}</span>
                     </label>
                     <input
@@ -194,7 +196,7 @@ export function CounterfactualStudio() {
 
                   <div>
                     <label className="text-xs font-medium text-strong flex justify-between">
-                      <span>Actual Deliberate Study Hours</span>
+                      <span>{t('s4m.counterfactual.07')}</span>
                       <span className="font-bold">{`${factualEvidence.StudyHours ?? 6}h`}</span>
                     </label>
                     <input
@@ -234,7 +236,7 @@ export function CounterfactualStudio() {
 
                   <div>
                     <label className="text-xs font-medium text-strong flex justify-between">
-                      <span>Actual Measured Exam Score</span>
+                      <span>{t('s4m.counterfactual.08')}</span>
                       <span className="font-bold">{`${factualEvidence.ExamScore ?? 48} pts`}</span>
                     </label>
                     <input
@@ -254,7 +256,7 @@ export function CounterfactualStudio() {
                 </div>
 
                 <div className="panel-inset p-3 text-xs text-secondary space-y-1">
-                  <div className="font-semibold text-strong">Abduced Exogenous States (U):</div>
+                  <div className="font-semibold text-strong">{t('s4m.counterfactual.09')}</div>
                   <div>
                     • U_Aptitude:{' '}
                     {counterfactualResult?.exogenousStates?.Aptitude?.toFixed(1) ?? '—'}
@@ -273,13 +275,13 @@ export function CounterfactualStudio() {
                   <span className="text-xs font-bold uppercase tracking-wider text-secondary">
                     Steps 2 &amp; 3: Hypothetical Action do(X=x*)
                   </span>
-                  <Badge tone="accent">Alternate World</Badge>
+                  <Badge tone="accent">{t('s4m.counterfactual.10')}</Badge>
                 </div>
 
                 <div className="space-y-3">
                   <div>
                     <label className="text-xs font-medium text-strong flex justify-between">
-                      <span>What if Study Hours had been:</span>
+                      <span>{t('s4m.counterfactual.11')}</span>
                       <span className="font-bold text-blue-600 dark:text-blue-400">
                         {`${counterfactualInterventions.StudyHours ?? 18}h`}
                       </span>
@@ -301,7 +303,7 @@ export function CounterfactualStudio() {
 
                   <div>
                     <label className="text-xs font-medium text-strong flex justify-between">
-                      <span>What if Sleep Quality had been:</span>
+                      <span>{t('s4m.counterfactual.12')}</span>
                       <span className="font-bold text-ac-text dark:text-indigo-400">
                         {`${counterfactualInterventions.SleepRest ?? 85}%`}
                       </span>
@@ -327,7 +329,7 @@ export function CounterfactualStudio() {
                   <div className="panel p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-medium text-secondary">
-                        Counterfactual Score Prediction:
+                        {t('s4m.counterfactual.13')}
                       </span>
                       <span className="text-2xl font-black text-status-success-text dark:text-status-success-text">
                         {`${counterfactualResult.counterfactualValue} pts`}
@@ -335,7 +337,7 @@ export function CounterfactualStudio() {
                     </div>
 
                     <div className="flex items-center justify-between text-xs pt-2 border-t border-neutral-100 dark:border-(--hub-border)">
-                      <span className="text-secondary">Causal Lift over actual reality:</span>
+                      <span className="text-secondary">{t('s4m.counterfactual.14')}</span>
                       <span
                         className={`font-bold ${
                           counterfactualResult.causalLift >= 0
@@ -378,7 +380,7 @@ export function CounterfactualStudio() {
                 onClick={() => setInterventions({ StudyTechnique: 80, SleepRest: 85 })}
               >
                 <RotateCcw className="h-3.5 w-3.5 me-1" />
-                Reset Defaults
+                {t('s4m.counterfactual.15')}
               </Button>
             </div>
 
@@ -420,7 +422,7 @@ export function CounterfactualStudio() {
                           {isIntervened && (
                             <div className="pt-2">
                               <div className="flex justify-between text-xs mb-1">
-                                <span className="text-secondary">Value pinned by do-calculus:</span>
+                                <span className="text-secondary">{t('s4m.counterfactual.16')}</span>
                                 <span className="font-bold text-strong">{interventions[v.id]}</span>
                               </div>
                               <input
@@ -447,14 +449,14 @@ export function CounterfactualStudio() {
               {/* Simulation Result Comparison */}
               <div className="space-y-4">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-secondary">
-                  Downstream Structural Effects
+                  {t('s4m.counterfactual.17')}
                 </h4>
 
                 <div className="panel-inset p-4 space-y-4">
                   <div className="flex items-center justify-between pb-3 border-b border-neutral-200 dark:border-(--hub-border)">
                     <div>
                       <div className="text-xs font-medium text-secondary">
-                        Passive Observational Score
+                        {t('s4m.counterfactual.18')}
                       </div>
                       <div className="text-lg font-bold text-strong">
                         {`${baselineValues.ExamScore} pts`}
@@ -472,7 +474,7 @@ export function CounterfactualStudio() {
                   </div>
 
                   <div className="space-y-2 text-xs">
-                    <div className="font-semibold text-strong">Topological Value Propagation:</div>
+                    <div className="font-semibold text-strong">{t('s4m.counterfactual.19')}</div>
                     {Object.entries(interventionalValues).map(([k, val]) => (
                       <div key={k} className="flex justify-between items-center py-1">
                         <span className="text-secondary">{model.variables[k]?.name ?? k}:</span>
@@ -508,7 +510,7 @@ export function CounterfactualStudio() {
               {/* Treatment selector */}
               <div>
                 <label className="text-xs font-semibold text-secondary uppercase tracking-wider block mb-1">
-                  Treatment Variable (X)
+                  {t('s4m.counterfactual.20')}
                 </label>
                 <select
                   value={treatmentVar}
@@ -526,7 +528,7 @@ export function CounterfactualStudio() {
               {/* Outcome selector */}
               <div>
                 <label className="text-xs font-semibold text-secondary uppercase tracking-wider block mb-1">
-                  Outcome Variable (Y)
+                  {t('s4m.counterfactual.21')}
                 </label>
                 <select
                   value={outcomeVar}
@@ -567,7 +569,7 @@ export function CounterfactualStudio() {
             {/* Conditioning Set Selector */}
             <div className="mb-6">
               <label className="text-xs font-semibold text-secondary uppercase tracking-wider block mb-2">
-                Conditioning Set (Z): Select variables to control for:
+                {t('s4m.counterfactual.22')}
               </label>
               <div className="flex flex-wrap gap-2">
                 {Object.values(model.variables).map((v) => {
@@ -588,7 +590,7 @@ export function CounterfactualStudio() {
             {/* Path Tracing & Blocking Log */}
             <div className="space-y-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-secondary">
-                Path-by-Path d-Separation Analysis:
+                {t('s4m.counterfactual.23')}
               </h4>
 
               {dSepAnalysis.paths.map((p, idx) => (
@@ -618,12 +620,12 @@ export function CounterfactualStudio() {
                   Causal Reasoning Diagnostic &amp; Misconception Evaluator
                 </h3>
                 <p className="text-xs text-secondary mt-0.5">
-                  Test your mastery across Judea Pearl’s 3 levels: Seeing, Doing, and Imagining.
+                  {t('s4m.counterfactual.24')}
                 </p>
               </div>
               <Button onClick={handleGradeAssessment}>
                 <CheckCircle2 className="h-4 w-4 me-1.5" />
-                Grade Assessment
+                {t('s4m.counterfactual.25')}
               </Button>
             </div>
 
@@ -682,13 +684,13 @@ export function CounterfactualStudio() {
                     Diagnostic Score: {`${assessment.overallMasteryScore}%`} — Ladder Status:{' '}
                     {assessment.ladderLevelAchieved}
                   </div>
-                  <Badge tone="success">EVALUATED</Badge>
+                  <Badge tone="success">{t('s4m.counterfactual.26')}</Badge>
                 </div>
                 <p className="text-xs text-secondary">{assessment.recommendation}</p>
 
                 {curriculumBridge && (
                   <div className="pt-2 border-t border-emerald-200 dark:border-emerald-800 text-xs text-secondary space-y-1">
-                    <div className="font-semibold text-strong">Curriculum Transfer Modulation:</div>
+                    <div className="font-semibold text-strong">{t('s4m.counterfactual.27')}</div>
                     {curriculumBridge.reasoningNotes.map((note, idx) => (
                       <div key={idx}>• {note}</div>
                     ))}
