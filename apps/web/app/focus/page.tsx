@@ -1494,12 +1494,12 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
 
                   {/* Duration Picker */}
                   <div>
-                    <label className="label mb-1.5 block">{tShared('focPhone.max.duration')}</label>
+                    <label className="label mb-1.5 block">{tShared('focus.max.duration')}</label>
                     <ChipPicker
-                      label={tShared('focPhone.max.duration')}
+                      label={tShared('focus.max.duration')}
                       items={MAX_MINUTE_OPTIONS.map((m) => ({
                         value: String(m),
-                        label: `${m} min`,
+                        label: tShared('focus.max.minutes', { minutes: m }),
                       }))}
                       value={String(maxMinutes)}
                       onChange={(v) => setMaxMinutes(Number(v))}
@@ -1508,10 +1508,10 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
 
                   {/* Task Input */}
                   <div>
-                    <label className="label mb-1.5 block">Dedicated Study Task</label>
+                    <label className="label mb-1.5 block">{tShared('focus.max.task')}</label>
                     <input
                       className="input"
-                      placeholder="e.g. Master Neural Network Backprop & Math Exercises"
+                      placeholder={tShared('focus.max.taskPlaceholder')}
                       value={maxTask}
                       onChange={(e) => setMaxTask(e.target.value)}
                     />
@@ -1519,7 +1519,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
 
                   {/* Allowlist Preset Picker */}
                   <SelectField
-                    label="Allowlist preset"
+                    label={tShared('focus.max.preset')}
                     value={selectedPresetId ?? ''}
                     onChange={(e) =>
                       setSelectedPresetId(e.target.value ? Number(e.target.value) : undefined)
@@ -1527,25 +1527,25 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   >
                     {allowlists.data?.allowlists.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.name} ({p.domains.length} domains, {p.apps.length} apps)
-                        {p.isDefault ? ' — Default' : ''}
+                        {tShared('focus.max.presetOption', { name: p.name, domains: p.domains.length, apps: p.apps.length })}
+                        {p.isDefault ? tShared('focus.max.presetDefault') : ''}
                       </option>
                     ))}
                   </SelectField>
 
                   {/* Extra Domains */}
                   <div>
-                    <label className="label mb-1.5 block">Extra Allowed Websites</label>
+                    <label className="label mb-1.5 block">{tShared('focus.max.extraSites')}</label>
                     <div className="flex gap-2">
                       <input
                         className="input text-xs"
-                        placeholder="e.g. github.com, stackoverflow.com"
+                        placeholder={tShared('focus.max.extraSitesPlaceholder')}
                         value={newDomain}
                         onChange={(e) => setNewDomain(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addDomain())}
                       />
                       <Button variant="ghost" className="text-xs" onClick={addDomain}>
-                        <Plus className="h-3.5 w-3.5" /> Add
+                        <Plus className="h-3.5 w-3.5" /> {tShared('focus.max.add')}
                       </Button>
                     </div>
                     {extraDomains.length > 0 && (
@@ -1572,18 +1572,18 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                   {/* Extra Apps */}
                   <div>
                     <label className="label mb-1.5 block">
-                      Extra Allowed Desktop Apps (Windows only)
+                      {tShared('focus.max.extraApps')}
                     </label>
                     <div className="flex gap-2">
                       <input
                         className="input text-xs"
-                        placeholder="e.g. Code.exe, Anki.exe"
+                        placeholder={tShared('focus.max.extraAppsPlaceholder')}
                         value={newApp}
                         onChange={(e) => setNewApp(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addApp())}
                       />
                       <Button variant="ghost" className="text-xs" onClick={addApp}>
-                        <Plus className="h-3.5 w-3.5" /> Add
+                        <Plus className="h-3.5 w-3.5" /> {tShared('focus.max.add')}
                       </Button>
                     </div>
                     {extraApps.length > 0 && (

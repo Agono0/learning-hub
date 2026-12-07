@@ -26,4 +26,16 @@ export const en: Record<string, string> = {
   'focus.history.empty': 'Finished blocks land here',
   'focus.history.emptyBody':
     'Start one above. It shows up here with how long it ran and how many times you left the page.',
+  'focus.max.duration': 'Committed duration',
+  'focus.max.task': 'Dedicated study task',
+  'focus.max.taskPlaceholder': 'e.g. Master Neural Network Backprop & Math Exercises',
+  'focus.max.preset': 'Allowlist preset',
+  'focus.max.presetOption': '{name} ({domains} sites, {apps} apps)',
+  'focus.max.presetDefault': ' (default)',
+  'focus.max.extraSites': 'Extra allowed websites',
+  'focus.max.extraSitesPlaceholder': 'e.g. github.com, stackoverflow.com',
+  'focus.max.extraApps': 'Extra allowed desktop apps (Windows only)',
+  'focus.max.extraAppsPlaceholder': 'e.g. Code.exe, Anki.exe',
+  'focus.max.minutes': '{minutes} min',
+  'focus.max.add': 'Add',
 }

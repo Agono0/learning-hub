@@ -20,4 +20,16 @@ export const ar: Record<string, string> = {
   'focus.history.empty': 'الفترات المكتملة تظهر هنا',
   'focus.history.emptyBody':
     'ابدأ واحدة بالأعلى، فتظهر هنا بطولها وعدد المرات التي غادرت فيها الصفحة.',
+  'focus.max.duration': 'المدة الملتزم بها',
+  'focus.max.task': 'مهمة الدراسة المخصصة',
+  'focus.max.taskPlaceholder': 'مثال: مراجعة الانتشار العكسي في الشبكات العصبية',
+  'focus.max.preset': 'قالب القائمة المسموحة',
+  'focus.max.presetOption': '{name} ({domains} موقعًا، {apps} تطبيقًا)',
+  'focus.max.presetDefault': ' (افتراضي)',
+  'focus.max.extraSites': 'مواقع إضافية مسموحة',
+  'focus.max.extraSitesPlaceholder': 'مثال: github.com, stackoverflow.com',
+  'focus.max.extraApps': 'تطبيقات سطح المكتب الإضافية المسموحة (ويندوز فقط)',
+  'focus.max.extraAppsPlaceholder': 'مثال: Code.exe, Anki.exe',
+  'focus.max.minutes': '{minutes} دقيقة',
+  'focus.max.add': 'أضف',
 }
