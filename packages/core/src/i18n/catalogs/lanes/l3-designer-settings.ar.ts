@@ -523,7 +523,7 @@ export const ar: Record<string, string> = {
   'notif.dnd.title': 'عدم الإزعاج',
   'notif.dnd.active': 'نشط · {left}',
   'notif.dnd.off': 'أوقف عدم الإزعاج',
-  'notif.dnd.1h': 'ساعة واحدة',
+  'notif.dnd.1h': '{hours, number} ساعة',
   'notif.dnd.3h':
     '{hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'notif.dnd.until_tomorrow_morning': 'حتى صباح الغد',
@@ -1331,7 +1331,7 @@ export const ar: Record<string, string> = {
   'designer.print.help': 'تتم الطباعة عبر مربع حوار الطباعة في المتصفح. ولا يُنشئ التطبيق أي ملف.',
   'designer.print.comments': 'تبقى التعليقات خارج الورقة. افتح عرض المشاركة لطباعتها.',
   'notifications.snooze.action': 'ذكّرني لاحقًا',
-  'notifications.snooze.1h': 'بعد ساعة',
+  'notifications.snooze.1h': 'بعد {hours, number} ساعة',
   'notifications.snooze.3h':
     'بعد {hours, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'notifications.snooze.until_tomorrow_morning': 'صباح الغد',
