@@ -6,8 +6,8 @@
     "refuse": 1,
     "public": 1,
     "scopes": 300,
-    "seat": 85,
-    "capability": 1224,
+    "seat": 83,
+    "capability": 1226,
     "none": 131
   },
   "bounds": {
@@ -5658,8 +5658,8 @@
       "POST": "scopes:pageScope"
     },
     "/api/vault/health/marks": {
-      "GET": "seat:requireSeat",
-      "POST": "seat:requireSeat"
+      "GET": "capability:vault.read",
+      "POST": "capability:vault.write"
     },
     "/api/vault/import": {
       "POST": "scopes:pageScope"
