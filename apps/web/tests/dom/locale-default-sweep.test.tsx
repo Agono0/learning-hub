@@ -172,29 +172,22 @@ describe('a body fallback to English is the same defect as a parameter default',
 
 /**
  * The shrinking baseline for the second shape. Every entry still carries a `locale ?? 'en'` body
- * fallback; #5127 fixes three files and this is the rest of the 25. The scan walks the whole
+ * fallback. #5127 is worked in slices: the three #5142 carried and the nine translator call sites
+ * below are fixed, and this is the rest. The scan walks the whole
  * `src`/`app` tree rather than the list, so a 29th site fails even in a file nobody named, and a
  * baseline file that is fixed without being struck off fails too: the number can only go down.
  */
 const BODY_FALLBACK_BASELINE = [
   'app/focus/page.tsx',
   'app/p/[token]/page.tsx',
-  'app/review/page.tsx',
   'src/components/NotificationCenter.tsx',
   'src/components/PrivateVaultStudio.tsx',
   'src/components/TermsGlossary.tsx',
   'src/components/VaultAtRestPanel.tsx',
-  'src/components/access/AccessGrantPanel.tsx',
   'src/components/cards/CardBrowser.tsx',
-  'src/components/cards/CardExplanation.tsx',
   'src/components/consistency/ConsistencyView.tsx',
   'src/components/graph/GraphHistory.tsx',
   'src/components/graph/TimeSlider.tsx',
-  'src/components/onboarding/OnboardingTipsPanel.tsx',
-  'src/components/share/CopiedPlansPanel.tsx',
-  'src/components/share/PlanSharePanel.tsx',
-  'src/components/share/ShareWizard.tsx',
-  'src/components/share/SharedPlanView.tsx',
   'src/components/tasks/PlanTomorrow.tsx',
   'src/components/tasks/use-tasks-text.ts',
   'src/server/handlers/cards/bulk/route.ts',

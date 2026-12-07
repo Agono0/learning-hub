@@ -80,7 +80,7 @@ interface CreatedShare {
 
 export function PlanSharePanel({ locale }: { locale?: string | null }) {
   const { ask, confirmDialog } = useConfirm()
-  const { t, dir } = useAppTranslator(locale ?? 'en')
+  const { t, dir } = useAppTranslator(locale ?? undefined)
   const qc = useQueryClient()
   const [mode, setMode] = useState<Mode>('plan')
   const [visibility, setVisibility] = useState<Visibility>('link')

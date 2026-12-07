@@ -471,7 +471,7 @@ export default function FocusPage() {
   // The digits every number on the screen uses, the plan strip included (spec 13.11 FMT-001).
   const numeralsPref = useStoredSetting<string>('language.numerals') ?? 'auto'
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
-  const { t: tShared } = useAppTranslator(locale ?? 'en')
+  const { t: tShared } = useAppTranslator(locale ?? undefined)
   // Opened from a plan block or a course link (F14, F6): `?block=<id>` and `?course=<id>&label=<text>`.
   // Nothing starts from the link; it prefills the start screen and the learner still presses Start.
   const [blockId, setBlockId] = useState<number | null>(null)

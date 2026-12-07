@@ -22,7 +22,7 @@ export function CopiedPlansList({
   plans: CopiedPlan[]
   locale?: string | null
 }) {
-  const { t, dir } = useAppTranslator(locale ?? 'en')
+  const { t, dir } = useAppTranslator(locale ?? undefined)
   return (
     <div dir={dir} className="mx-auto max-w-xl p-4 pt-0" data-testid="copied-plans">
       <Panel title={t('planShare.copy.listTitle')}>

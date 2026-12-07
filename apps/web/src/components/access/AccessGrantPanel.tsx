@@ -73,7 +73,7 @@ export function AccessGrantList({
   onRevoke?: (grant: GrantRowView) => void
   onCancel?: () => void
 }) {
-  const { t, dir } = useAppTranslator(locale ?? 'en')
+  const { t, dir } = useAppTranslator(locale ?? undefined)
   if (grants.length === 0) {
     return (
       <div dir={dir}>
