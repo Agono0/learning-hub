@@ -15,8 +15,8 @@
  * skeleton (clock is an effect read).
  */
 import React, { useMemo, useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Archive, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react'
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Archive, BellOff, Plus, RotateCcw, Trash2, Undo2 } from 'lucide-react'
 import { counterStreak, countSkippedLogs } from '@learning-hub/core/tasks/counters'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -26,6 +26,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { TrackingReminderDialog, filterUntracked } from '@/components/tasks/TrackingReminderDialog'
 import './tasks-lane-catalogs'
 
 interface CounterRow {
@@ -173,7 +174,8 @@ function CounterCard({
           onClick={() => {
             void ask({
               title: `Delete ${counter.label}?`,
-              description: 'The counter and every day it recorded are removed, and nothing brings them back.',
+              description:
+                'The counter and every day it recorded are removed, and nothing brings them back.',
               confirmLabel: 'Delete',
               cancelLabel: 'Cancel',
               destructive: true,
@@ -199,6 +201,9 @@ export interface SimpleCountersProps {
 
 export function SimpleCounters({ today }: SimpleCountersProps) {
   const qc = useQueryClient()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
+  const [reminderOpen, setReminderOpen] = useState(false)
   const [name, setName] = useState('')
   const [color, setColor] = useState<PaletteKey>('indigo')
   const [showArchived, setShowArchived] = useState(false)
@@ -230,22 +235,58 @@ export function SimpleCounters({ today }: SimpleCountersProps) {
   const archivedCount = counters.filter((c) => c.archived).length
   const loading = countersQ.isLoading
 
+  // What today has not recorded. The cards below read each counter's log under this same key, so
+  // react-query answers from the cache they fill: knowing what is untracked costs no extra request.
+  const activeCounters = useMemo(() => counters.filter((c) => !c.archived), [counters])
+  const logQueries = useQueries({
+    queries: activeCounters.map((c) => ({
+      queryKey: ['tasks-counters', c.id, 'logs'],
+      queryFn: () => apiGet<CounterDetailResponse>(`/api/tasks-counters/${c.id}`),
+      enabled: typeof today === 'string',
+    })),
+  })
+  const untracked = (() => {
+    if (typeof today !== 'string') return []
+    const logged = new Set<number>()
+    activeCounters.forEach((c, i) => {
+      const logs = logQueries[i]?.data?.logs ?? []
+      if (logs.some((l) => l.day === today)) logged.add(c.id)
+    })
+    return filterUntracked(
+      activeCounters.map((c) => ({ id: c.id, label: c.label })),
+      logged,
+    )
+  })()
+
   return (
     <div>
       <SectionHeader
         title="Simple counters"
         count={counters.filter((c) => !c.archived).length}
         action={
-          archivedCount > 0 ? (
-            <Button
-              variant="ghost"
-              className="min-h-[44px] px-2 py-1 text-xs"
-              onClick={() => setShowArchived((v) => !v)}
-              aria-pressed={showArchived}
-            >
-              {showArchived ? 'Hide archived' : `Archived (${archivedCount})`}
-            </Button>
-          ) : undefined
+          <div className="flex items-center gap-1">
+            {untracked.length > 0 && (
+              <Button
+                variant="ghost"
+                className="min-h-[44px] px-2 py-1 text-xs"
+                onClick={() => setReminderOpen(true)}
+                aria-label={t('taskspanels.remind-me-label')}
+              >
+                <BellOff className="size-4" aria-hidden />
+                {t('taskspanels.remind-me')}
+              </Button>
+            )}
+            {archivedCount > 0 && (
+              <Button
+                variant="ghost"
+                className="min-h-[44px] px-2 py-1 text-xs"
+                onClick={() => setShowArchived((v) => !v)}
+                aria-pressed={showArchived}
+              >
+                {showArchived ? 'Hide archived' : `Archived (${archivedCount})`}
+              </Button>
+            )}
+          </div>
         }
       />
       <form
@@ -321,6 +362,16 @@ export function SimpleCounters({ today }: SimpleCountersProps) {
         <p dir="auto" role="alert" className="mt-3 text-sm text-danger-text">
           {pageError}
         </p>
+      )}
+
+      {typeof today === 'string' && (
+        <TrackingReminderDialog
+          open={reminderOpen}
+          onClose={() => setReminderOpen(false)}
+          day={today}
+          counters={untracked}
+          onChanged={invalidate}
+        />
       )}
     </div>
   )
