@@ -7,7 +7,7 @@
  */
 import { isolate } from './isolate'
 
-import { formatNumber, type NumeralPreference } from './format-options'
+import { formatNumber, resolveNumberingSystem, type NumeralPreference } from './format-options'
 
 export type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other'
 
@@ -210,11 +210,13 @@ function render(
   /** One slot as it is written into the message, so a joined pair writes its halves the same way. */
   const written = (name: string): string => {
     const value = params[name]
-    return inBlock && typeof value === 'number'
-      ? write
-        ? write(value)
-        : formatNumber(value, locale, undefined, numerals)
-      : String(value)
+    if (typeof value !== 'number') return String(value)
+    // A number in a sentence is written the way the reader's system writes numbers, whether it
+    // arrived as `#` inside a plural case or as a plain argument beside one. Before this the plain
+    // argument was `String(value)` outside a block, which put `١٠٠` and `12` in one sentence.
+    const asNumber = inBlock || numberOptions?.useGrouping === true || resolveNumberingSystem(locale, numerals) !== 'latn'
+    if (!asNumber) return String(value)
+    return write ? write(value) : formatNumber(value, locale, numberOptions, numerals)
   }
   /**
    * A text piece as it lands in the message. Inside a plural case `#` is the counted number; a
