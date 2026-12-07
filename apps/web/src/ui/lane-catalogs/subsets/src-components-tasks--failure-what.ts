@@ -10,6 +10,6 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "failure-what": {
-    "failure.what.savedView": "your saved view",
+    "failure.what.taskPlanner": "your planner",
   },
 })

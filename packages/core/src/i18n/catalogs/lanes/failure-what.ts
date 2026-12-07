@@ -116,4 +116,6 @@ export const en: Record<string, string> = {
   'failure.what.freeRecallHandoff': 'sending the gaps to the bank',
   'failure.what.relatedContent': 'related content',
   'failure.what.courseStaff': 'the course staff',
+  'failure.what.ambientScenes': 'the ambient scenes',
+  'failure.what.taskPlanner': 'your planner',
 }

@@ -116,4 +116,6 @@ export const ar: Record<string, string> = {
   'failure.what.freeRecallHandoff': 'إرسال الفجوات إلى البنك',
   'failure.what.relatedContent': 'المحتوى المرتبط',
   'failure.what.courseStaff': 'طاقم المقرر الدراسي',
+  'failure.what.ambientScenes': 'المشاهد المحيطة',
+  'failure.what.taskPlanner': 'مخططك',
 }
