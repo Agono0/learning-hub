@@ -735,6 +735,17 @@ export function literalsOnLine(line, options = {}) {
     if (isHardcodedCopy(text)) found.push({ text })
   }
   if (found.length === 0 && !options.inConstruct && errorAt < 0) {
+    // A ternary arm on a line of its own is code, not a text node. `? 'optimal_flow'` is an operator
+    // and a value: read together, the operator's `?` supplied the sentence punctuation and the
+    // snake_case value supplied the words, so a union-typed prop in review/page.tsx was reported as
+    // the copy `? 'optimal_flow'`. Read apart, the operator is dropped and the value is judged by
+    // isHardcodedCopy, which is the rule that was always meant to decide.
+    const arm = line.trim().match(/^[?:]\s*(['"`])([\s\S]*)\1,?$/)
+    if (arm) {
+      const value = unescape(arm[2]).trim()
+      if (isHardcodedCopy(value)) found.push({ text: value })
+      return found
+    }
     // A line that is one quoted string, with or without a trailing comma, is read as the string it
     // holds: `'grid w-full ...',` is a class list, and the quotes are what kept the class-shape rule
     // in isHardcodedCopy from seeing it.
