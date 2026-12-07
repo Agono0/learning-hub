@@ -74,6 +74,7 @@ import {
   InquirySessionInputSchema,
 } from '@learning-hub/core/model-inquiry'
 import { ApiError, sendJson, readJson } from '../http'
+import { canonicalOr404 } from './_canonical'
 import type { Route } from './shared'
 
 const anchoredEvaluateBodySchema = LearnerSolutionSubmissionSchema.extend({
@@ -848,7 +849,7 @@ async function getKstSpaces(_req: IncomingMessage, res: ServerResponse): Promise
 async function postKstStart(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, kstStartBodySchema)
   const spaces = getCanonicalKnowledgeSpaces()
-  const structure = spaces.find((s) => s.domainId === body.domainId) || spaces[0]!
+  const structure = canonicalOr404(spaces, body.domainId, 'knowledge space', (s) => s.domainId)
   const session = initializeMarkovianSession(structure, body.priorType)
   const diagnosis = diagnoseLearner(session, structure)
   sendJson(res, 200, {
@@ -865,7 +866,7 @@ async function postKstStart(req: IncomingMessage, res: ServerResponse): Promise<
 async function postKstProbe(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, kstProbeBodySchema)
   const spaces = getCanonicalKnowledgeSpaces()
-  const structure = spaces.find((s) => s.domainId === body.domainId) || spaces[0]!
+  const structure = canonicalOr404(spaces, body.domainId, 'knowledge space', (s) => s.domainId)
   const updatedSession = updateBeliefPosterior(body.session, structure, {
     itemId: body.itemId,
     isCorrect: body.isCorrect,
@@ -884,7 +885,7 @@ async function postKstProbe(req: IncomingMessage, res: ServerResponse): Promise<
 async function postKstFringes(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, kstFringesBodySchema)
   const spaces = getCanonicalKnowledgeSpaces()
-  const structure = spaces.find((s) => s.domainId === body.domainId) || spaces[0]!
+  const structure = canonicalOr404(spaces, body.domainId, 'knowledge space', (s) => s.domainId)
   const fringes = computeFringes(body.stateItems, structure)
   sendJson(res, 200, {
     ok: true,
@@ -901,11 +902,9 @@ async function postKstFringes(req: IncomingMessage, res: ServerResponse): Promis
 async function postKstDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, kstDeckBodySchema)
   const spaces = getCanonicalKnowledgeSpaces()
-  const structure = spaces.find((s) => s.domainId === body.domainId) || spaces[0]!
+  const structure = canonicalOr404(spaces, body.domainId, 'knowledge space', (s) => s.domainId)
   const targetState = body.stateId
-    ? structure.states.find((s) => s.stateId === body.stateId) ||
-      structure.states[1] ||
-      structure.states[0]!
+    ? canonicalOr404(structure.states, body.stateId, 'knowledge state', (s) => s.stateId)
     : structure.states[1] || structure.states[0]!
 
   const cards = generateKSTCalibratedDeck(structure, targetState, { maxCards: body.maxCards })
