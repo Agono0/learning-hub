@@ -265,5 +265,6 @@
   "capture.i18n.share.slowOpen": "a duration in a fixed unit (\"{limit} مللي ثانية\"); the unit does not agree with the number",
   "capture.scan.qr.description": "a module size pair (\"{size} في {size} وحدة\") - dimensions, not a count",
   "capture.scan.qr.tooLong": "a byte size (\"{max} بايت\"); the unit does not agree with the number",
-  "capture.settings.attemptLine": "a byte size (\"{size} بايت\") in a status line; the unit does not agree with the number"
+  "capture.settings.attemptLine": "a byte size (\"{size} بايت\") in a status line; the unit does not agree with the number",
+  "l6.deckOptions.holdHint": "a setting value (\"القيمة {off} تعطّل الميزة\"); the number is an option, not a count"
 }
