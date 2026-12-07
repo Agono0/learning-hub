@@ -10,7 +10,12 @@
   ],
   "workspaces": {
     ".": {
-      "entry": ["scripts/*.{mjs,ts}!", "scripts/pr-checks/*.cjs!"],
+      "entry": [
+        "scripts/*.{mjs,ts}!",
+        "scripts/pr-checks/*.cjs!",
+        "scripts/perf/run.mjs!",
+        "scripts/route-smoke/summary.mjs!"
+      ],
       "project": ["scripts/**!"],
       "ignoreDependencies": [
         "@playwright/test",
