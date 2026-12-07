@@ -28,6 +28,12 @@ const roster = async () => {
   return { status: res.status, body: (await res.json()) as Record<string, unknown> }
 }
 
+/** The branch every course page takes: one courseId, no roster flag (#4924). */
+const courseBranch = async (id: number) => {
+  const res = await E.GET(new Request(`http://x/api/curriculum/enrolments?courseId=${id}`))
+  return { status: res.status, body: (await res.json()) as Record<string, unknown> }
+}
+
 beforeAll(async () => {
   E = await import('../src/server/handlers/curriculum/enrolments/route')
   ownerId = await (await import('./helpers/owner-auth')).testOwnerId()
@@ -56,5 +62,29 @@ describe('the enrolment roster', () => {
     const out = await roster()
     expect(out.status).toBe(403)
     expect(out.body.error).toBe('Only course staff can do that')
+  })
+
+  it('does not hand the roster to a learner on the course branch', async () => {
+    role = 'learner'
+    const out = await courseBranch(courseId)
+    expect(out.status).toBe(200)
+    expect(out.body.ok).toBe(true)
+    expect(out.body.view).toBeTruthy()
+    // Absent, not empty: the field is `undefined` for a non-publisher and JSON drops it.
+    expect('learners' in out.body).toBe(false)
+  })
+
+  it('keeps the roster for course staff on the course branch', async () => {
+    role = 'publisher'
+    const out = await courseBranch(courseId)
+    expect(out.status).toBe(200)
+    expect((out.body.learners as { userId: string }[]).map((l) => l.userId)).toContain(ownerId)
+  })
+
+  it('answers an unknown course with 404 on the course branch', async () => {
+    role = 'learner'
+    const out = await courseBranch(999999)
+    expect(out.status).toBe(404)
+    expect(out.body.error).toBe('unknown_course')
   })
 })
