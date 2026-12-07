@@ -20,6 +20,7 @@
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_a6_ambient_blocklist } from '@learning-hub/core/i18n/catalogs/lanes/a6-ambient-blocklist'
 import { en as en_a6_scene_tasks } from '@learning-hub/core/i18n/catalogs/lanes/a6-scene-tasks'
+import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 import { en as en_l11c_ambient_presets } from '@learning-hub/core/i18n/catalogs/lanes/l11c-ambient-presets'
 import { en as en_l3_designer_settings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { en as en_l6v_ambient_prefs } from '@learning-hub/core/i18n/catalogs/lanes/l6v-ambient-prefs'
@@ -30,6 +31,7 @@ import { en as en_l6_mix_layering_S6_N } from '@learning-hub/core/i18n/catalogs/
 registerLaneCatalogs({
   'a6-ambient-blocklist': en_a6_ambient_blocklist,
   'a6-scene-tasks': en_a6_scene_tasks,
+  'failure-what': en_failure_what,
   'l11c-ambient-presets': en_l11c_ambient_presets,
   'l3-designer-settings': en_l3_designer_settings,
   'l6-mix-layering-S6-N': en_l6_mix_layering_S6_N,
