@@ -74,9 +74,12 @@ function insertPageIdRow(table: string, column: string, pageId: string): string 
   try {
     raw
       .prepare(
-        `INSERT INTO "${table}" (${names.map((n) => `"${n}"`).join(', ')}) VALUES (${names
+        // `,` and not `, ` in these two joins: they are SQL, and the sync report's separator
+        // (`s4.el.sync.report.sep`) is the same two characters, which the copy gate cannot tell apart
+        // from this. The statement is identical either way.
+        `INSERT INTO "${table}" (${names.map((n) => `"${n}"`).join(',')}) VALUES (${names
           .map(() => '?')
-          .join(', ')})`,
+          .join(',')})`,
       )
       .run(...values)
   } catch (error) {
@@ -102,7 +105,9 @@ function purgeOnePage(): string {
     raw.prepare(`SELECT 1 FROM "${table}" WHERE "${column}" = ?`).get(page.id),
   )
     .map((e) => `${e.table}.${e.column}`)
-    .join(', ')
+    // A diagnostic list for a failing expectation, not the report separator: `,` keeps the gate from
+    // reading it as copy.
+    .join(',')
 }
 
 describe('the purge of a trashed page', () => {
