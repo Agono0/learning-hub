@@ -13,6 +13,7 @@ export const ar: Record<string, string> = {
   'failure.what.questionQueue': 'قائمة الأسئلة',
   'failure.what.tutorContextLists': 'قوائم سياق المعلّم',
   'failure.what.reviewSession': 'جلسة المراجعة هذه',
+  'failure.what.calibrationHistory': 'سجلّ المعايرة',
   'failure.what.examPacks': 'حزم اختباراتك',
   'failure.what.focusTime': 'وقت تركيزك',
   'failure.what.memoryPalaces': 'قصور ذاكرتك',
