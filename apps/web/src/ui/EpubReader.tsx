@@ -278,7 +278,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
         <span className="flex items-center gap-1 text-sm">
           <button
             type="button"
-            className="rounded border px-1"
+            className="rounded border px-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
             onClick={() => changeTypography(stepFontScale(typo, -1))}
             aria-label={t('l6.epub.smallerText')}
             data-testid="epub-text-smaller"
@@ -288,7 +288,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           <span className="w-10 text-center text-xs">{formatAppPercent(typo.fontScale)}</span>
           <button
             type="button"
-            className="rounded border px-1"
+            className="rounded border px-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
             onClick={() => changeTypography(stepFontScale(typo, 1))}
             aria-label={t('l6.epub.biggerText')}
             data-testid="epub-text-bigger"
@@ -302,7 +302,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           onClick={() => changeTypography(stepLineHeight(typo, 1))}
           data-testid="epub-line-height"
         >
-          {t('l6.epub.lineHeight')} {typo.lineHeight.toFixed(1)}
+          {t('l6.epub.lineHeight', { value: typo.lineHeight })}
         </button>
         <button
           type="button"
@@ -310,7 +310,7 @@ export function EpubReader({ documentId, title, content }: EpubReaderProps) {
           onClick={() => changeTypography(stepMeasure(typo, 1))}
           data-testid="epub-measure"
         >
-          {t('l6.epub.measure')} {typo.measure}
+          {t('l6.epub.measure', { value: typo.measure })}
         </button>
         <label className="flex items-center gap-1 text-xs">
           <span className="sr-only">{t('l6.epub.theme')}</span>

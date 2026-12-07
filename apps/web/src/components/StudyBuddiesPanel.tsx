@@ -14,7 +14,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface BuddyPairingView {
   id: string
@@ -93,7 +93,7 @@ export function ShareSwitches({
             role="switch"
             checked={value[k]}
             onChange={(e) => onChange({ ...value, [k]: e.target.checked })}
-            className="h-4 w-8 cursor-pointer accent-current"
+            className="h-6 w-8 cursor-pointer accent-current [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           />
         </label>
       ))}

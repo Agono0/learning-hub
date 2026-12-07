@@ -11,7 +11,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface ItemCardView {
   prompt: string
@@ -191,7 +191,7 @@ export function CopiesSection({
               {copy.withdrawn ? (
                 <p className="text-xs text-faint">{t.t('l9.community.withdrawn')}</p>
               ) : null}
-              <label className="flex items-center gap-2 text-xs text-faint">
+              <label className="flex items-center gap-2 text-xs text-faint py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   checked={copy.creditVisible}
@@ -344,7 +344,7 @@ export function CommunityItemsPanel({
                 className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={rights}

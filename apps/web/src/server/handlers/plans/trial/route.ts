@@ -23,7 +23,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const now = new Date().toISOString()
   const result = startTrial({

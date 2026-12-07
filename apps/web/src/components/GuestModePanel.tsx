@@ -15,7 +15,7 @@ import { Callout, Skeleton, Toggle } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--a16-shared-device'
 
 interface WorkspaceList {
   workspaces: { id: string; guestSessionsEnabled?: boolean }[]

@@ -2,16 +2,23 @@
  * The workspace vault epoch (spec 27, ENC-294). A pure model; the rows and the transaction live in
  * `packages/db`.
  *
- * A workspace key is held in wrapped form by named custodians, and every wrap records the epoch it
- * was made under. Removing a person does not re-encrypt anything: it starts a new epoch, deletes the
- * removed person's wraps, and re-wraps the key for everyone who stays. Content written from then on
- * is written under the new epoch, and a wrap from an older epoch cannot open it. That is why the
- * removed person cannot read what was written after they left without a workspace key rotation, which
- * stays a separate, approved decision (`key-rotation.ts`) rather than a side effect of a removal.
+ * What this is: a record. An epoch row says a removal moved the number, who moved it and when; content
+ * rows carry the epoch they were written under; a wrap row says a device reported since. Removing a
+ * person deletes their wraps and moves everyone who stays onto the new epoch, and nothing is
+ * re-encrypted.
  *
- * The honest limits are part of the model, because the removal is cheap and the limits are what make
- * it honest: a person who kept a copy of the key outside the wraps still holds it, and content they
- * could already read stays readable to them.
+ * What this is not: encryption of workspace content. No workspace key is ever created in this tree
+ * (`workspace-key.ts` holds the ceremony's state machine, does no cryptography and has no caller), so
+ * no wrap opens or refuses workspace content. Pages, blocks, canvases and attachments are stored in
+ * plain text and read by every member the route's capability check admits. The bytes a device reports
+ * as its wrap are its private vault's wrapped key (`apps/web/src/lib/vault-epoch-reporter.ts`), which
+ * opens that device's own sealed items and nothing in the workspace tables. Revocation today is
+ * authorization: a removal revokes the person's sessions and deletes their page grants in the same
+ * transaction as the epoch bump (`packages/db/src/repos/workspace-admin.ts`).
+ *
+ * The rules below are what the rows obey, and the limits are what keeps a screen honest about them: an
+ * epoch never moves back, a wrap made under an older epoch is behind content written after it, and a
+ * device that never reports keeps the epoch it last sent.
  */
 
 export type EpochBumpReason = 'member_removed' | 'custodian_removed' | 'rotation'

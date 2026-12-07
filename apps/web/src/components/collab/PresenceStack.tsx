@@ -261,7 +261,7 @@ export function PresencePanelView({
             t={t}
           />
         ) : (
-          <label className="mt-3 flex min-h-11 items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
+          <label className="mt-3 flex min-h-11 items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={hidden}

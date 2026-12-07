@@ -115,7 +115,7 @@ function isFreshStartMoment(d: Date): boolean {
 
 /** GET /api/dashboard */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const now = new Date()
   const today = dayKey(now)
   // Journal rows are keyed by the learner's LOCAL day (the page writes `date` from its own

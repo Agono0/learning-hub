@@ -20,7 +20,7 @@ const postSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.organize', keySafe: true })
+  requirePrincipal(req, { capability: 'capture.organize' })
   const { ids, ...options } = await readJson(req, postSchema)
   const result = captureOrganizeRepo.bulkTagMove(ids, options)
   if (!result.ok) return Response.json({ error: result.error }, { status: result.status })

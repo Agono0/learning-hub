@@ -58,7 +58,7 @@ export function DayBlockList({
    */
   onDelete?: (block: DayBlock) => void
   /** The block whose delete is in flight, so its own button is the one that reads as busy. */
-  deletingId?: number | null
+  deletingId?: string | null
 }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -155,7 +155,7 @@ export function DayBlockList({
                   {onDelete ? (
                     <button
                       type="button"
-                      className="-my-1 shrink-0 rounded p-1 text-tertiary hover:text-status-danger-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+                      className="-my-1 shrink-0 rounded p-1 text-tertiary hover:text-status-danger-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                       aria-label={t('planner.day.blocksDeleteLabel', {
                         label: block.label?.trim()
                           ? block.label

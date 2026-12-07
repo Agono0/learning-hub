@@ -28,7 +28,7 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const entries = plannerDayStoreRepo.listPlannerDayStore().flatMap((row) => {
     try {
       return [{ key: row.key, value: JSON.parse(row.value) as unknown, updatedAt: row.updatedAt }]
@@ -41,7 +41,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   // Measured on the JSON that will be stored, not on the request: the body cap above is about the
   // request, and this is about the document.

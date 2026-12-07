@@ -201,6 +201,42 @@ export const A11Y_RULES: readonly A11yRule[] = [
       return /FocusTrap|useModalOverlay/.test(s) ? [] : out
     },
   },
+  {
+    id: 'english-name-needs-lang',
+    summary:
+      'An aria-label written in English on a plain element carries lang="en", so an Arabic screen reader switches voice for the name instead of reading it as Arabic. Translated names (a braced expression or t(...)) are not scanned; neither are kit components, which have to forward the attribute themselves.',
+    check: (s) =>
+      [
+        'button',
+        'div',
+        'section',
+        'span',
+        'input',
+        'select',
+        'textarea',
+        'svg',
+        'canvas',
+        'a',
+        'ul',
+        'ol',
+        'li',
+        'form',
+        'table',
+        'nav',
+        'aside',
+        'main',
+        'header',
+        'footer',
+        'figure',
+        'label',
+        'p',
+        'dialog',
+        'img',
+      ]
+        .flatMap((tag) => tagBlocks(s, tag))
+        .filter((b) => /aria-label\s*=\s*"[A-Za-z][^"]*"/.test(b.text) && !/\blang\s*=/.test(b.text))
+        .map((b) => lineOf(s, b.index)),
+  },
 ]
 
 export interface KnownException {

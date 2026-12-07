@@ -290,6 +290,27 @@ def flips_disposition(coverage):
     return bool(coverage) and coverage.get('kind') == 'registry' and coverage.get('score') == 1.0
 
 
+def coverage_faults(topics):
+    """Rows whose coverage is not an exact key match.
+
+    Coverage is a claim that a real settings key covers the topic. A token match is not that claim:
+    it is a guess that two labels share words. The score being allowed to decide is what let a
+    manifest row name `settings.discovery.advertiseScreenOn.label`, a key no catalog has, and pass
+    at 0.67 until the generator's own near match moved on and the folder went red.
+
+    Returns [(id, coverage)] for every row whose coverage is not an exact match of a settings key
+    or a registry id. Empty is the only passing answer.
+    """
+    faults = []
+    for t in topics:
+        c = t.get('coverage')
+        if not c:
+            continue
+        if c.get('score') != 1.0 or c.get('kind') not in ('registry', 'settings-key'):
+            faults.append((t.get('id'), c))
+    return faults
+
+
 def triage(topic, coverage, dup_family, family_rank):
     words = topic.lower().split()
     shape = words[-1] if words else ''
@@ -423,6 +444,14 @@ def build_manifest(rows, ids, keys, routes, sections):
         else:
             seen[cand] = 1
         cov = best_match(r['title'], ids, keys, routes, sections)
+        # A token match is evidence, not coverage. `settings.discovery.advertiseScreenOn.label`
+        # does not exist in any catalog, yet a 0.67 token match put it in the manifest as the
+        # coverage of "Review screen settings", and the row then read as covered by a key nobody
+        # can find. Only an exact match (score 1.0) is written as coverage; the near miss is kept
+        # beside it as evidence, under its own name, so the next reader can see what was considered.
+        near = None
+        if cov and cov['score'] != 1.0:
+            near, cov = cov, None
         words = r['title'].lower().split()
         subj = ' '.join(words[:-1]) if len(words) > 1 else r['title'].lower()
         others = [f for f in family.get(subj, []) if f != r['file']]
@@ -443,7 +472,8 @@ def build_manifest(rows, ids, keys, routes, sections):
                     'group': r['group'] or None, 'section': section,
                     'section_basis': basis,
                     'type': typ, 'default': None, 'scope': scope,
-                    'coverage': cov, 'disposition': disp, 'reason': reason,
+                    'coverage': cov, 'near_miss': near,
+                    'disposition': disp, 'reason': reason,
                     'duplicate_of': others[0] if others else None,
                     'entries_before': r['entries']})
     return out
@@ -918,7 +948,29 @@ def main():
     ap.add_argument('--write', action='store_true')
     ap.add_argument('--check', action='store_true',
                     help='regenerate in memory and exit 1 if the folder on disk differs')
+    ap.add_argument('--check-coverage', metavar='MANIFEST',
+                    help='exit 1 if any row of that manifest claims coverage that is not an exact '
+                         'key match; used by the test that keeps a 0.67 token match from passing')
     args = ap.parse_args()
+
+    if args.check_coverage:
+        doc = json.load(open(args.check_coverage, encoding='utf-8'))
+        faults = coverage_faults(doc.get('topics', []))
+        near_by_id = {t.get('id'): t.get('near_miss') for t in doc.get('topics', [])}
+        for rid, cov in faults[:20]:
+            print('  row %s: coverage %s scores %s' % (rid, cov.get('ref'), cov.get('score')),
+                  file=sys.stderr)
+            near = near_by_id.get(rid)
+            if near and near.get('ref') != cov.get('ref'):
+                print('    the generator now reaches %s at %s - both are token matches, neither is '
+                      'a key that covers the topic' % (near.get('ref'), near.get('score')),
+                      file=sys.stderr)
+        if faults:
+            print('spec-13-manifest: %d row(s) claim coverage that is not an exact key match'
+                  % len(faults), file=sys.stderr)
+            return 1
+        print('spec-13-manifest: every coverage ref is an exact key match')
+        return 0
 
     ids, keys, routes, sections = load_registry()
     rows = parse_topic_files()
@@ -928,6 +980,14 @@ def main():
     print('dispositions', d.most_common())
     print('sections', Counter(t['section'] for t in topics).most_common())
     print('coverage hits', sum(1 for t in topics if t['coverage']))
+    faults = coverage_faults(topics)
+    if faults:
+        for rid, cov in faults[:20]:
+            print('  row %s: coverage %s scores %s' % (rid, cov.get('ref'), cov.get('score')),
+                  file=sys.stderr)
+        print('spec-13-manifest: %d row(s) claim coverage that is not an exact key match; a token '
+              'match is evidence, not coverage' % len(faults), file=sys.stderr)
+        sys.exit(1)
     for bucket in ('accept', 'review', 'merge', 'drop', 'engine', 'copy', 'aggregate'):
         print(' ', bucket, [t['topic'] for t in topics if t['disposition'] == bucket][:6])
     if not args.write and not args.check:

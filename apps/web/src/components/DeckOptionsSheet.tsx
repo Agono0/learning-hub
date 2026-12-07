@@ -30,7 +30,8 @@ import { formatAppNumber } from '@/lib/format'
 
 /** Lowest whole-number value the sibling hold field accepts (the upper bound is MAX_SIBLING_HOLD_DAYS). */
 const MIN_SIBLING_HOLD_DAYS = 0
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l11b-deck-history'
+import '@/ui/lane-catalogs/subsets/src-components--l6-learning-capture'
 
 export interface DeckOptionsSheetProps {
   open: boolean

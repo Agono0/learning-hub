@@ -1,6 +1,5 @@
 /** Section 6 slice U: share several pages at once. Keys are unique across the catalog. */
 export const ar: Record<string, string> = {
-  'bulkShare.title': 'مشاركة عدة صفحات',
   'bulkShare.subtitle': 'اختر الصفحات، وحدد من يستطيع فتحها، واضبط كل الروابط دفعة واحدة.',
   'bulkShare.workspace': 'مساحة العمل',
   'bulkShare.pagesLabel': 'الصفحات التي يمكنك مشاركتها',

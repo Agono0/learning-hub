@@ -774,7 +774,7 @@ export function VectorInkPad({
                   </button>
                 ))}
               </div>
-              <label className="flex items-center gap-1.5 text-xs text-secondary">
+              <label className="flex items-center gap-1.5 text-xs text-secondary py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   checked={active.pressure.enabled}
@@ -988,7 +988,7 @@ export function VectorInkPad({
           <button
             type="button"
             onClick={() => dispatch({ type: 'duplicate-selection' })}
-            className="flex items-center gap-1 rounded-lg px-2 py-1 transition-colors hover:bg-black/5 hover:text-strong dark:hover:bg-white/10"
+            className="flex items-center gap-1 rounded-lg px-2 py-1 transition-colors hover:bg-black/5 hover:text-strong dark:hover:bg-white/10 h-6 [@media(pointer:coarse)]:min-h-11"
           >
             <Copy className="h-3.5 w-3.5" aria-hidden /> {t('l6.ink.duplicate')}
           </button>
@@ -1027,7 +1027,7 @@ export function VectorInkPad({
           <button
             type="button"
             onClick={() => dispatch({ type: 'delete-selection' })}
-            className="flex items-center gap-1 rounded-lg px-2 py-1 text-rose-500 transition-colors hover:bg-rose-500/10"
+            className="flex items-center gap-1 rounded-lg px-2 py-1 text-rose-500 transition-colors hover:bg-rose-500/10 h-6 [@media(pointer:coarse)]:min-h-11"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden /> {t('l6.ink.delete')}
           </button>

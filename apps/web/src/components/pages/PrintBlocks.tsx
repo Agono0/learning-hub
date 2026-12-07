@@ -102,7 +102,7 @@ function BlockBody({
     case 'to_do':
       return (
         <p className="my-0.5 flex items-start gap-2">
-          <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+          <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               className="mt-1 shrink-0"

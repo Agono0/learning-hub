@@ -175,7 +175,7 @@ export function PublishPreviewPanel({
         <p className="mt-2 text-xs text-secondary">{t('design.preview.untracked')}</p>
       )}
 
-      <label className="mt-3 flex items-center gap-2 text-xs">
+      <label className="mt-3 flex items-center gap-2 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={confirmed}

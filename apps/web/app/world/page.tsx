@@ -824,7 +824,7 @@ export default function WorldPage() {
                   )}
                 </div>
                 <button
-                  className="btn-ghost w-full rounded-lg border border-(--glass-border) py-2 mt-2 text-xs"
+                  className="btn-ghost w-full rounded-lg border border-(--glass-border) py-2 mt-2 text-xs h-6 [@media(pointer:coarse)]:min-h-11"
                   onClick={() => setActiveTab('market')}
                 >
                   <ShoppingBag className="w-3.5 h-3.5 me-1.5" /> Open Marketplace

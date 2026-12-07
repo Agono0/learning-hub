@@ -46,7 +46,7 @@ const deleteSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   if (actor.role !== 'publisher') {
     throw new ApiError(
       403,

@@ -49,6 +49,7 @@ export const MEMBERS = [
   'check:gate-map',
   'check:gate-map:test',
   'check:parses',
+  'check:schema-ddl',
   'check:dupe-keys',
   'check:dupbind',
   'check:stray-python',
@@ -160,6 +161,10 @@ export const MEMBERS = [
   'check:jsx-scope',
   'check:motion-numbers',
   'check:render-manifest',
+  // A lane that vendors a component writes docs/motion/vendored/<lane>.json; this fails on the same
+  // component in two fragments, the same path in two fragments, or a row whose hash is not the file.
+  'check:vendored',
+  'check:vendored:test',
   // Wired from the orphan list. Each was run once and printed a real verdict before it was added.
   'check:assets',
   'check:conflict-markers',
@@ -173,6 +178,10 @@ export const MEMBERS = [
   'check:motion',
   'check:motion-map',
   'check:perf',
+  // The eager-reach budget's own unit case. #4968 added the gate as a runner step and its case
+  // with no membership in either list, so a build never ran the case and the guard in
+  // run-checks.test.mjs was red on main for it. It passes: one case, exit 0.
+  'test:perf-budget',
   'check:plural',
   'check:plural:test',
   // check:plural-calls and its test existed, passed, and were in no list: not a runner step, and

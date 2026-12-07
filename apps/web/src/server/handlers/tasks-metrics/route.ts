@@ -20,7 +20,7 @@ const querySchema = z.object({
 
 /** GET /api/tasks-metrics. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   return Response.json({ days: listMetricDays({ from: q.from, to: q.to }) })
 })
@@ -35,7 +35,7 @@ const bodySchema = z.object({
 
 /** POST /api/tasks-metrics — upsert + merge. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, bodySchema)
     const day = upsertMetricDay(body.day, {

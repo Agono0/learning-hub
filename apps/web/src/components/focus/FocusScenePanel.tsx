@@ -272,7 +272,7 @@ export function FocusScenePanel({
               {t(`c4.scene.dim.${rate}`)}
             </button>
           ))}
-          <label className="ms-1 flex items-center gap-1.5 text-xs text-tertiary">
+          <label className="ms-1 flex items-center gap-1.5 text-xs text-tertiary py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={pinned}

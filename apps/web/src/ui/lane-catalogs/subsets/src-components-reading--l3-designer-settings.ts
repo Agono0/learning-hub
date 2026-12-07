@@ -10,7 +10,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l3-designer-settings": {
-    "settings.appearance.preview": "The quick brown fox jumps over the lazy dog.",
+    "settings.study.readingPreview.body": "Reading has a rhythm: line after line, without noticing the road. The pace changes with each paragraph and settles once the text finds its own measure.",
+    "settings.study.readingPreview.body2": "Good spacing is never noticed; it is only felt. When a line runs too long or sits too close, the eye walks back looking for a beginning it lost, and the page turns into work.",
+    "settings.study.readingPreview.heading": "Reading is a rhythm",
     "settings.study.readingTypography.open": "Reading text",
   },
 })

@@ -104,13 +104,13 @@ function view(row: OnlineThemeRow) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const themes = listInstalledThemes().map(view)
   return Response.json({ ok: true, themes })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
 
   if (body.action === 'rollback') {

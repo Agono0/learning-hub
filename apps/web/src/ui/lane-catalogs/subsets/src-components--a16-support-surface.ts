@@ -68,6 +68,5 @@ registerLaneCatalogs({
     "support.selfCheck.run": "Run the check",
     "support.selfCheck.title": "Check before you write",
     "support.selfCheck.unknown": "Not readable in this build: {items}. They are shown as unknown rather than as passing.",
-    "support.title": "Help and support",
   },
 })

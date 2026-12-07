@@ -16,7 +16,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/journal?from=YYYY-MM-DD&to=YYYY-MM-DD&tzOffset=N — entries in range (default: today). */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const from = url.searchParams.get('from') ?? dayKey(new Date(), tz)
@@ -39,7 +39,7 @@ const postJournalSchema = z.object({
  * — upsert the day's entry. XP (source 'journal') is paid once, on first write of the day.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postJournalSchema)
   const date = body.date ?? dayKey(new Date(), body.tzOffset)
   const trimOrNull = (v?: string | null): string | null =>
@@ -86,7 +86,7 @@ export const POST = withRoute(async (req: Request) => {
  * rewrite of the same day pays none.
  */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const date = calendarDay.safeParse(new URL(req.url).searchParams.get('date'))
   if (!date.success) return jsonError(400, 'date must be a valid YYYY-MM-DD day.')
   if (!deleteJournalEntry(date.data).deleted) return jsonError(404, 'No entry for that date.')

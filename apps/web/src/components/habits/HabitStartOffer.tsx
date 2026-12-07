@@ -10,7 +10,6 @@ import Link from 'next/link'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { habitStartQuery } from '@learning-hub/core/habits/scene-link'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '../shared-lane-catalogs'
 
 export function HabitStartOffer({
   habitId,

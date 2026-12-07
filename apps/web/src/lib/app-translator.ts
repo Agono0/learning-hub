@@ -23,6 +23,21 @@ import { createTranslator, type Translator } from '@learning-hub/core/i18n'
 
 const cache = new Map<string, Translator>()
 
+/**
+ * The reader's numeral preference, as far as a translator can act on it: `'latn'`, `'arab'`, or
+ * `undefined` for anything else - the `'auto'` default, a value from an older client, junk in a
+ * request body.
+ *
+ * A call site that is *told* the preference instead of reading the store passes it through here.
+ * A server handler is the case that needs it: it has no settings store, but the runtime route is
+ * handed the reader's numerals in the request body, and answering that reader in digits they did
+ * not choose is the same mistake as answering in the wrong language. One funnel, so the value a
+ * translator can act on is decided in this file and not at the call site.
+ */
+export function numeralsPreference(value: unknown): 'latn' | 'arab' | undefined {
+  return value === 'latn' || value === 'arab' ? value : undefined
+}
+
 /** A translator for a locale and numeral preference. Translators are pure, so one is shared per pair. */
 export function createAppTranslator(
   locale: string,
@@ -45,11 +60,11 @@ export function createAppTranslator(
   // (numbers written as String() does: Latin, ungrouped). Only an explicit 'latn' or 'arab' changes
   // how a message writes a number. A new call site cannot forget the preference, and no screen
   // changes its digits for a reader who has not chosen one.
-  const chosen = numerals === 'latn' || numerals === 'arab' ? numerals : undefined
+  const chosen = numeralsPreference(numerals)
   if (options.catalogs) {
     return createTranslator(locale, options.catalogs, { numerals: chosen, grouping })
   }
-  const key = `${locale}\u0000${numerals}\u0000${grouping}`
+  const key = `${locale}\u0000${chosen ?? 'auto'}\u0000${grouping}`
   let hit = cache.get(key)
   if (!hit) {
     hit = createTranslator(locale, undefined, { numerals: chosen, grouping })

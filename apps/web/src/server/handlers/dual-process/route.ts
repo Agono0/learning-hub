@@ -192,7 +192,7 @@ function evaluateDualProcessSession(session: z.infer<typeof dualProcessSessionSc
  * host (web shim, hub worker, headless server), no database required.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({
     ok: true,
     scenarios: CALIBRATED_DIAGNOSTIC_SCENARIOS,
@@ -207,7 +207,7 @@ export const GET = withRoute(async (req: Request) => {
  * computed output (never client-claimed metrics).
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postDualProcessBodySchema)
 
   if (body.action === 'evaluate') {

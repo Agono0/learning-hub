@@ -420,7 +420,7 @@ export function BlockEditRow({
         <button
           type="button"
           onClick={onHide}
-          className="flex items-center gap-1 rounded-md px-1.5 py-1 text-11 text-secondary hover:bg-neutral-100 dark:hover:bg-(--hub-panel)"
+          className="flex items-center gap-1 rounded-md px-1.5 py-1 text-11 text-secondary hover:bg-neutral-100 dark:hover:bg-(--hub-panel) h-6 [@media(pointer:coarse)]:min-h-11"
         >
           {hidden ? (
             <Eye className="h-3 w-3" aria-hidden />

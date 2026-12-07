@@ -1,4 +1,5 @@
 export const ar: Record<string, string> = {
+  'c6.platform.runtime': 'بيئة تشغيل المنصة',
   'c6.digest.title': 'الملخّص الأسبوعي',
   'c6.digest.subtitle': 'ما يقوله ملخّص هذا الأسبوع، ولمن يُرسل، وماذا حدث لملخّص الأسبوع الماضي.',
   'c6.digest.plan': 'خطة التشغيل',

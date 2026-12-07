@@ -1709,7 +1709,18 @@ export function acceptInvite(
     /** The account accepting the invite. The seat is bound to it so a session can speak for it. */
     actorId?: string | null
   },
-  opts: { db?: LearningHubDB; now?: string; seatLimit?: number | null } = {},
+  opts: {
+    db?: LearningHubDB
+    now?: string
+    seatLimit?: number | null
+    /**
+     * The cap, derived from the workspace the invite belongs to. Acceptance is where a seat is
+     * taken, and the workspace is only known after the invite resolves, so a caller that holds the
+     * plan's number for a workspace hands the derivation in and it runs inside this transaction.
+     * Without it the guard sees `null` and counts nothing, which is the gap this closes (#2758).
+     */
+    seatLimitOf?: (workspaceId: string) => number | null
+  } = {},
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
@@ -1761,7 +1772,7 @@ export function acceptInvite(
       assertInviteSeat(
         {
           workspaceId: invite.workspaceId,
-          seatLimit: opts.seatLimit ?? null,
+          seatLimit: opts.seatLimit ?? opts.seatLimitOf?.(invite.workspaceId) ?? null,
           excludingInviteId: invite.id,
         },
         { db: tx as unknown as LearningHubDB, now },
