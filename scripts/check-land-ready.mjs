@@ -451,23 +451,56 @@ function checkGenerators() {
     const result = run(command, [script, '--check'])
     ran += 1
     if (result.status === 0) continue
-    // A generator that died - missing module, missing binary, killed - prints a stack whose first
-    // line is a file position and says nothing. Quote the line that names the error instead, and
-    // say so when there was no verdict at all: a crash is not a finding.
+    // Two things can exit non-zero here and they are not the same message. Exit 2 is the repo's
+    // could-not-run contract (`gen-surface-manifests` takes it, #6507): nothing was compared, so the
+    // tree is not being called wrong. Any other non-zero is the generator's own verdict: it ran and
+    // found something, and the line it printed is the finding.
+    //
+    // Import-time deaths are the exception the contract cannot cover: a module that fails to load
+    // exits 1 before the generator's own code runs, so `gen-surface-catalogs` and
+    // `gen-lane-catalogs` still die with a resolver stack and exit 1. Reading those as findings
+    // would put a dead generator back in the "found something" column - the mislabel this is meant
+    // to end, in the other direction - so a non-zero whose output is a stack is could-not-run too,
+    // and it says why it was read that way.
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
     const lines = output
       .split('\n')
       .map((line) => line.trim())
       .filter(Boolean)
-    const named = lines.find((line) => /(Error|ERR_[A-Z_]+|Cannot find|not installed|SIG[A-Z]+|killed)/.test(line))
-    const reason = named ?? lines[0] ?? `--check exited ${result.status}`
     const how = result.signal
       ? `killed by ${result.signal}`
       : result.status === null
         ? 'did not exit'
         : `exit ${result.status}`
-    const verdict = named ? '' : ' - this is the crash, not a verdict on the tree'
-    failures.push(`${generator.label}: ${reason} (${generator.script} --check, ${how})${verdict}`)
+    const stack = lines.find((line) =>
+      /^(?:ERR_[A-Z_]+|Cannot find (?:module|package)|SyntaxError|TypeError|ReferenceError)\b|^\s+at\s|^node:internal/.test(
+        line,
+      ),
+    )
+    if (result.status === 2 || result.signal || stack) {
+      // Quote the line that names the error, not the first line of a stack: a resolver death opens
+      // with `node:internal/modules/esm/resolve:275`, which names nothing a reader can act on.
+      const named =
+        lines.find((line) => /^(?:Error \[|Cannot find (?:module|package))/.test(line)) ??
+        lines.find((line) =>
+          /\bERR_[A-Z_]+\b|Cannot find (?:module|package)\b|^\s*throw new \w*Error\b/.test(line),
+        )
+      const firstStderr = (result.stderr ?? '')
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)[0]
+      const first =
+        (result.status === 2 ? firstStderr : (named?.replace(/\s*\($/, '') ?? firstStderr)) ??
+        lines[0] ??
+        `--check ${how}`
+      failures.push(
+        `${generator.label}: could not run: ${first} (${generator.script} --check, ${how}) - this is not a verdict on the tree`,
+      )
+      continue
+    }
+    failures.push(
+      `${generator.label}: findings: ${lines.slice(-4).join(' / ') || `--check ${how}`} (${generator.script} --check, ${how})`,
+    )
   }
   lines.push(
     `generated artifacts: ${failures.length > before ? 'FAIL' : 'ok'} (${ran} generator(s) checked)`,

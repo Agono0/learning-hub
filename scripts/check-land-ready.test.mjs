@@ -59,11 +59,42 @@ test('a generator that cannot start is a refusal, and the reason is in the outpu
   assert.match(output, /ERR_MODULE_NOT_FOUND|Cannot find (module|package)/, 'the reason is quoted, not swallowed')
 })
 
-test('a generator that runs and reports a problem is a refusal too', () => {
-  const repo = plantedRepo("console.log('lane catalogs are stale')\nprocess.exit(1)\n")
+/**
+ * The two failure modes have to read differently, because they mean different things: a generator
+ * that could not run says nothing about the tree, and a generator that ran and found something is
+ * the whole reason to stop. `land-ready` labelled every non-zero "the crash, not a verdict on the
+ * tree", so a real finding on #6283 was read twice as a resolver problem.
+ */
+test('a finding reads as a finding, not as a crash', () => {
+  const repo = plantedRepo("console.log('registration coverage src/components/admin: 8 reachable lane(s)')\nprocess.exit(1)\n")
   const { status, output } = landReady(repo)
   assert.notEqual(status, 0)
-  assert.match(output, /lane catalogs: lane catalogs are stale/)
+  const line = output.split('\n').find((candidate) => candidate.includes('lane catalogs:')) ?? ''
+  assert.match(line, /lane catalogs: findings: .*8 reachable lane\(s\)/, output)
+  // Scoped to this generator: a planted repo has no check:direction or check:scope-order, so other
+  // lines legitimately say could-not-run.
+  assert.doesNotMatch(line, /could not run|not a verdict on the tree/, `a finding must not be called a crash:\n${line}`)
+})
+
+test('the could-not-run message and the finding message are different text', () => {
+  const broken = landReady(plantedRepo("import absent from './this-module-does-not-exist.mjs'\n"))
+  const found = landReady(
+    plantedRepo("console.log('registration coverage src/components/admin: 8 reachable lane(s)')\nprocess.exit(1)\n"),
+  )
+  const brokenLine = broken.output.split('\n').find((line) => line.includes('lane catalogs:')) ?? ''
+  const foundLine = found.output.split('\n').find((line) => line.includes('lane catalogs:')) ?? ''
+  assert.ok(brokenLine && foundLine, 'both runs have to name the generator')
+  assert.notEqual(brokenLine, foundLine, 'the two failure modes must not print the same message')
+  assert.match(brokenLine, /could not run: .* - this is not a verdict on the tree/)
+  assert.match(foundLine, /findings: /)
+})
+
+test('a generator that takes the exit-2 contract is could-not-run, whatever it printed', () => {
+  const repo = plantedRepo("console.error('the surface graph has no entry for apps/web/app/x')\nprocess.exit(2)\n")
+  const { status, output } = landReady(repo)
+  assert.notEqual(status, 0)
+  assert.match(output, /lane catalogs: could not run: the surface graph has no entry/, output)
+  assert.match(output, /this is not a verdict on the tree/, output)
 })
 
 test('a tree that does not build is a refusal, named as a build failure', () => {
