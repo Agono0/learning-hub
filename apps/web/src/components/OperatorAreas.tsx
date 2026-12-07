@@ -149,8 +149,8 @@ export function OperatorAreas() {
       setMessage(t('s6ak.grants.opened'))
       setApproverId('')
       await load(workspaceId)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t('s6ak.grants.refused'))
+    } catch {
+      setError(t('s6ak.grants.refused'))
     } finally {
       setBusy(false)
     }
@@ -164,8 +164,8 @@ export function OperatorAreas() {
       await apiSend('/api/operator/grants/reads', 'POST', { workspaceId, grantId })
       setMessage(t('s6ak.grants.readRecorded'))
       await load(workspaceId)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t('s6ak.grants.refused'))
+    } catch {
+      setError(t('s6ak.grants.readRefused'))
     } finally {
       setReadingGrantId('')
     }

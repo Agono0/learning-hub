@@ -36,6 +36,7 @@ registerLaneCatalogs({
     "s6ak.grants.opening": "Opening…",
     "s6ak.grants.readRecorded": "The read is in the log.",
     "s6ak.grants.readRecording": "Recording…",
+    "s6ak.grants.readRefused": "The grant read could not be recorded.",
     "s6ak.grants.reason": "Reason",
     "s6ak.grants.recordRead": "Record a read",
     "s6ak.grants.refused": "The grant was refused.",
