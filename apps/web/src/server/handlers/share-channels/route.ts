@@ -381,12 +381,19 @@ function noteErrorLine(error: 'too-long' | 'has-link'): string {
 }
 
 /**
- * The two actions a person runs before they are a member of anything: ask whether a link opens a
- * channel, and read its manifest. Those two are the whole join flow, and they are why a member's
- * session exists at all. Every other action here is the host's, or a subscriber's work inside their
- * own workspace, and stays owner-only (#2832).
+ * The four actions the join flow runs, in order: ask whether a link opens a channel, read its
+ * manifest, subscribe to it, and import the deck it carries (`JoinFlow.tsx:69`, `:89`, `:113`,
+ * `:140`). Those four are why a member's session exists at all, and a gate that admits only the
+ * first two moves the wall to the subscribe button, after the reader has already chosen. Every
+ * other action here is the host's, or a subscriber's work inside their own workspace, and stays
+ * owner-only (#2832).
  */
-const MEMBER_ACTIONS: ReadonlySet<string> = new Set(['check-access', 'fetch-manifest'])
+const MEMBER_ACTIONS: ReadonlySet<string> = new Set([
+  'check-access',
+  'fetch-manifest',
+  'subscribe',
+  'import',
+])
 
 /** POST /api/share-channels { action, ... } — run one channel engine step. */
 export const POST = withRoute(async (req: Request) => {
