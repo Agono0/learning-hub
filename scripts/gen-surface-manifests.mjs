@@ -13,24 +13,56 @@
  * A current literal t() call takes priority over historical literal-only lane exclusions.
  * The gate shares that call scanner. Dynamic keys remain outside this text scan.
  *
- * Run with tsx, because the lane data lives in TypeScript sources:
+ * It runs under plain node as well as under tsx. The lane data lives in TypeScript sources, and
+ * those modules import their siblings without an extension, which node's resolver refuses; the
+ * script registers the hook in `scripts/lib/ts-extensionless.mjs` and imports the catalogs
+ * dynamically, because a static import is resolved before the hook could be installed (#5973,
+ * the same shape gen-surface-catalogs.mjs uses). Before this, plain node died in the resolver
+ * with a raw `ERR_MODULE_NOT_FOUND` stack, which reached land-ready as a failure it could not
+ * attribute to anything (#6450's family: a gate that cannot start looks like coverage).
  *
- *   npx tsx scripts/gen-surface-manifests.mjs          # write
- *   npx tsx scripts/gen-surface-manifests.mjs --check  # exit 1 when stale
+ *   node scripts/gen-surface-manifests.mjs --check      # exit 1 when stale
+ *   npx tsx scripts/gen-surface-manifests.mjs --check   # the same verdict, through tsx
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as prettier from 'prettier'
-import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
-import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/legacy-en.ts'
+// Installed before the catalogs are imported: the hook retries an extensionless sibling with `.ts`.
+import './lib/ts-extensionless.mjs'
 import {
   SURFACE_KEY as KEY,
   calledSurfaceKeys,
   deriveSurfaceLanes,
 } from './lib/surface-lane-keys.mjs'
-import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
 import { resolveSurfaceRegistrations } from './lib/surface-lane-registrations.mjs'
+
+const COMMAND = 'check:surface-manifests'
+
+/**
+ * A catalog module, imported after the hook above is installed.
+ *
+ * A resolution failure here means the gate could not start, which is not a verdict on the tree.
+ * Say what could not be resolved, name the command that runs it, and exit 2 - the repo's code for
+ * "the check could not run" - instead of letting a resolver stack reach land-ready as an
+ * unattributable failure.
+ */
+async function loadCatalog(specifier) {
+  try {
+    return await import(specifier)
+  } catch (error) {
+    const code = error?.code
+    const unresolvable = ['ERR_MODULE_NOT_FOUND', 'ERR_UNSUPPORTED_DIR_IMPORT', 'ERR_UNKNOWN_FILE_EXTENSION']
+    if (!unresolvable.includes(code)) throw error
+    console.error(`${COMMAND}: could not start - ${error.message}`)
+    console.error(`  run it through tsx:  npm run ${COMMAND}`)
+    process.exit(2)
+  }
+}
+
+const { LANE_FILES } = await loadCatalog('../packages/core/src/i18n/catalogs/lanes/files.ts')
+const { LEGACY_EN } = await loadCatalog('../packages/core/src/i18n/catalogs/legacy-en.ts')
+const { EAGER_LANE_TAGS } = await loadCatalog('../packages/core/src/i18n/catalogs/registry.ts')
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const WEB = join(root, 'apps', 'web')
