@@ -434,11 +434,11 @@ export function OntologicalShiftStudio() {
                   : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:text-strong'
               }`}
             >
-              {sc.domain === 'evolutionary_bio' && 'Natural Selection'}
-              {sc.domain === 'thermodynamics' && 'Thermal Conduction'}
-              {sc.domain === 'electromagnetism' && 'DC Electric Current'}
-              {sc.domain === 'cellular_biophysics' && 'Diffusion & Osmosis'}
-              {sc.domain === 'microeconomics' && 'Market Price Discovery'}
+              {sc.domain === 'evolutionary_bio' && t('s4m.ontologicalshift.75')}
+              {sc.domain === 'thermodynamics' && t('s4m.ontologicalshift.76')}
+              {sc.domain === 'electromagnetism' && t('s4m.ontologicalshift.77')}
+              {sc.domain === 'cellular_biophysics' && t('s4m.ontologicalshift.78')}
+              {sc.domain === 'microeconomics' && t('s4m.ontologicalshift.79')}
             </button>
           ))}
         </div>
@@ -579,7 +579,7 @@ export function OntologicalShiftStudio() {
                   <div key={contrast.dimension} className="panel-inset p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                        Dimension: {contrast.dimension}
+                        {t('s4m.ontologicalshift.66', { name: contrast.dimension })}
                       </span>
                       {isEmergentSelected ? (
                         <Badge tone="success">{t('s4m.ontologicalshift.11')}</Badge>
@@ -699,8 +699,7 @@ export function OntologicalShiftStudio() {
                 <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
               </div>
               <p className="text-xs text-secondary leading-relaxed">
-                Substances, fluids, or localized material objects (e.g. caloric heat fluid,
-                electricity fuel, ink particles marching to breathe).
+                {t('s4m.ontologicalshift.63')}
               </p>
               <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-(--hub-border)">
                 <span className="text-10 text-tertiary block mb-1">
@@ -793,7 +792,9 @@ export function OntologicalShiftStudio() {
                   <AlertTriangle className="w-4 h-4 text-status-warning-text" />
                   {t('s4m.ontologicalshift.29')}
                 </span>
-                <Badge tone="warning">Risk: {(syntheticCompromiseRisk * 100).toFixed(0)}%</Badge>
+                <Badge tone="warning">
+                  {t('s4m.ontologicalshift.67', { n: (syntheticCompromiseRisk * 100).toFixed(0) })}
+                </Badge>
               </div>
               <p className="text-xs text-secondary leading-relaxed">
                 <strong className="text-strong">{t('s4m.ontologicalshift.30')}</strong>{' '}
@@ -811,7 +812,7 @@ export function OntologicalShiftStudio() {
               <div className="flex items-center gap-2">
                 <Zap className="w-4 h-4 text-status-warning-text" />
                 <span className="text-xs font-bold">
-                  Decentralized Emergence Simulation (Step {simStep + 1}/100)
+                  {t('s4m.ontologicalshift.68', { step: simStep + 1 })}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-2 max-w-full">
@@ -820,7 +821,7 @@ export function OntologicalShiftStudio() {
                   onClick={() => setIsSimRunning((p) => !p)}
                   className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 >
-                  {isSimRunning ? 'Pause Sim' : 'Run Micro-Sim'}
+                  {isSimRunning ? t('s4m.ontologicalshift.69') : t('s4m.ontologicalshift.70')}
                 </button>
                 <IconButton
                   label={t('s4m.ontologicalshift.31')}
@@ -954,8 +955,8 @@ export function OntologicalShiftStudio() {
                     <div className="mt-3 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
                       <span className="text-10 text-ac-text dark:text-ac-text font-semibold">
                         {isInspected
-                          ? 'Dissatisfaction triggered (+25%)'
-                          : 'Click to inspect refutation'}
+                          ? t('s4m.ontologicalshift.64')
+                          : t('s4m.ontologicalshift.65')}
                       </span>
                     </div>
                   </div>
@@ -972,7 +973,7 @@ export function OntologicalShiftStudio() {
                 {t('s4m.ontologicalshift.38')}
               </span>
               <Badge tone="success">
-                Readiness: {(conceptualShiftReadiness * 100).toFixed(0)}%
+                {t('s4m.ontologicalshift.71', { n: (conceptualShiftReadiness * 100).toFixed(0) })}
               </Badge>
             </div>
             <p className="text-xs text-secondary leading-relaxed">
@@ -984,7 +985,9 @@ export function OntologicalShiftStudio() {
           <div className="panel-inset p-4 space-y-2">
             <span className="text-xs font-bold text-strong flex items-center gap-1.5">
               <Brain className="w-4 h-4 text-status-warning-text" />
-              diSessa P-Prim Recontextualization: {pprimCatalog[scenario.dominantPPrim].name}
+              {t('s4m.ontologicalshift.72', {
+                name: pprimCatalog[scenario.dominantPPrim].name,
+              })}
             </span>
             <p className="text-xs text-secondary leading-relaxed">
               <strong className="text-strong">{t('s4m.ontologicalshift.39')}</strong>{' '}
@@ -1018,7 +1021,7 @@ export function OntologicalShiftStudio() {
             <div className="flex flex-wrap items-center gap-2 max-w-full">
               <Button variant="secondary" onClick={handleCopyDeck}>
                 <Copy className="w-3.5 h-3.5 me-1.5 inline" />
-                {isDeckCopied ? 'Deck Copied!' : 'Copy Cards'}
+                {isDeckCopied ? t('s4m.ontologicalshift.73') : t('s4m.ontologicalshift.74')}
               </Button>
               <Button
                 variant="primary"
@@ -1047,7 +1050,7 @@ export function OntologicalShiftStudio() {
                       {idx + 1}
                     </span>
                     <span className="text-xs font-bold text-strong uppercase">
-                      Dimension: {card.attributeDimension}
+                      {t('s4m.ontologicalshift.66', { name: card.attributeDimension })}
                     </span>
                   </div>
                   <Badge tone="violet">{t('s4m.ontologicalshift.44')}</Badge>
