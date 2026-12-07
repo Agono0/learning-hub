@@ -15,7 +15,7 @@ The merge comment records which checks the pull request **claimed**. It never im
 
 ## Identity is the address, not the display name
 
-A commit belongs to the owner when its author address is `100796146+Agono0@users.noreply.github.com` or `Agono0@users.noreply.github.com`, checked over `merge-base(main, head)..head`. The display name is free: `Agono-TOKENMAXXING <Agono0@users.noreply.github.com>` is the owner's commit and passes. A sandbox address (`agent@instinct.com`, `agent@instinct.local`, `noreply@instinct.invalid`) is a wrong address and is refused, whatever name sits on it.
+A lane commits as `Abdelrhman Mohamed <100796146+Agono0@users.noreply.github.com>`. A commit belongs to the owner when its author address is `100796146+Agono0@users.noreply.github.com` or `Agono0@users.noreply.github.com`, checked over `merge-base(main, head)..head`. Acceptance is by address, not by name: the display name is free, and any name on an owner address is the owner's commit and passes. A sandbox address (`agent@instinct.com`, `agent@instinct.local`, `noreply@instinct.invalid`) is a wrong address and is refused, whatever name sits on it.
 
 Commits are composed locally with all four identity variables set. Nothing is merged through the GitHub API: an API squash takes no author and inherits the account's commit identity.
 
