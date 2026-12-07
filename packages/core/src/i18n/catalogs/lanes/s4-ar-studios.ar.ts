@@ -1196,6 +1196,102 @@ export const ar: Record<string, string> = {
   's4m.difficultyaudit.14': 'تعذّر تشغيل التدقيق — تحقّق من اتصالك وحاول مجددًا.',
   's4m.dualcodingcanvas.36': 'حُفظت البطاقة، لكن تعذّر تخزين الرسم.',
   's4m.dualcodingcanvas.37': 'تعذّر حفظ البطاقة. تحقّق من المجموعة وحاول مجددًا.',
+  's4m.ontologicalshift.01': 'استوديو تحويل الفئة الأنطولوجية',
+  's4m.ontologicalshift.02': 'أبعاد العملية الستة عند تشي',
+  's4m.ontologicalshift.03': 'إعادة رسم خريطة الفئة',
+  's4m.ontologicalshift.04': 'بطاقات التقابل المتباعدة',
+  's4m.ontologicalshift.05': 'تشخيص سمات العملية عند تشي (2013)',
+  's4m.ontologicalshift.06': 'قابل تحيّزات العملية المباشرة بالواقع الناشئ',
+  's4m.ontologicalshift.07': 'المتابعة إلى إعادة رسم الشجرة',
+  's4m.ontologicalshift.08': 'النموذج الحدسي الساذج (فخ المادة / العملية المباشرة)',
+  's4m.ontologicalshift.09': 'الزخم الاستدلالي',
+  's4m.ontologicalshift.10': 'اختر سمات العملية عبر الأبعاد الستة',
+  's4m.ontologicalshift.11': 'ناشئ علمي',
+  's4m.ontologicalshift.12': 'مباشر ساذج',
+  's4m.ontologicalshift.13': 'العملية المباشرة',
+  's4m.ontologicalshift.14': 'النظام الناشئ',
+  's4m.ontologicalshift.15': 'شجرة الفئات الأنطولوجية عند تشي (1992، 2013)',
+  's4m.ontologicalshift.16': 'تحوّل جانبي بين الفروع مقابل تحوّل جذري غير قابل للمقايسة',
+  's4m.ontologicalshift.17': 'أعِد إسناد الظاهرة إلى الفرع الناشئ',
+  's4m.ontologicalshift.18': 'العودة إلى السمات',
+  's4m.ontologicalshift.19': 'افحص دحوضات بوزنر',
+  's4m.ontologicalshift.20': 'الفرع أ: المادة / الكينونة',
+  's4m.ontologicalshift.21': 'الافتراض الساذج:',
+  's4m.ontologicalshift.22': 'يمكن احتواؤه أو سكبه أو تخزينه أو استهلاكه.',
+  's4m.ontologicalshift.23': 'الفرع ب: العملية المباشرة',
+  's4m.ontologicalshift.24': 'الافتراض المباشر:',
+  's4m.ontologicalshift.25': 'يحتاج إلى موصل أو فاعل مسيطر أو قصد هادف.',
+  's4m.ontologicalshift.26': 'الفرع ج: النظام الناشئ',
+  's4m.ontologicalshift.27': 'الافتراض العلمي:',
+  's4m.ontologicalshift.28': 'التنظيم الذاتي عبر قانون الأعداد الكبيرة.',
+  's4m.ontologicalshift.29': 'تنبيه النموذج التركيبي عند فوسنيادو',
+  's4m.ontologicalshift.30': 'رُصدت تسوية تركيبية:',
+  's4m.ontologicalshift.31': 'إعادة ضبط المحاكاة الدقيقة',
+  's4m.ontologicalshift.32': 'الآلية الناشئة:',
+  's4m.ontologicalshift.33': 'الاستيعاب المفاهيمي عند بوزنر وآخرين (1982)',
+  's4m.ontologicalshift.34': 'دحض الاستدلالات المباشرة بالشواذ التجريبية',
+  's4m.ontologicalshift.35': 'العودة إلى الشجرة',
+  's4m.ontologicalshift.36': 'اعرض مجموعة التحوّل FSRS',
+  's4m.ontologicalshift.37': 'واجه الشواذ التجريبية (انقر لإحداث عدم الرضا)',
+  's4m.ontologicalshift.38': 'المخطط الناشئ العلمي المستهدف (تشي 2013)',
+  's4m.ontologicalshift.39': 'التطبيق الساذج:',
+  's4m.ontologicalshift.40': 'إعادة التأطير العلمي:',
+  's4m.ontologicalshift.41': 'جسر التقابل الأنطولوجي FSRS-6',
+  's4m.ontologicalshift.42': 'مجموعة بطاقات التقابل الأنطولوجي',
+  's4m.ontologicalshift.43': 'سيناريو المفهوم الخاطئ التالي',
+  's4m.ontologicalshift.44': 'بطاقة FSRS-6',
+  's4m.ontologicalshift.45': 'المطالبة:',
+  's4m.ontologicalshift.46': 'الفخ الساذج:',
+  's4m.ontologicalshift.47': 'التحوّل العلمي:',
+  's4m.ontologicalshift.48': 'ميشيلين تشي · ستيلا فوسنيادو · أندريا ديسيسا',
+  's4m.ontologicalshift.49': 'محرك التغير المفاهيمي والنشوء',
+  's4m.ontologicalshift.50': 'أعِد إسناد المفاهيم العلمية الخاطئة الراسخة من مخططات العملية المباشرة / المادة الحدسية إلى نماذج النظام الناشئ اللامركزية عبر الاستيعاب البوزنري وتكذيب السمات.',
+  's4m.ontologicalshift.51': 'ثالثًا: دحض بوزنر',
+  's4m.ontologicalshift.52': 'الشواذ والأوليات التصورية',
+  's4m.ontologicalshift.53': 'ينقل التحوّل الأنطولوجي الجذري المفهوم من فرع «العملية المباشرة» أو «المادة» إلى فرع «العملية الناشئة».',
+  's4m.ontologicalshift.54': 'مسار متسلسل مقصود يأمر به فاعل، حيث يُحدث الفاعل أثرًا متناسبًا في المتلقي.',
+  's4m.ontologicalshift.55': 'تفاعلات لامركزية متزامنة بين مكوّنات متجانسة بلا قائد تُنتج أنماطًا كلية إحصائية.',
+  's4m.ontologicalshift.56': 'تنبيه: إن تطعيم المصطلحات العلمية على مخطط الفاعل المباشر يُنتج هجينًا معيبًا. عليك أن تتخلى تمامًا عن افتراض وجود فاعل مركزي آمر!',
+  's4m.ontologicalshift.57': 'الجزئي: مكوّنات مستقلة عشوائية · الكلي: نمط حالة مستقرة إحصائي',
+  's4m.ontologicalshift.58': 'عدم الرضا · القابلية للفهم · المعقولية · الخصوبة',
+  's4m.ontologicalshift.59': 'يحدث الاستيعاب المفاهيمي عندما يشعر المتعلمون بعدم الرضا عن نموذجهم الساذج بعد مواجهة شواذ تجريبية لا تُنكر.',
+  's4m.ontologicalshift.60': 'بطاقات الاسترجاع المتباعد',
+  's4m.ontologicalshift.61': 'مولَّدة',
+  's4m.ontologicalshift.62': 'ثبّت قواعد التقابل الأنطولوجي الست عند تشي ودحوضات بوزنر في الذاكرة طويلة المدى بالتكرار المتباعد FSRS-6.',
   's4m.metacognitivejournal.01':
     'لم يُحفظ هذا التأمل. إجاباتك ما زالت هنا، لذا يمكنك الحفظ مرة أخرى.',
+  's4m.ontologicalshift.63':
+    'مواد أو سوائل أو أجسام مادية موضعية (مثل سائل الحرارة الكالوري، ووقود الكهرباء، وجزيئات الحبر الزاحفة لتحفيز التنفس).',
+  's4m.ontologicalshift.64':
+    'تحفّز عدم الرضا (+25%)',
+  's4m.ontologicalshift.65':
+    'انقر لفحص الدحض',
+  's4m.ontologicalshift.66':
+    'البعد: {name}',
+  's4m.ontologicalshift.67':
+    'الخطر: {n}%',
+  's4m.ontologicalshift.68':
+    'محاكاة النشوء اللامركزي (الخطوة {step}/100)',
+  's4m.ontologicalshift.69':
+    'إيقاف المحاكاة مؤقتًا',
+  's4m.ontologicalshift.70':
+    'تشغيل المحاكاة المصغّرة',
+  's4m.ontologicalshift.71':
+    'الجاهزية: {n}%',
+  's4m.ontologicalshift.72':
+    'إعادة تأطير الأوليات الفينومينولوجية عند دي سيسا: {name}',
+  's4m.ontologicalshift.73':
+    'تم نسخ المجموعة!',
+  's4m.ontologicalshift.74':
+    'نسخ البطاقات',
+  's4m.ontologicalshift.75':
+    'الانتقاء الطبيعي',
+  's4m.ontologicalshift.76':
+    'التوصيل الحراري',
+  's4m.ontologicalshift.77':
+    'التيار الكهربائي المستمر',
+  's4m.ontologicalshift.78':
+    'الانتشار والتناضح',
+  's4m.ontologicalshift.79':
+    'اكتشاف السعر السوقي',
 }
