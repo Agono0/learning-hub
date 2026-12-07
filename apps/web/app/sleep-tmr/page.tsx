@@ -236,7 +236,7 @@ export default function SleepTmrPage() {
       <div className="fixed inset-0 z-50 flex select-none flex-col items-center justify-between bg-black p-8 text-tertiary">
         <div className="space-y-2 pt-8 text-center">
           <Moon className="mx-auto h-12 w-12 animate-pulse text-indigo-400/80" />
-          <h1 className="text-xl font-medium text-neutral-200">Sleep replay running</h1>
+          <h1 className="text-xl font-medium text-strong dark:text-neutral-200">Sleep replay running</h1>
           <p className="text-xs text-tertiary">
             Soft cues every 20–40 seconds. Keep this screen open.
           </p>

@@ -416,7 +416,7 @@ export function ThresholdStudio() {
                                   ? opt.isGenuineIntegration
                                     ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 text-emerald-950 dark:text-emerald-200 font-medium'
                                     : 'bg-rose-50 dark:bg-rose-950/40 border-rose-400 text-rose-950 dark:text-rose-200 font-medium'
-                                  : 'bg-white dark:bg-(--hub-panel) border-neutral-200 dark:border-(--hub-border) text-secondary hover:border-neutral-300'
+                                  : 'bg-(--glass-bg) border-neutral-200 dark:border-(--hub-border) text-secondary hover:border-neutral-300'
                               }`}
                             >
                               <div className="flex items-center justify-between mb-1">

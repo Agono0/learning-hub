@@ -28,7 +28,7 @@ import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 /** Access declaration (PRM-080): a workspace route, denied by default. */
 export const access = {
   visibility: 'workspace' as const,
-  capability: 'courses.accommodations.manage',
+  capability: 'courses.staff',
 }
 
 const factor = z.union([

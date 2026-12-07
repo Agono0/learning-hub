@@ -320,6 +320,8 @@ const DRIVEN: Row[] = [
       const m = await import('@/server/handlers/admin/flags/route')
       return m.GET(req(c, `/api/admin/flags?workspaceId=${c.workspaceId}`))
     },
+  },
+  {
     id: 'admin/audit',
     method: 'GET',
     run: async (c) => {
@@ -363,6 +365,8 @@ const DRIVEN: Row[] = [
       )
     },
     untouched: () => workspaceName(),
+  },
+  {
     id: 'admin/settings',
     method: 'PATCH',
     run: async (c) => {
@@ -420,6 +424,86 @@ const DRIVEN: Row[] = [
     },
     untouched: () => auditRows(),
   },
+  {
+    id: 'admin/audit/retention',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/audit/retention/route')
+      return m.GET(
+        req(c, `/api/admin/audit/retention?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/export-context',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/export-context/route')
+      return m.GET(
+        req(c, `/api/admin/export-context?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/workspaces',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/workspaces/route')
+      return m.GET(
+        req(c, `/api/admin/workspaces?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/compliance',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/compliance/route')
+      return m.GET(
+        req(c, `/api/admin/compliance?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/agreements',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/agreements/route')
+      return m.GET(
+        req(c, `/api/admin/agreements?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/limit-warnings',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/limit-warnings/route')
+      return m.GET(
+        req(c, `/api/admin/limit-warnings?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/workspace-rules',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/workspace-rules/route')
+      return m.GET(
+        req(c, `/api/admin/workspace-rules?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
+  {
+    id: 'admin/health',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/health/route')
+      return m.GET(
+        req(c, `/api/admin/health?workspaceId=${c.workspaceId}&viewerMemberId=${ownerMemberId}`),
+      )
+    },
+  },
 ]
 
 /**
@@ -428,26 +512,19 @@ const DRIVEN: Row[] = [
  * purpose, with its reason, before it can land.
  */
 const NOT_COVERED: Readonly<Record<string, string>> = {
-  'admin/agreements': 'not yet driven: no fixture written; #4958 lists what the sweep measured',
-  'admin/audit/retention': 'not yet driven: no fixture written',
-  'admin/compliance': 'not yet driven: no fixture written',
-  'admin/export-context': 'not yet driven: no fixture written',
-  'admin/health': 'not yet driven: no fixture written',
   'admin/invite-mail': 'covered by admin-member-invite-capability.test.ts',
   'admin/invite-mail/events':
     'not principal-authenticated: shared-secret header, 503 when unset and 401 when wrong (driven, held in #4829)',
-  'admin/limit-warnings': 'not yet driven: no fixture written',
   'admin/members': 'covered by admin-member-invite-capability.test.ts',
   'admin/members/import': 'covered by admin-member-invite-capability.test.ts',
   'admin/members/import/commit': 'covered by admin-member-invite-capability.test.ts',
   'admin/restore-points': 'covered by backup-safety-restore-capability.test.ts',
   'admin/runtime': 'open, needs a capability name: #4957 — the handler asks for none at all',
-  'admin/storage': 'not yet driven: no fixture written',
-  'admin/workspace-rules': 'not yet driven: no fixture written',
+  'admin/storage':
+    'broken, not refused: answers 500 for the owner too (#4978) — add the row when it answers',
   'admin/workspace/delete': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/delete/cancel': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/delete/confirm': 'covered by admin-danger-delete-steps-capability.test.ts',
-  'admin/workspaces': 'not yet driven: no fixture written',
 }
 
 const adminDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'server', 'handlers', 'admin')
@@ -545,4 +622,32 @@ describe('the owner, whose session holds every capability', () => {
     )
     expect(created.status).toBe(201)
   })
+})
+
+/**
+ * The negative control for every read-only row. A refusal row alone cannot tell a gate that asks
+ * for the capability from a route that refuses everybody (a wrong path, a body that never parses,
+ * a handler that throws first): both answer 403 to the key. The owner's session holds `*`, so the
+ * same request through the same `run` must get past the gate. A real key cannot stand in here:
+ * no scope in SCOPE_CAPABILITIES carries audit.read, members.* or settings.*, so there is no key that
+ * holds these capabilities. Write rows are not repeated as the owner because a success would change
+ * the shared fixture (a role, a seat, the owner); the two owner writes above cover that shape.
+ */
+const OWNER_REACHES: Record<string, number> = {
+  // The id names no bundle in this fixture: the owner gets past the gate and the lookup says 404.
+  'admin/export-bundles/[id]/download': 404,
+}
+
+describe('the owner session on each read-only row', () => {
+  for (const row of DRIVEN.filter((r) => r.method === 'GET')) {
+    it(`gets past the gate of GET /api/${row.id}`, async () => {
+      const ctx: Ctx = {
+        workspaceId,
+        ownerMemberId,
+        keyHeaders: { cookie: owner.cookie, host: new URL(ORIGIN).host, 'sec-fetch-site': 'same-origin' },
+      }
+      const res = await row.run(ctx)
+      expect(res.status).toBe(OWNER_REACHES[row.id] ?? 200)
+    })
+  }
 })

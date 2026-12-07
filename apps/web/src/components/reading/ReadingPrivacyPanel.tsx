@@ -160,7 +160,7 @@ export function ReadingPrivacyPanel({
 
       <div className="rounded-xl border border-neutral-200 p-3 dark:border-(--hub-border)">
         <h3 className="text-sm font-medium">{t('l6b.stats.reading')}</h3>
-        <label className="mt-2 flex items-center gap-2 text-sm">
+        <label className="mt-2 flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={stats.syncOwnDevices}
@@ -168,7 +168,7 @@ export function ReadingPrivacyPanel({
           />
           {t('l6b.stats.syncDevices')}
         </label>
-        <label className="mt-2 flex items-center gap-2 text-sm">
+        <label className="mt-2 flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={stats.socialSurfaces}
@@ -190,7 +190,7 @@ export function ReadingPrivacyPanel({
           <legend className="text-xs text-secondary">{t('l6b.stats.legend')}</legend>
           <div className="mt-1 flex flex-wrap gap-3">
             {SHARED_NUMBERS.map((number) => (
-              <label key={number} className="flex items-center gap-1 text-xs">
+              <label key={number} className="flex items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   disabled={!stats.socialSurfaces}

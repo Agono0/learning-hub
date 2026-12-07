@@ -17,7 +17,7 @@ const bossActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const active = getActiveBossBattle()
   return Response.json({
     ok: true,
@@ -27,7 +27,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bossActionSchema)
 
   if (body.action === 'start') {

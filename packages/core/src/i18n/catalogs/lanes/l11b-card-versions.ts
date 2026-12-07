@@ -3,6 +3,7 @@
  * Add this lane's keys here, in both locales, and nowhere else.
  */
 export const en: Record<string, string> = {
+  'l11b.versions.pageHistory': 'Page history',
   'l11b.versions.toggle': 'History',
   'l11b.versions.cap': 'The last {cap} versions are kept. Older ones drop off.',
   'l11b.versions.none': 'No earlier versions yet. This card has not been edited.',

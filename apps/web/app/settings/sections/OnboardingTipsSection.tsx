@@ -54,7 +54,7 @@ function ChoiceRow({
         {choices.map((choice) => (
           <label
             key={String(choice.value)}
-            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[16px] border border-line px-3"
+            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[16px] border border-line px-3 py-0.5 [@media(pointer:coarse)]:min-h-11"
           >
             <input
               type="radio"

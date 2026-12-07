@@ -582,7 +582,7 @@ export default function WorldPage() {
       {activeTab === 'world' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Main 3D Canvas Viewport */}
-          <div className="lg:col-span-2 relative h-[480px] lg:h-[640px] self-start bg-slate-900 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl">
+          <div className="dark lg:col-span-2 relative h-[480px] lg:h-[640px] self-start bg-slate-900 rounded-3xl overflow-hidden border border-slate-800 shadow-2xl">
             {showStillWorld(isEInk, sceneOnEInk) ? (
               <div className="grid h-full w-full place-items-center p-6 text-center">
                 <div className="max-w-sm space-y-3">
@@ -824,7 +824,7 @@ export default function WorldPage() {
                   )}
                 </div>
                 <button
-                  className="btn-ghost w-full rounded-lg border border-(--glass-border) py-2 mt-2 text-xs"
+                  className="btn-ghost w-full rounded-lg border border-(--glass-border) py-2 mt-2 text-xs h-6 [@media(pointer:coarse)]:min-h-11"
                   onClick={() => setActiveTab('market')}
                 >
                   <ShoppingBag className="w-3.5 h-3.5 me-1.5" /> Open Marketplace

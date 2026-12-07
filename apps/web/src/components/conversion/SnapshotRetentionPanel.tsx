@@ -44,6 +44,18 @@ export function formatBytes(bytes: number): string {
   return formatAppSize(bytes)
 }
 
+/** A body the server did not describe is not a retention view: the panel reads `setting` and
+ * `items` on every row, so an unshaped one reads as the failed read it is. */
+function isSnapshotsView(value: SnapshotsView | undefined): value is SnapshotsView {
+  return Boolean(
+    value &&
+      value.setting &&
+      typeof value.setting.keepSource === 'boolean' &&
+      typeof value.explainerKey === 'string' &&
+      Array.isArray(value.items),
+  )
+}
+
 export function SnapshotRetentionPanel({ workspaceId }: { workspaceId?: string }) {
   const t = useAppTranslator()
 
@@ -67,7 +79,7 @@ export function SnapshotRetentionPanel({ workspaceId }: { workspaceId?: string }
   })
 
   if (query.isLoading) return <Skeleton className="h-20 w-full" />
-  if (query.isError || !query.data) {
+  if (query.isError || !isSnapshotsView(query.data)) {
     return (
       <Callout tone="danger" title={t.t('s6l.snapshot.deleteFailed')}>
         <Button variant="secondary" onClick={() => void query.refetch()}>

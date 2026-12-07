@@ -21,9 +21,11 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_a16_idea_inbox } from '@learning-hub/core/i18n/catalogs/lanes/a16-idea-inbox'
 import { en as en_l10b_inbox_insights } from '@learning-hub/core/i18n/catalogs/lanes/l10b-inbox-insights'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { en as en_l23_original_ideas } from '@learning-hub/core/i18n/catalogs/lanes/l23-original-ideas'
 
 registerLaneCatalogs({
   'a16-idea-inbox': en_a16_idea_inbox,
   'failure-what': en_failure_what,
   'l10b-inbox-insights': en_l10b_inbox_insights,
+  'l23-original-ideas': en_l23_original_ideas,
 })

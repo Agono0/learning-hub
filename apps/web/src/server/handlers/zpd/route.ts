@@ -41,7 +41,7 @@ const ZpdActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const scenarios = listZpdScenarios()
 
   return Response.json({
@@ -51,7 +51,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, ZpdActionSchema)
   const scenario = getZpdScenarioById(body.scenarioId) || listZpdScenarios()[0]
 

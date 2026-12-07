@@ -183,7 +183,7 @@ export function HomeCustomizeView({
         <p className="opacity-70">{t('s6aj.home.landing')}</p>
         <div className="mt-1 flex gap-3">
           {(['home', 'last', 'daily'] as const).map((kind) => (
-            <label key={kind} className="flex items-center gap-1">
+            <label key={kind} className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="radio"
                 name="home-landing"

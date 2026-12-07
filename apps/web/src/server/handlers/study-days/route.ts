@@ -96,7 +96,7 @@ async function ledgerFor(zone: string, dayStartHour: number) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const parsed = querySchema.safeParse(Object.fromEntries(new URL(req.url).searchParams))
   if (!parsed.success) {
     return Response.json(
@@ -110,7 +110,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   if (!isValidZone(body.zone)) return Response.json({ error: 'unknown time zone' }, { status: 400 })
   const ledger = await ledgerFor(body.zone, body.dayStartHour)

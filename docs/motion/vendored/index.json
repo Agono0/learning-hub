@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/gen-vendored-index.mjs",
+  "note": "Generated from docs/motion/vendored/<lane>.json. Do not edit by hand. Run `npm run gen:vendored` after changing a fragment; `npm run check:vendored` fails when this file is stale or a fragment is invalid.",
+  "lanes": [
+    "liquid-glass",
+    "motion-foundation"
+  ],
+  "count": 5,
+  "components": [
+    {
+      "component": "Blur Fade",
+      "library": "Magic UI",
+      "lane": "motion-foundation",
+      "path": "apps/web/src/components/magicui/blur-fade.tsx",
+      "source": "https://magicui.design/r/blur-fade.json",
+      "sha256": "c95e2ff0286b481e13e129f7b145fac41dbaf43bf42dbd63012e2d400f1e7d53",
+      "adapted": true,
+      "adaptedWhy": "reformatted to the repo's quote style (single quotes); no logic change"
+    },
+    {
+      "component": "Magnet",
+      "library": "React Bits",
+      "lane": "motion-foundation",
+      "path": "apps/web/src/components/reactbits/Magnet/Magnet.tsx",
+      "source": "https://raw.githubusercontent.com/DavidHDev/react-bits/main/src/ts-tailwind/Animations/Magnet/Magnet.tsx",
+      "sha256": "b8e3893d435018446d00a8fb606729a27a1ebcb8ee6c5aeae5ea63f6ecbac3d3",
+      "adapted": true,
+      "adaptedWhy": "rewritten on the repo's @/motion re-exports instead of a direct framer import, per check-motion-adoption"
+    },
+    {
+      "component": "SplitText",
+      "library": "React Bits",
+      "lane": "motion-foundation",
+      "path": "apps/web/src/components/reactbits/SplitText/SplitText.tsx",
+      "source": "https://raw.githubusercontent.com/DavidHDev/react-bits/main/src/ts-tailwind/TextAnimations/SplitText/SplitText.tsx",
+      "sha256": "46affd6a76488750e6d16e6c0849659c16c66a99310d41f927757e21e71f7cde",
+      "adapted": true,
+      "adaptedWhy": "reformatted to the repo's quote style and re-pointed at @/motion; behaviour unchanged"
+    },
+    {
+      "component": "Status Mark",
+      "library": "React Bits",
+      "lane": "liquid-glass",
+      "path": "apps/web/src/components/reactbits/StatusMark/StatusMark.tsx",
+      "source": "https://raw.githubusercontent.com/DavidHDev/react-bits/main/src/ts-tailwind/Micro/StatusMark/StatusMark.tsx",
+      "sha256": "6e14849c0719d472104dad43ad21199afab382c9c649e24e71ccc2b278c4bb7d",
+      "upstreamSha256": "6e14849c0719d472104dad43ad21199afab382c9c649e24e71ccc2b278c4bb7d"
+    },
+    {
+      "component": "Text Effect",
+      "library": "Motion Primitives",
+      "lane": "motion-foundation",
+      "path": "apps/web/src/components/motion-primitives/text-effect.tsx",
+      "source": "https://motion-primitives.com/c/text-effect.json",
+      "sha256": "61362a501a1f973635c71a5161f5f40041ce7eefbc8e03c1453d37da856311f2",
+      "adapted": true,
+      "adaptedWhy": "reformatted to the repo's quote style and re-pointed at @/motion; behaviour unchanged"
+    }
+  ]
+}

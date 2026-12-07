@@ -3,7 +3,8 @@ import { dirname, join, resolve as pathResolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { emitPaletteCss } from '../scripts/emit-theme-css.mjs'
-import { PALETTE_MODES, initialThemeChoice } from '../src/lib/theme-mode'
+import { normalizeThemePreference } from '@learning-hub/core/platform-calm-sensory/index'
+import { PALETTE_MODES, paletteMode } from '../src/lib/theme-mode'
 
 /**
  * One source for the palettes (theme foundation).
@@ -98,18 +99,23 @@ describe('a palette carries the mode it opens in', () => {
   })
 
   it('nothing stored means the palette decides', () => {
-    expect(initialThemeChoice(null, 'atelier')).toBe('light')
-    expect(initialThemeChoice(undefined, 'calm')).toBe('dark')
-    expect(initialThemeChoice('', 'atelier')).toBe('light')
-    expect(initialThemeChoice(null, 'no-such-palette')).toBe('light')
+    // The pre-paint composition lives in the app, so this asserts the half it reads: the palette's
+    // own mode, including for an id nobody knows (that gets the default palette's mode).
+    expect(paletteMode('atelier')).toBe('light')
+    expect(paletteMode('calm')).toBe('dark')
+    expect(paletteMode(null)).toBe('light')
+    expect(paletteMode(undefined)).toBe('light')
+    expect(paletteMode('no-such-palette')).toBe('light')
   })
 
-  it('a stored choice wins for every palette, and junk still falls back to dark', () => {
-    expect(initialThemeChoice('dark', 'atelier')).toBe('dark')
-    expect(initialThemeChoice('light', 'calm')).toBe('light')
-    expect(initialThemeChoice('system', 'atelier')).toBe('system')
-    expect(initialThemeChoice('e-ink', 'atelier')).toBe('e-ink')
-    expect(initialThemeChoice('schedule', 'atelier')).toBe('schedule')
-    expect(initialThemeChoice('nonsense', 'atelier')).toBe('dark')
+  it('a stored choice is passed through, and junk still falls back to dark', () => {
+    // A stored value is normalized on its own, so the palette is never consulted for it: that is
+    // what makes a stored choice win for every palette.
+    expect(normalizeThemePreference('dark')).toBe('dark')
+    expect(normalizeThemePreference('light')).toBe('light')
+    expect(normalizeThemePreference('system')).toBe('system')
+    expect(normalizeThemePreference('e-ink')).toBe('e-ink')
+    expect(normalizeThemePreference('schedule')).toBe('schedule')
+    expect(normalizeThemePreference('nonsense')).toBe('dark')
   })
 })

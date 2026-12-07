@@ -135,7 +135,7 @@ function refusal(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 50, 100)
   const includeProcessed = url.searchParams.get('includeProcessed') === 'true'
@@ -148,7 +148,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, captureSchema)
   const now = Date.now()
   const surface = body.surface ?? 'quick'
@@ -400,7 +400,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, updateCaptureSchema)
   const success = markQuickCaptureProcessed(body.id, body.processed)
 
@@ -410,7 +410,7 @@ export const PATCH = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const url = new URL(req.url)
   const id = queryId(url.searchParams, 'id')
   if (id === null) {

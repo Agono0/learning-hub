@@ -64,7 +64,7 @@ export function DatabaseTrash({
       <ul className="max-h-64 overflow-auto">
         {rows.map((row) => (
           <li key={row.id}>
-            <label className="flex min-h-11 items-center gap-2 text-sm">
+            <label className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={selected.includes(row.id)}

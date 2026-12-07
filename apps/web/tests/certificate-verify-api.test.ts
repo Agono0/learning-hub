@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-verify-')), 'r.db')
+// The visitor address is read from X-Forwarded-For only when the install names its proxy.
+process.env.LH_TRUSTED_PROXIES = '10.0.0.1'
 
 let R: typeof import('../src/server/handlers/verify/certificate/route')
 const url = 'http://x/api/verify/certificate'

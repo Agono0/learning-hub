@@ -24,7 +24,7 @@ describe('tidy suggestion (NDG-004)', () => {
     const highlights = [hl('a', 0, 5), hl('b', 6, 10)]
     const [group] = tidyGroups(highlights)
     const preview = tidyPreview(group!, highlights)
-    expect(preview.params).toEqual({ count: '2' })
+    expect(preview.params).toEqual({ count: 2 })
     expect(preview.undo.restore).toEqual(highlights)
   })
 })

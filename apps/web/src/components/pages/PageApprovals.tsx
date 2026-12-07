@@ -291,7 +291,7 @@ export function PageApprovals({
               className="w-24 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-900"
             />
           </label>
-          <label className="flex items-center gap-2 text-xs">
+          <label className="flex items-center gap-2 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={selfApproval}

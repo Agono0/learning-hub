@@ -33,7 +33,8 @@ import { useLocalJson } from '@/lib/local-json'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l6x-excerpts'
+import '@/ui/lane-catalogs/subsets/src-components--t7-ambient-resurface'
 import { readerTodayKey } from '@/lib/reader-day'
 
 const STALE_KEY = {
@@ -187,7 +188,7 @@ export function ExcerptsPanel() {
           aria-label={t('t7.excerpts.tag')}
           onChange={(e) => setTag(e.target.value)}
         />
-        <label className="flex items-center gap-1 text-xs">
+        <label className="flex items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={hideFair}
@@ -297,7 +298,7 @@ export function ExcerptsPanel() {
             <option value="markdown">Markdown</option>
             <option value="text">{t('t7.excerpts.plainText')}</option>
           </select>
-          <label className="flex items-center gap-1">
+          <label className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={withComments}

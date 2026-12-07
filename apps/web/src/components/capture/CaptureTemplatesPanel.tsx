@@ -216,7 +216,7 @@ export function CaptureTemplatesPanel() {
   return (
     <Panel title={k('title')} actions={<FileText className="h-4 w-4 text-indigo-400" />}>
       <div className="space-y-3">
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
           <p className="text-sm font-medium">{k('gallery')}</p>
           <ul className="space-y-2 text-sm">
             {GALLERY.map((entry) => {
@@ -262,7 +262,7 @@ export function CaptureTemplatesPanel() {
           </ul>
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
           <p className="text-sm font-medium">{k('write')}</p>
           <TextField label={k('name')} value={name} onChange={(e) => setName(e.target.value)} />
           <TextArea
@@ -307,7 +307,7 @@ export function CaptureTemplatesPanel() {
             </Button>
           </div>
           <pre
-            className="max-h-40 overflow-auto whitespace-pre-wrap rounded-[12px] border border-white/10 p-3 text-xs"
+            className="max-h-40 overflow-auto whitespace-pre-wrap rounded-[12px] border border-neutral-200 dark:border-white/10 p-3 text-xs"
             dir={direction.direction}
           >
             {preview.text}
@@ -317,7 +317,7 @@ export function CaptureTemplatesPanel() {
           )}
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
           <p className="text-sm font-medium">{k('apply')}</p>
           <SelectField
             label={k('destination')}
@@ -351,7 +351,7 @@ export function CaptureTemplatesPanel() {
               {k('saveBlocked', { list: blockers.missing.join(', ') })}
             </Callout>
           )}
-          <pre className="whitespace-pre-wrap rounded-[12px] border border-white/10 p-3 text-xs">
+          <pre className="whitespace-pre-wrap rounded-[12px] border border-neutral-200 dark:border-white/10 p-3 text-xs">
             {rendered.text}
           </pre>
           {rendered.missing.length > 0 && (
@@ -366,7 +366,7 @@ export function CaptureTemplatesPanel() {
           </Button>
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+        <div className="space-y-2 rounded-[16px] border border-neutral-200 dark:border-white/10 p-3">
           <p className="text-sm font-medium">{k('move')}</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={exportFile}>

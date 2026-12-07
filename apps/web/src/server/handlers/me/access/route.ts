@@ -48,7 +48,7 @@ import {
   type PrincipalState,
 } from '@learning-hub/core/workspace'
 import { ApiError, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 /**
  * One cache for the process, keyed by workspace, principal and page. Nothing here is a secret: an
@@ -118,6 +118,7 @@ function stateAccess(
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const query = readQuery(req, querySchema)
 
   const { workspaceId, pageId } = query

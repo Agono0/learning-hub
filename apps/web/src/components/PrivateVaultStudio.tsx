@@ -41,7 +41,7 @@ import {
 import { revealFailureMessageKey, vaultEpochReporter } from '@/lib/vault-epoch-reporter'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
 import { VaultArchivePanel } from './VaultArchivePanel'
 import { VaultCsvImport } from './VaultCsvImport'
 import { VaultExpiryField } from './VaultExpiryField'
@@ -975,7 +975,7 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
       <div className="space-y-2 border-t border-neutral-200/70 pt-4 dark:border-(--hub-border)">
         <h4 className="label">{t('privatevault.settings.destroy')}</h4>
         <p className="text-sm text-tertiary">{t('privatevault.settings.destroyHint')}</p>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />
           {t('privatevault.settings.destroyAck')}
         </label>

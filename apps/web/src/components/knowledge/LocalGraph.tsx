@@ -166,8 +166,8 @@ export function LocalGraph({
     }
   }, [])
 
-  const nodes = useMemo(() => data?.graph.nodes ?? [], [data])
-  const edges = useMemo(() => data?.graph.edges ?? [], [data])
+  const nodes = useMemo(() => data?.graph?.nodes ?? [], [data])
+  const edges = useMemo(() => data?.graph?.edges ?? [], [data])
   const legend: LocalGraphGroupRule[] = useMemo(() => {
     if (!groupsOn) return []
     const counts = new Map<string, { color: string; count: number }>()

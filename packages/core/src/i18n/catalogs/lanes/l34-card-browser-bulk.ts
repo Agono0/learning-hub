@@ -5,7 +5,6 @@
  * whole catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'route.title.cards': 'Card browser',
   'cards.browser.title': 'Card browser',
   'cards.browser.subtitle': 'Filter your cards, then act on all of them at once.',
   'cards.browser.deck': 'Deck',

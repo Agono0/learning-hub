@@ -37,6 +37,14 @@
  * orphan that goes quiet is an orphan nobody decides about. Raising the ceiling instead would make
  * the number stop meaning what it says.
  *
+ * The generated surface subsets under apps/web/src/ui/lane-catalogs/subsets are not counted at
+ * all: knip.json ignores that path. They are one module per surface per lane, written by
+ * scripts/gen-surface-catalogs.mjs and imported by the files that paint that lane. The ones nothing
+ * imports yet are the wiring backlog (#1946, docs/wiring-backlog.md), not dead code, and the ceiling
+ * note for this category says not to delete a module to move the number. Leaving them in the count
+ * made the number about 468 generated files instead of about code that should exist and is not
+ * wired up; ignoring the path is what makes it mean the second thing again.
+ *
  * A ceiling is only comparable to the tree it was measured on, so the baseline records the sha it
  * came from and a failure prints it. The first version of this file was measured at 83700b12 and
  * landed at c6e01ced, two main-moves later, where the tree was already one export and five

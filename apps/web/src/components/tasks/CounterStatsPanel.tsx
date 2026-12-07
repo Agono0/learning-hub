@@ -4,8 +4,10 @@
  * Counter stats panel (S3-31 UI) — the simple counters with SP's streaks:
  * per-counter current/best streak + total taps (core `counterStreak`,
  * S3-90), a 14-day tap sparkline (hand-rolled bars, no chart dep), and a
- * "+1" tap that POSTs the increment route (S3-91). The habits page mounts
- * it alongside the habit loop (existing habits kept — this is additive).
+ * "+1" tap that POSTs the increment route (S3-91). The habits page mounts it
+ * through `CounterStatsSection`, under `SimpleCounters`, which already owns the
+ * write (tap, undo, archive, create) - so the page passes `showTap={false}` and
+ * this panel contributes the sparkline and the streak line, not a second button.
  */
 import React, { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
@@ -14,6 +16,9 @@ import { counterStreak, type CounterLogDay } from '@learning-hub/core/tasks/coun
 import { apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './tasks-lane-catalogs'
 
 /** One active counter row (the GET /api/tasks-counters shape). */
 export interface CounterRow {
@@ -49,6 +54,13 @@ export interface CounterStatsPanelProps {
   logsByCounter: Record<number, CounterLogDay[]>
   today: string
   onTapped?: (counterId: number) => void
+  /**
+   * Whether this panel carries the +1 tap. True by default, for a page that mounts the panel as its
+   * only counter surface. The habits page mounts it under `SimpleCounters`, whose cards own the
+   * write, and passes `false` there: two buttons that POST the same increment for the same counter
+   * is a duplicate affordance, not a second way in.
+   */
+  showTap?: boolean
 }
 
 export function CounterStatsPanel({
@@ -56,7 +68,10 @@ export function CounterStatsPanel({
   logsByCounter,
   today,
   onTapped,
+  showTap = true,
 }: CounterStatsPanelProps) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   const [tapped, setTapped] = useState<number[]>([])
 
   const tap = useMutation({
@@ -73,9 +88,11 @@ export function CounterStatsPanel({
 
   if (active.length === 0) {
     return (
-      <EmptyState icon={<Flame className="h-6 w-6" aria-hidden />} title="No counters yet">
-        Simple counters — water, pages, push-ups — track daily taps with streaks. Add one from the
-        counters row.
+      <EmptyState
+        icon={<Flame className="h-6 w-6" aria-hidden />}
+        title={t('counter.stats.empty.title')}
+      >
+        {t('counter.stats.empty.body')}
       </EmptyState>
     )
   }
@@ -111,27 +128,29 @@ export function CounterStatsPanel({
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <Badge tone={streak.current > 0 ? 'warning' : 'neutral'}>
-                {streak.current}d streak
+                {t('counter.stats.streak', { days: streak.current })}
               </Badge>
               <span className="hidden text-xs text-tertiary sm:inline">
-                best {streak.best}d · {streak.totalDays} days
+                {t('counter.stats.best', { best: streak.best, total: streak.totalDays })}
               </span>
-              <Button
-                variant="secondary"
-                className="px-2 py-1 text-xs"
-                disabled={tap.isPending}
-                onClick={() => tap.mutate(c.id)}
-                aria-label={`Log one ${c.label}`}
-              >
-                +1
-              </Button>
+              {showTap && (
+                <Button
+                  variant="secondary"
+                  className="px-2 py-1 text-xs"
+                  disabled={tap.isPending}
+                  onClick={() => tap.mutate(c.id)}
+                  aria-label={t('counter.stats.tap', { label: c.label })}
+                >
+                  +1
+                </Button>
+              )}
             </div>
           </li>
         )
       })}
-      {tapped.length > 0 && (
+      {showTap && tapped.length > 0 && (
         <li className="sr-only" role="status">
-          Logged.
+          {t('counter.stats.logged')}
         </li>
       )}
     </ul>

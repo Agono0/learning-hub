@@ -181,7 +181,7 @@ export function BulkReplaceDialog({
           </div>
 
           <div className="flex flex-wrap gap-3 text-xs">
-            <label className="flex items-center gap-2">
+            <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 className="h-4 w-4"
@@ -193,7 +193,7 @@ export function BulkReplaceDialog({
               />
               {t.t('l11b.replace.case')}
             </label>
-            <label className="flex items-center gap-2">
+            <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 className="h-4 w-4"
