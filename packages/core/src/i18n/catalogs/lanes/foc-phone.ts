@@ -45,4 +45,6 @@ export const en: Record<string, string> = {
     'Max: a fixed time where only the sites and apps you allow stay open. Leaving early takes a 60-second wait, a written reason and your PIN.',
   'focPhone.history.emptyBody':
     'Your finished blocks will show up here, with how many times you switched tabs.',
+  'focPhone.dialer.open.aria': 'Open the phone dialer',
 }
+

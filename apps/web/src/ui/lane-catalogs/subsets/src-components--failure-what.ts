@@ -16,6 +16,7 @@ registerLaneCatalogs({
     "failure.what.courseStaff": "the course staff",
     "failure.what.digestStatus": "the digest status",
     "failure.what.exemplarSets": "your example sets",
+    "failure.what.forecast": "your forecast",
     "failure.what.history": "your history",
     "failure.what.historySearch": "the history search",
     "failure.what.knowledgeSpaces": "the knowledge spaces",
@@ -28,7 +29,6 @@ registerLaneCatalogs({
     "failure.what.snoozes": "your snoozed alerts",
     "failure.what.syncHealth": "the sync health for this device",
     "failure.what.syncHistory": "the sync history for this device",
-    "failure.what.forecast": "your forecast",
     "failure.what.workspaces": "your workspaces",
   },
 })

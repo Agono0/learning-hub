@@ -41,4 +41,6 @@ export const en: Record<string, string> = {
     'Use at least {n, plural, zero {no characters} one {# character} two {# characters} few {# characters} many {# characters} other {# characters}}.',
   'vaultkeys.atrest.error.mismatch': 'The two passphrases do not match.',
   'vaultkeys.atrest.error.typed': 'Type the confirmation word exactly.',
+  'vaultkeys.search.aria': 'Search the vault',
 }
+

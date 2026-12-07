@@ -119,4 +119,8 @@ export const ar: Record<string, string> = {
   'c6.direction.numberParse.value':
     'بيتحلّل لـ{value}، وبيتخزّن بصيغة معيارية مش بالصيغة اللي اتكتب بيها.',
   'c6.direction.numberParse.none': 'مش رقم: بيتحلّل لولا حاجة بدل ما يخمّن.',
+  'c6.platform.capabilities.text.aria': 'النص المراد فحصه',
+  'c6.platform.links.link.aria': 'الرابط المراد فحصه',
 }
+
+

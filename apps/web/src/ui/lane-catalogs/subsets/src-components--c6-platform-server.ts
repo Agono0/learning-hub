@@ -89,6 +89,8 @@ registerLaneCatalogs({
     "c6.direction.subtitle": "What the platform layer does with direction, digits and a language change, and the rule behind each answer. Nothing here is stored, sent, or changed.",
     "c6.direction.summary.title": "How a right-to-left locale is handled",
     "c6.direction.title": "A right-to-left interface",
+    "c6.platform.capabilities.text.aria": "Text to check",
+    "c6.platform.links.link.aria": "Link to check",
     "c6.platform.runtime": "Platform runtime",
     "c6.server.areas": "{areas, plural, one {# route area} other {# route areas}}, {shadows, plural, =0 {no shadows} one {# shadow} other {# shadows}}",
     "c6.server.composition": "Composition root: {line}",
