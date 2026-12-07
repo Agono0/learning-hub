@@ -31,6 +31,26 @@ test('a step that dies before its own code runs is NO-START, not FAIL and not a 
   assert.equal(classify({ exitCode: 1, output: 'error: Script not found "x"' }), 'NO-START')
 })
 
+test('a step that ran to a test summary is FAIL, whatever its output quotes (#6238)', () => {
+  const summary = 'TAP version 13\n1..18\n# tests 18\n# fail 2\n'
+  assert.equal(classify({ exitCode: 1, output: summary }), 'FAIL')
+  // The same two failures, plus one assertion message that prints its fixture's module error. The
+  // label used to flip to NO-START on that string alone.
+  assert.equal(
+    classify({
+      exitCode: 1,
+      output: `${summary}Error [ERR_MODULE_NOT_FOUND]: Cannot find module x\n`,
+    }),
+    'FAIL',
+  )
+  assert.equal(
+    classify({ exitCode: 1, output: '1..3\n# tests 3\nCannot find module ./fixture\n' }),
+    'FAIL',
+  )
+  // The case the pattern was written for keeps its label: no summary, nothing ran.
+  assert.equal(classify({ exitCode: 1, output: 'Cannot find module ./fixture' }), 'NO-START')
+})
+
 test('a timeout is a failure', () => {
   assert.equal(classify({ timedOut: true, exitCode: null, output: '' }), 'FAIL')
 })
