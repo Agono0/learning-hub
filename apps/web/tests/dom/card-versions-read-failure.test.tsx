@@ -10,6 +10,7 @@
  * The read goes through the real transport, so the fetch stub below answers it by path.
  */
 import React from 'react'
+import { en as designerSettings } from '@learning-hub/core/i18n/catalogs/lanes/l3-designer-settings'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
@@ -59,7 +60,9 @@ describe('CardVersions', () => {
     open()
     await screen.findByTestId('localized-load-failure')
     expect(screen.queryByText(new RegExp(EMPTY_SENTENCE))).toBeNull()
-    expect(screen.getByRole('button', { name: /try again/i })).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: new RegExp(designerSettings['dash.common.tryAgainLower']!, 'i') }),
+    ).toBeTruthy()
   })
 
   it('keeps the empty sentence for a read that answered with nothing', async () => {
