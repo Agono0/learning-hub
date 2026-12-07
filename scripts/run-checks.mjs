@@ -79,6 +79,11 @@ export const MEMBERS = [
   'check:i18n-parity',
   'check:i18n-coverage',
   'check:i18n-keys-used',
+  // The namespace a literal `t('ns.key')` call asks for has to exist somewhere. This gate was
+  // warn-only and unnamed here, so a namespace defined nowhere in a catalog read as green; the
+  // three per-surface dictionaries it names are in its ALLOWED with their evidence. It runs
+  // with --strict, which is the only mode that fails.
+  'check:i18n-namespaces',
   // The other half of the same question. The two steps above read the keys a call NAMES; this one
   // counts the calls whose key the generator cannot see at all - a ternary, a variable, a template
   // built from a value. Those keys are absent from the surface subset, so the surface paints the raw
