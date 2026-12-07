@@ -1,6 +1,7 @@
 {
   "version": 1,
-  "spec": "docs/product-spec/16-mobile-native-accessibility/40-performance-budgets.md",
+  "spec": "16-mobile-native-accessibility/40-performance-budgets.md",
+  "specRecord": "docs/spec-inventory.md",
   "entries": "SPD-003 (rules 1, 2, 4), SPD-008 (rules 1 to 6)",
   "unit": "KB of compressed initial JavaScript for one route",
   "defaultClass": "other",

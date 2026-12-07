@@ -11,7 +11,7 @@
  */
 import { z } from 'zod'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '../access'
+import { requireOwnerPrincipal } from '../access'
 import { discoveryService } from '@/server/nearby/discovery-singleton'
 
 const startSchema = z.object({
@@ -25,12 +25,12 @@ const stopSchema = z.object({ action: z.literal('stop') })
 const bodySchema = z.discriminatedUnion('action', [startSchema, stopSchema])
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  requireOwnerPrincipal(req, { capability: 'content.read' })
   return Response.json({ ok: true, discovery: discoveryService.view() })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  requireOwnerPrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   if (body.action === 'start') {
     const discovery = await discoveryService.start(body.instanceName)

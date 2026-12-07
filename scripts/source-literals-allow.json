@@ -3,5 +3,35 @@
     "file": "apps/web/app/focus/page.tsx",
     "text": "console.warn('Native focus watchdog apply note:', err)",
     "reason": "A developer log call, not copy: the message names a diagnostic note and the error object. The heuristic reads the argument list as prose because of the quoted word and the comma."
+  },
+  {
+    "file": "apps/web/src/lib/auth.ts",
+    "text": "This route does not accept keys",
+    "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. #5687's four are the opposite - a member reads them on the submissions surface - which is why those carry a catalog key and these do not."
+  },
+  {
+    "file": "apps/web/src/server/handlers/nearby/history/route.ts",
+    "text": "Changing sync history requires a signed-in session",
+    "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. #5687's four are the opposite - a member reads them on the submissions surface - which is why those carry a catalog key and these do not."
+  },
+  {
+    "file": "apps/web/src/server/handlers/nearby/pairing/route.ts",
+    "text": "Pairing a device is not a key action. Use a signed-in session.",
+    "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. #5687's four are the opposite - a member reads them on the submissions surface - which is why those carry a catalog key and these do not."
+  },
+  {
+    "file": "apps/web/src/server/handlers/nearby/session/route.ts",
+    "text": "Starting a sync session is not a key action. Use a signed-in session.",
+    "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. #5687's four are the opposite - a member reads them on the submissions surface - which is why those carry a catalog key and these do not."
+  },
+  {
+    "file": "apps/web/src/server/handlers/webhooks/[id]/route.ts",
+    "text": "Deleting a webhook is not a key action",
+    "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. #5687's four are the opposite - a member reads them on the submissions surface - which is why those carry a catalog key and these do not."
+  },
+  {
+    "file": "apps/web/src/server/handlers/webhooks/inbound/[id]/route.ts",
+    "text": "Deleting a webhook is not a key action",
+    "reason": "Developer-facing: this sentence is the error body returned to an API key holder, and no screen renders it. #5687's four are the opposite - a member reads them on the submissions surface - which is why those carry a catalog key and these do not."
   }
 ]

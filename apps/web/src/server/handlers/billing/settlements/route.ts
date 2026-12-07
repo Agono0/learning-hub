@@ -27,6 +27,7 @@ import {
   markInvoiceSettled,
   reverseInvoiceSettlement,
 } from '@learning-hub/db/repos/invoice-settlements'
+import { getDb, type LearningHubDB } from '@learning-hub/db/client'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
@@ -113,32 +114,48 @@ export const POST = withRoute(async (req: Request) => {
       MONEY_STEP_UP.settle,
       MONEY_STEP_UP_CODES.settlements,
     )
-    const settlement = markInvoiceSettled({
-      workspaceId,
-      invoiceId: body.invoiceId,
-      actorId: memberId,
-      actorIsOwner: true,
-      confirmed: body.confirmed,
-      method: body.method,
-      settledOn: body.settledOn,
-      ...(body.referenceNote === undefined ? {} : { referenceNote: body.referenceNote }),
+    // The mark and the proof that let it through are one transaction: the row that says the money
+    // arrived cannot exist without the row that says who proved it, and neither exists alone.
+    const settlement = getDb().transaction((tx) => {
+      const t = tx as unknown as LearningHubDB
+      const marked = markInvoiceSettled(
+        {
+          workspaceId,
+          invoiceId: body.invoiceId,
+          actorId: memberId,
+          actorIsOwner: true,
+          confirmed: body.confirmed,
+          method: body.method,
+          settledOn: body.settledOn,
+          ...(body.referenceNote === undefined ? {} : { referenceNote: body.referenceNote }),
+        },
+        { db: t },
+      )
+      auditMoneyProof(t, principal, workspaceId, proof, body.invoiceId)
+      return marked
     })
-    auditMoneyProof(principal, workspaceId, proof, body.invoiceId)
     return Response.json(
       { action: 'mark', settlement, state: invoiceSettlementState(workspaceId, body.invoiceId) },
       { status: 201, headers: noStore },
     )
   }
   const proof = requireMoneyProof(principal, MONEY_STEP_UP.reverse, MONEY_STEP_UP_CODES.settlements)
-  const settlement = reverseInvoiceSettlement({
-    workspaceId,
-    invoiceId: body.invoiceId,
-    actorId: memberId,
-    actorIsOwner: true,
-    confirmed: body.confirmed,
-    reason: body.reason,
+  const settlement = getDb().transaction((tx) => {
+    const t = tx as unknown as LearningHubDB
+    const reversed = reverseInvoiceSettlement(
+      {
+        workspaceId,
+        invoiceId: body.invoiceId,
+        actorId: memberId,
+        actorIsOwner: true,
+        confirmed: body.confirmed,
+        reason: body.reason,
+      },
+      { db: t },
+    )
+    auditMoneyProof(t, principal, workspaceId, proof, body.invoiceId)
+    return reversed
   })
-  auditMoneyProof(principal, workspaceId, proof, body.invoiceId)
   return Response.json(
     { action: 'reverse', settlement, state: invoiceSettlementState(workspaceId, body.invoiceId) },
     { headers: noStore },

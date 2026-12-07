@@ -67,7 +67,7 @@ import { lastAddressForDevice } from '@/server/nearby/peer-address'
 import { recordMergedChangeSet } from '@/server/nearby/event-stream'
 import { recordSessionConflicts } from '@/server/nearby/conflict-records'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '../access'
+import { requireOwnerPrincipal } from '../access'
 
 /** The protocol versions this build speaks (DISC-054). A range, so a newer peer can still agree. */
 const LOCAL_PROTOCOL_RANGE = { min: 1, max: 1 } as const
@@ -343,7 +343,7 @@ function isLocalNetworkHost(host: string): boolean {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  requireOwnerPrincipal(req, { capability: 'content.read' })
   const now = Date.now()
   admission.prune(now)
   syncHealth.prune(now)
@@ -360,7 +360,16 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  // A key authenticates reads within its scopes; it does not start a sync session. A session moves
+  // this install's content to a peer, so the caller has to be a person at a signed-in session.
+  const principal = requireOwnerPrincipal(req, { capability: 'content.edit' })
+  if (principal.via === 'api_key')
+    throw new ApiError(
+      403,
+      'Starting a sync session is not a key action. Use a signed-in session.',
+      { code: 'session_required' },
+      'session_required',
+    )
   const body = await readJson(req, bodySchema)
   const now = Date.now()
   admission.prune(now)

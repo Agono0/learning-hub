@@ -99,19 +99,24 @@ export default function PageAliasesScreen() {
     }
   }, [workspaceId])
 
-  const loadAliases = useCallback(async () => {
-    if (workspaceId === '' || pageId === '') return
-    try {
-      const body = await apiGet<AliasBody>(
-        `/api/pages/${encodeURIComponent(pageId)}/aliases?workspaceId=${encodeURIComponent(workspaceId)}`,
-      )
-      setAliases(body.aliases)
-      setLimit(body.limit)
-      setLoadFailed(false)
-    } catch {
-      setLoadFailed(true)
-    }
-  }, [pageId, workspaceId])
+  const loadAliases = useCallback(
+    async (options?: { quiet?: boolean }): Promise<boolean> => {
+      if (workspaceId === '' || pageId === '') return true
+      try {
+        const body = await apiGet<AliasBody>(
+          `/api/pages/${encodeURIComponent(pageId)}/aliases?workspaceId=${encodeURIComponent(workspaceId)}`,
+        )
+        setAliases(body.aliases)
+        setLimit(body.limit)
+        setLoadFailed(false)
+        return true
+      } catch {
+        if (!options?.quiet) setLoadFailed(true)
+        return false
+      }
+    },
+    [pageId, workspaceId],
+  )
 
   useEffect(() => {
     setNotice(null)
@@ -131,8 +136,9 @@ export default function PageAliasesScreen() {
           'POST',
           { alias },
         )
-        setNotice(s.added)
-        await loadAliases()
+        setNotice(
+          (await loadAliases({ quiet: true })) ? s.added : `${s.added} ${s.refreshFailed}`,
+        )
       } catch (error) {
         const refusal = error as Refusal
         if (refusal.code)
@@ -156,12 +162,11 @@ export default function PageAliasesScreen() {
           `/api/pages/${encodeURIComponent(pageId)}/aliases?workspaceId=${encodeURIComponent(workspaceId)}&alias=${encodeURIComponent(alias)}`,
           'DELETE',
         )
-        setNotice(
+        const removed =
           body.pendingTargets.length === 0
             ? s.removed
-            : `${s.removed} ${aliasFill(s.pending, { n: body.pendingTargets.length })}`,
-        )
-        await loadAliases()
+            : `${s.removed} ${aliasFill(s.pending, { n: body.pendingTargets.length })}`
+        setNotice((await loadAliases({ quiet: true })) ? removed : `${removed} ${s.refreshFailed}`)
       } catch {
         setProblem(s.failed)
       } finally {

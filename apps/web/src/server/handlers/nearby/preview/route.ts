@@ -10,17 +10,17 @@ import { previewMerge, summarizeChangeSet } from '@learning-hub/core/local-sync/
 import { backupAll } from '@learning-hub/db/backup'
 import { readJson, withRoute } from '@/lib/api'
 import { z } from 'zod'
-import { requirePrincipal } from '../access'
+import { requireOwnerPrincipal } from '../access'
 
 const previewSchema = z.object({ incoming: z.unknown() })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  requireOwnerPrincipal(req, { capability: 'content.read' })
   return Response.json({ ok: true, local: summarizeChangeSet(backupAll()) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  requireOwnerPrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, previewSchema)
   const preview = previewMerge(backupAll(), body.incoming)
   return Response.json({ ok: true, preview })

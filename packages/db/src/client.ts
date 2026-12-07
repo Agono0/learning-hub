@@ -135,10 +135,18 @@ function ensureCascadeForeignKeys(sqlite: RawSqliteHandle, tableNames: Set<strin
     if (!originalSql.toUpperCase().includes('FOREIGN KEY')) continue
     if (originalSql.toUpperCase().includes('ON DELETE CASCADE')) continue
 
-    // Query existing indexes for this table before dropping
+    // Query existing indexes and triggers for this table before dropping. `DROP TABLE` deletes a
+    // table's triggers as well as its indexes, and a trigger is not rebuilt by any later step: the
+    // migration that created it (003-fts-search) is already recorded, so the runner skips it and
+    // the FTS index for cards, lessons and highlights would silently stop updating (#5659).
     const existingIndexes = sqlite
       .prepare(
         "SELECT sql FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND sql IS NOT NULL",
+      )
+      .all(tableName) as { sql: string }[]
+    const existingTriggers = sqlite
+      .prepare(
+        "SELECT sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = ? AND sql IS NOT NULL",
       )
       .all(tableName) as { sql: string }[]
 
@@ -152,6 +160,13 @@ function ensureCascadeForeignKeys(sqlite: RawSqliteHandle, tableNames: Set<strin
     const tableRegex = new RegExp(`CREATE\\s+TABLE\\s+[\`"]?${tableName}[\`"]?`, 'i')
     let newSql = originalSql.replace(tableRegex, `CREATE TABLE \`${tableName}_new\``)
     newSql = newSql.replace(/ON\s+DELETE\s+NO\s+ACTION/gi, 'ON DELETE cascade')
+    // A foreign key written with no ON DELETE clause at all is NO ACTION by default, and rewriting
+    // only the explicit spelling left it bare: the "already done" test above then never matched,
+    // so the table was dropped and rebuilt again on every schema change (#5659).
+    newSql = newSql.replace(
+      /REFERENCES\s+("[^"]+"|`[^`]+`|\w+)\s*\(([^)]*)\)(?!\s*ON\s+DELETE)/gi,
+      'REFERENCES $1($2) ON DELETE cascade',
+    )
 
     const countBefore = (
       sqlite.prepare(`SELECT count(*) as c FROM \`${tableName}\``).get() as { c: number }
@@ -177,6 +192,9 @@ function ensureCascadeForeignKeys(sqlite: RawSqliteHandle, tableNames: Set<strin
         }
         for (const idx of existingIndexes) {
           sqlite.exec(idx.sql)
+        }
+        for (const trigger of existingTriggers) {
+          sqlite.exec(trigger.sql)
         }
       })()
     } finally {

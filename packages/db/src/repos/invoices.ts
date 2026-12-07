@@ -182,13 +182,20 @@ export function asSummaryInvoice(row: InvoiceRow): SummaryInvoice {
  * `decideVoid` in `packages/core/src/billing/void-invoice.ts`, which the route calls first; this
  * function refuses a row that is already void or that belongs to another workspace rather than
  * trusting its caller.
+ *
+ * `opts.db` lets a caller that has to write beside this change - the audit rows that say who voided
+ * it and which proof let it through - hand its transaction over, so the status and those rows
+ * commit or roll back together.
  */
-export function markInvoiceVoided(input: {
-  workspaceId: string
-  invoiceId: string
-  now?: string
-}): { ok: true; id: string; number: string } | { ok: false; reason: string } {
-  const db = getDb()
+export function markInvoiceVoided(
+  input: {
+    workspaceId: string
+    invoiceId: string
+    now?: string
+  },
+  opts: { db?: LearningHubDB } = {},
+): { ok: true; id: string; number: string } | { ok: false; reason: string } {
+  const db = opts.db ?? getDb()
   const row = db
     .select()
     .from(invoices)

@@ -57,7 +57,11 @@ const STATS = {
 vi.mock('@/lib/use-app-translator', () => ({
   useAppTranslator: () => createTranslator('ar', { ar: laneAr, en: laneEn }),
 }))
-vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => 'ar' }))
+vi.mock('@/lib/settings-store', () => ({
+  useStoredSetting: () => 'ar',
+  // format.ts asks the store for the active locale directly; a mock that omits it throws on import.
+  readStoredSetting: (id: string) => (id === 'language.locale' ? 'ar' : undefined),
+}))
 vi.mock('@/lib/transport', () => ({
   apiGet: (url: string) =>
     url.startsWith('/api/review/stats') ? Promise.resolve(STATS) : Promise.resolve(ANALYTICS),
