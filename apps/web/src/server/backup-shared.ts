@@ -31,12 +31,12 @@ export async function appDataDir(): Promise<string> {
   return dirname(resolveDbPath())
 }
 
-/** A destination problem is a 400 naming the core problem, so the screen shows the same text. */
+/** A destination problem is a 400 carrying the catalog's destination sentence; the code stays in the message. */
 export async function checkDestination(destination: string) {
   const check = validateDestinationPath(destination, await appDataDir())
   if (!check.ok) {
     throw new ApiError(400, `Destination refused: ${check.problem}`, {
-      messageId: `backup.plan.destination.${check.problem}`,
+      messageId: 'backup.plan.destination-problem',
     })
   }
 }
