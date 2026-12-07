@@ -13,7 +13,7 @@
 import { safeMessage } from '../errors'
 import { z } from 'zod'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireOwnerHandle, requirePrincipal } from '@/lib/auth'
 import { outboundFetch } from '@/server/bounded-fetch'
 import { allowManifestFetch, clientAddress, clientKey } from '@/server/public-limits'
 import {
@@ -380,10 +380,53 @@ function noteErrorLine(error: 'too-long' | 'has-link'): string {
     : 'the note is longer than 140 characters'
 }
 
+/**
+ * What a member's session may do here, and nothing else.
+ *
+ * The join flow, in order: ask whether a link opens a channel, read its manifest, subscribe to it,
+ * and import the deck it carries (`JoinFlow.tsx:69`, `:89`, `:113`, `:140`). A gate that admits
+ * only the first two moves the wall to the subscribe button, after the reader has already chosen.
+ *
+ * `unsubscribe` and `sync` are the two things a subscriber does afterwards: end a subscription they
+ * regret (`ShareChannelsPanel.tsx:174`), and pull the channel they joined into their own workspace
+ * (`AppShell.tsx:137`, `ShareChannelsPanel.tsx:98`). A member who can join but cannot leave is
+ * stuck by design, and a member who cannot sync receives nothing.
+ *
+ * `sync-all`, `sync-plan` and `sync-records` are the same subscriber-side work in the plural
+ * (`ChannelUpdatesBanner.tsx:81`, `UpdatesPanel.tsx:83`, `ShareChannelsPanel.tsx:119`): if a member
+ * can receive a channel at all, their updates panel has to be able to receive it in bulk, or the
+ * panel refuses every bulk action for exactly the people the feature exists for.
+ *
+ * Deliberately still owner-only, and a known gap rather than an oversight: `subscriptions`
+ * (`ShareChannelsPanel.tsx:51`, `ChannelUpdatesBanner.tsx:28`, `UpdatesPanel.tsx:56`) and
+ * `unsubscribe-undo`. `report-file` is owner-only twice over: it also calls `requirePrincipal(req)`
+ * inside its own case, so a member cannot report a channel they receive. That one is an
+ * abuse-workflow decision, not a permissions oversight, and it stays visible here rather than being
+ * quietly widened.
+ */
+const MEMBER_ACTIONS: ReadonlySet<string> = new Set([
+  'check-access',
+  'fetch-manifest',
+  'subscribe',
+  'unsubscribe',
+  'sync',
+  'sync-all',
+  'sync-plan',
+  'sync-records',
+  'import',
+])
+
 /** POST /api/share-channels { action, ... } — run one channel engine step. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'sharing.publish' })
+  // Identity first, so an anonymous request is refused before its body is parsed. The member seat is
+  // then granted only to the join-side actions, and refused in the same words the guard used, so a
+  // member reaching a host action still reads `not_owner` and not a new kind of failure.
+  const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, postSchema)
+  // The refusal is the guard's own, not a second copy of its words: `requireOwnerHandle` answers a
+  // member with the same 403 `not_owner` body `requirePrincipal` used to answer with, so a client
+  // that already reads that code keeps reading it.
+  if (!MEMBER_ACTIONS.has(body.action)) requireOwnerHandle(principal)
   switch (body.action) {
     case 'create':
       return Response.json({ manifest: createChannel(body) })
