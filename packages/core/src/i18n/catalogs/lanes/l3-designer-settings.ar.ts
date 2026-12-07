@@ -497,6 +497,7 @@ export const ar: Record<string, string> = {
   'shell.sync.cloud': 'المزامنة السحابية',
   'shell.sync.titleOn': 'مزامنة ({provider})',
   'shell.sync.failed': 'تعذّرت المزامنة السحابية',
+  'shell.sync.unknown': 'حالة المزامنة غير معروفة',
   'shell.sync.complete': 'اكتملت المزامنة السحابية',
   'shell.sync.merged': 'تم الدمج مع {provider} بلا تعارض.',
   'shell.settings': 'الإعدادات',
