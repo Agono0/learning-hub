@@ -104,6 +104,7 @@ import { en as en_courses_learner } from './courses-learner'
 import { en as en_curriculum_mock } from './curriculum-mock'
 import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
 import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
+import { en as en_ext_render } from './ext-render'
 import { en as en_failure_what } from './failure-what'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
@@ -422,6 +423,7 @@ import { ar as ar_courses_learner } from './courses-learner.ar'
 import { ar as ar_curriculum_mock } from './curriculum-mock.ar'
 import { ar as ar_editor_mixed_S6_V } from './editor-mixed-S6-V.ar'
 import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
+import { ar as ar_ext_render } from './ext-render.ar'
 import { ar as ar_failure_what } from './failure-what.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
@@ -751,6 +753,7 @@ export const LANE_FILES: Record<
   'curriculum-mock': { en: en_curriculum_mock, ar: ar_curriculum_mock },
   'editor-mixed-S6-V': { en: en_editor_mixed_S6_V, ar: ar_editor_mixed_S6_V },
   'editor-prefs-S6-C': { en: en_editor_prefs_S6_C, ar: ar_editor_prefs_S6_C },
+  'ext-render': { en: en_ext_render, ar: ar_ext_render },
   'failure-what': { en: en_failure_what, ar: ar_failure_what },
   'foc-block-start': { en: en_foc_block_start, ar: ar_foc_block_start },
   'foc-end': { en: en_foc_end, ar: ar_foc_end },

@@ -106,6 +106,7 @@ export const LANE_LOADERS = {
   'curriculum-mock': () => import('./curriculum-mock'),
   'editor-mixed-S6-V': () => import('./editor-mixed-S6-V'),
   'editor-prefs-S6-C': () => import('./editor-prefs-S6-C'),
+  'ext-render': () => import('./ext-render'),
   'failure-what': () => import('./failure-what'),
   'foc-block-start': () => import('./foc-block-start'),
   'foc-end': () => import('./foc-end'),

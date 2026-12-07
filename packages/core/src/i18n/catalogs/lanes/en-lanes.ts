@@ -103,6 +103,7 @@ import { en as en_courses_learner } from './courses-learner'
 import { en as en_curriculum_mock } from './curriculum-mock'
 import { en as en_editor_mixed_S6_V } from './editor-mixed-S6-V'
 import { en as en_editor_prefs_S6_C } from './editor-prefs-S6-C'
+import { en as en_ext_render } from './ext-render'
 import { en as en_failure_what } from './failure-what'
 import { en as en_foc_block_start } from './foc-block-start'
 import { en as en_foc_end } from './foc-end'
@@ -423,6 +424,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_curriculum_mock,
   en_editor_mixed_S6_V,
   en_editor_prefs_S6_C,
+  en_ext_render,
   en_failure_what,
   en_foc_block_start,
   en_foc_end,
