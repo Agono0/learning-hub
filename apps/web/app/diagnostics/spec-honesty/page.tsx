@@ -17,6 +17,7 @@ import { useQuery } from '@tanstack/react-query'
 import { FileWarning, ListChecks, ShieldQuestion } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
+import { citationHref } from '@/lib/spec-honesty-ref'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -45,19 +46,20 @@ interface SpecHonesty {
 function isSpecHonesty(value: SpecHonesty | undefined): value is SpecHonesty {
   return Boolean(
     value &&
-      typeof value.commit === 'string' &&
-      value.counts &&
-      Array.isArray(value.dangling) &&
-      Array.isArray(value.duplicates) &&
-      Array.isArray(value.unpinned),
+    typeof value.commit === 'string' &&
+    value.counts &&
+    Array.isArray(value.dangling) &&
+    Array.isArray(value.duplicates) &&
+    Array.isArray(value.unpinned),
   )
 }
-
-const GITHUB = 'https://github.com/Agono0/learning-hub/blob'
 
 /**
  * A citation is a place someone can go to, so every row is a link rather than a label. The link
  * names the commit the check measured, so a line number still points at the line it was taken from.
+ * The folder it points into left main in `97ddee9` (`docs/spec-inventory.md` is its record), so the
+ * href comes from `citationHref`: that link is built only for a measured sha, and a report with no
+ * commit to pin names the record rather than the folder on main, which is a 404.
  */
 function CitationLink({
   path,
@@ -73,7 +75,7 @@ function CitationLink({
   return (
     <a
       className="flex min-w-0 flex-wrap items-baseline gap-x-2 rounded-xl px-2 py-1.5 hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
-      href={`${GITHUB}/${commit}/docs/product-spec/${path}#L${line}`}
+      href={citationHref(commit, path, line)}
       rel="noreferrer"
       target="_blank"
     >
@@ -171,7 +173,12 @@ export default function SpecHonestyPage() {
                   <ul className="max-h-80 overflow-auto rounded-2xl border border-neutral-200 p-1 dark:border-(--hub-border)">
                     {data.dangling.slice(0, 200).map((row) => (
                       <li key={`${row.path}:${row.line}:${row.id}`}>
-                        <CitationLink path={row.path} line={row.line} id={row.id} commit={data.commit} />
+                        <CitationLink
+                          path={row.path}
+                          line={row.line}
+                          id={row.id}
+                          commit={data.commit}
+                        />
                       </li>
                     ))}
                   </ul>
@@ -199,13 +206,26 @@ export default function SpecHonestyPage() {
                     {t('diagnostics.spec.duplicates.emptyBody')}
                   </EmptyState>
                 ) : (
-                  <ul className="rounded-2xl border border-neutral-200 p-1 dark:border-(--hub-border)">
-                    {data.duplicates.map((row) => (
+                  <ul className="max-h-80 overflow-auto rounded-2xl border border-neutral-200 p-1 dark:border-(--hub-border)">
+                    {data.duplicates.slice(0, 200).map((row) => (
                       <li key={`${row.path}:${row.line}:${row.id}`}>
-                        <CitationLink path={row.path} line={row.line} id={row.id} commit={data.commit} />
+                        <CitationLink
+                          path={row.path}
+                          line={row.line}
+                          id={row.id}
+                          commit={data.commit}
+                        />
                       </li>
                     ))}
                   </ul>
+                )}
+                {data.duplicates.length > 200 && (
+                  <p className="text-xs text-tertiary">
+                    {t('diagnostics.common.showingFirst', {
+                      shown: 200,
+                      total: data.duplicates.length,
+                    })}
+                  </p>
                 )}
               </section>
 

@@ -233,13 +233,14 @@ export const ar: Record<string, string> = {
   'diagnostics.verify.empty.body':
     'لا يوجد ملف متغيّر يدخل في فحص الأنواع: التغيير في التوثيق أو الإعدادات أو ملف مخفي.',
   'diagnostics.spec.title': 'صدق المواصفة',
-  'diagnostics.spec.subtitle': 'ما تستشهده المواصفة، وما تعرّفه، وأين يختلف الاثنان.',
+  'diagnostics.spec.subtitle':
+    'آخر قياس للمواصفة، اتاخد قبل ما المجلد يتشال: إيه اللي كانت بتستشهده، وإيه اللي كانت بتعرّفه، وفين الاتنين اختلفوا.',
   'diagnostics.spec.unmeasured':
-    'لم يكتب الفحص نتيجته بعد. شغّله بـ UPDATE_SPEC_HONESTY=1 ثم أعد التحميل.',
+    'مفيش نتيجة متاحة. الفحص اللي كان بيكتبها اتشال مع مجلد المواصفة، فالصفحة دي بتعرض آخر قياس مسجّل ومفيش أحدث منه.',
   'diagnostics.spec.counts':
     '{files, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفا} other {# ملف}}، {definitions, plural, zero {لا معرّفات} one {معرّف واحد} two {معرّفان} few {# معرّفات} many {# معرّفا} other {# معرّف}}، {citations, plural, zero {لا إحالات} one {إحالة واحدة} two {إحالتان} few {# إحالات} many {# إحالة} other {# إحالة}}',
   'diagnostics.spec.listsFromCheck':
-    'قوائم الملفات تأتي من تشغيل الفحص؛ هذا البناء يحمل الأعداد فقط.',
+    'قوائم الملفات كتبها تشغيل الفحص قبل ما المجلد يتشال؛ البناء ده بيحمل الأعداد بس.',
   'diagnostics.spec.dangling.title': 'الإحالات المعلقة',
   'diagnostics.spec.dangling.hint': 'مستشهدة ولا يعرّفها شيء. أي زيادة تفشل الفحص.',
   'diagnostics.spec.dangling.emptyTitle': 'لا إحالات معلقة',

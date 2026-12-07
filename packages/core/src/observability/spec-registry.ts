@@ -1,5 +1,8 @@
 /**
- * Spec registry conformance: the product-spec tree read as a graph, not as prose (spec 22.22 neighbour).
+ * Spec registry conformance: the spec folder read as a graph, not as prose (spec 22.22 neighbour).
+ *
+ * The folder left main in `97ddee9` and `docs/spec-inventory.md` is its record; these rules are the
+ * ones its entries followed, and a caller can still point them at any tree it hands in.
  *
  * `spec-honesty.ts` answers "is a claim still tied to the code?" — pins, definitions, citations. This
  * module answers the other half: "does the backlog still hold together as a registry?" The
@@ -308,8 +311,8 @@ export function adrIndexNumbers(index: string): ReadonlySet<number> {
 
 /**
  * Relative links in a docs index that do not resolve against the paths the caller supplied.
- * `docs` carries the product-spec tree; `extra` carries every other file the index may point at,
- * as paths relative to `docs/`.
+ * `docs` carries the tree the caller read - the spec folder, while a checkout had one - and `extra`
+ * carries every other file the index may point at, as paths relative to `docs/`.
  */
 export function brokenIndexLinks(
   index: string,
