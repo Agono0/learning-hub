@@ -277,6 +277,14 @@ export const MEMBERS = [
   // block (text-7 ... text-13); its own self-test plants a px size and proves the gate names it.
   'check:text-scale',
   'check:text-scale:test',
+  // Three gates that existed, ran clean at main 901968fc7, and were invoked by nothing: an undecoded
+  // character reference in copy (1660 files), a call site passing a prop its component does not
+  // declare (12756 files, 1482 components), and the zod door rows (113 of them). The last is also the
+  // inner half of check-pr-doors, which nothing runs either - so the door chain is dead end to end
+  // and this step is the half that works on its own.
+  'check:jsx-entities',
+  'check:prop-names',
+  'check:zod-doors',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
