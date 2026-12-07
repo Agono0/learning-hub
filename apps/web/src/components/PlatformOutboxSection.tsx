@@ -85,7 +85,7 @@ export function PlatformOutboxSection() {
       setView(null)
       setViewError({ cause: error })
     }
-  }, [entries, online])
+  }, [entries, online, numerals])
 
   useEffect(() => {
     void loadView()
