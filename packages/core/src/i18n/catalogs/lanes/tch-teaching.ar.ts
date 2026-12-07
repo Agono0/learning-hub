@@ -12,6 +12,10 @@ export const ar: Record<string, string> = {
   'tch.resolved': 'ما ستفعله جلستك القادمة',
   'tch.why': 'حدّده',
   'tch.profile.layer': 'ملفك',
+  'tch.system.layer': 'النظام',
+  'tch.course.layer': 'المساق',
+  'tch.override.layer': 'التجاوز',
+  'tch.default.layer': 'الافتراضي',
   'tch.mine.title': 'تكييفك لهذا المساق',
   'tch.mine.hint':
     'أنت وحدك من يضبطه، وأنت وحدك من يراه. وهو يتقدّم على اختيار المساق عند الاختلاف.',

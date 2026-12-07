@@ -23,6 +23,10 @@ export const en: Record<string, string> = {
   'tch.resolved': 'What your next session will do',
   'tch.why': 'Set by',
   'tch.profile.layer': 'your profile',
+  'tch.system.layer': 'system',
+  'tch.course.layer': 'course',
+  'tch.override.layer': 'override',
+  'tch.default.layer': 'default',
   'tch.mine.title': 'Your adaptation for this course',
   'tch.mine.hint':
     'Only you can set this, and only you can see it. It overrides the course choice where the two disagree.',
