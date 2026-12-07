@@ -287,8 +287,14 @@ test('a diff that holds only filtered source is could-not-run, not a pass', () =
   // diff at all.
   git(['add', 'apps/web/src/Ok.test.tsx'])
   const filtered = run(root, {}, ['--base', 'HEAD'])
-  assert.equal(filtered.status, 2, filtered.out)
-  assert.match(filtered.out, /could not run - the diff touches 1 source file/u)
+  // #5853 made this exit 2. It is the second case of the empty-range rule, not the first: the gate
+  // read the diff, applied its own rules, and they excluded every file. Exit 2 is for a range that
+  // cannot be determined, and this one was.
+  assert.equal(filtered.status, 0, filtered.out)
+  assert.match(filtered.out, /excluded every one: 1 a test file/u)
+  assert.match(filtered.out, /Ok\.test\.tsx - a test file/u)
+  assert.match(filtered.out, /one rule accounted for every exclusion in this diff/u)
+  assert.match(filtered.out, /not a verdict on the tree, and not a failure/u)
 
   // A docs-only diff has nothing to compare, and that is a clean exit rather than a could-not-run.
   git(['reset', '-q'])
@@ -296,7 +302,7 @@ test('a diff that holds only filtered source is could-not-run, not a pass', () =
   writeFileSync(join(root, 'README.md'), '# notes\n')
   const docs = run(root, {}, ['--base', 'HEAD'])
   assert.equal(docs.status, 0, docs.out)
-  assert.match(docs.out, /nothing was checked/u)
+  assert.match(docs.out, /because the diff touched no file under/u)
 
   rmSync(root, { recursive: true })
 })
@@ -759,6 +765,9 @@ test('an entry for a file outside the diff is not stale, because this run could 
   git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'commit', '-q', '-m', 'c')
   const { status, out } = run(root, { CI_BASE: 'main' })
   rmSync(root, { recursive: true })
+  // The substance is the allowlist entry, not the exit code: a diff-scoped run cannot read a file
+  // outside its diff, so the entry is out of scope rather than stale.
+  assert.doesNotMatch(out, /stale/)
   assert.equal(status, 0, `a diff-scoped run treated an out-of-scope entry as stale:\n${out}`)
 })
 
