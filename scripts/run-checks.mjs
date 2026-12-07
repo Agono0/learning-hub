@@ -289,6 +289,8 @@ export const GROUPS = { members: MEMBERS, build: BUILD }
  * a script is in neither list, so a new check cannot be added and forgotten.
  */
 export const NOT_IN_RUNNER = {
+  'check:land-ready':
+    'a pre-landing tool: it verifies that a branch is ready to land and has nothing to say about the state of the repo, so a runner step would check the wrong thing at the wrong time; it is declared in package.json with no runner entry, which is the intended shape',
   'check:identity':
     "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
   'write:ui-strings':
