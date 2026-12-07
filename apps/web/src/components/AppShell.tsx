@@ -61,6 +61,7 @@ import { useModalOverlay } from '@/lib/modal-overlay'
 import { OfflineBanner } from '@/ui/OfflineBanner'
 import { UpdateReadyBanner } from '@/ui/UpdateReadyBanner'
 import { useToast } from '@/ui/Toast'
+import { useSheetClosedOnNavigation } from '@/ui/use-sheet-closed-on-navigation'
 import { claySpring } from '@/lib/motion'
 import { backTarget, canGoBack, isStandalone } from '@/lib/standalone'
 import { AppearanceApplier } from './AppearanceApplier'
@@ -616,29 +617,6 @@ function TabPill() {
       className="absolute inset-x-2 top-2 bottom-2 -z-10 rounded-full bg-hub-accent/10"
     />
   )
-}
-
-/**
- * The phone sheet's open state, with a navigation closing it in the render that first sees the new
- * route.
- *
- * The render that first sees a new route already knows the sheet belonged to the old one, so it
- * closes there instead of in an effect that watches `pathname`: an effect would leave the old
- * route's sheet on screen for a frame, and `pathname` is a change signal here, not a value the close
- * reads. Extracted so the behaviour has a render test of its own: the shell is not mountable without
- * the router, the query client and the sync hooks, and a test that mocks all of those proves less
- * than one that mounts this.
- */
-export function useSheetClosedOnNavigation(pathname: string | null) {
-  const [sheet, setSheet] = useState<{ open: boolean; at: string | null }>({
-    open: false,
-    at: pathname,
-  })
-  if (sheet.open && sheet.at !== pathname) setSheet({ open: false, at: pathname })
-  return {
-    open: sheet.open,
-    setOpen: (open: boolean) => setSheet({ open, at: pathname }),
-  }
 }
 
 /** Phone top bar + bottom tab bar (< md). */
