@@ -417,6 +417,8 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
       'no file under this surface mentions its key; the call site is app/focus/page.tsx (tShared("focRoom.open")), and that route renders the focus components of this surface',
     'a15-settings-a11y':
       'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in src/ui/Toggle.tsx, documented in the catalogs file',
+    's4-english-leftovers':
+      'registered by focus-lane-catalogs.ts; the failure sentence comes from lib/localized-failure through LocalizedLoadFailure (SessionReportPanel), so no file under focus names the key and the derivation cannot see it (#6161)',
   },
   'src/components/planner': {
     'axs-planner-keyboard':

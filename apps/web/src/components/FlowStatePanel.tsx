@@ -19,6 +19,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { cx } from '@/ui/cx'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
+import '@/ui/lane-catalogs/subsets/src-components--s54-hud-keys'
 
 export interface FlowStatePanelProps {
   /** Minutes elapsed in the current focus block (from the page timer) */
