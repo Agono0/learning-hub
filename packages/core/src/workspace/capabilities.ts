@@ -153,7 +153,7 @@ export const CAPABILITIES: readonly CapabilityDef[] = [
   // so a key is refused whatever it was minted for.
   { id: 'vault.read', area: 'content', label: 'Read the secret vault' },
   { id: 'vault.write', area: 'content', label: 'Add to and change the secret vault' },
-  { id: 'session.manage', area: 'content', label: 'List and revoke sign-in sessions' },
+  { id: 'session.manage', area: 'content', label: 'Read, record and change focus-session records' },
   // Quarantine is a staff decision about someone else's content, so it rides with admin and the
   // owner only; no scope grants it and a key is refused.
   { id: 'security.staff', area: 'danger', label: 'Review and act on quarantined content' },
@@ -335,14 +335,13 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
   //     the only thing standing between a viewer and the vault on any handler that asks for it by
   //     name. `vault.read` stays: reading a vault the workspace shares is the same reach as reading
   //     its content.
-  //   - `session.manage` is labelled "List and revoke sign-in sessions", and every handler it
-  //     gates is a focus-session record instead (handlers/sessions/route.ts:31, :113, :156,
-  //     handlers/sessions/[id]/route.ts:32, :46, handlers/sessions/custom/route.ts:32). Those
-  //     handlers read and delete every record in the workspace with no actor or owner predicate
-  //     (packages/db/src/repos/sessions.ts:92-100, :199-207, :226-232), so the capability can only
-  //     be held safely by a role allowed to touch everyone's records. It sits with admin and the
-  //     owner until those routes can say whose record they are; the follow-up is the label and the
-  //     missing column, not a wider grant.
+  //   - `session.manage` gates focus-session records (handlers/sessions/route.ts:31, :113, :156,
+  //     handlers/sessions/[id]/route.ts:32, :46, handlers/sessions/custom/route.ts:32), and its
+  //     label says so. Those handlers read and delete every record in the workspace with no actor
+  //     or owner predicate (packages/db/src/repos/sessions.ts:92-100, :199-207, :226-232), so the
+  //     capability can only be held safely by a role allowed to touch everyone's records. It sits
+  //     with admin and the owner until those routes can say whose record they are; the follow-up is
+  //     the missing column, not a wider grant.
   viewer: caps('content.read', 'reading.read', 'vault.read'),
 }
 
