@@ -1396,7 +1396,7 @@ export default function FocusPage() {
                 </div>
 
                 <div>
-                  <h2 className="text-2xl font-bold tracking-tight text-white">
+                  <h2 className="text-2xl font-bold tracking-tight text-strong">
                     {activeLock.task || 'Deep Learning Lockdown'}
                   </h2>
                   <p className="text-sm text-secondary mt-1">

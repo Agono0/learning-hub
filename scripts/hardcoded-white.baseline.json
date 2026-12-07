@@ -1,0 +1,16 @@
+{
+  "apps/web/app/review/page.tsx": 1,
+  "apps/web/app/scene/page.tsx": 4,
+  "apps/web/src/components/ambient/AmbientFace.tsx": 5,
+  "apps/web/src/components/ambient/RoomScenePanel.tsx": 1,
+  "apps/web/src/components/ambient/SceneAudioControl.tsx": 4,
+  "apps/web/src/components/ambient/SceneQualityNotice.tsx": 2,
+  "apps/web/src/components/ambient/SceneTaskStrip.tsx": 16,
+  "apps/web/src/components/collab/RowCursors.tsx": 1,
+  "apps/web/src/components/DynamicAssessmentStudio.tsx": 3,
+  "apps/web/src/components/EpistemicNetworkStudio.tsx": 1,
+  "apps/web/src/components/graph/Groups.tsx": 1,
+  "apps/web/src/components/ink/InkRegions.tsx": 1,
+  "apps/web/src/components/pages/PageIdentityPanel.tsx": 1,
+  "apps/web/src/components/WidgetSettingsPanel.tsx": 1
+}

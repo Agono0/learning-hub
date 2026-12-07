@@ -76,6 +76,7 @@
         "check:gate-map",
         "check:gate-map:test",
         "check:handler-reachability",
+        "check:hardcoded-white",
         "check:honest-refusal",
         "check:hooks",
         "check:hooks:test",
@@ -167,6 +168,7 @@
         "next",
         "test:conflict-markers",
         "test:dom",
+        "test:hardcoded-white",
         "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
@@ -323,6 +325,7 @@
         "check:gate-map",
         "check:gate-map:test",
         "check:handler-reachability",
+        "check:hardcoded-white",
         "check:honest-refusal",
         "check:hooks",
         "check:hooks:test",
@@ -414,6 +417,7 @@
         "test",
         "test:conflict-markers",
         "test:dom",
+        "test:hardcoded-white",
         "test:perf-budget",
         "test:route-bytes",
         "test:shot-manifest",
@@ -648,6 +652,13 @@
       "sha256": "0faf625c6b29801fcb4427db2c6901546735a9702eddb00f49e489dc8154a527",
       "directScriptReferences": [
         "check:handler-reachability"
+      ]
+    },
+    {
+      "path": "scripts/check-hardcoded-white.mjs",
+      "sha256": "8ab9693ace67af7a696b60bebaebd936ca78a1e719894286c3e4db762c963ea7",
+      "directScriptReferences": [
+        "check:hardcoded-white"
       ]
     },
     {
@@ -1445,6 +1456,18 @@
     {
       "name": "check:handler-reachability",
       "command": "node scripts/check-handler-reachability.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:hardcoded-white",
+      "command": "node scripts/check-hardcoded-white.mjs",
       "groups": [
         "members"
       ],
@@ -2508,6 +2531,18 @@
     {
       "name": "test:conflict-markers",
       "command": "node --test scripts/check-conflict-markers.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "test:hardcoded-white",
+      "command": "node --test scripts/check-hardcoded-white.test.mjs",
       "groups": [
         "members"
       ],

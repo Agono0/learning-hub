@@ -326,7 +326,7 @@ export function WorkloadStudio() {
           {forecast.length > 0 ? (
             <div className="overflow-x-auto pb-2">
               <div className="min-w-[700px] space-y-2">
-                <div className="grid grid-flow-col auto-cols-fr gap-1 items-end h-40 px-2 bg-black/20 rounded-xl p-2.5 border border-white/5">
+                <div className="grid grid-flow-col auto-cols-fr gap-1 items-end h-40 px-2 bg-black/20 rounded-xl p-2.5 border border-neutral-200 dark:border-white/5">
                   {forecast.map((item) => {
                     const dateObj = new Date(item.day + 'T00:00:00')
                     const weekday = dateObj.getDay()

@@ -334,7 +334,7 @@ export function CircadianAlertnessStudio({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 pt-2 border-t border-white/5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 pt-2 border-t border-neutral-200 dark:border-white/5">
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-semibold text-secondary flex items-center gap-1">
@@ -656,7 +656,7 @@ export function CircadianAlertnessStudio({
                 ))}
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-white/5">
+              <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-white/5">
                 <div className="flex gap-2">
                   <div className="flex-1">
                     <label htmlFor={customDoseMgId} className="text-10 text-faint block mb-1">

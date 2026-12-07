@@ -1,29 +1,61 @@
 /**
  * The stale-data notice (ODN-008, S6-AE): one sentence, written once, with the age as a plural
- * catalog key so the Arabic forms follow the count. It renders only for a stale state — a fresh or
- * failed read shows nothing here.
+ * catalog key so the Arabic forms follow the count. It renders only for a stale state - a fresh or
+ * failed read shows nothing here - and the same sentence serves the second way in, the worker's
+ * saved copy (`ServedFromCacheNotice`).
  */
 import React from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import { createTranslator } from '@learning-hub/core/i18n'
 import { en as wiringEn } from '@learning-hub/core/i18n/catalogs/lanes/wiring-S6-AE'
 import { ar as wiringAr } from '@learning-hub/core/i18n/catalogs/lanes/wiring-S6-AE.ar'
 
-// The lane is registered by a shared edit; until then the tests read the lane files directly.
+/**
+ * The numerals preference the mocked translator is built with. `useAppTranslator` reads the stored
+ * `language.numerals` and hands it to `createAppTranslator`, so a translator built with `'arab'` is
+ * exactly what that hook returns for a reader who chose Arabic-Indic digits; the hook's own
+ * store-to-translator step is its contract (app-translator.ts), not this component's.
+ */
+const translatorState = vi.hoisted(() => ({ numerals: undefined as 'latn' | 'arab' | undefined }))
+
 vi.mock('@/lib/use-app-translator', () => ({
   useAppTranslator: (locale?: string) =>
-    createTranslator(locale ?? 'en', { en: wiringEn, ar: wiringAr }),
+    createTranslator(
+      locale ?? 'en',
+      { en: wiringEn, ar: wiringAr },
+      { numerals: translatorState.numerals },
+    ),
 }))
 
-import { StaleDataNotice } from '../../src/components/ui/stale-data-notice'
+import {
+  ServedFromCacheNotice,
+  StaleDataNotice,
+} from '../../src/components/ui/stale-data-notice'
 import { cacheAgeParts, type CachedReadState } from '../../src/lib/offline-reads'
+import {
+  SERVED_FROM_CACHE_MAX_AGE_MS,
+  clearServedFromCache,
+  noteServedFromCache,
+} from '../../src/lib/served-from-cache'
+
+const T0 = 1_800_000_000_000
 
 function stale(ageMs: number): CachedReadState<string[]> {
   return { status: 'stale', data: ['a'], ageMs, ageLabel: '', error: new Error('down') }
 }
 
-afterEach(() => cleanup())
+beforeEach(() => {
+  translatorState.numerals = undefined
+  clearServedFromCache()
+  vi.spyOn(Date, 'now').mockReturnValue(T0)
+})
+
+afterEach(() => {
+  cleanup()
+  clearServedFromCache()
+  vi.restoreAllMocks()
+})
 
 describe('cacheAgeParts', () => {
   it('splits the age into the unit the plural key needs', () => {
@@ -58,6 +90,16 @@ describe('StaleDataNotice', () => {
     expect(notice.textContent).toContain('تعذّر الوصول إلى الخادم')
   })
 
+  it('writes the age in the reader’s digits, not always Latin ones', () => {
+    translatorState.numerals = 'arab'
+    render(<StaleDataNotice state={stale(3 * 60_000)} locale="ar" />)
+    expect(screen.getByRole('status').textContent).toContain('منذ ٣ دقائق')
+    cleanup()
+    translatorState.numerals = 'latn'
+    render(<StaleDataNotice state={stale(3 * 60_000)} locale="ar" />)
+    expect(screen.getByRole('status').textContent).toContain('منذ 3 دقائق')
+  })
+
   it('renders nothing for a fresh, loading or failed state', () => {
     const { container } = render(<StaleDataNotice state={{ status: 'loading' }} locale="en" />)
     expect(container.firstChild).toBeNull()
@@ -69,5 +111,33 @@ describe('StaleDataNotice', () => {
       <StaleDataNotice state={{ status: 'failed', error: new Error('x') }} locale="en" />,
     )
     expect(failed.container.firstChild).toBeNull()
+  })
+})
+
+describe('ServedFromCacheNotice', () => {
+  it('says the screen is showing a saved copy, with its age', () => {
+    noteServedFromCache('/api/tasks', T0 - 5 * 60_000, T0)
+    render(<ServedFromCacheNotice locale="en" />)
+    expect(screen.getByRole('status').textContent).toBe(
+      'Showing what we had from 5 minutes ago. The server could not be reached.',
+    )
+  })
+
+  it('renders nothing when every read was live', () => {
+    const { container } = render(<ServedFromCacheNotice locale="en" />)
+    expect(container.firstChild).toBeNull()
+  })
+
+  it('renders nothing once the fact is too old to keep saying', () => {
+    noteServedFromCache('/api/tasks', T0 - SERVED_FROM_CACHE_MAX_AGE_MS - 1, T0)
+    const { container } = render(<ServedFromCacheNotice locale="en" />)
+    expect(container.firstChild).toBeNull()
+  })
+
+  it('reads in the reader’s language and digits', () => {
+    translatorState.numerals = 'arab'
+    noteServedFromCache('/api/tasks', T0 - 3 * 60_000, T0)
+    render(<ServedFromCacheNotice locale="ar" />)
+    expect(screen.getByRole('status').textContent).toContain('منذ ٣ دقائق')
   })
 })
