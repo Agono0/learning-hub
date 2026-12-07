@@ -381,17 +381,32 @@ function noteErrorLine(error: 'too-long' | 'has-link'): string {
 }
 
 /**
- * The four actions the join flow runs, in order: ask whether a link opens a channel, read its
- * manifest, subscribe to it, and import the deck it carries (`JoinFlow.tsx:69`, `:89`, `:113`,
- * `:140`). Those four are why a member's session exists at all, and a gate that admits only the
- * first two moves the wall to the subscribe button, after the reader has already chosen. Every
- * other action here is the host's, or a subscriber's work inside their own workspace, and stays
- * owner-only (#2832).
+ * What a member's session may do here, and nothing else.
+ *
+ * The join flow, in order: ask whether a link opens a channel, read its manifest, subscribe to it,
+ * and import the deck it carries (`JoinFlow.tsx:69`, `:89`, `:113`, `:140`). A gate that admits
+ * only the first two moves the wall to the subscribe button, after the reader has already chosen.
+ *
+ * `unsubscribe` and `sync` are the two things a subscriber does afterwards: end a subscription they
+ * regret (`ShareChannelsPanel.tsx:174`), and pull the channel they joined into their own workspace
+ * (`AppShell.tsx:137`, `ShareChannelsPanel.tsx:98`). A member who can join but cannot leave is
+ * stuck by design, and a member who cannot sync receives nothing.
+ *
+ * Deliberately still owner-only, and this is a known gap rather than an oversight: `subscriptions`
+ * (`ShareChannelsPanel.tsx:51`, `ChannelUpdatesBanner.tsx:28`, `UpdatesPanel.tsx:56`), `sync-all`
+ * (`ChannelUpdatesBanner.tsx:81`), `sync-plan` (`UpdatesPanel.tsx:83`), `sync-records`
+ * (`ShareChannelsPanel.tsx:119`) and `unsubscribe-undo`. Those are the member's own panel and its
+ * bulk operations, so a member's updates panel answers 403 on them until they are added here
+ * deliberately. `report-file` is owner-only twice over: it also calls `requirePrincipal(req)`
+ * inside its own case, so a member cannot report a channel they receive - a real hole, recorded
+ * here so it is fixed on purpose rather than discovered.
  */
 const MEMBER_ACTIONS: ReadonlySet<string> = new Set([
   'check-access',
   'fetch-manifest',
   'subscribe',
+  'unsubscribe',
+  'sync',
   'import',
 ])
 
