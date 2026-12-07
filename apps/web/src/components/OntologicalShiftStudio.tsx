@@ -411,15 +411,13 @@ export function OntologicalShiftStudio() {
             <span className="text-xs font-bold uppercase tracking-wider text-secondary">
               {t('s4m.ontologicalshift.01')}
             </span>
-            <Badge tone="accent">Michelene Chi · Stella Vosniadou · Andrea diSessa</Badge>
+            <Badge tone="accent">{t('s4m.ontologicalshift.48')}</Badge>
           </div>
           <h1 className="text-2xl font-bold text-strong tracking-tight">
-            Conceptual Change &amp; Emergence Engine
+            {t('s4m.ontologicalshift.49')}
           </h1>
           <p className="text-sm text-secondary mt-1">
-            Reassign robust science misconceptions from intuitive Direct-Process / Matter schemas to
-            decentralized Emergent-System models through Posner accommodation and attribute
-            refutation.
+            {t('s4m.ontologicalshift.50')}
           </p>
         </div>
 
@@ -498,9 +496,9 @@ export function OntologicalShiftStudio() {
         >
           <div className="flex items-center gap-2 mb-1">
             <Brain className="w-4 h-4 text-ac-text" />
-            <span className="text-xs font-bold">3. Posner Refutation</span>
+            <span className="text-xs font-bold">{t('s4m.ontologicalshift.51')}</span>
           </div>
-          <p className="text-11 text-tertiary">Anomalies &amp; P-Prims</p>
+          <p className="text-11 text-tertiary">{t('s4m.ontologicalshift.52')}</p>
         </button>
 
         <button
@@ -660,9 +658,7 @@ export function OntologicalShiftStudio() {
               </div>
               <h2 className="text-lg font-bold text-strong">{t('s4m.ontologicalshift.17')}</h2>
               <p className="text-xs text-secondary mt-1">
-                A radical ontological category shift moves the concept from the &ldquo;Direct
-                Process&rdquo; or &ldquo;Matter&rdquo; branch into the &ldquo;Emergent
-                Process&rdquo; branch.
+                {t('s4m.ontologicalshift.53')}
               </p>
             </div>
 
@@ -740,8 +736,7 @@ export function OntologicalShiftStudio() {
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
               </div>
               <p className="text-xs text-secondary leading-relaxed">
-                Agent-commanded, intentional, sequential pipeline where an actor intentionally
-                produces a proportional effect on a recipient.
+                {t('s4m.ontologicalshift.54')}
               </p>
               <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-(--hub-border)">
                 <span className="text-10 text-tertiary block mb-1">
@@ -777,8 +772,7 @@ export function OntologicalShiftStudio() {
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
               </div>
               <p className="text-xs text-secondary leading-relaxed">
-                Decentralized, simultaneous interactions between uniform, leaderless components
-                producing statistical macro-patterns.
+                {t('s4m.ontologicalshift.55')}
               </p>
               <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-(--hub-border)">
                 <span className="text-10 text-tertiary block mb-1">
@@ -806,8 +800,7 @@ export function OntologicalShiftStudio() {
                 {scenario.syntheticModelCompromise}
               </p>
               <p className="text-11 text-tertiary">
-                Notice: grafting scientific terms onto a direct-agent schema creates a flawed
-                hybrid. You must completely abandon the assumption of a central commanding agent!
+                {t('s4m.ontologicalshift.56')}
               </p>
             </div>
           )}
@@ -880,7 +873,7 @@ export function OntologicalShiftStudio() {
               </svg>
 
               <div className="absolute bottom-2 start-3 text-10 text-tertiary">
-                Micro: Stochastic independent components · Macro: Statistical steady-state pattern
+                {t('s4m.ontologicalshift.57')}
               </div>
             </div>
 
@@ -900,13 +893,12 @@ export function OntologicalShiftStudio() {
               <div className="flex items-center gap-2 mb-1">
                 <Badge tone="accent">{t('s4m.ontologicalshift.33')}</Badge>
                 <span className="text-xs text-secondary">
-                  Dissatisfaction · Intelligibility · Plausibility · Fruitfulness
+                  {t('s4m.ontologicalshift.58')}
                 </span>
               </div>
               <h2 className="text-lg font-bold text-strong">{t('s4m.ontologicalshift.34')}</h2>
               <p className="text-xs text-secondary mt-1">
-                Conceptual accommodation occurs when learners experience dissatisfaction with their
-                naive model after confronting undeniable empirical anomalies.
+                {t('s4m.ontologicalshift.59')}
               </p>
             </div>
 
@@ -1014,13 +1006,12 @@ export function OntologicalShiftStudio() {
               <div className="flex items-center gap-2 mb-1">
                 <Badge tone="success">{t('s4m.ontologicalshift.41')}</Badge>
                 <span className="text-xs text-secondary">
-                  Spaced Retrieval Cards ({shiftCards.length} generated)
+                  {t('s4m.ontologicalshift.60')} ({shiftCards.length} {t('s4m.ontologicalshift.61')})
                 </span>
               </div>
               <h2 className="text-lg font-bold text-strong">{t('s4m.ontologicalshift.42')}</h2>
               <p className="text-xs text-secondary mt-1">
-                Commit Chi&rsquo;s 6 ontological contrast rules and Posner refutations to long-term
-                memory using FSRS-6 spaced repetition.
+                {t('s4m.ontologicalshift.62')}
               </p>
             </div>
 
