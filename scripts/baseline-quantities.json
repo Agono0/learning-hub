@@ -533,7 +533,7 @@
       "quantity": "files holding a hardcoded white colour value",
       "unit": "files",
       "shape": "map",
-      "count": 14,
+      "count": 8,
       "measuredBy": "scripts/check-hardcoded-white.mjs",
       "command": "node scripts/check-hardcoded-white.mjs",
       "measured": "2026-12-07",

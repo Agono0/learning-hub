@@ -84,7 +84,7 @@ export function RowCursors({
                 backgroundColor: c.color,
                 transform: `translateX(${uiDirection === 'rtl' ? -view.dx : view.dx}px)`,
               }}
-              className="rounded px-1 text-10 font-semibold leading-4 text-white"
+              className="rounded px-1 text-10 font-semibold leading-4 text-on-fill"
             >
               <span dir="auto">{fits ? label : initialsOf(c.userId)}</span>
             </span>

@@ -78,6 +78,11 @@
   --color-tertiary: var(--text-tertiary);
   --color-faint: var(--text-faint);
   --color-ac-text: var(--ac-text);
+  /* Ink on a filled chip. White is the correct ink on a saturated colour in both palettes, and five
+     chips in this app carry a colour chosen at runtime (a code's, a cursor's, a group's, a region's,
+     a gradient swatch), so it is a role rather than a raw step: a palette that ever needs different
+     ink on a fill changes it here once. */
+  --color-on-fill: var(--on-fill);
 
   /* Danger = rose, one hue (docs/ui-design-signature.md §3.2). */
   --color-danger-strong: var(--danger-strong);
@@ -233,6 +238,7 @@
      page background (rose-600 only manages 4.17:1 there). */
   --danger-strong: #e11d48; /* rose-600 */
   --danger-text: #be123c; /* rose-700 */
+  --on-fill: #ffffff; /* ink on a filled chip */
   --danger-soft: color-mix(in oklab, #e11d48 15%, transparent);
 
   /* ── Claymorphism layer (ui-ux-pro-max style recipe) ──
@@ -369,6 +375,7 @@
      page background (rose-600 only manages 4.17:1 there). */
   --danger-strong: #e11d48; /* rose-600 */
   --danger-text: #be123c; /* rose-700 */
+  --on-fill: #ffffff; /* ink on a filled chip */
   --danger-soft: color-mix(in oklab, #e11d48 15%, transparent);
 
   /* Clay/bento tokens (radius, border, shadows) are defined once, in the first :root block above.
@@ -475,6 +482,7 @@
   --status-warning-strong: #f59e0b; /* amber-500 */
   --status-info-strong: #0ea5e9; /* sky-500 */
   --danger-text: #fb7185; /* rose-400 */
+  --on-fill: #ffffff; /* ink on a filled chip */
   /* Alias tokens, dark side (see the light block above). `--hub-surface` is the raised surface a
      track or a hover sits on, so it is `--hub-panel-2` and not a wash of the panel it covers. */
   --hub-primary: var(--ac-text);
@@ -1256,6 +1264,7 @@ html.theme-e-ink {
   --status-info-strong: #000000;
   --danger-text: #000000;
   --danger-strong: #000000;
+  --on-fill: #ffffff; /* ink on a filled chip */
   --danger-soft: color-mix(in oklab, #000000 8%, transparent);
   --n-50: #ffffff;
   --n-100: #f4f4f4;
