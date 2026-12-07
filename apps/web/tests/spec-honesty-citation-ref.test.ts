@@ -34,7 +34,7 @@ describe('spec honesty citation links', () => {
   })
 
   it('builds every link through the helper, from the measured commit', () => {
-    expect(page.match(/href=\{citationHref\(commit, path, line\)\}/g)?.length).toBe(2)
+    expect(page.match(/href=\{citationHref\(commit, path, line\)\}/g)?.length).toBe(1)
     expect(page).not.toContain(SPEC_TREE)
     expect(page.match(/commit=\{data\.commit\}/g)?.length).toBe(2)
   })

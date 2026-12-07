@@ -242,13 +242,13 @@ export const en: Record<string, string> = {
     'No changed file is a typecheck input: the change is documentation, configuration or a dotfile.',
   'diagnostics.spec.title': 'Spec honesty',
   'diagnostics.spec.subtitle':
-    'What the specification cites, what it defines, and where the two disagree.',
+    'The last measurement of the spec folder, taken before it was removed: what it cited, what it defined, and where the two disagreed.',
   'diagnostics.spec.unmeasured':
-    'The check has not written its result yet. Run it with UPDATE_SPEC_HONESTY=1 and reload.',
+    'No result is available. The check that wrote it was retired with the spec folder, so this page can show the last measurement on record and nothing newer.',
   'diagnostics.spec.counts':
     '{files, plural, zero {no files} one {# file} two {# files} few {# files} many {# files} other {# files}}, {definitions, plural, zero {no ids defined} one {# id defined} two {# ids defined} few {# ids defined} many {# ids defined} other {# ids defined}}, {citations, plural, zero {no citations} one {# citation} two {# citations} few {# citations} many {# citations} other {# citations}}',
   'diagnostics.spec.listsFromCheck':
-    'The per-file lists come from the check run; this build carries the counts only.',
+    'The per-file lists were written by the check run before the folder was removed; this build carries its counts only.',
   'diagnostics.spec.dangling.title': 'Dangling citations',
   'diagnostics.spec.dangling.hint': 'cited, never defined. Growth fails the check.',
   'diagnostics.spec.dangling.emptyTitle': 'No dangling citations',

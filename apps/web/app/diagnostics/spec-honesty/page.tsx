@@ -206,8 +206,8 @@ export default function SpecHonestyPage() {
                     {t('diagnostics.spec.duplicates.emptyBody')}
                   </EmptyState>
                 ) : (
-                  <ul className="rounded-2xl border border-neutral-200 p-1 dark:border-(--hub-border)">
-                    {data.duplicates.map((row) => (
+                  <ul className="max-h-80 overflow-auto rounded-2xl border border-neutral-200 p-1 dark:border-(--hub-border)">
+                    {data.duplicates.slice(0, 200).map((row) => (
                       <li key={`${row.path}:${row.line}:${row.id}`}>
                         <CitationLink
                           path={row.path}
@@ -218,6 +218,14 @@ export default function SpecHonestyPage() {
                       </li>
                     ))}
                   </ul>
+                )}
+                {data.duplicates.length > 200 && (
+                  <p className="text-xs text-tertiary">
+                    {t('diagnostics.common.showingFirst', {
+                      shown: 200,
+                      total: data.duplicates.length,
+                    })}
+                  </p>
                 )}
               </section>
 
