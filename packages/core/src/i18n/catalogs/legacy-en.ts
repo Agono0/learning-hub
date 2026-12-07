@@ -1169,6 +1169,8 @@ export const LEGACY_EN: Record<string, string> = {
   'palette.recentCommands': 'Recent commands',
   'hotkeys.copyMarkdown': 'Copy as Markdown',
   'hotkeys.copied': 'Copied.',
+  'clipboard.copyFailed': 'Could not copy. Select the text and copy it by hand.',
+  'storage.writeFailed': 'This device could not store that, so nothing was saved. Free some space or allow storage, then try again.',
   'hotkeys.sheetTitle': 'Learning Hub hotkeys',
   'editor.core.placeholder': 'Start writing. Type / for blocks, [[ to link a page.',
   'editor.core.task.toggle': 'Toggle task',

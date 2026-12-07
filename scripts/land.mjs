@@ -204,6 +204,19 @@ export function assertSameTree(first, second) {
   }
 }
 
+/**
+ * A squash whose tree is main's tree is a commit with no diff: its message describes a change the
+ * commit does not contain, and main's log then carries one that describes nothing (#5115). Refuse
+ * here, before the commit is written, rather than noticing afterwards.
+ */
+export function assertTreeChanges(tree, mainTree, number) {
+  if (tree === mainTree) {
+    throw new Error(
+      `nothing to land: the merge of #${number} produces the tree main already has (${String(tree).slice(0, 10)}); a commit from it would describe a change it does not contain`,
+    )
+  }
+}
+
 /** A push is only a fast-forward if main is still where we built from. */
 export function assertMainUnmoved(builtFrom, current, remote = 'origin') {
   if (builtFrom !== current) {
@@ -343,6 +356,9 @@ export async function land({
       throw new Error(`${retryErr.message} (retried once after re-fetching main)`)
     }
   }
+
+  // Before the commit is written: a squash of a branch whose content is already on main has no diff.
+  assertTreeChanges(tree, git(['rev-parse', `${mainSha}^{tree}`], { cwd: repo }), number)
 
   const messageFile = join(mkdtempSync(join(tmpdir(), 'land-msg-')), 'message')
   writeFileSync(messageFile, `${message.title}\n\n${message.body}\n`)

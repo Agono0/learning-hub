@@ -21,7 +21,12 @@ export const FOCUS_GOAL_CHANGED_EVENT = 'lh-focus-goal-changed'
 
 export function readFocusGoalSettings(): FocusGoalSettings {
   if (typeof window === 'undefined') return normalizeFocusGoalSettings(null)
-  const raw = window.localStorage.getItem(FOCUS_GOAL_STORAGE_KEY)
+  let raw: string | null
+  try {
+    raw = window.localStorage.getItem(FOCUS_GOAL_STORAGE_KEY)
+  } catch {
+    return normalizeFocusGoalSettings(null)
+  }
   if (raw === null) return normalizeFocusGoalSettings(null)
   try {
     return normalizeFocusGoalSettings(JSON.parse(raw))
@@ -34,7 +39,12 @@ export function readFocusGoalSettings(): FocusGoalSettings {
 export function writeFocusGoalSettings(value: unknown): FocusGoalSettings {
   const settings = normalizeFocusGoalSettings(value)
   if (typeof window === 'undefined') return settings
-  window.localStorage.setItem(FOCUS_GOAL_STORAGE_KEY, JSON.stringify(settings))
+  try {
+    window.localStorage.setItem(FOCUS_GOAL_STORAGE_KEY, JSON.stringify(settings))
+  } catch {
+    // The device refused the write: the goal holds for this page only, and the event below still
+    // lets a second card on screen show it.
+  }
   window.dispatchEvent(new CustomEvent(FOCUS_GOAL_CHANGED_EVENT, { detail: settings }))
   return settings
 }

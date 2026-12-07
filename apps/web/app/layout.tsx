@@ -19,6 +19,7 @@ import { RouteTitle } from '@/components/RouteTitle'
 import { FirstRunGate } from '@/components/FirstRunGate'
 import { ScrollToFirstMatch } from '@/components/ScrollToFirstMatch'
 import { LOCALE_INIT_SCRIPT } from '@/lib/locale-init'
+import { MOTION_INIT_SCRIPT } from '@/motion/capability'
 import { PALETTE_MODES } from '@/lib/theme-mode'
 import { LANDING_INIT_SCRIPT } from '@/lib/landing-init'
 import { GlassField } from '@/components/ambient/glass-field'
@@ -129,6 +130,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* Pre-paint motion readiness: lets a surface hide itself before the browser paints it
+            instead of one paint late (see MOTION_READY_ATTRIBUTE in src/motion/capability.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: MOTION_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
         {/* Pre-paint landing choice (appearance.landing-page). A client script, not a server
             redirect: the desktop build runs output: 'export', where server routing does not exist. */}

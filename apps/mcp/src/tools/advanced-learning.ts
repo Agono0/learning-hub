@@ -46,7 +46,6 @@ import {
 } from '@learning-hub/core/collaborative'
 import {
   getCanonicalInquiryLabs,
-  getInquiryLabById,
   runInquiryTrial,
   findInquirySettingViolations,
   describeInquirySettingViolation,
@@ -115,7 +114,6 @@ import {
   ZpdPromptInputSchema,
   calculateZpdMetrics,
   listZpdScenarios,
-  getZpdScenarioById,
   getGraduatedPromptAtTier,
   generateFSRSZpdDeck,
 } from '@learning-hub/core/dynamic-assessment'
@@ -129,17 +127,34 @@ import {
 } from '@learning-hub/core/model-inquiry'
 import {
   getCanonicalConcepTestSuites,
-  getConcepTestSuiteById,
   calculatePIMetrics,
   generatePIFSRSCards,
 } from '@learning-hub/core/peer-instruction'
 import {
   getCanonicalPFScenarios,
-  getPFScenarioById,
   calculatePFMetrics,
   evaluateStudentRepresentation,
   generatePFFSRSCards,
 } from '@learning-hub/core/productive-failure'
+
+/**
+ * The canonical item a tool names, or a throw (#5851).
+ *
+ * Each lookup below used to end with `?? <canonical>[0]!`, so an id that named nothing ran the tool
+ * against the first canonical item and answered as if the caller had named it. A tool has no status
+ * code, so the refusal is a throw, in the same words the REST routes answer (#5851): the caller sees
+ * `Unknown <kind>: <id>. Known: ...` on either surface.
+ */
+function canonicalOrThrow<T>(
+  items: readonly T[],
+  id: string,
+  kind: string,
+  key: (item: T) => string = (item) => (item as { id: string }).id,
+): T {
+  const hit = items.find((item) => key(item) === id)
+  if (hit) return hit
+  throw new Error(`Unknown ${kind}: ${id}. Known: ${items.map(key).join(', ')}.`)
+}
 
 export const advancedLearningTools: RegisteredTool[] = [
   // ── 1. Agent Skills (Matt Pocock framework) ──
@@ -453,7 +468,7 @@ export const advancedLearningTools: RegisteredTool[] = [
         conceptId,
       )
       const concepts = getStandardThresholdConcepts()
-      const concept = concepts.find((c) => c.id === conceptId) ?? concepts[0]
+      const concept = canonicalOrThrow(concepts, conceptId, 'threshold concept')
 
       return json({
         conceptTitle: concept.title,
@@ -496,7 +511,7 @@ export const advancedLearningTools: RegisteredTool[] = [
     'Evaluates baseline ADL, mediated PDL, and computes ZPD bandwidth, Budoff Learning Potential Score (LPS), Feuerstein Cognitive Modifiability Index (CMI), and prompt efficiency.',
     ZpdEvaluationInputSchema.shape,
     async ({ scenarioId, preTestScore, postTestScore, promptsConsumed, transferScores }) => {
-      const scenario = getZpdScenarioById(scenarioId) ?? listZpdScenarios()[0]
+      const scenario = canonicalOrThrow(listZpdScenarios(), scenarioId, 'zpd scenario')
       const metrics = calculateZpdMetrics(
         preTestScore,
         postTestScore,
@@ -526,7 +541,7 @@ export const advancedLearningTools: RegisteredTool[] = [
     'Retrieves a standardized graduated prompt at a designated tier (1: Metacognitive, 2: Structural, 3: Heuristic, 4: Subgoal, 5: Worked Demonstration).',
     ZpdPromptInputSchema.shape,
     async ({ scenarioId, tierLevel }) => {
-      const scenario = getZpdScenarioById(scenarioId) ?? listZpdScenarios()[0]
+      const scenario = canonicalOrThrow(listZpdScenarios(), scenarioId, 'zpd scenario')
       const prompt = getGraduatedPromptAtTier(scenario.mediatedProblem, tierLevel)
 
       return json({
@@ -543,7 +558,7 @@ export const advancedLearningTools: RegisteredTool[] = [
     'Generates an FSRS-6 review flashcard deck with stability (S0) dynamically modulated by Learning Potential Score (LPS) and Transfer Autonomy.',
     ZpdEvaluationInputSchema.shape,
     async ({ scenarioId, preTestScore, postTestScore, promptsConsumed, transferScores }) => {
-      const scenario = getZpdScenarioById(scenarioId) ?? listZpdScenarios()[0]
+      const scenario = canonicalOrThrow(listZpdScenarios(), scenarioId, 'zpd scenario')
       const metrics = calculateZpdMetrics(
         preTestScore,
         postTestScore,
@@ -645,7 +660,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       invariantGrasp,
       transferSuccessCount,
     }) => {
-      const scenario = getPFScenarioById(scenarioId) ?? getCanonicalPFScenarios()[0]
+      const scenario = canonicalOrThrow(getCanonicalPFScenarios(), scenarioId, 'productive failure scenario')
       const repCount = representationCount ?? 3
       const representations = scenario.exemplarStudentRepresentations.slice(0, repCount)
       const impasse = {
@@ -702,7 +717,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       cigScore: z.number().min(0).max(100).default(80),
     },
     async ({ scenarioId, pfiScore: _pfiScore, cigScore }) => {
-      const scenario = getPFScenarioById(scenarioId) ?? getCanonicalPFScenarios()[0]
+      const scenario = canonicalOrThrow(getCanonicalPFScenarios(), scenarioId, 'productive failure scenario')
       const cig = cigScore ?? 80
       const metrics = calculatePFMetrics({
         representations: scenario.exemplarStudentRepresentations,
@@ -770,7 +785,7 @@ export const advancedLearningTools: RegisteredTool[] = [
         .describe('ConcepTest suite identifier.'),
     },
     async ({ suiteId }) => {
-      const suite = getConcepTestSuiteById(suiteId) ?? getCanonicalConcepTestSuites()[0]
+      const suite = canonicalOrThrow(getCanonicalConcepTestSuites(), suiteId, 'concep test suite')
       return json({
         suiteId: suite.id,
         suiteTitle: suite.title,
@@ -808,7 +823,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       vote1AccuracyPct,
       vote2AccuracyPct,
     }) => {
-      const suite = getConcepTestSuiteById(suiteId) ?? getCanonicalConcepTestSuites()[0]
+      const suite = canonicalOrThrow(getCanonicalConcepTestSuites(), suiteId, 'concep test suite')
       const q1Initial = q1InitialOptionId ?? suite.q1Options[0].id
       const q1Revote = q1RevoteOptionId ?? suite.q1Options.find((o) => o.isCorrect)?.id ?? q1Initial
       const q2Transfer =
@@ -854,7 +869,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       isomorphicCorrect: z.boolean().default(true),
     },
     async ({ suiteId, hakeGain, isomorphicCorrect }) => {
-      const suite = getConcepTestSuiteById(suiteId) ?? getCanonicalConcepTestSuites()[0]
+      const suite = canonicalOrThrow(getCanonicalConcepTestSuites(), suiteId, 'concep test suite')
       const dummyMetrics = calculatePIMetrics({
         suite,
         q1InitialOptionId: suite.q1Options[0].id,
@@ -915,7 +930,7 @@ export const advancedLearningTools: RegisteredTool[] = [
     },
     async ({ labId, trialIndex, variableSettings, previousSettings }) => {
       const id = labId ?? 'lab-pendulum-period'
-      const lab = getInquiryLabById(id) ?? getCanonicalInquiryLabs()[0]!
+      const lab = canonicalOrThrow(getCanonicalInquiryLabs(), id, 'inquiry lab')
       const outOfRange = describeInquirySettingViolation(
         findInquirySettingViolations(lab, previousSettings, variableSettings ?? {}),
       )
@@ -957,7 +972,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       finalHypothesisCapturesInvariant,
     }) => {
       const id = labId ?? 'lab-pendulum-period'
-      const lab = getInquiryLabById(id) ?? getCanonicalInquiryLabs()[0]!
+      const lab = canonicalOrThrow(getCanonicalInquiryLabs(), id, 'inquiry lab')
 
       // Generate representative trial history based on votat fraction
       const t1 = runInquiryTrial(lab, 0, { length: 1.0, mass: 0.2, angle: 15, gravity: 9.81 })
@@ -1005,7 +1020,7 @@ export const advancedLearningTools: RegisteredTool[] = [
     },
     async ({ labId, sdiScore }) => {
       const id = labId ?? 'lab-pendulum-period'
-      const lab = getInquiryLabById(id) ?? getCanonicalInquiryLabs()[0]!
+      const lab = canonicalOrThrow(getCanonicalInquiryLabs(), id, 'inquiry lab')
       const dummyMetrics = calculateInquiryMetrics({
         lab,
         trials: [
@@ -1071,8 +1086,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       latestUserText: z.string().default('How does cardiolipin prove bacterial descent?'),
     },
     async ({ passageId, preferredRole, latestUserText }) => {
-      const passage =
-        CANONICAL_TEXT_PASSAGES.find((p) => p.id === passageId) ?? CANONICAL_TEXT_PASSAGES[0]!
+      const passage = canonicalOrThrow(CANONICAL_TEXT_PASSAGES, passageId, 'text passage')
       const history: DialogueTurn[] = [
         {
           id: 'turn-user-1',
@@ -1123,8 +1137,7 @@ export const advancedLearningTools: RegisteredTool[] = [
         ]),
     },
     async ({ passageId, userResponses }) => {
-      const passage =
-        CANONICAL_TEXT_PASSAGES.find((p) => p.id === passageId) ?? CANONICAL_TEXT_PASSAGES[0]!
+      const passage = canonicalOrThrow(CANONICAL_TEXT_PASSAGES, passageId, 'text passage')
       const turns: DialogueTurn[] = userResponses.map((r, i) => {
         const { icapLevel, causalScore } = classifyICAPEngagement(r.text, i > 0)
         return {
@@ -1165,8 +1178,7 @@ export const advancedLearningTools: RegisteredTool[] = [
         .default('Cardiolipin proves endosymbiosis because eukaryotes lack it.'),
     },
     async ({ passageId, sampleText }) => {
-      const passage =
-        CANONICAL_TEXT_PASSAGES.find((p) => p.id === passageId) ?? CANONICAL_TEXT_PASSAGES[0]!
+      const passage = canonicalOrThrow(CANONICAL_TEXT_PASSAGES, passageId, 'text passage')
       const turns: DialogueTurn[] = [
         {
           id: 'turn-sample',
@@ -1222,9 +1234,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       selectedClaimId: z.string().default('claim-amoc-tipping-near'),
     },
     async ({ debateId, selectedClaimId }) => {
-      const debate =
-        CANONICAL_SCIENTIFIC_DEBATES.find((d) => d.id === debateId) ??
-        CANONICAL_SCIENTIFIC_DEBATES[0]!
+      const debate = canonicalOrThrow(CANONICAL_SCIENTIFIC_DEBATES, debateId, 'scientific debate')
       const counter = generateAdversarialCounterArgument(debate, selectedClaimId)
       return json({
         debateTitle: debate.title,
@@ -1276,9 +1286,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       userReasoningStatement,
       userRebuttalStatement,
     }) => {
-      const debate =
-        CANONICAL_SCIENTIFIC_DEBATES.find((d) => d.id === debateId) ??
-        CANONICAL_SCIENTIFIC_DEBATES[0]!
+      const debate = canonicalOrThrow(CANONICAL_SCIENTIFIC_DEBATES, debateId, 'scientific debate')
       const submission: CERArgumentSubmission = {
         debateId: debate.id,
         selectedClaimId,
@@ -1313,9 +1321,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       claimStatement: z.string().default('The AMOC has crossed early-warning tipping thresholds.'),
     },
     async ({ debateId, claimStatement }) => {
-      const debate =
-        CANONICAL_SCIENTIFIC_DEBATES.find((d) => d.id === debateId) ??
-        CANONICAL_SCIENTIFIC_DEBATES[0]!
+      const debate = canonicalOrThrow(CANONICAL_SCIENTIFIC_DEBATES, debateId, 'scientific debate')
       const submission: CERArgumentSubmission = {
         debateId: debate.id,
         selectedClaimId: debate.competingClaims[0]!.id,
@@ -1396,9 +1402,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       finalDecisionChoice,
       decisionJustification,
     }) => {
-      const macroCase =
-        CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === caseId) ??
-        CANONICAL_MACROCONTEXT_CASES[0]!
+      const macroCase = canonicalOrThrow(CANONICAL_MACROCONTEXT_CASES, caseId, 'macrocontext case')
       const submission: LearnerSolutionSubmission = {
         caseId: macroCase.id,
         extractedDataValues,
@@ -1433,9 +1437,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       variedValue: z.number().default(25),
     },
     async ({ caseId, parameterId, variedValue }) => {
-      const macroCase =
-        CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === caseId) ??
-        CANONICAL_MACROCONTEXT_CASES[0]!
+      const macroCase = canonicalOrThrow(CANONICAL_MACROCONTEXT_CASES, caseId, 'macrocontext case')
       const simulation = simulateAnchoredSensitivity(macroCase, parameterId, variedValue)
       return json(simulation)
     },
@@ -1449,9 +1451,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       ikrsScore: z.number().min(0).max(100).default(85),
     },
     async ({ caseId, ikrsScore }) => {
-      const macroCase =
-        CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === caseId) ??
-        CANONICAL_MACROCONTEXT_CASES[0]!
+      const macroCase = canonicalOrThrow(CANONICAL_MACROCONTEXT_CASES, caseId, 'macrocontext case')
       const dummySubmission: LearnerSolutionSubmission = {
         caseId: macroCase.id,
         extractedDataValues: {},
@@ -1533,8 +1533,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       impasseEncountered,
       reflectionNotes,
     }) => {
-      const caseSet =
-        CANONICAL_CONTRASTING_SETS.find((s) => s.id === setId) ?? CANONICAL_CONTRASTING_SETS[0]!
+      const caseSet = canonicalOrThrow(CANONICAL_CONTRASTING_SETS, setId, 'contrasting set')
       const submission: InventedMetricSubmission = {
         setId: caseSet.id,
         inventedMetricName,
@@ -1572,8 +1571,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       cdtsBaseline: z.number().min(0).max(100).optional(),
     },
     async ({ setId, cdtsScore, cdtsBaseline }) => {
-      const caseSet =
-        CANONICAL_CONTRASTING_SETS.find((s) => s.id === setId) ?? CANONICAL_CONTRASTING_SETS[0]!
+      const caseSet = canonicalOrThrow(CANONICAL_CONTRASTING_SETS, setId, 'contrasting set')
       const dummySubmission: InventedMetricSubmission = {
         setId: caseSet.id,
         inventedMetricName: 'Optimal Model',
@@ -1629,9 +1627,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       turnIndex: z.number().int().min(0).default(0),
     },
     async ({ scenarioId, learnerTurnText, turnIndex }) => {
-      const scenario =
-        CANONICAL_COLLABORATIVE_SCENARIOS.find((s) => s.id === scenarioId) ??
-        CANONICAL_COLLABORATIVE_SCENARIOS[0]!
+      const scenario = canonicalOrThrow(CANONICAL_COLLABORATIVE_SCENARIOS, scenarioId, 'collaborative scenario')
       const peerTurn = generateCollaborativePeerTurn(scenario, learnerTurnText, turnIndex)
       return json({
         scenarioId: scenario.id,
@@ -1651,9 +1647,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       ),
     },
     async (submission) => {
-      const scenario =
-        CANONICAL_COLLABORATIVE_SCENARIOS.find((s) => s.id === submission.scenarioId) ??
-        CANONICAL_COLLABORATIVE_SCENARIOS[0]!
+      const scenario = canonicalOrThrow(CANONICAL_COLLABORATIVE_SCENARIOS, submission.scenarioId, 'collaborative scenario')
       const evaluation = evaluateCollaborativeDiscourse(scenario, submission)
       return json({
         scenarioTitle: scenario.title,
@@ -1680,9 +1674,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       ceiBaseline: z.number().min(0).max(100).optional(),
     },
     async ({ scenarioId, ceiScore, ceiBaseline }) => {
-      const scenario =
-        CANONICAL_COLLABORATIVE_SCENARIOS.find((s) => s.id === scenarioId) ??
-        CANONICAL_COLLABORATIVE_SCENARIOS[0]!
+      const scenario = canonicalOrThrow(CANONICAL_COLLABORATIVE_SCENARIOS, scenarioId, 'collaborative scenario')
       const dummySubmission: DiscourseSubmission = {
         scenarioId: scenario.id,
         learnerInitialPosition: 'Optimal initial positioning.',
@@ -1746,9 +1738,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       policyMultipliers: z.record(z.string(), z.number()).optional(),
     },
     async ({ scenarioId, stepsCount, dt, policyMultipliers }) => {
-      const scenario =
-        CANONICAL_SYSTEM_DYNAMICS_SCENARIOS.find((s) => s.id === scenarioId) ??
-        CANONICAL_SYSTEM_DYNAMICS_SCENARIOS[0]!
+      const scenario = canonicalOrThrow(CANONICAL_SYSTEM_DYNAMICS_SCENARIOS, scenarioId, 'system dynamics scenario')
       const simulationRun = runEulerSimulation(scenario, stepsCount, dt, {
         flowRateMultipliers: policyMultipliers,
       })
@@ -1802,9 +1792,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       ]),
     },
     async (hypothesis) => {
-      const scenario =
-        CANONICAL_SYSTEM_DYNAMICS_SCENARIOS.find((s) => s.id === hypothesis.scenarioId) ??
-        CANONICAL_SYSTEM_DYNAMICS_SCENARIOS[0]!
+      const scenario = canonicalOrThrow(CANONICAL_SYSTEM_DYNAMICS_SCENARIOS, hypothesis.scenarioId, 'system dynamics scenario')
       const evaluation = evaluateLearnerModel(scenario, hypothesis as LearnerModelHypothesis)
       return json({
         scenarioTitle: scenario.title,
@@ -1830,9 +1818,7 @@ export const advancedLearningTools: RegisteredTool[] = [
       sdiBaseline: z.number().min(0).max(100).default(85),
     },
     async ({ scenarioId, sdiBaseline }) => {
-      const scenario =
-        CANONICAL_SYSTEM_DYNAMICS_SCENARIOS.find((s) => s.id === scenarioId) ??
-        CANONICAL_SYSTEM_DYNAMICS_SCENARIOS[0]!
+      const scenario = canonicalOrThrow(CANONICAL_SYSTEM_DYNAMICS_SCENARIOS, scenarioId, 'system dynamics scenario')
       const mockEvaluation = {
         sfdr: sdiBaseline,
         flia: sdiBaseline,
@@ -1985,7 +1971,7 @@ export const advancedLearningTools: RegisteredTool[] = [
     },
     async ({ domainId, priorType }) => {
       const spaces = getCanonicalKnowledgeSpaces()
-      const structure = spaces.find((s) => s.domainId === domainId) || spaces[0]!
+      const structure = canonicalOrThrow(spaces, domainId, 'knowledge space', (s) => s.domainId)
       const session = initializeMarkovianSession(structure, priorType)
       const diagnosis = diagnoseLearner(session, structure)
 
@@ -2010,7 +1996,7 @@ export const advancedLearningTools: RegisteredTool[] = [
     },
     async ({ domainId, session, itemId, isCorrect, responseTimeMs }) => {
       const spaces = getCanonicalKnowledgeSpaces()
-      const structure = spaces.find((s) => s.domainId === domainId) || spaces[0]!
+      const structure = canonicalOrThrow(spaces, domainId, 'knowledge space', (s) => s.domainId)
       const updatedSession = updateBeliefPosterior(session, structure, {
         itemId,
         isCorrect,
@@ -2034,7 +2020,7 @@ export const advancedLearningTools: RegisteredTool[] = [
     },
     async ({ domainId, stateItems }) => {
       const spaces = getCanonicalKnowledgeSpaces()
-      const structure = spaces.find((s) => s.domainId === domainId) || spaces[0]!
+      const structure = canonicalOrThrow(spaces, domainId, 'knowledge space', (s) => s.domainId)
       const fringes = computeFringes(stateItems, structure)
 
       return json({
@@ -2057,11 +2043,9 @@ export const advancedLearningTools: RegisteredTool[] = [
     },
     async ({ domainId, stateId, maxCards }) => {
       const spaces = getCanonicalKnowledgeSpaces()
-      const structure = spaces.find((s) => s.domainId === domainId) || spaces[0]!
+      const structure = canonicalOrThrow(spaces, domainId, 'knowledge space', (s) => s.domainId)
       const targetState = stateId
-        ? structure.states.find((s) => s.stateId === stateId) ||
-          structure.states[1] ||
-          structure.states[0]!
+        ? canonicalOrThrow(structure.states, stateId, 'knowledge state', (s) => s.stateId)
         : structure.states[1] || structure.states[0]!
 
       const cards = generateKSTCalibratedDeck(structure, targetState, { maxCards })

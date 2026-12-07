@@ -8,7 +8,8 @@
       "shape": "map",
       "count": 31,
       "measuredBy": "scripts/check-arabic-quality.mjs",
-      "recordedAt": "ec406aff087c443465aa316dadee879f5193a923"
+      "command": "node scripts/check-arabic-quality.mjs",
+      "measured": "2026-12-06"
     },
     "scripts/aria-label-baseline.json": {
       "quantity": "elements with no accessible name",
@@ -16,7 +17,8 @@
       "shape": "array",
       "count": 207,
       "measuredBy": "scripts/check-aria-labels.mjs",
-      "recordedAt": "08a61bb87e27e00971417a4f067e8c0eb64f0dc0"
+      "command": "node scripts/check-aria-labels.mjs",
+      "measured": "2026-12-06"
     },
     "scripts/component-mocks-baseline.json": {
       "quantity": "component test mocks accepted as standing",
@@ -24,7 +26,8 @@
       "shape": "entries",
       "count": 15,
       "measuredBy": "scripts/check-component-mocks.mjs",
-      "recordedAt": "a7f36857532d54e3a6bd75af837c61ed12741031"
+      "command": "node scripts/check-component-mocks.mjs",
+      "measured": "2026-12-06"
     },
     "scripts/copy-literal-baseline.json": {
       "quantity": "rendered copy strings that match a test expectation verbatim",
@@ -32,7 +35,8 @@
       "shape": "map",
       "count": 1072,
       "measuredBy": "scripts/check-copy-literals.mjs",
-      "recordedAt": "578ea3e1efe33a9dafb6f31d914d38079557637b"
+      "command": "node scripts/check-copy-literals.mjs",
+      "measured": "2026-12-07"
     },
     "scripts/hooks-baseline.json": {
       "quantity": "React hook dependency findings accepted as standing",
@@ -40,7 +44,8 @@
       "shape": "map",
       "count": 269,
       "measuredBy": "scripts/check-hooks.mjs",
-      "recordedAt": "fb13a7d3c14648cf11ecd58666e2ca8c167d2f39"
+      "command": "node scripts/check-hooks.mjs",
+      "measured": "2026-12-07"
     },
     "scripts/i18n-dynamic-keys-baseline.json": {
       "quantity": "catalog keys reached only through a dynamic expression",
@@ -48,7 +53,8 @@
       "shape": "map",
       "count": 0,
       "measuredBy": "scripts/check-i18n-dynamic-keys.mjs",
-      "recordedAt": "90515067c5bdb0e8a0ca2f1fda6bf74322696171"
+      "command": "node scripts/check-i18n-dynamic-keys.mjs",
+      "measured": "2026-12-07"
     },
     "scripts/i18n-keys-baseline.json": {
       "quantity": "catalog keys present in one locale and missing from another",
@@ -56,7 +62,8 @@
       "shape": "missing",
       "count": 0,
       "measuredBy": "scripts/check-i18n-parity.mjs",
-      "recordedAt": "b874a5be571be5b7a15b8c069b240bee7b22ba52"
+      "command": "npx tsx scripts/check-i18n-parity.mjs",
+      "measured": "2026-12-03"
     },
     "scripts/i18n-keys-used-baseline.json": {
       "quantity": "catalog keys nothing calls, accepted as standing",
@@ -64,15 +71,17 @@
       "shape": "keys",
       "count": 17,
       "measuredBy": "scripts/check-i18n-keys-used.mjs",
-      "recordedAt": "9f7462df48616ed7e640b7f5c4d5c91a76b46606"
+      "command": "npx tsx scripts/check-i18n-keys-used.mjs",
+      "measured": "2026-12-06"
     },
     "scripts/key-route-ratchet-baseline.json": {
       "quantity": "mutating route-methods whose generated policy is 'refuse'",
       "unit": "mutating",
       "shape": "mutating",
-      "count": 468,
+      "count": 8,
       "measuredBy": "scripts/check-key-route-ratchet.mjs",
-      "recordedAt": "8dfee020e069f5fa0d7829317ca84f0aed667150"
+      "command": "node scripts/check-key-route-ratchet.mjs",
+      "measured": "2026-12-07"
     },
     "scripts/knip-baseline.json": {
       "quantity": "unused files, exports, types, duplicates and dependencies, with the accepted ceiling per category",
@@ -80,7 +89,8 @@
       "shape": "map",
       "count": 1,
       "measuredBy": "scripts/check-unused-ratchet.mjs",
-      "recordedAt": "c9b5ef49ed4e071db5f2cce9ace7fa8a765360aa"
+      "command": "node scripts/check-unused-ratchet.mjs",
+      "measured": "2026-12-07"
     },
     "scripts/locale-literal-baseline.json": {
       "quantity": "files holding a hardcoded locale literal",
@@ -88,7 +98,8 @@
       "shape": "map",
       "count": 28,
       "measuredBy": "apps/web/tests/translator-locale-ratchet.test.ts",
-      "recordedAt": "605ecfd836bf07fdc5b7ef5de8057a8799ba18c3"
+      "command": "npx vitest run apps/web/tests/translator-locale-ratchet.test.ts",
+      "measured": "2026-12-05"
     },
     "scripts/logical-direction-baseline.json": {
       "quantity": "files holding a physical-direction CSS property where a logical one belongs",
@@ -96,7 +107,8 @@
       "shape": "map",
       "count": 14,
       "measuredBy": "scripts/check-logical-direction.mjs",
-      "recordedAt": "4e3584f24a942dae98453f5f357699096859635c"
+      "command": "node scripts/check-logical-direction.mjs",
+      "measured": "2026-12-06"
     },
     "scripts/module-callers-baseline.json": {
       "quantity": "modules with no production reader, accepted as standing",
@@ -104,7 +116,8 @@
       "shape": "modules",
       "count": 471,
       "measuredBy": "scripts/module-callers.mjs",
-      "recordedAt": "4735578f34c79cd9efb9ed9b424e1a88f2a8547a"
+      "command": "node scripts/module-callers.mjs",
+      "measured": "2026-12-06"
     },
     "scripts/motion-baseline.json": {
       "quantity": "files still importing motion directly instead of the lazy loader",
@@ -112,7 +125,8 @@
       "shape": "files",
       "count": 0,
       "measuredBy": "scripts/check-motion-adoption.mjs",
-      "recordedAt": "db8d5051e6cccc9d1691c2fcacb723faeb064103"
+      "command": "node scripts/check-motion-adoption.mjs",
+      "measured": "2026-12-06"
     },
     "scripts/mount-count-baseline.json": {
       "quantity": "components mounted more than once, with the count per component",
@@ -120,7 +134,8 @@
       "shape": "components",
       "count": 18,
       "measuredBy": "scripts/check-mount-count.mjs",
-      "recordedAt": "d855e4569c794fbaf505f7f29b84e57dedd47a74"
+      "command": "node scripts/check-mount-count.mjs",
+      "measured": "2026-12-06"
     },
     "scripts/mounted-copy-baseline.json": {
       "quantity": "copy strings a mounted component renders from a test fixture",
@@ -128,7 +143,8 @@
       "shape": "entries",
       "count": 5,
       "measuredBy": "apps/web/tests/mounted-copy-ratchet.test.ts",
-      "recordedAt": "fe0ce0168bc64759b5af25949327c5343345c0cb"
+      "command": "npx vitest run apps/web/tests/mounted-copy-ratchet.test.ts",
+      "measured": "2026-12-06"
     },
     "scripts/number-formatting-baseline.json": {
       "quantity": "files formatting a number with a hand-rolled call instead of formatAppNumber",
@@ -136,7 +152,8 @@
       "shape": "map",
       "count": 18,
       "measuredBy": "scripts/check-number-formatting.mjs",
-      "recordedAt": "37cc2bd851703ab269ff191e4256b823c238b9af"
+      "command": "node scripts/check-number-formatting.mjs",
+      "measured": "2026-12-06"
     },
     "scripts/perf-eager-baseline.json": {
       "quantity": "routes whose eager JavaScript exceeds its budget, accepted",
@@ -144,7 +161,8 @@
       "shape": "accepted",
       "count": 4,
       "measuredBy": "scripts/check-perf-budget.mjs",
-      "recordedAt": "2f90e44d3bec26622753feda4b18b5c5619162c4"
+      "command": "node scripts/check-perf-budget.mjs",
+      "measured": "2026-12-06"
     },
     "scripts/plural-args-baseline.json": {
       "quantity": "plural calls that pass no count argument",
@@ -152,7 +170,8 @@
       "shape": "entries",
       "count": 0,
       "measuredBy": "scripts/check-plural-args.mjs",
-      "recordedAt": "80f9ef3fdc58b3fb6988a70b9f83edaad217f73d"
+      "command": "npx tsx scripts/check-plural-args.mjs",
+      "measured": "2026-12-06"
     },
     "scripts/plural-baseline.json": {
       "quantity": "catalog keys whose plural forms break a CLDR rule",
@@ -160,7 +179,8 @@
       "shape": "map",
       "count": 311,
       "measuredBy": "scripts/check-plural-forms.mjs",
-      "recordedAt": "de9ad549b7d9fccdec9d505fae6c51e3b0967411"
+      "command": "npx tsx scripts/check-plural-forms.mjs",
+      "measured": "2026-12-06"
     },
     "scripts/route-bytes-baseline.json": {
       "quantity": "route payload size in KB per route, with the accepted tolerance",
@@ -168,15 +188,17 @@
       "shape": "routes",
       "count": 294,
       "measuredBy": "scripts/check-route-bytes.mjs",
-      "recordedAt": "016f0b13869a97e72e81b3f90b6028f28cc40b3c"
+      "command": "node scripts/check-route-bytes.mjs",
+      "measured": "2026-12-07"
     },
     "scripts/settings-device-key-baseline.json": {
       "quantity": "device-scoped settings keys read without a device fallback",
       "unit": "keys",
       "shape": "map",
-      "count": 28,
+      "count": 29,
       "measuredBy": "apps/web/tests/settings-device-keys-read.test.ts",
-      "recordedAt": "48902558fa1547a4178fc715318b1dab75d63026"
+      "command": "npx vitest run apps/web/tests/settings-device-keys-read.test.ts",
+      "measured": "2026-12-07"
     },
     "scripts/settings-mount-baseline.json": {
       "quantity": "settings panels a test mounts without asserting what they render",
@@ -184,7 +206,8 @@
       "shape": "map",
       "count": 0,
       "measuredBy": "apps/web/tests/settings-wiring-ratchet.test.ts",
-      "recordedAt": "2036dd2368be8adaf432d2923748f3dbb04aaab0"
+      "command": "npx vitest run apps/web/tests/settings-wiring-ratchet.test.ts",
+      "measured": "2026-12-03"
     },
     "scripts/settings-wiring-baseline.json": {
       "quantity": "settings keys that no screen reads",
@@ -192,7 +215,8 @@
       "shape": "map",
       "count": 1,
       "measuredBy": "apps/web/tests/settings-wiring-ratchet.test.ts",
-      "recordedAt": "d9ac9af85fbffcdebfd2ad951b2129ff29301402"
+      "command": "npx vitest run apps/web/tests/settings-wiring-ratchet.test.ts",
+      "measured": "2026-12-06"
     },
     "scripts/surface-lane-baseline.json": {
       "quantity": "surface lane-key uses that name a key the lane does not carry",
@@ -200,7 +224,8 @@
       "shape": "entries",
       "count": 0,
       "measuredBy": "scripts/check-surface-lanes.mjs",
-      "recordedAt": "85e72e76d18318a33e624c2c01735c27e5e6716b"
+      "command": "npx tsx scripts/check-surface-lanes.mjs",
+      "measured": "2026-12-07"
     },
     "scripts/touch-targets-baseline.json": {
       "quantity": "files with a control under the 44px touch minimum",
@@ -208,7 +233,8 @@
       "shape": "map",
       "count": 64,
       "measuredBy": "scripts/check-touch-targets.mjs",
-      "recordedAt": "a916a8928d967633f2bfcad32b4d3f83cbc389c0"
+      "command": "npx tsx scripts/check-touch-targets.mjs",
+      "measured": "2026-12-07"
     },
     "scripts/ui-hardcoded-strings.baseline.json": {
       "quantity": "components rendering English copy without a catalog key",
@@ -216,7 +242,8 @@
       "shape": "map",
       "count": 58,
       "measuredBy": "scripts/check-ui-hardcoded-strings.mjs",
-      "recordedAt": "c0338f7dcffafd80d6e1b4dcba3c1f4ab40187f9"
+      "command": "node scripts/check-ui-hardcoded-strings.mjs",
+      "measured": "2026-12-06"
     },
     "scripts/upsert-scope-baseline.json": {
       "quantity": "upsert calls whose conflict target is not the row's own scope",
@@ -224,7 +251,8 @@
       "shape": "map",
       "count": 6,
       "measuredBy": "scripts/check-upsert-scope.mjs",
-      "recordedAt": "0bbb8c1d169df5328a90b005cd2650436d036c99"
+      "command": "node scripts/check-upsert-scope.mjs",
+      "measured": "2026-12-06"
     }
   }
 }

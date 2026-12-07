@@ -14,7 +14,6 @@
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:rooms.field.codePlaceholder": "hardcoded-quantity: \"7\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:shell.navShort.palace-3d": "hardcoded-quantity: \"3\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:shell.navShort.world": "hardcoded-quantity: \"3\" written into the sentence",
-  "packages/core/src/i18n/catalogs/lanes/l6-learning-capture.ts:l6.rtools.inkCaption": "hardcoded-quantity: \"4\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/l7-review-flow.ts:l7.study.tagsPlaceholder": "hardcoded-quantity: \"3\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/l8-platform-a11y.ts:exam.error.band_bounds_invalid": "hardcoded-quantity: \"0\" written into the sentence",
   "packages/core/src/i18n/catalogs/lanes/l8-platform-a11y.ts:exam.error.negative_invalid": "hardcoded-quantity: \"1\" written into the sentence",

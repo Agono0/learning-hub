@@ -19,6 +19,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiGet } from '@/lib/transport'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { type LibrarySourceRow } from '@/lib/reading-library-query'
 import {
   SHARED_NUMBERS,
@@ -79,7 +80,7 @@ function readJson<T>(key: string, fallback: T): T {
 
 function writeJson(key: string, value: unknown): void {
   if (typeof window === 'undefined') return
-  window.localStorage.setItem(key, JSON.stringify(value))
+  writeDeviceStorage(key, JSON.stringify(value))
 }
 
 export function ReadingPrivacyPanel({

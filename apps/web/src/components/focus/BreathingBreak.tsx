@@ -21,7 +21,7 @@ import { Wind, Footprints, Play, Square } from 'lucide-react'
 import { BREATHING_LENGTHS_MIN, BREATHING_PATTERNS, BreathingExercise, buildCustomPattern, groundingStepKey, shortenToRemaining, type BreathingPattern, type BreathingSnapshot } from '@learning-hub/core/ambient/breathing'
 import { playChime } from '@/lib/audio-engine'
 import { isSpeechAvailable, speak, stopSpeaking } from '@/lib/speech'
-import { writeDeviceStorage } from '@/lib/device-storage'
+import { readDeviceStorage, removeDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './focus-lane-catalogs'
 
@@ -74,7 +74,7 @@ export function BreathingBreak({
   // Mount-time restores (localStorage), never at render (hydration).
   useEffect(() => {
     setCustom(loadCustomPattern())
-    setNoteSeen(window.localStorage.getItem(NOTE_SEEN_KEY) === '1')
+    setNoteSeen(readDeviceStorage(NOTE_SEEN_KEY) === '1')
   }, [])
 
   const patterns: BreathingPattern[] = [...BREATHING_PATTERNS, ...(custom ? [custom] : [])]
@@ -356,7 +356,7 @@ export function BreathingBreak({
           onDelete={() => {
             setCustom(null)
             if (patternId === 'custom') setPatternId('even')
-            window.localStorage.removeItem(CUSTOM_KEY)
+            removeDeviceStorage(CUSTOM_KEY)
             setCustomOpen(false)
           }}
         />

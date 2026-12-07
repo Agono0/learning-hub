@@ -7,9 +7,18 @@ export const ar: Record<string, string> = {
 
   'capture.settings.row.destinations.label': 'الوجهات',
   'capture.settings.row.diagnostics.label': 'التشخيص',
+  'capture.settings.row.storage.label': 'التخزين',
+  'capture.settings.row.notifications.label': 'الإشعارات',
+  'capture.settings.row.extension.label': 'الإضافة',
   'capture.settings.row.transfer.label': 'ملف إعدادات الالتقاط',
   'capture.settings.row.audio.label': 'الصوت والتسجيل',
   'capture.settings.row.defaults.label': 'الافتراضي لكل سطح',
+  'capture.settings.row.storage.label': 'التخزين',
+  'capture.settings.row.notifications.label': 'التنبيهات',
+  'capture.settings.row.extension.label': 'إضافة المتصفح',
+  'capture.settings.row.scan-language.label': 'لغات المسح الضوئي',
+  'capture.settings.row.scan-handwriting.label': 'الكتابة اليدوية',
+  'capture.settings.row.scan-keep-image.label': 'الاحتفاظ بالصورة الممسوحة',
 
   'capture.settings.value.destinations': '{remembered} محفوظة، {pinned} مثبّتة',
   'capture.settings.value.diagnostics':

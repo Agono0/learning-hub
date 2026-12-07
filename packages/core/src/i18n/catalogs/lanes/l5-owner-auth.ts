@@ -24,6 +24,7 @@ export const en: Record<string, string> = {
   'l5auth.submitting': 'Pairing',
   'l5auth.help.first':
     'No code yet? On the machine that runs the app, run "learning-hub auth init --adopt-actor local" to keep your existing data, or "learning-hub auth init" to start empty. Then paste the code here.',
+  'l5auth.help.codeLength': 'A pairing code is at least {min} characters long.',
   'l5auth.help.more':
     'Already paired elsewhere? Run "learning-hub auth pair-device" or ask for a code in Settings.',
   'l5auth.error.bad': 'That pairing code did not work.',

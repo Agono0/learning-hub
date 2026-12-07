@@ -15,6 +15,7 @@ import { Mail } from 'lucide-react'
 import { formatDate } from '@learning-hub/core/i18n'
 import { type NotificationPrefs } from '@learning-hub/core/notification-center'
 import { Badge, Button, SelectField } from '@/ui'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { deliverLocalNotification } from '@/platform/permissions'
@@ -80,7 +81,7 @@ export const isWorkspaceId = (id: string | null | undefined): id is string =>
   typeof id === 'string' && /^[0-9A-HJKMNP-TV-Z]{26}$/.test(id)
 
 async function activeWorkspaceId(): Promise<string | null> {
-  const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(WORKSPACE_KEY)
+  const stored = typeof window === 'undefined' ? null : readDeviceStorage(WORKSPACE_KEY)
   if (isWorkspaceId(stored)) return stored
   const r = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
   const first = r.workspaces[0]?.id

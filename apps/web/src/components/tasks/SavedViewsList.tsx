@@ -90,7 +90,7 @@ export function SavedViewsList({ activeId, onApply }: SavedViewsListProps) {
               <button
                 type="button"
                 aria-label={t('taskspanels.sv-delete', { name: view.name })}
-                className="rounded-lg p-0.5 text-tertiary hover:text-danger-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+                className="flex h-6 w-6 items-center justify-center rounded-lg text-tertiary hover:text-danger-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                 disabled={remove.isPending && remove.variables === view.id}
                 onClick={() => remove.mutate(view.id)}
               >

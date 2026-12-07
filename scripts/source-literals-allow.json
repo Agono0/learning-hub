@@ -40,11 +40,6 @@
     "reason": "An object property whose value is a call: the catalog key is the argument, not copy. The heuristic reads the property and its call as prose because of the colon and the comma."
   },
   {
-    "file": "apps/web/src/components/pages/PublishDialog.tsx",
-    "text": "t: T",
-    "reason": "A type annotation, not copy: this is a parameter's type in a helper's signature, and the heuristic reads the colon and the capital letter as prose. Nothing on this line is rendered."
-  },
-  {
     "file": "apps/web/src/components/FlowStatePanel.tsx",
     "text": "Focus minutes",
     "reason": "A surface with no translator yet: the whole FlowStatePanel card is untranslated (issue #5812, filed with the frames), so keying these three strings here would leave the rest of the card in English around them and still give an Arabic reader reordered English. The entry is to be removed when #5812 lands the card's translator, at which point these strings become catalog keys with the rest."
@@ -58,5 +53,15 @@
     "file": "apps/web/src/components/FlowStatePanel.tsx",
     "text": "until then it prints no zone, no score and no recommendation.",
     "reason": "A surface with no translator yet: the whole FlowStatePanel card is untranslated (issue #5812, filed with the frames), so keying these three strings here would leave the rest of the card in English around them and still give an Arabic reader reordered English. The entry is to be removed when #5812 lands the card's translator, at which point these strings become catalog keys with the rest."
+  },
+  {
+    "file": "apps/web/src/components/community/SharedCoursePanel.tsx",
+    "text": "preview.language ? languageName(preview.language, t.locale) : null,",
+    "reason": "A ternary expression passed as a prop value, not copy: both arms are code - a call into languageName and a null - and the heuristic reads the spaced question mark and colon as a sentence. Nothing on this line is a string a person reads."
+  },
+  {
+    "file": "apps/web/src/components/capture/CaptureSettingsPanel.tsx",
+    "text": "...row(key, value, consequence, undefined, labelText),",
+    "reason": "Not a sentence: the scanner matched a spread of the row(...) helper call inside the base() arrow in #5785. The visible strings in that call are parameters, not copy. Delete this entry when the line stops matching."
   }
 ]

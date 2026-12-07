@@ -20,6 +20,7 @@ import { useQuery } from '@tanstack/react-query'
 import { FilePlus2, FileText, CalendarDays, StickyNote } from 'lucide-react'
 import { parseRecents, parseSwitcherQuery, pruneRecents, pushRecent, rankSwitcher, type SwitcherItem, type SwitcherResultRow } from '@learning-hub/core/commands/switcher'
 import { apiGet } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -44,7 +45,7 @@ const ICON = { page: FileText, daily: CalendarDays, note: StickyNote } as const
 
 /** Resolve the workspace the /p page last used, else the first one. */
 async function activeWorkspaceId(): Promise<string | null> {
-  const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(WORKSPACE_KEY)
+  const stored = typeof window === 'undefined' ? null : readDeviceStorage(WORKSPACE_KEY)
   if (stored) return stored
   const r = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
   return r.workspaces[0]?.id ?? null
@@ -89,7 +90,7 @@ export function QuickSwitcher() {
   }, [])
 
   useEffect(() => {
-    if (open) setRecents(parseRecents(window.localStorage.getItem(RECENTS_KEY)))
+    if (open) setRecents(parseRecents(readDeviceStorage(RECENTS_KEY)))
   }, [open])
 
   const { data: items, isFetching, error: itemsError, refetch: refetchItems } = useQuery({

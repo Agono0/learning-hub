@@ -59,6 +59,9 @@ export const MEMBERS = [
   'check:duplicate-exports',
   'check:export-ambiguity',
   'check:barrel-imports',
+  // The same rule one package down: an app file may not import the core barrel by name, because
+  // that pulls the whole surface into the bundle. Landed with its test and nothing calling either.
+  'check:core-barrel-imports',
   // A component rendered from two places is how a settings panel ends up on screen twice
   // with two copies of its state; the multi-mount set is baselined and only a new one fails.
   'check:mounts',
@@ -170,9 +173,9 @@ export const MEMBERS = [
   'check:migration-ids',
   // Migrations are numbered by hand on separate branches, so two open PRs can claim the same number
   // and no single PR's CI can see it (#3796). The script reads every open PR from the API, so it
-  // needs GITHUB_TOKEN: on CI it refuses without one rather than passing quietly, and locally it
-  // prints that it skipped. It fails on a collision that could land; a draft-only collision is
-  // printed and passes, because a draft cannot merge and `ready_for_review` re-runs CI.
+  // needs GITHUB_TOKEN and refuses without one rather than passing quietly, locally too: that is a
+  // COULD-NOT-RUN row, not a clean pass. It fails on a collision that could land; a draft-only
+  // collision is printed and passes, because a draft cannot merge and `ready_for_review` re-runs CI.
   'check:migration-collisions',
   'check:platform-mobile',
   'check:merge-reverts',
@@ -190,6 +193,7 @@ export const MEMBERS = [
   'test:conflict-markers',
   'test:shot-manifest',
   'check:copy-literals',
+  'check:percent-signs',
   'check:source-literals',
   'check:transactions-immediate',
   'check:ui-strings',
@@ -285,6 +289,8 @@ export const NOT_IN_RUNNER = {
   'test:dom': 'its own CI job (ci.yml dom)',
   'test:e2e': 'its own CI job (release-ci.yml e2e)',
   'test:ui': 'its own CI job (release-ci.yml ui)',
+  'check:tooling:sharded':
+    'the same file list as check:tooling, in shards, because the whole list is about two minutes on a one-CPU box and a tool call caps at 120s (#5012). check:tooling is the runner member; this is the lane-box form of the same files, and it prints the shard boundaries and ANDs the exit codes so a shard that did not run cannot pass',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
 }

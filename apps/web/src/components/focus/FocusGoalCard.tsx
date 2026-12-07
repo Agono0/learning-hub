@@ -472,4 +472,3 @@ function weekdayLabel(locale: string, weekday: number): string {
   return new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(key)
 }
 
-export const FOCUS_GOAL_DEFAULT = DEFAULT_FOCUS_GOAL_SETTINGS

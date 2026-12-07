@@ -9,6 +9,7 @@ import {
   type ThemePreference,
 } from '@learning-hub/core/platform-calm-sensory/index'
 import { useAccountSettings } from '@/lib/account-settings'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { setHapticsEnabled } from '@/platform/haptics'
 import { DEFAULT_PALETTE, normalizePalette, type PaletteId } from '@/lib/palettes'
 import { paletteMode } from '@/lib/theme-mode'
@@ -154,7 +155,7 @@ export function ThemeSync() {
 
   useEffect(() => {
     const account = data?.settings?.theme
-    const stored = account == null ? window.localStorage.getItem(THEME_KEY) : null
+    const stored = account == null ? readDeviceStorage(THEME_KEY) : null
     // Nothing on the account and nothing on this device: the palette decides its own mode, and the
     // choice is applied without being persisted, so switching palette still changes the character.
     const fromPalette = account == null && stored == null

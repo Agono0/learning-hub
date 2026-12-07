@@ -77,6 +77,34 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   } | null>(null)
   // A switch from edit to view waits for the owner's confirmation (SIT-002 rule 5).
   const [pendingView, setPendingView] = useState(false)
+  /**
+   * The action whose request is in flight. A second tap while one is running sends a second
+   * request, and on this page that is not cosmetic: a second rotate replaces the public id the
+   * first one had just made valid. Every async control is disabled until the request settles
+   * (#6027).
+   */
+  const [pending, setPending] = useState<string | null>(null)
+  /**
+   * Which action failed and why. One boolean for fourteen failures said "something did not land"
+   * and left the reader to guess which of a dozen controls to retry (#6028); the label names the
+   * action and `writeFailureText` says what happened to it.
+   */
+  const [failure, setFailure] = useState<{ label: string; err: unknown } | null>(null)
+  const fail = useCallback((label: string, err: unknown) => setFailure({ label, err }), [])
+  const busy = pending !== null
+  const run = useCallback(
+    async (id: string, action: () => Promise<unknown>) => {
+      if (pending !== null) return
+      setFailure(null)
+      setPending(id)
+      try {
+        await action()
+      } finally {
+        setPending(null)
+      }
+    },
+    [pending],
+  )
   const [editorsText, setEditorsText] = useState('')
 
   const load = useCallback(() => {
@@ -117,6 +145,11 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
           </div>
         </Callout>
       )}
+      {failure && (
+        <Callout tone="danger" title={t(failure.label)}>
+          <p className="mt-1 text-sm">{writeFailureText(failure.err, 'failure.what.change')}</p>
+        </Callout>
+      )}
       {list === null && !error && <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>}
       {isEmpty && (
         <EmptyState
@@ -136,7 +169,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
             <button
               type="button"
               className="flex w-full items-center justify-between rounded-xl border border-subtle p-3 text-start"
-              onClick={() => sitesApi.detail(site.id).then(refresh, () => setError(true))}
+              onClick={() => sitesApi.detail(site.id).then(refresh, (err) => fail('l7.sites.list.failed', err))}
             >
               <span className="space-y-1">
                 <span dir="auto" className="block font-medium">
@@ -208,15 +241,18 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
             <div className="flex flex-wrap gap-2">
               {open.publicId === null ? (
                 <Button
+                  disabled={busy}
                   onClick={() => {
                     setWaiting(null)
-                    sitesApi.publish(open.id).then(
-                      (r) => refresh(r.site),
-                      (err: unknown) => {
-                        const pages = waitingPages(err)
-                        if (pages) setWaiting(pages)
-                        else setError(true)
-                      },
+                    void run('publish', () =>
+                      sitesApi.publish(open.id).then(
+                        (r) => refresh(r.site),
+                        (err: unknown) => {
+                          const pages = waitingPages(err)
+                          if (pages) setWaiting(pages)
+                          else fail('l7.sites.publish', err)
+                        },
+                      ),
                     )
                   }}
                 >
@@ -233,7 +269,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                         title: t('l7.sites.rotate'),
                         description: t('l7.sites.rotate.warn'),
                         label: t('l7.sites.rotate'),
-                        run: () => void sitesApi.rotate(open.id).then((r) => refresh(r.site)),
+                        run: () => void run('rotate', () => sitesApi.rotate(open.id).then((r) => refresh(r.site))),
                       })
                     }
                   >
@@ -245,7 +281,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                         title: t('l7.sites.unpublish'),
                         description: t('l7.sites.unpublish.confirm'),
                         label: t('l7.sites.unpublish'),
-                        run: () => void sitesApi.unpublish(open.id).then(refresh),
+                        run: () => void run('unpublish', () => sitesApi.unpublish(open.id).then(refresh)),
                       })
                     }
                   >
@@ -286,7 +322,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                   return
                 }
                 setPendingView(false)
-                sitesApi.update(open.id, { mode: next }).then(refresh, () => setError(true))
+                sitesApi.update(open.id, { mode: next }).then(refresh, (err) => fail('l7.sites.mode.label', err))
               }}
             >
               <option value="view">{t('l7.sites.mode.view')}</option>
@@ -298,10 +334,13 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 <p>{t('l7.sites.mode.switch.warn')}</p>
                 <div className="mt-2 flex gap-2">
                   <Button
+                    disabled={busy}
                     onClick={() =>
-                      sitesApi
-                        .update(open.id, { mode: 'view', confirmSwitchToView: true })
-                        .then(refresh, () => setError(true))
+                      void run('mode', () =>
+                        sitesApi
+                          .update(open.id, { mode: 'view', confirmSwitchToView: true })
+                          .then(refresh, (err) => fail('l7.sites.mode.label', err)),
+                      )
                     }
                   >
                     {t('l7.sites.mode.switch.confirm')}
@@ -325,15 +364,18 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 {t('l7.sites.editors.current')}: {open.editors.join(', ') || '—'}
               </p>
               <Button
+                disabled={busy}
                 onClick={() =>
-                  sitesApi
-                    .update(open.id, {
-                      editors: editorsText
-                        .split(',')
-                        .map((id) => id.trim())
-                        .filter((id) => id.length > 0),
-                    })
-                    .then(refresh, () => setError(true))
+                  void run('editors', () =>
+                    sitesApi
+                      .update(open.id, {
+                        editors: editorsText
+                          .split(',')
+                          .map((id) => id.trim())
+                          .filter((id) => id.length > 0),
+                      })
+                      .then(refresh, (err) => fail('l7.sites.editors.save', err)),
+                  )
                 }
               >
                 {t('l7.sites.editors.save')}
@@ -379,26 +421,29 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                               : undefined
                         }
                         checked={row.included}
-                        disabled={isRoot || row.coveredByAncestor}
+                        disabled={busy || isRoot || row.coveredByAncestor}
                         onChange={(next) =>
                           sitesApi
                             .setPages(
                               open.id,
                               ticksWith(open, row.pageId, next, row.includeChildren),
                             )
-                            .then(refresh, () => setError(true))
+                            .then(refresh, (err) => fail('l7.sites.tree.subpages', err))
                         }
                       />
                       {row.included && !isRoot && !row.coveredByAncestor && (
                         <Button
                           variant="ghost"
+                          disabled={busy}
                           onClick={() =>
-                            sitesApi
-                              .setPages(
-                                open.id,
-                                ticksWith(open, row.pageId, true, !row.includeChildren),
-                              )
-                              .then(refresh, () => setError(true))
+                            void run('subpages', () =>
+                              sitesApi
+                                .setPages(
+                                  open.id,
+                                  ticksWith(open, row.pageId, true, !row.includeChildren),
+                                )
+                                .then(refresh, (err) => fail('l7.sites.tree.subpages', err)),
+                            )
                           }
                         >
                           {t(
@@ -411,11 +456,14 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                       {row.included && (
                         <Button
                           variant="ghost"
+                          disabled={busy}
                           onClick={() =>
-                            sitesApi
-                              .verify(open.id, row.pageId)
-                              .then(() => sitesApi.detail(open.id).then(refresh))
-                              .catch(() => setError(true))
+                            void run('verify', () =>
+                              sitesApi
+                                .verify(open.id, row.pageId)
+                                .then(() => sitesApi.detail(open.id).then(refresh))
+                                .catch((err) => fail('l7.sites.verify', err)),
+                            )
                           }
                         >
                           {t('l7.sites.verify')}
@@ -433,19 +481,19 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 sitesApi
                   .verify(open.id, pageId)
                   .then(() => sitesApi.detail(open.id).then(refresh))
-                  .catch(() => setError(true))
+                  .catch((err) => fail('l7.sites.verify', err))
               }
               onSetInterval={(pageId, days) =>
                 sitesApi
                   .setReviewInterval(open.id, pageId, days)
                   .then(() => sitesApi.detail(open.id).then(refresh))
-                  .catch(() => setError(true))
+                  .catch((err) => fail('l7.sites.verify', err))
               }
             />
             <SiteLanguagesPanel t={t} siteId={open.id} />
-            <DatabasesSection t={t} site={open} onSaved={refresh} onError={() => setError(true)} />
-            <ThirdPartySection t={t} site={open} onSaved={refresh} onError={() => setError(true)} />
-            <AssetsSection t={t} site={open} onSaved={refresh} onError={() => setError(true)} />
+            <DatabasesSection t={t} site={open} onSaved={refresh} onError={() => fail('l7.sites.list.failed', undefined)} />
+            <ThirdPartySection t={t} site={open} onSaved={refresh} onError={() => fail('l7.sites.list.failed', undefined)} />
+            <AssetsSection t={t} site={open} onSaved={refresh} onError={() => fail('l7.sites.list.failed', undefined)} />
             <Button
               variant="danger"
               onClick={() =>
@@ -454,10 +502,12 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                   description: t('l7.sites.delete.body'),
                   label: t('l7.common.delete'),
                   run: () =>
-                    void sitesApi.remove(open.id).then(() => {
-                      setOpen(null)
-                      load()
-                    }),
+                    void run('delete', () =>
+                      sitesApi.remove(open.id).then(() => {
+                        setOpen(null)
+                        load()
+                      }),
+                    ),
                 })
               }
             >
