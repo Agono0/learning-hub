@@ -32,11 +32,25 @@ export type LiveTimerPlatform = 'android' | 'windows'
 export const LIVE_TIMER_ACTION_EVENT = 'focus-timer-action'
 
 /**
+ * Whether this bundle is inside the native shell.
+ *
+ * Read defensively: a test double or a web-only bundle can carry a transport module that has no
+ * `isTauri`, and asking is not a reason to throw at a timer that is running perfectly well.
+ */
+function inNativeShell(): boolean {
+  try {
+    return isTauri === true
+  } catch {
+    return false
+  }
+}
+
+/**
  * Which native surface this bundle can drive. iOS is left out on purpose: its Live Activity needs
  * a widget extension target this repo does not build (the same gap as the home-screen widgets).
  */
 export function liveTimerPlatform(): LiveTimerPlatform | null {
-  if (!isTauri || typeof navigator === 'undefined') return null
+  if (!inNativeShell() || typeof navigator === 'undefined') return null
   if (/android/i.test(navigator.userAgent)) return 'android'
   return 'windows'
 }
