@@ -793,7 +793,9 @@ function StandingsTab({
                     </span>
                   </button>
                   {d.standings.length === 0 ? (
-                    <p className="text-xs text-neutral-400">empty</p>
+                    <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                      {t('leagues.standings.empty')}
+                    </p>
                   ) : (
                     <ol className="space-y-1" data-testid={`standings-${d.tier}`}>
                       {d.standings.map((s, i) => (

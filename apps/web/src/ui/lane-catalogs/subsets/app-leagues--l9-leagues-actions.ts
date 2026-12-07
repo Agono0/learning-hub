@@ -14,5 +14,6 @@ registerLaneCatalogs({
     "leagues.points.notCredited": "No points were added: {handle} is not in this league, or the amount was zero.",
     "leagues.points.wholeNumbers": "Enter whole numbers, zero or more.",
     "leagues.refresh.failed": "Saved. The lists could not be refreshed, reload to see the change.",
+    "leagues.standings.empty": "No standings yet: this division has no results to rank.",
   },
 })

@@ -10,4 +10,5 @@ export const en: Record<string, string> = {
   'leagues.points.amountMissing': 'Enter reviews done or focus minutes.',
   'leagues.points.notCredited':
     'No points were added: {handle} is not in this league, or the amount was zero.',
+  'leagues.standings.empty': 'No standings yet: this division has no results to rank.',
 }
