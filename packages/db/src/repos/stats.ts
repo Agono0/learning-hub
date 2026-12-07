@@ -11,6 +11,7 @@
  * semantics (ADR 0004) — never hand-write that clause again.
  */
 import { and, asc, eq, lte, sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import { dayKey } from '@learning-hub/core/streaks'
 import { forecastNext30Days } from '@learning-hub/core/fsrs'
 import { getDb, type LearningHubDB } from '../client'
@@ -73,7 +74,7 @@ export function getTodayReviewTallies(options: StatsQueryOptions = {}): TodayRev
            round(avg(time_ms)) AS avg_time_ms
     FROM revlog
     WHERE substr(reviewed_at, 1, 10) = ${day}
-      AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = revlog.id)
+      AND ${notUndoneReview(sql`revlog.id`)}
   `)
   return {
     day,
@@ -273,7 +274,7 @@ export function getDeckSummaries(options: StatsQueryOptions = {}): DeckSummary[]
       reviewsToday: sql<number>`(SELECT count(*) FROM revlog rv JOIN cards rc ON rc.id = rv.card_id
         WHERE rc.deck_id = ${decks.id}
           AND rv.reviewed_at >= ${dayStartIso} AND rv.reviewed_at < ${dayEndIso}
-          AND rv.id NOT IN (SELECT revlog_id FROM revlog_undos))`,
+          AND ${notUndoneReview(sql`rv.id`)})`,
       createdAt: decks.createdAt,
       total: sql<number>`count(${cards.id})`,
       due: sql<number>`sum(CASE WHEN ${cards.due} <= ${now} AND ${cards.suspended} = 0 THEN 1 ELSE 0 END)`,

@@ -3,6 +3,7 @@
  * retention/weights currently in force. Writes nothing.
  */
 import { desc, eq, sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import {
   MAX_CARDS_READ,
   type PlannerCard,
@@ -78,7 +79,7 @@ export function loadRetentionPlannerData(
       timeMs: revlog.timeMs,
     })
     .from(revlog)
-    .where(sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`)
+    .where(notUndoneReview(revlog.id))
     .orderBy(desc(revlog.id))
     .limit(PLANNER_MAX_REVLOG)
     .all()

@@ -30,6 +30,7 @@ import {
   type DelayedFeedbackCorrection,
 } from '@learning-hub/db/repos/delayed-feedback'
 import { latestActiveRevlogByCard } from '@learning-hub/db/repos/review-recent'
+import { notUndoneReview } from '@learning-hub/db/repos/cards'
 import { courseTeaching, teachingAdaptation } from '@learning-hub/db/repos/teaching-systems'
 import { executeReview, type ReviewPayload } from '@learning-hub/db/review-service'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
@@ -276,7 +277,7 @@ export const GET = withRoute(async (req: Request) => {
         FROM revlog r JOIN cards c ON c.id = r.card_id
         WHERE r.state = ${CARD_REVIEW}
           AND r.reviewed_at >= ${dayStartIso}
-          AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
+          AND ${notUndoneReview(sql`r.id`)}
         GROUP BY c.deck_id
       `)
       const servedBy = new Map(served.map((r) => [r.deck_id, Number(r.n)]))
@@ -350,7 +351,7 @@ export const GET = withRoute(async (req: Request) => {
         accuracyDeckIds.map((id) => sql`${id}`),
         sql`, `,
       )})
-        AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
+        AND ${notUndoneReview(sql`r.id`)}
       ORDER BY r.reviewed_at DESC
       LIMIT 50
     `)

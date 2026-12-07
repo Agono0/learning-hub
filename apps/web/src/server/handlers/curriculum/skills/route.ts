@@ -15,6 +15,7 @@ import {
 import { weaknessRadar } from '@learning-hub/core/weakness'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { notUndoneReview } from '@learning-hub/db/repos/cards'
 
 const WEEK_MS = 7 * 86_400_000
 
@@ -87,7 +88,7 @@ export const GET = withRoute(async (req: Request) => {
         eq(revlog.confidence, 1),
         eq(revlog.rating, 1),
         gte(revlog.reviewedAt, new Date(Date.now() - 4 * WEEK_MS).toISOString()),
-        sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`,
+        notUndoneReview(revlog.id),
       ),
     )
   const radar = weaknessRadar({

@@ -3,6 +3,7 @@
  * repository — shared across Web handlers, MCP tools, CLI, and headless server.
  */
 import { and, desc, eq, inArray, lte, notInArray, sql } from 'drizzle-orm'
+import { notUndoneReview } from './cards'
 import { buildSession, type SessionMode } from '@learning-hub/core/review'
 import {
   evaluateFsrsWeights,
@@ -53,7 +54,7 @@ export function loadActiveRevlogs(
       FROM revlog r
       JOIN cards c ON c.id = r.card_id
       WHERE c.deck_id = ${opts.deckId}
-        AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
+        AND ${notUndoneReview(sql`r.id`)}
       ORDER BY r.reviewed_at ASC, r.id ASC
     `)
   }
@@ -64,7 +65,7 @@ export function loadActiveRevlogs(
            r.reviewed_at AS reviewedAt,
            r.elapsed_days AS elapsedDays
     FROM revlog r
-    WHERE NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
+    WHERE ${notUndoneReview(sql`r.id`)}
     ORDER BY r.reviewed_at ASC, r.id ASC
   `)
 }
@@ -82,7 +83,7 @@ function activeHistory(
            r.elapsed_days AS elapsedDays
     FROM revlog r
     WHERE r.card_id = ${cardId}
-      AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = r.id)
+      AND ${notUndoneReview(sql`r.id`)}
     ORDER BY r.reviewed_at ASC, r.id ASC
   `)
 }
@@ -370,7 +371,7 @@ export function undoCardReview(
     const existing = tx.select().from(cards).where(eq(cards.id, payload.cardId)).limit(1).get()
     if (!existing) throw new CardNotFoundError(payload.cardId)
 
-    const notUndone = sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`
+    const notUndone = notUndoneReview(revlog.id)
     const latestActive = tx
       .select({ id: revlog.id, state: revlog.state, reviewedAt: revlog.reviewedAt })
       .from(revlog)
