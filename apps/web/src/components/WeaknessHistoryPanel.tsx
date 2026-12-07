@@ -12,7 +12,11 @@
 import React, { useEffect, useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type Translator } from '@learning-hub/core/i18n/index'
-import { type WeaknessMeasureTrend, type WeaknessSnapshotPoint, type WeaknessTrend } from '@learning-hub/core/weakness'
+import {
+  type WeaknessMeasureTrend,
+  type WeaknessSnapshotPoint,
+  type WeaknessTrend,
+} from '@learning-hub/core/weakness'
 import { Button, Panel } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -136,7 +140,7 @@ export function WeaknessHistoryPanel({ locale }: { locale?: string }) {
   const storedLocale = useStoredSetting<string>('language.locale')
   const t = useAppTranslator(locale ?? storedLocale)
   const queryClient = useQueryClient()
-  const { data, isError } = useQuery<WeaknessHistoryData>({
+  const { data, isError, refetch } = useQuery<WeaknessHistoryData>({
     queryKey: QUERY_KEY,
     queryFn: () => apiGet('/api/curriculum/skills/weakness-history'),
   })
@@ -162,9 +166,14 @@ export function WeaknessHistoryPanel({ locale }: { locale?: string }) {
   if (isError) {
     return (
       <Panel className="p-4">
-        <p role="alert" className="text-sm text-danger-text">
-          {t.t('a11.weaknessHistory.failed')}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-sm text-danger-text">
+            {t.t('a11.weaknessHistory.failed')}
+          </p>
+          <Button variant="ghost" className="text-xs" onClick={() => void refetch()}>
+            {t.t('a11.weaknessHistory.retry')}
+          </Button>
+        </div>
       </Panel>
     )
   }

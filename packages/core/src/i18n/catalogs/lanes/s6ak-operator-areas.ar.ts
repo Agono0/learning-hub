@@ -8,6 +8,7 @@ export const ar: Record<string, string> = {
   's6ak.areas.noSecrets':
     'لا تظهر هنا أي قيمة سرية أو مفتاح أو محتوى مستخدم. تحمل هذه المناطق القواعد والجرد فقط، ولا تحمل القيم أبداً.',
   's6ak.areas.loadError': 'تعذّرت قراءة مناطق المشغّل.',
+  's6ak.areas.retry': 'حاول مرة أخرى',
   's6ak.backups.title': 'النسخ الاحتياطية وتدريبات الاستعادة',
   's6ak.backups.schedule': 'الجدول',
   's6ak.backups.lastSuccess': 'آخر نسخة احتياطية سليمة',

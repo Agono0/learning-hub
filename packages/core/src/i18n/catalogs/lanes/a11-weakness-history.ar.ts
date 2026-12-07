@@ -16,4 +16,5 @@ export const ar: Record<string, string> = {
   'a11.weaknessHistory.threshold': 'تُحتسب البطاقة متعثرة عند {threshold} تعثّرات.',
   'a11.weaknessHistory.checkToday': 'افحص اليوم',
   'a11.weaknessHistory.failed': 'لم يتم تحميل التاريخ. حاول مرة أخرى.',
+  'a11.weaknessHistory.retry': 'حاول مرة أخرى',
 }
