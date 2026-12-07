@@ -609,6 +609,35 @@ async function measure() {
   return { rows, esbuildVersion: esbuild.version }
 }
 
+/**
+ * How long an accepted entry may stand before it is a finding rather than an allowance.
+ *
+ * An accepted entry is a waiver with a removal rule. Nothing in the tree noticed when the rule was
+ * not paid, so an entry could outlive its plan indefinitely and every reader treated the number as
+ * the budget. This turns the age into a verdict: an entry whose reason was written more than
+ * `ACCEPTED_MAX_AGE_DAYS` ago, with its removal rule still unlanded, fails the strict run.
+ */
+const ACCEPTED_MAX_AGE_DAYS = 30
+
+export function staleAllowances(baseline, now = new Date()) {
+  const failures = []
+  for (const [route, waiver] of Object.entries(baseline.accepted ?? {})) {
+    if (!waiver.reasonDate) continue
+    const written = new Date(`${waiver.reasonDate}T00:00:00Z`)
+    if (Number.isNaN(written.getTime())) continue
+    const days = Math.floor((now.getTime() - written.getTime()) / 86400000)
+    if (days > ACCEPTED_MAX_AGE_DAYS) {
+      failures.push({
+        kind: 'accepted-stale',
+        route,
+        days,
+        removal: waiver.removal ?? 'no removal rule recorded',
+      })
+    }
+  }
+  return failures
+}
+
 function main(argv) {
   const strict = argv.includes('--strict')
   const writeBaseline = argv.includes('--write-baseline')
@@ -636,6 +665,7 @@ function main(argv) {
           ...baselineGuards(rows, baseline, previousRoutes),
           ...regressions(rows, baseline, { pct, kb, newRouteKb, total: drift }),
           ...baselineSlack(rows, baseline, { pct, kb }),
+          ...staleAllowances(baseline),
         ]
       : []
     const total = rows.reduce((sum, row) => sum + row.bytes, 0)
@@ -741,8 +771,11 @@ function main(argv) {
         before === undefined || bytes === undefined
           ? ''
           : `, ${bytes < before ? `${kbf(before - bytes)} under` : `${kbf(bytes - before)} over`} its pre-#3544 ${kbf(before)}`
+      const age = waiver.reasonDate
+        ? `, reason written ${Math.max(0, Math.floor((Date.now() - new Date(`${waiver.reasonDate}T00:00:00Z`).getTime()) / 86400000))} day(s) ago`
+        : ''
       console.log(
-        `accepted ${route} at ${kbf(waiver.bytes)}, measured ${bytes === undefined ? '-' : kbf(bytes)}: ${standing}${versus} (${waiver.reason})`,
+        `accepted ${route} at ${kbf(waiver.bytes)}, measured ${bytes === undefined ? '-' : kbf(bytes)}: ${standing}${versus}${age} (${waiver.reason})`,
       )
     }
     const paidDown = paidDownEntries(accepted, rows, pre3544)
@@ -778,7 +811,9 @@ function main(argv) {
                     ? `records no entry for ${failure.count} of the ${failure.after} route(s) the tree measures (${failure.routes.join(', ')}${failure.count > failure.routes.length ? ', ...' : ''}), and the tolerance is ${BASELINE_MAX_DROPPED}. A route with no entry has no budget; regenerate with --write-baseline and say why in the PR.`
                     : failure.kind === 'baseline-shrank'
                       ? `went from ${failure.before} to ${failure.after} recorded route(s), dropping ${failure.count} that still exist. Restore them, or regenerate with --write-baseline and say why in the PR.`
-                      : failure.kind === 'accepted-cap-exceeded'
+                      : failure.kind === 'accepted-stale'
+                        ? `has an accepted reason written ${failure.days} days ago and its removal rule has not landed: ${failure.removal}. An allowance that outlives its plan is debt nobody is paying - land the removal, or write a new reason and date saying why it still stands.`
+                        : failure.kind === 'accepted-cap-exceeded'
                         ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
                         : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
       console.log(`FAIL ${failure.route} ${detail}`)
