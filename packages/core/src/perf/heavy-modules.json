@@ -1,6 +1,7 @@
 {
   "version": 1,
-  "spec": "docs/product-spec/16-mobile-native-accessibility/40-performance-budgets.md",
+  "spec": "16-mobile-native-accessibility/40-performance-budgets.md",
+  "specRecord": "docs/spec-inventory.md",
   "entries": "SPD-003 rules 2 and 4",
   "rule": "A package listed here may not be imported statically by a module the root layout or a page reaches eagerly. It has to sit behind next/dynamic or an import() so a route that never opens it never downloads it. `eagerOn` names the routes where a static import is accepted, and every entry there is a stated exception with a reason, not an oversight.",
   "weights": {

@@ -28,7 +28,7 @@ beforeAll(async () => {
 let deckSeq = 0
 /** Cards in a fresh deck, by id, so a test can name real rows and ids that never existed. */
 function deckWithCards(count: number): number[] {
-  const deck = db.findOrCreateDeck(`Named read deck ${++deckSeq}`)
+  const deck = db.findOrCreateDeck({ workspaceId: null }, `Named read deck ${++deckSeq}`)
   const ids: number[] = []
   db.db.transaction((tx) => {
     for (let i = 0; i < count; i++) {
@@ -89,7 +89,7 @@ describe('GET /api/cards?ids=', () => {
   })
 
   it('still pages the ordinary filtered list, which is what limit is for', async () => {
-    const deck = db.findOrCreateDeck(`Paged deck ${++deckSeq}`)
+    const deck = db.findOrCreateDeck({ workspaceId: null }, `Paged deck ${++deckSeq}`)
     db.db
       .insert(db.cards)
       .values({

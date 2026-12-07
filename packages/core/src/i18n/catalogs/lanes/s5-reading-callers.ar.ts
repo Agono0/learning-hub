@@ -12,8 +12,9 @@ export const ar: Record<string, string> = {
   's5.reading-callers.error.status.413': 'هذا الملف أكبر من أن يُرفع.',
   's5.reading-callers.error.status.422': 'تعذّرت على الخادم قراءة هذا المحتوى.',
   's5.reading-callers.error.status.502': 'تعذّر الوصول إلى الموقع.',
-  's5.reading-callers.error.code.invalid_snooze': 'اختر 7 أو 30 أو 90 يومًا.',
-  's5.reading-callers.error.code.file_too_large': 'هذا الملف يتجاوز حد 50 ميغابايت.',
+  's5.reading-callers.error.code.invalid_snooze':
+    'اختر {days, plural, zero {لا أيام} one {يومًا واحدًا} two {يومين} few {# أيامًا} many {# يومًا} other {# يومًا}}.',
+  's5.reading-callers.error.code.file_too_large': 'هذا الملف يتجاوز حد {mb} ميغابايت.',
   's5.reading-callers.error.code.chapter_too_large':
     'أحد فصول هذا الكتاب أكبر من أن يُستورد. قسّم الكتاب أو الصق النص بدلًا منه.',
 }

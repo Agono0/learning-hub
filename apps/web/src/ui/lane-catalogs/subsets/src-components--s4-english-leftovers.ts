@@ -169,6 +169,10 @@ registerLaneCatalogs({
     "s4.el.sync.report.sep": ", ",
     "s4.el.sync.report.tables": "{count, plural, one {# table} other {# tables}}",
     "s4.el.sync.report.updated": "{n} updated",
+    "s4.el.sync.source.cloud-pull": "Cloud pull",
+    "s4.el.sync.source.cloud-sync": "Cloud sync",
+    "s4.el.sync.source.local-session": "Session merge",
+    "s4.el.sync.source.restore-merge": "File merge",
     "s4.el.sync.title": "Sync activity",
   },
 })

@@ -18,7 +18,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   try {

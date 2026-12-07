@@ -18,6 +18,9 @@ registerLaneCatalogs({
     "search.empty.idle.title": "Search your library",
     "search.empty.none.body": "Nothing found in {scope} for “{query}”. Try fewer words, a synonym — or use Ask above to let the planner try several keyword angles.",
     "search.empty.none.title": "No matches",
+    "search.error.invalid-operator-value": "does not take that value.",
+    "search.error.unbalanced-quote": "has an unclosed quote.",
+    "search.error.unknown-operator-value": "is not a value this operator knows.",
     "search.errors.aria": "Query problems",
     "search.failed.retry": "Retry search",
     "search.failed.title": "Search failed",
@@ -41,6 +44,7 @@ registerLaneCatalogs({
     "search.results.load-more": "Load more in {scope}",
     "search.results.see-all": "See all {count} in {scope}",
     "search.scope.label": "Search in",
+    "search.scope.ungrouped": "Other",
     "tags.chip.dead": "The tag \"{tag}\" no longer exists. The rest of the search still ran.",
   },
 })

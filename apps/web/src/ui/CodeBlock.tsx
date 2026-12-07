@@ -6,6 +6,9 @@
  * the indentation back.
  */
 import React, { useRef, useState } from 'react'
+import { writeClipboardText } from '@/lib/clipboard'
+import '@/ui/lane-catalogs/m1-state-messages'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The text a copy takes from a rendered block: what the block holds, unchanged. */
 export function codeTextOf(element: { textContent: string | null } | null): string {
@@ -18,19 +21,22 @@ export function CodeBlock({
   node: _node,
   ...rest
 }: { children?: React.ReactNode; node?: unknown } & React.HTMLAttributes<HTMLPreElement>) {
+  const { t } = useAppTranslator()
   const pre = useRef<HTMLPreElement>(null)
   const [copied, setCopied] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   async function copy() {
     const text = codeTextOf(pre.current)
     if (!text) return
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1500)
-    } catch {
-      // A blocked clipboard leaves the text selectable and readable; nothing to report here.
+    const ok = await writeClipboardText(text)
+    if (!ok) {
+      setFailed(true)
+      window.setTimeout(() => setFailed(false), 3000)
+      return
     }
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1500)
   }
 
   return (
@@ -46,6 +52,11 @@ export function CodeBlock({
       <pre ref={pre} className={className} {...rest}>
         {children}
       </pre>
+      {failed && (
+        <span role="status" className="mt-1 block text-11 text-rose-700 dark:text-rose-400">
+          {t('common.copy.failed')}
+        </span>
+      )}
     </div>
   )
 }

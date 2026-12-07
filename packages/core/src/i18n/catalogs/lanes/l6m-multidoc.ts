@@ -4,7 +4,6 @@
  */
 
 export const en: Record<string, string> = {
-  'l6m.split.pageTitle': 'Side by side',
   'l6m.split.pageSubtitle':
     'Two documents at once, each scrolling on its own, with a link when you want one.',
   'l6m.split.title': 'Two panes',

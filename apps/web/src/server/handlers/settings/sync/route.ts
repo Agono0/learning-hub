@@ -42,7 +42,7 @@ const postSchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'settings.read' })
   const url = new URL(req.url)
   const asking = device.safeParse(url.searchParams.get('device') ?? '')
   const from = since.safeParse(Number(url.searchParams.get('since') ?? 0))
@@ -56,7 +56,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'settings.write' })
   const body = await readJson(req, postSchema)
   const now = Date.now()
   const stored = new Map(listSettingsSyncWrites(principal.actorId).map((w) => [w.key, w]))

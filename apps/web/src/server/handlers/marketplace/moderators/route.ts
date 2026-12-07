@@ -20,12 +20,16 @@ import {
 } from '@learning-hub/db/repos/marketplace-trust'
 import { getOwnerActorId } from '@learning-hub/db/repos/owner-auth'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
+import type { Principal } from '@learning-hub/core/auth/index'
 
 export const OWNER_REQUIRED_CODE = 'owner_required'
 
 /** A 403 when this principal is not the install's owner, or null when it is. */
-export function ownerRefusal(principal: { actorId: string }): Response | null {
+export function ownerRefusal(principal: Principal): Response | null {
+  // Editing the moderator allowlist is owner-only for a person, and closed to keys: a key acts as
+  // the actor that minted it, so an owner-minted key would otherwise be able to grant moderation.
+  requireKeyHolds(principal, 'marketplace.moderate')
   const owner = getOwnerActorId()
   if (owner && principal.actorId && principal.actorId === owner) return null
   return Response.json(

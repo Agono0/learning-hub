@@ -48,6 +48,8 @@ export function resolveWorkspace(
 
 /** Routes that answer without a principal, each with the reason it is public. */
 export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
+  'api/v1/telemetry/crash':
+    'PUBLIC_BY_DESIGN: a crash report is sent by the app that just crashed, before or without any session - the page may never have had one, and the report is the only thing that outlives it. The route reads no session, answers 204 to every request, forwards nothing but the payload the client already redacted, and is rate-limited per address. It answers no workspace or learner data.',
   'api/platform/manifest':
     'PUBLIC_BY_DESIGN: the web app manifest is fetched by the browser and by an install prompt before any session exists, and it answers the same document to everyone - the app name, icons, start URL, scope and the two launcher shortcuts, never workspace or learner data',
   'api/calendar.ics/[token]':
@@ -135,6 +137,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
  * still to be built.
  */
 export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
+  'api/preferences':
+    'own data: theme, haptics and the collapsed sidebar groups of the caller, named by the verified actor rather than by the request, so a member session is admitted (allowMember) and no capability is asked for. An API key is refused (403 session_required) rather than admitted on identity alone: with no capability named, nothing else would bound it, and a key minted for a page scope must not write a person\'s preferences',
   'api/admin/health':
     'admin-only: the workspace health summary reads meters, retention, webhook deliveries and the last backup across the workspace, so it requires a session and the members.read capability for that workspace',
   'api/admin/agreements':

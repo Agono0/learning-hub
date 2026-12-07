@@ -109,7 +109,12 @@ beforeAll(async () => {
   const importMod = await import('@/server/handlers/curriculum/import/route')
 
   examRoute = { GET: examMod.GET, POST: examMod.POST }
-  cardsRoute = { GET: cardsMod.GET, POST: cardsMod.POST, PUT: cardsMod.PUT, DELETE: cardsMod.DELETE }
+  cardsRoute = {
+    GET: cardsMod.GET,
+    POST: cardsMod.POST,
+    PUT: cardsMod.PUT,
+    DELETE: cardsMod.DELETE,
+  }
   cardRoute = { GET: cardMod.GET, PATCH: cardMod.PATCH, DELETE: cardMod.DELETE }
   notesRoute = { GET: notesMod.GET, POST: notesMod.POST }
   noteRoute = { GET: noteMod.GET, PATCH: noteMod.PATCH, DELETE: noteMod.DELETE }
@@ -213,12 +218,29 @@ describe('a page:read key cannot read a workspace log through its owner seat', (
         asKey(pageKey, path, { method, body: method === 'GET' ? undefined : {} }),
       )
       expect(res.status, name).toBe(403)
-      expect(await code(res), name).toBe('capability_missing')
+      expect(await code(res), name).toBe('key_route_ungated')
     }
   })
 
   it('lets the owner session read the same workspace log', async () => {
     const res = await auditRoute.GET!(owner.request(`/api/audit?workspaceId=${workspaceId}`))
     expect(res.status).toBe(200)
+  })
+})
+
+describe('a page:read key on a family with no local wrapper', () => {
+  // The control for the nearby seam: this family passes its capability straight to `lib/auth`, so the
+  // read is granted and the write refused by the same scope map. If this pair ever answers alike, the
+  // scope map changed, not the nearby wrapper.
+  it('reads notes and is refused creating one', async () => {
+    const notes = await import('@/server/handlers/notes/route')
+    const read = await notes.GET(asKey(pageKey, '/api/notes'))
+    expect(read.status, 'GET /api/notes').toBe(200)
+
+    const write = await notes.POST(
+      asKey(pageKey, '/api/notes', { method: 'POST', body: { title: 'draft' } }),
+    )
+    expect(write.status, 'POST /api/notes').toBe(403)
+    expect(await code(write)).toBe('capability_missing')
   })
 })

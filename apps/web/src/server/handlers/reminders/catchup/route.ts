@@ -39,13 +39,13 @@ function payload(plan: ReminderCatchupPlan, nowMs: number, extra: Record<string,
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const nowMs = Date.now()
   return Response.json(payload(planAt(nowMs), nowMs))
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, acknowledgeSchema)
   const nowMs = Date.now()
   const plan = planAt(nowMs)

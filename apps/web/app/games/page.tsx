@@ -1,6 +1,7 @@
 'use client'
 
 import { syncFailureText } from '@/lib/failure-reason-keys'
+import { writeClipboardText } from '@/lib/clipboard'
 
 import React from 'react'
 
@@ -39,6 +40,8 @@ import type {
 } from '@learning-hub/core/generation'
 import type { GameData } from '@/components/games/MatchingBoard'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './games-lane-catalogs'
 import {
   Badge,
   Button,
@@ -118,15 +121,6 @@ interface SocialResponse {
     lastSyncedAt: string | null
     stats: FriendStatsData | null
   }>
-}
-
-/** POST /api/social/duels response (Elo exchange for both players). */
-interface DuelResult {
-  ok: boolean
-  eloUpdates?: {
-    player1: { previous: number; next: number }
-    player2: { previous: number; next: number }
-  }
 }
 
 export default function GamesPage() {
@@ -608,6 +602,7 @@ function SocialLeaderboardSection() {
   const [alias, setAlias] = useState('')
   const [gistUrl, setGistUrl] = useState('')
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   // Destructive confirm — removing a friend only happens through the dialog.
   const [friendToRemove, setFriendToRemove] = useState<{ id: number; alias: string } | null>(null)
 
@@ -674,11 +669,15 @@ function SocialLeaderboardSection() {
     })),
   ].sort((a, b) => b.xp - a.xp)
 
-  const handleCopyStats = () => {
+  const handleCopyStats = async () => {
     if (!userStats) return
-    void navigator.clipboard.writeText(JSON.stringify(userStats, null, 2))
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    const ok = await writeClipboardText(JSON.stringify(userStats, null, 2))
+    setCopied(ok)
+    setCopyFailed(!ok)
+    setTimeout(() => {
+      setCopied(false)
+      setCopyFailed(false)
+    }, 2000)
   }
 
   return (
@@ -695,13 +694,13 @@ function SocialLeaderboardSection() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Button variant="ghost" onClick={handleCopyStats} disabled={!userStats}>
+            <Button variant="ghost" onClick={() => void handleCopyStats()} disabled={!userStats}>
               {copied ? (
                 <Check className="h-4 w-4 text-status-success-text" />
               ) : (
                 <Copy className="h-4 w-4" />
               )}
-              {copied ? 'Copied Stats JSON!' : 'Copy Gist Payload'}
+              {copied ? 'Copied Stats JSON!' : copyFailed ? t('clipboard.copyFailed') : 'Copy Gist Payload'}
             </Button>
             <Button
               variant="ghost"
@@ -889,6 +888,7 @@ interface DuelRecord {
 }
 
 function DuelsArenaSection() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const [inMatch, setInMatch] = useState(false)
   const [round, setRound] = useState(1)
@@ -896,7 +896,6 @@ function DuelsArenaSection() {
   const [botScore, setBotScore] = useState(0)
   const [matchDone, setMatchDone] = useState(false)
   const [winner, setWinner] = useState<string | null>(null)
-  const [eloDelta, setEloDelta] = useState<number | null>(null)
 
   // Current round question
   const SAMPLE_DUEL_PROMPTS = [
@@ -934,23 +933,6 @@ function DuelsArenaSection() {
     queryFn: () => apiGet<{ ok: boolean; duels: DuelRecord[] }>('/api/social/duels'),
   })
 
-  const submitDuelMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'failure.what.gameResult'),
-    mutationFn: (data: {
-      player1Alias: string
-      player2Alias: string
-      winnerAlias?: string
-      player1Score: number
-      player2Score: number
-    }) => apiSend<DuelResult>('/api/social/duels', 'POST', data),
-    onSuccess: (data) => {
-      if (data.ok && data.eloUpdates) {
-        setEloDelta(data.eloUpdates.player1.next - data.eloUpdates.player1.previous)
-      }
-      void qc.invalidateQueries({ queryKey: ['duels-recent'] })
-    },
-  })
-
   const startNewDuel = () => {
     setInMatch(true)
     setRound(1)
@@ -958,7 +940,6 @@ function DuelsArenaSection() {
     setBotScore(0)
     setMatchDone(false)
     setWinner(null)
-    setEloDelta(null)
   }
 
   const handlePickOption = (option: string) => {
@@ -966,7 +947,7 @@ function DuelsArenaSection() {
     const pts = isCorrect ? 130 : 0
     const newPlayerScore = playerScore + pts
 
-    // Simulated opponent answer (70% accuracy)
+    // Simulated opponent answer (75% accuracy)
     const botCorrect = Math.random() < 0.75
     const botPts = botCorrect ? Math.floor(100 + Math.random() * 40) : 0
     const newBotScore = botScore + botPts
@@ -985,13 +966,6 @@ function DuelsArenaSection() {
             : 'Tie'
       setWinner(matchWinner)
 
-      submitDuelMutation.mutate({
-        player1Alias: 'You',
-        player2Alias: 'Ada Lovelace (Bot)',
-        winnerAlias: matchWinner === 'Tie' ? undefined : matchWinner,
-        player1Score: newPlayerScore,
-        player2Score: newBotScore,
-      })
     } else {
       setRound((r) => r + 1)
     }
@@ -1006,9 +980,9 @@ function DuelsArenaSection() {
           <div>
             <h2 className="text-base font-semibold">1v1 Rapid-Recall Arena</h2>
             <p className="text-xs text-faint">
-              Engage in fast 5-round recall duels. Correct answers earn points, with instant speed
-              bonuses for rapid responses.
+              {t('duels.practice.intro', { rounds: 5, points: 130 })}
             </p>
+            <p className="text-xs text-faint">{t('duels.local.only')}</p>
           </div>
           {!inMatch && (
             <Button onClick={startNewDuel}>
@@ -1060,11 +1034,9 @@ function DuelsArenaSection() {
               Final score: <strong className="text-status-success-text">{playerScore}</strong> vs{' '}
               <strong className="text-danger-text">{botScore}</strong>
             </p>
-            {eloDelta !== null && (
-              <Badge tone={eloDelta >= 0 ? 'success' : 'neutral'}>
-                {eloDelta >= 0 ? `+${eloDelta}` : eloDelta} Elo Rating
-              </Badge>
-            )}
+            <p className="text-xs text-secondary">
+              {t('duels.local.only')}
+            </p>
             <div className="pt-2">
               <Button onClick={startNewDuel}>Rematch</Button>
             </div>
@@ -1087,8 +1059,8 @@ function DuelsArenaSection() {
               Recent duels could not be loaded.
             </Callout>
           ) : recentDuels.length === 0 ? (
-            <EmptyState title="No duels yet">
-              Start a 1v1 duel above to test your recall speed.
+            <EmptyState title={t('duels.history.emptyTitle')}>
+              {t('duels.history.emptyBody')}
             </EmptyState>
           ) : (
             <div className="overflow-x-auto">

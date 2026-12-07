@@ -51,7 +51,7 @@ function platform(): string {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, schema)
   const included = body.included
   const shape = bundleSections({ included, includeTitles: body.includeTitles })

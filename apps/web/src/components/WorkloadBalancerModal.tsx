@@ -248,7 +248,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
 
             <div className="pt-2">
               <label className="text-xs text-faint block mb-1">
-                Max Daily Cap: <span className="font-semibold text-neutral-200">{maxPerDay}</span>{' '}
+                Max Daily Cap: <span className="font-semibold text-strong dark:text-neutral-200">{maxPerDay}</span>{' '}
                 reviews
               </label>
               <input
@@ -266,7 +266,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
               type="button"
               disabled={balanceMutation.isPending}
               onClick={() => balanceMutation.mutate()}
-              className="w-full mt-2 flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition-colors disabled:opacity-50"
+              className="w-full mt-2 flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition-colors disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
             >
               <Sparkles className="h-4 w-4" />
               {balanceMutation.isPending ? 'Smoothing Load...' : 'Smooth Load & Apply Easy Days'}
@@ -286,7 +286,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
             <div>
               <label className="text-xs text-faint block mb-1">
                 Daily Catch-Up Cap:{' '}
-                <span className="font-semibold text-neutral-200">{dailyBacklogCap}</span> cards/day
+                <span className="font-semibold text-strong dark:text-neutral-200">{dailyBacklogCap}</span> cards/day
               </label>
               <input
                 type="range"
@@ -312,7 +312,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
               type="button"
               disabled={catchUpMutation.isPending || overdueCount === 0}
               onClick={() => catchUpMutation.mutate()}
-              className="w-full mt-2 flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-500 text-white transition-colors disabled:opacity-50"
+              className="w-full mt-2 flex items-center justify-center gap-1.5 py-2 px-3 text-xs font-semibold rounded-lg bg-amber-600 hover:bg-amber-500 text-white transition-colors disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
             >
               <Flame className="h-4 w-4" />
               {catchUpMutation.isPending ? 'Rescheduling...' : 'Recover Overdue Backlog'}

@@ -40,6 +40,7 @@ import { EmailTakenError, HandleTakenError, MergeRefusedError } from './principa
 export { EmailTakenError, HandleTakenError, MergeRefusedError } from './principal-errors'
 import { bumpWorkspaceAccessRevision } from './workspace-access'
 import { ownerCount, requireCapability, requireMember, writeAudit } from './workspace-admin'
+import { withTransaction } from '../transaction'
 
 export interface PrincipalEntry {
   id: string
@@ -149,7 +150,7 @@ export function setMemberHandle(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const handle = normalizeHandle(input.handle)
     const invalid = validateHandle(handle)
     if (invalid) throw new ValidationError(invalid)
@@ -192,7 +193,7 @@ export function setMemberHandle(
       at: now,
     })
     return { memberId: input.memberId, handle, previous }
-  })
+  }, db)
 }
 
 /**
@@ -207,7 +208,7 @@ export function changePrincipalEmail(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const email = normalizeEmail(input.email)
     if (!email.includes('@') || email.length < 3)
       throw new ValidationError('Enter an email address')
@@ -245,7 +246,7 @@ export function changePrincipalEmail(
       at: now,
     })
     return { memberId: input.memberId, email }
-  })
+  }, db)
 }
 
 /**
@@ -259,7 +260,7 @@ export function suspendPrincipal(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -293,7 +294,7 @@ export function suspendPrincipal(
       at: now,
     })
     return { memberId: input.memberId, state: 'suspended' as const }
-  })
+  }, db)
 }
 
 /**
@@ -306,7 +307,7 @@ export function restorePrincipal(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -332,7 +333,7 @@ export function restorePrincipal(
       at: now,
     })
     return { memberId: input.memberId, state: 'active' as const }
-  })
+  }, db)
 }
 
 /** The page grants a principal holds, in the shape the merge decision reads. */
@@ -373,7 +374,7 @@ export function mergePrincipals(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
     const actor = requireMember(handle, input.workspaceId, input.actorId)
     const from = requireMember(handle, input.workspaceId, input.fromId)
@@ -412,7 +413,7 @@ export function mergePrincipals(
       at: now,
     })
     return { intoId: into.id, fromId: from.id, grantsMoved: moved.length }
-  })
+  }, db)
 }
 
 /**

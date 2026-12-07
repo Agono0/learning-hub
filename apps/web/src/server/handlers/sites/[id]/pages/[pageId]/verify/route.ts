@@ -7,11 +7,12 @@ import * as sitesRepo from '@learning-hub/db/repos/sites'
 import { reviewStateOf, setReviewInterval } from '@learning-hub/core/sites'
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, sitePageParams } from '../../../../guard'
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const { id, pageId } = sitePageParams(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
@@ -50,6 +51,7 @@ const intervalSchema = z.object({ intervalDays: z.number().int() }).strict()
  */
 export const PATCH = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
   const { id, pageId } = sitePageParams(req)
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()

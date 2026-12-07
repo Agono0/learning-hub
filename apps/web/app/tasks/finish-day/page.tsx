@@ -26,7 +26,7 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { PlanTomorrow } from '@/components/tasks/PlanTomorrow'
 import { SectionHeader } from '@/components/ui/section-header'
 import { writeFailureText } from '@/lib/write-failure'
-import { dayKeyInZone } from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 
 export interface FinishDayResponse {

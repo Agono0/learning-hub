@@ -99,9 +99,3 @@ export function dueRetries(
 }
 
 /** The attempts a run made, newest first, for a screen that shows the last run. */
-export function lastRunRecords(
-  records: readonly DeliveryRecord[],
-  runId: string,
-): DeliveryRecord[] {
-  return records.filter((record) => record.runId === runId).reverse()
-}

@@ -49,7 +49,7 @@ function answer() {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   // `?refresh=1` asks again now; otherwise a fresh answer is reused for its five minutes.
   if (url.searchParams.get('refresh') === '1' || !marketState().fresh) {
@@ -74,7 +74,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** Forget the cached answer, so the next read asks the worker again. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, z.object({ action: z.enum(['recheck']).default('recheck') }))
   void body
   forgetStatus()

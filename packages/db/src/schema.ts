@@ -75,3 +75,4 @@ export * from './schema/65-course-announcement-delivery-lms-194-199-migration-71
 export * from './schema/63-vault-item-versions-spec-27-39-migration-717'
 export * from './schema/64-task-templates-spec-19-6-migration-729'
 export * from './schema/66-row-templates-and-database-templates'
+export * from './schema/67-actor-preferences'

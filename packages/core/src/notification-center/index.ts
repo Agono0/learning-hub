@@ -539,6 +539,13 @@ export function localDayBoundsIso(
 /* ------------------------------------------------------------------ */
 
 export const notificationLogEntrySchema = z.object({
+  /**
+   * The ledger row's own id, when the row came from the database. Optional because the schema also
+   * validates entries a caller builds before writing them, and those have no id yet. The history
+   * feed keys its rows on it, so a row that arrives while the panel is open animates once and the
+   * rows already on screen do not.
+   */
+  id: z.number().int().nonnegative().optional(),
   channel: z.enum(NOTIFICATION_CHANNEL_IDS),
   title: z.string().min(1).max(200),
   body: z.string().max(500).default(''),

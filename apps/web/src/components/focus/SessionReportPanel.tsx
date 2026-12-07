@@ -33,6 +33,7 @@ import { apiGet } from '@/lib/transport'
 import { Button, Callout, EmptyState, Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { createAppTranslator } from '@/lib/app-translator'
+import { readerDayKey } from '@/lib/reader-day'
 import './focus-lane-catalogs'
 
 /** This lane's catalog, in both locales; see the note in LongSessionStudio. */
@@ -50,11 +51,6 @@ interface FocusSessionRow {
 
 interface FocusResponse {
   sessions: FocusSessionRow[]
-}
-
-/** A local calendar day for an instant, in the reader's own zone. */
-function localDay(ms: number, offsetMinutes: number): string {
-  return new Date(ms + offsetMinutes * 60_000).toISOString().slice(0, 10)
 }
 
 export function SessionReportPanel() {
@@ -80,20 +76,20 @@ export function SessionReportPanel() {
       sessions.map((session) => ({
         sessionId: String(session.id),
         startedAtIso: session.startedAt,
-        localDate: localDay(Date.parse(session.startedAt), offsetMinutes),
+        localDate: readerDayKey(Date.parse(session.startedAt)),
         minutes: Math.max(0, Math.round(session.actualMinutes ?? 0)),
         sceneName: null,
         taskTitle: session.task,
         endedEarly: !session.completed,
       })),
-    [sessions, offsetMinutes],
+    [sessions],
   )
 
   const seconds = sessions.map((session) => Math.max(0, (session.actualMinutes ?? 0) * 60))
   const spentMinutes = totalMinutes(seconds)
   const longest = longestSession(
     sessions.map((session) => ({
-      day: localDay(Date.parse(session.startedAt), offsetMinutes),
+      day: readerDayKey(Date.parse(session.startedAt)),
       seconds: Math.max(0, (session.actualMinutes ?? 0) * 60),
     })),
   )

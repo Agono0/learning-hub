@@ -24,7 +24,8 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5e-principals'
+import '@/ui/lane-catalogs/subsets/src-components--s4-english-leftovers'
 
 type HandleState = 'idle' | 'checking' | 'available' | 'taken' | 'invalid'
 type Membership = { workspaceId: string; name: string; role: string }

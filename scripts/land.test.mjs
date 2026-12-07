@@ -5,11 +5,15 @@
  */
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   assertCommitIsOwner,
   assertMainUnmoved,
   assertNoTrailer,
+  assertNotDraft,
+  assertHeadIsFetched,
   assertSameTree,
+  assertTreeChanges,
   composeSquashMessage,
   OWNER_EMAIL,
   OWNER_NAME,
@@ -138,4 +142,46 @@ test('an author or committer address that is not the owner stops the landing', (
   assert.throws(() => assertCommitIsOwner(authorRaw), /author address/)
   const committerRaw = [OWNER_NAME, OWNER_EMAIL, 'agono-instinct', 'tkbpm1@mail.instinct.com', 'subject'].join('\n')
   assert.throws(() => assertCommitIsOwner(committerRaw), /committer address/)
+})
+
+test('a draft is refused, because a draft is the author saying not yet', () => {
+  assert.throws(
+    () => assertNotDraft({ number: 4773, draft: true }),
+    /pull request #4773 is a draft/,
+  )
+})
+
+test('a ready pull request is not refused', () => {
+  assert.doesNotThrow(() => assertNotDraft({ number: 4773, draft: false }))
+  assert.doesNotThrow(() => assertNotDraft({ number: 4773 }))
+})
+
+test('a draft lands only when --allow-draft says so', () => {
+  assert.doesNotThrow(() => assertNotDraft({ number: 4773, draft: true }, { allowDraft: true }))
+})
+
+test('a tree identical to main is refused: the commit would describe a change it does not contain', () => {
+  assert.doesNotThrow(() => assertTreeChanges('aaa111', 'bbb222', 1))
+  assert.throws(() => assertTreeChanges('aaa111', 'aaa111', 4724), /nothing to land/)
+})
+
+test('land() checks the tree before it writes the commit', () => {
+  const source = readFileSync(new URL('./land.mjs', import.meta.url), 'utf8')
+  const guard = source.indexOf('assertTreeChanges(tree, git(')
+  const commit = source.indexOf("'commit-tree'")
+  assert.ok(guard > -1, 'land() does not call assertTreeChanges')
+  assert.ok(commit > -1, 'land() has no commit-tree call')
+  assert.ok(guard < commit, 'the tree check runs after the commit is written')
+})
+
+test('a fetched head that is not the pull request head is refused', () => {
+  assert.throws(
+    () => assertHeadIsFetched('a'.repeat(40), 'b'.repeat(40)),
+    /the pull request head moved while landing/,
+  )
+})
+
+test('the same head passes, and so does a pull request with no head reported', () => {
+  assert.doesNotThrow(() => assertHeadIsFetched('a'.repeat(40), 'a'.repeat(40)))
+  assert.doesNotThrow(() => assertHeadIsFetched('a'.repeat(40), undefined))
 })

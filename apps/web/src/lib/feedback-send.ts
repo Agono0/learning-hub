@@ -47,12 +47,3 @@ export async function sendQueuedNote(
 }
 
 /** Fold an outcome back into the queue, so the stored state matches what the server did. */
-export function applyOutcome(
-  queue: FeedbackQueue,
-  clientId: string,
-  outcome: SendOutcome,
-): FeedbackQueue {
-  if (outcome.kind === 'stored') return applyFeedbackSendResult(queue, clientId, { kind: 'stored' })
-  if (outcome.kind === 'offline') return applyFeedbackSendResult(queue, clientId, { kind: 'offline' })
-  return applyFeedbackSendResult(queue, clientId, { kind: 'refused', reason: outcome.reason })
-}

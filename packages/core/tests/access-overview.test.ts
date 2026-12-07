@@ -274,8 +274,23 @@ describe('PRM-1072 powers in plain words', () => {
     expect(view.held).not.toContain('danger.transfer-ownership')
   })
 
-  it('gives a label for every capability, so no power shows an id', () => {
-    for (const cap of CAPABILITIES) expect(capabilityLabel(cap.id)).not.toBe(cap.id)
+  it('gives a label to every capability a screen shows, so no listed power shows an id', () => {
+    // The rule is the label, not the catalog (#2736): a capability with no label is one no person is
+    // asked to grant, so it is not listed anywhere a person reads, and `capabilityLabel` falls back
+    // to the id for it. Everything else must read in words.
+    const unlabelled = CAPABILITIES.filter((c) => !('label' in c)).map((c) => c.id)
+    expect(unlabelled.sort()).toEqual(
+      [
+        'anki.sync',
+        'cognitive.metacognition',
+        'devices.pair',
+        'journal.privacy',
+        'platform.intake',
+        'tutor.practice',
+      ].sort(),
+    )
+    for (const cap of CAPABILITIES)
+      if ('label' in cap) expect(capabilityLabel(cap.id)).not.toBe(cap.id)
   })
 
   it('drops the write powers of an archived workspace and keeps the read ones', () => {

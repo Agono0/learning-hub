@@ -221,4 +221,3 @@ export function statusCounts(state: ReviewState): Record<ReviewStatus, number> {
   return tally
 }
 
-export const REVIEW_STATUS_LIST = REVIEW_STATUSES

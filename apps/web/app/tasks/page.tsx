@@ -32,17 +32,23 @@ import { TaskDetail } from '@/components/tasks/TaskDetail'
 import { GroupedTaskList } from '@/components/tasks/GroupedTaskList'
 import { TaskViewCustomizer } from '@/components/tasks/TaskViewCustomizer'
 import { SaveViewBar } from '@/components/tasks/SaveViewBar'
+import {
+  SavedViewsList,
+  TASK_VIEWS_KEY,
+  type SavedTaskView,
+} from '@/components/tasks/SavedViewsList'
 import { ArchiveView } from '@/components/tasks/ArchiveView'
 import { TrashView } from '@/components/tasks/TrashView'
 import { groupTasks } from '@/lib/task-groups'
 import {
   defaultTaskViewSettings,
   loadTaskViewSettings,
+  narrowTaskViewSettings,
   saveTaskViewSettings,
   type TaskViewSettings,
 } from '@/lib/task-view-settings'
 import type { TrashEntry } from '@learning-hub/core/tasks'
-import { dayKeyInZone } from '@learning-hub/core'
+import { dayKeyInZone } from '@learning-hub/core/time-prefs/zone'
 import { putTrashEntry, removeTrashEntry } from '@/lib/task-trash'
 import { peekTaskUndo, popTaskUndo, pushTaskUndo, type TaskUndoEntry } from '@/lib/task-undo'
 import { taskKeyAction } from '@/lib/task-keys'
@@ -136,6 +142,7 @@ export default function TasksPage() {
   const [archiveOpen, setArchiveOpen] = useState(false)
   const [viewOpen, setViewOpen] = useState(false)
   const [viewSettings, setViewSettings] = useState<TaskViewSettings>(defaultTaskViewSettings())
+  const [activeViewId, setActiveViewId] = useState<number | null>(null)
 
   // The grouping the settings module has always offered and the list never read (S3-61).
   useEffect(() => {
@@ -145,6 +152,19 @@ export default function TasksPage() {
   function changeViewSettings(next: TaskViewSettings): void {
     setViewSettings(next)
     saveTaskViewSettings('today', next)
+  }
+
+  /**
+   * Apply a saved view (S3-17). Its sort and group replace the current ones;
+   * the column toggles stay as the person left them, so applying a view never
+   * hides columns behind their back.
+   */
+  function applySavedView(view: SavedTaskView): void {
+    changeViewSettings(
+      narrowTaskViewSettings({ ...viewSettings, sortBy: view.sortBy, groupBy: view.groupBy }),
+    )
+    setActiveViewId(view.id)
+    setViewOpen(false)
   }
 
   /** Pushes a reversible op and shows it; the toast and the stack read the same entry. */
@@ -411,13 +431,13 @@ export default function TasksPage() {
             <ButtonLink
               href="/tasks/finish-day"
               variant="ghost"
-              aria-label="Open the finish-day flow"
+              aria-label={t('s4.page.tasks.finishDayAria')}
             >
-              Finish the day
+              {t('s4.page.finishDay.title')}
             </ButtonLink>
             <div className="flex flex-wrap items-center gap-2">
               <label className="flex items-center gap-2 text-xs text-tertiary">
-                <span className="sr-only">Group the list</span>
+                <span className="sr-only">{t('s4.page.tasks.groupByLabel')}</span>
                 <select
                   className="min-h-[44px] rounded-lg border border-neutral-300 bg-transparent px-2 text-sm dark:border-(--hub-border)"
                   value={viewSettings.groupBy}
@@ -428,21 +448,21 @@ export default function TasksPage() {
                     })
                   }
                 >
-                  <option value="none">No grouping</option>
-                  <option value="project">By project</option>
-                  <option value="tag">By tag</option>
-                  <option value="priority">By priority</option>
-                  <option value="due">By due day</option>
+                  <option value="none">{t('s4.page.tasks.group.none')}</option>
+                  <option value="project">{t('s4.page.tasks.group.project')}</option>
+                  <option value="tag">{t('s4.page.tasks.group.tag')}</option>
+                  <option value="priority">{t('s4.page.tasks.group.priority')}</option>
+                  <option value="due">{t('s4.page.tasks.group.due')}</option>
                 </select>
               </label>
               <Button variant="ghost" onClick={() => setViewOpen(true)}>
-                View options
+                {t('s4.page.tasks.viewOptions')}
               </Button>
               <Button variant="ghost" onClick={() => setTrashOpen(true)}>
-                Recently deleted
+                {t('s4.page.tasks.recentlyDeleted')}
               </Button>
               <Button variant="ghost" onClick={() => setArchiveOpen(true)}>
-                Archive
+                {t('s4.page.tasks.archive')}
               </Button>
             </div>
           </>
@@ -667,7 +687,7 @@ export default function TasksPage() {
 
       <div className="mt-6 flex items-end gap-2">
         <TextField
-          label="New section"
+          label={t('s4.page.tasks.newSection')}
           className="flex-1"
           value={sectionName}
           onChange={(e) => setSectionName(e.target.value)}
@@ -737,16 +757,23 @@ export default function TasksPage() {
         </ul>
       </Sheet>
 
-      <Sheet open={viewOpen} onClose={() => setViewOpen(false)} title="View options">
+      <Sheet open={viewOpen} onClose={() => setViewOpen(false)} title={t('s4.page.tasks.viewOptions')}>
         <div className="flex flex-col gap-4">
           <TaskViewCustomizer
             viewName="Today"
             settings={viewSettings}
             onSettingsChange={changeViewSettings}
-            filter={{}}
-            onSaveView={() => setViewOpen(false)}
           />
-          <SaveViewBar filter={{}} sortBy={viewSettings.sortBy} groupBy={viewSettings.groupBy} />
+          <SaveViewBar
+            filter={{}}
+            sortBy={viewSettings.sortBy}
+            groupBy={viewSettings.groupBy}
+            onSaved={(view) => {
+              setActiveViewId(view.id)
+              void qc.invalidateQueries({ queryKey: TASK_VIEWS_KEY })
+            }}
+          />
+          <SavedViewsList activeId={activeViewId} onApply={applySavedView} />
         </div>
       </Sheet>
 
@@ -754,7 +781,7 @@ export default function TasksPage() {
         <ArchiveView onRestored={() => invalidate()} />
       </Sheet>
 
-      <Sheet open={trashOpen} onClose={() => setTrashOpen(false)} title="Recently deleted">
+      <Sheet open={trashOpen} onClose={() => setTrashOpen(false)} title={t('s4.page.tasks.recentlyDeleted')}>
         <TrashView
           today={today === '' ? null : today}
           onRestored={() => {

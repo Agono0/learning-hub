@@ -1,5 +1,8 @@
 /** MSA translations for s4-ar-studios. */
 export const ar: Record<string, string> = {
+  's4m.maxfocus.disclosures': 'إفصاحات أذونات Max Focus',
+  's4m.interleaving.targetDeck': 'المجموعة المستهدفة للبطاقات المحفوظة',
+  's4m.interleaving.category': 'اختر الفئة البنيوية',
   's4m.reflectiveequilibrium.01': 'مجموعة المجال المعرفي:',
   's4m.reflectiveequilibrium.02': '١. موفّق الثلاثية',
   's4m.reflectiveequilibrium.03': '٢. رسم الاتساق',
@@ -1066,6 +1069,7 @@ export const ar: Record<string, string> = {
     '{count, plural, zero {لم تتعذّر جدولة أي بطاقة (ربما حُذفت البطاقة؟)} one {تعذّرت جدولة بطاقة واحدة (ربما حُذفت البطاقة؟)} two {تعذّرت جدولة بطاقتين (ربما حُذفت البطاقتان؟)} few {تعذّرت جدولة # بطاقات (ربما حُذفت البطاقات؟)} many {تعذّرت جدولة # بطاقةً (ربما حُذفت البطاقة؟)} other {تعذّرت جدولة # بطاقة (ربما حُذفت البطاقة؟)}}',
   's4l.audio-commute.tmrQueued':
     '{count, plural, zero {لم تُضف أي بطاقة إلى إعادة النوم الليلة} one {أُضيفت بطاقة واحدة إلى إعادة النوم الليلة} two {أُضيفت بطاقتان إلى إعادة النوم الليلة} few {أُضيفت # بطاقات إلى إعادة النوم الليلة} many {أُضيفت # بطاقةً إلى إعادة النوم الليلة} other {أُضيفت # بطاقة إلى إعادة النوم الليلة}}',
+  's4l.audio-commute.pauseCountdown': '{seconds, number, 1} ث',
   's4l.audio-commute.warnings': 'تنبيهات إدارية: {list}',
   's4m.constellation.graphAria':
     'خريطة المفاهيم. استخدم قائمة المفاهيم أدناه لتصفح المفاهيم بلوحة المفاتيح.',
@@ -1186,4 +1190,6 @@ export const ar: Record<string, string> = {
   's4m.categorization.kind.artificial_dimensional': 'أبعاد اصطناعية',
   's4m.categorization.kind.binary_structure': 'بنية ثنائية',
   's4m.categorization.kind.rule_boundary': 'حدّ القاعدة',
+  's4m.selfexplanation.copied': 'تم نسخ JSON الشرح الذاتي إلى الحافظة!',
+  's4m.selfexplanation.copyFailed': 'تعذّر النسخ. حدّد النص وانسخه بنفسك.',
 }

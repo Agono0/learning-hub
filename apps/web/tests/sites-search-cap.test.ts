@@ -23,6 +23,12 @@ const json = (body: unknown) => ({
   body: JSON.stringify(body),
 })
 
+// The per-address limits only exist when the install trusts a proxy: without `LH_TRUSTED_PROXIES`
+// every caller shares the single `direct` bucket (`src/server/public-limits.ts`), so the second
+// visitor in the last test is refused by the first visitor's count. This file sends
+// `x-forwarded-for` and asserts per-address behaviour, so it has to say a proxy is in front.
+process.env.LH_TRUSTED_PROXIES = '*'
+
 type Store = typeof import('@learning-hub/db')
 type Handlers = {
   sites: typeof import('@/server/handlers/sites/route')
@@ -46,6 +52,18 @@ beforeAll(async () => {
     search: await import('@/server/handlers/s/[publicId]/plain/search/route'),
   }
   const workspaceId = store.createPageWorkspace('No-script').id
+  // This file publishes a site of 205 pages, and the free plan allows five published pages
+  // (`packages/core/src/plans/limits.ts`: `published_pages` is 5 on free and unlimited on paid).
+  // Without this the publish is refused 403 `plan.limit.exceeded` and the whole file fails in
+  // `beforeAll`, so the two tests in it never run (#5370).
+  store.saveEntitlementInputs({
+    workspaceId,
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: new Date().toISOString(),
+    source: 'billing',
+  })
   const rootId = store.createStoredPage({
     workspaceId,
     title: 'Handbook',

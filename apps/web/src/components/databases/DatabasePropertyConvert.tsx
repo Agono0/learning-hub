@@ -199,7 +199,7 @@ export function DatabasePropertyConvert({
           )}
           {plan.refusal && <Callout tone="danger">{copy.refused}</Callout>}
           {plan.requiresConfirmation && (
-            <label className="flex items-center gap-2 text-xs">
+            <label className="flex items-center gap-2 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={confirm}

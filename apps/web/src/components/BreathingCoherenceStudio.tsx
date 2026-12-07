@@ -304,7 +304,10 @@ export function BreathingCoherenceStudio({
               <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
                 {t('s61.coherence.title')}
                 <span className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-10 font-semibold text-status-success-text">
-                  {t('s61.coherence.badge')}
+                  {/* The rate is a literal digit run in the catalog value, not a slot, so the
+                      translator's per-value isolation does not reach it. Isolated LTR the way the
+                      remaining clock is at the bottom of the panel. */}
+                  <bdi dir="ltr">{t('s61.coherence.badge')}</bdi>
                 </span>
               </h2>
               <p className="text-xs text-slate-300">{t('s61.coherence.subtitle')}</p>
@@ -355,7 +358,11 @@ export function BreathingCoherenceStudio({
                     : 'bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white disabled:opacity-50',
                 )}
               >
-                <span>{t(`s61.coherence.protocol.${key}`)}</span>
+                {/* The resonance protocol names its rate as a literal digit run in the catalog
+                    value, so the same isolation the badge and the remaining clock carry. */}
+                <span>
+                  <bdi dir="ltr">{t(`s61.coherence.protocol.${key}`)}</bdi>
+                </span>
                 <span className="text-10 opacity-75">
                   {t('s61.coherence.breaths-per-minute', { n: p.breathsPerMinute })}
                 </span>

@@ -26,7 +26,7 @@ import { requirePrincipal } from '@/lib/auth'
  * before the first query: an anonymous request used to get the whole study history as a 200.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)
   const weekAgo = dayKey(new Date(Date.now() - 7 * 86_400_000), tz)

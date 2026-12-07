@@ -6,6 +6,7 @@ import {
   brokenLine,
   canManageInheritance,
   inheritedFrom,
+  levelOnPage,
   restoreInheritance,
 } from '../src/pages/share-inheritance'
 
@@ -125,5 +126,34 @@ describe('inheritance', () => {
     expect(brokenBadge({ inheritsPermissions: true })).toBe(false)
     expect(brokenLine(true)).toEqual({ key: 'share.inheritance.broken-line' })
     expect(brokenLine(false)).toBeNull()
+  })
+})
+
+describe('levelOnPage', () => {
+  it('gives the owner full access whatever the rows say', () => {
+    expect(levelOnPage({ isOwner: true, actorId: 'owner', grants: [] })).toBe('full')
+    expect(
+      levelOnPage({ isOwner: true, actorId: 'owner', grants: [{ principalId: 'owner', level: 'view' }] }),
+    ).toBe('full')
+  })
+
+  it('reads a member level from their own grant, so the inheritance refusal can fire', () => {
+    const level = levelOnPage({
+      isOwner: false,
+      actorId: 'u9',
+      grants: [
+        { principalId: 'someone-else', level: 'full' },
+        { principalId: 'u9', level: 'view' },
+      ],
+    })
+    expect(level).toBe('view')
+    // The point of the change: a level that is not full reaches the refuse branch.
+    expect(canManageInheritance({ level })).toBe(false)
+  })
+
+  it('answers null for a caller with no grant on the page', () => {
+    const level = levelOnPage({ isOwner: false, actorId: 'u9', grants: [{ principalId: 'u1', level: 'edit' }] })
+    expect(level).toBeNull()
+    expect(canManageInheritance({ level })).toBe(false)
   })
 })

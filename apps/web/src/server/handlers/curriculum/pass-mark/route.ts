@@ -37,7 +37,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'courses.staff')
   if (actor.role !== 'publisher') {
     throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
   }

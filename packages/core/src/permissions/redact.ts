@@ -53,6 +53,10 @@ export function redactHeaders(headers: Record<string, string> | Headers): Record
 /** A URL or query string with every secret parameter's value redacted. */
 export function redactQueryString(input: string): string {
   const q = input.indexOf('?')
+  // No `?` and no `=` means there is no query here at all: a bare address, not a bare query
+  // string. It is returned as it came in, because reading it as a query string would hand back
+  // the whole address percent-encoded.
+  if (q === -1 && !input.includes('=')) return input
   const base = q === -1 ? '' : input.slice(0, q)
   const query = q === -1 ? input.replace(/^\?/, '') : input.slice(q + 1)
   if (!query) return input

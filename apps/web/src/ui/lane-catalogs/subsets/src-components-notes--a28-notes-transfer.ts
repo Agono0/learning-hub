@@ -11,7 +11,10 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "a28-notes-transfer": {
     "notes.transfer.cancel": "Not now",
+    "notes.transfer.choice.copy": "Keep both",
     "notes.transfer.choice.label": "If a note is already here",
+    "notes.transfer.choice.skip": "Keep the one I have",
+    "notes.transfer.choice.update": "Replace it with the imported one",
     "notes.transfer.confirm": "Import these notes",
     "notes.transfer.done": "Imported {created} new, {updated} replaced, {skipped} skipped.",
     "notes.transfer.done.copy": "{copied} kept as copies.",

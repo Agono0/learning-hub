@@ -29,10 +29,10 @@ import {
 } from '@learning-hub/core/reading/note-review'
 import type { CiteFormat } from '@learning-hub/core/reading/cite'
 import { getDb, type LearningHubDB } from '../client'
-import { cards, highlights, notes, sources } from '../schema'
+import { cards, decks, highlights, notes, sources } from '../schema'
 import { createNote, getNoteDetail, updateNote } from './notes'
 
-type Opts = { db?: LearningHubDB; now?: Date }
+type Opts = { db?: LearningHubDB; now?: Date; workspaceId?: string }
 
 export interface LiteratureNoteResult {
   noteId: number
@@ -47,6 +47,14 @@ export interface LiteratureNoteResult {
 /** The highlights kept for a source, as the quotes a note inserts (kept = triaged 1). */
 export function keptQuotesForSource(sourceId: number, opts: Opts = {}): LiteratureQuote[] {
   const db = opts.db ?? getDb()
+  if (opts.workspaceId) {
+    const source = db
+      .select({ id: sources.id })
+      .from(sources)
+      .where(and(eq(sources.id, sourceId), eq(sources.workspaceId, opts.workspaceId)))
+      .get()
+    if (!source) return []
+  }
   const rows = db
     .select()
     .from(highlights)
@@ -67,7 +75,10 @@ export function createLiteratureNoteForSource(
   opts: Opts & { format?: CiteFormat; insertHighlights?: boolean } = {},
 ): LiteratureNoteResult | null {
   const db = opts.db ?? getDb()
-  const source = db.select().from(sources).where(eq(sources.id, sourceId)).all()[0]
+  const sourceWhere = opts.workspaceId
+    ? and(eq(sources.id, sourceId), eq(sources.workspaceId, opts.workspaceId))
+    : eq(sources.id, sourceId)
+  const source = db.select().from(sources).where(sourceWhere).all()[0]
   if (!source) return null
 
   const existing = literatureNoteForSource(sourceId, opts)
@@ -115,7 +126,18 @@ export function literatureNoteForSource(
   opts: Opts = {},
 ): { id: number; title: string; fields: Record<string, string> | null } | null {
   const db = opts.db ?? getDb()
-  const rows = db.select().from(notes).all()
+  if (opts.workspaceId) {
+    const source = db
+      .select({ id: sources.id })
+      .from(sources)
+      .where(and(eq(sources.id, sourceId), eq(sources.workspaceId, opts.workspaceId)))
+      .get()
+    if (!source) return null
+  }
+  const rows = db
+    .select({ id: notes.id, title: notes.title, fields: notes.fields })
+    .from(notes)
+    .all()
   for (const row of rows) {
     const fields = (row.fields ?? null) as Record<string, string> | null
     if (!fields) continue
@@ -124,6 +146,20 @@ export function literatureNoteForSource(
     return { id: row.id, title: row.title, fields }
   }
   return null
+}
+
+/** The source id encoded in a literature note, without reading its content or children. */
+export function literatureNoteSourceId(
+  noteId: number,
+  opts: { db?: LearningHubDB } = {},
+): number | null {
+  const db = opts.db ?? getDb()
+  const row = db.select({ fields: notes.fields }).from(notes).where(eq(notes.id, noteId)).get()
+  const fields = (row?.fields ?? {}) as Record<string, string>
+  const sourceId = Number.parseInt(fields.sourceId ?? '', 10)
+  return fields.kind === LITERATURE_KIND && Number.isInteger(sourceId) && sourceId > 0
+    ? sourceId
+    : null
 }
 
 export interface InsertQuotesResult {
@@ -141,19 +177,42 @@ export function insertKeptQuotesIntoNote(
   opts: Opts & { sourceId?: number; highlightIds?: readonly number[] } = {},
 ): InsertQuotesResult | null {
   const db = opts.db ?? getDb()
+  if (opts.workspaceId && opts.sourceId === undefined) return null
+  const requestedSourceId = opts.sourceId
+  if (opts.workspaceId && requestedSourceId !== undefined) {
+    const scopedSource = db
+      .select({ id: sources.id })
+      .from(sources)
+      .where(and(eq(sources.id, requestedSourceId), eq(sources.workspaceId, opts.workspaceId)))
+      .get()
+    if (!scopedSource || literatureNoteSourceId(noteId, { db }) !== requestedSourceId) return null
+  }
   const detail = getNoteDetail(noteId, { db })
   if (!detail) return null
   const fields = (detail.note.fields ?? {}) as Record<string, string>
-  const sourceId = opts.sourceId ?? Number.parseInt(fields.sourceId ?? '', 10)
-  if (!Number.isFinite(sourceId) || sourceId <= 0) return null
-  const source = db.select().from(sources).where(eq(sources.id, sourceId)).all()[0]
-  const quotes = keptQuotesForSource(sourceId, { db }).filter((quote) =>
-    opts.highlightIds ? opts.highlightIds.includes(quote.highlightId) : true,
-  )
+  const linkedSourceId = Number.parseInt(fields.sourceId ?? '', 10)
+  const sourceId = requestedSourceId ?? linkedSourceId
+  if (
+    !Number.isInteger(sourceId) ||
+    sourceId <= 0 ||
+    fields.kind !== LITERATURE_KIND ||
+    linkedSourceId !== sourceId
+  ) {
+    return null
+  }
+  const sourceWhere = opts.workspaceId
+    ? and(eq(sources.id, sourceId), eq(sources.workspaceId, opts.workspaceId))
+    : eq(sources.id, sourceId)
+  const source = db.select().from(sources).where(sourceWhere).all()[0]
+  if (!source) return null
+  const quotes = keptQuotesForSource(sourceId, {
+    db,
+    ...(opts.workspaceId ? { workspaceId: opts.workspaceId } : {}),
+  }).filter((quote) => (opts.highlightIds ? opts.highlightIds.includes(quote.highlightId) : true))
   const merged = insertQuotes(
     detail.note.content,
     quotes,
-    source?.title ?? fields.sourceTitle ?? '',
+    source.title,
   )
   if (merged.inserted === 0) {
     return { inserted: 0, skipped: merged.skipped, content: detail.note.content }
@@ -169,8 +228,12 @@ export function literatureCitationChange(noteId: number, opts: Opts = {}): Citat
   if (!detail) return null
   const fields = (detail.note.fields ?? {}) as Record<string, string>
   const sourceId = Number.parseInt(fields.sourceId ?? '', 10)
+  const sourceWhere =
+    opts.workspaceId && Number.isFinite(sourceId)
+      ? and(eq(sources.id, sourceId), eq(sources.workspaceId, opts.workspaceId))
+      : eq(sources.id, sourceId)
   const source = Number.isFinite(sourceId)
-    ? db.select().from(sources).where(eq(sources.id, sourceId)).all()[0]
+    ? db.select().from(sources).where(sourceWhere).all()[0]
     : undefined
   if (!source) return null
   const format: CiteFormat =
@@ -216,10 +279,17 @@ export function createCardFromNote(
     .all()[0]
   if (existing) return { cardId: existing.id, draft: built.draft, refusal: null }
 
+  const deck = db
+    .select({ workspaceId: decks.workspaceId })
+    .from(decks)
+    .where(eq(decks.id, deckId))
+    .get()
+
   const card = db
     .insert(cards)
     .values({
       deckId,
+      workspaceId: deck?.workspaceId ?? null,
       noteId,
       bulletId: built.draft.bulletId,
       type: 'basic',

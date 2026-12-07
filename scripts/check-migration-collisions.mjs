@@ -24,8 +24,11 @@
  *                                                          asks for review. Run by ci.yml's static
  *                                                          job on every pull request.
  *
- * GITHUB_TOKEN (read access to pull requests) is required. Without it this exits 2 on CI - a gate
- * that skips where it is meant to run is not a gate - and 0 locally with a line saying what to set.
+ * GITHUB_TOKEN (read access to pull requests) is required, and without it this exits 2 everywhere.
+ * It used to exit 0 off CI, where nobody has a token by default, and print a line saying what to
+ * set - so the local run's exit code said "no collisions" about a queue nothing had read (#5213).
+ * Exit 2 is the repo's own code for could not run, and `run-checks` reports it as COULD-NOT-RUN and
+ * still exits 1, so a local run says the queue was not compared rather than that it was clean.
  *
  * Exit 1 when a number is claimed twice by something that can merge, 2 when the check could not run.
  */
@@ -36,17 +39,14 @@ const repo =
 const only = process.argv.includes('--pr') ? process.argv[process.argv.indexOf('--pr') + 1] : null
 const token = process.env.GITHUB_TOKEN
 if (!token) {
-  const line =
-    'skipped: set GITHUB_TOKEN (read access to pull requests) to check migration numbers across open PRs'
-  // On CI the token is always present, so its absence is a broken step, not a quiet pass. Locally
-  // nobody has one by default, and turning every lane's check:members red for a missing secret is
-  // how a check teaches people to ignore it.
-  if (process.env.CI) {
-    console.error(line)
-    process.exit(2)
-  }
-  console.log(line)
-  process.exit(0)
+  // Not a pass anywhere. The old local path printed "skipped" and exited 0, which is the exit code
+  // this gate uses to mean it compared every open PR and found no collision - the one claim it
+  // exists to be trusted about. It also ran no API call at all, so there was nothing to be wrong
+  // about and nothing to be right about either.
+  console.error(
+    'could not check: GITHUB_TOKEN (read access to pull requests) is not set, so the migration numbers added by open PRs were not compared',
+  )
+  process.exit(2)
 }
 const MIGRATION = /^packages\/db\/src\/migrations\/(\d+)-[^/]+\.ts$/
 const MAX_PAGES = 10 // 1000 files per PR; beyond that the list is reported as incomplete

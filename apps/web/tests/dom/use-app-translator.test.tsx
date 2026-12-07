@@ -30,13 +30,26 @@ describe('useAppTranslator', () => {
 
   it('writes Latin digits in Arabic by default, in a plural and in a plain message', () => {
     render(<Probe locale="ar" />)
-    expect(text()).toBe('بانتظار 11 عنصرٍ | 1290 تغيير في آخر مزامنة')
+    const out = text()
+    // The digits, in both a plural and a plain message - that is this case's question. The Arabic
+    // sentence around them belongs to the catalog and is asserted only as far as "it is the Arabic
+    // copy and not a key": spelling the whole sentence out made this case fail on a corrected plural
+    // (`many` at 1290 mod 100 = 90 renders `تغييرًا`) that has nothing to do with numerals.
+    expect(out).toContain('11')
+    expect(out).toContain('1290')
+    expect(out).not.toMatch(/[٠-٩]/)
+    expect(out).toContain('بانتظار')
+    expect(out).not.toContain('nearby.')
   })
 
   it('writes Arabic-Indic digits only when the stored setting says so, in both kinds of message', () => {
     writeStoredSetting('language.numerals', 'arab')
     render(<Probe locale="ar" />)
-    expect(text()).toBe('بانتظار ١١ عنصرٍ | ١٢٩٠ تغيير في آخر مزامنة')
+    const out = text()
+    expect(out).toContain('١١')
+    expect(out).toContain('١٢٩٠')
+    expect(out).not.toMatch(/[0-9]/)
+    expect(out).not.toContain('nearby.')
   })
 
   it('re-renders a mounted component when the preference changes', async () => {

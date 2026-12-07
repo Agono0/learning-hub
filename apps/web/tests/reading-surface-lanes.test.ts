@@ -21,6 +21,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { codeWithoutComments } from '../../../scripts/lib/surface-lane-keys.mjs'
 import { LEGACY_EN } from '@learning-hub/core/i18n/catalogs/en'
 import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes/files'
 import {
@@ -75,9 +76,12 @@ const record = (into: Map<string, string[]>, key: string, where: string) => {
 }
 for (const file of sources(SURFACE)) {
   const text = readFileSync(file, 'utf8')
+  // A docstring that shows the shape of a key is not a call (#6037); a lane named in a comment is
+  // still a lane the surface mentions, so only the call scan reads the stripped text.
+  const code = codeWithoutComments(text)
   const where = relative(join(SURFACE, '..', '..', '..'), file)
   for (const pattern of CALLS) {
-    for (const match of text.matchAll(pattern)) record(called, match[1], where)
+    for (const match of code.matchAll(pattern)) record(called, match[1], where)
   }
   for (const pattern of LITERALS) {
     for (const match of text.matchAll(pattern)) {

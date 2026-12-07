@@ -15,7 +15,7 @@ import { HOTKEY_PRESETS, getPreset, matchingPreset } from '@learning-hub/core/co
 import { cheatSheetMarkdown } from '@learning-hub/core/commands/cheatsheet'
 import { formatHotkey } from '@learning-hub/core/commands/hotkeys'
 import { fuzzyMatch } from '@learning-hub/core/commands/fuzzy'
-import { type KeyEventLike } from '@learning-hub/core'
+import type { KeyEventLike } from '@learning-hub/core/commands/hotkeys'
 import { commandBus } from '@/lib/command-bus'
 import {
   EMPTY_RECORDER,
@@ -29,6 +29,7 @@ import { useOverrides } from '@/lib/use-hotkeys'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { writeClipboardText } from '@/lib/clipboard'
 import './settings-lane-catalogs'
 
 type ProblemKey = 'invalid' | 'reserved' | 'bare-key-in-field' | 'too-long'
@@ -138,12 +139,8 @@ export function HotkeysSection() {
       platform,
       t('hotkeys.sheetTitle'),
     )
-    try {
-      await navigator.clipboard.writeText(md)
-      setNotice(t('hotkeys.copied'))
-    } catch {
-      setNotice(null)
-    }
+    const ok = await writeClipboardText(md)
+    setNotice(ok ? t('hotkeys.copied') : t('common.copy.failed'))
   }
 
   const customized = Object.keys(pruneOverrides(defs, overrides)).length

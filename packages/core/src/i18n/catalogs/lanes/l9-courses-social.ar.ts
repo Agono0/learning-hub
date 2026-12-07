@@ -69,7 +69,6 @@ export const ar: Record<string, string> = {
   'l9.shared.enrolFailedBody':
     'لم يتغير شيء، فيمكنك المحاولة مرة أخرى. إن لم تكن مسجلًا للدخول فسجّل أولًا.',
 
-  'l9.harness.title': 'فحص القالب قبل النشر',
   'l9.harness.run': 'شغّل الفحوص',
   'l9.harness.counts': '{pass} ناجح، {warn} تحذير، {fail} فاشل، {skipped} متجاوز',
   'l9.harness.notUploaded': 'لم يُرفع شيء ولم يُمس القالب المنشور.',
@@ -954,6 +953,17 @@ export const ar: Record<string, string> = {
   'l9.sub.err.long': 'تجاوزت حد ٢٠٠٠٠ حرف.',
   'l9.sub.err.files': 'حتى خمسة ملفات، ٢٥ ميغابايت إجمالًا.',
   'l9.sub.err.generic': 'لم يُرسل. حاول مرة أخرى.',
+  'l9.sub.err.closed': 'هذا التكليف مغلق، فلا يمكن تسليم عمل جديد.',
+  'l9.sub.err.exists': 'سلّمت هذا العمل من قبل. سلّم نسخة جديدة بدلًا من ذلك.',
+  'l9.sub.err.opened': 'فُتح هذا التسليم، فلا يمكن سحبه.',
+  'l9.sub.err.consent': 'مشاركة هذا العمل تحتاج موافقتك أولًا.',
+  'l9.sub.err.private': 'هذا العمل خاص، فلا يمكن مشاركته.',
+  'l9.sub.err.withdrawn': 'سُحب هذا التسليم. سلّم نسخة جديدة.',
+  'l9.sub.err.split': 'التوزيع لا يجتمع. راجع الأجزاء.',
+  'l9.sub.err.splitMembers': 'التوزيع يحتاج شخصين على الأقل.',
+  'l9.sub.err.splitWeights': 'يجب أن تجتمع الأنصبة إلى الكل.',
+  'l9.sub.err.teacherOnly': 'المعلّم وحده يستطيع ذلك.',
+  'l9.sub.err.membersOnly': 'أعضاء هذه المجموعة وحدهم يستطيعون ذلك.',
   'l9.ver.version': 'نسخة',
   'l9.ver.graded': 'مُقيَّمة',
   'l9.ver.empty': 'لا نسخة بعد.',
@@ -1508,7 +1518,6 @@ export const ar: Record<string, string> = {
   'l9.sheet.badge.issued': 'سارية',
   'l9.sheet.badge.revoked': 'ملغاة',
   'l9.sheet.badge.expired': 'منتهية',
-  'l9.sheet.listTitle': 'شهاداتي',
   'l9.sheet.listIntro': 'شهاداتك أنت فقط، الأحدث أولًا.',
   'l9.sheet.listEmpty': 'ليس لديك شهادات بعد.',
   'l9.sheet.listLoading': 'جارٍ تحميل شهاداتك',
@@ -1525,6 +1534,7 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {لا شهادات مستثناة.} one {تُستثنى شهادة واحدة ملغاة أو منتهية.} two {تُستثنى شهادتان ملغاتان أو منتهيتان.} few {تُستثنى # شهادات ملغاة أو منتهية.} many {تُستثنى # شهادة ملغاة أو منتهية.} other {تُستثنى # شهادة ملغاة أو منتهية.}}',
   'l9.recert.batches':
     '{total, plural, zero {لا شهادات} one {شهادة واحدة} two {شهادتان} few {# شهادات} many {# شهادة} other {# شهادة}}، {batches, plural, zero {بلا دفعات} one {بحد أقصى دفعة واحدة} two {بحد أقصى دفعتان} few {بحد أقصى # دفعات} many {بحد أقصى # دفعة} other {بحد أقصى # دفعة}}.',
+  'l9.recert.batches.unknown': 'هذه الدفعة لا تسجّل عدد الشهادات ولا عدد الدفعات.',
   'l9.recert.why.audit_missing': 'لا يوجد تدقيق إكمال بعد',
   'l9.recert.why.audit_stale': 'التدقيق قديم',
   'l9.recert.why.audit_incomplete': 'التدقيق يقول إنها غير مكتملة',
@@ -1557,7 +1567,6 @@ export const ar: Record<string, string> = {
   'l9.verify.err': 'تعذّر إجراء التحقق. حاول مرة أخرى.',
   'l9.verify.privacy':
     'يعرض التحقق عنوان المقرر والحالة والتواريخ. ولا يعرض اسمًا إلا إذا اختار صاحبها إظهاره. ولا يعرض الدرجات أبدًا.',
-  'l9.verify.title.page': 'تحقق من شهادة',
   'l9.rec.keepsPointer':
     'ما يُحفظ في هذا السجل محدود. القيود مذكورة مرة واحدة تحت «{title}» في هذه الصفحة.',
   'l9.exp.sameLimits': 'تنطبق القيود نفسها على هذا الملف.',
@@ -1691,7 +1700,6 @@ export const ar: Record<string, string> = {
   'l9.outline.print.missing': 'افتح هذه الصفحة من دورة لطباعة منهجها.',
   'l9.outline.print.counts': '{modules} وحدات، {lessons} درسًا، نحو {minutes} دقيقة',
   'l9.outline.print.hint': 'الطباعة تعطي المنهج وحده، ولا تُطبع الدروس التي أكملتها.',
-  'l9.outline.health.title': 'سلامة المناهج',
   'l9.outline.health.lead': 'كل دورة مفحوصة بالقواعد نفسها التي تُفحص بها دورة واحدة، والأسوأ أولًا.',
   'l9.outline.health.loading': 'جارٍ فحص الكتالوج…',
   'l9.outline.health.error': 'تعذر فحص الكتالوج. حاول بعد قليل.',
@@ -1701,7 +1709,6 @@ export const ar: Record<string, string> = {
   'l9.outline.health.empty': 'لا توجد دورة لها منهج بعد.',
   'l9.outline.health.clean': 'لا شيء لإصلاحه.',
   'l9.outline.health.counts': '{lessons} درسًا، {cards} بطاقة، {minutes} دقيقة',
-  'l9.outline.import.title': 'افحص منهجًا ملصقًا',
   'l9.outline.import.lead': 'الصق منهجًا لترى كيف يُقرأ وكيف يختلف عن الدورة كما هي الآن.',
   'l9.outline.import.missing': 'افتح هذه الصفحة من دورة لفحص منهج مقابلها.',
   'l9.outline.import.label': 'المنهج',
@@ -1733,7 +1740,6 @@ export const ar: Record<string, string> = {
   'l9.outline.import.change.moved': 'نقل',
   'l9.outline.import.change.recounted': 'إعادة عدّ',
   'l9.outline.import.health-link': 'سلامة المناهج في الكتالوج',
-  'l9.outline.progresspage.title': 'تقدمك',
   'l9.outline.progresspage.lead': 'أين أنت في الدورة، وحدة بوحدة.',
   'l9.outline.progresspage.loading': 'جارٍ قراءة تقدمك…',
   'l9.outline.progresspage.missing': 'افتح هذه الصفحة من دورة لترى تقدمك فيها.',
@@ -1745,8 +1751,6 @@ export const ar: Record<string, string> = {
   'l9.outline.health.retry': 'حاول مرة أخرى',
   'l9.certificate.claimNote':
     'المطالبة تسجّل هذه الدورة في شهادتك مع عنوانها وتاريخ إصدارها ورمز التحقق. هي سجل شخصي لإتمام الدورة وليست شهادة معتمدة.',
-  'l9.bank.listTitle': 'بنوك الأسئلة',
-  'l9.bank.title': 'بنك أسئلة',
   'l9.bank.intro':
     'البنك يحفظ أسئلة يستطيع أكثر من مقرر استخدامها. المقرر يقرأ نسخة تثبّتها أنت، فلا يصله تعديل هنا إلا عندما تقبل النسخة الجديدة.',
   'l9.bank.empty': 'لا بنوك بعد. أنشئ بنكًا لتشارك الأسئلة بين المقررات.',

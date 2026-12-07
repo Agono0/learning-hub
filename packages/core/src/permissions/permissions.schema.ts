@@ -48,10 +48,23 @@ export const permissionPromptPrefsSchema = z.object({
 
 /** Statuses where the capability is usable or verifiable — never re-ask. */
 
+/**
+ * The value every path returns when nothing is stored, or what is stored cannot be read.
+ *
+ * One function rather than a literal at each site: `claims` was missing from three of the four
+ * paths (a parse failure, a read with no window, and the reset), so a caller reading
+ * `prefs.claims[id]` got a value on one path and a TypeError on the others. The claim is the
+ * person's own record that a manual permission is on (PRM-064 rule 5), and a corrupt store turned
+ * it into "never said" on exactly the paths where the store was already in trouble (issue #5682).
+ */
+export function emptyPermissionPrefs(): PermissionPromptPrefs {
+  return { decisions: {}, lastAskedAt: {}, claims: {} }
+}
+
 export function parsePermissionPrefs(raw: unknown): PermissionPromptPrefs {
   const parsed = permissionPromptPrefsSchema.safeParse(raw)
   if (parsed.success) return parsed.data
-  return { decisions: {}, lastAskedAt: {} }
+  return emptyPermissionPrefs()
 }
 
 /**

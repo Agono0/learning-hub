@@ -51,6 +51,7 @@ import {
 } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './exam-profiles-lane-catalogs'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 interface DatesResponse {
   dates: Array<ExamDate & { daysLeft: number | null; countdownZone: string }>
@@ -226,7 +227,7 @@ export function ExamReminderForm({
         </legend>
         <div className="flex flex-wrap gap-x-4 gap-y-1">
           {REMINDER_MILESTONES.map((days) => (
-            <label key={days} className="flex min-h-11 items-center gap-2 text-sm">
+            <label key={days} className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={value.milestones.includes(days)}
@@ -244,7 +245,7 @@ export function ExamReminderForm({
           ))}
         </div>
       </fieldset>
-      <label className="flex min-h-11 items-center gap-2 text-sm">
+      <label className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={value.morningOf}
@@ -470,7 +471,13 @@ export function ExamDatesStudio() {
         }
       />
 
-      {activeDates.length === 0 ? (
+      {datesQ.error && !datesQ.data ? (
+        <LocalizedLoadFailure
+          error={datesQ.error}
+          what={t('exam.dates.title')}
+          onRetry={() => void datesQ.refetch()}
+        />
+      ) : activeDates.length === 0 ? (
         <EmptyState title={t('exam.dates.empty.title')}>{t('exam.dates.empty.body')}</EmptyState>
       ) : (
         <ul className="space-y-3">

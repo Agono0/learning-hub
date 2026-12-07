@@ -30,6 +30,7 @@
  * device, never to a literal.
  */
 import {
+  addDaysToDayKey,
   dayKeyInZone,
   detectDeviceZone,
   isValidZone,
@@ -72,4 +73,15 @@ export function readerDayKey(at: Date | number = new Date()): string {
 /** The reader's today. Same function as {@link readerDayKey}; named for the call site that means "now". */
 export function readerTodayKey(): string {
   return readerDayKey(new Date())
+}
+
+/**
+ * The reader's day, `days` calendar days from `at` (negative for earlier).
+ *
+ * Stepping is done on the day key itself, in the reader's zone, not by adding 24-hour slices: a
+ * slice reaches an hour earlier in local time after a clock change and lands on the day before.
+ * Same reasoning as the worklog's stepping, moved here so a page does not carry its own copy (#2905).
+ */
+export function readerDayKeyOffset(days: number, at: Date = new Date()): string {
+  return addDaysToDayKey(readerDayKey(at), days)
 }

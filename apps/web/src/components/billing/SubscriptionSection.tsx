@@ -13,8 +13,10 @@
  * - Pause offers one, two or three whole periods and states the resume date before the confirm
  *   (PSB-001); the mechanism note says whether the provider suspends collection or our own schedule
  *   skips the charge, because in this tree there is no provider to suspend anything.
- * - A money write needs a fresh proof (PRM-351), so a refusal opens the proof form here instead of
- *   showing a dead button.
+ * - A money write needs the workspace seat and the owner role, and each one carries the explicit yes
+ *   the screen collects. There is no fresh proof of identity in front of it in 0.1: step-up is out of
+ *   the release because nothing in this tree can verify a credential (#3127), so a refusal here is
+ *   the rule module's own reason rather than a proof form.
  *
  * Every string comes from the catalogs in English and Arabic, and the layout is logical (`text-end`,
  * `gap`), so RTL needs no separate branch.
@@ -26,9 +28,11 @@ import { RESUME_REMINDER_DAYS } from '@learning-hub/core/billing/pause'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '../shared-lane-catalogs'
-
-const STEP_UP_CODE = 'billing.subscription.step_up_required'
+import { trackEvent } from '@/lib/analytics'
+import '@/ui/lane-catalogs/subsets/src-components-billing--l20-billing'
+import '@/ui/lane-catalogs/subsets/src-components-billing--l3-designer-settings'
+import '@/ui/lane-catalogs/subsets/src-components-billing--s6al-pause-notes'
+import '@/ui/lane-catalogs/subsets/src-components-billing--s6l-billing-snapshot'
 
 /** The day the billing contact hears about the resume: the reminder lead before the resume date. */
 function reminderDay(pauseUntil: string): string {
@@ -60,20 +64,12 @@ interface SubscriptionView {
   paidFeaturesActive?: boolean
   renewalPaused?: boolean
   pause: { periods: number[]; providerSupportsPause: boolean; note: string | null }
-  stepUp: {
-    action: string
-    required: boolean
-    allowed: boolean
-    reason: 'no_proof' | 'stale_proof' | 'locked' | null
-    sessionId: string | null
-  }
   statement: string | null
 }
 
 export function SubscriptionSection({ workspaceId }: { workspaceId?: string }) {
   const t = useAppTranslator()
   const [result, setResult] = useState<{ tone: 'accent' | 'danger'; text: string } | null>(null)
-  const [needsProof, setNeedsProof] = useState(false)
 
   const query = useQuery({
     queryKey: ['billing-subscription', workspaceId ?? 'default'],
@@ -86,18 +82,17 @@ export function SubscriptionSection({ workspaceId }: { workspaceId?: string }) {
         ...(workspaceId ? { workspaceId } : {}),
         ...body,
       }),
-    onSuccess: () => {
+    onSuccess: (_data, body) => {
+      // The action is the vocabulary this screen already sends: cancel, pause, resume, uncancel.
+      // Inventing an up/down axis here would describe a plan change the route does not have.
+      void trackEvent('subscription.changed', '/settings/billing', {
+        action: String((body as { action?: unknown }).action ?? 'unknown'),
+        plan: query.data?.subscription?.planId ?? 'none',
+      })
       setResult(null)
-      setNeedsProof(false)
       void query.refetch()
     },
     onError: (error: unknown) => {
-      const code = (error as { code?: string }).code
-      if (code === STEP_UP_CODE) {
-        setNeedsProof(true)
-        setResult({ tone: 'danger', text: t.t('s6l.billing.stepUp') })
-        return
-      }
       setResult({ tone: 'danger', text: (error as Error).message })
     },
   })
@@ -108,9 +103,6 @@ export function SubscriptionSection({ workspaceId }: { workspaceId?: string }) {
     },
     [write],
   )
-
-  // No proof is posted from here on purpose: /api/auth/step-up refuses until a credential can be
-  // verified, so the panel says that instead of offering a field that could only be refused.
 
   if (query.isLoading) return <Skeleton className="h-24 w-full" />
   if (query.isError || !query.data) {
@@ -214,13 +206,6 @@ export function SubscriptionSection({ workspaceId }: { workspaceId?: string }) {
           ) : null}
         </div>
       )}
-
-      {needsProof ? (
-        <div className="space-y-2 border-t border-neutral-200 pt-2 dark:border-neutral-700">
-          <p className="text-xs text-secondary">{t.t('s6l.billing.stepUp')}</p>
-          <p className="text-xs text-tertiary">{t.t('stepup.unavailable')}</p>
-        </div>
-      ) : null}
 
       {result ? (
         <Callout tone={result.tone === 'danger' ? 'danger' : 'accent'}>{result.text}</Callout>

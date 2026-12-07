@@ -64,7 +64,7 @@ beforeEach(() => {
         : Promise.resolve({ workspaces: [{ id: 'ws-first' }, { id: 'ws-second' }] })
     }
     if (url.includes('workspaceId=ws-second')) return Promise.resolve(regionFor('us'))
-    if (url.includes('workspaceId=ws-new')) return Promise.resolve(regionFor('ap'))
+    if (url.includes('workspaceId=ws-new')) return Promise.resolve(regionFor('mena'))
     return Promise.resolve(regionFor('eu'))
   })
 })
@@ -110,7 +110,7 @@ describe('/settings/residency', () => {
     fireEvent.click(screen.getByText(NEW_WORKSPACE))
     fireEvent.click(screen.getByText('dialog-create'))
 
-    expect(await screen.findByText('(ap)')).toBeTruthy()
+    expect(await screen.findByText('(mena)')).toBeTruthy()
     expect(screen.queryByText(RETRY)).toBeNull()
   })
 })

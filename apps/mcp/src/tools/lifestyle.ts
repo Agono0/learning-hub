@@ -75,7 +75,7 @@ export const lifestyleTools: RegisteredTool[] = [
 
   tool(
     'habit_checkin',
-    'Check in a habit for today or a specific date (YYYY-MM-DD). Unique per (habitId, date); re-check-in updates note, never duplicates rows or double-awards XP.',
+    'Check in a habit for today or yesterday (YYYY-MM-DD). Unique per (habitId, date); re-check-in never duplicates rows or double-awards XP, and a date outside today/yesterday is refused.',
     {
       habitId: z.number().int().positive(),
       date: z
@@ -85,7 +85,7 @@ export const lifestyleTools: RegisteredTool[] = [
       note: z.string().max(500).optional(),
     },
     (args) => {
-      const date = args.date ?? dayKey(new Date(), 0)
+      const date = args.date ?? dayKey(new Date(), new Date().getTimezoneOffset())
       const result = checkinHabit({
         habitId: args.habitId,
         date,
@@ -93,6 +93,12 @@ export const lifestyleTools: RegisteredTool[] = [
       })
       if (result.notFound) {
         return json({ ok: false, error: `Habit #${args.habitId} not found` })
+      }
+      if (result.outOfWindow) {
+        return json({ ok: false, error: 'A check-in can only name today or yesterday' })
+      }
+      if (result.archived) {
+        return json({ ok: false, error: `Habit #${args.habitId} is archived` })
       }
       return json({
         ok: true,

@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { deactivateMember } from '@learning-hub/db/repos/member-deactivation'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -23,6 +24,8 @@ export const POST = withRoute(async (req: Request) => {
   // administration stays owner-session-only (#4829). Asked for after the body is parsed, the way the
   // sibling admin routes ask, so an anonymous caller is judged by its identity first.
   requirePrincipal(req, { capability: 'members.invite', workspaceId: body.workspaceId })
+  // Ending a seat is a change to the workspace's people: new hosted work (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   const result = deactivateMember({
     workspaceId: body.workspaceId,
     actorId: principal.actorId,

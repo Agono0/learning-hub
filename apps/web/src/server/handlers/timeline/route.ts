@@ -11,7 +11,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { ensureEnginesLoaded } from '@/server/engine'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   ensureEnginesLoaded()
   const url = new URL(req.url)
   const days = queryInt(url.searchParams, 'days', { fallback: 14, min: 1, max: 31 })

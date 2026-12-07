@@ -515,7 +515,7 @@ describe('duels from a deck', () => {
     makeLeague()
     joinLeagueRow('spring', 'amr', db)
     joinLeagueRow('spring', 'sara', db)
-    const deck = findOrCreateDeck('Bio 101', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Bio 101', { db })
     createBasicCards(deck.id, '2+2? :: 4\nCapital of France? :: Paris\nSky color? :: Blue', { db })
 
     const d = createDuelFromDeck(
@@ -557,7 +557,7 @@ describe('duels from a deck', () => {
   })
 
   it('rejects a deck with no answerable cards', () => {
-    const deck = findOrCreateDeck('Empty deck', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Empty deck', { db })
     expect(() =>
       createDuelFromDeck({ slug: 'deck-duel-3', deckId: deck.id, playerA: 'a', playerB: 'b' }, db),
     ).toThrow()
