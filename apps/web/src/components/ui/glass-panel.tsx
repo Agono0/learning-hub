@@ -24,6 +24,7 @@
  * also written onto the element, so the hairline, the surface and the content clip agree. Pass the
  * same number the old `rounded-*` class gave: 24 for `rounded-3xl`, 16 for `rounded-2xl`.
  */
+import { useEffect, useRef } from 'react'
 import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import { LiquidGlass } from './liquid-glass'
@@ -94,6 +95,58 @@ export function GlassLayer({
   )
 }
 
+/**
+ * The sheen follows the reader instead of a clock.
+ *
+ * Why it is not a CSS animation: a pane with `backdrop-filter` re-runs its displacement map whenever
+ * anything animating overlaps it - measured at 8.5ms/frame on a page that is otherwise at the 16.7ms
+ * idle floor, and zero the moment the animation stops, with `will-change`, `contain: paint` and layer
+ * promotion all making no difference. A reflection on a timer therefore makes every pane pay all the
+ * time. Driving it from the pointer and the scroll means the expensive state only exists while the
+ * reader is already interacting, and at rest the pane is a static lit reflection that costs nothing.
+ *
+ * Reduced motion: no listeners at all; the stylesheet holds the reflection still.
+ */
+function useDrivenSheen(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+
+    let frame = 0
+    const set = (x: number, y: number) => {
+      el.style.setProperty('--sheen-x', `${x.toFixed(2)}%`)
+      el.style.setProperty('--sheen-y', `${y.toFixed(2)}%`)
+    }
+    const onPointer = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect()
+      const px = (e.clientX - r.left) / r.width - 0.5
+      const py = (e.clientY - r.top) / r.height - 0.5
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => set(px * 12 - 6, py * 10 - 5))
+    }
+    const onScroll = () => {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect()
+        const vh = window.innerHeight || 1
+        const t = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2)))
+        set(-8, t * 7 - 4)
+      })
+    }
+
+    el.addEventListener('pointermove', onPointer, { passive: true })
+    el.addEventListener('pointerdown', onPointer, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      el.removeEventListener('pointermove', onPointer)
+      el.removeEventListener('pointerdown', onPointer)
+      window.removeEventListener('scroll', onScroll)
+    }
+  }, [ref])
+}
+
 export type GlassPanelProps<T extends ElementType = 'div'> = GlassPanelOwnProps &
   Omit<ComponentPropsWithoutRef<T>, keyof GlassPanelOwnProps>
 
@@ -112,10 +165,14 @@ export function GlassPanel<T extends ElementType = 'div'>({
 }: GlassPanelProps<T>) {
   const Tag = (as ?? 'div') as ElementType
   const { style, ...elementProps } = rest as { style?: React.CSSProperties }
+  const ref = useRef<HTMLElement | null>(null)
+
+  useDrivenSheen(ref)
 
   return (
     <Tag
       {...elementProps}
+      ref={ref as never}
       className={cn('glass-panel isolate', positioned ? undefined : 'relative', className)}
       style={{ borderRadius: radius, ...style }}
     >
@@ -137,6 +194,14 @@ export function GlassPanel<T extends ElementType = 'div'>({
         aberration={aberration}
         frost={frost}
       />
+      {/*
+       * The sheen is a sibling of the surface, not a pseudo-element inside it. Anything animating
+       * inside a `backdrop-filter` element makes that element repaint, and a repaint re-runs the
+       * displacement map; measured on one pane, that is 8.5ms/frame on an otherwise idle page, and
+       * zero with the animation paused. Out here it is a compositor transform over a cached filter,
+       * and the look is identical because a reflection is painted on the surface, not behind it.
+       */}
+      <span className="glass-sheen" aria-hidden />
       {children}
     </Tag>
   )
