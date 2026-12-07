@@ -257,7 +257,7 @@ export function PageWorkspace() {
     [markdown, setMarkdown] = useState(''),
     [parentId, setParentId] = useState('')
   const [error, setError] = useState(''),
-    [notice, setNotice] = useState(''),
+    [notice, setNotice] = useState<{ text: string; alert: boolean } | null>(null),
     [busy, setBusy] = useState(false),
     [dirty, setDirty] = useState(false)
   // With the block surface mounted, the body lives in blocks and markdown is only written when a
@@ -738,8 +738,12 @@ export function PageWorkspace() {
         </p>
       )}
       {notice && (
-        <p role="status" data-testid="page-notice" className="mb-4 rounded-xl border p-3 text-sm">
-          {notice}
+        <p
+          role={notice.alert ? 'alert' : 'status'}
+          data-testid="page-notice"
+          className="mb-4 rounded-xl border p-3 text-sm"
+        >
+          {notice.text}
         </p>
       )}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[260px_minmax(0,1fr)] md:rtl:grid-cols-[20rem_minmax(0,1fr)]">
@@ -1436,6 +1440,10 @@ export function PageWorkspace() {
                           // replaying an effect. Creates and every other write still fail loudly.
                           const target = `/api/pages/${detail.page.id}?workspaceId=${encodeURIComponent(workspaceId)}`
                           let queued = false
+                          // Entries the queue's caps pushed out to make room for this save. Each one
+                          // is an edit that did not reach the server, so the notice has to say it
+                          // rather than call this save simply queued (#5036).
+                          let dropped = 0
                           try {
                             const outcome = await sendOrQueue<unknown>(
                               target,
@@ -1448,6 +1456,7 @@ export function PageWorkspace() {
                               `page:${detail.page.id}`,
                             )
                             queued = outcome.queued
+                            if (outcome.queued) dropped = outcome.dropped.length
                           } catch (err) {
                             noteSaveFailure(err)
                             throw err
@@ -1461,7 +1470,17 @@ export function PageWorkspace() {
                           if (!queued) setBodyRevision((n) => n + 1)
                           if (!queued) await refresh(workspaceId)
                           setTagVersion((v) => v + 1)
-                          setNotice(queued ? tr('pagesWs.savedQueued') : tr('pagesWs.saved'))
+                          let noticeText = tr('pagesWs.saved')
+                          let noticeAlert = false
+                          if (queued) {
+                            if (dropped > 0) {
+                              noticeText = tr('pagesWs.savedQueuedDropped', { count: dropped })
+                              noticeAlert = true
+                            } else {
+                              noticeText = tr('pagesWs.savedQueued')
+                            }
+                          }
+                          setNotice({ text: noticeText, alert: noticeAlert })
                         })
                       }
                     >

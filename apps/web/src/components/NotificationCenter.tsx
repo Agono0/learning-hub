@@ -39,6 +39,7 @@ import {
 } from '@/ui'
 import { PermissionGate } from '@/ui/PermissionGate'
 import { apiGet, apiSend } from '@/lib/transport'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { ChannelDetails, SuppressionFeed } from './NotificationExtras'
 import { SnoozeButtons, SnoozedPanel } from './NotificationSnooze'
@@ -111,6 +112,10 @@ export function NotificationCenter() {
     queryKey: ['notifications', 'log'],
     queryFn: () => apiGet<LogPayload>('/api/notifications/log?limit=50'),
   })
+  // A 200 is not a payload: `entries` is what this panel lists, so a body without it (a proxy, a
+  // partial deploy, a handler answering `{}`) is a failed read that says so, instead of throwing on
+  // `entries.length` one render later. The `?.` on the query data guarded the data, not the field.
+  const logEntries = Array.isArray(logQ.data?.entries) ? logQ.data.entries : null
 
   /**
    * How the delivery promise stands over the rows this feed just read. Below the stated sample
@@ -421,11 +426,17 @@ export function NotificationCenter() {
             <div className="h-8 rounded bg-neutral-200/80 dark:bg-(--hub-panel-2)" />
             <div className="h-8 rounded bg-neutral-200/80 dark:bg-(--hub-panel-2)" />
           </div>
-        ) : (logQ.data?.entries.length ?? 0) === 0 ? (
+        ) : logQ.isError || logEntries === null ? (
+          <LocalizedLoadFailure
+            error={logQ.error ?? new Error('the log read answered without entries')}
+            what={t('notif.history.title')}
+            onRetry={() => void logQ.refetch()}
+          />
+        ) : logEntries.length === 0 ? (
           <p className="text-sm text-tertiary">{t('notif.history.empty')}</p>
         ) : (
           <ul className="divide-y divide-neutral-200 dark:divide-(--hub-border)">
-            {logQ.data!.entries.slice(0, 20).map((entry, i) => (
+            {logEntries.slice(0, 20).map((entry, i) => (
               <li
                 key={`${entry.createdAt}-${i}`}
                 className="flex flex-wrap items-center gap-2 py-2 text-sm"

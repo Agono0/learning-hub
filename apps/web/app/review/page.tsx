@@ -16,6 +16,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatIntervalParts, mergeGradedCard } from '@/lib/interval-label'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
+import type { JudgmentOfLearning } from '@learning-hub/core/metacognition'
 import { ReviewHeatmap } from '@/components/analytics/ReviewHeatmap'
 import {
   ArrowRight,
@@ -408,6 +409,14 @@ function ReviewPageInner() {
       )
     },
     enabled: started,
+  })
+  // The calibration card plots the reader's own confidence against their own outcomes. The route
+  // derives both from revlog and answers an empty history honestly, so a reader with no history
+  // gets no card rather than a sample one.
+  const calibration = useQuery<{ trials: JudgmentOfLearning[]; sampleSize: number }>({
+    queryKey: ['review-calibration'],
+    queryFn: () =>
+      apiGet<{ trials: JudgmentOfLearning[]; sampleSize: number }>('/api/cognitive/metacognition'),
   })
   // a mixed-practice link starts the session immediately
   useEffect(() => {
@@ -1627,9 +1636,10 @@ function ReviewPageInner() {
             />
           </MotionSurface>
         )}
-        {stats.total > 0 && (
+        {calibration.data !== undefined && calibration.data.sampleSize > 0 && (
           <MotionSurface id="review.panel" delayS={staggerDelay(4)}>
             <MetacognitiveCalibrationCard
+              initialJudgments={calibration.data.trials}
               deckName={deckId ? decksData?.decks?.find((d) => d.id === deckId)?.name : undefined}
               className="mt-4"
             />

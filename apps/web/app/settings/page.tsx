@@ -344,6 +344,13 @@ const ADVANCED_SECTION_IDS = [
  * `motionOK()` — reduced-motion and e-ink users get an instant jump. Chips
  * use the ChipPicker inactive recipe so the index never competes with the
  * page's one primary action (Save).
+ *
+ * The offset it sticks at is the shell's measured header height
+ * (`--shell-header-h`, written by `ShellChromeMetrics` in AppShell), not a
+ * constant: the row used to assume 3.5rem plus the top safe area, which is
+ * only true while the header is the default height, and a header that grows - a
+ * wrapped title, a back button, a taller inset - left the chips tucked under it.
+ * The fallback is the old constant, so a document without the shell is unchanged.
  */
 function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
   const { t } = useAppTranslator()
@@ -353,7 +360,7 @@ function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
   return (
     <nav
       aria-label={t('settings.jump.aria')}
-      className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 bg-neutral-50 dark:bg-(--hub-bg) pb-1.5 pt-1 md:top-3"
+      className="sticky top-[calc(var(--shell-header-h,3.5rem)+0.25rem)] z-20 bg-neutral-50 dark:bg-(--hub-bg) pb-1.5 pt-1 md:top-3"
     >
       <div
         ref={chipsRef}
