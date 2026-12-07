@@ -169,6 +169,9 @@ describe('what stays gone', () => {
     const w = createPageWorkspace('Deleted member', db)
     const id = trashedPage(w.id, 'Member page after deletion', 1 * DAY, MEMBER)
 
+    // This account's only row is a page that will be anonymised, and the request still files: the
+    // refusal is for a request against someone else's content, not for one whose plan has no
+    // counted delete line (packages/core/src/deletion/request.ts).
     const filed = fileDeletionRequest(
       {
         accountId: MEMBER,
