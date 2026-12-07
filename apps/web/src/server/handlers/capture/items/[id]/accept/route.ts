@@ -7,6 +7,7 @@ import { acceptCapture } from '@learning-hub/db/repos/capture-inbox'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { requireDeckInWorkspace } from '@/server/deck-scope'
+import { requireInstallRowSessionOnly } from '@/server/install-scope'
 
 type Ctx = { params: Promise<{ id: string }> }
 
@@ -28,6 +29,9 @@ const bodySchema = z.discriminatedUnion('destination', [
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
   const principal = requirePrincipal(req, { capability: 'capture.organize' })
+  // The capture inbox is the install's own - `quick_captures` has no workspace column - so a key
+  // that carries a pin names a workspace that cannot own the row it is accepting.
+  requireInstallRowSessionOnly(principal, 'capture')
   const id = Number((await ctx.params).id)
   if (!Number.isInteger(id) || id <= 0)
     return Response.json({ error: 'Invalid id' }, { status: 400 })

@@ -32,11 +32,6 @@
       "removedBy": "no PR yet - carried from the previous baseline, read and classify"
     },
     {
-      "file": "capture/items/[id]/accept/route.ts",
-      "method": "POST",
-      "removedBy": "#6659"
-    },
-    {
       "file": "cards/[id]/route.ts",
       "method": "PATCH",
       "removedBy": "#6656"
