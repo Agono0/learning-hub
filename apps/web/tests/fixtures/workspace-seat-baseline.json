@@ -9,12 +9,12 @@
     {
       "file": "access/links/route.ts",
       "method": "DELETE",
-      "removedBy": "reads q.workspaceId from readQuery. actingMemberId and memberIdForActor are lookups that take the caller's actor id and return a member row; neither asks for a seat. No seat check."
+      "removedBy": "NO-OP: the repo resolves the seat. revokeAccessLink calls sharer(workspaceId, actorId) and refuses unless that seat holds sharing.invite (packages/db/src/repos/access-grants.ts:354-355), so naming another workspace gets no capability rather than another workspace's link."
     },
     {
       "file": "admin/audit/route.ts",
       "method": "GET",
-      "removedBy": "reads q.workspaceId from readQuery. The explicit `principal.workspaceId !== q.workspaceId` holds an api key to its pin (lib/api.ts:167) and does nothing for a session, which carries no pin; memberIdForActor is a lookup, not a seat. No seat check."
+      "removedBy": "NO-OP: the repo resolves the seat. queryWorkspaceAudit resolves the reader's reach in the named workspace with resolveAuditViewer(workspaceId, viewerMemberId) (packages/db/src/repos/workspace-audit-read.ts:163), the route requires the audit.read capability, and an api key naming another workspace is refused at route.ts:56."
     },
     {
       "file": "admin/invite-mail/events/route.ts",
@@ -24,12 +24,12 @@
     {
       "file": "deletion-restore/route.ts",
       "method": "GET",
-      "removedBy": "reads workspaceId from searchParams.get('workspaceId') with the principal's own workspace only as a fallback. planPageRestore takes an actor id and plans a restore; it never asks whether the caller holds a seat in the workspace named. No seat check."
+      "removedBy": "NO-OP: the repo scopes to the caller. planPageRestore builds its plan from deletedPagesInWorkspace(workspaceId, requesterPrincipalId) (packages/db/src/repos/content-restore.ts:101), so the ids a caller can restore are their own deletions in that workspace and nothing else."
     },
     {
       "file": "deletion-restore/route.ts",
       "method": "POST",
-      "removedBy": "reads workspaceId from body.workspaceId with the principal's own workspace only as a fallback, and passes it to restoreDeletedPages with an actor id. No seat check."
+      "removedBy": "NO-OP: the repo scopes to the caller. planPageRestore builds its plan from deletedPagesInWorkspace(workspaceId, requesterPrincipalId) (packages/db/src/repos/content-restore.ts:101), so the ids a caller can restore are their own deletions in that workspace and nothing else."
     },
     {
       "file": "invites/accept/route.ts",
@@ -39,7 +39,7 @@
     {
       "file": "me/reads/route.ts",
       "method": "GET",
-      "removedBy": "reads q.workspaceId from readQuery. memberIdForActor is a lookup that takes the workspace and the caller's actor and returns a member row or nothing, so it never proves the caller belongs there; the list is the caller's own reads, which is a filter rather than a seat. No seat check."
+      "removedBy": "NO-OP: the answer is the caller's own rows. memberIdForActor(q.workspaceId, principal.actorId) is the caller's member row in that workspace and a missing row answers an empty list (route.ts:22-23)."
     },
     {
       "file": "public/pages/[token]/route.ts",
@@ -49,62 +49,62 @@
     {
       "file": "security/quarantine/queue/route.ts",
       "method": "POST",
-      "removedBy": "reads body.workspaceId. assertClaim and requireKeyHolds bound the caller's key by its claims and scopes; neither reads the workspace the request names. No seat check."
+      "removedBy": "MISSING SEAT CHECK. body.workspaceId reaches queueFileScan({fileId, workspaceId, actorId}) and the repo takes no principal (packages/db/src/repos/file-scans.ts:42-50), so a scan can be recorded for a file in a workspace the caller does not hold. The route's checks are requirePrincipal (owner-only), requireKeyHolds('security.staff') on the key, and assertClaim on the body's actor, none of which reads the workspace. Add requireSeat(principal, body.workspaceId)."
     },
     {
       "file": "workspace/principals/merge/route.ts",
       "method": "POST",
-      "removedBy": "reads body.workspaceId and passes it to memberIdForActor as a lookup. No seat check."
+      "removedBy": "MISSING SEAT CHECK. body.workspaceId reaches mergePrincipals({...body, actorId: selfMemberId}) and memberIdForActor(body.workspaceId, principal.actorId) only translates the caller's actor into a member row, falling back to the actor id when there is none (route.ts:30). Nothing proves the caller holds the workspace the merge runs in. Add requireSeat(principal, body.workspaceId)."
     },
     {
       "file": "workspace/principals/route.ts",
       "method": "GET",
-      "removedBy": "reads query.workspaceId from readQuery and passes it to listPrincipals and memberIdForActor. No seat check."
+      "removedBy": "MISSING SEAT CHECK. query.workspaceId reaches listPrincipals(query.workspaceId), which selects every member row of that workspace and takes no principal (packages/db/src/repos/principals.ts:68-76). memberIdForActor only translates the caller's actor into a row for the response. Add requireSeat(principal, query.workspaceId)."
     },
     {
       "file": "workspaces/delete-empty/route.ts",
       "method": "POST",
-      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
+      "removedBy": "NO-OP: the repo checks the capability against the member the body names. assertMemberClaim binds that member to the caller (auth.ts:332-342), and deleteEmptyWorkspace refuses a member without the workspace capability; a body with no actor leaves the repo a null member, which resolves to no capability (the same shape invites/extend/route.ts:24-27 states in its own words)."
     },
     {
       "file": "workspaces/domains/join-switch/route.ts",
       "method": "POST",
-      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
+      "removedBy": "NO-OP: the repo checks the capability against the member the body names. assertMemberClaim binds that member to the caller (auth.ts:332-342), and the domain switch refuses a member without the workspace capability; a body with no actor leaves the repo a null member, which resolves to no capability (the same shape invites/extend/route.ts:24-27 states in its own words)."
     },
     {
       "file": "workspaces/domains/route.ts",
       "method": "POST",
-      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
+      "removedBy": "NO-OP: the repo checks the capability against the member the body names. assertMemberClaim binds that member to the caller (auth.ts:332-342), and the domain write refuses a member without the workspace capability; a body with no actor leaves the repo a null member, which resolves to no capability (the same shape invites/extend/route.ts:24-27 states in its own words)."
     },
     {
       "file": "workspaces/invites/extend/route.ts",
       "method": "POST",
-      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
+      "removedBy": "NO-OP: extendInvite checks the capability against the member the body names and writes the audit row from it, and assertMemberClaim binds that member to the caller (route.ts:24-27, auth.ts:332-342); a body with no actor leaves the repo a null member, which resolves to no capability."
     },
     {
       "file": "workspaces/invites/resend/route.ts",
       "method": "POST",
-      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
+      "removedBy": "NO-OP: the repo checks the capability against the member the body names. assertMemberClaim binds that member to the caller (auth.ts:332-342), and the resend refuses a member without the invite capability; a body with no actor leaves the repo a null member, which resolves to no capability (the same shape invites/extend/route.ts:24-27 states in its own words)."
     },
     {
       "file": "workspaces/invites/revoke/route.ts",
       "method": "POST",
-      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
+      "removedBy": "NO-OP: the repo checks the capability against the member the body names. assertMemberClaim binds that member to the caller (auth.ts:332-342), and the revoke refuses a member without the invite capability; a body with no actor leaves the repo a null member, which resolves to no capability (the same shape invites/extend/route.ts:24-27 states in its own words)."
     },
     {
       "file": "workspaces/invites/route.ts",
       "method": "GET",
-      "removedBy": "reads q.workspaceId from readQuery, the read that holds a key to its pin, and then assertMemberClaim(principal, q.workspaceId, q.viewerId), which returns when the member id is null and never reads principal.workspaceId (auth.ts:332). No seat check."
+      "removedBy": "NO-OP for both methods: the repo checks the capability against the member the body or query names. assertMemberClaim binds that member to the caller (auth.ts:332-342), and the invite write refuses a member without the invite capability; a body with no actor leaves the repo a null member, which resolves to no capability (the same shape invites/extend/route.ts:24-27 states in its own words)."
     },
     {
       "file": "workspaces/invites/route.ts",
       "method": "POST",
-      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
+      "removedBy": "NO-OP for both methods: the repo checks the capability against the member the body or query names. assertMemberClaim binds that member to the caller (auth.ts:332-342), and the invite write refuses a member without the invite capability; a body with no actor leaves the repo a null member, which resolves to no capability (the same shape invites/extend/route.ts:24-27 states in its own words)."
     },
     {
       "file": "workspaces/slug/route.ts",
       "method": "POST",
-      "removedBy": "reads body.workspaceId. assertMemberClaim returns when the member id is null and never reads principal.workspaceId (auth.ts:332), assertHostedWorkAllowed is a suspension check (workspace-rules.ts:108), and requireKeyHolds bounds a key by capability (auth.ts:192). No seat check."
+      "removedBy": "NO-OP: the repo checks the capability against the member the body names. assertMemberClaim binds that member to the caller (auth.ts:332-342), and the slug write refuses a member without the workspace capability; a body with no actor leaves the repo a null member, which resolves to no capability (the same shape invites/extend/route.ts:24-27 states in its own words)."
     }
   ]
 }

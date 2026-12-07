@@ -28,12 +28,19 @@
  * chose, or a value it derived from the principal. The scanner now asks where the id came from, and
  * only an id the caller named is a finding.
  *
- * The twenty that remain are three kinds, and each entry says which in its own `removedBy`: seventeen
- * read a workspace id the caller named and pass it to something that does not ask for a seat; one is a
- * machine webhook authenticated by a shared secret with no principal at all, kept rather than cleared
- * because the rule has no seat to ask for; and two are limits of the scanner - an arrow parameter and a
- * local helper's own parameter - which clearing would need a sharper rule than "a bare workspaceId
- * reaches a call".
+ * The twenty that remain are four kinds, and each entry says which in its own `removedBy`:
+ *
+ * - Three are a missing seat check at the call site: the id the caller named reaches a repo that
+ *   takes no principal, so the entry names the repo and the check to add. These are the queue.
+ * - Fourteen are no-ops, and the entry records the check that already answers the question - the
+ *   repo resolves the caller's seat or scope in the named workspace itself (`sharer(workspaceId,
+ *   actorId)` in access-grants, `resolveAuditViewer` in workspace-audit-read, the capability check
+ *   against the member the body names in the workspaces family). The scanner cannot see inside a
+ *   repo, so the entry stays and says where the check is.
+ * - One is a machine webhook authenticated by a shared secret with no principal at all, kept rather
+ *   than cleared because the rule has no seat to ask for.
+ * - Two are limits of the scanner: an arrow parameter and a local helper's own parameter, which
+ *   clearing would need a sharper rule than "a bare workspaceId reaches a call".
  *
  * What the file does guarantee: the number cannot go up silently. A new handler that reads a
  * workspace id and checks no seat fails the test the day it is written.
