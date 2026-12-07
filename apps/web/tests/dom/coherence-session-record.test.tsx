@@ -161,6 +161,25 @@ describe('BreathingCoherenceStudio completion handler', () => {
     expect(screen.getByText('Saved to your priming history.')).toBeTruthy()
   })
 
+  it('renders the cycle count in the reader’s numerals, not always Latin', () => {
+    // The count used to be a bare React number, so it stayed Latin whatever the stored preference
+    // said. It goes through formatAppNumber now, which is what this reads back.
+    // Stored settings are JSON, so a bare 'arab' would fail to parse and fall back to the default.
+    window.localStorage.setItem('language.numerals', JSON.stringify('arab'))
+    try {
+      render(<BreathingCoherenceStudio targetDurationSeconds={10} />)
+      fireEvent.click(screen.getByRole('button', { name: 'Begin resonance' }))
+      now += 10_050
+      runFrames(1)
+
+      const label = screen.getByText('Breath cycles')
+      const cell = label.closest('div')?.querySelector('p')
+      expect(cell?.textContent).toContain('١')
+    } finally {
+      window.localStorage.removeItem('language.numerals')
+    }
+  })
+
   it('says a session could not be saved rather than staying silent about it', () => {
     render(<BreathingCoherenceStudio targetDurationSeconds={10} recordState="failed" />)
     fireEvent.click(screen.getByRole('button', { name: 'Begin resonance' }))
