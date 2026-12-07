@@ -12,6 +12,7 @@
  * CLI run, and nothing is fetched during an import (RWF-011 rule 5).
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import Link from 'next/link'
 import { BookMarked, Check, ExternalLink, FolderDown, Trash2, X } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
