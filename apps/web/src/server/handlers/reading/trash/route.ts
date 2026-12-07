@@ -32,11 +32,15 @@ export const POST = withRoute(async (req: Request) => {
   const body = await readJson(req, restoreSchema)
   const result = restoreSource(body.restoreTrashId, { workspaceId })
   if (result.ok) return Response.json(result)
-  if (result.reason === 'not-found') return Response.json({ error: 'not found' }, { status: 404 })
+  if (result.reason === 'not-found')
+    return Response.json({ error: 'not found', code: 'not_found' }, { status: 404 })
   if (result.reason === 'expired') {
-    return Response.json({ error: 'restore window closed' }, { status: 410 })
+    return Response.json(
+      { error: 'restore window closed', code: 'restore_window_closed' },
+      { status: 410 },
+    )
   }
-  return Response.json({ error: result.reason }, { status: 409 })
+  return Response.json({ error: result.reason, code: result.reason }, { status: 409 })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
