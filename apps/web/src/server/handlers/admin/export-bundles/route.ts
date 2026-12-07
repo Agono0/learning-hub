@@ -5,8 +5,10 @@
  */
 import { z } from 'zod'
 import * as exportBundlesRepo from '@learning-hub/db/repos/export-bundles'
+import { workspaceStorageBytes } from '@learning-hub/db/repos/storage-usage'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
+import { guardHostedWrite } from '@/server/plan-guard'
 import { l7Guard } from '../../l7-errors'
 
 const idPart = z.string().trim().min(1).max(200)
@@ -42,6 +44,21 @@ export const POST = withRoute(async (req: Request) => {
   // (#4870); the repo's owner-role check still decides whose bundles these are.
   requirePrincipal(req, { capability: 'audit.read', workspaceId: b.workspaceId })
   assertMemberClaim(principal, b.workspaceId, b.actorId)
-  const bundle = l7Guard(() => exportBundlesRepo.createBundle(b.workspaceId, b.actorId))
+  // A bundle is stored bytes like any other hosted write and the storage level counts it
+  // (storage-usage.ts:53-56), so the cap is checked with the bundle's own size before the row is
+  // written. The guard runs from inside the build, where that size first exists, and a refusal
+  // leaves no bundle behind (#2889).
+  const bundle = l7Guard(() =>
+    exportBundlesRepo.createBundle(b.workspaceId, b.actorId, {
+      beforeWrite: (sizeBytes) =>
+        guardHostedWrite({
+          workspaceId: b.workspaceId,
+          limitKey: 'hosted_storage_bytes',
+          usage: workspaceStorageBytes(b.workspaceId),
+          pending: sizeBytes,
+          now: new Date().toISOString(),
+        }),
+    }),
+  )
   return Response.json({ bundle }, { status: 201 })
 })
