@@ -812,6 +812,10 @@ function mergeTableOrder(database: RawSqliteHandle, tables: string[]): string[] 
  * tombstones, remapping colliding offline IDs across FK chains, and replaying
  * FSRS-6 state on cards that gained new review log entries.
  */
+function presentTablesHasUndos(database: RawSqliteHandle): boolean {
+  return presentTables(database).includes('revlog_undos')
+}
+
 export async function mergeBackup(
   data: unknown,
   database: RawSqliteHandle = getRawDb(),
@@ -1618,44 +1622,81 @@ export async function mergeBackup(
   })()
 
   // Step 2: Async FSRS-6 history replay outside SQLite transaction (Hard Rule #6)
-  const patches: {
-    cardId: number
-    patch: NonNullable<Awaited<ReturnType<typeof rescheduleCardHistory>>>
-  }[] = []
-  for (const item of syncOutcome.cardsToReplay) {
-    const patch = await rescheduleCardHistory(item.history, {
-      desiredRetention: item.desiredRetention,
-      weights: item.weights,
-    })
-    if (patch) patches.push({ cardId: item.cardId, patch })
-  }
-
-  // Step 3: Commit replayed FSRS states in one synchronous transaction
-  let rescheduledCards = 0
-  if (patches.length > 0) {
-    database.transaction(() => {
-      const stmt = database.prepare(
-        `UPDATE "cards"
-         SET due = ?, stability = ?, difficulty = ?, scheduled_days = ?,
-             learning_step = ?, reps = ?, lapses = ?, state = ?, last_review = ?
-         WHERE id = ?`,
+  // Step 3: Commit replayed FSRS states in one synchronous transaction.
+  //
+  // The await in step 2 yields to the event loop, so a review can land on a card between the merge
+  // commit and the write below (#5664). A patch built from the older history would then overwrite
+  // that review's schedule while the review stays in the log. Each patch carries the history it was
+  // built from, and is applied only when the card's history is still that one; a card that moved is
+  // replayed again from its current history, a bounded number of times.
+  const hasUndos = presentTablesHasUndos(database)
+  const readHistory = (cardId: number): FsrsOptimizerRevlog[] =>
+    database
+      .prepare(
+        hasUndos
+          ? `SELECT r.id AS id, r.card_id AS cardId, r.rating AS rating, r.reviewed_at AS reviewedAt, r.elapsed_days AS elapsedDays
+             FROM "revlog" r
+             WHERE r.card_id = ?
+               AND NOT EXISTS (SELECT 1 FROM "revlog_undos" u WHERE u.revlog_id = r.id)
+             ORDER BY r.reviewed_at ASC, r.id ASC`
+          : `SELECT r.id AS id, r.card_id AS cardId, r.rating AS rating, r.reviewed_at AS reviewedAt, r.elapsed_days AS elapsedDays
+             FROM "revlog" r
+             WHERE r.card_id = ?
+             ORDER BY r.reviewed_at ASC, r.id ASC`,
       )
-      for (const { cardId, patch } of patches) {
-        const res = stmt.run(
-          patch.due,
-          patch.stability,
-          patch.difficulty,
-          patch.scheduledDays,
-          patch.learningStep,
-          patch.reps,
-          patch.lapses,
-          patch.state,
-          patch.lastReview,
-          cardId,
+      .all(cardId) as FsrsOptimizerRevlog[]
+  const historyKey = (history: readonly FsrsOptimizerRevlog[]): string =>
+    history.map((h) => h.id).join(',')
+
+  let rescheduledCards = 0
+  let pending = syncOutcome.cardsToReplay
+  for (let round = 0; round < 3 && pending.length > 0; round++) {
+    const patches: {
+      cardId: number
+      builtFrom: string
+      patch: NonNullable<Awaited<ReturnType<typeof rescheduleCardHistory>>>
+    }[] = []
+    for (const item of pending) {
+      const patch = await rescheduleCardHistory(item.history, {
+        desiredRetention: item.desiredRetention,
+        weights: item.weights,
+      })
+      if (patch) patches.push({ cardId: item.cardId, builtFrom: historyKey(item.history), patch })
+    }
+    const moved = new Set<number>()
+    if (patches.length > 0) {
+      database.transaction(() => {
+        const stmt = database.prepare(
+          `UPDATE "cards"
+           SET due = ?, stability = ?, difficulty = ?, scheduled_days = ?,
+               learning_step = ?, reps = ?, lapses = ?, state = ?, last_review = ?
+           WHERE id = ?`,
         )
-        if (res.changes > 0) rescheduledCards += 1
-      }
-    })()
+        for (const { cardId, builtFrom, patch } of patches) {
+          if (historyKey(readHistory(cardId)) !== builtFrom) {
+            moved.add(cardId)
+            continue
+          }
+          const res = stmt.run(
+            patch.due,
+            patch.stability,
+            patch.difficulty,
+            patch.scheduledDays,
+            patch.learningStep,
+            patch.reps,
+            patch.lapses,
+            patch.state,
+            patch.lastReview,
+            cardId,
+          )
+          if (res.changes > 0) rescheduledCards += 1
+        }
+      })()
+    }
+    pending = pending
+      .filter((item) => moved.has(item.cardId))
+      .map((item) => ({ ...item, history: readHistory(item.cardId) }))
+      .filter((item) => item.history.length > 0)
   }
 
   return {
