@@ -59,6 +59,9 @@ export const MEMBERS = [
   'check:duplicate-exports',
   'check:export-ambiguity',
   'check:barrel-imports',
+  // The same rule one package down: an app file may not import the core barrel by name, because
+  // that pulls the whole surface into the bundle. Landed with its test and nothing calling either.
+  'check:core-barrel-imports',
   // A component rendered from two places is how a settings panel ends up on screen twice
   // with two copies of its state; the multi-mount set is baselined and only a new one fails.
   'check:mounts',
