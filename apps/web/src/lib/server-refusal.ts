@@ -39,3 +39,20 @@ export function refusalKeyForCode(
 ): string | undefined {
   return typeof code === 'string' && code !== '' ? keys[code] : undefined
 }
+
+/**
+ * A number a refusal named about itself, when the route sent one as `detail: { limitMb: 8 }`.
+ *
+ * A refusal that states a limit has to carry that limit, or the sentence is only true until the
+ * limit moves: the images route refuses an upload over its cap and sends the cap with the refusal,
+ * so the catalog sentence says the number the server enforced rather than a number written into
+ * the copy. Anything that is not a finite number reads as absent, and the caller decides
+ * what to say without it.
+ */
+export function refusalNumber(err: unknown, field: string): number | undefined {
+  if (typeof err !== 'object' || err === null) return undefined
+  const detail = (err as { detail?: unknown }).detail
+  if (typeof detail !== 'object' || detail === null) return undefined
+  const value = (detail as Record<string, unknown>)[field]
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined
+}

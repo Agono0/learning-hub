@@ -365,7 +365,7 @@ export const ar: Record<string, string> = {
   'l7.study.sort.lapses': 'الأكثر غلطات الأول',
   'l7.study.sort.newest': 'الأحدث الأول',
   'l7.decks.error.upload': 'الرفع فشل. اتأكد من الملف ومن النت وجرب تاني.',
-  'l7.decks.error.upload.size': 'الصورة دي أكبر من 8 م.ب. اختار صورة أصغر.',
+  'l7.decks.error.upload.size': 'الصورة دي أكبر من {limitMb} م.ب. اختار صورة أصغر.',
   'l7.decks.error.network': 'مقدرناش نوصل للسيرفر. اتأكد من النت وجرب تاني.',
   'l7.decks.error.generate': 'مقدرناش نطلع بطاقات من النص ده. جرب تاني.',
   'l7.decks.error.generate.needsSetup':

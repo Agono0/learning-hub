@@ -48,6 +48,18 @@ describe('the deck editor maps refusals by code', () => {
     expect(aiRoute()).toContain("code: 'ai_provider_missing'")
   })
 
+  it('the too-large refusal carries the cap it refused on, and the page passes it on', () => {
+    // A sentence that states a limit has to state the limit the server enforces, or it is only true
+    // until the cap moves. The route sends it with the refusal (`detail: { limitMb }`) and the page
+    // reads it back, so the catalog placeholder is filled rather than shown raw.
+    expect(imagesRoute()).toMatch(/limitMb: MAX_BYTES \/ \(1024 \* 1024\)/u)
+    const src = page()
+    expect(src).toContain("refusalNumber(e, 'limitMb')")
+    expect(src).toMatch(/t\(key, limitMb === undefined \? \{\} : \{ limitMb \}\)/u)
+    expect(en['l7.decks.error.upload.size']).toContain('{limitMb}')
+    expect(ar['l7.decks.error.upload.size']).toContain('{limitMb}')
+  })
+
   it.each(['l7.decks.error.upload.size', 'l7.decks.error.generate.needsSetup'])(
     '%s has a sentence in en and ar',
     (key) => {

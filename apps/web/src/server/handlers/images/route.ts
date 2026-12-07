@@ -41,10 +41,9 @@ export const POST = withRoute(async (req: Request) => {
       { status: 400 },
     )
   if (file.size > MAX_BYTES)
-    return Response.json(
-      { error: 'image exceeds 8MB', code: IMAGE_TOO_LARGE },
-      { status: 400 },
-    )
+    // The refusal carries the cap it refused on: the deck editor says it in the person's language,
+    // and a sentence that states a limit must state the limit the server actually enforces.
+    throw new ApiError(400, 'image exceeds 8MB', { limitMb: MAX_BYTES / (1024 * 1024) }, IMAGE_TOO_LARGE)
 
   const ext =
     (file.name.split('.').pop() ?? 'png').replace(/[^a-z0-9]/gi, '').toLowerCase() || 'png'
