@@ -19,7 +19,6 @@ import { Panel } from '@/ui/Panel'
 import { SelectField, TextField } from '@/ui/Field'
 import { apiGet, apiSend } from '@/lib/transport'
 import { writeFailureText } from '@/lib/write-failure'
-import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './online-lane-catalogs'
 
