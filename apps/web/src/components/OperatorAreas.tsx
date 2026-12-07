@@ -18,6 +18,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { LoadFailure } from '@/ui/LoadFailure'
 
 interface AreasPayload {
   areas: {
@@ -97,6 +98,10 @@ export function OperatorAreas() {
   const [readingGrantId, setReadingGrantId] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  // The two reads behind this panel keep their own error: a failed load is not an action that
+  // was refused, and the retry has to re-run the reads rather than clear a sentence (#3953).
+  const [readError, setReadError] = useState<unknown>(null)
+  const [attempt, setAttempt] = useState(0)
 
   const load = useCallback(async (id: string) => {
     if (!id) return
@@ -125,7 +130,7 @@ export function OperatorAreas() {
     } catch {
       setError(t('s6ak.areas.loadError'))
     }
-  }, [t])
+  }, [t, attempt])
 
   useEffect(() => {
     void loadWorkspaces()
