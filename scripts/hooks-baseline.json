@@ -196,7 +196,6 @@
   "apps/web/src/components/pages/designer/LongBlockPage.tsx|lint/correctness/useExhaustiveDependencies|This hook does not specify its dependency on visible.findIndex.": 1,
   "apps/web/src/components/pages/designer/PictureCaption.tsx|lint/correctness/useExhaustiveDependencies|This hook specifies more dependencies than necessary: caption, editable.": 1,
   "apps/web/src/components/pages/designer/StepsBlock.tsx|lint/correctness/useExhaustiveDependencies|This hook specifies more dependencies than necessary: value.": 1,
-  "apps/web/src/components/pages/designer/use-checklist-block.ts|lint/correctness/useExhaustiveDependencies|This hook specifies more dependencies than necessary: checklistId.": 1,
   "apps/web/src/components/pages/editor/LivePreviewEditor.tsx|lint/correctness/useExhaustiveDependencies|This hook does not specify its dependency on applyEntry.": 1,
   "apps/web/src/components/pages/editor/LivePreviewEditor.tsx|lint/correctness/useExhaustiveDependencies|This hook does not specify its dependency on dirOf.": 1,
   "apps/web/src/components/pages/editor/LivePreviewEditor.tsx|lint/correctness/useExhaustiveDependencies|This hook does not specify its dependency on props.onTriggerEnd.": 1,
