@@ -21,7 +21,11 @@ const endSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  // Ending a session writes the learner's own study state - work minutes, cards done, intervals
+  // completed - so it asks `study.state`, which no scope grants (`core/publicapi/scopes.ts`): no API
+  // key reaches a session at all. `study_sessions` has no owner column, so this capability is the
+  // whole gate, and it is correct today because there is one learner.
+  requirePrincipal(req, { capability: 'study.state' })
   const { id } = await ctx.params
   const body = await readJson(req, endSchema)
   const session = studySessionsRepo.endSession(id, body)

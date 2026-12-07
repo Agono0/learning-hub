@@ -5303,7 +5303,7 @@
       "GET": "capability:content.read"
     },
     "/api/study-sessions/[id]/end": {
-      "POST": "capability:content.edit"
+      "POST": "capability:study.state"
     },
     "/api/study-sessions/[id]": {
       "PATCH": "capability:content.edit",
