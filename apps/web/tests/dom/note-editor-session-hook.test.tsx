@@ -89,7 +89,7 @@ it('a failed save keeps the text, shows the error and does not navigate', async 
     await h.result.current.saveNow(true)
   })
   expect(h.navigate).not.toHaveBeenCalled()
-  expect(h.result.current.state.error).toBe('offline')
+  expect(h.result.current.state.error).toMatch(/^Couldn't save your note\./)
   expect(h.result.current.state.values.title).toBe('Changed')
   expect(h.result.current.state.pending).toEqual({ kind: 'note', id: 2 })
 })

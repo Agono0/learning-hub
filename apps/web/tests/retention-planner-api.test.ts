@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import { makeCards, makeInput } from '../../../packages/core/tests/retention-planner-fixtures'
 
-vi.mock('@learning-hub/db', async () => {
+// The route imports `loadRetentionPlannerData` from `@learning-hub/db/repos/retention-planner` (#4814),
+// not from the package index, so the index mock never supplied this fixture and the route read a real
+// database instead. The leaf keeps its real exports and only this one is replaced.
+vi.mock('@learning-hub/db/repos/retention-planner', async () => {
   const actual = await vi
-    .importActual<Record<string, unknown>>('@learning-hub/db')
+    .importActual<Record<string, unknown>>('@learning-hub/db/repos/retention-planner')
     .catch(() => ({}))
   return {
     ...actual,

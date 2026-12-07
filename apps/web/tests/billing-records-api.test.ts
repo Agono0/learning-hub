@@ -9,14 +9,8 @@ import { ownerActorId, ownerHeaders } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, expect, it } from 'vitest'
-import {
-  createWorkspace,
-  listMembers,
-  listUserSessions,
-  recordStepUpProof,
-  setWorkspaceSetting,
-} from '@learning-hub/db'
+import { beforeAll, expect, it, vi } from 'vitest'
+import { createWorkspace, listMembers, setWorkspaceSetting } from '@learning-hub/db'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'billing-records-')), 'db.sqlite')
 
@@ -52,13 +46,6 @@ const issue = (extra: Record<string, unknown> = {}) =>
       ...extra,
     }),
   )
-
-/** Arm one step-up proof for the session these requests carry, as the proof dialog does. */
-const armProof = (action: string) => {
-  const [session] = listUserSessions(ownerActorId())
-  if (!session) throw new Error('the test owner has no session to prove on')
-  recordStepUpProof({ sessionId: session.id, action, method: 'password' })
-}
 
 const voidBody = (invoiceId: string) => ({
   action: 'void',
@@ -138,25 +125,23 @@ it('continues the same sequence for the next record', async () => {
   )
 })
 
-it('refuses a void without a fresh proof, and a settle proof does not open it', async () => {
+it('carries no step-up decision, and a void is refused without the reauthenticated yes (#3127)', async () => {
   const list = await (await route.GET(req(`billing/records?workspaceId=${workspaceId}`))).json()
   const target = list.records[0]
-  expect(list.stepUp.void.allowed).toBe(false)
+  // The gate is out of 0.1, so the payload carries no decision to arm.
+  expect(list.stepUp).toBeUndefined()
 
-  const refused = await route.POST(req('billing/records', 'POST', voidBody(target.id)))
-  expect(refused.status).toBe(403)
-  const body = await refused.json()
-  expect(body.code).toBe('billing.records.step_up_required')
-  expect(body.detail.action).toBe('billing.void')
-
-  // The settlement proof is a different key: it does not authorize a void.
-  armProof('billing.settle')
-  expect((await route.POST(req('billing/records', 'POST', voidBody(target.id)))).status).toBe(403)
+  // What still stands in front of the write is the rule module's own check: `void` refuses a caller
+  // that does not assert a fresh sign-in, and that refusal is not the step-up gate.
+  const refused = await route.POST(
+    req('billing/records', 'POST', { ...voidBody(target.id), reauthenticated: false }),
+  )
+  expect(refused.status).toBe(422)
+  expect((await refused.json()).code).toBe('billing.records.void_refused')
 
   const after = await (await route.GET(req(`billing/records?workspaceId=${workspaceId}`))).json()
   const row = after.records.find((r: { id: string }) => r.id === target.id)
   expect(row.state).not.toBe('void')
-  armProof('billing.void')
 })
 
 it('voids an un-paid record, keeps its row and number, and refuses a second void', async () => {
@@ -190,7 +175,7 @@ it('voids an un-paid record, keeps its row and number, and refuses a second void
   expect(again.status).toBe(422)
 })
 
-it('refuses a correction until billing.correct is proved, and then records the credit note', async () => {
+it('records a correction on the owner confirmed yes, with no proof step (#3127)', async () => {
   const list = await (await route.GET(req(`billing/records?workspaceId=${workspaceId}`))).json()
   const target = list.records.find((r: { state: string }) => r.state !== 'void')
   const body = {
@@ -202,11 +187,8 @@ it('refuses a correction until billing.correct is proved, and then records the c
     correctedPosition: 'the plan line',
     confirmed: true,
   }
-  const refused = await route.POST(req('billing/records', 'POST', body))
-  expect(refused.status).toBe(403)
-  expect((await refused.json()).code).toBe('billing.records.step_up_required')
-
-  armProof('billing.correct')
+  // Step-up is out of 0.1, so the write is not refused for a missing proof: the seat, the owner role
+  // and the confirmed yes are what stand in front of it.
   const saved = await route.POST(req('billing/records', 'POST', body))
   expect(saved.status).toBe(201)
   expect((await saved.json()).action).toBe('correct')
@@ -250,6 +232,68 @@ it('answers a refusal in the language the caller asked for', async () => {
   expect(body.error).toContain('بيانات البائع')
   // The keys travel with the sentence, so a log or a test reads structure rather than prose.
   expect(body.detail[0].key).toBe('billing.records.refusal.seller')
+})
+
+it('rolls the void back when its audit row cannot be written', async () => {
+  const list = await (await route.GET(req(`billing/records?workspaceId=${workspaceId}`))).json()
+  const target = list.records.find(
+    (r: { state: string; kind: string }) => r.state !== 'void' && r.kind === 'invoice',
+  )
+  expect(target).toBeTruthy()
+
+  const trail = await import('@learning-hub/db/repos/workspace-audit-trail')
+  // The status change and the row that explains it are one transaction: when the trail cannot be
+  // written, the change may not survive it.
+  const spy = vi.spyOn(trail, 'appendAuditEvent')
+  spy.mockImplementationOnce(() => {
+    throw new Error('the audit store is down')
+  })
+  try {
+    const res = await route.POST(req('billing/records', 'POST', voidBody(target.id)))
+    expect(res.status).toBeGreaterThanOrEqual(500)
+  } finally {
+    spy.mockRestore()
+  }
+
+  const after = await (await route.GET(req(`billing/records?workspaceId=${workspaceId}`))).json()
+  expect(after.records.find((r: { id: string }) => r.id === target.id).state).not.toBe('void')
+  // The domain row the first call did write is gone with it, so the trail has no void to explain.
+  const { getDb, workspaceAuditLog } = await import('@learning-hub/db')
+  const { eq } = await import('drizzle-orm')
+  const left = getDb()
+    .select()
+    .from(workspaceAuditLog)
+    .where(eq(workspaceAuditLog.workspaceId, workspaceId))
+    .all()
+    .filter((e) => e.action === 'billing.invoice.voided' && e.target === target.id)
+  expect(left).toEqual([])
+})
+
+it('records the void and the correction on the trail', async () => {
+  const list = await (await route.GET(req(`billing/records?workspaceId=${workspaceId}`))).json()
+  const target = list.records.find(
+    (r: { state: string; kind: string }) => r.state !== 'void' && r.kind === 'invoice',
+  )
+  expect((await route.POST(req('billing/records', 'POST', voidBody(target.id)))).status).toBe(200)
+
+  const { getDb, workspaceAuditLog } = await import('@learning-hub/db')
+  const { eq } = await import('drizzle-orm')
+  const rows = getDb()
+    .select()
+    .from(workspaceAuditLog)
+    .where(eq(workspaceAuditLog.workspaceId, workspaceId))
+    .all()
+
+  // The two writes that had no domain row: the invoice became void, and a credit note was created.
+  const voided = rows.find((e) => e.action === 'billing.invoice.voided' && e.target === target.id)
+  expect(voided).toBeTruthy()
+  expect((voided?.newValue as { reason?: string } | null)?.reason).toBe('Entered twice.')
+  const corrected = rows.find((e) => e.action === 'billing.invoice.corrected')
+  expect(corrected).toBeTruthy()
+  expect((corrected?.newValue as { corrects?: string } | null)?.corrects).toMatch(/^INV-/)
+
+  // No step-up row is claimed, because none was taken (#3127).
+  expect(rows.some((e) => e.action === 'billing.money.step_up_proved')).toBe(false)
 })
 
 it('is registered on the API registry, so the app can reach it', async () => {

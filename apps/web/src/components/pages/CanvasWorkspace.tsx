@@ -40,6 +40,7 @@ import {
   type CanvasNode,
 } from '@learning-hub/core/vault/index'
 import { useConfirm } from '@/components/ui/use-confirm'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { pagesRequest } from '@/lib/pages-api'
 import {
   createCanvas,
@@ -86,7 +87,7 @@ export function CanvasWorkspace() {
 
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get('workspaceId')
-    setWorkspaceId(fromUrl || localStorage.getItem('pages-active-workspace') || '')
+    setWorkspaceId(fromUrl || readDeviceStorage('pages-active-workspace') || '')
   }, [])
   const fail = (e: unknown) =>
     setMsg({ text: e instanceof Error ? e.message : String(e), error: true })
@@ -506,7 +507,7 @@ export function CanvasWorkspace() {
                           </option>
                         ))}
                       </select>
-                      <label className="flex min-h-11 items-center gap-1 text-xs">
+                      <label className="flex min-h-11 items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
                         <input
                           type="checkbox"
                           checked={e.fromEnd === 'arrow'}
@@ -516,7 +517,7 @@ export function CanvasWorkspace() {
                           }
                         />
                       </label>
-                      <label className="flex min-h-11 items-center gap-1 text-xs">
+                      <label className="flex min-h-11 items-center gap-1 text-xs py-0.5 [@media(pointer:coarse)]:min-h-11">
                         <input
                           type="checkbox"
                           checked={edgeArrows(e).to}

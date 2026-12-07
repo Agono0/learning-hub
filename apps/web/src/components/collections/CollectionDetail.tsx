@@ -16,6 +16,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeft, FileText, GripVertical, Plus, Trash2, Users } from 'lucide-react'
 import { COLLECTION_LIMITS } from '@learning-hub/core/knowledge/collections'
 import { apiGet, apiSend } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -60,7 +61,7 @@ interface ShareRow {
 const WORKSPACE_KEY = 'pages-active-workspace'
 
 async function activeWorkspaceId(): Promise<string | null> {
-  const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(WORKSPACE_KEY)
+  const stored = typeof window === 'undefined' ? null : readDeviceStorage(WORKSPACE_KEY)
   if (stored) return stored
   const r = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
   return r.workspaces[0]?.id ?? null

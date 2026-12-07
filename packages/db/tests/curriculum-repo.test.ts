@@ -45,7 +45,7 @@ afterAll(() => {
 describe('importCurriculum', () => {
   it('imports a course: tree, exercise cards, skills graph, mastery, project stages', () => {
     const course = example('sql-essentials.yaml')
-    const report = importCurriculum(course, db)
+    const report = importCurriculum({ workspaceId: null }, course, db)
     expect(report.created).toBe(true)
     expect(report.modules.added).toBe(2)
     expect(report.lessons.added).toBe(4)
@@ -92,7 +92,7 @@ describe('importCurriculum', () => {
 
   it('re-importing the same course is idempotent (no duplicates)', () => {
     const before = db.select().from(cards).all().length
-    const report = importCurriculum(example('sql-essentials.yaml'), db)
+    const report = importCurriculum({ workspaceId: null }, example('sql-essentials.yaml'), db)
     expect(report.created).toBe(false)
     expect(report.lessons).toEqual({ added: 0, updated: 4, removed: 0 })
     expect(report.exercises.added).toBe(0)
@@ -115,7 +115,7 @@ describe('importCurriculum', () => {
       prompt: 'Arrange the improved query.',
     } as (typeof lesson.exercises)[0]
     lesson.exercises.pop() // remove the second exercise
-    const report = importCurriculum(changed, db)
+    const report = importCurriculum({ workspaceId: null }, changed, db)
     expect(report.exercises.suspended).toBe(1)
 
     const after = db.select().from(cards).where(eq(cards.id, card.id)).get()!
@@ -140,7 +140,7 @@ describe('importCurriculum', () => {
       .set({ checked: [true, false, true] })
       .where(eq(courseProjectStages.id, stage.id))
       .run()
-    importCurriculum(example('sql-essentials.yaml'), db)
+    importCurriculum({ workspaceId: null }, example('sql-essentials.yaml'), db)
     expect(
       db.select().from(courseProjectStages).where(eq(courseProjectStages.id, stage.id)).get()!
         .checked,
@@ -150,7 +150,7 @@ describe('importCurriculum', () => {
   it('removes modules and lessons that left the course', () => {
     const smaller = structuredClone(example('sql-essentials.yaml'))
     smaller.modules = smaller.modules.slice(0, 1)
-    const report = importCurriculum(smaller, db)
+    const report = importCurriculum({ workspaceId: null }, smaller, db)
     expect(report.modules.removed).toBe(1)
     expect(report.lessons.removed).toBe(2)
     const courseId = report.courseId
@@ -158,10 +158,10 @@ describe('importCurriculum', () => {
   })
 
   it('reuses skills by name across courses and groups courses by track', () => {
-    const a = importCurriculum(example('learning-how-to-learn.md'), db)
-    const b = importCurriculum(example('javascript-functions.json'), db)
+    const a = importCurriculum({ workspaceId: null }, example('learning-how-to-learn.md'), db)
+    const b = importCurriculum({ workspaceId: null }, example('javascript-functions.json'), db)
     expect(a.trackId).not.toBe(b.trackId) // "Meta-learning" vs "Programming"
-    const again = importCurriculum(example('learning-how-to-learn.md'), db)
+    const again = importCurriculum({ workspaceId: null }, example('learning-how-to-learn.md'), db)
     expect(again.skills.reused).toBe(4)
     expect(again.skills.added).toBe(0)
   })
@@ -170,7 +170,7 @@ describe('importCurriculum', () => {
 describe('exportCurriculum', () => {
   it('round-trips an imported course exactly', () => {
     const course = example('javascript-functions.json')
-    const { courseId } = importCurriculum(course, db)
+    const { courseId } = importCurriculum({ workspaceId: null }, course, db)
     expect(exportCurriculum(courseId, db)).toEqual(course)
   })
 
@@ -183,7 +183,7 @@ describe('deleteCourse', () => {
   it('removes the course, its lessons and deck cards but keeps shared skills', async () => {
     const { deleteCourse } = await import('../src/repos')
     const { decks } = await import('../src/schema')
-    const { courseId, deckId } = importCurriculum(example('learning-how-to-learn.md'), db)
+    const { courseId, deckId } = importCurriculum({ workspaceId: null }, example('learning-how-to-learn.md'), db)
     const skillsBefore = db.select().from(skills).all().length
     expect(deleteCourse(courseId, db)).toBe(true)
     expect(db.select().from(courses).where(eq(courses.id, courseId)).get()).toBeUndefined()

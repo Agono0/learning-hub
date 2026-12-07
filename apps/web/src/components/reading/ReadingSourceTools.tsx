@@ -318,7 +318,7 @@ export function ReadingSourceTools({
               {t('l6.sourceTrash.note', trashNoteParams())}
               {deletePlan.detachCards ? ` ${t(sourceGoneNoteKey())}` : ''}
             </p>
-            <label className="flex items-center gap-2">
+            <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={remember}

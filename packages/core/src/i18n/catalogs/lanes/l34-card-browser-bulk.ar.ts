@@ -1,5 +1,4 @@
 export const ar: Record<string, string> = {
-  'route.title.cards': 'متصفح البطاقات',
   'cards.browser.title': 'متصفح البطاقات',
   'cards.browser.subtitle': 'رشّح بطاقاتك، ثم اعمل عليها كلها في خطوة واحدة.',
   'cards.browser.deck': 'المجموعة',
@@ -76,6 +75,7 @@ export const ar: Record<string, string> = {
   'cards.browser.applied':
     '{n, plural, zero {لم تتغيّر أي بطاقة.} one {تم تغيير بطاقة واحدة.} two {تم تغيير بطاقتين.} few {تم تغيير # بطاقات.} many {تم تغيير # بطاقة.} other {تم تغيير # بطاقة.}}',
   'cards.browser.undo': 'تراجع',
+  'cards.browser.undo.lastChange': 'لا يزال بإمكانك التراجع عن آخر تغيير.',
   'cards.browser.pagePrev': 'الصفحة السابقة',
   'cards.browser.pageNext': 'الصفحة التالية',
   'cards.browser.sort': 'ترتيب حسب',

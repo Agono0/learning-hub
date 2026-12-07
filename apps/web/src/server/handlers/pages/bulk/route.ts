@@ -12,6 +12,7 @@
  */
 import { z } from 'zod'
 import { pageAccessFor } from '@learning-hub/db/repos/page-access'
+import { appendPageAudit } from '@learning-hub/db/repos/page-audit'
 import { storedPageBacklinks } from '@learning-hub/db/repos/page-links'
 import { bulkChangeStoredPageTree, listStoredPages } from '@learning-hub/db/repos/pages'
 import {
@@ -166,6 +167,12 @@ export const POST = withRoute(async (req: Request) => {
         ? { kind: 'trash' }
         : { kind: 'archive', archived: body.action === 'archive' },
     )
+    // PGS-004 rule 7 asks the trash list who deleted what, and this path wrote no row for it: a page
+    // trashed here had no deleter, so every bulk deletion was unattributed and every one of them
+    // would have shown to a member who did not make it.
+    if (body.action === 'trash')
+      for (const id of plan.act)
+        appendPageAudit({ workspaceId, pageId: id, action: 'trash', actorId: principal.actorId })
     return Response.json({
       action: body.action,
       plan: {

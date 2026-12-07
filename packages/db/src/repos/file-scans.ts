@@ -66,6 +66,24 @@ export function getFileScan(fileId: string, opts: { db?: LearningHubDB } = {}): 
   return row ? toScan(row as Row) : null
 }
 
+/**
+ * Which workspace a queued scan belongs to: null for no row at all, and a workspace that is itself
+ * null when the row was queued without one.
+ *
+ * The row is addressed by file id alone, so a caller that writes to it has to learn the workspace
+ * from the row: the id in the request says nothing about whose scan it is. The two nulls are kept
+ * apart because they answer differently - no row is "that file has no queued scan", and a row with
+ * no workspace is one whose seat cannot be checked at all.
+ */
+export function getFileScanWorkspace(
+  fileId: string,
+  opts: { db?: LearningHubDB } = {},
+): { workspaceId: string | null } | null {
+  const db = opts.db ?? getDb()
+  const row = db.select().from(fileScanStates).where(eq(fileScanStates.fileId, fileId)).all()[0]
+  return row ? { workspaceId: (row as Row).workspaceId ?? null } : null
+}
+
 /** Every held or scanned file in a workspace, newest first. */
 export function listFileScans(workspaceId: string, opts: { db?: LearningHubDB } = {}): FileScan[] {
   const db = opts.db ?? getDb()

@@ -29,7 +29,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   const tz = tzOffsetFromQuery(req)
   const todayKey = dayKey(new Date(), tz)

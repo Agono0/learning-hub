@@ -17,14 +17,16 @@
  *   none.
  */
 
-export const LIVE_REGIONS = ['eu-central', 'us-east', 'uk-south'] as const
-export type Region = (typeof LIVE_REGIONS)[number]
+import { REGION_CODES, REGION_JURISDICTION, type RegionCode } from '../regions/index'
 
-export const REGION_JURISDICTION: Record<Region, string> = {
-  'eu-central': 'European Union',
-  'us-east': 'United States',
-  'uk-south': 'United Kingdom',
-}
+/**
+ * The region set and its jurisdictions come from `regions/index.ts`, the module the API and the
+ * picker read. This file used to keep a second set (eu-central, us-east, uk-south) that no live
+ * workspace carries.
+ */
+export const LIVE_REGIONS = REGION_CODES
+export type Region = RegionCode
+export { REGION_JURISDICTION }
 
 /** DRS-002 rule 1: what the pin covers. */
 export const RESIDENCY_COVERED = [

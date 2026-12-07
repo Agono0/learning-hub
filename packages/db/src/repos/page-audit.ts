@@ -2,7 +2,7 @@
  * The page audit log (spec 04 PGS-560 to PGS-562): append one row per change, read them newest
  * first for a page or for the whole workspace.
  */
-import { and, desc, eq, lt } from 'drizzle-orm'
+import { and, desc, eq, inArray, lt } from 'drizzle-orm'
 import type { AuditAction } from '@learning-hub/core/pages/audit'
 import { getDb, type LearningHubDB } from '../client'
 import { pageAuditLog } from '../schema'
@@ -102,4 +102,34 @@ export function listAuditForWorkspace(
     .limit(limit)
     .all()
     .map(toEntry)
+}
+
+/**
+ * Who the log recorded deleting each of these pages (PGS-004 rule 7).
+ *
+ * One actor per root page, taken from the newest `trash` row for it, so a page trashed twice answers
+ * with the deletion the trash list is showing. A root with no row is absent from the map rather than
+ * mapped to null: the caller decides what an unattributed deletion means.
+ */
+export function trashedByForPages(
+  workspaceId: string,
+  pageIds: readonly string[],
+  db: LearningHubDB = getDb(),
+): Map<string, string | null> {
+  const out = new Map<string, string | null>()
+  if (pageIds.length === 0) return out
+  const rows = db
+    .select({ pageId: pageAuditLog.pageId, actorId: pageAuditLog.actorId })
+    .from(pageAuditLog)
+    .where(
+      and(
+        eq(pageAuditLog.workspaceId, workspaceId),
+        eq(pageAuditLog.action, 'trash'),
+        inArray(pageAuditLog.pageId, [...pageIds]),
+      ),
+    )
+    .orderBy(desc(pageAuditLog.createdAt))
+    .all()
+  for (const row of rows) if (!out.has(row.pageId)) out.set(row.pageId, row.actorId)
+  return out
 }

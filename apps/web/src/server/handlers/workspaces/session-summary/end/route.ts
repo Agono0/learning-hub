@@ -25,7 +25,8 @@ const bodySchema = z
 
 export const POST = withRoute(async (req: Request) => {
   /* Anonymous first, for the same reason as the GET: a validation error is not a refusal. */
-  const principal = requirePrincipal(req, { allowMember: true })
+  // Ending a member's sessions is an administrative action; a key never holds `session.manage`.
+  const principal = requirePrincipal(req, { allowMember: true, capability: 'session.manage' })
   const q = readQuery(req, querySchema)
   requirePrincipal(req, { allowMember: true, workspaceId: q.workspaceId })
   requireWorkspaceMember(principal, q.workspaceId)

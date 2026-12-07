@@ -43,6 +43,7 @@ import {
   examProfiles,
   examQuestions,
 } from '../schema'
+import { withTransaction } from '../transaction'
 
 export interface ExamProfileOptions {
   db?: LearningHubDB
@@ -136,7 +137,7 @@ export function createExamProfile(
   assertValid(draft)
   const db = opts.db ?? getDb()
   const at = nowIso(opts)
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const row = tx
       .insert(examProfiles)
       .values({
@@ -166,7 +167,7 @@ export function createExamProfile(
       })
       .run()
     return toProfile(row)
-  })
+  }, db)
 }
 
 /**
@@ -185,7 +186,7 @@ export function updateExamProfile(
   if (!current) return null
   const at = nowIso(opts)
   const changed = configHash(current.config) !== configHash(draft.config)
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const nextVersion = changed ? current.version + 1 : current.version
     const row = tx
       .update(examProfiles)
@@ -215,7 +216,7 @@ export function updateExamProfile(
         .run()
     }
     return toProfile(row)
-  })
+  }, db)
 }
 
 /** Archive a profile: it stops appearing in the list, its attempts stay readable. */
@@ -311,7 +312,7 @@ export function deleteExamProfileIfUnreferenced(
   opts: ExamWorkspaceOptions,
 ): HardDeleteOutcome {
   const db = opts.db ?? getDb()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const exists = tx
       .select({ id: examProfiles.id })
       .from(examProfiles)
@@ -323,7 +324,7 @@ export function deleteExamProfileIfUnreferenced(
     tx.delete(examProfileVersions).where(eq(examProfileVersions.profileId, id)).run()
     tx.delete(examProfiles).where(eq(examProfiles.id, id)).run()
     return { deleted: true }
-  })
+  }, db)
 }
 
 /**

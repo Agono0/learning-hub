@@ -21,9 +21,10 @@ import type { WeaknessRadar } from '@learning-hub/core/weakness'
 export interface WeaknessRadarPanelProps {
   radar: WeaknessRadar
   t: Translator
+  formatPercent: (fraction: number) => string
 }
 
-export function WeaknessRadarPanel({ radar, t }: WeaknessRadarPanelProps) {
+export function WeaknessRadarPanel({ radar, t, formatPercent }: WeaknessRadarPanelProps) {
   return (
     <div id="weakness-radar" className="panel space-y-2">
       <h2 className="text-sm font-semibold">{t.t('cls.mock.weakness')}</h2>
@@ -49,7 +50,7 @@ export function WeaknessRadarPanel({ radar, t }: WeaknessRadarPanelProps) {
                 />
               </div>
               <span className="text-end tabular-nums text-tertiary">
-                {Math.round(s.pKnown * 100)}%
+                {formatPercent(s.pKnown)}
               </span>
             </div>
           ))}

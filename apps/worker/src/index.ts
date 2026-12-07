@@ -48,8 +48,9 @@ export interface Env {
   PAIRING_ENABLED?: string
   /** Authenticated leagues route only when this is exactly "true". Ships unset. */
   LEAGUES_ENABLED?: string
-  GITHUB_ISSUE_TOKEN?: string
-  GITHUB_REPO?: string
+  GLITCHTIP_DSN?: string
+  GLITCHTIP_ENVIRONMENT?: string
+  GLITCHTIP_RELEASE?: string
   /** Trusted public host of this worker; signed requests are refused when it is unset. */
   EXPECTED_HOST?: string
 }

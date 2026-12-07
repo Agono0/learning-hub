@@ -22,7 +22,7 @@ import { requirePrincipal } from '@/lib/auth'
 const bodySchema = z.object({ entry: trashEntrySchema })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const restored = restoreTrashedTask(body.entry)
   if (!restored) {

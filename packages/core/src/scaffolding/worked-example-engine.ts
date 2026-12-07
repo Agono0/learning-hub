@@ -360,15 +360,6 @@ export function getStepFadingStatus(params: {
   return { isOmitted: false, promptType: 'read_only' }
 }
 
-/**
- * Does the strategy change what the learner sees at this stage?
- *
- * Only at stage 2. Stage 1 is fully worked, stage 3 fades its intermediate steps and stage 4 fades
- * everything, each decided by the stage alone. A control that offers a choice no stage consults is
- * worse than no control, so the HUD asks this instead of testing the stage itself.
- */
-export { strategyChangesFading } from './fading'
-
 // ---------------------------------------------------------------------------
 // 4. Self-Explanation Prompt Evaluator
 // ---------------------------------------------------------------------------

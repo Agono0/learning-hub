@@ -24,7 +24,6 @@ registerLaneCatalogs({
     "exam.board.tile.none": "No sittings yet",
     "exam.board.tile.open": "{count, plural, one {# sitting open} other {# sittings open}}",
     "exam.board.tile.ungraded": "{count, plural, one {# waiting for grading} other {# waiting for grading}}",
-    "exam.board.title": "Exam board",
     "exam.common.retry": "Try again",
     "exam.items.accuracy": "Right rate",
     "exam.items.answered": "Answered",

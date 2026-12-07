@@ -12,8 +12,10 @@ import { dirname, join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { transformSync } from 'esbuild'
-import ts from 'typescript'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const script = resolve(root, 'scripts/check-jsx-entities.mjs')
 

@@ -13,8 +13,9 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { Badge, Callout, Panel, PageHeader } from '@/ui'
+import { Badge, Button, Callout, Panel, PageHeader } from '@/ui'
 import { LoadFailure } from '@/ui/LoadFailure'
+import { CardReportSheet } from '@/components/share/CardReportSheet'
 
 type Manifest = {
   channelId: string
@@ -74,6 +75,8 @@ function ChannelDetail() {
   const [attempt, setAttempt] = useState(0)
   const { t } = useAppTranslator()
   const [expandedVersion, setExpandedVersion] = useState<number | null>(null)
+  // The card being reported, by the item id the channel's reports are keyed on (spec 10.108 RCE-001).
+  const [reporting, setReporting] = useState<{ id: string; title: string } | null>(null)
 
   useEffect(() => {
     // retry counter: bumping it re-runs this effect
@@ -208,6 +211,19 @@ function ChannelDetail() {
               <p className="text-xs text-neutral-400">
                 {i.id} · rev {i.revision}
               </p>
+              {/* The report action RCE-001 puts on a shared card: it is the subscriber's one channel
+                  back upstream, so it shows on a subscription copy and not on a channel you host. */}
+              {source === 'subscription' ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mt-1"
+                  onClick={() => setReporting({ id: i.id, title: itemTitle(i.content) })}
+                  aria-label={`${t('l11b.report.action')}: ${itemTitle(i.content)}`}
+                >
+                  {t('l11b.report.action')}
+                </Button>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -217,6 +233,17 @@ function ChannelDetail() {
           </p>
         )}
       </Panel>
+
+      {reporting === null ? null : (
+        // `reportsNotMonitored` is false because the channel manifest carries no such flag yet: RCE-002
+        // has it gaining one, and until it does this screen must not claim either way.
+        <CardReportSheet
+          channelId={channelId}
+          sourceKey={reporting.id}
+          reportsNotMonitored={false}
+          onClose={() => setReporting(null)}
+        />
+      )}
 
       <Panel>
         <h3 className="text-sm font-medium">

@@ -172,7 +172,7 @@ export function FilterPanel({
           <option value="all">{t('graph.filter.combine.all')}</option>
           <option value="any">{t('graph.filter.combine.any')}</option>
         </select>
-        <label className="inline-flex items-center gap-1">
+        <label className="inline-flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={showEdgesToHidden}

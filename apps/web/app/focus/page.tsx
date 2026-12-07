@@ -77,7 +77,10 @@ import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLif
 import { FocusBlockCard } from '@/components/focus/FocusBlockCard'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGlobalTimer } from '@/lib/use-global-timer'
+import { createStartLatch, leakCounts } from '@/lib/timer-settle'
+import { holdPresentationWhile } from '@/lib/focus-presentation-guard'
 import { SceneHandoff } from '@/components/focus/SceneHandoff'
+import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { queryKeys } from '@/lib/query-keys'
@@ -103,6 +106,7 @@ import {
   deviceOwnerProvisioningSupported,
 } from '@/platform/device-owner'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { readerTodayKey } from '@/lib/reader-day'
 import {
   focusPlan,
   localDayKey,
@@ -422,6 +426,11 @@ export default function FocusPage() {
   const running = timer.focusing || timer.state.phase === 'breaking'
   const secondsLeft = timer.remaining
   const leaks = timer.leaks
+  // Real minutes into the running block, for the flow card (FLR-002): what the plan allows minus what
+  // is left, and 0 when no block is running. The card is handed this, never a made-up figure.
+  const focusElapsedMinutes = running
+    ? Math.max(0, Math.round((timer.plannedMinutes * 60 - timer.remaining) / 60))
+    : 0
   // The page's own shape of the running session, so the panels below read one object whichever
   // screen started the block. `id` is 0 while the start never reached the server (offline): the
   // panels then send no session id instead of a wrong one.
@@ -559,14 +568,16 @@ export default function FocusPage() {
 
   // Honest leak counting via Page Visibility. The count lives on the timer, not on this page, so
   // the immersive scene screen counts into the same number and a reload does not start at zero.
+  // A break is time off, so only a focus block counts: `timer.focusing` is false while breaking.
+  const countsLeaks = leakCounts(timer.state)
   useEffect(() => {
-    if (!running) return
+    if (!countsLeaks) return
     const onVisibility = () => {
       if (document.hidden) timer.addLeak()
     }
     document.addEventListener('visibilitychange', onVisibility)
     return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [running, timer])
+  }, [countsLeaks, timer])
 
   /**
    * End the block the app is running. The timer settles the one session (minutes, leaks, XP), so
@@ -617,12 +628,19 @@ export default function FocusPage() {
   const protocolTicks = () =>
     Object.fromEntries(phoneProtocolChecklist.map((item) => [item.id, protocol[item.id] === true]))
 
+  // The press and the server answer are not the same moment: the block only shows as running once
+  // the session row exists, so the button has to say it is starting until then, and a second press
+  // in that gap must not send a second POST.
+  const startLatch = useRef(createStartLatch())
+  const [startPending, setStartPending] = useState(false)
   const startSession = {
     mutate: (start: {
       plannedMinutes: number
       task?: string
       protocol?: Record<string, boolean>
     }) => {
+      if (!startLatch.current.tryEnter()) return
+      setStartPending(true)
       planAtStart.current = planSignature(planQuery.data?.blocks ?? [])
       const minutes = Math.max(1, Math.min(180, Math.round(start.plannedMinutes)))
       void timer
@@ -633,47 +651,53 @@ export default function FocusPage() {
           protocol: start.protocol ?? protocolTicks(),
         })
         .catch((err: unknown) => reportWriteFailure(err, 'failure.what.focusSession'))
+        .finally(() => {
+          startLatch.current.leave()
+          setStartPending(false)
+        })
     },
-    isPending: false,
+    isPending: startPending,
   }
 
   // ── Max Focus Mutations ──
   const startMaxSessionMutation = useMutation({
     mutationFn: async () => {
-      // Mobile presentation: fullscreen + keep-screen-awake for the session.
-      void requestFocusPresentation()
-      const res = await apiSend<{ ok: boolean; session: FocusSession; lock: FocusLockData }>(
-        '/api/focus/max',
-        'POST',
-        {
-          minutes: maxMinutes,
-          allowlistId: selectedPresetId,
-          extraDomains: extraDomains.length > 0 ? extraDomains : undefined,
-          extraApps: extraApps.length > 0 ? extraApps : undefined,
-          task: maxTask.trim() || undefined,
-        },
-      )
+      // Mobile presentation: fullscreen + keep-screen-awake for the session, given back when the
+      // start fails so a refused start leaves nothing fullscreen behind.
+      return holdPresentationWhile(requestFocusPresentation, releaseFocusPresentation, async () => {
+        const res = await apiSend<{ ok: boolean; session: FocusSession; lock: FocusLockData }>(
+          '/api/focus/max',
+          'POST',
+          {
+            minutes: maxMinutes,
+            allowlistId: selectedPresetId,
+            extraDomains: extraDomains.length > 0 ? extraDomains : undefined,
+            extraApps: extraApps.length > 0 ? extraApps : undefined,
+            task: maxTask.trim() || undefined,
+          },
+        )
 
-      // Invoke native Windows watchdog if on Tauri
-      if (isTauriDesktop) {
-        try {
-          const { invoke } = await import('@tauri-apps/api/core')
-          const nativeToken = bridge.data?.pairingToken ?? ''
-          await invoke('focus_lock_apply', {
-            payload: {
-              ends_at: res.lock.endsAt,
-              apps: res.lock.allowlist.apps,
-              domains: res.lock.allowlist.domains,
-              token: nativeToken,
-              strict: false,
-            },
-          })
-          rememberNativeLockToken(nativeToken)
-        } catch (err) {
-          console.warn('Native focus watchdog apply note:', err)
+        // Invoke native Windows watchdog if on Tauri
+        if (isTauriDesktop) {
+          try {
+            const { invoke } = await import('@tauri-apps/api/core')
+            const nativeToken = bridge.data?.pairingToken ?? ''
+            await invoke('focus_lock_apply', {
+              payload: {
+                ends_at: res.lock.endsAt,
+                apps: res.lock.allowlist.apps,
+                domains: res.lock.allowlist.domains,
+                token: nativeToken,
+                strict: false,
+              },
+            })
+            rememberNativeLockToken(nativeToken)
+          } catch (err) {
+            console.warn('Native focus watchdog apply note:', err)
+          }
         }
-      }
-      return res
+        return res
+      })
     },
     onSuccess: (res) => {
       // The lock created the session server-side; the one timer takes it over so the countdown,
@@ -998,6 +1022,11 @@ export default function FocusPage() {
           {tShared('focPhone.block.more')}
         </summary>
         <div className="mt-4 flex flex-col gap-5">
+          <div className="max-sm:order-2 empty:hidden">
+            {/* Flow readiness (FLR-002): the timer's own minutes in, hand-set sliders labelled as such. */}
+            <FlowStatePanel elapsedMinutes={focusElapsedMinutes} />
+          </div>
+
           {/* Focus scene (spec 08 file 30): the clock of the day, the dimming, the
           time-of-day window, the room clock and the extensions. */}
           <div className="max-sm:order-2 empty:hidden">
@@ -1059,7 +1088,11 @@ export default function FocusPage() {
               />
 
               {!running && lifecyclePhase === 'draft' && (
-                <MotionSurface id="focus.page" when="view">
+                // On a phone the summary's Start is the one control that starts a session, and the
+                // task it starts on is the field in this panel: at phone width the panel comes first
+                // (#2256). `order-first` only applies under `max-sm`, so the desktop column keeps the
+                // summary above the draft exactly as it reads.
+                <MotionSurface id="focus.page" when="view" className="max-sm:order-first">
                   <div className="panel space-y-4">
                     {/* Today's plan (AMB-1800): the blocks the planner placed, read here so a session
                     starts from one instead of from a blank task. Hidden on a shared screen, which
@@ -1115,7 +1148,7 @@ export default function FocusPage() {
                     defaults to the bound task's remaining estimate (S3-80,
                     S3-34 binding via the task input below). */}
                     <FocusModePicker
-                      today={new Date().toISOString().slice(0, 10)}
+                      today={readerTodayKey()}
                       boundTask={
                         task.trim().length > 0 ? { estimateMs: null, timeSpentOnDay: {} } : null
                       }

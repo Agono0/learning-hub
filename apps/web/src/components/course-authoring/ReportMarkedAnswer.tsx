@@ -11,6 +11,7 @@
  */
 import React, { useEffect, useState } from 'react'
 import { Button } from '@/ui'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { ReportWrongAnswer } from './ReportWrongAnswer'
 
@@ -22,7 +23,7 @@ export function ReportMarkedAnswer({ itemId }: { itemId: string }) {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    setHasWorkspace(Boolean(window.localStorage.getItem(WORKSPACE_KEY)))
+    setHasWorkspace(Boolean(readDeviceStorage(WORKSPACE_KEY)))
   }, [])
 
   if (!hasWorkspace) return null

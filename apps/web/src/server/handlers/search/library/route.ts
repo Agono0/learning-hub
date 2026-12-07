@@ -24,6 +24,9 @@ import {
   rebuildProgressOf,
   rebuildRequired,
 } from '@learning-hub/db/repos/search-index'
+// `search-index` does not export this; the one constant the install workspace is named by lives in
+// `plans-usage`, which is where `sourcesWorkspace` reads it too.
+import { LOCAL_WORKSPACE_ID } from '@learning-hub/db/repos/plans-usage'
 import { listPageWorkspaces } from '@learning-hub/db/repos/workspaces'
 import * as inkSearchRepo from '@learning-hub/db/repos/ink-search'
 import * as sitesRepo from '@learning-hub/db/repos/sites'
@@ -95,6 +98,12 @@ export const GET = withRoute(async (req: Request) => {
         },
   )
 
+  // Handwriting has no workspace of its own: an ink row belongs to a note, source, document,
+  // review or page, and only two of those reach a workspace (see #3413). Until that is scoped, ink
+  // is the install's own, so it is searched only for a principal acting in the install workspace.
+  // Anyone else is told the kind was not searched rather than handed the install's handwriting.
+  const inkSearchable = sourceWorkspace === LOCAL_WORKSPACE_ID
+
   const result = runLibrarySearch(
     {
       text,
@@ -102,6 +111,7 @@ export const GET = withRoute(async (req: Request) => {
       kinds,
       perKindLimit: limit,
       foldDigits: url.searchParams.get('digits') === '1',
+      skippedKinds: inkSearchable ? [] : ['ink'],
     },
     {
       now: Date.now,

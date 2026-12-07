@@ -22,6 +22,8 @@ export const en: Record<string, string> = {
   's6e.rules.suspend.hint':
     'Pausing stops new work only. Everyone can still read and export. Only a pause you asked for can be lifted here.',
   's6e.rules.refused': 'That was refused.',
+  's6e.rules.wrongWorkspace':
+    'That request belongs to a different workspace. Reload the page and try again.',
 
   's6e.rules.deletion.title': 'Deletion',
   's6e.rules.deletion.none': 'No deletion is scheduled.',
@@ -103,5 +105,8 @@ export const en: Record<string, string> = {
   's6e.mail.resend': 'Send it again',
   's6e.mail.resendLater': 'A resend is possible from {at}.',
   's6e.mail.resendFailed': 'The resend did not go out.',
+  's6e.mail.newLink': 'Send a new link',
+  's6e.mail.extend': 'Add seven days',
+  's6e.mail.actionFailed': 'That did not go through.',
   's6e.mail.expiry': 'The mail state never extends or shortens the invitation expiry.',
 }

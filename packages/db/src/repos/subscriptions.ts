@@ -90,20 +90,33 @@ export function getWorkspaceSubscription(
   return row ? toSubscriptionRow(row) : null
 }
 
-/** Write the row as given, replacing the workspace's existing one. The caller owns the rules. */
+/**
+ * The row as stored, with the id the database assigned. `workspace_subscriptions.id` is an integer
+ * the row gets on insert, so a caller that has to name the row it just wrote (an audit target, say)
+ * reads it from here instead of inventing one out of the workspace id. The rest of the app still
+ * sees `SubscriptionRow`; this only widens the value `saveWorkspaceSubscription` hands back.
+ */
+export type SavedSubscriptionRow = SubscriptionRow & { id: number }
+
+/**
+ * Write the row as given, replacing the workspace's existing one. The caller owns the rules. The
+ * returned row is the same data plus the stored id, read back from the write itself.
+ */
 export function saveWorkspaceSubscription(
   row: SubscriptionRow,
   now: string = new Date().toISOString(),
   db: LearningHubDB = getDb(),
-): SubscriptionRow {
-  db.insert(workspaceSubscriptions)
+): SavedSubscriptionRow {
+  const saved = db
+    .insert(workspaceSubscriptions)
     .values({ ...toColumns(row, now), createdAt: now })
     .onConflictDoUpdate({
       target: workspaceSubscriptions.workspaceId,
       set: toColumns(row, now),
     })
-    .run()
-  return row
+    .returning({ id: workspaceSubscriptions.id })
+    .all()[0]!
+  return { ...row, id: saved.id }
 }
 
 /**
@@ -174,7 +187,17 @@ export function markSubscriptionNotice(input: {
   return saveWorkspaceSubscription(next, input.at)
 }
 
-/** Every workspace with a subscription row: what a scheduled notice run iterates over. */
+/**
+ * Every workspace with a subscription row: what a scheduled notice run iterates over.
+ *
+ * It takes no caller and filters on nothing, so it answers with every workspace's row at once. That
+ * is right for the notice run it is written for and wrong for anything a session calls: a route
+ * wired to it would hand one workspace another's plan, seats and period dates. A member-facing
+ * caller needs a `workspaceId` argument filtered with
+ * `eq(workspaceSubscriptions.workspaceId, workspaceId)` first, or its own scoped query.
+ *
+ * NO CALL SITE YET. Only the tests call it; the notice run that will is not on main.
+ */
 export function listWorkspaceSubscriptions(db: LearningHubDB = getDb()): SubscriptionRow[] {
   return db.select().from(workspaceSubscriptions).all().map(toSubscriptionRow)
 }

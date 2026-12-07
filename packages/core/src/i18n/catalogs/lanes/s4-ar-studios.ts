@@ -1,5 +1,8 @@
 /** Arabic-mode leftovers: studio component strings (slice S45). */
 export const en: Record<string, string> = {
+  's4m.maxfocus.disclosures': 'Max Focus permission disclosures',
+  's4m.interleaving.targetDeck': 'Target deck for saved cards',
+  's4m.interleaving.category': 'Choose the structural category',
   's4m.reflectiveequilibrium.01': 'Epistemic Domain Suite:',
   's4m.reflectiveequilibrium.02': '1. Triad Reconciler',
   's4m.reflectiveequilibrium.03': '2. Coherence Graph',
@@ -1070,6 +1073,7 @@ export const en: Record<string, string> = {
   's4l.audio-commute.scheduled': '{count} scheduled with FSRS',
   's4l.audio-commute.gradeFailed': '{count} could not be graded (card removed?)',
   's4l.audio-commute.tmrQueued': '{count} queued for the sleep replay tonight',
+  's4l.audio-commute.pauseCountdown': '{seconds, number, 1}s',
   's4l.audio-commute.warnings': 'Bookkeeping warnings: {list}',
   's4m.constellation.graphAria':
     'Concept graph. Use the concept list below to inspect concepts with a keyboard.',
@@ -1184,4 +1188,6 @@ export const en: Record<string, string> = {
   's4m.categorization.kind.artificial_dimensional': 'artificial dimensional',
   's4m.categorization.kind.binary_structure': 'binary structure',
   's4m.categorization.kind.rule_boundary': 'rule boundary',
+  's4m.selfexplanation.copied': 'Copied Self-Explanation JSON to clipboard!',
+  's4m.selfexplanation.copyFailed': 'Could not copy. Select the text and copy it by hand.',
 }

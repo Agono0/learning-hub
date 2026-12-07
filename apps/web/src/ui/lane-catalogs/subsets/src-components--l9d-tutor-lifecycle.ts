@@ -38,6 +38,7 @@ registerLaneCatalogs({
     "l9.notes.tutorBlind": "This was delivered. You will not see whether it was accepted.",
     "l9.ratings.summary": "{average} out of {scale}, from {count} ratings. No one rating is shown.",
     "l9.sessions.cancelledByTutor": "Your tutor stopped tutoring, so this session was cancelled. Nothing is held against you.",
+    "l9.sessions.state.cancelled": "Cancelled by your tutor",
     "l9.tutor.err.overlapNamed": "That overlaps your {day} time, {from} to {to}.",
     "l9.tutor.find.window": "{mine} your time, {theirs} tutor time ({zone}).",
   },

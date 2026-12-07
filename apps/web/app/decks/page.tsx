@@ -61,6 +61,7 @@ import { DeckOptionsSheet } from '@/components/DeckOptionsSheet'
 import { InterleavingSchedulerModal } from '@/components/InterleavingSchedulerModal'
 import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend, apiUpload } from '@/lib/transport'
+import { readerTodayKey } from '@/lib/reader-day'
 import {
   Button,
   IconButton,
@@ -92,7 +93,19 @@ import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface, MotionItem } from '@/motion'
 import { planLimitRefusal } from '@learning-hub/core/billing/usage-rows'
 import { PlanLimitNotice } from '@/components/billing/PlanLimitNotice'
+import { trackEvent } from '@/lib/analytics'
 import './decks-lane-catalogs'
+
+/**
+ * The body of a pause request.
+ *
+ * `today` is the reader's day, not UTC's: the handler plans the pause and answers
+ * `paused: isPausedOn(plan.pausedUntil, today)` from it, so a UTC day shifts whether a deck reads as
+ * paused for everyone east or west of it, for part of every day (#2905).
+ */
+export function pauseBody(until: string): { until: string; today: string } {
+  return { until, today: readerTodayKey() }
+}
 
 interface DeckInfo {
   id: number
@@ -314,6 +327,9 @@ export default function DecksPage() {
     onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
     mutationFn: () => apiSend('/api/decks', 'POST', { name: newDeckName }),
     onSuccess: () => {
+      // A deck is created here, which is why the event lives here and not in the ingest studios:
+      // those add cards to a deck that already exists.
+      void trackEvent('deck.created', '/decks', { source: 'manual' })
       setNewDeckName('')
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
     },
@@ -329,7 +345,7 @@ export default function DecksPage() {
   const pauseUntilPickerRef = useRef<HTMLInputElement>(null)
   const [pauseNote, setPauseNote] = useState<string | null>(null)
   const optionsLabel = useAppTranslator(locale).t('l6.deckOptions.button')
-  const optionsDeck = decks.data?.decks.find((d) => d.id === optionsDeckId) ?? null
+  const optionsDeck = decks.data?.decks?.find((d) => d.id === optionsDeckId) ?? null
   const patchDeck = useMutation({
     onError: (err) => reportWriteFailure(err, 'failure.what.deck'),
     mutationFn: (payload: {
@@ -371,7 +387,7 @@ export default function DecksPage() {
   })
   const [deckFsrsNote, setDeckFsrsNote] = useState<string | null>(null)
   const selectedDeckObj = useMemo(
-    () => decks.data?.decks.find((d) => d.id === activeDeck) ?? null,
+    () => decks.data?.decks?.find((d) => d.id === activeDeck) ?? null,
     [decks.data, activeDeck],
   )
   const deleteDeck = useMutation({
@@ -391,10 +407,7 @@ export default function DecksPage() {
   // be re-read; the cards are untouched by design.
   const pauseDeck = useMutation({
     mutationFn: (payload: { id: number; until: string }) =>
-      apiSend(`/api/decks/${payload.id}/pause`, 'POST', {
-        until: payload.until,
-        today: new Date().toISOString().slice(0, 10),
-      }),
+      apiSend(`/api/decks/${payload.id}/pause`, 'POST', pauseBody(payload.until)),
     onSuccess: () => {
       setPauseFor(null)
       setPauseUntil('')
@@ -409,7 +422,27 @@ export default function DecksPage() {
     onError: () => setPauseNote(t('l11b.pause.endFailed')),
   })
 
-  const deckName = (id: number) => decks.data?.decks.find((d) => d.id === id)?.name ?? `deck ${id}`
+  /**
+   * A deck the app created for a studio stores an id; the name a person reads comes from the
+   * catalog, so the same row is "Self Explanation" in English and its own name in Arabic. A deck
+   * the learner named has no key and is shown exactly as they typed it.
+   */
+  const deckLabel = (name: string) => {
+    // Literal calls, because the subset generator cannot see a key that arrives through a lookup and
+    // these two names were dropped from the surface it built.
+    switch (name) {
+      case 'self-explanation':
+      case 'Self Explanation':
+        return t('l7.decks.system.selfExplanation')
+      case 'dual-coding':
+      case 'Dual Coding':
+        return t('l7.decks.system.dualCoding')
+      default:
+        return name
+    }
+  }
+  const deckName = (id: number) =>
+    deckLabel(decks.data?.decks?.find((d) => d.id === id)?.name ?? `deck ${id}`)
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['cards'] })
     void qc.invalidateQueries({ queryKey: queryKeys.decks })
@@ -559,7 +592,7 @@ export default function DecksPage() {
             disabled={!newDeckName.trim() || createDeck.isPending}
             onClick={() => createDeck.mutate()}
           >
-            Create
+            {t('l7.decks.create')}
           </Button>
         </div>
         {/* Deck chips cascade in (40ms steps, capped <300ms); StaggerItem is
@@ -577,7 +610,7 @@ export default function DecksPage() {
                 : 'border-(--glass-border) bg-white/70 dark:bg-(--glass-bg) text-secondary'
             }`}
           >
-            <Layers className="h-3.5 w-3.5" aria-hidden /> All decks
+            <Layers className="h-3.5 w-3.5" aria-hidden /> {t('l7.decks.allDecks')}
           </button>
           {(decks.data?.decks ?? []).map((d, deckIdx) => (
             <MotionItem
@@ -602,13 +635,17 @@ export default function DecksPage() {
                     className={`me-1.5 inline-block h-2.5 w-2.5 rounded-full ${deckColorChip(d.color)}`}
                   />
                 ) : null}
-                {d.emoji} {d.name}
-                <span className="ms-2 text-xs text-tertiary">
-                  <bdi dir="ltr">
-                    {d.due}/{d.total}
-                  </bdi>{' '}
-                  due
-                </span>
+                {d.emoji} {deckLabel(d.name)}
+                {/* A deck whose counts have not arrived has nothing to say here; the row showed
+                    "/ due" until the numbers landed. */}
+                {typeof d.due === 'number' && typeof d.total === 'number' ? (
+                  <span className="ms-2 text-xs text-tertiary">
+                    <bdi dir="ltr">
+                      {d.due}/{d.total}
+                    </bdi>{' '}
+                    {t('l7.decks.due')}
+                  </span>
+                ) : null}
                 {d.desiredRetention !== null && (
                   <span className="ms-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-ac-text dark:text-indigo-400">
                     {formatAppPercent(d.desiredRetention)}
@@ -1446,7 +1483,7 @@ function FormatEditor({
         />
         {v.options.map((opt, i) => (
           <div key={i} className="flex items-center gap-2">
-            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+            <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="radio"
                 name="mcq-correct"

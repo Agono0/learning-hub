@@ -11,7 +11,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface InviteRow {
   id: string
@@ -64,7 +64,7 @@ export function InviteListItem({
   const left = Math.max(0, row.maxUses - row.usedCount)
   return (
     <li
-      className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur transition-colors duration-200 dark:bg-white/5"
+      className="flex items-center justify-between gap-3 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 px-4 py-3 backdrop-blur transition-colors duration-200 dark:bg-white/5"
       data-testid="invite-row"
     >
       <div className="min-w-0 space-y-0.5">
@@ -212,7 +212,7 @@ export function ManageInvites({
           id="invite-lifetime"
           value={hours}
           onChange={(e) => setHours(Number(e.target.value))}
-          className="rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-sm backdrop-blur"
+          className="rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-1.5 text-sm backdrop-blur"
         >
           {LIFETIMES.map((l) => (
             <option key={l.hours} value={l.hours}>
@@ -227,7 +227,7 @@ export function ManageInvites({
       {freshCode ? (
         <div
           role="status"
-          className="rounded-2xl border border-white/10 bg-white/10 px-4 py-3 backdrop-blur"
+          className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/10 px-4 py-3 backdrop-blur"
         >
           <p className="text-xs text-faint">{t.t('l9.invites.manage.codeOnce')}</p>
           <p

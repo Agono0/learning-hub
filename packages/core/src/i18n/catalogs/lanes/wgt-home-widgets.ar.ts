@@ -1,5 +1,4 @@
 export const ar: Record<string, string> = {
-  'shell.nav.settings-widgets': 'ودجات الشاشة الرئيسية',
   'shell.navShort.settings-widgets': 'الودجات',
 
   'widgets.title': 'ودجات الشاشة الرئيسية',

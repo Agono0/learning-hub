@@ -21,6 +21,7 @@ import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { invoiceSettlements, invoices } from '../schema'
 import { appendAuditEvent } from './workspace-audit-trail'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB; now?: string }
 
@@ -154,7 +155,7 @@ export function markInvoiceSettled(
 ): InvoiceSettlementRecord {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const state = invoiceSettlementState(input.workspaceId, input.invoiceId, { db: t })
     const decided = decideMarkSettled({
@@ -191,7 +192,7 @@ export function markInvoiceSettled(
     return toRecord(
       t.select().from(invoiceSettlements).where(eq(invoiceSettlements.id, row.id)).get()!,
     )
-  })
+  }, db)
 }
 
 export interface ReverseSettlementInput {
@@ -210,7 +211,7 @@ export function reverseInvoiceSettlement(
 ): InvoiceSettlementRecord {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const state = invoiceSettlementState(input.workspaceId, input.invoiceId, { db: t })
     const decided = decideUnmark({
@@ -258,5 +259,5 @@ export function reverseInvoiceSettlement(
     return toRecord(
       t.select().from(invoiceSettlements).where(eq(invoiceSettlements.id, row.id)).get()!,
     )
-  })
+  }, db)
 }

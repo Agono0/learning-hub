@@ -42,6 +42,10 @@ export const en: Record<string, string> = {
   's6d.bulk.undoWindow': 'Undo for {minutes} minutes',
   's6d.bulk.none': 'Select pages to act on them together',
   's6d.bulk.failed': 'The bulk action failed.',
+  's6d.bulk.needsConfirm':
+    'This many pages need the count typed before the action runs. Nothing was changed.',
+  's6d.bulk.confirmMismatch': 'The number typed does not match the count. Nothing was changed.',
+  's6d.bulk.targetInSelection': 'A page cannot be moved inside itself. Pick a different place.',
 
   's6d.surgery.title': 'Page surgery',
   's6d.surgery.open': 'Merge or split this page',
@@ -69,7 +73,7 @@ export const en: Record<string, string> = {
   's6d.split.commit': 'Split',
   's6d.split.done': '{count, plural, one {Created # page} other {Created # pages}}',
   's6d.split.refused.no-sections': 'There is no heading at that level.',
-  's6d.split.refused.too-many-sections': 'That would create more than 50 pages.',
+  's6d.split.refused.too-many-sections': 'That would create more than {max} pages.',
   's6d.extract.title': 'Extract selection',
   's6d.extract.mode.link': 'Replace it with a link',
   's6d.extract.mode.embed': 'Replace it with an embed',

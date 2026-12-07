@@ -182,3 +182,18 @@ test('debt the tree no longer owes is slack', () => {
   ])
   assert.deepEqual(debtSlack(current, allowlist, {}), [])
 })
+
+test('a JSX attribute on the next line is not the noun a number is glued to', () => {
+  // The shape that reported a finding in a card with no noun: the number's JSX closes, and the
+  // next line opens a prop. `icon` is an attribute name, not a word the number is counted against.
+  const attr = ['value={formatAppNumber(d.dueCount)}', '  icon={<Flame />}'].join('\n')
+  assert.deepEqual(
+    scanText(attr, 'apps/web/x.tsx').filter((f) => f.rule === 'number-plus-noun'),
+    [],
+  )
+  // Control: the same call with a real noun after it is still a finding.
+  const noun = scanText('{formatAppNumber(n)} cards', 'apps/web/x.tsx').filter(
+    (f) => f.rule === 'number-plus-noun',
+  )
+  assert.equal(noun[0]?.count, 1)
+})

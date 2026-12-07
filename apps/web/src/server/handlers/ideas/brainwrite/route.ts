@@ -19,7 +19,7 @@ const brainwriteSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, brainwriteSchema)
   const userIdeas = (body.userIdeas ?? []).filter((i) => i.trim())
 

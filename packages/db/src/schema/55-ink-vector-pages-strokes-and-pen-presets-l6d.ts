@@ -307,8 +307,10 @@ export type VaultAtRestLogRow = typeof vaultAtRestLog.$inferSelect
 /**
  * The workspace vault epoch (migration 616, spec 27 ENC-294): one row per bump, and the highest row is
  * the epoch in force. A member removal writes a row inside the removal transaction, so the epoch and
- * the removal cannot disagree. Content written under an epoch cannot be opened by a wrap from an
- * older one, which is what makes a removal a revocation rather than a bookkeeping entry.
+ * the removal cannot disagree. It is a record, not encryption: no workspace key is ever created in
+ * this tree, workspace content is stored in plain text, and a wrap from an older epoch has nothing to
+ * refuse. A removal revokes access by revoking sessions and deleting page grants, and this row says
+ * what was written after it.
  */
 export const workspaceVaultEpochs = table(
   'workspace_vault_epochs',
@@ -329,10 +331,13 @@ export const workspaceVaultEpochs = table(
 export type WorkspaceVaultEpochRow = typeof workspaceVaultEpochs.$inferSelect
 
 /**
- * One wrapped copy of a workspace vault key (migration 616, spec 27 ENC-294): per custodian and device,
- * with the epoch it was made under. The service stores wraps and never a usable copy of the key, so it
- * can delete a wrap but cannot open one. A removal deletes the removed person's wraps and moves
- * everyone else onto the new epoch.
+ * One wrapped key per member and device (migration 616, spec 27 ENC-294), with the epoch it was made
+ * under. The name says workspace key, and that is what the spec intends this table to hold, but no
+ * workspace key is ever created: the bytes a device writes here are its private vault's wrapped key
+ * (`apps/web/src/lib/vault-epoch-reporter.ts`), and nothing opens workspace content with them.
+ * Renaming the table to say so is a separate change with its own migration and ADR. The service stores
+ * wraps and never a usable copy of a key, so it can delete a wrap but cannot open one. A removal
+ * deletes the removed person's wraps and moves everyone else onto the new epoch.
  */
 export const workspaceKeyWraps = table(
   'workspace_key_wraps',

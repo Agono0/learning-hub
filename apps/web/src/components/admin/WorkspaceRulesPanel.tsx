@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { WorkspaceRules } from '@learning-hub/core/workspace'
 import { Button, Callout, Panel, Skeleton, TextArea } from '@/ui'
-import { apiGet, apiSend } from '@/lib/transport'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -70,7 +70,11 @@ export function WorkspaceRulesPanel({ workspaceId, t }: { workspaceId: string; t
         await apiSend('/api/admin/workspace-rules', 'POST', { workspaceId, ...body })
         await load()
       } catch (error) {
-        setRefusal(error instanceof Error ? error.message : t('s6e.rules.refused'))
+        setRefusal(
+          error instanceof HubApiError && error.code === 'wrong_workspace'
+            ? t('s6e.rules.wrongWorkspace')
+            : t('s6e.rules.refused'),
+        )
       } finally {
         setBusy(false)
       }

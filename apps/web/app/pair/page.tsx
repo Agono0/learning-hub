@@ -5,8 +5,8 @@
  * page never creates an owner by itself. The code comes from `learning-hub auth init` (first
  * time) or `auth pair-device` / the owner's signed-in session (more devices).
  */
-import React, { useState } from 'react'
-import { apiSend } from '@/lib/transport'
+import React, { useEffect, useState } from 'react'
+import { apiGet, apiSend } from '@/lib/transport'
 import { pairFailureMessage } from '@/lib/pair-failure'
 import { Button, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -23,6 +23,13 @@ import './pair-lane-catalogs'
  */
 const PAIR_DONE_HOLD_MS = 900
 
+/**
+ * The shortest code the server accepts, from its own schema (`src/server/handlers/auth/pair/route.ts`,
+ * `secret: z.string().trim().min(10)`). The submit stays disabled below it so the page cannot build a
+ * request the server rejects on shape.
+ */
+const SECRET_MIN = 10
+
 export default function PairPage() {
   const { t, dir } = useAppTranslator()
   const [secret, setSecret] = useState('')
@@ -30,6 +37,26 @@ export default function PairPage() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [done, setDone] = useState(false)
+  const [ownerExists, setOwnerExists] = useState(false)
+
+  /**
+   * An install that already has an owner has nothing to offer this page: the POST would answer 409
+   * after the reader had typed a code in. `GET /api/auth/pair` answers that one question, so the page
+   * asks it once on mount and closes the form when the answer is yes (#2936).
+   */
+  useEffect(() => {
+    let live = true
+    void apiGet<{ ownerInitialized: boolean }>('/api/auth/pair')
+      .then((state) => {
+        if (live && state.ownerInitialized) setOwnerExists(true)
+      })
+      // A failed check leaves the form open. The POST still answers, and a page that closed itself
+      // because a read failed would refuse a pairing that is still possible.
+      .catch(() => undefined)
+    return () => {
+      live = false
+    }
+  }, [])
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -63,17 +90,26 @@ export default function PairPage() {
             through aria-describedby, so it is read with the input instead of sitting below the form.
             A refusal is about the code too, and the kit's field error is this page's one error
             rendering - role="alert", aria-invalid and the danger token - where the page used to draw
-            a raw palette step of its own (#2936). */}
+            a raw palette step of its own (#2936). The owner line is the same field error: it is the
+            reason this form is closed, and it says so where the code is taken. */}
         <TextField
           label={t('l5auth.field.label')}
           value={secret}
           onChange={(e) => setSecret(e.target.value)}
           autoComplete="off"
+          // A pairing secret is `lhp_` plus 32 random base64url bytes: case-sensitive, with no words
+          // to correct. The phone must not capitalise the first character or replace a run with a
+          // suggestion, and the keyboard stays a text one (#2936).
+          autoCapitalize="none"
+          autoCorrect="off"
+          inputMode="text"
+          maxLength={200}
           spellCheck={false}
           dir="ltr"
           required
+          disabled={ownerExists}
           hint={t('l5auth.help.first')}
-          error={message ?? undefined}
+          error={ownerExists ? t('l5auth.error.owner') : (message ?? undefined)}
         />
         <TextField
           label={t('l5auth.field.device')}
@@ -81,12 +117,18 @@ export default function PairPage() {
           onChange={(e) => setDevice(e.target.value)}
           placeholder={t('l5auth.field.devicePlaceholder')}
           maxLength={120}
+          disabled={ownerExists}
         />
         {done ? <p role="status">{t('l5auth.done')}</p> : null}
-        <Button type="submit" disabled={busy || secret.trim().length < 10}>
+        <Button type="submit" disabled={ownerExists || busy || secret.trim().length < SECRET_MIN}>
           {busy ? t('l5auth.submitting') : t('l5auth.submit')}
         </Button>
       </form>
+      {secret.trim().length > 0 && secret.trim().length < SECRET_MIN ? (
+        <p className="text-xs opacity-70" data-hint="code-length">
+          {t('l5auth.help.codeLength', { min: SECRET_MIN })}
+        </p>
+      ) : null}
       <p className="text-xs opacity-70">{t('l5auth.help.more')}</p>
     </div>
   )

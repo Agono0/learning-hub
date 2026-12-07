@@ -19,5 +19,8 @@ registerLaneCatalogs({
     "collab.comment.hide.spam": "Spam",
     "collab.comment.reaction": "React with",
     "collab.comment.unhide": "Unhide",
+    "collab.live.status.connecting": "Connecting live editing",
+    "collab.live.status.failed": "Live editing lost its connection. Your saved text is not affected.",
+    "collab.live.status.live": "Live editing is on",
   },
 })

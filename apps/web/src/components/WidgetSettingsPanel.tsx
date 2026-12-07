@@ -24,7 +24,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { LayoutGrid, Smartphone } from 'lucide-react'
 import { Button, Callout, PageHeader, Panel, Toggle } from '@/ui'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--wgt-home-widgets'
 import { apiGet } from '@/lib/transport'
 import { queryKeys } from '@/lib/query-keys'
 import { useAppTranslator } from '@/lib/use-app-translator'
@@ -53,6 +53,7 @@ import {
   requestHomeWidgetPin,
   saveHomeWidgetConfig,
 } from '@/platform/widgets'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 /**
  * The accent swatches, in the same order as `WIDGET_ACCENTS`. The Android renderer holds the same
@@ -415,7 +416,16 @@ export function WidgetSettingsPanel({ locale: localeProp }: { locale?: string })
             </span>
             <span className="text-11 text-neutral-500">{syncedLine}</span>
           </div>
-          {previewRows.length === 0 ? (
+          {/* A read that failed is not a preview full of zeros. `widgetPreviewRows` builds a row
+              per configured item whatever the snapshot holds, so keying this on an empty list
+              meant a failed dashboard read drew `0`, `0`, `-`, `0` as if it had answered. */}
+          {dashboard.error && !dashboard.data ? (
+            <LocalizedLoadFailure
+              error={dashboard.error}
+              what={t('widgets.preview.title')}
+              onRetry={() => void dashboard.refetch()}
+            />
+          ) : previewRows.length === 0 ? (
             <p className="text-sm text-neutral-400">{t('widgets.preview.empty')}</p>
           ) : (
             previewRows.map((row) => (

@@ -21,7 +21,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "bash ../../scripts/typecheck-web.sh",
-    "test": "vitest run",
+    "test": "node ../../scripts/check-test-collection.mjs --config vitest.config.ts",
     "test:dom": "node ../../scripts/check-test-collection.mjs --config vitest.dom.config.ts",
     "test:ui": "playwright test"
   },

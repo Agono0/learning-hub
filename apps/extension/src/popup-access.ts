@@ -44,7 +44,7 @@ export async function renderCapabilities(): Promise<void> {
     name.textContent = text(`capture.ext.feature.${row.feature}`)
     const detail = document.createElement('td')
     detail.className = 'detail'
-    detail.textContent = text(row.template)
+    detail.textContent = row.template ? text(row.template) : ''
     const state = document.createElement('td')
     state.className = 'state'
     state.textContent = text(row.works ? 'capture.ext.state.on' : 'capture.ext.state.off')

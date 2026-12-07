@@ -13,7 +13,7 @@ import { requirePrincipal } from '@/lib/auth'
 // what rules surfaced), so it takes the rules grant. No capture.review capability exists; see the note
 // in auto-tags/route.ts for why reusing capture.rules beats inventing one.
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'capture.read', keySafe: true })
+  requirePrincipal(req, { capability: 'capture.read' })
   // Ask for one more than the list holds is not enough for a total, so read a bounded window and
   // let the core cut it to 20. 500 is far above any realistic unfiled inbox.
   const rows = captureUsageRepo.unfiledCaptures(500)

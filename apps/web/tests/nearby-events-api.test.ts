@@ -13,6 +13,7 @@ import { join } from 'node:path'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-nearby-events-')), 't.db')
 
 import { ownerHeaders } from './helpers/principal'
+import { mintRestrictedKey } from './helpers/restricted-principal'
 
 /** A request carrying the paired owner's session: the nearby routes resolve a real principal. */
 function ownerRequest(url: string, init: RequestInit = {}): Request {
@@ -78,6 +79,17 @@ describe('GET /api/nearby/events', () => {
   it('refuses a limit that is not a positive number', async () => {
     const res = await get('?limit=0')
     expect(res.status).toBe(422)
+  })
+
+  it('keeps key reads available without running the retention sweep', async () => {
+    const { makeTestOwner } = await import('./helpers/principal')
+    const owner = await makeTestOwner()
+    const key = mintRestrictedKey(owner, { scopes: ['page:read'] })
+    const { resetHistoryMaintenanceClock } = await import('@/server/nearby/history-maintenance')
+    resetHistoryMaintenanceClock()
+    const res = await H.GET(new Request(URL_BASE, { headers: key.headers }))
+    expect(res.status).toBe(200)
+    expect(((await res.json()) as { ok: boolean }).ok).toBe(true)
   })
 })
 

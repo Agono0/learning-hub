@@ -30,7 +30,7 @@ vi.mock('@/lib/transport', () => ({
       return Promise.resolve({
         hits: [
           {
-            kind: 'page',
+            kind: 'note',
             id: 1,
             title: 'Renewal notes',
             snippet: 'the renewal lands in March',
@@ -39,6 +39,8 @@ vi.mock('@/lib/transport', () => ({
             matchCount: 1,
           },
         ],
+        ok: true,
+        mode: 'fts5',
         nextOffset: null,
         total: 1,
         counts: {},

@@ -76,7 +76,6 @@ export const en: Record<string, string> = {
     'Storage is blocked, so this screen shows defaults rather than the values you saved.',
   'storage.failure.write':
     'Storage is full or blocked, so the change you just made applies to this visit only and will not survive a reload.',
-  'route.title.settings.shortcuts': 'Shortcuts',
   'platform.storage.title': 'Storage on this device',
   'platform.storage.usage': '{used} of about {quota} used',
   'platform.storage.level.ok': 'Plenty of room',
@@ -106,7 +105,6 @@ export const en: Record<string, string> = {
   'platform.lockdown.feature.background-sync': 'Background sync may wait until you open the app.',
   'platform.lockdown.feature.push-reminders': 'Reminders may arrive only while the app is open.',
 
-  'route.title.settings.device': 'This device',
   'platform.device.section.motion.title': 'Motion',
   'platform.device.section.motion.subtitle':
     'What moves on this device, how far the stagger may run, and what happens when motion is off.',

@@ -75,6 +75,51 @@ export function WorkspaceAdminConsole() {
   const [selfMemberId, setSelfMemberId] = useState<string | null>(null)
   const [membersFailed, setMembersFailed] = useState(false)
   const [tab, setTab] = useState<AdminTabKey>('members')
+  // WIC-001 rule 2: the rename is a field on this page, not a browser prompt. A prompt carried
+  // the browser's own words, could not show the refusal beside the field, and could be suppressed
+  // so the control did nothing.
+  const [renameOpen, setRenameOpen] = useState(false)
+  const [renameValue, setRenameValue] = useState('')
+
+  const submitRename = useCallback(
+    async (target: WorkspaceRow) => {
+      const name = renameValue.trim()
+      if (!name || name === target.name) {
+        setRenameOpen(false)
+        return
+      }
+      setRenaming(true)
+      setIdentityNotice(null)
+      setIdentityFailed(false)
+      try {
+        const body = await apiSend<{ workspace?: { name: string; slug: string } }>(
+          `/api/admin/workspace/identity?workspaceId=${encodeURIComponent(target.id)}`,
+          'PATCH',
+          { name },
+        )
+        const renamed = body.workspace?.name ?? name
+        setWorkspaces((list) =>
+          list ? list.map((w) => (w.id === target.id ? { ...w, name: renamed } : w)) : list,
+        )
+        setIdentityFailed(false)
+        setIdentityNotice(t('l7.admin.identity.renamed', { name: renamed }))
+        setRenameOpen(false)
+      } catch (error) {
+        // A refusal is not a failure. Only a 403 is about the permission, and that line sits next
+        // to the control; a 500, a timeout or an offline browser says the change did not go through
+        // and says nothing about what this person may do.
+        setIdentityFailed(true)
+        setIdentityNotice(
+          error instanceof HubApiError && error.status === 403
+            ? t('l7.admin.identity.refused')
+            : writeFailureText(error, 'failure.what.newName'),
+        )
+      } finally {
+        setRenaming(false)
+      }
+    },
+    [renameValue, t],
+  )
 
   useEffect(() => {
     // retry counter: bumping it re-runs this effect
@@ -236,45 +281,50 @@ export function WorkspaceAdminConsole() {
       <div className="flex flex-wrap items-center gap-3">
         <Button
           variant="ghost"
+          data-testid="admin-rename-open"
           disabled={!workspace || renaming}
           onClick={() => {
             if (!workspace) return
-            const name = window.prompt(t('l7.admin.identity.name.label'), workspace.name)
-            if (!name || name === workspace.name) return
-            setRenaming(true)
+            setRenameValue(workspace.name)
             setIdentityNotice(null)
             setIdentityFailed(false)
-            void apiSend<{ workspace?: { name: string; slug: string } }>(
-              `/api/admin/workspace/identity?workspaceId=${encodeURIComponent(workspace.id)}`,
-              'PATCH',
-              { name },
-            )
-              .then((body) => {
-                const renamed = body.workspace?.name ?? name
-                setWorkspaces((list) =>
-                  list
-                    ? list.map((w) => (w.id === workspace.id ? { ...w, name: renamed } : w))
-                    : list,
-                )
-                setIdentityFailed(false)
-                setIdentityNotice(t('l7.admin.identity.renamed', { name: renamed }))
-              })
-              .catch((error: unknown) => {
-                // A refusal is not a failure. Only a 403 is about the permission, and that line
-                // sits next to the control; a 500, a timeout or an offline browser says the change
-                // did not go through and says nothing about what this person may do.
-                setIdentityFailed(true)
-                setIdentityNotice(
-                  error instanceof HubApiError && error.status === 403
-                    ? t('l7.admin.identity.refused')
-                    : writeFailureText(error, 'failure.what.newName'),
-                )
-              })
-              .finally(() => setRenaming(false))
+            setRenameOpen(true)
           }}
         >
           {t('l7.admin.identity.rename')}
         </Button>
+        {renameOpen && workspace ? (
+          <form
+            data-testid="admin-rename"
+            className="flex flex-wrap items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault()
+              void submitRename(workspace)
+            }}
+          >
+            <label className="flex items-center gap-2 text-sm">
+              <span className="text-tertiary">{t('l7.admin.identity.name.label')}</span>
+              <input
+                className="rounded border px-2 py-1"
+                value={renameValue}
+                onChange={(event) => setRenameValue(event.target.value)}
+                disabled={renaming}
+              />
+            </label>
+            <Button variant="secondary" size="sm" type="submit" disabled={renaming}>
+              {t('l7.admin.identity.rename.save')}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              type="button"
+              disabled={renaming}
+              onClick={() => setRenameOpen(false)}
+            >
+              {t('l7.admin.identity.rename.cancel')}
+            </Button>
+          </form>
+        ) : null}
         {identityNotice && (
           <span
             role={identityFailed ? 'alert' : undefined}

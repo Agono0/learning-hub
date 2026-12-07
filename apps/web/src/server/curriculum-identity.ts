@@ -11,6 +11,7 @@
  */
 import { hasCapability } from '@learning-hub/core/auth/index'
 import { ROUTE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
+import type { CapabilityId } from '@learning-hub/core/workspace/capabilities'
 import type { Principal } from '@learning-hub/core/auth/index'
 import type { z } from 'zod'
 import { ApiError, readJson } from '@/lib/api'
@@ -53,8 +54,8 @@ function roleFor(principal: Principal): CourseRole {
  * one surface is refused here on every other. Without it the call only settles identity, and a key
  * of any scope reached every learner path in the curriculum.
  */
-export async function courseActor(req: Request, capability?: string): Promise<CourseActor> {
-  const principal = await requirePrincipal(req, capability ? { capability } : {})
+export async function courseActor(req: Request, capability: CapabilityId): Promise<CourseActor> {
+  const principal = await requirePrincipal(req, { capability })
   return { principal, actorId: principal.actorId, role: roleFor(principal) }
 }
 
@@ -62,7 +63,7 @@ export async function courseActor(req: Request, capability?: string): Promise<Co
 export async function bindCourseActor<B extends object>(
   req: Request,
   body: B,
-  capability?: string,
+  capability: CapabilityId,
 ): Promise<CourseActor> {
   const actor = await courseActor(req, capability)
   const rec = body as Record<string, unknown>
@@ -86,7 +87,7 @@ export async function bindCourseActor<B extends object>(
 export async function readCourseJson<T>(
   req: Request,
   schema: z.ZodType<T>,
-  capability?: string,
+  capability: CapabilityId,
 ): Promise<T> {
   const actor = await courseActor(req, capability)
   const text = await req.clone().text()

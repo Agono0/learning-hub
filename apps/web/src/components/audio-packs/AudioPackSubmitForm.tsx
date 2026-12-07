@@ -37,7 +37,9 @@ export function AudioPackSubmitForm({
   busy,
   onSubmit,
 }: {
-  t: Translator['t']
+  /** The form looks keys up, and passes `n` on the two sentences that carry it. */
+  t: (key: string, params?: Record<string, string | number>) => string
+
   busy: boolean
   onSubmit: (body: PackSubmissionBody) => void
 }) {

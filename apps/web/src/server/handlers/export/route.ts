@@ -29,7 +29,7 @@ function safeFileName(name: string): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const params = Object.fromEntries(new URL(req.url).searchParams)
   const parsed = querySchema.safeParse(params)
   if (!parsed.success) {

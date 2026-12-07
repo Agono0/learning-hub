@@ -10,6 +10,16 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l11d-template-publish": {
+    "l11d.check.asset": "Asset problem: {message}",
+    "l11d.check.document-error": "Template problem: {message}",
+    "l11d.check.document-warning": "Template note: {message}",
+    "l11d.check.dynamic-ref": "A binding on {deckId} picks its deck while the template runs. Learners cannot map that. Use a fixed deck name.",
+    "l11d.check.incomplete-language": "Some text has no translation in {language}. It will show in the default language there.",
+    "l11d.check.no-change-note": "No change note. Learners will see a version with no explanation.",
+    "l11d.check.no-rtl-variant": "No right-to-left language is listed. Readers of Arabic will see the page mirrored but untuned.",
+    "l11d.check.not-installable": "This app cannot draw these widgets: {widgets}.",
+    "l11d.check.note-too-long": "The change note is {chars} characters. The limit is {limit}.",
+    "l11d.check.rights-unconfirmed": "Confirm that you have the rights and that no personal data is inside.",
     "l11d.publish.blocked": "{count, plural, one {Fix # error before publishing.} other {Fix # errors before publishing.}}",
     "l11d.publish.cancel": "Cancel",
     "l11d.publish.confirm": "Publish release",
@@ -36,5 +46,8 @@ registerLaneCatalogs({
     "l11d.publish.title": "Review before you publish",
     "l11d.publish.version": "Version",
     "l11d.publish.visibility": "Who can install",
+    "l11d.publish.visibility.fixed": "This template already has a channel. Its visibility stays as it is: {words}",
+    "l11d.publish.visibility.invite": "Only people with an invite can install.",
+    "l11d.publish.visibility.link": "Anyone with the link can install.",
   },
 })

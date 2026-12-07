@@ -145,7 +145,7 @@ export function PeerInstructionStudio() {
               setSelectedSuiteId(e.target.value)
               handleReset()
             }}
-            className="text-xs font-medium rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-strong px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500"
+            className="text-xs font-medium rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-strong px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-sky-500"
           >
             {canonicalSuites.map((s) => (
               <option key={s.id} value={s.id}>
@@ -255,7 +255,7 @@ export function PeerInstructionStudio() {
                     className={`p-3.5 rounded-xl border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
                         ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/30 font-medium'
-                        : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
+                        : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:border-neutral-300'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -500,7 +500,7 @@ export function PeerInstructionStudio() {
               </div>
 
               <div className="space-y-2">
-                <label className="flex items-start gap-2.5 cursor-pointer text-xs text-strong">
+                <label className="flex items-start gap-2.5 cursor-pointer text-xs text-strong py-0.5 [@media(pointer:coarse)]:min-h-11">
                   <input
                     type="checkbox"
                     checked={discussionAcknowledged}
@@ -557,7 +557,7 @@ export function PeerInstructionStudio() {
               {suite.q1Options.map((opt) => {
                 const isSelected = q1Revote === opt.id
                 let optionStyle =
-                  'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
+                  'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:border-neutral-300'
                 if (q1RevoteSubmitted) {
                   if (opt.isCorrect) {
                     optionStyle = 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/30'
@@ -723,7 +723,7 @@ export function PeerInstructionStudio() {
               {suite.q2Options.map((opt) => {
                 const isSelected = q2TransferVote === opt.id
                 let optionStyle =
-                  'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
+                  'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:border-neutral-300'
                 if (q2TransferSubmitted) {
                   if (opt.isCorrect) {
                     optionStyle = 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/30'

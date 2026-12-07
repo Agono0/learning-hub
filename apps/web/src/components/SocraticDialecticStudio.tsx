@@ -229,9 +229,13 @@ export function SocraticDialecticStudio({
   const [graph, setGraph] = useState<ToulminArgumentGraph>(() => activeCase.defaultGraph)
 
   // Reset graph when switching case
+    // Resolve before moving state: a picker only offers ids from this list, but a stale or
+    // hand-edited one must not leave the selection naming one item while the panel shows the
+    // first. An id that names nothing leaves the selection where it was.
   const handleCaseChange = (slug: string) => {
+    const nextCase = DEEP_DIALECTIC_CASES.find((c) => c.slug === slug)
+    if (!nextCase) return
     setSelectedCaseSlug(slug)
-    const nextCase = DEEP_DIALECTIC_CASES.find((c) => c.slug === slug) || DEEP_DIALECTIC_CASES[0]!
     setGraph(nextCase.defaultGraph)
     setSelectedTurnIndex(0)
     setFallacyFlagFeedback(null)
@@ -713,7 +717,7 @@ export function SocraticDialecticStudio({
                 type="button"
                 disabled={!flaggedFallacyKey}
                 onClick={handleEvaluateFallacyFlag}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm h-6 [@media(pointer:coarse)]:min-h-11"
               >
                 <Gavel className="h-4 w-4 text-indigo-300" />
                 <span>{tr('debate.studio.radar.flag', { xp: 35 })}</span>
@@ -929,7 +933,7 @@ export function SocraticDialecticStudio({
                   type="button"
                   disabled={!lakatosRefinement.trim()}
                   onClick={handleEvaluateLakatos}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-600/30 py-2.5 text-xs font-bold text-status-warning-text hover:bg-amber-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-500/30 bg-amber-600/30 py-2.5 text-xs font-bold text-status-warning-text hover:bg-amber-600/50 disabled:opacity-40 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm h-6 [@media(pointer:coarse)]:min-h-11"
                 >
                   <Award className="h-4 w-4" />
                   <span>{tr('debate.studio.lakatos.submit')}</span>

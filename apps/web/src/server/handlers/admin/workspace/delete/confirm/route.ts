@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { confirmWorkspaceDelete } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -24,5 +25,7 @@ export const POST = withRoute(async (req: Request) => {
   // must be judged by its identity before its parameters are read, and a reviewer who moves this
   // call up to the top of the handler changes which refusal that caller gets.
   requirePrincipal(req, { capability: 'danger.delete-workspace', workspaceId: body.workspaceId })
+  // Confirming a delete is hosted work; the repo refuses it too (SUS-001 rule 7).
+  assertHostedWorkAllowed(body.workspaceId)
   return Response.json(confirmWorkspaceDelete(body))
 })

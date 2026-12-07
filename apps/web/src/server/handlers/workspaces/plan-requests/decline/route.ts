@@ -8,7 +8,7 @@
 import { z } from 'zod'
 import * as planRequestsRepo from '@learning-hub/db/repos/plan-requests'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const idPart = z.string().trim().min(1).max(200)
 
@@ -19,6 +19,7 @@ export const POST = withRoute(async (req: Request) => {
     z.object({ workspaceId: idPart, requestId: idPart, note: z.string().max(2000).optional() }),
   )
   requirePrincipal(req, { workspaceId: body.workspaceId })
+  requireKeyHolds(principal, 'billing.manage')
   const request = planRequestsRepo.decidePlanRequest({
     workspaceId: body.workspaceId,
     requestId: body.requestId,

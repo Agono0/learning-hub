@@ -38,21 +38,8 @@ export function seatCounts(room: StudyRoomState): {
 }
 
 /** Where this person stands in the queue, or -1 when they are not waiting. */
-export function waitingPosition(room: StudyRoomState, participantId: string | null): number {
-  if (!participantId) return -1
-  return room.queue.findIndex((q) => q.id === participantId)
-}
-
 /** True while this person is muted by the host: they keep their seat and lose their voice. */
-export function isMuted(room: StudyRoomState, participantId: string | null): boolean {
-  return participantId !== null && room.mutedIds.includes(participantId)
-}
-
 /** A person the host removed cannot come back with the same verified id. */
-export function isRemoved(room: StudyRoomState, participantId: string | null): boolean {
-  return participantId !== null && room.removedIds.includes(participantId)
-}
-
 /**
  * The catalog key for a `host_refused` code (spec SOC-1303). Both screens that send host actions
  * map the refusal here, so the same refusal reads the same on either one.
