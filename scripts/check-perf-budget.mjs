@@ -29,17 +29,28 @@
  *   node scripts/check-perf-budget.mjs --strict            # report, exit 1 on a finding not in the baseline
  *   node scripts/check-perf-budget.mjs --write-baseline    # accept today's findings, with reasons
  *   node scripts/check-perf-budget.mjs --write-artifact apps/web/src/lib/perf-report.json
+ *
+ * A `grown` finding names the routes that joined and left, not only the two numbers: a verdict that
+ * says "one more than allowed" and cannot say which one makes the reader re-derive it from a diff.
+ * The set it diffs against is scripts/perf-eager-routes.json, written with the baseline, because a
+ * baseline that records only counts cannot answer the question it fails on. Its lists must agree
+ * with the baseline's counts - that invariant is what keeps a hand edit to one of them from going
+ * unnoticed - and when the two disagree the run says so rather than diffing against the wrong set.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 
-const ROOT = resolve(import.meta.dirname, '..')
+// LH_GATE_ROOT lets a harness point this gate at a scratch tree, the way the other gates do.
+const ROOT = resolve(process.env.LH_GATE_ROOT ?? join(import.meta.dirname, '..'))
 const WEB = join(ROOT, 'apps/web')
 const SRC = join(WEB, 'src')
 const APP = join(WEB, 'app')
 const CORE = join(ROOT, 'packages/core/src')
 const BASELINE = join(ROOT, 'scripts/perf-eager-baseline.json')
+// The accepted route sets, one list per baseline entry. Kept beside the baseline rather than in it
+// so the file a human reads for the reasons stays readable.
+const ROUTE_SETS = join(ROOT, 'scripts/perf-eager-routes.json')
 const HEAVY_TABLE = join(ROOT, 'packages/core/src/perf/heavy-modules.json')
 
 const strict = process.argv.includes('--strict')
@@ -358,7 +369,8 @@ const list = [...findings.entries()].map(([key, finding]) => {
     ...finding,
     importers: finding.importers.sort(),
     routeCount: routes.length,
-    routes: routes.slice(0, 5),
+    // The whole set, not a sample: a grown finding names what joined, and the artifact carries it.
+    routes,
   }
 })
 list.sort((a, b) => {
@@ -369,6 +381,7 @@ list.sort((a, b) => {
 const baseline = existsSync(BASELINE)
   ? JSON.parse(readFileSync(BASELINE, 'utf8'))
   : { generatedAt: null, accepted: [] }
+const routeSets = existsSync(ROUTE_SETS) ? (JSON.parse(readFileSync(ROUTE_SETS, 'utf8')).routes ?? {}) : {}
 const acceptedEntries = baseline.accepted ?? []
 const acceptedByKey = new Map(acceptedEntries.map((entry) => [`${entry.pkg}|${entry.kind}`, entry]))
 const accepted = new Set(acceptedByKey.keys())
@@ -440,6 +453,19 @@ if (writeBaseline) {
     BASELINE,
     `${JSON.stringify({ generatedAt: new Date().toISOString(), accepted: written }, null, 2)}\n`,
   )
+  writeFileSync(
+    ROUTE_SETS,
+    `${JSON.stringify(
+      {
+        generatedAt: new Date().toISOString(),
+        note: 'The accepted route set behind each entry in scripts/perf-eager-baseline.json. A grown finding diffs against it so the check can name the routes that joined and left. Written by --write-baseline; its lists must equal the baseline counts.',
+        routes: Object.fromEntries(list.map((finding) => [`${finding.pkg}|${finding.kind}`, finding.routes])),
+      },
+      null,
+      2,
+    )}\n`,
+  )
+  console.log(`wrote ${rel(ROUTE_SETS)} with the accepted route set of ${written.length} finding(s)`)
   console.log(`wrote ${rel(BASELINE)} with ${written.length} accepted finding(s)`)
 }
 
@@ -503,9 +529,41 @@ if (stale.length) {
 if (grown.length) {
   lines.push('')
   for (const finding of grown) {
-    const entry = acceptedByKey.get(`${finding.pkg}|${finding.kind}`)
+    const key = `${finding.pkg}|${finding.kind}`
+    const entry = acceptedByKey.get(key)
     lines.push(
       `FAIL ${finding.pkg} (${finding.kind}) grew past its accepted reach: ${finding.routeCount} route(s), ${finding.importers.length} importer(s), accepted at ${entry.routes ?? '?'} and ${entry.importers ?? '?'}.`,
+    )
+    const recorded = routeSets[key]
+    if (!Array.isArray(recorded)) {
+      lines.push(
+        `      which routes: no accepted route list is recorded for ${key} in scripts/perf-eager-routes.json, so this run can only give the count. --write-baseline records the lists (and accepts today's numbers, so do not run it on a branch that has this finding).`,
+      )
+      continue
+    }
+    const joined = finding.routes.filter((route) => !recorded.includes(route))
+    const left = recorded.filter((route) => !finding.routes.includes(route))
+    if (joined.length) lines.push(`      joined: ${joined.join(', ')}`)
+    if (left.length) lines.push(`      left: ${left.join(', ')}`)
+    if (!joined.length && !left.length)
+      lines.push(
+        '      the route set is identical to the accepted one, so the count rose somewhere this diff cannot see - read the importer list',
+      )
+  }
+}
+
+// The lists and the counts must describe the same set: a list longer or shorter than the count it
+// sits beside is a hand edit, and diffing against it would name the wrong routes.
+let mismatchedSets = 0
+for (const entry of acceptedEntries) {
+  const key = `${entry.pkg}|${entry.kind}`
+  const recorded = routeSets[key]
+  if (!Array.isArray(recorded) || typeof entry.routes !== 'number') continue
+  if (recorded.length !== entry.routes) {
+    mismatchedSets += 1
+    lines.push('')
+    lines.push(
+      `FAIL scripts/perf-eager-routes.json records ${recorded.length} route(s) for ${key}; the baseline accepts ${entry.routes}. The list and the count must describe the same set, so nothing was diffed against it.`,
     )
   }
 }
@@ -519,7 +577,7 @@ if (fresh.length) {
 }
 lines.push('')
 lines.push(
-  `route prefetch: ${prefetch.inList} link(s) rendered inside a list, ${prefetch.marked} with an explicit prefetch`,
+  `route prefetch (informational - this section reports and never fails the check): ${prefetch.inList} link(s) rendered inside a list, ${prefetch.marked} with an explicit prefetch`,
 )
 for (const item of prefetch.offenders.slice(0, 8)) {
   lines.push(`  · ${item.file}: ${item.count} row link(s) let the default decide`)
@@ -529,8 +587,12 @@ if (prefetch.offenders.length > 8) {
 }
 if (prefetch.offenders.length === 0) {
   lines.push('  ok: every link rendered inside a list sets prefetch explicitly')
+} else {
+  lines.push(
+    '  no budget is defined for prefetch, so fixing these does not turn this check green: the eager findings above are what fail it.',
+  )
 }
 
 console.log(lines.join('\n'))
 
-if (strict && (fresh.length || grown.length)) process.exit(1)
+if (strict && (fresh.length || grown.length || mismatchedSets)) process.exit(1)
