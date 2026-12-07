@@ -68,9 +68,19 @@ const failures = []
 const couldNotRun = []
 const lines = []
 
-function run(command, commandArgs) {
-  return spawnSync(command, commandArgs, { cwd: root, encoding: 'utf8' })
+function run(command, commandArgs, options = {}) {
+  return spawnSync(command, commandArgs, { cwd: root, encoding: 'utf8', ...options })
 }
+
+/**
+ * V8's default old-space ceiling on the worker box is smaller than `check-scope-order` needs: it
+ * scans 5,095 files under `apps/web` in one `tsc --noResolve` pass and peaks around 1.4 GB, which
+ * the default heap aborts on (SIGABRT, reported as COULD-NOT-RUN). Raising the ceiling lets the
+ * same single scan finish in about 25 s; nothing about what the gate proves changes.
+ */
+const GATE_NODE_OPTIONS = [process.env.NODE_OPTIONS, '--max-old-space-size=2560']
+  .filter(Boolean)
+  .join(' ')
 
 /** 1. Every generator's own verdict, named separately. */
 function checkGenerators() {
@@ -139,7 +149,7 @@ function checkTemplateGates() {
       failures.push(`${gate.label}: could not run - ${gate.script} is missing`)
       continue
     }
-    const result = run(process.execPath, [script])
+    const result = run(process.execPath, [script], { env: { ...process.env, NODE_OPTIONS: GATE_NODE_OPTIONS } })
     ran += 1
     if (result.status === 0) continue
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`
