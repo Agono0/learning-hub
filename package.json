@@ -31,6 +31,7 @@
     "check:unrun-tests": "node scripts/check-unrun-tests.mjs",
     "check:dupe-keys": "node scripts/check-duplicate-keys.mjs",
     "check:dupbind": "node scripts/check-duplicate-bindings.mjs",
+    "check:close-proof": "node scripts/check-close-proof.mjs",
     "check:conflict-markers": "node scripts/check-conflict-markers.mjs",
     "test:conflict-markers": "node --test scripts/check-conflict-markers.test.mjs",
     "check:stray-python": "node scripts/check-stray-python.mjs",
