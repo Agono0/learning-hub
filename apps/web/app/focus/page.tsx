@@ -21,6 +21,7 @@ import {
 import {
   BREATH_SECONDS,
   FRICTION_PROMPT,
+  finishTimeVisibility,
   phoneProtocolChecklist,
   tickGate,
   createFrictionGate,
@@ -50,7 +51,8 @@ import {
 import type { FrictionTrigger } from '@learning-hub/core/src/types'
 import { apiGet, apiSend } from '@/lib/transport'
 import { requestFocusPresentation, releaseFocusPresentation } from '@/platform/pwa'
-import { Button, IconButton, PageHeader, SelectField, useToast } from '@/ui'
+import { Button, IconButton, PageHeader, SelectField, Toggle, useToast } from '@/ui'
+import { FocusModePicker } from '@/components/tasks/FocusModePicker'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { EmptyState, Skeleton } from '@/ui'
@@ -373,6 +375,12 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
   // The draft's own length, read back from the lifecycle: the summary can change it, and the ETA
   // line below has to follow the number the session will actually run (F2).
   const [draftMinutes, setDraftMinutes] = useState(25)
+  // Hydration-safe: the finish line depends on the wall clock, which can never match the
+  // prerendered HTML, so it is computed after mount (null until then).
+  const [finishLine, setFinishLine] = useState<string | null>(null)
+  useEffect(() => {
+    setFinishLine(finishTimeVisibility(new Date(), draftMinutes))
+  }, [draftMinutes])
   // Today's plan (AMB-1800 to AMB-1802). The screen only reads the planner's blocks; starting from
   // one pre-fills the task and the length, and a change during a session is noticed on the refresh.
   const [planNote, setPlanNote] = useState<string | null>(null)
@@ -551,13 +559,6 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
 
   const activeLock = maxLock.data?.lock
   const isMaxFocusActive = Boolean(activeLock?.active && activeLock?.mode === 'max')
-
-  // Auto-switch to Max Focus tab if an active Max Focus lock exists
-  useEffect(() => {
-    if (isMaxFocusActive && activeTab !== 'max') {
-      setActiveTab('max')
-    }
-  }, [isMaxFocusActive, activeTab])
 
   // Honest leak counting via Page Visibility. The count lives on the timer, not on this page, so
   // the immersive scene screen counts into the same number and a reload does not start at zero.
