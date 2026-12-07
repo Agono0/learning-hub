@@ -38,7 +38,11 @@ function Cell({ n, backdrop, material }: { n: number; backdrop: React.CSSPropert
       ) : (
         <div style={{ position: 'absolute', inset: 0, borderRadius: 24, overflow: 'hidden',
                       boxShadow: '0 12px 40px rgb(0 0 0 / 0.25), inset 0 1px 0 rgb(255 255 255 / 0.5)' }}>
-          <GlassRimSurface radius={24} tint={0.14} band={14} gain={28} frost={8} />
+          {/* The rim surface takes the lens's own parameterisation now: `bevel` is a fraction of the
+              shorter side, not a px band, and the displacement is `refraction`, a multiplier, not a px
+              gain. 14px on this 358px cell is 0.039, and 1.15 is the shipped refraction, so this cell
+              measures the material the app actually paints rather than the old band/gain bench. */}
+          <GlassRimSurface radius={24} tint={0.14} bevel={14 / Math.min(W, H)} refraction={1.15} frost={8} />
         </div>
       )}
       <span style={{ position: 'absolute', left: 8, bottom: 6, font: '11px ui-monospace, monospace', color: '#111' }}>{n}</span>

@@ -24,8 +24,8 @@
  * also written onto the element, so the hairline, the surface and the content clip agree. Pass the
  * same number the old `rounded-*` class gave: 24 for `rounded-3xl`, 16 for `rounded-2xl`.
  */
-import { useEffect, useRef } from 'react'
-import type { ComponentPropsWithoutRef, ElementType, ReactNode } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
+import type { ComponentPropsWithoutRef, ElementType, MutableRefObject, ReactNode, Ref } from 'react'
 import { cn } from '@/lib/utils'
 import { LiquidGlass } from './liquid-glass'
 import { GlassRimSurface } from './glass-rim-surface'
@@ -183,7 +183,18 @@ function useDrivenSheen(ref: React.RefObject<HTMLElement | null>) {
 }
 
 export type GlassPanelProps<T extends ElementType = 'div'> = GlassPanelOwnProps &
-  Omit<ComponentPropsWithoutRef<T>, keyof GlassPanelOwnProps>
+  Omit<ComponentPropsWithoutRef<T>, keyof GlassPanelOwnProps> & {
+    /**
+     * The panel's own host element.
+     *
+     * `ComponentPropsWithoutRef` excludes `ref`, and this component needs one of its own for the
+     * driven sheen, so a caller that also needs the node - a GSAP reveal, a scroll observer - could
+     * not have it: passing `ref` either failed to typecheck or was silently overwritten by the
+     * internal one. It is declared here and merged in the component, so both get the node. No
+     * painting changes: the element, its classes and the surface behind it are untouched.
+     */
+    ref?: Ref<HTMLElement>
+  }
 
 export function GlassPanel<T extends ElementType = 'div'>({
   as,
@@ -196,6 +207,7 @@ export function GlassPanel<T extends ElementType = 'div'>({
   positioned = false,
   className,
   children,
+  ref: callerRef,
   ...rest
 }: GlassPanelProps<T>) {
   const Tag = (as ?? 'div') as ElementType
@@ -204,10 +216,20 @@ export function GlassPanel<T extends ElementType = 'div'>({
 
   useDrivenSheen(ref)
 
+  // One callback ref for two owners: the sheen's own node and whatever the caller asked for.
+  const setRef = useCallback(
+    (node: HTMLElement | null) => {
+      ref.current = node
+      if (typeof callerRef === 'function') callerRef(node)
+      else if (callerRef) (callerRef as MutableRefObject<HTMLElement | null>).current = node
+    },
+    [callerRef],
+  )
+
   return (
     <Tag
       {...elementProps}
-      ref={ref as never}
+      ref={setRef as never}
       className={cn('glass-panel isolate', positioned ? undefined : 'relative', className)}
       style={{ borderRadius: radius, ...style }}
     >
