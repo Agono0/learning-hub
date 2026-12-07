@@ -470,4 +470,135 @@ export const en: Record<string, string> = {
   'platform.browser.fact.tooling.label': 'Where builds and data come from',
   'platform.browser.fact.tooling.value':
     'Store uploads come from {source}, and the CLI {cli}.',
+  'platform.failure.title': 'When something fails',
+  'platform.failure.copy': 'Copy summary',
+  'platform.failure.intro':
+    'What the platform layer does in each case, and the rule behind it. Set the case below; the answers come from the app\u2019s own rules, computed here and not sent anywhere.',
+  'platform.failure.summaryTitle': 'What the platform layer decides when something fails',
+  'platform.failure.copied': 'Summary copied.',
+  'platform.failure.clipboard':
+    'The clipboard is unavailable here; select the lines above instead.',
+  'platform.failure.field.platform': 'Platform',
+  'platform.failure.field.version': 'Version',
+  'platform.failure.field.ble': 'Bluetooth refusals this session',
+  'platform.failure.field.crashes': 'Crashes in five minutes',
+  'platform.failure.field.launchCrashes': 'Crashes within a minute of launch',
+  'platform.failure.field.backgroundFailures': 'Background failures in a row',
+  'platform.failure.field.banner': 'The local-network banner already showed today',
+  'platform.failure.group.permission': 'A permission is refused',
+  'platform.failure.group.crash': 'Something crashes',
+  'platform.failure.group.recovery': 'What survives the crash',
+  'platform.failure.group.version': 'This platform is too old',
+  'platform.failure.group.standing': 'Whatever the case is',
+  'platform.failure.platform.android': 'Android',
+  'platform.failure.platform.ios': 'iOS',
+  'platform.failure.platform.macos': 'macOS',
+  'platform.failure.platform.windows': 'Windows',
+  'platform.failure.platform.browser': 'Browser',
+  'platform.failure.word.ble.rationaleAndReask': 'Ask again once, with the reason for the ask.',
+  'platform.failure.word.ble.settingsDeepLink': 'Stop asking and link straight to Settings.',
+  'platform.failure.word.ble.silent': 'Stay quiet for the rest of this session.',
+  'platform.failure.word.platform.android': 'Android API level',
+  'platform.failure.word.platform.ios': 'iOS major',
+  'platform.failure.word.platform.macos': 'macOS major',
+  'platform.failure.word.platform.windows': 'Windows build',
+  'platform.failure.word.platform.browser': 'browser major',
+  'platform.failure.word.editingWorks': 'editing still works',
+  'platform.failure.word.editingStops': 'editing stops',
+  'platform.failure.word.fromFirstChange': 'from the first change',
+  'platform.failure.word.onlyAtClose': 'only at close',
+  'platform.failure.word.required': 'Required',
+  'platform.failure.word.notRequired': 'Not required',
+  'platform.failure.word.reportsNameAccounts': 'reports name accounts',
+  'platform.failure.word.noUsernames': 'no usernames go in a report',
+  'platform.failure.word.turningOffDeletes': 'turning it off deletes what is queued',
+  'platform.failure.word.queuedStay': 'queued reports stay',
+  'platform.failure.word.followsCapability': 'Follows what the platform can do',
+  'platform.failure.word.followsVersion': 'Follows a version check',
+  'platform.failure.word.may': 'it may',
+  'platform.failure.word.mayNot': 'it may not',
+  'platform.failure.fact.bleDenial.label':
+    '{count, plural, =0 {Bluetooth refused nothing this session} one {Bluetooth refused once this session} other {Bluetooth refused # times this session}}',
+  'platform.failure.fact.bleDenial.value': '{step}',
+  'platform.failure.fact.iosBanner.label.allowed': 'Local network refused today',
+  'platform.failure.fact.iosBanner.label.shown': 'Local network banner already shown today',
+  'platform.failure.fact.iosBanner.value.allowed': 'One banner with a Settings link.',
+  'platform.failure.fact.iosBanner.value.shown':
+    'No second banner today: the limit is {max} a day.',
+  'platform.failure.fact.pairingFallback.label': 'Typing a pairing code by hand',
+  'platform.failure.fact.pairingFallback.value.available':
+    'Available in every error state; no failure removes it.',
+  'platform.failure.fact.pairingFallback.value.unavailable': 'Unavailable.',
+  'platform.failure.fact.crashUpload.label': 'A crash report',
+  'platform.failure.fact.crashUpload.value.automatic': 'Uploaded automatically.',
+  'platform.failure.fact.crashUpload.value.local':
+    'Stays on the device. Remote reporting would be {policy}, with a sample shown first.',
+  'platform.failure.fact.crashFields.label': 'What a report would hold',
+  'platform.failure.fact.crashFields.value': '{fields}',
+  'platform.failure.fact.crashLoop.label':
+    '{count, plural, one {# crash in five minutes} other {# crashes in five minutes}}',
+  'platform.failure.fact.crashLoop.value.safe': 'Safe mode is offered: {disabled} stop.',
+  'platform.failure.fact.crashLoop.value.normal':
+    'Runs normally; safe mode needs three crashes in five minutes.',
+  'platform.failure.fact.launchCrashes.label':
+    '{count, plural, one {# crash within a minute of launch} other {# crashes within a minute of launch}}',
+  'platform.failure.fact.launchCrashes.value.safe':
+    'Safe mode: {off} off, and {editing}.',
+  'platform.failure.fact.launchCrashes.value.relaunch':
+    'Relaunch once, keeping the lock state the session had.',
+  'platform.failure.fact.launchCrashes.value.stayClosed':
+    'Stay closed and show the report instead of relaunching again.',
+  'platform.failure.fact.boundary.label': 'One pane fails',
+  'platform.failure.fact.boundary.value':
+    'The app does not blank. The pane offers {actions} and keeps unsaved input.',
+  'platform.failure.fact.backgroundFailures.label':
+    '{count, plural, one {# background failure in a row} other {# background failures in a row}}',
+  'platform.failure.fact.backgroundFailures.value.notice':
+    'One in-app notice, naming the cause: {causes}.',
+  'platform.failure.fact.backgroundFailures.value.none':
+    'No notice yet; it takes three in a row.',
+  'platform.failure.fact.vaultWrite.label': 'A crash while writing',
+  'platform.failure.fact.vaultWrite.value.torn': 'A half-written file is possible.',
+  'platform.failure.fact.vaultWrite.value.safe':
+    'Writes are {strategy}: the last good state survives, and a torn file is not possible.',
+  'platform.failure.fact.recoveryBuffer.label': 'Unsaved edits',
+  'platform.failure.fact.recoveryBuffer.value':
+    'Kept {when}, so a crash does not lose them.',
+  'platform.failure.fact.reportConsent.label': 'Consent for crash reports',
+  'platform.failure.fact.reportConsent.value': '{required}; {usernames}; {purge}.',
+  'platform.failure.fact.diagnosticsBundle.label': 'The diagnostics bundle',
+  'platform.failure.fact.diagnosticsBundle.value':
+    'Capped at {mb} MB, oldest entries trimmed first, and it works in safe mode.',
+  'platform.failure.fact.versionSupport.label': '{platform} {version}',
+  'platform.failure.fact.versionSupport.value.supported':
+    'Supported. The floor is {platform} {floor}.',
+  'platform.failure.fact.versionSupport.value.warn':
+    'One step behind: warned, with support ending {endDate}. Reading and export keep working.',
+  'platform.failure.fact.versionSupport.value.below':
+    'Below the floor of {floor}: this is the final version for this platform, and reading and export still work.',
+  'platform.failure.fact.endOfSupport.label': 'End of support and existing data',
+  'platform.failure.fact.endOfSupport.value.blocks': 'Blocks reading and export.',
+  'platform.failure.fact.endOfSupport.value.never':
+    'Never blocks reading or export; both keep working.',
+  'platform.failure.standing.capabilityNotVersion.label': 'A feature is offered on capability',
+  'platform.failure.standing.capabilityNotVersion.value':
+    '{follows}; a user-agent string decides nothing ({gating}).',
+  'platform.failure.standing.unsupportedBrowser.label': 'An unsupported browser',
+  'platform.failure.standing.unsupportedBrowser.value':
+    '{outcome}; with JavaScript off, {noJs}.',
+  'platform.failure.standing.unknownLinux.label': 'An unknown Linux distribution',
+  'platform.failure.standing.unknownLinux.value':
+    '{outcome}: a warning in the log, not a refusal.',
+  'platform.failure.standing.webTone.label': 'A web or PWA failure',
+  'platform.failure.standing.webTone.value':
+    '{tone}, never a red error screen; a failed worker update {swUpdate}.',
+  'platform.failure.standing.iosDiscovery.label': 'Background discovery on iOS',
+  'platform.failure.standing.iosDiscovery.value.claimed': 'Claimed in the interface.',
+  'platform.failure.standing.iosDiscovery.value.never':
+    'Never claimed, because the platform does not grant it.',
+  'platform.failure.standing.systemServices.label': 'System services and daemons',
+  'platform.failure.standing.systemServices.value.installs':
+    'The app installs its own daemons.',
+  'platform.failure.standing.systemServices.value.none':
+    'None installed; on Linux without mDNS the app shows {surface} instead.',
 }

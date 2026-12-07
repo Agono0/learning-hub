@@ -460,4 +460,134 @@ export const ar: Record<string, string> = {
   'platform.browser.fact.tooling.label': 'من أين تأتي النسخ والبيانات',
   'platform.browser.fact.tooling.value':
     'رفع المتجر يأتي من {source}، وأداة الطرفية {cli}.',
+  'platform.failure.title': 'حين يفشل شيء',
+  'platform.failure.copy': 'نسخ الملخّص',
+  'platform.failure.intro':
+    'ما تفعله طبقة المنصّة في كل حالة، والقاعدة التي وراءها. اضبط الحالة أدناه؛ الأجوبة تأتي من قواعد التطبيق نفسها، وتُحسب هنا ولا تُرسل إلى أي مكان.',
+  'platform.failure.summaryTitle': 'ما تقرّره طبقة المنصّة حين يفشل شيء',
+  'platform.failure.copied': 'نُسخ الملخّص.',
+  'platform.failure.clipboard': 'الحافظة غير متاحة هنا؛ حدّد الأسطر أعلاه بدلًا من ذلك.',
+  'platform.failure.field.platform': 'المنصّة',
+  'platform.failure.field.version': 'الإصدار',
+  'platform.failure.field.ble': 'مرات رفض البلوتوث في هذه الجلسة',
+  'platform.failure.field.crashes': 'الانهيارات في خمس دقائق',
+  'platform.failure.field.launchCrashes': 'الانهيارات خلال دقيقة من التشغيل',
+  'platform.failure.field.backgroundFailures': 'إخفاقات الخلفية المتتالية',
+  'platform.failure.field.banner': 'ظهر تنبيه الشبكة المحلية اليوم بالفعل',
+  'platform.failure.group.permission': 'رُفض إذن',
+  'platform.failure.group.crash': 'انهيار شيء',
+  'platform.failure.group.recovery': 'ما يبقى بعد الانهيار',
+  'platform.failure.group.version': 'هذه المنصّة قديمة جدًا',
+  'platform.failure.group.standing': 'في كل الحالات',
+  'platform.failure.platform.android': 'أندرويد',
+  'platform.failure.platform.ios': 'iOS',
+  'platform.failure.platform.macos': 'macOS',
+  'platform.failure.platform.windows': 'ويندوز',
+  'platform.failure.platform.browser': 'المتصفّح',
+  'platform.failure.word.ble.rationaleAndReask': 'اسأل مرة أخرى واحدة، مع ذكر سبب الطلب.',
+  'platform.failure.word.ble.settingsDeepLink': 'توقّف عن السؤال وانتقل مباشرة إلى الإعدادات.',
+  'platform.failure.word.ble.silent': 'ابقَ صامتًا لبقية هذه الجلسة.',
+  'platform.failure.word.platform.android': 'مستوى واجهة أندرويد',
+  'platform.failure.word.platform.ios': 'إصدار iOS الرئيسي',
+  'platform.failure.word.platform.macos': 'إصدار macOS الرئيسي',
+  'platform.failure.word.platform.windows': 'بناء ويندوز',
+  'platform.failure.word.platform.browser': 'الإصدار الرئيسي للمتصفّح',
+  'platform.failure.word.editingWorks': 'التحرير ما زال يعمل',
+  'platform.failure.word.editingStops': 'يتوقّف التحرير',
+  'platform.failure.word.fromFirstChange': 'من أول تغيير',
+  'platform.failure.word.onlyAtClose': 'عند الإغلاق فقط',
+  'platform.failure.word.required': 'مطلوب',
+  'platform.failure.word.notRequired': 'غير مطلوب',
+  'platform.failure.word.reportsNameAccounts': 'التقارير تذكر الحسابات',
+  'platform.failure.word.noUsernames': 'لا تدخل أسماء المستخدمين في التقرير',
+  'platform.failure.word.turningOffDeletes': 'إيقافه يحذف ما هو في الانتظار',
+  'platform.failure.word.queuedStay': 'التقارير المنتظرة تبقى',
+  'platform.failure.word.followsCapability': 'يتبع ما تستطيعه المنصّة',
+  'platform.failure.word.followsVersion': 'يتبع فحص الإصدار',
+  'platform.failure.word.may': 'يجوز',
+  'platform.failure.word.mayNot': 'لا يجوز',
+  'platform.failure.fact.bleDenial.label':
+    '{count, plural, zero {لم يُرفض البلوتوث في هذه الجلسة} one {رُفض البلوتوث مرة واحدة في هذه الجلسة} two {رُفض البلوتوث مرتين في هذه الجلسة} few {رُفض البلوتوث # مرات في هذه الجلسة} many {رُفض البلوتوث # مرة في هذه الجلسة} other {رُفض البلوتوث # مرة في هذه الجلسة}}',
+  'platform.failure.fact.bleDenial.value': '{step}',
+  'platform.failure.fact.iosBanner.label.allowed': 'رُفضت الشبكة المحلية اليوم',
+  'platform.failure.fact.iosBanner.label.shown': 'ظهر تنبيه الشبكة المحلية اليوم بالفعل',
+  'platform.failure.fact.iosBanner.value.allowed': 'تنبيه واحد مع رابط إلى الإعدادات.',
+  'platform.failure.fact.iosBanner.value.shown':
+    'لا تنبيه ثانٍ اليوم: الحد {max} في اليوم.',
+  'platform.failure.fact.pairingFallback.label': 'كتابة رمز الاقتران يدويًا',
+  'platform.failure.fact.pairingFallback.value.available':
+    'متاحة في كل حالة خطأ؛ ولا خطأ يزيلها.',
+  'platform.failure.fact.pairingFallback.value.unavailable': 'غير متاحة.',
+  'platform.failure.fact.crashUpload.label': 'تقرير الانهيار',
+  'platform.failure.fact.crashUpload.value.automatic': 'يُرفع تلقائيًا.',
+  'platform.failure.fact.crashUpload.value.local':
+    'يبقى على الجهاز. الإبلاغ عن بُعد سيكون {policy}، مع عرض عيّنة أولًا.',
+  'platform.failure.fact.crashFields.label': 'ما سيحتويه التقرير',
+  'platform.failure.fact.crashFields.value': '{fields}',
+  'platform.failure.fact.crashLoop.label':
+    '{count, plural, zero {لا انهيارات في خمس دقائق} one {انهيار واحد في خمس دقائق} two {انهياران في خمس دقائق} few {# انهيارات في خمس دقائق} many {# انهيارًا في خمس دقائق} other {# انهيار في خمس دقائق}}',
+  'platform.failure.fact.crashLoop.value.safe': 'يُعرض الوضع الآمن: يتوقّف {disabled}.',
+  'platform.failure.fact.crashLoop.value.normal':
+    'يعمل عاديًا؛ الوضع الآمن يحتاج ثلاثة انهيارات في خمس دقائق.',
+  'platform.failure.fact.launchCrashes.label':
+    '{count, plural, zero {لا انهيارات خلال دقيقة من التشغيل} one {انهيار واحد خلال دقيقة من التشغيل} two {انهياران خلال دقيقة من التشغيل} few {# انهيارات خلال دقيقة من التشغيل} many {# انهيارًا خلال دقيقة من التشغيل} other {# انهيار خلال دقيقة من التشغيل}}',
+  'platform.failure.fact.launchCrashes.value.safe':
+    'الوضع الآمن: يتوقّف {off}، و{editing}.',
+  'platform.failure.fact.launchCrashes.value.relaunch':
+    'إعادة التشغيل مرة واحدة، مع الحفاظ على حالة القفل التي كانت للجلسة.',
+  'platform.failure.fact.launchCrashes.value.stayClosed':
+    'يبقى مغلقًا ويعرض التقرير بدلًا من إعادة التشغيل مرة أخرى.',
+  'platform.failure.fact.boundary.label': 'يفشل جزء واحد',
+  'platform.failure.fact.boundary.value':
+    'لا تفرغ الشاشة. يعرض الجزء {actions} ويحفظ ما لم يُحفظ من إدخال.',
+  'platform.failure.fact.backgroundFailures.label':
+    '{count, plural, zero {لا إخفاقات خلفية متتالية} one {إخفاق خلفي واحد متتالٍ} two {إخفاقان خلفيان متتاليان} few {# إخفاقات خلفية متتالية} many {# إخفاقًا خلفيًا متتاليًا} other {# إخفاق خلفي متتالٍ}}',
+  'platform.failure.fact.backgroundFailures.value.notice':
+    'تنبيه واحد داخل التطبيق، يسمّي السبب: {causes}.',
+  'platform.failure.fact.backgroundFailures.value.none':
+    'لا تنبيه بعد؛ يلزم ثلاثة متتالية.',
+  'platform.failure.fact.vaultWrite.label': 'انهيار أثناء الكتابة',
+  'platform.failure.fact.vaultWrite.value.torn': 'من الممكن أن يبقى ملف مكتوب نصفه.',
+  'platform.failure.fact.vaultWrite.value.safe':
+    'الكتابة {strategy}: تبقى آخر حالة سليمة، ولا يمكن أن يبقى ملف مكتوب نصفه.',
+  'platform.failure.fact.recoveryBuffer.label': 'التعديلات غير المحفوظة',
+  'platform.failure.fact.recoveryBuffer.value':
+    'تُحفظ {when}، فلا يفقدها الانهيار.',
+  'platform.failure.fact.reportConsent.label': 'الموافقة على تقارير الانهيار',
+  'platform.failure.fact.reportConsent.value': '{required}؛ {usernames}؛ {purge}.',
+  'platform.failure.fact.diagnosticsBundle.label': 'حزمة التشخيص',
+  'platform.failure.fact.diagnosticsBundle.value':
+    'بحد {mb} ميغابايت، وتُقتطع أقدم المدخلات أولًا، وتعمل في الوضع الآمن.',
+  'platform.failure.fact.versionSupport.label': '{platform} {version}',
+  'platform.failure.fact.versionSupport.value.supported':
+    'مدعوم. الحدّ الأدنى هو {platform} {floor}.',
+  'platform.failure.fact.versionSupport.value.warn':
+    'خطوة واحدة خلف الحدّ: تحذير، والدعم ينتهي في {endDate}. القراءة والتصدير يعملان.',
+  'platform.failure.fact.versionSupport.value.below':
+    'أدنى من الحدّ {floor}: هذه آخر نسخة لهذه المنصّة، والقراءة والتصدير ما زالا يعملان.',
+  'platform.failure.fact.endOfSupport.label': 'انتهاء الدعم والبيانات الموجودة',
+  'platform.failure.fact.endOfSupport.value.blocks': 'يمنع القراءة والتصدير.',
+  'platform.failure.fact.endOfSupport.value.never':
+    'لا يمنع القراءة ولا التصدير أبدًا؛ كلاهما يبقى يعمل.',
+  'platform.failure.standing.capabilityNotVersion.label': 'الميزة تُعرض حسب القدرة',
+  'platform.failure.standing.capabilityNotVersion.value':
+    '{follows}؛ وسلسلة وكيل المستخدم لا تقرّر شيئًا ({gating}).',
+  'platform.failure.standing.unsupportedBrowser.label': 'متصفّح غير مدعوم',
+  'platform.failure.standing.unsupportedBrowser.value':
+    '{outcome}؛ ومع إيقاف JavaScript، {noJs}.',
+  'platform.failure.standing.unknownLinux.label': 'توزيعة لينكس غير معروفة',
+  'platform.failure.standing.unknownLinux.value':
+    '{outcome}: تحذير في السجل، لا رفض.',
+  'platform.failure.standing.webTone.label': 'فشل في الويب أو تطبيق PWA',
+  'platform.failure.standing.webTone.value':
+    '{tone}، وليس شاشة خطأ حمراء أبدًا؛ وتحديث العامل الفاشل {swUpdate}.',
+  'platform.failure.standing.iosDiscovery.label': 'الاكتشاف في الخلفية على iOS',
+  'platform.failure.standing.iosDiscovery.value.claimed': 'مذكور في الواجهة.',
+  'platform.failure.standing.iosDiscovery.value.never':
+    'غير مذكور أبدًا، لأن المنصّة لا تمنحه.',
+  'platform.failure.standing.systemServices.label': 'خدمات النظام والخوادم الخفية',
+  'platform.failure.standing.systemServices.value.installs':
+    'التطبيق يثبّت خدماته الخفية بنفسه.',
+  'platform.failure.standing.systemServices.value.none':
+    'لا شيء مثبَّت؛ وعلى لينكس بدون mDNS يعرض التطبيق {surface} بدلًا من ذلك.',
 }

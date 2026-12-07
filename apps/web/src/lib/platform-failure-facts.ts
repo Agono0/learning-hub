@@ -58,11 +58,19 @@ import {
 export type FailureGroup = 'permission' | 'crash' | 'recovery' | 'version'
 
 /** One line of the answer: what was decided, and which rule decided it. */
-export interface FailureFact {
+/** One line of the answer, as catalog keys and parameters: no English is composed here. */
+export interface FailureFactPart {
+  /** Stable id for the row, and the suffix of its label and value keys. */
   key: string
+  /** Which section of the panel the line belongs to. */
   group: FailureGroup
-  label: string
-  value: string
+  /** Catalog key suffix under `platform.failure.` for the label. */
+  labelKey: string
+  /** Catalog key suffix under `platform.failure.` for the value. */
+  valueKey: string
+  /** Values the sentence interpolates; a value that names another key is translated first. */
+  params: Record<string, string | number>
+  /** The rule that decided the answer: an id, not copy, so it is never translated. */
   rule: string
 }
 
@@ -119,34 +127,44 @@ export function versionFloor(platform: FailureCase['platform'], version: number)
   }
 }
 
-const BLE_STEP_TEXT: Record<BleDenialStep, string> = {
-  'rationale-and-reask': 'Ask again once, with the reason for the ask.',
-  'settings-deep-link': 'Stop asking and link straight to Settings.',
-  silent: 'Stay quiet for the rest of this session.',
+/** The step a Bluetooth refusal has reached, as the catalog key that words it. */
+const BLE_STEP_KEY: Record<BleDenialStep, string> = {
+  'rationale-and-reask': 'word.ble.rationaleAndReask',
+  'settings-deep-link': 'word.ble.settingsDeepLink',
+  silent: 'word.ble.silent',
 }
 
-const PLATFORM_LABEL: Record<FailureCase['platform'], string> = {
-  android: 'Android API level',
-  ios: 'iOS major',
-  macos: 'macOS major',
-  windows: 'Windows build',
-  browser: 'browser major',
+/** The platform names the version question is stated in: catalog keys, not English. */
+const PLATFORM_KEY: Record<FailureCase['platform'], string> = {
+  android: 'word.platform.android',
+  ios: 'word.platform.ios',
+  macos: 'word.platform.macos',
+  windows: 'word.platform.windows',
+  browser: 'word.platform.browser',
 }
 
-/** The decisions that depend on the case in front of us. */
-export function failureFacts(input: FailureCase): FailureFact[] {
+/**
+ * The decisions that depend on the case in front of us, as keys the catalog owns.
+ *
+ * `failureFacts` used to compose these sentences in English and the panel painted them, so an
+ * Arabic reader got an English page. The sentences live in the `l8d-platform` lane in both
+ * languages now, and this file only decides which key answers the case and which words the
+ * sentence is built from. Labels that carry a count are ICU plurals, because English and Arabic
+ * disagree about how many forms a count has and the sentence has to be right in both.
+ */
+export function failureFactParts(input: FailureCase): FailureFactPart[] {
   const floor = versionFloor(input.platform, input.version)
   const verdict = versionSupport(
     input.version,
     floor,
     input.endsSoonDate ?? 'its published end date',
   )
-  const support =
+  const supportKey =
     verdict.kind === 'supported'
-      ? `Supported. The floor is ${PLATFORM_LABEL[input.platform]} ${floor}.`
+      ? 'fact.versionSupport.value.supported'
       : verdict.kind === 'warn-ends-soon'
-        ? `One step behind: warned, with support ending ${verdict.endDate}. Reading and export keep working.`
-        : `Below the floor of ${floor}: this is the final version for this platform, and reading and export still work.`
+        ? 'fact.versionSupport.value.warn'
+        : 'fact.versionSupport.value.below'
   const launchCrashes = input.launchCrashesLastMinute
   const crashLoop = crashLoopDetected(input.crashesLastFiveMinutes)
   const nativeAction = nativeCrashAction(launchCrashes)
@@ -157,126 +175,166 @@ export function failureFacts(input: FailureCase): FailureFact[] {
     {
       key: 'ble-denial',
       group: 'permission',
-      label: `Bluetooth refused ${input.bleDenialsThisSession} time${input.bleDenialsThisSession === 1 ? '' : 's'} this session`,
-      value: BLE_STEP_TEXT[bleDenialStep(input.bleDenialsThisSession)],
+      labelKey: 'fact.bleDenial.label',
+      valueKey: 'fact.bleDenial.value',
+      params: {
+        count: input.bleDenialsThisSession,
+        step: BLE_STEP_KEY[bleDenialStep(input.bleDenialsThisSession)],
+      },
       rule: 'platform-errors: bleDenialStep, PLAT-150 rule 1',
     },
     {
       key: 'ios-banner',
       group: 'permission',
-      label: bannerAllowed
-        ? 'Local network refused today'
-        : 'Local network banner already shown today',
-      value: bannerAllowed
-        ? 'One banner with a Settings link.'
-        : `No second banner today: the limit is ${IOS_DENIAL_BANNER_MAX_PER_DAY} a day.`,
+      labelKey: bannerAllowed ? 'fact.iosBanner.label.allowed' : 'fact.iosBanner.label.shown',
+      valueKey: bannerAllowed ? 'fact.iosBanner.value.allowed' : 'fact.iosBanner.value.shown',
+      params: { max: IOS_DENIAL_BANNER_MAX_PER_DAY },
       rule: 'platform-errors: iosBannerAllowed, PLAT-151',
     },
     {
       key: 'pairing-fallback',
       group: 'permission',
-      label: 'Typing a pairing code by hand',
-      value: manualPairingAlwaysAvailable()
-        ? 'Available in every error state; no failure removes it.'
-        : 'Unavailable.',
+      labelKey: 'fact.pairingFallback.label',
+      valueKey: manualPairingAlwaysAvailable()
+        ? 'fact.pairingFallback.value.available'
+        : 'fact.pairingFallback.value.unavailable',
+      params: {},
       rule: 'platform-errors: manualPairingAlwaysAvailable, PLAT-150 rule 4',
     },
     {
       key: 'crash-upload',
       group: 'crash',
-      label: 'A crash report',
-      value: crashUploadsAutomatically()
-        ? 'Uploaded automatically.'
-        : `Stays on the device. Remote reporting would be ${remoteCrashOptIn()}, with a sample shown first.`,
+      labelKey: 'fact.crashUpload.label',
+      valueKey: crashUploadsAutomatically()
+        ? 'fact.crashUpload.value.automatic'
+        : 'fact.crashUpload.value.local',
+      params: { policy: remoteCrashOptIn() },
       rule: 'platform-crash: crashUploadsAutomatically, PLAT-300 rules 1-2',
     },
     {
       key: 'crash-fields',
       group: 'crash',
-      label: 'What a report would hold',
-      value: CRASH_REPORT_FIELDS.join(', '),
+      labelKey: 'fact.crashFields.label',
+      valueKey: 'fact.crashFields.value',
+      params: { fields: CRASH_REPORT_FIELDS.join(', ') },
       rule: 'platform-crash: CRASH_REPORT_FIELDS, PLAT-300 rule 3',
     },
     {
       key: 'crash-loop',
       group: 'crash',
-      label: `${input.crashesLastFiveMinutes} crash${input.crashesLastFiveMinutes === 1 ? '' : 'es'} in five minutes`,
-      value: crashLoop
-        ? `Safe mode is offered: ${safeModeDisables().join(' and ')} stop.`
-        : 'Runs normally; safe mode needs three crashes in five minutes.',
+      labelKey: 'fact.crashLoop.label',
+      valueKey: crashLoop ? 'fact.crashLoop.value.safe' : 'fact.crashLoop.value.normal',
+      params: {
+        count: input.crashesLastFiveMinutes,
+        disabled: safeModeDisables().join(', '),
+      },
       rule: 'platform-crash: crashLoopDetected, PLAT-300 rule 4',
     },
     {
       key: 'launch-crashes',
       group: 'crash',
-      label: `${launchCrashes} crash${launchCrashes === 1 ? '' : 'es'} within a minute of launch`,
-      value: safeMode
-        ? `Safe mode: ${safeModeDisabled().join(', ')} off, and ${safeModeEditingWorks() ? 'editing still works' : 'editing stops'}.`
+      labelKey: 'fact.launchCrashes.label',
+      valueKey: safeMode
+        ? 'fact.launchCrashes.value.safe'
         : nativeAction === 'relaunch-once'
-          ? 'Relaunch once, keeping the lock state the session had.'
-          : 'Stay closed and show the report instead of relaunching again.',
+          ? 'fact.launchCrashes.value.relaunch'
+          : 'fact.launchCrashes.value.stayClosed',
+      params: {
+        count: launchCrashes,
+        off: safeModeDisabled().join(', '),
+        editing: safeModeEditingWorks() ? 'word.editingWorks' : 'word.editingStops',
+      },
       rule: 'platform-crash: nativeCrashAction, platform-recovery: safeModeTriggered, PLAT-531',
     },
     {
       key: 'boundary',
       group: 'crash',
-      label: 'One pane fails',
-      value: `The app does not blank. The pane offers ${BOUNDARY_ACTIONS.join(' or ')} and keeps unsaved input.`,
+      labelKey: 'fact.boundary.label',
+      valueKey: 'fact.boundary.value',
+      params: { actions: BOUNDARY_ACTIONS.join(', ') },
       rule: 'platform-crash: BOUNDARY_ACTIONS, PLAT-301 rules 1-2',
     },
     {
       key: 'background-failures',
       group: 'crash',
-      label: `${input.backgroundFailuresInARow} background failure${input.backgroundFailuresInARow === 1 ? '' : 's'} in a row`,
-      value: backgroundFailureNotice(input.backgroundFailuresInARow)
-        ? `One in-app notice, naming the cause: ${FAILURE_CAUSE_CLASSES.join(', ')}.`
-        : 'No notice yet; it takes three in a row.',
+      labelKey: 'fact.backgroundFailures.label',
+      valueKey: backgroundFailureNotice(input.backgroundFailuresInARow)
+        ? 'fact.backgroundFailures.value.notice'
+        : 'fact.backgroundFailures.value.none',
+      params: {
+        count: input.backgroundFailuresInARow,
+        causes: FAILURE_CAUSE_CLASSES.join(', '),
+      },
       rule: 'platform-crash: backgroundFailureNotice, PLAT-303 rules 1-2',
     },
     {
       key: 'vault-write',
       group: 'recovery',
-      label: 'A crash while writing',
-      value: tornFilePossible()
-        ? 'A half-written file is possible.'
-        : `Writes are ${vaultWriteStrategy()}: the last good state survives, and a torn file is not possible.`,
+      labelKey: 'fact.vaultWrite.label',
+      valueKey: tornFilePossible()
+        ? 'fact.vaultWrite.value.torn'
+        : 'fact.vaultWrite.value.safe',
+      params: { strategy: vaultWriteStrategy() },
       rule: 'platform-recovery: vaultWriteStrategy, PLAT-530 rules 1-2',
     },
     {
       key: 'recovery-buffer',
       group: 'recovery',
-      label: 'Unsaved edits',
-      value: `Kept ${recoveryBufferWritePoint() === 'every-change' ? 'from the first change' : 'only at close'}, so a crash does not lose them.`,
+      labelKey: 'fact.recoveryBuffer.label',
+      valueKey: 'fact.recoveryBuffer.value',
+      params: {
+        when:
+          recoveryBufferWritePoint() === 'every-change'
+            ? 'word.fromFirstChange'
+            : 'word.onlyAtClose',
+      },
       rule: 'platform-recovery: recoveryBufferWritePoint, PLAT-536 rule 2',
     },
     {
       key: 'report-consent',
       group: 'recovery',
-      label: 'Consent for crash reports',
-      value: `${crashReportConsentRequired() ? 'Required' : 'Not required'}; ${reportContainsUsernames() ? 'reports name accounts' : 'no usernames go in a report'}; ${optOutPurgesQueuedReports() ? 'turning it off deletes what is queued' : 'queued reports stay'}.`,
+      labelKey: 'fact.reportConsent.label',
+      valueKey: 'fact.reportConsent.value',
+      params: {
+        required: crashReportConsentRequired() ? 'word.required' : 'word.notRequired',
+        usernames: reportContainsUsernames()
+          ? 'word.reportsNameAccounts'
+          : 'word.noUsernames',
+        purge: optOutPurgesQueuedReports()
+          ? 'word.turningOffDeletes'
+          : 'word.queuedStay',
+      },
       rule: 'platform-recovery: PLAT-533',
     },
     {
       key: 'diagnostics-bundle',
       group: 'recovery',
-      label: 'The diagnostics bundle',
-      value: `Capped at ${Math.round(DIAGNOSTICS_BUNDLE_MAX_BYTES / (1024 * 1024))} MB, oldest entries trimmed first, and it works in safe mode.`,
+      labelKey: 'fact.diagnosticsBundle.label',
+      valueKey: 'fact.diagnosticsBundle.value',
+      params: { mb: Math.round(DIAGNOSTICS_BUNDLE_MAX_BYTES / (1024 * 1024)) },
       rule: 'platform-recovery: DIAGNOSTICS_BUNDLE_MAX_BYTES, PLAT-537',
     },
     {
       key: 'version-support',
       group: 'version',
-      label: `${PLATFORM_LABEL[input.platform]} ${input.version}`,
-      value: support,
+      labelKey: 'fact.versionSupport.label',
+      valueKey: supportKey,
+      params: {
+        platform: PLATFORM_KEY[input.platform],
+        version: input.version,
+        floor,
+        endDate: verdict.kind === 'warn-ends-soon' ? verdict.endDate : '',
+      },
       rule: 'platform-versions: versionSupport, PLAT-190 rules 3-4',
     },
     {
       key: 'end-of-support',
       group: 'version',
-      label: 'End of support and existing data',
-      value: endOfSupportBlocksData()
-        ? 'Blocks reading and export.'
-        : 'Never blocks reading or export; both keep working.',
+      labelKey: 'fact.endOfSupport.label',
+      valueKey: endOfSupportBlocksData()
+        ? 'fact.endOfSupport.value.blocks'
+        : 'fact.endOfSupport.value.never',
+      params: {},
       rule: 'platform-versions: endOfSupportBlocksData, PLAT-190 rule 4',
     },
   ]
@@ -286,62 +344,64 @@ export function failureFacts(input: FailureCase): FailureFact[] {
  * The decisions that hold whatever the case is. A page cannot see crash counters or a pending
  * update, so these lines state the rule rather than an answer about this session.
  */
-export function standingFailureRules(): FailureFact[] {
+export function standingFailureRuleParts(): FailureFactPart[] {
   return [
     {
       key: 'capability-not-version',
       group: 'version',
-      label: 'A feature is offered on capability',
-      value: `${capabilityAvailable(true) ? 'Follows what the platform can do' : 'Follows a version check'}; a user-agent string decides nothing (${userAgentGatingAllowed() ? 'it may' : 'it may not'}).`,
+      labelKey: 'standing.capabilityNotVersion.label',
+      valueKey: 'standing.capabilityNotVersion.value',
+      params: {
+        follows: capabilityAvailable(true)
+          ? 'word.followsCapability'
+          : 'word.followsVersion',
+        gating: userAgentGatingAllowed() ? 'word.may' : 'word.mayNot',
+      },
       rule: 'platform-versions: capabilityAvailable, PLAT-190 rule 2',
     },
     {
       key: 'unsupported-browser',
       group: 'version',
-      label: 'An unsupported browser',
-      value: `${unsupportedBrowserOutcome()}; with JavaScript off, ${noJsOutcome()}.`,
+      labelKey: 'standing.unsupportedBrowser.label',
+      valueKey: 'standing.unsupportedBrowser.value',
+      params: { outcome: unsupportedBrowserOutcome(), noJs: noJsOutcome() },
       rule: 'platform-versions: PLAT-194 rules 3-4',
     },
     {
       key: 'unknown-linux',
       group: 'version',
-      label: 'An unknown Linux distribution',
-      value: `${unknownLinuxDistroOutcome()}: a warning in the log, not a refusal.`,
+      labelKey: 'standing.unknownLinux.label',
+      valueKey: 'standing.unknownLinux.value',
+      params: { outcome: unknownLinuxDistroOutcome() },
       rule: 'platform-versions: unknownLinuxDistroOutcome, PLAT-193 rule 3',
     },
     {
       key: 'web-tone',
       group: 'crash',
-      label: 'A web or PWA failure',
-      value: `${webErrorTone()}, never a red error screen; a failed worker update ${serviceWorkerUpdateFailure()}.`,
+      labelKey: 'standing.webTone.label',
+      valueKey: 'standing.webTone.value',
+      params: { tone: webErrorTone(), swUpdate: serviceWorkerUpdateFailure() },
       rule: 'platform-errors: webErrorTone, PLAT-154 rules 3-4',
     },
     {
       key: 'ios-discovery',
       group: 'permission',
-      label: 'Background discovery on iOS',
-      value: iosBackgroundDiscoveryClaimed()
-        ? 'Claimed in the interface.'
-        : 'Never claimed, because the platform does not grant it.',
+      labelKey: 'standing.iosDiscovery.label',
+      valueKey: iosBackgroundDiscoveryClaimed()
+        ? 'standing.iosDiscovery.value.claimed'
+        : 'standing.iosDiscovery.value.never',
+      params: {},
       rule: 'platform-errors: iosBackgroundDiscoveryClaimed, PLAT-151 rule 4',
     },
     {
       key: 'system-services',
       group: 'permission',
-      label: 'System services and daemons',
-      value: installsSystemDaemons()
-        ? 'The app installs its own daemons.'
-        : `None installed; on Linux without mDNS the app shows ${linuxMdnsMissingSurface()} instead.`,
+      labelKey: 'standing.systemServices.label',
+      valueKey: installsSystemDaemons()
+        ? 'standing.systemServices.value.installs'
+        : 'standing.systemServices.value.none',
+      params: { surface: linuxMdnsMissingSurface() },
       rule: 'platform-errors: installsSystemDaemons, PLAT-153 rules 2 and 4',
     },
   ]
-}
-
-/** Every line, in one text block, for a support report the person copies themselves. */
-export function failureSummary(input: FailureCase): string {
-  const facts = [...failureFacts(input), ...standingFailureRules()]
-  return [
-    'What the platform layer decides when something fails',
-    ...facts.map((fact) => `${fact.label}: ${fact.value} (${fact.rule})`),
-  ].join('\n')
 }

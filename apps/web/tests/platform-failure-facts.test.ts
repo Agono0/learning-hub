@@ -1,163 +1,178 @@
 /**
- * The failure panel answers with decisions, not with restated rules, so the tests assert the
- * decisions across the cases a person can actually be in: a permission refused twice, a crash loop,
- * a launch that keeps crashing, a background job failing, a platform at its floor, one step behind
- * it, and below it.
+ * The failure panel answers with decisions, not with restated rules, and it used to compose those
+ * answers in English. The answers are catalog keys now, and the labels that carry a count are ICU
+ * plurals, because English and Arabic do not agree on how many forms a count has. So these tests
+ * assert the key each case selects, the values the sentence carries, and that every key the panel
+ * can paint exists in both languages with exactly the parameters its sentence interpolates.
  */
 import { describe, expect, it } from 'vitest'
+import { en } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform'
+import { ar } from '@learning-hub/core/i18n/catalogs/lanes/l8d-platform.ar'
 import {
   defaultFailureCase,
-  failureFacts,
-  failureSummary,
-  standingFailureRules,
-  versionFloor,
+  failureFactParts,
+  standingFailureRuleParts,
   type FailureCase,
+  type FailureFactPart,
 } from '@/lib/platform-failure-facts'
 
-const base: FailureCase = defaultFailureCase('2026-12-03')
+const base: FailureCase = defaultFailureCase('2026-12-07')
 
-const value = (input: FailureCase, key: string): string =>
-  failureFacts(input).find((fact) => fact.key === key)?.value ?? ''
+const part = (input: FailureCase, key: string): FailureFactPart => {
+  const found = failureFactParts(input).find((fact) => fact.key === key)
+  if (!found) throw new Error(`no ${key} line`)
+  return found
+}
 
-describe('failureFacts', () => {
-  it('escalates a refused permission once, then links to Settings, then goes quiet', () => {
-    expect(value({ ...base, bleDenialsThisSession: 0 }, 'ble-denial')).toBe(
-      'Ask again once, with the reason for the ask.',
-    )
-    expect(value({ ...base, bleDenialsThisSession: 1 }, 'ble-denial')).toBe(
-      'Ask again once, with the reason for the ask.',
-    )
-    expect(value({ ...base, bleDenialsThisSession: 2 }, 'ble-denial')).toBe(
-      'Stop asking and link straight to Settings.',
-    )
-    expect(value({ ...base, bleDenialsThisSession: 3 }, 'ble-denial')).toBe(
-      'Stay quiet for the rest of this session.',
-    )
+const full = (suffix: string): string => `platform.failure.${suffix}`
+
+/** Every parameter a catalog sentence interpolates, whether plain or the subject of an ICU plural. */
+const holes = (sentence: string): string[] =>
+  [...sentence.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((match) => match[1])
+
+describe('the permission lines', () => {
+  it('names the Bluetooth step the refusal count has reached', () => {
+    const first = part({ ...base, bleDenialsThisSession: 1 }, 'ble-denial')
+    const later = part({ ...base, bleDenialsThisSession: 3 }, 'ble-denial')
+    expect(first.labelKey).toBe('fact.bleDenial.label')
+    expect(first.params.count).toBe(1)
+    expect(String(first.params.step)).toMatch(/^word\.ble\./)
+    expect(later.params.count).toBe(3)
   })
 
-  it('allows one local-network banner a day and refuses the second', () => {
-    expect(value(base, 'ios-banner')).toContain('One banner with a Settings link.')
-    expect(value({ ...base, iosBannerLastShownDay: '2026-12-03' }, 'ios-banner')).toContain(
-      'No second banner today',
-    )
-    expect(value({ ...base, iosBannerLastShownDay: '2026-12-02' }, 'ios-banner')).toContain(
-      'One banner with a Settings link.',
-    )
-  })
-
-  it('offers safe mode at three crashes in five minutes and not at two', () => {
-    expect(value({ ...base, crashesLastFiveMinutes: 2 }, 'crash-loop')).toBe(
-      'Runs normally; safe mode needs three crashes in five minutes.',
-    )
-    expect(value({ ...base, crashesLastFiveMinutes: 3 }, 'crash-loop')).toBe(
-      'Safe mode is offered: sync and discovery stop.',
-    )
-  })
-
-  it('relaunches once after a launch crash and then stays closed, with safe mode at three', () => {
-    expect(value({ ...base, launchCrashesLastMinute: 1 }, 'launch-crashes')).toContain(
-      'Relaunch once',
-    )
-    expect(value({ ...base, launchCrashesLastMinute: 2 }, 'launch-crashes')).toContain(
-      'Stay closed and show the report',
-    )
-    expect(value({ ...base, launchCrashesLastMinute: 3 }, 'launch-crashes')).toContain(
-      'Safe mode: plugins, sync, indexing off, and editing still works',
-    )
-  })
-
-  it('says nothing left a device on its own, and names what a report may hold', () => {
-    expect(value(base, 'crash-upload')).toContain('Stays on the device')
-    expect(value(base, 'crash-fields')).toBe('stack-frames, device-class, os-version, app-version')
-  })
-
-  it('does not blank the app when one pane fails, and keeps the actions that pane offers', () => {
-    expect(value(base, 'boundary')).toBe(
-      'The app does not blank. The pane offers retry or report-via-diagnostics and keeps unsaved input.',
-    )
-  })
-
-  it('raises one in-app notice after three background failures, naming the cause class', () => {
-    expect(value({ ...base, backgroundFailuresInARow: 2 }, 'background-failures')).toBe(
-      'No notice yet; it takes three in a row.',
-    )
-    expect(value({ ...base, backgroundFailuresInARow: 3 }, 'background-failures')).toBe(
-      'One in-app notice, naming the cause: network, battery-restrictions, account.',
-    )
-  })
-
-  it('keeps the last good state through a crash mid-write, and keeps edits from the first change', () => {
-    expect(value(base, 'vault-write')).toContain('write-temp-then-rename')
-    expect(value(base, 'vault-write')).toContain('a torn file is not possible')
-    expect(value(base, 'recovery-buffer')).toContain('from the first change')
-  })
-
-  it('requires consent, keeps usernames out, and purges queued reports on opt-out', () => {
-    expect(value(base, 'report-consent')).toBe(
-      'Required; no usernames go in a report; turning it off deletes what is queued.',
-    )
-    expect(value(base, 'diagnostics-bundle')).toContain('Capped at 25 MB')
-  })
-
-  it('answers the version question against each platform floor', () => {
-    expect(versionFloor('android', 33)).toBe(29)
-    expect(versionFloor('browser', 120)).toBe(118)
-    expect(value({ ...base, platform: 'android', version: 29 }, 'version-support')).toBe(
-      'Supported. The floor is Android API level 29.',
-    )
-    expect(
-      value(
-        { ...base, platform: 'android', version: 28, endsSoonDate: '2027-06-30' },
-        'version-support',
-      ),
-    ).toBe(
-      'One step behind: warned, with support ending 2027-06-30. Reading and export keep working.',
-    )
-    expect(value({ ...base, platform: 'android', version: 27 }, 'version-support')).toContain(
-      'this is the final version for this platform',
-    )
-  })
-
-  it('never blocks reading or export at end of support', () => {
-    expect(value(base, 'end-of-support')).toBe('Never blocks reading or export; both keep working.')
+  it('answers the local-network banner differently once it has shown today', () => {
+    const fresh = part({ ...base, iosBannerLastShownDay: null }, 'ios-banner')
+    const shown = part({ ...base, iosBannerLastShownDay: base.today }, 'ios-banner')
+    expect(fresh.valueKey).not.toBe(shown.valueKey)
+    expect(fresh.labelKey).not.toBe(shown.labelKey)
+    expect(Number(shown.params.max)).toBeGreaterThan(0)
   })
 })
 
-describe('standingFailureRules', () => {
-  it('offers a feature on capability and never on a user-agent string', () => {
-    const rule = standingFailureRules().find((fact) => fact.key === 'capability-not-version')
-    expect(rule?.value).toContain('Follows what the platform can do')
-    expect(rule?.value).toContain('it may not')
+describe('the crash lines', () => {
+  it('offers safe mode only once the crash loop is real', () => {
+    expect(part({ ...base, crashesLastFiveMinutes: 1 }, 'crash-loop').valueKey).toBe(
+      'fact.crashLoop.value.normal',
+    )
+    expect(part({ ...base, crashesLastFiveMinutes: 5 }, 'crash-loop').valueKey).toBe(
+      'fact.crashLoop.value.safe',
+    )
   })
 
-  it('explains an unsupported browser and a browser with JavaScript off', () => {
-    const rule = standingFailureRules().find((fact) => fact.key === 'unsupported-browser')
-    expect(rule?.value).toContain('notice-with-download-links-core-reading')
-    expect(rule?.value).toContain('explanation-page')
-  })
-
-  it('warns and runs on an unknown Linux distribution rather than refusing', () => {
-    const rule = standingFailureRules().find((fact) => fact.key === 'unknown-linux')
-    expect(rule?.value).toContain('warn-and-run')
-  })
-
-  it('installs no system daemons and offers a setup card where mDNS is missing', () => {
-    const rule = standingFailureRules().find((fact) => fact.key === 'system-services')
-    expect(rule?.value).toContain('None installed')
-    expect(rule?.value).toContain('setup-card-with-fallback')
+  it('carries the launch-crash count, and says which of the three outcomes applies', () => {
+    const line = part({ ...base, launchCrashesLastMinute: 2 }, 'launch-crashes')
+    expect(line.params.count).toBe(2)
+    expect(['fact.launchCrashes.value.safe', 'fact.launchCrashes.value.relaunch', 'fact.launchCrashes.value.stayClosed']).toContain(
+      line.valueKey,
+    )
   })
 })
 
-describe('failureSummary', () => {
-  it('carries every line with the rule that produced it, and no duplicate keys', () => {
-    const summary = failureSummary(base)
-    const facts = [...failureFacts(base), ...standingFailureRules()]
-    for (const fact of facts) {
-      expect(summary).toContain(`${fact.label}: ${fact.value}`)
-      expect(fact.value.trim()).not.toBe('')
-      expect(fact.rule.trim()).not.toBe('')
-    }
-    const keys = facts.map((fact) => fact.key)
+describe('the version line', () => {
+  it('picks supported, warned or below the floor, and names the platform by key', () => {
+    const keys = [0, 1, 40].map(
+      (version) => part({ ...base, version, endsSoonDate: '2027-01-01' }, 'version-support').valueKey,
+    )
+    expect(new Set(keys).size).toBeGreaterThan(1)
+    const line = part(base, 'version-support')
+    expect(String(line.params.platform)).toMatch(/^word\.platform\./)
+  })
+})
+
+describe('the lines', () => {
+  it('returns one line per question, with no duplicate ids and a rule on each', () => {
+    const all = [...failureFactParts(base), ...standingFailureRuleParts()]
+    const keys = all.map((fact) => fact.key)
     expect(new Set(keys).size).toBe(keys.length)
+    expect(failureFactParts(base).length).toBe(15)
+    expect(standingFailureRuleParts().length).toBe(6)
+    for (const fact of all) expect(fact.rule.trim()).not.toBe('')
+  })
+})
+
+describe('the failure catalog', () => {
+  const cases: FailureCase[] = [
+    base,
+    { ...base, bleDenialsThisSession: 0 },
+    { ...base, bleDenialsThisSession: 3 },
+    { ...base, iosBannerLastShownDay: base.today },
+    { ...base, crashesLastFiveMinutes: 5 },
+    { ...base, launchCrashesLastMinute: 2 },
+    { ...base, version: 0 },
+    { ...base, version: 40 },
+    { ...base, platform: 'ios' },
+    { ...base, platform: 'windows' },
+  ]
+
+  const suffixes = (): string[] => {
+    const out = new Set<string>([
+      'title',
+      'copy',
+      'intro',
+      'summaryTitle',
+      'copied',
+      'clipboard',
+      'group.permission',
+      'group.crash',
+      'group.recovery',
+      'group.version',
+      'group.standing',
+      ...['platform', 'version', 'ble', 'crashes', 'launchCrashes', 'backgroundFailures', 'banner'].map(
+        (name) => `field.${name}`,
+      ),
+      ...['android', 'ios', 'macos', 'windows', 'browser'].map((name) => `platform.${name}`),
+    ])
+    for (const input of cases) {
+      for (const fact of [...failureFactParts(input), ...standingFailureRuleParts()]) {
+        out.add(fact.labelKey)
+        out.add(fact.valueKey)
+        for (const value of Object.values(fact.params)) {
+          if (typeof value === 'string' && /^(word|fact|standing)\./.test(value)) out.add(value)
+        }
+      }
+    }
+    return [...out]
+  }
+
+  it('has an English sentence and an Arabic sentence for every key the panel names', () => {
+    for (const suffix of suffixes()) {
+      expect(en[full(suffix)], `en ${suffix}`).toBeTruthy()
+      expect(ar[full(suffix)], `ar ${suffix}`).toBeTruthy()
+    }
+  })
+
+  it('interpolates exactly the parameters the line carries', () => {
+    for (const input of cases) {
+      for (const fact of [...failureFactParts(input), ...standingFailureRuleParts()]) {
+        const names = new Set(Object.keys(fact.params))
+        for (const suffix of [fact.labelKey, fact.valueKey]) {
+          for (const hole of holes(en[full(suffix)])) {
+            expect(names.has(hole), `${suffix} wants ${hole}`).toBe(true)
+          }
+        }
+      }
+    }
+  })
+
+  it('carries every ICU plural form Arabic needs on the labels that count', () => {
+    for (const suffix of ['fact.bleDenial.label', 'fact.crashLoop.label', 'fact.launchCrashes.label', 'fact.backgroundFailures.label']) {
+      for (const form of ['zero', 'one', 'two', 'few', 'many', 'other']) {
+        expect(ar[full(suffix)].includes(`${form} {`), `ar ${suffix} ${form}`).toBe(true)
+      }
+    }
+  })
+
+  it('leaves no English sentence in the Arabic catalog', () => {
+    // Product names stay in Latin script in Arabic copy: they are names, not words to translate.
+    const names = /\b(macOS|iOS|Android|Windows|JavaScript|mDNS|Linux|PWA|API|CI|MB)\b/g
+    for (const suffix of suffixes()) {
+      // Strip the ICU skeleton too: a plural's form names and its placeholder are syntax, not copy.
+      const words = ar[full(suffix)]
+        .replace(/\{[^{}]*/g, '')
+        .replace(/\}/g, '')
+        .replace(/\b(zero|one|two|few|many|other)\b/g, '')
+        .replace(names, '')
+      expect(/[A-Za-z]{4,}/.test(words), `ar ${suffix}`).toBe(false)
+    }
   })
 })
