@@ -72,6 +72,8 @@
         "check:i18n-keys-used:test",
         "check:i18n-parity",
         "check:jsx-scope",
+        "check:key-routes",
+        "check:key-routes:test",
         "check:lane-registrations",
         "check:lane-registrations:test",
         "check:members",
@@ -273,6 +275,8 @@
         "check:i18n-keys-used:test",
         "check:i18n-parity",
         "check:jsx-scope",
+        "check:key-routes",
+        "check:key-routes:test",
         "check:lane-registrations",
         "check:lane-registrations:test",
         "check:members",
@@ -595,6 +599,13 @@
       "sha256": "20de83aecf1b00f7991cbb78573639bdabad30d283b4d3b08bbadd2cb2ce2b13",
       "directScriptReferences": [
         "check:jsx-scope"
+      ]
+    },
+    {
+      "path": "scripts/check-key-route-ratchet.mjs",
+      "sha256": "f2c52393676c9240fddc818fedc1e244904cff4e6d06be27d4347c8dd5f4c291",
+      "directScriptReferences": [
+        "check:key-routes"
       ]
     },
     {
@@ -1410,6 +1421,30 @@
     {
       "name": "check:jsx-scope",
       "command": "node scripts/check-jsx-scope.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:key-routes",
+      "command": "node scripts/check-key-route-ratchet.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:key-routes:test",
+      "command": "node --test scripts/check-key-route-ratchet.test.mjs",
       "groups": [
         "members"
       ],
