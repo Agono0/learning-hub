@@ -26,6 +26,7 @@ export const ar: Record<string, string> = {
   'l9.cap.save': 'حفظ الحد',
   'l9.cap.saved': 'حُفظ الحد.',
   'l9.cap.none': 'لا يوجد حد.',
+  'l9.cap.state': 'الحد الأسبوعي',
   'l9.cap.current': 'الحد: {cap} في الأسبوع. المقاعد المتبقية هذا الأسبوع: {left}.',
   'l9.cap.err.bad': 'استخدم عدداً صحيحاً من {min} إلى {max}، أو اتركه فارغاً.',
   'l9.cap.err.generic': 'لم يُحفظ الحد. حاول بعد قليل.',
