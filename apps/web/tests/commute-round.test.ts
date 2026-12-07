@@ -45,3 +45,13 @@ describe('commute partial round', () => {
     expect(partialRoundBody([], 0, 60, 'none')).toBeNull()
   })
 })
+
+describe('partialRoundBody request id', () => {
+  it('carries an id the route accepts, and mints a new one for each body', () => {
+    const a = partialRoundBody([grade(1)], 0, 10, 'none')!
+    const b = partialRoundBody([grade(1)], 0, 10, 'none')!
+    expect(a.requestId.length).toBeGreaterThanOrEqual(8)
+    expect(a.requestId.length).toBeLessThanOrEqual(64)
+    expect(a.requestId).not.toBe(b.requestId)
+  })
+})

@@ -237,6 +237,7 @@ import { studySessionEditsMigration } from './326-study-session-edits'
 import { studySessionBreakMinutesMigration } from './746-study-session-break-minutes'
 import { focusSessionProtocolMigration } from './748-focus-session-protocol'
 import { actorPreferencesMigration } from './749-actor-preferences'
+import { commuteRequestIdMigration } from './750-commute-request-id'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -1119,6 +1120,10 @@ export const MIGRATIONS: readonly Migration[] = [
   // The assignment a page is turned in to, so the teachers and the deadline are the assignment's and
   // not the request's (#5695). Number 753, allocated in docs/migrations/reserved.md.
   pageAssignmentsMigration,
+  // The id a commute POST carries so a resend is recognised (#2953, defect 4). Number 754: this is
+  // the earlier lane's 750, renumbered when it was ported, because 751 to 753 were already on main
+  // and `assertMigrationOrder` refuses an id at or below the one before it.
+  commuteRequestIdMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
