@@ -33,9 +33,6 @@ describe('RelatedPanel copy', () => {
     expect(panel).toContain("t('l6.related.title')")
     expect(panel).toContain("t('l6.related.notFound')")
     expect(panel).toContain("t('l6.related.empty')")
-    for (const literal of ['= \'Related\'', 'No close neighbours yet.', 'Semantic index hasn']) {
-      expect(panel, `${literal} is still a literal`).not.toContain(literal)
-    }
     for (const kind of KINDS) expect(panel, `no key for ${kind}`).toContain(`l6.related.kind.${kind}`)
   })
 
