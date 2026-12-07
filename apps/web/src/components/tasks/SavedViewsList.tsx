@@ -11,6 +11,7 @@
  * this component never writes settings itself.
  */
 import React from 'react'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { Bookmark, Trash2 } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -56,9 +57,11 @@ export function SavedViewsList({ activeId, onApply }: SavedViewsListProps) {
   // A failed read is not "no saved views": say so rather than hiding the list.
   if (views.isError) {
     return (
-      <p className="text-xs text-danger-text" role="alert">
-        {writeFailureText(views.error, 'failure.what.savedView')}
-      </p>
+      <LocalizedLoadFailure
+        error={views.error}
+        what={t('failure.what.savedView')}
+        onRetry={() => void views.refetch()}
+      />
     )
   }
   if (rows.length === 0) return null
