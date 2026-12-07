@@ -260,5 +260,6 @@
   "vaultitems.csv.column": "an index label (\"Column {n}: name\"); no noun agrees with it",
   "vaultitems.history.restored": "an ordinal label (\"Restored version {n}\"); it names which version, not how many",
   "a16.offline.drain.progress": "a fraction or position (\"x of y\"); no noun agrees with the number",
-  "l11b.reset.row": "a before-and-after value (\"{current} becomes {next}\") with no noun agreeing with the number"
+  "l11b.reset.row": "a before-and-after value (\"{current} becomes {next}\") with no noun agreeing with the number",
+  "l9.catalogue.band.under20": "a range (\"{min} to {max} hours\"); no single noun agrees with one number"
 }
