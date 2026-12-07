@@ -1262,4 +1262,38 @@ export const ar: Record<string, string> = {
   's4m.ontologicalshift.62': 'ثبّت قواعد التقابل الأنطولوجي الست عند تشي ودحوضات بوزنر في الذاكرة طويلة المدى بالتكرار المتباعد FSRS-6.',
   's4m.metacognitivejournal.01':
     'لم يُحفظ هذا التأمل. إجاباتك ما زالت هنا، لذا يمكنك الحفظ مرة أخرى.',
+  's4m.ontologicalshift.63':
+    'مواد أو سوائل أو أجسام مادية موضعية (مثل سائل الحرارة الكالوري، ووقود الكهرباء، وجزيئات الحبر الزاحفة لتحفيز التنفس).',
+  's4m.ontologicalshift.64':
+    'تحفّز عدم الرضا (+25%)',
+  's4m.ontologicalshift.65':
+    'انقر لفحص الدحض',
+  's4m.ontologicalshift.66':
+    'البعد: {name}',
+  's4m.ontologicalshift.67':
+    'الخطر: {n}%',
+  's4m.ontologicalshift.68':
+    'محاكاة النشوء اللامركزي (الخطوة {step}/100)',
+  's4m.ontologicalshift.69':
+    'إيقاف المحاكاة مؤقتًا',
+  's4m.ontologicalshift.70':
+    'تشغيل المحاكاة المصغّرة',
+  's4m.ontologicalshift.71':
+    'الجاهزية: {n}%',
+  's4m.ontologicalshift.72':
+    'إعادة تأطير الأوليات الفينومينولوجية عند دي سيسا: {name}',
+  's4m.ontologicalshift.73':
+    'تم نسخ المجموعة!',
+  's4m.ontologicalshift.74':
+    'نسخ البطاقات',
+  's4m.ontologicalshift.75':
+    'الانتقاء الطبيعي',
+  's4m.ontologicalshift.76':
+    'التوصيل الحراري',
+  's4m.ontologicalshift.77':
+    'التيار الكهربائي المستمر',
+  's4m.ontologicalshift.78':
+    'الانتشار والتناضح',
+  's4m.ontologicalshift.79':
+    'اكتشاف السعر السوقي',
 }
