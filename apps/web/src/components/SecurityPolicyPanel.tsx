@@ -226,6 +226,9 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
   // scripts/gen-surface-catalogs.mjs reads literal `t('...')` calls in this tree, so a key passed
   // through `t(reasonKey, ...)` would paint the right words and stay invisible to it, and this
   // panel's generated subset would not carry the key at all.
+  // Every refusal this panel shows goes through this one function. A site that calls `t('...')`
+  // for a refusal on its own turns this from the mechanism into a convention, and the one that
+  // forgets it shows the server's English again - which is the defect this PR closes (#4229).
   const refusalText = (
     reasonKey: string,
     params: Record<string, string | number> | undefined,
