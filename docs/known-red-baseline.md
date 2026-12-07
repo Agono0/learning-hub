@@ -85,3 +85,38 @@ is not enumerated here.
 - shard 2/4: 2 failed, 196 passed
 - shard 3/4: 4 failed, 198 passed
 - shard 4/4: study-session and sync-diagnostics-panel cases failed, 173 passed
+
+## Baselines that could not be re-measured (2026-12-07)
+
+An audit took every baseline file the checks read, found the commit that introduced it, and measured
+that tree with the finder as it exists today, to answer one question per file: was the recorded
+number ever true of the tree that carried it? Twenty-eight registry baselines were attempted and
+seventeen were measured. These eleven were not, and they are recorded here so that "not measured" is
+never read as "clean". Every one of them is left exactly as it was: a number invented for a check
+nobody can run is how the born-red baselines happened in the first place.
+
+### Six fail to resolve modules at their own introducing commit
+
+Each names a module its tree did not yet have, so neither today's finder nor the tree's own copy can
+run there:
+
+- `scripts/plural-baseline.json` - `packages/core/src/i18n/catalogs/lanes/ar` does not resolve.
+- `scripts/touch-targets-baseline.json` - `packages/core/src/touch-targets/index` does not resolve; the rules moved.
+- `scripts/i18n-keys-used-baseline.json` - `packages/core/src/i18n/catalogs/ar` does not resolve.
+- `scripts/i18n-keys-baseline.json` - same missing catalog module.
+- `scripts/plural-args-baseline.json` - `packages/core/src/i18n/catalogs/lanes/ar` does not resolve.
+- `scripts/surface-lane-baseline.json` - `packages/core/src/i18n/catalogs/legacy-en` does not resolve.
+
+### Five are vitest ratchets that will not run outside the built repo
+
+Run through `scripts/web-vitest.mjs` in a bare worktree they fail before collecting a test:
+`Vitest cannot be imported in a CommonJS module using require()` or `MODULE_NOT_FOUND`.
+
+- `scripts/locale-literal-baseline.json` (`apps/web/tests/translator-locale-ratchet.test.ts`)
+- `scripts/settings-device-key-baseline.json` (`apps/web/tests/settings-device-keys-read.test.ts`)
+- `scripts/mounted-copy-baseline.json` (`apps/web/tests/mounted-copy-ratchet.test.ts`)
+- `scripts/settings-wiring-baseline.json` and `scripts/settings-mount-baseline.json`
+  (`apps/web/tests/settings-wiring-ratchet.test.ts`)
+
+To measure one of these, run its check inside a full checkout of the commit with dependencies
+installed, which is the only environment these tests are written for.
