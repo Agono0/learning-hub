@@ -85,8 +85,8 @@ export function GlassRimSurface({
     if (!mapUrl) return
     setSvg(buildRimFilterSvg({ id: filterId, mapUrl, width: size.w, height: size.h, gain, frost: 0, aberration }))
     setMasks({
-      ring: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band }),
-      body: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band, invert: true }),
+      ring: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band, inset: 6 }),
+      body: buildRimMaskDataUrl({ width: size.w, height: size.h, radius, band, inset: 6, invert: true }),
     })
   }, [mode, size.w, size.h, radius, band, gain, aberration, filterId])
 

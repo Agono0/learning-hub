@@ -189,9 +189,10 @@ export function buildRimMaskDataUrl({
   height,
   radius,
   band = 14,
+  inset = 6,
   invert = false,
   dpr = Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1, 2),
-}: RimMapOptions & { invert?: boolean }): string {
+}: RimMapOptions & { invert?: boolean; inset?: number }): string {
   const W = Math.max(1, Math.round(width * dpr))
   const H = Math.max(1, Math.round(height * dpr))
   const halfW = W / 2
@@ -205,16 +206,21 @@ export function buildRimMaskDataUrl({
   if (!ctx) return ''
   const img = ctx.createImageData(W, H)
   const data = img.data
-  const feather = Math.max(1, 1.5 * dpr)
+  const feather = Math.max(1, 7 * dpr)
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const i = (y * W + x) << 2
       const sd = sdRoundedBox(x - halfW + 0.5, y - halfH + 0.5, halfW, halfH, r)
       let alpha = 0
       if (sd <= 0) {
-        // Feather the band's inner edge: a hard step in the mask is what reads as periodic notches
-        // along a straight edge once the renderer samples it.
-        const ramp = Math.max(0, Math.min(1, (bandPx + sd) / feather))
+        // The band sits INSIDE the boundary: it starts `inset` px in from the cut edge and is bounded
+        // on both sides, so it is never clipped by the panel's own rounded clip. An effect that lives
+        // on the boundary gets cut into bites along the edge.
+        const insetPx = inset * dpr
+        const depth = -sd
+        const outer = Math.max(0, Math.min(1, (depth - insetPx) / feather))
+        const inner = Math.max(0, Math.min(1, (insetPx + bandPx - depth) / feather))
+        const ramp = Math.min(outer, inner)
         alpha = invert ? (1 - ramp) * 255 : ramp * 255
       }
       data[i] = data[i + 1] = data[i + 2] = 255
