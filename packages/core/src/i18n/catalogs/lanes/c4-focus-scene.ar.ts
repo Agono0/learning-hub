@@ -102,7 +102,7 @@ export const ar: Record<string, string> = {
     'الساعة المحلية التي تبدأ عندها نافذة الليل، وتمتد بعد منتصف الليل. إعداد عرض فقط: لا يغيّر شيئًا في الجلسة.',
   // المشهد الذي تسمّيه صفحة وقت التركيز وتفتحه (المواصفة 08 ملف 46).
   'focScene.handoff.current': 'المشهد: {name}',
-  'focScene.handoff.none': 'لم يُختر مشهد على هذا الجهاز بعد.',
+  'focScene.handoff.none': 'لا مشهد على هذا الجهاز. اختر واحدا من صفحة المشهد.',
   // المشهد الغامر خلف صفحة وقت التركيز (المواصفة 08 ملف 46، AMB-046).
   'settings.focus.scene.immersive.label': 'المشهد أثناء التركيز',
   'settings.focus.scene.immersive.description':
@@ -113,7 +113,7 @@ export const ar: Record<string, string> = {
   'c4.immersive.off': 'المشهد مطفأ في هذه الصفحة. شغّله ليعمل أثناء فترة التركيز.',
   'c4.immersive.idle': 'يبدأ المشهد عند تشغيل فترة تركيز. لا شيء يعمل الآن.',
   'c4.immersive.still': 'الحركة المخفّضة مفعّلة، لذلك يظهر المشهد صورة ثابتة.',
-  'c4.immersive.noScene': 'لم يُختر مشهد على هذا الجهاز بعد. اختره من صفحة المشهد.',
+  'c4.immersive.noScene': 'اختر مشهدا من صفحة المشهد وسيُعرض هنا.',
   'c4.immersive.region': 'المشهد: {name}',
   'c4.immersive.sound': 'الصوت متوقف هنا. عناصر التحكم بالصوت موجودة في صفحة المشهد.',
   'c4.immersive.open': 'فتح المشهد الكامل',

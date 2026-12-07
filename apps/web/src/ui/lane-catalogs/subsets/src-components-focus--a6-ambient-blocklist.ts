@@ -17,7 +17,7 @@ registerLaneCatalogs({
     "focus.block.add.save": "Block this site",
     "focus.block.conflict": "A saved allowlist already permits this site. The session allowlist wins while a lock runs.",
     "focus.block.empty.body": "Add a site you open without meaning to. It is matched with its subdomains, so one entry covers the whole site.",
-    "focus.block.empty.title": "No blocked sites yet",
+    "focus.block.empty.title": "Sites you block land here",
     "focus.block.limit": "You can keep up to {count} sites on this list.",
     "focus.block.remove": "Remove",
     "focus.block.remove.confirm": "Remove this site from the list?",

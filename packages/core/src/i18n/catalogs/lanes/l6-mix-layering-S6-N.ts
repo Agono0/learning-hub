@@ -3,7 +3,7 @@ export const en: Record<string, string> = {
   'l6.mix.title': 'Saved mixes',
   'l6.mix.count':
     '{count, plural, one {# of {max} saved on this device} other {# of {max} saved on this device}}',
-  'l6.mix.empty': 'No saved mixes yet. Set the sounds and levels you like, then save them here.',
+  'l6.mix.empty': 'Mixes you save land here. Set the sounds and levels you like, then save them.',
   'l6.mix.nameLabel': 'Mix name',
   'l6.mix.namePlaceholder': 'Name this mix',
   'l6.mix.save': 'Save current mix',

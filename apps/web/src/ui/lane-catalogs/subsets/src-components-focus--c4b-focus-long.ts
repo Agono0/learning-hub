@@ -18,7 +18,7 @@ registerLaneCatalogs({
     "c4b.long.display": "Shared display",
     "c4b.long.displayLabel": "Display label",
     "c4b.long.elapsed": "Elapsed",
-    "c4b.long.empty": "No sessions yet.",
+    "c4b.long.empty": "Long sessions land here, with what you got through.",
     "c4b.long.end": "End session",
     "c4b.long.exportCsv": "Download CSV",
     "c4b.long.exportJson": "Download JSON",

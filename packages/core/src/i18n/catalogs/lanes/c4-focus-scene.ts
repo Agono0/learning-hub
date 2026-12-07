@@ -114,7 +114,7 @@ export const en: Record<string, string> = {
     'The local hour the night window begins, wrapping past midnight. A display setting only: it changes nothing about the session.',
   // The scene the Focus Time page names and opens (spec 08 file 46): one scene for both screens.
   'focScene.handoff.current': 'Scene: {name}',
-  'focScene.handoff.none': 'No scene chosen on this device yet.',
+  'focScene.handoff.none': 'This device has no scene. Choose one on the scene page.',
   // The immersive scene behind the Focus Time page (spec 08 file 46, AMB-046).
   'settings.focus.scene.immersive.label': 'Scene during focus',
   'settings.focus.scene.immersive.description':
@@ -125,7 +125,7 @@ export const en: Record<string, string> = {
   'c4.immersive.off': 'The scene is off on this page. Turn it on to play it during a block.',
   'c4.immersive.idle': 'The scene starts when a block runs. Nothing plays now.',
   'c4.immersive.still': 'Reduced motion is on, so the scene shows as a still picture.',
-  'c4.immersive.noScene': 'No scene is chosen on this device yet. Choose one on the scene page.',
+  'c4.immersive.noScene': 'Choose a scene on the scene page and it plays here.',
   'c4.immersive.region': 'Scene: {name}',
   'c4.immersive.sound': 'Sound stays off here. The scene page has the sound controls.',
   'c4.immersive.open': 'Open the full scene',

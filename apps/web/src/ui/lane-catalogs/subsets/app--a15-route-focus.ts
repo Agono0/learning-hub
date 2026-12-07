@@ -20,7 +20,7 @@ registerLaneCatalogs({
     "focusRoute.distraction.add": "Add",
     "focusRoute.distraction.addLabel": "Add a distraction app or domain",
     "focusRoute.distraction.body": "These are logged when a focus session catches you switching to them.",
-    "focusRoute.distraction.empty": "Nothing logged yet.",
+    "focusRoute.distraction.empty": "Apps you add land here.",
     "focusRoute.distraction.placeholder": "Add a domain or app name…",
     "focusRoute.distraction.title": "Distraction apps",
   },

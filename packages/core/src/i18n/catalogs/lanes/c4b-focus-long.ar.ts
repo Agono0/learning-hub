@@ -32,7 +32,7 @@ export const ar: Record<string, string> = {
   'c4b.long.exportCsv': 'تنزيل CSV',
   'c4b.long.exportJson': 'تنزيل JSON',
   'c4b.long.exportWarn': 'هذا التصدير كبير، لذا يُبثّ ويُنبَّه قبله.',
-  'c4b.long.empty': 'لا جلسات بعد.',
+  'c4b.long.empty': 'الجلسات الطويلة تظهر هنا، مع ما أنجزته فيها.',
   'c4b.long.minutes':
     '{n, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
 }

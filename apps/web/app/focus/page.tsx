@@ -895,7 +895,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
     <MotionSurface id="focus.page" as="div" className="flex flex-col gap-5">
       <PageHeader
         icon={<Timer className="h-6 w-6 text-indigo-400" />}
-        title={tShared('focPhone.page.title')}
+        title={tShared(mode === 'max' ? 'focPhone.page.titleMax' : 'focPhone.page.title')}
         actions={
           mode === 'max' ? (
             <Link
@@ -1404,20 +1404,17 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     <IconTile icon={Shield} tone="accent" />
                     <div>
                       <h2 className="text-base font-bold text-strong">
-                        Precommitment Ulysses Lockdown
+                        {tShared('focPhone.max.heading')}
                       </h2>
-                      <p className="text-xs text-tertiary mt-0.5">
-                        Chrome opens only allowlisted domains and learning video on YouTube. Windows
-                        watchdog minimizes all other desktop apps.
-                      </p>
+                      <p className="text-xs text-tertiary mt-0.5">{tShared('focPhone.max.body')}</p>
                     </div>
                   </div>
 
                   {/* Duration Picker */}
                   <div>
-                    <label className="label mb-1.5 block">Committed Duration</label>
+                    <label className="label mb-1.5 block">{tShared('focPhone.max.duration')}</label>
                     <ChipPicker
-                      label="Committed duration"
+                      label={tShared('focPhone.max.duration')}
                       items={MAX_MINUTE_OPTIONS.map((m) => ({
                         value: String(m),
                         label: `${m} min`,

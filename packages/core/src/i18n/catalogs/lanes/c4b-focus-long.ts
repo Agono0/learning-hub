@@ -38,7 +38,7 @@ export const en: Record<string, string> = {
   'c4b.long.exportCsv': 'Download CSV',
   'c4b.long.exportJson': 'Download JSON',
   'c4b.long.exportWarn': 'This export is large, so it streams and warns before it starts.',
-  'c4b.long.empty': 'No sessions yet.',
+  'c4b.long.empty': 'Long sessions land here, with what you got through.',
   'c4b.long.minutes':
     '{n, plural, zero {# min} one {# min} two {# min} few {# min} many {# min} other {# min}}',
 }
