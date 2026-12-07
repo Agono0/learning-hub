@@ -229,9 +229,13 @@ export function SocraticDialecticStudio({
   const [graph, setGraph] = useState<ToulminArgumentGraph>(() => activeCase.defaultGraph)
 
   // Reset graph when switching case
+    // Resolve before moving state: a picker only offers ids from this list, but a stale or
+    // hand-edited one must not leave the selection naming one item while the panel shows the
+    // first. An id that names nothing leaves the selection where it was.
   const handleCaseChange = (slug: string) => {
+    const nextCase = DEEP_DIALECTIC_CASES.find((c) => c.slug === slug)
+    if (!nextCase) return
     setSelectedCaseSlug(slug)
-    const nextCase = DEEP_DIALECTIC_CASES.find((c) => c.slug === slug) || DEEP_DIALECTIC_CASES[0]!
     setGraph(nextCase.defaultGraph)
     setSelectedTurnIndex(0)
     setFallacyFlagFeedback(null)
