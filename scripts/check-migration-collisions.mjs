@@ -24,31 +24,81 @@
  *                                                          asks for review. Run by ci.yml's static
  *                                                          job on every pull request.
  *
- * GITHUB_TOKEN (read access to pull requests) is required, and without it this exits 2 everywhere.
- * It used to exit 0 off CI, where nobody has a token by default, and print a line saying what to
- * set - so the local run's exit code said "no collisions" about a queue nothing had read (#5213).
- * Exit 2 is the repo's own code for could not run, and `run-checks` reports it as COULD-NOT-RUN and
- * still exits 1, so a local run says the queue was not compared rather than that it was clean.
+ * GITHUB_TOKEN (read access to pull requests) reads the queue. Without one this compares what a
+ * checkout can still answer - this tree's numbers against origin/main's - and prints which half ran:
+ *
+ *   compared: origin/main only, open PRs not compared (no token)
+ *
+ * so a green off CI is never read as "the queue was compared". It used to exit 0 there, where
+ * nobody has a token by default, saying only what to set - the exit code this gate uses to mean it
+ * compared every open PR and found no collision (#5213). Exit 2 stays for the case where even the
+ * local half cannot look: no git, or no origin/main to compare with.
  *
  * Exit 1 when a number is claimed twice by something that can merge, 2 when the check could not run.
  */
-import { collisionVerdict } from './lib/migration-collisions.mjs'
+import { spawnSync } from 'node:child_process'
+import { readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { collisionVerdict, localCollisions } from './lib/migration-collisions.mjs'
 
 const repo =
   process.argv.slice(2).find((a) => /^[\w.-]+\/[\w.-]+$/.test(a)) ?? 'Agono0/learning-hub'
 const only = process.argv.includes('--pr') ? process.argv[process.argv.indexOf('--pr') + 1] : null
-const token = process.env.GITHUB_TOKEN
-if (!token) {
-  // Not a pass anywhere. The old local path printed "skipped" and exited 0, which is the exit code
-  // this gate uses to mean it compared every open PR and found no collision - the one claim it
-  // exists to be trusted about. It also ran no API call at all, so there was nothing to be wrong
-  // about and nothing to be right about either.
-  console.error(
-    'could not check: GITHUB_TOKEN (read access to pull requests) is not set, so the migration numbers added by open PRs were not compared',
-  )
-  process.exit(2)
-}
 const MIGRATION = /^packages\/db\/src\/migrations\/(\d+)-[^/]+\.ts$/
+
+const MIGRATION_FILE = /^(\d{3})-(.+)\.ts$/
+
+/**
+ * The half that runs without a token: this tree's migration numbers against origin/main's.
+ *
+ * Exit 0 when nothing in the tree collides with main, 1 when something does, and 2 when even this
+ * cannot be read - no git, no origin/main - because a check that cannot look must not look clean.
+ */
+function localHalf() {
+  // Read the tree the script lives in, not the one the caller happens to stand in.
+  const root = dirname(dirname(fileURLToPath(import.meta.url)))
+  const dir = join(root, 'packages/db/src/migrations')
+  const listed = spawnSync(
+    'git',
+    ['-C', root, 'ls-tree', '-r', '--name-only', 'origin/main', '--', dir],
+    {
+      encoding: 'utf8',
+    },
+  )
+  if (listed.status !== 0) {
+    console.error(
+      `could not check: origin/main could not be read (${(listed.stderr || '').trim() || 'no git'}), so this tree's numbers were not compared with it`,
+    )
+    process.exit(2)
+  }
+  const main = new Map()
+  for (const path of listed.stdout.split('\n')) {
+    const m = MIGRATION_FILE.exec(path.split('/').pop() ?? '')
+    if (m) main.set(Number(m[1]), m[0])
+  }
+  const local = new Map()
+  for (const name of readdirSync(dir)) {
+    const m = MIGRATION_FILE.exec(name)
+    if (!m) continue
+    const id = Number(m[1])
+    if (!local.has(id)) local.set(id, [])
+    local.get(id).push(name)
+  }
+  console.log('compared: origin/main only, open PRs not compared (no token)')
+  const collisions = localCollisions({ local, main })
+  for (const c of collisions) {
+    console.log(`\n${c.id} is claimed ${c.local.length + (c.main ? 1 : 0)} times:`)
+    for (const name of c.local) console.log(`  tree      ${name}`)
+    if (c.main) console.log(`  origin/main  ${c.main}`)
+  }
+  console.log(
+    collisions.length
+      ? `\n${collisions.length} number(s) collide with origin/main`
+      : '\nno collision with origin/main',
+  )
+  process.exit(collisions.length ? 1 : 0)
+}
 const MAX_PAGES = 10 // 1000 files per PR; beyond that the list is reported as incomplete
 
 async function api(path) {
@@ -92,7 +142,14 @@ async function addedMigrations(number) {
   return { found, complete: false }
 }
 
-const MIGRATION_FILE = /^(\d{3})-(.+)\.ts$/
+const token = process.env.GITHUB_TOKEN
+if (!token) {
+  // Without a token the queue cannot be read, and the old local path printed "skipped" and exited 0
+  // - the exit code this gate uses to mean it compared every open PR and found no collision (#5213).
+  // So it compares the one thing a checkout can still answer, this tree against origin/main, and it
+  // says which half ran so a green is never read as "the queue was compared".
+  localHalf()
+}
 
 /**
  * The migrations directory of one ref, as Map<number, file name>.

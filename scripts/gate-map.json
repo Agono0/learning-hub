@@ -21,7 +21,7 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "00680d920152086633fb80a7ee9044fcf6bf4e6717ccfaf40b4c9d8e9046adf8",
+      "sha256": "7c517bac1d28a1787aab3dd98c00f63c4505e934044951b7b7bba0c419eb1cf0",
       "directScripts": [
         "--filter",
         "check:anonymous-refusal",
@@ -826,7 +826,7 @@
     },
     {
       "path": "scripts/check-migration-collisions.mjs",
-      "sha256": "bec5c4af685c28ec63c6542c0af3206c026c79d865af80f4575e540d0bd2261d",
+      "sha256": "85cb0d874fbeba7f421487e95bfe52428421572fbbe3f7440215d3bc4011b41c",
       "directScriptReferences": [
         "check:migration-collisions"
       ]

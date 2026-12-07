@@ -32,3 +32,30 @@ export function collisionVerdict(claims, only) {
   }
   return { failing: failing.sort((a, b) => a - b), draftOnly: draftOnly.sort((a, b) => a - b) }
 }
+
+/**
+ * What a local tree can still be asked without a token.
+ *
+ * The queue lives behind the API, so without a token there is exactly one claim this check can
+ * test: this tree's numbers against `origin/main`'s. Two shapes are a collision, and both are real
+ * before any PR exists - a number `origin/main` already carries under another name (a rebase or a
+ * cherry-pick that kept its old number), and one number claimed twice inside the tree itself.
+ *
+ * A file that is byte-for-byte the same claim as main's is not a collision: it is main's own
+ * migration, and every checkout has it.
+ *
+ * @param {{ local: Map<number, string[]>, main: Map<number, string> }} sets
+ * @returns {{ id: number, local: string[], main: string | null }[]}
+ */
+export function localCollisions({ local, main }) {
+  const out = []
+  for (const id of [...local.keys()].sort((a, b) => a - b)) {
+    const names = local.get(id) ?? []
+    const mainName = main.get(id) ?? null
+    const takenByMain = mainName !== null && !names.includes(mainName)
+    if (names.length > 1 || takenByMain) {
+      out.push({ id, local: [...names].sort(), main: takenByMain ? mainName : null })
+    }
+  }
+  return out
+}

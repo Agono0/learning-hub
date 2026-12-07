@@ -33,7 +33,8 @@ on:
 permissions:
   contents: read
   # check:migration-collisions, a member of check:members, reads every open pull request's changed
-  # files. Without this the token it is handed cannot see them and it exits 2 on exactly the runs it
+  # files. Without this the token it is handed cannot see them, and the run falls back to comparing
+  # this tree against origin/main only - so the queue would go unread on exactly the runs the gate
   # exists for.
   pull-requests: read
 
@@ -201,8 +202,8 @@ jobs:
           # Every member's verdict, for the comparison with the base below. Written even when
           # members are red, because the reds are what the comparison is for.
           CHECK_JSON: /tmp/head-checks.json
-          # check:migration-collisions reads every open pull request, and exits 2 without a token
-          # rather than passing quietly on CI.
+          # check:migration-collisions reads every open pull request with this token. Without one it
+          # compares this tree against origin/main only and says the queue was not compared.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bun run check:members
 
