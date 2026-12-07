@@ -505,7 +505,7 @@
     },
     {
       "path": "scripts/check-arabic-quality.mjs",
-      "sha256": "3123398a890413e5bf449cb3643b1f64d269d7f862ad98f5f32d94238ae4f393",
+      "sha256": "0e7444961e95b75a860e16c1b9d8a0e2ab8b3018cd123113ab342cca6dfebe94",
       "directScriptReferences": [
         "check:arabic"
       ]
@@ -540,7 +540,7 @@
     },
     {
       "path": "scripts/check-baseline-quantity.mjs",
-      "sha256": "482451530b84d0a8211d2d288ddd48a8014b2961780a16f4544ed54edcb4b2a7",
+      "sha256": "9a2392149211fe6f763b1008b1b0ea69d0fd4a29f3428d3590c39a86a86806c5",
       "directScriptReferences": [
         "check:baseline-quantity"
       ]
