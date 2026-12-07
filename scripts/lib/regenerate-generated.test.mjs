@@ -122,3 +122,66 @@ test('regenerating never deletes a line the branch itself added to a generated f
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('a regenerated surface manifest names the lanes that moved, not the line count', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'regen-lanes-'))
+  const env = {
+    ...process.env,
+    GIT_AUTHOR_NAME: 'T',
+    GIT_AUTHOR_EMAIL: 't@e',
+    GIT_COMMITTER_NAME: 'T',
+    GIT_COMMITTER_EMAIL: 't@e',
+  }
+  const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', env }).trim()
+  const commit = (message) => {
+    git('add', '-A')
+    git('commit', '-q', '-m', message)
+    return git('rev-parse', 'HEAD')
+  }
+  try {
+    git('init', '-q', '-b', 'main')
+    mkdirSync(join(dir, 'scripts'), { recursive: true })
+    writeFileSync(
+      join(dir, 'scripts', 'generated-paths.json'),
+      JSON.stringify({ files: [{ path: 'lib-lanes.ts', generator: 'scripts/gen-lanes.mjs' }] }, null, 2),
+    )
+    writeFileSync(
+      join(dir, 'scripts', 'gen-lanes.mjs'),
+      [
+        "import { readFileSync, writeFileSync } from 'node:fs'",
+        "const lanes = readFileSync('lanes.txt', 'utf8').split('\\n').filter(Boolean)",
+        "const out = `export const LANES = [\\n${lanes.map((l) => `  '${l}',`).join('\\n')}\\n]\\n`",
+        "const mode = process.argv[2]",
+        "const current = (() => { try { return readFileSync('lib-lanes.ts', 'utf8') } catch { return null } })()",
+        'if (mode === "--check") {',
+        '  if (current !== out) { console.error("lib-lanes.ts is stale"); process.exit(1) }',
+        '  process.exit(0)',
+        '}',
+        "writeFileSync('lib-lanes.ts', out)",
+      ].join('\n'),
+    )
+    const many = Array.from({ length: 23 }, (_, i) => `lane-${i + 1}`)
+    writeFileSync(join(dir, 'lanes.txt'), many.join('\n') + '\n')
+    writeFileSync(
+      join(dir, 'lib-lanes.ts'),
+      `export const LANES = [\n${many.map((l) => `  '${l}',`).join('\n')}\n]\n`,
+    )
+    const mainSha = commit('base')
+    writeFileSync(join(dir, 'lanes.txt'), [...many, 'vault-items'].join('\n') + '\n')
+    const headSha = commit('main adds a lane')
+    const tree = git('rev-parse', `${headSha}^{tree}`)
+    const logs = []
+    regenerateGeneratedFiles({
+      repo: dir,
+      tree,
+      mainSha,
+      headSha,
+      generators: [{ label: 'lanes', script: 'scripts/gen-lanes.mjs', via: 'node' }],
+      log: (m) => logs.push(m),
+    })
+    const said = logs.join('\n')
+    assert.match(said, /regenerated lib-lanes\.ts: \+1 -0; 23 to 24 lanes, added vault-items/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
