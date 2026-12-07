@@ -204,7 +204,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 </span>
                 <span className="block text-xs text-tertiary">
                   {site.publicId ? `/s/${site.publicId}` : t('l7.sites.notPublished')} ·{' '}
-                  {site.pageCount} {t('l7.sites.pages.label')}
+                  {t('l7.sites.pages.count', { count: site.pageCount })}
                 </span>
               </span>
               <Badge>{t(`l7.sites.mode.${site.mode}`)}</Badge>
@@ -451,7 +451,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
               <p className="text-xs text-tertiary">{t('l7.sites.pages.hint')}</p>
               {open.newPages > 0 && (
                 <p className="text-xs text-secondary">
-                  {open.newPages} {t('l7.sites.pages.new')}
+                  {t('l7.sites.pages.newCount', { count: open.newPages })}
                 </p>
               )}
               <p className="text-xs text-tertiary">{t('l7.sites.tree.hint')}</p>

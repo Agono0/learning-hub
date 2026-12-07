@@ -44,6 +44,12 @@ export const en: Record<string, string> = {
   'l7.sites.pages.hint':
     'Nothing outside this list is readable, even when a published page links to it.',
   'l7.sites.pages.new': 'pages added since the last publish are not included yet',
+  // The two counts on the page, as counts: the label above is a heading and the sentence below is a
+  // note, so neither could be reused inline without reading "3 Published pages" (#6025).
+  'l7.sites.pages.count':
+    '{count, plural, zero {No published pages} one {# published page} other {# published pages}}',
+  'l7.sites.pages.newCount':
+    '{count, plural, one {# page added since the last publish is not included yet} other {# pages added since the last publish are not included yet}}',
   'l7.sites.tree.hint':
     'A ticked page is readable by anyone with the link. Nothing outside this list is published.',
   'l7.sites.tree.root': 'The first page is always published',
