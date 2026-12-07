@@ -40,7 +40,7 @@ function namePrefix(locale: 'en' | 'ar', attemptId: number): string {
 
 /** POST /api/exam-profiles/from-attempt. */
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.sit')
   const { attemptId } = await readJson(req, fromAttemptSchema)
   const { t } = createAppTranslator(localeFor(req), 'latn')
   const result = examProfilesRepo.createExamProfileFromAttempt(attemptId, {

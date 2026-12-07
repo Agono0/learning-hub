@@ -29,7 +29,7 @@ const downloadPackSchema = z.object({
 
 /** GET /api/exam-packs. */
 export const GET = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.read')
   const swept = examPacksRepo.sweepExpiredExamPacks({ workspaceId })
   if (swept.length > 0) {
     // A log line, not a prompt (ARE-088 rule 2).
@@ -46,7 +46,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/exam-packs { profileId, deckIds, seed?, smallPool?, deviceNowMs? }. */
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.sit')
   const body = await readJson(req, downloadPackSchema)
   const profile = examProfilesRepo.getExamProfile(body.profileId, { workspaceId })
   if (!profile) return Response.json({ error: 'Exam profile not found' }, { status: 404 })

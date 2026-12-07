@@ -6,8 +6,8 @@
     "refuse": 5,
     "scopes": 297,
     "seat": 89,
-    "capability": 1218,
-    "none": 131
+    "capability": 1254,
+    "none": 95
   },
   "bounds": {
     "POST /api/ai/ask": {
@@ -3336,39 +3336,39 @@
       "POST": "capability:content.edit"
     },
     "/api/exam-attempts/[id]/integrity": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:exam.read",
+      "POST": "capability:exam.sit"
     },
     "/api/exam-attempts/[id]/oral": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:exam.read",
+      "POST": "capability:exam.sit"
     },
     "/api/exam-attempts/certificates": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:exam.read",
+      "POST": "capability:exam.sit"
     },
     "/api/exam-attempts/disputes/[id]": {
-      "POST": "none"
+      "POST": "capability:exam.sit"
     },
     "/api/exam-attempts/disputes": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:exam.read",
+      "POST": "capability:exam.sit"
     },
     "/api/exam-attempts/drill": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:exam.read",
+      "POST": "capability:exam.sit"
     },
     "/api/exam-attempts/question-analysis": {
-      "GET": "none"
+      "GET": "capability:exam.read"
     },
     "/api/exam-attempts": {
-      "GET": "none",
-      "POST": "none",
-      "PATCH": "none",
-      "DELETE": "none"
+      "GET": "capability:exam.read",
+      "POST": "capability:exam.sit",
+      "PATCH": "capability:exam.sit",
+      "DELETE": "capability:exam.sit"
     },
     "/api/exam-attempts/statistics": {
-      "GET": "none"
+      "GET": "capability:exam.read"
     },
     "/api/exam-dates/[id]/reminders": {
       "GET": "capability:content.read",
@@ -3388,12 +3388,12 @@
       "POST": "capability:content.edit"
     },
     "/api/exam-packs/[id]": {
-      "GET": "none",
-      "DELETE": "none"
+      "GET": "capability:exam.read",
+      "DELETE": "capability:exam.sit"
     },
     "/api/exam-packs": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:exam.read",
+      "POST": "capability:exam.sit"
     },
     "/api/exam-prep/accept": {
       "POST": "capability:content.edit"
@@ -3413,39 +3413,39 @@
       "GET": "capability:content.read"
     },
     "/api/exam-profiles/[id]/attempts": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:exam.read",
+      "POST": "capability:exam.sit"
     },
     "/api/exam-profiles/[id]/delete": {
-      "POST": "none"
+      "POST": "capability:exam.sit"
     },
     "/api/exam-profiles/[id]/export": {
-      "GET": "none"
+      "GET": "capability:exam.read"
     },
     "/api/exam-profiles/[id]/restore": {
-      "POST": "none"
+      "POST": "capability:exam.sit"
     },
     "/api/exam-profiles/[id]": {
-      "GET": "none",
-      "PATCH": "none",
-      "DELETE": "none"
+      "GET": "capability:exam.read",
+      "PATCH": "capability:exam.sit",
+      "DELETE": "capability:exam.sit"
     },
     "/api/exam-profiles/from-attempt": {
-      "POST": "none"
+      "POST": "capability:exam.sit"
     },
     "/api/exam-profiles/import": {
-      "POST": "none"
+      "POST": "capability:exam.sit"
     },
     "/api/exam-profiles": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:exam.read",
+      "POST": "capability:exam.sit"
     },
     "/api/exam-profiles/templates/[id]/start": {
-      "POST": "none"
+      "POST": "capability:exam.sit"
     },
     "/api/exam-profiles/templates": {
-      "GET": "none",
-      "POST": "none"
+      "GET": "capability:exam.read",
+      "POST": "capability:exam.sit"
     },
     "/api/exams/board": {
       "GET": "capability"

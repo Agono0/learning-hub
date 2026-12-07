@@ -32,7 +32,7 @@ beforeAll(async () => {
     workspaceId,
     principalId: owner.actorId,
     label: 'packs',
-    scopes: ['deck:read'],
+    scopes: ['exam:read', 'exam:write'],
   }).value
   const db = dbModule.getDb()
   deckId = db

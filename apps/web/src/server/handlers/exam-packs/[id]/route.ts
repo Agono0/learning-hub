@@ -12,7 +12,7 @@ import { routeId, type IdContext } from '../../exam-dates/_shared'
 
 /** GET /api/exam-packs/[id]. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.read')
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const pack = examPacksRepo.getExamPack(id, { workspaceId })
@@ -22,7 +22,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 
 /** DELETE /api/exam-packs/[id]. */
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.sit')
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!examPacksRepo.deleteExamPack(id, { workspaceId })) {

@@ -8,7 +8,7 @@ import { examProfileId, examRequest, type IdContext } from '../../_shared'
 
 /** POST /api/exam-profiles/[id]/restore. */
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.sit')
   const id = await examProfileId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!examProfilesRepo.restoreExamProfile(id, { workspaceId })) {

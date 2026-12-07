@@ -43,7 +43,7 @@ const TEXT_FORMATS = new Set<string>(['anki-txt', 'hub-deck'])
 
 /** POST /api/exam-profiles/import. */
 export const POST = withRoute(async (req: Request) => {
-  const { workspaceId } = await examRequest(req)
+  const { workspaceId } = await examRequest(req, 'exam.sit')
   const params = new URL(req.url).searchParams
   const format = params.get('format') ?? 'profile'
   const preview = params.get('preview') === '1'
