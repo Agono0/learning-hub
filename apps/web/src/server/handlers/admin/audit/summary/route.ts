@@ -18,7 +18,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'audit.read' })
   const q = readQuery(req, querySchema)
   requireSeat(principal, q.workspaceId)
   // The seat above says the caller belongs in this workspace; it does not say the caller may read

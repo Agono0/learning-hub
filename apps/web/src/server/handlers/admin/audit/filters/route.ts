@@ -37,7 +37,7 @@ function reader(workspaceId: string, actorId: string): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'audit.read' })
   const q = readQuery(req, querySchema)
   // A saved filter is a query over the audit log, so the PRINCIPAL must hold `audit.read`: the
   // `reader` check below reads the member row's ROLE, and a key minted by the owner carries the
@@ -53,7 +53,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'audit.read' })
   const body = await readJson(req, bodySchema)
   // A saved filter is a query over the audit log, so the PRINCIPAL must hold `audit.read`: the
   // `reader` check below reads the member row's ROLE, and a key minted by the owner carries the
@@ -71,7 +71,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'audit.read' })
   const q = readQuery(req, querySchema)
   if (!q.id) throw new ApiError(400, 'id is required')
   // A saved filter is a query over the audit log, so the PRINCIPAL must hold `audit.read`: the
