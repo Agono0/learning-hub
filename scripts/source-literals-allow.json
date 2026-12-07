@@ -43,5 +43,10 @@
     "file": "apps/web/src/components/pages/PublishDialog.tsx",
     "text": "t: T",
     "reason": "A type annotation, not copy: this is a parameter's type in a helper's signature, and the heuristic reads the colon and the capital letter as prose. Nothing on this line is rendered."
+  },
+  {
+    "file": "apps/web/src/components/BreathingCoherenceStudio.tsx",
+    "text": "loopConfig.inhaleMs + loopConfig.holdMs + loopConfig.exhaleMs + loopConfig.pauseMs",
+    "reason": "An arithmetic sum of four numeric fields, not copy: the heuristic reads the spaced plus signs and the length as a sentence. Nothing on this line is rendered; it computes a duration in milliseconds."
   }
 ]
