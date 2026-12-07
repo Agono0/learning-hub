@@ -96,6 +96,12 @@ export const CAPABILITIES = [
   // their own is a product decision, and until it is taken the route refuses them for key callers.
   { id: 'capture.organize', area: 'content', label: 'Organize captured items in bulk' },
   { id: 'content.delete', area: 'content', label: 'Delete shared content' },
+  // Database rows get two abilities of their own because a row is not a page: reading a page must
+  // not read a database, and writing a deck must not write one. No scope grants these yet, so a key
+  // is refused every database route until a scope names them. That mapping is a product decision and
+  // is deliberately absent here rather than guessed.
+  { id: 'row.read', area: 'content', label: 'Read database rows' },
+  { id: 'row.write', area: 'content', label: 'Create and edit database rows' },
   { id: 'sharing.invite', area: 'sharing', label: 'Share pages and manage share links' },
   { id: 'sharing.publish', area: 'sharing', label: 'Publish pages to the web' },
   { id: 'members.read', area: 'members', label: 'See the member list' },
