@@ -28,6 +28,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { codeWithoutComments } from '../../../scripts/lib/surface-lane-keys.mjs'
 import { LEGACY_EN } from '@learning-hub/core/i18n/catalogs/en'
 import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes/files'
 import {
@@ -161,8 +162,11 @@ for (const file of scanned) {
   if (!surface) continue
   const where = relative(WEB, file)
   const text = readFileSync(file, 'utf8')
+  // A docstring that shows the shape of a key is not a call (#6037); a lane named in a comment is
+  // still a lane the surface mentions, so only the call scan reads the stripped text.
+  const code = codeWithoutComments(text)
   for (const pattern of CALLS) {
-    for (const match of text.matchAll(pattern)) {
+    for (const match of code.matchAll(pattern)) {
       surface.called.set(match[1], [...(surface.called.get(match[1]) ?? []), where])
     }
   }
@@ -184,7 +188,7 @@ describe('the surface lane manifests', () => {
       if (owner(file)) continue
       const text = readFileSync(file, 'utf8')
       for (const pattern of CALLS) {
-        for (const match of text.matchAll(pattern)) {
+        for (const match of codeWithoutComments(text).matchAll(pattern)) {
           if (!KEY.test(match[1]) || !lanesOfKey.has(match[1])) continue
           if (baselineEntries.has(baselineKey('orphan', relative(WEB, file), match[1]))) continue
           orphans.push(`${relative(WEB, file)}: t('${match[1]}')`)

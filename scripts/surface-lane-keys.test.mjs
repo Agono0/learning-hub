@@ -83,3 +83,36 @@ test('repeated calls stay countable and scans do not share regex state', () => {
   assert.deepEqual(calledSurfaceKeys(source), [key, key])
   assert.deepEqual(calledSurfaceKeys(source), [key, key])
 })
+
+test('a key shown inside a docstring is not a call', () => {
+  // #6037: ReadOutcome's docstring said "pass `t('some.title')`, not a raw key", and the scan counted
+  // `some.title` as a key the component called. The fix on the table was to delete the explanation.
+  const source = [
+    '/**',
+    " * `what` is already translated: pass `t('some.title')`, not a raw key.",
+    ' */',
+    `export function ReadOutcome() { return t('${key}') }`,
+  ].join('\n')
+  assert.deepEqual(calledSurfaceKeys(source), [key])
+})
+
+test('a line comment and a block comment are skipped, and the real calls around them are not', () => {
+  const source = `t('${key}') // t('commented.out')\n/* t('block.commented') */\nt("other.literal")`
+  assert.deepEqual(calledSurfaceKeys(source), [key, 'other.literal'])
+})
+
+test('text inside a template literal is not read as a call', () => {
+  assert.deepEqual(calledSurfaceKeys("const doc = `pass t('some.title') instead`"), [])
+})
+
+test('a glob in a string is not the start of a block comment', () => {
+  // The reason this is a scanner and not a regex: `/*` inside a glob string opens nothing, and a
+  // stripper that thought it did would swallow the call that follows.
+  const source = `const glob = 'apps/**/*.ts'\nt('${key}')`
+  assert.deepEqual(calledSurfaceKeys(source), [key])
+})
+
+test('an apostrophe in JSX text does not open a string and hide the call after it', () => {
+  const source = `export function X() {\n  return <p>Don't stop {t('${key}')}</p>\n}`
+  assert.deepEqual(calledSurfaceKeys(source), [key])
+})
