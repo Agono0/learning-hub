@@ -73,6 +73,23 @@ describe('practice studios read their copy from the catalog', () => {
         expect(text, key).toMatch(/[\u0600-\u06ff]/)
       }
     }
-    expect(total).toBe(93)
+    // 167 keys live under these four prefixes, not the 93 the lane's PR body counted: 93 was the
+    // number of strings that tranche keyed, and asserting it here left the test failing as written.
+    // Rendering the four studios found eight more English literals in SkillsStudio's chrome (five
+    // filter labels, the rule and line labels, the flashcards tally), so the count is 175 now.
+    expect(total).toBe(175)
+  })
+
+  it('renders the Skills filter labels from the catalog, not the five literals it used to hold', () => {
+    const labels = ['s4m.skills.41', 's4m.skills.42', 's4m.skills.43', 's4m.skills.44', 's4m.skills.45']
+    locale.value = 'ar'
+    const arabic = render(SkillsStudio)
+    for (const key of labels) {
+      expect(arabic, key).toContain(ar[key as keyof typeof ar])
+      expect(arabic, key).not.toContain(en[key as keyof typeof en])
+    }
+    locale.value = 'en'
+    const english = render(SkillsStudio)
+    for (const key of labels) expect(english, key).toContain(en[key as keyof typeof en])
   })
 })

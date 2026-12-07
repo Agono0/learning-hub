@@ -1235,7 +1235,8 @@ export const en: Record<string, string> = {
   's4m.adaptiveexam.35': 'Remediation Recommended',
   's4m.adaptiveexam.36': 'Pending Items: {pending} | Consecutive Streaks: {done}/{target}',
   's4m.adaptiveexam.37': 'Difficulty b = {b}',
-  's4m.adaptiveexam.38': 'Exported {n} targeted remediation cards to your deck!',
+  's4m.adaptiveexam.38':
+    'Exported {n, plural, one {# targeted remediation card} other {# targeted remediation cards}} to your deck!',
   's4m.schemadistillation.01': 'Schema Domain:',
   's4m.schemadistillation.02': 'Reset Schema to Default',
   's4m.schemadistillation.03': 'Reset',
@@ -1323,7 +1324,8 @@ export const en: Record<string, string> = {
   's4m.skills.37': 'Add All to Review Deck',
   's4m.skills.38': 'Copy SKILL.md',
   's4m.skills.39': 'your skill',
-  's4m.skills.40': 'Successfully saved {n} deliberate practice cards to your review deck!',
+  's4m.skills.40':
+    'Successfully saved {n, plural, one {# deliberate practice card} other {# deliberate practice cards}} to your review deck!',
   's4m.threshold.01': 'Oscillation index',
   's4m.threshold.02': 'Threshold concepts studio tabs',
   's4m.threshold.03': 'Transformative (Ontological Shift)',
@@ -1369,4 +1371,20 @@ export const en: Record<string, string> = {
   's4m.threshold.43': 'Troublesome Nature: {name}',
   's4m.metacognitivejournal.01':
     'This reflection was not saved. Your answers are still here, so you can save again.',
+  's4m.skills.41':
+    'All Skills',
+  's4m.skills.42':
+    'Engineering',
+  's4m.skills.43':
+    'Pedagogy',
+  's4m.skills.44':
+    'Metacognition',
+  's4m.skills.45':
+    'Architecture',
+  's4m.skills.46':
+    'Rule {ruleId}: {ruleName}',
+  's4m.skills.47':
+    'Line {line}',
+  's4m.skills.48':
+    '{n, plural, one {# Deliberate Practice Flashcard Synthesized} other {# Deliberate Practice Flashcards Synthesized}}',
 }
