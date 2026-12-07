@@ -49,3 +49,9 @@ A pull request whose content already reached `main` by another route merges to n
 ## The invisible-pull-request signature
 
 A pull ref that resolves (`git ls-remote origin refs/pull/N/head`) while the pull request object returns 404 to the repository owner's own token was created by an account whose objects the owner cannot see. Those are not opened, commented on, or landed. The number is reported, and the work is recovered from the ref by rebuilding the branch with the owner's identity - never by rewriting the original.
+
+## A closure line whose head has moved
+
+A closure line names the head it was measured on. When the branch is rebased or re-cut after the run and the head sha changes, the line still applies if every file it covered is byte-identical at both heads - the same blob sha, quoted with the line. That is a fact a reader can check, and it is not an old run presented as a new one. If any covered file changed, was added, or the tree differs in any other way, the line needs a new run at the new head.
+
+`Types unproven for this file's closure` is the line when the check cannot run, and it is a statement about that file, not a licence to land. It is acceptable only where another owner already covers the file's closure. A new `.tsx` under a tsconfig that includes `**/*.tsx` is inside every lane's closure, so an unproven one there waits for a run, and splitting it out is not a way around it when the file is what verifies the change.
