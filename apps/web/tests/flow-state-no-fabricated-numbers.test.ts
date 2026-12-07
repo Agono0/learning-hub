@@ -39,7 +39,7 @@ describe('#5083 the flow card and its endpoints use only what was stated', () =>
     // #5812 moved every sentence into the `foc-flow-readiness` lane, so the line that says the
     // numbers are hand set is now a key. Both halves stay asserted: the card paints that key, and
     // the English value still says the values were not measured.
-    expect(src).toContain("t.t('flow.handSet')")
+    expect(src).toContain("t('flow.handSet')")
     expect(readLane('foc-flow-readiness')).toContain('not on measured review data')
   })
 
