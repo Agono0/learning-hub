@@ -471,6 +471,7 @@ import { pageAssignmentsMigration } from './753-page-assignments'
 import { contentTenancyExpandMigration } from './754-content-tenancy-expand'
 import { primingSessionsMigration } from './755-priming-sessions'
 import { captureAddressFormatMigration } from './756-capture-address-format'
+import { sourceWordCountMigration } from './757-source-word-count'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1139,6 +1140,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // 756: 727 collided with main's xp-dedupe and 755 with its priming-sessions while this was open, so
   // it takes the ledger's next free number. Writes nothing; a failure names the rows to revoke and re-issue.
   captureAddressFormatMigration,
+  sourceWordCountMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

@@ -22,6 +22,9 @@ export const sources = table(
     title: text('title').notNull(),
     url: text('url'),
     content: text('content').notNull(), // extracted full text
+    // Words in `content`, counted where the text is written (migration 757). The shelf needs a
+    // length and nothing else, so a list read can leave the body behind and still show one.
+    wordCount: integer('word_count'),
     priority: real('priority').notNull().default(50), // SuperMemo-style 0-100
     position: integer('position').notNull().default(0), // reading position %
     // Exact word offset the next chunk starts at (migration 514); null on older rows.

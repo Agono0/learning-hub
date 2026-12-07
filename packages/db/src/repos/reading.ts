@@ -46,6 +46,7 @@ import {
   type Sq3rQuestionItem,
 } from '../schema'
 import { withTransaction } from '../transaction'
+import { countWords } from '@learning-hub/core/word-count'
 import { LOCAL_WORKSPACE_ID } from './plans-usage'
 import { trashSource } from './source-trash'
 
@@ -194,8 +195,88 @@ export function listSourceLibrary(opts: SourceLibraryScope) {
 }
 
 /**
- * Fetch a single source by id.
+ * The shelf's projection: the columns a list renders, plus the stored word count, and never the body.
+ *
+ * `listSourceLibrary` answers with whole rows because the reader needs the text; a shelf of a hundred
+ * titles does not, and shipping a hundred document bodies to draw them is what #5806 measured. The
+ * count comes from `sources.word_count` (migration 757), maintained where the body is written, so the
+ * body is not read at all on this path.
  */
+export interface SourceShelfRow {
+  id: number
+  kind: SourceKind
+  title: string
+  url: string | null
+  priority: number
+  position: number
+  positionWord: number | null
+  status: string
+  addedAt: string
+  lastReadAt: string | null
+  wordCount: number | null
+}
+
+const shelfColumns = {
+  id: sources.id,
+  kind: sources.kind,
+  title: sources.title,
+  url: sources.url,
+  priority: sources.priority,
+  position: sources.position,
+  positionWord: sources.positionWord,
+  status: sources.status,
+  addedAt: sources.addedAt,
+  lastReadAt: sources.lastReadAt,
+  wordCount: sources.wordCount,
+} as const
+
+export function listSourceShelf(opts: SourceLibraryScope): {
+  sources: SourceShelfRow[]
+  hasMore: boolean
+  nextOffset: number | null
+} {
+  const db = opts.db ?? getDb()
+  const limit = Math.max(1, rowLimit(opts.limit ?? 24, 24, 100))
+  const offset = rowLimit(opts.offset ?? 0, 0, 100000)
+  const query = (opts.query ?? '').trim().slice(0, 200)
+  const filters: SQL[] = [eq(sources.workspaceId, opts.workspaceId)]
+  if (opts.kind && opts.kind !== 'all') filters.push(eq(sources.kind, opts.kind as SourceKind))
+  if (opts.status && opts.status !== 'all') filters.push(eq(sources.status, opts.status))
+
+  if (query) {
+    const titles = db
+      .select({ id: sources.id, title: sources.title, priority: sources.priority })
+      .from(sources)
+      .where(and(...filters))
+      .all()
+    const ranked = rankLibraryTitles(titles, query)
+    const pageIds = ranked.slice(offset, offset + limit).map((row) => row.id)
+    const byId = new Map(
+      (pageIds.length === 0
+        ? []
+        : db.select(shelfColumns).from(sources).where(inArray(sources.id, pageIds)).all()
+      ).map((row) => [row.id, row] as const),
+    )
+    const hasMore = ranked.length > offset + limit
+    return {
+      sources: pageIds.flatMap((id) => byId.get(id) ?? []),
+      hasMore,
+      nextOffset: hasMore ? offset + limit : null,
+    }
+  }
+
+  const rows = db
+    .select(shelfColumns)
+    .from(sources)
+    .where(and(...filters))
+    .orderBy(desc(sources.priority), desc(sources.id))
+    .limit(limit + 1)
+    .offset(offset)
+    .all()
+  const hasMore = rows.length > limit
+  return { sources: rows.slice(0, limit), hasMore, nextOffset: hasMore ? offset + limit : null }
+}
+
 /**
  * The workspace a source row belongs to, by id, and nothing else.
  *
@@ -260,6 +341,8 @@ export function createSource(
     .values({
       title: input.title,
       content: input.content,
+      // The count the shelf reads, kept where the text arrives so a list read never needs the body.
+      wordCount: countWords(input.content),
       kind: input.kind ?? 'paste',
       url: input.url ?? null,
       priority: input.priority ?? 50,
@@ -297,7 +380,11 @@ export function updateSource(
   const values: Partial<typeof sources.$inferInsert> = {}
 
   if (patch.title !== undefined) values.title = patch.title
-  if (patch.content !== undefined) values.content = patch.content
+  if (patch.content !== undefined) {
+    values.content = patch.content
+    // The body changed, so the stored length is stale until it is recounted here.
+    values.wordCount = countWords(patch.content)
+  }
   if (patch.url !== undefined) values.url = patch.url
 
   if (patch.position !== undefined) {
