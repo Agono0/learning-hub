@@ -5,9 +5,9 @@
     "methods": 1748,
     "refuse": 0,
     "public": 2,
-    "scopes": 307,
+    "scopes": 308,
     "seat": 81,
-    "capability": 1227,
+    "capability": 1226,
     "none": 131
   },
   "bounds": {
@@ -5642,7 +5642,7 @@
       "POST": "scopes:pageScope"
     },
     "/api/vault/epoch": {
-      "GET": "capability:vault.read",
+      "GET": "scopes:requireSessionOnly",
       "POST": "capability:vault.write"
     },
     "/api/vault/export": {
