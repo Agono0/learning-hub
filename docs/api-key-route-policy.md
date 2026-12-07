@@ -37,7 +37,9 @@ returns for a session and calls `hasCapability` for a key, so a route that gates
 level down is a capability line for the same reason. A helper that bounds a key without naming a
 single capability stays `scopes`: `pageScope` asks for the page need plus a `content.edit` floor that
 the method decides, and `requireSessionPrincipal` refuses every key rather than asking one for a
-capability it could hold. A capability handed in as a constant reads `capability` with no name.
+capability it could hold. A capability handed in as a constant is followed to its name when one
+import, one `const NAME = ...` and one `OBJ.prop` reach it - `COURSE_STAFF_CAPABILITY` reads
+`capability:courses.staff` - and reads `capability` with no name when they do not.
 
 At main `a576c0cbf`:
 
