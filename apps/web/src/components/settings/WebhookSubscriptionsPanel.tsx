@@ -55,7 +55,7 @@ function SecretCallout({ t, secret }: { t: Translate; secret: string }) {
   )
 }
 
-function DeliveryLog({
+export function DeliveryLog({
   t,
   workspaceId,
   endpoint,
@@ -68,6 +68,9 @@ function DeliveryLog({
   const [replayed, setReplayed] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
   const load = useCallback(() => {
+    // A retry has to be able to change the answer: clear the failure before asking again, or the
+    // notice stays on screen over rows that arrived.
+    setFailed(false)
     listDeliveries(workspaceId, endpoint.id)
       .then(setRows)
       .catch(() => setFailed(true))
@@ -77,9 +80,14 @@ function DeliveryLog({
   return (
     <MotionSurface id="webhooks.delivery-log" className="mt-2">
       {failed ? (
-        <p role="alert" className="text-sm text-rose-600">
-          {t('l7.wmg.error')}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-sm text-rose-600">
+            {t('l7.wmg.error')}
+          </p>
+          <Button variant="secondary" onClick={load}>
+            {t('l7.wmg.retry')}
+          </Button>
+        </div>
       ) : rows === null ? (
         <p className="text-sm opacity-70">{t('l7.wmg.loading')}</p>
       ) : rows.length === 0 ? (

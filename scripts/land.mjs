@@ -345,7 +345,7 @@ function git(args, { cwd, env, allowFail = false } = {}) {
  * the same way as a failure. An unverified scan reading as clean is the defect this file exists to
  * stop, so the landing does not get to decide that an absent answer is a good one.
  */
-function assertLandReady(commit, base, log) {
+function assertLandReady(commit, base, log, repo) {
   const worktree = mkdtempSync(join(tmpdir(), 'land-ready-'))
   git(['worktree', 'add', '--detach', '--quiet', worktree, commit], { cwd: repo })
   try {
@@ -522,7 +522,7 @@ export async function land({
 
   // And the last content gate before main moves: the tree that is about to be pushed, checked out
   // and checked, so a red stops the landing rather than reporting on one that already happened.
-  assertLandReady(commit, mainSha, log)
+  assertLandReady(commit, mainSha, log, repo)
 
   if (dryRun) {
     log(`dry run ${number}: stripped_trailers=${message.stripped} main=${mainSha.slice(0, 10)} tree=${tree.slice(0, 10)} commit=${commit.slice(0, 10)}`)
