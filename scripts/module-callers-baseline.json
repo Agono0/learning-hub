@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "generatedAt": "2026-12-07",
-  "unreachable": 478,
+  "unreachable": 475,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
     "packages/core/src/a11y/settings.ts",
@@ -225,15 +225,11 @@
     "packages/core/src/observability/spec-registry.baseline.ts",
     "packages/core/src/observability/spec-registry.ts",
     "packages/core/src/original-ideas/audio-rights.ts",
-    "packages/core/src/original-ideas/capability-probe.ts",
     "packages/core/src/original-ideas/conjugation-grid.ts",
     "packages/core/src/original-ideas/hijri-window.ts",
-    "packages/core/src/original-ideas/index.ts",
     "packages/core/src/original-ideas/joining-drills.ts",
-    "packages/core/src/original-ideas/large-marks.ts",
     "packages/core/src/original-ideas/normalization-ladder.ts",
     "packages/core/src/original-ideas/package-recall.ts",
-    "packages/core/src/original-ideas/vocalization-density.ts",
     "packages/core/src/original-ideas/wall-clock-schedule.ts",
     "packages/core/src/outline/build.ts",
     "packages/core/src/outline/fixtures.ts",
@@ -478,6 +474,7 @@
     "packages/db/src/push.ts",
     "packages/db/src/repos/exam-grading.ts",
     "packages/db/src/repos/vault-versions.ts",
+    "packages/db/src/schema/tenancy.ts",
     "packages/db/src/seed.ts"
   ],
   "reasons": [
@@ -592,6 +589,13 @@
         "packages/core/src/annotations/index.ts"
       ],
       "why": "Unmounted in production, not invisible readers. a11y/settings.ts resolves toggle defaults (spec 16.01 A11-002/A11-004) with no settings surface; footnotes/ (spec 47 FTR-001..FTR-008) and fragments/ (spec 65 FRG-001..FRG-008) have nothing in apps or packages that mounts them in production. Checked three ways: no dynamic import of either subtree, no consumer of the @learning-hub/core/footnotes or /fragments subpath, and neither subtree is re-exported from packages/core/src/index.ts. The one importer of fragments/ and of annotations/index.ts is a test that imports the subtree's own index directly (packages/core/tests/fragments.test.ts from '../src/fragments', tests/annotations.test.ts from '../src/annotations'), which this gate does not count by design. Recorded rather than deleted because the alternatives are removing spec-covered code or building product surfaces, and that choice is the owner's."
+    },
+    {
+      "at": "fb7bcccbe",
+      "prefixes": [
+        "packages/db/src/schema/tenancy.ts"
+      ],
+      "why": "A decision registry, not a module: one line per table saying whether a row belongs to a workspace or the install (MIG-002, #2421). Its reader is packages/db/tests/tenancy-decisions.test.ts, which fails when a landed table has no decision, so the file has a guard but no app entry and none is wanted - nothing in a request path should be able to consult or change it. Listed rather than deleted: the test is the only thing that reads it, and deleting it would remove the check that every table's tenancy is recorded."
     }
   ]
 }
