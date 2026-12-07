@@ -530,7 +530,7 @@
   "gateSources": [
     {
       "path": "scripts/check-access-declarations.mjs",
-      "sha256": "78085a420f4adbaec99a505173ac39f65a05bceee74e3ec570817144cc46726b",
+      "sha256": "5166c910f1e25a1e94899dc53adafd17d6b6648ffc1b4669c0c24e7f18c66654",
       "directScriptReferences": [
         "check:access-declarations"
       ]
