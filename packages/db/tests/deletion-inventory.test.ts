@@ -55,6 +55,16 @@ describe('REL-1902 the registry covers the real schema', () => {
     }
   })
 
+  it('anonymises a page’s author rather than deleting the page (#3811)', () => {
+    // The restore refuses an anonymised row, so this line is what makes that refusal reachable: with
+    // no entry here, nothing ever wrote the `anon-` ref the guard looks for.
+    expect(DELETION_INVENTORY.find((entry) => entry.table === 'workspace_pages')).toMatchObject({
+      key: 'owner_principal_id',
+      action: 'anonymise',
+    })
+    expect([...PERSONAL_KEY_COLUMNS]).toContain('owner_principal_id')
+  })
+
   it('reads the schema it is checking', () => {
     expect(TABLES.length).toBeGreaterThan(500)
     expect(keyedTables().length).toBeGreaterThan(50)

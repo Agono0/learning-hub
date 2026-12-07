@@ -4,6 +4,7 @@
  * (spec 15.14).
  */
 import { describe, expect, it } from 'vitest'
+import { TRASH_RETENTION_DAYS } from '../src/history-rules/trash'
 import { mayModerate } from '../src/online/moderation'
 import {
   ALLOWLIST_ONLY_CAPABILITIES,
@@ -56,6 +57,7 @@ import {
   validateSlug,
   weekStartForLocale,
   workspaceCreatedResponse,
+  workspaceSettingDef,
   type InviteForAccept,
   type MemberRow,
   type WorkspaceEmptiness,
@@ -654,7 +656,7 @@ describe('workspace settings (ADX-005)', () => {
   it('flags a retention shortening for confirmation, never a lengthening (rule 5)', () => {
     expect(
       decideSettingWrite({
-        key: 'retentionTrashDays',
+        key: 'auditRetentionDays',
         value: 30,
         currentValue: 90,
         planId: 'free',
@@ -662,12 +664,27 @@ describe('workspace settings (ADX-005)', () => {
     ).toMatchObject({ allowed: true, needsConfirmation: true })
     expect(
       decideSettingWrite({
-        key: 'retentionTrashDays',
-        value: 90,
-        currentValue: 30,
+        key: 'auditRetentionDays',
+        value: 200,
+        currentValue: 90,
         planId: 'free',
       }),
     ).toMatchObject({ allowed: true, needsConfirmation: false })
+  })
+
+  it('refuses a period the deletion policy fixes, and names the policy (#3811)', () => {
+    const decision = decideSettingWrite({
+      key: 'retentionTrashDays',
+      value: 90,
+      currentValue: 30,
+      planId: 'free',
+    })
+    expect(decision.allowed).toBe(false)
+    expect(decision.reason).toMatch(/fixed at 30 days/)
+    // The number a workspace reads is the one the purge and the restore window use, so the registry
+    // cannot drift from the constant that does the work.
+    expect(workspaceSettingDef('retentionTrashDays')?.default).toBe(TRASH_RETENTION_DAYS)
+    expect(workspaceSettingDef('retentionTrashDays')?.fixedByPolicy).toBe(true)
   })
 
   it('lets a member’s own choice win over the workspace default (rule 3)', () => {

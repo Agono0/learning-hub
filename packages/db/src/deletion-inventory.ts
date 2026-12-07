@@ -1,10 +1,13 @@
 /**
  * The deletion registry, over this tree's real schema (spec 22.17, REL-1902).
  *
- * Every table here has a column that names a person: `user_id`, `owner_id` or `account_id`. A run
- * scoped to an account can only reach a row through one of those three columns, so that is the rule
- * the list is built on, and `packages/db/tests/deletion-inventory.test.ts` reads the drizzle schema
- * and fails when a table grows a personal key without a decision here.
+ * Every table here has a column that names a person: `user_id`, `owner_id`, `account_id` or
+ * `owner_principal_id`. A run scoped to an account can only reach a row through one of those
+ * columns, so that is the rule the list is built on, and
+ * `packages/db/tests/deletion-inventory.test.ts` reads the drizzle schema and fails when a table
+ * grows a personal key without a decision here. `owner_principal_id` was added to that rule after
+ * #3811: it holds the same actor id the run binds (`principal.actorId`), and while it was outside
+ * the rule no registry line could reach a page's author.
  *
  * What the rest of the tree is: a local-first database where the person's own content (notes,
  * cards, decks, revlog) carries no account column at all, because one device holds one person's
@@ -23,8 +26,17 @@
  */
 import type { RegistryEntry } from '@learning-hub/core/deletion/registry'
 
-/** The three columns that name a person in this schema. */
-export const PERSONAL_KEY_COLUMNS = ['user_id', 'owner_id', 'account_id'] as const
+/**
+ * The columns that name a person in this schema. `owner_principal_id` is `workspace_pages`'s author
+ * column: the same actor id the run binds, under a name the rule did not know about until #3811, so
+ * a page's author could not be anonymised by any registry line.
+ */
+export const PERSONAL_KEY_COLUMNS = [
+  'user_id',
+  'owner_id',
+  'account_id',
+  'owner_principal_id',
+] as const
 export type PersonalKeyColumn = (typeof PERSONAL_KEY_COLUMNS)[number]
 
 export const DELETION_INVENTORY: readonly RegistryEntry[] = [
@@ -433,6 +445,13 @@ export const DELETION_INVENTORY: readonly RegistryEntry[] = [
     key: 'owner_id',
     action: 'delete',
     reason: 'The intake events recorded for your account are removed with your account.',
+  },
+  {
+    table: 'workspace_pages',
+    key: 'owner_principal_id',
+    action: 'anonymise',
+    reason:
+      'A page in a shared workspace is a record other members can see, link to and build on, so removing it would rewrite their workspace; the author it names is replaced instead, and the page then stays gone: a restore refuses an anonymised row even inside the window (#3811).',
   },
 ]
 
