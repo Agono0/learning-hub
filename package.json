@@ -81,6 +81,7 @@
     "check:scripts": "node scripts/check-package-scripts.mjs",
     "check:api": "node scripts/check-api-flows.mjs",
     "check:assets": "tsx scripts/check-assets.ts",
+    "check:baseline-quantity": "node scripts/check-baseline-quantity.mjs",
     "gate:project": "bash scripts/project-partition-tsc.sh",
     "check:plural": "tsx scripts/check-plural-forms.mjs",
     "check:plural-args": "tsx scripts/check-plural-args.mjs",

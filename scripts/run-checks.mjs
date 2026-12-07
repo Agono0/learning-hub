@@ -179,6 +179,7 @@ export const MEMBERS = [
   'check:vendored:test',
   // Wired from the orphan list. Each was run once and printed a real verdict before it was added.
   'check:assets',
+  'check:baseline-quantity',
   'check:conflict-markers',
   'test:conflict-markers',
   'test:shot-manifest',
@@ -255,10 +256,12 @@ export const GROUPS = { members: MEMBERS, build: BUILD }
  * a script is in neither list, so a new check cannot be added and forgotten.
  */
 export const NOT_IN_RUNNER = {
+  'check:tooling:sharded':
+    'the shard runner for check:tooling, not a check of its own: it runs the same node --test cases in shards so one call finishes inside the time cap. check:tooling is the member, and this is the alternative entry point to it',
   'check:identity':
     "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
   'write:ui-strings':
-    "writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check",
+    'writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check',
   check:
     'local alias: typecheck, lint, check:members, test:dom, test. Every check in it is a runner step or a separate CI job',
   'check:ci': 'alias: check:members then test:dom',
