@@ -910,7 +910,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "3afa41cc7d623aacabdd360fbb6d1019e9f9c6dbf67e960dfb7601f5214594c9",
+      "sha256": "486b3293840a11dad0935aa9529fd480448e32dcf29b3175343566513585314f",
       "directScriptReferences": [
         "check:source-literals"
       ]

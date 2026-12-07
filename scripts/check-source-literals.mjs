@@ -62,6 +62,8 @@
  * - a call expression (`void findPairRef.current(pair.from, pair.to)`, `mode.on('change', redraw),`),
  *   which is a callee and its arguments, and
  * - a bracketed list of bare identifiers (`[mode, arc]`), which is a dependency array.
+ * - an arm of a conditional whose value is a call (`? diffHistory(pageId, workspaceId, selected)`),
+ *   which is a call and its arguments, not a sentence.
  *
  * The last two are the shapes the allowlist used to carry, one entry at a time. A call whose argument
  * is a sentence (`setMessage('Your card is due')`) is still copy and still fails, and so is a bracket
@@ -744,6 +746,13 @@ export function literalsOnLine(line, options = {}) {
     if (isHardcodedCopy(text)) found.push({ text })
   }
   if (found.length === 0 && !options.inConstruct && errorAt < 0) {
+    // An arm of a conditional whose value is a call is code, not text. A line that carries no `=`,
+    // `;` or angle bracket reads as bare JSX text, and `? diffHistory(pageId, workspaceId, selected)`
+    // was reported as the sentence it is not: the `?` supplied the punctuation and the call's
+    // arguments supplied the words. The operator is dropped and what is left is judged by the call
+    // shape the whole line gets, so an arm that carries quoted copy is still a finding.
+    const armCall = line.trim().match(/^[?:]\s+([\s\S]*?)[,;]?$/)
+    if (armCall && isCallExpression(armCall[1])) return found
     // A ternary arm on a line of its own is code, not a text node. `? 'optimal_flow'` is an operator
     // and a value: read together, the operator's `?` supplied the sentence punctuation and the
     // snake_case value supplied the words, so a union-typed prop in review/page.tsx was reported as

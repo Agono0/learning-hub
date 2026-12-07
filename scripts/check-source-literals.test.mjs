@@ -191,6 +191,30 @@ test('a bare line of JSX text is read, a line of code is not', () => {
   assert.deepEqual(literalsOnLine('  const value = compute(input)'), [])
 })
 
+test('an arm of a conditional is judged by its value, not read as text', () => {
+  // A lone ternary arm carries no `=`, `;` or angle bracket, so the bare-JSX-text shape read
+  // `? diffHistory(pageId, workspaceId, selected)` as the sentence `? diffHistory(...)` on the
+  // VersionList branch (#6283). The operator is an operator; what follows it is a call.
+  assert.deepEqual(
+    literalsOnLine('          ? diffHistory(pageId, workspaceId, selected),'),
+    [],
+  )
+  assert.deepEqual(
+    literalsOnLine('          : diffHistory(pageId, workspaceId, Math.min(selected, against)),'),
+    [],
+  )
+  // The arm is a shape, not a hole: an arm holding a quoted sentence is still copy, which is the
+  // rule the quoted-arm case below has always applied.
+  assert.deepEqual(
+    literalsOnLine("      ? 'Could not copy the text.'").map((f) => f.text),
+    ['Could not copy the text.'],
+  )
+  assert.deepEqual(
+    literalsOnLine("      ? setMessage('Your card is due')").map((f) => f.text),
+    ["? setMessage('Your card is due')"],
+  )
+})
+
 test('a call expression and a dependency array are code, not copy', () => {
   // The four lines scripts/source-literals-allow.json carried until these two shapes were read as
   // constructs. Each was allowed with a written reason; none of them needs one now.

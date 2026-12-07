@@ -110,16 +110,14 @@ export function VersionList({
   const loadPreview = useCallback(async () => {
     if (selected === null) return
     try {
+      // The comparison's range, built before the call: a lone ternary arm is read as JSX text by
+      // check-source-literals (a line with no `=`, `;` or angle bracket reads as prose), so the
+      // arguments are computed on lines that are unmistakably assignments.
+      const compareFrom = against === 'current' ? selected : Math.min(selected, against)
+      const compareTo = against === 'current' ? undefined : Math.max(selected, against)
       const [p, d] = await Promise.all([
         readHistoryPreview(pageId, workspaceId, selected),
-        against === 'current'
-          ? diffHistory(pageId, workspaceId, selected)
-          : diffHistory(
-              pageId,
-              workspaceId,
-              Math.min(selected, against),
-              Math.max(selected, against),
-            ),
+        diffHistory(pageId, workspaceId, compareFrom, compareTo),
       ])
       setPreview(p)
       setCompare(d)
