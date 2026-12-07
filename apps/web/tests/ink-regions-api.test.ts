@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { pdfPageOwnerId } from '@learning-hub/core/ink/page'
+import { en as l8A11y } from '../../../packages/core/src/i18n/catalogs/lanes/l8-platform-a11y'
 import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ink-regions-')), 'api.db')
@@ -71,7 +72,7 @@ describe('/api/ink regions on a page of a PDF (#5116)', () => {
   beforeAll(async () => {
     ownerHeaders()
     const { createSource } = await import('@learning-hub/db/repos/reading')
-    mine = createSource({ title: 'Paper', content: 'The page text.' }).id
+    mine = createSource({ title: l8A11y['exam.history.profile'], content: 'The page text.' }).id
     // A document in a workspace this session holds no seat in.
     theirs = createSource({ title: 'Elsewhere', content: 'x', workspaceId: 'tenant-x' }).id
   })
