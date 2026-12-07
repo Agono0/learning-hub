@@ -18,6 +18,8 @@ import { levelFromXp } from '@learning-hub/core/xp'
 import { nextFreshStart, streakBrokeWithinDays } from '@learning-hub/core/freshStart'
 import { apiGet } from '@/lib/transport'
 import { BentoGrid, Button, Callout, IconButton, PageHeader, Skeleton } from '@/ui'
+import { TodayHeroTile, TodayStatTiles } from '@/components/dashboard/TodayHero'
+import { QuickReviewWidget } from '@/components/QuickReviewWidget'
 import { DEFAULT_ORDER, useDashboardWidgets } from '@/components/dashboard/widgets'
 import { DashboardGrid, useBreakpoint } from '@/components/dashboard/layout/DashboardGrid'
 import { DashboardCustomizer } from '@/components/dashboard/layout/DashboardCustomizer'
@@ -388,6 +390,21 @@ export default function DashboardPage() {
             {c('dash.page.tryAgain', 'Try again')}
           </button>
         </div>
+      )}
+
+      {/* First-run fallback (#2242): the hero and the quick-review strip are registry placements
+          now, but a placement lives in a saved document and a learner who has never customised has
+          none - and the shipped `rows` composition never carried the hero, so without this the two
+          surfaces disappear for exactly the people who have not opened the customizer. Once a
+          document exists the placements render them and this is false, so nothing renders twice. */}
+      {system.kind === 'grid' && !layout.doc && (
+        <Entrance step={ENTRANCE_SLOT.quickReview}>
+          <BentoGrid>
+            <TodayHeroTile data={d} />
+            <TodayStatTiles data={d} />
+            <QuickReviewWidget className="bento-lg" />
+          </BentoGrid>
+        </Entrance>
       )}
 
       {d.freshStart && (
