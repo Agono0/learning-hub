@@ -2930,6 +2930,7 @@ CREATE TABLE IF NOT EXISTS `import_jobs` (
 );
 CREATE TABLE IF NOT EXISTS `import_manifests` (
   `batch_id` text PRIMARY KEY NOT NULL,
+  `owner_id` text,
   `manifest` text NOT NULL,
   `started_at` text NOT NULL,
   `updated_at` text NOT NULL,
@@ -4397,6 +4398,7 @@ CREATE TABLE IF NOT EXISTS `planner_day_store` (
 );
 CREATE TABLE IF NOT EXISTS `platform_intake_log` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `owner_id` text,
   `at` text NOT NULL,
   `kind` text NOT NULL,
   `outcome` text NOT NULL,
