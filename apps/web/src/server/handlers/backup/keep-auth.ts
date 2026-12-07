@@ -30,7 +30,14 @@ import {
 
 type Row = Record<string, unknown>
 
-/** Tables a restore must leave alone. Each is in `sync.ts` SKIP_TABLES for the same reason. */
+/**
+ * Tables a restore must leave alone. The six auth tables are in `sync.ts` SKIP_TABLES for the same
+ * reason: they decide who can sign in to this device, and a file must not.
+ *
+ * `deletion_audit` is kept for the other direction: it is the ledger of what this install deleted,
+ * and a replace that dropped it would leave the install unable to say a deletion ever happened, so
+ * neither this restore nor a later one could re-apply it (#3811, REL-1906 rule 5).
+ */
 export const RESTORE_KEEPS_TABLES = [
   'user_sessions',
   'owner_identity',
@@ -38,6 +45,7 @@ export const RESTORE_KEEPS_TABLES = [
   'owner_pairing_failures',
   'api_keys',
   'install_secrets',
+  'deletion_audit',
 ] as const
 
 export function restoreKeepingAuth(
