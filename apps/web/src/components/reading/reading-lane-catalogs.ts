@@ -40,6 +40,10 @@ import { en as en_l18_reading_inbox } from '@learning-hub/core/i18n/catalogs/lan
 // 130 KB, more than the 18 lanes above together (#5124).
 import '@/ui/lane-catalogs/subsets/src-components-reading--l3-designer-settings'
 
+// s4.failure.retry, painted by LiteratureNoteBar on this surface: the lane belongs to the s4
+// leftovers, and one key of it is not worth the whole lane here.
+import '@/ui/lane-catalogs/subsets/src-components-reading--s4-s50'
+
 registerLaneCatalogs({
   'l18-ocr-text-layer': en_l18_ocr_text_layer,
   'l18-review-mode': en_l18_review_mode,

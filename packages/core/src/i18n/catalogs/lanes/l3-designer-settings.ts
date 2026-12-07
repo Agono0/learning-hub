@@ -1917,7 +1917,7 @@ export const en: Record<string, string> = {
   'dash.agenda.journal': 'Journal',
   'dash.timeline.title': 'Activity',
   'dash.timeline.analytics': 'analytics →',
-  'dash.timeline.error': "Couldn't load your activity — {reason}",
+  'dash.timeline.error': "Couldn't load your activity. Try again.",
   'dash.timeline.empty':
     'Nothing logged in the last {days} days — your reviews, focus sessions and planted trees will appear here.',
   'dash.timeline.showLess': 'Show less',
@@ -1936,7 +1936,7 @@ export const en: Record<string, string> = {
   'dash.insights.all': 'all insights →',
   'dash.insights.empty':
     'Keep logging sleep, exercise and mood — correlations with your retention will surface here.',
-  'dash.insights.error': "Couldn't load your insights — {reason}",
+  'dash.insights.error': "Couldn't load your insights. Try again.",
   'dash.untested.title': 'Read but never tested',
   'dash.untested.loading': 'Checking what you never tested…',
   'dash.untested.empty':
@@ -1949,7 +1949,7 @@ export const en: Record<string, string> = {
   'dash.untested.notesExcluded': 'Sources only: notes are not part of a workspace view yet.',
   'dash.cat.title': 'Categorization',
   'dash.cat.studio': 'studio →',
-  'dash.cat.error': "Couldn't load your categorization history — {reason}",
+  'dash.cat.error': "Couldn't load your categorization history. Try again.",
   'dash.cat.accuracy': '% accuracy · last session',
   'dash.cat.band.featural_guesser': 'Featural guesser',
   'dash.cat.band.typicality_sensate': 'Typicality sensate',

@@ -85,7 +85,16 @@ export function expireBundles(
 export function createBundle(
   workspaceId: string,
   actorId: string,
-  opts: { scheduled?: boolean; now?: number; range?: { from: string; to: string } } = {},
+  opts: {
+    scheduled?: boolean
+    now?: number
+    range?: { from: string; to: string }
+    /**
+     * Called with the bundle's stored size once it is built and before the row exists, so the caller
+     * can refuse the write on the plan's storage cap. A throw leaves nothing behind (#2889).
+     */
+    beforeWrite?: (sizeBytes: number) => void
+  } = {},
   db: LearningHubDB = getDb(),
 ): BundleView {
   const now = opts.now ?? Date.now()
@@ -122,6 +131,7 @@ export function createBundle(
     manifest: manifest as unknown as Record<string, unknown>,
     bytesB64: Buffer.from(bytes).toString('base64'),
   }
+  opts.beforeWrite?.(row.sizeBytes)
   db.insert(exportBundles).values(row).run()
   rotate(workspaceId, db)
   return view(row)

@@ -31,6 +31,7 @@ import {
   applyRelationEdit,
   relationTargets,
 } from './page-relation-edges'
+import { withTransaction } from '../transaction'
 
 export type PinProblem = 'self' | 'not-found' | 'limit' | 'exists'
 
@@ -103,7 +104,7 @@ export function pinRelation(
   // the page shows). The reverse symmetric pair is caught above as `exists`.
   if (held.length >= MAX_PINNED_RELATIONS) return { ok: false, problem: 'limit' }
   const now = input.now ?? Date.now()
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.insert(pageRelations)
       .values({
         workspaceId: input.workspaceId,
@@ -141,7 +142,7 @@ export function pinRelation(
       now,
       db: tx as unknown as LearningHubDB,
     })
-  })
+  }, db)
   return { ok: true }
 }
 
@@ -154,7 +155,7 @@ export function unpinRelation(
     (row) => otherOf(row, input.pageId) === input.otherId,
   )
   if (rows.length === 0) return false
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     for (const row of rows)
       tx.delete(pageRelations)
         .where(and(eq(pageRelations.pageId, row.pageId), eq(pageRelations.otherId, row.otherId)))
@@ -183,7 +184,7 @@ export function unpinRelation(
       now: input.now,
       db: tx as unknown as LearningHubDB,
     })
-  })
+  }, db)
   return true
 }
 

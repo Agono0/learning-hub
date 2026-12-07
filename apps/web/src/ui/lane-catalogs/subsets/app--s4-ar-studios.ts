@@ -86,7 +86,6 @@ registerLaneCatalogs({
     "s4n.tasks.inBacklog": "★ In the backlog",
     "s4n.tasks.open": "open",
     "s4n.tasks.openN": "{n} open",
-    "s4n.tasks.openTasks": "Open tasks ({n})",
     "s4n.tasks.park": "☆ Park in the backlog",
     "s4n.tasks.tasksN": "Tasks ({n})",
     "s4n.tasks.today": "{n}m today",

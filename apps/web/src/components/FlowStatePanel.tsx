@@ -22,7 +22,8 @@ export interface FlowStatePanelProps {
   /** Minutes elapsed in the current focus block (from the page timer) */
   elapsedMinutes?: number
   /** Accuracy of the last review stretch, when known (0–1). The slider starts here, and the card
-   * says the value came from the slider, not from a measurement. */
+   * says the value came from the slider, not from a measurement. Left out when nothing was graded:
+   * the card then opens in its "nothing measured" state rather than on an invented percentage. */
   accuracy?: number
   className?: string
 }
@@ -40,19 +41,24 @@ const ZONE_TONE: Record<string, string> = {
  * user rates their last block — both flows hit the same endpoint the engine
  * documents, so the panel adds zero new server surface.
  */
-export function FlowStatePanel({
-  elapsedMinutes = 0,
-  accuracy = 0.85,
-  className,
-}: FlowStatePanelProps) {
-  const [minutes, setMinutes] = useState(Math.max(1, Math.round(elapsedMinutes)))
-  const [lastAccuracy, setLastAccuracy] = useState(Math.round(accuracy * 100))
+export function FlowStatePanel({ elapsedMinutes = 0, accuracy, className }: FlowStatePanelProps) {
+  // #2258: no default percentage and no minimum of one minute. Both used to be invented here, so a
+  // freshly opened card printed "1 min / 85%" and a zone before anything had been graded. Both now
+  // start unstated and the card says so.
+  const [minutes, setMinutes] = useState(elapsedMinutes > 0 ? Math.round(elapsedMinutes) : 0)
+  const [lastAccuracy, setLastAccuracy] = useState<number | null>(
+    accuracy == null ? null : Math.round(accuracy * 100),
+  )
+
+  /** Both values are the person's own statement; the GET is not sent until both are stated. */
+  const measured = minutes > 0 && lastAccuracy !== null
 
   const current = useQuery({
-    queryKey: ['cognitive-flow-state', minutes],
+    queryKey: ['cognitive-flow-state', minutes, lastAccuracy],
+    enabled: measured,
     queryFn: () =>
       apiGet<{ ok: boolean; flow: FlowStateEvaluation }>(
-        `/api/cognitive/flow-state?elapsedMinutes=${minutes}&accuracy=${lastAccuracy / 100}`,
+        `/api/cognitive/flow-state?elapsedMinutes=${minutes}&accuracy=${(lastAccuracy ?? 0) / 100}`,
       ),
   })
 
@@ -76,7 +82,7 @@ export function FlowStatePanel({
             <Waves className="h-4 w-4 text-ac-text" />
             Flow readiness
           </h3>
-          {flow && (
+          {measured && flow && (
             <span
               className={cx(
                 'rounded-full border px-2.5 py-0.5 text-xs font-bold capitalize',
@@ -93,32 +99,34 @@ export function FlowStatePanel({
             Focus minutes this block
             <input
               type="range"
-              min={1}
+              min={0}
               max={90}
               step={1}
               value={minutes}
               onChange={(e) => setMinutes(Number(e.target.value))}
               className="mt-1 w-full accent-indigo-500"
-              lang="en" aria-label="Focus minutes"
+              lang="en"
+              aria-label="Focus minutes"
             />
             <span className="font-mono text-11 text-neutral-600 dark:text-secondary">
-              {minutes} min
+              {minutes > 0 ? `${minutes} min` : 'not stated'}
             </span>
           </label>
           <label className="text-tertiary dark:text-faint">
             Last stretch accuracy
             <input
               type="range"
-              min={30}
+              min={0}
               max={100}
               step={5}
-              value={lastAccuracy}
+              value={lastAccuracy ?? 0}
               onChange={(e) => setLastAccuracy(Number(e.target.value))}
               className="mt-1 w-full accent-(--ac-strong)"
-              lang="en" aria-label="Accuracy percent"
+              lang="en"
+              aria-label="Accuracy percent"
             />
             <span className="font-mono text-11 text-neutral-600 dark:text-secondary">
-              {lastAccuracy}%
+              {lastAccuracy === null ? 'not stated' : `${lastAccuracy}%`}
             </span>
           </label>
         </div>
@@ -127,7 +135,15 @@ export function FlowStatePanel({
           Based on the values in these sliders, not on measured review data.
         </p>
 
-        {current.isLoading || gradeMutation.isPending ? (
+        {!measured ? (
+          <p
+            className="text-xs leading-relaxed text-neutral-600 dark:text-secondary"
+            data-testid="flow-state-nothing-measured"
+          >
+            Nothing measured yet. State the two values above and this card will assess the block;
+            until then it prints no zone, no score and no recommendation.
+          </p>
+        ) : current.isLoading || gradeMutation.isPending ? (
           <div className="h-16 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
         ) : flow ? (
           <>

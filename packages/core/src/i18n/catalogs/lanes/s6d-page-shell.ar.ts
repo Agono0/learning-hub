@@ -42,6 +42,9 @@ export const ar: Record<string, string> = {
     'التراجع متاح {minutes, plural, zero {صفر دقائق} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   's6d.bulk.none': 'حدّد صفحات لتنفّذ عليها إجراءً واحدًا',
   's6d.bulk.failed': 'فشل الإجراء الجماعي.',
+  's6d.bulk.needsConfirm': 'هذا العدد من الصفحات يحتاج كتابة العدد قبل التنفيذ. لم يتغيّر شيء.',
+  's6d.bulk.confirmMismatch': 'العدد المكتوب لا يطابق العدد المطلوب. لم يتغيّر شيء.',
+  's6d.bulk.targetInSelection': 'لا يمكن نقل صفحة إلى داخل نفسها. اختر مكاناً آخر.',
 
   's6d.surgery.open': 'دمج هذه الصفحة أو تقسيمها',
   's6d.surgery.close': 'إغلاق',

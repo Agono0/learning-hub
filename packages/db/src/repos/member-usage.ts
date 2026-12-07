@@ -20,6 +20,7 @@ import { roleCan } from '@learning-hub/core/workspace'
 import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { usageMeters, workspaceAuditLog, workspaceMembers } from '../schema'
+import { withTransaction } from '../transaction'
 
 export function readMemberUsage(
   input: {
@@ -36,7 +37,7 @@ export function readMemberUsage(
   const now = opts.now ?? new Date().toISOString()
   const at = input.at ?? now
   const timeZone = input.timeZone ?? 'UTC'
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const rows = t
       .select()
@@ -119,5 +120,5 @@ export function readMemberUsage(
         .run()
     }
     return view
-  })
+  }, db)
 }

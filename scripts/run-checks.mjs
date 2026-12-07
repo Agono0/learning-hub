@@ -179,6 +179,7 @@ export const MEMBERS = [
   'check:vendored:test',
   // Wired from the orphan list. Each was run once and printed a real verdict before it was added.
   'check:assets',
+  'check:baseline-quantity',
   'check:conflict-markers',
   'test:conflict-markers',
   'test:shot-manifest',
@@ -243,6 +244,13 @@ export const MEMBERS = [
   'check:wiring',
   'check:client-graph:test',
   'check:merge-reverts:test',
+  // The generated key-route table (scripts/gen-key-route-policy.mjs) already says which route methods
+  // answer an API key on identity alone, and its test keeps the table current - but nothing failed
+  // when the number in that bucket grew, because a description is not a bound. This step counts the
+  // mutating methods in the bucket and fails when the count rises above the baseline; its own test
+  // plants an identity-only POST and proves the gate names it rather than passing.
+  'check:key-routes',
+  'check:key-routes:test',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
@@ -255,10 +263,12 @@ export const GROUPS = { members: MEMBERS, build: BUILD }
  * a script is in neither list, so a new check cannot be added and forgotten.
  */
 export const NOT_IN_RUNNER = {
+  'check:tooling:sharded':
+    'the shard runner for check:tooling, not a check of its own: it runs the same node --test cases in shards so one call finishes inside the time cap. check:tooling is the member, and this is the alternative entry point to it',
   'check:identity':
     "checks the identity a clone would commit as, which is meaningless on a CI runner whose identity is a bot; the hooks run it locally as a fast path and pr-checks.yml runs it in range mode over a pull request's own commits, which is the coverage",
   'write:ui-strings':
-    "writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check",
+    'writes the hardcoded-copy baseline and refuses to run on anything but main; a writer, never a check',
   check:
     'local alias: typecheck, lint, check:members, test:dom, test. Every check in it is a runner step or a separate CI job',
   'check:ci': 'alias: check:members then test:dom',

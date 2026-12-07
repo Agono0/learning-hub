@@ -323,7 +323,17 @@ async function postSkillsAudit(req: IncomingMessage, res: ServerResponse): Promi
 /** POST /cognitive/skills/run — simulates execution of an autonomous skill drill */
 async function postSkillsRun(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, skillsRunBodySchema)
-  const skill = CANONICAL_SKILLS[body.skillName] ?? Object.values(CANONICAL_SKILLS)[0]!
+  // An unknown name is refused, not run as the first skill: core's executeSkillSimulation removed
+  // that fallback on purpose. hasOwn keeps 'constructor' and 'toString' from reading as skills.
+  if (!Object.hasOwn(CANONICAL_SKILLS, body.skillName)) {
+    throw new ApiError(
+      404,
+      `Unknown skill '${body.skillName}'. Known skills: ${Object.keys(CANONICAL_SKILLS).sort().join(', ')}.`,
+      undefined,
+      'unknown_skill',
+    )
+  }
+  const skill = CANONICAL_SKILLS[body.skillName]!
   const simulation = executeSkillSimulation(skill.meta.name, {
     topic: body.topic,
     context: body.context ?? '',
@@ -366,10 +376,13 @@ async function postRelearningSavings(req: IncomingMessage, res: ServerResponse):
 /** POST /cognitive/srl/evaluate — Zimmerman 3-phase cyclical SRL matrix */
 async function postSrlEvaluate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, srlEvaluateBodySchema)
+  // The engine takes 0..1 and clamps; the body is 0..10. Passed raw, every score from 1 up
+  // saturated to 1 and every learner came back an autonomous master. The goal-attainment call
+  // below already divides by ten.
   const index = calculateSRLMaturityIndex(
-    body.forethoughtScore,
-    body.performanceScore,
-    body.reflectionScore,
+    body.forethoughtScore / 10,
+    body.performanceScore / 10,
+    body.reflectionScore / 10,
   )
   const tier = evaluateSRLMaturityTier(index)
   const gas = calculateGoalAttainmentScale(

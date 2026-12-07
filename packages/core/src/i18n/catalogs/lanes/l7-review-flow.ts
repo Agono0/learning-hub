@@ -134,7 +134,8 @@ export const en: Record<string, string> = {
   'l7.review.blind.title':
     'Delayed feedback (Butler & Roediger 2008): committing a grade before seeing the answer beat immediate feedback on a final test. Your misses (rating 1–2) surface for restudy at the start of the next session.',
   'l7.review.blind.chip': 'graded blind — corrections at your next session',
-  'l7.review.ladder.title': 'Practice {tiers}-tier active generation ladder (Slamecka & Graf {year})',
+  'l7.review.ladder.title':
+    'Practice {tiers}-tier active generation ladder (Slamecka & Graf {year})',
   'l7.review.keys.blind': 'keys: 1-4 grade blind · e undo (delayed feedback — no reveal)',
   'l7.review.keys.normal': 'keys: 1-4 grade · space reveal/Good · e undo',
   'l7.review.undo': 'Undo',
@@ -330,8 +331,7 @@ export const en: Record<string, string> = {
   'l7.study.previewHint':
     'Suspended and buried cards are never picked. Previewing changes nothing.',
   'l7.study.empty.title': 'Choose what to study',
-  'l7.study.empty.body':
-    'Pick filters and preview the cards; the session starts from the preview.',
+  'l7.study.empty.body': 'Pick filters and preview the cards; the session starts from the preview.',
   'l7.study.buildError':
     'Could not build the session. If you have a very large collection, choose one deck.',
   'l7.study.startError':
@@ -367,4 +367,6 @@ export const en: Record<string, string> = {
   'l7.decks.error.network': "Couldn't reach the server. Check your connection and try again.",
   'l7.decks.error.generate': "Couldn't generate cards from that text. Try again.",
   'l7.decks.error.save': "The card wasn't saved. Try again.",
+  'l7.review.insights': 'What this session measured',
+  'l7.review.insights.hint': 'Load, calibration and confidence, from the answers you gave',
 }

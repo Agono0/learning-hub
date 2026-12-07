@@ -46,6 +46,7 @@ import {
 } from '../schema'
 import { appendPageAudit } from './page-audit'
 import { assertScopeHeld, scopeHeld } from './scope-guard'
+import { withTransaction } from '../transaction'
 
 type Db = LearningHubDB
 
@@ -138,7 +139,7 @@ export function saveStatuses(
   const problem = validateStatusList(list)
   if (problem) return { ok: false, problem }
   const keep = new Set(list.map((v) => v.key))
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.delete(workspaceStatuses).where(eq(workspaceStatuses.workspaceId, workspaceId)).run()
     tx.insert(workspaceStatuses)
       .values(
@@ -167,7 +168,7 @@ export function saveStatuses(
           ),
         )
         .run()
-  })
+  }, db)
   return { ok: true }
 }
 
@@ -322,7 +323,7 @@ export function requestPageReview(
   if (openReview(db, input.pageId)) return { ok: false, problem: 'already-open' }
   const now = input.now ?? Date.now()
   const id = `rev-${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.insert(pageApprovalRequests)
       .values({
         id,
@@ -354,7 +355,7 @@ export function requestPageReview(
       actorId: input.actorId,
       now,
     })
-  })
+  }, db)
   const row = db.select().from(pageApprovalRequests).where(eq(pageApprovalRequests.id, id)).get()!
   return { ok: true, review: reviewView(db, row, page.updatedAt, now) }
 }
@@ -396,7 +397,7 @@ export function voteReview(
     .get()
   if (!mine) return { ok: false, problem: 'not-reviewer' }
   const now = input.now ?? Date.now()
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.update(reviewVotes)
       .set({
         vote: input.vote,
@@ -433,7 +434,7 @@ export function voteReview(
         actorId: input.userId,
         now,
       })
-  })
+  }, db)
   const row = db
     .select()
     .from(pageApprovalRequests)
@@ -462,7 +463,7 @@ export function cancelReview(
   if (review.requestedBy !== input.actorId) return { ok: false, problem: 'not-author' }
   if (review.state !== 'open') return { ok: false, problem: 'closed' }
   const now = input.now ?? Date.now()
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.update(pageApprovalRequests)
       .set({ state: 'canceled', closedAt: now })
       .where(eq(pageApprovalRequests.id, review.id))
@@ -483,7 +484,7 @@ export function cancelReview(
         actorId: input.actorId,
         now,
       })
-  })
+  }, db)
   return { ok: true }
 }
 
@@ -613,7 +614,7 @@ export function renewPage(
 ): { ok: true } | { ok: false; problem: 'not-found' } {
   if (!livePage(db, input.workspaceId, input.pageId)) return { ok: false, problem: 'not-found' }
   const now = input.now ?? Date.now()
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     upsertFreshness(tx as unknown as Db, input.workspaceId, input.pageId, {
       lastReviewedAt: now,
       lastReviewedBy: input.actorId,
@@ -627,7 +628,7 @@ export function renewPage(
         actorId: input.actorId,
         now,
       })
-  })
+  }, db)
   return { ok: true }
 }
 
@@ -720,14 +721,14 @@ export function verifyPage(
   const now = input.now ?? Date.now()
   const until = verifiedUntilFrom(now, input.days)
   if (until === null) return { ok: false, problem: 'bad-days' }
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     upsertFreshness(tx as unknown as Db, input.workspaceId, input.pageId, {
       verifiedBy: input.actorId,
       verifiedAt: now,
       verifiedUntil: until,
     })
     log(tx as unknown as Db, input.workspaceId, input.pageId, input.actorId, 'page.verified', now)
-  })
+  }, db)
   return { ok: true, until }
 }
 
@@ -738,14 +739,14 @@ export function unverifyPage(
   const row = freshnessRow(db, input.pageId)
   if (!row || row.verifiedBy === null) return false
   const now = input.now ?? Date.now()
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     upsertFreshness(tx as unknown as Db, input.workspaceId, input.pageId, {
       verifiedBy: null,
       verifiedAt: null,
       verifiedUntil: null,
     })
     log(tx as unknown as Db, input.workspaceId, input.pageId, input.actorId, 'page.unverified', now)
-  })
+  }, db)
   return true
 }
 

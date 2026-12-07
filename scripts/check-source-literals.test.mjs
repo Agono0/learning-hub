@@ -748,3 +748,94 @@ test("a surface's own string module and the lane catalogs are out of scope", () 
     'a component is still read',
   )
 })
+
+// A string thrown as one of the language's own errors is a developer message, not copy (#5140).
+test('a TypeError message is not copy, a plain Error message still is', () => {
+  const ts =
+    "if (!scope) throw new TypeError('pageScope needs the need: omitting it falls back to read access')\n"
+  assert.deepEqual(findingsFor('apps/web/src/server/handlers/pages/route.ts', ts, null), [])
+  // Plain `Error` is outside the carve-out: this one renders through `prep.error.message`.
+  const plain = "  if (!value.trim()) throw new Error('Enter a whole number.')\n"
+  assert.equal(findingsFor('apps/web/src/components/exam-prep/types.ts', plain, null).length, 1)
+})
+
+// An app's own error class is the HTTP body a client reads back, so its message is copy.
+test('an app error class keeps its message as a finding', () => {
+  const single =
+    "  if (seat === null) throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')\n"
+  assert.equal(
+    findingsFor('apps/web/src/server/handlers/diagnostics/outbound/route.ts', single, null).length,
+    1,
+  )
+  const multi =
+    "  throw new ApiError(\n    403,\n    'A key cannot export or restore the database.',\n  )\n"
+  assert.equal(findingsFor('apps/web/src/server/handlers/backup/route.ts', multi, null).length, 1)
+})
+
+// A comparison is not a tag, and an optional-chained call is not a sentence.
+test('a comparison inside an expression is not JSX text', () => {
+  const src = [
+    'export function X({ blocks, min }: Props) {',
+    '  const inBlock = blocks.find((b) => min >= b.startMin && min < b.endMin)',
+    '  const hit = valueMin >= b.startMin && valueMin < b.endMin',
+    '  return <p>Hello there</p>',
+    '}',
+  ].join('\n')
+  assert.deepEqual(
+    findingsFor('apps/web/src/X.tsx', src, null).map((f) => f.text),
+    ['Hello there'],
+  )
+})
+
+// The same false positive with a ternary between two comparisons, which is where it was reported:
+// the `>` of one comparison and the `<` of the next are not a tag pair, and the value between them is
+// not copy.
+test('a comparison on both sides of a ternary is not a tag pair', () => {
+  const src = [
+    'export function Band({ stats }: Props) {',
+    "  const band = stats.accuracy > 80 ? 'optimal_flow' : stats.accuracy < 55 ? 'needs_work' : 'steady'",
+    '  return <span>{band}</span>',
+    '}',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/src/Band.tsx', src, null).map((f) => f.text), [])
+  // The control: the same shape with copy in the branches is still read from a tag.
+  assert.deepEqual(
+    findingsFor('apps/web/src/Band.tsx', 'const x = <p>Accuracy is low today</p>\n', null).map((f) => f.text),
+    ['Accuracy is low today'],
+  )
+})
+
+test('an optional-chained call is a call, not a line of prose', () => {
+  assert.deepEqual(literalsOnLine('  onSelectBlock?.(pressed ? pressed.id : null)', {}), [])
+  assert.deepEqual(literalsOnLine("  battery.addEventListener?.('levelchange', read)", {}), [])
+  // The control: a line that is one quoted sentence is still read.
+  assert.equal(literalsOnLine("  'Nothing was saved. Try again.'", {}).length, 1)
+})
+
+// The fourth shape, and the one that blocked #5257: a ternary arm on its own line inside a JSX prop.
+// The `?` of the arm is an operator, not the punctuation of a sentence, so the arm line must be read
+// as the value it holds. `isHardcodedCopy('optimal_flow')` is false on its own; it only became copy
+// when the operator was glued to it.
+test('a ternary arm on its own line is a value, not a sentence', () => {
+  const src = [
+    'export function Meter({ stats }: Props) {',
+    '  return (',
+    '    <CognitiveLoadMeter',
+    '      zone={',
+    '        stats.accuracy >= 80',
+    "          ? 'optimal_flow'",
+    '          : stats.accuracy <= 55',
+    "            ? 'overload'",
+    "            : 'underload'",
+    '      }',
+    '    />',
+    '  )',
+    '}',
+  ].join('\n')
+  assert.deepEqual(findingsFor('apps/web/app/review/page.tsx', src, null).map((f) => f.text), [])
+  // The control: an arm that carries a sentence is still a finding, read as the sentence itself.
+  assert.deepEqual(literalsOnLine("  ? 'Nothing was saved. Try again.'", {}).map((h) => h.text), [
+    'Nothing was saved. Try again.',
+  ])
+  assert.deepEqual(literalsOnLine("  : 'optimal_flow'", {}), [])
+})

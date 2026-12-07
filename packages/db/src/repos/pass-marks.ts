@@ -143,6 +143,6 @@ export function setPassMark(
         certificatesBelow: below,
       })
       .run()
-  })()
+  }).immediate()
   return { ok: true, value: { effective: next, certificatesBelow: below, issued: certs.length } }
 }

@@ -326,24 +326,21 @@ export function literalsIn(src) {
 }
 
 /**
- * The lines this branch added, per changed test file: `{ 'packages/core/tests/x.test.ts': Set([12,13]) }`.
- * A modified line counts as added, which is what a changed assertion is.
+ * The commits one run compares, resolved once so the log can name them (#3944): what `base`
+ * resolved to, the merge base with HEAD, and HEAD itself.
+ *
+ * `worktree` is true when the base resolves to HEAD: that comparison is the working tree's own
+ * changes, staged or not, so there is no commit range to name.
  */
-export function changedTestLines(base, root = REPO) {
+export function diffRange(base, root = REPO) {
   const git = (args) =>
     execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
-  let range
   try {
     const head = git(['rev-parse', 'HEAD']).trim()
     const baseSha = git(['rev-parse', '--verify', `${base}^{commit}`]).trim()
-    if (baseSha === head) {
-      // `--base HEAD` used to diff HEAD...HEAD: empty, so the gate scanned nothing and passed.
-      // Against HEAD the added lines are the working tree's, staged or not.
-      range = ['HEAD']
-    } else {
-      git(['merge-base', base, 'HEAD'])
-      range = [`${base}...HEAD`]
-    }
+    if (baseSha === head) return { base, baseSha, mergeBase: head, head, worktree: true }
+    const mergeBase = git(['merge-base', base, 'HEAD']).trim()
+    return { base, baseSha, mergeBase, head, worktree: false }
   } catch (error) {
     const why = String(error.stderr || error.message)
       .trim()
@@ -354,6 +351,21 @@ export function changedTestLines(base, root = REPO) {
         'The gate did not check anything.',
     )
   }
+}
+
+/**
+ * The lines this branch added, per changed test file: `{ 'packages/core/tests/x.test.ts': Set([12,13]) }`.
+ * A modified line counts as added, which is what a changed assertion is.
+ *
+ * `resolved` is `diffRange(base)` when the caller already holds it, so one run names and uses the
+ * same commits.
+ */
+export function changedTestLines(base, root = REPO, resolved = diffRange(base, root)) {
+  const git = (args) =>
+    execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+  // `--base HEAD` used to diff HEAD...HEAD: empty, so the gate scanned nothing and passed.
+  // Against HEAD the added lines are the working tree's, staged or not.
+  const range = resolved.worktree ? ['HEAD'] : [`${base}...HEAD`]
   const diff = git([
     'diff',
     '--unified=0',
@@ -517,6 +529,18 @@ export async function motionCopyFindings(catalogs = catalogStrings(), root = REP
   return findings
 }
 
+/** One line naming the commits a run compared, so a pass can be checked against them (#3944). */
+function describeRange({ base, baseSha, mergeBase, head, worktree }) {
+  const short = (sha) => sha.slice(0, 12)
+  if (worktree) {
+    return (
+      `${short(head)} plus the working tree, staged and unstaged ` +
+      `(base ${base} -> ${short(baseSha)})`
+    )
+  }
+  return `${short(mergeBase)}..${short(head)} (base ${base} -> ${short(baseSha)})`
+}
+
 async function main(argv) {
   const baseFlag = argv.indexOf('--base')
   const base = baseFlag === -1 ? 'origin/main' : argv[baseFlag + 1]
@@ -528,9 +552,11 @@ async function main(argv) {
   const entries = catalogEntries()
   const baseline = JSON.parse(readFileSync(baselinePath, 'utf8'))
   const rendered = buildRenderedIndex(englishTemplates())
+  let range
   let changed
   try {
-    changed = changedTestLines(base)
+    range = diffRange(base)
+    changed = changedTestLines(base, REPO, range)
   } catch (error) {
     if (!(error instanceof GateError)) throw error
     console.log(error.message)
@@ -542,6 +568,7 @@ async function main(argv) {
     console.log(
       `copy-literals: ${catalogs.size} catalog strings, ${Object.keys(baseline).length} baselined, ${files.length} changed test files against ${base}`,
     )
+    console.log(`copy-literals: range ${describeRange(range)}`)
   }
 
   const findings = files.flatMap((f) =>

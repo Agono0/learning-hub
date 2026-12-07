@@ -26,6 +26,7 @@ export function PageTree({
   onCopyLink,
   pinnedIds,
   onTogglePin,
+  publishedIds,
   selectedIds,
   onSelect,
   onVisibleRows,
@@ -45,6 +46,11 @@ export function PageTree({
   /** Favorites: the ids the person pinned, and the menu action that adds or removes one. */
   pinnedIds?: ReadonlySet<string>
   onTogglePin?: (id: string, pinned: boolean) => void
+  /**
+   * The pages the server says are live (PGS-290 rule 8). One list read carries them, so marking a row
+   * costs no request; a page that is not in this set is not marked, and the tree never guesses.
+   */
+  publishedIds?: ReadonlySet<string>
   /** The bulk selection (spec 04.31 PGS-420): rows already selected, and how a click selects. */
   selectedIds?: ReadonlySet<string>
   onSelect?: (id: string, mode: 'toggle' | 'range' | 'clear') => void
@@ -303,6 +309,9 @@ export function PageTree({
                   {row.page.title || t('pagesWs.untitledPage')}
                 </span>
                 {row.page.locked && <span className="ms-1 text-xs">(locked)</span>}
+                {publishedIds?.has(row.page.id) && (
+                  <span className="ms-1 text-xs opacity-70">{t('publish.badge.live')}</span>
+                )}
               </button>
               {menu === row.page.id && (
                 <div

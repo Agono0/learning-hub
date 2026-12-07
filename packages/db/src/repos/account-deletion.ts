@@ -351,7 +351,7 @@ function sqliteStore(
     // the account's transaction. Absent, the run records nothing for it.
     ...(revokeAccount ? { revokeAccount } : {}),
     inTransaction<T>(fn: () => T): T {
-      return db.$client.transaction(fn)()
+      return db.$client.transaction(fn).immediate()
     },
     count(table, _key, accountId) {
       return countRows(db, table, accountId)

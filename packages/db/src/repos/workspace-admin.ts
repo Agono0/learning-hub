@@ -57,6 +57,12 @@ import {
 import { planReassignment, reassignmentSummary } from '@learning-hub/core/access/index'
 import { countSeats, type SeatSubject } from '@learning-hub/core/plans'
 import { limitsForPlan } from '@learning-hub/core/workspace'
+import {
+  canStartDeletion,
+  type LegalHold,
+  type Suspension,
+  type SuspensionReason,
+} from '@learning-hub/core/workspace/suspension'
 import { checkGrantCeiling } from '@learning-hub/core/access/index'
 import { sha256Hex } from '@learning-hub/core/crypto-sync'
 import { getDb, type LearningHubDB } from '../client'
@@ -69,20 +75,27 @@ import {
 import { ValidationError, refusalCodeFor } from '../review-service'
 import { appendAuditEvent, loadMemberCapabilities } from './workspace-audit-trail'
 import {
+  inviteMailEvents,
+  limitWarningLedger,
   pageShareGrants,
   workspaceAuditLog,
   workspaceDeletions,
   workspaceDomains,
   workspaceInvites,
+  workspaceLegalHolds,
   workspaceMembers,
   workspacePages,
   workspaceRoles,
   workspaceSettings,
   workspaceSlugRedirects,
+  workspaceSuspensions,
+  workspaceTerms,
+  workspaceTermsAcceptances,
   workspaces,
   accessGrants,
 } from '../schema'
 import { revokeMemberSessions } from './member-sessions'
+import { withTransaction } from '../transaction'
 
 /** id helper: url-safe, unguessable enough for registry rows. */
 function newId(): string {
@@ -266,7 +279,7 @@ export function createWorkspace(
   if (!isSlugAvailable(plan.slug, now, db)) {
     throw new ValidationError(`the slug "${plan.slug}" is taken; choose another`)
   }
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const workspaceId = newId()
     tx.insert(workspaces)
       .values({
@@ -318,7 +331,7 @@ export function createWorkspace(
       at: now,
     })
     return workspaceCreatedResponse({ workspaceId, slug: plan.slug })
-  })
+  }, db)
 }
 
 /**
@@ -351,7 +364,7 @@ export function changeWorkspaceSlug(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -386,7 +399,7 @@ export function changeWorkspaceSlug(
       at: now,
     })
     return { slug: input.newSlug, redirectFrom: ws.slug, redirectUntil: decision.redirectUntil }
-  })
+  }, db)
 }
 
 // ─── Members (ADX-001/003/004) ──────────────────────────────────────────────
@@ -531,7 +544,7 @@ export function sweepLapsedMembers(opts: { db?: LearningHubDB; now?: string } = 
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
   const today = now.slice(0, 10)
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const due = tx
       .select()
       .from(workspaceMembers)
@@ -563,7 +576,7 @@ export function sweepLapsedMembers(opts: { db?: LearningHubDB; now?: string } = 
       ended.push({ memberId: member.id, workspaceId: member.workspaceId, sessionsEnded })
     }
     return ended
-  })
+  }, db)
 }
 
 /** Change a member's role (ADX-001 rules 4 and 6): never your own, never the last owner. */
@@ -580,7 +593,7 @@ export function changeMemberRole(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const actor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -659,7 +672,7 @@ export function changeMemberRole(
       at: now,
     })
     return { memberId: input.memberId, role: input.newRole }
-  })
+  }, db)
 }
 
 /**
@@ -684,7 +697,7 @@ export function setMemberEndDate(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const actor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -739,7 +752,7 @@ export function setMemberEndDate(
       audit: decision.audit,
       sessionsEnded,
     }
-  })
+  }, db)
 }
 
 /**
@@ -762,7 +775,7 @@ export function removeMember(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const actor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -934,7 +947,7 @@ export function removeMember(
       keyWrapsDeleted,
       keyWrapsRewrapped,
     }
-  })
+  }, db)
 }
 
 /**
@@ -948,7 +961,7 @@ export function transferOwnership(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const actor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -1002,7 +1015,7 @@ export function transferOwnership(
       at: now,
     })
     return { newOwnerId: input.newOwnerId, oldOwnerNewRole: input.oldOwnerNewRole }
-  })
+  }, db)
 }
 
 // ─── Custom roles (ADX-002) ─────────────────────────────────────────────────
@@ -1023,7 +1036,7 @@ export function createCustomRole(
   opts: { db?: LearningHubDB; now?: string } = {},
 ) {
   const db = opts.db ?? getDb()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const actor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -1060,7 +1073,7 @@ export function createCustomRole(
       at: opts.now ?? new Date().toISOString(),
     })
     return { id, name: input.name.trim() }
-  })
+  }, db)
 }
 
 // ─── Settings (ADX-005) ─────────────────────────────────────────────────────
@@ -1085,7 +1098,7 @@ export function setWorkspaceSetting(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const settingActor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -1154,7 +1167,7 @@ export function setWorkspaceSetting(
       })
     }
     return { key: input.key, value: input.value }
-  })
+  }, db)
 }
 
 // ─── Workspace delete (ADX-006, WCR-004) ────────────────────────────────────
@@ -1165,7 +1178,7 @@ export function scheduleWorkspaceDelete(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
@@ -1212,7 +1225,7 @@ export function scheduleWorkspaceDelete(
       at: now,
     })
     return { deletionId: id, scheduledFor: decision.scheduledFor }
-  })
+  }, db)
 }
 
 /** Cancel during the grace period: one action, no form (rule 3). */
@@ -1222,7 +1235,7 @@ export function cancelWorkspaceDelete(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
     if (actor.role !== 'owner')
       throw new ValidationError('only an owner can cancel a workspace delete')
@@ -1251,7 +1264,7 @@ export function cancelWorkspaceDelete(
       at: now,
     })
     return { canceled: true }
-  })
+  }, db)
 }
 
 /**
@@ -1265,7 +1278,7 @@ export function confirmWorkspaceDelete(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
     const row = tx
       .select()
@@ -1303,7 +1316,7 @@ export function confirmWorkspaceDelete(
       at: now,
     })
     return { completed: true }
-  })
+  }, db)
 }
 
 /**
@@ -1341,17 +1354,66 @@ export function workspaceEmptinessCounts(workspaceId: string, opts: { db?: Learn
   }
 }
 
-/** The one-step empty delete (WCR-004): typed name, no grace period, slug frees immediately. */
+/**
+ * The one-step empty delete (WCR-004): typed name, no grace period, slug frees immediately.
+ *
+ * Every table whose foreign key points at `workspaces.id` and declares no ON DELETE is cleared here,
+ * in this transaction, before the workspace row goes. A child left behind does not half-delete
+ * anything - the transaction rolls back - it makes the workspace undeletable and the owner reads
+ * `FOREIGN KEY constraint failed` and nothing they can act on. The reachable shape is an invite that
+ * was sent and never accepted: `workspaceEmptinessCounts` counts members beyond the owner, not
+ * pending invites, so that workspace reads as empty and takes this path.
+ *
+ * Two children are deliberately not cleared, and refuse the delete instead:
+ * `workspace_suspensions` (SUS-001 rule 7: the delete path waits for reactivation) and
+ * `workspace_legal_holds` (SUS-002: a hold freezes deletion). Each is the state that froze the
+ * delete, so clearing it to let the delete through would erase the reason it existed. The decision
+ * is `canStartDeletion` in `core/workspace/suspension`; this function reads the two rows and asks it.
+ */
 export function deleteEmptyWorkspace(
   input: { workspaceId: string; actorId: string; typedName: string },
   opts: { db?: LearningHubDB; now?: string } = {},
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
+    const suspensionRow = tx
+      .select()
+      .from(workspaceSuspensions)
+      .where(eq(workspaceSuspensions.workspaceId, input.workspaceId))
+      .get()
+    const holdRow = tx
+      .select()
+      .from(workspaceLegalHolds)
+      .where(eq(workspaceLegalHolds.workspaceId, input.workspaceId))
+      .get()
+    const suspension: Suspension | null = suspensionRow
+      ? {
+          reason: suspensionRow.reason as SuspensionReason,
+          sinceMs: suspensionRow.sinceMs,
+          endsAtMs: suspensionRow.endsAtMs,
+        }
+      : null
+    const hold: LegalHold | null = holdRow
+      ? {
+          authorityRef: holdRow.authorityRef,
+          endsAtMs: holdRow.endsAtMs,
+          openEnded: holdRow.openEnded,
+          sinceMs: holdRow.sinceMs,
+        }
+      : null
+    // SUS-001 rule 7 and SUS-002. SUS-002 rule 5 keeps the authority reference out of this message:
+    // the operator's view carries it, the owner's does not.
+    if (!canStartDeletion(suspension, hold)) {
+      throw new ValidationError(
+        hold
+          ? 'a legal hold is in force, so this workspace cannot be deleted until the hold is lifted'
+          : 'this workspace is suspended, so it cannot be deleted until the suspension is lifted',
+      )
+    }
     const counts = workspaceEmptinessCounts(input.workspaceId, {
       db: tx as unknown as LearningHubDB,
     })
@@ -1368,6 +1430,19 @@ export function deleteEmptyWorkspace(
     tx.delete(workspaceSlugRedirects)
       .where(eq(workspaceSlugRedirects.workspaceId, input.workspaceId))
       .run()
+    tx.delete(workspaceRoles).where(eq(workspaceRoles.workspaceId, input.workspaceId)).run()
+    tx.delete(workspaceInvites).where(eq(workspaceInvites.workspaceId, input.workspaceId)).run()
+    tx.delete(inviteMailEvents).where(eq(inviteMailEvents.workspaceId, input.workspaceId)).run()
+    tx.delete(workspaceDomains).where(eq(workspaceDomains.workspaceId, input.workspaceId)).run()
+    // The canceled or completed schedule, not the record of this delete: that record is the
+    // append-only `workspace_audit_log` below, which carries no foreign key and outlives the
+    // workspace by design (ADX-001 rule 10, ADX-006 rule 9).
+    tx.delete(workspaceDeletions).where(eq(workspaceDeletions.workspaceId, input.workspaceId)).run()
+    tx.delete(workspaceTermsAcceptances)
+      .where(eq(workspaceTermsAcceptances.workspaceId, input.workspaceId))
+      .run()
+    tx.delete(workspaceTerms).where(eq(workspaceTerms.workspaceId, input.workspaceId)).run()
+    tx.delete(limitWarningLedger).where(eq(limitWarningLedger.workspaceId, input.workspaceId)).run()
     tx.delete(workspaces).where(eq(workspaces.id, input.workspaceId)).run()
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
@@ -1377,7 +1452,7 @@ export function deleteEmptyWorkspace(
       at: now,
     })
     return { deleted: true, slugFreed: ws.slug }
-  })
+  }, db)
 }
 
 // ─── Invites (INV-001/002/003) ──────────────────────────────────────────────
@@ -1520,7 +1595,7 @@ export function createInvite(
     { workspaceId: input.workspaceId, seatLimit: opts.seatLimit ?? null },
     { db, now },
   )
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const actor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -1577,7 +1652,7 @@ export function createInvite(
       at: now,
     })
     return { inviteId: id, token, expiresAt: decision.expiresAt }
-  })
+  }, db)
 }
 
 /** Resend (INV-003): a new token invalidates the old; fresh expiry after expiry (rule 6). */
@@ -1587,7 +1662,7 @@ export function resendInvite(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -1643,7 +1718,7 @@ export function resendInvite(
       at: now,
     })
     return { inviteId: invite.id, expiresAt: invite.expiresAt }
-  })
+  }, db)
 }
 
 /** Revoke (INV-003 rule 4): the link dies immediately and the seat frees at once. */
@@ -1653,7 +1728,7 @@ export function revokeInvite(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -1688,7 +1763,7 @@ export function revokeInvite(
       at: now,
     })
     return { revoked: true, seatFreed: true }
-  })
+  }, db)
 }
 
 /**
@@ -1724,7 +1799,7 @@ export function acceptInvite(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const invite = tx
       .select()
       .from(workspaceInvites)
@@ -1888,7 +1963,7 @@ export function acceptInvite(
       role: invite.role,
       outcome: decision.outcome,
     }
-  })
+  }, db)
 }
 
 // ─── Domains (INV-004) ──────────────────────────────────────────────────────
@@ -1898,7 +1973,7 @@ export function registerDomain(
   opts: { db?: LearningHubDB; now?: string } = {},
 ) {
   const db = opts.db ?? getDb()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -1921,7 +1996,7 @@ export function registerDomain(
       at: opts.now ?? new Date().toISOString(),
     })
     return { domainId: id }
-  })
+  }, db)
 }
 
 /**
@@ -1948,7 +2023,7 @@ export function markDomainVerified(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -1985,7 +2060,7 @@ export function markDomainVerified(
       })
     }
     return { domainId: input.domainId, verified: input.ok }
-  })
+  }, db)
 }
 
 /** The join switch (INV-004 rules 1, 2 and 6). */
@@ -2001,7 +2076,7 @@ export function setDomainJoinEnabled(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -2038,7 +2113,7 @@ export function setDomainJoinEnabled(
       at: now,
     })
     return { domainId: input.domainId, joinEnabled: input.enable }
-  })
+  }, db)
 }
 
 /**
@@ -2058,7 +2133,7 @@ export function joinViaDomain(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const domainRow = tx
       .select()
       .from(workspaceDomains)
@@ -2130,7 +2205,7 @@ export function joinViaDomain(
       at: now,
     })
     return { memberId, workspaceId: input.workspaceId, role: decision.role }
-  })
+  }, db)
 }
 
 // ─── Audit read (the admin surface's log) ───────────────────────────────────
@@ -2251,7 +2326,7 @@ export function setWorkspaceName(input: {
   at?: string
 }): { id: string; name: string; slug: string } {
   const db = getDb()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const row = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!row) throw new ValidationError('no such workspace')
     if (row.deletedAt !== null) throw new ValidationError('workspace is unavailable')
@@ -2269,7 +2344,7 @@ export function setWorkspaceName(input: {
       at: input.at,
     })
     return { id: row.id, name: input.name, slug: row.slug }
-  })
+  }, db)
 }
 
 /**
@@ -2348,7 +2423,7 @@ export function extendInvite(
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
@@ -2387,5 +2462,5 @@ export function extendInvite(
       at: now,
     })
     return { inviteId: invite.id, expiresAt: decision.newExpiresAt }
-  })
+  }, db)
 }

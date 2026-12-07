@@ -111,6 +111,13 @@ import { en as en_pln_page } from '@learning-hub/core/i18n/catalogs/lanes/pln-pa
 import { en as en_a11_weakness_radar } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-radar'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
 
+// The billing documents lane, as the generated subset: BillingScreen paints its words from this
+// surface, and the whole lane belongs to the billing surface's own catalogs file.
+import '@/ui/lane-catalogs/subsets/src-components--bil-documents'
+// The connection pill's five messages, as the generated subset: ReachabilityBanner paints them
+// through literal calls now, and no other surface paints a t4-reachability key (#5502).
+import '@/ui/lane-catalogs/subsets/src-components--t4-reachability'
+
 registerLaneCatalogs({
   'a11-calibration-panel': en_a11_calibration_panel,
   'a11-metacognition': en_a11_metacognition,
