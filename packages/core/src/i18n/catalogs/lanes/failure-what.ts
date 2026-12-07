@@ -138,4 +138,5 @@ export const en: Record<string, string> = {
   'failure.what.examCalendars': 'your academic calendars',
   'failure.what.exemplarSets': 'your example sets',
   'failure.what.digestStatus': 'the digest status',
+  'failure.what.examCertificate': 'your exam certificate',
 }
