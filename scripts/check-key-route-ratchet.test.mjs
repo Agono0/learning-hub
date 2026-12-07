@@ -114,7 +114,13 @@ test('the same route with a capability passes, because the key scopes are read',
 })
 
 test('a read on identity alone is not this ratchet question', () => {
-  const root = scratch('probe', { handler: GET_ONLY })
+  // The shim has to re-export the method the handler actually declares: the scan reads the
+  // handler's exports, so a POST shim over a GET-only handler is a route that does not exist and
+  // the scan finds nothing to compare - which the gate now reports as could-not-run, not a pass.
+  const root = scratch('probe', {
+    shim: "export { GET } from '@/server/handlers/probe/route'\n\nexport const runtime = 'nodejs'\n",
+    handler: GET_ONLY,
+  })
   try {
     const { status, out } = run(
       root,
