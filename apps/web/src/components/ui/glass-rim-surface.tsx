@@ -9,6 +9,11 @@
  * When it is given a photograph it does that in WebGL; with no image it falls back to
  * `backdrop-filter: url(#filter)` over the live page, which is our case.
  *
+ * Attribution: the field math in glass-lens-field.ts (rounded-rect SDF, Snell refraction at IOR 1.48,
+ * the 4% interior magnification and the Fresnel rim profile) is ui-layouts' work, MIT licensed, from
+ * github.com/ui-layouts/uilayouts - apps/ui-layout/components/ui/liquid-glass.tsx. This file is our
+ * adapter that runs that field over a live DOM backdrop; the optics are theirs.
+ *
  * Two layers, as the reference has two: the lens (frost + displacement + a 3.5% white tint) and the
  * reflection (the Fresnel image plus a 1px inset ring and a 3px inner glow). The single lens layer
  * replaces the band/body pair this file used to paint, and that pair is why the old material showed a
