@@ -175,6 +175,7 @@ import { en as en_l26_timezone } from './l26-timezone'
 import { en as en_l3_design_marketplace } from './l3-design-marketplace'
 import { en as en_l3_designer_settings } from './l3-designer-settings'
 import { en as en_l3_page_designer_layout } from './l3-page-designer-layout'
+import { en as en_l30_skill_graph } from './l30-skill-graph'
 import { en as en_l34_card_browser_bulk } from './l34-card-browser-bulk'
 import { en as en_l3p_page_designer_blocks } from './l3p-page-designer-blocks'
 import { en as en_l4_sync_collab } from './l4-sync-collab'
@@ -495,6 +496,7 @@ export const LANE_EN_MAPS: readonly Record<string, string>[] = [
   en_l3_design_marketplace,
   en_l3_designer_settings,
   en_l3_page_designer_layout,
+  en_l30_skill_graph,
   en_l34_card_browser_bulk,
   en_l3p_page_designer_blocks,
   en_l4_sync_collab,

@@ -176,6 +176,7 @@ import { en as en_l26_timezone } from './l26-timezone'
 import { en as en_l3_design_marketplace } from './l3-design-marketplace'
 import { en as en_l3_designer_settings } from './l3-designer-settings'
 import { en as en_l3_page_designer_layout } from './l3-page-designer-layout'
+import { en as en_l30_skill_graph } from './l30-skill-graph'
 import { en as en_l34_card_browser_bulk } from './l34-card-browser-bulk'
 import { en as en_l3p_page_designer_blocks } from './l3p-page-designer-blocks'
 import { en as en_l4_sync_collab } from './l4-sync-collab'
@@ -494,6 +495,7 @@ import { ar as ar_l26_timezone } from './l26-timezone.ar'
 import { ar as ar_l3_design_marketplace } from './l3-design-marketplace.ar'
 import { ar as ar_l3_designer_settings } from './l3-designer-settings.ar'
 import { ar as ar_l3_page_designer_layout } from './l3-page-designer-layout.ar'
+import { ar as ar_l30_skill_graph } from './l30-skill-graph.ar'
 import { ar as ar_l34_card_browser_bulk } from './l34-card-browser-bulk.ar'
 import { ar as ar_l3p_page_designer_blocks } from './l3p-page-designer-blocks.ar'
 import { ar as ar_l4_sync_collab } from './l4-sync-collab.ar'
@@ -823,6 +825,7 @@ export const LANE_FILES: Record<
   'l3-design-marketplace': { en: en_l3_design_marketplace, ar: ar_l3_design_marketplace },
   'l3-designer-settings': { en: en_l3_designer_settings, ar: ar_l3_designer_settings },
   'l3-page-designer-layout': { en: en_l3_page_designer_layout, ar: ar_l3_page_designer_layout },
+  'l30-skill-graph': { en: en_l30_skill_graph, ar: ar_l30_skill_graph },
   'l34-card-browser-bulk': { en: en_l34_card_browser_bulk, ar: ar_l34_card_browser_bulk },
   'l3p-page-designer-blocks': { en: en_l3p_page_designer_blocks, ar: ar_l3p_page_designer_blocks },
   'l4-sync-collab': { en: en_l4_sync_collab, ar: ar_l4_sync_collab },

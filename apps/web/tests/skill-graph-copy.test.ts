@@ -7,13 +7,30 @@ describe('skill graph counts line', () => {
     [0, 0, 'لا مهارات، لا روابط'],
     [1, 1, 'مهارة واحدة، رابط واحد'],
     [2, 2, 'مهارتان، رابطان'],
-    [4, 3, '4 مهارات، 3 روابط'],
-    [10, 10, '10 مهارات، 10 روابط'],
-    [11, 11, '11 مهارة، 11 رابطًا'],
-    [100, 100, '100 مهارة، 100 رابط'],
+    [4, 3, '٤ مهارات، ٣ روابط'],
+    [10, 10, '١٠ مهارات، ١٠ روابط'],
+    [11, 11, '١١ مهارة، ١١ رابطًا'],
+    [100, 100, '١٠٠ مهارة، ١٠٠ رابط'],
   ])('Arabic %i skills and %i links', (nodes, edges, expected) => {
     const text = skillGraphText('ar', 'counts', { nodes, edges })
     expect(stripIsolates(text)).toBe(expected)
+  })
+
+  it.each([
+    [0, 'مطلوب قبلها: لا مهارات'],
+    [1, 'مطلوب قبلها: مهارة واحدة'],
+    [2, 'مطلوب قبلها: مهارتان'],
+    [3, 'مطلوب قبلها: ٣ مهارات'],
+    [11, 'مطلوب قبلها: ١١ مهارة'],
+  ])('Arabic %i prerequisites on the skill row', (n, expected) => {
+    expect(stripIsolates(skillGraphText('ar', 'needsFirst', { n }))).toBe(expected)
+  })
+
+  it.each([
+    [2, 'تؤدي إلى: مهارتين'],
+    [5, 'تؤدي إلى: ٥ مهارات'],
+  ])('Arabic %i unlocked skills on the skill row', (n, expected) => {
+    expect(stripIsolates(skillGraphText('ar', 'leadsTo', { n }))).toBe(expected)
   })
 
   it('English keeps one and many apart', () => {

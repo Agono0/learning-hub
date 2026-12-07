@@ -178,6 +178,7 @@ export const LANE_LOADERS = {
   'l3-design-marketplace': () => import('./l3-design-marketplace'),
   'l3-designer-settings': () => import('./l3-designer-settings'),
   'l3-page-designer-layout': () => import('./l3-page-designer-layout'),
+  'l30-skill-graph': () => import('./l30-skill-graph'),
   'l34-card-browser-bulk': () => import('./l34-card-browser-bulk'),
   'l3p-page-designer-blocks': () => import('./l3p-page-designer-blocks'),
   'l4-sync-collab': () => import('./l4-sync-collab'),

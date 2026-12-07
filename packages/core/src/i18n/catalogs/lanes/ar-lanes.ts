@@ -174,6 +174,7 @@ import { ar as ar_l26_timezone } from './l26-timezone.ar'
 import { ar as ar_l3_design_marketplace } from './l3-design-marketplace.ar'
 import { ar as ar_l3_designer_settings } from './l3-designer-settings.ar'
 import { ar as ar_l3_page_designer_layout } from './l3-page-designer-layout.ar'
+import { ar as ar_l30_skill_graph } from './l30-skill-graph.ar'
 import { ar as ar_l34_card_browser_bulk } from './l34-card-browser-bulk.ar'
 import { ar as ar_l3p_page_designer_blocks } from './l3p-page-designer-blocks.ar'
 import { ar as ar_l4_sync_collab } from './l4-sync-collab.ar'
@@ -494,6 +495,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_l3_design_marketplace,
   ar_l3_designer_settings,
   ar_l3_page_designer_layout,
+  ar_l30_skill_graph,
   ar_l34_card_browser_bulk,
   ar_l3p_page_designer_blocks,
   ar_l4_sync_collab,
