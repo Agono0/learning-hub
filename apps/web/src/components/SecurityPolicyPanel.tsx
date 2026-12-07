@@ -314,7 +314,9 @@ export function SecurityPolicyPanel({ locale }: { locale?: string }) {
     const decision = decidePasswordPolicy({ actorIsOwner: isOwner, actorId, next })
     if (!decision.ok) {
       setSaved(false)
-      setRefusal(decision.reason)
+      // #4229: the refusal is a catalog message, so an Arabic screen does not fall back to the
+      // server's English sentence in the one form that exists to say what to change.
+      setRefusal(t(decision.key, decision.params))
       return
     }
     write('security.passwordPolicy', decision.policy)

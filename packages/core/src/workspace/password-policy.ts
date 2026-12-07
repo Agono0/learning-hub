@@ -74,7 +74,12 @@ export type PolicyChangeDecision =
       /** Rule 3. */
       appliesToSsoMembers: false
     }
-  | { ok: false; reason: string }
+  /**
+   * A refusal the screen shows in the reader's language. `key` and `params` are what it renders;
+   * `reason` stays the English sentence for a caller with no catalog, the way `PasswordFailure`
+   * keeps one (#4229).
+   */
+  | { ok: false; reason: string; key: string; params: Record<string, number> }
 
 /** Set the policy. Owner only, bounds from the closed set (rule 1). */
 export function decidePasswordPolicy(input: {
@@ -82,7 +87,13 @@ export function decidePasswordPolicy(input: {
   actorId: string
   next: PasswordPolicy
 }): PolicyChangeDecision {
-  if (!input.actorIsOwner) return { ok: false, reason: 'only the owner sets the password policy' }
+  if (!input.actorIsOwner)
+    return {
+      ok: false,
+      reason: 'only the owner sets the password policy',
+      key: 's39.pw.fail.policy-owner-only',
+      params: {},
+    }
   const minRule = PASSWORD_POLICY_RULES['min-length']
   const reuseRule = PASSWORD_POLICY_RULES['reuse-horizon']
   if (
@@ -90,7 +101,12 @@ export function decidePasswordPolicy(input: {
     input.next.minLength < minRule.min ||
     input.next.minLength > minRule.max
   ) {
-    return { ok: false, reason: `the minimum length is between ${minRule.min} and ${minRule.max}` }
+    return {
+      ok: false,
+      reason: `the minimum length is between ${minRule.min} and ${minRule.max}`,
+      key: 's39.pw.fail.policy-min-length',
+      params: { min: minRule.min, max: minRule.max },
+    }
   }
   if (
     !Number.isInteger(input.next.reuseHorizon) ||
@@ -100,6 +116,8 @@ export function decidePasswordPolicy(input: {
     return {
       ok: false,
       reason: `the reuse horizon is between ${reuseRule.min} and ${reuseRule.max}`,
+      key: 's39.pw.fail.policy-reuse-horizon',
+      params: { min: reuseRule.min, max: reuseRule.max },
     }
   }
   return {
