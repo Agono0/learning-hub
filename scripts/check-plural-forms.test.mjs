@@ -4,6 +4,7 @@ import { describe, it } from 'node:test'
 import {
   analyse,
   fixedEntries,
+  localeParityFindings,
   pluralisedCount,
   pluralisedCounts,
   regressions,
@@ -142,5 +143,43 @@ describe('fixedEntries', () => {
 
   it('names nothing when every entry still earns its place', () => {
     assert.deepEqual(fixedEntries({ a: 'why' }, { a: 'why' }), [])
+  })
+})
+
+describe('locale parity', () => {
+  const AR_DAYS =
+    '{days, plural, zero {صفر أيام} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}'
+
+  it('reports a key whose Arabic value drops the count the English selects on', () => {
+    const found = localeParityFindings(
+      { k: '{days, plural, one {# day} other {# days}}' },
+      { ar: { k: 'قبل {days} يوم' } },
+    )
+    assert.equal(found.length, 1)
+    assert.equal(found[0].key, 'k')
+    assert.equal(found[0].arg, 'days')
+    assert.match(found[0].why, /locale-parity/)
+  })
+
+  it('says nothing when the Arabic selects on the same argument', () => {
+    const found = localeParityFindings(
+      { k: '{days, plural, one {# day} other {# days}}' },
+      { ar: { k: AR_DAYS } },
+    )
+    assert.deepEqual(found, [])
+  })
+
+  it('does not report the reverse direction, where English is a fixed form and Arabic inflects', () => {
+    const found = localeParityFindings({ k: '{n} min' }, { ar: { k: AR_DAYS } })
+    assert.deepEqual(found, [])
+  })
+
+  it('covers an argument name no list would have held', () => {
+    const found = localeParityFindings(
+      { k: '{nights, plural, one {# night} other {# nights}}' },
+      { ar: { k: '{nights} ليالٍ' } },
+    )
+    assert.equal(found.length, 1)
+    assert.equal(found[0].arg, 'nights')
   })
 })

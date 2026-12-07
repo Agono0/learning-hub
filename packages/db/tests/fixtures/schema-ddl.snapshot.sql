@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 619 CREATE TABLE, 634 CREATE INDEX
+-- schema-ddl snapshot: 622 CREATE TABLE, 636 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -93,6 +93,13 @@ CREATE TABLE IF NOT EXISTS `achievements` (
   `title` text NOT NULL,
   `description` text,
   `unlocked_at` text
+);
+CREATE TABLE IF NOT EXISTS `actor_preferences` (
+  `actor_id` text NOT NULL,
+  `key` text NOT NULL,
+  `value` text NOT NULL,
+  `updated_at` integer NOT NULL,
+  PRIMARY KEY (`actor_id`, `key`)
 );
 CREATE TABLE IF NOT EXISTS `agenda_skips` (
   `day_key` text NOT NULL,
@@ -669,6 +676,7 @@ CREATE TABLE IF NOT EXISTS `card_attempt_images` (
 );
 CREATE TABLE IF NOT EXISTS `card_content_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `card_id` integer NOT NULL,
   `author` text,
   `content` text NOT NULL,
@@ -686,6 +694,7 @@ CREATE TABLE IF NOT EXISTS `card_embeddings` (
 );
 CREATE TABLE IF NOT EXISTS `card_replace_undos` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `field` text NOT NULL,
   `count` integer NOT NULL,
   `log_line` text NOT NULL,
@@ -706,6 +715,7 @@ CREATE TABLE IF NOT EXISTS `card_reports` (
 );
 CREATE TABLE IF NOT EXISTS `cards` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `deck_id` integer NOT NULL,
   `note_id` integer,
   `bullet_id` integer,
@@ -1521,6 +1531,7 @@ CREATE TABLE IF NOT EXISTS `deck_change_log` (
 );
 CREATE TABLE IF NOT EXISTS `deck_presets` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `preset_key` text,
   `name` text NOT NULL,
   `is_default` integer NOT NULL DEFAULT false,
@@ -1535,6 +1546,7 @@ CREATE TABLE IF NOT EXISTS `deck_presets` (
 );
 CREATE TABLE IF NOT EXISTS `deck_settings_undos` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `deck_id` integer NOT NULL,
   `previous` text NOT NULL,
   `preset_id_before` integer,
@@ -1543,6 +1555,7 @@ CREATE TABLE IF NOT EXISTS `deck_settings_undos` (
 );
 CREATE TABLE IF NOT EXISTS `decks` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `name` text NOT NULL,
   `description` text,
   `emoji` text DEFAULT '📚',
@@ -2313,6 +2326,7 @@ CREATE TABLE IF NOT EXISTS `focus_sessions` (
   `actual_minutes` real,
   `type` text NOT NULL DEFAULT 'pomodoro',
   `task` text,
+  `protocol` text,
   `leaks` integer NOT NULL DEFAULT 0,
   `completed` integer NOT NULL DEFAULT false,
   `mood` integer,
@@ -2888,6 +2902,7 @@ CREATE TABLE IF NOT EXISTS `ifthen_plans` (
 );
 CREATE TABLE IF NOT EXISTS `images` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `filename` text NOT NULL,
   `mime` text NOT NULL,
   `data` text,
@@ -2922,6 +2937,7 @@ CREATE TABLE IF NOT EXISTS `import_jobs` (
 );
 CREATE TABLE IF NOT EXISTS `import_manifests` (
   `batch_id` text PRIMARY KEY NOT NULL,
+  `owner_id` text,
   `manifest` text NOT NULL,
   `started_at` text NOT NULL,
   `updated_at` text NOT NULL,
@@ -3529,6 +3545,7 @@ CREATE TABLE IF NOT EXISTS `marketplace_listings` (
   `version` integer NOT NULL DEFAULT 1,
   `major` integer NOT NULL DEFAULT 1,
   `source` text NOT NULL DEFAULT 'own',
+  `owner_workspace_id` text,
   `doc` text NOT NULL,
   `published_at` text NOT NULL,
   `updated_at` text NOT NULL,
@@ -3627,6 +3644,7 @@ CREATE TABLE IF NOT EXISTS `nav_pins` (
 );
 CREATE TABLE IF NOT EXISTS `note_bullets` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `note_id` integer NOT NULL,
   `content` text NOT NULL,
   `position` integer NOT NULL DEFAULT 0,
@@ -3635,6 +3653,7 @@ CREATE TABLE IF NOT EXISTS `note_bullets` (
 );
 CREATE TABLE IF NOT EXISTS `note_links` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `from_note_id` integer NOT NULL,
   `to_note_id` integer NOT NULL,
   `type` text NOT NULL DEFAULT 'related',
@@ -3678,6 +3697,7 @@ CREATE TABLE IF NOT EXISTS `note_tag_index` (
 );
 CREATE TABLE IF NOT EXISTS `notes` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `title` text NOT NULL,
   `content` text NOT NULL DEFAULT '',
   `supertag` text,
@@ -3858,6 +3878,18 @@ CREATE TABLE IF NOT EXISTS `page_approval_requests` (
   `requested_at` integer NOT NULL,
   `closed_at` integer,
   `overdue_notified_at` integer
+);
+CREATE TABLE IF NOT EXISTS `page_assignments` (
+  `workspace_id` text NOT NULL,
+  `id` text NOT NULL,
+  `title` text NOT NULL DEFAULT '',
+  `teacher_ids` text NOT NULL DEFAULT '[]',
+  `due_at` integer,
+  `closes_at` integer,
+  `zone` text,
+  `created_by` text NOT NULL,
+  `created_at` integer NOT NULL,
+  PRIMARY KEY (`workspace_id`, `id`)
 );
 CREATE TABLE IF NOT EXISTS `page_audit_log` (
   `id` text PRIMARY KEY NOT NULL,
@@ -4363,6 +4395,7 @@ CREATE TABLE IF NOT EXISTS `planned_blocks` (
   `exam_id` integer,
   `label` text NOT NULL,
   `source` text NOT NULL DEFAULT 'study-plan',
+  `source_uid` text,
   `status` text,
   `partial_seconds` integer,
   `actual_seconds` integer,
@@ -4375,6 +4408,7 @@ CREATE TABLE IF NOT EXISTS `planner_day_store` (
 );
 CREATE TABLE IF NOT EXISTS `platform_intake_log` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `owner_id` text,
   `at` text NOT NULL,
   `kind` text NOT NULL,
   `outcome` text NOT NULL,
@@ -4431,6 +4465,19 @@ CREATE TABLE IF NOT EXISTS `presence_sessions` (
   `cursor_json` text,
   `last_seen_at` integer NOT NULL,
   `joined_at` integer NOT NULL
+);
+CREATE TABLE IF NOT EXISTS `priming_sessions` (
+  `id` text PRIMARY KEY NOT NULL,
+  `protocol` text NOT NULL,
+  `started_at` text NOT NULL,
+  `ended_at` text NOT NULL,
+  `local_date` text NOT NULL,
+  `planned_seconds` integer NOT NULL,
+  `practiced_seconds` integer NOT NULL,
+  `completed_cycles` integer NOT NULL,
+  `taps` integer NOT NULL DEFAULT 0,
+  `source` text NOT NULL DEFAULT 'physiology',
+  `created_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `projects` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
@@ -4767,6 +4814,7 @@ CREATE TABLE IF NOT EXISTS `review_votes` (
 );
 CREATE TABLE IF NOT EXISTS `revlog` (
   `id` integer PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `card_id` integer NOT NULL,
   `rating` integer NOT NULL,
   `state` integer NOT NULL,
@@ -4780,6 +4828,7 @@ CREATE TABLE IF NOT EXISTS `revlog` (
 );
 CREATE TABLE IF NOT EXISTS `revlog_undos` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `revlog_id` integer NOT NULL,
   `card_id` integer NOT NULL,
   `undone_at` text NOT NULL
@@ -4880,6 +4929,7 @@ CREATE TABLE IF NOT EXISTS `saved_searches` (
 );
 CREATE TABLE IF NOT EXISTS `saved_selections` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  `workspace_id` text,
   `name` text NOT NULL,
   `query` text NOT NULL,
   `created_at` text NOT NULL,
@@ -5411,6 +5461,7 @@ CREATE TABLE IF NOT EXISTS `study_sessions` (
   `started_at` text NOT NULL,
   `ended_at` text,
   `planned_minutes` integer NOT NULL DEFAULT 0,
+  `break_minutes` integer,
   `minutes` integer NOT NULL DEFAULT 0,
   `cards_done` integer NOT NULL DEFAULT 0,
   `interval_count` integer NOT NULL DEFAULT 0,
@@ -6872,7 +6923,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `guild_invites_digest_idx` ON `guild_invites` 
 CREATE INDEX IF NOT EXISTS `guild_invites_guild_idx` ON `guild_invites` (`guild_id`);
 CREATE INDEX IF NOT EXISTS `guild_join_requests_guild_idx` ON `guild_join_requests` (`guild_id`, `state`);
 CREATE INDEX IF NOT EXISTS `guild_members_guild_idx` ON `guild_members` (`guild_id`);
-CREATE INDEX IF NOT EXISTS `guild_members_alias_idx` ON `guild_members` (`alias`);
+CREATE UNIQUE INDEX IF NOT EXISTS `guild_members_alias_unique` ON `guild_members` (`alias`);
 CREATE INDEX IF NOT EXISTS `guild_mod_log_guild_idx` ON `guild_mod_log` (`guild_id`, `at`);
 CREATE INDEX IF NOT EXISTS `guild_mutes_guild_idx` ON `guild_mutes` (`guild_id`, `alias`);
 CREATE INDEX IF NOT EXISTS `guild_reports_queue_idx` ON `guild_reports` (`guild_id`, `resolution`, `created_at`);
@@ -7030,6 +7081,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `plan_shares_token_uq` ON `plan_shares` (`toke
 CREATE INDEX IF NOT EXISTS `plan_shares_plan_idx` ON `plan_shares` (`plan_id`);
 CREATE INDEX IF NOT EXISTS `plan_shares_owner_idx` ON `plan_shares` (`owner_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `planned_blocks_date_start_idx` ON `planned_blocks` (`date`, `start_minute`);
+CREATE UNIQUE INDEX IF NOT EXISTS `planned_blocks_source_uid_idx` ON `planned_blocks` (`source_uid`);
 CREATE INDEX IF NOT EXISTS `platform_intake_log_at_idx` ON `platform_intake_log` (`at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `practice_studio_attempts_session_seq_uq` ON `practice_studio_attempts` (`session_id`, `seq`);
 CREATE INDEX IF NOT EXISTS `practice_studio_sessions_owner_started_idx` ON `practice_studio_sessions` (`owner_id`, `started_at`);
@@ -7038,6 +7090,7 @@ CREATE INDEX IF NOT EXISTS `prep_plan_versions_exam_idx` ON `prep_plan_versions`
 CREATE INDEX IF NOT EXISTS `presence_beats_guild_idx` ON `presence_beats` (`guild_id`, `last_seen_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `presence_sessions_tab_uq` ON `presence_sessions` (`page_id`, `user_id`, `device_id`, `tab_id`);
 CREATE INDEX IF NOT EXISTS `presence_sessions_page_seen_idx` ON `presence_sessions` (`page_id`, `last_seen_at`);
+CREATE INDEX IF NOT EXISTS `priming_sessions_local_date_idx` ON `priming_sessions` (`local_date`);
 CREATE INDEX IF NOT EXISTS `prototype_exemplar_sessions_created_idx` ON `prototype_exemplar_sessions` (`created_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `published_pages_token_hash_uq` ON `published_pages` (`token_hash`);
 CREATE INDEX IF NOT EXISTS `published_pages_workspace_idx` ON `published_pages` (`workspace_id`, `revoked_at`);
@@ -7059,7 +7112,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `reading_doc_positions_doc_actor_uq` ON `readi
 CREATE INDEX IF NOT EXISTS `reading_doc_positions_actor_updated_idx` ON `reading_doc_positions` (`actor_id`, `updated_at`);
 CREATE INDEX IF NOT EXISTS `reading_positions_source_updated_idx` ON `reading_positions` (`updated_at`);
 CREATE INDEX IF NOT EXISTS `reading_queue_reason_idx` ON `reading_queue` (`reason`);
-CREATE UNIQUE INDEX IF NOT EXISTS `reading_queue_url_key_idx` ON `reading_queue` (`url_key`);
+CREATE UNIQUE INDEX IF NOT EXISTS `reading_queue_workspace_url_key_idx` ON `reading_queue` (`workspace_id`, `url_key`);
 CREATE INDEX IF NOT EXISTS `recertification_runs_state_idx` ON `recertification_runs` (`state`, `started_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `regrade_requests_submission_idx` ON `regrade_requests` (`submission_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `reminder_catchup_acks_key_idx` ON `reminder_catchup_acks` (`reminder_key`, `due_at`);

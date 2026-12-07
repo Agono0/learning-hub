@@ -43,7 +43,7 @@ function frontOf(content: unknown): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 5, 20)
 

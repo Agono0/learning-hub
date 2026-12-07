@@ -14,6 +14,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { apiGet } from '@/lib/transport'
 import {
   confirmationRequired,
@@ -62,7 +63,7 @@ function useActiveWorkspace(): string {
     apiGet<{ workspaces: { id: string }[] }>('/api/workspaces')
       .then((r) => {
         if (!live) return
-        const stored = window.localStorage.getItem('pages-active-workspace')
+        const stored = readDeviceStorage('pages-active-workspace')
         setId(
           (prev) =>
             prev || (r.workspaces.find((w) => w.id === stored)?.id ?? r.workspaces[0]?.id ?? ''),

@@ -297,7 +297,7 @@ export function NotesTransferView({
               </legend>
               <div className="flex flex-wrap gap-3">
                 {(['skip', 'update', 'copy'] as const).map((option) => (
-                  <label key={option} className="flex items-center gap-2 text-sm">
+                  <label key={option} className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                     <input
                       type="radio"
                       name="notes-transfer-repeat"

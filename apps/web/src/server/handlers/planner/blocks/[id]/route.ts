@@ -8,6 +8,15 @@
  *         previous status comes back so a second session on the same block is told apart from a
  *         first one by the write itself. Only the start is written here; ending a session is the
  *         write-back's. Times, partial seconds and actual seconds are never changed by it.
+ * PATCH { date: 'YYYY-MM-DD' } → { ok, block, moved, from }  moves this one block to that day, at the
+ *         earliest free time there that holds its whole length inside the study window (06:00 to
+ *         23:00). That is the rule the rebalance already applies to a cross-day move, so a block
+ *         moved from here lands where the rest of the app would put it. The row keeps its id, so
+ *         this is a move and never a second copy, and the day it left keeps every other block.
+ *         `moved: false` means it was already on that day and nothing was written. A block that
+ *         already has time on it answers 409 `block_has_time`, because block state never travels
+ *         across dates; a day with no room for the block's length answers 409 `no_room_on_day`.
+ *         Neither refusal writes anything.
  * DELETE → { ok, id, date }  removes this one block and nothing else. The day-level delete takes the
  *         whole day and the range replace rebuilds it from the weekly template, so a single block
  *         that was imported (or one the learner does not want) had no way out. Session records are
@@ -27,17 +36,26 @@ import { removePlannedBlock } from '@learning-hub/db/repos/planned-block-removal
 import {
   blockSessionTotals,
   getPlannedBlock,
+  listPlannedBlocks,
+  movePlannedBlock,
   setPlannedBlockStatus,
 } from '@learning-hub/db/repos/planned-blocks'
+import { freeGapsBetween } from '@learning-hub/core/planner/reschedule'
 import { getSessionRecord } from '@learning-hub/db/repos/sessions'
 import { BLOCK_IN_PROGRESS } from '@learning-hub/core/focus/plan-handoff/block-mapper'
 import { writeBack, writeBackState } from '@learning-hub/core/focus/plan-handoff/write-back'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
+
+/** The study window a cross-day move places into: the same 06:00 to 23:00 the rebalance uses. */
+const STUDY_WINDOW = { startMinute: 360, endMinute: 1380 }
+
 const patchSchema = z.union([
   z.object({ status: z.literal(BLOCK_IN_PROGRESS) }).strict(),
   z.object({ writeBack: z.object({ recordId: z.string().min(1).max(80) }).strict() }).strict(),
+  z.object({ date: z.string().regex(DAY_KEY, 'date must be a day key (YYYY-MM-DD)') }).strict(),
 ])
 
 type Params = { params: Promise<{ id: string }> }
@@ -50,7 +68,7 @@ async function blockId(ctx: unknown): Promise<number> {
 
 /** GET /api/planner/blocks/:id */
 export const GET = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const block = getPlannedBlock(await blockId(ctx))
   if (!block) throw new ApiError(404, 'Block not found')
   return Response.json({ ok: true, block })
@@ -58,7 +76,7 @@ export const GET = withRoute(async (req: Request, ctx?: unknown) => {
 
 /** PATCH /api/planner/blocks/:id { status: 'in-progress' } */
 export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = await blockId(ctx)
   const body = await readJson(req, patchSchema)
   if ('writeBack' in body) {
@@ -82,6 +100,44 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
     if (!result) throw new ApiError(404, 'Block not found')
     return Response.json({ ok: true, block: result.block, key: plan.idempotencyKey })
   }
+  if ('date' in body) {
+    const block = getPlannedBlock(id)
+    if (!block) throw new ApiError(404, 'Block not found')
+    const from = { date: block.date, startMinute: block.startMinute, endMinute: block.endMinute }
+    // A block that has run carries state, and state never travels across dates: moving it would
+    // either carry the seconds to a day they were not focused on or silently reset them. Refuse.
+    if (block.status !== null || block.partialSeconds !== null || block.actualSeconds !== null) {
+      throw new ApiError(
+        409,
+        'This block already has time on it, so it is not moved to another day',
+        undefined,
+        'block_has_time',
+      )
+    }
+    if (block.date === body.date) {
+      return Response.json({ ok: true, block, moved: false, from })
+    }
+    const length = block.endMinute - block.startMinute
+    const target = listPlannedBlocks({ from: body.date, to: body.date })
+    const gap = freeGapsBetween(STUDY_WINDOW.startMinute, STUDY_WINDOW.endMinute, target).find(
+      (g) => g.endMinute - g.startMinute >= length,
+    )
+    if (!gap) {
+      throw new ApiError(
+        409,
+        'That day has no free time that holds this block',
+        undefined,
+        'no_room_on_day',
+      )
+    }
+    const moved = movePlannedBlock(id, {
+      date: body.date,
+      startMinute: gap.startMinute,
+      endMinute: gap.startMinute + length,
+    })
+    if (!moved) throw new ApiError(404, 'Block not found')
+    return Response.json({ ok: true, block: moved, moved: true, from })
+  }
   const written = setPlannedBlockStatus(id, body.status)
   if (!written) throw new ApiError(404, 'Block not found')
   return Response.json({ ok: true, block: written.block, previousStatus: written.previousStatus })
@@ -89,7 +145,7 @@ export const PATCH = withRoute(async (req: Request, ctx?: unknown) => {
 
 /** DELETE /api/planner/blocks/:id — remove this one block, leaving the rest of its day alone. */
 export const DELETE = withRoute(async (req: Request, ctx?: unknown) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const removed = removePlannedBlock(await blockId(ctx))
   if (!removed) throw new ApiError(404, 'Block not found')
   return Response.json({ ok: true, id: removed.id, date: removed.date })

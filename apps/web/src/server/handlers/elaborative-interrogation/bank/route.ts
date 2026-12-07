@@ -34,7 +34,7 @@ const querySchema = z.object({
 
 /** GET /api/elaborative-interrogation/bank?today&limit: facts, states, queue, calibration, recent attempts. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { today, limit } = readQuery(req, querySchema)
   const { queue, summary } = getEiQueue(today, limit)
   return Response.json({
@@ -101,7 +101,7 @@ function guardCap<T>(fn: () => T): T {
 
 /** POST /api/elaborative-interrogation/bank { action: add | import | attempt | archive }. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   switch (body.action) {
     case 'add': {

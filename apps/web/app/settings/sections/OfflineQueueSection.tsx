@@ -2,12 +2,14 @@
 
 import { useCallback, useState } from 'react'
 import { SectionHeader } from '@/components/ui/section-header'
-import { clearQueue, loadQueue, queueAge, removeWrite } from '@/lib/offline-queue'
+import { clearDropped, clearQueue, loadDropped, loadQueue, queueAge, removeWrite } from '@/lib/offline-queue'
+import type { DroppedWrite } from '@/lib/offline-queue'
 import { flushQueuedWrites, sendQueuedWrite, usePendingWrites } from '@/lib/offline-writes'
 import { scrubPath } from '@/lib/request-timing'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { writeFailureText } from '@/lib/write-failure'
 import '../settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /**
  * Settings section for work that has not reached the server yet.
@@ -100,9 +102,24 @@ export function OfflineQueueSection() {
 
   const now = Date.now()
   const shown = entries.length > 0 ? entries : loadQueue()
+  // The queue's own report of what it had to drop. Read here rather than subscribed: the section
+  // re-renders on every queue change, and a drop is one of those (#5036).
+  const dropped = loadDropped()
+
+  const droppedReason = (reason: DroppedWrite['reason']): string =>
+    reason === 'writes'
+      ? t('s39.offq.dropped.reason.writes')
+      : reason === 'bytes'
+        ? t('s39.offq.dropped.reason.bytes')
+        : t('s39.offq.dropped.reason.expired')
 
   return (
-    <section id="settings-offline-queue" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-offline-queue"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+    >
       <SectionHeader title={t('s39.offq.title')} />
       <p className="text-xs text-tertiary">{t('s39.offq.intro')}</p>
 
@@ -163,7 +180,41 @@ export function OfflineQueueSection() {
         </p>
       ) : null}
 
+      {dropped.length > 0 ? (
+        <div
+          data-testid="offline-queue-dropped"
+          className="space-y-2 rounded-lg border border-line px-3 py-2"
+        >
+          <p className="text-sm font-medium">
+            {t('s39.offq.dropped.title', { count: dropped.length })}
+          </p>
+          <p className="text-xs text-tertiary">{t('s39.offq.dropped.intro')}</p>
+          <ul className="space-y-1">
+            {dropped
+              .slice()
+              .reverse()
+              .map((entry) => (
+                <li
+                  key={entry.id}
+                  className="flex flex-wrap items-center gap-x-2 text-xs text-secondary"
+                >
+                  <span className="min-w-0 truncate font-medium">{describe(entry)}</span>
+                  <span className="text-tertiary">· {describeAgo(entry.createdAt, now)}</span>
+                  <span className="text-tertiary">· {droppedReason(entry.reason)}</span>
+                </li>
+              ))}
+          </ul>
+          <button
+            type="button"
+            onClick={() => clearDropped()}
+            className="text-xs underline underline-offset-2"
+          >
+            {t('s39.offq.dropped.clear')}
+          </button>
+        </div>
+      ) : null}
+
       <p className="text-xs text-tertiary">{t('s39.offq.footer')}</p>
-    </section>
+    </GlassPanel>
   )
 }

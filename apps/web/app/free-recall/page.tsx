@@ -8,6 +8,7 @@
 import React, { useState } from 'react'
 import { Brain } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { handoffState, scoreBody, suggestedWaitLabel } from '@/lib/free-recall-round'
 import { passageFingerprint, readDraft, writeDraft } from '@/lib/free-recall-draft'
 import { canStartStudy, MIN_PASSAGE_LENGTH } from '@/lib/free-recall-passage'
@@ -30,6 +31,7 @@ interface ScoreResponse {
 type Phase = 'edit' | 'study' | 'recall' | 'result'
 
 export default function FreeRecallPage() {
+  const { t } = useAppTranslator()
   const [phase, setPhase] = useState<Phase>('edit')
   const [passage, setPassage] = useState('')
   const [recall, setRecall] = useState('')
@@ -67,7 +69,7 @@ export default function FreeRecallPage() {
       setPhase('result')
       setSent(false)
     } catch (e) {
-      setFailure({ error: e, what: 'the score for this round', onRetry: () => void score() })
+      setFailure({ error: e, what: 'failure.what.freeRecallScore', onRetry: () => void score() })
     } finally {
       setBusy(false)
     }
@@ -87,20 +89,24 @@ export default function FreeRecallPage() {
       }
       setSent(true)
     } catch (e) {
-      setFailure({ error: e, what: 'sending the gaps to the bank', onRetry: () => void sendGaps() })
+      setFailure({
+        error: e,
+        what: 'failure.what.freeRecallHandoff',
+        onRetry: () => void sendGaps(),
+      })
     } finally {
       setBusy(false)
     }
   }
 
   const btn = 'rounded bg-neutral-900 px-3 py-1.5 text-sm text-white disabled:opacity-50'
-  const handoff = handoffState({ gapCount: result?.eiFacts.length ?? 0, sent, busy })
+  const handoff = handoffState({ gapCount: result?.eiFacts.length ?? 0, sent, busy, t })
 
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Free Recall"
-        subtitle="Study, close the page, write what you remember. Retrieval beats re-reading."
+        title={t('s4.page.free-recall.title')}
+        subtitle={t('s4.page.free-recall.subtitle')}
       />
       {failure ? (
         <LoadFailure error={failure.error} what={failure.what} onRetry={failure.onRetry} />
@@ -109,7 +115,7 @@ export default function FreeRecallPage() {
       {phase === 'edit' ? (
         <Panel>
           <label htmlFor="fr-passage" className="text-sm font-medium">
-            Passage to learn (at least {MIN_PASSAGE_LENGTH} characters)
+            {t('s4.el.freeRecall.passageLabel', { count: MIN_PASSAGE_LENGTH })}
           </label>
           <textarea
             id="fr-passage"
@@ -133,7 +139,7 @@ export default function FreeRecallPage() {
               setPhase('study')
             }}
           >
-            Start studying
+            {t('s4.el.freeRecall.start')}
           </button>
         </Panel>
       ) : null}
@@ -149,7 +155,7 @@ export default function FreeRecallPage() {
               setPhase('recall')
             }}
           >
-            Hide it and recall
+            {t('s4.el.freeRecall.hide')}
           </button>
         </Panel>
       ) : null}
@@ -157,7 +163,7 @@ export default function FreeRecallPage() {
       {phase === 'recall' ? (
         <Panel>
           <label htmlFor="fr-recall" className="text-sm font-medium">
-            Write everything you remember
+            {t('s4.el.freeRecall.recallLabel')}
           </label>
           <textarea
             id="fr-recall"
@@ -172,7 +178,7 @@ export default function FreeRecallPage() {
             disabled={busy}
             onClick={() => void score()}
           >
-            Check my recall
+            {t('s4.el.freeRecall.check')}
           </button>
         </Panel>
       ) : null}
@@ -181,9 +187,14 @@ export default function FreeRecallPage() {
         <Panel>
           <div className="space-y-3" aria-live="polite">
             <p className="text-sm font-medium">
-              Round {result.round}: {result.report.recallScore}/100 ({result.report.band}).{' '}
-              {result.report.recalled} recalled, {result.report.partial} partial,{' '}
-              {result.report.missed} missed.
+              {t('s4.el.freeRecall.round', {
+                round: result.round,
+                score: result.report.recallScore,
+                band: result.report.band,
+                recalled: result.report.recalled,
+                partial: result.report.partial,
+                missed: result.report.missed,
+              })}
             </p>
             <ul className="space-y-1 text-sm">
               {result.report.units.map((u) => (
@@ -194,7 +205,7 @@ export default function FreeRecallPage() {
             </ul>
             {result.report.intrusions.length > 0 ? (
               <div>
-                <p className="text-sm font-medium">Check these sentences</p>
+                <p className="text-sm font-medium">{t('s4.el.freeRecall.checkSentences')}</p>
                 <ul className="list-disc ps-5 text-sm">
                   {result.report.intrusions.map((i) => (
                     <li key={i.text}>{i.text}</li>
@@ -208,8 +219,11 @@ export default function FreeRecallPage() {
               ))}
             </ul>
             <p className="text-sm text-neutral-500">
-              Next: {result.next.action}. {result.next.reason} Suggested wait:{' '}
-              {suggestedWaitLabel(result.delayMinutes)}.
+              {t('s4.el.freeRecall.next', {
+                action: result.next.action,
+                reason: result.next.reason,
+                wait: suggestedWaitLabel(result.delayMinutes, t),
+              })}
             </p>
             <div className="flex gap-2">
               <button
@@ -217,7 +231,7 @@ export default function FreeRecallPage() {
                 className="rounded border px-3 py-1.5 text-sm"
                 onClick={() => setPhase('study')}
               >
-                Re-read and try again
+                {t('s4.el.freeRecall.reread')}
               </button>
               {handoff.visible ? (
                 <button
@@ -235,7 +249,10 @@ export default function FreeRecallPage() {
       ) : null}
 
       {phase === 'edit' && passage.trim().length === 0 ? (
-        <EmptyState icon={<Brain className="h-6 w-6" />} title="Paste a passage to begin" />
+        <EmptyState
+          icon={<Brain className="h-6 w-6" />}
+          title={t('s4.el.freeRecall.emptyTitle')}
+        />
       ) : null}
     </div>
   )

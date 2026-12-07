@@ -36,7 +36,6 @@ function screen(fixture: ResurfaceFixture) {
       onDecide={() => {}}
       onAdd={() => {}}
       libraryCount={picked ? 12 : 0}
-      suggestions={['Attention and Memory, p. 41', 'Deep Work, chapter 2']}
     />
   )
 }

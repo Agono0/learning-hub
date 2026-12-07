@@ -2,7 +2,7 @@
  * Display configuration for formula results and the mixed-type warning
  * (DBS-063.1 and DBS-063.2).
  *
- * Spec: docs/product-spec/03-databases/04-formulas-and-calculations.md (DBS-063).
+ * Spec: 03-databases/04-formulas-and-calculations.md, recorded in docs/spec-inventory.md (DBS-063).
  *
  * A formula's result type decides how its cell is shown: a number can take a
  * number format, a boolean shows as a checkbox, a date as a date. The display

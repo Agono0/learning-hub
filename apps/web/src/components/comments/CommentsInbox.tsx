@@ -13,6 +13,7 @@ import Link from 'next/link'
 import { Check, MessageSquare } from 'lucide-react'
 import { INBOX_FILTERS, inboxCountBadge, type InboxFilter } from '@learning-hub/core/comments/index'
 import { MotionItem, MotionSurface } from '@/motion'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
@@ -47,7 +48,7 @@ const WORKSPACE_KEY = 'pages-active-workspace'
 
 /** The workspace the /p page last used, else the first one (same rule as Bookmarks). */
 async function activeWorkspaceId(): Promise<string | null> {
-  const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(WORKSPACE_KEY)
+  const stored = typeof window === 'undefined' ? null : readDeviceStorage(WORKSPACE_KEY)
   if (stored) return stored
   const r = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
   return r.workspaces[0]?.id ?? null

@@ -27,8 +27,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
 
+import { loadTypeScript } from './lib/typescript-tool.mjs'
+
+const ts = await loadTypeScript()
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const targets = process.argv.slice(2)
 const SCAN = targets.length

@@ -66,7 +66,11 @@ export function ComplexProblemSolvingStudio() {
 
   // Switch scenario
   const handleSelectScenario = (id: string) => {
-    const sc = scenarios.find((s) => s.id === id) || scenarios[0]!
+    // Resolve before moving state: a picker only offers ids from this list, but a stale or
+    // hand-edited one must not leave the selection naming one item while the panel shows the
+    // first. An id that names nothing leaves the selection where it was.
+    const sc = scenarios.find((s) => s.id === id)
+    if (!sc) return
     setSelectedScenarioId(id)
     setState(buildInitialState(sc))
     setSelectedPolicyIds([])
@@ -365,7 +369,7 @@ export function ComplexProblemSolvingStudio() {
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => {}} // handled by parent onClick
-                            className="rounded border-neutral-200 dark:border-[var(--hub-border)] text-cyan-600 focus:ring-cyan-500 h-4 w-4"
+                            className="rounded border-neutral-200 dark:border-[var(--hub-border)] text-cyan-600 focus:ring-cyan-500 h-6 w-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                           />
                           <span className="text-xs font-bold text-strong">{policy.name}</span>
                           <span className="text-10 px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-secondary border border-[var(--border-subtle)] uppercase">

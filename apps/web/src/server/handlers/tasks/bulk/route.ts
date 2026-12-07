@@ -20,7 +20,7 @@ const bodySchema = z.object({
 
 /** POST /api/tasks/bulk — `{ ids, op }` → `{ applied, skipped }`. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   try {
     const body = await readJson(req, bodySchema)
     const result = bulkApplyTaskItems(body.ids, body.op)

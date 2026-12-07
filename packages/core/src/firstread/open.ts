@@ -21,7 +21,7 @@ export const OPEN_PATHS: readonly OpenPath[] = [
 export const SUPPORTED_EXTENSIONS = ['.pdf', '.epub', '.md', '.markdown', '.txt'] as const
 export const ACCEPT_ATTRIBUTE = SUPPORTED_EXTENSIONS.join(',')
 
-export type OpenError = 'type' | 'empty' | 'url' | 'save'
+export type OpenError = 'type' | 'empty' | 'url' | 'save' | 'request'
 export type OpenCheck = { ok: true } | { ok: false; error: OpenError }
 
 /** Rules 3 and 4: the same check serves the picker and a file dropped onto the page. */

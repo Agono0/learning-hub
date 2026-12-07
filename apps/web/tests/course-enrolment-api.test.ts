@@ -135,6 +135,17 @@ describe('leaving and archiving', () => {
 })
 
 describe('the enrol screen knows the course language (LMS-185)', () => {
+  it('returns only the learner view outside roster mode', async () => {
+    const id = mkCourse('approval')
+    await R.POST(req({ action: 'publish', courseId: id }))
+    await R.POST(req({ action: 'enrol', courseId: id }))
+    const response = await R.GET(new Request(`http://x/api/curriculum/enrolments?courseId=${id}`))
+    expect(response.status).toBe(200)
+    const body = (await response.json()) as { view: { record: { state: string } | null } }
+    expect(body.view.record?.state).toBe('requested')
+    expect(body).not.toHaveProperty('learners')
+  })
+
   it('reports the language so the panel can state a mismatch above the action', async () => {
     const id = mkCourse()
     await R.POST(req({ action: 'publish', courseId: id }))

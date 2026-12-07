@@ -12,8 +12,15 @@ registerLaneCatalogs({
   "s6am-surgery-prefs": {
     "s6am.passage.copied": "The passage link is copied.",
     "s6am.passage.copyBlocked": "Copying was blocked here. Copy the link below by hand.",
+    "s6am.passage.refused.cross-block": "A passage has to sit inside one block.",
+    "s6am.passage.refused.empty": "Select some text first.",
+    "s6am.passage.refused.no-note": "This page could not be found.",
+    "s6am.passage.refused.too-long": "A passage can hold at most {count, plural, one {# character} other {# characters}}.",
     "s6am.passage.title": "Link to a passage",
     "s6am.passage.wiki": "Wiki form: {wiki}",
+    "s6am.urlPaste.bookmark": "Bookmark",
+    "s6am.urlPaste.inline-link": "Link in text",
     "s6am.urlPaste.label": "You pasted a web address. How should it go in?",
+    "s6am.urlPaste.plain": "Plain text",
   },
 })

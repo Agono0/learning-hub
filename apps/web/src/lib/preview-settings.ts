@@ -21,8 +21,6 @@ export const PREVIEW_SETTINGS_DEFAULT: PreviewSettings = {
 }
 
 /** Where the device keeps the settings; a name a future surface can find. */
-export const PREVIEW_SETTINGS_KEY = 'learning-hub.preview.settings'
-
 export type PreviewSettingProblem =
   'not-object' | 'bad-enabled' | 'delay-out-of-range' | 'excerpt-out-of-range'
 

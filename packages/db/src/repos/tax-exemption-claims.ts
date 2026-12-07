@@ -20,6 +20,7 @@ import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { taxExemptionClaims } from '../schema'
 import { appendAuditEvent } from './workspace-audit-trail'
+import { withTransaction } from '../transaction'
 
 type Opts = { db?: LearningHubDB; now?: string }
 
@@ -74,7 +75,7 @@ export function fileTaxExemptionClaim(
 ): TaxExemptionClaimRecord {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const decided = fileExemptionClaim({
       actorIsOwner: input.actorIsOwner,
@@ -115,7 +116,7 @@ export function fileTaxExemptionClaim(
     return toRecord(
       t.select().from(taxExemptionClaims).where(eq(taxExemptionClaims.id, row.id!)).get()!,
     )
-  })
+  }, db)
 }
 
 export interface RecordOutcomeInput {
@@ -136,7 +137,7 @@ export function recordTaxExemptionOutcome(
 ): TaxExemptionClaimRecord {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const row = t
       .select()
@@ -170,7 +171,7 @@ export function recordTaxExemptionOutcome(
     return toRecord(
       t.select().from(taxExemptionClaims).where(eq(taxExemptionClaims.id, input.claimId)).get()!,
     )
-  })
+  }, db)
 }
 
 /**

@@ -65,7 +65,9 @@ refinements — noted as open refinements on DONE matrix rows), S3-74/75
 
 ## Known follow-ups (mount-glue, no new features)
 
-- Mount `CounterStatsPanel` on the habits page, `TrashView` under the
-  tasks page, `ShortcutsSection` in Settings' SP area, `IdleClassifyDialog`
-  polling in the timer glue, `FocusModePicker` task binding via /api/tasks
-  — all one-line mounts documented in the per-task handoffs.
+- `CounterStatsPanel` is mounted: the habits page renders `CounterStatsSection` under
+  `SimpleCounters`, with the tap left on the cards (`showTap={false}`), so the panel adds the
+  14-day sparkline and the streak line rather than a second +1. Still to mount: `TrashView` under
+  the tasks page, `ShortcutsSection` in Settings' SP area, `IdleClassifyDialog` polling in the
+  timer glue, `FocusModePicker` task binding via /api/tasks — all one-line mounts documented in
+  the per-task handoffs.

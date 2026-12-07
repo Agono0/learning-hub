@@ -146,7 +146,7 @@ export function SiteBlockList() {
         <button
           type="submit"
           disabled={add.isPending || !pattern.trim() || atLimit}
-          className="inline-flex items-center gap-1.5 rounded-md bg-rose-500/90 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-md bg-rose-500/90 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50 [@media(pointer:coarse)]:min-h-11"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           {t('focus.block.add.save')}
@@ -206,7 +206,7 @@ export function SiteBlockList() {
                   onClick={() => setPendingRemoval({ id: row.id, pattern: row.pattern })}
                   disabled={remove.isPending}
                   aria-label={`${t('focus.block.remove')} ${row.pattern}`}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-tertiary hover:text-rose-300"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-tertiary hover:text-rose-300 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   {t('focus.block.remove')}

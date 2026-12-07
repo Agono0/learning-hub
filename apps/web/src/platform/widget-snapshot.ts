@@ -16,7 +16,7 @@
  *    synced", which the widget says in words rather than drawing an empty card.
  */
 
-import type { AgendaItem } from '@learning-hub/core'
+import type { AgendaItem } from '@learning-hub/core/agenda'
 import type { WidgetContentId } from './widget-config'
 
 /** The dashboard section names that arrive in `degraded`, mapped to the rows they feed. */

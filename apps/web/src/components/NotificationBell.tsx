@@ -30,10 +30,10 @@ import {
   writeDismissed,
   type NotificationItem,
 } from '@learning-hub/core/notifications'
-import { writeDeviceStorage } from '@/lib/device-storage'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { dismissFocusIndex } from '@/lib/dismiss-focus'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l10b-inbox-insights'
 import { readerTodayKey } from '@/lib/reader-day'
 
 const REMINDERS_KEY = 'lh-reminders-enabled'
@@ -119,8 +119,8 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
 
   // load the reminder opt-in once
   useEffect(() => {
-    setReminders(localStorage.getItem(REMINDERS_KEY) === '1')
-    setDismissed(readDismissed(localStorage.getItem(DISMISSED_KEY), readerTodayKey()))
+    setReminders(readDeviceStorage(REMINDERS_KEY) === '1')
+    setDismissed(readDismissed(readDeviceStorage(DISMISSED_KEY), readerTodayKey()))
   }, [])
 
   // One local reminder per day, only when enabled AND the OS permission is

@@ -302,7 +302,16 @@ function sweepExpiredPages(now: number, db: LearningHubDB): PublishedPageRecord[
   return rows.map(toRecord)
 }
 
-/** Live rows whose expiry falls inside the reminder window and that have not been reminded yet. */
+/**
+ * Live rows whose expiry falls inside the reminder window and that have not been reminded yet.
+ *
+ * Install-wide by design: the expiry notice run walks every workspace's published pages, and the
+ * window is a time window, not a caller's. A route that called it would answer with other
+ * workspaces' page titles and expiry dates, so a session-facing caller needs a workspace filter
+ * added before it uses this.
+ *
+ * NO CALL SITE YET. The notice run is not on main.
+ */
 export function pagesDueExpiryReminder(
   now: number,
   windowMs: number,

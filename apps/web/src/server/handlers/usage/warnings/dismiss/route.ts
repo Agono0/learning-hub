@@ -15,7 +15,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   if (body.share >= 1) {
     throw new ApiError(400, 'the at-limit state is not dismissible; only approach warnings are')

@@ -101,33 +101,6 @@ export function contentBounds(
 
 const storageKey = (boardId: string) => `canvas-viewport:${boardId}`
 
-export function loadViewport(boardId: string): Viewport | null {
-  if (typeof window === 'undefined') return null
-  try {
-    const raw = window.localStorage.getItem(storageKey(boardId))
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as Viewport
-    if (
-      typeof parsed.zoom !== 'number' ||
-      typeof parsed.x !== 'number' ||
-      typeof parsed.y !== 'number'
-    )
-      return null
-    return { zoom: clampZoom(parsed.zoom), x: parsed.x, y: parsed.y }
-  } catch {
-    return null
-  }
-}
-
-export function saveViewport(boardId: string, view: Viewport): void {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.setItem(storageKey(boardId), JSON.stringify(view))
-  } catch {
-    // Storage full or blocked: the viewport simply does not persist.
-  }
-}
-
 /** The zoom level shown and typed as a percent (rule 6). */
 export function zoomPercent(zoom: number): number {
   return Math.round(zoom * 100)

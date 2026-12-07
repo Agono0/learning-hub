@@ -18,6 +18,7 @@ import {
 } from '@learning-hub/core/layout-engine'
 import type { SurfaceDirection } from '@learning-hub/core/a11y/focus-order'
 import { FocusManager, type FocusManagerItem } from '@/components/designer/FocusManager'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function useBreakpoint(): Breakpoint {
   const [bp, setBp] = useState<Breakpoint>('lg')
@@ -68,7 +69,9 @@ export function DashboardGrid({
         gridRow: `${slot.box.y + 1} / span ${slot.box.h}`,
       },
       node: render(placement?.widget ?? '', slot.id) ?? (
-        <div className="panel text-sm text-secondary">{unsupportedLabel}</div>
+        <GlassPanel radius={18} className="p-4 text-sm text-secondary">
+          {unsupportedLabel}
+        </GlassPanel>
       ),
     }
   })

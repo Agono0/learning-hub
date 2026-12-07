@@ -37,6 +37,10 @@ export const ar: Record<string, string> = {
   'l7.sites.pages.label': 'الصفحات المنشورة',
   'l7.sites.pages.hint': 'لا شيء خارج هذه القائمة يمكن قراءته، حتى لو ربطت به صفحة منشورة.',
   'l7.sites.pages.new': 'صفحات أُضيفت بعد آخر نشر ولم تُضم بعد',
+  'l7.sites.pages.count':
+    '{count, plural, zero {لا صفحات منشورة} one {صفحة منشورة واحدة} two {صفحتان منشورتان} few {# صفحات منشورة} many {# صفحة منشورة} other {# صفحة منشورة}}',
+  'l7.sites.pages.newCount':
+    '{count, plural, zero {لا صفحات جديدة بعد آخر نشر} one {صفحة واحدة أُضيفت بعد آخر نشر ولم تُضم بعد} two {صفحتان أُضيفتا بعد آخر نشر ولم تُضما بعد} few {# صفحات أُضيفت بعد آخر نشر ولم تُضم بعد} many {# صفحة أُضيفت بعد آخر نشر ولم تُضم بعد} other {# صفحة أُضيفت بعد آخر نشر ولم تُضم بعد}}',
   'l7.sites.tree.hint': 'الصفحة المحددة يقرأها من يملك الرابط. لا يُنشر شيء خارج هذه القائمة.',
   'l7.sites.tree.root': 'الصفحة الأولى منشورة دائمًا',
   'l7.sites.tree.covered': 'منشورة لأن صفحة أعلى منها تنشر صفحاتها الفرعية',
@@ -56,6 +60,13 @@ export const ar: Record<string, string> = {
   'l7.sites.stale': 'قديم',
   'l7.sites.delete.title': 'حذف هذا الموقع؟',
   'l7.sites.delete.body': 'العنوان يتوقف عن العمل وشجرة الصفحات تبقى في مساحة العمل.',
+  'l7.sites.delete.failed': 'لم يتم حذف الموقع. لم يتغيّر شيء.',
+  'l7.sites.rotate.failed': 'لم يتم تغيير الرابط. الرابط القديم ما زال يعمل.',
+  'l7.sites.unpublish.failed': 'لم يتم إلغاء نشر الموقع. ما زال منشورًا.',
+  'l7.sites.create.failed': 'لم يتم إنشاء الموقع. لم يتغيّر شيء.',
+  'l7.sites.action.failed': 'لم يتم التنفيذ. لم يتغيّر شيء.',
+  'l7.sites.sheet.failed': 'لم يتم التنفيذ',
+  'l7.sites.public.title': 'صفحة منشورة',
   'l7.sites.not.found': 'هذه الصفحة غير متاحة.',
   'l7.sites.print': 'طباعة',
   'l7.sites.save': 'حفظ للقراءة دون اتصال',
@@ -686,7 +697,6 @@ export const ar: Record<string, string> = {
     '{n, plural, zero {يفتح بعد أقل من ساعة} one {يفتح بعد ساعة واحدة} two {يفتح بعد ساعتين} few {يفتح بعد # ساعات} many {يفتح بعد # ساعة} other {يفتح بعد # ساعة}}',
   'l7.forms.opening.toGo.days':
     '{n, plural, zero {يفتح بعد أقل من يوم} one {يفتح بعد يوم واحد} two {يفتح بعد يومين} few {يفتح بعد # أيام} many {يفتح بعد # يومًا} other {يفتح بعد # يوم}}',
-  'l7.admin.page.title': 'إدارة مساحة العمل',
   'l7.admin.page.subtitle':
     'الأعضاء والملكية والانضمام بالدومين وحدود الخطة ومنطقة الخطر لمساحة عمل واحدة.',
   'l7.admin.page.tabs': 'أقسام الإدارة',

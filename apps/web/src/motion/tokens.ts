@@ -27,6 +27,13 @@ export const duration = {
   base: 240,
   /** Large surfaces and world entrances only. */
   slow: 400,
+  /**
+   * The blur reveal: the opening block of a page, arriving as one gesture. This is the user's own
+   * figure (420-520ms) for that one moment, and it sits just above `slow` on purpose — the page's
+   * first paint is the one entrance that is allowed to take its time, because nothing is waiting on
+   * it yet. Only a blur reveal uses it.
+   */
+  reveal: 480,
 } as const
 
 /**

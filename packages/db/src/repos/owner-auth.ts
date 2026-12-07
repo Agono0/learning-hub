@@ -10,8 +10,9 @@
  */
 import { randomUUID } from 'node:crypto'
 import { and, eq, gt, isNull, or } from 'drizzle-orm'
-import { pageWorkspaceSeats } from './page-workspace-members'
+import { pageWorkspaceRoleFor, pageWorkspaceSeats } from './page-workspace-members'
 import {
+  CAP_ALL,
   SESSION_ABSOLUTE_DAYS,
   decidePairing,
   generateSessionToken,
@@ -25,7 +26,9 @@ import {
   type PrincipalLookup,
   type SessionKind,
 } from '@learning-hub/core/auth/index'
+import { resolveRoleCapabilities } from '@learning-hub/core/workspace/capabilities'
 import { getDb, type LearningHubDB } from '../client'
+import { loadMemberCapabilities } from './workspace-audit-trail'
 import { withTransaction } from '../transaction'
 import {
   apiKeys,
@@ -322,6 +325,36 @@ export function principalLookup(opts: Opts = {}): PrincipalLookup {
     ownerActorId: () => getOwnerActorId({ db }),
     actorOwnsOrBelongs(actorId, workspaceId) {
       return principalActive(db, workspaceId, actorId, getOwnerActorId({ db }), true)
+    },
+    /**
+     * The seat's capabilities: what the person who minted a key may do here.
+     *
+     * The owner's seat is `*`. A member's is their role's set, resolved in the one place that
+     * handles a built-in name and a custom role id the same way (`loadMemberCapabilities`, ADX-002);
+     * the seat test is the same one `principalActive` applies, so an end date that has arrived
+     * ends the seat here too. A page workspace keeps its people in `page_workspace_members`, and
+     * its role is a built-in role name, so the same resolver answers it. No seat, no capabilities.
+     */
+    seatCapabilities(actorId, workspaceId) {
+      const owner = getOwnerActorId({ db })
+      if (owner !== null && actorId === owner) return [CAP_ALL]
+      if (workspaceId === null || actorId === '') return []
+      const member = db
+        .select({ id: workspaceMembers.id })
+        .from(workspaceMembers)
+        .where(
+          and(
+            eq(workspaceMembers.workspaceId, workspaceId),
+            or(eq(workspaceMembers.actorId, actorId), eq(workspaceMembers.id, actorId)),
+            eq(workspaceMembers.state, 'active'),
+            isNull(workspaceMembers.removedAt),
+            or(isNull(workspaceMembers.endsAt), gt(workspaceMembers.endsAt, todayUtc())),
+          ),
+        )
+        .get()
+      if (member) return loadMemberCapabilities(workspaceId, member.id, { db }).capabilities
+      const pageRole = pageWorkspaceRoleFor({ workspaceId, principalId: actorId }, { db })
+      return pageRole === null ? [] : resolveRoleCapabilities({ baseRole: pageRole })
     },
   }
 }

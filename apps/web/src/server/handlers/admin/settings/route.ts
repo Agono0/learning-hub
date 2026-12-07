@@ -12,6 +12,7 @@ import { getWorkspaceSettings, setWorkspaceSetting } from '@learning-hub/db/repo
 import { WORKSPACE_SETTINGS } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -45,5 +46,7 @@ export const PATCH = withRoute(async (req: Request) => {
   // carries the owner's role whatever scopes it was issued with, so that check always passes for a
   // key (#4881). The principal is what the key was actually issued for.
   requirePrincipal(req, { capability: 'settings.workspace', workspaceId: body.workspaceId })
+  // A settings write changes the workspace itself (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   return Response.json(setWorkspaceSetting({ ...body, actorId: body.actorId ?? principal.actorId }))
 })

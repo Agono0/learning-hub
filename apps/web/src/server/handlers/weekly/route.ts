@@ -36,7 +36,7 @@ function sanitizeAIError(err: unknown): string {
 
 /** GET /api/weekly?tzOffset=N — the zod-validated weekly report. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const offsetMinutes = tzOffsetFromQuery(req)
   const metrics = await computeWeeklyReport(offsetMinutes)
 

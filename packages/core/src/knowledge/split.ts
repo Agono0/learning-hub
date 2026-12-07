@@ -129,7 +129,15 @@ export interface SplitPlan {
   preamble: string
 }
 
-export type SplitResult = SplitPlan | { ok: false; code: 'no-sections' | 'too-many-sections' }
+export type SplitResult =
+  | SplitPlan
+  | { ok: false; code: 'no-sections' }
+  | {
+      ok: false
+      code: 'too-many-sections'
+      /** The limit the refusal names, so the sentence never hardcodes it (#3946). */
+      params: { max: number }
+    }
 
 const HEADING_RE = /^(#{1,6})[ \t]+(.*?)[ \t]*#*[ \t]*$/
 
@@ -215,7 +223,8 @@ export function uniqueTitle(title: string, taken: Iterable<string>): string {
 export function planSplitByHeadings(input: SplitInput): SplitResult {
   const { sections, preamble } = sectionsAtLevel(input.doc, input.level)
   if (sections.length === 0) return { ok: false, code: 'no-sections' }
-  if (sections.length > SPLIT_MAX_NOTES) return { ok: false, code: 'too-many-sections' }
+  if (sections.length > SPLIT_MAX_NOTES)
+    return { ok: false, code: 'too-many-sections', params: { max: SPLIT_MAX_NOTES } }
   const tags = [...(input.tags ?? [])]
   const taken = new Set<string>(input.existingTitles ?? [])
   const notes = sections.map((s) => {

@@ -3,6 +3,8 @@
 import React from 'react'
 import { Button, Callout, Panel } from '@/ui'
 import { WORLD_LANDMARKS, findLandmark, type LandmarkId } from '@/lib/three/WorldLandmarkModel'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './world-lane-catalogs'
 
 export interface WorldExplorerPanelProps {
   selected: LandmarkId | null
@@ -20,6 +22,7 @@ export function WorldExplorerPanel({
   onFocus,
   onReset,
 }: WorldExplorerPanelProps) {
+  const { t } = useAppTranslator()
   const landmark = findLandmark(selected)
   return (
     <Panel title="Discover the island" data-testid="world-explorer">
@@ -37,7 +40,7 @@ export function WorldExplorerPanel({
           3D is unavailable here. You can still choose a landmark and open its study destination.
         </Callout>
       )}
-      <div className="grid gap-2" role="group" aria-label="Study landmarks">
+      <div className="grid gap-2" role="group" aria-label={t('c4.scene.landmarks')}>
         {WORLD_LANDMARKS.map((item) => (
           <button
             key={item.id}
@@ -54,7 +57,7 @@ export function WorldExplorerPanel({
       {landmark ? (
         <div
           className="space-y-3 rounded-xl border border-(--glass-border) p-3"
-          aria-label="Selected landmark"
+          aria-label={t('c4.scene.selectedLandmark')}
         >
           <h3 className="font-semibold">{landmark.name}</h3>
           <p className="text-sm text-secondary">{landmark.description}</p>

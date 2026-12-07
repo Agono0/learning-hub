@@ -20,7 +20,7 @@ const optimizeBodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const rawDeckId = url.searchParams.get('deckId')
   let deckId: number | undefined
@@ -36,7 +36,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, optimizeBodySchema)
   if (body.mode === 'set' && !body.weights) {
     throw new ApiError(400, 'weights are required when mode is "set"')

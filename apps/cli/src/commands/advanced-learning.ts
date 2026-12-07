@@ -393,12 +393,38 @@ export function causalCommand(args: string[]): void {
 
 // ── 6. Threshold Concepts & Liminal Navigation Command ───────────────────────
 
+/**
+ * The canonical item the command names, or a refusal (#5851).
+ *
+ * Every command in this file resolved its id with `?? <canonical>[0]!`, so an id that named nothing
+ * ran the report against the first canonical item and printed a full analysis of something the
+ * caller never asked for. The server routes answer 404 and the MCP tools throw; the CLI prints the
+ * ids that exist and sets a failing exit code, which is how the other CLI commands already refuse.
+ */
+function canonicalOrExit<T>(
+  items: readonly T[],
+  id: string,
+  kind: string,
+  key: (item: T) => string = (item) => (item as { id: string }).id,
+): T | null {
+  const hit = items.find((item) => key(item) === id)
+  if (hit) return hit
+  const known = items.map(key)
+  // A knowledge space carries dozens of composite state ids; printing all of them buries the answer.
+  const shown =
+    known.length > 12 ? `${known.slice(0, 12).join(', ')}, ... (${known.length} in total)` : known.join(', ')
+  console.error(`Unknown ${kind} "${id}". Available: ${shown}`)
+  process.exitCode = 1
+  return null
+}
+
 export function thresholdCommand(args: string[]): void {
   const conceptId = parseFlag(args, '--concept') || 'tc_pointers_memory'
   const baseMastery = numFlag(parseFlag(args, '--mastery'), '--mastery', 0.7)
 
   const concepts = getStandardThresholdConcepts()
-  const concept = concepts.find((c) => c.id === conceptId) || concepts[0]!
+  const concept = canonicalOrExit(concepts, conceptId, 'threshold concept')
+  if (!concept) return
 
   const diagnostic = evaluateLiminalTrajectory(concept.id, {
     probe_ptr_address_vs_val: 'opt_ptr_add_correct',
@@ -457,7 +483,8 @@ export function zpdCommand(args: string[]): void {
     const tier = Number(
       parseFlag(args, '--tier') || String(ZpdPromptInputSchema.parse({}).tierLevel),
     )
-    const scenario = getZpdScenarioById(scenarioId) || listZpdScenarios()[0]!
+    const scenario = canonicalOrExit(listZpdScenarios(), scenarioId, 'zpd scenario')
+    if (!scenario) return
     const prompt = getGraduatedPromptAtTier(scenario.mediatedProblem, tier)
     console.log(`\n💡 Graduated Prompt (Tier ${tier}/5) — ${scenario.title}`)
     console.log('═'.repeat(65))
@@ -476,7 +503,8 @@ export function zpdCommand(args: string[]): void {
   if (sub === 'deck') {
     const pre = numFlag(parseFlag(args, '--pre'), '--pre', zpdDefaults.preTestScore)
     const post = numFlag(parseFlag(args, '--post'), '--post', zpdDefaults.postTestScore)
-    const scenario = getZpdScenarioById(scenarioId) || listZpdScenarios()[0]!
+    const scenario = canonicalOrExit(listZpdScenarios(), scenarioId, 'zpd scenario')
+    if (!scenario) return
     const metrics = calculateZpdMetrics(
       pre,
       post,
@@ -501,7 +529,8 @@ export function zpdCommand(args: string[]): void {
   const pre = numFlag(parseFlag(args, '--pre'), '--pre', zpdDefaults.preTestScore)
   const post = numFlag(parseFlag(args, '--post'), '--post', zpdDefaults.postTestScore)
   const hints = numFlag(parseFlag(args, '--hints'), '--hints', zpdDefaults.promptsConsumed)
-  const scenario = getZpdScenarioById(scenarioId) || listZpdScenarios()[0]!
+  const scenario = canonicalOrExit(listZpdScenarios(), scenarioId, 'zpd scenario')
+  if (!scenario) return
   const metrics = calculateZpdMetrics(pre, post, hints, zpdDefaults.transferScores)
 
   console.log('\n🎯 Dynamic Assessment & Zone of Proximal Development Diagnostic')
@@ -551,7 +580,8 @@ export function pfCommand(args: string[]): void {
     return
   }
 
-  const scenario = getPFScenarioById(scenarioId) ?? getCanonicalPFScenarios()[0]
+  const scenario = canonicalOrExit(getCanonicalPFScenarios(), scenarioId, 'productive failure scenario')
+  if (!scenario) return
 
   if (sub === 'eval') {
     const title = parseFlag(args, '--title') || 'Intuitive Heuristic Model'
@@ -681,7 +711,8 @@ export function piCommand(args: string[]): void {
     return
   }
 
-  const suite = getConcepTestSuiteById(suiteId) ?? getCanonicalConcepTestSuites()[0]
+  const suite = canonicalOrExit(getCanonicalConcepTestSuites(), suiteId, 'concep test suite')
+  if (!suite) return
 
   if (sub === 'dialogue') {
     console.log('\n💬 Simulated Peer Deliberation Dialogue (Smith et al. 2009)')
@@ -789,7 +820,8 @@ export function inquiryCommand(args: string[]): void {
     return
   }
 
-  const lab = getInquiryLabById(labId) ?? getCanonicalInquiryLabs()[0]!
+  const lab = canonicalOrExit(getCanonicalInquiryLabs(), labId, 'inquiry lab')
+  if (!lab) return
 
   if (sub === 'trial') {
     const trial = runInquiryTrial(lab, 0, {
@@ -922,7 +954,8 @@ export async function reciprocalTeachingCommand(args: string[]): Promise<void> {
   }
 
   const passageId = parseFlag(args, '--passage') || 'passage-endosymbiosis'
-  const passage = passages.find((p) => p.id === passageId) ?? passages[0]!
+  const passage = canonicalOrExit(passages, passageId, 'text passage')
+  if (!passage) return
 
   if (sub === 'peer') {
     const roleFlag = parseFlag(args, '--role') as
@@ -1058,7 +1091,8 @@ export async function cerCommand(args: string[]): Promise<void> {
   }
 
   const debateId = parseFlag(args, '--debate') || 'debate-amoc-tipping'
-  const debate = debates.find((d) => d.id === debateId) ?? debates[0]!
+  const debate = canonicalOrExit(debates, debateId, 'scientific debate')
+  if (!debate) return
 
   if (sub === 'counter') {
     const claimId = parseFlag(args, '--claim') || debate.competingClaims[0]!.id
@@ -1157,7 +1191,8 @@ export async function anchoredCommand(args: string[]): Promise<void> {
   }
 
   const caseId = parseFlag(args, '--case') || 'case-jasper-flight'
-  const macroCase = cases.find((c) => c.id === caseId) ?? cases[0]!
+  const macroCase = canonicalOrExit(cases, caseId, 'macrocontext case')
+  if (!macroCase) return
 
   if (sub === 'sensitivity') {
     const paramId = parseFlag(args, '--param') || 'data-headwind-speed'
@@ -1252,8 +1287,8 @@ export async function anchoredCommand(args: string[]): Promise<void> {
 export function contrastingCommand(args: string[]): void {
   const sub = args[0] || 'sets'
   const setId = parseFlag(args, '--id') || 'set-density-buoyancy'
-  const caseSet =
-    CANONICAL_CONTRASTING_SETS.find((s) => s.id === setId) || CANONICAL_CONTRASTING_SETS[0]
+  const caseSet = canonicalOrExit(CANONICAL_CONTRASTING_SETS, setId, 'contrasting set')
+  if (!caseSet) return
 
   if (sub === 'sets' || sub === 'list') {
     console.log(
@@ -1347,9 +1382,8 @@ export function contrastingCommand(args: string[]): void {
 export function collaborativeCommand(args: string[]): void {
   const sub = args[0] || 'scenarios'
   const scenarioId = parseFlag(args, '--id') || 'collab-neuro-synaptic-plasticity'
-  const scenario =
-    CANONICAL_COLLABORATIVE_SCENARIOS.find((s) => s.id === scenarioId) ||
-    CANONICAL_COLLABORATIVE_SCENARIOS[0]!
+  const scenario = canonicalOrExit(CANONICAL_COLLABORATIVE_SCENARIOS, scenarioId, 'collaborative scenario')
+  if (!scenario) return
 
   if (sub === 'scenarios' || sub === 'list') {
     console.log(
@@ -1474,9 +1508,8 @@ export function collaborativeCommand(args: string[]): void {
 export function systemDynamicsCommand(args: string[]): void {
   const sub = args[0] || 'scenarios'
   const scenarioId = parseFlag(args, '--id') || 'climate-permafrost-methane'
-  const scenario =
-    CANONICAL_SYSTEM_DYNAMICS_SCENARIOS.find((s) => s.id === scenarioId) ||
-    CANONICAL_SYSTEM_DYNAMICS_SCENARIOS[0]!
+  const scenario = canonicalOrExit(CANONICAL_SYSTEM_DYNAMICS_SCENARIOS, scenarioId, 'system dynamics scenario')
+  if (!scenario) return
 
   if (sub === 'scenarios' || sub === 'list') {
     console.log(
@@ -1600,7 +1633,8 @@ export function modelInquiryCommand(args: string[]): void {
   const sub = args[0] || 'scenarios'
   const scenarioId = parseFlag(args, '--id') || 'galileo_falling_bodies'
   const scenarios = listGedankenScenarios()
-  const scenario = getGedankenScenario(scenarioId) || scenarios[0]!
+  const scenario = canonicalOrExit(scenarios, scenarioId, 'gedanken scenario')
+  if (!scenario) return
 
   if (sub === 'scenarios' || sub === 'list') {
     console.log(`\n🔭 Canonical Gedankenexperiment Scenarios (${scenarios.length} available)`)
@@ -1869,7 +1903,8 @@ export function kstCommand(args: string[]): void {
   const sub = args[0] || 'spaces'
   const domainId = parseFlag(args, '--id') || 'elementary-algebra'
   const spaces = getCanonicalKnowledgeSpaces()
-  const structure = spaces.find((s) => s.domainId === domainId) || spaces[0]!
+  const structure = canonicalOrExit(spaces, domainId, 'knowledge space', (s) => s.domainId)
+  if (!structure) return
 
   if (sub === 'spaces' || sub === 'list') {
     console.log(
@@ -1922,7 +1957,8 @@ export function kstCommand(args: string[]): void {
 
   if (sub === 'fringes') {
     const stateId = parseFlag(args, '--state') || structure.states[1]?.stateId || '∅'
-    const targetState = structure.states.find((s) => s.stateId === stateId) || structure.states[0]!
+    const targetState = canonicalOrExit(structure.states, stateId, 'knowledge state', (s) => s.stateId)
+    if (!targetState) return
     const fringes = computeFringes(targetState.itemIds, structure)
 
     console.log(`\n🔭 KST Inner & Outer Fringe Telemetry (${structure.title})`)
@@ -1973,7 +2009,8 @@ export function cpsCommand(args: string[]): void {
   const sub = args[0] || 'scenarios'
   const scenarioId = parseFlag(args, '--id') || 'tanaland_desert_ecosystem'
   const scenarios = listMicroWorldScenarios()
-  const scenario = getMicroWorldScenario(scenarioId) || scenarios[0]!
+  const scenario = canonicalOrExit(scenarios, scenarioId, 'micro-world scenario')
+  if (!scenario) return
 
   if (sub === 'scenarios' || sub === 'list') {
     console.log(`\n🎛️ Dietrich Dörner Micro-World Scenarios (${scenarios.length} available)`)

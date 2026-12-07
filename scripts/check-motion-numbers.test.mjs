@@ -48,3 +48,53 @@ test('a stale exemption row fails', () => {
 test('the tree matches its exemption rows exactly', () => {
   assert.deepEqual(problems(scan(), EXEMPTIONS), [])
 })
+
+// ── rules 3 and 4: literals in timing objects and stylesheets ────────────────────────────────
+
+test('a literal duration in a JS timing object is flagged', () => {
+  assert.deepEqual(countText('const t = { duration: 0.3, ease: ease.settle }'), {
+    'duration-literal': 1,
+  })
+  assert.deepEqual(countText('<motion.div transition={{ duration: 300 }} />'), {
+    'duration-literal': 1,
+  })
+})
+
+test('a duration derived from a token passes', () => {
+  assert.deepEqual(countText('const t = { duration: duration.base / 1000 }'), {})
+  assert.deepEqual(countText('<motion.div transition={{ duration: tokens.ms.base }} />'), {})
+})
+
+test('a second or more is not a motion number', () => {
+  assert.deepEqual(countText('const session = { duration: 3600 }'), {})
+})
+
+test('a literal time in a stylesheet or an inline style is flagged', () => {
+  assert.deepEqual(countText('.celebrate { animation: pop-in 0.5s var(--ease-clay) both; }'), {
+    'duration-literal': 1,
+  })
+  assert.deepEqual(countText('.x { transition: opacity 200ms ease; }'), { 'duration-literal': 1 })
+  assert.deepEqual(countText("style={{ transition: 'transform 200ms ease' }}"), {
+    'duration-literal': 1,
+  })
+})
+
+test('a token definition and a named loop are not call sites', () => {
+  assert.deepEqual(countText('.a { --duration-base: 240ms; --ease-settle: cubic-bezier(1,1,1,1); }'), {})
+  assert.deepEqual(countText('.breathe { animation: breathe 8s ease-in-out infinite; }'), {})
+  assert.deepEqual(countText('.d { animation: glow-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }'), {})
+})
+
+test('a curve typed at the call site is flagged', () => {
+  assert.deepEqual(countText('.x { transition: opacity 200ms cubic-bezier(0.4, 0, 0.2, 1); }'), {
+    'duration-literal': 1,
+    'easing-literal': 1,
+  })
+  assert.deepEqual(countText('const t = { ease: [0.16, 1, 0.3, 1] }'), { 'easing-literal': 1 })
+  assert.deepEqual(countText("const t = { ease: 'power2.out' }"), { 'easing-literal': 1 })
+})
+
+test('a token curve passes', () => {
+  assert.deepEqual(countText('const t = { ease: ease.settle, duration: duration.base / 1000 }'), {})
+  assert.deepEqual(countText("style={{ transitionTimingFunction: cssEase(ease.enter) }}"), {})
+})

@@ -28,7 +28,7 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   if (url.searchParams.get('tree') === '1') return Response.json({ tree: tagsRepo.tagTree() })
   return Response.json({
@@ -37,7 +37,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postSchema)
   const result = tagsRepo.createTag(body)
   if (!result.ok) return Response.json({ ok: false, error: result.error }, { status: 400 })

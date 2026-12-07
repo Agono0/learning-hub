@@ -38,7 +38,7 @@ const send: Sender = async (req) => {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'webhooks.deliver' })
   const body = await readJson(req, schema)
   const workspace = principal.workspaceId ?? body.workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')
@@ -50,7 +50,7 @@ export const POST = withRoute(async (req: Request) => {
   if (!endpoints.some((e) => e.id === id)) throw new ApiError(404, 'Endpoint not found')
   const receivedAt = Date.now()
   const data = { endpointId: id, receivedAt, payload: { test: true } }
-  const { eventId } = await publishEvent(
+  const { eventId, delivered, failed, disabled } = await publishEvent(
     { workspaceId: workspace, type: 'webhook.received', data },
     { send, ownHosts: [new URL(req.url).hostname] },
   )
@@ -62,5 +62,8 @@ export const POST = withRoute(async (req: Request) => {
   } catch {
     // A rule's failure lives in its own run record, never in the test's answer.
   }
-  return Response.json({ ok: true, eventId }, { status: 200 })
+  // The delivery counts belong in the answer: a test whose delivery failed and a test that
+  // reached the endpoint used to return the same body, from a button whose whole job is to say
+  // which one happened (#5049).
+  return Response.json({ ok: true, eventId, delivered, failed, disabled }, { status: 200 })
 })

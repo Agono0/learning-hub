@@ -10,6 +10,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l6-ink-S6-H": {
+    "l6.ink.handwriting.band.high": "high",
+    "l6.ink.handwriting.band.low": "low",
+    "l6.ink.handwriting.band.medium": "medium",
     "l6.ink.handwriting.cleared": "Text removed from this device.",
     "l6.ink.handwriting.hit.manual": "Your text matches.",
     "l6.ink.handwriting.hit.ocr": "Recognised text matches, confidence {band}.",

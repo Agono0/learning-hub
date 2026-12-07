@@ -17,7 +17,7 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'webhooks.read' })
   const { workspaceId } = readQuery(req, querySchema)
   const workspace = principal.workspaceId ?? workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')
@@ -25,7 +25,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'webhooks.write' })
   const body = await readJson(req, postSchema)
   const workspace = principal.workspaceId ?? body.workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')

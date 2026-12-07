@@ -9,7 +9,7 @@
  * an empty label is refused and the tab bar shakes rather than deleting anything; add a tab up to
  * eight; remove a tab after a confirm that names it, its content moving to the previous tab.
  */
-import React, { useId, useRef, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import {
   TABS_MAX,
   TABS_MIN,
@@ -19,9 +19,10 @@ import {
   nextTabIndex,
   removeTab,
   renameTab,
+  setTabBody,
   tabIds,
 } from '@learning-hub/core/blocks/tabs'
-import { splitSegments } from '@learning-hub/core/blocks/live-preview'
+import { replaceSegmentText, splitSegments } from '@learning-hub/core/blocks/live-preview'
 import { Markdown } from '@/ui/Markdown'
 import { SegmentView } from '../SegmentView'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -48,9 +49,60 @@ export function TabsBlock({
   const [refused, setRefused] = useState(false)
   const instanceId = useId()
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
-  if (meta.kind !== 'tabs') return null
-  const tabs = meta.tabs
+  const panels = useRef<(HTMLDivElement | null)[]>([])
+  const root = useRef<HTMLDivElement | null>(null)
+  const tabs = meta.kind === 'tabs' ? meta.tabs : []
   const active = activeIndex(tabs.length, requested)
+
+  // BLK-270 rule 5: the browser's own find must reach a tab that is not showing. A panel hidden
+  // with `hidden="until-found"` is skipped on screen and still searched, and the browser fires
+  // `beforematch` on it just before revealing it, which is the moment to switch to that tab.
+  // React's `hidden` prop renders the plain boolean form of the attribute, so the value is set
+  // here. A browser that does not know `until-found` treats the panel as hidden, which is what
+  // every panel did before this.
+  useEffect(() => {
+    panels.current.forEach((panel, i) => {
+      if (!panel) return
+      if (i === active) panel.removeAttribute('hidden')
+      else panel.setAttribute('hidden', 'until-found')
+    })
+  }, [active, tabs.length])
+
+  // `beforematch` does not bubble, so the listener sits on the wrapper in the capture phase and
+  // finds the panel among the ones this block drew.
+  useEffect(() => {
+    const host = root.current
+    if (!host) return
+    const onBeforeMatch = (event: Event) => {
+      const panel = event.target
+      const index = panel === null ? -1 : panels.current.indexOf(panel as HTMLDivElement)
+      if (index >= 0) setRequested(index)
+    }
+    host.addEventListener('beforematch', onBeforeMatch, true)
+    return () => host.removeEventListener('beforematch', onBeforeMatch, true)
+  }, [])
+
+  // The guarantee this block needs is one panel showing, not one event firing. A browser that
+  // reveals a panel takes the attribute off it, and that is observable even if `beforematch` never
+  // arrives, so a removal the block did not make switches to that panel too. Without this, a
+  // reveal with no event would leave two panels open at once.
+  useEffect(() => {
+    const observer = new MutationObserver((records) => {
+      for (const record of records) {
+        if (record.attributeName !== 'hidden') continue
+        const panel = record.target as HTMLDivElement
+        if (panel.getAttribute('hidden') !== null) continue
+        const index = panels.current.indexOf(panel)
+        if (index >= 0) setRequested(index)
+      }
+    })
+    panels.current.forEach((panel) => {
+      if (panel) observer.observe(panel, { attributes: true, attributeFilter: ['hidden'] })
+    })
+    return () => observer.disconnect()
+  }, [tabs.length])
+
+  if (meta.kind !== 'tabs') return null
   const blockId = `tabs-${instanceId.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const select = (i: number) => {
     setRequested(i)
@@ -80,7 +132,7 @@ export function TabsBlock({
     setRequested(Math.max(0, active - 1))
   }
   return (
-    <div dir={dir} onMouseDown={(e) => e.stopPropagation()}>
+    <div ref={root} dir={dir} onMouseDown={(e) => e.stopPropagation()}>
       <Scroller
         role="tablist"
         aria-label={t('editor.render.tabs.group', { count: tabs.length })}
@@ -186,11 +238,17 @@ export function TabsBlock({
         return (
           <div
             key={i}
+            ref={(el) => {
+              panels.current[i] = el
+            }}
             role="tabpanel"
             id={ids.panel}
             aria-labelledby={ids.tab}
             hidden={i !== active}
-            className="py-2 text-sm"
+            // An inactive panel is `content-visibility: hidden`, not `display: none`, so its box
+            // still lays out: the vertical padding would leave an empty strip under the tab bar for
+            // every tab that is not showing.
+            className={i === active ? 'py-2 text-sm' : 'text-sm'}
           >
             {tab.body.trim() === '' ? (
               <p className="text-secondary">{t('editor.render.tabs.empty')}</p>
@@ -212,7 +270,15 @@ export function TabsBlock({
                     placeholder=""
                     taskLabel={t('editor.core.task.toggle')}
                     activate={activate}
-                    setText={() => {}}
+                    // The tab body is drawn inactive, so nothing in it edits in place, but a task
+                    // checkbox writes: it rewrites that one segment of the tab body and that tab's
+                    // lines in the block source, and leaves every other byte alone.
+                    taskCheckboxEditable={!readOnly && setSource !== undefined}
+                    setText={(next) =>
+                      setSource?.(
+                        setTabBody(source, i, replaceSegmentText(tab.body, segment.index, next)),
+                      )
+                    }
                   />
                   ))
                 )}

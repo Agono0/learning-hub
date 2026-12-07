@@ -88,7 +88,11 @@ describe('cloud sync push', () => {
       expect(body).not.toContain(secret)
     }
     const tables = JSON.parse(body).tables as Record<string, unknown[]>
-    for (const t of CREDENTIAL_TABLES) expect(tables[t]).toBeUndefined()
+    // The exclusion moved out of this caller and into `DEVICE_LOCAL_TABLES`, so a credential table
+    // may now be present in the envelope with no rows in it. What must never happen is a row
+    // leaving the device, which is what this still proves for every one of them.
+    for (const t of CREDENTIAL_TABLES) expect(tables[t] ?? []).toHaveLength(0)
+    // The other half of the point: the exclusion must not have turned into "upload nothing".
     expect(tables.decks).toHaveLength(1)
   })
 })

@@ -55,7 +55,7 @@ async function fetchCandidateCards(deckId?: number): Promise<WorkloadCardItem[]>
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const parsed = getQuerySchema.safeParse({
     deckId: url.searchParams.get('deckId') || undefined,
@@ -85,7 +85,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, workloadBalanceSchema)
   const cardItems = await fetchCandidateCards(body.deckId)
   const now = new Date()

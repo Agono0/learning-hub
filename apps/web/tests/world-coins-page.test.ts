@@ -7,6 +7,7 @@
 import React from 'react'
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { en as pageTitles } from '@learning-hub/core/i18n/catalogs/lanes/s4-page-titles'
 import WorldCoinsPage, {
   COINS_PAGE_SIZE,
   formatSignedCoins,
@@ -24,7 +25,11 @@ describe('World coins page — SSR loading state', () => {
       vi.fn(() => new Promise<Response>(() => {})),
     )
     const html = renderToString(React.createElement(WorldCoinsPage))
-    expect(html).toContain('Coin history')
+    // The sentence a reader sees, and not the key. This render has no server registering the
+    // catalogs for it (the page's layout does that in the app), so the old assertion matched the
+    // raw key and would have passed just as happily if a key ever reached a real screen.
+    expect(html).toContain(pageTitles['s4.page.world-coins.title']!)
+    expect(html).not.toContain('s4.page.world-coins.title')
     expect(html).toContain('world-coins-loading')
     expect(html).toContain('/world')
   })

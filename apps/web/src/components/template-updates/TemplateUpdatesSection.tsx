@@ -401,7 +401,7 @@ export function TemplateUpdatesSection({
                     >
                       {t('template.updates.apply')}
                     </Button>
-                    <label className="flex items-center gap-2 text-xs text-tertiary">
+                    <label className="flex items-center gap-2 text-xs text-tertiary py-0.5 [@media(pointer:coarse)]:min-h-11">
                       <input
                         type="checkbox"
                         checked={autoApply}

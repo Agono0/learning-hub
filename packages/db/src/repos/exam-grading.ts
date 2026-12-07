@@ -26,6 +26,7 @@ import {
 import { getDb, type LearningHubDB } from '../client'
 import { ValidationError } from '../review-service'
 import { examAttemptLog, examAttempts, examResultVersions, examScoreOverrides } from '../schema'
+import { withTransaction } from '../transaction'
 
 export interface ExamGradingOptions {
   db?: LearningHubDB
@@ -101,7 +102,7 @@ export function finishGrading(
     .where(eq(examResultVersions.attemptId, attemptId))
     .all()
   const version = nextResultVersion(versions)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.insert(examResultVersions)
       .values({
         attemptId,
@@ -124,7 +125,7 @@ export function finishGrading(
       `version ${version}`,
       at,
     )
-  })
+  }, db)
   return { version, score: input.score }
 }
 
@@ -190,7 +191,7 @@ export function overrideQuestion(
     .where(eq(examResultVersions.attemptId, attemptId))
     .all()
   const version = nextResultVersion(versions)
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.insert(examResultVersions)
       .values({
         attemptId,
@@ -219,7 +220,7 @@ export function overrideQuestion(
       `${input.stableId}: ${input.reason}`,
       at,
     )
-  })
+  }, db)
   return { version, score: input.score }
 }
 

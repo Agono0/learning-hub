@@ -12,6 +12,7 @@
  */
 import React, { useMemo, useState } from 'react'
 import { Button, Panel, SelectField, Toggle } from '@/ui'
+import { writeClipboardText } from '@/lib/clipboard'
 import {
   listFilename,
   listToMarkdown,
@@ -51,11 +52,9 @@ export function ListExportPanel({ className }: { className?: string }) {
       ? ''
       : listToMarkdown(selected, { format, includeItemNotes: includeNotes, titles: titleOf })
 
-  const send = () => {
+  const send = async () => {
     if (preview === null) return
-    if (typeof navigator !== 'undefined' && navigator.clipboard !== undefined) {
-      void navigator.clipboard.writeText(preview.text)
-    }
+    const copied = await writeClipboardText(preview.text)
     if (typeof document !== 'undefined') {
       const blob = new Blob([preview.text], { type: 'text/markdown;charset=utf-8' })
       const url = URL.createObjectURL(blob)
@@ -66,7 +65,7 @@ export function ListExportPanel({ className }: { className?: string }) {
       URL.revokeObjectURL(url)
     }
     setConfirming(false)
-    setDone(t('l6u.export.done'))
+    setDone(copied ? t('l6u.export.done') : t('clipboard.copyFailed'))
   }
 
   return (
@@ -128,7 +127,7 @@ export function ListExportPanel({ className }: { className?: string }) {
               <p className="text-xs text-status-warning-text" role="status">
                 {t('l6u.export.confirm')}
               </p>
-              <Button size="sm" onClick={send}>
+              <Button size="sm" onClick={() => void send()}>
                 {t('l6u.export.confirmAction')}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>

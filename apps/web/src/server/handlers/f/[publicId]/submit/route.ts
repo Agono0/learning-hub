@@ -46,7 +46,7 @@ import {
 } from '@learning-hub/core/forms'
 import type { FormField } from '@learning-hub/core/forms'
 import type { DatabaseProperty } from '@learning-hub/core/databases/types'
-import { readJson, withRoute } from '@/lib/api'
+import { readJson, withRoute, ApiError } from '@/lib/api'
 import { resolvePrincipal } from '@/lib/auth'
 import { constantTimeEqual, hmacSha256, toHex, utf8 } from '@learning-hub/core/crypto-sync'
 import {
@@ -139,6 +139,14 @@ const today = () => new Date().toISOString().slice(0, 10)
 export const POST = withRoute(async (req: Request) => {
   const form = getFormByPublicId(publicIdParam(req))
   if (!form || form.state === 'draft' || form.state === 'broken') return notFound()
+  // A public route refuses an API key outright (#2816, #5971). The form's own public id is the
+  // credential here, and a key resolves to the account that minted it, so a submission carrying one
+  // would be recorded under the owner's account - an escalation on a door that needs no account at
+  // all. Refused before the body is parsed, because identity comes before a payload.
+  const keyed = resolvePrincipal(req)
+  if (keyed.ok && keyed.principal.via === 'api_key') {
+    throw new ApiError(403, 'This route does not accept keys', undefined, 'key_route_ungated')
+  }
   const body = await readJson(req, bodySchema)
 
   // FRS-005 rules 1 and 6: refused and counted, with a generic message that
@@ -310,6 +318,14 @@ export const POST = withRoute(async (req: Request) => {
     submittedBy: 'person' | 'timeout'
     extensionMinutes: number
   } | null = null
+  // TMF-001 rule 2, the other half: a timed form is submitted on its own clock, so a submission
+  // that brings no attempt token is refused rather than graded outside the window it was meant to
+  // answer in. An untimed form is unaffected, because it has no window to be outside of (#3477).
+  if (form.timeLimitMinutes !== null && !body.attemptToken)
+    return Response.json(
+      { error: 'Start the timed attempt before submitting', code: 'attempt_required' },
+      { status: 409 },
+    )
   if (body.attemptToken) {
     const attempt = getAttempt(body.attemptToken)
     // TMF-001 rule 2: the token belongs to the attempt it was issued for. An attempt started on

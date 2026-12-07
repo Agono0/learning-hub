@@ -16,7 +16,7 @@ const params = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const parsed = params.safeParse(Object.fromEntries(new URL(req.url).searchParams))
   if (!parsed.success) throw new ApiError(400, parsed.error.issues[0]?.message ?? 'invalid query')
   return Response.json({

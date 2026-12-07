@@ -32,61 +32,83 @@ describe('409 and 410 registration', () => {
 describe('intake log', () => {
   it('records reason codes and lists newest first', () => {
     repo.recordIntakeEvent(
-      { kind: 'deep_link', outcome: 'rejected', reason: 'unknown_action' },
+      { ownerId: 'actor-a', kind: 'deep_link', outcome: 'rejected', reason: 'unknown_action' },
       { db, now: t0 },
     )
     repo.recordIntakeEvent(
-      { kind: 'share', outcome: 'rejected', reason: 'too_large', platform: 'android' },
+      {
+        ownerId: 'actor-a',
+        kind: 'share',
+        outcome: 'rejected',
+        reason: 'too_large',
+        platform: 'android',
+      },
       { db, now: t0 },
     )
-    const rows = repo.listIntakeEvents({ db })
+    const rows = repo.listIntakeEvents('actor-a', { db })
     expect(rows.map((r) => r.reason)).toEqual(['too_large', 'unknown_action'])
     expect(rows[0]?.platform).toBe('android')
   })
 
   it('totals by kind, outcome and reason and counts a dropped flood once', () => {
     repo.recordIntakeEvent(
-      { kind: 'deep_link', outcome: 'dropped', reason: 'rate_limited', count: 40 },
+      {
+        ownerId: 'actor-a',
+        kind: 'deep_link',
+        outcome: 'dropped',
+        reason: 'rate_limited',
+        count: 40,
+      },
       { db },
     )
     repo.recordIntakeEvent(
-      { kind: 'deep_link', outcome: 'rejected', reason: 'unknown_action' },
+      { ownerId: 'actor-a', kind: 'deep_link', outcome: 'rejected', reason: 'unknown_action' },
       { db },
     )
     repo.recordIntakeEvent(
-      { kind: 'deep_link', outcome: 'rejected', reason: 'unknown_action' },
+      { ownerId: 'actor-a', kind: 'deep_link', outcome: 'rejected', reason: 'unknown_action' },
       { db },
     )
-    const totals = repo.intakeTotals({ db })
+    const totals = repo.intakeTotals('actor-a', { db })
     expect(totals[0]).toMatchObject({ reason: 'rate_limited', total: 40 })
     expect(totals.find((t) => t.reason === 'unknown_action')?.total).toBe(2)
   })
 
   it('trims to the cap and clears', () => {
     for (let i = 0; i < repo.INTAKE_LOG_CAP + 15; i++) {
-      repo.recordIntakeEvent({ kind: 'import', outcome: 'failed', reason: 'malformed' }, { db })
+      repo.recordIntakeEvent(
+        { ownerId: 'actor-a', kind: 'import', outcome: 'failed', reason: 'malformed' },
+        { db },
+      )
     }
-    expect(repo.listIntakeEvents({ db, limit: 1000 })).toHaveLength(repo.INTAKE_LOG_CAP)
-    expect(repo.clearIntakeLog({ db })).toBe(repo.INTAKE_LOG_CAP)
-    expect(repo.listIntakeEvents({ db })).toEqual([])
+    expect(repo.listIntakeEvents('actor-a', { db, limit: 1000 })).toHaveLength(repo.INTAKE_LOG_CAP)
+    expect(repo.clearIntakeLog('actor-a', { db })).toBe(repo.INTAKE_LOG_CAP)
+    expect(repo.listIntakeEvents('actor-a', { db })).toEqual([])
   })
 })
 
 describe('import manifests', () => {
   it('saves, updates and finds the unfinished batch for the resume prompt', () => {
-    repo.saveImportManifest('b1', '{"v":1}', '2026-12-01T09:00:00Z', false, { db, now: t0 })
-    expect(repo.latestUnfinishedManifest({ db })?.batchId).toBe('b1')
-    repo.saveImportManifest('b1', '{"v":2}', '2026-12-01T09:00:00Z', true, { db, now: t0 })
-    const row = repo.getImportManifest('b1', { db })
+    repo.saveImportManifest('actor-a', 'b1', '{"v":1}', '2026-12-01T09:00:00Z', false, {
+      db,
+      now: t0,
+    })
+    expect(repo.latestUnfinishedManifest('actor-a', { db })?.batchId).toBe('b1')
+    repo.saveImportManifest('actor-a', 'b1', '{"v":2}', '2026-12-01T09:00:00Z', true, {
+      db,
+      now: t0,
+    })
+    const row = repo.getImportManifest('actor-a', 'b1', { db })
     expect(row?.manifest).toBe('{"v":2}')
     expect(row?.finishedAt).toBe(t0.toISOString())
-    expect(repo.latestUnfinishedManifest({ db })).toBeUndefined()
+    expect(repo.latestUnfinishedManifest('actor-a', { db })).toBeUndefined()
   })
 
   it('keeps the first finish time and trims finished batches but never unfinished ones', () => {
-    repo.saveImportManifest('open', '{}', '2026-12-01T00:00:00Z', false, { db })
+    repo.saveImportManifest('actor-a', 'open', '{}', '2026-12-01T00:00:00Z', false, { db })
     for (let i = 0; i < repo.FINISHED_MANIFEST_CAP + 3; i++) {
       repo.saveImportManifest(
+        'actor-a',
         `done-${i}`,
         '{}',
         `2026-12-01T01:${String(i).padStart(2, '0')}:00Z`,
@@ -97,15 +119,55 @@ describe('import manifests', () => {
         },
       )
     }
-    const all = repo.listImportManifests({ db })
+    const all = repo.listImportManifests('actor-a', { db })
     expect(all.filter((r) => r.finishedAt !== null)).toHaveLength(repo.FINISHED_MANIFEST_CAP)
     expect(all.some((r) => r.batchId === 'open')).toBe(true)
     expect(all.some((r) => r.batchId === 'done-0')).toBe(false)
   })
 
   it('discards a batch', () => {
-    repo.saveImportManifest('b2', '{}', '2026-12-01T09:00:00Z', false, { db })
-    expect(repo.discardImportManifest('b2', { db })).toBe(true)
-    expect(repo.discardImportManifest('b2', { db })).toBe(false)
+    repo.saveImportManifest('actor-a', 'b2', '{}', '2026-12-01T09:00:00Z', false, { db })
+    expect(repo.discardImportManifest('actor-a', 'b2', { db })).toBe(true)
+    expect(repo.discardImportManifest('actor-a', 'b2', { db })).toBe(false)
+  })
+})
+
+describe('750 intake ownership', () => {
+  it('registers once, after 749', () => {
+    const ids = MIGRATIONS.map((m) => m.id)
+    expect(MIGRATIONS.filter((m) => m.id === 750)).toHaveLength(1)
+    expect(ids[ids.length - 1]).toBe(750)
+  })
+
+  it("discards only its own batch and leaves another principal's alone", () => {
+    repo.saveImportManifest('actor-a', 'b1', '{}', '2026-12-01T09:00:00Z', false, { db })
+    expect(repo.discardImportManifest('actor-b', 'b1', { db })).toBe(false)
+    expect(repo.getImportManifest('actor-a', 'b1', { db })).toBeDefined()
+    expect(repo.getImportManifest('actor-b', 'b1', { db })).toBeUndefined()
+    expect(repo.discardImportManifest('actor-a', 'b1', { db })).toBe(true)
+  })
+
+  it('refuses to take over a batch id another principal opened', () => {
+    repo.saveImportManifest('actor-a', 'shared', '{"v":1}', '2026-12-01T09:00:00Z', false, { db })
+    expect(
+      repo.saveImportManifest('actor-b', 'shared', '{"v":2}', '2026-12-01T09:00:00Z', false, {
+        db,
+      }),
+    ).toBeNull()
+    expect(repo.getImportManifest('actor-a', 'shared', { db })?.manifest).toBe('{"v":1}')
+  })
+
+  it('clears only its own log rows', () => {
+    repo.recordIntakeEvent(
+      { ownerId: 'actor-a', kind: 'share', outcome: 'rejected', reason: 'too_large' },
+      { db },
+    )
+    repo.recordIntakeEvent(
+      { ownerId: 'actor-b', kind: 'share', outcome: 'rejected', reason: 'too_large' },
+      { db },
+    )
+    expect(repo.clearIntakeLog('actor-b', { db })).toBe(1)
+    expect(repo.listIntakeEvents('actor-a', { db })).toHaveLength(1)
+    expect(repo.listIntakeEvents('actor-b', { db })).toHaveLength(0)
   })
 })

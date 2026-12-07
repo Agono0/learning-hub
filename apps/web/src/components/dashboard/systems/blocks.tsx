@@ -34,6 +34,7 @@ import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { BUILT_IN_WIDGETS } from '../widgets'
 import { systemControlLabel, systemRule } from './copy'
 import type { BlockId, DashboardSystem } from './types'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
@@ -88,6 +89,11 @@ export function actionFacts(id: ActionId, d: DashboardData, cp: DashCopy): Actio
   }
   const loop = d.openLoops?.[0]
   if (!loop) return null
+  // How far in the learner is, from the only place the app records it: the lesson's
+  // `lesson_progress.time_spent_sec`, which the dashboard now selects (#3912). Under half a minute
+  // there is no honest number to print, so the card keeps the line it has always had.
+  const recordedSec = loop.kind === 'lesson' ? (loop.timeSpentSec ?? 0) : 0
+  const minutesIn = recordedSec >= 30 ? Math.max(1, Math.round(recordedSec / 60)) : 0
   return {
     id,
     // The heading names what is being continued and nothing else: the card's own label above it
@@ -96,7 +102,10 @@ export function actionFacts(id: ActionId, d: DashboardData, cp: DashCopy): Actio
     // reads as a second kaf.
     title: bidi(loop.title),
     detail: bidi(loop.context),
-    meta: c('dash.action.continue.meta', 'Picked up where you stopped'),
+    meta:
+      minutesIn > 0
+        ? c('dash.action.continue.metaMinutes', '{count} min in', { count: minutesIn })
+        : c('dash.action.continue.meta', 'Picked up where you stopped'),
     href: loop.href,
     cta: c('dash.action.continue.cta', 'Continue'),
     icon: <Play className="h-4 w-4" aria-hidden />,
@@ -200,7 +209,7 @@ export function ActionSurface({
 
   if (shape === 'card') {
     return (
-      <div className="panel p-4">
+      <GlassPanel radius={18} className="p-4">
         {body}
         {!lit && (
           <div className="mt-3 flex items-center gap-2">
@@ -210,7 +219,7 @@ export function ActionSurface({
             </Link>
           </div>
         )}
-      </div>
+      </GlassPanel>
     )
   }
 
@@ -281,7 +290,7 @@ export function WeekStrip({ data }: { data: DashboardData }) {
       <h2 className="px-1 text-13 font-medium text-secondary">
         {c('dash.week.title', 'Your week')}
       </h2>
-      <div className="panel mt-2 flex items-stretch gap-0.5 p-1">
+      <GlassPanel radius={18} className="mt-2 flex items-stretch gap-0.5 p-1">
         {stats.map((s) => (
           <Link
             key={s.label}
@@ -298,7 +307,7 @@ export function WeekStrip({ data }: { data: DashboardData }) {
             <span className="mt-1 text-10 text-tertiary">{s.sub}</span>
           </Link>
         ))}
-      </div>
+      </GlassPanel>
     </section>
   )
 }
@@ -341,7 +350,7 @@ export function EditButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="btn-ghost inline-flex h-10 items-center justify-center gap-2 px-3 text-12 [@media(pointer:coarse)]:min-h-11"
+      className="btn-ghost inline-flex h-10 items-center justify-center gap-2 px-3 text-12 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
     >
       <Pencil className="h-3.5 w-3.5" aria-hidden />
       {systemControlLabel(c, system)}
@@ -420,7 +429,7 @@ export function BlockEditRow({
         <button
           type="button"
           onClick={onHide}
-          className="flex items-center gap-1 rounded-md px-1.5 py-1 text-11 text-secondary hover:bg-neutral-100 dark:hover:bg-(--hub-panel)"
+          className="flex items-center gap-1 rounded-md px-1.5 py-1 text-11 text-secondary hover:bg-neutral-100 dark:hover:bg-(--hub-panel) h-6 [@media(pointer:coarse)]:min-h-11"
         >
           {hidden ? (
             <Eye className="h-3 w-3" aria-hidden />

@@ -88,6 +88,8 @@ export const ar: Record<string, string> = {
   'capture.scan.cards.deckChoose': 'اختر مجموعة',
   'capture.scan.cards.empty': 'لا مسح بعد. الصق النص لتظهر المرشّحات هنا.',
   'capture.scan.cards.emptyAll': 'رُفض كل مرشّح في هذه الصفحة أو قُبل.',
+  'capture.scan.cards.noneFound':
+    'لا شيء في هذا النص بدا جديرًا ببطاقة. التعريف أو السبب أو الرقم يعطي المستخرج ما يعمل عليه.',
   'capture.scan.cards.makeCard': 'أنشئ بطاقة',
   'capture.scan.cards.makeCloze': 'أنشئ بطاقة ملء فراغ',
   'capture.scan.cards.reject': 'ليس هذه',

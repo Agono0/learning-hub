@@ -4,7 +4,6 @@
  * catalog (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'planShare.title': 'Share this plan',
   'planShare.intro':
     'A share is private until you make it. You choose what it shows, and you can withdraw it at any time.',
   'planShare.import.title': 'Import a task list',
@@ -40,8 +39,8 @@ export const en: Record<string, string> = {
   'planShare.import.refused': 'That did not go through. Try again.',
   'planShare.import.loadFailed': 'Past imports could not be loaded.',
   'planShare.import.retry': 'Try again',
-  'planShare.import.previewAgain': 'The file no longer matches the preview. Preview it again before importing.',
-  'planShare.nav.import': 'Import tasks',
+  'planShare.import.previewAgain':
+    'The file no longer matches the preview. Preview it again before importing.',
   'shell.nav.tasks-import': 'Import tasks',
   'shell.navShort.tasks-import': 'Import',
 }

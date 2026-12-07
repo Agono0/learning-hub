@@ -24,7 +24,6 @@ registerLaneCatalogs({
     "l9.collections.title": "Theme collections",
     "l9.harness.badJson": "That is not valid JSON. Nothing was run.",
     "l9.harness.failed": "The check did not run. Nothing was uploaded.",
-    "l9.harness.title": "Theme check before publishing",
     "l9.harness.tokens": "Your theme tokens",
   },
 })
