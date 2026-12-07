@@ -11,6 +11,9 @@
 import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { en as hub } from '@learning-hub/core/i18n/catalogs/lanes/online-hub'
+import { en as s6aj } from '@learning-hub/core/i18n/catalogs/lanes/s6aj-home-links'
+import { en as s6e } from '@learning-hub/core/i18n/catalogs/lanes/s6e-workspace-rules'
 
 const asked: string[] = []
 
@@ -24,7 +27,7 @@ const row = (id: string, title: string) => ({
   opensAtTz: null,
   settings: {},
   timeLimitMinutes: null,
-  pageName: 'Course',
+  pageName: hub['online.hub.library.panel.publish.type.course'],
   responseCount: 0,
 })
 
@@ -44,15 +47,15 @@ vi.mock('@/lib/transport', async (importOriginal) => {
         await new Promise((r) => setTimeout(r, 5))
         return {
           workspaces: [
-            { id: 'w1', name: 'Home' },
-            { id: 'w2', name: 'Course' },
+            { id: 'w1', name: s6aj['s6aj.home.landing.home'] },
+            { id: 'w2', name: hub['online.hub.library.panel.publish.type.course'] },
           ],
         }
       }
       // The lookup the link makes: where does this form live?
       if (path === '/api/forms/f2')
         return { form: { id: 'f2', workspaceId: 'w2', databaseId: 'd2', title: 'Exit ticket' } }
-      if (path.startsWith('/api/forms/')) throw new Error('not found')
+      if (path.startsWith('/api/forms/')) throw new Error(s6e['s6e.rules.surface.notFound'])
       if (path.startsWith('/api/forms?')) {
         const databaseId = new URL(`http://x${path}`).searchParams.get('databaseId') ?? ''
         const forms = databaseId === 'd2' ? d2Rows : databaseId === 'd1' ? d1Rows : []
@@ -88,7 +91,7 @@ import { FormsWorkspace } from '@/components/forms/FormsWorkspace'
 
 /** The page reads its query string at mount, so the address has to be set before render. */
 const visit = (search: string) => window.history.replaceState({}, '', `/${search}`)
-const formPicker = () => screen.getByLabelText('Form', { selector: 'select' }) as HTMLSelectElement
+const formPicker = () => screen.getByLabelText(s6e['s6e.rules.surface.form'], { selector: 'select' }) as HTMLSelectElement
 
 afterEach(() => {
   cleanup()
