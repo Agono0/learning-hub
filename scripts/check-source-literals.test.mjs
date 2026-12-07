@@ -434,3 +434,25 @@ test('the run names the base and what it read, split by extension', () => {
   assert.match(out, /1 changed source file\(s\) against HEAD~1 \(0 \.tsx, 1 \.ts\)/)
   assert.notEqual(status, 0, `a .ts sentence was read and the gate exited 0:\n${out}`)
 })
+
+test('--all reads the whole tree and finds a planted sentence without any diff', () => {
+  const root = scratch({ ...CLEAN, ...PLANTED })
+  const { status, out } = run(root, {}, ['--all'])
+  rmSync(root, { recursive: true })
+  assert.match(out, /--all, so every source file is read/)
+  assert.notEqual(status, 0, out)
+  assert.match(out, /Bad\.tsx:2/)
+})
+
+test('an empty diff says nothing was compared instead of claiming a clean tree', () => {
+  const root = scratch(CLEAN)
+  const git = (...a) => spawnSync('git', a, { cwd: root, encoding: 'utf8' })
+  git('init', '-q', '-b', 'main')
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'add', '-A')
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'commit', '-q', '-m', 'c')
+  const { status, out } = run(root, { CI_BASE: 'main' })
+  rmSync(root, { recursive: true })
+  assert.equal(status, 0, out)
+  assert.match(out, /0 files compared/)
+  assert.doesNotMatch(out, /no new hardcoded strings/)
+})

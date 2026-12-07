@@ -547,7 +547,8 @@ function main(argv) {
   const base = baseFlag === -1 ? process.env.CI_BASE || 'origin/main' : argv[baseFlag + 1]
   const quiet = argv.includes('--quiet')
 
-  const changed = changedSourceLines(base)
+  const all = argv.includes('--all')
+  const changed = all ? null : changedSourceLines(base)
   const wholeTree = changed === null
   const files = wholeTree ? sourceFiles() : [...changed.keys()]
   const tsxCount = files.filter((file) => file.endsWith('.tsx')).length
@@ -558,7 +559,9 @@ function main(argv) {
   // and what it read is the answer to "did this check look at anything", and a reader should not
   // have to run it twice to find out.
   console.log(
-    wholeTree
+    all
+      ? 'source-literals: --all, so every source file is read (no diff scope)'
+      : wholeTree
       ? 'source-literals: git did not answer, so every source file is read (no diff scope)'
       : `source-literals: ${files.length} changed source file(s) against ${base} (${tsxCount} .tsx, ${tsCount} .ts)` +
           (diffFiles === null ? '' : `, out of ${diffFiles} changed file(s) in the diff`),
@@ -598,6 +601,14 @@ function main(argv) {
   if (unclosed.length > 0) {
     console.log(`\nsource-literals: ${unclosed.length} file(s) end inside an import list.`)
     return 1
+  }
+
+  if (files.length === 0) {
+    // Nothing was compared, so there is no verdict to give about the tree. On main the diff
+    // against origin/main is always empty; say so rather than let it read as a clean tree.
+    const note = `source-literals: 0 files compared against ${base}, so nothing was checked. This is not a verdict on the tree; run with --all to read every source file.`
+    console.log(process.env.GITHUB_ACTIONS ? `::notice::${note}` : note)
+    return 0
   }
   if (!quiet) console.log('source-literals: no new hardcoded strings')
   return 0
