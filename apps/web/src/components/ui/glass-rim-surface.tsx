@@ -53,6 +53,21 @@ export function GlassRimSurface({
   aberration = 0,
   className,
 }: GlassRimSurfaceProps) {
+  // Harness override, so one build can be photographed at several optical settings without a rebuild
+  // per setting: `?rim=flat` removes the band's displacement entirely, `?rim=wide` widens the band to
+  // 18 and drops the gain to 8. With no parameter - which is every real render - nothing changes.
+  const rimParam =
+    typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('rim')
+  if (rimParam === 'flat') {
+    band = 14
+    gain = 0
+  } else if (rimParam === 'wide') {
+    band = 18
+    gain = 8
+  }
+  // `?rim=solid` keeps the optics but makes the band itself carry more of its own light, so the page
+  // behind it cannot show through the band as a smudge.
+  const ringTint = rimParam === 'solid' ? 0.42 : rimParam === 'opaque' ? 1 : tint
   const rawId = useId().replace(/:/g, '')
   const ref = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
@@ -124,7 +139,7 @@ export function GlassRimSurface({
           position: 'absolute',
           inset: 0,
           borderRadius: radius,
-          backgroundColor: mode === 'opaque' ? 'rgb(255 255 255)' : `rgb(255 255 255 / ${tint})`,
+          backgroundColor: mode === 'opaque' ? 'rgb(255 255 255)' : `rgb(255 255 255 / ${ringTint})`,
           backdropFilter: rimBackdrop,
           WebkitBackdropFilter: rimBackdrop,
           boxShadow:
