@@ -1,4 +1,3 @@
-import { z } from 'zod'
 /**
  * Structural Causal Modeling (SCM) & Counterfactual Simulator Engine
  *
@@ -953,9 +952,17 @@ export function bridgeCausalToCurriculum(
 
 // ── Route-level input schemas (TD-02) ──────────────────────────────────────
 
-export const counterfactualQueryInputSchema = z.object({
-  evidence: z.string(),
-  interventions: z.record(z.string(), z.number()),
-  targetVariableId: z.string().default('ExamScore'),
-})
-export type CounterfactualQueryInput = z.infer<typeof counterfactualQueryInputSchema>
+/**
+ * A counterfactual query: the evidence, the interventions to apply, and the
+ * variable to read out.
+ *
+ * This was a zod object nothing ever parsed. `targetVariableId` carried a
+ * `.default('ExamScore')`, which only a parse could apply, so a caller supplies
+ * it; the default is recorded here so the value is not lost with the schema.
+ */
+export interface CounterfactualQueryInput {
+  evidence: string
+  interventions: Record<string, number>
+  /** Defaults to `'ExamScore'` when a caller has none. */
+  targetVariableId: string
+}

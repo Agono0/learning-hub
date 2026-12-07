@@ -1,4 +1,3 @@
-import { z } from 'zod'
 /**
  * Threshold Concepts & Liminal Space Navigation Engine
  *
@@ -472,9 +471,17 @@ export function bridgeThresholdToCurriculum(
 
 // ── Route-level input schemas (TD-02) ──────────────────────────────────────
 
-export const liminalEvaluateInputSchema = z.object({
-  conceptId: z.string().default('tc_pointers_memory'),
-  probeResponses: z.record(z.string(), z.string()),
-  baseMastery: z.number().min(0).max(1),
-})
-export type LiminalEvaluateInput = z.infer<typeof liminalEvaluateInputSchema>
+/**
+ * Input to a liminal-threshold evaluation.
+ *
+ * This was a zod object nothing ever parsed. `conceptId` carried a
+ * `.default('tc_pointers_memory')`, which only a parse could apply, and
+ * `baseMastery` was bounded to 0-1; both are written down here instead.
+ */
+export interface LiminalEvaluateInput {
+  /** Defaults to `'tc_pointers_memory'` when a caller has none. */
+  conceptId: string
+  probeResponses: Record<string, string>
+  /** Mastery before the probe, 0-1. */
+  baseMastery: number
+}

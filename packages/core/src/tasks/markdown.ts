@@ -24,18 +24,24 @@
  *
  * Pure module: no I/O, no clock — the caller owns task creation.
  */
-import { z } from 'zod'
 
 /** One draft task parsed out of markdown. */
-export const markdownTaskDraftSchema = z.object({
-  /** 1–500 chars, trimmed — safe for `createTaskInputSchema`. */
-  title: z.string().min(1).max(500),
-  /** Checked checkbox (`[x]`); unchecked/absent → false. */
-  isDone: z.boolean(),
-  /** One nesting level (S3-04); deeper markdown levels flatten here. */
-  subtasks: z.array(z.object({ title: z.string().min(1).max(500), isDone: z.boolean() })).max(50),
-})
-export type MarkdownTaskDraft = z.infer<typeof markdownTaskDraftSchema>
+/** One draft task parsed out of markdown. */
+export interface MarkdownTaskDraft {
+  /** 1-500 chars, trimmed - safe for `createTaskInputSchema`. */
+  title: string
+  /** Checked checkbox (`[x]`); unchecked/absent -> false. */
+  isDone: boolean
+  /** One nesting level (S3-04), at most 50; deeper markdown levels flatten here. */
+  subtasks: MarkdownTaskDraftSubtask[]
+}
+
+/** One subtask of a pasted draft: same title bound as the parent. */
+export interface MarkdownTaskDraftSubtask {
+  /** 1-500 chars. */
+  title: string
+  isDone: boolean
+}
 
 /** Maximum tasks (top level and subtasks together) one paste can produce (MDQ-001 rule 11). */
 export const MAX_PASTE_TASKS = 200

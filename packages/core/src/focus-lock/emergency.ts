@@ -14,7 +14,6 @@
  * swallowed by the M2-06 hook), and the UI tile (EmergencyDialerTile) opens
  * the platform dialer directly.
  */
-import { z } from 'zod'
 
 /**
  * System apps that must remain reachable during ANY Max Focus session:
@@ -72,18 +71,52 @@ export function mergeAllowlists(userApps: readonly string[]): string[] {
  * record / sent to the native enforcers). Accepts whatever the user wrote;
  * output is the ENFORCED list via {@link mergeAllowlists}.
  */
-export const sessionAllowlistSchema = z
-  .object({
-    domains: z.array(z.string().trim().min(1).max(255)).default([]),
-    apps: z.array(z.string().trim().min(1).max(100)).default([]),
-  })
-  .transform((input) => ({
-    domains: [...new Set(input.domains.map((d) => d.toLowerCase()))],
-    apps: mergeAllowlists(input.apps),
-  }))
+/**
+ * The enforced session allowlist (the value persisted into the session record
+ * and sent to the native enforcers).
+ *
+ * This was a zod schema with `.default([])` on both lists and a `.transform`
+ * that lower-cased and de-duplicated `domains` and ran `apps` through
+ * {@link mergeAllowlists}. Nothing ever parsed it, so none of that ever ran.
+ * The shape is a type now; a caller that wants the normalisation calls
+ * {@link mergeAllowlists} itself.
+ */
+export interface SessionAllowlist {
+  /** Domains, each 1-255 chars, lower-cased and de-duplicated. */
+  domains: string[]
+  /** App names, each 1-100 chars, merged through {@link mergeAllowlists}. */
+  apps: string[]
+}
 
-/** The parsed {@link sessionAllowlistSchema} shape. */
-export type SessionAllowlist = z.infer<typeof sessionAllowlistSchema>
+/**
+ * Resolve what a caller wrote into the ENFORCED allowlist: entries trimmed and
+ * bounded, `domains` lower-cased and de-duplicated, `apps` merged through
+ * {@link mergeAllowlists} (which keeps the system apps reachable).
+ *
+ * This is the behaviour `sessionAllowlistSchema` encoded, kept because the tests
+ * exercise all of it: the schema was a `.transform` over two `.default([])`
+ * lists, and a caller that passes nothing still gets the calm defaults.
+ */
+export function resolveSessionAllowlist(input?: Partial<SessionAllowlist>): SessionAllowlist {
+  const domains = (input?.domains ?? []).map((domain) =>
+    checkedAllowlistEntry('domain', domain, 255),
+  )
+  const apps = (input?.apps ?? []).map((app) => checkedAllowlistEntry('app', app, 100))
+  return {
+    domains: [...new Set(domains.map((domain) => domain.toLowerCase()))],
+    apps: mergeAllowlists(apps),
+  }
+}
+
+function checkedAllowlistEntry(kind: 'domain' | 'app', value: string, max: number): string {
+  const trimmed = value.trim()
+  if (trimmed.length < 1 || trimmed.length > max) {
+    throw new RangeError(
+      `A session allowlist ${kind} must be 1-${max} characters after trimming, got ${trimmed.length}.`,
+    )
+  }
+  return trimmed
+}
 
 /** True when `app` survives enforcement (system apps always do). */
 export function isAppAlwaysAllowed(app: string): boolean {
