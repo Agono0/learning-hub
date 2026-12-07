@@ -8,6 +8,7 @@
  * always model-valid (same discipline the handlers use).
  */
 import { describe, expect, it } from 'vitest'
+import { narrowBoardView } from '../src/boards'
 import {
   addDays,
   applyChip,
@@ -42,6 +43,52 @@ function task(
     doneAt: isDone === true ? `${TODAY}T00:00:00Z` : null,
   }
 }
+
+describe('narrowBoardView (#2089)', () => {
+  const column = {
+    id: 'col',
+    label: 'Doing',
+    chip: { id: 'builtin:doing', label: 'Doing', filter: {}, apply: {} },
+  }
+  const view = { id: 'v', name: 'View', kind: 'custom', columns: [column] }
+
+  it('accepts a built-in shaped view and defaults the chip halves', () => {
+    expect(narrowBoardView(view)).not.toBeNull()
+    expect(
+      narrowBoardView({ ...view, columns: [{ ...column, chip: { id: 'c', label: 'L' } }] })
+        ?.columns[0]?.chip.filter,
+    ).toEqual({})
+  })
+
+  it('refuses what the zod schema refused', () => {
+    expect(narrowBoardView(null)).toBeNull()
+    expect(narrowBoardView({ ...view, kind: 'grid' })).toBeNull()
+    expect(narrowBoardView({ ...view, id: '' })).toBeNull()
+    expect(narrowBoardView({ ...view, columns: [] })).toBeNull()
+    expect(
+      narrowBoardView({ ...view, columns: Array.from({ length: 21 }, () => column) }),
+    ).toBeNull()
+    expect(
+      narrowBoardView({
+        ...view,
+        columns: [
+          {
+            ...column,
+            chip: { id: 'c', label: 'L', apply: { clearDue: true, due: '2026-01-01' } },
+          },
+        ],
+      }),
+    ).toBeNull()
+  })
+
+  it('keeps a chip it cannot narrow out of the board rather than half of it', () => {
+    const bad = {
+      ...view,
+      columns: [column, { ...column, chip: { id: 'c', label: 'L', filter: { projectId: -1 } } }],
+    }
+    expect(narrowBoardView(bad)).toBeNull()
+  })
+})
 
 describe('rule chips — matching', () => {
   it('filters by done state, priority list, project, tag, hasDue', () => {

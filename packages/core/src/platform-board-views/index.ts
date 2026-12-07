@@ -11,15 +11,27 @@
  * (rule 2), one key holds them with a cap of twenty enforced at save time (rules 3-4), and a
  * corrupt record degrades to no custom views (rule 3).
  */
-import { z } from 'zod'
-import { boardViewSchema } from '../boards'
+import { narrowBoardView, type BoardView } from '../boards'
 
 export const BOARD_VIEWS_STORAGE_KEY = 'lh-board-views'
 export const BOARD_VIEWS_LIMIT = 20
 
 /** The stored row: a core board view whose kind is always `custom` (rule 2). */
-export const storedBoardViewSchema = boardViewSchema.extend({ kind: z.literal('custom') })
-export type StoredBoardView = z.infer<typeof storedBoardViewSchema>
+export interface StoredBoardView extends BoardView {
+  kind: 'custom'
+}
+
+/**
+ * The stored-row boundary, narrowed by hand (#2089) where it used to extend
+ * core's zod schema with a literal kind. A row that is not a board view, or is
+ * one whose kind is not `custom`, is refused - the same two refusals the
+ * `.extend` made, in the same order.
+ */
+export function narrowStoredBoardView(input: unknown): StoredBoardView | null {
+  const view = narrowBoardView(input)
+  if (view === null || view.kind !== 'custom') return null
+  return { ...view, kind: 'custom' }
+}
 
 /** Device-local until the schema grows a columns column (rule 1). */
 export function boardViewsSync(): false {
@@ -42,9 +54,8 @@ export function parseBoardViews(raw: string | null): StoredBoardView[] {
   }
   if (!Array.isArray(parsed)) return []
   return parsed
-    .map((item) => storedBoardViewSchema.safeParse(item))
-    .filter((result): result is { success: true; data: StoredBoardView } => result.success)
-    .map((result) => result.data)
+    .map((item) => narrowStoredBoardView(item))
+    .filter((view): view is StoredBoardView => view !== null)
 }
 
 /** Save a view, replacing one with the same id and enforcing the cap at save time (rule 4). */

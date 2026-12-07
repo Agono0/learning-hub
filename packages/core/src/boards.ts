@@ -24,16 +24,41 @@
  *
  * Pure module: no I/O, no clock reads — `today` (YYYY-MM-DD) is a parameter.
  */
-import { z } from 'zod'
-import {
-  dayKeySchema,
-  taskItemSchema,
-  taskPrioritySchema,
-  type TaskItem,
-  type TaskPriority,
-} from './tasks'
+import { dayKeySchema, taskItemSchema, type TaskItem, type TaskPriority } from './tasks'
 
 // ── Rule chips ──────────────────────────────────────────────────────────────
+
+/**
+ * The chip schemas below are narrowed by hand (#2089). They used to be zod
+ * objects composed from core's own schemas, which meant zod reached every board
+ * route through this file; the checks are the ones those schemas made and no
+ * more, so a payload that was refused before is still refused and one that was
+ * accepted is still accepted. zod still reaches the routes through
+ * `taskItemSchema`, which validates a patched task at the bottom of
+ * {@link applyChip} - that import is the `tasks` slice, not this one.
+ */
+const TASK_PRIORITIES: readonly string[] = ['none', 'low', 'medium', 'high']
+const DAY_KEY = /^\d{4}-\d{2}-\d{2}$/
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isBoundedString(value: unknown, max: number): value is string {
+  return typeof value === 'string' && value.length >= 1 && value.length <= max
+}
+
+function isPositiveInt(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0
+}
+
+function isIntInRange(value: unknown, min: number, max: number): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max
+}
+
+function isPriority(value: unknown): value is TaskPriority {
+  return typeof value === 'string' && TASK_PRIORITIES.includes(value)
+}
 
 /**
  * The filter half of a rule chip — every present key must hold for a task
@@ -43,84 +68,186 @@ import {
  * each quadrant's chip distinguishable, so `buildBoard`'s first-match rule
  * lands every open task in exactly one quadrant.
  */
-const boardChipFilterSchema = z.object({
-  isDone: z.boolean().optional(),
+export interface BoardChipFilter {
+  isDone?: boolean
   /** Won't-do tasks are excluded from every chip unless explicitly matched. */
-  wonthado: z.boolean().optional(),
+  wonthado?: boolean
   /** Task priority is one of these (absent = any). */
-  priority: z.array(taskPrioritySchema).optional(),
+  priority?: TaskPriority[]
   /** Task belongs to this project id (absent = any project). */
-  projectId: z.number().int().positive().optional(),
+  projectId?: number
   /** Task carries this tag id. */
-  tagId: z.number().int().positive().optional(),
+  tagId?: number
   /** Task has any due value. */
-  hasDue: z.boolean().optional(),
+  hasDue?: boolean
   /** Due (or deadline) is overdue relative to `today`. */
-  overdue: z.boolean().optional(),
+  overdue?: boolean
   /** Due (or deadline) falls within N days of `today` (inclusive). */
-  dueWithinDays: z.number().int().min(0).max(3650).optional(),
+  dueWithinDays?: number
   /** Urgent axis (overdue, or due/deadline within the window). */
-  urgent: z.boolean().optional(),
+  urgent?: boolean
   /** Important axis (priority high|medium). */
-  important: z.boolean().optional(),
-})
-export type BoardChipFilter = z.infer<typeof boardChipFilterSchema>
+  important?: boolean
+}
+
+function narrowChipFilter(input: unknown): BoardChipFilter | null {
+  if (input === undefined) return {}
+  if (!isRecord(input)) return null
+  const out: BoardChipFilter = {}
+  for (const key of ['isDone', 'wonthado', 'hasDue', 'overdue', 'urgent', 'important'] as const) {
+    const value = input[key]
+    if (value === undefined) continue
+    if (typeof value !== 'boolean') return null
+    out[key] = value
+  }
+  if (input.priority !== undefined) {
+    if (!Array.isArray(input.priority) || !input.priority.every(isPriority)) return null
+    out.priority = [...input.priority]
+  }
+  for (const key of ['projectId', 'tagId'] as const) {
+    const value = input[key]
+    if (value === undefined) continue
+    if (!isPositiveInt(value)) return null
+    out[key] = value
+  }
+  if (input.dueWithinDays !== undefined) {
+    if (!isIntInRange(input.dueWithinDays, 0, 3650)) return null
+    out.dueWithinDays = input.dueWithinDays
+  }
+  return out
+}
 
 /**
  * The apply half of a rule chip — the patch a drop sets. At most one due
  * policy per chip: `clearDue`, or `dueInDays` (relative to `today`), or a
- * literal `due` (a full SP due value). The zod `.refine` keeps impossible
+ * literal `due` (a full SP due value). {@link narrowChipApply} keeps impossible
  * combinations out of the model rather than out of the UI.
  */
-const boardChipApplySchema = z
-  .object({
-    isDone: z.boolean().optional(),
-    priority: taskPrioritySchema.optional(),
-    projectId: z.number().int().positive().nullable().optional(),
-    addTagId: z.number().int().positive().optional(),
-    removeTagId: z.number().int().positive().optional(),
-    clearDue: z.literal(true).optional(),
-    /** Due = `today + dueInDays` days (a `YYYY-MM-DD` day-key). */
-    dueInDays: z.number().int().min(0).max(3650).optional(),
-    /** Literal due value (day-key, or ISO timestamp with `dueWithTime`). */
-    due: z.string().min(1).max(40).optional(),
-    /** Literal deadline day-key (S3-63 semantics). */
-    deadline: dayKeySchema.nullable().optional(),
-  })
-  .refine(
-    (patch) =>
-      !(patch.clearDue === true && (patch.dueInDays !== undefined || patch.due !== undefined)),
-    { message: 'clearDue excludes dueInDays/due' },
-  )
-export type BoardChipApply = z.infer<typeof boardChipApplySchema>
+export interface BoardChipApply {
+  isDone?: boolean
+  priority?: TaskPriority
+  projectId?: number | null
+  addTagId?: number
+  removeTagId?: number
+  clearDue?: true
+  /** Due = `today + dueInDays` days (a `YYYY-MM-DD` day-key). */
+  dueInDays?: number
+  /** Literal due value (day-key, or ISO timestamp with `dueWithTime`). */
+  due?: string
+  /** Literal deadline day-key (S3-63 semantics). */
+  deadline?: string | null
+}
+
+function narrowChipApply(input: unknown): BoardChipApply | null {
+  if (input === undefined) return {}
+  if (!isRecord(input)) return null
+  const out: BoardChipApply = {}
+  if (input.isDone !== undefined) {
+    if (typeof input.isDone !== 'boolean') return null
+    out.isDone = input.isDone
+  }
+  if (input.priority !== undefined) {
+    if (!isPriority(input.priority)) return null
+    out.priority = input.priority
+  }
+  if (input.projectId !== undefined) {
+    if (input.projectId !== null && !isPositiveInt(input.projectId)) return null
+    out.projectId = input.projectId as number | null
+  }
+  for (const key of ['addTagId', 'removeTagId'] as const) {
+    const value = input[key]
+    if (value === undefined) continue
+    if (!isPositiveInt(value)) return null
+    out[key] = value
+  }
+  if (input.clearDue !== undefined) {
+    if (input.clearDue !== true) return null
+    out.clearDue = true
+  }
+  if (input.dueInDays !== undefined) {
+    if (!isIntInRange(input.dueInDays, 0, 3650)) return null
+    out.dueInDays = input.dueInDays
+  }
+  if (input.due !== undefined) {
+    if (!isBoundedString(input.due, 40)) return null
+    out.due = input.due
+  }
+  if (input.deadline !== undefined) {
+    if (
+      input.deadline !== null &&
+      !(typeof input.deadline === 'string' && DAY_KEY.test(input.deadline))
+    )
+      return null
+    out.deadline = input.deadline as string | null
+  }
+  // The zod `.refine`: a chip cannot both clear the due and set one.
+  if (out.clearDue === true && (out.dueInDays !== undefined || out.due !== undefined)) return null
+  return out
+}
 
 /** A rule chip: the reason a column exists (filter) + what a drop does (apply). */
-const boardRuleChipSchema = z.object({
+export interface BoardRuleChip {
   /** Stable chip id (built-ins use `builtin:*`, custom ones any slug). */
-  id: z.string().min(1).max(80),
+  id: string
   /** Human label shown on the column header AND the chip. */
-  label: z.string().min(1).max(120),
-  filter: boardChipFilterSchema.default({}),
-  apply: boardChipApplySchema.default({}),
-})
-export type BoardRuleChip = z.infer<typeof boardRuleChipSchema>
+  label: string
+  filter: BoardChipFilter
+  apply: BoardChipApply
+}
+
+function narrowRuleChip(input: unknown): BoardRuleChip | null {
+  if (!isRecord(input)) return null
+  if (!isBoundedString(input.id, 80) || !isBoundedString(input.label, 120)) return null
+  const filter = narrowChipFilter(input.filter)
+  const apply = narrowChipApply(input.apply)
+  if (filter === null || apply === null) return null
+  return { id: input.id, label: input.label, filter, apply }
+}
 
 /** One board column: a chip plus its display identity. */
-const boardColumnSchema = z.object({
-  id: z.string().min(1).max(80),
-  label: z.string().min(1).max(120),
-  chip: boardRuleChipSchema,
-})
-export type BoardColumn = z.infer<typeof boardColumnSchema>
+export interface BoardColumn {
+  id: string
+  label: string
+  chip: BoardRuleChip
+}
+
+function narrowBoardColumn(input: unknown): BoardColumn | null {
+  if (!isRecord(input)) return null
+  if (!isBoundedString(input.id, 80) || !isBoundedString(input.label, 120)) return null
+  const chip = narrowRuleChip(input.chip)
+  if (chip === null) return null
+  return { id: input.id, label: input.label, chip }
+}
 
 /** A board view: kind + ordered columns. Built-ins are factory functions. */
-export const boardViewSchema = z.object({
-  id: z.string().min(1).max(80),
-  name: z.string().min(1).max(200),
-  kind: z.enum(['kanban', 'eisenhower', 'custom']),
-  columns: z.array(boardColumnSchema).min(1).max(20),
-})
-export type BoardView = z.infer<typeof boardViewSchema>
+export interface BoardView {
+  id: string
+  name: string
+  kind: 'kanban' | 'eisenhower' | 'custom'
+  columns: BoardColumn[]
+}
+
+/**
+ * The boundary for a stored or posted board view (#2089): one to twenty
+ * columns, each with a chip that narrows, and a kind from the closed set. A
+ * row that fails any check is dropped rather than repaired, which is what the
+ * zod schema did and what `parseBoardViews` relies on to degrade to no custom
+ * views instead of half a board.
+ */
+export function narrowBoardView(input: unknown): BoardView | null {
+  if (!isRecord(input)) return null
+  if (!isBoundedString(input.id, 80) || !isBoundedString(input.name, 200)) return null
+  if (input.kind !== 'kanban' && input.kind !== 'eisenhower' && input.kind !== 'custom') return null
+  if (!Array.isArray(input.columns) || input.columns.length < 1 || input.columns.length > 20)
+    return null
+  const columns: BoardColumn[] = []
+  for (const raw of input.columns) {
+    const column = narrowBoardColumn(raw)
+    if (column === null) return null
+    columns.push(column)
+  }
+  return { id: input.id, name: input.name, kind: input.kind, columns }
+}
 
 /** Urgency window for the Eisenhower built-in (days from `today`). */
 export const URGENT_WINDOW_DAYS = 7
@@ -383,10 +510,12 @@ export function buildBoard(
  * S3-66).
  */
 export function applyChip(task: TaskItem, chip: BoardRuleChip, today: string): TaskItem {
-  // zod at the boundary: the chip (filter + apply) is parsed before any
-  // field is read, so an illegal patch (e.g. clearDue + a due) throws a
-  // schema error instead of silently applying a policy mix.
-  const apply = boardRuleChipSchema.parse(chip).apply
+  // The chip (filter + apply) is narrowed before any field is read, so an
+  // illegal patch (e.g. clearDue + a due) throws instead of silently applying
+  // a policy mix.
+  const narrowed = narrowRuleChip(chip)
+  if (narrowed === null) throw new Error('illegal board chip')
+  const apply = narrowed.apply
   const next: TaskItem = {
     ...task,
     priority: apply.priority ?? task.priority,
