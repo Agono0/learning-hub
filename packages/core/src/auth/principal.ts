@@ -80,12 +80,7 @@ export interface PrincipalLookup {
   ownerActorId(): string | null
   /** Whether this actor still has an active seat in the workspace (a removed member's key dies). */
   actorOwnsOrBelongs(actorId: string, workspaceId: string | null): boolean
-  /**
-   * What that seat carries: the capabilities the actor's role holds in that workspace, and `['*']`
-   * for the owner. Empty when the actor holds no seat there. A key's reach is its own scopes
-   * bounded by this, which is what makes "a key can never do more than the person who minted it"
-   * true rather than a sentence in a comment (#2861).
-   */
+  /** The holder's seat capabilities, or `['*']` for the install owner. */
   seatCapabilities(actorId: string, workspaceId: string | null): readonly string[]
 }
 
@@ -221,9 +216,10 @@ export function resolvePrincipal(
     // translated through `SCOPE_CAPABILITIES` first. Without that translation a key answered "no"
     // to every capability a route named, and no route could be gated by a scope at all.
     //
-    // The bound is the holder's SEAT, not owner-or-nothing. It used to be `[CAP_ALL]` for the owner
-    // and `[]` for everyone else, so every member's key held nothing and was refused for a scope it
-    // already had, which is #2861. The owner's seat is `*`, so an owner's key is unchanged.
+    // The bound is the holder's SEAT, not owner-or-nothing. The install owner's seat is `*`, so
+    // the scope intersection below lets an owner-issued key use only the capabilities its scopes
+    // translate to. The key itself is never the owner: routes that rely on owner identity must
+    // see `isOwner: false` and keys cannot inherit that identity from their issuer.
     const seat: readonly string[] =
       owner !== null && constantTimeEqual(key.actorId, owner)
         ? [CAP_ALL]
@@ -234,7 +230,7 @@ export function resolvePrincipal(
         actorId: key.actorId,
         workspaceId: key.workspaceId,
         capabilities: intersectCapabilities(capabilitiesForScopes(key.scopes), seat),
-        isOwner: owner !== null && constantTimeEqual(key.actorId, owner),
+        isOwner: false,
         via: 'api_key',
         keyId: key.keyId,
       },

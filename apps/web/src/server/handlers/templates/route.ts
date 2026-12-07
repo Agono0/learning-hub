@@ -161,6 +161,9 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   if (input.action === 'save-from-page') {
+    // The page is named in the body, so `pageScope` only proved a seat in the workspace. The caller must
+    // be able to read THIS page (grants, deny rows, then the seat) before its text or its size is read.
+    requirePageAccess(principal, workspaceId, input.pageId, 'content.read', 'read')
     const stored = getStoredPage(input.pageId, workspaceId)
     const under = descendants(workspaceId, input.pageId)
     if (under > MAX_TEMPLATE_DESCENDANTS) {

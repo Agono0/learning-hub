@@ -4,9 +4,9 @@
     "routes": 1087,
     "methods": 1737,
     "refuse": 13,
-    "scopes": 277,
-    "seat": 87,
-    "capability": 1229,
+    "scopes": 292,
+    "seat": 90,
+    "capability": 1211,
     "none": 131
   },
   "bounds": {
@@ -3980,40 +3980,40 @@
       "DELETE": "capability:content.read"
     },
     "/api/nearby/conflicts": {
-      "GET": "capability:content.read",
-      "POST": "capability:content.edit"
+      "GET": "scopes:requireOwnerPrincipal",
+      "POST": "scopes:requireOwnerPrincipal"
     },
     "/api/nearby/discovery": {
-      "GET": "capability:content.read",
-      "POST": "capability:content.edit"
+      "GET": "scopes:requireOwnerPrincipal",
+      "POST": "scopes:requireOwnerPrincipal"
     },
     "/api/nearby/events": {
-      "GET": "capability:content.read",
-      "POST": "capability:content.edit"
+      "GET": "scopes:requireOwnerPrincipal",
+      "POST": "scopes:requireOwnerPrincipal"
     },
     "/api/nearby/history": {
-      "GET": "capability:content.read",
-      "POST": "capability:content.edit"
+      "GET": "scopes:requireOwnerPrincipal",
+      "POST": "seat:key-pin-check"
     },
     "/api/nearby/history/search": {
-      "GET": "capability:content.read"
+      "GET": "scopes:requireOwnerPrincipal"
     },
     "/api/nearby/pairing": {
-      "GET": "capability:content.read",
-      "POST": "capability:content.edit"
+      "GET": "scopes:requireOwnerPrincipal",
+      "POST": "seat:key-pin-check"
     },
     "/api/nearby/peers": {
-      "GET": "capability:content.read",
-      "PATCH": "capability:content.edit",
-      "DELETE": "capability:content.delete"
+      "GET": "scopes:requireOwnerPrincipal",
+      "PATCH": "scopes:requireOwnerPrincipal",
+      "DELETE": "scopes:requireOwnerPrincipal"
     },
     "/api/nearby/preview": {
-      "GET": "capability:content.read",
-      "POST": "capability:content.edit"
+      "GET": "scopes:requireOwnerPrincipal",
+      "POST": "scopes:requireOwnerPrincipal"
     },
     "/api/nearby/session": {
-      "GET": "capability:content.read",
-      "POST": "capability:content.edit"
+      "GET": "scopes:requireOwnerPrincipal",
+      "POST": "seat:key-pin-check"
     },
     "/api/note-properties/[id]": {
       "GET": "scopes:pageScope",
@@ -5675,48 +5675,48 @@
       "GET": "none"
     },
     "/api/webhooks/[id]/deliveries/[deliveryId]/replay": {
-      "POST": "capability:settings.workspace"
+      "POST": "capability:webhooks.deliver"
     },
     "/api/webhooks/[id]/deliveries": {
-      "GET": "capability:settings.workspace"
+      "GET": "capability:webhooks.read"
     },
     "/api/webhooks/[id]/disable": {
-      "POST": "capability:settings.workspace"
+      "POST": "capability:webhooks.write"
     },
     "/api/webhooks/[id]/enable": {
-      "POST": "capability:settings.workspace"
+      "POST": "capability:webhooks.write"
     },
     "/api/webhooks/[id]/rotate": {
-      "POST": "capability:settings.workspace"
+      "POST": "capability:webhooks.secrets"
     },
     "/api/webhooks/[id]": {
-      "GET": "capability:settings.workspace",
-      "PATCH": "capability:settings.workspace",
-      "DELETE": "capability:settings.workspace"
+      "GET": "capability:webhooks.read",
+      "PATCH": "capability:webhooks.write",
+      "DELETE": "capability:webhooks.write"
     },
     "/api/webhooks/catalog": {
-      "GET": "capability:settings.workspace"
+      "GET": "capability:webhooks.read"
     },
     "/api/webhooks/events": {
-      "GET": "capability:settings.workspace"
+      "GET": "capability:webhooks.read"
     },
     "/api/webhooks/inbound/[id]/rotate": {
-      "POST": "capability:settings.workspace"
+      "POST": "capability:webhooks.secrets"
     },
     "/api/webhooks/inbound/[id]": {
-      "PATCH": "capability:settings.workspace",
-      "DELETE": "capability:settings.workspace"
+      "PATCH": "capability:webhooks.write",
+      "DELETE": "capability:webhooks.write"
     },
     "/api/webhooks/inbound/[id]/test": {
-      "POST": "capability:settings.workspace"
+      "POST": "capability:webhooks.deliver"
     },
     "/api/webhooks/inbound": {
-      "GET": "capability:settings.workspace",
-      "POST": "capability:settings.workspace"
+      "GET": "capability:webhooks.read",
+      "POST": "capability:webhooks.write"
     },
     "/api/webhooks": {
-      "GET": "capability:settings.workspace",
-      "POST": "capability:settings.workspace"
+      "GET": "capability:webhooks.read",
+      "POST": "capability:webhooks.write"
     },
     "/api/weekly": {
       "GET": "capability:content.read"

@@ -240,6 +240,7 @@ export const LANE_LOADERS = {
   'l8e-perf': () => import('./l8e-perf'),
   'l9-courses-social': () => import('./l9-courses-social'),
   'l9-duels-local': () => import('./l9-duels-local'),
+  'l9-leagues-actions': () => import('./l9-leagues-actions'),
   'l9b-tutor-attendance': () => import('./l9b-tutor-attendance'),
   'l9c-tutor-counter': () => import('./l9c-tutor-counter'),
   'l9d-tutor-lifecycle': () => import('./l9d-tutor-lifecycle'),

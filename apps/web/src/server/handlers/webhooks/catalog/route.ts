@@ -5,6 +5,6 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'settings.workspace' })
+  requirePrincipal(req, { capability: 'webhooks.read' })
   return Response.json({ events: subscribableEvents(), excludedPrefixes: EXCLUDED_EVENT_PREFIXES })
 })

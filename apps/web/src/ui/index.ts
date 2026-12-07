@@ -32,7 +32,6 @@ export {
   type LiveCalibrationState,
 } from './MetacognitiveCalibrationLivePanel'
 export { FeynmanExplanationCard, type FeynmanExplanationCardProps } from './FeynmanExplanationCard'
-export { PrototypeExemplarHud, type PrototypeExemplarHudProps } from './PrototypeExemplarHud'
 
 export { ToastProvider, useToast, type ToastInput, type ToastTone } from './Toast'
 export { ProgressBar, ProgressRing } from './Progress'

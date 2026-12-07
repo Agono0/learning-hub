@@ -12,7 +12,7 @@
  */
 
 /** A dotted identifier, which is what a catalog key looks like. Segments may be camelCase. */
-export const INLINE_KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
+const INLINE_KEY = /^[a-z][A-Za-z0-9]*(\.[A-Za-z0-9][A-Za-z0-9_-]*)+$/
 /** A translator built in this file, whose catalog may be the argument list right there. */
 const TRANSLATOR_CALL = /\b(?:createTranslator|makeTranslator|createI18n)\s*\(/g
 /**

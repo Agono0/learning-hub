@@ -11,10 +11,10 @@
  */
 import * as syncHistorySearchRepo from '@learning-hub/db/repos/sync-history-search'
 import { ApiError, withRoute } from '@/lib/api'
-import { requirePrincipal } from '../../access'
+import { requireOwnerPrincipal } from '../../access'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  requireOwnerPrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const query = url.searchParams.get('q') ?? ''
   if (query.trim().length === 0) throw new ApiError(422, 'a search needs a query')

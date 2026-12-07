@@ -50,6 +50,7 @@ import {
   saveWorkspaceSubscription,
   settleWorkspaceSubscription,
 } from '@learning-hub/db/repos/subscriptions'
+import { getDb, type LearningHubDB } from '@learning-hub/db/client'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { resolveBillingWorkspace } from '../workspace'
@@ -197,8 +198,12 @@ export const POST = withRoute(async (req: Request) => {
       reasonChoice: input.reasonChoice ?? null,
       reasonText: input.reasonText ?? null,
     })
-    const saved = saveWorkspaceSubscription(applied.row, now)
-    auditMoneyProof(principal, workspaceId, proof, String(saved.id))
+    // The row and the proof that let the change through are one transaction.
+    getDb().transaction((tx) => {
+      const t = tx as unknown as LearningHubDB
+      const saved = saveWorkspaceSubscription(applied.row, now, t)
+      auditMoneyProof(t, principal, workspaceId, proof, String(saved.id))
+    })
     return Response.json({
       ok: true,
       action: 'cancel',
@@ -224,8 +229,11 @@ export const POST = withRoute(async (req: Request) => {
       throw new ApiError(422, decision.reason, undefined, 'billing.subscription.refused')
     }
     const next = applyUncancel(row, decision, { at: now })
-    const saved = saveWorkspaceSubscription(next, now)
-    auditMoneyProof(principal, workspaceId, proof, String(saved.id))
+    getDb().transaction((tx) => {
+      const t = tx as unknown as LearningHubDB
+      const saved = saveWorkspaceSubscription(next, now, t)
+      auditMoneyProof(t, principal, workspaceId, proof, String(saved.id))
+    })
     return Response.json({ ok: true, action: 'uncancel', subscription: next })
   }
 
@@ -242,8 +250,11 @@ export const POST = withRoute(async (req: Request) => {
       throw new ApiError(422, decision.reason, undefined, 'billing.subscription.refused')
     }
     const next = applyPause(row, decision, { at: now })
-    const saved = saveWorkspaceSubscription(next, now)
-    auditMoneyProof(principal, workspaceId, proof, String(saved.id))
+    getDb().transaction((tx) => {
+      const t = tx as unknown as LearningHubDB
+      const saved = saveWorkspaceSubscription(next, now, t)
+      auditMoneyProof(t, principal, workspaceId, proof, String(saved.id))
+    })
     return Response.json({
       ok: true,
       action: 'pause',
@@ -296,8 +307,11 @@ export const POST = withRoute(async (req: Request) => {
     throw new ApiError(422, decision.reason, undefined, 'billing.subscription.refused')
   }
   const next = applyResume(row, decision, { now })
-  const saved = saveWorkspaceSubscription(next, now)
-  auditMoneyProof(principal, workspaceId, proof, String(saved.id))
+  getDb().transaction((tx) => {
+    const t = tx as unknown as LearningHubDB
+    const saved = saveWorkspaceSubscription(next, now, t)
+    auditMoneyProof(t, principal, workspaceId, proof, String(saved.id))
+  })
   return Response.json({
     ok: true,
     action: 'resume',

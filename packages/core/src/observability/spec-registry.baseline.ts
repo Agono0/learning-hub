@@ -18,7 +18,7 @@ export interface SpecRegistryBaseline {
   readonly counts: RegistryCounts
 }
 
-/** Measured 2026-12-02 at e083a9440, plus this change's edit to `docs/product-spec/00-README.md`. */
+/** Measured 2026-12-02 at e083a9440, plus this change's edit to 00-README.md (recorded in docs/spec-inventory.md). */
 export const SPEC_REGISTRY_BASELINE: SpecRegistryBaseline = {
   measuredAt: '2026-12-02T22:24:53.000Z',
   commit: 'e083a9440',

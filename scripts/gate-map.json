@@ -66,6 +66,7 @@
         "check:i18n-coverage",
         "check:i18n-dynamic-keys",
         "check:i18n-dynamic-keys:test",
+        "check:i18n-key-domain:test",
         "check:i18n-keys-used",
         "check:i18n-keys-used:test",
         "check:i18n-parity",
@@ -265,6 +266,7 @@
         "check:i18n-coverage",
         "check:i18n-dynamic-keys",
         "check:i18n-dynamic-keys:test",
+        "check:i18n-key-domain:test",
         "check:i18n-keys-used",
         "check:i18n-keys-used:test",
         "check:i18n-parity",
@@ -569,7 +571,7 @@
     },
     {
       "path": "scripts/check-i18n-parity.mjs",
-      "sha256": "fee255bda12254dd4851d96d216d11e80aa1f49f445c5c545e0c61feda52d866",
+      "sha256": "44ef05f303afc2a58aa9fc1e2b9040237ad8124960c6cc2326a231ca7e02c112",
       "directScriptReferences": [
         "check:i18n-parity"
       ]
@@ -672,7 +674,7 @@
     },
     {
       "path": "scripts/check-platform-mobile.mjs",
-      "sha256": "df2be680f310d6d6f30f4f5f1f345bea664576700ac9dbce48fba7b4ea6c0e46",
+      "sha256": "1b85d67450b942359defeb8e6632aba85b0dbc67072422bf3b8321742dc55ba3",
       "directScriptReferences": [
         "check:platform-mobile"
       ]
@@ -1313,6 +1315,18 @@
     {
       "name": "check:i18n-dynamic-keys:test",
       "command": "node --test scripts/check-i18n-dynamic-keys.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:i18n-key-domain:test",
+      "command": "node --test scripts/check-i18n-key-domain.test.mjs",
       "groups": [
         "members"
       ],
