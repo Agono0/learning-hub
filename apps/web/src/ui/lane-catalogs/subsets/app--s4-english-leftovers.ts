@@ -245,7 +245,6 @@ registerLaneCatalogs({
     "s4.el.metrics.duration.hours": "{count, plural, one {#h} other {#h}}",
     "s4.el.metrics.duration.hoursMinutes": "{hours, plural, one {#h} other {#h}} {minutes, plural, one {#m} other {#m}}",
     "s4.el.metrics.duration.minutes": "{count, plural, one {#m} other {#m}}",
-    "s4.el.metrics.duration.none": "0m",
     "s4.el.metrics.evaluation.aria": "Daily evaluation",
     "s4.el.metrics.evaluation.hint": "Rate a day below and the stars land here.",
     "s4.el.metrics.evaluation.title": "Daily evaluation",

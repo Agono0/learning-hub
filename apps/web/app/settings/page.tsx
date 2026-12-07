@@ -88,6 +88,7 @@ import { AddDevicePanel } from '@/components/settings/AddDevicePanel'
 import { ShortcutsSection } from '@/components/settings/ShortcutsSection'
 import { UpdatesSettingsSection } from '@/components/UpdatesSettingsSection'
 import { apiGet, apiSend } from '@/lib/transport'
+import { settingsSubmitBlock, themeControlBlock } from './settings-submit-guard'
 import {
   Badge,
   Button,
@@ -442,10 +443,11 @@ export default function SettingsPage() {
   const { t } = useAppTranslator()
   const qc = useQueryClient()
   const { toast } = useToast()
-  const { data } = useQuery<{ settings: SettingsRow }>({
+  const settingsRead = useQuery<{ settings: SettingsRow }>({
     queryKey: queryKeys.settings,
     queryFn: () => apiGet<{ settings: SettingsRow }>('/api/settings'),
   })
+  const data = settingsRead.data
   const fsrsQuery = useQuery<FsrsStatusResponse>({
     queryKey: ['fsrs-status', 'global'],
     queryFn: () => apiGet<FsrsStatusResponse>('/api/fsrs/optimize'),
@@ -462,6 +464,13 @@ export default function SettingsPage() {
     maxLockQuery.data?.lock?.active && maxLockQuery.data?.lock?.mode === 'max',
   )
   const s = data?.settings
+  // The form below starts at defaults and is filled from `s`. Until `s` exists nothing may be
+  // written: Save and the theme picker send the whole form.
+  const submitBlock = settingsSubmitBlock({
+    status: settingsRead.status,
+    hasStored: Boolean(s),
+    locked: settingsLocked,
+  })
   const [provider, setProvider] = useState<AIProvider>('none')
   const [model, setModel] = useState('')
   const [baseUrl, setBaseUrl] = useState('')
@@ -634,8 +643,9 @@ export default function SettingsPage() {
   })
 
   const save = useMutation({
-    mutationFn: (overrideTheme?: ThemePreference) =>
-      apiSend('/api/settings', 'PUT', {
+    mutationFn: (overrideTheme?: ThemePreference) => {
+      if (!s) throw new Error(t('settings.read.blocked.loading'))
+      return apiSend('/api/settings', 'PUT', {
         aiProvider: provider,
         aiModel: model,
         aiBaseUrl: baseUrl,
@@ -651,7 +661,8 @@ export default function SettingsPage() {
         remindersQuietEnd,
         remindersDailyCap,
         remindersKinds,
-      }),
+      })
+    },
     onSuccess: () => {
       setApiKey('')
       setHeaders('')
@@ -698,6 +709,7 @@ export default function SettingsPage() {
   })
 
   const selectTheme = (next: ThemePreference) => {
+    if (themeControlBlock(submitBlock)) return
     setTheme(next)
     applyThemePreference(next)
     save.mutate(next)
@@ -736,6 +748,20 @@ export default function SettingsPage() {
       <MotionSurface id="settings.page">
         <PageHeader title={t('settings.page.title')} subtitle={t('settings.page.subtitle')} />
       </MotionSurface>
+
+      {submitBlock === 'failed' && (
+        <Callout tone="danger" title={t('settings.read.failed.title')}>
+          <p>{t('settings.read.failed.body')}</p>
+          <Button onClick={() => void settingsRead.refetch()} loading={settingsRead.isFetching}>
+            {t('settings.read.failed.retry')}
+          </Button>
+        </Callout>
+      )}
+      {submitBlock === 'loading' && (
+        <Callout tone="neutral" title={t('settings.read.loading.title')}>
+          {t('settings.read.loading.body')}
+        </Callout>
+      )}
 
       <SettingsStateShell />
       <SectionJumpNav onJump={jumpToSection} />
@@ -986,6 +1012,7 @@ export default function SettingsPage() {
                     key={opt.key}
                     type="button"
                     onClick={() => selectTheme(opt.key)}
+                    disabled={themeControlBlock(submitBlock)}
                     aria-pressed={active}
                     className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors [@media(pointer:coarse)]:min-h-11 ${
                       active
@@ -1457,10 +1484,17 @@ export default function SettingsPage() {
           <Button
             onClick={() => save.mutate(undefined)}
             loading={save.isPending}
-            disabled={settingsLocked}
+            disabled={submitBlock !== null}
           >
             {t('settings.save.button')}
           </Button>
+          {submitBlock === 'loading' || submitBlock === 'failed' ? (
+            <p className="text-xs text-tertiary" role="status">
+              {submitBlock === 'failed'
+                ? t('settings.read.blocked.failed')
+                : t('settings.read.blocked.loading')}
+            </p>
+          ) : null}
           <p className="text-xs text-tertiary">{t('settings.save.deviceNote')}</p>
         </div>
         <UnsavedChanges dirty={unsavedKeys} onReset={hydrate} />

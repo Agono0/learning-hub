@@ -42,6 +42,7 @@ import { Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -232,7 +233,12 @@ export function DiscoverySyncSection() {
   const scanLocked = effective.lockedToggles.includes('background-scan')
 
   return (
-    <section id="settings-discovery-sync" className="panel scroll-mt-32 space-y-5 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-discovery-sync"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-5 md:scroll-mt-24"
+    >
       <SectionHeader title={t('settings.section.discoverySync')} />
 
       <div className="space-y-1 rounded-[16px] border border-line px-3 py-2">
@@ -340,6 +346,6 @@ export function DiscoverySyncSection() {
           {t('devices.title')}
         </Link>
       </p>
-    </section>
+    </GlassPanel>
   )
 }

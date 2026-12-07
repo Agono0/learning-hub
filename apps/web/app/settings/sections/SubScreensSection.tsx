@@ -16,12 +16,18 @@ import { SETTINGS_INDEX_CARDS } from '@/lib/settings-subroutes'
 import { routeTitleKey } from '@/lib/route-titles'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function SubScreensSection() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   return (
-    <section id="settings-more-screens" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-more-screens"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-4 md:scroll-mt-24"
+    >
       <SectionHeader title={t('shell.more')} />
       <ul className="grid gap-3 sm:grid-cols-2" data-testid="settings-more-screens">
         {SETTINGS_INDEX_CARDS.map((href) => (
@@ -36,6 +42,6 @@ export function SubScreensSection() {
           </li>
         ))}
       </ul>
-    </section>
+    </GlassPanel>
   )
 }

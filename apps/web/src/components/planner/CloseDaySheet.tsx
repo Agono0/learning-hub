@@ -19,6 +19,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, EmptyState, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -82,7 +83,12 @@ export function CloseDaySheet({ items: initial }: { items: PlanItem[] }) {
   const undo = () => setPlan(null)
 
   return (
-    <section className="panel space-y-3" aria-labelledby="close-day-title">
+    <GlassPanel
+      as="section"
+      aria-labelledby="close-day-title"
+      radius={18}
+      className="p-4 space-y-3"
+    >
       <header className="space-y-1">
         <h2 id="close-day-title" className="flex items-center gap-2 text-sm font-medium">
           <MoonStar aria-hidden className="h-4 w-4" />
@@ -179,6 +185,6 @@ export function CloseDaySheet({ items: initial }: { items: PlanItem[] }) {
           ) : null}
         </div>
       ) : null}
-    </section>
+    </GlassPanel>
   )
 }

@@ -67,6 +67,7 @@
         "check:i18n-dynamic-keys",
         "check:i18n-dynamic-keys:test",
         "check:i18n-keys-used",
+        "check:i18n-keys-used:test",
         "check:i18n-parity",
         "check:jsx-scope",
         "check:lane-registrations",
@@ -265,6 +266,7 @@
         "check:i18n-dynamic-keys",
         "check:i18n-dynamic-keys:test",
         "check:i18n-keys-used",
+        "check:i18n-keys-used:test",
         "check:i18n-parity",
         "check:jsx-scope",
         "check:lane-registrations",
@@ -555,7 +557,7 @@
     },
     {
       "path": "scripts/check-i18n-keys-used.mjs",
-      "sha256": "c3ff4f58c16d6d522beaa61dfa382d8cd11290f92d7267816ea48e7249ba4eaf",
+      "sha256": "01486fb00142c7320aee0ec860bff7181e13c2b1975a922ba7bf985852804aae",
       "directScriptReferences": [
         "check:i18n-keys-used"
       ]
@@ -760,7 +762,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "e8917283403e56cfad534d80d46a76e60539de6dc9a708ce013b58c487cba009",
+      "sha256": "ffb5bc0f3f4dad2a691f2e80a7b06cb1b89b0ec7a954dafd98dfc038c1e6f111",
       "directScriptReferences": [
         "check:source-literals"
       ]
@@ -1323,6 +1325,18 @@
     {
       "name": "check:i18n-keys-used",
       "command": "tsx scripts/check-i18n-keys-used.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:i18n-keys-used:test",
+      "command": "node --test scripts/check-i18n-keys-used.test.mjs",
       "groups": [
         "members"
       ],

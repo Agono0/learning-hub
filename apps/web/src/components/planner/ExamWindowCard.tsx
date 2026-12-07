@@ -23,6 +23,7 @@ import { currentAppLocale, formatCalendarDay } from '@/lib/app-locale'
 import { Button, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import './planner-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function ExamWindowCard({
   windows,
@@ -55,7 +56,12 @@ export function ExamWindowCard({
   }
 
   return (
-    <section className="panel mb-4 space-y-2" aria-label={t('planner.day.windowEditorTitle')}>
+    <GlassPanel
+      as="section"
+      aria-label={t('planner.day.windowEditorTitle')}
+      radius={18}
+      className="p-4 mb-4 space-y-2"
+    >
       <div className="flex items-center justify-between">
         <div className="label">{t('planner.day.windowEditorTitle')}</div>
       </div>
@@ -128,6 +134,6 @@ export function ExamWindowCard({
           </ul>
         </div>
       ) : null}
-    </section>
+    </GlassPanel>
   )
 }
