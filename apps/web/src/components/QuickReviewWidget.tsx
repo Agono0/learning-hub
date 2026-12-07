@@ -16,7 +16,9 @@ import { cx } from '@/ui/cx'
 import { MathText } from '@/ui/MathText'
 import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { bucketCount, bucketSeconds } from '@learning-hub/core/telemetry'
 import { useDashCopy } from '@/lib/dashboard-copy'
+import { trackEvent } from '@/lib/analytics'
 import Link from 'next/link'
 
 export interface QuickReviewWidgetProps {
@@ -77,6 +79,9 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
     staleTime: 60_000,
   })
 
+  /** When the first card in this queue was graded, so the session's length is its own span. */
+  const firstGradeAt = useRef<number | null>(null)
+
   const gradeMutation = useMutation({
     onError: (err) => reportWriteFailure(err, 'your review'),
     mutationFn: (input: { cardId: number; grade: Grade; timeMs: number }) =>
@@ -89,6 +94,17 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
       }),
     onSuccess: (_data, input) => {
       setDone((d) => d + 1)
+      // The queue is what a session is here, so the event fires when its last card is graded,
+      // with a count and a duration band: the per-card detail already lives in the database.
+      if (done + 1 >= cards.length) {
+        const started = firstGradeAt.current ?? Date.now()
+        void trackEvent('review.session.ended', '/dashboard', {
+          cards: bucketCount(done + 1),
+          durationS: bucketSeconds(Math.round((Date.now() - started) / 1000)),
+        })
+      } else if (firstGradeAt.current === null) {
+        firstGradeAt.current = Date.now()
+      }
       setRevealed(false)
       setGradedIds((prev) => new Set(prev).add(input.cardId))
       void qc.invalidateQueries({ queryKey: ['hud-quick-review'] })

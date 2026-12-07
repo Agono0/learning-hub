@@ -112,6 +112,34 @@ function base(context: UmamiContext, path: string): Record<string, unknown> {
   return payload
 }
 
+/** A count as a band: the exact number is a fact about one person's day, the band is the metric. */
+export function bucketCount(value: number): string {
+  if (!Number.isFinite(value) || value <= 0) return '0'
+  if (value <= 5) return '1-5'
+  if (value <= 20) return '6-20'
+  if (value <= 100) return '21-100'
+  return '100+'
+}
+
+/** A duration in seconds as a band, for the same reason. */
+export function bucketSeconds(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '0'
+  if (seconds < 60) return '<1m'
+  if (seconds < 300) return '1-5m'
+  if (seconds < 900) return '5-15m'
+  if (seconds < 3600) return '15-60m'
+  return '60m+'
+}
+
+/** A score as a band, so a single sitting is not a row about one person's result. */
+export function bucketPercent(percent: number): string {
+  if (!Number.isFinite(percent) || percent <= 0) return '0'
+  if (percent < 50) return '<50'
+  if (percent < 70) return '50-69'
+  if (percent < 90) return '70-89'
+  return '90-100'
+}
+
 /** A pageview: an event with no name. */
 export function buildPageview(
   context: UmamiContext,
