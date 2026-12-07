@@ -109,7 +109,7 @@ export const ar: Record<string, string> = {
   'l9.catalogue.band.under5':
     'أقل من {max, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'l9.catalogue.band.under20':
-    'من {min} إلى {max, plural, zero {لا ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
+    'من {min} إلى {max, plural, zero {صفر ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'l9.catalogue.band.over20':
     'أكثر من {min, plural, zero {صفر ساعات} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'l9.catalogue.hours.none': 'بلا تقدير',

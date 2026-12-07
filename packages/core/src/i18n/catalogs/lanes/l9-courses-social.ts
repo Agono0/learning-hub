@@ -106,7 +106,7 @@ export const en: Record<string, string> = {
   'l9.catalogue.level.none': 'Level not stated',
   'l9.catalogue.language.none': 'Language not stated',
   'l9.catalogue.band.under5': 'Under {max} hours',
-  'l9.catalogue.band.under20': '{min} to {max} hours',
+  'l9.catalogue.band.under20': '{min} to {max, plural, one {# hour} other {# hours}}',
   'l9.catalogue.band.over20':
     'Over {min, plural, zero {no hours} one {# hour} two {# hours} few {# hours} many {# hours} other {# hours}}',
   'l9.catalogue.hours.none': 'No estimate',

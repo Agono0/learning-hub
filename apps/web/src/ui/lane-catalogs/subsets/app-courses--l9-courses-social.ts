@@ -13,7 +13,7 @@ registerLaneCatalogs({
     "l9.bank.pin.manage": "Manage banks",
     "l9.catalogue.any": "Any",
     "l9.catalogue.band.over20": "Over {min, plural, zero {no hours} one {# hour} two {# hours} few {# hours} many {# hours} other {# hours}}",
-    "l9.catalogue.band.under20": "{min} to {max} hours",
+    "l9.catalogue.band.under20": "{min} to {max, plural, one {# hour} other {# hours}}",
     "l9.catalogue.band.under5": "Under {max} hours",
     "l9.catalogue.count": "{count} courses",
     "l9.catalogue.empty": "No course matches these filters.",

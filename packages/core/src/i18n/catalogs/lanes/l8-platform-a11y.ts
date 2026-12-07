@@ -236,7 +236,8 @@ export const en: Record<string, string> = {
   'exam.error.section_minutes_invalid': 'A section clock must be a whole number of minutes.',
   'exam.error.section_minutes_over_total':
     'A section clock cannot be longer than the paper ({total} min).',
-  'exam.error.timing_total_invalid': 'The paper must last between {min} and {max} minutes.',
+  'exam.error.timing_total_invalid':
+    'The paper must last between {min} and {max, plural, one {# minute} other {# minutes}}.',
   'exam.error.section_minutes_not_total':
     'Section clocks add up to {sum} minutes but the paper lasts {total}.',
   'exam.error.points_invalid': 'Points per question must be above zero.',
@@ -248,7 +249,8 @@ export const en: Record<string, string> = {
   'exam.error.band_name_missing': 'Every band needs both names.',
   'exam.error.band_overlap': 'Two bands overlap around {from}.',
   'exam.error.band_gap': 'A score near {from} falls in no band.',
-  'exam.error.retake_hours_invalid': 'The wait between sittings must be {min} to {max} hours.',
+  'exam.error.retake_hours_invalid':
+    'The wait between sittings must be {min} to {max, plural, one {# hour} other {# hours}}.',
   'exam.error.retake_per_day_invalid': 'Sittings per day must be {min} to {max}.',
   'exam.retake.field': 'Retakes',
   'exam.retake.unlimited': 'No limit',
