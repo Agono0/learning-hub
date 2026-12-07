@@ -17,6 +17,7 @@
 
 'use client'
 
+import { useAppTranslator } from '@/lib/use-app-translator'
 import React, { useEffect, useMemo, useState } from 'react'
 import {
   CALIBRATED_MISCONCEPTION_SCENARIOS,
@@ -86,6 +87,7 @@ const FALLBACK_CATALOG: CatalogResponse = {
 }
 
 export function OntologicalShiftStudio() {
+  const { t } = useAppTranslator()
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(
     'evolution_natural_selection',
   )
@@ -407,7 +409,7 @@ export function OntologicalShiftStudio() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-              Ontological Category Shift Studio
+              {t('s4m.ontologicalshift.01')}
             </span>
             <Badge tone="accent">Michelene Chi · Stella Vosniadou · Andrea diSessa</Badge>
           </div>
@@ -466,7 +468,7 @@ export function OntologicalShiftStudio() {
             <Layers className="w-4 h-4 text-ac-text" />
             <span className="text-xs font-bold">1. Attribute Crucible</span>
           </div>
-          <p className="text-11 text-tertiary">Chi 6 Process Dimensions</p>
+          <p className="text-11 text-tertiary">{t('s4m.ontologicalshift.02')}</p>
         </button>
 
         <button
@@ -482,7 +484,7 @@ export function OntologicalShiftStudio() {
             <GitBranch className="w-4 h-4 text-ac-text" />
             <span className="text-xs font-bold">2. Ontological Tree</span>
           </div>
-          <p className="text-11 text-tertiary">Category Re-Mapping</p>
+          <p className="text-11 text-tertiary">{t('s4m.ontologicalshift.03')}</p>
         </button>
 
         <button
@@ -514,7 +516,7 @@ export function OntologicalShiftStudio() {
             <BookOpen className="w-4 h-4 text-ac-text" />
             <span className="text-xs font-bold">4. FSRS Shift Deck</span>
           </div>
-          <p className="text-11 text-tertiary">Spaced Contrast Cards</p>
+          <p className="text-11 text-tertiary">{t('s4m.ontologicalshift.04')}</p>
         </button>
       </div>
 
@@ -524,17 +526,15 @@ export function OntologicalShiftStudio() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Badge tone="accent">Chi (2013) Process Attribute Diagnostic</Badge>
-                <span className="text-xs text-secondary">
-                  Contrast Direct-Process Biases with Emergent Realities
-                </span>
+                <Badge tone="accent">{t('s4m.ontologicalshift.05')}</Badge>
+                <span className="text-xs text-secondary">{t('s4m.ontologicalshift.06')}</span>
               </div>
               <h2 className="text-lg font-bold text-strong">{scenario.title}</h2>
               <p className="text-xs text-secondary mt-1">{scenario.phenomenon}</p>
             </div>
 
             <Button variant="primary" onClick={() => setTab('tree_remapping')}>
-              Continue to Tree Re-Mapping
+              {t('s4m.ontologicalshift.07')}
               <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
             </Button>
           </div>
@@ -544,9 +544,9 @@ export function OntologicalShiftStudio() {
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-amber-900 dark:text-status-warning-text flex items-center gap-1.5">
                 <AlertCircle className="w-4 h-4 text-status-warning-text" />
-                Naive Intuitive Model (Matter / Direct-Process Trap)
+                {t('s4m.ontologicalshift.08')}
               </span>
-              <Badge tone="warning">Heuristic Impetus</Badge>
+              <Badge tone="warning">{t('s4m.ontologicalshift.09')}</Badge>
             </div>
             <p className="text-xs text-secondary leading-relaxed">
               &ldquo;{scenario.naiveBeliefStatement}&rdquo;
@@ -558,7 +558,7 @@ export function OntologicalShiftStudio() {
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-strong flex items-center gap-2">
                 <Layers className="w-4 h-4 text-ac-text" />
-                Select Process Attributes Across 6 Dimensions
+                {t('s4m.ontologicalshift.10')}
               </h3>
               <span className="text-xs text-secondary">
                 {
@@ -584,9 +584,9 @@ export function OntologicalShiftStudio() {
                         Dimension: {contrast.dimension}
                       </span>
                       {isEmergentSelected ? (
-                        <Badge tone="success">Scientific Emergent</Badge>
+                        <Badge tone="success">{t('s4m.ontologicalshift.11')}</Badge>
                       ) : (
-                        <Badge tone="danger">Naive Direct</Badge>
+                        <Badge tone="danger">{t('s4m.ontologicalshift.12')}</Badge>
                       )}
                     </div>
 
@@ -607,7 +607,9 @@ export function OntologicalShiftStudio() {
                           <span className="text-xs font-bold text-indigo-900 dark:text-indigo-200">
                             {directMeta.label}
                           </span>
-                          <span className="text-10 text-tertiary">Direct Process</span>
+                          <span className="text-10 text-tertiary">
+                            {t('s4m.ontologicalshift.13')}
+                          </span>
                         </div>
                         <p className="text-11 text-secondary leading-snug">
                           {contrast.directDescription}
@@ -631,7 +633,7 @@ export function OntologicalShiftStudio() {
                             {emergentMeta.label}
                           </span>
                           <span className="text-10 text-status-success-text dark:text-status-success-text font-semibold">
-                            Emergent System
+                            {t('s4m.ontologicalshift.14')}
                           </span>
                         </div>
                         <p className="text-11 text-secondary leading-snug">
@@ -653,14 +655,10 @@ export function OntologicalShiftStudio() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Badge tone="violet">Chi (1992, 2013) Tree of Ontological Categories</Badge>
-                <span className="text-xs text-secondary">
-                  Lateral Branch Shift vs Radical Incommensurable Shift
-                </span>
+                <Badge tone="violet">{t('s4m.ontologicalshift.15')}</Badge>
+                <span className="text-xs text-secondary">{t('s4m.ontologicalshift.16')}</span>
               </div>
-              <h2 className="text-lg font-bold text-strong">
-                Reassign Phenomenon to the Emergent Branch
-              </h2>
+              <h2 className="text-lg font-bold text-strong">{t('s4m.ontologicalshift.17')}</h2>
               <p className="text-xs text-secondary mt-1">
                 A radical ontological category shift moves the concept from the &ldquo;Direct
                 Process&rdquo; or &ldquo;Matter&rdquo; branch into the &ldquo;Emergent
@@ -670,10 +668,10 @@ export function OntologicalShiftStudio() {
 
             <div className="flex flex-wrap items-center gap-2 max-w-full">
               <Button variant="secondary" onClick={() => setTab('attribute_crucible')}>
-                Back to Attributes
+                {t('s4m.ontologicalshift.18')}
               </Button>
               <Button variant="primary" onClick={() => setTab('posner_refutation')}>
-                Inspect Posner Refutations
+                {t('s4m.ontologicalshift.19')}
                 <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
@@ -700,7 +698,7 @@ export function OntologicalShiftStudio() {
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-indigo-950 dark:text-indigo-200">
-                  Branch A: Matter / Entity
+                  {t('s4m.ontologicalshift.20')}
                 </span>
                 <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
               </div>
@@ -709,9 +707,11 @@ export function OntologicalShiftStudio() {
                 electricity fuel, ink particles marching to breathe).
               </p>
               <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-(--hub-border)">
-                <span className="text-10 text-tertiary block mb-1">Naive Presupposition:</span>
+                <span className="text-10 text-tertiary block mb-1">
+                  {t('s4m.ontologicalshift.21')}
+                </span>
                 <span className="text-11 font-semibold text-danger-text dark:text-danger-text">
-                  Can be contained, poured, stored, or consumed.
+                  {t('s4m.ontologicalshift.22')}
                 </span>
               </div>
             </div>
@@ -735,7 +735,7 @@ export function OntologicalShiftStudio() {
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-amber-950 dark:text-amber-200">
-                  Branch B: Direct Process
+                  {t('s4m.ontologicalshift.23')}
                 </span>
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
               </div>
@@ -744,9 +744,11 @@ export function OntologicalShiftStudio() {
                 produces a proportional effect on a recipient.
               </p>
               <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-(--hub-border)">
-                <span className="text-10 text-tertiary block mb-1">Direct Presupposition:</span>
+                <span className="text-10 text-tertiary block mb-1">
+                  {t('s4m.ontologicalshift.24')}
+                </span>
                 <span className="text-11 font-semibold text-status-warning-text dark:text-status-warning-text">
-                  Needs a conductor, master agent, or purposeful intent.
+                  {t('s4m.ontologicalshift.25')}
                 </span>
               </div>
             </div>
@@ -770,7 +772,7 @@ export function OntologicalShiftStudio() {
             >
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-bold text-emerald-950 dark:text-emerald-200">
-                  Branch C: Emergent System
+                  {t('s4m.ontologicalshift.26')}
                 </span>
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
               </div>
@@ -779,9 +781,11 @@ export function OntologicalShiftStudio() {
                 producing statistical macro-patterns.
               </p>
               <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-(--hub-border)">
-                <span className="text-10 text-tertiary block mb-1">Scientific Presupposition:</span>
+                <span className="text-10 text-tertiary block mb-1">
+                  {t('s4m.ontologicalshift.27')}
+                </span>
                 <span className="text-11 font-semibold text-status-success-text dark:text-status-success-text">
-                  Self-organization via the law of large numbers.
+                  {t('s4m.ontologicalshift.28')}
                 </span>
               </div>
             </div>
@@ -793,12 +797,12 @@ export function OntologicalShiftStudio() {
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
                   <AlertTriangle className="w-4 h-4 text-status-warning-text" />
-                  Vosniadou Synthetic Model Alert
+                  {t('s4m.ontologicalshift.29')}
                 </span>
                 <Badge tone="warning">Risk: {(syntheticCompromiseRisk * 100).toFixed(0)}%</Badge>
               </div>
               <p className="text-xs text-secondary leading-relaxed">
-                <strong className="text-strong">Synthetic Compromise Detected:</strong>{' '}
+                <strong className="text-strong">{t('s4m.ontologicalshift.30')}</strong>{' '}
                 {scenario.syntheticModelCompromise}
               </p>
               <p className="text-11 text-tertiary">
@@ -826,7 +830,7 @@ export function OntologicalShiftStudio() {
                   {isSimRunning ? 'Pause Sim' : 'Run Micro-Sim'}
                 </button>
                 <IconButton
-                  label="Reset micro-simulation"
+                  label={t('s4m.ontologicalshift.31')}
                   size="sm"
                   variant="bare"
                   onClick={() => {
@@ -881,7 +885,7 @@ export function OntologicalShiftStudio() {
             </div>
 
             <p className="text-xs text-tertiary dark:text-neutral-300 leading-relaxed">
-              <strong className="text-white">Emergent Mechanism:</strong>{' '}
+              <strong className="text-white">{t('s4m.ontologicalshift.32')}</strong>{' '}
               {scenario.emergenceMechanismSummary}
             </p>
           </div>
@@ -894,14 +898,12 @@ export function OntologicalShiftStudio() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Badge tone="accent">Posner et al. (1982) Conceptual Accommodation</Badge>
+                <Badge tone="accent">{t('s4m.ontologicalshift.33')}</Badge>
                 <span className="text-xs text-secondary">
                   Dissatisfaction · Intelligibility · Plausibility · Fruitfulness
                 </span>
               </div>
-              <h2 className="text-lg font-bold text-strong">
-                Falsifying Direct Heuristics with Empirical Anomalies
-              </h2>
+              <h2 className="text-lg font-bold text-strong">{t('s4m.ontologicalshift.34')}</h2>
               <p className="text-xs text-secondary mt-1">
                 Conceptual accommodation occurs when learners experience dissatisfaction with their
                 naive model after confronting undeniable empirical anomalies.
@@ -910,10 +912,10 @@ export function OntologicalShiftStudio() {
 
             <div className="flex flex-wrap items-center gap-2 max-w-full">
               <Button variant="secondary" onClick={() => setTab('tree_remapping')}>
-                Back to Tree
+                {t('s4m.ontologicalshift.35')}
               </Button>
               <Button variant="primary" onClick={() => setTab('fsrs_deck')}>
-                View FSRS Shift Deck
+                {t('s4m.ontologicalshift.36')}
                 <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
@@ -923,7 +925,7 @@ export function OntologicalShiftStudio() {
           <div className="space-y-3">
             <h3 className="text-sm font-bold text-strong flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-ac-text" />
-              Confront Empirical Anomalies (Click to Drive Dissatisfaction)
+              {t('s4m.ontologicalshift.37')}
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -975,7 +977,7 @@ export function OntologicalShiftStudio() {
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-emerald-950 dark:text-emerald-200 flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-status-success-text" />
-                Target Scientific Emergent Schema (Chi 2013)
+                {t('s4m.ontologicalshift.38')}
               </span>
               <Badge tone="success">
                 Readiness: {(conceptualShiftReadiness * 100).toFixed(0)}%
@@ -993,11 +995,11 @@ export function OntologicalShiftStudio() {
               diSessa P-Prim Recontextualization: {pprimCatalog[scenario.dominantPPrim].name}
             </span>
             <p className="text-xs text-secondary leading-relaxed">
-              <strong className="text-strong">Naive Application:</strong>{' '}
+              <strong className="text-strong">{t('s4m.ontologicalshift.39')}</strong>{' '}
               {pprimCatalog[scenario.dominantPPrim].naiveApplication}
             </p>
             <p className="text-xs text-secondary leading-relaxed">
-              <strong className="text-strong">Scientific Recontextualization:</strong>{' '}
+              <strong className="text-strong">{t('s4m.ontologicalshift.40')}</strong>{' '}
               {pprimCatalog[scenario.dominantPPrim].scientificRecontextualization}
             </p>
           </div>
@@ -1010,12 +1012,12 @@ export function OntologicalShiftStudio() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Badge tone="success">FSRS-6 Ontological Contrast Bridge</Badge>
+                <Badge tone="success">{t('s4m.ontologicalshift.41')}</Badge>
                 <span className="text-xs text-secondary">
                   Spaced Retrieval Cards ({shiftCards.length} generated)
                 </span>
               </div>
-              <h2 className="text-lg font-bold text-strong">Ontological Contrast Flashcard Deck</h2>
+              <h2 className="text-lg font-bold text-strong">{t('s4m.ontologicalshift.42')}</h2>
               <p className="text-xs text-secondary mt-1">
                 Commit Chi&rsquo;s 6 ontological contrast rules and Posner refutations to long-term
                 memory using FSRS-6 spaced repetition.
@@ -1038,7 +1040,7 @@ export function OntologicalShiftStudio() {
                   )
                 }}
               >
-                Next Misconception Scenario
+                {t('s4m.ontologicalshift.43')}
                 <ArrowRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
@@ -1057,24 +1059,26 @@ export function OntologicalShiftStudio() {
                       Dimension: {card.attributeDimension}
                     </span>
                   </div>
-                  <Badge tone="violet">FSRS-6 Card</Badge>
+                  <Badge tone="violet">{t('s4m.ontologicalshift.44')}</Badge>
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-10 font-semibold text-tertiary block">PROMPT:</span>
+                  <span className="text-10 font-semibold text-tertiary block">
+                    {t('s4m.ontologicalshift.45')}
+                  </span>
                   <p className="text-xs font-semibold text-strong leading-snug">{card.prompt}</p>
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30">
                   <span className="text-10 font-bold text-danger-text dark:text-danger-text block mb-0.5">
-                    NAIVE TRAP:
+                    {t('s4m.ontologicalshift.46')}
                   </span>
                   <p className="text-11 text-secondary leading-snug">{card.naiveTrap}</p>
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/30">
                   <span className="text-10 font-bold text-status-success-text dark:text-status-success-text block mb-0.5">
-                    SCIENTIFIC SHIFT:
+                    {t('s4m.ontologicalshift.47')}
                   </span>
                   <p className="text-11 text-secondary leading-relaxed whitespace-pre-line">
                     {card.answer}
