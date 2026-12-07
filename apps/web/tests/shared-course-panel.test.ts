@@ -52,8 +52,9 @@ describe('shared course panel', () => {
     expect(html).toContain('Fractions, slowly')
     expect(html).toContain('Halves first')
     expect(html).toContain('Beginner · English · 4 hours')
-    // Content text carries its own direction; the lesson count is chrome and keeps the page's.
-    expect(html).toContain('<span dir="auto">Halves</span> · 3 lessons')
+    // Content text carries its own direction; the separator and the count are one unbreakable run.
+    expect(html).toContain('<span dir="auto">Halves</span>')
+    expect(html).toContain(' · 3 lessons</span>')
   })
 
   it('offers enrol when the visitor can enrol', () => {

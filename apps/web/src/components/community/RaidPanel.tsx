@@ -54,7 +54,7 @@ export interface RaidPanelProps {
 export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: RaidPanelProps) {
   const ended = raid.status === 'victory' || raid.status === 'defeat'
   const refusalText: Record<RaidRefusal, string> = {
-    raid_full: t.t('l9.raid.full', { limit: raid.limit }),
+    raid_full: t.t('l9.raid.full', { limit: String(raid.limit) }),
     already_joined: t.t('l9.raid.already'),
     raid_ended: t.t('l9.raid.ended'),
     not_joined: t.t('l9.raid.notJoined'),
@@ -66,9 +66,9 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
       <h1 className="text-2xl font-semibold">{t.t('l9.raid.title')}</h1>
       <p className="mt-1 text-sm opacity-70">
         {t.t('l9.raid.places', {
-          joined: raid.joined,
-          limit: raid.limit,
-          left: raid.placesLeft,
+          joined: String(raid.joined),
+          limit: String(raid.limit),
+          left: String(raid.placesLeft),
         })}
       </p>
 
@@ -86,7 +86,7 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
           </p>
           <p className="mt-1 text-sm opacity-70">
             {t.t('l9.raid.resultBonus', {
-              percent: result.bonusPercent,
+              percent: String(result.bonusPercent),
               scope: t.t('l9.raid.bonusScope'),
             })}
           </p>
@@ -137,7 +137,9 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
         </button>
       ) : null}
       {!ended && !raid.open ? (
-        <p className="mt-6 text-sm opacity-70">{t.t('l9.raid.fullNote', { limit: raid.limit })}</p>
+        <p className="mt-6 text-sm opacity-70">
+          {t.t('l9.raid.fullNote', { limit: String(raid.limit) })}
+        </p>
       ) : null}
       {!ended && raid.youJoined ? (
         <button

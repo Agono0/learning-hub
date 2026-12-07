@@ -85,8 +85,14 @@ export function SharedCoursePanel({
         <ul className="mt-2 list-disc ps-5">
           {preview.units.map((unit) => (
             <li key={unit.title}>
-              <span dir="auto">{unit.title}</span> ·{' '}
-              {t.t('l9.shared.lessons', { n: unit.lessonCount })}
+              <span dir="auto">{unit.title}</span>
+              {/* The separator belongs to the count it introduces, so the two are one unbreakable
+                  run: a narrow phone then wraps before the separator instead of stranding it at
+                  the end of the line with its count on the next one. */}
+              <span className="whitespace-nowrap">
+                {' · '}
+                {t.t('l9.shared.lessons', { n: unit.lessonCount })}
+              </span>
             </li>
           ))}
         </ul>
