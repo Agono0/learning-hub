@@ -378,14 +378,6 @@ export const MEMBERS = [
   'check:i18n-keys:test',
   'check:plural-coverage:test',
   'check:preview-entries:test',
-  // Every check here reads the tree and none reads another check, so two rules that contradict each
-  // other never appear as a failure - they appear as a baseline that grows, or as a branch turned red
-  // by the gate it did not break. This step compares the pairs recorded in scripts/cross-gate-pairs.json
-  // and exits 2 rather than 0 when it compared nothing: no pairs, a missing side, a witness that is
-  // gone. Its own test plants a live pair, a dormant one, a drifted record and an empty manifest, and
-  // runs the gate against this repository, where the a11y language pair is live today (#6778, #5244).
-  'check:cross-gate-pairs',
-  'check:cross-gate-pairs:test',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
@@ -442,6 +434,18 @@ export const NOT_IN_RUNNER = {
     'reports and baselines, deliberately not a runner member: it compares the nullability the schema declares with the nullability an ALTER TABLE ADD COLUMN gives the same column, and the class is empty at the sha it landed at (49 added columns, all 49 agreeing, no baseline file needed). It exits 1 only on a disagreement, so wiring it into MEMBERS is one line here and one there whenever the merger wants it gating a landing',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
+  // Built, tested, not wired - and the reason is two commands, not a design question. The gate's
+  // first recorded pair is live in the tree (the a11y language collision: 18 files that one ratchet
+  // requires a language mark on and the other gate forbids one on, #6778 and #5244), so a runner
+  // member would be red for a reason that is not the change landing; and scripts/gate-map.json is
+  // generated, so adding these two scripts needs `node scripts/gate-map.mjs --write` before
+  // check:gate-map can be green. Both are named in the PR body (#7029). When #6778 lands, run
+  // --write, delete these two entries and add both steps to MEMBERS - the gate's own test asserts
+  // that the two states cannot both be true at once.
+  'check:cross-gate-pairs':
+    'built and tested, not wired yet: its first pair is live in the tree (#6778, #5244) and scripts/gate-map.json needs node scripts/gate-map.mjs --write, so a runner member would be red for a reason that is not the change landing',
+  'check:cross-gate-pairs:test':
+    'the gate it tests is not a runner member yet (see check:cross-gate-pairs); run it by hand as node --test scripts/check-cross-gate-contradictions.test.mjs until then',
 }
 
 const NO_TOOL_OUTPUT = /command not found|: not found|spawn \S+ ENOENT/

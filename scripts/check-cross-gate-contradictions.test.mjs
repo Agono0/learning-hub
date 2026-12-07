@@ -110,11 +110,21 @@ test('this repository: the first recorded pair is live, and the gate names it', 
   assert.match(stdout, /scripts\/check-aria-labels\.mjs/)
 })
 
-test('the runner and the record agree that the gate is wired', () => {
+test('the gate is excluded from the runner for a stated reason, not wired and not silently absent', () => {
   const pkg = JSON.parse(String(readFileSync(join(repoRoot, 'package.json'), 'utf8')))
   assert.equal(pkg.scripts['check:cross-gate-pairs'], 'node scripts/check-cross-gate-contradictions.mjs')
   assert.ok(pkg.scripts['check:cross-gate-pairs:test'], 'the test needs its own script, or nothing runs it')
+
   const runner = String(readFileSync(join(repoRoot, 'scripts/run-checks.mjs'), 'utf8'))
-  assert.match(runner, /'check:cross-gate-pairs'/)
-  assert.match(runner, /'check:cross-gate-pairs:test'/)
+  const members = runner.slice(runner.indexOf('export const MEMBERS = ['), runner.indexOf('\n]', runner.indexOf('export const MEMBERS = [')))
+  const excluded = runner.slice(runner.indexOf('export const NOT_IN_RUNNER = {'))
+
+  // The two states cannot both be true. Either it is a member, and the exclusion must be gone, or it
+  // is excluded with a reason that names what blocks it - never a bare absence, which is the state
+  // where nobody can say whether it runs.
+  assert.doesNotMatch(members, /'check:cross-gate-pairs'/)
+  assert.match(excluded, /'check:cross-gate-pairs':/)
+  assert.match(excluded, /#6778/)
+  assert.match(excluded, /gate-map\.mjs --write/)
+  assert.match(excluded, /'check:cross-gate-pairs:test':/)
 })
