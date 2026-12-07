@@ -10,16 +10,19 @@
  * A surface is a directory holding a `*-lanes.ts` manifest (see scripts/check-surface-lanes.mjs),
  * and its subtree until a nested manifest takes over.
  *
- *   tsx scripts/gen-surface-catalogs.mjs           # write, and say how many it rewrote
- *   tsx scripts/gen-surface-catalogs.mjs --check   # exit 1 when a committed subset is stale
+ *   node scripts/gen-surface-catalogs.mjs          # write, and say how many it rewrote
+ *   node scripts/gen-surface-catalogs.mjs --check  # exit 1 when a committed subset is stale
  *
+ *   tsx scripts/gen-surface-catalogs.mjs           # the same two, through tsx
  *   bun run gen:surface-catalogs            # write
  *   bun run check:surface-catalogs          # exit 1 when a committed subset is stale
  *
- * Run it through `tsx`, like the other catalog scripts: it imports LANE_FILES from the TypeScript
- * catalog, which plain node cannot resolve. `check:surface-catalogs` is the npm script for
- * `--check` and it is listed in `scripts/run-checks.mjs`, so the runner fails on a stale subset
- * under src/ui/lane-catalogs/subsets.
+ * It imports LANE_FILES from the TypeScript catalog, and the lane modules that catalog re-exports
+ * import each other without extensions, which plain node's resolver refuses. So the script registers
+ * tsx's loader itself before that import (#5973): `node` and `tsx` are both commands that run, and
+ * the header of every generated file names a command that works. `check:surface-catalogs` is the npm
+ * script for `--check` and it is listed in `scripts/run-checks.mjs`, so the runner fails on a stale
+ * subset under src/ui/lane-catalogs/subsets.
  *
  * A call written as a template - `t(\`studios.repr.tier.${tier}\`)` - is read as the namespace its
  * head names, and every lane key under that namespace joins the subset, so the key is there when the
@@ -36,8 +39,14 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
+import { register } from 'tsx/esm/api'
 import { templateKeyStem } from './lib/i18n-key-args.mjs'
+
+// The lane catalog is TypeScript whose own imports are extensionless, so it is loaded through tsx's
+// loader rather than node's resolver (#5973). Registering here, in the script, is what makes the
+// command in every generated file's header run as written.
+register()
+const { LANE_FILES } = await import('../packages/core/src/i18n/catalogs/lanes/files.ts')
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const WEB = join(root, 'apps/web')
