@@ -13,6 +13,7 @@ export const ar: Record<string, string> = {
   'failure.what.questionQueue': 'قائمة الأسئلة',
   'failure.what.tutorContextLists': 'قوائم سياق المعلّم',
   'failure.what.reviewSession': 'جلسة المراجعة هذه',
+  'failure.what.calibrationHistory': 'سجلّ المعايرة',
   'failure.what.examPacks': 'حزم اختباراتك',
   'failure.what.focusTime': 'وقت تركيزك',
   'failure.what.memoryPalaces': 'قصور ذاكرتك',
@@ -110,5 +111,7 @@ export const ar: Record<string, string> = {
   'failure.what.oralAnswers': 'إجاباتك الشفهية',
   'failure.what.savedView': 'العرض المحفوظ',
   'failure.what.planTomorrow': 'خطة الغد',
-  'failure.what.plannedBlock': 'ذلك البلوك المخطّط',
+  'failure.what.plannedBlock': 'ذلك البلوك المخطّط',  'failure.what.freeRecallScore': 'نتيجة هذه الجولة',
+  'failure.what.freeRecallHandoff': 'إرسال الفجوات إلى البنك',
+  'failure.what.relatedContent': 'المحتوى المرتبط',
 }

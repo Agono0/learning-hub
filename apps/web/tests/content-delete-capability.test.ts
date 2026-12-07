@@ -52,10 +52,13 @@ beforeAll(async () => {
       content: { basic: { front: 'the front', back: 'the back' } } as never,
     })
     .run()
-  const added = store.readingInboxRepo.addReadingQueueItem({
-    title: 'Delete me later',
-    url: 'https://example.test/a',
-  })
+  const added = store.readingInboxRepo.addReadingQueueItem(
+    {
+      title: 'Delete me later',
+      url: 'https://example.test/a',
+    },
+    { workspaceId: 'local' },
+  )
   itemId = added.item!.id
   deckRoute = await import('@/server/handlers/decks/[id]/route')
   inboxRoute = await import('@/server/handlers/reading/inbox/[id]/route')
@@ -86,7 +89,9 @@ describe('a key that may edit content but not delete it', () => {
     await refusal(
       await inboxRoute.DELETE(asKey(`/api/reading/inbox/${itemId}`, 'DELETE'), ctx(String(itemId))),
     )
-    expect(store.readingInboxRepo.getReadingQueueItem(itemId)).not.toBeNull()
+    expect(
+      store.readingInboxRepo.getReadingQueueItem(itemId, { workspaceId: 'local' }),
+    ).not.toBeNull()
   })
 })
 
@@ -111,6 +116,6 @@ describe('the owner, whose session holds every capability', () => {
       ctx(String(itemId)),
     )
     expect(res.status).toBe(200)
-    expect(store.readingInboxRepo.getReadingQueueItem(itemId)).toBeNull()
+    expect(store.readingInboxRepo.getReadingQueueItem(itemId, { workspaceId: 'local' })).toBeNull()
   })
 })

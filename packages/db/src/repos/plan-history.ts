@@ -63,5 +63,5 @@ export function appendPlanHistoryRow(
     for (const r of client.prepare('SELECT seq FROM plan_history').all() as { seq: number }[]) {
       if (!keep.has(r.seq)) client.prepare('DELETE FROM plan_history WHERE seq = ?').run(r.seq)
     }
-  })()
+  }).immediate()
 }

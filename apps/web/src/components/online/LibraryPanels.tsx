@@ -259,7 +259,7 @@ export function LibraryRating({
             }
             disabled={rate.isPending || !installed}
             onClick={() => rate.mutate(value)}
-            className="rounded p-0.5 text-tertiary disabled:opacity-40"
+            className="rounded p-0.5 text-tertiary disabled:opacity-40 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
           >
             <Star className="h-3.5 w-3.5" />
           </button>
@@ -688,7 +688,7 @@ export function GovernanceChecklistPanel() {
                 {answerKey === null ? (
                   <span aria-hidden="true">{row.satisfied ? '✓' : '·'}</span>
                 ) : (
-                  <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                  <label className="inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
                     <input
                       type="checkbox"
                       checked={answers[answerKey]}

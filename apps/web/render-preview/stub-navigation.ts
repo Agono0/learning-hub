@@ -67,3 +67,18 @@ const NOOP_ROUTER = {
 export function useRouter() {
   return NOOP_ROUTER
 }
+
+/**
+ * `notFound()` in a browser bundle: Next's own throw, with the digest its error boundary keys on.
+ *
+ * The dev-fixture routes (`app/dev/accessibility-controls`, `app/dev/accessibility-overlays`) call
+ * it in the branch where `process.env.NODE_ENV` is not `development`, and every bundle here defines
+ * that as `"development"`, so nothing reaches it - the import only had to resolve. It throws rather
+ * than returning so that a frame which does reach it fails where the screen cannot exist, instead
+ * of photographing a page that a real request would have answered with a 404 (#6099).
+ */
+export function notFound(): never {
+  const error = new Error('NEXT_NOT_FOUND') as Error & { digest?: string }
+  error.digest = 'NEXT_NOT_FOUND'
+  throw error
+}

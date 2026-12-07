@@ -103,6 +103,7 @@ const EN = {
   'vaultitems.history.band.small': '{from} to {to} KB',
   'vaultitems.history.band.medium': '{from} to {to} KB',
   'vaultitems.history.band.large': 'Over {size} KB',
+  'vaultitems.history.pinAction': 'Pin this version',
   'vaultitems.history.restoreAction': 'Restore this version',
   'vaultitems.history.cancel': 'Cancel',
   'vaultitems.compare.reveal': 'Reveal',

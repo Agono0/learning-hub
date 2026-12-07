@@ -4,8 +4,11 @@ export const ar: Record<string, string> = {
   'settings.privacy.crashReportsMode.description':
     'ما قد يرسله هذا الجهاز عندما يتوقف التطبيق عن العمل. يُحفظ هنا ولا يُزامن.',
 
+  'settings.privacy.analyticsMode.label': 'إحصاءات الاستخدام',
+  'settings.privacy.analyticsMode.description':
+    'هل يجوز لهذا الجهاز إرسال أعداد استخدام مجهولة أثناء عمل التطبيق. الإيقاف يعني ألا يغادر هذا الجهاز أي شيء. يُحفظ هنا ولا يُزامن.',
+
   'shell.nav.settings-support': 'المساعدة والدعم',
-  'support.title': 'المساعدة والدعم',
   'support.intro':
     'افحص التطبيق بنفسك، وجمّع ملفاً للدعم، واقرأ ما سيطلبه الدعم منك وما لن يطلبه. كل ما في هذه الصفحة يعمل على هذا الجهاز.',
   'support.localOnly': 'لا يُرسل أي شيء من هذه الصفحة إلى أي مكان. تُحفظ الملفات حيث تختار.',
@@ -108,6 +111,20 @@ export const ar: Record<string, string> = {
   'support.script.quota': 'لا مساحة متاحة للكتابة. حرّر مساحة من إعدادات التطبيق ثم حاول مجدداً.',
   'support.script.noKeyNoCode': 'لا يمكن استعادة المحتوى دون المفتاح. لم تبقَ إلا إعادة الضبط.',
 
+  'support.checklist.locked.0': 'قل إنه ليس عطلاً.',
+  'support.checklist.locked.1': 'اطلب محاولة الفتح التالية.',
+  'support.checklist.wrong_key.0': 'أرشد إلى مفتاح الاستعادة.',
+  'support.checklist.wrong_key.1': 'تحقق من وجود جهاز ثانٍ.',
+  'support.checklist.corrupt.0': 'اسأل عن استعادة أو كتابة انقطعت.',
+  'support.checklist.corrupt.1': 'اعرض مسار إعادة الضبط.',
+  'support.checklist.unsupported_version.0': 'اطلب من الشخص تحديث التطبيق.',
+  'support.checklist.unsupported_version.1': 'لا تعد الضبط.',
+  'support.checklist.missing_device_key.0': 'اعرض انضماماً معتمداً.',
+  'support.checklist.missing_device_key.1': 'اعرض مسار مفتاح الاستعادة.',
+  'support.checklist.quota.0': 'قل إنه ليس عطلاً في الفتح.',
+  'support.checklist.quota.1': 'أشر إلى إعدادات التخزين.',
+  'support.checklist.no_key_no_code.0': 'صرّح بأن المحتوى لا يمكن استعادته.',
+  'support.checklist.no_key_no_code.1': 'اعرض إعادة الضبط.',
   'support.case.title': 'إذا أرسلت ملفاً',
   'support.case.intro': 'لا يصل السجل إلى الدعم إلا كملف ترفقه بقضيتك أنت.',
   'support.case.retention':
@@ -132,4 +149,18 @@ export const ar: Record<string, string> = {
   'support.crash.modeLabel': 'عند حدوث عطل',
   'support.crash.settingsLine':
     'الإصدار والمنصة ورموز الأحداث وأثر مكدّس منقّى؛ لا لقطة ذاكرة ولا معرّف مساحة العمل',
+  'support.checklist.corrupt.0': 'اسأل عن نسخة استعادة أو كتابة انقطعت',
+  'support.checklist.corrupt.1': 'اعرض مسار إعادة الضبط',
+  'support.checklist.locked.0': 'قل إنه ليس عطلاً',
+  'support.checklist.locked.1': 'اطلب محاولة الفتح التالية',
+  'support.checklist.missing_device_key.0': 'اعرض انضماماً معتمداً',
+  'support.checklist.missing_device_key.1': 'اعرض مسار مفتاح الاستعادة',
+  'support.checklist.no_key_no_code.0': 'قل بوضوح إن المحتوى لا يمكن استعادته',
+  'support.checklist.no_key_no_code.1': 'اعرض إعادة الضبط',
+  'support.checklist.quota.0': 'قل إنه ليس عطلاً في الفتح',
+  'support.checklist.quota.1': 'أشر إلى إعدادات التخزين',
+  'support.checklist.unsupported_version.0': 'اطلب من الشخص تحديث التطبيق',
+  'support.checklist.unsupported_version.1': 'لا تعد الضبط',
+  'support.checklist.wrong_key.0': 'أرشد إلى مفتاح الاستعادة',
+  'support.checklist.wrong_key.1': 'تحقق من وجود جهاز ثانٍ',
 }

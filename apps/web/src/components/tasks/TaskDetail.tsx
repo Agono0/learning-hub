@@ -23,6 +23,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, IconButton, SelectField, Sheet, Skeleton, TextArea, TextField } from '@/ui'
 import { writeFailureText } from '@/lib/write-failure'
 import { useTasksText } from './use-tasks-text'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 export interface TaskDetailTask {
   id: number
@@ -245,6 +246,10 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
   }
 
   const loading = taskQ.isLoading
+  // A read that failed is not a read still in flight, and it is not an empty task. After the
+  // retries end `isLoading` is false and `draft` stays null, so the sheet used to show its skeleton
+  // for ever with the delete button live (#5663). The two are separate states now.
+  const failed = taskQ.isError || (!loading && draft === null)
 
   return (
     <Sheet
@@ -257,7 +262,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
             variant="secondary"
             className="min-h-[44px] flex-1"
             onClick={() => duplicateM.mutate()}
-            disabled={loading}
+            disabled={loading || failed}
           >
             {t('taskspanels.row-duplicate')}
           </Button>
@@ -275,7 +280,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                 if (ok) deleteM.mutate()
               })
             }}
-            disabled={loading}
+            disabled={loading || failed}
           >
             {t('taskspanels.row-delete')}
           </Button>
@@ -283,14 +288,20 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
             className="min-h-[44px] flex-1"
             onClick={save}
             loading={saveM.isPending}
-            disabled={loading || draft === null}
+            disabled={loading || failed || draft === null}
           >
             {t('taskspanels.detail-save')}
           </Button>
         </div>
       }
     >
-      {loading || draft === null ? (
+      {failed && !loading ? (
+        <LocalizedLoadFailure
+          error={taskQ.error}
+          what={t('taskspanels.detail-task')}
+          onRetry={() => void taskQ.refetch()}
+        />
+      ) : loading || draft === null ? (
         <div className="flex flex-col gap-3" aria-hidden>
           <Skeleton className="h-10 w-full rounded-lg" />
           <Skeleton className="h-24 w-full rounded-lg" />
@@ -419,7 +430,9 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   </Button>
                 )
               })}
-              {(tagsQ.data?.tags.length ?? 0) === 0 && (
+              {/* The line says there are no tags, so it may only show when the read answered
+                  with an empty list. `data?.tags.length` threw on a 200 carrying `{}`. */}
+              {Array.isArray(tagsQ.data?.tags) && tagsQ.data.tags.length === 0 && (
                 <span className="text-sm text-tertiary">{t('taskspanels.detail-no-tags')}</span>
               )}
             </div>
@@ -447,7 +460,7 @@ export function TaskDetail({ taskId, open, onClose, onChanged, onDeleted }: Task
                   </span>
                 </li>
               ))}
-              {(subtasksQ.data?.tasks.length ?? 0) === 0 && (
+              {Array.isArray(subtasksQ.data?.tasks) && subtasksQ.data.tasks.length === 0 && (
                 <li className="text-sm text-tertiary">{t('taskspanels.detail-no-subtasks')}</li>
               )}
             </ul>

@@ -156,7 +156,7 @@ describe('TXM-005 a term becomes a review card', () => {
   })
 
   it('writes one card into the deck and tags it with the term id', () => {
-    const deck = findOrCreateDeck('Glossary', { emoji: '\u{1F4D6}', db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Glossary', { emoji: '\u{1F4D6}', db })
     const outcome = createCardsFromTerms(
       deck.id,
       [pair('txm_a', 'Mitochondrion', 'The organelle that makes ATP.')],
@@ -172,7 +172,7 @@ describe('TXM-005 a term becomes a review card', () => {
   })
 
   it('adds nothing twice when the same term is pressed again', () => {
-    const deck = findOrCreateDeck('Glossary', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Glossary', { db })
     createCardsFromTerms(deck.id, [pair('txm_a', 'Mitochondrion', 'ATP.')], { db })
     const second = createCardsFromTerms(deck.id, [pair('txm_a', 'Mitochondrion', 'ATP.')], { db })
     expect(second?.created).toEqual([])
@@ -181,7 +181,7 @@ describe('TXM-005 a term becomes a review card', () => {
   })
 
   it('refuses a term with an empty back and writes no card for it', () => {
-    const deck = findOrCreateDeck('Glossary', { db })
+    const deck = findOrCreateDeck({ workspaceId: null }, 'Glossary', { db })
     const outcome = createCardsFromTerms(
       deck.id,
       [pair('txm_empty', 'Entropy', '   '), pair('txm_ok', 'Entropy', 'Disorder.')],

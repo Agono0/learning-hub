@@ -19,6 +19,7 @@ import {
 import { getDb, type LearningHubDB } from '../client'
 import { planCopies, planShareInvites, planShares } from '../schema'
 import { buildPlanSnapshot } from './plan-shares'
+import { withTransaction } from '../transaction'
 
 export type CopyPlanOutcome =
   | { ok: true; plan: CopiedPlan }
@@ -104,7 +105,7 @@ export function copySharedPlanIntoAccount(
   if (!result.ok) return { ok: false, refusal: result.refusal }
   const plan = result.plan
   const total = recordCopy([{ shareId: row.id, count: row.copyCount }], row.id)[0]!.count
-  db.transaction((tx) => {
+  withTransaction((tx) => {
     tx.insert(planCopies)
       .values({
         id: plan.id,
@@ -117,7 +118,7 @@ export function copySharedPlanIntoAccount(
       })
       .run()
     tx.update(planShares).set({ copyCount: total }).where(eq(planShares.id, row.id)).run()
-  })
+  }, db)
   return { ok: true, plan }
 }
 

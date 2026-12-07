@@ -6,7 +6,7 @@
 export const en: Record<string, string> = {
   'planner.board.hintPick': 'Pick a task from Unscheduled, then choose a day.',
   'planner.board.hintChosen': 'Selected: {title}. Now choose a day.',
-  'planner.board.trayAria': 'Select {title} to schedule it',
+  'planner.board.trayItemAria': 'Select {title} to schedule it',
   'planner.board.dayButton': 'Schedule here',
   'planner.board.dayButtonAria': 'Schedule here: {title}, {day}',
 }

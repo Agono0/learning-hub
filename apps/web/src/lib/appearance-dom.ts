@@ -24,6 +24,20 @@ export interface StoredAppearance {
   reducedMotion: unknown
   reducedTransparency: unknown
   increasedContrast: unknown
+  /**
+   * Reading typography and the text floor (`settings/typography.ts`). Core's `AppearanceInput`
+   * declares them and `resolveRootState` reads them; this mirror was written before they were
+   * passed at the call site, so the applier's own object literal failed to type-check. Optional
+   * because a missing value resolves to the default, exactly as core treats it.
+   */
+  readingLeading?: unknown
+  readingMeasure?: unknown
+  readingAlign?: unknown
+  letterSpacing?: unknown
+  paragraphSpacing?: unknown
+  hyphenation?: unknown
+  minTextFloorPx?: unknown
+  imageDimming?: unknown
 }
 
 /** Resolve and write only what changed. Returns the state to pass in next time. */

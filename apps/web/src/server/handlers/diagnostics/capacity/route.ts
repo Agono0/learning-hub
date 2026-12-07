@@ -77,7 +77,7 @@ export function observabilityContract() {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const artifact = await readFirstCapacityArtifact()
   // A build without a measurement says so, rather than inventing an empty one that reads as calm.
   if (!artifact) {

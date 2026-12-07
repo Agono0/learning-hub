@@ -1,6 +1,6 @@
 # Implementation status
 
-Single tracker for turning the product spec (`docs/product-spec/`, branch `docs/product-spec-1`; PR #206 was closed unmerged) into running code. If you pick something up, claim it here in the same PR that starts the work.
+This is a historical tracker for turning the former product spec into running code. The retained path record is `docs/spec-inventory.md`; it is not a current implementation spec. If you pick up work, claim it here in the same PR that starts it.
 
 Rules for every implementation PR:
 
@@ -84,7 +84,7 @@ A bundle ships as several big PRs. Each slice lists the spec ids it closes.
 
 ### Bundles 2 to 10
 
-Slices are cut by the claiming owner when the bundle starts, and added here in the claiming PR. Suggested first slices, grounded in what the repo already has (see `docs/product-spec/01-existing-baseline.md`):
+Slices were cut by the claiming owner when a bundle started. The former baseline paths are recorded in `docs/spec-inventory.md`.
 
 | Bundle | Suggested first slice                                                                                                                        |
 | ------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -168,7 +168,7 @@ Shared hotspots (migrations index, sync SKIP_TABLES and cloud-sync strip list, h
 
 ## Remaining-features snapshot (2026-11-30, 11:05 Cairo, main 887c8a79; work paused, drain only)
 
-Sources: merged and open PRs on this repo, their CI check runs at the exact head, and the spec on `docs/product-spec-1` (12671548).
+Sources: merged and open PRs on this repo and their CI check runs at the exact head. The former spec snapshot is no longer maintained; its deleted paths are recorded in `docs/spec-inventory.md`.
 
 Coverage limit of this tracker. The spec is about 121,700 checkboxes and only 1,230 are ticked (1,283 on main). Those boxes are ticked by hand when a PR merges, they differ in size from entry to entry, and many entries are not features. The ratio is not a completion measure and this file does not report one. Feature state is read from the PR rows below, folder by folder only where a lane has a PR.
 
@@ -217,7 +217,7 @@ A separate section, not a row in the VRS-006 claims table, so the two PRs do not
 
 ## Spec progress
 
-Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
+The former spec progress boxes and traceability counts are no longer maintained. `docs/spec-inventory.md` records the deleted paths and references.
 
 ## Claims (spec 33, implementer E)
 

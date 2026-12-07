@@ -11,6 +11,7 @@ import { evaluateFlag } from '@learning-hub/core/flags/evaluate'
 import { flipFlag, readFlagStore } from '@learning-hub/db/repos/feature-flags'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal, requireSeat } from '@/lib/auth'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
@@ -47,6 +48,8 @@ export const PATCH = withRoute(async (req: Request) => {
   // The same capability the admin settings route asks for: a flag flip changes what everyone in
   // the workspace can reach, so it is a workspace settings write, not a personal preference.
   requirePrincipal(req, { capability: 'settings.workspace', workspaceId: body.workspaceId })
+  // Flipping a workspace flag changes what the workspace does: new hosted work (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   const flipped = flipFlag(body.name, body.rolloutPercent)
   if (!flipped) return Response.json({ error: 'No flag by that name exists.' }, { status: 404 })
   const store = readFlagStore()

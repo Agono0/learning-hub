@@ -11,6 +11,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
 import {
   createLeagueDuel,
   createLeagueRow,
@@ -32,6 +33,7 @@ import {
   recordTournamentMatchResult,
   redactLeagueDuelRow,
   revlog,
+  revlogUndos,
   setDb,
   submitDuelAnswers,
   syncLeaguePoints,
@@ -92,15 +94,18 @@ function addReviews(n: number): void {
   }
 }
 
-function addFocusSession(actualMinutes: number, completed: boolean): void {
-  db.insert(focusSessions)
+function addFocusSession(actualMinutes: number, completed: boolean): number {
+  const [row] = db
+    .insert(focusSessions)
     .values({
       startedAt: new Date().toISOString(),
       plannedMinutes: 25,
       actualMinutes,
       completed,
     })
-    .run()
+    .returning()
+    .all()
+  return row!.id
 }
 
 describe('answer redaction on read/export surfaces', () => {
@@ -256,6 +261,54 @@ describe('local activity scoring (derived, forward-only)', () => {
     freshLeague()
     expect(() => syncLeaguePoints('missing', 'amr', db)).toThrow()
     expect(() => syncLeaguePoints('spring', 'ghost', db)).toThrow()
+  })
+
+  it('credits a focus block that was still running at sync time (#5656)', () => {
+    freshLeague()
+    syncLeaguePoints('spring', 'amr', db) // establishes the cursor
+    const openId = addFocusSession(0, false) // started, not finished
+    expect(syncLeaguePoints('spring', 'amr', db).focusMinutes).toBe(0)
+    // The block finishes after the sync that saw it open: the old id cursor was already past it.
+    db.update(focusSessions)
+      .set({ completed: true, actualMinutes: 25 })
+      .where(eq(focusSessions.id, openId))
+      .run()
+    const res = syncLeaguePoints('spring', 'amr', db)
+    expect(res.focusMinutes).toBe(25)
+    expect(res.points).toBe(25)
+  })
+
+  it('an undone review earns no points (#5656)', () => {
+    freshLeague()
+    syncLeaguePoints('spring', 'amr', db)
+    addReviews(2)
+    // The learner undid the last one before the sync ran: `revlog_undos` is the tombstone every
+    // other read excludes, so the count must exclude it too.
+    db.insert(revlogUndos).values({ revlogId, cardId: 1 }).run()
+    const res = syncLeaguePoints('spring', 'amr', db)
+    expect(res.reviews).toBe(1)
+    expect(res.points).toBe(1)
+  })
+
+  it('a review stamped in the future cannot park the cursor past real reviews (#5653, #5656)', () => {
+    freshLeague()
+    syncLeaguePoints('spring', 'amr', db)
+    // The row a pre-fix `today: "2099-01-01"` wrote: a revlog id decades ahead of the clock.
+    db.insert(revlog)
+      .values({
+        id: Date.parse('2099-01-01T00:00:00.000Z'),
+        cardId: 1,
+        rating: 3,
+        state: 0,
+        elapsedDays: 0,
+        scheduledDays: 1,
+        timeMs: 4000,
+        reviewedAt: '2099-01-01T00:00:00.000Z',
+      })
+      .run()
+    expect(syncLeaguePoints('spring', 'amr', db).reviews).toBe(0) // never credited
+    addReviews(2) // real reviews made after it
+    expect(syncLeaguePoints('spring', 'amr', db).reviews).toBe(2) // still credited
   })
 })
 

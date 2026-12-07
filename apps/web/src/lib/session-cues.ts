@@ -17,10 +17,6 @@ import { getMasterGain, getSharedAudioContext } from './audio-graph'
  */
 let deviceSoundProvider: () => DeviceSound = () => ({ silent: null, headphones: false })
 
-export function setDeviceSoundProvider(provider: () => DeviceSound): void {
-  deviceSoundProvider = provider
-}
-
 export function readDeviceSound(): DeviceSound {
   return deviceSoundProvider()
 }

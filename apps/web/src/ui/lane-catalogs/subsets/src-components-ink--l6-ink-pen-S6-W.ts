@@ -11,8 +11,14 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "l6-ink-pen-S6-W": {
     "l6.ink.pen.grid": "Snap regions to a grid",
+    "l6.ink.pen.grid.coarse": "Coarse",
+    "l6.ink.pen.grid.fine": "Fine",
+    "l6.ink.pen.grid.medium": "Medium",
+    "l6.ink.pen.grid.off": "Off",
     "l6.ink.pen.gridHint": "Region edges jump to the nearest grid line while you mark, move or resize.",
     "l6.ink.pen.handle": "Region handle size",
+    "l6.ink.pen.handle.large": "Large",
+    "l6.ink.pen.handle.normal": "Normal",
     "l6.ink.pen.handleHint": "How big the corner handle is when you resize a region.",
     "l6.ink.pen.palm": "Ignore my palm",
     "l6.ink.pen.palmHint": "While the pen is working, touches from a resting hand do not mark or move regions.",

@@ -167,7 +167,7 @@ async function buildPrompt(
  * With `feature`: the envelope + manual mode for that feature.
  */
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const url = new URL(req.url)
   const featureName = url.searchParams.get('feature')
   const settings = await getAISettingsFromDb()
@@ -228,7 +228,7 @@ const postSchema = z.object({
 
 /** POST — with `result`: validate a pasted reply; with `params` only: build the envelope (large payloads). */
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = sourcesWorkspace(requirePrincipal(req))
+  const workspaceId = sourcesWorkspace(requirePrincipal(req, { capability: 'content.read' }))
   const body = await readJson(req, postSchema)
   const feature = getAIFeature(body.feature)
   if (!feature) {

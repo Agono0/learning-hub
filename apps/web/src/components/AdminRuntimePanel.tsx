@@ -14,7 +14,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Callout, Panel, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l15b-admin-console'
 
 interface AppliedMigration {
   id: number

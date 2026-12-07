@@ -13,6 +13,7 @@ import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { en } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-radar'
 import { ToastProvider } from '@/ui'
 
@@ -58,7 +59,11 @@ vi.mock('../../src/components/WeaknessHistoryPanel', () => ({ WeaknessHistoryPan
 
 import WeaknessRadarPage from '../../app/weakness/page'
 
-const applyName = en['a11.weakness.leeches.applySplit'].replace('{count}', '2')
+// The strings below are ICU messages, not templates with a `{count}` hole: the tab label is a
+// plural, so `replace('{count}', '1')` left the plural's own braces in the expected name and the
+// case could never find the tab it was looking for. Format them the way the page does.
+const t = createTranslator('en').t
+const applyName = t('a11.weakness.leeches.applySplit', { count: 2 })
 
 async function applySplit() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -71,7 +76,7 @@ async function applySplit() {
   )
   fireEvent.click(
     await screen.findByRole('tab', {
-      name: en['a11.weakness.tab.leeches'].replace('{count}', '1'),
+      name: t('a11.weakness.tab.leeches', { count: 1 }),
     }),
   )
   fireEvent.click(await screen.findByRole('button', { name: applyName }))
@@ -110,7 +115,7 @@ describe('/weakness apply split follows what the route did', () => {
 
     expect(await screen.findByText(en['a11.weakness.leeches.decomposed'])).toBeTruthy()
     expect(
-      await screen.findByText(en['a11.weakness.toast.decomposedBody'].replace('{count}', '1')),
+      await screen.findByText(t('a11.weakness.toast.decomposedBody', { count: 1 })),
     ).toBeTruthy()
   })
 })

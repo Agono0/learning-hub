@@ -577,6 +577,8 @@ export const platformIntakeLog = table(
   'platform_intake_log',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The principal the row belongs to (migration 750). Null only on rows older than the column. */
+    ownerId: text('owner_id'),
     at: text('at').notNull(),
     kind: text('kind').notNull(),
     outcome: text('outcome').notNull(),
@@ -594,6 +596,8 @@ export type PlatformIntakeLogRow = typeof platformIntakeLog.$inferSelect
  */
 export const importManifests = table('import_manifests', {
   batchId: text('batch_id').primaryKey(),
+  /** The principal the batch belongs to (migration 750). Null only on rows older than the column. */
+  ownerId: text('owner_id'),
   manifest: text('manifest').notNull(),
   startedAt: text('started_at').notNull(),
   updatedAt: text('updated_at').notNull(),
@@ -1868,6 +1872,29 @@ export const pageTurnIns = table('page_turn_ins', {
   reopenedAt: integer('reopened_at'),
 })
 export type PageTurnInRow = typeof pageTurnIns.$inferSelect
+
+/**
+ * An assignment a page can be turned in to (issue #5695): the row that owns who the teachers are
+ * and when the work is due. A turn in reads both from here and never from its own request, so the
+ * person handing work in cannot choose who grades it or move the deadline.
+ */
+export const pageAssignments = table(
+  'page_assignments',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    id: text('id').notNull(),
+    title: text('title').notNull().default(''),
+    /** The people who open, reopen and split the turn ins; set by a workspace admin. */
+    teacherIds: text('teacher_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    dueAt: integer('due_at'),
+    closesAt: integer('closes_at'),
+    zone: text('zone'),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.id] })],
+)
+export type PageAssignmentRow = typeof pageAssignments.$inferSelect
 
 /** A member's name and color in one page workspace (spec 09 COL-1110 to COL-1115). */
 export const pageWorkspacePresence = table(

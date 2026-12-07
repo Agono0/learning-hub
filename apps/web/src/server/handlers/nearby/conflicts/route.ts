@@ -12,7 +12,7 @@
 import { z } from 'zod'
 import * as syncConflictsRepo from '@learning-hub/db/repos/sync-conflicts'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '../access'
+import { requireOwnerPrincipal } from '../access'
 
 const resolveSchema = z.object({
   id: z.string().min(1).max(400),
@@ -37,7 +37,7 @@ function present(rows: ReturnType<typeof syncConflictsRepo.listSyncConflicts>) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requireOwnerPrincipal(req, { capability: 'content.read' })
   const all = new URL(req.url).searchParams.get('all') === '1'
   const rows = syncConflictsRepo.listSyncConflicts({ unresolvedOnly: !all })
   return Response.json({
@@ -48,7 +48,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requireOwnerPrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, resolveSchema)
   const row = syncConflictsRepo.resolveSyncConflict(body.id, body.resolution)
   if (!row) throw new ApiError(404, 'no such conflict')

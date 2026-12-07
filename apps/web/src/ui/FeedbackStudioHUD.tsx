@@ -86,7 +86,7 @@ export function FeedbackStudioHUD(props: FeedbackStudioHUDProps) {
   return (
     <section
       dir="ltr"
-      aria-label="Feedback quality metrics"
+      lang="en" aria-label="Feedback quality metrics"
       className={cx(
         'rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur-sm dark:border-neutral-700/60 dark:bg-neutral-900/40',
         props.className,

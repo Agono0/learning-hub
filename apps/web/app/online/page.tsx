@@ -1,6 +1,7 @@
 'use client'
 
 import { SharedTimerChip } from '@/components/ambient/SharedTimerChip'
+import { writeClipboardText } from '@/lib/clipboard'
 import { timerFromRoom, timerRefusalKey } from '@/lib/shared-timer-view'
 import { canControlTimer } from '@learning-hub/core/ambient/shared-timer'
 import { formatDate, formatNumber, formatTime } from '@learning-hub/core/i18n/index'
@@ -227,6 +228,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   const [chatMessages, setChatMessages] = useState<RoomMessage[]>([])
   const [chatInput, setChatInput] = useState('')
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   const [followingRoomTimer, setFollowingRoomTimer] = useState(true)
   const socketRef = useRef<OnlineSocket<StudyRoomState, RoomMessage> | null>(null)
   const [connStatus, setConnStatus] = useState<ConnectionStatus>('connecting')
@@ -344,11 +346,15 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
     setChatInput('')
   }
 
-  const handleCopyCode = () => {
+  const handleCopyCode = async () => {
     if (!activeRoom) return
-    void navigator.clipboard.writeText(activeRoom.code)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    const ok = await writeClipboardText(activeRoom.code)
+    setCopied(ok)
+    setCopyFailed(!ok)
+    setTimeout(() => {
+      setCopied(false)
+      setCopyFailed(false)
+    }, 2000)
   }
 
   /**
@@ -500,7 +506,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                 <div className="flex items-center gap-2 text-xs text-faint mt-1">
                   <span>{t('rooms.code.label')}</span>
                   <button
-                    onClick={handleCopyCode}
+                    onClick={() => void handleCopyCode()}
                     aria-label={t('rooms.code.copy')}
                     className="flex items-center gap-1 font-mono font-bold text-indigo-400 hover:underline"
                   >
@@ -510,6 +516,11 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
                     ) : (
                       <Copy className="h-3 w-3" />
                     )}
+                    {copyFailed ? (
+                      <span role="status" className="text-xs font-normal text-status-danger-text">
+                        {t('clipboard.copyFailed')}
+                      </span>
+                    ) : null}
                   </button>
                 </div>
               </div>

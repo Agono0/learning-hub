@@ -189,7 +189,7 @@ export function StudyPlannerMatrix({
               <a
                 href="/api/study-plan?format=ics"
                 download="learning-hub-study-schedule.ics"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-xs font-medium text-ac-text dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 text-xs font-medium text-ac-text dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition [@media(pointer:coarse)]:min-h-11"
               >
                 <Download className="h-3.5 w-3.5" />
                 {t('pln.mx.export')}

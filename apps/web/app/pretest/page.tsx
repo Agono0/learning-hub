@@ -15,6 +15,7 @@ import { FlaskConical, Lightbulb } from 'lucide-react'
 import { PretestingLab, type PretestCandidate } from '@/components/PretestingLab'
 import { Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { MotionSurface } from '@/motion'
 
 interface PretestingPayload {
@@ -29,6 +30,7 @@ interface PretestingPayload {
 }
 
 export default function PretestPage() {
+  const { t } = useAppTranslator()
   const q = useQuery({
     queryKey: ['cognitive-pretesting'],
     queryFn: () => apiGet<PretestingPayload>('/api/cognitive/pretesting'),
@@ -37,14 +39,14 @@ export default function PretestPage() {
   return (
     <MotionSurface id="pretest.page" as="div" className="space-y-4 pb-8">
       <PageHeader
-        title="Pretest Lab"
-        subtitle="Guess before you study: failed retrieval attempts are encoding events, not wasted time (Kornell, Hays & Bjork 2009)."
+        title={t('s4.page.pretest.title')}
+        subtitle={t('s4.page.pretest.subtitle')}
         icon={<FlaskConical className="h-5 w-5" />}
       />
 
       {q.isError ? (
-        <Callout tone="danger" title="Could not load pretest candidates">
-          The ranking endpoint did not respond. Try again in a moment.
+        <Callout tone="danger" title={t('s4.el.pretest.loadFailed')}>
+          {t('s4.el.pretest.loadFailedBody')}
         </Callout>
       ) : q.isLoading || !q.data ? (
         <div className="space-y-3" aria-hidden="true">
@@ -52,16 +54,19 @@ export default function PretestPage() {
           <Skeleton className="h-40 w-full" />
         </div>
       ) : q.data.sampleSize === 0 ? (
-        <EmptyState icon={<Lightbulb className="h-8 w-8" />} title="No young cards to pretest yet">
-          The protocol targets new material (stability &lt; 3 days). Import or create cards, then
-          come back.
+        <EmptyState
+          icon={<Lightbulb className="h-8 w-8" />}
+          title={t('s4.el.pretest.emptyTitle')}
+        >
+          {t('s4.el.pretest.emptyBody')}
         </EmptyState>
       ) : (
         <>
           <PretestingLab candidates={q.data.candidates} />
           {/* The protocol name, citation and note are engine output, always English: LTR block. */}
           <p dir="ltr" className="px-1 text-start text-xs text-tertiary dark:text-faint">
-            Protocol: {q.data.protocol?.name} · {q.data.protocol?.citation}. {q.data.protocol?.note}
+            {t('s4.el.pretest.protocolLabel')} {q.data.protocol?.name} · {q.data.protocol?.citation}.{' '}
+            {q.data.protocol?.note}
           </p>
         </>
       )}

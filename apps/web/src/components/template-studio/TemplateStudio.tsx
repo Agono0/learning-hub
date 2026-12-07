@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { LayoutTemplate, Plus, Trash2 } from 'lucide-react'
+import { Eye, LayoutTemplate, Plus, Trash2 } from 'lucide-react'
 import {
   STARTERS,
   createStarter,
@@ -16,13 +16,14 @@ import {
   type StoredDraft,
 } from '@learning-hub/core/template-editor'
 import type { TemplateDocument } from '@learning-hub/core/template-doc'
-import { getWidget } from '@learning-hub/core/template-runtime'
+import { getWidget, sampleSource } from '@learning-hub/core/template-runtime'
 import { Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { TemplateEditor } from './TemplateEditor'
 import { InstalledPanel } from './InstalledPanel'
 import { InstallSheet, type InstallSheetStatus } from '@/components/template-runtime/InstallSheet'
 import type { DeckOption } from '@/components/template-runtime/NeedsMapping'
+import { TemplateRender } from '@/components/template-runtime/TemplateRender'
 import { HubApiError, apiGet } from '@/lib/transport'
 import {
   installFromRelease,
@@ -54,6 +55,13 @@ import './template-studio-lane-catalogs'
 export const TEMPLATE_DRAFTS_KEY = 'learning-hub.template-drafts.v1'
 /** Installed copies, kept apart from drafts so an update only touches creator-owned data. */
 export const TEMPLATE_INSTALLS_KEY = 'learning-hub.template-installs.v1'
+
+/**
+ * The width the install sheet draws a template at: a phone, the size most of these templates are read
+ * at, and the width that picks the narrow breakpoint. A preview at desktop width would show a reader
+ * a layout they will not see.
+ */
+const INSTALL_PREVIEW_WIDTH = 390
 
 export function StarterPicker({
   t,
@@ -103,9 +111,18 @@ export function TemplateStudio() {
     existingId: string | null
   } | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
+  /**
+   * Whether the draft about to open opens in preview mode. A reader can look at a draft the way it
+   * renders before touching it, which is the difference between opening the editor's most powerful
+   * surface cold and opening it having seen the result (#2584).
+   */
+  const [openInPreview, setOpenInPreview] = useState(false)
   /** The learner's choice per deck or plan the pending release names (VTB-420). */
   const [mapping, setMapping] = useState<ContentMapping>({})
   const [deckOptions, setDeckOptions] = useState<DeckOption[]>([])
+  // The sheet offers the learner's decks. A failed read used to arrive as no decks, and the sheet
+  // then said the copy would start empty. It keeps the failure and the sheet names it.
+  const [decksError, setDecksError] = useState<unknown>(null)
   const [picking, setPicking] = useState(false)
   /** The device store routes answered once; from then on every change is mirrored there. */
   const serverOk = useRef(false)
@@ -240,14 +257,25 @@ export function TemplateStudio() {
     [installs, installsUnreadable],
   )
   /** Installing a release opens the sheet first; nothing is saved until the recipient confirms. */
-  const onInstall = useCallback((release: StoredRelease) => {
-    setMapping({})
-    setPendingInstall({ release, status: 'idle', existingId: null })
+  const loadDecks = useCallback(() => {
+    setDecksError(null)
     // The deck list is read when the sheet opens, so a deck made a minute ago is offered.
-    void apiGet<{ decks?: { id: number | string; name: string }[] }>('/api/decks')
+    return apiGet<{ decks?: { id: number | string; name: string }[] }>('/api/decks')
       .then((r) => setDeckOptions((r.decks ?? []).map((d) => ({ id: String(d.id), name: d.name }))))
-      .catch(() => setDeckOptions([]))
+      .catch((err) => {
+        setDeckOptions([])
+        setDecksError(err)
+      })
   }, [])
+
+  const onInstall = useCallback(
+    (release: StoredRelease) => {
+      setMapping({})
+      setPendingInstall({ release, status: 'idle', existingId: null })
+      void loadDecks()
+    },
+    [loadDecks],
+  )
 
   const confirmInstall = useCallback(() => {
     if (!pendingInstall) return
@@ -287,15 +315,41 @@ export function TemplateStudio() {
     })
   }, [pendingInstall, installs, saveInstalls, mapping])
 
+  /**
+   * What installing will do, drawn before the Install button (#2584). The sheet already says what
+   * installing creates; this is the part no sentence carries, because a template decides the look of
+   * every page in the workspace. It renders the release's own document through the same renderer the
+   * editor's canvas uses, with sample data, so nothing here is a second implementation of the look.
+   */
+  const installPreview = pendingInstall ? (
+    <Panel title={t('template.canvas.title')}>
+      <div className="overflow-x-auto rounded-2xl bg-neutral-50 p-3 dark:bg-(--hub-sunken)">
+        <div className="mx-auto" style={{ width: INSTALL_PREVIEW_WIDTH, maxWidth: '100%' }}>
+          <TemplateRender
+            doc={pendingInstall.release.doc}
+            width={INSTALL_PREVIEW_WIDTH}
+            t={t}
+            // A learner with cards due, not the empty fixture: an empty sample shows a reader
+            // nothing about what the template does.
+            data={{ source: sampleSource('new') }}
+          />
+        </div>
+      </div>
+    </Panel>
+  ) : null
+
   const installSheet = pendingInstall && (
     <InstallSheet
       title={pendingInstall.release.doc.title}
+      preview={installPreview}
       level="install"
       licence={null}
       status={pendingInstall.status}
       existingId={pendingInstall.existingId}
       needs={computeNeeds(pendingInstall.release.doc).needs}
       decks={deckOptions}
+      decksError={decksError}
+      onRetryDecks={() => void loadDecks()}
       mapping={mapping}
       onMappingChange={setMapping}
       onConfirm={confirmInstall}
@@ -407,8 +461,9 @@ export function TemplateStudio() {
         {notices}
         {installSheet}
         <TemplateEditor
-          key={open.id}
+          key={`${open.id}:${openInPreview ? 'preview' : 'edit'}`}
           doc={open.doc}
+          initialPreview={openInPreview}
           releases={open.releases}
           onRelease={onRelease}
           onReleaseUpdate={onReleaseUpdate}
@@ -474,7 +529,10 @@ export function TemplateStudio() {
                 <button
                   type="button"
                   className="min-w-0 flex-1 text-start"
-                  onClick={() => setOpenId(d.id)}
+                  onClick={() => {
+                    setOpenInPreview(false)
+                    setOpenId(d.id)
+                  }}
                 >
                   <div dir="auto" className="truncate font-medium">
                     {d.doc.title}
@@ -483,6 +541,15 @@ export function TemplateStudio() {
                     {t('template.studio.updated', { when: fmt(d.updatedAt) })}
                   </div>
                 </button>
+                <IconButton
+                  label={t('template.canvas.previewToggle')}
+                  onClick={() => {
+                    setOpenInPreview(true)
+                    setOpenId(d.id)
+                  }}
+                >
+                  <Eye className="h-4 w-4" />
+                </IconButton>
                 <IconButton
                   label={t('template.studio.delete')}
                   onClick={() =>

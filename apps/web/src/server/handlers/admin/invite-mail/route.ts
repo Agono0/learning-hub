@@ -13,6 +13,7 @@ import * as inviteMailRepo from '@learning-hub/db/repos/invite-mail'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { readInviteMail } from '@/server/invite-mail'
+import { assertHostedWorkAllowed } from '@/server/workspace-rules'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -46,6 +47,8 @@ export const POST = withRoute(async (req: Request) => {
     workspaceId: body.workspaceId,
   })
   const memberId = requireSeat(body.workspaceId, principal.actorId)
+  // Re-sending an invite mails new work into the workspace (SUS-001 rule 2).
+  assertHostedWorkAllowed(body.workspaceId)
   const before = readInviteMail({
     workspaceId: body.workspaceId,
     now: new Date().toISOString(),

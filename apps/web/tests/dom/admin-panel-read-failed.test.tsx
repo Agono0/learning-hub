@@ -48,7 +48,7 @@ const cases: { name: string; node: React.ReactElement }[] = [
   {
     name: 'HandoverPanel',
     node: (
-      <HandoverPanel workspaceId="ws-1" members={[]} selfMemberId={null} t={t} reload={() => {}} />
+      <HandoverPanel workspaceId="ws-1" workspaceName="ws-1" members={[]} selfMemberId={null} t={t} reload={() => {}} />
     ),
   },
   {
@@ -56,6 +56,7 @@ const cases: { name: string; node: React.ReactElement }[] = [
     node: (
       <AnnouncementsPanel
         workspaceId="ws-1"
+        workspaceName="ws-1"
         members={[]}
         selfMemberId={null}
         t={t}

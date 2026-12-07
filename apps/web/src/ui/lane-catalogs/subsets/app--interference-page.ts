@@ -10,6 +10,9 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "interference-page": {
+    "interference.band.high": "high",
+    "interference.band.low": "low",
+    "interference.band.watch": "watch",
     "interference.drill.hadIt": "I had it",
     "interference.drill.heading": "Drill, item {step} of {total}",
     "interference.drill.mixedUp": "I mixed it up",
@@ -28,6 +31,8 @@ registerLaneCatalogs({
     "interference.pair.heading": "Cards #{a} and #{b}: {kind}",
     "interference.pair.similarity": "Question similarity {cue}, answer similarity {target}. {evidence}",
     "interference.saveFailed": "The action could not be saved. Try again.",
+    "interference.status.confirmed": "confirmed",
+    "interference.status.dismissed": "dismissed",
     "interference.subtitle": "Cards that look alike compete when you try to recall them. Find them, then make them distinct.",
     "interference.summary.confirmed": "{n, plural, one {# pair} other {# pairs}} confirmed.",
     "interference.summary.dismissed": "{n, plural, one {# pair} other {# pairs}} dismissed.",

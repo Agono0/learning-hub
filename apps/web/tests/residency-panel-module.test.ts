@@ -39,11 +39,11 @@ describe('the residency screen speaks for the module', () => {
   it('refuses a region this deployment does not run, and names the ones it does', () => {
     const refused = chooseRegion({ region: 'mars-olympus', chosenOn: '2026-01-01' })
     expect(refused.ok).toBe(false)
-    expect(refused.ok === false && refused.reason).toContain('eu-central')
+    expect(refused.ok === false && refused.reason).toContain('eu')
   })
 
   it('labels a workspace from before regions as assigned, not chosen', () => {
-    const record = assignedRegion({ measured: 'eu-central', assignedOn: '2025-01-01' })
+    const record = assignedRegion({ measured: 'eu', assignedOn: '2025-01-01' })
     const row = residencyRow(record)
     expect(record.chosen).toBe(false)
     expect(row.line).toContain('assigned')

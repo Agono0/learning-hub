@@ -17,7 +17,7 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { PropertyTypeOptions } from './PropertyTypeOptions'
 import { useStoredSetting } from '@/lib/settings-store'
-import { writeDeviceStorage } from '@/lib/device-storage'
+import { readDeviceStorage, removeDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import {
   readViewDraft,
   viewDraftKey,
@@ -161,7 +161,7 @@ export function DatabaseWorkspace() {
           // A stored workspace that no longer exists must not silently become the first
           // one: every request on this page is scoped by this id. Leave the picker empty
           // so the reader chooses, and only default when nothing was ever stored.
-          const stored = localStorage.getItem('databases-active-workspace')
+          const stored = readDeviceStorage('databases-active-workspace')
           const remembered = stored ? r.workspaces.find((w) => w.id === stored)?.id : undefined
           setScope(remembered ?? (stored ? '' : (r.workspaces[0]?.id ?? '')))
         }
@@ -219,7 +219,7 @@ export function DatabaseWorkspace() {
         const selected = d.views.some((v) => v.id === viewId) ? viewId : d.defaultViewId
         const savedView = d.views.find((v) => v.id === selected)!
         const local = readViewDraft(
-          localStorage.getItem(viewDraftKey(scope, id, selected)),
+          readDeviceStorage(viewDraftKey(scope, id, selected)),
           d,
           savedView,
         )
@@ -399,10 +399,16 @@ export function DatabaseWorkspace() {
       }
       const key = viewDraftKey(scope, id, viewId)
       if (sameConfig(config, view.config)) {
-        localStorage.removeItem(key)
+        try {
+          localStorage.removeItem(key)
+        } catch {
+          // A blocked device cannot hold a stale draft either; the view change below still applies.
+        }
         setDraft(null)
       } else {
-        localStorage.setItem(key, JSON.stringify(next))
+        // The view change is applied in memory; a device that refuses the draft is reported by the
+        // storage notice, not by a "change failed" for something that did change.
+        writeDeviceStorage(key, JSON.stringify(next))
         setDraft(next)
       }
       setOffset(0)
@@ -420,7 +426,7 @@ export function DatabaseWorkspace() {
       writeDeviceStorage('pages-active-workspace', scope)
   }
 
-  const openRow = database?.rows.find((row) => row.id === openRowId)
+  const openRow = database?.rows?.find((row) => row.id === openRowId)
   return (
     <div
       className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100"
@@ -820,7 +826,7 @@ export function DatabaseWorkspace() {
               t={t}
               onChange={updateDraft}
               onReset={() => {
-                localStorage.removeItem(viewDraftKey(scope, id, viewId))
+                removeDeviceStorage(viewDraftKey(scope, id, viewId))
                 setDraft(null)
                 setOffset(0)
                 setRevision((r) => r + 1)
@@ -829,7 +835,7 @@ export function DatabaseWorkspace() {
                 void action(async () => {
                   if (!draft) return
                   await viewAction({ action: 'update', view: { ...view, config: draft.config } })
-                  localStorage.removeItem(viewDraftKey(scope, id, viewId))
+                  removeDeviceStorage(viewDraftKey(scope, id, viewId))
                   setDraft(null)
                 })
               }

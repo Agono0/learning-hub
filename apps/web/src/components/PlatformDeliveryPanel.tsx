@@ -15,7 +15,8 @@ import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, Panel, Scroller } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--c6-platform-server'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 interface DeliveryRecord {
   id: string

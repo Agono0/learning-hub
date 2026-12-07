@@ -12,7 +12,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { filterFromUrl } from '../query'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const format = url.searchParams.get('format') ?? 'markdown'
   if (format !== 'markdown' && format !== 'csv' && format !== 'citations') {

@@ -30,7 +30,7 @@ import {
   type ShortSyntaxSuggestion,
   type ShortSyntaxTokenKind,
 } from '@learning-hub/core/tasks/short-syntax'
-import { formatTrackedDuration } from '@learning-hub/core'
+import { formatTrackedDuration } from '@learning-hub/core/i18n/format-dates'
 import { apiSend } from '@/lib/transport'
 import { Badge, Button, TextField } from '@/ui'
 import { TaskTemplatePicker } from './TaskTemplatePicker'
@@ -438,7 +438,7 @@ export function AddTaskBar({ todayIso, tags, projects, onCreated }: AddTaskBarPr
         </div>
       )}
 
-      <label className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300">
+      <label className="flex items-center gap-2 text-sm text-neutral-600 dark:text-neutral-300 py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input type="checkbox" checked={keepDone} onChange={(e) => setKeepDone(e.target.checked)} />
         {t('taskspanels.addbar-keep-done')}
       </label>

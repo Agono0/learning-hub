@@ -10,7 +10,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/journal/weekly?weekStart=YYYY-MM-DD&tzOffset=N — the honest weekly review from real data. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const resolved = resolveWeekStart(url.searchParams.get('weekStart'), new Date(), tz)

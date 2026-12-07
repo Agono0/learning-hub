@@ -11,6 +11,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { Flag, RotateCcw } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { readDeviceStorage } from '@/lib/device-storage'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, Panel, TextField } from '@/ui'
 
@@ -65,7 +66,7 @@ export function ReportWrongAnswer({ itemId: fixedItemId }: { itemId?: string }) 
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    setWorkspaceId(window.localStorage.getItem(WORKSPACE_KEY))
+    setWorkspaceId(readDeviceStorage(WORKSPACE_KEY))
   }, [])
 
   const loadOutcomes = useCallback(async () => {

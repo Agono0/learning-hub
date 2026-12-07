@@ -176,8 +176,14 @@ function wiringFor(id: string): Wiring {
           text.includes(`writeStoredSetting('${id}'`) ||
           (file.endsWith('.tsx') && text.includes('writeStoredSetting(')),
       ),
+    // A reader may name its type argument (`readStoredSetting<string>('id')`), which is the idiomatic
+    // form, so the pattern has to accept the generic as well as the bare call. Missing it reported
+    // three settings as unread that the app reads every time it renders.
     read: mentions.some(
-      ({ text }) => text.includes('useStoredSetting<') || text.includes('readStoredSetting('),
+      ({ text }) =>
+        text.includes('useStoredSetting<') ||
+        text.includes('readStoredSetting(') ||
+        text.includes('readStoredSetting<'),
     ),
   }
 }

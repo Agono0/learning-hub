@@ -51,8 +51,10 @@ describe('shared course panel', () => {
     const html = render()
     expect(html).toContain('Fractions, slowly')
     expect(html).toContain('Halves first')
-    expect(html).toContain('Beginner · EN · 4 hours')
-    expect(html).toContain('Halves · 3 lessons')
+    expect(html).toContain('Beginner · English · 4 hours')
+    // Content text carries its own direction; the separator and the count are one unbreakable run.
+    expect(html).toContain('<span dir="auto">Halves</span>')
+    expect(html).toContain(' · 3 lessons</span>')
   })
 
   it('offers enrol when the visitor can enrol', () => {
@@ -81,7 +83,9 @@ describe('shared course panel', () => {
   it('leaves out the parts a course does not state', () => {
     const html = render({ preview: { ...preview, level: null, estHours: null, subtitle: null } })
     expect(html).not.toContain('hours')
-    expect(html).toContain('EN')
+    // The language is a name, not the stored code: "English", never "EN".
+    expect(html).toContain('English')
+    expect(html).not.toContain('EN')
   })
 })
 

@@ -610,7 +610,9 @@ export default function AudioCommutePage() {
                     {phase === 'pause' ? (
                       <div>
                         <div className="font-mono text-2xl font-bold text-ac-text">
-                          {(pauseRemainingMs / 1000).toFixed(1)}s
+                          {t('s4l.audio-commute.pauseCountdown', {
+                            seconds: pauseRemainingMs / 1000,
+                          })}
                         </div>
                         <div className="text-xs uppercase tracking-wider text-tertiary">
                           {t('s4l.audio-commute.15')}

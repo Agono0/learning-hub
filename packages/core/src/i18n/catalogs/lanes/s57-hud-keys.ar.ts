@@ -83,6 +83,8 @@ export const ar: Record<string, string> = {
   's57.interleavinghud.29': '· المنفعة',
   's57.interleavinghud.30': 'منفعة التباين',
   's57.interleavinghud.31': 'لا توجد بيانات تباين.',
+  's57.interleavinghud.32':
+    'روهرر وتايلور (2007) • كورنيل وبيورك (2008) • جيك وهوليويك (1983)',
   's57.knowledgespacehud.01': 'محرّك التقييم التكيّفي KST',
   's57.knowledgespacehud.02': 'اكتمل التقييم ({reason})',
   's57.knowledgespacehud.03': 'قيد التقدّم',
@@ -323,6 +325,9 @@ export const ar: Record<string, string> = {
   's57.selfexplanationhud.22': 'شُخّصت نتيجة الفشل',
   's57.selfexplanationhud.23': 'اختبر الشروط الحدّية',
   's57.selfexplanationhud.24': 'مواءمة الكلمات المفتاحية الميكانيكية:',
+  's57.selfexplanationhud.25':
+    'Chi وآخرون (1989) عمق التبرير • Aleven وKoedinger (2002) تسمية القاعدة',
+  's57.selfexplanationhud.26': 'أليفن (2002) • رينكل (2002)',
   's57.skillshud.01': 'هندسة',
   's57.skillshud.02': 'بيداغوجيا',
   's57.skillshud.03': 'ما وراء المعرفة',

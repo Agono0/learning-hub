@@ -32,8 +32,11 @@ const VALID = {
   updatedAt: '2026-12-05T00:00:00.000Z',
 }
 
-vi.mock('@learning-hub/db', async (orig) => {
-  const actual = (await orig()) as typeof import('@learning-hub/db')
+// The route imports `listFriends` and `updateFriendSync` from `@learning-hub/db/repos/social` (#4814),
+// so an index mock intercepted neither and `stored` below was a spy on a function nothing called. The
+// leaf keeps its real exports, with the two the route takes replaced by spies.
+vi.mock('@learning-hub/db/repos/social', async (orig) => {
+  const actual = (await orig()) as typeof import('@learning-hub/db/repos/social')
   return { ...actual, listFriends: vi.fn(), updateFriendSync: vi.fn() }
 })
 
@@ -49,7 +52,7 @@ beforeAll(async () => {
 })
 
 async function sync(body: string) {
-  const db = await import('@learning-hub/db')
+  const db = await import('@learning-hub/db/repos/social')
   const fetch = await import('@/server/bounded-fetch')
   vi.mocked(db.listFriends).mockReturnValue([FRIEND] as never)
   vi.mocked(db.updateFriendSync).mockClear()

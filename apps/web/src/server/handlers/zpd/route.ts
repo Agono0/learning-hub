@@ -17,12 +17,12 @@ import {
   evaluateProblemChoice,
   generateFSRSZpdDeck,
   getGraduatedPromptAtTier,
-  getZpdScenarioById,
   listZpdScenarios,
   PromptAttemptEventSchema,
 } from '@learning-hub/core/dynamic-assessment'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { canonicalOr404 } from '../_canonical'
 
 const ZpdActionSchema = z.object({
   action: z
@@ -41,7 +41,7 @@ const ZpdActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const scenarios = listZpdScenarios()
 
   return Response.json({
@@ -51,9 +51,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, ZpdActionSchema)
-  const scenario = getZpdScenarioById(body.scenarioId) || listZpdScenarios()[0]
+  const scenario = canonicalOr404(listZpdScenarios(), body.scenarioId, 'zpd scenario')
 
   if (body.action === 'evaluate_problem') {
     let targetProblem

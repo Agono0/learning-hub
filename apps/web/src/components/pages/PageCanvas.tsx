@@ -18,6 +18,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MotionSurface } from '@/motion'
+import { readDeviceStorage } from '@/lib/device-storage'
 import * as pageRules from '@learning-hub/core/pages/index'
 import * as shareSurface from '@learning-hub/core/pages/share-surface'
 import { toPlainText } from '@learning-hub/core/blocks/text'
@@ -134,7 +135,7 @@ export function PageCanvas() {
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search)
     setWorkspaceId(
-      fromUrl.get('workspaceId') || localStorage.getItem('pages-active-workspace') || '',
+      fromUrl.get('workspaceId') || readDeviceStorage('pages-active-workspace') || '',
     )
     setPageId(fromUrl.get('pageId') ?? '')
     setWindowWidth(window.innerWidth)
@@ -221,10 +222,13 @@ export function PageCanvas() {
   const ordered = useMemo(() => flatten(blocks), [blocks])
   const words = useMemo(() => ordered.map(blockWords).join('\n'), [ordered])
 
-  const directionSetting = (detail?.page.properties.direction ??
-    'auto') as pageRules.DirectionSetting
+  // The detail comes back from a stored payload and nothing checks its shape, so a body without
+  // its page is read as no page at all rather than throwing on every field below.
+  const page = detail?.page ?? null
+
+  const directionSetting = (page?.properties?.direction ?? 'auto') as pageRules.DirectionSetting
   const direction = pageRules.resolveDirection({ page: directionSetting, content: words })
-  const chosenWidth = detail?.page.width ?? pageRules.PAGE_WIDTH_DEFAULT
+  const chosenWidth = page?.width ?? pageRules.PAGE_WIDTH_DEFAULT
   const layout = pageRules.layoutWidth(chosenWidth, windowWidth)
 
   const outline = pageRules.outlinePanelView({ blocks, surface: 'page' })
@@ -264,13 +268,13 @@ export function PageCanvas() {
     [tagRows, tagBy, tagNeedle],
   )
 
-  const hub = useMemo(() => readHub(detail?.page.properties ?? {}), [detail])
+  const hub = useMemo(() => readHub(page?.properties ?? {}), [page])
 
   const hubCandidates = useMemo<pageRules.CandidatePage>(() => {
-    if (!detail) return { items: [], nextOffset: null }
+    if (!page) return { items: [], nextOffset: null }
     const listed = new Set(hub.sections.flatMap((s) => s.links))
     const matched = pages
-      .filter((p) => p.id !== detail.page.id)
+      .filter((p) => p.id !== page.id)
       .map((p) => ({
         id: p.id,
         title: p.title,
@@ -278,11 +282,11 @@ export function PageCanvas() {
         readable: true,
       }))
     return pageRules.hubCandidates(
-      { id: detail.page.id, isHub: hub.isHub, sections: hub.sections },
+      { id: page.id, isHub: hub.isHub, sections: hub.sections },
       matched,
       listed,
     )
-  }, [detail, hub, pages])
+  }, [page, hub, pages])
 
   const run = (fn: () => Promise<void>) => fn().catch(fail)
 
@@ -318,7 +322,7 @@ export function PageCanvas() {
       now: Date.now(),
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       locale: undefined,
-      title: detail?.page.title ?? '',
+      title: page?.title ?? '',
       workspace: workspaceId,
     })
     if (expansion.warnings.length > 0)
@@ -333,9 +337,9 @@ export function PageCanvas() {
 
   const deletePage = () =>
     run(async () => {
-      if (!detail) return
-      await pagesRequest(`pages/${encodeURIComponent(detail.page.id)}`, workspaceId, 'DELETE')
-      setDeleted({ id: detail.page.id, title: detail.page.title, at: Date.now() })
+      if (!page) return
+      await pagesRequest(`pages/${encodeURIComponent(page.id)}`, workspaceId, 'DELETE')
+      setDeleted({ id: page.id, title: page.title, at: Date.now() })
       setNow(Date.now())
       setPageId('')
       setDetail(null)
@@ -355,8 +359,8 @@ export function PageCanvas() {
 
   const renamePage = () =>
     run(async () => {
-      if (!detail || renaming.trim() === '' || renaming === detail.page.title) return
-      await pagesRequest(`pages/${encodeURIComponent(detail.page.id)}`, workspaceId, 'PATCH', {
+      if (!page || renaming.trim() === '' || renaming === page.title) return
+      await pagesRequest(`pages/${encodeURIComponent(page.id)}`, workspaceId, 'PATCH', {
         title: renaming.trim(),
       })
       await Promise.all([loadPage(), loadPages()])
@@ -364,9 +368,9 @@ export function PageCanvas() {
 
   const duplicatePage = () =>
     run(async () => {
-      if (!detail) return
+      if (!page) return
       const r = await pagesRequest<{ pageId: string }>(
-        `pages/${encodeURIComponent(detail.page.id)}/duplicate`,
+        `pages/${encodeURIComponent(page.id)}/duplicate`,
         workspaceId,
         'POST',
         {},
@@ -377,8 +381,8 @@ export function PageCanvas() {
     })
 
   const exportPage = () => {
-    if (!detail) return
-    const file = pageRules.pageExportFile({ id: detail.page.id, title: detail.page.title }, blocks)
+    if (!page) return
+    const file = pageRules.pageExportFile({ id: page.id, title: page.title }, blocks)
     if (!pageRules.canSavePageFile(file)) {
       setMsg({ text: t('pageCanvas.exportEmpty'), error: true })
       return
@@ -393,9 +397,9 @@ export function PageCanvas() {
 
   const setWidth = (next: number) =>
     run(async () => {
-      if (!detail) return
+      if (!page) return
       const width = pageRules.normalizePageWidth(next)
-      await pagesRequest(`pages/${encodeURIComponent(detail.page.id)}`, workspaceId, 'PATCH', {
+      await pagesRequest(`pages/${encodeURIComponent(page.id)}`, workspaceId, 'PATCH', {
         width,
       })
       await loadPage()
@@ -405,9 +409,9 @@ export function PageCanvas() {
 
   const setLinkState = (state: string) =>
     run(async () => {
-      if (!detail) return
+      if (!page) return
       const r = await pagesRequest<{ link: { state: string; address: string | null } }>(
-        `pages/${encodeURIComponent(detail.page.id)}/link-access`,
+        `pages/${encodeURIComponent(page.id)}/link-access`,
         workspaceId,
         'POST',
         { state },
@@ -421,7 +425,7 @@ export function PageCanvas() {
     const starter = pageRules.HUB_STARTERS[language].find((s) => s.id === starterId)
     if (!starter) return
     const applied = pageRules.applyStarter(
-      { id: detail?.page.id ?? '', isHub: true, sections: hub.sections },
+      { id: page?.id ?? '', isHub: true, sections: hub.sections },
       starter,
     )
     saveHub({ isHub: true, sections: applied.sections })
@@ -430,7 +434,7 @@ export function PageCanvas() {
   const addCandidate = (id: string) => {
     const sections = hub.sections.length
       ? hub.sections.map((s, i) =>
-          i === 0 && pageRules.canLinkHubTo(detail?.page.id ?? '', id)
+          i === 0 && pageRules.canLinkHubTo(page?.id ?? '', id)
             ? { ...s, links: [...s.links, id] }
             : s,
         )
@@ -557,7 +561,7 @@ export function PageCanvas() {
           </ul>
         )}
 
-        {!detail ? (
+        {!page ? (
           <p className="text-sm opacity-70">{t('pageCanvas.needPage')}</p>
         ) : (
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -635,7 +639,7 @@ export function PageCanvas() {
                     <option value="rtl">{t('pageCanvas.direction.rtl')}</option>
                   </select>
                 </label>
-                <label className="flex items-center gap-2">
+                <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
                   <input
                     type="checkbox"
                     checked={singleKey}
@@ -653,7 +657,7 @@ export function PageCanvas() {
                 data-direction={direction}
               >
                 <h2 className="mb-2 text-lg font-semibold" dir="auto">
-                  {detail.page.title || t('vault.untitled')}
+                  {page.title || t('vault.untitled')}
                 </h2>
                 {ordered.length === 0 ? (
                   <p className="text-sm opacity-70">{t('pageCanvas.blocksEmpty')}</p>
@@ -910,7 +914,7 @@ export function PageCanvas() {
                     ? t('pageCanvas.hubOn', {
                         pages: String(
                           pageRules.hubCounts(
-                            { id: detail.page.id, isHub: true, sections: hub.sections },
+                            { id: page.id, isHub: true, sections: hub.sections },
                             {},
                           ).pages,
                         ),
@@ -961,7 +965,7 @@ export function PageCanvas() {
                         readHub({
                           hub: JSON.stringify(
                             pageRules.clearHubFlag({
-                              id: detail.page.id,
+                              id: page.id,
                               isHub: true,
                               sections: hub.sections,
                             }),

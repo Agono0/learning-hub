@@ -56,7 +56,7 @@ function del(deckId: number, query = '') {
 
 describe('deleting a deck', () => {
   it('previews what it would close, then closes it in the same act', async () => {
-    const deckId = dbpkg.findOrCreateDeck('Deck With A Link').id
+    const deckId = dbpkg.findOrCreateDeck({ workspaceId: null }, 'Deck With A Link').id
     await hostChannel('chan-live')
     await hostChannel('chan-quiet')
     dbpkg.setHostedChannelSourceDeck('chan-live', deckId)
@@ -81,8 +81,8 @@ describe('deleting a deck', () => {
   })
 
   it('leaves a channel of another deck alone', async () => {
-    const deckId = dbpkg.findOrCreateDeck('Deck To Delete').id
-    const otherId = dbpkg.findOrCreateDeck('Deck To Keep').id
+    const deckId = dbpkg.findOrCreateDeck({ workspaceId: null }, 'Deck To Delete').id
+    const otherId = dbpkg.findOrCreateDeck({ workspaceId: null }, 'Deck To Keep').id
     await hostChannel('chan-mine')
     await hostChannel('chan-theirs')
     dbpkg.setHostedChannelSourceDeck('chan-mine', deckId)

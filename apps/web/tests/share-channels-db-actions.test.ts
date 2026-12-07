@@ -35,7 +35,7 @@ beforeAll(async () => {
 
 describe('share-channels subscriber actions', () => {
   it('publishes from a deck, subscribes, imports and leaves', async () => {
-    const deck = dbmod.findOrCreateDeck('Share Test Deck', {})
+    const deck = dbmod.findOrCreateDeck({ workspaceId: null }, 'Share Test Deck', {})
     dbmod.createBasicCards(deck.id, 'Capital of France :: Paris\n2 + 2 :: 4', {})
 
     const published = await post({
@@ -112,7 +112,7 @@ describe('share-channels subscriber actions', () => {
   })
 
   it('refuses to publish a deck with no transportable cards', async () => {
-    const deck = dbmod.findOrCreateDeck('Empty Deck', {})
+    const deck = dbmod.findOrCreateDeck({ workspaceId: null }, 'Empty Deck', {})
     const res = await post({
       action: 'publish-from-library',
       deckId: deck.id,
@@ -130,7 +130,7 @@ describe('share-channels subscriber actions', () => {
   })
 
   it('merges a pasted manifest into the stored copy offline', async () => {
-    const deck = dbmod.findOrCreateDeck('Offline Deck', {})
+    const deck = dbmod.findOrCreateDeck({ workspaceId: null }, 'Offline Deck', {})
     dbmod.createBasicCards(deck.id, 'Only one :: answer', {})
     const published = await post({
       action: 'publish-from-library',

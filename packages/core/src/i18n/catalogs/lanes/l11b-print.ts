@@ -32,4 +32,6 @@ export const en: Record<string, string> = {
     'The document has {pages, plural, one {# sheet} other {# sheets}}; that range is not on it.',
   'l11b.print.range.passes':
     '{sheets, plural, one {# sheet} other {# sheets}} in {passes, plural, one {# pass} other {# passes}} of up to {perPass} sheets each.',
+  'l11b.print.refused':
+    'This deck came from a channel that does not allow export, so it cannot be printed as a sheet to pass on. Your own cards print freely.',
 }

@@ -3,7 +3,6 @@
  * so the Arabic catalog stays out of the first-paint chunk (scripts/gen-lane-catalogs.mjs).
  */
 export const ar: Record<string, string> = {
-  'planShare.title': 'شارك هذه الخطة',
   'planShare.intro': 'المشاركة خاصة حتى تُنشئها. أنت تختار ما تعرضه، ويمكنك سحبها في أي وقت.',
   'planShare.import.title': 'استورد قائمة مهام',
   'planShare.import.intro':
@@ -39,7 +38,6 @@ export const ar: Record<string, string> = {
   'planShare.import.loadFailed': 'تعذّر تحميل الاستيرادات السابقة.',
   'planShare.import.retry': 'حاول مرة أخرى',
   'planShare.import.previewAgain': 'الملف لم يعد مطابقًا للمعاينة. عاينه مرة أخرى قبل الاستيراد.',
-  'planShare.nav.import': 'استورد مهام',
   'shell.nav.tasks-import': 'استورد مهام',
   'shell.navShort.tasks-import': 'استورد',
 }

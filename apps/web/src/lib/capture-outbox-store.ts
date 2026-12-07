@@ -371,10 +371,6 @@ export function createDurableOutboxStore(rows: OutboxRowBackend, env?: StorageEn
 export const localOutboxStore = createDurableOutboxStore(createIdbRowBackend())
 
 /** Captures this device refused to store. The page says held, not saved, while these exist. */
-export function heldCaptures(): HeldCapture[] {
-  return localOutboxStore.held()
-}
-
 /**
  * Why a row's last send failed, keyed by client id, so the row can say it in plain words: `too_large`
  * when the server refused the size, `rejected` for any other 4xx the retry cannot fix. Cleared as

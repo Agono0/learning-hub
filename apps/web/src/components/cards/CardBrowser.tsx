@@ -249,6 +249,16 @@ export function CardBrowser() {
 
   const rows = page.data?.cards ?? []
   const visible = rows.map((row) => String(row.id))
+  // The server clamps a page size it will not serve and echoes the one it used, so paging follows
+  // the page that actually came back rather than the number the reader typed (#2796).
+  const servedPageSize = page.data?.pageSize ?? pageSize
+  // A floor total is a lower bound, so the end is only known when the answer is exact, or when a
+  // page came back short.
+  const hasNextPage = page.data
+    ? page.data.totalIsFloor
+      ? rows.length >= servedPageSize
+      : page.data.total > nextOffset(offset, servedPageSize)
+    : false
   /** Selected cards that are not on this page, so a selection is never silently bigger than it looks. */
   const hiddenSelected = hiddenSelectedCount(selection.ids, visible)
   // The confirm said "1 card" and named nothing, so at 390 a person tapping Suspend could not tell
@@ -804,12 +814,19 @@ export function CardBrowser() {
       )}
 
       {notice && (
-        <Callout tone={notice.tone === 'ok' ? 'info' : 'danger'} title={notice.text}>
-          {undo && (
-            <button className="btn" onClick={() => undoMutation.mutate(undo)}>
-              {t('cards.browser.undo')}
-            </button>
-          )}
+        <Callout tone={notice.tone === 'ok' ? 'info' : 'danger'} title={notice.text} />
+      )}
+
+      {/* The undo record is what the server can still reverse, so the affordance follows the record
+          and nothing else. It used to render inside the notice callout, which put an Undo button
+          under whatever sentence was last on screen - including a failure that had changed nothing -
+          and took it away the moment another report replaced that notice, while `undo` still held a
+          record the docblock above promises stays until it is used or refused. */}
+      {undo && (
+        <Callout tone="info" title={t('cards.browser.undo.lastChange')}>
+          <button className="btn" onClick={() => undoMutation.mutate(undo)}>
+            {t('cards.browser.undo')}
+          </button>
         </Callout>
       )}
 
@@ -889,7 +906,7 @@ export function CardBrowser() {
                     className={`cursor-pointer border-t border-neutral-200/60 max-sm:grid max-sm:grid-cols-[auto_1fr] max-sm:items-start max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-3 dark:border-neutral-800 ${checked ? 'bg-indigo-600/5' : ''}`}
                   >
                     <td role="cell" className="max-sm:pt-1">
-                      <label className="-my-1 inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:-my-3.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11">
+                      <label className="-my-1 inline-grid min-h-6 min-w-6 shrink-0 place-items-center [@media(pointer:coarse)]:-my-3.5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
                         {/* The box is drawn rather than left native, for the reason `DatabaseCheckbox`
                             gives: a native control paints in the scheme the browser is told about, and
                             in dark that scheme fills an unticked box with grey - the same weight as a
@@ -986,7 +1003,7 @@ export function CardBrowser() {
         <button
           className="btn-ghost"
           disabled={offset === 0}
-          onClick={() => setOffset(previousOffset(offset, page.data?.pageSize ?? pageSize))}
+          onClick={() => setOffset(previousOffset(offset, servedPageSize))}
           // The glyph is the whole visible label, so a screen reader had nothing but "‹" to announce.
           aria-label={t('cards.browser.pagePrev')}
         >
@@ -994,8 +1011,11 @@ export function CardBrowser() {
         </button>
         <button
           className="btn-ghost"
-          disabled={(page.data?.total ?? 0) <= nextOffset(offset, page.data?.pageSize ?? pageSize)}
-          onClick={() => setOffset(nextOffset(offset, page.data?.pageSize ?? pageSize))}
+          // The bound is computed above from the page that came back: a floor total says nothing
+          // about where the end is, so a full page keeps Next open instead of stranding the rows
+          // past the number the read happened to reach (#2796).
+          disabled={!hasNextPage}
+          onClick={() => setOffset(nextOffset(offset, servedPageSize))}
           aria-label={t('cards.browser.pageNext')}
         >
           ›

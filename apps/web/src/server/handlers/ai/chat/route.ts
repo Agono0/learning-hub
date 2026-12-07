@@ -129,7 +129,7 @@ function streamResponse(
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, chatSchema)
   const kind = body.kind ?? 'tutor'
   const messages = body.messages.filter((m) => m.role !== 'system')

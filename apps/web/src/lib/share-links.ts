@@ -8,6 +8,7 @@ import {
   parseShareTarget,
   type ParsedShareTarget,
 } from '@learning-hub/core/share-channels'
+import { writeClipboardText } from './clipboard'
 
 /** The app origin, or null in a native webview (which has no http origin). */
 export function appOrigin(): string | null {
@@ -31,40 +32,13 @@ export function shareLinkFor(parts: {
   }
 }
 
-export function parsePastedShareTarget(text: string): ParsedShareTarget {
-  return parseShareTarget(text)
-}
-
 /**
- * Plain-text copy (spec 25/12 PLAT-173): the async clipboard API first, then a
- * hidden-textarea fallback for pages where it is denied or missing. Returns
- * whether the text really reached the clipboard, so callers can say so instead
- * of failing silently.
+ * Plain-text copy (spec 25/12 PLAT-173): the guarded write in `./clipboard`, which tries the async
+ * clipboard API and falls back to a hidden textarea where it is denied or missing. Returns whether
+ * the text really reached the clipboard, so callers can say so instead of failing silently.
  */
 export async function copyToClipboard(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text)
-      return true
-    }
-  } catch {
-    // fall through to the selection fallback
-  }
-  try {
-    if (typeof document === 'undefined') return false
-    const area = document.createElement('textarea')
-    area.value = text
-    area.setAttribute('readonly', '')
-    area.style.position = 'fixed'
-    area.style.insetInlineStart = '-9999px'
-    document.body.appendChild(area)
-    area.select()
-    const ok = document.execCommand('copy')
-    document.body.removeChild(area)
-    return ok
-  } catch {
-    return false
-  }
+  return writeClipboardText(text)
 }
 
 const SECRET_PREFIX = 'lh-share-invite-secret:'

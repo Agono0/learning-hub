@@ -252,9 +252,14 @@ export function creditGroups(rows: readonly BundledAsset[]): CreditGroup[] {
 
 /**
  * Folders whose files share one licence and author, collapsed for display. Seventy launcher
- * icons are one credit, not seventy lines. The shallowest folder whose files all share licence
- * and author collapses, when it holds at least `minimum` files; anything else is listed file by
- * file.
+ * icons are one credit, not seventy lines.
+ *
+ * Where the fold lands is two rules, not one. A leaf folder - one holding only files - collapses
+ * on licence and author when it holds at least `minimum` files, and prints every distinct
+ * provenance it holds. A folder that still has subfolders collapses only when every member shares
+ * one provenance outright; otherwise it falls through to its children, so a shallow folder can
+ * never swallow a whole tree. That is why the row for a launcher set is `res/mipmap-hdpi` and not
+ * `res` (#4221, measured on the shipped table in `apps/web/public/credits.json`).
  *
  * Provenance is deliberately not part of that test. One file in a folder can be generated a
  * different way from its siblings - the Android monochrome launcher layer is - and folding on it

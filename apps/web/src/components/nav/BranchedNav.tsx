@@ -368,7 +368,7 @@ export function BranchedNav({
                 onClick={() => onToggleGroup?.(section.group)}
                 aria-expanded={open}
                 aria-controls={open ? panelId : undefined}
-                className="[@media(pointer:coarse)]:min-h-11 flex w-full items-center justify-between rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-widest text-faint transition-colors hover:bg-neutral-100 hover:text-neutral-600 rtl:tracking-normal dark:hover:bg-(--hub-panel-2) dark:hover:text-secondary"
+                className="[@media(pointer:coarse)]:min-h-11 flex w-full items-center justify-between rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-widest text-faint transition-colors hover:bg-neutral-100 hover:text-neutral-600 rtl:tracking-normal dark:hover:bg-(--hub-panel-2) dark:hover:text-secondary h-6 [@media(pointer:coarse)]:min-h-11"
               >
                 <span>{navGroupLabel(section.group, t)}</span>
                 <span className="flex items-center gap-1">

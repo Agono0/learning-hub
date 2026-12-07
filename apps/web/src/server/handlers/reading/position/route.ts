@@ -11,6 +11,7 @@ import { makePosition } from '@learning-hub/core/reading/reader-position'
 import { getBook, listBookPages, saveReadingPosition } from '@learning-hub/db/repos/reading-book'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../guard'
 
 const positionSchema = z.object({
   ordinal: z.number().int().min(0),
@@ -26,9 +27,10 @@ function parseId(id: string): number {
 }
 
 export const PUT = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const { id } = await ctx.params
   const sourceId = parseId(id)
+  sourceFor(principal, sourceId, 'content.edit')
   const body = await readJson(req, positionSchema)
 
   const stored = getBook(sourceId)

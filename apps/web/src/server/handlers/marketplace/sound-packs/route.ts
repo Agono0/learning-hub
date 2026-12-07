@@ -74,13 +74,13 @@ const submissionSchema = z.object({
 
 /** GET /api/marketplace/sound-packs */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return Response.json({ ok: true, listings: listAudioPackListings() })
 })
 
 /** POST /api/marketplace/sound-packs */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, submissionSchema)
   const result = publishAudioPack(body)
   if (!result.ok) {

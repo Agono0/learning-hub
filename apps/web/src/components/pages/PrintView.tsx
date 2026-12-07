@@ -113,7 +113,7 @@ export function PrintView() {
             </option>
           ))}
         </select>
-        <label className="flex min-h-11 items-center gap-2">
+        <label className="flex min-h-11 items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             checked={withSubpages}
@@ -136,6 +136,13 @@ export function PrintView() {
           onClick={() => {
             const root = loaded[0]
             if (!root) return
+            // A failed blocks read is not an empty page (#3128). The file would carry the title and no
+            // body, and nothing in it or in the app could tell it from a page that really has no
+            // blocks, so it is not written at all.
+            if (blocksFailed.includes(root.id)) {
+              setError(t('vault.print.exportUnavailable'))
+              return
+            }
             const file = pageExportFile(
               { id: root.id, title: root.title },
               blockBodies[root.id] ?? [],
