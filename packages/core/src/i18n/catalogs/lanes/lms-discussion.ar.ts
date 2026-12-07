@@ -36,6 +36,8 @@ export const ar: Record<string, string> = {
   'lmsd.search.button': 'ابحث',
   'lmsd.search.delay': 'قد يستغرق ظهور إجابة جديدة هنا حتى دقيقة.',
   'lmsd.search.empty': 'لم يُعثر على شيء. اطرحه سؤالًا.',
+  'lmsd.search.failed': 'تعذّر تنفيذ البحث.',
+  'lmsd.search.retry': 'حاول مرة أخرى',
   'lmsd.search.lesson': 'الدرس {id}',
   'lmsd.search.noAccepted': 'لا إجابة معتمدة بعد',
   'lmsd.search.scan': 'فهرس البحث غير متاح هنا، فهذا بحث مباشر في هذه الدورة.',

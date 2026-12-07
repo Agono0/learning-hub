@@ -42,6 +42,8 @@ export const en: Record<string, string> = {
   'lmsd.search.button': 'Search',
   'lmsd.search.delay': 'A very new answer can take up to a minute to appear here.',
   'lmsd.search.empty': 'Nothing found. Ask it as a question.',
+  'lmsd.search.failed': 'That search could not run.',
+  'lmsd.search.retry': 'Try again',
   'lmsd.search.lesson': 'Lesson {id}',
   'lmsd.search.noAccepted': 'no accepted answer yet',
   'lmsd.search.scan':

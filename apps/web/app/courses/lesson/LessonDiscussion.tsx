@@ -459,15 +459,23 @@ function Composer({
   )
 }
 
-function SearchBox({ t, courseId }: { t: ReturnType<typeof useAppTranslator>; courseId: number }) {
+export function SearchBox({
+  t,
+  courseId,
+}: {
+  t: ReturnType<typeof useAppTranslator>
+  courseId: number
+}) {
   const [query, setQuery] = useState('')
   const [hits, setHits] = useState<SearchHit[] | null>(null)
   const [mode, setMode] = useState<'fts5' | 'scan'>('fts5')
   const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
 
   const run = async () => {
     if (query.trim() === '') return
     setBusy(true)
+    setFailed(false)
     try {
       const res = await apiGet<{ hits: SearchHit[]; mode: 'fts5' | 'scan' }>(
         `/api/curriculum/discussion/search?courseId=${courseId}&q=${encodeURIComponent(query)}`,
@@ -475,7 +483,9 @@ function SearchBox({ t, courseId }: { t: ReturnType<typeof useAppTranslator>; co
       setHits(res.hits)
       setMode(res.mode)
     } catch {
-      setHits([])
+      // A search that failed is not a search that found nothing: "Nothing found" is a claim about
+      // this course's questions, and a read that never answered cannot make it (#2854).
+      setFailed(true)
     } finally {
       setBusy(false)
     }
@@ -501,7 +511,16 @@ function SearchBox({ t, courseId }: { t: ReturnType<typeof useAppTranslator>; co
         </Button>
       </form>
       <p className="text-xs text-tertiary">{t.t('lmsd.search.delay')}</p>
-      {hits !== null ? (
+      {failed ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <p role="alert" className="text-sm text-faint">
+            {t.t('lmsd.search.failed')}
+          </p>
+          <Button variant="ghost" onClick={() => void run()}>
+            {t.t('lmsd.search.retry')}
+          </Button>
+        </div>
+      ) : hits !== null ? (
         hits.length === 0 ? (
           <p className="text-sm text-faint">{t.t('lmsd.search.empty')}</p>
         ) : (
