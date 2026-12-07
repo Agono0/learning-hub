@@ -407,6 +407,10 @@ export const ar: Record<string, string> = {
   's4.el.backup.restore.choose': 'اختر نسخة ⁨.json⁩',
   's4.el.backup.restore.processing': 'جارٍ المعالجة…',
   's4.el.backup.restore.failed': 'فشلت الاستعادة',
+  's4.el.backup.restore.passphraseNeeded':
+    'هذه النسخة الاحتياطية مشفّرة. أدخل عبارة المرور لاستعادتها.',
+  's4.el.backup.restore.wrongPassphrase':
+    'عبارة المرور هذه لم تفتح النسخة الاحتياطية. تحقّق منها، أو استعد نسخة احتياطية غير مشفّرة.',
   's4.el.backup.restore.mergeDone':
     'اكتمل الدمج الذكي — +{inserted} مُدرج، {updated} محدَّث{rescheduledSuffix}',
   's4.el.backup.restore.mergeDone.rescheduled':

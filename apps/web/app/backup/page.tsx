@@ -15,6 +15,7 @@ import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
+import { refusalCode, refusalKeyForCode } from '@/lib/server-refusal'
 import {
   AlertTriangle,
   CheckCircle2,
@@ -106,6 +107,8 @@ interface SyncActionResponse {
   sync?: SyncConfigState
   devices?: SyncDeviceRow[]
   error?: string
+  /** The server's stable reason, when it named one (#6445). */
+  code?: string
 }
 
 interface DeckInfo {
@@ -141,6 +144,8 @@ interface ImportResult {
   rejections?: { index: number; reason: string }[]
   rejectionsTruncated?: boolean
   error?: string
+  /** The server's stable reason, when it named one (#6445). */
+  code?: string
 }
 
 interface RestoreResult {
@@ -154,9 +159,24 @@ interface RestoreResult {
   tombstoned?: number
   rescheduledCards?: number
   error?: string
+  /** The server's stable reason, when it named one (#6445). */
+  code?: string
 }
 
 const APKG_MAX_BYTES = 50 * 1024 * 1024
+
+/**
+ * The refusals `/api/backup` can name, in the person's language (#6445). The server's `code` is the
+ * contract; its English `error` is not, and this page no longer renders it - `data.error ?? t(...)`
+ * handed an Arabic reader an English sentence the moment the server had one to offer.
+ *
+ * The name says KEY because `scripts/gen-surface-catalogs.mjs` reads a map of dotted strings by its
+ * binding name; without it these two keys reach no subset and the page paints the raw key.
+ */
+const BACKUP_REFUSAL_KEYS: Record<string, string | undefined> = {
+  backup_passphrase_required: 's4.el.backup.restore.passphraseNeeded',
+  backup_decrypt_failed: 's4.el.backup.restore.wrongPassphrase',
+}
 
 function isBackupEnvelope(
   parsed: unknown,
@@ -184,6 +204,14 @@ export default function BackupPage() {
   // import rejection list is shared wording with the translated surfaces (spec 17.70 IRS-001 rule 8).
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
+  /**
+   * A refusal the server named, in the person's language, or the caller's own sentence when it named
+   * none this page knows. The server's English `error` is never consulted (#6445).
+   */
+  const refusalSentence = (code: string | undefined, fallback: string) => {
+    const key = refusalKeyForCode(code, BACKUP_REFUSAL_KEYS)
+    return key ? t(key) : fallback
+  }
   const qc = useQueryClient()
   const fileRef = useRef<HTMLInputElement | null>(null)
   const restoreRef = useRef<HTMLInputElement | null>(null)
@@ -330,7 +358,10 @@ export default function BackupPage() {
     },
     onSuccess: (res, action) => {
       if (!res.ok) {
-        setSyncFeedback({ kind: 'error', text: res.error ?? t('s4.el.backup.feedback.failed') })
+        setSyncFeedback({
+          kind: 'error',
+          text: refusalSentence(res.code, t('s4.el.backup.feedback.failed')),
+        })
         return
       }
       setPassphrase('')
@@ -452,7 +483,7 @@ export default function BackupPage() {
         setPending(null)
         setPreview(null)
       } else {
-        log({ kind: 'error', text: data.error ?? t('s4.el.backup.import.failed') })
+        log({ kind: 'error', text: refusalSentence(data.code, t('s4.el.backup.import.failed')) })
       }
     },
     onError: (e) =>
@@ -496,13 +527,18 @@ export default function BackupPage() {
         }
         void qc.invalidateQueries()
       } else {
-        log({ kind: 'error', text: data.error ?? t('s4.el.backup.restore.failed') })
+        log({ kind: 'error', text: refusalSentence(data.code, t('s4.el.backup.restore.failed')) })
       }
     },
     onError: (e) =>
       log({
         kind: 'error',
-        text: localizedFailureText('write', e, t('s4.el.failure.what.change'), t),
+        // A named refusal ("this passphrase does not unlock this backup") is worth more than the
+        // classified recovery line, which can only say the write did not go through.
+        text: refusalSentence(
+          refusalCode(e),
+          localizedFailureText('write', e, t('s4.el.failure.what.change'), t),
+        ),
       }),
   })
 

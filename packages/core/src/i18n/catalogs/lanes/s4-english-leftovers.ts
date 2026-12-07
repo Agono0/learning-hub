@@ -412,6 +412,10 @@ export const en: Record<string, string> = {
   's4.el.backup.restore.choose': 'choose backup .json',
   's4.el.backup.restore.processing': 'processing…',
   's4.el.backup.restore.failed': 'restore failed',
+  's4.el.backup.restore.passphraseNeeded':
+    'This backup is encrypted. Enter its passphrase to restore it.',
+  's4.el.backup.restore.wrongPassphrase':
+    'That passphrase did not unlock this backup. Check it, or restore a backup you did not encrypt.',
   's4.el.backup.restore.mergeDone':
     'smart merge complete — +{inserted} inserted, {updated} updated{rescheduledSuffix}',
   's4.el.backup.restore.mergeDone.rescheduled': ', {count} cards rescheduled',
