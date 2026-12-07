@@ -42,6 +42,9 @@ const BASELINE = (() => { const i = process.argv.indexOf('--baseline'); return i
  * again; a single entry point that is killed is reported as not fitting, by name.
  */
 const TARGET = (() => { const i = process.argv.indexOf('--target'); return i >= 0 ? Number(process.argv[i + 1]) : 1200 })()
+const BUDGET_MS = (() => { const i = process.argv.indexOf('--budget'); return (i >= 0 ? Number(process.argv[i + 1]) : 0) * 1000 })()
+const STARTED_AT = Date.now()
+let budgetSpent = false
 const WALL_MS = (() => { const i = process.argv.indexOf('--wall'); return (i >= 0 ? Number(process.argv[i + 1]) : 30) * 1000 })()
 const MAX_ROOTS = (() => { const i = process.argv.indexOf('--max-roots'); return i >= 0 ? Number(process.argv[i + 1]) : 4 })()
 const PRESPLIT = (() => { const i = process.argv.indexOf('--presplit'); return i >= 0 ? Number(process.argv[i + 1]) : 100000 })()
@@ -191,6 +194,7 @@ const run = buckets.slice(from, from + limit)
 
 /** Run one bucket through the native compiler, collecting its errors and the files it loaded. */
 function runBucket(bucket, index) {
+  const startedAt = Date.now()
   const dir = mkdtempSync(join(tmpdir(), 'lh-bounded-'))
   const config = join(dir, 'tsconfig.json')
   writeFileSync(
@@ -230,6 +234,11 @@ function runBucket(bucket, index) {
     .map((line) => line.trim())
   const timedOut = result.error?.code === 'ETIMEDOUT' || result.signal === 'SIGTERM'
   const killed = timedOut || /killed by SIGKILL|exited 137/.test(output)
+  if (flag('--progress')) {
+    const took = ((Date.now() - startedAt) / 1000).toFixed(1)
+    const label = killed ? 'killed' : result.status === 0 ? 'clean' : `${errors.length} error(s)`
+    console.error(`  program ${bucket.roots.length} root(s): ${programFiles.length} files, ${took}s, ${label}`)
+  }
   return { index, roots: bucket.roots, programFiles, errors, killed, timedOut, status: killed ? 'killed' : result.status }
 }
 
@@ -372,6 +381,11 @@ function children(bucket) {
 }
 
 function runOrSplit(bucket, globalIndex, tag = '0') {
+  if (BUDGET_MS && !budgetSpent && Date.now() - STARTED_AT > BUDGET_MS) {
+    budgetSpent = true
+    console.error(`  budget of ${BUDGET_MS / 1000}s reached: stopping before the next program; finished programs are cached, rerun to continue`)
+    return []
+  }
   const cache = cachePath(globalIndex, tag)
   const key = VERIFY_CACHE ? programKey(bucket) : statKey(bucket)
   if (cache && existsSync(cache)) {
@@ -420,30 +434,65 @@ function runOrSplit(bucket, globalIndex, tag = '0') {
 }
 
 const changedFrom = value('--changed-from', '')
-if (changedFrom) {
-  const diff = spawnSync('git', ['diff', '--name-only', changedFrom], { cwd: ROOT, encoding: 'utf8' })
-  if (diff.status !== 0) {
-    console.error(`--changed-from: git diff failed against ${changedFrom}`)
-    process.exit(2)
+const pathsArg = value('--paths', '')
+if (changedFrom || pathsArg) {
+  const looked = []
+  const skipped = []
+  let range = changedFrom
+  if (changedFrom && /^[0-9]+$/.test(changedFrom)) {
+    // A pull request number: resolve its head, then diff from the merge base.
+    const fetched = spawnSync('git', ['fetch', '-q', 'origin', `+refs/pull/${changedFrom}/head:refs/remotes/pr/${changedFrom}`], { cwd: ROOT, encoding: 'utf8' })
+    if (fetched.status !== 0) {
+      console.error(`--changed-from ${changedFrom}: could not fetch that pull request head`)
+      process.exit(2)
+    }
+    range = `refs/remotes/pr/${changedFrom}`
   }
-  const changed = diff.stdout
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .filter((file) => /\.(ts|tsx)$/.test(file) && !file.includes('node_modules/'))
-    .map((file) => join(ROOT, file))
-    .filter((file) => existsSync(file))
+  if (range) {
+    const resolved = spawnSync('git', ['rev-parse', '--verify', `${range}^{commit}`], { cwd: ROOT, encoding: 'utf8' })
+    if (resolved.status !== 0) {
+      console.error(`--changed-from ${changedFrom}: not a ref, commit or pull request number I can resolve`)
+      process.exit(2)
+    }
+    const isPullRequest = Boolean(changedFrom && /^[0-9]+$/.test(changedFrom))
+    const head = isPullRequest ? `${range}^{commit}` : 'HEAD'
+    const base = isPullRequest
+      ? spawnSync('git', ['merge-base', 'HEAD', `${range}^{commit}`], { cwd: ROOT, encoding: 'utf8' }).stdout.trim()
+      : spawnSync('git', ['rev-parse', '--verify', `${range}^{commit}`], { cwd: ROOT, encoding: 'utf8' }).stdout.trim()
+    const diff = spawnSync('git', ['diff', '--name-only', base, head], { cwd: ROOT, encoding: 'utf8' })
+    if (diff.status !== 0) {
+      console.error(`--changed-from ${changedFrom}: git diff failed between ${base} and ${range}`)
+      process.exit(2)
+    }
+    for (const line of diff.stdout.split('\n').map((value) => value.trim()).filter(Boolean)) looked.push(line)
+    // git diff cannot see a file that is not tracked yet, and a brand-new file is exactly where a
+    // missing import lands.
+    const untracked = spawnSync('git', ['ls-files', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' })
+    for (const line of (untracked.stdout ?? '').split('\n').map((value) => value.trim()).filter(Boolean)) looked.push(line)
+  }
+  if (pathsArg) for (const line of pathsArg.split(',').map((value) => value.trim()).filter(Boolean)) looked.push(line)
+
+  const changed = []
+  for (const file of looked) {
+    const absolute = isAbsolute(file) ? file : join(ROOT, file)
+    if (!/\.(ts|tsx)$/.test(file)) skipped.push(`${file} (not a TypeScript source file)`)
+    else if (!existsSync(absolute)) skipped.push(`${file} (does not exist in this tree)`)
+    else changed.push(absolute)
+  }
+  console.log(`changed files considered: ${looked.length}`)
+  for (const line of looked.slice(0, 400)) console.log(`  looked at: ${line}`)
+  if (looked.length > 400) console.log(`  ... ${looked.length - 400} more`)
+  for (const line of skipped.slice(0, 400)) console.log(`  skipped: ${line}`)
   if (!changed.length) {
-    console.log(`changed since ${changedFrom}: no TypeScript source files`)
+    console.log(`nothing to typecheck: none of the ${looked.length} changed file(s) is a TypeScript source file in this tree`)
     process.exit(0)
   }
-  console.log(`changed since ${changedFrom}: ${changed.length} source file(s)`)
+  console.log(`typechecking ${changed.length} changed source file(s)`)
   const started = Date.now()
   runOrSplit({ roots: changed, modules: new Set(changed.flatMap((file) => [...closure(file)])) }, 0)
   const errors = results.flatMap((result) => result.errors)
   const killed = results.filter((result) => result.killed)
-  const programCount = results.length
-  console.log(`  programs: ${programCount} (split until each one fit)`)
+  console.log(`  programs: ${results.length} (split until each one fit)`)
   console.log(`  program files: ${results.reduce((sum, result) => sum + result.programFiles.length, 0)}`)
   console.log(`  wall: ${((Date.now() - started) / 1000).toFixed(1)}s`)
   if (killed.length) {
