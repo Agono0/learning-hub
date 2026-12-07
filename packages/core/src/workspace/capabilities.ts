@@ -457,6 +457,14 @@ export const BUILTIN_ROLE_CAPABILITIES: Readonly<Record<BuiltinRole, readonly Ca
     'capture.rules',
     'capture.organize',
     'vault.read',
+    // `ai:invoke` is here because the AI routes always asked for `content.edit` first, and
+    // `POST /api/ai/ask` admits a member session (`allowMember: true`): an editor asking about
+    // pages they can open is the behaviour `tests/ai-ask-deny.test.ts` pins. Declaring the
+    // capability and not granting it to the role that could already reach the route would take AI
+    // away from every member while leaving it with `page:write` keys, which carry `content.edit`
+    // and nothing else. The grant keeps member sessions where they were; a key still needs
+    // `ai:invoke` in its own scopes, because key scopes are intersected with the seat.
+    'ai:invoke',
   ),
   commenter: caps('content.read', 'content.comment', 'reading.read', 'vault.read'),
   // `reading.read` is granted to the same three roles that hold `content.read`, and only to those:

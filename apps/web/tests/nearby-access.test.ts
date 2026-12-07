@@ -111,7 +111,9 @@ describe('nearby access seam', () => {
       }),
     )
     expect(edited.status, 'PATCH /api/me').toBe(403)
-    expect(await code(edited)).toBe('key_route_ungated')
+    // `me/route.ts` now refuses a key through `requireSessionOnly`, which answers the same 403 with
+    // the specific code rather than the generic ungated one (#5718).
+    expect(await code(edited)).toBe('session_required')
   })
 
   it('keeps sync history clear and prune session-only', async () => {

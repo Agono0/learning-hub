@@ -32,6 +32,7 @@ function transcriptOf(messages: unknown): string {
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
+  requirePrincipal(req, { capability: 'ai:invoke' })
   const body = await readJson(req, summarySchema)
   const session = getChatSession(body.sessionId)
   if (!session) return Response.json({ ok: false, error: 'Session not found' }, { status: 404 })

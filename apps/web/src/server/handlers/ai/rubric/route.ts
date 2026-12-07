@@ -26,6 +26,7 @@ const rubricRequestSchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
+  requirePrincipal(req, { capability: 'ai:invoke' })
   const body = await readJson(req, rubricRequestSchema)
 
   let ai
