@@ -10,6 +10,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { createTranslator } from '@learning-hub/core/i18n'
 import { en as wiringEn } from '@learning-hub/core/i18n/catalogs/lanes/wiring-S6-AE'
 import { ar as wiringAr } from '@learning-hub/core/i18n/catalogs/lanes/wiring-S6-AE.ar'
+import { plainText } from '../helpers/plain-text'
 
 /**
  * The numerals preference the mocked translator is built with. `useAppTranslator` reads the stored
@@ -93,11 +94,11 @@ describe('StaleDataNotice', () => {
   it('writes the age in the reader’s digits, not always Latin ones', () => {
     translatorState.numerals = 'arab'
     render(<StaleDataNotice state={stale(3 * 60_000)} locale="ar" />)
-    expect(screen.getByRole('status').textContent).toContain('منذ ٣ دقائق')
+    expect(plainText(screen.getByRole('status').textContent)).toContain('منذ ٣ دقائق')
     cleanup()
     translatorState.numerals = 'latn'
     render(<StaleDataNotice state={stale(3 * 60_000)} locale="ar" />)
-    expect(screen.getByRole('status').textContent).toContain('منذ 3 دقائق')
+    expect(plainText(screen.getByRole('status').textContent)).toContain('منذ 3 دقائق')
   })
 
   it('renders nothing for a fresh, loading or failed state', () => {
@@ -138,6 +139,6 @@ describe('ServedFromCacheNotice', () => {
     translatorState.numerals = 'arab'
     noteServedFromCache('/api/tasks', T0 - 3 * 60_000, T0)
     render(<ServedFromCacheNotice locale="ar" />)
-    expect(screen.getByRole('status').textContent).toContain('منذ ٣ دقائق')
+    expect(plainText(screen.getByRole('status').textContent)).toContain('منذ ٣ دقائق')
   })
 })
