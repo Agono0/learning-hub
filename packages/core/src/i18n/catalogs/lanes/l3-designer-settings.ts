@@ -1926,6 +1926,8 @@ export const en: Record<string, string> = {
   'dash.cat.noneHint':
     'Study exemplars, rate typicality and classify never-seen items — the engine fits both formal models to your responses.',
   'dash.plugin.empty': 'Nothing from the plugin yet.',
+  'dash.widget.hero': 'Today',
+  'dash.widget.quick-review': 'Quick review',
   'dash.widget.daily-loop': 'Review loop',
   'dash.widget.stats': 'Stats',
   'dash.widget.timer': 'Focus timer',
