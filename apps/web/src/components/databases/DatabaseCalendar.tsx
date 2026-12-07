@@ -316,11 +316,15 @@ export function DatabaseCalendar({
             </ul>
           ) : (
             <div className="max-w-full overflow-x-auto" aria-label={t('database.calendar.grid')}>
-              <div className="min-w-[630px]">
+              <div className="w-full">
                 <div className="grid grid-cols-7">
                   {days.slice(0, 7).map((date) => (
-                    <div key={date} className="p-2 text-center text-xs font-semibold">
-                      {label(date, { weekday: 'short' })}
+                    <div key={date} className="p-1 text-center font-semibold sm:p-2 sm:text-xs">
+                      {/* Seven columns at 360 leaves 50px per day, too narrow for "الجمعة", and a
+                          clipped weekday is worse than a short one: Arabic narrow weekdays are the
+                          distinct letters ح ن ث ر خ ج س, which is how Arabic calendars print them. */}
+                      <span className="sm:hidden">{label(date, { weekday: 'narrow' })}</span>
+                      <span className="hidden sm:inline">{label(date, { weekday: 'short' })}</span>
                     </div>
                   ))}
                 </div>
@@ -370,10 +374,25 @@ export function DatabaseCalendar({
                             aria-label={`${t('database.calendar.day')} ${date}`}
                           >
                             {label(date, { day: 'numeric' })}
+                            {/* Under 640 the seven columns are 40-50px wide, too narrow for a title
+                                chip, so the day carries dots and the day panel carries the titles.
+                                The cell itself is the target, which keeps the grid free of 12px
+                                links on a phone. */}
+                            <span aria-hidden="true" className="mt-1 flex gap-0.5 sm:hidden">
+                              {lanes
+                                .filter((lane) => lane.event.startDay === date)
+                                .slice(0, 3)
+                                .map((lane) => (
+                                  <span
+                                    key={lane.event.row.id}
+                                    className="block h-1.5 w-1.5 rounded-full bg-current"
+                                  />
+                                ))}
+                            </span>
                           </button>
                         ))}
                       </div>
-                      <div className="grid grid-cols-7 gap-y-1 pb-1">
+                      <div className="hidden grid-cols-7 gap-y-1 pb-1 sm:grid">
                         {lanes
                           .filter((e) => e.lane < 4)
                           .map(({ event, start, end, lane }) => (
@@ -386,7 +405,7 @@ export function DatabaseCalendar({
                             </div>
                           ))}
                       </div>
-                      <div className="grid grid-cols-7">
+                      <div className="hidden grid-cols-7 sm:grid">
                         {weekDays.map((date, index) => {
                           const hidden = lanes.filter(
                             (e) => e.lane >= 4 && e.start <= index && e.end >= index,
