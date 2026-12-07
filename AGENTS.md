@@ -339,6 +339,28 @@ instead of dying on `Could not resolve "@learning-hub/core/src/streaks"`.
 If a gate reports a workspace module it cannot resolve, check this before concluding the gate cannot
 run: the error is the farm, not the code, and closing a PR on it closes it for the wrong reason.
 
+### A damaged install looks like a hardware fault
+
+An install killed mid-write leaves truncated files, and every vitest run then dies with `Bus error`,
+exit 135, at about 150 ms - before any test output, including a trivial test with no imports. SIGBUS
+at mmap is the signature of a truncated file, so a damaged install reproduces as a phantom hardware
+limit and sends people looking at the box.
+
+One line, from `apps/web`, tells them apart:
+
+```bash
+node -e "import('vite')"
+```
+
+SIGBUS there means the install is damaged, not the box. Repair:
+
+```bash
+rm -rf node_modules apps/*/node_modules packages/*/node_modules
+bun install --frozen-lockfile --ignore-scripts
+```
+
+A result you cannot reproduce on a known-clean tree is not evidence about the machine.
+
 ## 7. Where to learn more
 
 Start from the [docs/README.md](docs/README.md) index, then:
