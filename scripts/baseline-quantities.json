@@ -1,5 +1,5 @@
 {
-  "note": "What every committed baseline file counts, how a check compares it, and what measures it. scripts/check-baseline-quantity.mjs reads this: a baseline-shaped file in the tree with no entry here fails, an entry whose file is gone fails, an entry whose count does not match the file fails, a measuredBy path that does not exist fails, and an aggregate that no longer equals the sum of the rows it names fails. The point is not paperwork. A baseline that cannot say what number it recorded, what produced it, or how a check compares it cannot be told apart from a stale one, and a stale baseline is a gate that passes for the wrong reason (#5213, #5161, #4932). The other two sections are the honest remainder: `unstated` is a baseline that cannot state a quantity, with the reason and the issue that holds it, printed on every run and never counted as a pass; `notARatchet` is a file whose name says baseline and which is not one. Nothing in the tree is silent: every baseline-shaped file is in one of the three, and the walk that finds them skips only installed packages and build output. What is not here on purpose: a file whose name does not say baseline is not discovered, which is why knip.json is registered through scripts/knip-baseline.json (its ceilings), and why tests/quarantine.json and tests/gate-required.json are policy lists whose emptiness is the assertion, not records of a measurement.",
+  "note": "What every committed baseline file counts, how a check compares it, and what measures it. scripts/check-baseline-quantity.mjs reads this: a baseline-shaped file in the tree with no entry here fails, an entry whose file is gone fails, an entry whose count does not match the file fails, a measuredBy path that does not exist fails, and an aggregate that no longer equals the sum of the rows it names fails. The point is not paperwork. A baseline that cannot say what number it recorded, what produced it, or how a check compares it cannot be told apart from a stale one, and a stale baseline is a gate that passes for the wrong reason (#5213, #5161, #4932). The other two sections are the honest remainder: `unstated` is a baseline that cannot state a quantity, with the reason and the issue that holds it, printed on every run and never counted as a pass; `notARatchet` is a file whose name says baseline, allowlist, budget or ceiling and which is not one. Nothing in the tree is silent: every one of those files is in one of the three, and the walk that finds them skips only installed packages and build output. The name rule is baseline for every data extension, and allowlist, budget or ceiling for a data file only, because a source module called budget.ts is domain code. What is not here on purpose: a record whose name says none of those words is not discovered, which is why knip.json is registered through scripts/knip-baseline.json (its ceilings), and why tests/quarantine.json and tests/gate-required.json are policy lists whose emptiness is the assertion, not records of a measurement.",
   "unitNote": "count is the number of units the file records, not a score. For a map-shaped file it is the number of entries, which is what the checker walks; for a counts record (the observability baselines) it is the number of counts the record holds, because that is what the file records and a dropped count is the change a reader has to see. measured is the date the number was measured: the record's own date where the file carries one, otherwise the date of the commit that last changed the numbers, which is the closest thing to a measurement date a hand-edited baseline has. aggregate is the total a map of rows adds up to, the half of #5213 that per-entry checks cannot see.",
   "baselines": {
     "scripts/arabic-quality-baseline.json": {
@@ -233,7 +233,7 @@
       "aggregate": {
         "path": "routes",
         "unit": "bytes",
-        "recorded": 262120039,
+        "recorded": 257338441,
         "note": "The sum of the 294 recorded rows: the total eager bytes this baseline says the tree loads. check-route-bytes.mjs compares the measured total against the pinned total when the file has one and against this sum otherwise, and a row that moves without the total moving is the failure #3987 describes."
       }
     },
@@ -539,8 +539,20 @@
     "apps/web/tests/ui/render-baseline.spec.ts": {
       "reason": "A Playwright spec, not a record: its baselines are PNG snapshots under tests/ui, and the spec is the thing that compares them."
     },
+    "packages/core/src/perf/budgets.json": {
+      "reason": "A budget policy, not a record: per-class ceilings in KB of initial JavaScript that the perf checks compare a measurement against, taken from a product spec. The numbers are a decision about what a route may cost, so there is no measurement of this tree that can go stale here; the gate that reads it owns the comparison."
+    },
     "packages/db/src/migrations/001-baseline.ts": {
       "reason": "A migration, not a baseline: \"baseline\" is its name because it is the first schema patch, and it carries no recorded count."
+    },
+    "scripts/formatting-allowlist.json": {
+      "reason": "Decisions, not debt: per file and rule, how many fixed-locale or direct-Intl calls are correct as written, with the reason. check-number-formatting.mjs subtracts the allowance before it counts debt, so the debt record is scripts/number-formatting-baseline.json (registered); this file records no measurement."
+    },
+    "scripts/hooks-allowlist.json": {
+      "reason": "Decisions, not debt: lint findings that are correct as written, each with the reason, keyed by file and rule. check-hooks.mjs reads them as an allowance and records real debt in scripts/hooks-baseline.json (registered); this file records no measurement."
+    },
+    "scripts/plural-allowlist.json": {
+      "reason": "Decisions, not debt: catalog keys whose plural argument cannot select a category, each with the reason it is correct as written. check-plural-forms.mjs removes them before it records debt in scripts/plural-baseline.json (registered); this file records no measurement."
     },
     "scripts/pr-checks/route-bytes-baseline.cjs": {
       "reason": "A program, not a record: it writes the run-only route-bytes baseline from the merge-base measurement inside pr-checks.yml, and the record it writes is scripts/route-bytes-baseline.json."

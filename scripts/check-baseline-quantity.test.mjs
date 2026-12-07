@@ -254,6 +254,65 @@ test('an entry whose file is gone is a finding', () => {
   assert.match(stdout, /registered but not in the tree/)
 })
 
+test('--write refreshes the aggregate too, so a re-baseline does not leave the total behind', () => {
+  // The drift this caught on main: a route-bytes re-baseline rewrote 294 rows and the registry kept
+  // the previous tree's total, so the check failed on a number nobody had re-measured (#5213).
+  const root = fixture(
+    {
+      'scripts/a-baseline.json': entry(2, '2026-01-01', {
+        shape: 'map',
+        path: 'routes',
+        aggregate: { path: 'routes', unit: 'bytes', recorded: 608055597 },
+      }),
+    },
+    { 'scripts/a-baseline.json': { routes: { '/a': 10, '/b': 20 } } },
+  )
+  const { code, stdout } = run(root, '--write')
+  assert.equal(code, 0, stdout)
+  assert.match(stdout, /aggregate 608055597 -> 30 bytes/)
+  const written = registryOf(root)['scripts/a-baseline.json']
+  assert.equal(written.aggregate.recorded, 30)
+  assert.equal(written.measured, today)
+  assert.equal(run(root).code, 0)
+})
+
+test('an aggregate path that is not a map of numbers is refused, not written as zero', () => {
+  const root = fixture(
+    {
+      'scripts/a-baseline.json': entry(2, '2026-01-01', {
+        shape: 'map',
+        aggregate: { path: 'routes', unit: 'bytes', recorded: 30 },
+      }),
+    },
+    { 'scripts/a-baseline.json': { routes: 'not a map of rows', other: 1 } },
+  )
+  const { code, stdout } = run(root, '--write')
+  assert.equal(code, 1)
+  assert.match(stdout, /not a map of numbers/)
+  assert.equal(registryOf(root)['scripts/a-baseline.json'].aggregate.recorded, 30)
+})
+
+test('a data record named allowlist is accounted for like a baseline', () => {
+  // The name rule that let the next gate in: a ratchet recorded in `x-allowlist.json` said nothing
+  // to a walk that only looked for files named baseline.
+  const root = fixture({}, { 'scripts/x-allowlist.json': { a: 'a reason' } })
+  const { code, stdout } = run(root)
+  assert.equal(code, 1)
+  assert.match(stdout, /scripts\/x-allowlist\.json: no entry/)
+})
+
+test('a source module called budget is domain code, not a record', () => {
+  // The widening is by name *and* by data extension, so `packages/core/src/perf/budgets.ts`-style
+  // modules do not arrive in the registry as if they were baselines.
+  const root = fixture(
+    {},
+    { 'packages/core/src/budget.ts': 'export const BUDGET = 1\n' },
+    { notARatchet: {} },
+  )
+  const { code, stdout } = run(root)
+  assert.equal(code, 0, stdout)
+})
+
 test('an aggregate that no longer equals the rows it adds up to is a finding', () => {
   // The failure #5213 opens with: 294 rows each under their own budget, and a total that describes
   // a tree that is not this one.

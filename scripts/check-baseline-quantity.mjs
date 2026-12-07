@@ -10,7 +10,8 @@
  * (a generated file counted by nobody).
  *
  * The registry is `scripts/baseline-quantities.json`, and every file in the tree whose name says
- * baseline has to be in one of its three parts. Silence is the one thing this check does not accept:
+ * baseline, allowlist, budget or ceiling has to be in one of its three parts. Silence is the one
+ * thing this check does not accept:
  *
  *   baselines     one entry per record - the quantity, its unit, the units the file holds, the shape
  *                 of the file, the script or test that measures it, the command that re-measures it,
@@ -55,11 +56,14 @@
  *   node scripts/check-baseline-quantity.mjs --restamp=scripts/x-baseline.json
  *                                                      # I ran this entry's command today
  *
- * `--write` takes the count from each baseline file, so no human edits a number, and it moves that
- * entry's date only when the count actually changed - a number that changed was measured by
- * definition. It refuses to run when a baseline file has no entry, an entry's `measuredBy` is
- * missing, or an entry has no `command`: refreshing a number nobody can re-measure would record a
- * measurement that cannot be repeated. It prints every entry it changed, so the diff is reviewable.
+ * `--write` takes the count from each baseline file, and the aggregate too where the entry records
+ * one, so no human edits a number, and it moves that entry's date only when a number actually
+ * changed - a number that changed was measured by definition. It refuses to run when a baseline
+ * file has no entry, an entry's `measuredBy` is missing, or an entry has no `command`: refreshing a
+ * number nobody can re-measure would record a measurement that cannot be repeated. It prints every
+ * entry it changed, so the diff is reviewable. The aggregate is refreshed here because it is the
+ * other half of a re-baseline: a writer that rewrites 294 rows and leaves the recorded total alone
+ * leaves the registry describing the previous tree, which is the drift this check exists to name.
  *
  * `--restamp` is the only way a date moves while the number stays the same, and it says so out
  * loud: a person ran that entry's recorded command today and the number came back identical.
@@ -110,9 +114,23 @@ const SKIP_PATHS = new Set([
   'apps/web/public/vendor',
 ])
 
-/** A file this check reads: its name says baseline and its extension says data, not a picture. */
+/**
+ * A file this check reads: its name says what kind of record it is and its extension says data, not
+ * a picture. `baseline` is the whole word family and may be a TypeScript module, because the
+ * observability records are modules. `allowlist`, `budget` and `ceiling` are data files only: a
+ * source module called `budget.ts` is domain code, not a record a person reviews, and treating it
+ * as one would put every app module in the registry.
+ */
 const NAMED_BASELINE = /baseline/i
+const NAMED_RECORD = /baseline|allowlist|allow-list|budget|ceiling/i
 const DATA_FILE = /\.(json|ts|cjs|md)$/i
+const RECORD_FILE = /\.(json|cjs)$/i
+
+/** Whether a file in the tree is a record this check has to account for. */
+const isRecord = (name) =>
+  NAMED_BASELINE.test(name)
+    ? DATA_FILE.test(name)
+    : NAMED_RECORD.test(name) && RECORD_FILE.test(name)
 
 /** Every baseline-shaped file under `dir`, relative to the root, sorted. */
 function discover(dir, found = []) {
@@ -128,7 +146,7 @@ function discover(dir, found = []) {
     const relativePath = relative(root, path).split('\\').join('/')
     if (entry.isDirectory() && SKIP_PATHS.has(relativePath)) continue
     if (entry.isDirectory()) discover(path, found)
-    else if (NAMED_BASELINE.test(entry.name) && DATA_FILE.test(entry.name)) {
+    else if (isRecord(entry.name)) {
       const file = relative(root, path).split('\\').join('/')
       if (file !== REGISTRY_NAME) found.push(file)
     }
@@ -421,11 +439,28 @@ if (process.argv.includes('--write') || restamp.length) {
       )
       continue
     }
-    if (actual !== entry.count) {
-      changed.push(
-        `${file}: ${entry.count} -> ${actual} ${entry.unit}, measured ${entry.measured ?? 'none'} -> ${today}`,
+    // The aggregate is refreshed from the rows the file holds, in the same pass as the count: a
+    // writer that rewrites the rows and leaves the recorded total alone leaves the registry
+    // describing the previous tree. A path that is not a map of numbers is refused, not written as
+    // zero, because a total this cannot read is not a total of nothing.
+    const aggregateTotal = entry.aggregate ? aggregateOf(data, entry) : null
+    if (entry.aggregate && aggregateTotal === null) {
+      unrunnable.push(
+        `${file}: COULD-NOT-RUN - aggregate path "${entry.aggregate.path}" is not a map of numbers, so the total it names cannot be refreshed`,
       )
+      continue
+    }
+    const aggregateMoved = aggregateTotal !== null && aggregateTotal !== entry.aggregate.recorded
+    if (actual !== entry.count || aggregateMoved) {
+      const moved = []
+      if (actual !== entry.count) moved.push(`${entry.count} -> ${actual} ${entry.unit}`)
+      if (aggregateMoved)
+        moved.push(
+          `aggregate ${entry.aggregate.recorded} -> ${aggregateTotal} ${entry.aggregate.unit ?? 'units'}`,
+        )
+      changed.push(`${file}: ${moved.join(', ')}, measured ${entry.measured ?? 'none'} -> ${today}`)
       entry.count = actual
+      if (aggregateMoved) entry.aggregate.recorded = aggregateTotal
       entry.measured = today
     } else if (restamp.includes(file)) {
       changed.push(
