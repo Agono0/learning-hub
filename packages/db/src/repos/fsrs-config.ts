@@ -17,7 +17,7 @@ export const FSRS_DEFAULT_RETENTION = 0.9
 
 export interface FsrsSchedulerConfig {
   desiredRetention: number
-  fsrsWeights: number[] | null
+  fsrsWeights: readonly number[] | null
 }
 
 /** The account-level default, before any deck override. */
