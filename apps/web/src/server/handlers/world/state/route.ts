@@ -11,11 +11,11 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const avatar = getUserAvatar('default')
-  const balance = getCoinBalance('default')
-  const plots = getForestPlots('default', 100)
-  const settings = getWorldSettings('default')
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const avatar = getUserAvatar(principal.actorId)
+  const balance = getCoinBalance(principal.actorId)
+  const plots = getForestPlots(principal.actorId, 100)
+  const settings = getWorldSettings(principal.actorId)
 
   return Response.json({
     ok: true,

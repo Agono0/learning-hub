@@ -21,18 +21,19 @@ const refundSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, refundSchema)
   try {
     const result = refundMarketPurchase(body.itemId, {
       idempotencyKey: body.idempotencyKey,
+      userId: principal.actorId,
     })
     return Response.json({
       ok: true,
       applied: result.applied,
       alreadyApplied: result.alreadyApplied,
       amount: result.amount,
-      balance: getCoinBalance('default'),
+      balance: getCoinBalance(principal.actorId),
       avatar: result.avatar,
       transaction: result.transaction,
     })
@@ -42,14 +43,18 @@ export const POST = withRoute(async (req: Request) => {
         {
           ok: false,
           error: 'That item has no purchase to refund.',
-          balance: getCoinBalance('default'),
+          balance: getCoinBalance(principal.actorId),
         },
         { status: 404 },
       )
     }
     if (err instanceof ItemAlreadyRefundedError) {
       return Response.json(
-        { ok: false, error: 'That item was already refunded.', balance: getCoinBalance('default') },
+        {
+          ok: false,
+          error: 'That item was already refunded.',
+          balance: getCoinBalance(principal.actorId),
+        },
         { status: 409 },
       )
     }

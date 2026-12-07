@@ -16,8 +16,8 @@ const avatarUpdateSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
-  const avatar = getUserAvatar('default')
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  const avatar = getUserAvatar(principal.actorId)
   return Response.json({
     ok: true,
     avatar,
@@ -25,9 +25,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, avatarUpdateSchema)
-  const current = getUserAvatar('default')
+  const current = getUserAvatar(principal.actorId)
 
   // One rule set in core: unlocked, slot fit, no empty strings, skin must be owned (spec 07/MKT-390).
   // Checked before any write, so a refusal changes nothing.
@@ -36,7 +36,7 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ ok: false, error: refusal }, { status: 400 })
   }
 
-  const updated = updateUserAvatar('default', {
+  const updated = updateUserAvatar(principal.actorId, {
     ...(body.characterId ? { characterId: body.characterId } : {}),
     ...(body.equippedHead !== undefined ? { equippedHead: body.equippedHead } : {}),
     ...(body.equippedHand !== undefined ? { equippedHand: body.equippedHand } : {}),

@@ -24,10 +24,10 @@ const addPlotSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 100, 200)
-  const plots = getForestPlots('default', limit)
+  const plots = getForestPlots(principal.actorId, limit)
 
   return Response.json({
     ok: true,
@@ -36,9 +36,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.edit' })
+  const principal = requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, addPlotSchema)
-  const avatar = getUserAvatar('default')
+  const avatar = getUserAvatar(principal.actorId)
 
   // Validation: Ensure tree species is unlocked
   if (!avatar.unlockedTrees.includes(body.treeType)) {
@@ -50,10 +50,10 @@ export const POST = withRoute(async (req: Request) => {
 
   // If coordinates not specified, place on the spiral. The index counts ALL plots (ECO-605), and
   // the spiral skips the pond and the lantern posts (spec 07/MKT-40204).
-  const { x: defaultX, z: defaultZ } = plotSpiralPosition(countForestPlots('default'))
+  const { x: defaultX, z: defaultZ } = plotSpiralPosition(countForestPlots(principal.actorId))
 
   const plot = addForestPlot({
-    userId: 'default',
+    userId: principal.actorId,
     treeType: body.treeType,
     growthStage: body.growthStage ?? 'mature',
     posX: body.posX ?? defaultX,
