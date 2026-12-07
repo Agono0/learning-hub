@@ -38,7 +38,7 @@ const schema = z.discriminatedUnion('action', [
 ])
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, schema)
   if (body.action === 'undo') {
     return Response.json({ ok: true, restored: undoBulkTriage(body.changed, body.undoOf) })

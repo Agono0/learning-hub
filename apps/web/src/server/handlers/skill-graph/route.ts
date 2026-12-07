@@ -47,7 +47,7 @@ import {
   updateSkillGraphNode,
 } from '@learning-hub/db/repos/skill-graph'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 import { errorJson } from '@/server/handlers/errors'
 
 const SUBJECT_LIMIT = 200
@@ -114,7 +114,9 @@ function graphView(userId: string, subjectId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req)
+  const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
+  const { actorId } = principal
   const subjectId = new URL(req.url).searchParams.get('subjectId')
   if (!subjectId) return Response.json({ subjects: listSkillSubjects(actorId) })
   const view = graphView(actorId, subjectId)
@@ -123,7 +125,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const { actorId } = requirePrincipal(req)
+  const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.edit')
+  const { actorId } = principal
   const body = await readJson(req, bodySchema)
 
   if (body.action === 'subject.create') {

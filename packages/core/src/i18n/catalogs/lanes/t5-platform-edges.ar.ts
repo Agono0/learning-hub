@@ -28,7 +28,6 @@ export const ar: Record<string, string> = {
   'platform.device.row.pairingToken': 'مقارنة رمز الاقتران',
   'platform.device.row.pairingSync': 'رمز الاقتران',
   'platform.device.row.buildAge': 'عمر البناء',
-  'route.title.diagnostics.platformEdges': 'حدود المنصّة',
   'designer.focus.skipToWidgets': 'تخطَّ إلى الودجات',
   'designer.focus.moved': 'انتقل التركيز إلى {title}',
   'focus.clock.label': 'الوقت المتبقي {time}',

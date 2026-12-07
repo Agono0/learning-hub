@@ -29,7 +29,8 @@ import { Button } from '@/ui'
 import { cx } from '@/ui/cx'
 import { StartSearchSessionSheet } from '@/components/StartSearchSessionSheet'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l2-pages-graph'
+import '@/ui/lane-catalogs/subsets/src-components--l6-learning-capture'
 
 const HISTORY_KEY = 'lh.capture.searchHistory.v1'
 const HISTORY_OFF_KEY = 'lh.capture.searchHistoryOff.v1'
@@ -200,7 +201,7 @@ export function SavedSearchesPanel({
               aria-label={t('l6.searchSession.startFor', { name: s.name })}
               title={t('l6.searchSession.startFor', { name: s.name })}
               onClick={() => setSessionFor({ name: s.name, query: s.query })}
-              className="rounded-full p-1 text-tertiary hover:text-rose-500"
+              className="rounded-full p-1 text-tertiary hover:text-rose-500 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
             >
               <Play className="h-3 w-3" aria-hidden />
             </button>
@@ -209,7 +210,7 @@ export function SavedSearchesPanel({
               aria-label={t('l6.savedSearch.remove', { name: s.name })}
               title={t('l6.savedSearch.removeHint')}
               onClick={() => remove(s.id)}
-              className="rounded-full p-1 text-tertiary hover:text-rose-500"
+              className="rounded-full p-1 text-tertiary hover:text-rose-500 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
             >
               <X className="h-3 w-3" aria-hidden />
             </button>

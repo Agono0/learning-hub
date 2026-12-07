@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>/access in the real shell, for the motion trial</title>
+    <!-- The palette has to be on <html> before the stylesheet resolves: a palette set from
+         JavaScript afterwards leaves the palette aliases (--color-hub-accent and friends) holding
+         the base palette's value, which is how the selected row's ring came out indigo on atelier. -->
+    <script data-theme-bootstrap>
+      ;(function () {
+        try {
+          var q = new URLSearchParams(window.location.search)
+          var theme = q.get('theme') || 'atelier'
+          document.documentElement.dataset.theme = theme
+          // Harness-only shim, and it is worth saying why it is here: in this static document the
+          // theme-layer alias `--color-hub-accent` keeps the base palette's value, so a palette
+          // other than calm draws the selected row's ring indigo. A plain document with the same
+          // attribute in its markup resolves it correctly, so this is the harness's problem, not
+          // the app's; the app is left alone.
+          document.documentElement.style.setProperty('--color-hub-accent', 'var(--ac-strong)')
+          document.documentElement.style.setProperty('--color-hub-accent-soft', 'var(--ac-soft)')
+          if (q.get('lang') === 'ar') {
+            document.documentElement.lang = 'ar'
+            document.documentElement.dir = 'rtl'
+          }
+        } catch (e) {
+          /* a document without URLSearchParams still draws in the default palette */
+        }
+      })()
+    </script>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="access-shell-bundle.js"></script>
+  </body>
+</html>

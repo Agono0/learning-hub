@@ -14,13 +14,13 @@ const createCanvasSchema = z.object({
 
 /** The caller's canvases. Identity comes first: the list is somebody's own work. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const rows = listCanvases({ limit: 50 })
   return Response.json({ canvases: rows })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, createCanvasSchema)
   const canvas = createCanvas({
     title: body.title,

@@ -23,6 +23,7 @@ import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import type { WidgetProps } from './widgets'
 import { countLabel, focusBadgeLabel, reviewTargetOf } from './momentum-model'
 import { useDashCopy } from '@/lib/dashboard-copy'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 /** Due-queue size the "due now" ring saturates at — any real queue reads as "ready". */
 const DUE_SATURATION = 20
@@ -152,7 +153,12 @@ export function DailyLoopWidget({ data: d }: WidgetProps) {
   ]
 
   return (
-    <section className="panel" aria-label={c('dash.loop.title', 'Review loop')}>
+    <GlassPanel
+      as="section"
+      radius={18}
+      className="p-4"
+      aria-label={c('dash.loop.title', 'Review loop')}
+    >
       {/* Kit SectionHeader (audit L5); the live-focus badge rides the action
           slot and keeps its 44px touch target. */}
       <SectionHeader
@@ -182,6 +188,6 @@ export function DailyLoopWidget({ data: d }: WidgetProps) {
           </MotionItem>
         ))}
       </MotionSurface>
-    </section>
+    </GlassPanel>
   )
 }

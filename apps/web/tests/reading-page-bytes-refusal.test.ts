@@ -21,17 +21,23 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-reading-page-'
 
 // Wrapped, not replaced: the suite asserts the call never happens for the refused principal, and
 // the owner's request still reaches the real function and its real answer.
-vi.mock('@learning-hub/db', async (orig) => {
-  const actual = (await orig()) as typeof import('@learning-hub/db')
+//
+// The leaf, not the package index (#4814): the route imports `readBookPage` from
+// `@learning-hub/db/repos/reading-book`, so an index mock wrapped nothing the route reached and the
+// owner's `toHaveBeenCalledTimes(1)` below was the assertion that failed.
+vi.mock('@learning-hub/db/repos/reading-book', async (orig) => {
+  const actual = (await orig()) as typeof import('@learning-hub/db/repos/reading-book')
   return { ...actual, readBookPage: vi.fn(actual.readBookPage) }
 })
 
 const PATH = '/api/reading/7/page/0'
 
 let owner: TestOwner
+let book: typeof import('@learning-hub/db/repos/reading-book')
 
 beforeAll(async () => {
   owner = await makeTestOwner()
+  book = await import('@learning-hub/db/repos/reading-book')
 })
 
 const refusalCode = (body: unknown) => {
@@ -59,7 +65,7 @@ describe('reading page bytes: a principal without reading.read', () => {
       label: 'reader',
       scopes: ['page:read'],
     })
-    const spy = db.readBookPage as unknown as ReturnType<typeof vi.fn>
+    const spy = book.readBookPage as unknown as ReturnType<typeof vi.fn>
     spy.mockClear()
 
     const res = await readPage(
@@ -72,8 +78,7 @@ describe('reading page bytes: a principal without reading.read', () => {
   })
 
   it('still lets the owner session reach the row read', async () => {
-    const db = await import('@learning-hub/db')
-    const spy = db.readBookPage as unknown as ReturnType<typeof vi.fn>
+    const spy = book.readBookPage as unknown as ReturnType<typeof vi.fn>
     spy.mockClear()
 
     const res = await readPage(owner.request(PATH))

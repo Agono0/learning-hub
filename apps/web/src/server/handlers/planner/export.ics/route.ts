@@ -43,7 +43,7 @@ const querySchema = z.object({
 const DEFAULT_DAYS = 365
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, querySchema)
   if (!isValidZone(q.zone)) throw new ApiError(400, 'zone is not a time zone this app knows')
   const now = new Date()

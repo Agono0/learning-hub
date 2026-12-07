@@ -15,14 +15,17 @@ import { cramLine, cramWindowHint } from '@/lib/cram-line'
 import { PrepDay } from './PrepDay'
 import { ExamPrepWizard } from './ExamPrepWizard'
 import { headline, pct, type ExamPrepResponse } from './types'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './exam-prep-lane-catalogs'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 export function ExamPrepStudio() {
+  const { t } = useAppTranslator()
   const [mode, setMode] = useState<'guided' | 'advanced'>('guided')
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Planning mode">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t('exam.profiles.planningMode')}>
         <Button
           variant={mode === 'guided' ? 'primary' : 'secondary'}
           aria-pressed={mode === 'guided'}
@@ -130,7 +133,7 @@ function AdvancedPrepStudio() {
             {DAYS.map((name, i) => (
               <label
                 key={name}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-black/15 px-3 text-sm dark:border-white/20"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-black/15 px-3 py-0.5 text-sm dark:border-white/20 [@media(pointer:coarse)]:min-h-11"
               >
                 <input
                   type="checkbox"
@@ -147,7 +150,7 @@ function AdvancedPrepStudio() {
         </fieldset>
         <fieldset className="mt-3" data-testid="prep-cram">
           <legend className="text-sm font-medium">Cram mode</legend>
-          <label className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm">
+          <label className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={cram}
@@ -197,8 +200,10 @@ function PrepPreview({ result }: { result: ExamPrepResponse }) {
   // The read's own guard. `/api/exam-prep` answers `{ plan, title }`, and the body reaches the
   // schedule renderer directly. A 200 carrying `{}` (a proxy, a partial deploy) would otherwise
   // throw on `plan.summary`, so a payload without a plan is treated as the same failure as a
-  // rejected request and says so with the page's own words.
-  if (!plan || !plan.summary || !Array.isArray(plan.days)) {
+  // rejected request and says so with the page's own words. `exam` is checked too: a body that
+  // carries the summary and the days but not the exam date is still not a plan, and `plan.exam`
+  // is sliced below, so a guard that stops at the other two fields lets the throw through.
+  if (!plan || !plan.summary || !Array.isArray(plan.days) || typeof plan.exam !== 'string') {
     return (
       <Callout tone="danger">Could not build the schedule. Check the date and try again.</Callout>
     )

@@ -106,6 +106,9 @@ export function TemplateStudio() {
   /** The learner's choice per deck or plan the pending release names (VTB-420). */
   const [mapping, setMapping] = useState<ContentMapping>({})
   const [deckOptions, setDeckOptions] = useState<DeckOption[]>([])
+  // The sheet offers the learner's decks. A failed read used to arrive as no decks, and the sheet
+  // then said the copy would start empty. It keeps the failure and the sheet names it.
+  const [decksError, setDecksError] = useState<unknown>(null)
   const [picking, setPicking] = useState(false)
   /** The device store routes answered once; from then on every change is mirrored there. */
   const serverOk = useRef(false)
@@ -240,14 +243,25 @@ export function TemplateStudio() {
     [installs, installsUnreadable],
   )
   /** Installing a release opens the sheet first; nothing is saved until the recipient confirms. */
-  const onInstall = useCallback((release: StoredRelease) => {
-    setMapping({})
-    setPendingInstall({ release, status: 'idle', existingId: null })
+  const loadDecks = useCallback(() => {
+    setDecksError(null)
     // The deck list is read when the sheet opens, so a deck made a minute ago is offered.
-    void apiGet<{ decks?: { id: number | string; name: string }[] }>('/api/decks')
+    return apiGet<{ decks?: { id: number | string; name: string }[] }>('/api/decks')
       .then((r) => setDeckOptions((r.decks ?? []).map((d) => ({ id: String(d.id), name: d.name }))))
-      .catch(() => setDeckOptions([]))
+      .catch((err) => {
+        setDeckOptions([])
+        setDecksError(err)
+      })
   }, [])
+
+  const onInstall = useCallback(
+    (release: StoredRelease) => {
+      setMapping({})
+      setPendingInstall({ release, status: 'idle', existingId: null })
+      void loadDecks()
+    },
+    [loadDecks],
+  )
 
   const confirmInstall = useCallback(() => {
     if (!pendingInstall) return
@@ -296,6 +310,8 @@ export function TemplateStudio() {
       existingId={pendingInstall.existingId}
       needs={computeNeeds(pendingInstall.release.doc).needs}
       decks={deckOptions}
+      decksError={decksError}
+      onRetryDecks={() => void loadDecks()}
       mapping={mapping}
       onMappingChange={setMapping}
       onConfirm={confirmInstall}

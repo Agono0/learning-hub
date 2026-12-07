@@ -47,6 +47,7 @@ import {
 export interface ExamDisputeOptions {
   db?: LearningHubDB
   now?: Date
+  workspaceId?: string
 }
 
 const nowIso = (opts: ExamDisputeOptions) => (opts.now ?? new Date()).toISOString()
@@ -136,10 +137,20 @@ export function listQuestionFlags(
   attemptId: number,
   opts: ExamDisputeOptions = {},
 ): QuestionFlag[] {
-  return dbOf(opts)
+  const db = dbOf(opts)
+  // Parent attempt ownership is enforced by the route; this child predicate makes the read agree
+  // with the column when a child row is stale or inserted out of band.
+  return db
     .select()
     .from(examQuestionFlags)
-    .where(eq(examQuestionFlags.attemptId, attemptId))
+    .where(
+      opts.workspaceId
+        ? and(
+            eq(examQuestionFlags.attemptId, attemptId),
+            eq(examQuestionFlags.workspaceId, opts.workspaceId),
+          )
+        : eq(examQuestionFlags.attemptId, attemptId),
+    )
     .orderBy(asc(examQuestionFlags.id))
     .all()
     .map(toFlag)
@@ -187,10 +198,19 @@ export function recordQuestionFlag(
 /** Every dispute on a sitting, newest first. */
 export function listAttemptDisputes(attemptId: number, opts: ExamDisputeOptions = {}): Dispute[] {
   const db = dbOf(opts)
+  // Parent attempt ownership is enforced by the route; this child predicate makes the read agree
+  // with the column when a child row is stale or inserted out of band.
   return db
     .select()
     .from(examDisputes)
-    .where(eq(examDisputes.attemptId, attemptId))
+    .where(
+      opts.workspaceId
+        ? and(
+            eq(examDisputes.attemptId, attemptId),
+            eq(examDisputes.workspaceId, opts.workspaceId),
+          )
+        : eq(examDisputes.attemptId, attemptId),
+    )
     .orderBy(asc(examDisputes.id))
     .all()
     .map((row) => toDispute(row, decisionsOf(row.id, db)))
@@ -248,7 +268,7 @@ export function openDisputeOnAttempt(
   const db = dbOf(opts)
   const attempt = attemptInWorkspace(attemptId, workspaceId, opts)
   if (!attempt) return { ok: false, code: 'unknown_question' }
-  const existing = listAttemptDisputes(attemptId, opts)
+  const existing = listAttemptDisputes(attemptId, { ...opts, workspaceId })
   const publishedAtMs = new Date(attempt.submittedAt ?? attempt.endsAt).getTime()
   const result = openDisputeRule({
     attemptId,

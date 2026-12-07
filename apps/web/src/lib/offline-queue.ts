@@ -35,6 +35,16 @@ export interface QueueStorage {
 }
 
 export const OFFLINE_QUEUE_KEY = 'lh.offline-queue.v1'
+/**
+ * Where the queue keeps a short record of what it had to drop.
+ *
+ * Without it a full queue loses the oldest edit and the person is still told it was queued, which
+ * is the failure a local-first app cannot have: the work is gone and nothing said so (#5036). The
+ * record holds what was dropped, never the body, because the body is what is gone.
+ */
+export const OFFLINE_DROPPED_KEY = 'lh.offline-queue.dropped.v1'
+/** The list is a report, not a history: the newest twenty are enough to say what went. */
+export const MAX_DROPPED_KEPT = 20
 /** Enough to cover a commute; small enough that a full queue is still a usable list. */
 export const MAX_QUEUED_WRITES = 50
 /** A write older than this is not replayed blind: the record it edits may be gone. */
@@ -126,6 +136,93 @@ function queueBytes(entries: QueuedWrite[]): number {
   return entries.reduce((total, entry) => total + entryBytes(entry), 0)
 }
 
+export type DroppedReason = 'writes' | 'bytes' | 'expired'
+
+/** A write the queue could not keep. The body is not stored: this says what was lost. */
+export interface DroppedWrite {
+  id: string
+  path: string
+  method: QueuedWrite['method']
+  label?: string
+  createdAt: number
+  droppedAt: number
+  reason: DroppedReason
+}
+
+function isDroppedWrite(value: unknown): value is DroppedWrite {
+  if (!value || typeof value !== 'object') return false
+  const v = value as Record<string, unknown>
+  return (
+    typeof v.id === 'string' &&
+    typeof v.path === 'string' &&
+    typeof v.method === 'string' &&
+    typeof v.createdAt === 'number' &&
+    typeof v.droppedAt === 'number' &&
+    (v.reason === 'writes' || v.reason === 'bytes' || v.reason === 'expired')
+  )
+}
+
+/** What the queue had to drop, newest last. Empty when nothing has been lost. */
+export function loadDropped(storage: QueueStorage | null = defaultStorage()): DroppedWrite[] {
+  if (!storage) return []
+  try {
+    const raw = storage.getItem(OFFLINE_DROPPED_KEY)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter(isDroppedWrite)
+  } catch {
+    return []
+  }
+}
+
+function saveDropped(
+  entries: DroppedWrite[],
+  storage: QueueStorage | null = defaultStorage(),
+): void {
+  if (!storage) return
+  try {
+    storage.setItem(OFFLINE_DROPPED_KEY, JSON.stringify(entries))
+  } catch {
+    /* quota or private mode: the queue's own cap already limited the loss */
+  }
+}
+
+/**
+ * Records what the queue had to drop, and announces it the way any other queue change is announced
+ * so a settings list reading `loadDropped()` re-reads instead of showing yesterday's answer.
+ */
+export function recordDropped(
+  entries: QueuedWrite[],
+  reason: DroppedReason,
+  storage: QueueStorage | null = defaultStorage(),
+  now: number = Date.now(),
+): void {
+  if (entries.length === 0) return
+  const recorded: DroppedWrite[] = entries.map((entry) => ({
+    id: entry.id,
+    path: entry.path,
+    method: entry.method,
+    label: entry.label,
+    createdAt: entry.createdAt,
+    droppedAt: now,
+    reason,
+  }))
+  saveDropped([...loadDropped(storage), ...recorded].slice(-MAX_DROPPED_KEPT), storage)
+  announceQueueChange()
+}
+
+/** Clears the report. The dropped work is already gone; this only forgets the list. */
+export function clearDropped(storage: QueueStorage | null = defaultStorage()): void {
+  if (!storage) return
+  try {
+    storage.removeItem(OFFLINE_DROPPED_KEY)
+  } catch {
+    /* nothing to clear */
+  }
+  announceQueueChange()
+}
+
 /**
  * Two entries are the same write when the method, path and body are identical. Sending it
  * twice would produce the same result twice, which is harmless for a PUT and wrong for a
@@ -166,15 +263,27 @@ export function enqueueWrite(
   }
   const next = [...existing, entry]
   const dropped: QueuedWrite[] = []
+  const overWrites: QueuedWrite[] = []
+  const overBytes: QueuedWrite[] = []
   while (next.length > MAX_QUEUED_WRITES) {
     const oldest = next.shift()
-    if (oldest) dropped.push(oldest)
+    if (oldest) {
+      dropped.push(oldest)
+      overWrites.push(oldest)
+    }
   }
   while (next.length > 1 && queueBytes(next) > MAX_QUEUE_BYTES) {
     const oldest = next.shift()
-    if (oldest) dropped.push(oldest)
+    if (oldest) {
+      dropped.push(oldest)
+      overBytes.push(oldest)
+    }
   }
   saveQueue(next, storage)
+  // The drop is recorded before the caller is told, so the notice and the settings list agree on
+  // what was lost (#5036).
+  recordDropped(overWrites, 'writes', storage, now)
+  recordDropped(overBytes, 'bytes', storage, now)
   return { entries: next, dropped }
 }
 
@@ -205,7 +314,14 @@ export function pruneQueue(
   storage: QueueStorage | null = defaultStorage(),
   now: number = Date.now(),
 ): QueuedWrite[] {
-  const kept = loadQueue(storage).filter((entry) => now - entry.createdAt <= MAX_QUEUE_AGE_MS)
+  const all = loadQueue(storage)
+  const kept = all.filter((entry) => now - entry.createdAt <= MAX_QUEUE_AGE_MS)
+  recordDropped(
+    all.filter((entry) => now - entry.createdAt > MAX_QUEUE_AGE_MS),
+    'expired',
+    storage,
+    now,
+  )
   saveQueue(kept, storage)
   return kept
 }
@@ -283,6 +399,7 @@ export async function flushQueue(
 ): Promise<FlushResult> {
   const all = loadQueue(storage)
   const expired = all.filter((entry) => now - entry.createdAt > MAX_QUEUE_AGE_MS)
+  recordDropped(expired, 'expired', storage, now)
   let pending = all.filter((entry) => now - entry.createdAt <= MAX_QUEUE_AGE_MS)
   const rejected: QueuedWrite[] = []
   let sent = 0

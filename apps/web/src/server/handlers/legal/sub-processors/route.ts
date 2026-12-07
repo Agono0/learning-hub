@@ -36,7 +36,7 @@ export async function readSubProcessorList(
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const list = await readSubProcessorList()
   const noticeDays = SUB_PROCESSOR_NOTICE_DAYS
   if (!list || !Array.isArray(list.entries) || list.entries.length === 0) {

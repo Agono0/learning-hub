@@ -8,12 +8,23 @@
  *      that row would hand this reader someone else's mark.
  * DELETE { key } -> { ok }: 404 when it was already gone.
  *
- * Owner-only (requirePrincipal first). The author is the verified actor.
+ * A member session is admitted and the row decides: `sourceFor` checks the caller's seat and role
+ * in the source's workspace. GET reads with `content.read` and POST writes with `content.edit`.
+ * DELETE names only a key, and the row it removes is the caller's own
+ * (`removeBookmark(key, principal.actorId)`), so there is no document to check a seat against: the
+ * mark was seat-checked when it was made. The author is the verified actor.
+ *
+ * DELETE is a session and nothing else. It names no capability, because a member session holds none
+ * and the row is the caller's own, and a route that names no capability bounds a key by nothing: a
+ * key minted for any scope at all would delete the owner's bookmarks. So a key answers 403
+ * `session_required` here, the same answer the key-management routes give.
  */
 import { z } from 'zod'
 import * as readingStateRepo from '@learning-hub/db/repos/reading-state'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '../../../../api-keys/_session'
+import { sourceFor } from '../../../../reading/guard'
 
 const noStore = { 'cache-control': 'no-store' }
 const keySchema = z.string().min(1).max(64)
@@ -35,21 +46,25 @@ function documentIdOf(raw: string): number {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req, { capability: 'reading.read' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: documentId } = await ctx.params
+  const id = documentIdOf(documentId)
+  sourceFor(principal, id, 'content.read')
   return Response.json(
-    { bookmarks: readingStateRepo.listBookmarks(documentIdOf(documentId), principal.actorId) },
+    { bookmarks: readingStateRepo.listBookmarks(id, principal.actorId) },
     { headers: noStore },
   )
 })
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req, { capability: 'reading.write' })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: documentId } = await ctx.params
+  const id = documentIdOf(documentId)
+  sourceFor(principal, id, 'content.edit')
   const body = await readJson(req, postSchema)
   const { bookmark, created, conflict } = readingStateRepo.addBookmark({
     key: body.key,
-    documentId: documentIdOf(documentId),
+    documentId: id,
     page: body.page,
     fraction: body.fraction ?? 0,
     label: body.label ?? null,
@@ -63,9 +78,12 @@ export const POST = withRoute(async (req: Request, ctx: Ctx) => {
   )
 })
 
-export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
-  const principal = requirePrincipal(req, { capability: 'reading.write' })
-  await ctx.params
+export const DELETE = withRoute(async (req: Request) => {
+  // The row is the caller's own (`removeBookmark` filters on the verified actor), so identity is
+  // the whole check and no capability is named: a member's capabilities live in their seat, and
+  // this method carries no document to read a seat from. A session-only guard, because no
+  // capability means nothing would bound a key here.
+  const principal = requireSessionOnly(req, { allowMember: true })
   const body = await readJson(req, deleteSchema)
   if (!readingStateRepo.removeBookmark(body.key, principal.actorId))
     return Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })

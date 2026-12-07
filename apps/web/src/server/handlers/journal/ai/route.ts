@@ -17,7 +17,7 @@ import { requirePrincipal } from '@/lib/auth'
  * for a day (never calls the provider; instant, offline-friendly).
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const date = url.searchParams.get('date') ?? dayKey(new Date(), tz)
@@ -43,7 +43,7 @@ const consentSchema = z.object({ journalText: z.boolean() }).strict()
  * learner turns it on per install, and it is stored without any journal text.
  */
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, consentSchema)
   return Response.json({
     ok: true,
@@ -93,7 +93,7 @@ function manualReflection(
  * 'manual' }); configured providers get the AI-coach text ({ mode: 'ai' }).
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, postInsightSchema)
   const date = body.date ?? dayKey(new Date(), body.tzOffset)
 

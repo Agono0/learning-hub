@@ -84,6 +84,17 @@ beforeAll(async () => {
   const linkAccess = await import('@/server/handlers/pages/[id]/link-access/route')
   const publish = await import('@/server/handlers/pages/[id]/publish/route')
   const workspace = store.createPageWorkspace('Public effects')
+  // The free plan allows 5 published pages and the site fixture publishes 10, so the publish answers
+  // 403 plan.limit.exceeded before any public route is probed. This fixture takes the paid plan
+  // (unlimited published pages) before anything is published into the workspace.
+  store.saveEntitlementInputs({
+    workspaceId: workspace.id,
+    planId: 'paid',
+    grants: [],
+    restrictions: [],
+    resolvedAt: new Date().toISOString(),
+    source: 'billing',
+  })
   const scope = `workspaceId=${workspace.id}`
   const doc = (
     await (
@@ -434,11 +445,9 @@ const PROBES: Record<string, () => Promise<Response>> = {
       `/api/f/${fx.formPublicId}/q/${fx.fieldId}`,
       rt(fx.formPublicId),
     )(`${H}f/[publicId]/q/[fieldId]/route`),
-  'api/forms/draft/[token]': () =>
-    get(
-      `/api/forms/draft/${fx.draftToken}`,
-      tokenCtx(fx.draftToken),
-    )(`${H}forms/draft/[token]/route`),
+  // `api/forms/draft/[token]` is gone: the resume route is `POST api/forms/draft` with the token in
+  // the body (the handler says why - a token in a path reaches access logs and the referrer). A POST
+  // has no GET for this suite to probe, so the retired key is deleted rather than repointed.
   'api/forms/submission/[token]': () =>
     get(
       `/api/forms/submission/${fx.submissionToken}`,

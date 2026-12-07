@@ -60,19 +60,3 @@ export function truncateFromMiddle(input: { lines: readonly string[]; capBytes: 
   }
   return { lines: kept, droppedFromTheMiddle: dropped, sizeBytes: size }
 }
-
-/** Rules 3 and 4: opt in per device, and the choice is visible in the settings. */
-export function crashReportConsent(input: { chosen: 'review' | 'automatic' | 'off' }): {
-  optInPerDevice: boolean
-  sentOnlyAfterReview: boolean
-  automaticSendingShownInSettings: boolean
-  settingsLine: string
-} {
-  return {
-    optInPerDevice: true,
-    sentOnlyAfterReview: input.chosen === 'review',
-    automaticSendingShownInSettings: true,
-    settingsLine:
-      'version, platform, event codes and a filtered stack trace; never a memory snapshot or the workspace id',
-  }
-}

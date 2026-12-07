@@ -103,5 +103,8 @@ export const en: Record<string, string> = {
   's6e.mail.resend': 'Send it again',
   's6e.mail.resendLater': 'A resend is possible from {at}.',
   's6e.mail.resendFailed': 'The resend did not go out.',
+  's6e.mail.newLink': 'Send a new link',
+  's6e.mail.extend': 'Add seven days',
+  's6e.mail.actionFailed': 'That did not go through.',
   's6e.mail.expiry': 'The mail state never extends or shortens the invitation expiry.',
 }

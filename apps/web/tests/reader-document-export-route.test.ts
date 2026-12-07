@@ -114,7 +114,9 @@ describe('with an owner session', () => {
   it('is a 404 for a document that is not there', async () => {
     const res = await route.GET(get('9999', '', { cookie }), ctx('9999'))
     expect(res.status).toBe(404)
-    expect((await res.json()).code).toBe('document_not_found')
+    // The guard's 404, which is the same answer a source in a workspace the caller has no seat in
+    // gets: an id the caller cannot see and an id that does not exist must not be told apart.
+    expect((await res.json()).code).toBe('not_found')
   })
 
   it('refuses a format this build cannot produce, by name', async () => {

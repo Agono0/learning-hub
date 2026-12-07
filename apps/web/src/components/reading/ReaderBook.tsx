@@ -47,7 +47,8 @@ import { DEFAULT_READER_SETTINGS, type ReaderSettings } from '@learning-hub/core
 import { type Book } from '@learning-hub/core/reading/reader-book'
 import { type DirectionPreference } from '@learning-hub/core/reading/reader-direction'
 import { type FixedPage } from '@learning-hub/core/reading/reader-fixed'
-import { scriptFor, turnForKey } from '@learning-hub/core'
+import { turnForKey } from '@learning-hub/core/reading/reader-paging'
+import { scriptFor } from '@learning-hub/core/reading/reader-typography'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, PageHeader } from '@/ui'
 import { ARABIC_FONTS, PREVIEW_KEY, fontsFor } from '@learning-hub/core/reading/arabic-fonts'
@@ -125,6 +126,7 @@ import { FixedLayoutSpread } from '@/components/reading/FixedLayoutSpread'
 import { ReaderSearchSheet } from '@/components/reading/ReaderSearchSheet'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import './reading-lane-catalogs'
 
 interface ReaderBookPayload {
@@ -851,12 +853,12 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   if (bookQuery.isPending) return <p role="status">{t('l6.reader.loading')}</p>
   if (bookQuery.isError || !book) {
     return (
-      <div role="alert" className="panel">
+      <GlassPanel as="div" radius={18} role="alert" className="p-4">
         <p>{t('l6.reader.notBook')}</p>
         <Link className="underline" href="/reading">
           {t('l6.reader.backToLibrary')}
         </Link>
-      </div>
+      </GlassPanel>
     )
   }
 
@@ -1052,8 +1054,10 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
       )}
 
       {leaving && (
-        <div
-          className="panel flex flex-wrap items-center gap-3 text-sm"
+        <GlassPanel
+          as="div"
+          radius={18}
+          className="p-4 flex flex-wrap items-center gap-3 text-sm"
           role="alertdialog"
           aria-label={t(leaving.key, { host: leaving.host })}
           data-leave-prompt
@@ -1071,7 +1075,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           <Button variant="ghost" onClick={() => setLeaving(null)}>
             {t('l6.reader.dismiss')}
           </Button>
-        </div>
+        </GlassPanel>
       )}
       {linkNotice && (
         <p className="panel text-sm" role="status" data-link-notice>

@@ -10,9 +10,10 @@
  */
 import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ToastProvider } from '@/ui/Toast'
 import { LocaleBootstrap } from '../src/components/LocaleBootstrap'
+import { Providers } from '@/components/Providers'
+import { AppShell } from '@/components/AppShell'
+import { AmbientAura } from '@/components/ui/card-aura'
 import CoursePage from '../app/courses/course/page'
 import '../app/courses/courses-lane-catalogs'
 
@@ -92,6 +93,8 @@ const overview = {
 
 window.fetch = (async (input: RequestInfo | URL) => {
   const url = typeof input === 'string' ? input : input.toString()
+  if (url.includes('/api/sync'))
+    return json({ ok: true, sync: { provider: 'local', pending: 0 } })
   if (/\/api\/curriculum\/courses\/\d+/.test(url)) return json(overview)
   if (/\/api\/curriculum\/enrolments\//.test(url))
     return json({
@@ -165,6 +168,32 @@ window.fetch = (async (input: RequestInfo | URL) => {
         certificate: null,
       },
     })
+  // `CourseTeachingLine` reads `/api/n?courseId=` since the key-route move; the older
+  // `/api/curriculum/teaching` path is kept below for a tree that still uses it.
+  if (url.split('?')[0] === '/api/n')
+    return json({ ok: true, line: overview.teaching, audit: [], canManage: false })
+  // The teaching-systems panel (`CourseTeachingSystemPanel`) reads `/api/courses/teaching`.
+  if (url.split('?')[0] === '/api/courses/teaching')
+    return json({
+      ok: true,
+      course: { systemId: 'spaced-retrieval', patch: {} },
+      resolved: {},
+      why: [],
+      adaptation: null,
+      systems: [
+        {
+          id: 'spaced-retrieval',
+          label: 'Spaced retrieval',
+          blurb: 'Short sessions that come back after a gap.',
+          evidence: 'The testing and spacing effects, replicated many times.',
+          caveat: null,
+          changes: 'Sessions are shorter and repeat across days.',
+        },
+      ],
+      profiles: [],
+      rejected: [],
+      canManage: false,
+    })
   if (url.includes('/api/curriculum/teaching')) return json({ line: overview.teaching })
   if (url.includes('/api/curriculum/glossary')) return json({ terms: [] })
   if (url.includes('/api/graph')) return json({ nodes: [], edges: [] })
@@ -187,13 +216,18 @@ window.fetch = (async (input: RequestInfo | URL) => {
   return json({ error: 'stub' }, 404)
 }) as typeof window.fetch
 
+// globals.css puts the surface on <body>, so the shell shot needs it there too (SHELL-FRAMES.md).
+document.body.className =
+  'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
+
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-    <ToastProvider>
-      <LocaleBootstrap />
+  <Providers>
+    <LocaleBootstrap />
+    <AmbientAura />
+    <AppShell>
       <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
         <CoursePage />
       </div>
-    </ToastProvider>
-  </QueryClientProvider>,
+    </AppShell>
+  </Providers>,
 )

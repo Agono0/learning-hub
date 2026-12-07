@@ -17,7 +17,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { FEED_CALENDAR_NAME, buildCalendarEvents } from '@/server/calendar-feed-events'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   return new Response(
     toICS(buildCalendarEvents(FEED_SCOPES, tzOffsetFromQuery(req)), FEED_CALENDAR_NAME),
     {

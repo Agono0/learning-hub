@@ -16,7 +16,7 @@
  * landmark role in both directions: the reading order of the panes mirrors, the roles do not.
  */
 import React, { useEffect, useMemo, useState } from 'react'
-import { Button, Panel, SelectField, Slider, TextField, Toggle } from '@/ui'
+import { Button, Panel, SelectField, TextField, Toggle } from '@/ui'
 import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { formatAppNumber } from '@/lib/format'
 import { createAnchor, type TextAnchor } from '@learning-hub/core/anchors'
@@ -38,13 +38,10 @@ import {
   type SplitPref,
 } from '@learning-hub/core/reading/split'
 import {
-  MAX_ZOOM,
-  MIN_ZOOM,
   currentPageInSpread,
   pagesInSpread,
   pairPages,
   spreadMode,
-  spreadZoom,
   toggleSpread,
   type SpreadMode,
 } from '@learning-hub/core/reading/spread'
@@ -129,7 +126,6 @@ export function LayoutPanel({
   const [closeReason, setCloseReason] = useState<PaneCloseReason>('toggle')
   const [spread, setSpread] = useState<SpreadMode>('single')
   const [coverOffset, setCoverOffset] = useState(false)
-  const [zoom, setZoom] = useState(1)
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([])
   const [colors, setColors] = useState<Record<number, string>>({})
   const [color, setColor] = useState<BookmarkColor>('blue')
@@ -320,15 +316,6 @@ export function LayoutPanel({
             page: String(current),
           })}
         </p>
-        <Slider
-          label={t('l6d.layout.zoom')}
-          value={zoom}
-          min={MIN_ZOOM}
-          max={MAX_ZOOM}
-          step={0.1}
-          onChange={(next) => setZoom(spreadZoom(next))}
-          format={(value) => `${formatAppNumber(Math.round(value * 100))}%`}
-        />
       </section>
 
       <section aria-label={t('l6d.layout.marks')} className="space-y-1">

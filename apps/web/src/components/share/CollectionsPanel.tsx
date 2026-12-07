@@ -141,7 +141,7 @@ export function CollectionsPanel() {
           {hosted.map((channel) => {
             const active = pick.includes(channel.channelId)
             return (
-              <label key={channel.channelId} className="flex items-center gap-2 text-sm">
+              <label key={channel.channelId} className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   checked={active}

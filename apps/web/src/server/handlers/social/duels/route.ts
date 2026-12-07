@@ -1,12 +1,20 @@
 /**
  * /api/social/duels — 1v1 rapid-recall duel matchmaking & results.
+ *
+ * Nothing is recorded. A duel row names two players and a winner, and this build cannot prove any
+ * of the three: there is no per-account alias to resolve them from (`getOnlineIdentity` is one
+ * install-wide row), so every value would come from the request. A row like that reads back exactly
+ * like a played one, which is fabricated data in the database rather than on the wire. So POST
+ * refuses, GET still serves the rows that are there, and recording comes back when a duel has two
+ * verified players to name (#2835).
  */
 import { queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
-import { calculateElo } from '@learning-hub/core/guilds'
-import { listRecentDuels, recordDuelResult } from '@learning-hub/db/repos/guilds'
+import { listRecentDuels } from '@learning-hub/db/repos/guilds'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { createAppTranslator } from '@/lib/app-translator'
+import './duels-lane-catalogs'
 
 const recordDuelSchema = z.object({
   player1Alias: z.string().min(1),
@@ -14,9 +22,14 @@ const recordDuelSchema = z.object({
   winnerAlias: z.string().optional(),
   player1Score: z.number().int().nonnegative(),
   player2Score: z.number().int().nonnegative(),
-  player1CurrentElo: z.number().int().default(1200),
-  player2CurrentElo: z.number().int().default(1200),
+  // A rating is not a field. An older client may still send one; it is stripped, never read, and
+  // never echoed back as a change this route did not make.
 })
+
+/** The language the caller asked for, from the header the browser and the client already send. */
+function localeFor(req: Request): string {
+  return req.headers.get('accept-language')?.split(',')[0]?.trim() ?? 'en'
+}
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.read' })
@@ -32,42 +45,9 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'content.edit' })
-  const body = await readJson(req, recordDuelSchema)
-  // A duel has two different players, and a named winner must be one of them. Before this check a
-  // winner that matched neither alias was stored as a draw without any error.
-  if (body.player1Alias === body.player2Alias)
-    throw new ApiError(400, 'A duel needs two different players')
-  if (
-    body.winnerAlias &&
-    body.winnerAlias !== body.player1Alias &&
-    body.winnerAlias !== body.player2Alias
-  )
-    throw new ApiError(400, 'The winner must be one of the two players')
-
-  const duel = recordDuelResult({
-    player1Alias: body.player1Alias,
-    player2Alias: body.player2Alias,
-    winnerAlias: body.winnerAlias || null,
-    player1Score: body.player1Score,
-    player2Score: body.player2Score,
-  })
-
-  // Calculate new Elo ratings
-  let p1Outcome: 1.0 | 0.5 | 0.0 = 0.5
-  if (body.winnerAlias === body.player1Alias) p1Outcome = 1.0
-  else if (body.winnerAlias === body.player2Alias) p1Outcome = 0.0
-
-  const p2Outcome: 1.0 | 0.5 | 0.0 = p1Outcome === 1.0 ? 0.0 : p1Outcome === 0.0 ? 1.0 : 0.5
-
-  const player1NewElo = calculateElo(body.player1CurrentElo, body.player2CurrentElo, p1Outcome)
-  const player2NewElo = calculateElo(body.player2CurrentElo, body.player1CurrentElo, p2Outcome)
-
-  return Response.json({
-    ok: true,
-    duel,
-    eloUpdates: {
-      player1: { previous: body.player1CurrentElo, next: player1NewElo },
-      player2: { previous: body.player2CurrentElo, next: player2NewElo },
-    },
-  })
+  // Parsed before the refusal so a malformed body still answers 400, and so the refusal below is
+  // about the record, not about the shape of the request.
+  await readJson(req, recordDuelSchema)
+  const { t } = createAppTranslator(localeFor(req), 'latn')
+  throw new ApiError(409, t('duels.not.recorded'), undefined, 'duel_not_recorded')
 })

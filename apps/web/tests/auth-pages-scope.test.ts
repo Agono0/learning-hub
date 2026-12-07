@@ -155,3 +155,38 @@ it('the owner gets the workspace pages', async () => {
   )
   expect(res.status).toBe(200)
 })
+
+async function listPages(headers: Record<string, string>, workspaceId: string) {
+  const h = await LOADERS['pages/route']!()
+  const fn = h.GET as (
+    req: Request,
+    ctx: { params: Promise<Record<string, string>> },
+  ) => Promise<Response>
+  return fn(
+    new Request(`http://localhost:3000/api/pages?workspaceId=${workspaceId}`, {
+      method: 'GET',
+      headers: { host: 'localhost:3000', ...headers },
+    }),
+    { params: Promise.resolve({}) },
+  )
+}
+
+it('a principal with no seat in the workspace gets 403 wrong_workspace', async () => {
+  const { makeTestOwner } = await import('./helpers/principal')
+  const owner = await makeTestOwner()
+  // Well-formed, but no workspace with this id exists, so nobody holds a seat in it.
+  const res = await listPages({ cookie: owner.cookie }, '01JPRB3WSK0000000000000099')
+  expect(res.status).toBe(403)
+  expect(((await res.json()) as { code?: string }).code).toBe('wrong_workspace')
+})
+
+it('a key pinned to another workspace gets 403 wrong_workspace here', async () => {
+  const { makeTestOwner } = await import('./helpers/principal')
+  const { mintRestrictedKey } = await import('./helpers/restricted-principal')
+  const owner = await makeTestOwner()
+  const key = mintRestrictedKey(owner)
+  expect(key.workspaceId).not.toBe(WS)
+  const res = await listPages(key.headers, WS)
+  expect(res.status).toBe(403)
+  expect(((await res.json()) as { code?: string }).code).toBe('wrong_workspace')
+})

@@ -15,7 +15,7 @@ import { HOTKEY_PRESETS, getPreset, matchingPreset } from '@learning-hub/core/co
 import { cheatSheetMarkdown } from '@learning-hub/core/commands/cheatsheet'
 import { formatHotkey } from '@learning-hub/core/commands/hotkeys'
 import { fuzzyMatch } from '@learning-hub/core/commands/fuzzy'
-import { type KeyEventLike } from '@learning-hub/core'
+import type { KeyEventLike } from '@learning-hub/core/commands/hotkeys'
 import { commandBus } from '@/lib/command-bus'
 import {
   EMPTY_RECORDER,

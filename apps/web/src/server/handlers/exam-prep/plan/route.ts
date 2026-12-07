@@ -61,7 +61,7 @@ function marksFor(examId: number, saved: { computedAt: string; assumptionsJson: 
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const examId = Number(new URL(req.url).searchParams.get('examId'))
   if (!Number.isInteger(examId) || examId <= 0) return fail(400, { error: 'examId is required' })
   const saved = getSavedExamPlan(examId)
@@ -70,7 +70,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, bodySchema)
   const exam = getReadinessExam(body.examId)
   if (!exam) return fail(404, { error: 'exam not found' })
@@ -119,7 +119,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const examId = Number(new URL(req.url).searchParams.get('examId'))
   if (!Number.isInteger(examId) || examId <= 0) return fail(400, { error: 'examId is required' })
   const result = discardSavedPlan(examId)

@@ -2,8 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // The webview store: the same safety-store module, with navigator.storage.getDirectory present and a
 // small in-memory OPFS behind it. backupAll is stubbed so the test is about the store, not the database.
-vi.mock('@learning-hub/db', () => ({
+//
+// Two leaves, not the package index (#4814): the store imports `backupAll` from `@learning-hub/db/backup`
+// and `resolveDbPath` from `@learning-hub/db/client`, so a mock of the index intercepted neither. The
+// second mock is not a copy of the first - `resolveDbPath` is declared in `packages/db/src/paths.ts` but
+// the store imports it through `client`, so mocking `paths` would leave `safetyDir()` resolving a real
+// path and this suite touching the database driver it exists to avoid. Each literal names only the one
+// export the store takes from that module, and it takes nothing else from either.
+vi.mock('@learning-hub/db/backup', () => ({
   backupAll: () => ({ tables: { decks: [{ id: 1, name: 'x' }] } }),
+}))
+vi.mock('@learning-hub/db/client', () => ({
   resolveDbPath: () => '/nowhere/that/exists/test.db',
 }))
 

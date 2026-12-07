@@ -214,11 +214,11 @@ export function StudySessionStudio() {
               {STATE_NAMES.map((name, i) => (
                 <label
                   key={name}
-                  className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition-colors ${
+                  className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-0.5 text-sm transition-colors ${
                     isOn(i)
                       ? 'border-transparent bg-(--ac-strong) font-medium text-white shadow-sm'
                       : 'border-black/15 hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/5'
-                  }`}
+                  } [@media(pointer:coarse)]:min-h-11`}
                 >
                   <span className="relative inline-flex shrink-0 items-center">
                     <input
