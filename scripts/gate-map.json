@@ -17,7 +17,7 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "e340448b1a50b84486d62afc3da5cb09397629f5218055f6696ce723557cd68b",
+      "sha256": "b39a5b64e31cc5f46e5a8666f2c15f9a62419fb68e9bd8ddb2504d2d7734e981",
       "directScripts": [
         "--filter",
         "check:anonymous-refusal",
@@ -64,6 +64,8 @@
         "check:hooks:test",
         "check:hub-registry",
         "check:i18n-coverage",
+        "check:i18n-dynamic-keys",
+        "check:i18n-dynamic-keys:test",
         "check:i18n-keys-used",
         "check:i18n-parity",
         "check:jsx-scope",
@@ -143,7 +145,7 @@
     },
     {
       "path": ".github/workflows/commit-identity.yml",
-      "sha256": "98cdc80bd261e25fb76faa1648f5d69b8c61903619b42d4685877a21581df328",
+      "sha256": "b354dde5bc135417a73dafbe8352bab79e1f31d412d5ab2d674cd931bdb9fd6c",
       "directScripts": [],
       "scriptClosure": []
     },
@@ -261,6 +263,8 @@
         "check:hooks:test",
         "check:hub-registry",
         "check:i18n-coverage",
+        "check:i18n-dynamic-keys",
+        "check:i18n-dynamic-keys:test",
         "check:i18n-keys-used",
         "check:i18n-parity",
         "check:jsx-scope",
@@ -504,7 +508,7 @@
     },
     {
       "path": "scripts/check-esbuild-parses.mjs",
-      "sha256": "756d38260604f194cea1d249197f6a0d96fc1bcf8df13349a802911c0cb2113f",
+      "sha256": "ddd1e9827f566d15d966170f39d58a8b7c916a9ceb4d69ec96139e737502eedd",
       "directScriptReferences": [
         "check:parses"
       ]
@@ -542,6 +546,13 @@
       "sha256": "8b0c3109c593f3743af3484f49ee91b23dfc5df181158bbd6dbf3b0950f60c8d",
       "directScriptReferences": [
         "check:hub-registry"
+      ]
+    },
+    {
+      "path": "scripts/check-i18n-dynamic-keys.mjs",
+      "sha256": "b3d340854149df42442fd627661a45abdb4b1a8a8042d71eeb05dc21b0c56a5f",
+      "directScriptReferences": [
+        "check:i18n-dynamic-keys"
       ]
     },
     {
@@ -751,7 +762,7 @@
     },
     {
       "path": "scripts/check-source-literals.mjs",
-      "sha256": "c459bf557555db8a3bfaa581698740ae46860404d11e601e189ab3efc55a1cc0",
+      "sha256": "e8917283403e56cfad534d80d46a76e60539de6dc9a708ce013b58c487cba009",
       "directScriptReferences": [
         "check:source-literals"
       ]
@@ -1278,6 +1289,30 @@
     {
       "name": "check:i18n-coverage",
       "command": "tsx scripts/i18n-coverage.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:i18n-dynamic-keys",
+      "command": "node scripts/check-i18n-dynamic-keys.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:i18n-dynamic-keys:test",
+      "command": "node --test scripts/check-i18n-dynamic-keys.test.mjs",
       "groups": [
         "members"
       ],

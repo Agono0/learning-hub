@@ -17,7 +17,7 @@
  * breaks it would be worse than one that stays quiet.
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { formatClock } from '@learning-hub/core'
+import { formatClock } from '@learning-hub/core/focus-timer'
 import {
   EXIT_SHORTCUT,
   exitOutcome,

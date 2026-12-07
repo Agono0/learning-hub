@@ -30,6 +30,7 @@ import { PageApprovals } from './PageApprovals'
 import { PageCopyMenu } from './PageCopyMenu'
 import { PageInsightsPanel } from './PageInsightsPanel'
 import { DiscussionFooter } from './DiscussionFooter'
+import { PublishControl } from './PublishDialog'
 import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
 import { ThreadPanel } from './ThreadPanel'
@@ -417,11 +418,16 @@ export function PageWorkspace() {
       blocks: [],
     })
   // Embedded pages are read once per page id and kept until this page is saved or the workspace
-  // changes, so a long page with many embeds does not refetch on every keystroke.
+  // changes, so a long page with many embeds does not refetch on every keystroke. The key is built
+  // from those three inputs and compared here, in the render that first sees them: an effect would
+  // only clear the cache after the children that read it had already rendered against the old one.
   const embedCache = useRef(new Map<string, Promise<string | null>>())
-  useEffect(() => {
-    embedCache.current.clear()
-  }, [workspaceId, detail?.page?.id, dirty])
+  const embedCacheKey = `${workspaceId}\u0000${detail?.page?.id ?? ''}\u0000${dirty}`
+  const embedCacheAt = useRef(embedCacheKey)
+  if (embedCacheAt.current !== embedCacheKey) {
+    embedCacheAt.current = embedCacheKey
+    embedCache.current = new Map()
+  }
   const refHandlers = {
     status: (span: RefSpan) => resolveRef(span).status,
     embed: async (span: RefSpan) => {
@@ -1650,7 +1656,16 @@ export function PageWorkspace() {
                       <p className="mt-2 text-sm opacity-60">{tr(BACKLINK_EMPTY_KEY)}</p>
                     )}
                   </div>
-                  <div className="mt-6 flex justify-end">
+                  <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+                    {/* Per-page publishing (spec 04 PGS-290…295). The dialog was written and
+                        never mounted: /p/[token] served what it published, but nothing in the
+                        app could turn publishing on. */}
+                    <PublishControl
+                      workspaceId={workspaceId}
+                      pageId={detail.page.id}
+                      t={(key, params) => translator.t(key, params)}
+                      onRequestShare={() => setShareOpen(true)}
+                    />
                     <button
                       type="button"
                       onClick={() => setShareOpen(true)}

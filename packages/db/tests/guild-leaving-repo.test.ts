@@ -67,6 +67,45 @@ describe('closing', () => {
     })
     expect(NOW + 31 * DAY).toBeGreaterThan(NOW + 30 * DAY)
   })
+
+  it("revokes the closed group's plan shares and leaves another group's alone", async () => {
+    const made = G.createGuild({ name: 'Shares Club', tag: 'SH', leaderAlias: 'lea' })
+    const other = G.createGuild({ name: 'Other Club', tag: 'OT', leaderAlias: 'lee' })
+    const { planShares } = await import('../src/schema')
+    const { eq } = await import('drizzle-orm')
+    const share = (id: string, guildId: number) => ({
+      id,
+      planId: 1,
+      ownerId: 'owner-1',
+      tokenHash: `hash-${id}`,
+      visibility: 'link' as const,
+      groupId: String(guildId),
+      mode: 'plan' as const,
+      includeExamDate: false,
+      includeTargets: false,
+      allowCopy: false,
+      copyCount: 0,
+      scopeChanges: [],
+      createdAt: NOW,
+      snapshot: null,
+      revokedAt: null,
+      revokedReason: null,
+    })
+    db.insert(planShares)
+      .values([share('ps-closed', made.id), share('ps-other', other.id)])
+      .run()
+    const closed = R.leaveAsLeader(
+      { guildId: made.id, actor: 'lea', close: true, confirmed: true },
+      NOW,
+      db,
+    )
+    expect(closed.ok && closed.closed).toBe(true)
+    const revoked = db.select().from(planShares).where(eq(planShares.id, 'ps-closed')).get()
+    const untouched = db.select().from(planShares).where(eq(planShares.id, 'ps-other')).get()
+    expect(revoked?.revokedAt).toBe(NOW)
+    expect(revoked?.revokedReason).toBe('group_deleted')
+    expect(untouched?.revokedAt).toBeNull()
+  })
 })
 
 describe('a member cannot leave this way', () => {

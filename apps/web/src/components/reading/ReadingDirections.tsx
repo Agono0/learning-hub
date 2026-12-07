@@ -25,6 +25,7 @@ import { Markdown } from '@/ui/Markdown'
 import { formatPercent, withNumberingSystem } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { READING_DIRECTION_COPY, directionCopy, type DirectionLang } from './reading-direction-copy'
 
 export type ReadingDirectionVariant = 'a' | 'b' | 'c'
@@ -128,7 +129,7 @@ function ShelfList({
   t: (key: string) => string
 }) {
   return (
-    <div className="panel p-0">
+    <GlassPanel as="div" radius={18} className="p-0">
       <div className="flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-2 dark:border-(--hub-border)">
         <span className="text-xs uppercase tracking-wide text-tertiary">
           {c('c.sort')}: {c('c.progress')}
@@ -180,7 +181,7 @@ function ShelfList({
           ))}
         </ul>
       )}
-    </div>
+    </GlassPanel>
   )
 }
 
@@ -233,7 +234,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
 
         <div className={shelfOpen ? 'flex flex-col gap-4 md:flex-row md:items-start' : 'contents'}>
           {detail && source ? (
-            <div className="panel w-fit max-w-full p-4">
+            <GlassPanel as="div" radius={18} className="w-fit max-w-full p-4">
               {/* Title, progress and passage are the source's own content, so they take their
                 direction from it: an English book inside an Arabic app reads as one English
                 block, and an Arabic book inside an English app flips the same way. The action
@@ -309,15 +310,15 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
               <p className="mt-2 text-xs text-tertiary">
                 {c('a.words', { count: detail.fragment.words })}
               </p>
-            </div>
+            </GlassPanel>
           ) : (
-            <div className="panel w-fit max-w-full p-4">
+            <GlassPanel as="div" radius={18} className="w-fit max-w-full p-4">
               <h2 className="text-base font-semibold text-strong">{c('a.emptyTitle')}</h2>
               <p className="mt-1 text-sm text-secondary">{c('a.emptyBody')}</p>
               <Button variant="primary" className="mt-3" onClick={onAddSource}>
                 <Plus className="h-4 w-4" aria-hidden /> {c('a.add')}
               </Button>
-            </div>
+            </GlassPanel>
           )}
 
           {shelfOpen && (
@@ -378,7 +379,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
           />
         </div>
         {detail ? (
-          <div className="panel p-4">
+          <GlassPanel as="div" radius={18} className="p-4">
             <div className="flex items-baseline justify-between gap-3">
               <h2 dir="auto" className="min-w-0 truncate text-base font-semibold text-strong">
                 {detail.source.title}
@@ -406,12 +407,12 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
                   instead of printing a default minutes-left. */}
               <p className="mt-2 text-xs text-tertiary">{c('b.noSignal')}</p>
             </div>
-          </div>
+          </GlassPanel>
         ) : (
-          <div className="panel p-4">
+          <GlassPanel as="div" radius={18} className="p-4">
             <h2 className="text-base font-semibold text-strong">{c('a.emptyTitle')}</h2>
             <p className="mt-1 text-sm text-secondary">{c('a.emptyBody')}</p>
-          </div>
+          </GlassPanel>
         )}
 
         {/* The shelf as one rail: it keeps its place and its structure whether or not there is a source. */}
@@ -478,7 +479,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
       />
 
       {recent && (
-        <div className="panel p-4">
+        <GlassPanel as="div" radius={18} className="p-4">
           <p className="text-xs uppercase tracking-wide text-tertiary">{c('c.continueCard')}</p>
           <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <h2 dir="auto" className="min-w-0 truncate text-lg font-semibold text-strong">
@@ -499,7 +500,7 @@ export function ReadingDirections(props: ReadingDirectionsProps) {
             {c('c.continue')}
             <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
           </Button>
-        </div>
+        </GlassPanel>
       )}
 
       <ShelfList

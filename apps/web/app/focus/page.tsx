@@ -104,6 +104,7 @@ import {
   deviceOwnerProvisioningSupported,
 } from '@/platform/device-owner'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { readerTodayKey } from '@/lib/reader-day'
 import {
   focusPlan,
   localDayKey,
@@ -1070,7 +1071,11 @@ export default function FocusPage() {
               />
 
               {!running && lifecyclePhase === 'draft' && (
-                <MotionSurface id="focus.page" when="view">
+                // On a phone the summary's Start is the one control that starts a session, and the
+                // task it starts on is the field in this panel: at phone width the panel comes first
+                // (#2256). `order-first` only applies under `max-sm`, so the desktop column keeps the
+                // summary above the draft exactly as it reads.
+                <MotionSurface id="focus.page" when="view" className="max-sm:order-first">
                   <div className="panel space-y-4">
                     {/* Today's plan (AMB-1800): the blocks the planner placed, read here so a session
                     starts from one instead of from a blank task. Hidden on a shared screen, which
@@ -1126,7 +1131,7 @@ export default function FocusPage() {
                     defaults to the bound task's remaining estimate (S3-80,
                     S3-34 binding via the task input below). */}
                     <FocusModePicker
-                      today={new Date().toISOString().slice(0, 10)}
+                      today={readerTodayKey()}
                       boundTask={
                         task.trim().length > 0 ? { estimateMs: null, timeSpentOnDay: {} } : null
                       }

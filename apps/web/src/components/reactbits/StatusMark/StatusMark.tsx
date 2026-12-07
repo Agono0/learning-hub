@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { animate, useMotionValue, useReducedMotion } from 'motion/react';
 
 export type StatusMarkStatus = 'pending' | 'running' | 'done' | 'failed' | 'cancelled';
@@ -79,23 +79,29 @@ const StatusMark: React.FC<StatusMarkProps> = ({
   geo.current = { C, P };
   const gen = useRef(0);
 
-  const writeDash = () => {
-    const g = geo.current;
-    const m = mode.get();
-    const a = arc.get();
-    const dash = IDLE_DASH * g.P + (a * g.C - IDLE_DASH * g.P) * m;
-    const gap = (1 - IDLE_DASH) * g.P + ((1 - a) * g.C - (1 - IDLE_DASH) * g.P) * m;
-    ringRef.current?.setAttribute('stroke-dasharray', `${Math.max(0, dash)} ${Math.max(0, gap)}`);
-  };
+  // Reads the geometry it is handed and the two motion values, nothing else, so it can be a stable
+  // callback: the subscription effect below must not re-subscribe on every render, and the layout
+  // effect below must still re-run when the radius changes. The geometry arrives as arguments rather
+  // than through the ref, so each dependency list says what its own body reads.
+  const writeDash = useCallback(
+    (c: number, p: number) => {
+      const m = mode.get();
+      const a = arc.get();
+      const dash = IDLE_DASH * p + (a * c - IDLE_DASH * p) * m;
+      const gap = (1 - IDLE_DASH) * p + ((1 - a) * c - (1 - IDLE_DASH) * p) * m;
+      ringRef.current?.setAttribute('stroke-dasharray', `${Math.max(0, dash)} ${Math.max(0, gap)}`);
+    },
+    [mode, arc]
+  );
   useLayoutEffect(() => {
-    writeDash();
+    writeDash(C, P);
     ringRef.current?.setAttribute('stroke-dashoffset', String(travel.get()));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [C, P]);
+  }, [writeDash, C, P, travel]);
   useEffect(() => {
+    const redraw = () => writeDash(geo.current.C, geo.current.P);
     const offs = [
-      mode.on('change', writeDash),
-      arc.on('change', writeDash),
+      mode.on('change', redraw),
+      arc.on('change', redraw),
       travel.on('change', (v: number) => ringRef.current?.setAttribute('stroke-dashoffset', String(v)))
     ];
     return () => {
@@ -104,8 +110,7 @@ const StatusMark: React.FC<StatusMarkProps> = ({
       arc.stop();
       travel.stop();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [writeDash, mode, arc, travel]);
 
   useEffect(() => {
     const g = ++gen.current;
@@ -128,8 +133,7 @@ const StatusMark: React.FC<StatusMarkProps> = ({
     animate(travel, to, UI).then(() => {
       if (gen.current === g) travel.jump(0);
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, determinate, targetArc, reduce, C, P, spinDuration]);
+  }, [mode, arc, travel, solid, indeterminate, determinate, targetArc, reduce, C, P, spinDuration]);
 
   const spoken = TEXT[status] + (determinate ? `, ${Math.round(clamp01(progress as number) * 100)}%` : '');
   const hasLabel = label !== undefined && label !== null;

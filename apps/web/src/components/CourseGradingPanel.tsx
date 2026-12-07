@@ -61,7 +61,7 @@ export function FeedbackCard({ feedback, t }: { feedback: FeedbackView; t: Trans
           return (
             <li
               key={pick.criterionId}
-              className="rounded-2xl border border-white/10 bg-white/5 px-4 py-2"
+              className="rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-4 py-2"
             >
               <p className="text-sm font-medium">
                 {pick.criterionId} · {pick.level} · {pick.points}
@@ -199,7 +199,7 @@ export function CourseGradingPanel({
                         ),
                       )
                     }
-                    className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                    className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   />
                 </label>
                 <label className="w-28 space-y-1 text-xs text-faint">
@@ -213,7 +213,7 @@ export function CourseGradingPanel({
                         ),
                       )
                     }
-                    className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                    className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   />
                 </label>
                 <label className="w-20 space-y-1 text-xs text-faint">
@@ -229,7 +229,7 @@ export function CourseGradingPanel({
                         ),
                       )
                     }
-                    className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                    className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   />
                 </label>
                 <label className="field-grow space-y-1 text-xs text-faint">
@@ -244,7 +244,7 @@ export function CourseGradingPanel({
                         { criterionId: pick.criterionId, note: e.target.value },
                       ])
                     }
-                    className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                    className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
                   />
                 </label>
               </div>
@@ -256,7 +256,7 @@ export function CourseGradingPanel({
                 onChange={(e) => setOverall(e.target.value)}
                 rows={2}
                 maxLength={2000}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
             <p className="text-sm">
@@ -310,7 +310,7 @@ export function CourseGradingPanel({
                 min={0}
                 value={newTotal}
                 onChange={(e) => setNewTotal(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
             <label className="field-grow space-y-1 text-xs text-faint">
@@ -318,7 +318,7 @@ export function CourseGradingPanel({
               <input
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
+                className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
               />
             </label>
             <Button type="submit" variant="secondary" disabled={busy || !reason.trim()}>

@@ -7,6 +7,8 @@
  * existing output byte for byte.
  */
 
+import { DEFAULT_LOCALE } from './locales'
+
 export const NUMERAL_PREFERENCES = ['auto', 'latn', 'arab'] as const
 export type NumeralPreference = (typeof NUMERAL_PREFERENCES)[number]
 
@@ -42,12 +44,29 @@ export function localeNumberingSystem(locale: string): NumberingSystem {
   }
 }
 
+/**
+ * The tag to build on: the given one when it can form a BCP-47 tag, the app's default locale
+ * otherwise. A stored setting that has not resolved yet arrives as `undefined`, `null` or an empty
+ * string, and interpolating that gives `undefined-u-nu-latn`, which `Intl` rejects with a
+ * RangeError that takes the whole surface down (#5121).
+ *
+ * `und` is not the substitute: ICU drops the numbering-system extension for an undetermined
+ * language, so `und-u-nu-arab` resolves to latn and an Arabic-Indic reader would silently get
+ * Western digits.
+ */
+function tagFor(locale: string): string {
+  if (typeof locale !== 'string') return DEFAULT_LOCALE
+  const tag = locale.trim()
+  return /^[a-z]{2,8}(?:-[a-z0-9]{1,8})*$/i.test(tag) ? tag : DEFAULT_LOCALE
+}
+
 /** Appends the numbering-system extension used by every core formatter. */
 export function withNumberingSystem(
   locale: string,
   preference?: NumeralPreference | string | null,
 ): string {
-  return `${locale}-u-nu-${resolveNumberingSystem(locale, preference)}`
+  const tag = tagFor(locale)
+  return `${tag}-u-nu-${resolveNumberingSystem(tag, preference)}`
 }
 
 /** A missing or non-finite number renders as a dash, never as "NaN" (FMT-001 rule 4). */

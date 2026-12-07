@@ -1,0 +1,22 @@
+[
+  {
+    "file": "apps/web/src/components/pages/CommonContextPanel.tsx",
+    "text": "void findPairRef.current(pair.from, pair.to)",
+    "reason": "A `void`-prefixed call statement. The heuristic reads the argument list as prose because of the dot and the comma-space; there is no English here to key."
+  },
+  {
+    "file": "apps/web/src/components/reactbits/StatusMark/StatusMark.tsx",
+    "text": "[mode, arc]",
+    "reason": "The dependency array of a `useEffect`: two identifiers and a comma. A one-word label is already outside this gate's scope by shape; two of them in brackets are the same shape."
+  },
+  {
+    "file": "apps/web/src/components/reactbits/StatusMark/StatusMark.tsx",
+    "text": "mode.on('change', redraw),",
+    "reason": "An argument list of `.on(...)` inside a multi-line expression. The quoted event name is the only English on the line, and it is an event the platform dispatches, not copy a person reads."
+  },
+  {
+    "file": "apps/web/src/components/reactbits/StatusMark/StatusMark.tsx",
+    "text": "arc.on('change', redraw),",
+    "reason": "The same call for the second chart instance. Same reasoning as the line above."
+  }
+]

@@ -26,6 +26,8 @@ import { Panel } from '@/ui/Panel'
 import { useToast } from '@/ui/Toast'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { writeFailureText } from '@/lib/write-failure'
+import { trackEvent } from '@/lib/analytics'
+import { bucketCount } from '@learning-hub/core/telemetry'
 import './capture-lane-catalogs'
 
 interface Card {
@@ -116,6 +118,10 @@ export function ScanToCards() {
       toast({
         title: t('capture.scan.cards.saved', { n: cards.length }),
         tone: 'success',
+      })
+      void trackEvent('ingest.completed', '/capture/scan', {
+        kind: 'scan',
+        cards: bucketCount(cards.length),
       })
       setCards([])
       setStatus(t('capture.scan.cards.savedStatus'))

@@ -81,6 +81,35 @@ describe('reused', () => {
     expect(second.flags.filter((f) => f.reason === 'reused')).toHaveLength(0)
   })
 
+  it('keys an accepted group by the shared value, not by the line positions it sat on', async () => {
+    // Two pastes that both put a reuse group on lines 1 and 3. Accepting the first group must not
+    // hide the second, whose shared value is different (#2390).
+    const firstPaste = [
+      item({ id: 'line-1', secret: 'first-shared-value' }),
+      item({ id: 'line-3', secret: 'first-shared-value' }),
+    ]
+    const first = await runHealthCheck({ items: firstPaste, nowMs: NOW })
+    expect(first.flags.filter((f) => f.reason === 'reused')).toHaveLength(2)
+    expect(first.groups[0]!.key).not.toContain('first-shared-value')
+
+    const accepted = first.groups.map((g) => g.key)
+
+    const secondPaste = [
+      item({ id: 'line-1', secret: 'second-shared-value' }),
+      item({ id: 'line-3', secret: 'second-shared-value' }),
+    ]
+    const second = await runHealthCheck({
+      items: secondPaste,
+      nowMs: NOW,
+      acceptedGroupKeys: accepted,
+    })
+    expect(second.flags.filter((f) => f.reason === 'reused')).toHaveLength(2)
+
+    // The group the person did accept stays quiet on the next run of the same list.
+    const again = await runHealthCheck({ items: firstPaste, nowMs: NOW, acceptedGroupKeys: accepted })
+    expect(again.flags.filter((f) => f.reason === 'reused')).toHaveLength(0)
+  })
+
   it('counts a shared secret once in the failure count', async () => {
     const report = await runHealthCheck({
       items: [item({ id: 'a' }), item({ id: 'b' }), item({ id: 'c' })],

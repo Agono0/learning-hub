@@ -15,17 +15,18 @@
  *   ?lang=ar   Arabic, dir=rtl, the registered catalog
  *   ?width=N   the column width the frame is shot at
  */
-import React, { Suspense } from 'react'
+import React from 'react'
 import { createRoot } from 'react-dom/client'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { LocaleBootstrap } from '../src/components/LocaleBootstrap'
+import { Providers } from '@/components/Providers'
+import { AppShell } from '@/components/AppShell'
+import { AmbientAura } from '@/components/ui/card-aura'
 import LessonPage from '../app/courses/lesson/page'
 import '../app/courses/courses-lane-catalogs'
 import view from './lesson-seeded.json'
 
 const params = new URLSearchParams(window.location.search)
 const lang = params.get('lang') === 'ar' ? 'ar' : 'en'
-const width = Number(params.get('width') ?? 390)
 document.documentElement.lang = lang
 document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
 window.localStorage.setItem('language.locale', JSON.stringify(lang))
@@ -40,6 +41,13 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input.toString()
   const method = (init?.method ?? 'GET').toUpperCase()
   const path = url.split('?')[0]!
+  if (url.includes('/api/sync'))
+    return json({ ok: true, sync: { provider: 'local', pending: 0 } })
+  if (path.startsWith('/api/n/') && method === 'GET') {
+    // `curriculumApi.lesson` reads `/api/n/<id>` since the key-route move; the older
+    // `/api/curriculum/lessons/<id>` path is kept below for a tree that still uses it.
+    return json(view)
+  }
   if (path.startsWith('/api/curriculum/lessons/') && path.split('/').length === 5) {
     if (method === 'POST') return json({ ok: true, status: 'saved' })
     return json(view)
@@ -77,15 +85,18 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   return json({ ok: true })
 }) as typeof window.fetch
 
-const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+// globals.css puts the surface on <body>, so the shell shot needs it there too (SHELL-FRAMES.md).
+document.body.className =
+  'bg-neutral-50 text-neutral-900 antialiased dark:bg-(--hub-bg) dark:text-neutral-100'
 
-createRoot(document.getElementById('root')!).render(
-  <QueryClientProvider client={qc}>
+createRoot(document.getElementById('root') as HTMLElement).render(
+  <Providers>
     <LocaleBootstrap />
-    <div style={{ width }} className="mx-auto">
-      <Suspense fallback={null}>
+    <AmbientAura />
+    <AppShell>
+      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
         <LessonPage />
-      </Suspense>
-    </div>
-  </QueryClientProvider>,
+      </div>
+    </AppShell>
+  </Providers>,
 )

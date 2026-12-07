@@ -10,6 +10,12 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "a16-privacy-lock": {
+    "privacy.lock.delay.15m": "After {minutes} minutes",
+    "privacy.lock.delay.1m": "After 1 minute",
+    "privacy.lock.delay.5m": "After {minutes} minutes",
+    "privacy.lock.delay.immediately": "Immediately",
+    "privacy.lock.delay.never": "Never",
+    "privacy.lock.delay.off": "Off",
     "privacy.lock.delayLabel": "Lock the app",
     "privacy.lock.deviceOnly": "This choice belongs to this device and is not synced to your other devices.",
     "privacy.lock.hiddenNote": "While locked, the app hides its content in the app switcher.",

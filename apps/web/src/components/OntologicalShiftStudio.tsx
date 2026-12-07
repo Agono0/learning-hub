@@ -431,7 +431,7 @@ export function OntologicalShiftStudio() {
               className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
                 sc.id === selectedScenarioId
                   ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/40 text-ac-text dark:text-ac-text shadow-xs'
-                  : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
+                  : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:text-strong'
               }`}
             >
               {sc.domain === 'evolutionary_bio' && 'Natural Selection'}
@@ -459,7 +459,7 @@ export function OntologicalShiftStudio() {
           className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             tab === 'attribute_crucible'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
-              : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
+              : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:text-strong'
           }`}
         >
           <div className="flex items-center gap-2 mb-1">
@@ -475,7 +475,7 @@ export function OntologicalShiftStudio() {
           className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             tab === 'tree_remapping'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
-              : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
+              : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:text-strong'
           }`}
         >
           <div className="flex items-center gap-2 mb-1">
@@ -491,7 +491,7 @@ export function OntologicalShiftStudio() {
           className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             tab === 'posner_refutation'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
-              : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
+              : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:text-strong'
           }`}
         >
           <div className="flex items-center gap-2 mb-1">
@@ -507,7 +507,7 @@ export function OntologicalShiftStudio() {
           className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             tab === 'fsrs_deck'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
-              : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
+              : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) text-secondary hover:text-strong'
           }`}
         >
           <div className="flex items-center gap-2 mb-1">
@@ -600,7 +600,7 @@ export function OntologicalShiftStudio() {
                         className={`p-3 rounded-lg text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
                           currentSelected === contrast.directAttribute
                             ? 'border-indigo-500 bg-indigo-50/80 dark:bg-indigo-950/30 shadow-xs'
-                            : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
+                            : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:border-neutral-300'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1">
@@ -623,7 +623,7 @@ export function OntologicalShiftStudio() {
                         className={`p-3 rounded-lg text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
                           currentSelected === contrast.emergentAttribute
                             ? 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/30 shadow-xs'
-                            : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
+                            : 'border-neutral-200 dark:border-(--hub-border) bg-(--glass-bg) hover:border-neutral-300'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-1">
