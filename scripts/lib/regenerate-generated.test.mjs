@@ -1,0 +1,124 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { regenerateGeneratedFiles } from './regenerate-generated.mjs'
+
+/** A throwaway repo carrying one fake generator that writes out.txt from input.txt. */
+function repo({ generator = null } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'regen-'))
+  const env = {
+    ...process.env,
+    GIT_AUTHOR_NAME: 'T',
+    GIT_AUTHOR_EMAIL: 't@e',
+    GIT_COMMITTER_NAME: 'T',
+    GIT_COMMITTER_EMAIL: 't@e',
+  }
+  const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', env }).trim()
+  git('init', '-q', '-b', 'main')
+  mkdirSync(join(dir, 'scripts'), { recursive: true })
+  writeFileSync(
+    join(dir, 'scripts', 'generated-paths.json'),
+    JSON.stringify({ files: [{ path: 'out.txt', generator: 'scripts/gen-fake.mjs' }] }, null, 2),
+  )
+  writeFileSync(
+    join(dir, 'scripts', 'gen-fake.mjs'),
+    generator ??
+      [
+        "import { readFileSync, writeFileSync } from 'node:fs'",
+        "const body = readFileSync('input.txt', 'utf8')",
+        "const out = body.split('\\n').filter(Boolean).map((l) => `generated: ${l}`).join('\\n') + '\\n'",
+        'const mode = process.argv[2]',
+        "const current = (() => { try { return readFileSync('out.txt', 'utf8') } catch { return null } })()",
+        'if (mode === "--check") {',
+        '  if (current !== out) { console.error("out.txt is stale"); process.exit(1) }',
+        '  process.exit(0)',
+        '}',
+        "writeFileSync('out.txt', out)",
+      ].join('\n'),
+  )
+  const commit = (message) => {
+    git('add', '-A')
+    git('commit', '-q', '-m', message)
+    return git('rev-parse', 'HEAD')
+  }
+  return { dir, git, commit }
+}
+
+const GEN = [{ label: 'fake', script: 'scripts/gen-fake.mjs', via: 'node' }]
+
+test('a stale generated file is regenerated into the tree the landing commits', () => {
+  const { dir, git, commit } = repo()
+  try {
+    writeFileSync(join(dir, 'input.txt'), 'one\ntwo\n')
+    const mainSha = commit('base with a generated file')
+    // main moves the input and does not regenerate: the stale artifact a landing must repair
+    writeFileSync(join(dir, 'input.txt'), 'one\ntwo\nthree\n')
+    const headSha = commit('main moves the input')
+    const tree = git('rev-parse', `${headSha}^{tree}`)
+    const logs = []
+    const out = regenerateGeneratedFiles({
+      repo: dir,
+      tree,
+      mainSha,
+      headSha,
+      generators: GEN,
+      log: (m) => logs.push(m),
+    })
+    assert.notEqual(out.tree, tree, 'the regenerated tree differs from the stale one')
+    assert.equal(out.regenerated.length, 1)
+    assert.equal(out.regenerated[0].file, 'out.txt')
+    assert.match(logs.join('\n'), /regenerated out\.txt: \+3 -0/)
+    const body = execFileSync('git', ['show', `${out.tree}:out.txt`], {
+      cwd: dir,
+      encoding: 'utf8',
+    })
+    assert.match(body, /generated: three/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('a generator that is still stale after --write stops the landing and names itself', () => {
+  const stubborn = [
+    "import { writeFileSync } from 'node:fs'",
+    'const mode = process.argv[2]',
+    'if (mode === "--check") { console.error("out.txt is stale"); process.exit(1) }',
+    "writeFileSync('out.txt', 'whatever the generator decided\\n')",
+  ].join('\n')
+  const { dir, git, commit } = repo({ generator: stubborn })
+  try {
+    writeFileSync(join(dir, 'input.txt'), 'one\n')
+    const mainSha = commit('base')
+    writeFileSync(join(dir, 'input.txt'), 'two\n')
+    const headSha = commit('branch')
+    const tree = git('rev-parse', `${headSha}^{tree}`)
+    assert.throws(
+      () => regenerateGeneratedFiles({ repo: dir, tree, mainSha, headSha, generators: GEN }),
+      /could not be regenerated: fake: out\.txt is stale/,
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('regenerating never deletes a line the branch itself added to a generated file', () => {
+  const { dir, git, commit } = repo()
+  try {
+    writeFileSync(join(dir, 'input.txt'), 'one\n')
+    const mainSha = commit('base')
+    // the branch hand-writes a line into the generated file, which the generator will not emit
+    writeFileSync(join(dir, 'input.txt'), 'one\ntwo\n')
+    writeFileSync(join(dir, 'out.txt'), 'generated: one\nhand written by the lane\n')
+    const headSha = commit('branch writes into a generated file')
+    const tree = git('rev-parse', `${headSha}^{tree}`)
+    assert.throws(
+      () => regenerateGeneratedFiles({ repo: dir, tree, mainSha, headSha, generators: GEN }),
+      /would delete work this branch added.*out\.txt: hand written by the lane/,
+    )
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
