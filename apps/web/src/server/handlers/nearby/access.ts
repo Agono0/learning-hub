@@ -23,6 +23,7 @@
  * check `via` before doing that action.
  */
 import type { Principal } from '@learning-hub/core/auth/index'
+import type { CapabilityId } from '@learning-hub/core/workspace/capabilities'
 import { requirePrincipal as requireSessionPrincipal } from '@/lib/auth'
 
 /**
@@ -30,7 +31,7 @@ import { requirePrincipal as requireSessionPrincipal } from '@/lib/auth'
  */
 export function requireOwnerPrincipal(
   req: Request,
-  opts: { capability?: string; workspaceId?: string; allowMember?: boolean } = {},
+  opts: { capability?: CapabilityId; workspaceId?: string; allowMember?: boolean } = {},
 ): Principal {
   return requireSessionPrincipal(req, opts)
 }
