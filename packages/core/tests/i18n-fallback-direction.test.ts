@@ -21,7 +21,7 @@ const PDI = '\u2069'
 const catalogs = {
   en: {
     'k.counts': 'Lesson {done} of {total}',
-    'k.plain': 'Mark lesson complete',
+    'k.plain': 'This sentence exists only in this test',
     'k.both': 'Lesson {done} of {total}',
   },
   ar: {
@@ -35,7 +35,7 @@ const en = createTranslator('en', catalogs)
 describe('an English fallback inside an Arabic page', () => {
   it('wraps the value in one isolated run so the words keep their order', () => {
     const rendered = ar.t('k.plain')
-    expect(rendered).toBe(`${FSI}Mark lesson complete${PDI}`)
+    expect(rendered).toBe(`${FSI}This sentence exists only in this test${PDI}`)
   })
 
   it('keeps an interpolated count in order instead of letting the paragraph flip it', () => {
@@ -57,7 +57,7 @@ describe('an English fallback inside an Arabic page', () => {
   })
 
   it('does not wrap anything for a left-to-right reader', () => {
-    expect(en.t('k.plain')).toBe('Mark lesson complete')
+    expect(en.t('k.plain')).toBe('This sentence exists only in this test')
     expect(en.t('k.counts', { done: 3, total: 12 })).toBe('Lesson 3 of 12')
   })
 })
