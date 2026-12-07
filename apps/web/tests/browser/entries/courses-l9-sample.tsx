@@ -48,7 +48,7 @@ const raid: RaidView = {
   open: true,
   // Four places taken by other people and this visitor is not one of them: one coherent state, so
   // the panel offers the join button and not the leave button.
-  viewerJoined: false,
+  youJoined: false,
   target: 100,
   total: 65,
   remaining: 35,

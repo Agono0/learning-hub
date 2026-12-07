@@ -152,7 +152,7 @@ describe('raid panel', () => {
   it('does not offer leave to a visitor who is not in a party others have joined', () => {
     // Four places taken and open: the visitor can join and is not in it, so only join is offered.
     const html = render({
-      raid: raid({ joined: 4, placesLeft: 4, open: true, viewerJoined: false }),
+      raid: raid({ joined: 4, placesLeft: 4, open: true, youJoined: false }),
     })
     expect(html).toContain('Join the raid')
     expect(html).not.toContain('Leave the raid')
