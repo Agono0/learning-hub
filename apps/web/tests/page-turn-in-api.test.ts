@@ -20,6 +20,8 @@ let H: {
   withdraw: typeof import('@/server/handlers/submissions/[id]/withdraw/route')
 }
 
+const assignment = 'essay-1'
+
 const req = (path: string, method = 'GET', body?: unknown) =>
   new Request(`http://localhost/api/${path}`, {
     method,
@@ -48,7 +50,15 @@ beforeAll(async () => {
   }
 })
 
-async function page(name = 'Coursework') {
+type AssignmentOpts = {
+  teacherIds?: string[]
+  dueAt?: number | null
+  closesAt?: number | null
+  zone?: string | null
+}
+
+/** A workspace, a page in it, and the assignment 'essay-1' the page is turned in to. */
+async function page(name = 'Coursework', opts: AssignmentOpts = {}) {
   const { workspace } = await (
     await H.workspaces.POST(req('workspaces', 'POST', { action: 'create', name }))
   ).json()
@@ -60,6 +70,17 @@ async function page(name = 'Coursework') {
       }),
     )
   ).json()
+  const made = await H.submissions.POST(
+    req(`assignments/${assignment}/submissions?workspaceId=${workspace.id}`, 'POST', {
+      action: 'create-assignment',
+      teacherIds: opts.teacherIds ?? [ownerActorId()],
+      dueAt: opts.dueAt ?? null,
+      closesAt: opts.closesAt ?? null,
+      zone: opts.zone ?? null,
+    }),
+    ctx(assignment),
+  )
+  expect(made.status).toBe(201)
   return {
     workspaceId: workspace.id as string,
     scope: `workspaceId=${workspace.id}`,
@@ -67,7 +88,6 @@ async function page(name = 'Coursework') {
   }
 }
 
-const assignment = 'essay-1'
 const turnIn = (pageId: string, scope: string, body: Record<string, unknown> = {}) =>
   H.submissions.POST(
     req(`assignments/${assignment}/submissions?${scope}`, 'POST', {
@@ -115,7 +135,7 @@ it('answers 404 for a page in another workspace', async () => {
 
 it('freezes the page and hands it in once', async () => {
   const { scope, id } = await page()
-  const first = await turnIn(id, scope, { teacherIds: ['teacher'] })
+  const first = await turnIn(id, scope)
   expect(first.status).toBe(201)
   const body = await first.json()
   expect(body.submission.frozen.markdown).toContain('The argument.')
@@ -144,12 +164,12 @@ it('keeps the frozen copy while the page moves on', async () => {
 })
 
 it('marks a late turn in instead of refusing it, and refuses past the hard close', async () => {
-  const late = await page('Late')
-  const lateBody = await (await turnIn(late.id, late.scope, { dueAt: Date.now() - 60_000 })).json()
+  const late = await page('Late essay', { dueAt: Date.now() - 60_000 })
+  const lateBody = await (await turnIn(late.id, late.scope)).json()
   expect(lateBody.submission.late).toBe(true)
 
-  const closed = await page('Closed')
-  const closedRes = await turnIn(closed.id, closed.scope, { closesAt: Date.now() - 60_000 })
+  const closed = await page('Closed essay', { closesAt: Date.now() - 60_000 })
+  const closedRes = await turnIn(closed.id, closed.scope)
   expect(closedRes.status).toBe(409)
   expect((await closedRes.json()).code).toBe('assignment_closed')
 })
@@ -178,7 +198,7 @@ it('counts the group members on the page at turn in', async () => {
 
 it('reopens, keeps the old copy and takes a second attempt', async () => {
   const { scope, id } = await page('Reopened')
-  const first = await (await turnIn(id, scope, { teacherIds: [ownerActorId()] })).json()
+  const first = await (await turnIn(id, scope)).json()
   const reopened = await act(scope, { action: 'reopen', submissionId: first.submission.id })
   expect(reopened.status).toBe(200)
   expect((await reopened.json()).keepsCopy).toBe(true)
@@ -188,8 +208,8 @@ it('reopens, keeps the old copy and takes a second attempt', async () => {
 })
 
 it('withdraws until the teacher opens it, then refuses', async () => {
-  const { scope, id } = await page('Withdrawn')
-  const first = await (await turnIn(id, scope, { teacherIds: ['teacher'] })).json()
+  const { scope, id } = await page('Withdrawn essay', { teacherIds: ['teacher'] })
+  const first = await (await turnIn(id, scope)).json()
   const withdrawn = await H.withdraw.POST(
     req(`submissions/${first.submission.id}/withdraw?${scope}`, 'POST', {}),
     ctx(first.submission.id),
@@ -200,9 +220,7 @@ it('withdraws until the teacher opens it, then refuses', async () => {
   expect(body.logged.kind).toBe('submission.withdrawn')
 
   const other = await page('Opened')
-  const second = await (
-    await turnIn(other.id, other.scope, { teacherIds: [ownerActorId()] })
-  ).json()
+  const second = await (await turnIn(other.id, other.scope)).json()
   await act(other.scope, { action: 'open', submissionId: second.submission.id })
   const refused = await H.withdraw.POST(
     req(`submissions/${second.submission.id}/withdraw?${other.scope}`, 'POST', {}),
@@ -217,7 +235,7 @@ it('splits the credit by hand and shares an example only with consent', async ()
     req(`pages/${id}/grants?${scope}`, 'POST', { principalId: 'ann', level: 'edit' }),
     ctx(id),
   )
-  const first = await (await turnIn(id, scope, { teacherIds: [ownerActorId()] })).json()
+  const first = await (await turnIn(id, scope)).json()
   const split = await act(scope, {
     action: 'split',
     submissionId: first.submission.id,
@@ -262,11 +280,11 @@ const listed = async (scope: string) =>
 
 it('checks the newest attempt, so a third turn in is refused while attempt 2 is open (5673)', async () => {
   const { scope, id } = await page('Attempts')
-  const one = await (await turnIn(id, scope, { teacherIds: [ownerActorId()] })).json()
+  const one = await (await turnIn(id, scope)).json()
   expect((await act(scope, { action: 'reopen', submissionId: one.submission.id })).status).toBe(200)
   // The clock must move so attempt 2 is newer than attempt 1 even on a coarse timer.
   await new Promise((resolve) => setTimeout(resolve, 5))
-  const twoRes = await turnIn(id, scope, { teacherIds: [ownerActorId()] })
+  const twoRes = await turnIn(id, scope)
   expect(twoRes.status).toBe(201)
   const two = await twoRes.json()
   expect(two.submission.attemptNo).toBe(2)
@@ -289,7 +307,7 @@ it('checks the newest attempt, so a third turn in is refused while attempt 2 is 
 it('refuses a submission from another workspace on open, reopen, split and share-example (5673)', async () => {
   const mine = await page('Theirs')
   const other = await page('Intruder')
-  const made = await (await turnIn(mine.id, mine.scope, { teacherIds: [ownerActorId()] })).json()
+  const made = await (await turnIn(mine.id, mine.scope)).json()
   const submissionId = made.submission.id as string
 
   const attempts: Record<string, unknown>[] = [
@@ -325,9 +343,9 @@ it('refuses a submission from another workspace on open, reopen, split and share
 })
 
 it('lets only a teacher of the submission open, reopen or split it (5673)', async () => {
-  const { scope, id } = await page('Not a teacher')
+  const { scope, id } = await page('Not a teacher', { teacherIds: ['teacher'] })
   // The caller turned this in and is not among its teachers.
-  const made = await (await turnIn(id, scope, { teacherIds: ['teacher'] })).json()
+  const made = await (await turnIn(id, scope)).json()
   const submissionId = made.submission.id as string
   for (const body of [
     { action: 'open', submissionId },

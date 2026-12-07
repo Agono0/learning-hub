@@ -93,12 +93,7 @@ export function createTurnIn(
       submittedAt: input.frozen.frozenAtMs,
     })
     .run()
-  return getTurnIn(input.id, db) as TurnInRecord
-}
-
-export function getTurnIn(id: string, db: LearningHubDB = getDb()): TurnInRecord | null {
-  const row = db.select().from(pageTurnIns).where(eq(pageTurnIns.id, id)).get()
-  return row ? toRecord(row) : null
+  return getScopedTurnIn(input, db) as TurnInRecord
 }
 
 /** Where a turn in lives: the assignment it was handed in to and the workspace it was handed in from. */
@@ -164,15 +159,39 @@ export function listTurnIns(assignmentId: string, db: LearningHubDB = getDb()): 
     .map(toRecord)
 }
 
-export function withdrawTurnIn(
-  input: { id: string; nowMs: number },
+/**
+ * One turn in, read inside its workspace for one of its members. A caller who holds no seat on the
+ * work reads the same as an id that does not exist, so the answer never says whether the id is real.
+ * There is no unscoped read of a turn in by id: every caller names where it is looking.
+ */
+export function getMemberTurnIn(
+  input: { id: string; workspaceId: string; actorId: string },
   db: LearningHubDB = getDb(),
 ): TurnInRecord | null {
+  const row = db
+    .select()
+    .from(pageTurnIns)
+    .where(and(eq(pageTurnIns.id, input.id), eq(pageTurnIns.workspaceId, input.workspaceId)))
+    .get()
+  if (!row || !row.memberIds.includes(input.actorId)) return null
+  return toRecord(row)
+}
+
+/**
+ * A member takes a turn in back. The row is read for that member inside its workspace and the
+ * update repeats the scope in its `where`, so a caller who is not a member, or who names another
+ * workspace, writes nothing and gets null.
+ */
+export function withdrawTurnIn(
+  input: { id: string; workspaceId: string; actorId: string; nowMs: number },
+  db: LearningHubDB = getDb(),
+): TurnInRecord | null {
+  if (!getMemberTurnIn(input, db)) return null
   db.update(pageTurnIns)
     .set({ state: 'withdrawn', withdrawnAt: input.nowMs })
-    .where(eq(pageTurnIns.id, input.id))
+    .where(and(eq(pageTurnIns.id, input.id), eq(pageTurnIns.workspaceId, input.workspaceId)))
     .run()
-  return getTurnIn(input.id, db)
+  return getMemberTurnIn(input, db)
 }
 
 const inScope = (input: TurnInScope & { id: string }) =>

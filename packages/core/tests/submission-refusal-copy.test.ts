@@ -9,28 +9,42 @@ import { describe, expect, it } from 'vitest'
 import { en } from '../src/i18n/catalogs/en'
 import { ar } from '../src/i18n/catalogs/ar'
 
-const route = join(
-  __dirname,
-  '..',
-  '..',
-  '..',
+const routes = [
   'apps/web/src/server/handlers/assignments/[id]/submissions/route.ts',
-)
+  'apps/web/src/server/handlers/submissions/[id]/withdraw/route.ts',
+].map((file) => join(__dirname, '..', '..', '..', file))
 const codes = [
   ...new Set(
-    [...readFileSync(route, 'utf8').matchAll(/^const [A-Z_]+ = '(submission\.[a-z_]+)'/gm)].map(
-      (m) => m[1] as string,
-    ),
+    routes.flatMap((route) => [
+      ...[...readFileSync(route, 'utf8').matchAll(/^const [A-Z_]+ = '([a-z_]+\.[a-z_]+)'/gm)].map(
+        (m) => m[1] as string,
+      ),
+    ]),
   ),
 ]
+// Codes that reach the route as core constants or problem values rather than a literal in it.
+for (const code of [
+  'assignment_closed',
+  'submission_too_large',
+  'turn_in.exists',
+  'split.members',
+  'split.weights',
+  'submission.consent',
+  'submission.opened',
+])
+  codes.push(code)
 
 describe('submission refusal copy', () => {
-  it('finds the three codes in the route source', () => {
-    expect(codes.sort()).toEqual([
+  it('finds the codes the routes declare', () => {
+    for (const code of [
       'submission.not_found',
       'submission.share_forbidden',
       'submission.teacher_only',
+      'assignment.admin_only',
+      'assignment.exists',
+      'assignment.not_found',
     ])
+      expect(codes, code).toContain(code)
   })
 
   it.each(codes)('%s has English and Arabic copy that is not the key', (code) => {
