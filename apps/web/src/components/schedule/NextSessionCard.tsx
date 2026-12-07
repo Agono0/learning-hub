@@ -148,7 +148,7 @@ export function NextSessionCard() {
         ) : (
           <LoadFailure
             error={error}
-            what="the next session"
+            what={tr.t('failure.what.nextSession')}
             onRetry={() => void refetch()}
           />
         ))}

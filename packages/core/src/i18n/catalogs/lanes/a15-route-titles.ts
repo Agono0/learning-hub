@@ -119,6 +119,7 @@ export const en: Record<string, string> = {
   'route.title.reading.book': 'Book reader',
   'route.title.search.result': 'Search result',
   'route.title.settings.performance': 'Performance',
+  'route.title.settings.text-display': 'Text display',
   'route.title.settings.platform-runtime': 'Platform runtime',
   'route.title.triage': 'Highlight triage',
   'route.title.workspace-members': 'Workspace members',

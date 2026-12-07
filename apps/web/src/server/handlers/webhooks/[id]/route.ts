@@ -3,6 +3,7 @@ import { z } from 'zod'
 import * as webhooksRepo from '@learning-hub/db/repos/webhooks'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { requireEndpointWorkspace } from '../_seat'
 import { l7Guard } from '../../l7-errors'
 
@@ -43,15 +44,10 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
   // Deletion also erases delivery history, so configuration-write scope is insufficient.
-  const principal = requirePrincipal(req, { capability: 'webhooks.write' })
-  if (principal.via === 'api_key') {
-    throw new ApiError(
-      403,
-      'Deleting a webhook is not a key action',
-      { code: 'session_required' },
-      'session_required',
-    )
-  }
+  const principal = requireSessionOnly(req, {
+    capability: 'webhooks.write',
+    message: 'Deleting a webhook is not a key action',
+  })
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
   requireEndpointWorkspace(principal, workspaceId)

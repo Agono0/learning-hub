@@ -6,11 +6,12 @@
  * paired owner's session. The learner side is two credentials on purpose, because the two routes
  * answer different ones:
  *
- *  - reading assignments is open to the owner and to a key (its scopes carry no `coursesStaff`, so
- *    `hasCapability` decides the role), and the curriculum identity layer admits no member session
- *    yet, so those requests carry `mintRestrictedKey(staff)`;
- *  - handing work in is a session and nothing else (`requireSessionOnly`), so the learner who
- *    submits is a real member - seat, session, not the owner - built by `makeTestMember`.
+ *  - reading assignments is open to the owner, to a key (its scopes carry no `coursesStaff`, so
+ *    `hasCapability` decides the role) and to a member whose seat holds `content.read`, so those
+ *    requests carry `mintRestrictedKey(staff)`;
+ *  - handing work in is a session and nothing else (`requireSessionOnly`), and reading it back is a
+ *    member's own rows, so the learner who submits and reads is a real member - seat, session, not
+ *    the owner - built by `makeTestMember({ role: 'viewer' })`.
  *
  * The submission is filed against the verified actor and refused for a course that actor is not
  * enrolled in, so the member tests below cover both the admission and the scoping it rests on.
@@ -42,7 +43,7 @@ const DUE = Date.UTC(2026, 11, 20, 17, 0)
 beforeAll(async () => {
   const db = await import('@learning-hub/db')
   staff = await makeTestOwner()
-  member = await makeTestMember()
+  member = await makeTestMember({ role: 'viewer' })
   learnerHeaders = mintRestrictedKey(staff).headers
   const d = db.getDb()
   const track = d
@@ -181,16 +182,60 @@ describe('handing work in', () => {
     expect(res.status).toBe(200)
     const body = (await res.json()) as { submission: { reference: string } }
     expect(body.submission.reference).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/)
-    // Reading the receipt back is a GET, and that half of the route still admits only the owner
-    // and keys: a member who has just handed work in is refused `not_owner` there. Asserted so the
-    // asymmetry is visible rather than assumed away; it is named in the pull request.
+    // Reading it back is what the composer does on mount, and what the receipt box does by
+    // reference. Both are the learner's own rows: the read is keyed by the verified actor.
     const receipt = await S.GET(
       member.request(`/api/curriculum/submissions?assignmentId=${publishedInEnrolled}`, {
         method: 'GET',
       }),
     )
-    expect(receipt.status).toBe(403)
-    expect(((await receipt.json()) as { code: string }).code).toBe('not_owner')
+    expect(receipt.status).toBe(200)
+    const readBack = (await receipt.json()) as {
+      submission: { reference: string } | null
+      receipt: { reference: string } | null
+      versions: { versionNo: number }[]
+    }
+    expect(readBack.submission?.reference).toBe(body.submission.reference)
+    expect(readBack.receipt?.reference).toBe(body.submission.reference)
+    expect(readBack.versions.map((v) => v.versionNo)).toEqual([1])
+    const byReference = await S.GET(
+      member.request(`/api/curriculum/submissions?reference=${body.submission.reference}`, {
+        method: 'GET',
+      }),
+    )
+    expect(byReference.status).toBe(200)
+    expect(
+      ((await byReference.json()) as { receipt: { reference: string } }).receipt.reference,
+    ).toBe(body.submission.reference)
+  })
+
+  it('answers another learner nothing, on the same assignment and on the reference', async () => {
+    const theirs = await S.POST(
+      asMember('/submissions', 'POST', {
+        action: 'submit',
+        assignmentId: publishedInEnrolled,
+        text: 'my work',
+      }),
+    )
+    expect(theirs.status).toBe(200)
+    const { submission } = (await theirs.json()) as { submission: { reference: string } }
+    // A second member of the same workspace, seated the way a learner is: no seat here means no
+    // rows of their own, and a reference answers 404 rather than somebody else's receipt.
+    const other = await makeTestMember({ role: 'viewer', workspaceId: member.workspaceId })
+    const rows = await S.GET(
+      other.request(`/api/curriculum/submissions?assignmentId=${publishedInEnrolled}`, {
+        method: 'GET',
+      }),
+    )
+    expect(rows.status).toBe(200)
+    expect(((await rows.json()) as { submission: unknown }).submission).toBeNull()
+    const byReference = await S.GET(
+      other.request(`/api/curriculum/submissions?reference=${submission.reference}`, {
+        method: 'GET',
+      }),
+    )
+    expect(byReference.status).toBe(404)
+    expect(((await byReference.json()) as { error: string }).error).toBe('unknown_reference')
   })
 
   it('leaves the owner able to hand work in, unchanged', async () => {
@@ -231,5 +276,23 @@ describe('course staff', () => {
 
   it('reads a draft by id, which the learner cannot', async () => {
     expect((await staffGet(`/assignments?id=${draftInEnrolled}`)).status).toBe(200)
+  })
+})
+
+describe('course staff who are also enrolled in the course', () => {
+  it('reads their own work next to the desk, published only', async () => {
+    // The owner is enrolled in `enrolled` in beforeAll. Being staff does not take the learner
+    // branch away: the page renders the composer from this answer, and the owner of a single-user
+    // install is the person it was built for.
+    const res = await A.GET(staff.request('/api/curriculum/assignments?mine=1', { method: 'GET' }))
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      role: string
+      work: { courseId: number; assignments: { id: number; state: string }[] }[]
+    }
+    expect(body.role).toBe('publisher')
+    expect(body.work.map((c) => c.courseId)).toEqual([enrolled])
+    expect(body.work[0]!.assignments.map((a) => a.id)).toEqual([publishedInEnrolled])
+    expect(body.work[0]!.assignments.every((a) => a.state === 'published')).toBe(true)
   })
 })

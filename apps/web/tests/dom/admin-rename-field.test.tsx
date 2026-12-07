@@ -23,6 +23,9 @@ beforeEach(() => {
     if (url === '/api/admin/workspaces') {
       return { workspaces: [{ id: 'w1', name: 'Alpha', slug: 'alpha' }] }
     }
+    // Renaming is `settings.workspace`, so the seat this test acts as holds it (#nav-capability).
+    if (url === '/api/access/overview')
+      return { detail: { powers: { held: ['settings.workspace', 'members.read'] } } }
     if (url === '/api/admin/members') return { members: [], selfMemberId: null }
     return {}
   })
@@ -58,5 +61,33 @@ describe('renaming a workspace', () => {
     })
     await waitFor(() => expect(screen.queryByTestId('admin-rename')).toBeNull())
     vi.unstubAllGlobals()
+  })
+})
+
+describe('the rename control is offered only where it can act', () => {
+  it('is absent for a seat the console draws for that does not hold settings.workspace', async () => {
+    get.mockImplementation(async (url: string) => {
+      if (url === '/api/admin/workspaces') {
+        return { workspaces: [{ id: 'w1', name: 'Alpha', slug: 'alpha' }] }
+      }
+      if (url === '/api/access/overview') return { detail: { powers: { held: ['members.read'] } } }
+      if (url === '/api/admin/members') return { members: [], selfMemberId: null }
+      return {}
+    })
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <WorkspaceAdminConsole />
+      </QueryClientProvider>,
+    )
+    // The console drew for this seat - the member list it may read is asked for - so an absent
+    // control is a decision and not a screen that never painted.
+    await waitFor(() =>
+      expect(get.mock.calls.some((call) => String(call[0]).includes('/api/admin/members'))).toBe(
+        true,
+      ),
+    )
+    expect(screen.queryByTestId('admin-rename-open')).toBeNull()
+    expect(screen.queryByTestId('workspace-admin-not-offered')).toBeNull()
   })
 })

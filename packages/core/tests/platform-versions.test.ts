@@ -29,7 +29,14 @@ describe('version floors', () => {
       endDate: '2027-03-01',
     })
     expect(versionSupport(27, 29, '2027-03-01')).toEqual({ kind: 'below-floor-final-version' })
-    expect(versionSupport(Number.NaN, 29, '2027-03-01')).toEqual({ kind: 'supported' })
+  })
+
+  it('answers unknown, never supported, for a version it was never told', () => {
+    // A missing version used to read as a pass: the row that called this with a version it did not
+    // have reported `supported` for every device. Unknown is not a version that passed.
+    expect(versionSupport(Number.NaN, 29, '2027-03-01')).toEqual({ kind: 'unknown' })
+    expect(versionSupport(Number.POSITIVE_INFINITY, 29, '2027-03-01')).toEqual({ kind: 'unknown' })
+    expect(versionSupport(29, Number.NaN, '2027-03-01')).toEqual({ kind: 'unknown' })
   })
 
   it('never blocks read and export at end of support (PLAT-190 rule 4)', () => {

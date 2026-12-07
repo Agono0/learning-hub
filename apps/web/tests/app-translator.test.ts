@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createTranslator, isolate } from '@learning-hub/core/i18n'
+import { isolate } from '@learning-hub/core/i18n'
 import { createAppTranslator } from '../src/lib/app-translator'
 
 // An Arabic message wraps each filled value in a bidi isolate (FSI ... PDI) so a number stays
@@ -13,19 +13,19 @@ describe('createAppTranslator', () => {
 
   it('keeps a year free of a separator and Latin by default in Arabic', () => {
     expect(createAppTranslator('ar', 'latn').t('nearby.devices.lastResult', { count: 2026 })).toBe(
-      `${isolate('2026')} تغيير في آخر مزامنة`,
+      `${isolate('2026')} تغييرًا في آخر مزامنة`,
     )
   })
 
   it('switches digits only for the arab preference, never the separator style alone', () => {
     const out = createAppTranslator('ar', 'arab').t('nearby.devices.lastResult', { count: 2026 })
-    expect(out).toBe(`${isolate('٢٠٢٦')} تغيير في آخر مزامنة`)
+    expect(out).toBe(`${isolate('٢٠٢٦')} تغييرًا في آخر مزامنة`)
   })
 
   it('groups only when asked, with the grouping of the same numbering system', () => {
     const t = createAppTranslator('ar', 'arab', { grouping: true }).t
     expect(t('nearby.devices.lastResult', { count: 1290 })).toBe(
-      `${isolate('١٬٢٩٠')} تغيير في آخر مزامنة`,
+      `${isolate('١٬٢٩٠')} تغييرًا في آخر مزامنة`,
     )
   })
 
@@ -34,22 +34,26 @@ describe('createAppTranslator', () => {
     expect(tr.t('k', { n: 5 })).toBe(`عدد ${isolate('٥')}`)
   })
 
-  it('is byte-identical to a translator built without the option when the preference is unset', () => {
-    const plain = createTranslator('ar')
-    const unset = createAppTranslator('ar', 'auto')
-    for (const count of [0, 5, 2026, 1290, 1.23456, -3, 1234567.891]) {
-      expect(unset.t('nearby.devices.lastResult', { count })).toBe(
-        plain.t('nearby.devices.lastResult', { count }),
+  it('writes the reader\'s own digits when the preference is unset', () => {
+    // The registry default is 'auto', so this is the state of a reader who never opened the setting.
+    // It used to leave the option out, which wrote the number with String(): Latin digits inside an
+    // Arabic sentence, beside Arabic-Indic dates from the same screen's formatter. One question, two
+    // answers, and the wrong one in the sentence.
+    for (const unset of ['auto', undefined]) {
+      expect(createAppTranslator('ar', unset).t('nearby.devices.lastResult', { count: 2026 })).toBe(
+        `${isolate('٢٠٢٦')} تغييرًا في آخر مزامنة`,
       )
     }
-    const catalogs = { ar: { k: 'عدد {n}', p: '{n, plural, one {# صف} other {# صفوف}}' } }
-    for (const n of [1, 3, 1290, 2.5]) {
-      expect(createAppTranslator('ar', 'auto', { catalogs }).t('k', { n })).toBe(
-        createTranslator('ar', catalogs).t('k', { n }),
-      )
-      expect(createAppTranslator('ar', 'auto', { catalogs }).t('p', { n })).toBe(
-        createTranslator('ar', catalogs).t('p', { n }),
-      )
-    }
+    // English is unchanged in kind: auto takes the locale's own system, which is Latin.
+    expect(
+      createAppTranslator('en', 'auto').t('nearby.devices.lastResult', { count: 2026 }),
+    ).toContain('2026')
+    // An explicit preference still wins over the locale.
+    expect(
+      createAppTranslator('ar', 'latn').t('nearby.devices.lastResult', { count: 2026 }),
+    ).toContain('2026')
+    // A plural block selects on the count and writes the count in the same digits.
+    const catalogs = { ar: { p: '{n, plural, one {# صف} other {# صفوف}}' } }
+    expect(createAppTranslator('ar', 'auto', { catalogs }).t('p', { n: 3 })).toContain('٣')
   })
 })

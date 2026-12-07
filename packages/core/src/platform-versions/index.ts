@@ -22,18 +22,24 @@ export type SupportVerdict =
   | { kind: 'supported' }
   | { kind: 'warn-ends-soon'; endDate: string }
   | { kind: 'below-floor-final-version' }
+  | { kind: 'unknown' }
 
 /**
  * Where a platform version sits against its floor (PLAT-190 rule 3). One major version behind
  * warns with the end date named; below the floor gets the final-version notice. Either way,
  * read and export keep working (rule 4).
+ *
+ * A version or a floor the caller could not measure is not a version that passed: both sides have
+ * to be real numbers before there is a verdict to give, so a non-finite one answers `unknown`
+ * rather than `supported`. `supported` is a claim about a version, and there is no version here.
  */
 export function versionSupport(
   current: number,
   floor: number,
   endsSoonDate: string,
 ): SupportVerdict {
-  if (!Number.isFinite(current) || current >= floor) return { kind: 'supported' }
+  if (!Number.isFinite(current) || !Number.isFinite(floor)) return { kind: 'unknown' }
+  if (current >= floor) return { kind: 'supported' }
   if (current === floor - 1) return { kind: 'warn-ends-soon', endDate: endsSoonDate }
   return { kind: 'below-floor-final-version' }
 }

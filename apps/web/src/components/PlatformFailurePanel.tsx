@@ -22,6 +22,7 @@ import {
   type FailureCase,
   type FailureFact,
   type FailureGroup,
+  type FailurePlatform,
 } from '@/lib/platform-failure-facts'
 import { readerTodayKey } from '@/lib/reader-day'
 
@@ -32,7 +33,7 @@ const GROUPS: Array<{ id: FailureGroup; title: string }> = [
   { id: 'version', title: 'This platform is too old' },
 ]
 
-const PLATFORMS: Array<{ id: FailureCase['platform']; label: string }> = [
+const PLATFORMS: Array<{ id: FailurePlatform; label: string }> = [
   { id: 'android', label: 'Android' },
   { id: 'ios', label: 'iOS' },
   { id: 'macos', label: 'macOS' },
@@ -62,7 +63,10 @@ export function PlatformFailurePanel() {
   const [input, setInput] = useState<FailureCase>(() => defaultFailureCase(todayIso()))
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
-  const facts = useMemo(() => failureFacts(input), [input])
+  // "Today" is read at render, not captured when the panel mounted: a page left open past midnight
+  // used to answer the banner question about yesterday while the label still said today.
+  const today = todayIso()
+  const facts = useMemo(() => failureFacts({ ...input, today }), [input, today])
   const standing = useMemo(() => standingFailureRules(), [])
 
   const setNumber = useCallback(
@@ -102,14 +106,15 @@ export function PlatformFailurePanel() {
           <span className="text-tertiary">Platform</span>
           <select
             className="rounded border px-2 py-1"
-            value={input.platform}
+            value={input.platform ?? ''}
             onChange={(event) =>
               setInput((current) => ({
                 ...current,
-                platform: event.target.value as FailureCase['platform'],
+                platform: (event.target.value || null) as FailurePlatform | null,
               }))
             }
           >
+            <option value="">Not set</option>
             {PLATFORMS.map((platform) => (
               <option key={platform.id} value={platform.id}>
                 {platform.label}
@@ -123,8 +128,14 @@ export function PlatformFailurePanel() {
             className="rounded border px-2 py-1"
             type="number"
             min={0}
-            value={input.version}
-            onChange={setNumber('version')}
+            value={input.version ?? ''}
+            onChange={(event) => {
+              const next = Number(event.target.value)
+              setInput((current) => ({
+                ...current,
+                version: event.target.value === '' || !Number.isFinite(next) ? null : next,
+              }))
+            }}
           />
         </label>
         <label className="flex flex-col gap-1">
@@ -176,11 +187,11 @@ export function PlatformFailurePanel() {
       <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
-          checked={input.iosBannerLastShownDay === input.today}
+          checked={input.iosBannerLastShownDay === today}
           onChange={(event) =>
             setInput((current) => ({
               ...current,
-              iosBannerLastShownDay: event.target.checked ? current.today : null,
+              iosBannerLastShownDay: event.target.checked ? today : null,
             }))
           }
         />

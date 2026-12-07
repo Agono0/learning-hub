@@ -127,7 +127,10 @@ function Exam() {
       />
     )
   if (isLoading) return <ExamSkeleton />
-  if (error) return <LoadFailure error={error} what="this exam" onRetry={() => void refetch()} />
+  if (error)
+    return (
+      <LoadFailure error={error} what="failure.what.currentExam" onRetry={() => void refetch()} />
+    )
   if (!data) return <Callout tone="danger">{t.t('cls.exam.noExam')}</Callout>
 
   const unanswered = data.exercises.filter(

@@ -12,6 +12,7 @@
  * `@learning-hub/core/publicapi`.
  */
 import type { Principal } from '@learning-hub/core/auth/index'
+import type { CapabilityId } from '@learning-hub/core/workspace/capabilities'
 import { ApiError } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -27,13 +28,20 @@ import { requirePrincipal } from '@/lib/auth'
  */
 export function requireSessionOnly(
   req: Request,
-  opts: { workspaceId?: string; allowMember?: boolean } = {},
+  opts: {
+    capability?: CapabilityId
+    workspaceId?: string
+    allowMember?: boolean
+    /** What this route says instead of the generic sentence. The code never changes. */
+    message?: string
+  } = {},
 ): Principal {
-  const principal = requirePrincipal(req, opts)
+  const { message, ...principalOpts } = opts
+  const principal = requirePrincipal(req, principalOpts)
   if (principal.via === 'api_key')
     throw new ApiError(
       403,
-      "This is your own data, not the workspace's. Use a signed-in session.",
+      message ?? "This is your own data, not the workspace's. Use a signed-in session.",
       { code: 'session_required' },
       'session_required',
     )

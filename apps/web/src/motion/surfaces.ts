@@ -172,6 +172,9 @@ export const MOTION_SURFACES = {
   'settings.readingSegmentStar': {
     archetype: 'press',
   },
+  'settings.readingSizeStepper': {
+    archetype: 'press',
+  },
   'settings.resetMagnet': {
     archetype: 'press',
   },

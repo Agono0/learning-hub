@@ -56,6 +56,13 @@ export const MEMBERS = [
   'check:backfill-verification',
   'check:handler-reachability',
   'check:route-wiring',
+  // A handler's `access` declaration and the gate call beside it are two statements of the same
+  // rule, and nothing compared them: the handler kept refusing correctly while the declaration
+  // said something else, and the next reader believed the declaration (#2817). The gate shipped
+  // with its cases in check:tooling and was in neither this list nor NOT_IN_RUNNER, which is the
+  // state where nobody can say whether it runs at all. It needs node and the tree, runs in 40 ms
+  // and is green on main, so it is a member and not an exclusion.
+  'check:access-declarations',
   'check:duplicate-exports',
   'check:export-ambiguity',
   'check:barrel-imports',
@@ -146,6 +153,10 @@ export const MEMBERS = [
   'check:honest-refusal',
   'check:anonymous-refusal',
   'check:scope-order',
+  // An argument whose name matches a different parameter than the slot it fills is how
+  // `createNote(input, { db })` wrote blank notes for as long as it existed. The baseline holds the
+  // call sites that are name coincidences; anything new fails.
+  'check:arg-order',
   'check:numbers',
   'check:plural-args',
   'check:plural-args:test',
@@ -202,15 +213,33 @@ export const MEMBERS = [
   'check:vendored:test',
   // Wired from the orphan list. Each was run once and printed a real verdict before it was added.
   'check:assets',
+  // The regeneration half of the same manifest. check:assets judges whether credits.json is true;
+  // this builds what the generator would write and fails on the difference, so a rebrand or a
+  // dependency bump cannot leave the hashes stale behind a person remembering `--write` - 61 rows
+  // were stale after the rebrand for exactly that reason. It also fails on the notices entry count
+  // that check:assets only warns about, and on a row the writer would add or drop.
+  'check:assets-fresh',
   'check:baseline-quantity',
   'check:conflict-markers',
   'test:conflict-markers',
   'check:hardcoded-white',
   'test:hardcoded-white',
+  // The same class lists, asked the question the gate above answers with a shade: white ink on a
+  // fill, as a measured ratio in both palettes. `bg-amber-600 text-white` was a "solid surface" to
+  // the shade proxy at 3.20:1, and 37 sites shipped that way with every gate green.
+  'check:ink-on-fill',
+  'test:ink-on-fill',
   'test:shot-manifest',
   'check:copy-literals',
   'check:percent-signs',
   'check:source-literals',
+  // A root-absolute URL written in the app's own source has to name a file under apps/web/public.
+  // /icons/icon-192.png survived at three call sites while ten others used /icon-192.png, and
+  // nothing failed: a string literal is never resolved by the bundler, and a 404 on a notification
+  // icon is a blank square rather than an error. Literals only - a built path is invisible to it -
+  // and a URL a route serves instead of public/ needs an entry in scripts/asset-paths-allow.json.
+  'check:asset-paths',
+  'check:asset-paths:test',
   'check:transactions-immediate',
   'check:ui-strings',
   'check:deps',
@@ -253,6 +282,16 @@ export const MEMBERS = [
   // Its own test, so the gate's failing case is a regression test and not a one-off run: a
   // planted .mjs-only target has to fail with the finding, and this tree has to pass.
   'check:extensionless-imports:test',
+  // The bundle budget had a unit test in check:tooling and no runner entry, so the thing the test
+  // tested was never run: a route or bundle regression it exists to catch was invisible to every
+  // automated surface (#6290). It exits 2 when the build produced no app-build-manifest, which the
+  // runner reports as COULD-NOT-RUN - never as a pass for a measurement that did not happen.
+  'check:bundle-budget',
+  // Named like a gate and was not one: its script form died on an extensionless import (#6292), so
+  // nothing ever ran it as a check. It starts now, and --strict makes it a check rather than a
+  // report: it fails when a key literal reaches a translate call above the baseline it keeps in
+  // scripts/i18n-keys-baseline.json. Without --strict the same run prints the census and exits 0.
+  'check:i18n-keys',
   // land-ready refuses a landing whose tree is wrong, and its own cases had no runner entry: the file
   // was named by no script and no workflow step, which is the defect check:unrun-tests exists to find
   // and which it reported on main until this entry. The gate itself runs from scripts/land.mjs, not

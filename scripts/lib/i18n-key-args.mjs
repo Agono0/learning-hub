@@ -143,6 +143,89 @@ function shapeOf(argument) {
 }
 
 /**
+ * The arguments of a call, split at its own top-level commas.
+ *
+ * The text `argumentAt` returns runs to the closing paren, so it carries every argument: `'a.key',
+ * { count: 2 }`. Only the first one names a key, and a comma inside a nested object, array or string
+ * is not a separator, which is why this walks the text instead of splitting it.
+ */
+function splitArguments(argument) {
+  const parts = []
+  let depth = 0
+  let state = null
+  let start = 0
+  for (let i = 0; i < argument.length; i += 1) {
+    const c = argument[i]
+    if (state !== null) {
+      if (c === '\\') i += 1
+      else if (c === state) state = null
+      continue
+    }
+    if (c === "'" || c === '"' || c === '`') state = c
+    else if (c === '(' || c === '[' || c === '{') depth += 1
+    else if (c === ')' || c === ']' || c === '}') depth -= 1
+    else if (c === ',' && depth === 0) {
+      parts.push(argument.slice(start, i).trim())
+      start = i + 1
+    }
+  }
+  const last = argument.slice(start).trim()
+  if (last !== '') parts.push(last)
+  return parts
+}
+
+/**
+ * True when the first argument is one string literal and nothing else.
+ *
+ * `t('publish.open')` is a literal; `t('publish.' + state)` is not, and it used to be treated as one
+ * because the test was `startsWith("'")`. That is the class this ratchet exists for - the generator
+ * sees a literal and nothing else - so a concatenation has to count, however it starts.
+ */
+function isStringLiteral(argument) {
+  const quote = argument[0]
+  if (quote !== "'" && quote !== '"') return false
+  let i = 1
+  while (i < argument.length) {
+    if (argument[i] === '\\') {
+      i += 2
+      continue
+    }
+    if (argument[i] === quote) break
+    i += 1
+  }
+  if (i >= argument.length) return false
+  return argument.slice(i + 1).trim() === ''
+}
+
+/**
+ * True when a call is the whole body of an arrow that forwards its own parameters.
+ *
+ * `t={(key, params) => translator.t(key, params)}` names no key. The adapter hands a child the
+ * translator and the child's own literal is what reaches the catalog, so counting the adapter
+ * measures the prop, not the backlog: 43 of PageWorkspace's 43 were this one line, and 47 exist in
+ * the tree.
+ *
+ * Narrow on purpose. The body must be this call and nothing after it, and the call must take the
+ * arrow's own parameters in order with no transformation. Anything that computes, concatenates,
+ * branches or wraps a parameter is still counted, because the value of this check is that it cannot
+ * be talked out of a real dynamic key. A parameter list carrying a generic is not read at all, since
+ * splitting it on commas would guess wrong.
+ */
+function isParameterForward(text, callStart, callEnd, args) {
+  const head = /\(([^()]*)\)\s*=>\s*$/.exec(text.slice(Math.max(0, callStart - 240), callStart))
+  if (!head) return false
+  if (head[1].includes('<')) return false
+  const names = head[1]
+    .split(',')
+    .map((param) => param.split(':')[0].split('=')[0].trim())
+    .filter(Boolean)
+  if (names.length === 0 || args.length === 0 || args.length > names.length) return false
+  if (!args.every((arg, index) => arg === names[index])) return false
+  const rest = text.slice(callEnd + 1)
+  return /^\s*[),;}\]]/.test(rest) || /^\s*$/.test(rest)
+}
+
+/**
  * Every `t()`-family call in `source` whose first argument is not a string literal. Comments are
  * skipped; a call inside a string is not a call. Returns the argument text and a shape label, which
  * is what a reviewer needs to see the size of a file's share of the backlog.
@@ -158,7 +241,12 @@ export function findDynamicKeyCalls(source) {
     if (!arg) continue
     const value = arg.text.trim()
     if (value === '') continue
-    if (value.startsWith("'") || value.startsWith('"')) continue
+    const args = splitArguments(value)
+    if (isStringLiteral(args[0] ?? '')) continue
+    if (isParameterForward(text, match.index, arg.end, args)) {
+      CALL.lastIndex = arg.end
+      continue
+    }
     found.push({ callee: match[1], argument: value, shape: shapeOf(value) })
     CALL.lastIndex = arg.end
   }

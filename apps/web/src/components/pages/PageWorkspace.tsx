@@ -396,6 +396,10 @@ export function PageWorkspace() {
   const locale = useStoredSettingHydrated<string>('language.locale')
   const uiLocale = locale.value
   const translator = useAppTranslator(uiLocale)
+  // One adapter for every panel below, instead of a fresh closure per prop per render. It forwards
+  // the key it is handed: the literal that names the sentence lives inside each panel, which is what
+  // keeps the surface-catalog generator able to see it.
+  const panelT = (key: string, values?: Record<string, string | number>) => translator.t(key, values)
   // "?" opens the shortcut sheet from anywhere in the page workspace, the way the command says.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -893,7 +897,7 @@ export function PageWorkspace() {
           />
           <DailyNotes
             workspaceId={workspaceId}
-            t={(key, params) => translator.t(key, params)}
+            t={panelT}
             disabled={busy}
             classes={classes}
             mayLeave={mayLeave}
@@ -1370,13 +1374,13 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     readOnly={readOnly}
                     locale={uiLocale}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <PageApprovals
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
                     readOnly={readOnly}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <PageCopyMenu
                     workspaceId={workspaceId}
@@ -1384,7 +1388,7 @@ export function PageWorkspace() {
                     title={title}
                     kind={detail.page.kind}
                     markdown={markdown}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                     onDuplicated={(id) => {
                       void (async () => {
                         await refresh(workspaceId)
@@ -1396,7 +1400,7 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     markdown={markdown}
                     locale={uiLocale}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                     onJump={(from, to) => editorRef.current?.scrollToOffset(from, to)}
                   />
                   <PageOutline
@@ -1480,7 +1484,7 @@ export function PageWorkspace() {
                     />
                   )}
                   <div className="mt-4">
-                    <SyncStatusBar t={(key, params) => translator.t(key, params)} />
+                    <SyncStatusBar t={panelT} />
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <button
@@ -1686,7 +1690,7 @@ export function PageWorkspace() {
                     <PublishControl
                       workspaceId={workspaceId}
                       pageId={detail.page.id}
-                      t={(key, params) => translator.t(key, params)}
+                      t={panelT}
                       onRequestShare={() => setShareOpen(true)}
                       onPublishedChange={(id, published) =>
                         setPublishedIds((previous) => {
@@ -1718,12 +1722,12 @@ export function PageWorkspace() {
                   <ShortcutHelpOverlay
                     open={helpOpen}
                     onClose={() => setHelpOpen(false)}
-                    t={(key) => translator.t(key)}
+                    t={panelT}
                   />
                   <HistoryPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <PageSurgeryPanel
                     workspaceId={workspaceId}
@@ -1731,64 +1735,64 @@ export function PageWorkspace() {
                     readOnly={readOnly}
                     onDone={() => void reloadAfterRestore(detail.page.id)}
                     getSelection={() => selectionInBody(editorRef.current, markdown)}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <LearningPathPanel
                     workspaceId={workspaceId}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <GraphInsightsPanel
                     workspaceId={workspaceId}
                     onAction={openInsightAction}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <GraphMetricsPanel
                     workspaceId={workspaceId}
                     onOpenPage={(id) => void openPage(id)}
                     requestedReport={insightReport}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <PathFinderPanel
                     workspaceId={workspaceId}
                     from={detail.page.id}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <CommonContextPanel
                     workspaceId={workspaceId}
                     from={detail.page.id}
                     pair={insightPair}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <SynthesisPanel
                     workspaceId={workspaceId}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
-                  <BackupPlanPanel t={(key, params) => translator.t(key, params)} />
-                  <StoragePressurePanel t={(key, params) => translator.t(key, params)} />
+                  <BackupPlanPanel t={panelT} />
+                  <StoragePressurePanel t={panelT} />
                   <WorkspaceHomePanel
                     workspaceId={workspaceId}
                     onOpen={(id) => void openPage(id)}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <HomeCustomizePanel
                     workspaceId={workspaceId}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <DeadEndsPanel
                     workspaceId={workspaceId}
                     onOpen={(id) => void openPage(id)}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <ExternalLinksPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <EmbedTreePanel workspaceId={workspaceId} pageId={detail.page.id} />
                   <HeadingAnchorsPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <HumanIdPanel
                     workspaceId={workspaceId}
@@ -1799,20 +1803,20 @@ export function PageWorkspace() {
                         : null
                     }
                     canEdit={!readOnly}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <AuditLogPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <WorkspaceBackupPanel
                     workspaceId={workspaceId}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <BackupHealthPanel
                     workspaceId={workspaceId}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <A11yPanel
                     markdown={markdown}
@@ -1820,19 +1824,19 @@ export function PageWorkspace() {
                       const at = scrollTargetOffset(markdown, { blockId })
                       if (at !== null) editorRef.current?.scrollToOffset(at)
                     }}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <PageIdentityPanel
                     workspaceId={workspaceId}
                     page={detail.page}
                     onSaved={(page) => setDetail({ ...detail, page: { ...detail.page, ...page } })}
                     locale={uiLocale}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <LinkTypesPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <PageAliasesSection
                     workspaceId={workspaceId}
@@ -1841,63 +1845,63 @@ export function PageWorkspace() {
                   />
                   <NewPageSettingsPanel
                     workspaceId={workspaceId}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <TemplateGalleryPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
                     onCreatedPage={(id) => void openPage(id)}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <PageSlugPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <GuestPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <PagePresencePanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
                     canEdit={!readOnly}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <LiveEditingSwitch
                     workspaceId={workspaceId}
                     canChange={!readOnly}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <PageCollabStatus
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <CollabReviewPanel
                     facts={collabReview}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <AccessRequestPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <ThreadPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <SuggestionPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <DiscussionFooter
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                   />
                   <LinksPanel
                     workspaceId={workspaceId}
@@ -1909,7 +1913,7 @@ export function PageWorkspace() {
                   <RelatedPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
-                    t={(key, params) => translator.t(key, params)}
+                    t={panelT}
                     onOpen={(id) => {
                       void (async () => {
                         if (await mayLeave()) void openPage(id)

@@ -78,7 +78,10 @@ function Certificate() {
         <Skeleton className="h-64 w-full" />
       </div>
     )
-  if (error) return <LoadFailure error={error} what="this course" onRetry={() => void refetch()} />
+  if (error)
+    return (
+      <LoadFailure error={error} what="failure.what.currentCourse" onRetry={() => void refetch()} />
+    )
   if (!data) return <Callout tone="danger">Course not found</Callout>
 
   const issued = data.issued ?? claim.data?.issued ?? null

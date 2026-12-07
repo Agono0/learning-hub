@@ -159,6 +159,7 @@
   "s4.el.analytics.score.volume": "a percentage; no counted noun",
   "s4.el.analytics.unit.seconds": "an abbreviated unit (\"{n} s\"); the abbreviation does not agree with the number",
   "s4.el.backup.sync.devices": "a count in parentheses after a heading or label; no counted noun agrees with it",
+  "s4.el.interrogation.noFacts": "a range (\"{min} to {max} words\"); the counted noun follows the range, not the upper bound, so «من {min} إلى {max} كلمة» is already the right Arabic and a plural block would break it",
   "s4.el.platformServer.delivery.retry": "the unit is abbreviated (\"د\" minutes, \"م.ث\" milliseconds) and an abbreviation does not inflect in Arabic: \"3 د\" and \"1 د\" read the same, exactly as \"{count}m\" does in English",
   "s4.el.platformServer.delivery.timeout.value": "the unit is abbreviated (\"د\" minutes, \"م.ث\" milliseconds) and an abbreviation does not inflect in Arabic: \"3 د\" and \"1 د\" read the same, exactly as \"{count}m\" does in English",
   "s4.el.platformServer.unit.ms": "the unit is abbreviated (\"د\" minutes, \"م.ث\" milliseconds) and an abbreviation does not inflect in Arabic: \"3 د\" and \"1 د\" read the same, exactly as \"{count}m\" does in English",

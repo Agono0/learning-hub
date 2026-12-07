@@ -16,8 +16,8 @@ import { ownerHeaders } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-images-env-')), 'a.db')
 
 const EXPLODES_AT = 13
-vi.mock('@learning-hub/db', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@learning-hub/db')>()
+vi.mock('@learning-hub/db/repos/images', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@learning-hub/db/repos/images')>()
   return {
     ...actual,
     getImage: (id: number) => {

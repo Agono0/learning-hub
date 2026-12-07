@@ -109,7 +109,11 @@ export function createLiteratureNoteForSource(
     inserted = merged.inserted
     skipped = merged.skipped
   }
-  const created = createNote({ title: draft.title, content, fields, status: 'resource' }, { db })
+  const created = createNote(
+    { workspaceId: opts.workspaceId ?? null },
+    { title: draft.title, content, fields, status: 'resource' },
+    { db },
+  )
   return {
     noteId: created.note.id,
     title: created.note.title,
@@ -209,15 +213,11 @@ export function insertKeptQuotesIntoNote(
     db,
     ...(opts.workspaceId ? { workspaceId: opts.workspaceId } : {}),
   }).filter((quote) => (opts.highlightIds ? opts.highlightIds.includes(quote.highlightId) : true))
-  const merged = insertQuotes(
-    detail.note.content,
-    quotes,
-    source.title,
-  )
+  const merged = insertQuotes(detail.note.content, quotes, source.title)
   if (merged.inserted === 0) {
     return { inserted: 0, skipped: merged.skipped, content: detail.note.content }
   }
-  updateNote(noteId, { content: merged.content }, { db })
+  updateNote({ workspaceId: opts.workspaceId ?? null }, noteId, { content: merged.content }, { db })
   return { inserted: merged.inserted, skipped: merged.skipped, content: merged.content }
 }
 

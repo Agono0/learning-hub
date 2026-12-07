@@ -21,9 +21,13 @@ import {
 } from '@learning-hub/core/private-vault/versions'
 import { itemHistory, toVersionRecord } from '@learning-hub/db/repos/vault-versions'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { itemQuerySchema, requireVaultHistoryScope } from './_shared'
 
 export const GET = withRoute(async (req: Request) => {
+  // Identity first: an anonymous caller is refused before its request is read, so the
+  // shape of this route is not readable by asking it for a malformed one (#3305).
+  requirePrincipal(req)
   const query = readQuery(req, itemQuerySchema)
   const scope = requireVaultHistoryScope(req, 'vault.read', query.workspaceId ?? null)
   const ref = {

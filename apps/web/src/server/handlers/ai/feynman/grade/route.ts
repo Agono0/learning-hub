@@ -28,6 +28,7 @@ const feynmanPostSchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { capability: 'content.edit' })
+  requirePrincipal(req, { capability: 'ai:invoke' })
   const body = await readJson(req, feynmanPostSchema)
   const session = getChatSession(body.sessionId)
   if (!session) return Response.json({ error: 'session not found' }, { status: 404 })

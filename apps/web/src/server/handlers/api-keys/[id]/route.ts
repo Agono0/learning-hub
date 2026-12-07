@@ -24,6 +24,9 @@ const rotateSchema = z.object({
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
+  // Identity first: an anonymous caller is refused before its request is read, so the
+  // shape of this route is not readable by asking it for a malformed one (#3305).
+  requireSessionPrincipal(req)
   const { id } = await ctx.params
   const b = await readJson(req, patchSchema)
   // The workspace in the body is the one the row belongs to, so it is also the pin the caller is
@@ -38,6 +41,9 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 
 /** Rotation: one action that makes the replacement and revokes the old key (rule 9). */
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
+  // Identity first: an anonymous caller is refused before its request is read, so the
+  // shape of this route is not readable by asking it for a malformed one (#3305).
+  requireSessionPrincipal(req)
   const { id } = await ctx.params
   const b = await readJson(req, rotateSchema)
   const principal = requireSessionPrincipal(req, { workspaceId: b.workspaceId })
@@ -49,6 +55,9 @@ export const POST = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
+  // Identity first: an anonymous caller is refused before its request is read, so the
+  // shape of this route is not readable by asking it for a malformed one (#3305).
+  requireSessionPrincipal(req)
   const { id } = await ctx.params
   const { workspaceId } = readQuery(req, querySchema)
   requireSessionPrincipal(req, { workspaceId })

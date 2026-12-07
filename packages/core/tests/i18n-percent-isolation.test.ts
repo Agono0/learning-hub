@@ -57,7 +57,29 @@ function paramsFor(value: string): Record<string, number> {
 
 /** Percent lines written with literal digits: exempt, not outstanding. Nothing interpolates, so
  * there is no slot to fold into and no isolate for the sign to leave. Held as a fixed list so a
- * new one is a decision someone makes on purpose, not a slip. */
+ * new one is a decision someone makes on purpose, not a slip.
+ *
+ * The list grew by two with ff6c96a9f. Under Arabic-Indic digits the translator no longer wraps a
+ * run of literal digits in an isolate - they are one Arabic run already - so a value that writes
+ * `85%` in the Arabic sentence itself now renders that sign bare. Nothing interpolates, so nothing
+ * can flip.
+ *
+ * Where the sign belongs, so this does not get re-litigated from instinct: Arabic & Persian Layout
+ * Requirements, W3C Group Draft Note 02 October 2025, "Arabic number in other uses"
+ * (https://www.w3.org/TR/alreq/#h_Arabic_number_in_other_uses):
+ *
+ *   "The percent sign is placed on the left after the number (ie. ٪١٢ not *١٢٪), and without a
+ *    space (*٪ ١٢). With European numbers, % [U+0025 PERCENT SIGN] is sometimes used, and can be
+ *    placed either on the right or the left of the digits (eg. 12% or %12)."
+ *
+ * Sign after the number in the logical order, no space, rendered to the digits' left. Measured on a
+ * 360 frame, dir=rtl, IBM Plex Sans Arabic, formatPercent(0.41,'ar') = ٤١٪؜:
+ *
+ *   ٤  x 310.5-323.8    ١  x 323.8-331.0    ٪  x 295.2-310.5
+ *
+ * contiguous, sign leftmost. The old latn shape put % to the right of 41, i.e. before the number in
+ * reading order - the English side the same section allows for European digits, which is why that
+ * shape is still what the isolation case tests. */
 const LITERAL_DIGIT_PERCENT_KEYS = [
   'a11.weakness.forecast.calloutBody',
   'audio.mixer.loweredForTonal',
@@ -83,6 +105,8 @@ const LITERAL_DIGIT_PERCENT_KEYS = [
   's57.successiverelearninghud.22',
   's6e.limits.threshold',
   't7.resume.otherDevice',
+  'tch.sys.adaptive-new-dose.blurb',
+  'tch.sys.adaptive-new-dose.evidence',
 ].sort()
 
 const t = createTranslator('ar', { ar })

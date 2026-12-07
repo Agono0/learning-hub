@@ -87,3 +87,11 @@ describe('a member session', () => {
     ).toBe(false)
   })
 })
+
+describe('a seat that grants nothing', () => {
+  it('is refused rather than handed to a suite as a member', async () => {
+    // `member` is not a built-in role and resolves to no capabilities, so every route would refuse
+    // it on the capability and a suite built on it would pass while proving nothing.
+    await expect(helper.makeTestMember({ role: 'member' })).rejects.toThrow(/no capabilities/)
+  })
+})

@@ -41,10 +41,13 @@
  *      The age in days is printed, because a number nobody re-measured is not wrong, it is
  *      unverified, and that is a different and faster diagnosis than "this baseline is wrong"
  *      (#5213).
- *   6. where an entry records an `aggregate` - the total a map of rows adds up to - the sum of the
- *      rows in the file is that number. This is the half of #5213 that per-entry checks cannot see:
- *      294 rows can each sit under their own budget while the total they add up to describes a tree
- *      that is not this one (route-bytes recorded 608,055,597 B against 336,332,446 B measured).
+ *   6. where an entry names an `aggregate` - the total a map of rows adds up to - the sum of the rows
+ *      in the file is that number, and it is DERIVED here rather than recorded. A recorded copy was
+ *      the defect #5213 kept finding: it can only ever go stale against the rows it duplicates, and
+ *      the route-bytes one sat 4,781,598 B over its own 294 rows while the rows were the truth. The
+ *      per-route total drift guard lives in check-route-bytes.mjs, which compares a measurement
+ *      against the rows; this file only refuses a registry entry that names a path which is not a map
+ *      of numbers, and a `recorded` that should not be there.
  *
  * It is deliberately not a style check: it cannot judge whether a quantity is the right one. It can
  * only refuse a baseline that will not say.
@@ -357,11 +360,12 @@ for (const [file, entry] of Object.entries(registry)) {
       findings.push(
         `${file}: aggregate path "${entry.aggregate.path}" is not a map of numbers - fix the registry entry`,
       )
-    else if (typeof entry.aggregate.recorded !== 'number')
-      findings.push(`${file}: aggregate has no recorded total`)
-    else if (total !== entry.aggregate.recorded)
+    else if (entry.aggregate.recorded !== undefined)
+      // The total is derived from the rows now, so a recorded copy of it is a second number nobody
+      // re-measures: it can only go stale, and when it does the finding is about the copy rather
+      // than about the tree. It sat 4,781,598 B over its own rows for exactly that reason (#5213).
       findings.push(
-        `${file}: aggregate records ${entry.aggregate.recorded} ${entry.aggregate.unit ?? 'units'}, the rows add up to ${total} - a total that no longer describes the file is the failure this entry exists to catch (#5213)`,
+        `${file}: aggregate records a total of its own (${entry.aggregate.recorded}); the rows derive ${total} - delete \`recorded\`, the total is computed from the rows now`,
       )
   }
   ages.push({ file, age: daysSince(entry.measured ?? '') })
@@ -461,7 +465,7 @@ if (process.argv.includes('--list')) {
   for (const [file, entry] of Object.entries(registry)) {
     const age = byFile.get(file)
     const behind = age === undefined ? 'age unknown' : `${String(age).padStart(5)} days old`
-    const total = entry.aggregate ? `  [${entry.aggregate.recorded} ${entry.aggregate.unit}]` : ''
+    const total = entry.aggregate ? `  [derived ${entry.aggregate.unit}]` : ''
     console.log(
       `${String(entry.count).padStart(5)} ${entry.unit.padEnd(12)} ${file}  ${behind}  ${entry.compared}${total}  <- ${entry.measuredBy ?? 'nothing measures it'}`,
     )

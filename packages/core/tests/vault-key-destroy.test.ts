@@ -58,6 +58,57 @@ describe('destroy: the wait for devices', () => {
     expect(acknowledgementState(acked, at, at).ready).toBe(true)
   })
 
+  it('proceeds when a retry carries the time the request was first made', () => {
+    const first = requestDestruction({
+      id: 'd1',
+      itemId: 'item-1',
+      route: 'normal_deletion',
+      actor: 'ana',
+      at,
+      devices: pending,
+    })
+    expect(first).toMatchObject({
+      ok: false,
+      reason: 'devices_pending',
+      waitUntil: at + ACK_WAIT_DAYS * day,
+    })
+    // The retry a week later carries the request's own time. Without it the window restarts on
+    // every call, so the laptop that never answers holds the key for good.
+    const later = requestDestruction({
+      id: 'd1',
+      itemId: 'item-1',
+      route: 'normal_deletion',
+      actor: 'ana',
+      at: at + ACK_WAIT_DAYS * day,
+      requestedAt: at,
+      devices: pending,
+    })
+    expect(later.ok).toBe(true)
+    if (!later.ok) return
+    expect(later.request.waitUntil).toBe(at + ACK_WAIT_DAYS * day)
+    expect(withdrawalWindowEnds(later.request)).toBe(at + ACK_WAIT_DAYS * day)
+    expect(
+      acknowledgementState(pending, at, at + ACK_WAIT_DAYS * day).unanswered.map((d) => d.deviceId),
+    ).toEqual(['laptop'])
+  })
+
+  it('restarts the wait rather than skipping it when the request time is in the future', () => {
+    const skewed = requestDestruction({
+      id: 'd2',
+      itemId: 'item-1',
+      route: 'normal_deletion',
+      actor: 'ana',
+      at,
+      requestedAt: at + 30 * day,
+      devices: pending,
+    })
+    expect(skewed).toMatchObject({
+      ok: false,
+      reason: 'devices_pending',
+      waitUntil: at + ACK_WAIT_DAYS * day,
+    })
+  })
+
   it('refuses a request while devices are still expected to answer', () => {
     const refused = requestDestruction({
       id: 'd1',

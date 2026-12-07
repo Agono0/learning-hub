@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type ShareLevel = 'full' | 'edit' | 'comment' | 'view'
 export type LinkState = 'off' | 'workspace' | 'anyone'
@@ -393,6 +394,7 @@ export function ShareDialog({
   const [error, setError] = useState<string | null>(null)
   const [refusal, setRefusal] = useState<InheritanceRefusal | null>(null)
   const [needsRestoreConfirm, setNeedsRestoreConfirm] = useState(false)
+  const { t } = useAppTranslator()
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -405,11 +407,11 @@ export function ShareDialog({
       )
       setError(null)
     } catch {
-      setError('The share settings could not be loaded.')
+      setError(t('m1.share.settingsNotLoaded'))
     } finally {
       setLoading(false)
     }
-  }, [pageId, workspaceId])
+  }, [pageId, workspaceId, t])
 
   useEffect(() => {
     if (open) void load()
@@ -430,12 +432,12 @@ export function ShareDialog({
           setRefusal(refused)
           return
         }
-        setError('That change did not save. Nothing was changed.')
+        setError(t('m1.share.changeNotSaved'))
       } finally {
         setBusy(false)
       }
     },
-    [workspaceId, load],
+    [workspaceId, load, t],
   )
 
   return (

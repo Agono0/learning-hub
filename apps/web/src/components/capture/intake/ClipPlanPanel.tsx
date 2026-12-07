@@ -28,6 +28,7 @@ import {
 import {
   inboxClip,
   resolveDestination,
+  pageDestinationPath,
   type Destination,
   type DestinationMemory,
 } from '@learning-hub/core/capture/destinations'
@@ -100,15 +101,23 @@ export function ClipPlanPanel({ onCaptured }: { onCaptured?: () => void }) {
     void (async () => {
       const found: Destination[] = []
       try {
-        const res = await apiGet<{ pages: { id: string; title?: string }[] }>(
-          `/api/pages?workspaceId=${encodeURIComponent(workspaceId)}`,
-        )
-        for (const page of res.pages ?? [])
+        const res = await apiGet<{
+          pages: { id: string; title?: string; parentId?: string | null }[]
+        }>(`/api/pages?workspaceId=${encodeURIComponent(workspaceId)}`)
+        // The subtitle is the page's place in the tree, not the route: every page used to say
+        // "/pages", so two pages with one title read the same and the filter could not reach a
+        // page by its folder's name.
+        const rows = (res.pages ?? []).map((page) => ({
+          id: page.id,
+          title: page.title ?? page.id,
+          parentId: page.parentId ?? null,
+        }))
+        for (const page of rows)
           found.push({
             id: `page:${page.id}`,
             kind: 'page',
-            title: page.title ?? page.id,
-            path: '/pages',
+            title: page.title,
+            path: pageDestinationPath(rows, page.id),
             writable: true,
             reason: null,
           })

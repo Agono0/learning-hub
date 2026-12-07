@@ -9,20 +9,137 @@
  *   current JAVA_HOME.
  * - NDK_HOME: the newest NDK under $ANDROID_HOME/ndk when not set.
  * - KEYSTORE: decodes ANDROID_KEYSTORE_BASE64 or generates release.keystore.
- * - POST-BUILD: ensures release APKs are signed, creates clean canonical APKs
- *   (e.g. Learning-HUB-arm64-v8a.apk, Learning-HUB-universal.apk), and on CI
- *   uploads standalone .apk assets directly to GitHub Releases (never zipped).
+ * - POST-BUILD: creates the canonical APK for the ABI this run built
+ *   (Learning-HUB-arm64-v8a.apk, …) and only for an APK that actually carries
+ *   lib/<abi>/*.so. Gradle's ABI splits emit one APK per ABI whether or not
+ *   that ABI has native code, so a single-target build leaves ~2 MB hollow
+ *   APKs beside the real one; naming those canonically is how a build that
+ *   worked shipped an APK that installs and then cannot load the shell.
+ *   Publishing is the workflow's job, not this script's — see native.yml's
+ *   `publish` job for why (one job per ABI uploading the whole set let the last
+ *   job to finish overwrite the other ABIs' APKs, 2026-12-07).
  *
  *   node scripts/tauri-android.mjs dev            (device/emulator, hot reload)
  *   node scripts/tauri-android.mjs build --apk    (release APK)
+ *   node scripts/tauri-android.mjs verify --abi arm64-v8a <apk>
+ *                                                 (exit 1 unless the APK
+ *                                                 carries lib/<abi>/*.so)
  */
-import { execFileSync, spawn } from 'node:child_process'
-import { copyFileSync, existsSync, readdirSync, writeFileSync } from 'node:fs'
+import { spawn } from 'node:child_process'
+import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const env = { ...process.env }
+
+/** The ABIs this repo publishes an APK for, in release order. */
+const PUBLISHED_ABIS = ['arm64-v8a', 'armeabi-v7a', 'x86_64']
+
+/** Tauri/rust target name → the Android ABI that target's code goes into. */
+const ABI_BY_TARGET = {
+  aarch64: 'arm64-v8a',
+  armv7: 'armeabi-v7a',
+  i686: 'x86',
+  x86_64: 'x86_64',
+}
+
+/** The release asset name for one ABI. */
+function canonicalApkName(abi) {
+  return `Learning-HUB-${abi}.apk`
+}
+
+/**
+ * Every entry name inside a zip, read from its central directory.
+ *
+ * An APK is a zip, and the question this answers — does this APK carry native
+ * code for its ABI — has to be answered the same way on every runner and on a
+ * developer's machine, so it is parsed here rather than shelling out to unzip.
+ */
+function zipEntryNames(file) {
+  const buf = readFileSync(file)
+  const END_OF_CENTRAL_DIRECTORY = 0x06054b50
+  const minimum = Math.max(0, buf.length - 22 - 0xffff)
+  let eocd = -1
+  for (let i = buf.length - 22; i >= minimum; i -= 1) {
+    if (buf.readUInt32LE(i) === END_OF_CENTRAL_DIRECTORY) {
+      eocd = i
+      break
+    }
+  }
+  if (eocd < 0) {
+    throw new Error(`${file} is not a zip (no end-of-central-directory record)`)
+  }
+  const count = buf.readUInt16LE(eocd + 10)
+  let offset = buf.readUInt32LE(eocd + 16)
+  if (count === 0xffff || offset === 0xffffffff) {
+    throw new Error(`${file} is a zip64 archive, which this check does not read`)
+  }
+  const names = []
+  for (let i = 0; i < count; i += 1) {
+    if (buf.readUInt32LE(offset) !== 0x02014b50) {
+      throw new Error(`${file}: central directory entry ${i} is malformed`)
+    }
+    const nameLength = buf.readUInt16LE(offset + 28)
+    const extraLength = buf.readUInt16LE(offset + 30)
+    const commentLength = buf.readUInt16LE(offset + 32)
+    names.push(buf.toString('utf8', offset + 46, offset + 46 + nameLength))
+    offset += 46 + nameLength + extraLength + commentLength
+  }
+  return names
+}
+
+/** The `.so` files an APK carries for one ABI (lib/arm64-v8a/liblearning_hub_lib.so, …). */
+function nativeLibsIn(file, abi) {
+  return zipEntryNames(file).filter(
+    (name) => name.startsWith(`lib/${abi}/`) && name.endsWith('.so'),
+  )
+}
+
+/** The ABI a Gradle split APK is named for, or null when its name carries none. */
+function abiFromApkName(file) {
+  const name = file.split(/[\\/]/).pop() || ''
+  if (name.startsWith('Learning-HUB-')) return null
+  return PUBLISHED_ABIS.find((abi) => name.includes(abi)) ?? null
+}
+
+/** The ABI this run built: the workflow's LH_ANDROID_ABI, else the ABI of its --target. */
+function builtAbi(args) {
+  if (env.LH_ANDROID_ABI) return env.LH_ANDROID_ABI
+  const targets = []
+  args.forEach((arg, index) => {
+    if (arg === '--target') targets.push(args[index + 1])
+    else if (arg.startsWith('--target=')) targets.push(arg.slice('--target='.length))
+  })
+  return targets.map((target) => ABI_BY_TARGET[target]).find(Boolean) ?? null
+}
+
+// `verify` mode: the publish job re-checks each downloaded APK with the same
+// rule the build applied, so a hollow APK cannot reach a release through a
+// stale or hand-made artifact either.
+const cliArgs = process.argv.slice(2)
+if (cliArgs[0] === 'verify') {
+  const rest = cliArgs.slice(1)
+  const abiIndex = rest.indexOf('--abi')
+  const abi = abiIndex === -1 ? null : rest[abiIndex + 1]
+  const file = rest.find((_, index) => index !== abiIndex && index !== abiIndex + 1)
+  if (!abi || !file || !existsSync(file)) {
+    console.error('usage: node scripts/tauri-android.mjs verify --abi <abi> <apk>')
+    process.exit(2)
+  }
+  try {
+    const libs = nativeLibsIn(file, abi)
+    if (libs.length === 0) {
+      console.error(`[tauri-android] ${file} carries no lib/${abi}/*.so — refusing a hollow APK`)
+      process.exit(1)
+    }
+    console.log(`[tauri-android] ${file} carries ${libs.length} lib/${abi}/*.so`)
+    process.exit(0)
+  } catch (err) {
+    console.error(`[tauri-android] ${file} could not be read as an APK: ${err.message}`)
+    process.exit(1)
+  }
+}
 
 const sdk =
   env.ANDROID_HOME ||
@@ -101,7 +218,8 @@ child.on('exit', (code) => {
   try {
     const apkDir = join(root, 'apps/native/src-tauri/gen/android/app/build/outputs/apk')
     if (!existsSync(apkDir)) {
-      process.exit(0)
+      console.error(`[tauri-android] the build produced no APK output directory at ${apkDir}`)
+      process.exit(1)
     }
 
     const findApks = (dir) => {
@@ -120,93 +238,64 @@ child.on('exit', (code) => {
 
     const apkFiles = findApks(apkDir)
     console.log(`[tauri-android] found ${apkFiles.length} generated APKs:`)
-    const canonicalApks = []
 
+    // One canonical APK per ABI, and only for an APK that carries that ABI's
+    // native code. A Gradle ABI split is written for every ABI in `splits.abi`
+    // whether or not the build compiled it, so the other splits here are ~2 MB
+    // shells with no lib/ at all. Copying those to a canonical name is how a
+    // release ended up advertising a 1.97 MB "APK" for arm64 that cannot load
+    // the shell (2026-11-29, and again 2026-12-07 via a last-writer-wins
+    // upload). The name is the claim; the lib/ directory is the evidence.
+    const canonical = new Map()
     for (const apk of apkFiles) {
       console.log(` - ${apk}`)
-      const filename = apk.split(/[\/\\]/).pop() || ''
-      if (filename.includes('arm64-v8a')) {
-        const dest = join(apkDir, 'Learning-HUB-arm64-v8a.apk')
-        copyFileSync(apk, dest)
-        canonicalApks.push(dest)
-      } else if (filename.includes('armeabi-v7a')) {
-        const dest = join(apkDir, 'Learning-HUB-armeabi-v7a.apk')
-        copyFileSync(apk, dest)
-        canonicalApks.push(dest)
-      } else if (filename.includes('x86_64')) {
-        const dest = join(apkDir, 'Learning-HUB-x86_64.apk')
-        copyFileSync(apk, dest)
-        canonicalApks.push(dest)
-      } else if (filename.includes('universal')) {
-        const dest = join(apkDir, 'Learning-HUB-universal.apk')
-        copyFileSync(apk, dest)
-        canonicalApks.push(dest)
+      const abi = abiFromApkName(apk)
+      if (!abi) {
+        console.log('   (no ABI in the name — not a per-ABI APK, left alone)')
+        continue
       }
+      let libs
+      try {
+        libs = nativeLibsIn(apk, abi)
+      } catch (err) {
+        console.log(`   (unreadable as an APK: ${err.message})`)
+        continue
+      }
+      if (libs.length === 0) {
+        console.log(`   (no lib/${abi}/*.so — an ABI this build did not compile)`)
+        continue
+      }
+      const dest = join(apkDir, canonicalApkName(abi))
+      copyFileSync(apk, dest)
+      canonical.set(abi, dest)
+      console.log(`   → ${dest} (${libs.length} lib/${abi}/*.so)`)
     }
 
-    if (canonicalApks.length > 0) {
-      console.log(`[tauri-android] organized standalone APK distribution:`)
-      for (const c of canonicalApks) {
-        console.log(` * ${c}`)
-      }
+    const built = builtAbi(process.argv.slice(2))
+    if (!built) {
+      console.warn(
+        '[tauri-android] cannot tell which ABI this run built (no LH_ANDROID_ABI, no --target); the per-ABI check did not run',
+      )
+    } else if (!canonical.has(built)) {
+      console.error(
+        `[tauri-android] this build produced no APK carrying lib/${built}/*.so — refusing to hand off a hollow APK`,
+      )
+      process.exit(1)
+    } else {
+      console.log(`[tauri-android] APK for ${built}: ${canonical.get(built)}`)
     }
 
-    // Direct GitHub Release asset upload when running on CI.
-    // Publish targets are main (the stable `latest` sideload URL) and version
-    // tags ONLY: creating a release from a branch dispatch also creates a
-    // branch-named git tag, which collides with the branch name and pollutes
-    // the Releases page (this actually happened: releases+tags named after
-    // fix/* branches). Branch builds keep their APKs as workflow artifacts.
-    if (env.GITHUB_ACTIONS && (env.GH_TOKEN || env.GITHUB_TOKEN)) {
-      const ref = env.GITHUB_REF_NAME ?? ''
-      const tag = ref === 'main' ? 'latest' : /^v\d/.test(ref) ? ref : null
-      if (tag === null) {
-        console.log(
-          `[tauri-android] ref '${ref}' is not a release target — skipping release upload (artifacts only)`,
-        )
-      }
-      const filesToUpload = tag === null ? [] : canonicalApks.length > 0 ? canonicalApks : apkFiles
-      if (filesToUpload.length > 0) {
-        try {
-          console.log(`[tauri-android] publishing direct .apk assets to GitHub release '${tag}'...`)
-          execFileSync('gh', ['release', 'view', tag], {
-            stdio: 'ignore',
-            env: { ...env, GH_TOKEN: env.GH_TOKEN || env.GITHUB_TOKEN },
-          })
-        } catch {
-          try {
-            execFileSync(
-              'gh',
-              [
-                'release',
-                'create',
-                tag,
-                '--title',
-                `Learning HUB ${tag}`,
-                '--notes',
-                'Direct signed APK downloads.',
-              ],
-              { stdio: 'inherit', env: { ...env, GH_TOKEN: env.GH_TOKEN || env.GITHUB_TOKEN } },
-            )
-          } catch (createErr) {
-            console.warn('[tauri-android] could not create release:', createErr.message)
-          }
-        }
-        try {
-          execFileSync('gh', ['release', 'upload', tag, ...filesToUpload, '--clobber'], {
-            stdio: 'inherit',
-            env: { ...env, GH_TOKEN: env.GH_TOKEN || env.GITHUB_TOKEN },
-          })
-          console.log(
-            `[tauri-android] successfully uploaded standalone APK files to GitHub Release '${tag}'!`,
-          )
-        } catch (uploadErr) {
-          console.warn('[tauri-android] note: release asset upload skipped:', uploadErr.message)
-        }
-      }
+    if (canonical.size > 0) {
+      console.log('[tauri-android] canonical APKs for this run:')
+      for (const [abi, file] of canonical) console.log(` * ${abi}: ${file}`)
     }
+
+    // Publishing lives in the workflow's `publish` job, not here. Each job used
+    // to upload every canonical name it could see with --clobber, so the last
+    // job to finish replaced the other ABIs' APKs with its own (2026-12-07).
   } catch (postErr) {
-    console.warn('[tauri-android] post-build processing notice:', postErr)
+    console.error('[tauri-android] post-build processing failed:', postErr)
+    process.exit(1)
   }
 
   process.exit(0)

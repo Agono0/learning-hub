@@ -250,7 +250,11 @@ export function ShareChannelsPanel() {
       {tab === 'mine' && (
         <Panel title="Channels you follow">
           {loadError !== null && (
-            <LoadFailure error={loadError} what="your channels" onRetry={() => void load()} />
+            <LoadFailure
+              error={loadError}
+              what="failure.what.channels"
+              onRetry={() => void load()}
+            />
           )}
           {rows === null ? (
             loadError === null ? (

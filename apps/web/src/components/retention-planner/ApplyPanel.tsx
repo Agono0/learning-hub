@@ -177,7 +177,7 @@ export function ApplyPanel({
       {nowError ? (
         <LocalizedLoadFailure
           error={nowError}
-          what="failure.what.retentionSetting"
+          what={t('failure.what.retentionSetting')}
           onRetry={loadNow}
         />
       ) : (

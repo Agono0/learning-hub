@@ -11,13 +11,22 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "failure-what": {
     "failure.what.allowlistPresets": "your allowlist presets",
+    "failure.what.batteryReading": "the battery reading",
     "failure.what.courseStaff": "the course staff",
     "failure.what.digestStatus": "the digest status",
     "failure.what.exemplarSets": "your example sets",
     "failure.what.history": "your history",
+    "failure.what.historySearch": "the history search",
+    "failure.what.knowledgeSpaces": "the knowledge spaces",
+    "failure.what.nearbyConflicts": "the nearby conflict list",
+    "failure.what.nextSession": "the next session",
     "failure.what.pinnedQuotes": "your pinned quotes",
     "failure.what.probeResult": "the probe result",
+    "failure.what.ratings": "the ratings",
+    "failure.what.rubricTotal": "the rubric total",
     "failure.what.snoozes": "your snoozed alerts",
+    "failure.what.syncHealth": "the sync health for this device",
+    "failure.what.syncHistory": "the sync history for this device",
     "failure.what.workspaces": "your workspaces",
   },
 })

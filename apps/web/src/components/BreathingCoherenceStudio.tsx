@@ -661,7 +661,7 @@ export function BreathingCoherenceStudio({
               className={cx(
                 'flex items-center gap-2 rounded-xl px-6 py-2.5 text-xs font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-lg',
                 isRunning
-                  ? 'bg-amber-600 text-white shadow-amber-600/30 hover:bg-amber-500'
+                  ? 'bg-amber-700 text-white shadow-amber-600/30 hover:bg-amber-800'
                   : 'bg-indigo-600 text-white shadow-indigo-600/30 hover:bg-indigo-500',
               )}
             >

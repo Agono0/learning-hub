@@ -985,29 +985,48 @@ export function comparisonWarning(): { key: 'vaultitems.compare.warning'; screen
   return { key: 'vaultitems.compare.warning', screenProtection: true }
 }
 
+/**
+ * ENC-1083: the limits, one sentence each, keyed so a surface-catalog generator can see them.
+ *
+ * The keys used to live only inside the function below, and a function that returns key literals is
+ * invisible to `scripts/gen-surface-catalogs.mjs`: it collects calls, template calls and KEY-named
+ * maps. The panel that paints these got a subset without them, the English catalog on that route is
+ * only its subsets, and the fallback chain ends at the key - so an English reader got six dotted key
+ * names under the compare panel. The map is the ordered source now: insertion order is display order.
+ */
+export const COMPARISON_LIMIT_KEYS = {
+  watcher: 'vaultitems.compare.limit.watcher',
+  seen: 'vaultitems.compare.limit.seen',
+  proof: 'vaultitems.compare.limit.proof',
+  dropped: 'vaultitems.compare.limit.dropped',
+  sync: 'vaultitems.compare.limit.sync',
+  copied: 'vaultitems.compare.limit.copied',
+} as const
+
 /** ENC-1083: the limits, one sentence each, in the order they are shown. */
 export function comparisonLimits(): readonly string[] {
-  return [
-    'vaultitems.compare.limit.watcher',
-    'vaultitems.compare.limit.seen',
-    'vaultitems.compare.limit.proof',
-    'vaultitems.compare.limit.dropped',
-    'vaultitems.compare.limit.sync',
-    'vaultitems.compare.limit.copied',
-  ]
+  return Object.values(COMPARISON_LIMIT_KEYS)
 }
+
+/**
+ * ENC-389: the limits of keeping history, keyed for the same reason as the compare list above.
+ *
+ * Same failure, same shape: `historyLimits()` returns literals, no subset carried them, and the
+ * version panel painted `vaultitems.history.limit.dropped` and six more under the list in English.
+ */
+export const HISTORY_LIMIT_KEYS = {
+  dropped: 'vaultitems.history.limit.dropped',
+  unopenable: 'vaultitems.history.limit.unopenable',
+  delete: 'vaultitems.history.limit.delete',
+  resync: 'vaultitems.history.limit.resync',
+  backup: 'vaultitems.history.limit.backup',
+  keyHolder: 'vaultitems.history.limit.keyHolder',
+  conflict: 'vaultitems.history.limit.conflict',
+} as const
 
 /** ENC-389: the limits of keeping history, one sentence each, in the order they are shown. */
 export function historyLimits(): readonly string[] {
-  return [
-    'vaultitems.history.limit.dropped',
-    'vaultitems.history.limit.unopenable',
-    'vaultitems.history.limit.delete',
-    'vaultitems.history.limit.resync',
-    'vaultitems.history.limit.backup',
-    'vaultitems.history.limit.keyHolder',
-    'vaultitems.history.limit.conflict',
-  ]
+  return Object.values(HISTORY_LIMIT_KEYS)
 }
 
 /** ENC-1076 rules 4, 5 and 6: the comparison is drawn, dropped on close, and needs an open vault. */

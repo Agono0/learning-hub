@@ -157,6 +157,20 @@ describe('trashedPageNotice', () => {
     })
   })
 
+  it('says it cannot tell when the deletion has no trash row', () => {
+    // A deleted page with no operation id. The write paths always stamp one, and validatePage
+    // refuses a page whose two deletion columns disagree, but the schema's columns are nullable and
+    // unpaired and listPageTrash skips such a page, so the notice is the one place it surfaces.
+    // Before this it read as expired with 0 days left, the state that stops a restore.
+    const t = map(page(A, null, { deletedAt: NOW - DAY, deletedRootId: null }))
+    expect(trashedPageNotice(t, A, W, NOW)).toMatchObject({
+      pageId: A,
+      daysLeft: null,
+      expired: null,
+      restoreRootId: A,
+    })
+  })
+
   it('answers null for a live page, an unknown id and another workspace', () => {
     const t = map(page(A, null))
     expect(trashedPageNotice(t, A, W, NOW)).toBeNull()

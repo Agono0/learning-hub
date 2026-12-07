@@ -61,7 +61,7 @@ import {
 } from '@learning-hub/core/firstread/state'
 import { TOUR_IDLE, startTour, type TourState } from '@learning-hub/core/firstread/tour'
 import './reading-lane-catalogs'
-import { Button, Callout } from '@/ui'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 
 const HINT_FOR_TYPE: Record<SampleAnnotationType, HintId> = {
   highlight: 'select',
@@ -286,21 +286,16 @@ export function ReadingWelcome({ examMode = false }: { examMode?: boolean }) {
       </section>
 
       {library.error && !library.data ? (
-        // The catalog has this state's own words - "Your library could not be checked." and
-        // "Check again" - and the panel used to answer with the generic load failure instead, so
-        // a person was told something failed without being told which check it was. The generic
-        // component also drops the one action this state has, so the copy sat unused (#5152).
-        <Callout tone="danger">
-          <div
-            data-testid="welcome-library-failed"
-            className="flex flex-wrap items-center gap-2"
-          >
-            <span>{t('wlc.library.failed')}</span>
-            <Button type="button" variant="secondary" onClick={() => void library.refetch()}>
-              {t('wlc.library.retry')}
-            </Button>
-          </div>
-        </Callout>
+        // One failure, one shape. The shared component names what did not load, says what to do
+        // next in the reader's language, and offers the retry - a second hand-rolled block for the
+        // same job is what let the two copies drift apart (#5152). This page's own sentence about
+        // the check ("Your library could not be checked.") said the same thing as the title, so the
+        // classified recovery line stands in its place and gives the reader an action instead.
+        <LocalizedLoadFailure
+          error={library.error}
+          what={t('wlc.library.what')}
+          onRetry={() => void library.refetch()}
+        />
       ) : library.data && library.data.sources.length === 0 && !added ? (
         <ReadingEmptyState kind="library" />
       ) : null}

@@ -294,27 +294,40 @@ export function buildArtifact(
 export function growthSinceCounts(
   analysis: SpecAnalysis,
   counts: SpecAnalysis['counts'],
+  root: string,
 ): readonly SpecProblem[] {
-  return growthSinceArtifact(analysis, {
-    measuredAt: '',
-    commit: '',
-    counts,
-    dangling: [],
-    duplicates: [],
-    unpinned: [],
-  })
+  return growthSinceArtifact(
+    analysis,
+    {
+      measuredAt: '',
+      commit: '',
+      counts,
+      dangling: [],
+      duplicates: [],
+      unpinned: [],
+    },
+    root,
+  )
 }
 
-/** A growth check that reads a written artifact rather than a constant, so the two cannot drift. */
+/**
+ * A growth check that reads a written artifact rather than a constant, so the two cannot drift.
+ *
+ * `root` is the tree the analysis was measured over, and it is what a finding names. The record this
+ * compares against was measured over the spec folder, which main no longer has (removed in `97ddee9`;
+ * `docs/spec-inventory.md` is its record), so the caller names the tree it did measure: a finding that
+ * points at a path no checkout has is a line a reader cannot go to.
+ */
 export function growthSinceArtifact(
   analysis: SpecAnalysis,
   artifact: SpecHonestyArtifact,
+  root: string,
 ): readonly SpecProblem[] {
   const problems: SpecProblem[] = []
   if (analysis.counts.dangling > artifact.counts.dangling) {
     problems.push({
       kind: 'dangling-citation',
-      path: 'docs/product-spec',
+      path: root,
       line: 0,
       detail: `dangling citations grew from ${artifact.counts.dangling} to ${analysis.counts.dangling}`,
     })
@@ -322,7 +335,7 @@ export function growthSinceArtifact(
   if (analysis.counts.duplicates > artifact.counts.duplicates) {
     problems.push({
       kind: 'duplicate-definition',
-      path: 'docs/product-spec',
+      path: root,
       line: 0,
       detail: `duplicate definitions grew from ${artifact.counts.duplicates} to ${analysis.counts.duplicates}`,
     })

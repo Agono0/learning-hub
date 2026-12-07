@@ -126,7 +126,7 @@ export default function CoursesPage() {
       </MotionSurface>
 
       {error ? (
-        <LoadFailure error={error} what="your courses" onRetry={() => void refetch()} />
+        <LoadFailure error={error} what="failure.what.courseList" onRetry={() => void refetch()} />
       ) : null}
       {isLoading && <CatalogSkeleton />}
 

@@ -27,7 +27,8 @@
  * so the native targets keep it either way.
  *
  *   node scripts/build-hub-worker.mjs                write the asset
- *   node scripts/build-hub-worker.mjs --check        bundle in memory, write nothing, exit 1 on failure
+ *   node scripts/build-hub-worker.mjs --check        bundle in memory, write nothing; exit 1 on a
+ *                                                   finding, exit 2 when the bundle could not run
  *   node scripts/build-hub-worker.mjs --only-tauri   do nothing unless LEARNING_HUB_TARGET=tauri
  */
 import { dirname, relative, resolve } from 'node:path'
@@ -68,6 +69,21 @@ try {
   bundle = await bundleHubWorker(root)
 } catch (err) {
   const errors = err.errors ?? []
+  // An empty diagnostic list is not a verdict about the tree. esbuild reports what it finds in
+  // `errors`, so nothing there means the bundler never got to read the sources: a killed child, a
+  // missing binary, a failed spawn. Exit 2 is this repo's "could not run", which
+  // check-land-ready.mjs reads as COULD-NOT-RUN rather than FAIL - the shape #5853 settled for the
+  // backfill gate. Printing "bundle failed with 0 error(s)" and exiting 1 made a memory kill look
+  // like a broken tree, and cost a reader an hour on 2026-12-07.
+  if (errors.length === 0) {
+    const cause = err.signal
+      ? `killed by ${err.signal}`
+      : err.code
+        ? `${err.code}: ${err.message}`
+        : (err.message ?? String(err))
+    console.error(`[hub-worker] the bundle could not run (${cause}), so nothing was checked`)
+    process.exit(2)
+  }
   console.error(`[hub-worker] bundle failed with ${errors.length} error(s)`)
   for (const e of errors.slice(0, 12)) {
     const where = e.location ? ` ${relative(root, e.location.file)}:${e.location.line}` : ''

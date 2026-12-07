@@ -79,6 +79,15 @@ describe('reading typography settings (spec 13, settings > study)', () => {
     }
   })
 
+  it('opens a reading surface on a bounded measure, not on the unbounded one', () => {
+    const measure = SETTINGS_REGISTRY.get('study.reading-measure')!
+    // The row exists to shorten a line; a surface that opens on `full` opens on its longest line.
+    expect(measure.default).not.toBe('full')
+    expect(resolveTypography({ readingMeasure: measure.default })['--lh-reading-measure']).not.toBe(
+      'none',
+    )
+  })
+
   it('falls back to the default for a stored value that is not an option', () => {
     expect(resolveTypography({ readingLeading: 'enormous' })).toEqual(DEFAULTS)
     expect(resolveTypography({ readingLeading: null })).toEqual(DEFAULTS)

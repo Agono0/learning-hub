@@ -1140,6 +1140,11 @@ export const PRESETS = {
 
   lock: {
     legacy: 'shoot-lock.cjs',
+    // No write. The panel is `AppLockPanel`, and it has no `apiSend`, no `fetch` and no transport
+    // import at all: it reads and writes nothing over the network. The one setting the shot changes,
+    // `privacy.lock.delay`, is written to this browser's storage by `lock-entry.tsx`
+    // (`writeStoredSetting`), never to the server.
+    readOnly: true,
     page: 'lock.html',
     states: [
       { label: 'en', vars: { lang: 'en' } },
@@ -1163,6 +1168,12 @@ export const PRESETS = {
 
   support: {
     legacy: 'shoot-support.cjs',
+    // One write, and it is the second click. `[data-testid="support-bundle"] button` is
+    // `buildBundle` (`src/components/SupportPanel.tsx:151`), which POSTs `/api/support/bundle` with
+    // the sections the person ticked; the bundle is assembled by that route, not in the page. The
+    // first click, `support-self-check`, runs `runCheck`, which reads the device
+    // (`navigator.storage.estimate`) and sends nothing.
+    writes: [{ method: 'POST', path: '/api/support/bundle' }],
     page: 'support.html',
     states: [
       { label: 'en', vars: { lang: 'en' } },
@@ -1250,6 +1261,13 @@ export const PRESETS = {
 
   reader: {
     legacy: 'shoot-reader.cjs',
+    // One write, behind the flow click. `reader-flow-<flow>` is a chip in `ReaderCockpit`
+    // (`onClick={() => onFlow(choice.id)}`), which `ReaderBook` binds to `chooseFlow`
+    // (ReaderBook.tsx:827). `chooseFlow` lands on a page, and `landOn` (ReaderBook.tsx:495) calls
+    // `savePosition.mutate`, which PUTs `/api/reading/<id>/position` unless the session is a guest —
+    // and `currentSession()` is an account session unless `reading.guest` sits in sessionStorage.
+    // This preset shoots a real dev server with the owner's storage state, so the write is real.
+    writes: [{ method: 'PUT', path: `/api/reading/${process.env.SOURCE_ID || '1'}/position` }],
     // The one preset that needs a server: this photographs a route on a running dev server with the
     // owner's storage state, not a `file://` bundle.
     base: process.env.BASE || 'http://localhost:3100',
@@ -1302,6 +1320,12 @@ export const PRESETS = {
 
   'reader-harness': {
     legacy: 'shoot-reader-harness.cjs',
+    // The same click and the same write as `reader`, through the harness: the flow chip calls
+    // `chooseFlow`, and `landOn` PUTs `/api/reading/<id>/position` (the fixture's `sourceId` is 1).
+    // `reader.html` answers it locally with its own `window.fetch` stub, which is why the request is
+    // recorded and the shot still runs offline; the stub answering is what makes the write harmless,
+    // not what makes it absent.
+    writes: [{ method: 'PUT', path: '/api/reading/1/position' }],
     page: 'reader.html',
     states: (process.env.FLOWS || 'scroll,paged').split(',').map((flow) => ({ label: flow })),
     widths: [
@@ -1602,6 +1626,19 @@ export const PRESETS = {
   // catalog keys, the document's direction, sideways scroll and Latin words left on an Arabic page.
   capture: {
     legacy: null,
+    // Not `readOnly`, because one state writes on load. The share screen drains the device outbox
+    // when it mounts (`app/capture/share/page.tsx`: "Drain on load, on focus, when the network
+    // returns and every 30 seconds while open"), and every queued row carries
+    // `path: '/api/hud/capture'`. `capture-entry.tsx` seeds that outbox for the `outbox` states
+    // (`seedOutbox`, one row `waiting`), so the two `share-outbox` shots send a real
+    // `POST /api/hud/capture` before the picture is taken. The other six states load with an empty
+    // outbox and send nothing; the `queue` screen's panel only reads
+    // (`CaptureQueuePanel`: `apiGet('/api/capture/queue')`, and its Retry is a click this preset
+    // never makes), and `CaptureSettingsPanel` sends no request at all.
+    writes: [
+      { state: 'share-outbox-en', method: 'POST', path: '/api/hud/capture' },
+      { state: 'share-outbox-ar', method: 'POST', path: '/api/hud/capture' },
+    ],
     page: 'capture.html',
     states: ['en', 'ar'].flatMap((lang) =>
       [
@@ -1662,6 +1699,11 @@ export const PRESETS = {
   // number against the percentage printed beside it.
   weakness: {
     legacy: null,
+    // No write. The page reads `weakness-v2` and `weakness-history` with `useQuery`, and its one
+    // POST is `action: 'apply_decomposition'` inside `applyDecompMutation`
+    // (`app/weakness/page.tsx:122`), which the Decompose button on a leech fires. The preset's only
+    // interaction is clicking a `[role=tab]` to reach forecast and leeches, and a tab sends nothing.
+    readOnly: true,
     page: 'weakness.html',
     states: ['en', 'ar'].flatMap((lang) =>
       ['pairs', 'forecast', 'leeches'].map((tab) => ({
@@ -2887,6 +2929,16 @@ export const PRESETS = {
   // One render per page is what each page audit cites as its before state.
   pages: {
     legacy: null,
+    // No write. Each of the eleven pages mounts with `window.fetch` answering 404
+    // (`pages-entry.tsx`) and reads only. Read page by page, and the studio each one delegates to:
+    // focus/goals and focus/review (FocusGoalCard, WeeklyReviewCard, PlannedVersusDone), sessions
+    // (SessionsStudio, whose mount effect calls `load()` — a GET — and whose three POSTs are revoke
+    // buttons), study-session (StudySessionStudio; StudyTogetherPanel's `createRoom` is a submit),
+    // session-regions (SessionRegionStudio's `answer` is a button), weekly (`validate` is a button),
+    // sleep-tmr (`mintRecent`, `recordPlayback` and the night loop are buttons), srl
+    // (`handleSaveCycle` is a button), motivation (`logActivity`, `completeQuest`, the goal and
+    // commitment forms are buttons), readiness (no request at all).
+    readOnly: true,
     page: 'pages.html',
     states: [
       'focus-goals',
@@ -2929,6 +2981,12 @@ export const PRESETS = {
   },
 
   'focus-directions': {
+    // No write: every state is reached by query string (`d`, `lang`, `running`, `task`), not by an
+    // action, so the shot loads a URL and probes the DOM. /focus does POST `/api/distractions` and
+    // `/api/focus/max` (page.tsx:290, :301, :670), but all three sit behind handlers the preset never
+    // invokes. Unrun: no shot was taken here, so a run that shows a write should move this to
+    // `writes` with the endpoint named.
+    readOnly: true,
     legacy: null,
     page: 'focus-directions.html',
     states: [

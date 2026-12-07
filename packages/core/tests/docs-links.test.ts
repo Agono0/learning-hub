@@ -169,9 +169,9 @@ describe('anchors', () => {
 
 describe('resolution', () => {
   it('walks up and back down from the document that carries the link', () => {
-    expect(resolveDocPath('docs/product-spec/05-linking/a.md', '../03-databases/b.md')).toBe(
-      'docs/product-spec/03-databases/b.md',
-    )
+    expect(
+      resolveDocPath('docs/adr/0001-one-codebase-hub-worker.md', '../decisions/DECISIONS.md'),
+    ).toBe('docs/decisions/DECISIONS.md')
     expect(resolveDocPath('docs/a.md', './b.md')).toBe('docs/b.md')
   })
 })

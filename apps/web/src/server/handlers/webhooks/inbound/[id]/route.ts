@@ -7,6 +7,7 @@ import { z } from 'zod'
 import * as inboundWebhooksRepo from '@learning-hub/db/repos/inbound-webhooks'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOnly } from '@/server/handlers/api-keys/_session'
 import { l7Guard } from '../../../l7-errors'
 
 const patchSchema = z.object({
@@ -33,15 +34,10 @@ export const PATCH = withRoute(async (req: Request) => {
 
 export const DELETE = withRoute(async (req: Request) => {
   // Deletion also erases inbound call history, so configuration-write scope is insufficient.
-  const principal = requirePrincipal(req, { capability: 'webhooks.write' })
-  if (principal.via === 'api_key') {
-    throw new ApiError(
-      403,
-      'Deleting a webhook is not a key action',
-      { code: 'session_required' },
-      'session_required',
-    )
-  }
+  const principal = requireSessionOnly(req, {
+    capability: 'webhooks.write',
+    message: 'Deleting a webhook is not a key action',
+  })
   const body = await readJson(req, deleteSchema)
   const workspace = principal.workspaceId ?? body.workspaceId
   if (!workspace) throw new ApiError(400, 'A workspace is required')

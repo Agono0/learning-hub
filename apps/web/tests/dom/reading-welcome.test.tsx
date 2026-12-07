@@ -34,6 +34,8 @@ import { ReadingEmptyState } from '../../src/components/reading/ReadingEmptyStat
 import { FIRST_READ_KEY, parseFirstRead } from '@learning-hub/core/firstread/state'
 import { LEGACY_EN as en_legacy } from '@learning-hub/core/i18n/catalogs/legacy-en'
 import { en as en_s5_reading_welcome } from '@learning-hub/core/i18n/catalogs/lanes/s5-reading-welcome'
+import { expectArabicFailure } from '../support/arabic-failure'
+import { primeLocale } from '../support/render-in-locale'
 
 function page() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -167,9 +169,10 @@ describe('welcome page', () => {
     send.mockRejectedValueOnce({})
     page()
     fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.sample.keep'] }))
-    // The keep failure is the open section's own alert: one sentence, no separate retry control.
-    const alert = await screen.findByRole('alert')
-    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.open.error.save'])
+    // The keep failure is the sample section's own alert: what happened, and its own retry.
+    const alert = await screen.findByTestId('welcome-keep-failed')
+    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.sample.keepFailed'])
+    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.sample.keepRetry'])
     expect(screen.queryByText(/Added to your library/)).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.sample.keep'] }))
     expect(await screen.findByText(/Added to your library/)).toBeTruthy()
@@ -186,7 +189,7 @@ describe('welcome page', () => {
     fireEvent.change(input, { target: { files: [new File(['hello'], 'notes.txt')] } })
     const alert = await screen.findByRole('alert')
     // A request that did not go through says so; it does not claim the file was the wrong type.
-    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.open.error.save'])
+    expect(alert.textContent).toContain(en_s5_reading_welcome['wlc.open.error.request'])
     expect(alert.textContent).not.toContain(en_s5_reading_welcome['wlc.open.error.type'])
 
     send.mockRejectedValueOnce({})
@@ -197,7 +200,7 @@ describe('welcome page', () => {
     fireEvent.click(screen.getByRole('button', { name: en_s5_reading_welcome['wlc.open.linkAdd'] }))
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy())
     expect(screen.getByRole('alert').textContent).toContain(
-      en_s5_reading_welcome['wlc.open.error.save'],
+      en_s5_reading_welcome['wlc.open.error.request'],
     )
   })
 
@@ -206,11 +209,31 @@ describe('welcome page', () => {
     page()
     // A library read that failed says what did not load and offers the shared retry.
     const failed = await screen.findByTestId('localized-load-failure')
-    expect(failed.textContent).toContain(en_s5_reading_welcome['wlc.title'])
+    expect(failed.textContent).toContain(en_s5_reading_welcome['wlc.library.what'])
+    // The shared component says what to do next in the reader's language, then offers the retry.
+    expect(failed.textContent).not.toContain('wlc.')
     expect(failed.textContent).toContain('Try again')
     fireEvent.click(within(failed).getByRole('button', { name: 'Try again' }))
     expect(await screen.findByTestId('empty-library')).toBeTruthy()
     expect(screen.queryByTestId('localized-load-failure')).toBeNull()
+  })
+
+  it('says a failed library read in Arabic words, on the rendered text', async () => {
+    // The rendered text, not the key: a failure state is where an untranslated string is most likely
+    // and least excusable, and a key that resolves to nothing still passes a key-exists assertion.
+    lang.current = 'ar'
+    // A client render reads the stored locale from storage, not from the server-side priming the
+    // renderInLocale helper does, so this is the one place the storage itself is the input.
+    window.localStorage.setItem('language.locale', JSON.stringify('ar'))
+    get.mockRejectedValueOnce({})
+    page()
+    const failed = await screen.findByTestId('localized-load-failure')
+    expect(failed.textContent).toContain(ar['wlc.library.what'])
+    expectArabicFailure(failed, 'library read')
+    // The settings store caches the first read for the life of the process: put it back, or every
+    // later test in this file renders Arabic.
+    window.localStorage.removeItem('language.locale')
+    primeLocale('en')
   })
 
   it('renders in Arabic, right to left, with the Arabic sample', () => {

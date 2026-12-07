@@ -365,6 +365,15 @@ path the folder named that the tree does not contain, with the pages that name i
 same-name file. `check:spec` and `scripts/spec-status-census.mjs` were retired with the folder; a
 gate that measures zero folders is a green light over nothing.
 
+Four more gates read the folder and were retired with it in `97ddee9`, replaced by nothing:
+`check:spec-13-manifest`, `packages/core/tests/spec-registry-ratchet.test.ts`,
+`packages/core/tests/spec-honesty-ratchet.test.ts` and `apps/web/tests/spec-test-map.test.ts`. They
+are deleted rather than skipped. What they leave behind says so: the two baselines
+(`spec-honesty.baseline.ts`, `spec-registry.baseline.ts`) are records with no writer, which
+`scripts/baseline-quantities.json` states, and `scripts/rebaseline-ratchets.ts` prints that the
+folder is absent and leaves the spec baseline alone instead of re-baselining it to the archive it
+can still read.
+
 ### `.github/pull_request_template.md` — the merge path a lane actually walks
 
 The checklist is the only place the route baseline, the hub registry and the design law meet a

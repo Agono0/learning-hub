@@ -65,7 +65,13 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  // Reading this back is what the composer does on mount: it asks for the learner's own submission,
+  // its receipt and its versions before it draws the form. Without `allowMember` a member's first
+  // request was refused `not_owner`, the panel showed its load failure, and the form never appeared
+  // - so the hand-in that POST accepts below could not be reached from the page at all (#4922).
+  // The rows stay the caller's own: every read here is keyed by the verified actor, and a receipt
+  // answers only for the work that actor handed in (`receiptReadableBy` below).
+  requirePrincipal(req, { capability: 'content.read', allowMember: true })
   const LEARNER = (await courseActor(req, 'content.read')).actorId
   const url = new URL(req.url)
   const reference = url.searchParams.get('reference')

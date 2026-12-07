@@ -400,7 +400,7 @@ export function RepresentationalFluencyStudio() {
                     onClick={() => handleSelectPrimaryModality(m)}
                     className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       primaryModality === m
-                        ? 'bg-sky-600 text-white shadow-xs'
+                        ? 'bg-sky-700 text-white shadow-xs'
                         : 'bg-(--glass-bg) text-secondary hover:text-strong border border-neutral-200 dark:border-(--hub-border)'
                     }`}
                   >
