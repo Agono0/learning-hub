@@ -18,8 +18,18 @@
  */
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
 import { join, resolve, relative } from 'node:path'
-import { en as wholeEnglish } from '../packages/core/src/i18n/catalogs/en.ts'
-import { ar as wholeArabic } from '../packages/core/src/i18n/catalogs/ar.ts'
+import { loadTs } from './lib/ts-module.mjs'
+
+const { en: wholeEnglish } = await loadTs(
+  '../packages/core/src/i18n/catalogs/en.ts',
+  'scripts/check-i18n-keys.mjs',
+  import.meta.url,
+)
+const { ar: wholeArabic } = await loadTs(
+  '../packages/core/src/i18n/catalogs/ar.ts',
+  'scripts/check-i18n-keys.mjs',
+  import.meta.url,
+)
 
 const ROOT = resolve(import.meta.dirname, '..')
 const BASELINE = join(ROOT, 'scripts/i18n-keys-missing-baseline.json')

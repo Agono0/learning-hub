@@ -30,14 +30,25 @@ import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 // Every catalog, registered up front: the browser loads a non-English catalog on demand
 // (packages/core/src/i18n/catalogs/registry.ts), and this check compares whole catalogs.
-import { ar as arabicCatalog } from '../packages/core/src/i18n/catalogs/ar.ts'
-import { en as wholeEnglish } from '../packages/core/src/i18n/catalogs/en.ts'
-import {
-  registerCatalog,
-  registerWholeEnglish,
-} from '../packages/core/src/i18n/catalogs/registry.ts'
-import { CATALOGS } from '../packages/core/src/i18n/index.ts'
-import { validateMessage } from '../packages/core/src/i18n/plural.ts'
+import { loadTs } from './lib/ts-module.mjs'
+
+const { ar: arabicCatalog } = await loadTs(
+  '../packages/core/src/i18n/catalogs/ar.ts',
+  'check:i18n-parity',
+  import.meta.url,
+)
+const { en: wholeEnglish } = await loadTs(
+  '../packages/core/src/i18n/catalogs/en.ts',
+  'check:i18n-parity',
+  import.meta.url,
+)
+const { registerCatalog, registerWholeEnglish } = await loadTs(
+  '../packages/core/src/i18n/catalogs/registry.ts',
+  'check:i18n-parity',
+  import.meta.url,
+)
+const { CATALOGS } = await loadTs('../packages/core/src/i18n/index.ts', 'check:i18n-parity', import.meta.url)
+const { validateMessage } = await loadTs('../packages/core/src/i18n/plural.ts', 'check:i18n-parity', import.meta.url)
 // Placeholder extraction and the set comparison live in ./i18n-placeholders.mjs so the
 // parity rule has a test that can reach it.
 import { dynamicKeysFromSource } from './lib/i18n-key-domain.mjs'

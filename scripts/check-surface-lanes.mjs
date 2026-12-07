@@ -55,9 +55,19 @@
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { LEGACY_EN } from '../packages/core/src/i18n/catalogs/en.ts'
-import { EAGER_LANE_TAGS } from '../packages/core/src/i18n/catalogs/registry.ts'
-import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
+import { loadTs } from './lib/ts-module.mjs'
+
+const { LEGACY_EN } = await loadTs('../packages/core/src/i18n/catalogs/en.ts', 'check:surface-lanes', import.meta.url)
+const { EAGER_LANE_TAGS } = await loadTs(
+  '../packages/core/src/i18n/catalogs/registry.ts',
+  'check:surface-lanes',
+  import.meta.url,
+)
+const { LANE_FILES } = await loadTs(
+  '../packages/core/src/i18n/catalogs/lanes/files.ts',
+  'check:surface-lanes',
+  import.meta.url,
+)
 import { LANE_LOADERS } from '../packages/core/src/i18n/catalogs/lanes/lane-loaders.mjs'
 import { execFileSync } from 'node:child_process'
 import { SURFACE_KEY as KEY, calledSurfaceKeys } from './lib/surface-lane-keys.mjs'

@@ -31,7 +31,13 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { LANE_FILES } from '../packages/core/src/i18n/catalogs/lanes/files.ts'
+import { loadTs } from './lib/ts-module.mjs'
+
+const { LANE_FILES } = await loadTs(
+  '../packages/core/src/i18n/catalogs/lanes/files.ts',
+  'check:i18n-key-families',
+  import.meta.url,
+)
 import { invisibleFamilyTemplates } from './lib/i18n-key-families.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))

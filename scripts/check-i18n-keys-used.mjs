@@ -27,7 +27,13 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative, sep } from 'node:path'
-import { en as wholeEnglish } from '../packages/core/src/i18n/catalogs/en.ts'
+import { loadTs } from './lib/ts-module.mjs'
+
+const { en: wholeEnglish } = await loadTs(
+  '../packages/core/src/i18n/catalogs/en.ts',
+  'check:i18n-keys-used',
+  import.meta.url,
+)
 import {
   inlineCatalogKeys,
   inlineDefinesKeyForEverySite,
