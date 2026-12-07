@@ -71,4 +71,5 @@ export const ar: Record<string, string> = {
   'pagesWs.tree.collapse': 'اطوِ',
   'pagesWs.tree.empty': 'لا توجد صفحات بعد. أنشئ صفحة لتبدأ.',
   'pagesWs.tree.noMatches': 'لا توجد صفحات مطابقة.',
+  'a3.pages.openPagesToChoose': 'افتح صفحاتك عشان تختار مساحة عمل، أو تعمل واحدة.',
 }
