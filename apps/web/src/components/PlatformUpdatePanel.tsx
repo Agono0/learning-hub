@@ -7,6 +7,11 @@
  * it touch". This panel puts the case in front of `updateFacts` and shows the answer with the rule
  * behind it, then lists the rules that hold whatever the case is. Nothing is stored and nothing is
  * sent: the case is a handful of switches the person sets here.
+ *
+ * The panel's own words - its title, its headings, the labels of every field - come from the lane
+ * catalog through the app translator. The answer lines still take a language code: `updateFacts`
+ * carries its own two-language table today, and moving that into the catalog is the second half of
+ * this work, tracked on its own.
  */
 import { useCallback, useMemo, useState } from 'react'
 import { Copy } from 'lucide-react'
@@ -14,6 +19,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import {
   defaultUpdateCase,
   standingUpdateRules,
@@ -24,46 +30,38 @@ import {
   type UpdateGroup,
   type UpdateLang,
 } from '@/lib/platform-update-facts'
+import '@/ui/lane-catalogs/subsets/src-components--l8d-platform'
 
-type Words = Record<UpdateLang, string>
-
-const GROUPS: Array<{ id: UpdateGroup; title: Words }> = [
-  { id: 'verify', title: { en: 'What it verifies', ar: 'ما يتحقق منه' } },
-  { id: 'apply', title: { en: 'When it may apply', ar: 'متى يجوز تطبيقه' } },
-  {
-    id: 'install',
-    title: { en: 'What an install or uninstall may touch', ar: 'ما قد يمسّه التثبيت أو إلغاؤه' },
-  },
-  {
-    id: 'release',
-    title: { en: 'What a release has to satisfy', ar: 'ما يجب أن يستوفيه الإصدار' },
-  },
+const GROUPS: Array<{ id: UpdateGroup; titleKey: string }> = [
+  { id: 'verify', titleKey: 'chrome.group.verify' },
+  { id: 'apply', titleKey: 'chrome.group.apply' },
+  { id: 'install', titleKey: 'chrome.group.install' },
+  { id: 'release', titleKey: 'chrome.group.release' },
 ]
 
-const KINDS: Array<{ id: UpdateCase['updateKind']; label: Words }> = [
-  { id: 'regular', label: { en: 'Regular', ar: 'عادي' } },
-  { id: 'security', label: { en: 'Security', ar: 'أمني' } },
-  { id: 'critical-security', label: { en: 'Critical security', ar: 'أمني حرج' } },
+const KINDS: Array<{ id: UpdateCase['updateKind']; labelKey: string }> = [
+  { id: 'regular', labelKey: 'chrome.kind.regular' },
+  { id: 'security', labelKey: 'chrome.kind.security' },
+  { id: 'critical-security', labelKey: 'chrome.kind.criticalSecurity' },
 ]
 
-const COPY: Record<string, Words> = {
-  title: { en: 'Updates', ar: 'التحديثات' },
-  copy: { en: 'Copy summary', ar: 'نسخ الملخص' },
-  intro: {
-    en: 'What the platform layer does with an update, and the rule behind each answer. Set the case below; nothing here installs anything, stores anything, or leaves the device.',
-    ar: 'ماذا تفعل طبقة المنصة بالتحديث، والقاعدة وراء كل إجابة. اضبط الحالة أدناه. لا شيء هنا يثبّت أي شيء أو يحفظه أو يغادر الجهاز.',
-  },
-  channel: { en: 'Channel', ar: 'القناة' },
-  stable: { en: 'stable', ar: 'مستقرة' },
-  nightly: { en: 'nightly', ar: 'ليلية' },
-  kind: { en: 'Kind of update', ar: 'نوع التحديث' },
-  always: { en: 'Whatever the case is', ar: 'أيًّا كانت الحالة' },
-  copied: { en: 'Summary copied.', ar: 'تم نسخ الملخص.' },
-  clipboard: {
-    en: 'The clipboard is unavailable here; select the lines above instead.',
-    ar: 'الحافظة غير متاحة هنا. حدّد الأسطر أعلاه ونسخها بنفسك.',
-  },
-}
+const CHECKS: Array<{ key: keyof UpdateCase; labelKey: string }> = [
+  { key: 'manifestSignatureOk', labelKey: 'chrome.check.manifestSignature' },
+  { key: 'fileHashesOk', labelKey: 'chrome.check.fileHashes' },
+  { key: 'sessionActive', labelKey: 'chrome.check.sessionActive' },
+  { key: 'metered', labelKey: 'chrome.check.metered' },
+  { key: 'deltaApplies', labelKey: 'chrome.check.deltaApplies' },
+  { key: 'enterpriseDisablesDeferral', labelKey: 'chrome.check.enterpriseDeferral' },
+]
+
+const NUMBERS: Array<{ key: keyof UpdateCase; labelKey: string }> = [
+  { key: 'runningVersion', labelKey: 'chrome.number.runningVersion' },
+  { key: 'offeredVersion', labelKey: 'chrome.number.offeredVersion' },
+  { key: 'refetchesSoFar', labelKey: 'chrome.number.refetches' },
+  { key: 'failuresInARow', labelKey: 'chrome.number.failures' },
+  { key: 'deferralAgeDays', labelKey: 'chrome.number.deferralAge' },
+  { key: 'certDaysRemaining', labelKey: 'chrome.number.certDays' },
+]
 
 function FactList({ facts }: { facts: UpdateFact[] }) {
   return (
@@ -81,43 +79,10 @@ function FactList({ facts }: { facts: UpdateFact[] }) {
   )
 }
 
-const CHECKS: Array<{ key: keyof UpdateCase; label: Words }> = [
-  {
-    key: 'manifestSignatureOk',
-    label: { en: 'The manifest signature verified', ar: 'تم التحقق من توقيع قائمة الملفات' },
-  },
-  { key: 'fileHashesOk', label: { en: 'Every file hash matched', ar: 'تطابقت بصمة كل ملف' } },
-  {
-    key: 'sessionActive',
-    label: { en: 'A session with unsaved work is open', ar: 'توجد جلسة مفتوحة فيها عمل غير محفوظ' },
-  },
-  { key: 'metered', label: { en: 'The connection is metered', ar: 'الاتصال محدود الباقة' } },
-  { key: 'deltaApplies', label: { en: 'The delta applies', ar: 'التحديث الجزئي ينطبق' } },
-  {
-    key: 'enterpriseDisablesDeferral',
-    label: { en: 'A managing policy forbids deferral', ar: 'سياسة إدارية تمنع التأجيل' },
-  },
-]
-
-const NUMBERS: Array<{ key: keyof UpdateCase; label: Words }> = [
-  { key: 'runningVersion', label: { en: 'Running version', ar: 'النسخة الحالية' } },
-  { key: 'offeredVersion', label: { en: 'Version on offer', ar: 'النسخة المعروضة' } },
-  {
-    key: 'refetchesSoFar',
-    label: { en: 'Corrupt downloads re-fetched', ar: 'مرات إعادة جلب التنزيل التالف' },
-  },
-  { key: 'failuresInARow', label: { en: 'Failures in a row', ar: 'الإخفاقات المتتالية' } },
-  { key: 'deferralAgeDays', label: { en: 'Deferred for (days)', ar: 'مدة التأجيل (بالأيام)' } },
-  {
-    key: 'certDaysRemaining',
-    label: { en: 'Signing certificate (days left)', ar: 'شهادة التوقيع (الأيام المتبقية)' },
-  },
-]
-
 export function PlatformUpdatePanel() {
   const stored = useStoredSetting<string>('language.locale')
   const lang: UpdateLang = stored === 'ar' ? 'ar' : 'en'
-  const w = (key: string) => COPY[key]![lang]
+  const { t, dir } = useAppTranslator()
   const [input, setInput] = useState<UpdateCase>(() => defaultUpdateCase())
   const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
 
@@ -135,20 +100,20 @@ export function PlatformUpdatePanel() {
 
   return (
     <Panel
-      dir={lang === 'ar' ? 'rtl' : 'ltr'}
-      title={w('title')}
+      dir={dir}
+      title={t('platform.update.chrome.title')}
       actions={
         <Button variant="secondary" onClick={() => void copy()}>
           <Copy aria-hidden className="size-4" />
-          {w('copy')}
+          {t('platform.update.chrome.copy')}
         </Button>
       }
     >
-      <p className="text-sm text-tertiary">{w('intro')}</p>
+      <p className="text-sm text-tertiary">{t('platform.update.chrome.intro')}</p>
 
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">{w('channel')}</span>
+          <span className="text-tertiary">{t('platform.update.chrome.channel')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.channel}
@@ -159,12 +124,12 @@ export function PlatformUpdatePanel() {
               }))
             }
           >
-            <option value="stable">{w('stable')}</option>
-            <option value="nightly">{w('nightly')}</option>
+            <option value="stable">{t('platform.update.chrome.stable')}</option>
+            <option value="nightly">{t('platform.update.chrome.nightly')}</option>
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-tertiary">{w('kind')}</span>
+          <span className="text-tertiary">{t('platform.update.chrome.kind')}</span>
           <select
             className="rounded border px-2 py-1"
             value={input.updateKind}
@@ -177,14 +142,14 @@ export function PlatformUpdatePanel() {
           >
             {KINDS.map((kind) => (
               <option key={kind.id} value={kind.id}>
-                {kind.label[lang]}
+                {t(`platform.update.${kind.labelKey}`)}
               </option>
             ))}
           </select>
         </label>
         {NUMBERS.map((field) => (
           <label key={field.key} className="flex flex-col gap-1">
-            <span className="text-tertiary">{field.label[lang]}</span>
+            <span className="text-tertiary">{t(`platform.update.${field.labelKey}`)}</span>
             <input
               className="rounded border px-2 py-1"
               type="number"
@@ -212,7 +177,7 @@ export function PlatformUpdatePanel() {
                 setInput((current) => ({ ...current, [check.key]: event.target.checked }))
               }
             />
-            {check.label[lang]}
+            {t(`platform.update.${check.labelKey}`)}
           </label>
         ))}
       </div>
@@ -220,7 +185,7 @@ export function PlatformUpdatePanel() {
       {GROUPS.map((group) => (
         <div key={group.id} className="space-y-2">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-            {group.title[lang]}
+            {t(`platform.update.${group.titleKey}`)}
           </h3>
           <FactList facts={facts.filter((fact) => fact.group === group.id)} />
         </div>
@@ -228,13 +193,17 @@ export function PlatformUpdatePanel() {
 
       <div className="space-y-2">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
-          {w('always')}
+          {t('platform.update.chrome.always')}
         </h3>
         <FactList facts={standing} />
       </div>
 
-      {copied === 'copied' ? <Callout tone="success">{w('copied')}</Callout> : null}
-      {copied === 'failed' ? <Callout tone="warning">{w('clipboard')}</Callout> : null}
+      {copied === 'copied' ? (
+        <Callout tone="success">{t('platform.update.chrome.copied')}</Callout>
+      ) : null}
+      {copied === 'failed' ? (
+        <Callout tone="warning">{t('platform.update.chrome.clipboard')}</Callout>
+      ) : null}
     </Panel>
   )
 }
