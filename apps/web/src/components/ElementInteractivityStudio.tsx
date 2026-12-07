@@ -41,6 +41,7 @@ import { MotionSurface } from '@/motion'
 type StudioTab = 'topology' | 'scaffold' | 'efficiency' | 'deck'
 
 export function ElementInteractivityStudio() {
+  const { t } = useAppTranslator()
   const [selectedSuiteId, setSelectedSuiteId] = useState<string>('raft_consensus_protocol')
   const [activeTab, setActiveTab] = useState<StudioTab>('topology')
   const [currentPhase, setCurrentPhase] = useState<ScaffoldPhase>('isolated_elements')
