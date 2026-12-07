@@ -11,6 +11,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { formatAppNumber } from '@/lib/format'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import {
   ArrowRight,
   Check,
@@ -208,7 +209,7 @@ export function ActionSurface({
 
   if (shape === 'card') {
     return (
-      <div className="panel p-4">
+      <GlassPanel radius={18} className="p-4">
         {body}
         {!lit && (
           <div className="mt-3 flex items-center gap-2">
@@ -218,7 +219,7 @@ export function ActionSurface({
             </Link>
           </div>
         )}
-      </div>
+      </GlassPanel>
     )
   }
 

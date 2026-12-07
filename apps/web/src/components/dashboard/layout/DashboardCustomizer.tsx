@@ -9,6 +9,7 @@
  */
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ChevronDown, GripVertical, Plus, Redo2, Undo2, Wand2, X } from 'lucide-react'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import {
   addPlacement,
   applySlots,
@@ -447,8 +448,10 @@ export function DashboardCustomizer({
           })}
         </div>
 
-        <aside
-          className="panel order-first space-y-3 lg:order-none"
+        <GlassPanel
+          as="aside"
+          radius={18}
+          className="order-first space-y-3 lg:order-none"
           aria-label={t('designer.layout.catalog')}
         >
           <button
@@ -497,7 +500,7 @@ export function DashboardCustomizer({
               </ul>
             )}
           </div>
-        </aside>
+        </GlassPanel>
       </div>
     </div>
   )

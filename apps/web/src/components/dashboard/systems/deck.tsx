@@ -10,6 +10,7 @@
 import React from 'react'
 import Link from 'next/link'
 import { ArrowRight, ChevronDown } from 'lucide-react'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { useDashCopy } from '@/lib/dashboard-copy'
 import {
   Editable,
@@ -41,7 +42,7 @@ function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
       </p>
 
       {active ? (
-        <div className="panel p-4">
+        <GlassPanel radius={18} className="p-4">
           <div className="flex items-center gap-2 text-ac-text">
             {active.icon}
             <span className="text-12 font-medium">
@@ -70,11 +71,11 @@ function DeckView({ data, order, hidden, edit, move, toggleHidden, pinned }: Sys
               </button>
             )}
           </div>
-        </div>
+        </GlassPanel>
       ) : (
-        <p className="panel p-4 text-13 text-secondary">
+        <GlassPanel as="p" radius={18} className="p-4 text-13 text-secondary">
           {c('dash.deck.none', 'Everything is hidden. Use the edit control to bring a card back.')}
-        </p>
+        </GlassPanel>
       )}
 
       {actions.length > 1 && (

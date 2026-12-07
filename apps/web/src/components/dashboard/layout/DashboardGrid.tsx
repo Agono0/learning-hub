@@ -10,6 +10,7 @@
  * (DSG-300). This file resolves the slots and hands it one item per widget.
  */
 import React, { useEffect, useState } from 'react'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import {
   BREAKPOINT_MIN,
   layoutFor,
@@ -68,7 +69,9 @@ export function DashboardGrid({
         gridRow: `${slot.box.y + 1} / span ${slot.box.h}`,
       },
       node: render(placement?.widget ?? '', slot.id) ?? (
-        <div className="panel text-sm text-secondary">{unsupportedLabel}</div>
+        <GlassPanel radius={18} className="text-sm text-secondary">
+          {unsupportedLabel}
+        </GlassPanel>
       ),
     }
   })
