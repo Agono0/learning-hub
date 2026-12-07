@@ -8,6 +8,7 @@ import React from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { en as graphEn } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-graph'
 
 import { SharePreset } from '../../src/components/graph/SharePreset'
 
@@ -33,7 +34,7 @@ describe('the preset share row', () => {
   it('says the copy failed instead of leaving the button unchanged', async () => {
     stubClipboard(() => Promise.reject(new Error('denied')))
     render(<SharePreset {...props} />)
-    fireEvent.click(screen.getByText('Copy link'))
+    fireEvent.click(screen.getByText(graphEn['graph.share.copy-link']))
     await act(async () => {
       await Promise.resolve()
     })
@@ -45,12 +46,12 @@ describe('the preset share row', () => {
   it('says the link was copied when the copy landed', async () => {
     stubClipboard(() => Promise.resolve())
     render(<SharePreset {...props} />)
-    fireEvent.click(screen.getByText('Copy link'))
+    fireEvent.click(screen.getByText(graphEn['graph.share.copy-link']))
     await act(async () => {
       await Promise.resolve()
     })
 
-    expect(screen.getByText('Link copied')).toBeTruthy()
+    expect(screen.getByText(graphEn['graph.share.link-copied'])).toBeTruthy()
     expect(screen.queryByRole('alert')).toBeNull()
   })
 })
