@@ -94,23 +94,22 @@ and runs in about a second.
 | --- | --- | --- |
 | `next dev`, `next build`, `next start` | killed at 1.5-1.8 GB | server memory, measured above |
 | `scripts/typecheck-web.sh` | exit 137 at ~1.70 GB | program closure, measured above |
-| `vitest run` (any file, any pool) | exit 135, SIGBUS, in under a second | not memory, not resolution: see below |
+| `vitest run` with `apps/web` as the root | exit 135, SIGBUS, in under a second | not the box, not Node, not the file: see below |
 
-**The vitest SIGBUS is already on the record and is not this box's memory.** Measured 2026-12-07:
-`npx vitest run tests/dom/<one file> --no-file-parallelism` exits 135 in ~0.6 s, before a single
-test is collected, and `--pool=forks` does the same. `/dev/shm` is 997 MB free, so it is not a shared
-memory shortage. `node_modules` at the repo root is a real directory whose `@learning-hub/*` entries
-are symlinks into *this* checkout (`core -> ../../packages/core`), so it is not the symlinked-
-`node_modules` resolution problem that makes esbuild measure another checkout. The repo records the
-same failure independently: `docs/motion-summary.md` (vitest 5 exits with `Bus error` under both
-Node 22 and a downloaded Node 24, while esbuild and `tsx` work once Node 24 is on `PATH`), and
-`scripts/verify-changed.mjs` classes a SIGBUS run as `did-not-fit` on purpose.
+**The vitest SIGBUS is about the `apps/web` root, not about this box.** Measured 2026-12-07: on the
+same 1993 MB box, `packages/core` runs `vitest list` and a real test file without incident, and a
+two-line test with no imports placed in `apps/web/tests` exits 135 under every invocation tried -
+the repo's own `node scripts/check-test-collection.mjs --config vitest.dom.config.ts` from
+`apps/web` (which reports "no report written by this run"), a plain `vitest list` under
+`apps/web/vitest.config.ts`, and a throwaway config with no aliases, no setup files and no projects.
+It is not the Node version (22.23.5 and 24.23.0 both), not the pool (`threads` and `forks`), not the
+DOM environment (`.ts` and `.test.tsx` both), not one file, and not a stale `.next` (moved aside,
+same crash). `/dev/shm` has 997 MB free, and the same `node_modules` serves `packages/core` without
+incident, so it is neither a shared-memory nor a resolution limit.
 
-So a worktree-local `node_modules` farm does not change the vitest outcome on this box. A farm is
-still the right fix for a gate that fails *because* its `node_modules` is a symlink to another
-checkout - that failure is a resolution failure and looks identical from the outside. Separate them
-before writing either into a doc: if `esbuild` resolves and only `vitest` dies in under a second, it
-is this table's third row.
+What makes the `apps/web` root special is not known yet. Until it is, the honest statement is
+narrow: a vitest suite rooted at `apps/web` is `did-not-fit` here, and a vitest suite rooted at a
+package is not.
 
 Consequence for a lane: a vitest-based suite on a box this size is `did-not-fit` - not a failure of
 the branch and never a pass. Where the test is plain TypeScript, run it through `node --test` or
