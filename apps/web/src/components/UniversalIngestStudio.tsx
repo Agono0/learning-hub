@@ -33,6 +33,8 @@ import {
 } from '@/ui'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { trackEvent } from '@/lib/analytics'
+import { bucketCount } from '@learning-hub/core/telemetry'
 import '@/ui/lane-catalogs/subsets/src-components--c1-capture-intake'
 import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
 
@@ -220,6 +222,14 @@ export function UniversalIngestStudio() {
           items,
         },
       )
+    },
+    onSuccess: (data) => {
+      // The ingest kind is the one the request already carried, not a second vocabulary invented
+      // for the event; the card count is a band because the exact number is one person's session.
+      void trackEvent('ingest.completed', '/capture/ingest', {
+        kind: KIND_MAP[media],
+        cards: bucketCount(data.created),
+      })
     },
   })
 

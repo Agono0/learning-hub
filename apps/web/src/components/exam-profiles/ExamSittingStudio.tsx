@@ -64,6 +64,8 @@ import { MathText } from '@/ui/MathText'
 import './exam-profiles-lane-catalogs'
 import { recorderOptions } from '@learning-hub/core/audio/recording-quality'
 import { readStoredSetting } from '@/lib/settings-store'
+import { trackEvent } from '@/lib/analytics'
+import { bucketPercent } from '@learning-hub/core/telemetry'
 
 interface PublicQuestion {
   cardId: number
@@ -595,6 +597,12 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
           sitting?.profile?.language === 'ar' ? 'ignore-diacritics-and-hamza' : 'ignore-diacritics',
       }),
     onSuccess: (res) => {
+      // One sitting, one event: the question count and the score as a band, because a raw percentage
+      // here would be a row about one person's paper rather than a pass rate.
+      void trackEvent('exam.submitted', '/exam/sitting', {
+        questions: res.lines.length,
+        scoreBucket: bucketPercent(res.attempt.score.fraction * 100),
+      })
       setResult(res)
       setConfirmOpen(false)
       setSaveState('saved')

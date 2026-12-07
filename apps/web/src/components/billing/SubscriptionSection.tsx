@@ -26,6 +26,7 @@ import { RESUME_REMINDER_DAYS } from '@learning-hub/core/billing/pause'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { trackEvent } from '@/lib/analytics'
 import '@/ui/lane-catalogs/subsets/src-components-billing--l20-billing'
 import '@/ui/lane-catalogs/subsets/src-components-billing--l3-designer-settings'
 import '@/ui/lane-catalogs/subsets/src-components-billing--s6al-pause-notes'
@@ -89,7 +90,13 @@ export function SubscriptionSection({ workspaceId }: { workspaceId?: string }) {
         ...(workspaceId ? { workspaceId } : {}),
         ...body,
       }),
-    onSuccess: () => {
+    onSuccess: (_data, body) => {
+      // The action is the vocabulary this screen already sends: cancel, pause, resume, uncancel.
+      // Inventing an up/down axis here would describe a plan change the route does not have.
+      void trackEvent('subscription.changed', '/settings/billing', {
+        action: String((body as { action?: unknown }).action ?? 'unknown'),
+        plan: query.data?.subscription?.planId ?? 'none',
+      })
       setResult(null)
       setNeedsProof(false)
       void query.refetch()
