@@ -164,3 +164,54 @@ test('branch mode is clean when the branch only adds', () => {
     rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('queue mode narrows a coarse flag to the branch that really loses a line', () => {
+  const { dir, git } = repo()
+  try {
+    const rule = 'export const b = 2 // a rule that took real work to get right'
+    const gone = 'export const d = 4 // already removed from main'
+    write(dir, 'a.ts', `export const a = 1\n${rule}\n${gone}\n`)
+    const base = commit(git, 'base')
+    // main drops d and keeps the rule, and is now ahead of the branch
+    write(dir, 'a.ts', `export const a = 1\n${rule}\nexport const e = 5\n`)
+    commit(git, 'main drops d')
+    // a branch cut at the base that deletes the rule main still has
+    git('checkout', '-q', '-b', 'stale', base)
+    write(dir, 'a.ts', `export const a = 1\n${gone}\n`)
+    commit(git, 'drops the rule')
+    // a branch cut at the base that deletes only a line main has already dropped
+    git('checkout', '-q', '-b', 'tidy', base)
+    write(dir, 'a.ts', `export const a = 1\n${rule}\n`)
+    commit(git, 'drops a line main dropped too')
+    git('checkout', '-q', 'main')
+    write(dir, 'refs.txt', 'stale\ntidy\n')
+    const out = run(dir, ['--base', 'main', '--refs', join(dir, 'refs.txt')])
+    assert.equal(out.status, 1, out.stdout + out.stderr)
+    assert.match(out.stdout, /2 flagged by the coarse scan \(any file\), of which 1 delete/)
+    assert.match(out.stdout, /stale a\.ts/)
+    assert.doesNotMatch(out.stdout, /tidy a\.ts/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('queue mode does not call a reordered import block a loss', () => {
+  const { dir, git } = repo()
+  try {
+    const block = "import {\n  ALPHA,\n  BETA,\n} from './x'\nexport const a = 1\n"
+    write(dir, 'a.ts', block)
+    const base = commit(git, 'base')
+    write(dir, 'a.ts', "import { ALPHA, BETA } from './x'\nexport const a = 1\n")
+    commit(git, 'main rewrites the import block')
+    git('checkout', '-q', '-b', 'reorder', base)
+    write(dir, 'a.ts', "import {\n  BETA,\n  ALPHA,\n} from './x'\nexport const a = 1\n")
+    commit(git, 'branch rewrites the same block')
+    git('checkout', '-q', 'main')
+    write(dir, 'refs.txt', 'reorder\n')
+    const out = run(dir, ['--base', 'main', '--refs', join(dir, 'refs.txt')])
+    assert.equal(out.status, 0, out.stdout + out.stderr)
+    assert.match(out.stdout, /1 flagged by the coarse scan \(any file\), of which 0 delete/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
