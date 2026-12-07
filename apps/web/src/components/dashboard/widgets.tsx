@@ -574,12 +574,7 @@ function ActivityTimelineWidget(_props: WidgetProps) {
       ) : isError ? (
         <div className="mt-3">
           <Callout tone="danger">
-            {c('dash.timeline.error', "Couldn't load your activity — {reason}", {
-              reason:
-                error instanceof Error
-                  ? error.message
-                  : c('dash.common.tryAgainLower', 'try again'),
-            })}
+            {c('dash.timeline.error', "Couldn't load your activity. Try again.")}
           </Callout>
         </div>
       ) : entries.length === 0 ? (
@@ -670,12 +665,7 @@ function InsightsWidget(_props: WidgetProps) {
       ) : isError ? (
         <div className="mt-3">
           <Callout tone="danger">
-            {c('dash.insights.error', "Couldn't load your insights — {reason}", {
-              reason:
-                error instanceof Error
-                  ? error.message
-                  : c('dash.common.tryAgainLower', 'try again'),
-            })}
+            {c('dash.insights.error', "Couldn't load your insights. Try again.")}
           </Callout>
         </div>
       ) : (
@@ -880,10 +870,7 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
         </div>
       ) : isError ? (
         <Callout tone="danger">
-          {c('dash.cat.error', "Couldn't load your categorization history — {reason}", {
-            reason:
-              error instanceof Error ? error.message : c('dash.common.tryAgainLower', 'try again'),
-          })}
+          {c('dash.cat.error', "Couldn't load your categorization history. Try again.")}
         </Callout>
       ) : last ? (
         <>
