@@ -1,0 +1,65 @@
+{
+  "why": "Every check in this repo reads the tree; none reads another check. So a contradiction between two rules never appears as a failure - it appears as a baseline that grows, or as a branch turned red by the gate that did not cause it. This file is the record of pairs that cannot both be satisfied for one input, and scripts/check-cross-gate-contradictions.mjs is what reads it. A pair is live when both recorded rule statements are still in their files and the witness shows the collision in the tree; a pair whose rule text has moved is a stale record and fails; a pair with no witness is dormant and says so.",
+  "pairs": [
+    {
+      "id": "a11y-english-name-needs-lang",
+      "requires": {
+        "file": "apps/web/src/lib/a11y-rules.ts",
+        "pattern": "id: 'english-name-needs-lang'",
+        "summary": "an aria-label written in English on a plain element carries lang=\"en\""
+      },
+      "forbids": {
+        "file": "scripts/check-aria-labels.mjs",
+        "pattern": "lang=\"en\" on <",
+        "summary": "lang=\"en\" on an element that carries an accessible name"
+      },
+      "witness": {
+        "kind": "shared-baseline",
+        "fileA": "apps/web/src/lib/a11y-rules.ts",
+        "entryPattern": "english-name-needs-lang",
+        "pathPrefix": "apps/web/",
+        "fileB": "scripts/aria-label-baseline.json",
+        "fileField": "file"
+      },
+      "owner": "#6778 (the list of names that must stay English), #5244 (who owns the language of an accessible name)"
+    },
+    {
+      "id": "hooks-suppression-idioms",
+      "requires": {
+        "file": "scripts/check-hooks.mjs",
+        "pattern": "useExhaustiveDependencies",
+        "summary": "useExhaustiveDependencies is enforced by Biome, not by eslint-plugin-react-hooks"
+      },
+      "forbids": {
+        "file": "eslint.config.mjs",
+        "pattern": "reportUnusedDisableDirectives: 'error'",
+        "summary": "a disable directive that suppresses nothing fails the lint step"
+      },
+      "witness": {
+        "kind": "occurrence",
+        "dir": "apps/web/src",
+        "pattern": "eslint-disable-next-line react-hooks/exhaustive-deps"
+      },
+      "owner": "none filed: the cheap fix is naming the Biome directive in the hooks gate's message"
+    },
+    {
+      "id": "dupbind-vs-load-failure",
+      "requires": {
+        "file": "scripts/check-duplicate-bindings.mjs",
+        "pattern": "Duplicate top-level bindings",
+        "summary": "a name imported twice in one module fails check:dupbind"
+      },
+      "forbids": {
+        "file": "scripts/check-load-failure-adoption.mjs",
+        "pattern": "LocalizedLoadFailure",
+        "summary": "every file that builds the load-failure sentence by hand must adopt LocalizedLoadFailure"
+      },
+      "witness": {
+        "kind": "double-import",
+        "dir": "apps/web/src",
+        "pattern": "LocalizedLoadFailure"
+      },
+      "owner": "none: the collision is a property of the two rules, not of the file that hit it (LibraryPanels.tsx, fixed in 7e64bd41e)"
+    }
+  ]
+}

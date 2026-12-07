@@ -378,6 +378,14 @@ export const MEMBERS = [
   'check:i18n-keys:test',
   'check:plural-coverage:test',
   'check:preview-entries:test',
+  // Every check here reads the tree and none reads another check, so two rules that contradict each
+  // other never appear as a failure - they appear as a baseline that grows, or as a branch turned red
+  // by the gate it did not break. This step compares the pairs recorded in scripts/cross-gate-pairs.json
+  // and exits 2 rather than 0 when it compared nothing: no pairs, a missing side, a witness that is
+  // gone. Its own test plants a live pair, a dormant one, a drifted record and an empty manifest, and
+  // runs the gate against this repository, where the a11y language pair is live today (#6778, #5244).
+  'check:cross-gate-pairs',
+  'check:cross-gate-pairs:test',
 ]
 
 /** Not run on every push: needs a real `next build` and more memory than a small box has. */
