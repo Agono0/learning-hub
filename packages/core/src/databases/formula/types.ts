@@ -1,7 +1,7 @@
 /**
  * Value model, AST and errors for the database formula language.
  *
- * Spec: docs/product-spec/03-databases/04-formulas-and-calculations.md
+ * Spec: 03-databases/04-formulas-and-calculations.md, recorded in docs/spec-inventory.md
  * (DBS-060 language and parser, DBS-062 safe evaluation, DBS-063 result types).
  *
  * This module is pure: no storage, network or DOM. Everything a formula may read

@@ -672,7 +672,7 @@
     },
     {
       "path": "scripts/check-platform-mobile.mjs",
-      "sha256": "df2be680f310d6d6f30f4f5f1f345bea664576700ac9dbce48fba7b4ea6c0e46",
+      "sha256": "1b85d67450b942359defeb8e6632aba85b0dbc67072422bf3b8321742dc55ba3",
       "directScriptReferences": [
         "check:platform-mobile"
       ]
