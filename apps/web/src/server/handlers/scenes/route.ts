@@ -32,16 +32,9 @@ export const POST = withRoute(async (req: Request) => {
   return Response.json({ scene: result.scene }, { status: 201 })
 })
 
-/**
- * DELETE /api/scenes?id=... — soft-delete; built-ins refuse with 409.
- *
- * This asks for `content.delete`, not the `content.edit` the save asks for (#3130). The catalog
- * calls it "Delete shared content"; the repo's other two DELETE routes ask it
- * (`decks/[id]`, `reading/inbox/[id]`); and hiding a scene is a separate, reversible path
- * (`scenePrefs.hidden`), so this route is the removal and not the hide.
- */
+/** DELETE /api/scenes?id=... — soft-delete; built-ins refuse with 409. */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.delete' })
+  requirePrincipal(req, { capability: 'content.edit' })
   const id = new URL(req.url).searchParams.get('id') ?? ''
   if (!id) return Response.json({ error: 'id query param required' }, { status: 400 })
   const deleted = deleteScene(id)

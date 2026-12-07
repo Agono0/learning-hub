@@ -1662,7 +1662,7 @@ export const ar: Record<string, string> = {
   'settings.online.badge.offline': 'دون اتصال أولًا',
   'settings.online.badge.magicLink': 'رابط سحري',
   'settings.online.intro':
-    'Learning HUB دون اتصال أولًا بنسبة {percent}٪. فعّل الاتصال اختياريًا للمشاركة في غرف الدراسة المباشرة ومشاركة الحزم والدورات وغارات الزعماء التعاونية.',
+    'Learning HUB دون اتصال أولًا بنسبة {percent}٪. فعّل الاتصال اختياريًا للمشاركة في غرف الدراسة المباشرة ومشاركة المجموعات والدورات وغارات الزعماء التعاونية.',
   'settings.online.mode.label': 'وضع الهوية',
   'settings.online.mode.offline.title': 'وضع عدم الاتصال',
   'settings.online.mode.offline.desc': 'لا حركة شبكة إطلاقًا. كل الميزات تعمل محليًا على جهازك حصرًا.',
@@ -1785,7 +1785,7 @@ export const ar: Record<string, string> = {
   'ambient.scenes.empty': 'لا مشاهد مثبتة بعد.',
   'settings.diagnostics.title': 'التشخيص',
   'settings.diagnostics.intro':
-    'لوقت حدوث مشكلة. يحتوي الملف على الإصدارات والأعداد ورموز الأخطاء الأخيرة. لا نصوص بطاقات ولا أسماء حزم ولا ملاحظات. لا يُرفع أبدًا؛ أنت من يقرر من يستلمه.',
+    'لوقت حدوث مشكلة. يحتوي الملف على الإصدارات والأعداد ورموز الأخطاء الأخيرة. لا نصوص بطاقات ولا أسماء مجموعات ولا ملاحظات. لا يُرفع أبدًا؛ أنت من يقرر من يستلمه.',
   'settings.diagnostics.preview': 'معاينة الحزمة',
   'settings.diagnostics.leak': 'وُجد ما يشبه المحتوى، لذا أُوقف التصدير. امسح السجل وحاول مرة أخرى.',
   'settings.diagnostics.export': 'تصدير',

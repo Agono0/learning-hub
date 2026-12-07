@@ -372,7 +372,7 @@ export const ar: Record<string, string> = {
   's4.el.backup.import.drop.or': 'أو',
   's4.el.backup.import.drop.tail': 'هنا',
   's4.el.backup.import.drop.hint':
-    'حزم بطاقات Anki (≤50 م.ب)، وتصديرات Anki النصية، وتصديرات JSON للمجموعات — نسخة ⁨.json⁩ لكامل قاعدة البيانات تتيح اختيار الدمج الذكي أو الاستبدال الكامل',
+    'ملفات مجموعات Anki (≤50 م.ب)، وتصديرات Anki النصية، وتصديرات JSON للمجموعات — نسخة ⁨.json⁩ لكامل قاعدة البيانات تتيح اختيار الدمج الذكي أو الاستبدال الكامل',
   's4.el.backup.import.choose.pending': 'جارٍ الاستيراد…',
   's4.el.backup.import.choose': 'اختر ملفًا',
   's4.el.backup.import.newDeck': 'مجموعة جديدة',
