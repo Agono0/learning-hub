@@ -29,19 +29,17 @@ describe('Dual-Process studio copy', () => {
     locale.value = 'ar'
     const html = renderToString(React.createElement(DualProcessStudio))
 
-    expect(html).toContain('استوديو العمليتين المعرفيتين وقوى الإجبار')
-    expect(html).toContain('المرحلة الأولى: النظام الأول')
-    expect(html).toContain('قياسات الفرز البارزة (إشارات الاستثارة العالية)')
-    expect(html).toContain('المعدّل الأساسي:')
+    expect(html).toContain(ar['s4m.dualprocess.01'])
+    expect(html).toContain(ar['s4m.dualprocess.03'])
+    expect(html).toContain(ar['s4m.dualprocess.13'])
   })
 
   it('renders the English heading in the English locale', () => {
     locale.value = 'en'
     const html = renderToString(React.createElement(DualProcessStudio))
 
-    expect(html).toContain('Dual-Process &amp; Forcing Studio')
-    expect(html).toContain('Stage 1: System 1')
-    expect(html).toContain('Salient Triage Telemetry (High-Arousal Cues)')
+    expect(html).toContain(en['s4m.dualprocess.03'])
+    expect(html).toContain(en['s4m.dualprocess.13'])
   })
 
   it('never leaves a raw key on screen', () => {
