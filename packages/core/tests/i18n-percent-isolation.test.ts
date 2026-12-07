@@ -57,7 +57,13 @@ function paramsFor(value: string): Record<string, number> {
 
 /** Percent lines written with literal digits: exempt, not outstanding. Nothing interpolates, so
  * there is no slot to fold into and no isolate for the sign to leave. Held as a fixed list so a
- * new one is a decision someone makes on purpose, not a slip. */
+ * new one is a decision someone makes on purpose, not a slip.
+ *
+ * The list grew by two with ff6c96a9f. Under Arabic-Indic digits the translator no longer wraps a
+ * run of literal digits in an isolate - they are one Arabic run already - so a value that writes
+ * `85%` in the Arabic sentence itself now renders that sign bare. Nothing interpolates, so nothing
+ * can flip; on a 360 frame in IBM Plex Sans Arabic the sign sits against the digits, on the side an
+ * Arabic reader expects. */
 const LITERAL_DIGIT_PERCENT_KEYS = [
   'a11.weakness.forecast.calloutBody',
   'audio.mixer.loweredForTonal',
@@ -83,6 +89,8 @@ const LITERAL_DIGIT_PERCENT_KEYS = [
   's57.successiverelearninghud.22',
   's6e.limits.threshold',
   't7.resume.otherDevice',
+  'tch.sys.adaptive-new-dose.blurb',
+  'tch.sys.adaptive-new-dose.evidence',
 ].sort()
 
 const t = createTranslator('ar', { ar })
