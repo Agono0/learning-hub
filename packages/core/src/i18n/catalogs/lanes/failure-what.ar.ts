@@ -114,6 +114,8 @@ export const ar: Record<string, string> = {
   'failure.what.plannedBlock': 'ذلك البلوك المخطّط',
   'failure.what.freeRecallScore': 'نتيجة هذه الجولة',
   'failure.what.freeRecallHandoff': 'إرسال الفجوات إلى البنك',
+  'failure.what.studySessions': 'جلسات التركيز',
+  'failure.what.allowlistPresets': 'قوائم السماح',
   'failure.what.relatedContent': 'المحتوى المرتبط',
   'failure.what.courseStaff': 'طاقم المقرر الدراسي',
   'failure.what.ambientScenes': 'المشاهد المحيطة',

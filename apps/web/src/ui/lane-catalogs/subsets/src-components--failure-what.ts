@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "failure-what": {
+    "failure.what.allowlistPresets": "your allowlist presets",
     "failure.what.courseStaff": "the course staff",
     "failure.what.digestStatus": "the digest status",
     "failure.what.exemplarSets": "your example sets",

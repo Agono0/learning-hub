@@ -36,4 +36,9 @@ export const ar: Record<string, string> = {
     'المشاهد المخفية ({count, plural, zero {لا شيء} one {مشهد واحد} two {مشهدان} few {# مشاهد} many {# مشهدًا} other {# مشهد}})',
   'ambient.scenes.hidden.show': 'أظهر {name} في القائمة',
   'ambient.scenes.hidden.failed': 'لم يُعَد المشهد إلى القائمة. حاول مرة أخرى.',
+  'focus.allowlist.loading': 'جارٍ تحميل الإعدادات المحفوظة…',
+  'focus.allowlist.empty': 'لا توجد إعدادات محفوظة بعد — أنشئ واحدة أدناه.',
+  'focus.allowlist.nameLabel': 'اسم إعداد القائمة المسموح بها',
+  'focus.allowlist.addDomainLabel': 'أضف نطاقًا مسموحًا به',
+  'focus.allowlist.addAppLabel': 'أضف تطبيق سطح مكتب مسموحًا به',
 }

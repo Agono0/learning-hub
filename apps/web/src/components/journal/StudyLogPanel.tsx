@@ -17,6 +17,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { secondsToDisplayMinutes } from '@learning-hub/core/focus/stats-rules'
 import { apiGet, apiSend } from '@/lib/transport'
+import { ReadGate } from '@/components/ReadGate'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { reportWriteFailure, writeFailureText } from '@/lib/write-failure'
 
 interface SessionRow {
@@ -51,6 +53,7 @@ function startTime(iso: string): string {
 const RATING_LABELS = ['', 'rough', 'ok', 'good', 'great', 'flow'] as const
 
 export function StudyLogPanel() {
+  const { t } = useAppTranslator()
   const qc = useQueryClient()
   const tz = new Date().getTimezoneOffset()
   const [adding, setAdding] = useState(false)
@@ -115,8 +118,6 @@ export function StudyLogPanel() {
     onError: (e) => setError(writeFailureText(e, 'failure.what.change')),
   })
 
-  const rows = sessionsQ.data?.sessions ?? []
-
   return (
     <div className="panel space-y-3">
       <div className="flex items-center justify-between">
@@ -138,14 +139,16 @@ export function StudyLogPanel() {
               className="input"
               value={fDate}
               onChange={(e) => setFDate(e.target.value)}
-              lang="en" aria-label="session date"
+              lang="en"
+              aria-label="session date"
             />
             <input
               type="time"
               className="input"
               value={fStart}
               onChange={(e) => setFStart(e.target.value)}
-              lang="en" aria-label="start time"
+              lang="en"
+              aria-label="start time"
             />
             <input
               type="number"
@@ -154,7 +157,8 @@ export function StudyLogPanel() {
               max={720}
               value={fMinutes}
               onChange={(e) => setFMinutes(Number(e.target.value))}
-              lang="en" aria-label="minutes focused"
+              lang="en"
+              aria-label="minutes focused"
             />
             <input
               type="text"
@@ -196,89 +200,95 @@ export function StudyLogPanel() {
         </p>
       )}
 
-      {sessionsQ.isLoading ? (
-        <p className="text-sm text-tertiary">Loading…</p>
-      ) : rows.length === 0 ? (
-        <p className="text-sm text-tertiary">
-          No focus sessions yet. Start one from a scene, or log one above.
-        </p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[34rem] text-start text-sm [&_td]:pe-3 [&_th]:pe-3 [&_th]:text-start">
-            <thead>
-              <tr className="text-start text-xs text-tertiary">
-                <th className="py-1 font-medium">Date</th>
-                <th className="py-1 font-medium">Start</th>
-                <th className="py-1 font-medium">Focused</th>
-                <th className="py-1 font-medium">Planned</th>
-                <th className="py-1 font-medium">Task</th>
-                <th className="py-1 font-medium">Rating</th>
-                <th className="py-1 font-medium" aria-label="actions" />
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((s) => (
-                <tr
-                  key={s.id}
-                  className="border-t border-neutral-200/60 dark:border-(--hub-border)"
-                >
-                  <td className="py-1.5">
-                    {s.localDate}
-                    {s.correctedAt && (
-                      <span
-                        className="ms-1 rounded bg-amber-500/10 px-1 text-10 text-status-warning-text"
-                        title="Edited after the 7-day window"
-                      >
-                        corrected
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-1.5 tabular-nums">{startTime(s.startedAt)}</td>
-                  <td className="py-1.5 font-medium">{formatFocused(s.focusedSeconds)}</td>
-                  <td className="py-1.5 text-tertiary">{s.plannedMinutes} min</td>
-                  <td className="max-w-32 truncate py-1.5">{s.taskLabel ?? '—'}</td>
-                  <td className="py-1.5">
-                    {editingId === s.id ? (
-                      <span className="flex gap-0.5">
-                        {[1, 2, 3, 4, 5].map((r) => (
-                          <button
-                            key={r}
-                            type="button"
-                            className={`rounded px-1 text-xs ${s.rating === r ? 'bg-hub-accent/10 text-ac-text' : 'text-tertiary hover:bg-hub-accent/5'}`}
-                            onClick={() => edit.mutate({ id: s.id, rating: r })}
-                          >
-                            {r}
-                          </button>
-                        ))}
-                      </span>
-                    ) : (
-                      (s.rating ?? '—')
-                    )}
-                  </td>
-                  <td className="py-1.5 text-end">
-                    <button
-                      type="button"
-                      className="btn-ghost p-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
-                      lang="en" aria-label="edit rating"
-                      onClick={() => setEditingId(editingId === s.id ? null : s.id)}
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-ghost p-1 text-status-warning-text h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
-                      lang="en" aria-label="delete session"
-                      onClick={() => remove.mutate(s.id)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </td>
+      <ReadGate
+        query={sessionsQ}
+        what={t('failure.what.studySessions')}
+        skeleton={<p className="text-sm text-tertiary">Loading…</p>}
+        isEmpty={(answer) => answer.sessions.length === 0}
+        empty={
+          <p className="text-sm text-tertiary">{t('worklog.sessions.empty')}</p>
+        }
+      >
+        {(answer) => (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[34rem] text-start text-sm [&_td]:pe-3 [&_th]:pe-3 [&_th]:text-start">
+              <thead>
+                <tr className="text-start text-xs text-tertiary">
+                  <th className="py-1 font-medium">Date</th>
+                  <th className="py-1 font-medium">Start</th>
+                  <th className="py-1 font-medium">Focused</th>
+                  <th className="py-1 font-medium">Planned</th>
+                  <th className="py-1 font-medium">Task</th>
+                  <th className="py-1 font-medium">Rating</th>
+                  <th className="py-1 font-medium" aria-label="actions" />
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody>
+                {answer.sessions.map((s) => (
+                  <tr
+                    key={s.id}
+                    className="border-t border-neutral-200/60 dark:border-(--hub-border)"
+                  >
+                    <td className="py-1.5">
+                      {s.localDate}
+                      {s.correctedAt && (
+                        <span
+                          className="ms-1 rounded bg-amber-500/10 px-1 text-10 text-status-warning-text"
+                          title={t('worklog.sessions.editedAfterWindow')}
+                        >
+                          corrected
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-1.5 tabular-nums">{startTime(s.startedAt)}</td>
+                    <td className="py-1.5 font-medium">{formatFocused(s.focusedSeconds)}</td>
+                    <td className="py-1.5 text-tertiary">{s.plannedMinutes} min</td>
+                    <td className="max-w-32 truncate py-1.5">{s.taskLabel ?? '—'}</td>
+                    <td className="py-1.5">
+                      {editingId === s.id ? (
+                        <span className="flex gap-0.5">
+                          {[1, 2, 3, 4, 5].map((r) => (
+                            <button
+                              key={r}
+                              type="button"
+                              className={`rounded px-1 text-xs ${s.rating === r ? 'bg-hub-accent/10 text-ac-text' : 'text-tertiary hover:bg-hub-accent/5'}`}
+                              onClick={() => edit.mutate({ id: s.id, rating: r })}
+                            >
+                              {r}
+                            </button>
+                          ))}
+                        </span>
+                      ) : (
+                        (s.rating ?? '—')
+                      )}
+                    </td>
+                    <td className="py-1.5 text-end">
+                      <button
+                        type="button"
+                        className="btn-ghost p-1 h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
+                        lang="en"
+                        aria-label="edit rating"
+                        onClick={() => setEditingId(editingId === s.id ? null : s.id)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-ghost p-1 text-status-warning-text h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
+                        lang="en"
+                        aria-label="delete session"
+                        onClick={() => remove.mutate(s.id)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </ReadGate>
     </div>
   )
 }
