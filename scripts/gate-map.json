@@ -136,6 +136,8 @@
         "check:surface-manifests",
         "check:sweep-baseline",
         "check:tests",
+        "check:text-scale",
+        "check:text-scale:test",
         "check:tooling",
         "check:touch-targets",
         "check:touch-targets:test",
@@ -371,6 +373,8 @@
         "check:surface-manifests",
         "check:sweep-baseline",
         "check:tests",
+        "check:text-scale",
+        "check:text-scale:test",
         "check:tooling",
         "check:touch-targets",
         "check:touch-targets:test",
@@ -934,8 +938,11 @@
     },
     {
       "path": "scripts/check-text-scale.mjs",
-      "sha256": "c3847672eb1778308f4c0e42fd66401291bb548256a0366350e14c725af8b8ec",
-      "directScriptReferences": []
+      "sha256": "70e5ea83d7e3e3cb04274daa634284835a513a7b2605276bfc025de10b715a99",
+      "directScriptReferences": [
+        "check:text-scale",
+        "check:text-scale:test"
+      ]
     },
     {
       "path": "scripts/check-tooling-shards.mjs",
@@ -2140,6 +2147,30 @@
     {
       "name": "check:tests",
       "command": "node scripts/check-test-hygiene.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:text-scale",
+      "command": "node scripts/check-text-scale.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:text-scale:test",
+      "command": "node scripts/check-text-scale.mjs --self-test",
       "groups": [
         "members"
       ],
