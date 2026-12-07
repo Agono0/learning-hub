@@ -20,6 +20,7 @@
  * only.
  */
 import { DASHBOARD_ORDER_KEY, mergeWidgetOrder, parseSavedOrder } from './widget-order'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { formatAppNumber } from '@/lib/format'
 import React from 'react'
 import Link from 'next/link'
@@ -52,7 +53,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { claySpring } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useGsapReveal } from '@/lib/useGsapReveal'
-import { Badge, Callout, EmptyState, Skeleton, StatCard, useToast } from '@/ui'
+import { Badge, EmptyState, Skeleton, StatCard, useToast } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { CardMinerSheet } from '@/components/CardMinerSheet'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
@@ -482,7 +483,7 @@ function TimelineRows({ entries }: { entries: TimelineEntry[] }) {
 function ActivityTimelineWidget(_props: WidgetProps) {
   const { c } = useDashCopy()
   const [expanded, setExpanded] = React.useState(false)
-  const { data, isLoading, isError, error } = useQuery<{ entries: TimelineEntry[] }>({
+  const { data, isLoading, isError, error, refetch } = useQuery<{ entries: TimelineEntry[] }>({
     queryKey: ['timeline', 7],
     queryFn: () => apiGet(`/api/timeline?days=${TIMELINE_DAYS}`),
     staleTime: 30_000,
@@ -511,9 +512,11 @@ function ActivityTimelineWidget(_props: WidgetProps) {
         </div>
       ) : isError ? (
         <div className="mt-3">
-          <Callout tone="danger">
-            {c('dash.timeline.error', "Couldn't load your activity. Try again.")}
-          </Callout>
+          <LocalizedLoadFailure
+            error={error}
+            what={c('dash.timeline.what', 'your activity')}
+            onRetry={() => void refetch()}
+          />
         </div>
       ) : entries.length === 0 ? (
         <p className="mt-3 text-sm text-tertiary">
@@ -574,7 +577,7 @@ function InsightsBody({ top }: { top: { statement: string } | null }) {
 
 function InsightsWidget(_props: WidgetProps) {
   const { c } = useDashCopy()
-  const { data, isLoading, isError, error } = useQuery<{
+  const { data, isLoading, isError, error, refetch } = useQuery<{
     insights: Array<{ id: string; r: number | null; statement: string }>
   }>({
     queryKey: ['insights'],
@@ -602,9 +605,11 @@ function InsightsWidget(_props: WidgetProps) {
         </div>
       ) : isError ? (
         <div className="mt-3">
-          <Callout tone="danger">
-            {c('dash.insights.error', "Couldn't load your insights. Try again.")}
-          </Callout>
+          <LocalizedLoadFailure
+            error={error}
+            what={c('dash.insights.what', 'your insights')}
+            onRetry={() => void refetch()}
+          />
         </div>
       ) : (
         <InsightsBody top={top ?? null} />
@@ -783,7 +788,7 @@ function AccuracyCountUp({ value }: { value: number }) {
  */
 function PrototypeExemplarWidget(_props: WidgetProps) {
   const { c, locale } = useDashCopy()
-  const { data, isLoading, isError, error } = useQuery<PrototypeExemplarGetResponse>({
+  const { data, isLoading, isError, error, refetch } = useQuery<PrototypeExemplarGetResponse>({
     queryKey: ['prototype-exemplar', 'widget'],
     queryFn: () => apiGet('/api/prototype-exemplar'),
     staleTime: 60_000,
@@ -807,9 +812,11 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
           <Skeleton className="h-4 w-1/2" />
         </div>
       ) : isError ? (
-        <Callout tone="danger">
-          {c('dash.cat.error', "Couldn't load your categorization history. Try again.")}
-        </Callout>
+        <LocalizedLoadFailure
+          error={error}
+          what={c('dash.cat.what', 'your categorization history')}
+          onRetry={() => void refetch()}
+        />
       ) : last ? (
         <>
           <p className="mt-3 flex items-baseline gap-1.5">
