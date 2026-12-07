@@ -314,6 +314,32 @@ did not run is a gap you report; once CI is re-enabled, CI runs every test and
 every build and its green is the gate. Report honestly what you did **not**
 verify.
 
+### Running a gate from a git worktree
+
+A shared `node_modules` makes every worktree resolve workspace packages against the main checkout,
+so a gate result from a worktree without its own farm is not evidence - esbuild, tsx and vitest all
+bundle or import the wrong sources, and the failure looks like a missing module rather than a wrong
+tree.
+
+Give the worktree its own farm once, right after `git worktree add`:
+
+```bash
+cd <worktree>
+mkdir -p node_modules
+for e in <main-checkout>/node_modules/* <main-checkout>/node_modules/.bin; do ln -s "$e" node_modules/; done
+mkdir -p node_modules/@learning-hub
+for d in packages/* apps/*; do ln -s "$PWD/$d" node_modules/@learning-hub/$(basename "$d"); done
+```
+
+The first loop shares the installed third-party packages. The second loop is the point: it points
+`@learning-hub/*` at **this** worktree's packages, so a gate measures the tree it was asked about.
+
+Then gates run normally, e.g. `node scripts/check-route-bytes.mjs --strict` in about seven seconds
+instead of dying on `Could not resolve "@learning-hub/core/src/streaks"`.
+
+If a gate reports a workspace module it cannot resolve, check this before concluding the gate cannot
+run: the error is the farm, not the code, and closing a PR on it closes it for the wrong reason.
+
 ## 7. Where to learn more
 
 Start from the [docs/README.md](docs/README.md) index, then:
