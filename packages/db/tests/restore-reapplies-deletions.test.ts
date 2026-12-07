@@ -52,7 +52,11 @@ function insertFor(table: string, key: string, account: string): void {
   }[]
   const filled = columns.filter(
     (column) =>
-      column.pk === 0 && column.name !== key && (column.notnull === 0 || column.dflt_value === null),
+      column.name !== key &&
+      column.notnull === 1 &&
+      column.dflt_value === null &&
+      // An integer primary key is the rowid: the database assigns it, so filling it collides.
+      !(column.pk > 0 && column.type.toUpperCase().includes('INT')),
   )
   const names = [key, ...filled.map((column) => column.name)]
   const values = [
