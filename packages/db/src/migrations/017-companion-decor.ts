@@ -15,6 +15,9 @@ export const companionDecor: Migration = {
   name: 'companion-decor',
   up(ctx) {
     ctx.addColumn('user_avatars', 'equipped_companion', 'TEXT')
+    // A migration only brings existing tables up to `schema.ts`, so the catalog table can be absent;
+    // inserting into it then throws `no such table` and takes the whole migration run down (#6684).
+    if (!ctx.hasTable('market_items')) return
 
     for (const item of DEFAULT_MARKET_CATALOG) {
       const previewJson = item.previewProps

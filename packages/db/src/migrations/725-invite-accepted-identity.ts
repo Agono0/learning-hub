@@ -30,6 +30,9 @@ export const inviteAcceptedIdentityMigration: Migration = {
     ctx.addColumn('workspace_invites', 'accepted_by_actor_id', 'TEXT')
     ctx.addColumn('workspace_invites', 'accepted_member_id', 'TEXT')
     ctx.addColumn('workspace_invites', 'accepted_by_source', 'TEXT')
+    // Both tables this reads belong to `schema.ts` rather than to this step; either can be absent,
+    // and a read of one that is throws and takes the whole migration run down (#6684).
+    if (!ctx.hasTable('workspace_invites') || !ctx.hasTable('workspace_members')) return
 
     const invites = ctx.raw
       .prepare(
