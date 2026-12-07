@@ -17,7 +17,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { CheckCircle2, Headphones, Mic, Pause, Play, RotateCcw, Volume2 } from 'lucide-react'
 import { getBinauralFrequencies, type BinauralMode } from '@learning-hub/core/circadian'
 import { apiGet, apiSend } from '@/lib/transport'
-import { partialRoundBody } from '@/lib/commute-round'
+import { newRequestId, partialRoundBody } from '@/lib/commute-round'
 import { AudioCommuteStudio } from '@/components/AudioCommuteStudio'
 import { Button, Callout, EmptyState, PageHeader, Panel, SelectField, Skeleton } from '@/ui'
 import { AudioDigestCard } from '@/components/AudioDigestCard'
@@ -128,6 +128,7 @@ export default function AudioCommutePage() {
   const roundRef = useRef(0)
   /** One POST per round: both engines end in `finishSession`, so a round cannot post twice. */
   const postedRef = useRef(false)
+  const finishRequestIdRef = useRef<string | null>(null)
   const [studioPlaying, setStudioPlaying] = useState(false)
 
   // The queue is a snapshot for the whole session: it does not depend on the beat
@@ -154,6 +155,9 @@ export default function AudioCommutePage() {
           : 0,
         binauralMode,
         handsFreeInputs: graded,
+        // One id for the round's POST, kept until it succeeds, so the retry button resends the same
+        // request and the server grades it once even if the first answer was lost (#2953).
+        requestId: (finishRequestIdRef.current ??= newRequestId()),
       }),
   })
 
@@ -306,6 +310,7 @@ export default function AudioCommutePage() {
     saveSession.mutate(graded, {
       onSuccess: () => {
         sentCountRef.current = graded.length
+        finishRequestIdRef.current = null
       },
       onError: () => {
         // Let the retry button post the same round again.
@@ -441,6 +446,7 @@ export default function AudioCommutePage() {
     sentCountRef.current = 0
     inputsRef.current = []
     postedRef.current = false
+    finishRequestIdRef.current = null
     studioCardRef.current = null
     setStudioPlaying(false)
     setCurrentIndex(0)

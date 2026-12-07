@@ -237,6 +237,7 @@ import { studySessionEditsMigration } from './326-study-session-edits'
 import { studySessionBreakMinutesMigration } from './746-study-session-break-minutes'
 import { focusSessionProtocolMigration } from './748-focus-session-protocol'
 import { actorPreferencesMigration } from './749-actor-preferences'
+import { commuteRequestIdMigration } from './750-commute-request-id'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -1107,6 +1108,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // the owner's AI key. Number 749, the ledger's next free number. The backfill copies the owner's
   // three values in and is idempotent (`ON CONFLICT DO NOTHING`).
   actorPreferencesMigration,
+  // The id a commute POST carries so a resend is recognised (#2953). Number 750, allocated in
+  // docs/migrations/reserved.md.
+  commuteRequestIdMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
