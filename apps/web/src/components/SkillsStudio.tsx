@@ -49,12 +49,12 @@ import { MotionSurface } from '@/motion'
 import { MathText } from '@/ui/MathText'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
-const CATEGORIES: Array<{ id: 'all' | SkillCategory; label: string }> = [
-  { id: 'all', label: 'All Skills' },
-  { id: 'engineering', label: 'Engineering' },
-  { id: 'pedagogy', label: 'Pedagogy' },
-  { id: 'metacognition', label: 'Metacognition' },
-  { id: 'architecture', label: 'Architecture' },
+const CATEGORIES: Array<{ id: 'all' | SkillCategory; labelKey: string }> = [
+  { id: 'all', labelKey: 's4m.skills.41' },
+  { id: 'engineering', labelKey: 's4m.skills.42' },
+  { id: 'pedagogy', labelKey: 's4m.skills.43' },
+  { id: 'metacognition', labelKey: 's4m.skills.44' },
+  { id: 'architecture', labelKey: 's4m.skills.45' },
 ]
 
 export function SkillsStudio() {
@@ -218,7 +218,7 @@ export function SkillsStudio() {
                     : 'bg-neutral-100 dark:bg-white/5 text-tertiary hover:bg-neutral-200 dark:hover:bg-white/10 hover:text-strong'
                 }`}
               >
-                {c.label}
+                {t(c.labelKey)}
               </button>
             ))}
           </div>
@@ -613,9 +613,9 @@ export function SkillsStudio() {
                           >
                             <div className="flex items-center justify-between">
                               <span className="font-bold text-danger-text">
-                                Rule {v.ruleId}: {v.ruleName}
+                                {t('s4m.skills.46', { ruleId: v.ruleId, ruleName: v.ruleName })}
                               </span>
-                              <Badge tone="danger">Line {v.line ?? '?'}</Badge>
+                              <Badge tone="danger">{t('s4m.skills.47', { line: v.line ?? '?' })}</Badge>
                             </div>
                             <p className="text-secondary">{v.message}</p>
                             <div className="rounded bg-neutral-100 dark:bg-black/40 p-2 text-11 font-mono text-status-success-text border border-neutral-200 dark:border-white/5">
@@ -634,8 +634,7 @@ export function SkillsStudio() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between pb-1">
                     <span className="text-xs text-secondary font-semibold">
-                      {currentResult.generatedCards.length} Deliberate Practice Flashcards
-                      Synthesized
+                      {t('s4m.skills.48', { n: currentResult.generatedCards.length })}
                     </span>
                     <Button
                       variant="primary"
