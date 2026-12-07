@@ -17,7 +17,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { expect, it } from 'vitest'
-import { scanSeatViolations, type Violation } from './helpers/seat-scan'
+import { NOT_A_SEAT_CHECK, scanSeatViolations, type Violation } from './helpers/seat-scan'
 import { fileURLToPath } from 'node:url'
 
 const WEB = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -77,6 +77,33 @@ it('the baseline is not stale: every entry still names a handler in the tree', (
   const found = new Set(scanSeatViolations(files).map(key))
   const stale = baseline.filter((v) => !found.has(key(v)))
   expect(stale.map(key), 'these are fixed - delete them from the baseline').toEqual([])
+})
+
+it('recognises a guard by its name shape, and never by the four names that answer something else', () => {
+  // The shapes: a helper whose name states the question the rule asks.
+  const byShape = (name: string) => ({
+    'demo/route.ts': [
+      'export const GET = withRoute(async (req: Request) => {',
+      '  const principal = requirePrincipal(req)',
+      '  const { workspaceId } = readQuery(req, querySchema)',
+      `  ${name}(principal, workspaceId)`,
+      '  return Response.json({ ok: true })',
+      '})',
+      '',
+    ].join('\n'),
+  })
+  expect(scanSeatViolations(byShape('getOwnedThing'))).toHaveLength(0)
+  expect(scanSeatViolations(byShape('requireCardInCallerWorkspace'))).toHaveLength(0)
+
+  // The exclusions: every one of these looks like a guard and answers a different question, so a
+  // handler that calls one and checks no seat is still a violation. Deleting an exclusion from the
+  // list breaks this test rather than quietly widening the rule.
+  for (const name of NOT_A_SEAT_CHECK) {
+    expect(
+      scanSeatViolations(byShape(name.slice(0, -1))),
+      `${name} must not discharge the rule`,
+    ).toHaveLength(1)
+  }
 })
 
 it('says what the rule says: flags the unguarded handler, passes the guarded one', () => {
