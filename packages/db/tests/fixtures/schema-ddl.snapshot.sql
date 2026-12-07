@@ -4946,11 +4946,13 @@ CREATE TABLE IF NOT EXISTS `saved_selections` (
 );
 CREATE TABLE IF NOT EXISTS `scene_prefs` (
   `scene_id` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `hidden` integer NOT NULL DEFAULT false,
   `updated_at` text NOT NULL
 );
 CREATE TABLE IF NOT EXISTS `scene_slots` (
   `slot` text PRIMARY KEY NOT NULL,
+  `workspace_id` text,
   `scene_id` text,
   `start_minute` integer NOT NULL DEFAULT 360,
   `updated_at` text NOT NULL
@@ -4963,6 +4965,7 @@ CREATE TABLE IF NOT EXISTS `scenes` (
   `created_at` text NOT NULL,
   `updated_at` text NOT NULL,
   `deleted_at` text,
+  `workspace_id` text NOT NULL,
   `sort_order` integer NOT NULL DEFAULT 0,
   `last_used_at` text
 );
