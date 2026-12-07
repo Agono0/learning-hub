@@ -111,7 +111,9 @@ export function ReadingTypographyStudio() {
   const mounted = useRef(false)
 
   // One settle per change: the preview acknowledges the new value and then holds still. The first
-  // render is not a change, so it does not play.
+  // render is not a change, so it does not play. `signature` is the change signal, not a value the
+  // body reads: the preview is driven by the controls, and the effect has to run when the reading
+  // settings change, so it stays in the list on purpose.
   useEffect(() => {
     if (!mounted.current) {
       mounted.current = true

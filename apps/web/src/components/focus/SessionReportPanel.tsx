@@ -82,7 +82,7 @@ export function SessionReportPanel() {
         taskTitle: session.task,
         endedEarly: !session.completed,
       })),
-    [sessions, offsetMinutes],
+    [sessions],
   )
 
   const seconds = sessions.map((session) => Math.max(0, (session.actualMinutes ?? 0) * 60))

@@ -632,7 +632,17 @@ function PhoneChrome({
   const t = useShellT()
   const primaryItems = sections.flatMap((group) => group.items).filter((item) => item.primary)
   const router = useRouter()
-  const [moreOpen, setMoreOpen] = useState(false)
+  const [moreSheet, setMoreSheet] = useState<{ open: boolean; at: string | null }>({
+    open: false,
+    at: pathname
+  })
+  // A navigation closes the sheet (back button included). The render that first sees the new route
+  // already knows the sheet belonged to the old one, so it closes there instead of in an effect that
+  // watches `pathname`: an effect would leave the old route's sheet on screen for a frame, and
+  // `pathname` is a change signal here, not a value the close reads.
+  if (moreSheet.open && moreSheet.at !== pathname) setMoreSheet({ open: false, at: pathname })
+  const moreOpen = moreSheet.open
+  const setMoreOpen = (open: boolean) => setMoreSheet({ open, at: pathname })
   // Names the sheet for `aria-controls` on the trigger. The sheet only exists while it is open, so
   // the attribute is emitted with it (an `aria-controls` pointing at nothing is invalid).
   const moreSheetId = useId()
@@ -641,7 +651,9 @@ function PhoneChrome({
 
   // An installed app has no browser back button and iOS has no system one, so
   // the bar carries its own. Re-checked on every navigation: whether there is
-  // somewhere to go back to changes with the route.
+  // somewhere to go back to changes with the route. `pathname` is in the list as
+  // the re-check trigger, not as a read: the body asks the browser, and it cannot
+  // run during render because there is no `window` on the server.
   const [standalone, setStandalone] = useState(false)
   const [hasHistory, setHasHistory] = useState(false)
   useEffect(() => {
@@ -649,9 +661,6 @@ function PhoneChrome({
     setHasHistory(canGoBack(window))
   }, [pathname])
   const back = backTarget({ pathname, standalone, canGoBack: hasHistory })
-
-  // Close the sheet whenever navigation happens (back button included).
-  useEffect(() => setMoreOpen(false), [pathname])
 
   return (
     <>
@@ -841,8 +850,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // header and the desktop sidebar footer). Navigation closes it, so a row inside it cannot leave
   // it open over the screen it just opened, and a route change from anywhere else is handled the
   // same way.
-  const [settingsOpen, setSettingsOpen] = useState(false)
-  useEffect(() => setSettingsOpen(false), [pathname])
+  const [settingsSheet, setSettingsSheet] = useState<{ open: boolean; at: string | null }>({
+    open: false,
+    at: pathname
+  })
+  // Same as the phone's more-sheet: the route change closes the drawer during the render that first
+  // sees it, so nothing is left open over the screen it just opened.
+  if (settingsSheet.open && settingsSheet.at !== pathname) setSettingsSheet({ open: false, at: pathname })
+  const settingsOpen = settingsSheet.open
+  const setSettingsOpen = (open: boolean) => setSettingsSheet({ open, at: pathname })
 
   // A published form (`/f`) is a public page for people with no account: no
   // sidebar, no onboarding, no owner tools around it (FRS-009 rule 1).
