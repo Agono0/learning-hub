@@ -36,4 +36,7 @@ export const en: Record<string, string> = {
   'sched.fatigue.why.insufficient': 'Not enough sessions yet to say anything about fatigue.',
   'sched.fatigue.why.unclear':
     'The data cannot tell a drop from no drop yet. Keep reviewing and check again.',
+  'sched.nextSession.unreadable':
+    'The next-session answer came back and could not be read, so this card cannot say what your next sitting is.',
+  'sched.nextSession.lookAgain': 'Look again',
 }

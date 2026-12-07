@@ -27,4 +27,7 @@ export const ar: Record<string, string> = {
   'sched.fatigue.why.insufficient': 'لا توجد جلسات كافية بعد لقول أي شيء عن الإجهاد.',
   'sched.fatigue.why.unclear':
     'لا تستطيع البيانات التمييز بين وجود انخفاض وعدمه بعد. واصل المراجعة وتحقق لاحقًا.',
+  'sched.nextSession.unreadable':
+    'جاء جواب الجلسة القادمة ولم نستطع قراءته، فلا تستطيع هذه البطاقة تحديد جلستك القادمة.',
+  'sched.nextSession.lookAgain': 'انظر مرة أخرى',
 }
