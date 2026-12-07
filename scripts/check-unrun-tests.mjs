@@ -62,11 +62,7 @@ const TEST_FILE = /\.test\.(?:mjs|cjs|js|ts)$/
  * fact that a reader can check, not a waiver: when the file starts being run, delete its entry, and
  * the gate fails if an entry names a file that no longer exists.
  */
-export const REASONS = {
-  'scripts/check-hub-registry.test.mjs':
-    'a vitest file (describe/it/expect from vitest) in a directory no vitest project includes, so ' +
-    'no runner can collect it; it needs converting to node:test or a vitest project over scripts/',
-}
+export const REASONS = {}
 
 function walk(dir, out = []) {
   let entries
