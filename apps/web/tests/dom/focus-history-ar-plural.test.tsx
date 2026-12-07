@@ -8,10 +8,15 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { createAppTranslator } from '../../src/lib/app-translator'
 import { SessionHistory } from '../../src/components/focus/SessionHistory'
 
-const ar = createTranslator('ar').t
+// The surface builds its translator through `createAppTranslator`, which resolves the numerals
+// preference and passes it to `createTranslator`. The bare factory leaves that option out, and a
+// plural block then writes `#` with `String()`, which is Latin digits inside an Arabic sentence -
+// the disagreement this case is about, produced by the expectation rather than by the row
+// (`apps/web/src/lib/app-translator.ts:68-74`, `packages/core/src/i18n/index.ts:173-176`).
+const ar = createAppTranslator('ar', undefined).t
 
 /** The product writes bidi isolates around numbers; the words are what this test is about. */
 const strip = (text: string) => text.replace(/[\u2066-\u2069\u200e\u200f]/g, '')
