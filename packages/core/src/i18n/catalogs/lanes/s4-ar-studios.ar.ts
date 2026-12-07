@@ -1257,4 +1257,44 @@ export const ar: Record<string, string> = {
   's4m.dualprocess.57': 'ث متبقية',
   's4m.metacognitivejournal.01':
     'لم يُحفظ هذا التأمل. إجاباتك ما زالت هنا، لذا يمكنك الحفظ مرة أخرى.',
+  's4m.dualprocess.58':
+    'فكّك مصائد النظام الأول الاستدلالية، وشغّل الفصل المعرفي الخوارزمي، ونفّذ دوال الإجبار المعرفي (CFFs) المنظمة.',
+  's4m.dualprocess.59':
+    'الزمن المسجّل:',
+  's4m.dualprocess.60':
+    'مستوى الثقة الحدسية الأولية: {n}%',
+  's4m.dualprocess.61':
+    'يقين عالٍ (خطر الارتكاز الاستدلالي)',
+  's4m.dualprocess.62':
+    'يقين متوسط',
+  's4m.dualprocess.63':
+    'نقاط الإجبار النشطة ({done}/{total})',
+  's4m.dualprocess.64':
+    'يخفّف: {name}',
+  's4m.dualprocess.65':
+    'تنفيذ البوابة ({n}ث)',
+  's4m.dualprocess.66':
+    'انقر لفحص قياسات الشذوذ التشخيصية...',
+  's4m.dualprocess.67':
+    'يناقض الفرضية الافتراضية مباشرة ("{id}").',
+  's4m.dualprocess.68':
+    'التناقضات:',
+  's4m.dualprocess.69':
+    'لا يوجد (يفسّر الكل)',
+  's4m.dualprocess.70':
+    'الخلاصة المعرفية:',
+  's4m.dualprocess.71':
+    'تم نسخ المجموعة!',
+  's4m.dualprocess.72':
+    'نسخ البطاقات',
+  's4m.dualprocess.73':
+    'البطاقة #{n}',
+  's4m.dualprocess.74':
+    'طب الطوارئ',
+  's4m.dualprocess.75':
+    'Raft الموزّع',
+  's4m.dualprocess.76':
+    'التمويل الكلي ABCP',
+  's4m.dualprocess.77':
+    'أنوية MoE على GPU',
 }

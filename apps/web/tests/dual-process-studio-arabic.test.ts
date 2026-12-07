@@ -52,7 +52,9 @@ describe('Dual-Process studio copy', () => {
 
   it('has an Arabic value for every English one, with no empty or Latin-only entries', () => {
     const keys = Object.keys(en).filter((key) => key.startsWith('s4m.dualprocess.'))
-    expect(keys.length).toBe(48)
+    // 77 keys live under this prefix, not the 48 the lane's body counted: 48 was the number of
+    // strings that tranche keyed. The assertion went up to the measured count, not down to the claim.
+    expect(keys.length).toBe(77)
     for (const key of keys) {
       const text = ar[key as keyof typeof ar]
       expect(text, key).toBeTruthy()
