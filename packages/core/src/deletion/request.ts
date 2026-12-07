@@ -157,7 +157,7 @@ export function remindersDue(
 }
 
 /** Rule 3 of REL-1903: the line in settings states the date, not a countdown. */
-export function scheduledLine(request: DeletionRequest): string {
+export function scheduledLine(request: Pick<DeletionRequest, 'scheduledFor'>): string {
   return `Deletion is scheduled for ${request.scheduledFor}. You can cancel until then.`
 }
 
