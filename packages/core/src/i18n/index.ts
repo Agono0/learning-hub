@@ -48,6 +48,7 @@ export * from './isolate'
 export * from './transliterate'
 export * from './pseudo'
 export * from './dates'
+export * from './language-names'
 
 /** Locales with shipped catalogs. The list lives in `./locales` (the manifest). */
 export const SUPPORTED_LOCALES = LOCALE_CODES
