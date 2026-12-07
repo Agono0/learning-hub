@@ -120,3 +120,33 @@ Run through `scripts/web-vitest.mjs` in a bare worktree they fail before collect
 
 To measure one of these, run its check inside a full checkout of the commit with dependencies
 installed, which is the only environment these tests are written for.
+
+## The four baselines that were red at birth (2026-12-07)
+
+Each of these was measured at the commit that introduced it, with the finder as it exists today, and
+again at today's tree. "Recorded" is what the file claimed; "at birth" is what its own tree actually
+carried. The numbers are here rather than inside the baseline files because three of the four are
+map-shaped - one entry per finding - and a note key in a map is itself a finding.
+
+- `scripts/arabic-quality-baseline.json` - recorded **31** keys; at birth its own rule found **45**
+  (14 findings, all hardcoded quantities in Arabic copy, that the baseline did not cover). Now: 30
+  baselined, none new.
+- `scripts/number-formatting-baseline.json` - recorded **18** files; at birth one file was over its
+  allowance (`PageInsightsPanel.tsx`, `direct-intl` x1 against 0). Now: 15 files, 23 baselined sites,
+  none above allowance. The "18 vs 15" the registry reported was never a drift of one quantity: the
+  file counts files and the check counts sites.
+- `scripts/component-mocks-baseline.json` - recorded **15** entries; at birth the tree held **19**
+  findings, 3 of them not in the baseline and 3 baseline entries that were no longer findings. Now: 15
+  baselined, 0 new.
+- `scripts/knip-baseline.json` - not born red but born stale: its own tooling called the tree green at
+  `c6e01ced74`, and today's finder measures 561 unused files against the 553 the file allowed. The
+  note in the file now says so.
+
+None of the four is changed by this record. The underlying defects stay as their own work; what
+changes is that the gate can be read for what it is.
+
+One baseline looks like a drift and is not: `scripts/plural-args-baseline.json` holds 762 entries
+where its registry entry said 0. 9e8294cd69 (#5989) widened the rule to count a plural selector
+written as a member access, and recorded the debt in the same commit. **762 is an honest count of
+real findings, so the number is not the question**; the work is the burn-down that already exists as
+the plural baseline todo. Nobody should reopen this as "the baseline is wrong".
