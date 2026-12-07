@@ -121,14 +121,33 @@ interface MarketItem {
   previewProps?: Record<string, unknown> | null
 }
 
-/** One catalog key per shop category, for the filter chips and the card's category badge. */
-const CATEGORY_LABEL_KEY: Record<MarketItem['category'], string> = {
-  character: 's4.el.world.category.character',
-  companion: 's4.el.world.category.companion',
-  accessory: 's4.el.world.category.accessory',
-  tree: 's4.el.world.category.tree',
-  decor: 's4.el.world.category.decor',
-  timer_theme: 's4.el.world.category.timerTheme',
+/**
+ * The shop category's word, for the filter chips and the card's category badge.
+ *
+ * A literal call per category rather than a map of key strings: a key read out of a map is
+ * invisible to the subset generator, which then drops it and paints `s4.el.world.category.tree`
+ * on the badge in both locales.
+ */
+function categoryLabel(
+  t: (key: string, params?: Record<string, string | number>) => string,
+  category: MarketItem['category'] | 'all',
+): string {
+  switch (category) {
+    case 'all':
+      return t('s4.el.world.category.all')
+    case 'character':
+      return t('s4.el.world.category.character')
+    case 'companion':
+      return t('s4.el.world.category.companion')
+    case 'accessory':
+      return t('s4.el.world.category.accessory')
+    case 'tree':
+      return t('s4.el.world.category.tree')
+    case 'decor':
+      return t('s4.el.world.category.decor')
+    case 'timer_theme':
+      return t('s4.el.world.category.timerTheme')
+  }
 }
 
 /**
@@ -159,13 +178,13 @@ function categoryLabel(t: (key: string) => string, category: string): string {
 }
 
 const CATEGORY_FILTERS = [
-  { key: 'all', labelKey: 's4.el.world.category.all' },
-  { key: 'character', labelKey: CATEGORY_LABEL_KEY.character },
-  { key: 'companion', labelKey: CATEGORY_LABEL_KEY.companion },
-  { key: 'accessory', labelKey: CATEGORY_LABEL_KEY.accessory },
-  { key: 'tree', labelKey: CATEGORY_LABEL_KEY.tree },
-  { key: 'decor', labelKey: CATEGORY_LABEL_KEY.decor },
-  { key: 'timer_theme', labelKey: CATEGORY_LABEL_KEY.timer_theme },
+  { key: 'all' },
+  { key: 'character' },
+  { key: 'companion' },
+  { key: 'accessory' },
+  { key: 'tree' },
+  { key: 'decor' },
+  { key: 'timer_theme' },
 ] as const
 
 /** The view mode's own name, for the canvas overlay. */
