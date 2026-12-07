@@ -11,6 +11,8 @@
 import React from 'react'
 import Link from 'next/link'
 
+import { languageName } from '@learning-hub/core/i18n'
+
 import { Button } from '@/ui'
 import './community-lane-catalogs'
 
@@ -37,7 +39,8 @@ export interface SharedCoursePanelProps {
   busy: boolean
   enrolled: boolean
   onEnrol: () => void
-  t: { t: (key: string, vars?: Record<string, string | number>) => string }
+  /** The app translator. `locale` is what turns a stored language code into its name. */
+  t: { t: (key: string, vars?: Record<string, string | number>) => string; locale: string }
 }
 
 export function SharedCoursePanel({
@@ -50,25 +53,40 @@ export function SharedCoursePanel({
 }: SharedCoursePanelProps) {
   return (
     <div className="mx-auto max-w-2xl p-6">
-      <h1 className="text-2xl font-semibold">{preview.title}</h1>
-      {preview.subtitle ? <p className="mt-1 opacity-80">{preview.subtitle}</p> : null}
+      {/* The title, the subtitle and the description are content, not chrome: their direction is the
+          direction of their own first letter (`dir="auto"`), so English course text reads left to
+          right inside an Arabic page and its full stop lands at the end of its own sentence. */}
+      <h1 className="text-2xl font-semibold" dir="auto">
+        {preview.title}
+      </h1>
+      {preview.subtitle ? (
+        <p className="mt-1 opacity-80" dir="auto">
+          {preview.subtitle}
+        </p>
+      ) : null}
       <p className="mt-2 text-sm opacity-70">
         {[
           preview.level ? t.t(`l9.shared.level.${preview.level}`) : null,
-          preview.language ? preview.language.toUpperCase() : null,
+          // A stored code is a data value; a reader gets the language's name in their own language.
+          preview.language ? languageName(preview.language, t.locale) : null,
           preview.estHours !== null ? t.t('l9.shared.hours', { n: preview.estHours }) : null,
         ]
           .filter(Boolean)
           .join(' · ')}
       </p>
-      {preview.description ? <p className="mt-4">{preview.description}</p> : null}
+      {preview.description ? (
+        <p className="mt-4" dir="auto">
+          {preview.description}
+        </p>
+      ) : null}
 
       <section className="mt-6" aria-label={t.t('l9.shared.contents')}>
         <h2 className="font-medium">{t.t('l9.shared.contents')}</h2>
         <ul className="mt-2 list-disc ps-5">
           {preview.units.map((unit) => (
             <li key={unit.title}>
-              {unit.title} · {t.t('l9.shared.lessons', { n: unit.lessonCount })}
+              <span dir="auto">{unit.title}</span> ·{' '}
+              {t.t('l9.shared.lessons', { n: unit.lessonCount })}
             </li>
           ))}
         </ul>

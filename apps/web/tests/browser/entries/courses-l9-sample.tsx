@@ -83,5 +83,12 @@ function Sample() {
   )
 }
 
+// The numerals preference is a stored setting too, and a frame that leaves it out only ever shows
+// the default. `?numerals=arab` shoots the same surface with the reader's Arabic-Indic choice.
+const numerals = new URLSearchParams(window.location.search).get('numerals')
+if (numerals === 'arab' || numerals === 'latn') {
+  window.localStorage.setItem('language.numerals', JSON.stringify(numerals))
+}
+
 frameLocale()
 frameMount(<Sample />)
