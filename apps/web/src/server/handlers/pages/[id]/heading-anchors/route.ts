@@ -71,6 +71,11 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     }
     const heading = headings.find((h) => h.blockId === body.blockId)
     if (!heading) return Response.json({ href: null }, { status: 404 })
+    // A heading past the anchor cap has no anchor id, so a link built from it would be well formed
+    // and point at nothing. `assignAnchors` says which blocks it refused; a refused block answers
+    // the same 404 an unknown one does (issue #5066).
+    if (!anchors.some((a) => a.blockId === body.blockId))
+      return Response.json({ href: null }, { status: 404 })
     return Response.json({ href: anchorHref(heading), anchor: anchorFor(heading) })
   })
 })
