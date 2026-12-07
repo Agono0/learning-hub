@@ -4,9 +4,9 @@
     "routes": 1089,
     "methods": 1740,
     "refuse": 5,
-    "scopes": 294,
+    "scopes": 297,
     "seat": 89,
-    "capability": 1221,
+    "capability": 1218,
     "none": 131
   },
   "bounds": {
@@ -2743,8 +2743,8 @@
       "DELETE": "scopes:scoped"
     },
     "/api/collab/seed": {
-      "GET": "capability:content.read",
-      "POST": "capability:collab.edit"
+      "GET": "scopes:scoped",
+      "POST": "scopes:scoped"
     },
     "/api/collaborative": {
       "GET": "seat:requireWorkspaceMember",
@@ -4963,7 +4963,7 @@
       "POST": "capability:content.edit"
     },
     "/api/search/result-link": {
-      "GET": "capability:content.read"
+      "GET": "scopes:canReadNow"
     },
     "/api/search": {
       "GET": "capability:content.read"
