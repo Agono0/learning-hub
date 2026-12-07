@@ -301,6 +301,7 @@ it('refuses a submission from another workspace on open, reopen, split and share
   for (const body of attempts) {
     const res = await act(other.scope, body)
     expect(res.status, String(body.action)).toBe(404)
+    expect((await res.json()).code).toBe('submission.not_found')
   }
   // The same submission id under another assignment id is refused too.
   const wrong = 'essay-2'

@@ -76,13 +76,22 @@ const bodySchema = z.discriminatedUnion('action', [
 ])
 
 /**
+ * Refusal codes. The handler sends the code and nothing else for the person to read: it has no
+ * locale, so the client maps each code to its catalog key (the keys carry the same names, in
+ * English and Arabic). `error` carries the code as well, never a sentence.
+ */
+const NOT_FOUND = 'submission.not_found'
+const TEACHER_ONLY = 'submission.teacher_only'
+const SHARE_FORBIDDEN = 'submission.share_forbidden'
+
+/**
  * The submission an action names, read inside this assignment and workspace. The scoped read is the
  * lookup, so another workspace's or assignment's submission answers 404 exactly as one that does
  * not exist, and nothing about it is read first. Call it inside {@link pageAction}.
  */
 function scopedSubmission(assignmentId: string, workspaceId: string, submissionId: string) {
   const row = getScopedTurnIn({ id: submissionId, assignmentId, workspaceId })
-  if (!row) throw new ApiError(404, 'Submission not found')
+  if (!row) throw new ApiError(404, NOT_FOUND, undefined, NOT_FOUND)
   return row
 }
 
@@ -95,12 +104,7 @@ function teacherSubmission(
 ) {
   const row = scopedSubmission(assignmentId, workspaceId, submissionId)
   if (!row.teacherIds.includes(actorId))
-    throw new ApiError(
-      403,
-      'Only a teacher of this submission may do that',
-      undefined,
-      'submission.teacher_only',
-    )
+    throw new ApiError(403, TEACHER_ONLY, undefined, TEACHER_ONLY)
   return row
 }
 
@@ -205,7 +209,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
           workspaceId,
           nowMs: Date.now(),
         })
-        if (!opened) throw new ApiError(404, 'Submission not found')
+        if (!opened) throw new ApiError(404, NOT_FOUND, undefined, NOT_FOUND)
         return Response.json({ submission: opened })
       }
       case 'reopen': {
@@ -216,7 +220,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
           principal.actorId,
         )
         const reopened = reopenTurnIn({ id: row.id, assignmentId, workspaceId, nowMs: Date.now() })
-        if (!reopened) throw new ApiError(404, 'Submission not found')
+        if (!reopened) throw new ApiError(404, NOT_FOUND, undefined, NOT_FOUND)
         return Response.json({ submission: reopened, keepsCopy: true })
       }
       case 'split': {
@@ -227,14 +231,14 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
           principal.actorId,
         )
         const split = splitCredit({ memberIds: row.memberIds, weights: input.weights })
-        if (!split.ok) throw new ApiError(422, 'Split refused', undefined, split.problem)
+        if (!split.ok) throw new ApiError(422, split.problem, undefined, split.problem)
         const saved = setTurnInCredit({
           id: row.id,
           assignmentId,
           workspaceId,
           credit: split.shares,
         })
-        if (!saved) throw new ApiError(404, 'Submission not found')
+        if (!saved) throw new ApiError(404, NOT_FOUND, undefined, NOT_FOUND)
         return Response.json({ submission: saved })
       }
       case 'share-example': {
@@ -244,12 +248,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
           !row.memberIds.includes(principal.actorId) &&
           !row.teacherIds.includes(principal.actorId)
         )
-          throw new ApiError(
-            403,
-            'Only a member or a teacher of this submission may share it',
-            undefined,
-            'submission.members_only',
-          )
+          throw new ApiError(403, SHARE_FORBIDDEN, undefined, SHARE_FORBIDDEN)
         const shared = shareAsExample({ memberConsent: input.memberConsent })
         if (!shared.ok)
           throw new ApiError(403, 'The member has not agreed', undefined, shared.problem)
