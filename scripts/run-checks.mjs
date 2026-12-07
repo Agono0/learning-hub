@@ -56,6 +56,13 @@ export const MEMBERS = [
   'check:backfill-verification',
   'check:handler-reachability',
   'check:route-wiring',
+  // A handler's `access` declaration and the gate call beside it are two statements of the same
+  // rule, and nothing compared them: the handler kept refusing correctly while the declaration
+  // said something else, and the next reader believed the declaration (#2817). The gate shipped
+  // with its cases in check:tooling and was in neither this list nor NOT_IN_RUNNER, which is the
+  // state where nobody can say whether it runs at all. It needs node and the tree, runs in 40 ms
+  // and is green on main, so it is a member and not an exclusion.
+  'check:access-declarations',
   'check:duplicate-exports',
   'check:export-ambiguity',
   'check:barrel-imports',
@@ -206,6 +213,12 @@ export const MEMBERS = [
   'check:vendored:test',
   // Wired from the orphan list. Each was run once and printed a real verdict before it was added.
   'check:assets',
+  // The regeneration half of the same manifest. check:assets judges whether credits.json is true;
+  // this builds what the generator would write and fails on the difference, so a rebrand or a
+  // dependency bump cannot leave the hashes stale behind a person remembering `--write` - 61 rows
+  // were stale after the rebrand for exactly that reason. It also fails on the notices entry count
+  // that check:assets only warns about, and on a row the writer would add or drop.
+  'check:assets-fresh',
   'check:baseline-quantity',
   'check:conflict-markers',
   'test:conflict-markers',
@@ -215,6 +228,13 @@ export const MEMBERS = [
   'check:copy-literals',
   'check:percent-signs',
   'check:source-literals',
+  // A root-absolute URL written in the app's own source has to name a file under apps/web/public.
+  // /icons/icon-192.png survived at three call sites while ten others used /icon-192.png, and
+  // nothing failed: a string literal is never resolved by the bundler, and a 404 on a notification
+  // icon is a blank square rather than an error. Literals only - a built path is invisible to it -
+  // and a URL a route serves instead of public/ needs an entry in scripts/asset-paths-allow.json.
+  'check:asset-paths',
+  'check:asset-paths:test',
   'check:transactions-immediate',
   'check:ui-strings',
   'check:deps',

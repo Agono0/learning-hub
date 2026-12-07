@@ -1,0 +1,4 @@
+{
+  "note": "Root-absolute URLs that apps/web/src and apps/web/app write down but that no file under apps/web/public answers, because a route answers them. Each entry needs a reason naming that route; an entry that matches nothing fails scripts/check-asset-paths.mjs, so this stays a list of exceptions and not a baseline. Empty today: every literal the gate reads resolves against the public folder.",
+  "entries": []
+}
