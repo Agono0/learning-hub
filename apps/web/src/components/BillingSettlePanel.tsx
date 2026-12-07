@@ -26,7 +26,7 @@ import { Button, Callout, Panel, SelectField, TextField } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import './lane-catalogs/l5s-billing-settle'
 import { readerTodayKey } from '@/lib/reader-day'
 
 export interface SettleRow {
