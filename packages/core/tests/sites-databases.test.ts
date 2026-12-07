@@ -187,10 +187,6 @@ describe('SIT-003 published table', () => {
     const s = seed()
     expect(
       siteDatabaseWarnings(s, { databaseId: id(1), viewId: 'gone', columns: ['also-gone'] }),
-    ).toEqual([
-      { code: 'view_missing' },
-      { code: 'column_missing', detail: 'also-gone' },
-      { code: 'no_columns' },
-    ])
+    ).toEqual([{ code: 'view' }, { code: 'column', detail: 'also-gone' }, { code: 'empty' }])
   })
 })
