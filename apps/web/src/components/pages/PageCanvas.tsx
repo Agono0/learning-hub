@@ -134,7 +134,9 @@ export function PageCanvas() {
 
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search)
-    setWorkspaceId(fromUrl.get('workspaceId') || readDeviceStorage('pages-active-workspace') || '')
+    setWorkspaceId(
+      fromUrl.get('workspaceId') || readDeviceStorage('pages-active-workspace') || '',
+    )
     setPageId(fromUrl.get('pageId') ?? '')
     setWindowWidth(window.innerWidth)
     const onResize = () => setWindowWidth(window.innerWidth)
@@ -508,7 +510,6 @@ export function PageCanvas() {
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <label className="flex min-w-0 flex-1 items-center gap-2 text-sm">
             {t('pageCanvas.pages')}
-            {!workspaceId ? <span>{t('a3.pages.noWorkspace')}</span> : null}
             <select
               className={field}
               value={pageId}
