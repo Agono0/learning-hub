@@ -227,6 +227,10 @@ export const MEMBERS = [
   'check:hooks:test',
   'check:route-handlers',
   'check:spec-map',
+  // The bundle budget reads the build's app-build-manifest.json. The runner has no build, so here
+  // it could only ever report NOT MEASURED; the CI step after `next build` runs it with
+  // --require-build, where a missing manifest is a failure rather than a pass (#6290).
+  'check:bundle-budget',
   'check:tooling',
   // The small-box typecheck. The whole-program typecheck cannot run on a 2 GB lane box - the native
   // compiler is killed at ~1.86 GB - and this is the path that can: the closure of what changed,

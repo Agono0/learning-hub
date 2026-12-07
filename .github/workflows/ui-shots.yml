@@ -181,6 +181,12 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=6144
 
+      - name: Bundle budget
+        # This gate reads the app-build-manifest.json the Build step just wrote, and it has to run
+        # here and nowhere else: with no manifest it refuses (exit 1 under --require-build) instead
+        # of reporting a pass for a measurement that never happened (#6290).
+        run: node scripts/check-bundle-budget.mjs --require-build
+
       # The section's surfaces and the two screens that had no browser spec before this branch.
       - name: Playwright shots at 1280 and 360
         env:

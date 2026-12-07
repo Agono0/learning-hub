@@ -56,6 +56,7 @@
         "check:backfill-verification",
         "check:barrel-imports",
         "check:baseline-quantity",
+        "check:bundle-budget",
         "check:callers",
         "check:client-graph",
         "check:client-graph:test",
@@ -299,6 +300,7 @@
         "check:backfill-verification",
         "check:barrel-imports",
         "check:baseline-quantity",
+        "check:bundle-budget",
         "check:callers",
         "check:client-graph",
         "check:client-graph:test",
@@ -470,7 +472,7 @@
     },
     {
       "path": ".github/workflows/ui-shots.yml",
-      "sha256": "55d74cbe9d53b1125fe973be553762cf81aab1a2b407a892246f7f4b5e3dd323",
+      "sha256": "93a2b5a60520db1e10b01bc1fa30fd0cb3d829b65feb61e83425a2244da8a8c3",
       "directScripts": [
         "db:push",
         "db:seed",
@@ -479,6 +481,7 @@
       ],
       "directScriptPaths": [
         "scripts/build-hub-worker.mjs",
+        "scripts/check-bundle-budget.mjs",
         "scripts/flatten-barrels.mjs"
       ],
       "scriptClosure": [
@@ -542,8 +545,10 @@
     },
     {
       "path": "scripts/check-bundle-budget.mjs",
-      "sha256": "c305bd709b072295101c0ea4f4a48aaa4efa5da1f845acf710c775574dac3fed",
-      "directScriptReferences": []
+      "sha256": "721a961c8948bc781e52b61f1810cd5e741b40959d0a7e2b233db34cecde9a2f",
+      "directScriptReferences": [
+        "check:bundle-budget"
+      ]
     },
     {
       "path": "scripts/check-client-graph.mjs",
@@ -720,7 +725,7 @@
     },
     {
       "path": "scripts/check-land-ready.mjs",
-      "sha256": "cb29b05d29385dcdb2419970c4cd1259a437877f7b7b6229cb86a02d5bf9c9e3",
+      "sha256": "762255b3e39aef901e33f9138b09215b09068e0eb7a608d75447c4265f697c81",
       "directScriptReferences": [
         "check:land-ready"
       ]
@@ -1169,6 +1174,19 @@
       "workflowReferences": [
         ".github/workflows/ci.yml",
         ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:bundle-budget",
+      "command": "node scripts/check-bundle-budget.mjs --require-build",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml",
+        ".github/workflows/ui-shots.yml"
       ]
     },
     {

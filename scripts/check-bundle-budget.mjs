@@ -4,12 +4,23 @@
  *
  * Reads the Next.js App Router build manifest the production build already writes,
  * sums the raw bytes of the chunks each route loads, prints the heaviest routes, and
- * exits non-zero when a route is over budget. Missing manifests (a target that does
- * not produce them, a partial checkout) exit 0 with a note: this is a budget gate,
- * never a build blocker of its own.
+ * exits non-zero when a route is over budget.
+ *
+ * With no manifest there is nothing to measure, and a gate that reports a pass for a
+ * measurement that never happened is the defect this file was fixed for (#6290). So the two
+ * outcomes are different words and, under `--require-build`, different exit codes:
+ *
+ *   measured      -> "measured N route(s)" and a budget verdict
+ *   not measured  -> "NOT MEASURED", naming the manifest path and the step that writes it;
+ *                    exit 1 under `--require-build`, exit 0 otherwise
+ *
+ * `--require-build` is what the CI step after `next build` passes. The runner does not pass it:
+ * the runner has no build, which is why this check is in NOT_IN_RUNNER with that reason rather
+ * than in the members.
  *
  * Usage:
- *   node scripts/check-bundle-budget.mjs                     # default budget
+ *   node scripts/check-bundle-budget.mjs                       # default budget, tolerates no build
+ *   node scripts/check-bundle-budget.mjs --require-build       # no build is a failure
  *   BUNDLE_BUDGET_KB=900 node scripts/check-bundle-budget.mjs
  *   node scripts/check-bundle-budget.mjs --top 15 --json
  */
@@ -57,9 +68,15 @@ function main(argv) {
   const top = topIndex === -1 ? 10 : Number(argv[topIndex + 1]) || 10
   const asJson = argv.includes('--json')
   const budgetKb = Number(process.env.BUNDLE_BUDGET_KB ?? DEFAULT_BUDGET_KB)
+  const requireBuild = argv.includes('--require-build')
 
   if (!existsSync(manifestPath)) {
-    console.log(`bundle budget: no ${manifestPath}, skipping (build did not produce it)`)
+    const why = `no build to measure: ${manifestPath} is not there. The step that writes it is the production build (next build in apps/web, or the CI Build step that runs it).`
+    if (requireBuild) {
+      console.error(`bundle budget: NOT MEASURED - ${why}`)
+      return 1
+    }
+    console.log(`bundle budget: NOT MEASURED - ${why} Pass --require-build to make this a failure.`)
     return 0
   }
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
@@ -77,7 +94,7 @@ function main(argv) {
     console.log(JSON.stringify({ budgetKb, over, rows }, null, 2))
   } else {
     const kb = (b) => `${(b / 1024).toFixed(0)} KB`
-    console.log(`bundle budget: ${budgetKb} KB per route, ${rows.length} routes`)
+    console.log(`bundle budget: measured ${rows.length} route(s) against ${budgetKb} KB per route`)
     for (const row of rows.slice(0, top)) {
       const mark = row.bytes > budgetKb * 1024 ? 'OVER' : ' ok '
       console.log(`  ${mark} ${kb(row.bytes).padStart(9)}  ${row.route}`)
