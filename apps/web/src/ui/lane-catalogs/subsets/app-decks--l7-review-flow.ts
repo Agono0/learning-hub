@@ -111,6 +111,8 @@ registerLaneCatalogs({
     "l7.decks.state.new": "new",
     "l7.decks.state.relearning": "relearning",
     "l7.decks.state.review": "review",
+    "l7.decks.system.dualCoding": "Dual Coding",
+    "l7.decks.system.selfExplanation": "Self Explanation",
     "l7.decks.tagFilter": "tag filter (comma-sep)",
     "l7.decks.title": "Decks & Cards",
     "l7.decks.tools": "Tools",
