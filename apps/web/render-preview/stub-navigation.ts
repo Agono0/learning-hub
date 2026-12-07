@@ -67,3 +67,14 @@ const NOOP_ROUTER = {
 export function useRouter() {
   return NOOP_ROUTER
 }
+
+/**
+ * `notFound()` from `next/navigation`. In a still harness there is no 404 boundary to throw to, so a
+ * route that would 404 renders the error it would have shown rather than taking the whole bundle down
+ * with an unhandled throw during render. Pages that call it inside a component body still work: the
+ * throw is caught by the page's own error state, and a page that calls it at module scope gets a
+ * blank frame instead of a blank screen with no explanation.
+ */
+export function notFound(): never {
+  throw new Error('NEXT_NOT_FOUND')
+}
