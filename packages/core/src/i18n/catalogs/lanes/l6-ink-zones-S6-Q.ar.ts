@@ -37,7 +37,7 @@ export const ar: Record<string, string> = {
   'l6.ink.regions.suggestHint':
     'متوقف افتراضيًا. يعمل على هذا الجهاز، ويقترح فقط، ولا يحدّد شيئًا حتى توافق.',
   'l6.ink.regions.suggestRun': 'ابحث عن مناطق',
-  'l6.ink.regions.suggestion': 'مجموعة من {strokes} خطوط',
+  'l6.ink.regions.suggestion': 'مجموعة من {strokes, plural, zero {صفر خط} one {خط واحد} two {خطين} few {# خطوط} many {# خطًا} other {# خط}}',
   'l6.ink.regions.accept': 'سمّها',
   'l6.ink.regions.discard': 'تجاهل',
   'l6.ink.regions.sourceLabel': 'منطقة حبر',

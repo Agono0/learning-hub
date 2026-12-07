@@ -57,11 +57,15 @@ vi.mock('@/lib/transport', () => ({ apiGet: async () => ({}), apiSend: async () 
 // component passes it straight into createTranslator, so a tuple here hands the
 // translator an array and the render dies in localeChain with
 // "tag.split is not a function" - a red that looks like a component defect.
-vi.mock('@/lib/settings-store', () => ({
-  useStoredSetting: () => 'en',
-  // format.ts asks the store for the active locale directly; a mock that omits it throws on import.
-  readStoredSetting: (id: string) => (id === 'language.locale' ? 'en' : undefined),
-}))
+vi.mock('@/lib/settings-store', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/settings-store')>()
+  return {
+    ...actual,
+    useStoredSetting: () => 'en',
+    // format.ts reads the locale through the non-hook read; on an empty device that is the default.
+    readStoredSetting: (id: string) => actual.readStoredSetting(id),
+  }
+})
 
 import { ExamSittingStudio, reviewableSittings } from '@/components/exam-profiles/ExamSittingStudio'
 

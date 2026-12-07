@@ -208,7 +208,6 @@
   "packages/core/src/i18n/catalogs/lanes/l7-review-flow.ts:l7.decks.addOption|apps/web/tests/dom/reading-callers.test.tsx": "l7.decks.addOption",
   "packages/core/src/i18n/catalogs/legacy-en.ts:vault.canvas.type.text|apps/web/tests/dom/reading-errors-locale.test.tsx": "vault.canvas.type.text",
   "packages/core/src/i18n/catalogs/legacy-en.ts:vault.canvas.type.text|apps/web/tests/dom/reading-pen-input.test.tsx": "vault.canvas.type.text",
-  "packages/core/src/i18n/catalogs/lanes/l3-designer-settings.ts:designer.pageWidth.wide|apps/web/tests/dom/reading-pen-input.test.tsx": "designer.pageWidth.wide",
   "packages/core/src/i18n/catalogs/lanes/l9-courses-social.ts:l9.teach.departed|apps/web/tests/dom/reading-pen-settings.test.tsx": "l9.teach.departed",
   "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts:s4r.projects.10|apps/web/tests/dom/reading-remaining-english.test.tsx": "s4r.projects.10",
   "packages/core/src/i18n/catalogs/lanes/s4-ar-studios.ts:s4h.dynamicassessmenthud.13|apps/web/tests/dom/reading-remaining-english.test.tsx": "s4h.dynamicassessmenthud.13",

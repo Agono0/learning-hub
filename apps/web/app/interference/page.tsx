@@ -98,7 +98,7 @@ export default function InterferencePage() {
   async function answer(correct: boolean) {
     if (!drill) return
     const r = right + (correct ? 1 : 0)
-    if (step + 1 >= drill.items.length) {
+    if (step + 1 >= (drill.items?.length ?? 0)) {
       await act(drillLogBody(drill, r))
       setDrill(null)
       await load()
@@ -134,12 +134,12 @@ export default function InterferencePage() {
       {drill ? (
         <Panel>
           <h2 className="text-sm font-semibold">
-            {t('interference.drill.heading', { step: step + 1, total: drill.items.length })}
+            {t('interference.drill.heading', { step: step + 1, total: drill.items?.length ?? 0 })}
           </h2>
-          <p className="mt-2 text-sm">{drill.items[step]?.prompt}</p>
+          <p className="mt-2 text-sm">{drill.items?.[step]?.prompt}</p>
           {revealed ? (
             <>
-              <p className="mt-2 text-sm font-medium">{drill.items[step]?.expected}</p>
+              <p className="mt-2 text-sm font-medium">{drill.items?.[step]?.expected}</p>
               <div className="mt-2 flex gap-2">
                 <button
                   type="button"
@@ -171,31 +171,31 @@ export default function InterferencePage() {
       {data ? (
         <div aria-live="polite" className="space-y-4">
           <Panel>
-            <p className="text-sm font-medium">{serverText(data.report.headline, t)}</p>
+            <p className="text-sm font-medium">{serverText(data.report?.headline ?? '', t)}</p>
             <p className="text-xs text-neutral-500">
-              {t('interference.summary.scanned', { n: data.audit.scanned })}{' '}
-              {t('interference.summary.dismissed', { n: data.audit.dismissed })}{' '}
-              {t('interference.summary.confirmed', { n: data.audit.confirmed })}
+              {t('interference.summary.scanned', { n: data.audit?.scanned ?? 0 })}{' '}
+              {t('interference.summary.dismissed', { n: data.audit?.dismissed ?? 0 })}{' '}
+              {t('interference.summary.confirmed', { n: data.audit?.confirmed ?? 0 })}
             </p>
             <ul className="mt-2 list-disc ps-5 text-sm">
-              {data.report.advice.map((a) => (
+              {(data.report?.advice ?? []).map((a) => (
                 <li key={a}>{serverText(a, t)}</li>
               ))}
             </ul>
             <ul className="mt-2 list-disc ps-5 text-xs text-neutral-500">
-              {data.report.caveats.map((c) => (
+              {(data.report?.caveats ?? []).map((c) => (
                 <li key={c}>{serverText(c, t)}</li>
               ))}
             </ul>
           </Panel>
 
-          {data.audit.pairs.length === 0 ? (
+          {(data.audit?.pairs?.length ?? 0) === 0 ? (
             <EmptyState icon={<Copy aria-hidden />} title={t('interference.empty.title')}>
               {t('interference.empty.body')}
             </EmptyState>
           ) : (
             <ul className="space-y-3">
-              {data.audit.pairs.map((p) => (
+              {(data.audit?.pairs ?? []).map((p) => (
                 <li key={`${p.a}:${p.b}`}>
                   <Panel>
                     <p className="text-sm font-medium">
@@ -223,9 +223,9 @@ export default function InterferencePage() {
                         evidence: evidenceLine(p.evidence, t),
                       })}
                     </p>
-                    <p className="mt-1 text-sm">{serverText(p.advice.headline, t)}</p>
+                    <p className="mt-1 text-sm">{serverText(p.advice?.headline ?? '', t)}</p>
                     <ul className="list-disc ps-5 text-xs">
-                      {p.advice.steps.map((s) => (
+                      {(p.advice?.steps ?? []).map((s) => (
                         <li key={s}>{serverText(s, t)}</li>
                       ))}
                     </ul>
@@ -273,13 +273,13 @@ export default function InterferencePage() {
             </ul>
           )}
 
-          {data.drills.length > 0 ? (
+          {(data.drills?.length ?? 0) > 0 ? (
             <Panel>
               <h2 className="text-sm font-semibold">
                 {t('interference.drills.heading', { days: 30 })}
               </h2>
               <ul className="mt-1 text-xs text-neutral-600">
-                {data.drills.map((d) => (
+                {(data.drills ?? []).map((d) => (
                   <li key={`${d.a}:${d.b}`}>
                     {t('interference.drills.row', {
                       a: d.a,

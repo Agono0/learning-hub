@@ -20,41 +20,32 @@
  *    - Cognitive Effort Index (CEI) & Generative Retention Multiplier (ρ).
  */
 
-import { z } from 'zod'
 import { computeSimilarity, type GenerationTier } from './shared'
 
 // ---------------------------------------------------------------------------
 // 1. Types & Zod Schemas
 // ---------------------------------------------------------------------------
 
-export const bjorkQuadrantEnum = z.enum([
-  'high_ss_high_rs', // Overlearned / Active Focus (high storage, immediate access)
-  'high_ss_low_rs', // Ideal Desirable Difficulty Target (high storage, needs effortful retrieval)
-  'low_ss_low_rs', // Novice / Deeply Extinct (needs basic scaffolding)
-  'low_ss_high_rs', // Perceptual Fluency Illusion Trap (just read/crammed, access without storage)
-])
+export type BjorkQuadrant =
+  | 'high_ss_high_rs' // Overlearned / active focus: high storage, immediate access
+  | 'high_ss_low_rs' // The desirable-difficulty target: high storage, effortful retrieval
+  | 'low_ss_low_rs' // Novice / deeply extinct: needs basic scaffolding
+  | 'low_ss_high_rs' // Fluency illusion: just read or crammed, access without storage
 
-export type BjorkQuadrant = z.infer<typeof bjorkQuadrantEnum>
-
-export const bjorkMemoryStateSchema = z.object({
-  conceptId: z.string(),
-  conceptTitle: string(),
-  /** Storage Strength (SS): 1 to 100. Entrenchment & inter-association in long-term memory */
-  storageStrength: z.number().min(1).max(100),
-  /** Retrieval Strength (RS): 0 to 1. Current momentary accessibility */
-  retrievalStrength: z.number().min(0).max(1),
-  lastRetrievedAt: z.string(),
-  quadrant: bjorkQuadrantEnum,
-  /** Projected storage strength gain if retrieved successfully right now */
-  projectedStorageDelta: z.number(),
-  estimatedHalfLifeHours: z.number(),
-})
-
-function string(): z.ZodString {
-  return z.string()
+/** A concept's Bjork storage and retrieval strength. */
+export interface BjorkMemoryState {
+  conceptId: string
+  conceptTitle: string
+  /** Storage strength, 1-100: entrenchment and inter-association in long-term memory. */
+  storageStrength: number
+  /** Retrieval strength, 0-1: current momentary accessibility. */
+  retrievalStrength: number
+  lastRetrievedAt: string
+  quadrant: BjorkQuadrant
+  /** Projected storage strength gain from a successful retrieval right now. */
+  projectedStorageDelta: number
+  estimatedHalfLifeHours: number
 }
-
-export type BjorkMemoryState = z.infer<typeof bjorkMemoryStateSchema>
 
 export interface RungDefinition {
   challengePrompt: string

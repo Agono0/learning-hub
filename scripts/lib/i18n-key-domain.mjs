@@ -186,6 +186,140 @@ function expressionDomain(node, sf, narrowed = new Map()) {
   return null
 }
 
+/**
+ * Whether the string this expression builds is ever handed to a translator.
+ *
+ * The head test alone admits any dotted template whose prefix looks like a catalog namespace, so a
+ * storage key (`ambient.mixer.v1`), a notification template id (`vault.notify.new-item`) and an
+ * error code all read as dynamic key uses. They are not: nothing translates them, so no catalog key
+ * is missing when one of them resolves to nothing.
+ *
+ * The rule is deliberately small, so a person reading this file can predict its answer:
+ *
+ * - the expression is an argument of a translator call - `t`, `tL6`, `tX`, `translate`, `tr`, or a
+ *   member call with one of those names, and `.has` because a lookup is a lookup;
+ * - the expression is assigned to a `const`/`let` that is used as such an argument in the same file;
+ * - the expression is returned from a named function, and a call to that function in the same file
+ *   is itself an argument of a translator call.
+ *
+ * Anything else - compared, stored, spread into an object, returned as an error code or a template
+ * id - does not count. One hop, in one file: a key that leaves the file inside an object property is
+ * not seen, and this file says so rather than pretending otherwise.
+ */
+// This repo's translator names: `t` from useAppTranslator, `c`/`copy` where the translator is
+// the copy helper, `has` for a guarded lookup, `tr`/`translate` in the mail and template paths,
+// and the lane helpers `tL6`, `tX`-style.
+const TRANSLATOR_CALLEE = /^(t|c|copy|has|tr|translate|tL\d+|t[A-Z][A-Za-z0-9]*)$/
+
+function isTranslatorCall(call) {
+  if (!ts.isCallExpression(call)) return false
+  const callee = call.expression
+  if (ts.isIdentifier(callee)) return TRANSLATOR_CALLEE.test(callee.text)
+  if (ts.isPropertyAccessExpression(callee))
+    return TRANSLATOR_CALLEE.test(callee.name.text) || callee.name.text === 'has'
+  return false
+}
+
+/**
+ * True when the call receives a translator as one of its own arguments, as in
+ * `lookup(t, \`l7.ov.class.${n.errorClass}\`, fallback)`: a helper that was handed the translator is
+ * translating the string it was handed.
+ */
+function takesTranslator(call) {
+  return call.arguments.some((arg) => {
+    const a = unwrap(arg)
+    return ts.isIdentifier(a) && TRANSLATOR_CALLEE.test(a.text)
+  })
+}
+
+/** True when `name` is used as a translator argument anywhere in this file. */
+function namePassedToTranslator(sf, name) {
+  let found = false
+  const walk = (node) => {
+    if (found) return
+    if (ts.isCallExpression(node) && isTranslatorCall(node)) {
+      for (const arg of node.arguments) {
+        const a = unwrap(arg)
+        if (ts.isIdentifier(a) && a.text === name) {
+          found = true
+          return
+        }
+      }
+    }
+    ts.forEachChild(node, walk)
+  }
+  walk(sf)
+  return found
+}
+
+/** The name of the function whose body contains `node`, when it has one. */
+function enclosingFunctionName(node) {
+  for (let n = node.parent; n; n = n.parent) {
+    if (ts.isFunctionDeclaration(n) && n.name) return n.name.text
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer) return n.name.text
+    if (ts.isMethodDeclaration(n) && ts.isIdentifier(n.name)) return n.name.text
+  }
+  return null
+}
+
+/** True when a call to `name` in this file is itself an argument of a translator call. */
+function functionResultTranslated(sf, name) {
+  let found = false
+  const walk = (node) => {
+    if (found) return
+    if (
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === name
+    ) {
+      let parent = node.parent
+      while (parent && (ts.isParenthesizedExpression(parent) || ts.isAsExpression(parent)))
+        parent = parent.parent
+      if (parent && ts.isCallExpression(parent) && isTranslatorCall(parent)) {
+        found = true
+        return
+      }
+    }
+    ts.forEachChild(node, walk)
+  }
+  walk(sf)
+  return found
+}
+
+export function reachesTranslator(node, sf) {
+  let n = unwrap(node)
+  for (;;) {
+    const parent = n.parent
+    if (!parent) return false
+    if (
+      ts.isParenthesizedExpression(parent) ||
+      ts.isAsExpression(parent) ||
+      ts.isSatisfiesExpression(parent) ||
+      ts.isNonNullExpression(parent) ||
+      ts.isTypeAssertionExpression(parent)
+    ) {
+      n = parent
+      continue
+    }
+    if (ts.isConditionalExpression(parent)) {
+      n = parent
+      continue
+    }
+    if (
+      ts.isCallExpression(parent) &&
+      parent.arguments.some((arg) => unwrap(arg) === n)
+    )
+      return isTranslatorCall(parent) || takesTranslator(parent)
+    if (ts.isVariableDeclaration(parent) && parent.initializer === n && ts.isIdentifier(parent.name))
+      return namePassedToTranslator(sf, parent.name.text)
+    if (ts.isReturnStatement(parent) || ts.isArrowFunction(parent)) {
+      const name = enclosingFunctionName(parent)
+      return name ? functionResultTranslated(sf, name) : false
+    }
+    return false
+  }
+}
+
 /** A key expression as literal and non-literal parts, or null when `node` is not one. */
 function keyParts(node) {
   if (ts.isTemplateExpression(node)) {
@@ -222,6 +356,7 @@ export function dynamicKeysFromSource(text, fileName, isCatalogKey, isKeyHead = 
   const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true)
   const keys = new Set()
   const unresolved = []
+  const notTranslator = []
   const seen = new Set()
   const visit = (node) => {
     const parts = keyParts(node)
@@ -233,6 +368,10 @@ export function dynamicKeysFromSource(text, fileName, isCatalogKey, isKeyHead = 
       })
       const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1
       const shown = node.getText(sf).replace(/\s+/g, ' ').slice(0, 100)
+      if (!reachesTranslator(node, sf)) {
+        notTranslator.push({ line, text: shown })
+        return
+      }
       let product = ['']
       let reason = null
       for (const part of parts) {
@@ -260,5 +399,5 @@ export function dynamicKeysFromSource(text, fileName, isCatalogKey, isKeyHead = 
     ts.forEachChild(node, visit)
   }
   visit(sf)
-  return { keys, unresolved }
+  return { keys, unresolved, notTranslator }
 }

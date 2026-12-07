@@ -86,6 +86,9 @@ export function PrintDeckSheet({ request }: { request: PrintRouteRequest }) {
   const [rangeFrom, setRangeFrom] = useState('')
   const [rangeTo, setRangeTo] = useState('')
   const [error, setError] = useState<string | null>(null)
+  // PRK-002: a deck that came from a channel which forbids re-export does not print as a sheet
+  // either, because the sheet is the same deck leaving as paper.
+  const [refused, setRefused] = useState(false)
   // Bumped by the retry control so the load effect runs again.
   const [attempt, setAttempt] = useState(0)
   const [rowHeights, setRowHeights] = useState<number[] | null>(null)
@@ -116,8 +119,14 @@ export function PrintDeckSheet({ request }: { request: PrintRouteRequest }) {
         }
         setCards(all)
         if (deckId) {
-          const decksRes = await apiGet<{ decks: { id: number; name: string }[] }>('/api/decks')
-          setDeckName(decksRes.decks.find((deck) => String(deck.id) === deckId)?.name ?? null)
+          const decksRes = await apiGet<{
+            decks: { id: number; name: string; exportable?: boolean | null }[]
+          }>('/api/decks')
+          const found = decksRes.decks.find((deck) => String(deck.id) === deckId)
+          setDeckName(found?.name ?? null)
+          // PRK-002: the flag is the deck's, not this sheet's, so both the export API and the print
+          // view read one answer. A null flag is an older row and prints as it always did.
+          setRefused(found?.exportable === false)
         }
       } catch {
         setError(t.t('l11b.print.err'))
@@ -253,6 +262,14 @@ export function PrintDeckSheet({ request }: { request: PrintRouteRequest }) {
     return (
       <div className="space-y-3 p-6">
         <p className="text-sm text-neutral-700 dark:text-neutral-200">{error}</p>
+        {recoveryControls}
+      </div>
+    )
+  }
+  if (refused) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-3 p-6 print:hidden">
+        <p className="text-sm text-neutral-700 dark:text-neutral-200">{t.t('l11b.print.refused')}</p>
         {recoveryControls}
       </div>
     )

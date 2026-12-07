@@ -42,6 +42,7 @@ import {
   INVALID_QUERY_CODE,
   INVALID_QUERY_MESSAGE,
 } from '@learning-hub/core/platform-server/http'
+import { wasCapabilityChecked } from './key-scope-mark'
 
 /**
  * Timezone offset in `Date#getTimezoneOffset()` semantics — the client sends
@@ -392,7 +393,16 @@ export function withRoute<C = unknown>(
       return response
     }
     try {
-      return finish(await handler(req, await normalizeRouteContext(context)))
+      const response = await handler(req, await normalizeRouteContext(context))
+      // A key is admitted by identity, and what it may do is the scopes it was minted with. A
+      // handler that came back without anything reading those scopes treated the key as its owner,
+      // so the answer is refused here - at the end of the request, where every helper has had its
+      // chance to name the capability. Refusing at identity resolution instead saw "nothing named
+      // yet" on every request and refused every key everywhere (#5718).
+      const principal = principalOf(req)
+      if (principal?.via === 'api_key' && !wasCapabilityChecked(principal))
+        throw new ApiError(403, 'This route does not accept keys', undefined, 'key_route_ungated')
+      return finish(response)
     } catch (err) {
       if (err instanceof ApiError)
         return finish(jsonError(err.status, err.message, err.detail, err.code))

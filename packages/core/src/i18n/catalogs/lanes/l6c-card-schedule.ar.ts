@@ -7,6 +7,7 @@ export const ar: Record<string, string> = {
   'l6c.cs.noDecks': 'لا توجد مجموعات بعد. أنشئ مجموعة وأضف إليها بطاقات أولاً.',
   'l6c.cs.loading': 'جارٍ تحميل البطاقات',
   'l6c.cs.loadError': 'تعذّر تحميل البطاقات. لم يتغيّر شيء.',
+  'l6c.cs.retry': 'إعادة المحاولة',
   'l6c.cs.state.0': 'جديدة',
   'l6c.cs.state.1': 'قيد التعلّم',
   'l6c.cs.state.2': 'مراجعة',

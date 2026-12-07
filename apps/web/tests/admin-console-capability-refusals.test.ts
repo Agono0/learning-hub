@@ -504,6 +504,14 @@ const DRIVEN: Row[] = [
       )
     },
   },
+  {
+    id: 'admin/storage',
+    method: 'GET',
+    run: async (c) => {
+      const m = await import('@/server/handlers/admin/storage/route')
+      return m.GET(req(c, `/api/admin/storage?workspaceId=${c.workspaceId}`))
+    },
+  },
 ]
 
 /**
@@ -520,8 +528,8 @@ const NOT_COVERED: Readonly<Record<string, string>> = {
   'admin/members/import/commit': 'covered by admin-member-invite-capability.test.ts',
   'admin/restore-points': 'covered by backup-safety-restore-capability.test.ts',
   'admin/runtime': 'open, needs a capability name: #4957 — the handler asks for none at all',
-  'admin/storage':
-    'broken, not refused: answers 500 for the owner too (#4978) — add the row when it answers',
+  'admin/settings': 'gate in review: #4952 / PR #4953 — add the row when it lands',
+  'admin/workspace-rules': 'not yet driven: no fixture written',
   'admin/workspace/delete': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/delete/cancel': 'covered by admin-danger-delete-steps-capability.test.ts',
   'admin/workspace/delete/confirm': 'covered by admin-danger-delete-steps-capability.test.ts',

@@ -113,3 +113,36 @@ describe('dynamicKeysFromSource: a chain of narrowing tests', () => {
     assert.deepEqual(reached(source), ['a.x', 'a.y', 'a.z'])
   })
 })
+
+describe('dynamicKeysFromSource: a built string counts only when it reaches a translator', () => {
+  it('does not count a string that is only compared', () => {
+    const source = "const f = (id: 'x' | 'y') => { const k = `a.${id}`; return k === 'a.x' }"
+    const read1 = read(source)
+    assert.equal(read1.keys.size, 0)
+    assert.equal(read1.notTranslator.length, 1, 'compared, so not a key use')
+  })
+
+  it('does not count a string stored in an object property', () => {
+    const source = "const f = (id: 'x' | 'y') => ({ storageKey: `a.${id}` })"
+    const read1 = read(source)
+    assert.equal(read1.keys.size, 0)
+    assert.equal(read1.notTranslator.length, 1)
+  })
+
+  it('counts a const that is passed to the translator', () => {
+    const source = "const f = (id: 'x' | 'y') => { const k = `a.${id}`; return t(k) }"
+    assert.deepEqual(reached(source), ['a.x', 'a.y'])
+    assert.equal(read(source).notTranslator.length, 0)
+  })
+
+  it('counts a function result the translator receives', () => {
+    const source =
+      "function key(id: 'x' | 'y') { return `a.${id}` }\nconst f = (id: 'x' | 'y') => t(key(id))"
+    assert.deepEqual(reached(source), ['a.x', 'a.y'])
+  })
+
+  it('counts a string handed to a call that already receives a translator', () => {
+    const source = "const f = (id: 'x' | 'y') => lookup(t, `a.${id}`, 'fallback')"
+    assert.deepEqual(reached(source), ['a.x', 'a.y'])
+  })
+})

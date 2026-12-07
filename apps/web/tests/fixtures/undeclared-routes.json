@@ -38,7 +38,8 @@
     "api/share/plan/view",
     "api/v1/telemetry/crash",
     "api/verify/certificate",
-    "api/verify/exam-certificate"
+    "api/verify/exam-certificate",
+    "capture/share-target"
   ],
   "undeclared": [
     "api/academic-calendars",
@@ -207,6 +208,7 @@
     "api/capture/sources",
     "api/capture/sources/[id]",
     "api/capture/sources/[id]/attach",
+    "api/capture/sources/[id]/restore",
     "api/capture/sources/bibliography",
     "api/capture/usage",
     "api/cards",
@@ -382,6 +384,7 @@
     "api/deletion-requests/[id]/cancel",
     "api/deletion-requests/record",
     "api/deletion-requests/run",
+    "api/deletion-restore",
     "api/deliberate",
     "api/designs",
     "api/devices/pairing",
@@ -719,6 +722,7 @@
     "api/periodic-notes",
     "api/periodic-notes/template",
     "api/physio",
+    "api/physio/priming",
     "api/planner/blocks",
     "api/planner/blocks/[id]",
     "api/planner/busy",
@@ -827,6 +831,7 @@
     "api/selections",
     "api/selections/[id]",
     "api/selections/[id]/run",
+    "api/self-explanation/cards",
     "api/session-notes",
     "api/session-notes/[id]",
     "api/sessions",

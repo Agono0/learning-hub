@@ -25,7 +25,6 @@ vi.mock('@learning-hub/core/successive-relearning/successive-relearning-engine.s
 })
 
 declare global {
-  // eslint-disable-next-line no-var
   var __srThrow: boolean | undefined
 }
 

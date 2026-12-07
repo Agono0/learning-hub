@@ -12,6 +12,7 @@ export const en: Record<string, string> = {
   'l6c.cs.noDecks': 'There are no decks yet. Make a deck and add cards to it first.',
   'l6c.cs.loading': 'Loading cards',
   'l6c.cs.loadError': 'The cards did not load. Nothing was changed.',
+  'l6c.cs.retry': 'Try again',
   'l6c.cs.state.0': 'New',
   'l6c.cs.state.1': 'Learning',
   'l6c.cs.state.2': 'Review',

@@ -17,6 +17,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Button, EmptyState, Panel, SelectField, TextField, Toggle } from '@/ui'
 import { readDeviceStorage } from '@/lib/device-storage'
+import { useReadResult } from '@/lib/read-state'
 import { apiGet } from '@/lib/transport'
 import {
   CITATION_FORMATS,
@@ -42,6 +43,7 @@ import {
   type ExportKind,
 } from '@learning-hub/core/reading/annotated-export'
 import type { DocMetaRecord } from '@learning-hub/core/reading/meta'
+import { LocalizedLoadFailure } from '@/components/LocalizedLoadFailure'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import { useStudioSources } from '@/components/reading/studio/use-studio-sources'
 import '../reading-lane-catalogs'
@@ -81,7 +83,6 @@ export function CitationsPanel({ className }: { className?: string }) {
   const { sources } = useStudioSources()
   const [meta, setMeta] = useState<Record<string, DocMetaRecord>>({})
   const [sourceId, setSourceId] = useState('')
-  const [highlights, setHighlights] = useState<HighlightRow[]>([])
   const [passage, setPassage] = useState('')
   const [format, setFormat] = useState<CiteFormat>('plain')
   const [pageLabel, setPageLabel] = useState('')
@@ -94,26 +95,26 @@ export function CitationsPanel({ className }: { className?: string }) {
     setMeta(readMeta())
   }, [])
 
+  const read = useReadResult(
+    async () => {
+      const result = await apiGet<{ highlights: HighlightRow[] }>('/api/reading/highlights', {
+        sourceId: Number(sourceId),
+      })
+      return (result.highlights ?? []).map((row) => ({
+        id: row.id,
+        text: row.text,
+        note: row.note,
+      }))
+    },
+    sourceId,
+    { enabled: sourceId !== '' },
+  )
+  const highlights = read.state.status === 'ready' ? read.state.data : []
+
   useEffect(() => {
-    if (sourceId === '') return
-    let live = true
-    apiGet<{ highlights: HighlightRow[] }>('/api/reading/highlights', {
-      sourceId: Number(sourceId),
-    })
-      .then((result) => {
-        if (!live) return
-        const rows = result.highlights ?? []
-        setHighlights(rows.map((row) => ({ id: row.id, text: row.text, note: row.note })))
-        setPassage(rows[0]?.text ?? '')
-      })
-      .catch(() => {
-        if (!live) return
-        setHighlights([])
-      })
-    return () => {
-      live = false
-    }
-  }, [sourceId])
+    if (read.state.status !== 'ready') return
+    setPassage(read.state.data[0]?.text ?? '')
+  }, [read.state])
 
   const selected = sources.find((source) => source.id === sourceId) ?? null
 
@@ -234,6 +235,12 @@ export function CitationsPanel({ className }: { className?: string }) {
 
       {sourceId === '' ? (
         <EmptyState title={t('l6d.cite.pickTitle')} description={t('l6d.cite.pickNote')} />
+      ) : read.state.status === 'failed' ? (
+        <LocalizedLoadFailure
+          error={read.state.error}
+          what={t('l6d.cite.passage')}
+          onRetry={read.reload}
+        />
       ) : (
         <div className="space-y-2">
           {highlights.length > 0 ? (
@@ -299,81 +306,83 @@ export function CitationsPanel({ className }: { className?: string }) {
         </Button>
       </section>
 
-      <section aria-label={t('l6d.cite.export')} className="space-y-2" data-testid="export-plan">
-        <h3 className="text-sm font-medium">{t('l6d.cite.export')}</h3>
-        <div className="flex flex-wrap items-end gap-2">
-          <SelectField
-            label={t('l6d.cite.exportKind')}
-            value={kind}
-            onChange={(event) => setKind(event.target.value as ExportKind)}
-            className="w-56"
-          >
-            <option value="notes-epub">{t('l6d.cite.exportNotes')}</option>
-            <option value="flattened-pdf">{t('l6d.cite.exportFlattened')}</option>
-          </SelectField>
-          <TextField
-            label={t('l6d.cite.sizeMb')}
-            type="number"
-            min={0}
-            value={sizeMb}
-            onChange={(event) => setSizeMb(event.target.value)}
-            className="w-28"
-          />
-          <Toggle
-            label={t('l6d.cite.hiddenLayers')}
-            checked={includeHidden}
-            onChange={setIncludeHidden}
-          />
-        </div>
-        {exportPlan === null ? (
-          <p className="text-xs text-tertiary">{t('l6d.cite.exportNeedsDocument')}</p>
-        ) : (
-          <div className="space-y-1 text-xs">
-            <p dir="ltr" className="font-medium">
-              {exportPlan.filename}
-            </p>
-            <p className="text-tertiary">
-              {exportPlan.background
-                ? t('l6b.notes.background', {
-                    n: exportPlan.annotations.length,
-                    max: String(BACKGROUND_EXPORT_BYTES / (1024 * 1024)),
-                  })
-                : t('l6d.cite.exportForeground', { n: exportPlan.annotations.length })}
-            </p>
-            {exportPlan.hiddenDropped ? (
-              <p className="text-tertiary">{t('l6d.cite.hiddenDropped')}</p>
-            ) : null}
-            <Button
-              variant="ghost"
-              onClick={() =>
-                download(
-                  exportFilename(
-                    {
-                      id: selected?.id ?? '',
-                      title: selected?.title ?? 'reading',
-                      sourcePath: '',
-                      sizeBytes: 0,
-                    },
-                    'notes-epub',
-                  ).replace(/\.epub$/, '.md'),
-                  notesMarkdown(
-                    {
-                      id: selected?.id ?? '',
-                      title: selected?.title ?? 'reading',
-                      sourcePath: '',
-                      sizeBytes: 0,
-                    },
-                    exportPlan.annotations,
-                  ),
-                  'text/markdown;charset=utf-8',
-                )
-              }
+      {read.state.status === 'failed' ? null : (
+        <section aria-label={t('l6d.cite.export')} className="space-y-2" data-testid="export-plan">
+          <h3 className="text-sm font-medium">{t('l6d.cite.export')}</h3>
+          <div className="flex flex-wrap items-end gap-2">
+            <SelectField
+              label={t('l6d.cite.exportKind')}
+              value={kind}
+              onChange={(event) => setKind(event.target.value as ExportKind)}
+              className="w-56"
             >
-              {t('l6d.cite.downloadNotes')}
-            </Button>
+              <option value="notes-epub">{t('l6d.cite.exportNotes')}</option>
+              <option value="flattened-pdf">{t('l6d.cite.exportFlattened')}</option>
+            </SelectField>
+            <TextField
+              label={t('l6d.cite.sizeMb')}
+              type="number"
+              min={0}
+              value={sizeMb}
+              onChange={(event) => setSizeMb(event.target.value)}
+              className="w-28"
+            />
+            <Toggle
+              label={t('l6d.cite.hiddenLayers')}
+              checked={includeHidden}
+              onChange={setIncludeHidden}
+            />
           </div>
-        )}
-      </section>
+          {exportPlan === null ? (
+            <p className="text-xs text-tertiary">{t('l6d.cite.exportNeedsDocument')}</p>
+          ) : (
+            <div className="space-y-1 text-xs">
+              <p dir="ltr" className="font-medium">
+                {exportPlan.filename}
+              </p>
+              <p className="text-tertiary">
+                {exportPlan.background
+                  ? t('l6b.notes.background', {
+                      n: exportPlan.annotations.length,
+                      max: String(BACKGROUND_EXPORT_BYTES / (1024 * 1024)),
+                    })
+                  : t('l6d.cite.exportForeground', { n: exportPlan.annotations.length })}
+              </p>
+              {exportPlan.hiddenDropped ? (
+                <p className="text-tertiary">{t('l6d.cite.hiddenDropped')}</p>
+              ) : null}
+              <Button
+                variant="ghost"
+                onClick={() =>
+                  download(
+                    exportFilename(
+                      {
+                        id: selected?.id ?? '',
+                        title: selected?.title ?? 'reading',
+                        sourcePath: '',
+                        sizeBytes: 0,
+                      },
+                      'notes-epub',
+                    ).replace(/\.epub$/, '.md'),
+                    notesMarkdown(
+                      {
+                        id: selected?.id ?? '',
+                        title: selected?.title ?? 'reading',
+                        sourcePath: '',
+                        sizeBytes: 0,
+                      },
+                      exportPlan.annotations,
+                    ),
+                    'text/markdown;charset=utf-8',
+                  )
+                }
+              >
+                {t('l6d.cite.downloadNotes')}
+              </Button>
+            </div>
+          )}
+        </section>
+      )}
 
       {notice !== null ? (
         <p className="text-xs text-tertiary" role="status">

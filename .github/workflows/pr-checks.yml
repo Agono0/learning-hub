@@ -1,6 +1,6 @@
 name: PR checks
 
-# What this PR added, measured against its merge base. Three checks, and nothing else.
+# What this PR added, measured against its merge base. Four checks, and nothing else.
 #
 # Why this file exists. ci.yml runs on main only, by the owner's instruction of 2026-12-02, so a
 # branch's cost is first measured after it has merged. #2127 is the measured case: 278 KB of eager
@@ -24,6 +24,14 @@ name: PR checks
 #                    head run fails on findings that are not in it.
 #   render manifest  already PR-scoped: --base of the merge base, so it reads the pages this PR
 #                    changed and their verdicts.
+#
+# The fourth check is not a delta check and does not fit that shape: a type error is not a count, so
+# `typecheck` runs once, on the tree that will merge, over `@learning-hub/core` and `@learning-hub/db`
+# only. It exists because nothing else typechecks a pull request at all. `ci.yml` runs typecheck on a
+# push to main and on dispatch, `release-ci.yml` on a main push or a tag, and this file was the only
+# pull_request workflow, running the three delta checks above - so every merge was the first
+# typecheck of its own change. c27e40260 landed a TS2339 that way. `apps/web` stays out: its
+# typecheck script drives the web build, which is main CI's cost to pay, not a PR's couple of minutes.
 #
 # It does not run check:members: 56 steps is half an hour, and a PR should learn what it broke in a
 # couple of minutes. That list still runs for a code-changing pull request, from ci.yml's static job,
@@ -185,3 +193,35 @@ jobs:
             echo "Nothing added against the merge base. This says nothing about whether main is healthy: that is main CI's job."
           fi
           exit "$fail"
+
+  typecheck:
+    name: Typecheck the packages this PR can break
+    # Same-repo PRs only, for the same reason as `added`: this reads this repository's own tree, and
+    # no secret is used here.
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # A type error names its own file and line, so the two runs stay separate steps: one look at
+      # the log says which package broke rather than which package happened to run first.
+      - name: Typecheck @learning-hub/core
+        run: bun run --filter @learning-hub/core typecheck
+
+      - name: Typecheck @learning-hub/db
+        run: bun run --filter @learning-hub/db typecheck
