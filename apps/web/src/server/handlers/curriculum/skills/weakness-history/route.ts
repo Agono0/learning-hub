@@ -41,7 +41,7 @@ function view(row: ReturnType<typeof weaknessSnapshotsRepo.recordSnapshot>) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { limit } = readQuery(req, getQuerySchema)
   const rows = weaknessSnapshotsRepo.listSnapshots(principal.actorId, limit)
   return Response.json(
@@ -51,7 +51,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { capability: 'study.state' })
   await readJson(req, postSchema)
 
   const [total] = await db

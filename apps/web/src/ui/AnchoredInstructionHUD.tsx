@@ -99,7 +99,7 @@ export function AnchoredInstructionHUD({
       {/* Primary Metrics 4-Grid */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {/* 1. Inert Knowledge Resistance Score (IKRS) */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Sparkles className="h-3.5 w-3.5 text-(--hub-primary,#2563eb)" />
@@ -112,7 +112,7 @@ export function AnchoredInstructionHUD({
         </div>
 
         {/* 2. Sub-Goal Alignment Index (SGAI) */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Layers className="h-3.5 w-3.5 text-(--hub-accent,#8b5cf6)" />
@@ -125,7 +125,7 @@ export function AnchoredInstructionHUD({
         </div>
 
         {/* 3. Embedded Information Extraction Ratio (EIER) */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Compass className="h-3.5 w-3.5 text-(--hub-success,#10b981)" />
@@ -141,7 +141,7 @@ export function AnchoredInstructionHUD({
         </div>
 
         {/* 4. Constraint Propagation Rigor (CPR) */}
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
           <div className="flex items-center justify-between text-xs text-secondary">
             <span className="font-medium flex items-center gap-1">
               <Activity className="h-3.5 w-3.5 text-(--hub-warning,#f59e0b)" />
@@ -156,7 +156,7 @@ export function AnchoredInstructionHUD({
 
       {/* Sub-Goal Feedback Stepper & Extraction Telemetry */}
       {evaluation.subGoalFeedback.length > 0 && (
-        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
+        <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-2">
           <div className="text-xs font-semibold text-strong flex items-center justify-between">
             <span>{t('s54.anchored.subgoal-status')}</span>
             <span className="text-11 text-secondary">
@@ -207,7 +207,7 @@ export function AnchoredInstructionHUD({
       {/* Strengths & Diagnostic Vulnerabilities */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {evaluation.strengths.length > 0 && (
-          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-1.5">
+          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-1.5">
             <h4 className="text-xs font-semibold text-status-success-text dark:text-status-success-text flex items-center gap-1">
               <CheckCircle2 className="h-3.5 w-3.5" />
               {t('s54.anchored.strengths')}
@@ -223,7 +223,7 @@ export function AnchoredInstructionHUD({
         )}
 
         {evaluation.vulnerabilities.length > 0 && (
-          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-1.5">
+          <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-3 space-y-1.5">
             <h4 className="text-xs font-semibold text-status-warning-text dark:text-status-warning-text flex items-center gap-1">
               <AlertTriangle className="h-3.5 w-3.5" />
               {t('s54.anchored.vulnerabilities')}

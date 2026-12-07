@@ -48,7 +48,8 @@ import {
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l10c-studios'
+import '@/ui/lane-catalogs/subsets/src-components--s4-ar-studios'
 
 export interface DualCodingStudioProps {
   initialSchemata?: Record<string, DualCodingSchemaItem>
@@ -250,9 +251,14 @@ export function DualCodingStudio({
   }
 
   // Copy FSRS JSON
-  const handleCopyCards = () => {
+  const handleCopyCards = async () => {
     hapticMedium()
-    navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(fsrsCards, null, 2))
+    } catch {
+      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+      return
+    }
     setCopyStatus(t('studios.dual.action_0'))
     setTimeout(() => setCopyStatus(null), 3000)
   }

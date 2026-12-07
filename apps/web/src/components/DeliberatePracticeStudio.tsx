@@ -366,8 +366,13 @@ export function DeliberatePracticeStudio() {
     triggerToast('Deliberate practice session reset.')
   }
 
-  const handleCopyDeck = () => {
-    navigator.clipboard?.writeText(JSON.stringify(exportedCards, null, 2))
+  const handleCopyDeck = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
+    } catch {
+      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+      return
+    }
     triggerToast('Copied FSRS micro-repair cards to clipboard!')
   }
 

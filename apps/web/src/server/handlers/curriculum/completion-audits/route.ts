@@ -38,7 +38,7 @@ function courseIdOf(req: Request): number | null {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const courseId = courseIdOf(req)
   if (courseId === null)
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
@@ -56,7 +56,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const body = await readJson(req, bodySchema)
   const who = { id: actor.actorId, role: actor.role }
   const fail = (error: { code: string }) =>

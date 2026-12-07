@@ -11,7 +11,7 @@
  */
 import React, { useState } from 'react'
 import { Check, X } from 'lucide-react'
-import { Button, PageHeader, Scroller, Tabs } from '@/ui'
+import { Button, PageHeader, Scroller } from '@/ui'
 import { MotionSurface } from '@/motion'
 import {
   RESURFACE_DIRECTION_COPY,
@@ -38,7 +38,6 @@ export interface ResurfaceDirectionsProps {
   onAdd: (text: string) => void
   /** How many excerpts the library holds; the add line states it. */
   libraryCount: number
-  suggestions: string[]
 }
 
 function seenLine(
@@ -78,11 +77,9 @@ function QueueMarks({ total, decided, label }: { total: number; decided: number;
 }
 
 export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
-  const { variant, lang, items, decided, onDecide, onAdd, libraryCount, suggestions } = props
+  const { variant, lang, items, decided, onDecide, onAdd, libraryCount } = props
   const c = directionCopy(RESURFACE_DIRECTION_COPY, lang)
   const [draft, setDraft] = useState('')
-  const [toolsOpen, setToolsOpen] = useState(false)
-  const [toolTab, setToolTab] = useState<'suggest' | 'cloze'>('suggest')
   const current = items[0] ?? null
   const total = items.length + decided
 
@@ -136,26 +133,7 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
               <Button variant="secondary" onClick={() => onDecide('discard')}>
                 <X className="h-4 w-4" aria-hidden /> {c('a.discard')}
               </Button>
-              <Button variant="ghost" onClick={() => setToolsOpen((open) => !open)}>
-                {toolsOpen ? c('a.less') : c('a.more')}
-              </Button>
             </div>
-            {toolsOpen && (
-              <div className="mt-3 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
-                <p className="text-xs font-semibold text-secondary">{c('c.sentences')}</p>
-                <ul className="mt-1 space-y-1">
-                  {suggestions.map((sentence) => (
-                    <li key={sentence} className="flex items-start gap-2 text-xs text-secondary">
-                      <input type="checkbox" aria-label={sentence} />
-                      <span>{sentence}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button variant="secondary" size="sm" className="mt-2">
-                  {c('c.cloze')}
-                </Button>
-              </div>
-            )}
           </div>
         ) : (
           <div className="panel p-4">
@@ -222,27 +200,7 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
               </Button>
             </div>
             <div className="mt-4 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
-              <Tabs
-                label={c('b.tools')}
-                value={toolTab}
-                onChange={setToolTab}
-                items={[
-                  { key: 'suggest', label: c('b.suggest') },
-                  { key: 'cloze', label: c('b.cloze') },
-                ]}
-              />
-              {toolTab === 'suggest' ? (
-                <ul className="mt-2 space-y-1">
-                  {suggestions.map((sentence) => (
-                    <li key={sentence} className="flex items-start gap-2 text-xs text-secondary">
-                      <input type="checkbox" aria-label={sentence} />
-                      <span>{sentence}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-2 text-xs text-tertiary">{c('c.cloze')}</p>
-              )}
+              <p className="text-xs text-tertiary">{c('c.cloze')}</p>
             </div>
           </div>
         ) : (
@@ -289,15 +247,6 @@ export function ResurfaceDirections(props: ResurfaceDirectionsProps) {
                 <X className="h-4 w-4" aria-hidden /> {c('c.discard')}
               </Button>
             </div>
-          </div>
-          <div className="mt-4 space-y-2 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
-            <p className="text-xs font-semibold text-secondary">{c('c.sentences')}</p>
-            {suggestions.map((sentence) => (
-              <label key={sentence} className="flex items-start gap-2 text-xs text-secondary">
-                <input type="checkbox" />
-                <span>{sentence}</span>
-              </label>
-            ))}
           </div>
         </div>
       ) : (

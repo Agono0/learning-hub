@@ -16,6 +16,7 @@ import { z } from 'zod'
 import * as pdfReadingOrderRepo from '@learning-hub/db/repos/pdf-reading-order'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { sourceFor } from '../../../../../../reading/guard'
 
 const noStore = { 'cache-control': 'no-store' }
 
@@ -30,7 +31,8 @@ const putSchema = z
 
 function scope(id: string, page: string): { documentId: string; page: number } {
   const documentId = id.trim()
-  if (documentId === '')
+  const numericDocumentId = Number(documentId)
+  if (!Number.isInteger(numericDocumentId) || numericDocumentId <= 0)
     throw new ApiError(400, 'A document id is required', undefined, 'invalid_id')
   const pageNumber = Number(page)
   if (!Number.isInteger(pageNumber) || pageNumber < 1) {
@@ -40,18 +42,20 @@ function scope(id: string, page: string): { documentId: string; page: number } {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Params) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id, page } = await ctx.params
   const { documentId, page: pageNumber } = scope(id, page)
+  sourceFor(principal, Number(documentId), 'content.read')
   return Response.json(pdfReadingOrderRepo.getPageReadingOrder(documentId, pageNumber), {
     headers: noStore,
   })
 })
 
 export const PUT = withRoute(async (req: Request, ctx: Params) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id, page } = await ctx.params
   const { documentId, page: pageNumber } = scope(id, page)
+  sourceFor(principal, Number(documentId), 'content.edit')
   const body = await readJson(req, putSchema)
   if (body.undo === true) {
     if (body.blockIds !== undefined) {

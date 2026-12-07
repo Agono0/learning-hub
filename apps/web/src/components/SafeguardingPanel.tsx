@@ -10,7 +10,7 @@ import { TUTOR_CHECKS } from '@learning-hub/core/safeguarding'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface CheckView {
   completedAt: number
@@ -168,7 +168,7 @@ export function SafeguardingPanel({ locale: requestedLocale }: { locale?: string
                   autoComplete="off"
                 />
               </label>
-              <label className="flex items-center gap-2 text-xs text-faint">
+              <label className="flex items-center gap-2 text-xs text-faint py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   checked={includeText}

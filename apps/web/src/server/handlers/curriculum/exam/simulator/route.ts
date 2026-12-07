@@ -116,7 +116,7 @@ function extractAnswerDetails(c: { id: number; type: string; content: unknown })
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'exam.read' })
   const query = readQuery(req, examSimQuerySchema)
 
   const deckRows = await db.select({ id: decks.id, name: decks.name }).from(decks)
@@ -290,7 +290,7 @@ async function resolveRemediationDeck(
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'exam.sit' })
   const body = await readJson(req, gradePostSchema)
 
   if (body.action === 'create_cards_from_misses') {

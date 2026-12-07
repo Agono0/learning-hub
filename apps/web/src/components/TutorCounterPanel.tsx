@@ -14,7 +14,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { RequestView, RequestsView } from '@/components/TutorRequestsPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9c-tutor-counter'
 
 export interface CounterShown {
   id: string

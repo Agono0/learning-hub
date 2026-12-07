@@ -19,7 +19,7 @@ import { requirePrincipal } from '@/lib/auth'
 const WEEK_MS = 7 * 86_400_000
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const { cards, mastery, revlog, skills, skillEdges } = await import('@learning-hub/db')
   // Three independent reads, started together, each carrying only the columns this page renders:
   // the catalog and the mastery table are read whole, but not with every column they carry.

@@ -945,6 +945,17 @@ export const MOTION_SURFACES = {
   'journal.page': {
     archetype: 'entrance',
   },
+  'ui.reveal.section': {
+    archetype: 'entrance',
+    reduced: 'instant',
+  },
+  'settings.unsaved-mark': {
+    archetype: 'static',
+  },
+  'notifications.arriving-row': {
+    archetype: 'entrance',
+    reduced: 'instant',
+  },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
 /** Every registered surface id. Using an unregistered id is a type error. */

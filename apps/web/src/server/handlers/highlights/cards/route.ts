@@ -32,7 +32,7 @@ const schema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, schema)
   const result = createCardsFromHighlights(body.deckId, body.items)
   if (!result) throw new ApiError(404, 'deck not found')

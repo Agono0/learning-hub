@@ -754,7 +754,7 @@ export default function ReadingPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/reading/studio"
-                className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary sm:inline-flex"
+                className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 text-sm text-secondary sm:inline-flex h-6 [@media(pointer:coarse)]:min-h-11"
               >
                 <BookOpen className="h-4 w-4" aria-hidden /> {tIdle('l6.nav.studio')}
               </Link>
@@ -762,19 +762,19 @@ export default function ReadingPage() {
                   its own rather than a panel that would need a list table behind it. */}
               <Link
                 href="/reading/lists"
-                className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary sm:inline-flex"
+                className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 text-sm text-secondary sm:inline-flex h-6 [@media(pointer:coarse)]:min-h-11"
               >
                 <ListChecks className="h-4 w-4" aria-hidden /> {tIdle('l6u.lists.title')}
               </Link>
               <Link
                 href="/reading/split"
-                className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary sm:inline-flex"
+                className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 text-sm text-secondary sm:inline-flex h-6 [@media(pointer:coarse)]:min-h-11"
               >
                 <Columns2 className="h-4 w-4" aria-hidden /> {tIdle('l6m.split.pageTitle')}
               </Link>
               <Link
                 href="/reading/tools"
-                className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-border px-3 text-sm text-secondary sm:inline-flex"
+                className="hidden min-h-11 items-center gap-1.5 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 text-sm text-secondary sm:inline-flex h-6 [@media(pointer:coarse)]:min-h-11"
               >
                 <Wrench className="h-4 w-4" aria-hidden /> {tIdle('l6.nav.tools')}
               </Link>

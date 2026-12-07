@@ -11,7 +11,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface AuditItemRow {
   key: 'lessons' | 'exam' | 'projects'
@@ -203,7 +203,7 @@ export function CompletionAuditPanel({
               className={field}
             />
           </label>
-          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11">
+          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={needExam}
@@ -222,7 +222,7 @@ export function CompletionAuditPanel({
               className={field}
             />
           </label>
-          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11">
+          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={needProjects}

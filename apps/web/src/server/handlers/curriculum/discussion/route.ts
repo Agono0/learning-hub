@@ -120,7 +120,7 @@ function courseOfQuestion(questionId: string): number | null {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const url = new URL(req.url)
   const rawCourse = url.searchParams.get('courseId')
   const courseId = Number(rawCourse)
@@ -162,7 +162,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.comment' })
   const body = await readJson(req, bodySchema)
   const viewer = await discussionViewer(req, body.courseId)
   if (!inCourse(viewer)) return fail('not-in-course')

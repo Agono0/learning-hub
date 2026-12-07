@@ -30,8 +30,10 @@
  *
  * Usage:
  *   node scripts/check-copy-literals.mjs [--base origin/main] [--quiet]
+ *   node scripts/check-copy-literals.mjs --migrate-keys [--baseline <file>]
  *
- * Exit 1 when a changed test file adds a literal equal to a live catalog string.
+ * Exit 1 when a changed test file adds a literal equal to a live catalog string, and when
+ * `--migrate-keys` had to drop baseline entries it could not map (#3941).
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
@@ -415,9 +417,12 @@ async function main(argv) {
   const baseFlag = argv.indexOf('--base')
   const base = baseFlag === -1 ? 'origin/main' : argv[baseFlag + 1]
   const quiet = argv.includes('--quiet')
+  // A path, so a migration can be proved against a fixture instead of the tree's own baseline.
+  const baselineFlag = argv.indexOf('--baseline')
+  const baselinePath = baselineFlag === -1 ? BASELINE_PATH : argv[baselineFlag + 1]
   const catalogs = catalogStrings()
   const entries = catalogEntries()
-  const baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
+  const baseline = JSON.parse(readFileSync(baselinePath, 'utf8'))
   const rendered = buildRenderedIndex(englishTemplates())
   let changed
   try {
@@ -494,7 +499,7 @@ async function main(argv) {
       }
     }
     for (const top of ['apps', 'packages']) walkTests(join(REPO, top))
-    writeFileSync(BASELINE_PATH, `${JSON.stringify(next, null, 2)}\n`)
+    writeFileSync(baselinePath, `${JSON.stringify(next, null, 2)}\n`)
     console.log(`copy-literals: baselined ${added} assertion(s) on rendered copy`)
     return 0
   }
@@ -516,12 +521,14 @@ async function main(argv) {
       if (key in next) collapsed += 1
       next[key] = value
     }
-    writeFileSync(BASELINE_PATH, `${JSON.stringify(next, null, 2)}\n`)
+    writeFileSync(baselinePath, `${JSON.stringify(next, null, 2)}\n`)
     console.log(
       `copy-literals: migrated ${Object.keys(next).length} entries to catalog keys, ${collapsed} collapsed onto an entry already there, ${lost.length} could not be mapped and were dropped`,
     )
     for (const entry of lost.slice(0, 20)) console.log(`  unmapped: ${entry}`)
-    return 0
+    // Dropping an entry is the one thing this mode does that nobody reads: it reports the count and
+    // used to exit 0 anyway, so a migration that lost 50 entries looked like a clean one (#3941).
+    return lost.length > 0 ? 1 : 0
   }
   if (argv.includes('--prune')) {
     if (stale.length === 0) {
@@ -531,7 +538,7 @@ async function main(argv) {
     const kept = Object.fromEntries(
       Object.entries(baseline).filter(([entry]) => !stale.includes(entry)),
     )
-    writeFileSync(BASELINE_PATH, `${JSON.stringify(kept, null, 2)}\n`)
+    writeFileSync(baselinePath, `${JSON.stringify(kept, null, 2)}\n`)
     console.log(`copy-literals: dropped ${stale.length} stale baseline entries`)
     return 0
   }

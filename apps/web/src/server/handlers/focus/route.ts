@@ -8,7 +8,7 @@ import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/focus — recent sessions (newest first) + the currently running one. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const rows = db
     .select()
     .from(focusSessions)
@@ -27,11 +27,13 @@ const startSessionSchema = z.object({
     .max(600, 'plannedMinutes must be between 1 and 600'),
   type: z.enum(['pomodoro', 'deep', 'custom']).optional(),
   task: z.string().optional(),
+  /** #2311: the phone-protocol ticks, recorded with the session. Unknown ids are dropped. */
+  protocol: z.record(z.string(), z.boolean()).optional(),
 })
 
 /** POST /api/focus { plannedMinutes, type?, task? } — start a session. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, startSessionSchema)
   const task = body.task?.trim() || null
 
@@ -42,6 +44,7 @@ export const POST = withRoute(async (req: Request) => {
       plannedMinutes: body.plannedMinutes,
       type: body.type ?? 'pomodoro',
       task,
+      protocol: body.protocol ?? null,
     })
     .returning()
     .all()

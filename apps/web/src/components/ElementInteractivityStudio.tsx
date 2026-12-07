@@ -240,8 +240,13 @@ export function ElementInteractivityStudio() {
   }, [suite, isolatedAnswers, pairwiseAnswers, systemicAnswers])
 
   // Copy FSRS cards to clipboard
-  const handleCopyDeck = () => {
-    navigator.clipboard?.writeText(JSON.stringify(exportedCards, null, 2))
+  const handleCopyDeck = async () => {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(exportedCards, null, 2))
+    } catch {
+      // No copy was made, so none is claimed; the cards stay on screen to select by hand.
+      return
+    }
     triggerToast('Copied decomposed FSRS deck JSON to clipboard!')
   }
 

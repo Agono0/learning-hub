@@ -1,4 +1,4 @@
--- schema-ddl snapshot: 619 CREATE TABLE, 634 CREATE INDEX
+-- schema-ddl snapshot: 620 CREATE TABLE, 635 CREATE INDEX
 CREATE TABLE IF NOT EXISTS `academic_calendar_versions` (
   `id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
   `calendar_id` integer NOT NULL,
@@ -93,6 +93,13 @@ CREATE TABLE IF NOT EXISTS `achievements` (
   `title` text NOT NULL,
   `description` text,
   `unlocked_at` text
+);
+CREATE TABLE IF NOT EXISTS `actor_preferences` (
+  `actor_id` text NOT NULL,
+  `key` text NOT NULL,
+  `value` text NOT NULL,
+  `updated_at` integer NOT NULL,
+  PRIMARY KEY (`actor_id`, `key`)
 );
 CREATE TABLE IF NOT EXISTS `agenda_skips` (
   `day_key` text NOT NULL,
@@ -2313,6 +2320,7 @@ CREATE TABLE IF NOT EXISTS `focus_sessions` (
   `actual_minutes` real,
   `type` text NOT NULL DEFAULT 'pomodoro',
   `task` text,
+  `protocol` text,
   `leaks` integer NOT NULL DEFAULT 0,
   `completed` integer NOT NULL DEFAULT false,
   `mood` integer,
@@ -4363,6 +4371,7 @@ CREATE TABLE IF NOT EXISTS `planned_blocks` (
   `exam_id` integer,
   `label` text NOT NULL,
   `source` text NOT NULL DEFAULT 'study-plan',
+  `source_uid` text,
   `status` text,
   `partial_seconds` integer,
   `actual_seconds` integer,
@@ -5411,6 +5420,7 @@ CREATE TABLE IF NOT EXISTS `study_sessions` (
   `started_at` text NOT NULL,
   `ended_at` text,
   `planned_minutes` integer NOT NULL DEFAULT 0,
+  `break_minutes` integer,
   `minutes` integer NOT NULL DEFAULT 0,
   `cards_done` integer NOT NULL DEFAULT 0,
   `interval_count` integer NOT NULL DEFAULT 0,
@@ -6872,7 +6882,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `guild_invites_digest_idx` ON `guild_invites` 
 CREATE INDEX IF NOT EXISTS `guild_invites_guild_idx` ON `guild_invites` (`guild_id`);
 CREATE INDEX IF NOT EXISTS `guild_join_requests_guild_idx` ON `guild_join_requests` (`guild_id`, `state`);
 CREATE INDEX IF NOT EXISTS `guild_members_guild_idx` ON `guild_members` (`guild_id`);
-CREATE INDEX IF NOT EXISTS `guild_members_alias_idx` ON `guild_members` (`alias`);
+CREATE UNIQUE INDEX IF NOT EXISTS `guild_members_alias_unique` ON `guild_members` (`alias`);
 CREATE INDEX IF NOT EXISTS `guild_mod_log_guild_idx` ON `guild_mod_log` (`guild_id`, `at`);
 CREATE INDEX IF NOT EXISTS `guild_mutes_guild_idx` ON `guild_mutes` (`guild_id`, `alias`);
 CREATE INDEX IF NOT EXISTS `guild_reports_queue_idx` ON `guild_reports` (`guild_id`, `resolution`, `created_at`);
@@ -7030,6 +7040,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `plan_shares_token_uq` ON `plan_shares` (`toke
 CREATE INDEX IF NOT EXISTS `plan_shares_plan_idx` ON `plan_shares` (`plan_id`);
 CREATE INDEX IF NOT EXISTS `plan_shares_owner_idx` ON `plan_shares` (`owner_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `planned_blocks_date_start_idx` ON `planned_blocks` (`date`, `start_minute`);
+CREATE UNIQUE INDEX IF NOT EXISTS `planned_blocks_source_uid_idx` ON `planned_blocks` (`source_uid`);
 CREATE INDEX IF NOT EXISTS `platform_intake_log_at_idx` ON `platform_intake_log` (`at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `practice_studio_attempts_session_seq_uq` ON `practice_studio_attempts` (`session_id`, `seq`);
 CREATE INDEX IF NOT EXISTS `practice_studio_sessions_owner_started_idx` ON `practice_studio_sessions` (`owner_id`, `started_at`);
@@ -7059,7 +7070,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS `reading_doc_positions_doc_actor_uq` ON `readi
 CREATE INDEX IF NOT EXISTS `reading_doc_positions_actor_updated_idx` ON `reading_doc_positions` (`actor_id`, `updated_at`);
 CREATE INDEX IF NOT EXISTS `reading_positions_source_updated_idx` ON `reading_positions` (`updated_at`);
 CREATE INDEX IF NOT EXISTS `reading_queue_reason_idx` ON `reading_queue` (`reason`);
-CREATE UNIQUE INDEX IF NOT EXISTS `reading_queue_url_key_idx` ON `reading_queue` (`url_key`);
+CREATE UNIQUE INDEX IF NOT EXISTS `reading_queue_workspace_url_key_idx` ON `reading_queue` (`workspace_id`, `url_key`);
 CREATE INDEX IF NOT EXISTS `recertification_runs_state_idx` ON `recertification_runs` (`state`, `started_at`);
 CREATE UNIQUE INDEX IF NOT EXISTS `regrade_requests_submission_idx` ON `regrade_requests` (`submission_id`);
 CREATE UNIQUE INDEX IF NOT EXISTS `reminder_catchup_acks_key_idx` ON `reminder_catchup_acks` (`reminder_key`, `due_at`);

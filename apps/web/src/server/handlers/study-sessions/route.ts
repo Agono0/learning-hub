@@ -45,7 +45,7 @@ const listSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, startSchema)
   const open = body.block ? studySessionsRepo.findOpenForBlock(body.block.id) : undefined
   const decision = decideStart({ ...body, openSessionForBlock: open ? { id: open.id } : null })
@@ -67,7 +67,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const q = readQuery(req, listSchema)
   const sessions = studySessionsRepo.listSessions({ fromIso: q.from, toIso: q.to })
   return Response.json({

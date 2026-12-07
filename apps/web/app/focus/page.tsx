@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
-import { loadFailureText } from '@/lib/load-failure'
+import { LoadFailure } from '@/ui/LoadFailure'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CheckCircle2,
@@ -54,7 +54,7 @@ import { requestFocusPresentation, releaseFocusPresentation } from '@/platform/p
 import { Button, IconButton, PageHeader, SelectField, Toggle, useToast } from '@/ui'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
-import { Callout, EmptyState, Skeleton } from '@/ui'
+import { EmptyState, Skeleton } from '@/ui'
 import { motion, useAmbientPause, MotionSurface } from '@/motion'
 import { motionOK } from '@/lib/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
@@ -78,6 +78,7 @@ import { FocusBlockCard } from '@/components/focus/FocusBlockCard'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useGlobalTimer } from '@/lib/use-global-timer'
 import { SceneHandoff } from '@/components/focus/SceneHandoff'
+import { FlowStatePanel } from '@/components/FlowStatePanel'
 import Link from 'next/link'
 import dynamic from 'next/dynamic'
 import { queryKeys } from '@/lib/query-keys'
@@ -422,6 +423,11 @@ export default function FocusPage() {
   const running = timer.focusing || timer.state.phase === 'breaking'
   const secondsLeft = timer.remaining
   const leaks = timer.leaks
+  // Real minutes into the running block, for the flow card (FLR-002): what the plan allows minus what
+  // is left, and 0 when no block is running. The card is handed this, never a made-up figure.
+  const focusElapsedMinutes = running
+    ? Math.max(0, Math.round((timer.plannedMinutes * 60 - timer.remaining) / 60))
+    : 0
   // The page's own shape of the running session, so the panels below read one object whichever
   // screen started the block. `id` is 0 while the start never reached the server (offline): the
   // panels then send no session id instead of a wrong one.
@@ -612,8 +618,17 @@ export default function FocusPage() {
   // The start the lifecycle asks for. It goes to the one timer, which creates the server session
   // and keeps the block on this device, so the immersive screen opens on the same block (F2: the
   // timer, the record and the summary carry one length).
+  // #2311: the ticks ride the start request so the session row records what was true when the
+  // block began. Nothing gates on them: a person can start with none ticked.
+  const protocolTicks = () =>
+    Object.fromEntries(phoneProtocolChecklist.map((item) => [item.id, protocol[item.id] === true]))
+
   const startSession = {
-    mutate: (start: { plannedMinutes: number; task?: string }) => {
+    mutate: (start: {
+      plannedMinutes: number
+      task?: string
+      protocol?: Record<string, boolean>
+    }) => {
       planAtStart.current = planSignature(planQuery.data?.blocks ?? [])
       const minutes = Math.max(1, Math.min(180, Math.round(start.plannedMinutes)))
       void timer
@@ -621,6 +636,7 @@ export default function FocusPage() {
           plannedMinutes: minutes,
           type: minutes <= 25 ? 'pomodoro' : minutes <= 50 ? 'deep' : 'custom',
           task: start.task ?? null,
+          protocol: start.protocol ?? protocolTicks(),
         })
         .catch((err: unknown) => reportWriteFailure(err, 'failure.what.focusSession'))
     },
@@ -900,7 +916,11 @@ export default function FocusPage() {
           task={task}
           onTask={setTask}
           onStart={() =>
-            startSession.mutate({ plannedMinutes: minutes, task: task.trim() || undefined })
+            startSession.mutate({
+              plannedMinutes: minutes,
+              task: task.trim() || undefined,
+              protocol: protocolTicks(),
+            })
           }
           starting={startSession.isPending}
           locale={locale}
@@ -984,6 +1004,11 @@ export default function FocusPage() {
           {tShared('focPhone.block.more')}
         </summary>
         <div className="mt-4 flex flex-col gap-5">
+          <div className="max-sm:order-2 empty:hidden">
+            {/* Flow readiness (FLR-002): the timer's own minutes in, hand-set sliders labelled as such. */}
+            <FlowStatePanel elapsedMinutes={focusElapsedMinutes} />
+          </div>
+
           {/* Focus scene (spec 08 file 30): the clock of the day, the dimming, the
           time-of-day window, the room clock and the extensions. */}
           <div className="max-sm:order-2 empty:hidden">
@@ -1021,6 +1046,7 @@ export default function FocusPage() {
                   startSession.mutate({
                     plannedMinutes: draft.plannedMinutes,
                     task: draft.taskLabel,
+                    protocol: protocolTicks(),
                   })
                 }
                 onRequestLegacyEnd={() => void endSession(false, leaks)}
@@ -1617,9 +1643,11 @@ export default function FocusPage() {
               <Skeleton className="h-12" />
             </div>
           ) : history.isError ? (
-            <Callout tone="danger" title={tShared('focus.history.failed')}>
-              {loadFailureText(history.error, 'failure.what.history')}
-            </Callout>
+            <LoadFailure
+              error={history.error}
+              what="failure.what.history"
+              onRetry={() => void history.refetch()}
+            />
           ) : sessions.length === 0 ? (
             <EmptyState
               icon={<Timer className="h-6 w-6" aria-hidden />}

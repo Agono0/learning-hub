@@ -42,6 +42,35 @@
  * result against main - exactly the tree this script builds and prints. Read that file list, and
  * compare it to what the pull request says it does before the merge goes in.
  *
+ * ## A tree you read a moment ago
+ *
+ * Two refusals in this script exist for the same mistake: landing against a tree that was true when
+ * it was read and is not true now. One is `main` - it moves under every lane, so a failed merge is
+ * fetched once more and retried before the error stands (#4942). The other is the pull request's own
+ * head - a push updates `refs/heads/<branch>` immediately and `refs/pull/<n>/head` a beat later, so
+ * a landing started in the same second can merge a ref that is already one commit old; on
+ * 2026-12-06 that dropped a regeneration from its own landing and the generated table landed stale.
+ * Both are fixed by reading again rather than trusting the read, and neither is a loop: one
+ * re-fetch, then the error says what it saw.
+ *
+ * ## A conflict that is semantic, not textual
+ *
+ * When the head no longer merges into main, do not hand it to `-X ours` or `-X theirs` and do not
+ * reach for the API: both throw away one side of a change nobody looked at. Merge main into the
+ * branch in the lane's worktree, resolve the conflicted file by hand keeping main's newer block and
+ * adding what the branch actually adds - on 2026-12-06 that was main's four parallel reads in
+ * `curriculum/route.ts` kept as they were, with the branch's `capability: 'content.read'` argument
+ * added to the line above them - commit that merge, and push it to the branch. Then this script
+ * merges the branch itself, as it always does, and the resolution is a commit anyone can read.
+ *
+ * ## What the body says when the box cannot prove the types
+ *
+ * A typecheck that dies of memory is not a typecheck. Say so in the pull request plainly: which
+ * files came back with zero diagnostics, which were killed before they finished, and that the whole
+ * program is unverified - for example, "six clean, three SIGKILLed, whole program unverified". A
+ * body that says "types verified" on a run that was killed is the one claim nobody can catch from
+ * the diff.
+ *
  * The token is read from `GITHUB_TOKEN`, `GH_TOKEN`, or `--token-file`, and is also used as the git
  * credential for the fetch and the push, so one flag is enough in a clone with no credential
  * helper. It does not merge main into the branch, run gates, or check commit identity: those need
@@ -135,6 +164,38 @@ export function assertCommitIsOwner(raw, where = 'the landed commit') {
 }
 
 /** The two merges must agree before either is trusted. */
+/**
+ * Refuse a draft.
+ *
+ * A draft is the author saying "not yet": the body is still being written, or the lane has not
+ * finished the work it means to add. Nothing in the commit makes that visible, so a landing that
+ * skips this check squashes work nobody offered - on 2026-12-06 a pass landed #4773 and #4812
+ * while both were still drafts. `--allow-draft` exists for the case where a draft is deliberate
+ * and somebody has said so out loud.
+ */
+export function assertNotDraft(pr, { allowDraft = false } = {}) {
+  if (!pr || pr.draft !== true || allowDraft) return
+  throw new Error(
+    `pull request #${pr.number} is a draft: the author has not marked it ready. Mark it ready, or pass --allow-draft when you mean to land it as it stands.`,
+  )
+}
+
+/**
+ * The head the lander fetched has to be the head the pull request now has.
+ *
+ * A push updates `refs/heads/<branch>` at once and `refs/pull/<n>/head` a beat later, so a landing
+ * started in the same second can merge a ref that is already one commit old - on 2026-12-06 a
+ * regeneration pushed to a branch was left out of its own landing that way, and the table it
+ * regenerated landed stale. The API's `head.sha` is the answer to "what is the branch now"; the
+ * fetched ref is what would actually be merged. When they differ, fetch again and look once more.
+ */
+export function assertHeadIsFetched(fetched, apiHead) {
+  if (!apiHead || fetched === apiHead) return
+  throw new Error(
+    `the pull request head moved while landing: the fetched head is ${String(fetched).slice(0, 10)} and the pull request now says ${String(apiHead).slice(0, 10)}. Run the landing again.`,
+  )
+}
+
 export function assertSameTree(first, second) {
   if (first !== second) {
     throw new Error(
@@ -230,18 +291,58 @@ export function buildMergeTree({ repo, mainSha, headSha, log = () => {} }) {
   }
 }
 
-export async function land({ number, token, tokenFile, repo, dryRun = false, remote = 'origin', log = console.log }) {
+export async function land({
+  number,
+  token,
+  tokenFile,
+  repo,
+  dryRun = false,
+  allowDraft = false,
+  remote = 'origin',
+  log = console.log,
+}) {
   const pr = await call(token, `/repos/${REPO}/pulls/${number}`)
+  assertNotDraft(pr, { allowDraft })
   const commits = await call(token, `/repos/${REPO}/pulls/${number}/commits?per_page=100`)
   const message = composeSquashMessage({ number, title: pr.title, commits })
   assertNoTrailer(message.title, 'the title')
   assertNoTrailer(message.body, 'the body')
 
   const creds = credentialArgs(tokenFile)
-  git([...creds, 'fetch', '--quiet', remote, `+refs/pull/${number}/head:refs/land/pr-${number}`, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
-  const mainSha = git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo })
-  const headSha = git(['rev-parse', `refs/land/pr-${number}`], { cwd: repo })
-  const tree = buildMergeTree({ repo, mainSha, headSha, log })
+  const fetchRefs = () =>
+    git([...creds, 'fetch', '--quiet', remote, `+refs/pull/${number}/head:refs/land/pr-${number}`, '+refs/heads/main:refs/remotes/origin/main'], { cwd: repo })
+  const readShas = () => ({
+    mainSha: git(['rev-parse', 'refs/remotes/origin/main'], { cwd: repo }),
+    headSha: git(['rev-parse', `refs/land/pr-${number}`], { cwd: repo }),
+  })
+
+  fetchRefs()
+  let { mainSha, headSha } = readShas()
+  // The branch can move between the API read above and this fetch. One re-fetch, then the refusal.
+  if (pr.head?.sha && headSha !== pr.head.sha) {
+    log(`fetched head ${headSha.slice(0, 10)} is not the pull request head ${pr.head.sha.slice(0, 10)}; fetching again`)
+    fetchRefs()
+    ;({ mainSha, headSha } = readShas())
+    const now = await call(token, `/repos/${REPO}/pulls/${number}`)
+    assertHeadIsFetched(headSha, now.head?.sha)
+  }
+  let tree
+  try {
+    tree = buildMergeTree({ repo, mainSha, headSha, log })
+  } catch (err) {
+    // A stale view of main is indistinguishable from a real conflict until it is fetched again,
+    // and main moves under every lane while it works. One retry after a fetch, then the error
+    // stands and says it retried.
+    log(`merge did not apply: ${err.message.slice(0, 160)}`)
+    log('fetching main once and retrying')
+    fetchRefs()
+    ;({ mainSha, headSha } = readShas())
+    try {
+      tree = buildMergeTree({ repo, mainSha, headSha, log })
+    } catch (retryErr) {
+      throw new Error(`${retryErr.message} (retried once after re-fetching main)`)
+    }
+  }
 
   const messageFile = join(mkdtempSync(join(tmpdir(), 'land-msg-')), 'message')
   writeFileSync(messageFile, `${message.title}\n\n${message.body}\n`)
@@ -307,11 +408,18 @@ if (isMain) {
   const repoIndex = argv.indexOf('--repo-dir')
   const repo = repoIndex >= 0 ? argv[repoIndex + 1] : git(['rev-parse', '--show-toplevel'], { cwd: process.cwd() })
   if (!number) {
-    console.error('usage: node scripts/land.mjs <pr-number> [--dry-run] [--token-file PATH] [--repo-dir PATH]')
+    console.error('usage: node scripts/land.mjs <pr-number> [--dry-run] [--allow-draft] [--token-file PATH] [--repo-dir PATH]')
     process.exit(2)
   }
   try {
-    await land({ number, token: tokenFrom(argv), tokenFile, repo, dryRun: argv.includes('--dry-run') })
+    await land({
+      number,
+      token: tokenFrom(argv),
+      tokenFile,
+      repo,
+      dryRun: argv.includes('--dry-run'),
+      allowDraft: argv.includes('--allow-draft'),
+    })
   } catch (err) {
     console.error(String(err.message || err))
     process.exit(1)

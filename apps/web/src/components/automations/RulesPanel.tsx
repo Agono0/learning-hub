@@ -135,8 +135,8 @@ export function RulesPanel({
           <span data-testid="automation-enable-refusal">
             {enableRefusal === 'automation_limit'
               ? t('automation.usage.enableRefused', {
-                  count: usage?.enabled.count ?? 0,
-                  cap: usage?.enabled.cap ?? 0,
+                  count: usage?.enabled?.count ?? 0,
+                  cap: usage?.enabled?.cap ?? 0,
                 })
               : t('automation.usage.enableUnreadable')}
           </span>

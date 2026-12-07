@@ -235,6 +235,8 @@ import { planChangeRequestsMigration } from './319-plan-change-requests'
 import { studySessionsMigration } from './325-study-sessions'
 import { studySessionEditsMigration } from './326-study-session-edits'
 import { studySessionBreakMinutesMigration } from './746-study-session-break-minutes'
+import { focusSessionProtocolMigration } from './748-focus-session-protocol'
+import { actorPreferencesMigration } from './749-actor-preferences'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -462,6 +464,7 @@ import { settingsSyncWritesMigration } from './696-settings-sync-writes'
 import { databasePropertyConversionsMigration } from './671-database-property-conversions'
 import { announcementDeliveryMigration } from './735-announcement-delivery'
 import { readingInboxMigration } from './720-reading-inbox'
+import { readingQueueWorkspaceUrlKeyMigration } from './751-reading-queue-workspace-url-key'
 import { taskTemplatesMigration } from './736-task-templates'
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -1096,6 +1099,17 @@ export const MIGRATIONS: readonly Migration[] = [
   // while two rows share an alias, names them, and leaves the choice of survivor to a human;
   // then it makes the alias unique. Exact alias, matching every repo's comparison.
   guildMembersUniqueAliasMigration,
+  // The pre-session phone protocol a focus session began with (#2311). Number 748: one nullable
+  // JSON column on `focus_sessions`, so the five toggles on /focus record instead of storing
+  // nothing. Nothing gates on it and no earlier row is backfilled.
+  focusSessionProtocolMigration,
+  // Per-actor preferences: theme, haptics and the collapsed sidebar groups in their own table, so a
+  // member session can carry them without touching the install-wide `user_settings` row that holds
+  // the owner's AI key. Number 749, the ledger's next free number. The backfill copies the owner's
+  // three values in and is idempotent (`ON CONFLICT DO NOTHING`).
+  actorPreferencesMigration,
+  // Make duplicate URL keys unique within, not across, workspace inboxes.
+  readingQueueWorkspaceUrlKeyMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

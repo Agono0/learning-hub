@@ -254,9 +254,12 @@ function render(
         // A percent sign right after the pair belongs to the number it follows, so it goes inside
         // the same run: `{done}/{total}%` is one figure, not a figure and a stray mark beside it.
         const after = pieces[index + 3]
-        const sign = after?.kind === 'text' ? UNIT_AFTER.exec(after.text) : null
+        // Read the text once: `after` is a Piece, and only its text arm has `text`. Written as
+        // `after?.text` this line was a standing TS2339 on main, so the file did not typecheck.
+        const afterText = after !== undefined && after.kind === 'text' ? after.text : ''
+        const sign = UNIT_AFTER.exec(afterText)
         const signText = sign ? (sign[1] ?? '') : ''
-        const rest = sign ? (after?.text ?? '').slice(signText.length) : ''
+        const rest = sign ? afterText.slice(signText.length) : ''
         out +=
           joined.lead +
           iso(`${written(piece.name)}${joined.separator}${written(joined.name)}${signText}`) +
@@ -397,9 +400,27 @@ export function formatMessage(
 }
 
 /**
- * True when the template carries a structured block the plain path cannot render: a plural,
- * selectordinal, select or number block.
+ * True when the template carries a structured block: a plural, selectordinal or select block, or a
+ * number argument. The translator routes on {@link hasMessageBlock}, which is this plus the bare
+ * `{x, number}` form this regex does not see (it wants the third comma).
  */
 export function hasPlural(template: string): boolean {
   return /\{\s*\w+\s*,\s*(plural|selectordinal|select|number)\s*,/.test(template)
+}
+
+/**
+ * True when the template carries any argument the flat `{name}` path cannot write: a plural,
+ * selectordinal or select block, or a number argument in either ICU form (`{x, number}`,
+ * `{x, number, 2}`).
+ *
+ * This is the routing predicate for the translator: a template it answers true for is rendered by
+ * {@link formatMessage}, which writes its numbers through the app formatter and the reader's
+ * numerals preference. `{x, number}` carries no third comma, so a caller that routed on
+ * `hasPlural` alone fell through to the flat path, whose `{name}` regex does not match it, and the
+ * reader saw the placeholder text itself - the failure a settings panel hit when its message was
+ * rewritten from `{usedUnit}` to `{used, number}` so the catalog could hold a quantity without a
+ * literal digit.
+ */
+export function hasMessageBlock(template: string): boolean {
+  return hasPlural(template) || /\{\s*\w+\s*,\s*number\s*(?:,\s*\d)?\}/.test(template)
 }

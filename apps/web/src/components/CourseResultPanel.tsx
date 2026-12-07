@@ -11,7 +11,7 @@ import { Button, Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 /** One plain line for a refusal. */
 export function resultErrorKey(code: unknown): string {

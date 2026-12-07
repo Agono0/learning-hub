@@ -23,7 +23,7 @@ function dayKey(time: number): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const publisherKey = getOnlineIdentity().alias
   const now = Date.now()
 

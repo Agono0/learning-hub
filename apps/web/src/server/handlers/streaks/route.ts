@@ -19,7 +19,7 @@ function getStreakRow() {
 
 /** GET /api/streaks — streak state + XP/level summary + fresh-start banner info. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.read' })
   const row = getStreakRow()
   const [xpRow] = db
     .select({ total: sql<number>`coalesce(sum(${xpEvents.amount}), 0)` })
@@ -52,7 +52,7 @@ export const GET = withRoute(async (req: Request) => {
  * one transaction (read + write + row-creation are now atomic).
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const next = withTransaction((tx) => {
     const existing = tx.select().from(streaks).limit(1).get()
     if (!existing) {

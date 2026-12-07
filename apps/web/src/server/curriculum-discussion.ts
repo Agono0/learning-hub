@@ -37,7 +37,7 @@ export interface DiscussionViewer {
 }
 
 export async function discussionViewer(req: Request, courseId: number): Promise<DiscussionViewer> {
-  const actor = await courseActor(req)
+  const actor = await courseActor(req, 'content.read')
   const staff = actor.role === 'publisher'
   const roster = listTeachingRoster(courseId)
   const teachesThisCourse =

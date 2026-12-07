@@ -105,7 +105,7 @@ export function ConflictCard({
       <fieldset className="mt-2 flex gap-4 text-sm">
         <legend className="sr-only">{`Choose a side for ${conflict.path}`}</legend>
         {(['ours', 'theirs'] as const).map((c) => (
-          <label key={c} className="flex items-center gap-1">
+          <label key={c} className="flex items-center gap-1 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input type="radio" name={name} checked={choice === c} onChange={() => onChoose(c)} />
             {c === 'ours' ? 'Keep yours' : 'Take theirs'}
           </label>
@@ -136,7 +136,7 @@ export function MergeView({
             </li>
           ))}
         </ul>
-        <label className="mt-2 flex items-start gap-2 text-sm">
+        <label className="mt-2 flex items-start gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />
           <span>I have read this and want to use the merged course.</span>
         </label>
@@ -287,7 +287,7 @@ export function RefactorForm({
       <div className="mt-2 grid gap-2">
         {kind.fields.map((f) =>
           f.kind === 'check' ? (
-            <label key={f.key} className="flex items-center gap-2 text-sm">
+            <label key={f.key} className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={values[f.key] === true}
@@ -383,7 +383,7 @@ export function ExportView({ course, ready }: { course: LhcfCourse; ready: boole
         A packet is one HTML file you can read or print offline. It has no scripts and loads nothing
         from the network. Course text is escaped before it is written.
       </p>
-      <label className="mt-2 flex items-center gap-2 text-sm">
+      <label className="mt-2 flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input
           type="checkbox"
           checked={answers}

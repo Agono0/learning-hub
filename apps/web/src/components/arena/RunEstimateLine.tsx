@@ -9,7 +9,7 @@
  */
 import { BOSS_CHALLENGE_THRESHOLD, estimateRunMinutes, type PaceStats } from '@learning-hub/core'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '../shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l10a-arena-economy'
 
 /** The translator shape these helpers need: a key and its params, nothing else. */
 type Translate = (key: string, params?: Record<string, string | number>) => string

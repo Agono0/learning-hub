@@ -11,7 +11,7 @@ import { tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const tzOffset = tzOffsetFromQuery(req)
   const adjudications = adjudicateCommitments({ tzOffset })
   return Response.json({

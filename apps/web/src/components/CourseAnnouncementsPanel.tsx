@@ -25,7 +25,7 @@ import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { formatAppNumber } from '@/lib/format'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface AnnouncementRow {
   id: number
@@ -67,7 +67,7 @@ export function LevelControl({
       <legend className="text-xs text-faint">{t.t('l9.ann.level.label')}</legend>
       <div className="flex flex-wrap gap-3 text-sm">
         {ANNOUNCEMENT_LEVELS.map((l) => (
-          <label key={l} className="flex items-center gap-1 [@media(pointer:coarse)]:min-h-11">
+          <label key={l} className="flex items-center gap-1 [@media(pointer:coarse)]:min-h-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="radio"
               name="announcement-level"
@@ -307,7 +307,7 @@ export function CourseAnnouncementsPanel({
               className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 px-3 py-2 text-sm text-current backdrop-blur"
             />
           </label>
-          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11">
+          <label className="flex items-center gap-2 text-xs text-faint [@media(pointer:coarse)]:min-h-11 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={important}

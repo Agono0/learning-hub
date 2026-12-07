@@ -48,7 +48,7 @@ describe('daily highlight queue (18.68 HLX-001)', () => {
 
   it('explains a row with the real number of days and never with the weight', () => {
     const sentence = explain({ lastReviewedAt: '2026-11-04T09:00:00Z' }, today)
-    expect(sentence).toEqual({ key: 'l7d.resurface.explain', params: { days: '28' } })
+    expect(sentence).toEqual({ key: 'l7d.resurface.explain', params: { days: 28 } })
     expect(JSON.stringify(sentence)).not.toContain('0.')
   })
 

@@ -26,7 +26,7 @@ const bulletCardSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.create' })
   const body = await readJson(req, bulletCardSchema)
 
   const [bullet] = await db

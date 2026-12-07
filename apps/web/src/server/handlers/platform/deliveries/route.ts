@@ -17,7 +17,7 @@ import { listPushSubscriptions } from '@learning-hub/db/repos/reminders'
 export const GET = withRoute(async (req: Request) => {
   // Owner-only, not member: this describes the whole process rather than one workspace,
   // so a member session has no business reading it.
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'settings.workspace' })
   const records = await readLedger()
   const now = Date.now()
   let endpoints: string[] = []

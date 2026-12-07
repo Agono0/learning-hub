@@ -12,7 +12,8 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { SessionView } from '@/components/TutorSessionsPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
+import '@/ui/lane-catalogs/subsets/src-components--l9b-tutor-attendance'
 
 export const ATTEND_ERROR_KEYS: Record<string, string> = {
   not_party: 'l9.attend.err.notParty',

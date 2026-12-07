@@ -302,7 +302,7 @@ export function InquiryStudio() {
                   id="falsifyCheck"
                   checked={isFalsificationProbe}
                   onChange={(e) => setIsFalsificationProbe(e.target.checked)}
-                  className="rounded accent-(--ac-strong) cursor-pointer"
+                  className="h-6 w-6 shrink-0 cursor-pointer rounded accent-(--ac-strong) [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                 />
                 <label
                   htmlFor="falsifyCheck"

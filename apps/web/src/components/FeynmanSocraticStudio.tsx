@@ -552,7 +552,7 @@ export function FeynmanSocraticStudio({
                         isSaved
                           ? 'bg-emerald-50 dark:bg-emerald-950/40 text-status-success-text dark:text-status-success-text border border-emerald-300 dark:border-emerald-800'
                           : 'bg-white dark:bg-neutral-700 text-neutral-800 dark:text-neutral-200 border border-neutral-300 dark:border-neutral-600 hover:border-amber-500'
-                      }`}
+                      } h-6 [@media(pointer:coarse)]:min-h-11`}
                     >
                       {isSaved ? (
                         <>

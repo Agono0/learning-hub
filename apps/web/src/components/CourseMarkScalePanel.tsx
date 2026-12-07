@@ -11,7 +11,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l9-courses-social'
 
 export interface Band {
   from: number
@@ -329,7 +329,7 @@ export function CourseMarkScalePanel({
               </select>
               <span className="block text-xs text-faint">{t.t('l9.scale.threshold.hint')}</span>
             </label>
-            <label className="flex items-center gap-2 text-xs text-faint">
+            <label className="flex items-center gap-2 text-xs text-faint py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={halfMarks}
