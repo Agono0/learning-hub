@@ -10,6 +10,7 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "s5ink-layers": {
+    "s5ink.ink.strokes": "the page's ink",
     "s5ink.ink.heavy": "This page has {count, plural, zero {no strokes} one {# stroke} two {# strokes} few {# strokes} many {# strokes} other {# strokes}}. Ink is shown as a picture here so the page stays quick.",
     "s5ink.scan.dismiss": "Dismiss",
     "s5ink.scan.line": "This document is a scan: its pages are pictures, so search and copy have no text to work with yet.",

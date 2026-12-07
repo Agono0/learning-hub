@@ -250,6 +250,7 @@ registerLaneCatalogs({
     "l9.cert.holderSave": "Save name",
     "l9.cert.issued": "Issued",
     "l9.cert.learner": "Learner",
+    "l9.cert.roster": "the learner list",
     "l9.cert.learnerYou": "You",
     "l9.cert.loadError": "Could not load the certificate. Try again in a moment.",
     "l9.cert.loading": "Loading the certificate",

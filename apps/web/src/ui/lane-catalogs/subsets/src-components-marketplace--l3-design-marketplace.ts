@@ -44,6 +44,7 @@ registerLaneCatalogs({
     "design.grayscale.markFails": "The highlight is close to the text, so a mark also gets {options}.",
     "design.grayscale.markOk": "The mark highlight stands off the text on its own.",
     "design.grayscale.none": "No two status colours collide once colour is removed.",
+    "design.grayscale.check": "the colour check",
     "design.grayscale.title": "Meaning without colour",
     "design.grayscale.toggle": "Check this design without colour",
     "design.import.action": "Import",
