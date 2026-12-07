@@ -183,7 +183,7 @@ export function InteractiveMindmapStudio({
             )}
           >
             <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
-            <span>Card Miner ({minedCards.length})</span>
+            <span>{t('s4m.mindmap.09', { n: minedCards.length })}</span>
           </button>
 
           {/* Export SVG */}
@@ -372,7 +372,7 @@ export function InteractiveMindmapStudio({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-300">
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>Mined Flashcards ({minedCards.length})</span>
+                  <span>{t('s4m.mindmap.10', { n: minedCards.length })}</span>
                 </div>
                 {onExportCards && (
                   <button
