@@ -59,3 +59,25 @@ describe('POST /cognitive/skills/run', () => {
     }
   })
 })
+
+describe('an id that names nothing is refused, not replaced (#5851)', () => {
+  it('refuses an unknown ConcepTest suite instead of evaluating the first canonical one', async () => {
+    const unknown = await prototypeExemplarRouteJson('POST', '/cognitive/pi/evaluate', {
+      suiteId: 'no-such-suite',
+    })
+    expect(unknown.status).toBe(404)
+    expect(String(unknown.data.error ?? unknown.data.message ?? '')).toMatch(/no-such-suite/)
+
+    const known = await prototypeExemplarRouteJson('POST', '/cognitive/pi/evaluate', {
+      suiteId: 'ct-thermal-expansion-plate',
+    })
+    expect(known.status).toBe(200)
+  })
+
+  it('refuses an unknown inquiry lab instead of trialling the first canonical one', async () => {
+    const unknown = await prototypeExemplarRouteJson('POST', '/cognitive/inquiry/evaluate', {
+      labId: 'no-such-lab',
+    })
+    expect(unknown.status).toBe(404)
+  })
+})

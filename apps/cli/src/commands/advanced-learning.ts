@@ -551,7 +551,13 @@ export function pfCommand(args: string[]): void {
     return
   }
 
-  const scenario = getPFScenarioById(scenarioId) ?? getCanonicalPFScenarios()[0]
+  const scenario = getPFScenarioById(scenarioId)
+  // An id that names nothing is an error, not the first canonical productive-failure scenario (#5851).
+  if (!scenario) {
+    console.error(`Unknown productive-failure scenario '${scenarioId}'.`)
+    process.exitCode = 1
+    return
+  }
 
   if (sub === 'eval') {
     const title = parseFlag(args, '--title') || 'Intuitive Heuristic Model'
@@ -681,7 +687,13 @@ export function piCommand(args: string[]): void {
     return
   }
 
-  const suite = getConcepTestSuiteById(suiteId) ?? getCanonicalConcepTestSuites()[0]
+  const suite = getConcepTestSuiteById(suiteId)
+  // An id that names nothing is an error, not the first canonical ConcepTest suite (#5851).
+  if (!suite) {
+    console.error(`Unknown ConcepTest suite '${suiteId}'.`)
+    process.exitCode = 1
+    return
+  }
 
   if (sub === 'dialogue') {
     console.log('\n💬 Simulated Peer Deliberation Dialogue (Smith et al. 2009)')
@@ -789,7 +801,13 @@ export function inquiryCommand(args: string[]): void {
     return
   }
 
-  const lab = getInquiryLabById(labId) ?? getCanonicalInquiryLabs()[0]!
+  const lab = getInquiryLabById(labId)
+  // An id that names nothing is an error, not the first canonical inquiry lab (#5851).
+  if (!lab) {
+    console.error(`Unknown inquiry lab '${labId}'.`)
+    process.exitCode = 1
+    return
+  }
 
   if (sub === 'trial') {
     const trial = runInquiryTrial(lab, 0, {
@@ -922,8 +940,13 @@ export async function reciprocalTeachingCommand(args: string[]): Promise<void> {
   }
 
   const passageId = parseFlag(args, '--passage') || 'passage-endosymbiosis'
-  const passage = passages.find((p) => p.id === passageId) ?? passages[0]!
-
+  const passage = passages.find((p) => p.id === passageId)
+  // An id that names nothing is an error, not the first passage (#5851).
+  if (!passage) {
+    console.error(`Unknown passage '${passageId}'.`)
+    process.exitCode = 1
+    return
+  }
   if (sub === 'peer') {
     const roleFlag = parseFlag(args, '--role') as
       'questioner' | 'clarifier' | 'summarizer' | 'predictor' | undefined
@@ -1058,8 +1081,13 @@ export async function cerCommand(args: string[]): Promise<void> {
   }
 
   const debateId = parseFlag(args, '--debate') || 'debate-amoc-tipping'
-  const debate = debates.find((d) => d.id === debateId) ?? debates[0]!
-
+  const debate = debates.find((d) => d.id === debateId)
+  // An id that names nothing is an error, not the first debate (#5851).
+  if (!debate) {
+    console.error(`Unknown debate '${debateId}'.`)
+    process.exitCode = 1
+    return
+  }
   if (sub === 'counter') {
     const claimId = parseFlag(args, '--claim') || debate.competingClaims[0]!.id
     const counter = generateAdversarialCounterArgument(debate, claimId)
@@ -1157,8 +1185,13 @@ export async function anchoredCommand(args: string[]): Promise<void> {
   }
 
   const caseId = parseFlag(args, '--case') || 'case-jasper-flight'
-  const macroCase = cases.find((c) => c.id === caseId) ?? cases[0]!
-
+  const macroCase = cases.find((c) => c.id === caseId)
+  // An id that names nothing is an error, not the first macroCase (#5851).
+  if (!macroCase) {
+    console.error(`Unknown macroCase '${caseId}'.`)
+    process.exitCode = 1
+    return
+  }
   if (sub === 'sensitivity') {
     const paramId = parseFlag(args, '--param') || 'data-headwind-speed'
     const valueStr = parseFlag(args, '--val') || '25'

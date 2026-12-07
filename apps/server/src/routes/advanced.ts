@@ -480,7 +480,10 @@ async function postCausalCounterfactual(req: IncomingMessage, res: ServerRespons
 async function postThresholdLiminal(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, thresholdLiminalBodySchema)
   const concepts = getStandardThresholdConcepts()
-  const concept = concepts.find((c) => c.id === body.conceptId) ?? concepts[0]!
+  const concept = concepts.find((c) => c.id === body.conceptId)
+  // An id that names nothing is refused instead of answered as the first concept (#5851).
+  if (!concept)
+    throw new ApiError(404, `Unknown concept '${body.conceptId}'.`, undefined, 'unknown_id')
   const diagnostic = evaluateLiminalTrajectory(concept.id, body.probeResponses)
   const bridge = bridgeThresholdToCurriculum(
     body.baseMastery,
@@ -722,7 +725,11 @@ async function getPIConceptests(_req: IncomingMessage, res: ServerResponse): Pro
 /** POST /cognitive/pi/dialogue — retrieve simulated peer discussion dialogue */
 async function postPIDialogue(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, piDialogueBodySchema)
-  const suite = getConcepTestSuiteById(body.suiteId) ?? getCanonicalConcepTestSuites()[0]!
+  const suite = getConcepTestSuiteById(body.suiteId)
+  // An id that names nothing is refused. Substituting the first canonical item answered 200
+  // for a ConcepTest suite the caller never named (#5851).
+  if (!suite)
+    throw new ApiError(404, `Unknown ConcepTest suite '${body.suiteId}'.`, undefined, 'unknown_id')
   sendJson(res, 200, {
     ok: true,
     suiteId: suite.id,
@@ -736,7 +743,11 @@ async function postPIDialogue(req: IncomingMessage, res: ServerResponse): Promis
 /** POST /cognitive/pi/evaluate — evaluate peer instruction trajectory metrics (Hake g, Mazur PI, DCR, ITP) */
 async function postPIEvaluate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, piEvaluateBodySchema)
-  const suite = getConcepTestSuiteById(body.suiteId) ?? getCanonicalConcepTestSuites()[0]!
+  const suite = getConcepTestSuiteById(body.suiteId)
+  // An id that names nothing is refused. Substituting the first canonical item answered 200
+  // for a ConcepTest suite the caller never named (#5851).
+  if (!suite)
+    throw new ApiError(404, `Unknown ConcepTest suite '${body.suiteId}'.`, undefined, 'unknown_id')
 
   const q1Correct = suite.q1Options.find((o) => o.isCorrect)?.id
   const q2Correct = suite.q2Options.find((o) => o.isCorrect)?.id
@@ -768,7 +779,11 @@ async function postPIEvaluate(req: IncomingMessage, res: ServerResponse): Promis
 /** POST /cognitive/pi/deck — generate calibrated FSRS-6 ConcepTest flashcards */
 async function postPIDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, piDeckBodySchema)
-  const suite = getConcepTestSuiteById(body.suiteId) ?? getCanonicalConcepTestSuites()[0]!
+  const suite = getConcepTestSuiteById(body.suiteId)
+  // An id that names nothing is refused. Substituting the first canonical item answered 200
+  // for a ConcepTest suite the caller never named (#5851).
+  if (!suite)
+    throw new ApiError(404, `Unknown ConcepTest suite '${body.suiteId}'.`, undefined, 'unknown_id')
   const dummyMetrics = calculatePIMetrics({
     suite,
     q1InitialOptionId: suite.q1Options[0]!.id,
@@ -815,7 +830,11 @@ async function getInquiryLabs(_req: IncomingMessage, res: ServerResponse): Promi
 /** POST /cognitive/inquiry/trial — execute simulation trial and check VOTAT isolation */
 async function postInquiryTrial(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, inquiryTrialBodySchema)
-  const lab = getInquiryLabById(body.labId) ?? getCanonicalInquiryLabs()[0]!
+  const lab = getInquiryLabById(body.labId)
+  // An id that names nothing is refused. Substituting the first canonical item answered 200
+  // for a inquiry lab the caller never named (#5851).
+  if (!lab)
+    throw new ApiError(404, `Unknown inquiry lab '${body.labId}'.`, undefined, 'unknown_id')
   const outOfRange = describeInquirySettingViolation(
     findInquirySettingViolations(lab, body.previousSettings, body.variableSettings),
   )
@@ -833,7 +852,11 @@ async function postInquiryTrial(req: IncomingMessage, res: ServerResponse): Prom
 /** POST /cognitive/inquiry/evaluate — evaluate SDDS discovery metrics (VOTAT, CBI, ADRI, SDI) */
 async function postInquiryEvaluate(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, inquiryEvaluateBodySchema)
-  const lab = getInquiryLabById(body.labId) ?? getCanonicalInquiryLabs()[0]!
+  const lab = getInquiryLabById(body.labId)
+  // An id that names nothing is refused. Substituting the first canonical item answered 200
+  // for a inquiry lab the caller never named (#5851).
+  if (!lab)
+    throw new ApiError(404, `Unknown inquiry lab '${body.labId}'.`, undefined, 'unknown_id')
 
   const t1 = runInquiryTrial(lab, 0, { length: 1.0, mass: 0.2, angle: 15, gravity: 9.81 })
   const t2Settings =
@@ -870,7 +893,11 @@ async function postInquiryEvaluate(req: IncomingMessage, res: ServerResponse): P
 /** POST /cognitive/inquiry/deck — generate calibrated FSRS-6 review flashcards */
 async function postInquiryDeck(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, inquiryDeckBodySchema)
-  const lab = getInquiryLabById(body.labId) ?? getCanonicalInquiryLabs()[0]!
+  const lab = getInquiryLabById(body.labId)
+  // An id that names nothing is refused. Substituting the first canonical item answered 200
+  // for a inquiry lab the caller never named (#5851).
+  if (!lab)
+    throw new ApiError(404, `Unknown inquiry lab '${body.labId}'.`, undefined, 'unknown_id')
   const dummyMetrics = calculateInquiryMetrics({
     lab,
     trials: [

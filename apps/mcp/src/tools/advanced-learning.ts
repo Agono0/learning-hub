@@ -453,8 +453,9 @@ export const advancedLearningTools: RegisteredTool[] = [
         conceptId,
       )
       const concepts = getStandardThresholdConcepts()
-      const concept = concepts.find((c) => c.id === conceptId) ?? concepts[0]
-
+      const concept = concepts.find((c) => c.id === conceptId)
+      // An id that names nothing is refused instead of answered as the first concept (#5851).
+      if (!concept) throw new Error(`Unknown concept '${conceptId}'.`)
       return json({
         conceptTitle: concept.title,
         discipline: concept.discipline,
@@ -645,7 +646,10 @@ export const advancedLearningTools: RegisteredTool[] = [
       invariantGrasp,
       transferSuccessCount,
     }) => {
-      const scenario = getPFScenarioById(scenarioId) ?? getCanonicalPFScenarios()[0]
+      const scenario = getPFScenarioById(scenarioId)
+      // An id that names nothing is refused instead of being replaced by the first
+      // canonical productive-failure scenario (#5851).
+      if (!scenario) throw new Error(`Unknown productive-failure scenario '${scenarioId}'.`)
       const repCount = representationCount ?? 3
       const representations = scenario.exemplarStudentRepresentations.slice(0, repCount)
       const impasse = {
@@ -702,7 +706,10 @@ export const advancedLearningTools: RegisteredTool[] = [
       cigScore: z.number().min(0).max(100).default(80),
     },
     async ({ scenarioId, pfiScore: _pfiScore, cigScore }) => {
-      const scenario = getPFScenarioById(scenarioId) ?? getCanonicalPFScenarios()[0]
+      const scenario = getPFScenarioById(scenarioId)
+      // An id that names nothing is refused instead of being replaced by the first
+      // canonical productive-failure scenario (#5851).
+      if (!scenario) throw new Error(`Unknown productive-failure scenario '${scenarioId}'.`)
       const cig = cigScore ?? 80
       const metrics = calculatePFMetrics({
         representations: scenario.exemplarStudentRepresentations,
@@ -770,7 +777,10 @@ export const advancedLearningTools: RegisteredTool[] = [
         .describe('ConcepTest suite identifier.'),
     },
     async ({ suiteId }) => {
-      const suite = getConcepTestSuiteById(suiteId) ?? getCanonicalConcepTestSuites()[0]
+      const suite = getConcepTestSuiteById(suiteId)
+      // An id that names nothing is refused instead of being replaced by the first
+      // canonical ConcepTest suite (#5851).
+      if (!suite) throw new Error(`Unknown ConcepTest suite '${suiteId}'.`)
       return json({
         suiteId: suite.id,
         suiteTitle: suite.title,
@@ -808,7 +818,10 @@ export const advancedLearningTools: RegisteredTool[] = [
       vote1AccuracyPct,
       vote2AccuracyPct,
     }) => {
-      const suite = getConcepTestSuiteById(suiteId) ?? getCanonicalConcepTestSuites()[0]
+      const suite = getConcepTestSuiteById(suiteId)
+      // An id that names nothing is refused instead of being replaced by the first
+      // canonical ConcepTest suite (#5851).
+      if (!suite) throw new Error(`Unknown ConcepTest suite '${suiteId}'.`)
       const q1Initial = q1InitialOptionId ?? suite.q1Options[0].id
       const q1Revote = q1RevoteOptionId ?? suite.q1Options.find((o) => o.isCorrect)?.id ?? q1Initial
       const q2Transfer =
@@ -854,7 +867,10 @@ export const advancedLearningTools: RegisteredTool[] = [
       isomorphicCorrect: z.boolean().default(true),
     },
     async ({ suiteId, hakeGain, isomorphicCorrect }) => {
-      const suite = getConcepTestSuiteById(suiteId) ?? getCanonicalConcepTestSuites()[0]
+      const suite = getConcepTestSuiteById(suiteId)
+      // An id that names nothing is refused instead of being replaced by the first
+      // canonical ConcepTest suite (#5851).
+      if (!suite) throw new Error(`Unknown ConcepTest suite '${suiteId}'.`)
       const dummyMetrics = calculatePIMetrics({
         suite,
         q1InitialOptionId: suite.q1Options[0].id,
@@ -915,7 +931,10 @@ export const advancedLearningTools: RegisteredTool[] = [
     },
     async ({ labId, trialIndex, variableSettings, previousSettings }) => {
       const id = labId ?? 'lab-pendulum-period'
-      const lab = getInquiryLabById(id) ?? getCanonicalInquiryLabs()[0]!
+      const lab = getInquiryLabById(id)
+      // An id that names nothing is refused instead of being replaced by the first
+      // canonical inquiry lab (#5851).
+      if (!lab) throw new Error(`Unknown inquiry lab '${id}'.`)
       const outOfRange = describeInquirySettingViolation(
         findInquirySettingViolations(lab, previousSettings, variableSettings ?? {}),
       )
@@ -957,7 +976,10 @@ export const advancedLearningTools: RegisteredTool[] = [
       finalHypothesisCapturesInvariant,
     }) => {
       const id = labId ?? 'lab-pendulum-period'
-      const lab = getInquiryLabById(id) ?? getCanonicalInquiryLabs()[0]!
+      const lab = getInquiryLabById(id)
+      // An id that names nothing is refused instead of being replaced by the first
+      // canonical inquiry lab (#5851).
+      if (!lab) throw new Error(`Unknown inquiry lab '${id}'.`)
 
       // Generate representative trial history based on votat fraction
       const t1 = runInquiryTrial(lab, 0, { length: 1.0, mass: 0.2, angle: 15, gravity: 9.81 })
@@ -1005,7 +1027,10 @@ export const advancedLearningTools: RegisteredTool[] = [
     },
     async ({ labId, sdiScore }) => {
       const id = labId ?? 'lab-pendulum-period'
-      const lab = getInquiryLabById(id) ?? getCanonicalInquiryLabs()[0]!
+      const lab = getInquiryLabById(id)
+      // An id that names nothing is refused instead of being replaced by the first
+      // canonical inquiry lab (#5851).
+      if (!lab) throw new Error(`Unknown inquiry lab '${id}'.`)
       const dummyMetrics = calculateInquiryMetrics({
         lab,
         trials: [
