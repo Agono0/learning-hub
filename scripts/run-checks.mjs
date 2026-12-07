@@ -269,6 +269,8 @@ export const NOT_IN_RUNNER = {
   'test:dom': 'its own CI job (ci.yml dom)',
   'test:e2e': 'its own CI job (release-ci.yml e2e)',
   'test:ui': 'its own CI job (release-ci.yml ui)',
+  'check:tooling:sharded':
+    'the same file list as check:tooling, in shards, because the whole list is about two minutes on a one-CPU box and a tool call caps at 120s (#5012). check:tooling is the runner member; this is the lane-box form of the same files, and it prints the shard boundaries and ANDs the exit codes so a shard that did not run cannot pass',
   'test:vendor-sqlite-wasm': 'native build tooling test, not a repo guard',
   'test:update-manifest': 'native build tooling test, not a repo guard',
 }
