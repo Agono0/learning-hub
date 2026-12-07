@@ -214,12 +214,25 @@ function singleChildSize(
   const at = opens[0].index!
   const close = tagEnd(inner, at + opens[0][0].length)
   if (close < 0) return null
-  const classes = stringLiterals(inner.slice(at, close + 1))
+  // Words or a child expression make the control as wide as its content, so the padding box is a
+  // floor for the height and says nothing about the width. `<button className="p-1"><X /></button>`
+  // is measured; `<button className="p-1"><X /> {label}</button>` is not (#3931).
+  const rest = (inner.slice(0, at) + inner.slice(close + 1)).replace(/<\/[A-Za-z][\w.]*\s*>/g, '')
+  if (rest.trim() !== '' || /[{}]/.test(rest)) return null
+  const opening = inner.slice(at, close + 1)
+  const classes = stringLiterals(opening)
     .flatMap((s) => expandConsts(s, consts).split(/\s+/))
     .filter(Boolean)
   const { fine } = classTargetSize(classes)
-  if (!fine.h && !fine.w) return null
-  return { h: fine.h, w: fine.w }
+  if (fine.h || fine.w) return { h: fine.h, w: fine.w }
+  // An icon can carry its size as a prop instead of a class: `<GripVertical size={16} />` reads as
+  // no box at all, which is how a 24px grip stayed invisible to this rule (#3931).
+  const prop = /\bsize\s*=\s*\{\s*(\d+(?:\.\d+)?)\s*\}/.exec(opening)
+  if (prop) {
+    const px = Number(prop[1])
+    return { h: { px, token: `size={${prop[1]}}` }, w: { px, token: `size={${prop[1]}}` } }
+  }
+  return null
 }
 
 /** Does this class list reach 44px on a coarse pointer on both axes it fixes? */
@@ -358,7 +371,9 @@ export function findSmallTouchTargets(source: string): TouchFinding[] {
         token: smallest.token,
       })
     } else if (
-      Math.max(smallest.px, coarse[smallest.axis]?.px ?? 0) < COARSE_TARGET_PX ||
+      // Every dimension the control has, not only the smallest: an icon button that grows to 44 tall
+      // on a coarse pointer and stays 26 wide is still a 26px target (#3931).
+      dims.some((d) => Math.max(d.px, coarse[d.axis]?.px ?? 0) < COARSE_TARGET_PX) ||
       !reachesCoarseTarget(classes)
     ) {
       findings.push({

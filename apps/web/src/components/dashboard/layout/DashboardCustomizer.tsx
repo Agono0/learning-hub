@@ -404,7 +404,7 @@ export function DashboardCustomizer({
                       tabIndex={-1}
                       aria-label={t('designer.layout.grip', { name: title(p.widget) })}
                       onPointerDown={(e) => startPointer(e, s.id, 'move')}
-                      className="cursor-grab touch-none rounded-md p-1 text-secondary hover:bg-black/5 dark:hover:bg-white/10"
+                      className="cursor-grab touch-none rounded-md p-1 text-secondary hover:bg-black/5 dark:hover:bg-white/10 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                     >
                       <GripVertical size={16} aria-hidden />
                     </button>
@@ -414,7 +414,7 @@ export function DashboardCustomizer({
                     type="button"
                     onClick={() => hideWidget(s.id)}
                     aria-label={t('designer.layout.remove', { name: title(p.widget) })}
-                    className="rounded-md p-1 text-secondary hover:bg-black/5 dark:hover:bg-white/10"
+                    className="rounded-md p-1 text-secondary hover:bg-black/5 dark:hover:bg-white/10 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                   >
                     <X size={16} aria-hidden />
                   </button>
