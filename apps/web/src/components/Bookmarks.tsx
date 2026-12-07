@@ -80,6 +80,14 @@ function tagSearchHref(name: string): string {
   return `/search?q=${encodeURIComponent(/\s/.test(name) ? `tag:"${name}"` : `tag:${name}`)}`
 }
 
+/**
+ * The list area's reserved height, in both states. The loading state is not a placeholder the size
+ * of three blocks: it stands in for the shelf, so it keeps the height a shelf of a few rows takes
+ * and the swap fills it instead of pushing everything below it down. A longer shelf still grows
+ * the page, and that growth is the row count, not the loading state.
+ */
+const LIST_AREA = 'min-h-[20rem] space-y-5'
+
 export function Bookmarks() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
@@ -368,12 +376,151 @@ export function Bookmarks() {
     )
   }
 
-  if (loading) {
+  /**
+   * The add-link / add-page / add-tag panel. It needs no data, so the loading state renders it
+   * too: the page's own chrome must not arrive a beat after the list does, or the reader watches
+   * the page move before anything has loaded. `placeholder` keeps the tag row's space while the
+   * tag registry is still answering, so the panel keeps its height when it does.
+   */
+  function addPanel(placeholder: boolean) {
     return (
-      <div className="space-y-3" aria-label={t('bookmarks.loading')}>
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-16 w-full" />
-        <Skeleton className="h-16 w-full" />
+    <Panel>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <input
+          className="input flex-1"
+          placeholder={t('bookmarks.add-link.placeholder')}
+          value={linkDraft}
+          onChange={(e) => setLinkDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') void addLink()
+          }}
+          aria-label={t('bookmarks.add-link.placeholder')}
+        />
+        <button
+          type="button"
+          className="btn shrink-0"
+          onClick={() => void addLink()}
+          disabled={!linkDraft.trim()}
+        >
+          <Plus className="h-4 w-4" /> {t('bookmarks.add-link.button')}
+        </button>
+      </div>
+      {linkError && (
+        <p role="alert" className="mt-1.5 text-xs text-danger-text">
+          {linkError}
+        </p>
+      )}
+      <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+        <select
+          className="input flex-1"
+          value={pagePick}
+          onChange={(e) => setPagePick(e.target.value)}
+          aria-label={t('bookmarks.add-page.placeholder')}
+        >
+          <option value="">{t('bookmarks.add-page.placeholder')}</option>
+          {pages
+            .filter((p) => !knownTargets.has(`page:${p.id}`))
+            .map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.title || p.id}
+              </option>
+            ))}
+        </select>
+        <button
+          type="button"
+          className="btn-secondary shrink-0"
+          onClick={() => void addPage()}
+          disabled={!pagePick}
+        >
+          <BookmarkIcon className="h-4 w-4" /> {t('bookmarks.add-page.button')}
+        </button>
+      </div>
+      {(tags.length > 0 || placeholder) && (
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+          <select
+            className="input flex-1"
+            value={tagPick}
+            onChange={(e) => setTagPick(e.target.value)}
+            aria-label={t('bookmarks.add-tag.placeholder')}
+          >
+            <option value="">{t('bookmarks.add-tag.placeholder')}</option>
+            {tags
+              .filter((tag) => !knownTargets.has(`tag:${tag.id}`))
+              .map((tag) => (
+                <option key={tag.id} value={tag.id}>
+                  {tag.name}
+                </option>
+              ))}
+          </select>
+          <button
+            type="button"
+            className="btn-secondary shrink-0"
+            onClick={() => void addTag()}
+            disabled={!tagPick}
+          >
+            <BookmarkIcon className="h-4 w-4" /> {t('bookmarks.add-tag.button')}
+          </button>
+        </div>
+      )}
+    </Panel>
+    )
+  }
+
+  /** The new-group form. Like the add panel it needs no data, so both states render it. */
+  function newGroupPanel() {
+    return (
+    <Panel>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <input
+          className="input flex-1"
+          placeholder={t('bookmarks.group.new.placeholder')}
+          value={groupDraft}
+          onChange={(e) => setGroupDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && groupDraft.trim()) {
+              const name = groupDraft.trim()
+              setGroupDraft('')
+              void api('/api/bookmarks/groups', 'POST', { name })
+            }
+          }}
+          aria-label={t('bookmarks.group.new.placeholder')}
+        />
+        <button
+          type="button"
+          className="btn-secondary shrink-0"
+          disabled={!groupDraft.trim()}
+          onClick={() => {
+            const name = groupDraft.trim()
+            setGroupDraft('')
+            void api('/api/bookmarks/groups', 'POST', { name })
+          }}
+        >
+          <FolderPlus className="h-4 w-4" /> {t('bookmarks.group.new.button')}
+        </button>
+      </div>
+    </Panel>
+    )
+  }
+
+  if (loading) {
+    // The page paints its own shape while it waits: the header and the panel it always has, and a
+    // list area that reserves the rows it is about to fill. The old three-block skeleton was a
+    // sixth of the height of the screen it stood in for, so the swap moved everything below it by
+    // 438px (CLS 0.26 on /bookmarks). A row slot is the height of a real row (h-10: py-2 plus the
+    // 14px line) and a heading slot is the height of a section heading.
+    return (
+      <div className="space-y-5" aria-busy="true" aria-label={t('bookmarks.loading')}>
+        <PageHeader title={t('bookmarks.title')} subtitle={t('bookmarks.subtitle')} />
+        {addPanel(true)}
+        <div className={LIST_AREA}>
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-24" />
+            {[0, 1, 2].map((slot) => (
+              <Skeleton key={slot} className="h-10 w-full rounded-lg" />
+            ))}
+          </div>
+        </div>
+        {newGroupPanel()}
       </div>
     )
   }
@@ -408,88 +555,11 @@ export function Bookmarks() {
         </Callout>
       )}
 
-      <Panel>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input
-            className="input flex-1"
-            placeholder={t('bookmarks.add-link.placeholder')}
-            value={linkDraft}
-            onChange={(e) => setLinkDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') void addLink()
-            }}
-            aria-label={t('bookmarks.add-link.placeholder')}
-          />
-          <button
-            type="button"
-            className="btn shrink-0"
-            onClick={() => void addLink()}
-            disabled={!linkDraft.trim()}
-          >
-            <Plus className="h-4 w-4" /> {t('bookmarks.add-link.button')}
-          </button>
-        </div>
-        {linkError && (
-          <p role="alert" className="mt-1.5 text-xs text-danger-text">
-            {linkError}
-          </p>
-        )}
-        <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-          <select
-            className="input flex-1"
-            value={pagePick}
-            onChange={(e) => setPagePick(e.target.value)}
-            aria-label={t('bookmarks.add-page.placeholder')}
-          >
-            <option value="">{t('bookmarks.add-page.placeholder')}</option>
-            {pages
-              .filter((p) => !knownTargets.has(`page:${p.id}`))
-              .map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.title || p.id}
-                </option>
-              ))}
-          </select>
-          <button
-            type="button"
-            className="btn-secondary shrink-0"
-            onClick={() => void addPage()}
-            disabled={!pagePick}
-          >
-            <BookmarkIcon className="h-4 w-4" /> {t('bookmarks.add-page.button')}
-          </button>
-        </div>
-        {tags.length > 0 && (
-          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-            <select
-              className="input flex-1"
-              value={tagPick}
-              onChange={(e) => setTagPick(e.target.value)}
-              aria-label={t('bookmarks.add-tag.placeholder')}
-            >
-              <option value="">{t('bookmarks.add-tag.placeholder')}</option>
-              {tags
-                .filter((tag) => !knownTargets.has(`tag:${tag.id}`))
-                .map((tag) => (
-                  <option key={tag.id} value={tag.id}>
-                    {tag.name}
-                  </option>
-                ))}
-            </select>
-            <button
-              type="button"
-              className="btn-secondary shrink-0"
-              onClick={() => void addTag()}
-              disabled={!tagPick}
-            >
-              <BookmarkIcon className="h-4 w-4" /> {t('bookmarks.add-tag.button')}
-            </button>
-          </div>
-        )}
-      </Panel>
+      {addPanel(false)}
 
-      {empty ? (
-        <EmptyState
+      <div className={LIST_AREA}>
+        {empty ? (
+          <EmptyState
           title={t('bookmarks.empty')}
           icon={<BookmarkIcon className="h-10 w-10 text-faint" />}
         >
@@ -605,40 +675,12 @@ export function Bookmarks() {
               )}
               {section(group.id, group.bookmarks)}
             </section>
-          ))}
-        </>
-      )}
+            ))}
+          </>
+        )}
+      </div>
 
-      <Panel>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <input
-            className="input flex-1"
-            placeholder={t('bookmarks.group.new.placeholder')}
-            value={groupDraft}
-            onChange={(e) => setGroupDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && groupDraft.trim()) {
-                const name = groupDraft.trim()
-                setGroupDraft('')
-                void api('/api/bookmarks/groups', 'POST', { name })
-              }
-            }}
-            aria-label={t('bookmarks.group.new.placeholder')}
-          />
-          <button
-            type="button"
-            className="btn-secondary shrink-0"
-            disabled={!groupDraft.trim()}
-            onClick={() => {
-              const name = groupDraft.trim()
-              setGroupDraft('')
-              void api('/api/bookmarks/groups', 'POST', { name })
-            }}
-          >
-            <FolderPlus className="h-4 w-4" /> {t('bookmarks.group.new.button')}
-          </button>
-        </div>
-      </Panel>
+      {newGroupPanel()}
     </div>
   )
 }
