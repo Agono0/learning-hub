@@ -126,6 +126,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/reading/book/[id]': 'route.title.reading.book',
   '/search/result': 'route.title.search.result',
   '/settings/performance': 'route.title.settings.performance',
+  '/settings/text-display': 'route.title.settings.text-display',
   '/sources': 'route.title.sources',
   '/ingest': 'shell.nav.ingest',
   '/ink': 'shell.nav.ink',

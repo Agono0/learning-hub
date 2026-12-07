@@ -114,6 +114,7 @@ export const ar: Record<string, string> = {
   'route.title.reading.book': 'قارئ الكتب',
   'route.title.search.result': 'نتيجة البحث',
   'route.title.settings.performance': 'الأداء',
+  'route.title.settings.text-display': 'عرض النص',
   'route.title.settings.platform-runtime': 'بيئة تشغيل المنصة',
   'route.title.triage': 'فرز التظليلات',
   'route.title.workspace-members': 'أعضاء مساحة العمل',
