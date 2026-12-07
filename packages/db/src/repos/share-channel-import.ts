@@ -166,6 +166,6 @@ export function importChannelCourse(
   if (!spec) {
     return { ok: false, error: 'no importable lesson items', issues }
   }
-  const report = importCurriculum(spec, database)
+  const report = importCurriculum({ workspaceId: null }, spec, database)
   return { ok: true, report, courseSlug: spec.slug, issues }
 }

@@ -42,6 +42,7 @@ import {
   type LessonContent,
 } from '../schema'
 import { withTransaction, type Transaction } from '../transaction'
+import { requireContentScope, type ContentScope } from './content-scope'
 
 /** What an import changed — shown to the learner after importing. */
 export interface CurriculumImportReport {
@@ -94,7 +95,12 @@ function lessonContent(lesson: LhcfLesson, cardIds: number[]): LessonContent {
 }
 
 /** Find or create the course's deck (deck names are unique; avoid stealing a user's deck). */
-function ensureDeck(tx: Transaction, course: LhcfCourse, existingDeckId: number | null): number {
+function ensureDeck(
+  tx: Transaction,
+  course: LhcfCourse,
+  existingDeckId: number | null,
+  workspaceId: string | null,
+): number {
   if (existingDeckId !== null) {
     const deck = tx.select({ id: decks.id }).from(decks).where(eq(decks.id, existingDeckId)).get()
     if (deck) return deck.id
@@ -107,6 +113,7 @@ function ensureDeck(tx: Transaction, course: LhcfCourse, existingDeckId: number 
       const [deck] = tx
         .insert(decks)
         .values({
+          workspaceId,
           name,
           description: `Exercises of the course “${course.title}”`,
           emoji: course.emoji ?? '📘',
@@ -124,11 +131,13 @@ function ensureDeck(tx: Transaction, course: LhcfCourse, existingDeckId: number 
  * Pass `database` to target a specific connection (tests); defaults to the active DB.
  */
 export function importCurriculum(
+  scope: ContentScope | undefined,
   course: LhcfCourse,
   database?: LearningHubDB,
   /** Who imported it, for the change log (LMS-167). Omitted by callers that have no actor. */
   actorId?: string,
 ): CurriculumImportReport {
+  const workspaceId = requireContentScope(scope, 'importCurriculum')
   return withTransaction((tx) => {
     const stamp = now()
 
@@ -177,7 +186,7 @@ export function importCurriculum(
         .all()
       courseId = row!.id
     }
-    const deckId = ensureDeck(tx, course, existing?.deckId ?? null)
+    const deckId = ensureDeck(tx, course, existing?.deckId ?? null, workspaceId)
     if (existing?.deckId !== deckId)
       tx.update(courses).set({ deckId }).where(eq(courses.id, courseId)).run()
 

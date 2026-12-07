@@ -65,7 +65,7 @@ describe('every insert path names the owner when a verified actor is given', () 
       modules: [],
       projects: [],
     } as unknown as Parameters<typeof importCurriculum>[0]
-    importCurriculum(spec, undefined, 'acct-importer')
+    importCurriculum({ workspaceId: null }, spec, undefined, 'acct-importer')
     const row = db.$client
       .prepare("SELECT id, owner_actor_id AS o FROM courses WHERE slug = 'owner-import'")
       .get() as {
@@ -73,7 +73,7 @@ describe('every insert path names the owner when a verified actor is given', () 
       o: string | null
     }
     expect(row.o).toBe('acct-importer')
-    importCurriculum(spec, undefined, 'acct-someone-else')
+    importCurriculum({ workspaceId: null }, spec, undefined, 'acct-someone-else')
     expect(ownerOf(row.id)).toBe('acct-importer')
   })
 
