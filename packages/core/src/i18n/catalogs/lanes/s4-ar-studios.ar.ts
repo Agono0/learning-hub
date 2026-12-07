@@ -1200,4 +1200,202 @@ export const ar: Record<string, string> = {
   's4m.dualcodingcanvas.37': 'تعذّر حفظ البطاقة. تحقّق من المجموعة وحاول مجددًا.',
   's4m.metacognitivejournal.01':
     'لم يُحفظ هذا التأمل. إجاباتك ما زالت هنا، لذا يمكنك الحفظ مرة أخرى.',
+  's4m.mindmap.01':
+    'محرّر مفاهيم شعاعي تفاعلي مع استخراج آلي للبطاقات.',
+  's4m.mindmap.02':
+    'حفظ الخريطة',
+  's4m.mindmap.03':
+    'إعادة تعيين',
+  's4m.mindmap.04':
+    'العقدة النشطة',
+  's4m.mindmap.05':
+    'إضافة فرع',
+  's4m.mindmap.06':
+    'تصدير إلى المجموعة',
+  's4m.mindmap.07':
+    'مصدر المخطط التفصيلي',
+  's4m.mindmap.08':
+    'صيغة Markdown',
+  's4m.mindmap.09':
+    'مستخرج البطاقات ({n})',
+  's4m.mindmap.10':
+    'البطاقات المستخرجة ({n})',
+  's4m.memorypalace.01':
+    'فيلا رومانية',
+  's4m.memorypalace.02':
+    'معرض حديث',
+  's4m.memorypalace.03':
+    'محراب سيبراني',
+  's4m.memorypalace.04':
+    'مكتبة عصر النهضة',
+  's4m.memorypalace.05':
+    'دير زن',
+  's4m.memorypalace.06':
+    'تبديل وضع المراجعة النشط',
+  's4m.memorypalace.07':
+    'حفظ مشهد القصر',
+  's4m.memorypalace.08':
+    'حفظ',
+  's4m.memorypalace.09':
+    'تبديل الصوت المكاني',
+  's4m.memorypalace.10':
+    'إعادة تعيين الموضع',
+  's4m.memorypalace.11':
+    'تقدّم الجولة',
+  's4m.memorypalace.12':
+    'تقدّم للأمام (W)',
+  's4m.memorypalace.13':
+    'انحراف لليسار (A)',
+  's4m.memorypalace.14':
+    'تراجع للخلف (S)',
+  's4m.memorypalace.15':
+    'انحراف لليمين (D)',
+  's4m.memorypalace.16':
+    'إيقاف الجولة مؤقتًا',
+  's4m.memorypalace.17':
+    'جولة موجّهة',
+  's4m.memorypalace.18':
+    'المراجعة نشطة',
+  's4m.memorypalace.19':
+    'وضع الاستكشاف',
+  's4m.memorypalace.20':
+    'الخروج من ملء الشاشة',
+  's4m.memorypalace.21':
+    'الدخول إلى ملء الشاشة',
+  's4m.memorypalace.22':
+    'مضاعِف طريقة المواضع:',
+  's4m.memorypalace.23':
+    'تقليل الهفوات:',
+  's4m.memorypalace.24':
+    'تقدّم المواضع:',
+  's4m.sleepconsolidation.01':
+    'مختبر الليل لإعادة التنشيط الموجّه للذاكرة (TMR)',
+  's4m.sleepconsolidation.02':
+    'إعادة تشغيل الموجات البطيئة في نوم الموجة البطيئة',
+  's4m.sleepconsolidation.03':
+    'درع الميلاتونين',
+  's4m.sleepconsolidation.04':
+    'الدورة الأولى (ذروة الموجات البطيئة)',
+  's4m.sleepconsolidation.05':
+    'الدورة الثانية',
+  's4m.sleepconsolidation.06':
+    'الدورة الثالثة (غلبة حركة العين السريعة)',
+  's4m.sleepconsolidation.07':
+    'انقر لمعاينة النغمات الجزئية الهادئة',
+  's4m.sleepconsolidation.08':
+    'ضجيج محيطي',
+  's4m.sleepconsolidation.09':
+    'ضجيج وردي (طيفه متناسب عكسيًا مع التردد)',
+  's4m.sleepconsolidation.10':
+    'كتم الخلفية',
+  's4m.sleepconsolidation.11':
+    'ضع الهاتف على طاولة السرير مقلوبًا أو بخفت إضاءة. الصوت يستمر.',
+  's4m.sleepconsolidation.12':
+    'استيقظ واخرج من وضع الليل',
+  's4m.sleepconsolidation.13':
+    'تنشيط التثبيت الليلي TMR',
+  's4m.sleepconsolidation.14':
+    'تعطيل الإزاحة الحمراء (مرشّح الضوء الأزرق)',
+  's4m.sleepconsolidation.15':
+    'تفعيل حماية الميلاتونين',
+  's4m.sleepconsolidation.16':
+    'نوافذ إعادة تشغيل الموجات البطيئة (هدف نوم {n}س)',
+  's4m.sleepconsolidation.17':
+    'كسب مشبكي متوقع +22.4%',
+  's4m.sleepconsolidation.18':
+    'بداية النوم (الساعة صفر)',
+  's4m.sleepconsolidation.19':
+    'نغمات مُصفوفة لإعادة التشغيل ({n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+  's4m.sleepconsolidation.20':
+    'راش و Born (2007، 2013): تثبيت النغمات السمعية ليلًا دون جهد واعٍ من المستخدم.',
+  's4m.sleepconsolidation.21':
+    'جارٍ تشغيل النغمة',
+  's4m.sleepconsolidation.22':
+    'معاينة النغمة',
+  's4m.sleepconsolidation.23':
+    'ضجيج بني (عميق، طيفه متناسب عكسيًا مع مربع التردد)',
+  's4m.sleepconsolidation.24':
+    'تضمين دلتا بتردد 1.2 هرتز',
+  's4m.sleepconsolidation.25':
+    'الهدف {n} دBA (غير مقيس)',
+  's4m.sleepconsolidation.26':
+    'جلسة الليل نشطة • أُعيد تشغيل {n} إشارة بأمان',
+  's4m.sleepconsolidation.27':
+    'لا بطاقات حديثة في قائمة الانتظار. راجع العناصر في جلسة المراجعة العادية لتوليد نغمات ليلية.',
+  's4m.successiverelearning.01':
+    'الفوج:',
+  's4m.successiverelearning.02':
+    'إعادة تعيين الجلسة',
+  's4m.successiverelearning.03':
+    'السلسلة الحالية:',
+  's4m.successiverelearning.04':
+    'تحدي الاستدعاء:',
+  's4m.successiverelearning.05':
+    'الإجابة المرجعية المستهدفة:',
+  's4m.successiverelearning.06':
+    'اكشف الإجابة المرجعية للتحقق من الاستدعاء',
+  's4m.successiverelearning.07':
+    'تحقّق معيار الجلسة لكل العناصر!',
+  's4m.successiverelearning.08':
+    'مؤشر الموجة',
+  's4m.successiverelearning.09':
+    'فاصل التباعد',
+  's4m.successiverelearning.10':
+    'متوسط المحاولات حتى المعيار',
+  's4m.successiverelearning.11':
+    'الحالة',
+  's4m.successiverelearning.12':
+    'توجيه المعالجة التربوية:',
+  's4m.successiverelearning.13':
+    'لم يُرصد أي عنصر شاذ عالي الفقد',
+  's4m.successiverelearning.14':
+    'بلغت كل العناصر في هذا الفوج المعيار ضمن التباين الطبيعي للمحاولات.',
+  's4m.successiverelearning.15':
+    'نسخ JSON المجموعة',
+  's4m.successiverelearning.16':
+    'الإجابة:',
+  's4m.successiverelearning.17':
+    'أُعيدت الجلسة إلى حالة الاكتساب الأولى.',
+  's4m.successiverelearning.18':
+    'قائمة استدعاء المعيار ({n, plural, zero {لا عناصر متبقية} one {عنصر واحد متبقٍ} two {عنصران متبقيان} few {# عناصر متبقية} many {# عنصرًا متبقيًا} other {# عنصر متبقٍ}})',
+  's4m.successiverelearning.19':
+    'منحنى الوفر عند Ebbinghaus ({n, plural, zero {لا موجات} one {موجة واحدة} two {موجتين} few {# موجات} many {# موجة} other {# موجة}})',
+  's4m.successiverelearning.20':
+    'رادار العناصر عالية الفقد ({n})',
+  's4m.successiverelearning.21':
+    'جسر التباعد FSRS ({n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+  's4m.successiverelearning.22':
+    'المعيار المستهدف: {n, plural, zero {لا إجابات صحيحة متتالية} one {إجابة صحيحة واحدة متتالية} two {إجابتين صحيحتين متتاليتين} few {# إجابات صحيحة متتالية} many {# إجابة صحيحة متتالية} other {# إجابة صحيحة متتالية}}',
+  's4m.successiverelearning.23':
+    '• المحاولات في هذه الجلسة: {n}',
+  's4m.successiverelearning.24':
+    'مرتكز التذكّر: {cue}',
+  's4m.successiverelearning.25':
+    'تحقّق كل مفهوم مستهدف بمعيار الاكتساب المطلوب: {n, plural, zero {لا استدعاءات صحيحة} one {استدعاء صحيح واحد} two {استدعاءين صحيحين} few {# استدعاءات صحيحة} many {# استدعاء صحيحًا} other {# استدعاء صحيح}}. تابع لجدولة جلسة إعادة التعلّم الموزّع التالية.',
+  's4m.successiverelearning.26':
+    'انتقل إلى موجة إعادة التعلّم التالية',
+  's4m.successiverelearning.27':
+    'يقيس مقدار انخفاض المحاولات اللازمة لإعادة تعلّم المادة عبر موجات متباعدة: الوفر = ((T₁ - Tₙ) / T₁) × 100%.',
+  's4m.successiverelearning.28':
+    'مكتمل',
+  's4m.successiverelearning.29':
+    'نشط الآن',
+  's4m.successiverelearning.30':
+    'متوقع',
+  's4m.successiverelearning.31':
+    'العناصر التي تحتاج محاولات غير متناسبة للوصول إلى المعيار تُعلَّم بمرتكزات معالجة معرفية موجّهة.',
+  's4m.successiverelearning.32':
+    'معرّف العنصر: {id}',
+  's4m.successiverelearning.33':
+    'بطاقات تكرار متباعد معايَرة بـFSRS-6 ({n, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}})',
+  's4m.successiverelearning.34':
+    'الثبات S₀ والصعوبة D معايَران مباشرة من تجارب إعادة التعلّم المتتالي التجريبية.',
+  's4m.successiverelearning.35':
+    'الثبات S₀: {stab}ي • الصعوبة: {diff}',
+  's4m.successiverelearning.36':
+    'تحقّق المعيار! خرج "{name}" من الجلسة النشطة.',
+  's4m.successiverelearning.37':
+    'اكتملت الموجة {done}! انتقلت إلى موجة إعادة التعلّم {next}.',
+  's4m.successiverelearning.38':
+    'نُسخت البطاقات المعايَرة بـFSRS إلى الحافظة.',
 }
