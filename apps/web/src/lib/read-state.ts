@@ -96,6 +96,9 @@ export function useReadResult<T>(
   const enabled = options.enabled ?? true
 
   useEffect(() => {
+    // key re-runs the read when the caller's identity changes; attempt is the retry counter.
+    void key
+    void attempt
     if (!enabled) return
     let live = true
     setState(loadingResult<T>())
