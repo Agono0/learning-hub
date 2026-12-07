@@ -14,7 +14,7 @@
  * no file under this directory uses is a lane the surface pays for and never paints.
  */
 export const APP_STUDY_SESSION_LANES = [
+  'failure-what',
   'l6-learning-capture',
   'l7-review-flow',
-  'failure-what',
 ] as const
