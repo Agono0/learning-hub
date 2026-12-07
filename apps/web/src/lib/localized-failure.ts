@@ -7,6 +7,7 @@
  * translated by the caller.
  */
 import { classifyError } from '@learning-hub/core/errors'
+import '../ui/lane-catalogs/subsets/src-lib--s4-english-leftovers'
 import type { Translator } from '@learning-hub/core/i18n'
 
 export function localizedFailureText(

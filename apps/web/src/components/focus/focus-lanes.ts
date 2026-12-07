@@ -29,5 +29,6 @@ export const COMPONENT_FOCUS_LANES = [
   'foc-strip',
   'foc-week',
   'l10c-studios',
+  's4-english-leftovers',
   't5-platform-edges',
 ] as const
