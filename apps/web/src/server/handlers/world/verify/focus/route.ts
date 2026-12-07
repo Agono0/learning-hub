@@ -14,16 +14,17 @@
  * unmintable - nobody can prove whose it was.
  *
  * The ledger row's link is an HMAC over the workspace, session, actor, quantity and previous link, keyed
- * by `FOCUS_LEDGER_SECRET` (see `@learning-hub/core/world/focus-ledger`). **Unset means refuse**: a mint
+ * by `FOCUS_LEDGER_SECRET` (see `@learning-hub/core/world/mint-link`). **Unset means refuse**: a mint
  * that cannot be verified does not happen, so a missing key costs a broken focus reward rather than
  * handing out a forgeable one. Every refusal is recorded in `focus_mint_refusals` with its reason.
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import {
-  FOCUS_LEDGER_SECRET_ENV,
-  focusLedgerSecretSet,
-  focusMintLink,
+  MINT_LINK_SECRET_ENV,
+  focusSourceDigest,
+  mintLinkSecretSet,
+  mintLink,
   verifyFocusSessionForCoins,
 } from '@learning-hub/core/world'
 import {
@@ -74,8 +75,8 @@ export const POST = withRoute(async (req: Request) => {
     return refuse('The session has not ended, so it has no elapsed time to pay for', 409)
   }
 
-  const secret = process.env[FOCUS_LEDGER_SECRET_ENV]
-  if (!focusLedgerSecretSet(secret)) {
+  const secret = process.env[MINT_LINK_SECRET_ENV]
+  if (!mintLinkSecretSet(secret)) {
     return refuse('The mint cannot be verified: no signing key is configured', 503)
   }
 
@@ -104,12 +105,15 @@ export const POST = withRoute(async (req: Request) => {
     amount: check.coinsAwarded,
     reason: 'verified_focus_block',
     referenceId: `focus_${body.sessionId}`,
-    link: focusMintLink(secret!, {
+    link: mintLink(secret!, {
       workspaceId: session.workspaceId ?? '',
-      sessionId: body.sessionId,
-      actorId: principal.actorId,
+      referenceId: `focus_${body.sessionId}`,
+      // The economy actor, which is the id the ledger row carries: the link has to be re-derivable from
+      // the row alone, and the owner's economy actor is not the same string as the owner's actor id.
+      actorId: userId,
       quantity: check.coinsAwarded,
       previousLink: getLatestLedgerLink(userId),
+      source: focusSourceDigest(session),
     }),
   })
 
