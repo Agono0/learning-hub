@@ -373,6 +373,30 @@ export function uncomparableRange(resolved, root = REPO) {
 }
 
 /**
+ * The base to compare when the caller named none.
+ *
+ * `origin/main` is the right base on a branch. On `main` itself it resolves to `HEAD`, the range is
+ * empty, and the gate can never report: the refusal below is correct and the outcome is useless
+ * (#6624). There the last commit is the change worth reading, so the base becomes `HEAD^`, which is
+ * still a real comparison rather than a pass over nothing. A dirty tree keeps `origin/main`: the
+ * working-tree comparison is the one the caller meant, and `uncomparableRange` lets it through.
+ */
+export function defaultBase(root = REPO) {
+  const git = (args) =>
+    execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+  try {
+    if (git(['status', '--porcelain']).trim() !== '') return 'origin/main'
+    const head = git(['rev-parse', 'HEAD']).trim()
+    const base = git(['rev-parse', '--verify', 'origin/main^{commit}']).trim()
+    if (base !== head) return 'origin/main'
+    git(['rev-parse', '--verify', 'HEAD^'])
+    return 'HEAD^'
+  } catch {
+    return 'origin/main'
+  }
+}
+
+/**
  * The lines this branch added, per changed test file: `{ 'packages/core/tests/x.test.ts': Set([12,13]) }`.
  * A modified line counts as added, which is what a changed assertion is.
  *
@@ -562,7 +586,7 @@ function describeRange({ base, baseSha, mergeBase, head, worktree }) {
 
 async function main(argv) {
   const baseFlag = argv.indexOf('--base')
-  const base = baseFlag === -1 ? 'origin/main' : argv[baseFlag + 1]
+  const base = baseFlag === -1 ? defaultBase() : argv[baseFlag + 1]
   const quiet = argv.includes('--quiet')
   // A path, so a migration can be proved against a fixture instead of the tree's own baseline.
   const baselineFlag = argv.indexOf('--baseline')
