@@ -60,7 +60,15 @@ export const GET = withRoute(async (req: Request) => {
       ['online', 'offline', 'server_down'] as const,
       'online',
     )
-    const t = createAppTranslator(params.get('locale') ?? 'en', '', { grouping: true })
+    // The reader's own numerals, through the factory's sanitizer, exactly as the POST path below
+    // does it (#5186 follow-up). An empty string here meant "auto": a reader who chose Arabic-Indic
+    // digits got Latin ones from this mount read while the posted view honoured the choice, so the
+    // same screen wrote numbers two ways depending on whether the queue was empty.
+    const t = createAppTranslator(
+      params.get('locale') ?? 'en',
+      numeralsPreference(params.get('numerals')),
+      { grouping: true },
+    )
     const view = buildOutboxView([], { nowMs: Date.now(), connection, appInForeground: true, t })
     return Response.json({ ok: true, view }, { headers: noStore })
   }
