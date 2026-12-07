@@ -92,7 +92,7 @@ export function SkillsStudio() {
     Error,
     { skillId: string; topic: string; context: string; filepath?: string }
   >({
-    onError: (err) => reportWriteFailure(err, 'your skill'),
+    onError: (err) => reportWriteFailure(err, t('s4m.skills.39')),
     mutationFn: async (payload) => {
       try {
         const res = await apiSend<{ ok: boolean; result: SkillExecutionResult }>(
@@ -110,7 +110,7 @@ export function SkillsStudio() {
       } catch (err) {
         // Say the server refused before falling back: an empty catch here made a 401, a
         // 500 and a network failure look exactly like a successful run.
-        reportWriteFailure(err, 'your skill')
+        reportWriteFailure(err, t('s4m.skills.39'))
       }
       return executeSkillSimulation(payload.skillId, {
         topic: payload.topic,
@@ -128,7 +128,7 @@ export function SkillsStudio() {
 
   // Card Creation Mutation (bridge to review decks)
   const saveCardsMutation = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your skill'),
+    onError: (err) => reportWriteFailure(err, t('s4m.skills.39')),
     mutationFn: async (cards: Array<{ front: string; back: string; tags: string[] }>) => {
       // Fetch default deck or first available deck
       const decksRes = await apiGet<{ decks: Array<{ id: number; name: string }> }>('/api/decks')
@@ -149,7 +149,7 @@ export function SkillsStudio() {
     },
     onSuccess: (count) => {
       setCardSaveStatus(
-        `Successfully saved ${count} deliberate practice cards to your review deck!`,
+        t('s4m.skills.40', { n: count }),
       )
       setTimeout(() => setCardSaveStatus(null), 4000)
     },
@@ -264,7 +264,7 @@ export function SkillsStudio() {
                 <div className="mt-3 flex items-center justify-between border-t border-neutral-200 dark:border-white/5 pt-2 text-10 text-tertiary">
                   <span>v{s.meta.version}</span>
                   <span className="flex items-center gap-1 font-semibold text-indigo-400">
-                    {isSelected ? 'Active' : 'Run Skill'}{' '}
+                    {isSelected ? t('s4m.skills.20') : t('s4m.skills.21')}{' '}
                     <ArrowRight className="h-2.5 w-2.5 rtl:-scale-x-100" />
                   </span>
                 </div>
@@ -309,7 +309,7 @@ export function SkillsStudio() {
                   type="text"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  placeholder="e.g. Distributed Spaced Repetition Workload Balancer"
+                  placeholder={t('s4m.skills.22')}
                   className="w-full rounded-xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-black/30 px-3 py-2 text-xs text-strong placeholder-neutral-500 focus:border-indigo-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                   required
                 />
@@ -342,10 +342,10 @@ export function SkillsStudio() {
                   className="text-xs font-semibold text-secondary block"
                 >
                   {activeSkillId === 'code-review'
-                    ? 'Code Snippet to Audit:'
+                    ? t('s4m.skills.23')
                     : activeSkillId === 'concept-refactor'
-                      ? 'Raw Notes to Refactor:'
-                      : 'Context, Ideas & Brainstorming:'}
+                      ? t('s4m.skills.24')
+                      : t('s4m.skills.25')}
                 </label>
                 <textarea
                   id={contextInputId}
@@ -378,8 +378,8 @@ export function SkillsStudio() {
                 >
                   <Play className="h-3.5 w-3.5 me-1.5 text-status-warning-text" />
                   {executeMutation.isPending
-                    ? 'Executing Skill...'
-                    : `Run /${activeSkill.meta.name}`}
+                    ? t('s4m.skills.26')
+                    : t('s4m.skills.27', { name: activeSkill.meta.name })}
                 </Button>
               </div>
             </form>
@@ -446,7 +446,7 @@ export function SkillsStudio() {
                           : 'text-tertiary hover:text-strong'
                       }`}
                     >
-                      Tickets ({currentResult.tickets.length})
+                      {t('s4m.skills.28', { n: currentResult.tickets.length })}
                     </button>
                   )}
                   {activeSkillId === 'code-review' && (
@@ -472,7 +472,7 @@ export function SkillsStudio() {
                           : 'text-tertiary hover:text-strong'
                       }`}
                     >
-                      Cards ({currentResult.generatedCards.length})
+                      {t('s4m.skills.29', { n: currentResult.generatedCards.length })}
                     </button>
                   )}
                   <button
@@ -511,8 +511,15 @@ export function SkillsStudio() {
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-11 text-tertiary">
                       {executeMutation.data
-                        ? `Generated at ${formatMoment(new Date(currentResult.timestamp), currentAppLocale(), 'time') ?? ''}`
-                        : 'Live preview (run the skill to generate)'}
+                        ? t('s4m.skills.31', {
+                            time:
+                              formatMoment(
+                                new Date(currentResult.timestamp),
+                                currentAppLocale(),
+                                'time',
+                              ) ?? '',
+                          })
+                        : t('s4m.skills.30')}
                     </span>
                     <Button
                       variant="ghost"
@@ -523,7 +530,7 @@ export function SkillsStudio() {
                       ) : (
                         <Copy className="h-3.5 w-3.5 me-1" />
                       )}
-                      {copied ? 'Copied' : copyFailed ? 'Copy failed' : 'Copy Output'}
+                      {copied ? t('s4m.skills.32') : copyFailed ? t('s4m.skills.33') : t('s4m.skills.34')}
                     </Button>
                   </div>
                 </div>
@@ -561,7 +568,7 @@ export function SkillsStudio() {
                       </div>
 
                       <div className="rounded-lg bg-neutral-100 dark:bg-black/40 p-2 text-10 font-mono text-status-success-text border border-neutral-200 dark:border-white/5 flex items-center justify-between">
-                        <span>Test: {ticket.testRecipe}</span>
+                        <span>{t('s4m.skills.35', { recipe: ticket.testRecipe })}</span>
                         <IconButton
                           label={t('s4m.skills.14')}
                           size="sm"
@@ -636,7 +643,7 @@ export function SkillsStudio() {
                       disabled={saveCardsMutation.isPending}
                     >
                       <BookOpen className="h-3.5 w-3.5 me-1.5" />
-                      {saveCardsMutation.isPending ? 'Saving...' : 'Add All to Review Deck'}
+                      {saveCardsMutation.isPending ? t('s4m.skills.36') : t('s4m.skills.37')}
                     </Button>
                   </div>
 
@@ -678,7 +685,7 @@ export function SkillsStudio() {
                       ) : (
                         <Copy className="h-3.5 w-3.5 me-1" />
                       )}
-                      {copied ? 'Copied' : copyFailed ? 'Copy failed' : 'Copy SKILL.md'}
+                      {copied ? t('s4m.skills.32') : copyFailed ? t('s4m.skills.33') : t('s4m.skills.38')}
                     </Button>
                     <Button variant="primary" onClick={handleDownloadSkillMd}>
                       <Download className="h-3.5 w-3.5 me-1" />
