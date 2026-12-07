@@ -35,6 +35,7 @@ import {
   navItemLabel,
   navItemShortLabel,
 } from './nav'
+import { GlassPanel } from '@/components/ui/glass-panel'
 import { BranchedNav } from './nav/BranchedNav'
 import { useVisibleNav } from './nav/use-visible-nav'
 import { PermissionNudge } from './PermissionNudge'
@@ -271,7 +272,12 @@ function Sidebar({
   }
 
   return (
-    <aside className="fixed inset-y-0 start-0 z-20 hidden w-60 print:hidden flex-col border-e border-neutral-200 bg-white backdrop-blur lg:flex dark:border-(--hub-border) dark:bg-(--hub-sunken)">
+    <GlassPanel
+      as="aside"
+      radius={0}
+      positioned
+      className="fixed inset-y-0 start-0 z-20 hidden w-60 print:hidden flex-col border-e border-neutral-200 lg:flex dark:border-(--hub-border)"
+    >
       <div className="flex items-center justify-between px-4 pt-4 pb-2">
         <Brand />
         <span className="flex items-center gap-1">
@@ -348,7 +354,7 @@ function Sidebar({
           <Settings className="h-4 w-4" />
         </Link>
       </div>
-    </aside>
+    </GlassPanel>
   )
 }
 
@@ -398,7 +404,12 @@ function Rail({ pathname, sections = NAV }: { pathname: string | null; sections?
   }
 
   return (
-    <aside className="fixed inset-y-0 start-0 z-20 hidden w-16 print:hidden flex-col items-center border-e border-neutral-200 bg-white pt-[max(1rem,env(safe-area-inset-top))] backdrop-blur md:flex lg:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)">
+    <GlassPanel
+      as="aside"
+      radius={0}
+      positioned
+      className="fixed inset-y-0 start-0 z-20 hidden w-16 print:hidden flex-col items-center border-e border-neutral-200 pt-[max(1rem,env(safe-area-inset-top))] md:flex lg:hidden dark:border-(--hub-border)"
+    >
       <Brand compact />
       <div className="mt-2 flex flex-col items-center gap-1">
         <IconButton
@@ -475,7 +486,7 @@ function Rail({ pathname, sections = NAV }: { pathname: string | null; sections?
           )
         })}
       </nav>
-    </aside>
+    </GlassPanel>
   )
 }
 
