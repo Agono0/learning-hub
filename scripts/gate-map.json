@@ -88,6 +88,7 @@
         "check:i18n-key-families:test",
         "check:i18n-keys-used",
         "check:i18n-keys-used:test",
+        "check:i18n-lane-source",
         "check:i18n-namespaces",
         "check:i18n-parity",
         "check:jsx-entities",
@@ -332,6 +333,7 @@
         "check:i18n-key-families:test",
         "check:i18n-keys-used",
         "check:i18n-keys-used:test",
+        "check:i18n-lane-source",
         "check:i18n-namespaces",
         "check:i18n-parity",
         "check:jsx-entities",
@@ -1570,6 +1572,18 @@
     {
       "name": "check:i18n-keys-used:test",
       "command": "node --test scripts/check-i18n-keys-used.test.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:i18n-lane-source",
+      "command": "vitest run packages/core/tests/i18n-lane-source.test.ts",
       "groups": [
         "members"
       ],

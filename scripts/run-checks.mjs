@@ -51,6 +51,7 @@ export const MEMBERS = [
   'check:parses',
   'check:schema-ddl',
   'check:dupe-keys',
+  'check:i18n-lane-source',
   'check:dupbind',
   'check:stray-python',
   'check:backfill-verification',
