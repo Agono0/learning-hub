@@ -1,0 +1,17 @@
+<resources>
+    <!-- Arabic twin of values/focus_timer_strings.xml. -->
+    <string name="focus_timer_channel_name">"مؤقت التركيز"</string>
+    <string name="focus_timer_channel_description">"العدّ التنازلي لجلسة التركيز التي تعمل الآن. يبقى ظاهرًا حتى تنتهي الجلسة."</string>
+    <string name="focus_timer_subtext">"Learning HUB"</string>
+    <string name="focus_timer_title_focus">"تركيز %1$d"</string>
+    <string name="focus_timer_title_break">"راحة"</string>
+    <string name="focus_timer_title_paused">"متوقف مؤقتًا"</string>
+    <string name="focus_timer_title_done">"انتهت جلسة التركيز"</string>
+    <string name="focus_timer_text_ends">"ينتهي في %1$s"</string>
+    <string name="focus_timer_text_paused">"باقي %1$s"</string>
+    <string name="focus_timer_text_paused_task">"باقي %1$s · %2$s"</string>
+    <string name="focus_timer_text_done">"الجلسة التالية جاهزة عندما تكون مستعدًا."</string>
+    <string name="focus_timer_action_pause">"إيقاف مؤقت"</string>
+    <string name="focus_timer_action_resume">"استئناف"</string>
+    <string name="focus_timer_action_stop">"إنهاء"</string>
+</resources>

@@ -1,0 +1,21 @@
+<resources>
+    <!-- Focus timer countdown: the ongoing notification shown while a focus block runs.
+         These are the NOTIFICATION's words. SystemUI draws them from the app's own resources, so
+         they live here and in values-ar rather than in the web message catalog — the same rule as
+         the home-screen widget, and they follow the DEVICE language, which is the right answer for
+         something read on a lock screen. -->
+    <string name="focus_timer_channel_name">"Focus timer"</string>
+    <string name="focus_timer_channel_description">"The countdown for the focus block you are in. It stays until the block ends."</string>
+    <string name="focus_timer_subtext">"Learning HUB"</string>
+    <string name="focus_timer_title_focus">"Focus %1$d"</string>
+    <string name="focus_timer_title_break">"Break"</string>
+    <string name="focus_timer_title_paused">"Paused"</string>
+    <string name="focus_timer_title_done">"Focus session complete"</string>
+    <string name="focus_timer_text_ends">"Ends at %1$s"</string>
+    <string name="focus_timer_text_paused">"%1$s left"</string>
+    <string name="focus_timer_text_paused_task">"%1$s left · %2$s"</string>
+    <string name="focus_timer_text_done">"Your next block is ready when you are."</string>
+    <string name="focus_timer_action_pause">"Pause"</string>
+    <string name="focus_timer_action_resume">"Resume"</string>
+    <string name="focus_timer_action_stop">"Stop"</string>
+</resources>

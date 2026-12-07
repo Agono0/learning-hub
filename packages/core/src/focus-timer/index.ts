@@ -468,3 +468,127 @@ export function canAdoptRunningSession(row: RunningSessionRow, nowMs: number): b
   if (nowMs < started) return false
   return nowMs - started <= row.plannedMinutes * 60_000 + ADOPT_GRACE_MS
 }
+
+/* ------------------------------------------------------------------ */
+/* Live notification — the OS-facing shape of the running timer        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * What a native shell renders as a live timer notification (Android ongoing notification, Windows
+ * tray tooltip). Deliberately clock-free: `endsAtMs` is the only time value a platform needs, so
+ * the OS counts down on its own and the countdown keeps moving while the webview is paused,
+ * throttled or killed. A payload carrying `remainingSeconds` would have to be re-pushed every
+ * second to stay true, which is the battery cost and the rate limit this shape exists to avoid.
+ *
+ * Android renders `endsAtMs` with `setUsesChronometer(true)` + `setChronometerCountDown(true)`;
+ * Windows has no chronometer and updates a tray tooltip on a slow cadence instead.
+ */
+export interface LiveTimerPayload {
+  /** Only the three phases that are worth a countdown: idle and `awaiting_break` show nothing. */
+  phase: 'focusing' | 'breaking' | 'paused'
+  /** Completed blocks in this run, 1-based while focusing — the shell's "Focus 3" ordinal. */
+  cycle: number
+  /** The block's task label, or null when the block has none. */
+  task: string | null
+  /**
+   * Wall-clock deadline of the running phase (epoch ms), or null while paused. A pause has no
+   * deadline: the shell shows the frozen remainder instead of a chronometer racing to a stale end.
+   */
+  endsAtMs: number | null
+  /** Seconds left when the pause began; null unless paused. */
+  pausedRemainingSeconds: number | null
+  /** Elapsed fraction 0..1 of the phase (taskbar progress, a shell's own progress ring). */
+  progress: number
+  /**
+   * English phase label ("Focus 3", "Break", "Paused") for shells that have no string table of
+   * their own. Android ignores it and uses its own resources so an Arabic device reads Arabic.
+   */
+  label: string
+}
+
+/** The actions a live notification can offer. Every one is applied to the same engine. */
+export const LIVE_TIMER_ACTIONS = ['pause', 'resume', 'stop'] as const
+
+export type LiveTimerAction = (typeof LIVE_TIMER_ACTIONS)[number]
+
+/** Narrow an unknown shell payload to a known action (a hostile or stale shell sends anything). */
+export function parseLiveTimerAction(raw: unknown): LiveTimerAction | null {
+  return typeof raw === 'string' && (LIVE_TIMER_ACTIONS as readonly string[]).includes(raw)
+    ? (raw as LiveTimerAction)
+    : null
+}
+
+/**
+ * The payload for the running phase, or null when there is nothing to count down. Null is the
+ * instruction to withdraw the notification, so a finished or cancelled block never leaves a
+ * stale countdown in the shade.
+ */
+export function liveTimerPayload(
+  state: FocusTimerState,
+  now: string | Date = new Date(),
+): LiveTimerPayload | null {
+  if (state.phase === 'focusing' || state.phase === 'breaking') {
+    return {
+      phase: state.phase,
+      cycle: state.cycle,
+      task: state.task,
+      endsAtMs: toMs(state.endsAt),
+      pausedRemainingSeconds: null,
+      progress: progress01(state, now),
+      label: describePhase(state),
+    }
+  }
+  if (state.phase === 'paused' && state.pausedRemainingSeconds !== null) {
+    return {
+      phase: 'paused',
+      cycle: state.cycle,
+      task: state.task,
+      endsAtMs: null,
+      pausedRemainingSeconds: state.pausedRemainingSeconds,
+      progress: progress01(state, now),
+      label: describePhase(state),
+    }
+  }
+  return null
+}
+
+/**
+ * Identity of the notification the payload describes. It changes on every transition a shell has
+ * to be told about and on nothing else — so a 1 Hz render tick pushes nothing, and a paused block
+ * stays paused on the device instead of being re-posted once a second.
+ *
+ * It deliberately ignores the clock: the deadline is the identity, and both platforms derive the
+ * digits from it.
+ */
+export function liveTimerNotificationKey(state: FocusTimerState): string | null {
+  if (state.phase === 'focusing' || state.phase === 'breaking') {
+    return `${state.phase}:${state.endsAt}:${state.task ?? ''}`
+  }
+  if (state.phase === 'paused' && state.pausedRemainingSeconds !== null) {
+    return `paused:${state.pausedRemainingSeconds}:${state.task ?? ''}`
+  }
+  return null
+}
+
+/**
+ * Apply an action the OS took while the webview was not running the show: a notification's
+ * Pause/Stop button pressed with the app backgrounded or its process gone.
+ *
+ * This is the same engine, not a second copy of the rules — a pause from the shade and a pause
+ * from the focus page land in exactly the same state, and an action that does not apply to the
+ * current phase (a resume on a running block) changes nothing rather than throwing.
+ */
+export function applyLiveTimerAction(
+  state: FocusTimerState,
+  action: LiveTimerAction,
+  now: string | Date = new Date(),
+): FocusTimerState {
+  switch (action) {
+    case 'pause':
+      return pauseTimer(state, now)
+    case 'resume':
+      return resumeTimer(state, now)
+    case 'stop':
+      return cancelTimer(state)
+  }
+}

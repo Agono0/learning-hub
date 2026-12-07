@@ -27,6 +27,9 @@ mod lock_win;
 #[cfg(windows)]
 mod lock_watchdog;
 mod update;
+// Live timer countdown (Android ongoing notification, Windows tray tooltip): the OS-facing view of
+// the focus timer, which counts from the block's end instant rather than from a per-second tick.
+mod live_timer;
 // Home-screen widget bridge (Android): the launcher surface Tauri cannot draw.
 mod widget;
 
@@ -207,6 +210,10 @@ pub fn run() {
             focus::focus_session_apply,
             focus::focus_session_status,
             focus::focus_session_release,
+            // Live timer countdown: show/move/withdraw, and the shade action the app missed.
+            live_timer::focus_timer_notification_show,
+            live_timer::focus_timer_notification_stop,
+            live_timer::focus_timer_pending_action,
             // Home-screen widgets (Android): config, snapshot publish, placed count, pin request.
             widget::widget_status,
             widget::widget_save_config,
@@ -268,7 +275,12 @@ pub fn run() {
 
             // Desktop-only shell extras: tray menu + close-to-tray.
             #[cfg(desktop)]
-            setup_desktop_shell(app)?;
+            {
+                // The live timer's tray tooltip: state the refresher thread reads. Registered
+                // before the tray is built so the first push has somewhere to land.
+                app.manage(live_timer::DesktopLiveTimer::default());
+                setup_desktop_shell(app)?;
+            }
 
             Ok(())
         });
@@ -294,6 +306,10 @@ pub fn run() {
     // Kotlin `GpuAccelerationPlugin` (offscreen pre-rasterisation + layer type).
     #[cfg(target_os = "android")]
     let builder = builder.plugin(gpu::gpu_acceleration_plugin());
+    // Focus timer countdown (Android): registers the Kotlin `FocusTimerNotificationPlugin`, which
+    // owns the ongoing notification whose chronometer SystemUI renders from the block's end.
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(live_timer::focus_timer_android_plugin());
 
     // Desktop: one running instance (focus it on relaunch) + remembered window geometry.
     #[cfg(desktop)]
@@ -339,6 +355,8 @@ fn setup_desktop_shell(app: &mut tauri::App) -> Result<(), tauri::Error> {
     let menu = Menu::with_items(app, &[&open_i, &hud_i, &reviews_i, &focus_i, &quit_i])?;
 
     let mut tray_builder = TrayIconBuilder::new()
+        // A stable id: the live timer addresses the tray by it to set the countdown tooltip.
+        .with_id(tauri::tray::TrayIconId::new(live_timer::TRAY_ID))
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
