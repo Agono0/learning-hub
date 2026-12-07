@@ -1,7 +1,4 @@
 {
-  "apps/web/app/exam-sim/page.tsx": 2,
-  "apps/web/app/quotes/page.tsx": 1,
-  "apps/web/app/reading/page.tsx": 3,
   "apps/web/render-preview/focus-directions.tsx": 1,
   "apps/web/src/ui/ToulminArgumentHUD.tsx": 4,
   "apps/web/src/ui/WorldModal.tsx": 1
