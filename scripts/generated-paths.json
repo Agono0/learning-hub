@@ -1,0 +1,37 @@
+{
+  "note": "Artifacts a script writes, and the script that writes each. check-land-ready does not judge these by line counts: a regenerated file's counts say nothing about whether a person's change survived, and a regeneration that drops lines is not the loss the deletion guard exists for. Instead the check reports a generated file this branch carries when the base also regenerated it since the merge base, because the landing would write this branch's copy over that one. A path ending in / is a directory and a path containing * is a pattern; both are matched against repo-relative paths. Adding a generator means adding its output here: scripts/generated-paths.test.mjs fails when a listed entry's generator does not mention it, and when a tracked file that names its own generator is missing from this list.",
+  "files": [
+    {
+      "path": "apps/web/src/**/*-lanes.ts",
+      "generator": "scripts/gen-surface-manifests.mjs"
+    },
+    {
+      "path": "apps/web/src/lib/key-route-policy.json",
+      "generator": "scripts/gen-key-route-policy.mjs"
+    },
+    {
+      "path": "apps/web/src/ui/lane-catalogs/subsets/",
+      "generator": "scripts/gen-surface-catalogs.mjs"
+    },
+    {
+      "path": "docs/motion/vendored/NOTICES.md",
+      "generator": "scripts/gen-vendored-index.mjs"
+    },
+    {
+      "path": "docs/motion/vendored/index.json",
+      "generator": "scripts/gen-vendored-index.mjs"
+    },
+    {
+      "path": "packages/core/src/admin/enforcement-wiring.generated.ts",
+      "generator": "scripts/enforcement-wiring.mjs"
+    },
+    {
+      "path": "packages/core/src/i18n/catalogs/lanes/",
+      "generator": "scripts/gen-lane-catalogs.mjs"
+    },
+    {
+      "path": "scripts/gate-map.json",
+      "generator": "scripts/gate-map.mjs"
+    }
+  ]
+}
