@@ -15,9 +15,6 @@ export const en: Record<string, string> = {
   // Row labels, one per row the section renders.
   'capture.settings.row.destinations.label': 'Destinations',
   'capture.settings.row.diagnostics.label': 'Diagnostics',
-  'capture.settings.row.storage.label': 'Storage',
-  'capture.settings.row.notifications.label': 'Notifications',
-  'capture.settings.row.extension.label': 'Extension',
   'capture.settings.row.transfer.label': 'Capture settings file',
   'capture.settings.row.audio.label': 'Voice and audio',
   'capture.settings.row.defaults.label': 'Defaults per surface',
