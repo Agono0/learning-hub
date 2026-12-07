@@ -36,8 +36,8 @@ export function AudioPackSubmitForm({
   busy,
   onSubmit,
 }: {
-  /** The form only looks keys up; it passes no params. */
-  t: (key: string) => string
+  /** The form looks keys up, and passes `n` on the two sentences that carry it. */
+  t: (key: string, params?: Record<string, string | number>) => string
   busy: boolean
   onSubmit: (body: PackSubmissionBody) => void
 }) {
