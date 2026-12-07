@@ -11,7 +11,8 @@
  * set of keys in a workspace, which is the whole of the admin-only `key` resource in
  * `@learning-hub/core/publicapi`.
  */
-import type { CapabilityId, Principal } from '@learning-hub/core/auth/index'
+import type { Principal } from '@learning-hub/core/auth/index'
+import type { CapabilityId } from '@learning-hub/core/workspace/capabilities'
 import { ApiError } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
