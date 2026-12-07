@@ -105,6 +105,7 @@ import { ar as ar_editor_prefs_S6_C } from './editor-prefs-S6-C.ar'
 import { ar as ar_failure_what } from './failure-what.ar'
 import { ar as ar_foc_block_start } from './foc-block-start.ar'
 import { ar as ar_foc_end } from './foc-end.ar'
+import { ar as ar_foc_flow_readiness } from './foc-flow-readiness.ar'
 import { ar as ar_foc_notes } from './foc-notes.ar'
 import { ar as ar_foc_phone } from './foc-phone.ar'
 import { ar as ar_foc_room } from './foc-room.ar'
@@ -425,6 +426,7 @@ export const LANE_AR_MAPS: readonly Record<string, string>[] = [
   ar_failure_what,
   ar_foc_block_start,
   ar_foc_end,
+  ar_foc_flow_readiness,
   ar_foc_notes,
   ar_foc_phone,
   ar_foc_room,
