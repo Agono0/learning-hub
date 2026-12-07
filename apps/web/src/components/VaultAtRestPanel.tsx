@@ -100,7 +100,7 @@ export function VaultAtRestPanel({
     <section
       dir={dir}
       aria-labelledby="vault-at-rest-title"
-      className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/5 p-5"
+      className="flex flex-col gap-4 rounded-2xl border border-neutral-200 dark:border-white/10 bg-neutral-100 dark:bg-white/5 p-5"
     >
       <header className="flex items-center justify-between gap-3">
         <h2 id="vault-at-rest-title" className="text-sm font-medium text-white">
@@ -111,7 +111,7 @@ export function VaultAtRestPanel({
         </Badge>
       </header>
 
-      <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-white/70">
+      <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-neutral-600 dark:text-white/70">
         <li>{t('vaultkeys.atrest.limit1')}</li>
         <li>{t('vaultkeys.atrest.limit2')}</li>
       </ul>
@@ -127,7 +127,7 @@ export function VaultAtRestPanel({
       />
 
       {converting && (
-        <div role="status" className="flex flex-col gap-2 text-sm text-white/80">
+        <div role="status" className="flex flex-col gap-2 text-sm text-neutral-600 dark:text-white/80">
           <progress
             className="w-full"
             value={job.cursor}
