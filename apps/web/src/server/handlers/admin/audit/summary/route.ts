@@ -1,7 +1,9 @@
 /**
- * GET /api/admin/audit/summary?workspaceId=&viewerMemberId= — what the security page shows above
+ * GET /api/admin/audit/summary?workspaceId= — what the security page shows above
  * the log: the retention window, when the chain was last verified (PRM-043 UI), and the repeated
  * denials of the last 24 hours (PRM-047 banner). Needs `audit.read`.
+ * The `viewerMemberId` parameter this route used to require is gone: nothing read it, and an id a
+ * caller names is not an identity - the member is the one the session resolves to (#2827).
  */
 import { z } from 'zod'
 import {
@@ -14,7 +16,6 @@ import { requirePrincipal, requireSeat } from '@/lib/auth'
 
 const querySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  viewerMemberId: z.string().trim().min(1).max(200),
 })
 
 export const GET = withRoute(async (req: Request) => {

@@ -4,7 +4,7 @@ import {
   isAppAlwaysAllowed,
   mergeAllowlists,
   normalizeAppName,
-  sessionAllowlistSchema,
+  resolveSessionAllowlist,
   ANDROID_SYSTEM_APPS,
 } from '../src/focus-lock/emergency.js'
 
@@ -47,9 +47,9 @@ describe('emergency allowlist enforcement (M2-15)', () => {
   })
 })
 
-describe('sessionAllowlistSchema', () => {
+describe('resolveSessionAllowlist', () => {
   it('outputs the ENFORCED list (domains lowercased, apps merged)', () => {
-    const parsed = sessionAllowlistSchema.parse({
+    const parsed = resolveSessionAllowlist({
       domains: ['Docs.Google.com', 'github.com', 'github.com'],
       apps: ['Code.exe', 'notepad'],
     })
@@ -60,14 +60,14 @@ describe('sessionAllowlistSchema', () => {
   })
 
   it('applies calm defaults for empty input', () => {
-    const parsed = sessionAllowlistSchema.parse({})
+    const parsed = resolveSessionAllowlist({})
     expect(parsed.domains).toEqual([])
     expect(parsed.apps).toEqual(ANDROID_SYSTEM_APPS.map((a) => normalizeAppName(a)))
   })
 
   it('round-trips through JSON the way the session record stores it', () => {
-    const parsed = sessionAllowlistSchema.parse({ apps: ['code.exe'] })
-    const reparsed = sessionAllowlistSchema.parse(JSON.parse(JSON.stringify(parsed)))
+    const parsed = resolveSessionAllowlist({ apps: ['code.exe'] })
+    const reparsed = resolveSessionAllowlist(JSON.parse(JSON.stringify(parsed)))
     expect(reparsed).toEqual(parsed)
   })
 })
