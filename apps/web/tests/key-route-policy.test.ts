@@ -93,10 +93,10 @@ describe('the classification matches what the handlers do', () => {
     // The control: a route that names no capability and calls no capability-taking helper still
     // reads `refuse`, so recognising these calls does not turn a route into a capability check it
     // never made. `/api/achievements` and `curriculum/discussion/moderate` were these two controls
-    // until their handlers named `content.read` and `courses.staff` at the identity call, which is
-    // the change this file exists to record; the control moved to a route that still names nothing.
-    expect(verdict('/api/settings/sync', 'GET')).toBe('refuse')
-    expect(verdict('/api/settings/sync', 'POST')).toBe('refuse')
+    // until their handlers named `content.read` and `courses.staff` at the identity call, and the
+    // `/api/settings/*` routes took the place of those two until they named `settings.read`; the
+    // control moves with them, because a control that stops being `refuse` is the change working.
+    expect(verdict('/api/share/plan/view', 'GET')).toBe('refuse')
   })
 
   it('a route that names its capability through a helper is `capability`, and names which', () => {
@@ -132,14 +132,14 @@ describe('the classification matches what the handlers do', () => {
   })
 
   it('a bare requirePrincipal is `refuse`: the key is admitted on identity alone', () => {
-    // `/api/focus`, then `/api/ambient/presets`, were this control until their handlers named a
-    // capability at the identity call. The committed table already said so while these assertions
-    // still expected `refuse`, which made this file red on main; they point at a route that still
-    // names nothing. `/api/settings/at-rest` calls `requirePrincipal(req)` twice, with no
-    // capability and no helper, so a narrowed key reaches it on identity alone - the defect this
-    // classification exists to count, not a property to be proud of.
-    expect(verdict('/api/settings/at-rest', 'GET')).toBe('refuse')
-    expect(verdict('/api/settings/at-rest', 'POST')).toBe('refuse')
+    // `/api/focus`, then `/api/ambient/presets`, then `/api/settings/at-rest` were this control
+    // until their handlers named a capability at the identity call. The committed table already
+    // said so while these assertions still expected `refuse`, which made this file red on main;
+    // they point at a route that still names nothing. The reader's page-order route calls
+    // `requirePrincipal(req)` with no capability and no helper, so a narrowed key reaches it on
+    // identity alone - the defect this classification exists to count, not a property to be proud of.
+    expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'GET')).toBe('refuse')
+    expect(verdict('/api/reader/documents/[id]/pages/[page]/order', 'PUT')).toBe('refuse')
   })
 })
 
