@@ -67,6 +67,16 @@ describe('SitesWorkspace pending state (#6027)', () => {
     await screen.findByDisplayValue('u1, u2')
   }
 
+  it('names the action that failed instead of one generic banner (#6028)', async () => {
+    update.mockRejectedValue(new Error('nope'))
+    await openSite()
+    fireEvent.click(screen.getByText(t('l7.sites.editors.save')))
+    // The banner carries the write-failure text for this action, not the list banner's message.
+    await waitFor(() => expect(document.body.textContent).toContain(t('failure.what.change')))
+    // The generic list banner would say the list failed, which is not what happened.
+    expect(screen.queryByText(t('l7.sites.list.failed'))).toBeNull()
+  })
+
   it('disables the control that started a request and sends one request for two taps', async () => {
     let settle: (value: unknown) => void = () => {}
     update.mockImplementation(

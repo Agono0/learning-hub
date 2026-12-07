@@ -84,10 +84,18 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
    * (#6027).
    */
   const [pending, setPending] = useState<string | null>(null)
+  /**
+   * Which action failed and why. One boolean for fourteen failures said "something did not land"
+   * and left the reader to guess which of a dozen controls to retry (#6028); the label names the
+   * action and `writeFailureText` says what happened to it.
+   */
+  const [failure, setFailure] = useState<{ label: string; err: unknown } | null>(null)
+  const fail = useCallback((label: string, err: unknown) => setFailure({ label, err }), [])
   const busy = pending !== null
   const run = useCallback(
     async (id: string, action: () => Promise<unknown>) => {
       if (pending !== null) return
+      setFailure(null)
       setPending(id)
       try {
         await action()
@@ -137,6 +145,11 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
           </div>
         </Callout>
       )}
+      {failure && (
+        <Callout tone="danger" title={t(failure.label)}>
+          <p className="mt-1 text-sm">{writeFailureText(failure.err, 'failure.what.change')}</p>
+        </Callout>
+      )}
       {list === null && !error && <p className="text-sm text-tertiary">{t('l7.common.loading')}</p>}
       {isEmpty && (
         <EmptyState
@@ -156,7 +169,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
             <button
               type="button"
               className="flex w-full items-center justify-between rounded-xl border border-subtle p-3 text-start"
-              onClick={() => sitesApi.detail(site.id).then(refresh, () => setError(true))}
+              onClick={() => sitesApi.detail(site.id).then(refresh, (err) => fail('l7.sites.list.failed', err))}
             >
               <span className="space-y-1">
                 <span dir="auto" className="block font-medium">
@@ -237,7 +250,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                         (err: unknown) => {
                           const pages = waitingPages(err)
                           if (pages) setWaiting(pages)
-                          else setError(true)
+                          else fail('l7.sites.publish', err)
                         },
                       ),
                     )
@@ -309,7 +322,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                   return
                 }
                 setPendingView(false)
-                sitesApi.update(open.id, { mode: next }).then(refresh, () => setError(true))
+                sitesApi.update(open.id, { mode: next }).then(refresh, (err) => fail('l7.sites.mode.label', err))
               }}
             >
               <option value="view">{t('l7.sites.mode.view')}</option>
@@ -326,7 +339,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                       void run('mode', () =>
                         sitesApi
                           .update(open.id, { mode: 'view', confirmSwitchToView: true })
-                          .then(refresh, () => setError(true)),
+                          .then(refresh, (err) => fail('l7.sites.mode.label', err)),
                       )
                     }
                   >
@@ -361,7 +374,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                           .map((id) => id.trim())
                           .filter((id) => id.length > 0),
                       })
-                      .then(refresh, () => setError(true)),
+                      .then(refresh, (err) => fail('l7.sites.editors.save', err)),
                   )
                 }
               >
@@ -415,7 +428,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                               open.id,
                               ticksWith(open, row.pageId, next, row.includeChildren),
                             )
-                            .then(refresh, () => setError(true))
+                            .then(refresh, (err) => fail('l7.sites.tree.subpages', err))
                         }
                       />
                       {row.included && !isRoot && !row.coveredByAncestor && (
@@ -429,7 +442,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                                   open.id,
                                   ticksWith(open, row.pageId, true, !row.includeChildren),
                                 )
-                                .then(refresh, () => setError(true)),
+                                .then(refresh, (err) => fail('l7.sites.tree.subpages', err)),
                             )
                           }
                         >
@@ -449,7 +462,7 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                               sitesApi
                                 .verify(open.id, row.pageId)
                                 .then(() => sitesApi.detail(open.id).then(refresh))
-                                .catch(() => setError(true)),
+                                .catch((err) => fail('l7.sites.verify', err)),
                             )
                           }
                         >
@@ -468,19 +481,19 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 sitesApi
                   .verify(open.id, pageId)
                   .then(() => sitesApi.detail(open.id).then(refresh))
-                  .catch(() => setError(true))
+                  .catch((err) => fail('l7.sites.verify', err))
               }
               onSetInterval={(pageId, days) =>
                 sitesApi
                   .setReviewInterval(open.id, pageId, days)
                   .then(() => sitesApi.detail(open.id).then(refresh))
-                  .catch(() => setError(true))
+                  .catch((err) => fail('l7.sites.verify', err))
               }
             />
             <SiteLanguagesPanel t={t} siteId={open.id} />
-            <DatabasesSection t={t} site={open} onSaved={refresh} onError={() => setError(true)} />
-            <ThirdPartySection t={t} site={open} onSaved={refresh} onError={() => setError(true)} />
-            <AssetsSection t={t} site={open} onSaved={refresh} onError={() => setError(true)} />
+            <DatabasesSection t={t} site={open} onSaved={refresh} onError={() => fail('l7.sites.list.failed', undefined)} />
+            <ThirdPartySection t={t} site={open} onSaved={refresh} onError={() => fail('l7.sites.list.failed', undefined)} />
+            <AssetsSection t={t} site={open} onSaved={refresh} onError={() => fail('l7.sites.list.failed', undefined)} />
             <Button
               variant="danger"
               onClick={() =>
