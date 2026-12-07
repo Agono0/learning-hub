@@ -10,7 +10,7 @@
  * they are rules this app's own controls have to meet; the parsing that applies them is a lint rule
  * and lives here, beside its only caller.
  */
-import { COARSE_TARGET_PX, WCAG_MIN_TARGET_PX } from '../packages/core/src/touch-targets/index'
+import { COARSE_TARGET_PX, WCAG_MIN_TARGET_PX } from '../packages/core/src/touch-targets/index.ts'
 
 const CONTROL_TAGS = ['button', 'a', 'Link', 'summary', 'IconButton']
 
