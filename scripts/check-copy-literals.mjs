@@ -25,15 +25,32 @@
  * with what the fixture means, only to make this check quiet, is not an accepted fix, because it
  * ties the fixture to copy it does not describe.
  *
- * Three limits, because the next person will assume it covers more:
- * - Inline component copy is invisible. This only sees strings that match a catalog entry.
+ * What a literal is compared with, so the next person knows what "covered" means here:
+ * - The raw value of every catalog entry, and of every English string in the surface string modules
+ *   (`*-strings.ts`, `strings.ts` beside a page). Arabic is left out: its digits and plural forms
+ *   render differently, so a matcher built from it would be a guess.
+ * - A whole rendering of a template with an argument: `The last backup was 21 days ago.` for
+ *   `The last backup was {days} days ago.`, plural cases included.
+ * - A piece of such a rendering, as `toContain('Overdue by 3 days')` asserts a piece of
+ *   `Overdue by {days} days`. The piece must carry at least 12 fixed characters of the template and
+ *   at least 60% of its own length must be that fixed text.
+ * - A regex literal read the same way: `getByText(/Overdue by \d+ days/)` reads as
+ *   `Overdue by {days} days`, with the regex wildcard standing for the argument.
+ *
+ * Limits, because the next person will assume it covers more:
+ * - Inline component copy is invisible. This only sees strings that a catalog or a surface string
+ *   module owns.
  * - A single lowercase word is exempt as a status value (`'failed'`, `'failing'`), so a one-word
  *   button label is invisible to this gate too. That is the deliberate cost: the alternative is a
  *   ratchet that fires on enum values and JSDoc prose, and a gate that fires on noise gets muted,
  *   after which it protects nothing. If one-word copy starts mattering, the exemption is the place
  *   to tighten, and `isCopyShaped` is where it lives.
+ * - A piece of an argument-less string is not matched. `toContain('the answer')` inside a sentence
+ *   that has no argument is a piece of static copy, which this gate already owns whole; matching
+ *   pieces of static copy would fire on every fixture label that happens to appear in a sentence.
+ * - A template with fewer than 12 fixed characters is skipped: it matches unrelated strings.
  * - A tie between two templates that share a token set is not a finding.
- * - Class 1 (a test literal that is a prefix of, or embedded in, a catalog string) is out of scope.
+ * - Concatenated copy, `${a} ${b}`, and text built in a component is not seen.
  *
  * Usage:
  *   node scripts/check-copy-literals.mjs [--base origin/main] [--quiet]
@@ -46,7 +63,13 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { buildRenderedIndex, isTestTitle, renderedHit } from './lib/copy-templates.mjs'
+import {
+  buildRenderedIndex,
+  fragmentHit,
+  isTestTitle,
+  regexText,
+  renderedHit,
+} from './lib/copy-templates.mjs'
 import { reportSlack } from './lib/baseline-slack.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -138,8 +161,58 @@ export function englishTemplates(root = REPO) {
     }
   }
   walk(join(root, 'packages/core/src/i18n/catalogs'))
+  for (const file of surfaceStringFiles(root)) {
+    const rel = relative(root, file)
+    for (const m of readFileSync(file, 'utf8').matchAll(SURFACE_PAIR)) {
+      const value = unescape(m[4])
+      // An Arabic value renders its digits and plurals its own way; only English is indexed.
+      if (/[\u0600-\u06FF]/.test(value)) continue
+      out.push({ pair: `${rel}:${m[1] ?? m[2]}`, value })
+    }
+  }
   return out
 }
+
+/**
+ * The string modules that sit beside a surface instead of in the shared catalogs: `aliases-strings.ts`,
+ * `form-strings.ts`, `practice-studio/strings.ts`. They are copy the same way a catalog is, so a test
+ * that asserts one of their sentences has to be a finding too (#3941).
+ */
+const SURFACE_FILE = /(?:^|[\\/])[\w.-]*strings\.ts$/
+
+function surfaceStringFiles(root) {
+  const out = []
+  const roots = [join(root, 'apps/web/src')]
+  const pkgs = join(root, 'packages')
+  for (const name of readdirSync(pkgs)) {
+    const dir = join(pkgs, name, 'src')
+    if (existsSync(dir)) roots.push(dir)
+  }
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name)
+      if (statSync(p).isDirectory()) {
+        if (name === 'node_modules' || name === 'tests' || name === '__tests__') continue
+        walk(p)
+      } else if (
+        SURFACE_FILE.test(p) &&
+        !/\.test\.ts$/.test(name) &&
+        !/\.d\.ts$/.test(name) &&
+        !/\.ar\.ts$/.test(name)
+      )
+        out.push(p)
+    }
+  }
+  for (const dir of roots) if (existsSync(dir)) walk(dir)
+  return out
+}
+
+/**
+ * A pair in a surface string module: `title: 'Other names for this page'`, or the same with a quoted
+ * key. Anchored on the `{` or `,` before it so a colon inside a sentence is not a pair.
+ */
+const SURFACE_PAIR =
+  /(?:^|[,{[(\n])\s*(?:['"]([\w.-]+)['"]|([A-Za-z_$][\w$]*))\s*:\s*(['"])((?:\\.|(?!\3)[^\\])*)\3/g
 
 /** The site key a baseline entry uses for one test file and one catalog key. */
 export function siteKey(hit, testFile) {
@@ -231,6 +304,13 @@ export function literalsIn(src) {
     for (const m of code.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
       out.push({ line: i + 1, text: unescape(m[2]) })
     }
+    // A regex literal asserts copy too when it is written where a matcher takes one
+    // (`getByText(/Overdue by \d+ days/)`): read its source as a literal, wildcards kept.
+    for (const m of code.matchAll(
+      /(?:[(,=:[!&|?{};]|^)\s*\/((?:\\.|\[[^\]]*\]|[^/\n\\])+)\/[dgimsuvy]*/g,
+    )) {
+      out.push({ line: i + 1, text: regexText(m[1]), raw: `/${m[1]}/`, regex: true })
+    }
   })
   return out
 }
@@ -304,19 +384,26 @@ export function changedTestFiles(base, root = REPO) {
 export function newFindings(file, src, catalogs, baseline, lines, rendered) {
   const found = []
   const srcLines = src.split('\n')
-  for (const { line, text } of literalsIn(src)) {
+  for (const { line, text, raw, regex } of literalsIn(src)) {
     if (lines && !lines.has(line)) continue
     if (!isCopyShaped(text)) continue
     const hit = catalogs.get(text)
     if (hit === undefined) {
       // Not a raw template. A test asserts what the user reads, so also look for a rendering of
-      // one ("21 days ago" for "{days} days ago"); see scripts/lib/copy-templates.mjs for limits.
+      // one ("21 days ago" for "{days} days ago") and for a piece of one ("Overdue by 3 days" for
+      // "Overdue by {days} days"); see scripts/lib/copy-templates.mjs for limits.
+      const title = !regex && isTestTitle(srcLines[line - 1] ?? '', text)
       const render =
-        rendered && !isTestTitle(srcLines[line - 1] ?? '', text) && renderedHit(rendered, text)
+        rendered && !title && (renderedHit(rendered, text) ?? fragmentHit(rendered, text))
       if (render) {
         const site = `${render.pair}|${file}`
         if (!(site in baseline))
-          found.push({ file, line, text, key: render.pair.split(':').slice(1).join(':') })
+          found.push({
+            file,
+            line,
+            text: raw ?? text,
+            key: render.pair.split(':').slice(1).join(':'),
+          })
       }
       continue
     }
