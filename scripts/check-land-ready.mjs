@@ -67,6 +67,7 @@ const base = flag('--base') ?? 'origin/main'
 const failures = []
 const couldNotRun = []
 const lines = []
+const notes = []
 
 function run(command, commandArgs, options = {}) {
   return spawnSync(command, commandArgs, { cwd: root, encoding: 'utf8', ...options })
@@ -389,6 +390,12 @@ function checkGenerators() {
     { label: 'surface manifests', script: 'scripts/gen-surface-manifests.mjs', via: 'tsx' },
     { label: 'lane catalogs', script: 'scripts/gen-lane-catalogs.mjs', via: 'node' },
     { label: 'key-route policy', script: 'scripts/gen-key-route-policy.mjs', via: 'node' },
+    // Not a generator, but the same shape of drift: the map records what runs where, and a gate
+    // added, dropped or re-pointed reaches main with nothing in the merge path to notice. It takes
+    // no --check: its default mode compares and exits non-zero on a structural change, and it
+    // deliberately tolerates a moved gate-script hash, which is the edit under review rather than a
+    // map change. Those are surfaced as a note below instead of a failure.
+    { label: 'gate map', script: 'scripts/gate-map.mjs', via: 'node', args: [], verdictOnFailure: true },
   ]
   let ran = 0
   for (const generator of generators) {
@@ -400,9 +407,18 @@ function checkGenerators() {
       failures.push(`${generator.label}: could not run - node_modules/.bin/tsx is missing`)
       continue
     }
-    const result = run(command, [script, '--check'])
+    const generatorArgs = generator.args ?? ['--check']
+    const result = run(command, [script, ...generatorArgs])
     ran += 1
-    if (result.status === 0) continue
+    if (result.status === 0) {
+      const moved = /(\d+) gate-script hash\(es\) moved/.exec(`${result.stdout ?? ''}${result.stderr ?? ''}`)
+      if (moved) {
+        notes.push(
+          `${generator.label}: ${moved[1]} gate-script hash(es) moved; run node ${generator.script} --write to record them`,
+        )
+      }
+      continue
+    }
     // A generator that died - missing module, missing binary, killed - prints a stack whose first
     // line is a file position and says nothing. Quote the line that names the error instead, and
     // say so when there was no verdict at all: a crash is not a finding.
@@ -418,8 +434,11 @@ function checkGenerators() {
       : result.status === null
         ? 'did not exit'
         : `exit ${result.status}`
-    const verdict = named ? '' : ' - this is the crash, not a verdict on the tree'
-    failures.push(`${generator.label}: ${reason} (${generator.script} --check, ${how})${verdict}`)
+    // A generator that exits non-zero after naming nothing is usually a crash. The gate map is the
+    // exception: it exits 1 with its own sentence when the structure changed, which is a verdict.
+    const verdict = named || generator.verdictOnFailure ? '' : ' - this is the crash, not a verdict on the tree'
+    const invocation = [generator.script, ...generatorArgs].join(' ')
+    failures.push(`${generator.label}: ${reason} (${invocation}, ${how})${verdict}`)
   }
   lines.push(
     `generated artifacts: ${failures.length > before ? 'FAIL' : 'ok'} (${ran} generator(s) checked)`,
@@ -688,6 +707,7 @@ await checkTouchedFiles()
 checkLint(touchedFiles())
 
 for (const line of lines) console.log(`land-ready: ${line}`)
+for (const note of notes) console.log(`land-ready: note ${note}`)
 if (!failures.length && !couldNotRun.length) {
   console.log(
     `land-ready: ok - nothing this landing would push is stale, unbound, duplicated or unlinted (base ${base})`,
