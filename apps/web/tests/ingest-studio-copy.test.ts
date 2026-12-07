@@ -33,6 +33,10 @@ const KEYS = [
   'studios.ingest.save',
   'studios.ingest.savedTo',
   'studios.ingest.selectedDeck',
+  'studios.ingest.selectAll',
+  'studios.ingest.deselectAll',
+  'studios.ingest.cardFront',
+  'studios.ingest.cardBack',
 ]
 
 /** The English that used to be in the component, word for word. */
@@ -50,6 +54,10 @@ const GONE = [
   "label: 'Codebase / Syntax'",
   "label: 'Markdown & Study Notes'",
   "|| 'the selected deck'",
+  'Select All',
+  'Deselect All',
+  'Question / Front',
+  'Answer / Back',
 ]
 
 describe('/ingest studio copy (#2813)', () => {
