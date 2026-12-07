@@ -12,23 +12,42 @@
  * literal at-signs (escaped form, rendered as `@name` text without link
  * styling). Pure.
  */
-import { z } from 'zod'
-
 /** Which mention prefixes are active (SP's GlobalConfig-style toggles). */
-export const mentionConfigSchema = z.object({
+export interface MentionConfig {
   /** `@name` mentions resolved against a known-name list. */
-  people: z.boolean().default(true),
+  people: boolean
   /** `@+project` mentions (matches the short-syntax project prefix). */
-  projects: z.boolean().default(false),
+  projects: boolean
   /** Highlight unknown names as plain text instead of a mention. */
-  onlyKnownNames: z.boolean().default(true),
-})
+  onlyKnownNames: boolean
+}
 
-/** The parsed {@link mentionConfigSchema} shape. */
-export type MentionConfig = z.infer<typeof mentionConfigSchema>
+/**
+ * SP-calm default: people mentions on, project mentions opt-in.
+ *
+ * This used to be `mentionConfigSchema.parse({})`, a parse whose only job was to
+ * materialize three `.default(...)` calls. The values are written out here so the
+ * defaults can be read without running a parser, and so nothing in this module
+ * needs zod. {@link resolveMentionConfig} covers callers that pass a partial.
+ */
+export const DEFAULT_MENTION_CONFIG: MentionConfig = {
+  people: true,
+  projects: false,
+  onlyKnownNames: true,
+}
 
-/** SP-calm default: people mentions on, project mentions opt-in. */
-export const DEFAULT_MENTION_CONFIG: MentionConfig = mentionConfigSchema.parse({})
+/**
+ * Resolve a partial config into the full one {@link extractMentions} takes,
+ * filling the defaults above. Same shape the old
+ * `mentionConfigSchema.parse({ ... })` gave callers: partial in, complete out.
+ */
+export function resolveMentionConfig(partial?: Partial<MentionConfig>): MentionConfig {
+  return {
+    people: partial?.people ?? DEFAULT_MENTION_CONFIG.people,
+    projects: partial?.projects ?? DEFAULT_MENTION_CONFIG.projects,
+    onlyKnownNames: partial?.onlyKnownNames ?? DEFAULT_MENTION_CONFIG.onlyKnownNames,
+  }
+}
 
 /** One extracted mention. */
 export interface Mention {
