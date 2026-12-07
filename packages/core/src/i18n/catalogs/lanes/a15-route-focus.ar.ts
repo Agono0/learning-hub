@@ -40,4 +40,7 @@ export const ar: Record<string, string> = {
   'focus.extension.loadingToken': 'بنجيب الكود…',
   'focus.extension.copy': 'انسخ',
   'focus.extension.copied': 'اتنسخ',
+  'focus.max.sessionTitle': 'جلسة مقفلة',
+  'focus.max.sessionBody': 'المواقع والتطبيقات اللي مسموحش بيها بتتحظر، في كروم وعلى سطح المكتب. القفل بيفضل لحد ما المؤقت يخلص أو توصل أربع ساعات. والخروج بدري بياخد دقيقة وسبب.',
+  'focus.max.appPrefix': 'تطبيق: {name}',
 }

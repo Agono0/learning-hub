@@ -1465,7 +1465,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                         key={a}
                         className="rounded bg-emerald-500/10 px-2 py-0.5 text-status-success-text border border-emerald-500/30"
                       >
-                        app: {a}
+                        {tShared('focus.max.appPrefix', { name: a })}
                       </span>
                     ))}
                   </div>
@@ -1486,9 +1486,11 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     <IconTile icon={Shield} tone="accent" />
                     <div>
                       <h2 className="text-base font-bold text-strong">
-                        {tShared('focPhone.max.heading')}
+                        {tShared('focus.max.sessionTitle')}
                       </h2>
-                      <p className="text-xs text-tertiary mt-0.5">{tShared('focPhone.max.body')}</p>
+                      <p className="text-xs text-tertiary mt-0.5">
+                        {tShared('focus.max.sessionBody')}
+                      </p>
                     </div>
                   </div>
 
@@ -1687,7 +1689,7 @@ export function FocusScreen({ mode = 'focus' }: { mode?: 'focus' | 'max' }) {
                     {tShared('focus.extension.installA')}{' '}
                     <code className="text-secondary bg-neutral-100 dark:bg-(--hub-panel-2) px-1 py-0.5 rounded">
                       apps/extension/dist
-                    </code>
+                    </code>{' '}
                     {tShared('focus.extension.installB')}
                   </p>
                   <div className="flex items-center gap-2">

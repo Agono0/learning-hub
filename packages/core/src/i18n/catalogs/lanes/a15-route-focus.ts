@@ -46,4 +46,7 @@ export const en: Record<string, string> = {
   'focus.extension.loadingToken': 'Loading the code…',
   'focus.extension.copy': 'Copy',
   'focus.extension.copied': 'Copied',
+  'focus.max.sessionTitle': 'Locked session',
+  'focus.max.sessionBody': 'Sites and apps you did not allow are blocked, in Chrome and on the desktop. It holds until the timer ends or the four-hour cap. Leaving early takes a minute and a reason.',
+  'focus.max.appPrefix': 'app: {name}',
 }
