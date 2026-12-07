@@ -46,6 +46,38 @@ interface Counts {
   partial: number
 }
 
+/**
+ * The payload this panel reads, checked before any of it reaches state.
+ *
+ * A `{}` from a proxy, a version skew or an error envelope used to land as `rows: undefined` and
+ * throw inside the render, so a read that did not happen read as a blank panel and then as a
+ * crash (#6775). A payload with no rows array is a read that did not happen: it throws here, and
+ * the catch that already exists hands it to `LoadFailure`, which names what did not load and
+ * offers the retry.
+ */
+function responsesPage(raw: unknown): {
+  rows: Row[]
+  nextCursor: string | null
+  counts: Counts | null
+} {
+  const page = (raw ?? {}) as { rows?: unknown; nextCursor?: unknown; counts?: unknown }
+  if (!Array.isArray(page.rows)) {
+    throw new Error('the responses payload did not carry a rows array')
+  }
+  const counts = page.counts as Counts | undefined
+  return {
+    rows: page.rows as Row[],
+    nextCursor: typeof page.nextCursor === 'string' ? page.nextCursor : null,
+    counts:
+      counts &&
+      typeof counts === 'object' &&
+      typeof counts.complete === 'number' &&
+      typeof counts.partial === 'number'
+        ? counts
+        : null,
+  }
+}
+
 type Filter = 'all' | 'new' | 'read' | 'archived'
 
 export function FormResponses({
@@ -82,10 +114,8 @@ export function FormResponses({
       const q = new URLSearchParams({ limit: '25' })
       if (filter !== 'all') q.set('status', filter)
       if (after) q.set('cursor', after)
-      const r = await apiGet<{ rows: Row[]; nextCursor: string | null; counts: Counts }>(
-        `/api/forms/${formId}/responses?${q}`,
-      )
-      return r
+      const raw = await apiGet<unknown>(`/api/forms/${formId}/responses?${q}`)
+      return responsesPage(raw)
     },
     [formId, filter],
   )
