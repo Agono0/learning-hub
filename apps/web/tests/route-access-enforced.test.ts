@@ -52,6 +52,22 @@ describe('withAccess', () => {
     expect(res.status).toBe(200)
   })
 
+  it('resolves a per-method declaration: a read needs read, a write needs the default', async () => {
+    auth.requirePrincipal.mockReset()
+    const route = withAccess(
+      { visibility: 'workspace', capability: { default: 'courses.staff', GET: 'content.read' } },
+      withRoute(async () => ok()),
+    )
+    await route(new Request('http://x/api/courses/teaching'), {})
+    expect(auth.requirePrincipal).toHaveBeenLastCalledWith(expect.anything(), {
+      capability: 'content.read',
+    })
+    await route(new Request('http://x/api/courses/teaching', { method: 'POST', body: '{}' }), {})
+    expect(auth.requirePrincipal).toHaveBeenLastCalledWith(expect.anything(), {
+      capability: 'courses.staff',
+    })
+  })
+
   it('leaves a declaration with no capability alone, and asks for no capability', async () => {
     auth.requirePrincipal.mockReset()
     const route = withAccess({ visibility: 'workspace' }, withRoute(async () => ok()))

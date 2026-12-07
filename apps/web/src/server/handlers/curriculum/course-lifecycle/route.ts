@@ -103,7 +103,7 @@ export const GET = withRoute(withAccess(access, async (req: Request) => {
   // Every branch of this read sits behind a principal, the learner ones included: without this a
   // caller with no credential could name any learner and read their extension and certificate
   // state. `learnerIdFor` is the other half: naming somebody else is a staff read.
-  const actor = await courseActor(req, 'content.read')
+  const actor = await courseActor(req, 'courses.staff')
   /**
    * The learner a read is about. A request may name itself; naming somebody else needs course
    * staff. There is no default id: an unnamed learner is the caller, never a magic string.
@@ -176,7 +176,7 @@ export const GET = withRoute(withAccess(access, async (req: Request) => {
 }))
 
 export const POST = withRoute(withAccess(access, async (req: Request) => {
-  const body = await readCourseJson(req, bodySchema, 'content.read')
+  const body = await readCourseJson(req, bodySchema, 'courses.staff')
   const refusal = callerRefusal(req)
   if (refusal) return refusal
   const fail = (error: { code: string; detail?: string }) =>
@@ -208,7 +208,7 @@ export const POST = withRoute(withAccess(access, async (req: Request) => {
     case 'copy': {
       const res = copyCourse(body.courseId, {
         by: body.by,
-        actorId: (await courseActor(req, 'content.read')).actorId,
+        actorId: (await courseActor(req, 'courses.staff')).actorId,
       })
       return 'ok' in res && res.ok ? Response.json({ ...res, ok: true }) : fail(res as never)
     }

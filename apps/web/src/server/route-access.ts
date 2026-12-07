@@ -18,10 +18,16 @@
  */
 import { requirePrincipal } from '@/lib/auth'
 
-/** The shape a handler module exports as `access` (PRM-080). */
+/**
+ * The shape a handler module exports as `access` (PRM-080).
+ *
+ * `capability` is one capability for the whole route, or a record when a read needs less than a
+ * write: `{ default: 'courses.staff', GET: 'content.read' }` (#2817). The record keeps one
+ * declaration per module, so the static ratchet still sees it, and states the difference once.
+ */
 export interface RouteAccess {
   visibility: string
-  capability?: string
+  capability?: string | ({ default: string } & Record<string, string>)
 }
 
 /** A handler body, as `withRoute` takes it. */
@@ -34,9 +40,11 @@ export type RouteBody<C> = (req: Request, context: C) => Promise<Response>
  * they may do, and inventing a capability for it would be a guess.
  */
 export function withAccess<C>(access: RouteAccess, body: RouteBody<C>): RouteBody<C> {
-  const capability = access.capability
-  if (!capability) return body
+  const declared = access.capability
+  if (!declared) return body
   return async (req: Request, context: C) => {
+    const capability =
+      typeof declared === 'string' ? declared : (declared[req.method] ?? declared.default)
     requirePrincipal(req, { capability })
     return body(req, context)
   }

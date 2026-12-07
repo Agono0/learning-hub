@@ -23,7 +23,11 @@ import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { notFound, routeId, type IdContext } from '../../../_shared'
 
 /** Access declaration (PRM-080): a workspace route, denied by default. */
-export const access = { visibility: 'workspace' as const, capability: 'courses.staff' }
+export const access = {
+  visibility: 'workspace' as const,
+  // Reading a bank you are enrolled in is read; pinning a version to a course is staff.
+  capability: { default: 'courses.staff', GET: 'content.read' },
+}
 
 const pinSchema = z.object({
   bankId: z.number().int().positive(),
