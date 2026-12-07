@@ -1,7 +1,7 @@
 /**
  * GET /api/raids/:id — what the raid page shows before anyone joins (spec 21 SOC-1404).
  *
- * The payload has a member count and the party's own state, never a ranked list: the rules build the
+ * The payload has a member count and the party's own state, never a ranked list (the caller learns only whether they themselves are in): the rules build the
  * raid total from damage, and a list ordered by contribution is the ranking the spec rules out. A
  * stored state that fails validation is refused as stored, not repaired on the way out.
  */
@@ -31,6 +31,10 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: s
     joined: rules.joined,
     placesLeft: rules.placesLeft,
     open: rules.open,
+    // The caller's own membership, from the principal against the member ids. `joined` and `open` are
+    // the party's facts and say nothing about the caller. Still no list of who: only a yes or no about
+    // the person asking.
+    youJoined: read.record.state.members.some((member) => member.id === principal.actorId),
     target: rules.target,
     total: rules.total,
     remaining: rules.remaining,

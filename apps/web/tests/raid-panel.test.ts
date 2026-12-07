@@ -11,6 +11,8 @@ import { RaidPanel, type RaidView } from '../src/components/community/RaidPanel'
 
 const t = createTranslator('en')
 const noop = () => {}
+const JOIN = t.t('l9.raid.join')
+const LEAVE = t.t('l9.raid.leave')
 
 const raid = (over: Partial<RaidView> = {}): RaidView => ({
   id: 'raid_1',
@@ -19,6 +21,7 @@ const raid = (over: Partial<RaidView> = {}): RaidView => ({
   joined: 0,
   placesLeft: 8,
   open: true,
+  youJoined: false,
   target: 100,
   total: 0,
   remaining: 100,
@@ -49,18 +52,20 @@ describe('raid panel', () => {
   })
 
   it('offers the join button when there is a place', () => {
-    expect(render()).toContain('Join the raid')
+    expect(render()).toContain(JOIN)
   })
 
   it('does not offer the join button on a full party, and names the limit', () => {
     const html = render({ raid: raid({ joined: 8, placesLeft: 0, open: false }) })
-    expect(html).not.toContain('Join the raid')
+    expect(html).not.toContain(JOIN)
     expect(html).toContain('Every place is taken. The limit is 8.')
   })
 
   it('offers leave only to someone who is in the party', () => {
-    expect(render()).not.toContain('Leave the raid')
-    expect(render({ raid: raid({ joined: 1, placesLeft: 7 }) })).toContain('Leave the raid')
+    expect(render()).not.toContain(LEAVE)
+    expect(render({ raid: raid({ joined: 1, placesLeft: 7, youJoined: true }) })).toContain(
+      LEAVE,
+    )
   })
 
   it('shows the target bar while the raid is running', () => {
@@ -91,7 +96,7 @@ describe('raid panel', () => {
     expect(html).toContain('The goal was met.')
     expect(html).toContain('4 members joined')
     expect(html).toContain('Bonus: 2% on the group score')
-    expect(html).not.toContain('Join the raid')
+    expect(html).not.toContain(JOIN)
   })
 
   it('says an unmet goal takes nothing from anyone', () => {
@@ -141,5 +146,25 @@ describe('raid panel', () => {
       }),
     )
     expect(out).toContain('انضم عضوان')
+  })
+
+  it('does not offer leave to a visitor who is not in a party others have joined', () => {
+    const html = render({ raid: raid({ joined: 4, placesLeft: 4, open: true, youJoined: false }) })
+    expect(html).toContain(JOIN)
+    expect(html).not.toContain(LEAVE)
+  })
+
+  it('does not offer join to a member of an open party, only leave', () => {
+    const html = render({ raid: raid({ joined: 4, placesLeft: 4, open: true, youJoined: true }) })
+    expect(html).toContain(LEAVE)
+    expect(html).not.toContain(JOIN)
+  })
+
+  it('offers neither once the raid has ended', () => {
+    const html = render({
+      raid: raid({ status: 'defeat', joined: 4, open: false, youJoined: true }),
+    })
+    expect(html).not.toContain(LEAVE)
+    expect(html).not.toContain(JOIN)
   })
 })
