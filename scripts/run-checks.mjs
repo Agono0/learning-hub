@@ -169,6 +169,7 @@ export const MEMBERS = [
   'check:shim-exports',
   'check:touch-targets',
   'check:touch-targets:test',
+  'check:raw-local-storage',
   'check:route-bytes',
   // The gate's own unit cases. They sat in NOT_IN_RUNNER under "covered by check:tooling
   // (route-bytes-domains) and check:route-bytes", and neither covered them: check:tooling runs

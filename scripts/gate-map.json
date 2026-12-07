@@ -130,6 +130,7 @@
         "check:plural-calls:test",
         "check:plural:test",
         "check:prop-names",
+        "check:raw-local-storage",
         "check:render-manifest",
         "check:route-baseline",
         "check:route-bytes",
@@ -390,6 +391,7 @@
         "check:plural-calls:test",
         "check:plural:test",
         "check:prop-names",
+        "check:raw-local-storage",
         "check:render-manifest",
         "check:route-baseline",
         "check:route-bytes",
@@ -763,7 +765,7 @@
     },
     {
       "path": "scripts/check-ink-on-fill.mjs",
-      "sha256": "ed70759d73bb505afc84c26065c37a8b45cab8ba3ec4eccde46097b600f1adfd",
+      "sha256": "43a5add0683ec564cd3040bf293990d490afeea06e7d260081db20bb0c6b4155",
       "directScriptReferences": [
         "check:ink-on-fill"
       ]
@@ -937,6 +939,13 @@
       "sha256": "08f411b60468f9ac0bb21aafab0b68b6ca3326f006c5e18d73aef63483fc9738",
       "directScriptReferences": [
         "check:prop-names"
+      ]
+    },
+    {
+      "path": "scripts/check-raw-local-storage.mjs",
+      "sha256": "17b56086c65e568afe639263203d100b4dc72a69e8fd603a439a40241353c608",
+      "directScriptReferences": [
+        "check:raw-local-storage"
       ]
     },
     {
@@ -2184,6 +2193,18 @@
     {
       "name": "check:prop-names",
       "command": "node scripts/check-prop-names.mjs",
+      "groups": [
+        "members"
+      ],
+      "exclusionReason": null,
+      "workflowReferences": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release-ci.yml"
+      ]
+    },
+    {
+      "name": "check:raw-local-storage",
+      "command": "node scripts/check-raw-local-storage.mjs",
       "groups": [
         "members"
       ],
