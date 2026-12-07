@@ -255,7 +255,9 @@ export function CourseTeacherSubmissionsPanel({
               >
                 {(['none', 'deduct_per_day', 'cutoff', 'feedback_only'] as const).map((option) => (
                   <option key={option} value={option}>
-                    {t.t(`l9.late.${option === 'deduct_per_day' ? 'deduct' : option}`)}
+                    {t.t(
+                      `l9.late.${option === 'deduct_per_day' ? 'deduct' : option === 'feedback_only' ? 'feedback' : option}`,
+                    )}
                   </option>
                 ))}
               </select>
