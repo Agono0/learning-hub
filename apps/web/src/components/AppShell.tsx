@@ -68,6 +68,8 @@ import { IconButton } from '@/ui/IconButton'
 import { LiveAnnouncerProvider } from '@/ui/LiveAnnouncer'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { OfflineBanner } from '@/ui/OfflineBanner'
+import { ServedFromCacheNotice } from '@/components/ui/stale-data-notice'
+import { clearServedFromCache } from '@/lib/served-from-cache'
 import { UpdateReadyBanner } from '@/ui/UpdateReadyBanner'
 import { useToast } from '@/ui/Toast'
 import { claySpring } from '@/lib/motion'
@@ -890,6 +892,12 @@ function ShellChromeMetrics() {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useShellT()
   const pathname = usePathname()
+  // A saved copy belongs to the route that showed it. Cleared before the next screen paints, so no
+  // route opens under the previous route's notice; a route that reads from the cache publishes its
+  // own fact right after.
+  useLayoutEffect(() => {
+    clearServedFromCache()
+  }, [pathname])
   // One decision for every navigation surface: the shell asks the console's own workspace lookup,
   // and a viewer it cannot serve never sees the entry that opens it.
   const sections = useVisibleNav()
@@ -982,6 +990,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <div className="mx-auto max-w-6xl py-4 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] sm:py-6 sm:ps-[max(1.5rem,env(safe-area-inset-left))] sm:pe-[max(1.5rem,env(safe-area-inset-right))]">
             <OfflineBanner />
+            {/* A saved copy is not the current answer: the line says so on every route, because the
+                route that shows one is whichever the reader opened offline. */}
+            <ServedFromCacheNotice />
             <UpdateReadyBanner />
             <UpdateController />
             <StorageWarning />

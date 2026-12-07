@@ -205,6 +205,8 @@ export const MEMBERS = [
   'check:baseline-quantity',
   'check:conflict-markers',
   'test:conflict-markers',
+  'check:hardcoded-white',
+  'test:hardcoded-white',
   'test:shot-manifest',
   'check:copy-literals',
   'check:percent-signs',
