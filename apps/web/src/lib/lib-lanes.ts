@@ -17,6 +17,7 @@ export const LIB_HELPER_LANES = [
   'a15-settings-a11y',
   'a16-capture-accessibility',
   'a16-capture-quick',
+  'a3-pages-workspace',
   'failure-what',
   'interference-page',
   'l10c-studios',
