@@ -8,6 +8,8 @@ import { formatMessage, hasPlural, validateMessage } from '../src/i18n/plural'
  * (plural sweep, batch 1: the capture lanes; batch 2: l9 courses, social and tutor lanes; batch 3: l7 forms and site-nav; batch 4: l6 learning capture and reading lists; batch 5: the nine lanes planner, l11b, l6b, designer, designerPanels, focus, studios, template, vault; batch 6: the l5 security-vault lane). Each batch adds its keys here.
  */
 const SWEPT = [
+  'a11.weakness.forecast.calloutBody',
+  'a11.weaknessHistory.threshold',
   'a11y.panel.total',
   'ambient.prefs.flashHint',
   'ambient.preset.body',
@@ -23,6 +25,8 @@ const SWEPT = [
   'arena.setup.challengeCount',
   'arena.setup.deckDue',
   'audit.count',
+  'automation.usage.enableRefused',
+  'automation.usage.enabledCount',
   'backup.restore.summary',
   'backup.run.verified',
   'backup.workspace.restored',
@@ -440,6 +444,8 @@ const SWEPT = [
   'nearby.session.done',
   'note-graph.alt.hops',
   'note-graph.alt.reason.limit',
+  'notes.transfer.preview.counts',
+  'notes.transfer.undone',
   'online.hub.library.downloads',
   'pagesWs.snapCreated',
   'path.accepted',
@@ -520,6 +526,7 @@ const SWEPT = [
   's4q.exportCards',
   's4q.initS',
   's4q.nodes',
+  's5.reading-callers.epub.losses',
   's54.concept-inspector.dependents-count',
   's54.concept-inspector.prereqs',
   's54.concept-schema.anomaly-many',
@@ -530,6 +537,7 @@ const SWEPT = [
   's54.loadflow.overload',
   's57.interleavinghud.10',
   's57.interleavinghud.12',
+  's57.techniqueaudithud.25',
   's57.toulminhud.30',
   'search.results.see-all',
   'sessions.capped',

@@ -491,7 +491,7 @@ export const ar: Record<string, string> = {
   's57.techniqueaudithud.22': 'الأخضر = دقائق عالية النفع',
   's57.techniqueaudithud.23': 'خطر وهم الطلاقة',
   's57.techniqueaudithud.24': 'التوزيع',
-  's57.techniqueaudithud.25': '{minutes} دقيقة · {value} أيام نشطة',
+  's57.techniqueaudithud.25': '{minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}} · {value, plural, zero {صفر يوم نشط} one {يوم واحد نشط} two {يومان نشطان} few {# أيام نشطة} many {# يومًا نشطًا} other {# يوم نشط}}',
   's57.techniqueaudithud.26': 'التبادل',
   's57.techniqueaudithud.27': '{value} تبديل بين المجموعات',
   's57.techniqueaudithud.28': 'التالي: ',

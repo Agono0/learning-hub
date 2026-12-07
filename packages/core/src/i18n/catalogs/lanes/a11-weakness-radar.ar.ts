@@ -32,7 +32,7 @@ export const ar: Record<string, string> = {
   'a11.weakness.pairs.contrastCue': 'إشارة تدريب التقابل:',
   'a11.weakness.forecast.calloutTitle': 'مسار تحلل قابلية الاسترجاع في FSRS',
   'a11.weakness.forecast.calloutBody':
-    'يتوقع قابلية الاسترجاع مستقبلًا وفق R(t) = (1 + factor * t / S)^(-0.5) على مدى {d7} و{d14} و{d30} يومًا إن لم تحدث أي مراجعة. استخدمه لترتيب أولوية المجموعات قبل أن ينخفض الاسترجاع دون 80%.',
+    'يتوقع قابلية الاسترجاع مستقبلًا وفق R(t) = (1 + factor * t / S)^(-0.5) على مدى {d7} و{d14} و{d30, plural, zero {صفر يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}} إن لم تحدث أي مراجعة. استخدمه لترتيب أولوية المجموعات قبل أن ينخفض الاسترجاع دون 80%.',
   'a11.weakness.forecast.emptyTitle': 'لا توجد موضوعات',
   'a11.weakness.forecast.emptyBody': 'أنشئ مجموعات أو استورد دورات لعرض مسارات استرجاع الموضوعات.',
   'a11.weakness.forecast.dueNow':

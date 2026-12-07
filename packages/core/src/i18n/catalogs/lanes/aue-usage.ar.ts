@@ -13,10 +13,10 @@ export const ar: Record<string, string> = {
   'automation.usage.perRule':
     '{n, plural, zero {لا تشغيلات هذا الشهر} one {تشغيل واحد هذا الشهر} two {تشغيلان هذا الشهر} few {# تشغيلات هذا الشهر} many {# تشغيلًا هذا الشهر} other {# تشغيل هذا الشهر}}',
   'automation.usage.enabledCount':
-    '{count} من {cap, plural, zero {صفر أتمتة} one {أتمتة واحدة} two {أتمتتين} few {# أتمتات} many {# أتمتة} other {# أتمتة}} مفعّلة.',
+    '{count, plural, zero {لا أتمتة} one {أتمتة واحدة} two {أتمتتان} few {# أتمتات} many {# أتمتة} other {# أتمتة}} من {cap, plural, zero {صفر أتمتة} one {أتمتة واحدة} two {أتمتتين} few {# أتمتات} many {# أتمتة} other {# أتمتة}} مفعّلة.',
   'automation.usage.enabledUncapped':
     '{count, plural, zero {لا أتمتة مفعّلة} one {أتمتة واحدة مفعّلة} two {أتمتتان مفعّلتان} few {# أتمتات مفعّلة} many {# أتمتة مفعّلة} other {# أتمتة مفعّلة}}. هذه الخطة لا تضع حدًا لها.',
   'automation.usage.enableRefused':
-    '{count} من {cap, plural, zero {صفر أتمتة} one {أتمتة واحدة} two {أتمتتين} few {# أتمتات} many {# أتمتة} other {# أتمتة}} مفعّلة. أطفئ واحدة لتفعيل هذه.',
+    '{count, plural, zero {لا أتمتة} one {أتمتة واحدة} two {أتمتتان} few {# أتمتات} many {# أتمتة} other {# أتمتة}} من {cap, plural, zero {صفر أتمتة} one {أتمتة واحدة} two {أتمتتين} few {# أتمتات} many {# أتمتة} other {# أتمتة}} مفعّلة. أطفئ واحدة لتفعيل هذه.',
   'automation.usage.enableUnreadable': 'تعذّرت قراءة حد الأتمتة في الخطة، فلم تُفعَّل هذه القاعدة.',
 }

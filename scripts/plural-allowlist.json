@@ -312,5 +312,14 @@
   "note-graph.alt.alternate": "an alternate route number (\"المسار البديل {n}\"), a label",
   "rooms.host.capacityHint": "a range (\"بين {min} و{max} مقعدًا\"); no single number for the noun to agree with",
   "rooms.host.capacityValue": "a ratio (\"{filled} من {capacity}\"), not a single count",
-  "rooms.screen.seats": "a ratio (\"{filled} من {capacity}\"), not a single count"
+  "rooms.screen.seats": "a ratio (\"{filled} من {capacity}\"), not a single count",
+  "destructive.bulk.progress": "a progress ratio (\"{done} من {total}\"), not a count of one noun",
+  "destructive.confirm.buttonCount": "the noun is a parameter (\"{verb} {count} {noun}\"), so no block here can agree with it",
+  "s5.reading-callers.epub.notes": "a value after a label that already names the noun (\"الملاحظات: {count}\")",
+  "s5.rv5a.position": "a position out of a total (\"النتيجة {current} من {total}\"), not a count",
+  "s57.interleavinghud.26": "two numbers compared (\"{a} مقابل {b}\"), no noun either agrees with",
+  "s57.metacalibrationhud.30": "confidence against accuracy (\"الثقة {a} مقابل الدقة {b}\"), two percentages compared",
+  "s5rv5y.hl.chipCount": "a tally in parentheses after a label (\"{label} ({count})\")",
+  "s5rv5y.hl.countOf": "a ratio (\"{shown} من {total}\")",
+  "s5rv5y.tools.fragmentKinds": "the noun is a parameter (\"{count} {kind}\")"
 }
