@@ -10,10 +10,10 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 
 registerLaneCatalogs({
   "l6-learning-capture": {
-    "l6.idle.autoEnded": "This session ended itself after {minutes} minutes without an answer.",
+    "l6.idle.autoEnded": "{minutes, plural, one {This session ended itself after # minute without an answer.} other {This session ended itself after # minutes without an answer.}}",
     "l6.idle.sessionTitle": "this reading session",
-    "l6.idle.summary": "Counted {counted} min, removed {removed} min",
-    "l6.idle.summaryNoRemoved": "Counted {counted} min",
+    "l6.idle.summary": "Counted {counted, number} min, removed {removed, number} min",
+    "l6.idle.summaryNoRemoved": "Counted {counted, number} min",
     "l6.nav.studio": "Studio",
     "l6.rpage.addQuestion": "Add question",
     "l6.rpage.addSource": "Add Reading Source",

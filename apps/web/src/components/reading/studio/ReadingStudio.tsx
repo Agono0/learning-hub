@@ -23,7 +23,6 @@ import { WordsPanel } from './WordsPanel'
 import { ReaderDisplayPanel } from './ReaderDisplayPanel'
 import { ReadAloudPanel } from './ReadAloudPanel'
 import { StudioSourcesProvider, useStudioSources } from './use-studio-sources'
-import { Button } from '@/ui'
 import { useReadingTranslator } from '@/components/reading/reading-locale'
 import '../reading-lane-catalogs'
 
@@ -41,26 +40,6 @@ function deviceId(): string {
   return made
 }
 
-/**
- * The studio's one load-failure surface (#2378). Eight panels read the same shelf, so a failed read
- * is one failure for the screen, not one per panel: the panels below render their empty states and
- * this says once that the library did not arrive, with the retry that asks for it again.
- */
-export function StudioSourcesError({ error, reload }: { error: boolean; reload: () => void }) {
-  const { t } = useReadingTranslator()
-  if (!error) return null
-  return (
-    <div className="space-y-2 lg:col-span-2" data-testid="studio-sources-error">
-      <p className="text-sm text-status-danger-text" role="alert">
-        {t('l6d.shelf.loadError')}
-      </p>
-      <Button variant="ghost" onClick={reload}>
-        {t('l6b.progress.retry')}
-      </Button>
-    </div>
-  )
-}
-
 export function ReadingStudio({ className }: { className?: string }) {
   // One library read for the whole screen: every panel below reads the same shelf (#2378).
   return (
@@ -72,7 +51,7 @@ export function ReadingStudio({ className }: { className?: string }) {
 
 function ReadingStudioBody({ className }: { className?: string }) {
   const { t, dir } = useReadingTranslator()
-  const { sources, error, reload } = useStudioSources()
+  const { sources } = useStudioSources()
   const [width, setWidth] = useState(1280)
   const [language, setLanguage] = useState<string | null>(null)
   const [device, setDevice] = useState('d-anon')
@@ -91,7 +70,6 @@ function ReadingStudioBody({ className }: { className?: string }) {
 
   return (
     <div className={`grid gap-3 lg:grid-cols-2 ${className ?? ''}`} data-testid="reading-studio">
-      <StudioSourcesError error={error} reload={reload} />
       <ShelfPanel />
       <ProgressPanel />
       <AnnotationsPanel />

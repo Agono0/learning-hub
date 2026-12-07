@@ -237,8 +237,9 @@ export const ar: Record<string, string> = {
     'بلغت حد {limit, plural, zero {صفر قاعدة} one {قاعدة واحدة} two {قاعدتين} few {# قواعد} many {# قاعدة} other {# قاعدة}}.',
   'l6.rules.errGeneric': 'تعذّر الحفظ. حاول مرة أخرى بعد قليل.',
   'l6.idle.sessionTitle': 'جلسة القراءة هذه',
-  'l6.idle.summary': 'احتُسب {counted} دقيقة، وأُزيل {removed} دقيقة',
-  'l6.idle.summaryNoRemoved': 'احتُسب {counted} دقيقة',
+  'l6.idle.summary':
+    'احتُسب {counted, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}، وأُزيل {removed, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'l6.idle.summaryNoRemoved': 'احتُسب {counted, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
   'l6.idle.autoEnded':
     'انتهت هذه الجلسة تلقائيًا بعد {minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} دون إجابة.',
   'l6.ink.subtitleSynced':
@@ -734,7 +735,7 @@ export const ar: Record<string, string> = {
   'l6.reader.keepAwake.off': 'متوقف',
   'l6.reader.keepAwake.held': 'تبقى الشاشة مضيئة أثناء القراءة',
   'l6.reader.keepAwake.released-low-power': 'أُوقف بسبب وضع الطاقة المنخفضة',
-  'l6.reader.keepAwake.released-idle': 'أُوقف بعد {minutes} دقيقة دون لمس',
+  'l6.reader.keepAwake.released-idle': 'أُوقف بعد {minutes, plural, zero {صفر دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}} دون لمس',
   'l6.reader.keepAwake.released-away': 'أُوقف لأنك لست في القارئ',
   'l6.reader.keepAwake.battery': 'إبقاء الشاشة مضيئة يستهلك بطارية أكثر.',
   'l6.reader.cockpit.toolbar': 'أدوات القراءة',
