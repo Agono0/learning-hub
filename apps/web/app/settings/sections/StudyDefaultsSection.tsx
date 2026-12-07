@@ -20,6 +20,7 @@ import { Magnet } from '@/components/reactbits/Magnet/Magnet'
 import { WholeNumberRow } from './rows'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import '../settings-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
 
 export function StudyDefaultsSection() {
   const locale = useStoredSetting<string>('language.locale')
@@ -27,7 +28,12 @@ export function StudyDefaultsSection() {
   const newCards = useStoredSetting<number>('study.new-cards-per-day')
 
   return (
-    <section id="settings-study-defaults" className="panel scroll-mt-32 space-y-5 md:scroll-mt-24">
+    <GlassPanel
+      as="section"
+      id="settings-study-defaults"
+      radius={18}
+      className="p-4 scroll-mt-32 space-y-5 md:scroll-mt-24"
+    >
       <SectionHeader
         title={t('settings.section.studyDefaults')}
         action={
@@ -46,6 +52,6 @@ export function StudyDefaultsSection() {
         <p className="text-sm text-secondary">{t('settings.study.zeroNew')}</p>
       ) : null}
       <ReadingTypographyStudio />
-    </section>
+    </GlassPanel>
   )
 }
