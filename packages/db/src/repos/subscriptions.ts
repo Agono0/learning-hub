@@ -90,20 +90,33 @@ export function getWorkspaceSubscription(
   return row ? toSubscriptionRow(row) : null
 }
 
-/** Write the row as given, replacing the workspace's existing one. The caller owns the rules. */
+/**
+ * The row as stored, with the id the database assigned. `workspace_subscriptions.id` is an integer
+ * the row gets on insert, so a caller that has to name the row it just wrote (an audit target, say)
+ * reads it from here instead of inventing one out of the workspace id. The rest of the app still
+ * sees `SubscriptionRow`; this only widens the value `saveWorkspaceSubscription` hands back.
+ */
+export type SavedSubscriptionRow = SubscriptionRow & { id: number }
+
+/**
+ * Write the row as given, replacing the workspace's existing one. The caller owns the rules. The
+ * returned row is the same data plus the stored id, read back from the write itself.
+ */
 export function saveWorkspaceSubscription(
   row: SubscriptionRow,
   now: string = new Date().toISOString(),
   db: LearningHubDB = getDb(),
-): SubscriptionRow {
-  db.insert(workspaceSubscriptions)
+): SavedSubscriptionRow {
+  const saved = db
+    .insert(workspaceSubscriptions)
     .values({ ...toColumns(row, now), createdAt: now })
     .onConflictDoUpdate({
       target: workspaceSubscriptions.workspaceId,
       set: toColumns(row, now),
     })
-    .run()
-  return row
+    .returning({ id: workspaceSubscriptions.id })
+    .all()[0]!
+  return { ...row, id: saved.id }
 }
 
 /**

@@ -56,6 +56,7 @@ import { resolveBillingWorkspace } from '../workspace'
 import {
   MONEY_STEP_UP,
   MONEY_STEP_UP_CODES,
+  auditMoneyProof,
   moneyProofState,
   requireMoneyProof,
 } from '../step-up-gate'
@@ -196,7 +197,8 @@ export const POST = withRoute(async (req: Request) => {
       reasonChoice: input.reasonChoice ?? null,
       reasonText: input.reasonText ?? null,
     })
-    saveWorkspaceSubscription(applied.row, now)
+    const saved = saveWorkspaceSubscription(applied.row, now)
+    auditMoneyProof(principal, workspaceId, proof, String(saved.id))
     return Response.json({
       ok: true,
       action: 'cancel',
@@ -222,7 +224,8 @@ export const POST = withRoute(async (req: Request) => {
       throw new ApiError(422, decision.reason, undefined, 'billing.subscription.refused')
     }
     const next = applyUncancel(row, decision, { at: now })
-    saveWorkspaceSubscription(next, now)
+    const saved = saveWorkspaceSubscription(next, now)
+    auditMoneyProof(principal, workspaceId, proof, String(saved.id))
     return Response.json({ ok: true, action: 'uncancel', subscription: next })
   }
 
@@ -239,7 +242,8 @@ export const POST = withRoute(async (req: Request) => {
       throw new ApiError(422, decision.reason, undefined, 'billing.subscription.refused')
     }
     const next = applyPause(row, decision, { at: now })
-    saveWorkspaceSubscription(next, now)
+    const saved = saveWorkspaceSubscription(next, now)
+    auditMoneyProof(principal, workspaceId, proof, String(saved.id))
     return Response.json({
       ok: true,
       action: 'pause',
@@ -292,7 +296,8 @@ export const POST = withRoute(async (req: Request) => {
     throw new ApiError(422, decision.reason, undefined, 'billing.subscription.refused')
   }
   const next = applyResume(row, decision, { now })
-  saveWorkspaceSubscription(next, now)
+  const saved = saveWorkspaceSubscription(next, now)
+  auditMoneyProof(principal, workspaceId, proof, String(saved.id))
   return Response.json({
     ok: true,
     action: 'resume',
