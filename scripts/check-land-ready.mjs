@@ -32,7 +32,10 @@
  *      passes" were claims nothing checked: `check:direction` went red on main in c1246e0b and no
  *      run refused it. `check:direction` runs on every landing because it takes a second;
  *      `check:scope-order` runs only when the landing touches `apps/web`, because it spawns tsc and
- *      that is the case the template names it for. A gate that could not run exits 2, and this
+ *      that is the case the template names it for. `check:hooks` runs on every landing for the same
+ *      reason `check:direction` does: it is the gate the hooks rules have, it takes seconds, and it
+ *      was the one that went red on main (`DeckPicker.tsx` listed a dependency its effect never
+ *      read, #6815) with nothing refusing the landing that introduced it. A gate that could not run exits 2, and this
  *      script then exits 2 rather than reading it as a pass. A red the gate names in a file this
  *      landing does not touch is reported as the base's, not as this landing's failure. The rest of
  *      the template (tsc, `check`, lint, render verification) stays with the author: it does not fit
@@ -570,6 +573,7 @@ function checkTemplateGates() {
     { label: 'check:direction', script: 'scripts/check-logical-direction.mjs', when: true },
     { label: 'check:scope-order', script: 'scripts/check-scope-order.mjs', when: touchedWeb },
     { label: 'check:arg-order', script: 'scripts/check-arg-order.mjs', when: true },
+    { label: 'check:hooks', script: 'scripts/check-hooks.mjs', when: true },
   ]
   let ran = 0
   const skipped = []
