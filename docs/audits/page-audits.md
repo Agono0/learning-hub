@@ -1595,6 +1595,16 @@ Pages: 271. Compiled against origin/main 0cc73b81f and 2fd7e9267, 6 December 202
 - **Redesign it feeds:** none named in the audit
 - **Full text:** #2553
 
+## /verify (issue #2753)
+
+- **What the page is for:** A public certificate check with no account: one code field, one answer, and a plain statement of what a valid code does not prove.
+- **Headline findings:**
+  - Three of the audit's top items are fixed on main: the page reads `?code=` and checks it on load (`apps/web/app/verify/page.tsx:16`, `src/components/CertificateVerify.tsx:89-95`), `nav.ts:162` links it, and a 429 renders the catalog key `l9.cert.err.rate_limited` (`CertificateVerify.tsx:124`) instead of the server's English sentence.
+  - The per-address limit no longer rests on an unenforced proxy assumption, and not by the fix the audit proposed. `TRUSTED_PROXY_HOPS = 1` is gone; `clientHashOf` (`src/server/handlers/forms/guard.ts:103`) delegates to `clientAddress` in `src/server/public-limits.ts`, which honours `X-Forwarded-For` only when `LH_TRUSTED_PROXIES` names a proxy and otherwise puts every caller in one stricter `direct` bucket. Read `public-limits.ts`, not `TRUSTED_PROXY_HOPS`, for this one.
+- **Still open at the tip:** Two items at `79e1217a4`. (1) A printed certificate still carries a code and no address to check it at: `CertificateSheet.tsx:81-85` prints `facts.code`, and no certificate view or core certificate module mentions the verify route, so the "print the URL on the certificate" half of the audit's item 1 is unbuilt even though the nav entry and the prefill landed. (2) The API sends `disclaimer` on every hit (`src/server/handlers/verify/certificate/route.ts:34`) and neither the page nor the component reads it, so the page prints its own `l9.verify.notIdentity` line and the server's copy is dead. (last pass 2026-12-07)
+- **Redesign it feeds:** none named in the audit
+- **Full text:** #2753
+
 ## /verify/exam-certificate (issue #2555)
 
 - **What the page is for:** The valid branch is a fallthrough, not a case.
