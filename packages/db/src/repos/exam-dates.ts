@@ -10,7 +10,7 @@
  * - a workspace-shared date is read-only for members: that check is the
  *   caller's (the handler knows who is asking); this file stores both kinds.
  */
-import { and, asc, eq, isNotNull, isNull, lt } from 'drizzle-orm'
+import { and, asc, eq, isNotNull, isNull, lt, or } from 'drizzle-orm'
 import {
   validateAcademicCalendar,
   validateExamDate,
@@ -32,7 +32,20 @@ export interface ExamDateOptions {
   now?: Date
 }
 
+/** Workspace is required on routes so every date query binds row identity to its scope. */
+export interface ExamDateWorkspaceOptions extends ExamDateOptions {
+  workspaceId: string
+}
+
 const nowIso = (opts: ExamDateOptions) => (opts.now ?? new Date()).toISOString()
+
+function workspacePredicate(workspaceId: string) {
+  // Rows created before workspaces were introduced have no scope. Keep them
+  // in the install's default workspace only, never in a pinned workspace.
+  return workspaceId === 'local'
+    ? or(eq(examDates.workspaceId, workspaceId), isNull(examDates.workspaceId))
+    : eq(examDates.workspaceId, workspaceId)
+}
 
 function toExamDate(row: typeof examDates.$inferSelect): ExamDate {
   return {
@@ -75,33 +88,38 @@ function assertValid(violations: { path: string; code: string }[], what: string)
 
 /** Dates ascending by day, active first; archived only when asked (ARE-082 rule 1). */
 export function listExamDates(
-  opts: ExamDateOptions & { includeArchived?: boolean } = {},
+  opts: ExamDateWorkspaceOptions & { includeArchived?: boolean },
 ): ExamDate[] {
   const db = opts.db ?? getDb()
-  const rows = opts.includeArchived
-    ? db.select().from(examDates).orderBy(asc(examDates.date)).all()
-    : db
-        .select()
-        .from(examDates)
-        .where(isNull(examDates.archivedAt))
-        .orderBy(asc(examDates.date))
-        .all()
+  const scope = workspacePredicate(opts.workspaceId)
+  const where = opts.includeArchived ? scope : and(scope, isNull(examDates.archivedAt))
+  const rows = db.select().from(examDates).where(where).orderBy(asc(examDates.date)).all()
   return rows.map(toExamDate)
 }
 
-export function getExamDate(id: number, opts: ExamDateOptions = {}): ExamDate | null {
+export function getExamDate(
+  id: number,
+  opts: ExamDateWorkspaceOptions,
+): ExamDate | null {
   const db = opts.db ?? getDb()
-  const row = db.select().from(examDates).where(eq(examDates.id, id)).get()
+  const row = db
+    .select()
+    .from(examDates)
+    .where(and(eq(examDates.id, id), workspacePredicate(opts.workspaceId)))
+    .get()
   return row ? toExamDate(row) : null
 }
 
-export function createExamDate(draft: ExamDateDraft, opts: ExamDateOptions = {}): ExamDate {
+export function createExamDate(
+  draft: ExamDateDraft,
+  opts: ExamDateWorkspaceOptions,
+): ExamDate {
   assertValid(validateExamDate(draft), 'exam date')
   const db = opts.db ?? getDb()
   const at = nowIso(opts)
   const row = db
     .insert(examDates)
-    .values({ ...draft, courseId: null, archivedAt: null, createdAt: at })
+    .values({ ...draft, workspaceId: opts.workspaceId, courseId: null, archivedAt: null, createdAt: at })
     .returning()
     .get()
   return toExamDate(row)
@@ -111,26 +129,29 @@ export function createExamDate(draft: ExamDateDraft, opts: ExamDateOptions = {})
 export function updateExamDate(
   id: number,
   draft: ExamDateDraft,
-  opts: ExamDateOptions = {},
+  opts: ExamDateWorkspaceOptions,
 ): ExamDate | null {
   assertValid(validateExamDate(draft), 'exam date')
   const db = opts.db ?? getDb()
   const commitKeyChange = pendingKeyChangeTombstone('exam_dates', id, db.$client)
   const changed = db
     .update(examDates)
-    .set({ ...draft })
-    .where(eq(examDates.id, id))
+    .set({ ...draft, workspaceId: opts.workspaceId })
+    .where(and(eq(examDates.id, id), workspacePredicate(opts.workspaceId)))
     .returning()
     .all()
   if (changed.length > 0) commitKeyChange()
   return changed.length > 0 ? toExamDate(changed[0]!) : null
 }
 
-export function deleteExamDate(id: number, opts: ExamDateOptions = {}): boolean {
+export function deleteExamDate(id: number, opts: ExamDateWorkspaceOptions): boolean {
   const db = opts.db ?? getDb()
   return (
-    db.delete(examDates).where(eq(examDates.id, id)).returning({ id: examDates.id }).all().length >
-    0
+    db
+      .delete(examDates)
+      .where(and(eq(examDates.id, id), workspacePredicate(opts.workspaceId)))
+      .returning({ id: examDates.id })
+      .all().length > 0
   )
 }
 

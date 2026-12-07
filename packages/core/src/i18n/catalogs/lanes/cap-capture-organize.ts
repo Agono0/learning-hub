@@ -6,10 +6,6 @@
  * (tests/i18n-lanes.test.ts).
  */
 export const en: Record<string, string> = {
-  'route.title.inbox.organize': 'Organize captures',
-  'route.title.inbox.digest': 'Capture digest',
-  'route.title.sources': 'Source library',
-
   'caporg.title': 'Organize captures',
   'caporg.subtitle': 'Merge, split, file and clean up what you captured.',
   'caporg.loading': 'Loading…',

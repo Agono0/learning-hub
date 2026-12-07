@@ -19,7 +19,9 @@
  */
 import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 import { en as en_l2_pages_graph } from '@learning-hub/core/i18n/catalogs/lanes/l2-pages-graph'
+import { en as en_l8_platform_a11y } from '@learning-hub/core/i18n/catalogs/lanes/l8-platform-a11y'
 
 registerLaneCatalogs({
   'l2-pages-graph': en_l2_pages_graph,
+  'l8-platform-a11y': en_l8_platform_a11y,
 })

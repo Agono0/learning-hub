@@ -139,7 +139,8 @@ const gktQuerySchema = z.object({
 /** GET /cognitive/flow-state quick-assessment query (parity with the web handler). */
 const flowQuerySchema = z.object({
   elapsedMinutes: z.coerce.number().min(0).default(0),
-  accuracy: z.coerce.number().min(0).max(1).default(0.85),
+  // Required, with no default: a default accuracy is a number nobody measured (see the web handler).
+  accuracy: z.coerce.number().min(0).max(1),
 })
 
 /** GET /cognitive/dual-coding query (parity with the web handler). */
@@ -747,13 +748,8 @@ async function postGkt(req: IncomingMessage, res: ServerResponse): Promise<void>
 /** GET /cognitive/flow-state — quick assessment of the current focus block and ultradian phase. */
 async function getFlowState(_req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const { elapsedMinutes, accuracy } = readQuery(url, flowQuerySchema)
-  const evaluation = evaluateFlowState({
-    accuracy,
-    averageLatencyMs: 2500,
-    expectedLatencyMs: 2500,
-    cardsAnswered: Math.round(elapsedMinutes * 2),
-    elapsedFocusMinutes: elapsedMinutes,
-  })
+  // Only what the caller stated: no latency, no card count, nothing invented to fill the shape.
+  const evaluation = evaluateFlowState({ accuracy, elapsedFocusMinutes: elapsedMinutes })
   sendJson(res, 200, { ok: true, flow: evaluation })
 }
 

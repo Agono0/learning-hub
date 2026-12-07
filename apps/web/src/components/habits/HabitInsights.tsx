@@ -21,7 +21,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatNumber } from '@learning-hub/core/i18n/format-options'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import '../shared-lane-catalogs'
 import { currentNumerals } from '@/lib/format'
 
 interface Window {

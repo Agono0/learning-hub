@@ -11,7 +11,7 @@ import { z } from 'zod'
 import { mergePrincipals } from '@learning-hub/db/repos/principals'
 import { memberIdForActor } from '@learning-hub/db/repos/workspace-admin'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -22,6 +22,7 @@ const bodySchema = z.object({
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'settings.workspace')
   const body = await readJson(req, bodySchema)
   // `mergePrincipals` names the acting principal by its member ROW, and a session carries the
   // ACCOUNT id: the two are different strings in every row the product builds, so handing it the

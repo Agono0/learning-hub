@@ -7,11 +7,12 @@
  * without anything being revoked (rule 5).
  */
 import { jsonError, withRoute } from '@/lib/api'
-import { requireOwnerHandle, requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requireOwnerHandle, requirePrincipal } from '@/lib/auth'
 import { groupPlanShares } from '@learning-hub/db/repos/plan-shares'
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
+  requireKeyHolds(principal, 'content.read')
   const url = new URL(req.url)
   const raw = url.searchParams.get('groupId')
   const guildId = raw === null ? Number.NaN : Number(raw)

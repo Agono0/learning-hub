@@ -36,7 +36,9 @@ import {
   type AuditRowView,
 } from '@/lib/workspace-audit-controller'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import { GlassPanel } from '@/components/ui/glass-panel'
+import '@/ui/lane-catalogs/subsets/src-components--l5-security-vault'
+import '@/ui/lane-catalogs/subsets/src-components--l5c-permissions-audit'
 
 interface WorkspaceRow {
   id: string
@@ -292,7 +294,7 @@ export function WorkspaceAuditStudio() {
         }
       />
 
-      <section className="glass rounded-3xl p-4 sm:p-5" aria-label={t('audit.pick.workspace')}>
+      <GlassPanel as="section" radius={24} className="p-4 sm:p-5" aria-label={t('audit.pick.workspace')}>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1">
             <span className="label block">{t('audit.pick.workspace')}</span>
@@ -423,7 +425,7 @@ export function WorkspaceAuditStudio() {
             </div>
           </div>
         )}
-      </section>
+      </GlassPanel>
 
       {canReadAll === true && workspaceId && viewerId && (
         <AuditIntegrityPanel
@@ -507,7 +509,7 @@ export function WorkspaceAuditStudio() {
                       const { area, verb } = actionParts(row.action)
                       const delta = valueDelta(row)
                       return (
-                        <li key={row.id} className="glass rounded-2xl p-3 sm:p-4">
+                        <GlassPanel as="li" key={row.id} radius={16} className="p-3 sm:p-4">
                           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                             <time
                               className="text-xs tabular-nums text-faint"
@@ -551,7 +553,7 @@ export function WorkspaceAuditStudio() {
                               </span>
                             </p>
                           )}
-                        </li>
+                        </GlassPanel>
                       )
                     })}
                   </ol>

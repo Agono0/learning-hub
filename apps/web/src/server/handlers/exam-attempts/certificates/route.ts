@@ -34,7 +34,7 @@ export const GET = withRoute(async (req: Request) => {
   if (!Number.isInteger(attemptId) || attemptId <= 0) throw new ApiError(400, 'Invalid attemptId')
   attemptOr404(attemptId, workspaceId)
   return Response.json({
-    certificates: examCertificatesRepo.listCertificatesForAttempt(attemptId),
+    certificates: examCertificatesRepo.listCertificatesForAttempt(attemptId, { workspaceId }),
   })
 })
 

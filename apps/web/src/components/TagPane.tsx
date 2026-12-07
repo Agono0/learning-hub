@@ -252,7 +252,7 @@ export function TagPane() {
         <label className="flex flex-col gap-1 text-xs text-tertiary">
           {t('tags.create.name')}
           <input
-            className="rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
+            className="rounded-md border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-2 py-1.5 text-sm text-strong"
             value={name}
             onChange={(event) => setName(event.target.value)}
             aria-label={t('tags.create.name')}
@@ -261,7 +261,7 @@ export function TagPane() {
         <label className="flex flex-col gap-1 text-xs text-tertiary">
           {t('tags.create.color')}
           <input
-            className="rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
+            className="rounded-md border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-2 py-1.5 text-sm text-strong"
             value={color}
             placeholder="#6366f1"
             onChange={(event) => {
@@ -282,7 +282,7 @@ export function TagPane() {
         <label className="flex flex-col gap-1 text-xs text-tertiary">
           {t('tags.create.parent')}
           <select
-            className="rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
+            className="rounded-md border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-2 py-1.5 text-sm text-strong"
             value={parentId}
             onChange={(event) => setParentId(event.target.value)}
             aria-label={t('tags.create.parent')}
@@ -321,7 +321,7 @@ export function TagPane() {
       ) : null}
       {notice ? <p className="text-sm text-status-info-text">{notice}</p> : null}
 
-      <div className="rounded-lg border border-border">
+      <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border)">
         {tags.length === 0 ? (
           <p className="p-4 text-sm text-tertiary">{t('tags.empty')}</p>
         ) : (
@@ -330,7 +330,7 @@ export function TagPane() {
       </div>
 
       {selected && view ? (
-        <section className="rounded-lg border border-border p-3" aria-label={t('tags.view.usages')}>
+        <section className="rounded-lg border border-neutral-200 dark:border-(--hub-border) p-3" aria-label={t('tags.view.usages')}>
           <h2 className="mb-2 text-sm font-medium text-strong">
             {selected.name} — {t('tags.view.total', { total: view.total })}
           </h2>
@@ -359,14 +359,14 @@ export function TagPane() {
           className="fixed inset-0 z-50 grid place-items-center bg-black/40"
         >
           <FocusTrap className="contents" onEscape={() => setDialog(null)}>
-            <div className="w-96 rounded-lg border border-border bg-surface p-4 shadow-lg">
+            <div className="w-96 rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) p-4 shadow-lg">
               {dialog.kind === 'rename' ? (
                 <>
                   <p className="mb-2 text-sm text-strong">
                     {t('tags.rename.prompt', { name: dialog.tag.name })}
                   </p>
                   <input
-                    className="mb-3 w-full rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
+                    className="mb-3 w-full rounded-md border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-2 py-1.5 text-sm text-strong"
                     value={dialog.value}
                     maxLength={200}
                     onChange={(event) => setDialog({ ...dialog, value: event.target.value })}
@@ -383,7 +383,7 @@ export function TagPane() {
                     {t('tags.merge.preview', { name: dialog.tag.name })}
                   </p>
                   <select
-                    className="mb-3 w-full rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-strong"
+                    className="mb-3 w-full rounded-md border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) px-2 py-1.5 text-sm text-strong"
                     value={dialog.value}
                     onChange={(event) => setDialog({ ...dialog, value: event.target.value })}
                     aria-label={t('tags.merge')}

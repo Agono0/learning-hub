@@ -269,6 +269,8 @@ export const en: Record<string, string> = {
   'search.scope.notes': 'Notes',
   'search.scope.reading': 'Reading',
   'search.scope.cards': 'Cards',
+  // The kinds no scope covers (#5074), rendered as the All overview's trailing section.
+  'search.scope.ungrouped': 'Other',
   'search.results.see-all': 'See all {count} in {scope}',
   'search.results.load-more': 'Load more in {scope}',
   'graph.stats.title': 'Growth',
@@ -491,7 +493,6 @@ export const en: Record<string, string> = {
   'collections.share.role.view': 'Can view the list',
   'collections.share.title': 'Share this list',
   'collections.subtitle': 'Hand-picked, ordered lists of notes. A list never changes a note.',
-  'collections.title': 'Collections',
   'collections.trashed': 'In the trash',
   'collections.trashed.hint': 'Restore the note and it comes back to the list.',
   'related.collapse': 'Collapse {section}',

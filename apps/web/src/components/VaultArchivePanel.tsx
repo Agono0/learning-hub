@@ -27,7 +27,7 @@ import {
 import type { PrivateVaultController, VaultItem } from '@/lib/private-vault-controller'
 import { Button, TextArea, TextField } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--vault-archive-S27'
 
 /** A fresh item id for the keep-both answer. `randomUUID` is absent on some old WebViews. */
 function newId(): string {
@@ -340,7 +340,7 @@ export function VaultArchivePanel({
                       {t('vaultArchive.import.conflict.question')}
                     </legend>
                     {plan.question.choices.map((c) => (
-                      <label key={c} className="flex items-center gap-2 text-sm">
+                      <label key={c} className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                         <input
                           type="radio"
                           name="pv-archive-conflict"

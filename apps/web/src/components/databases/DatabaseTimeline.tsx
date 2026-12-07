@@ -265,7 +265,7 @@ export function DatabaseTimeline({
             <button className={control} onClick={() => setList(!list)}>
               {t(list ? 'database.timeline.showChart' : 'database.timeline.showList')}
             </button>
-            <label className="flex min-h-11 items-center gap-2">
+            <label className="flex min-h-11 items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={settings.showToday}

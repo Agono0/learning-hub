@@ -19,7 +19,7 @@ import { AUTH_REQUIRED_EVENT, HubApiError, apiGet, apiSend, usesHubWorker } from
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l5-owner-auth'
 
 interface SetupStatus {
   ownerInitialized: boolean

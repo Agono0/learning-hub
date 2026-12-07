@@ -11,6 +11,5 @@ import { registerLaneCatalogs } from '@learning-hub/core/i18n'
 registerLaneCatalogs({
   "bulk-share-S6-U": {
     "bulkShare.subtitle": "Pick the pages, choose who can open them, and set every link in one step.",
-    "bulkShare.title": "Share several pages",
   },
 })

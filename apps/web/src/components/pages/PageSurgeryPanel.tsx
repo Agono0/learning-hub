@@ -242,7 +242,7 @@ export function PageSurgeryPanel({
             </p>
           ))}
           <p>{t('s6d.merge.combined', { count: preview.report?.linksRewritten ?? 0 })}</p>
-          <label className="flex items-center gap-2">
+          <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={keepStub}
@@ -263,7 +263,7 @@ export function PageSurgeryPanel({
 
       <div className="mt-3 border-t border-neutral-300 pt-2 text-xs dark:border-neutral-700">
         <h4 className="mb-1 font-medium">{t('s6d.split.title')}</h4>
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="radio"
             name="split-level"
@@ -272,7 +272,7 @@ export function PageSurgeryPanel({
           />
           {t('s6d.split.level', { level: 1 })}
         </label>
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="radio"
             name="split-level"
@@ -281,7 +281,7 @@ export function PageSurgeryPanel({
           />
           {t('s6d.split.level', { level: 2 })}
         </label>
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="radio"
             name="split-level"
@@ -302,7 +302,7 @@ export function PageSurgeryPanel({
 
       <div className="mt-3 border-t border-neutral-300 pt-2 text-xs dark:border-neutral-700">
         <h4 className="mb-1 font-medium">{t('s6d.extract.title')}</h4>
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="radio"
             name="extract-mode"
@@ -311,7 +311,7 @@ export function PageSurgeryPanel({
           />
           {t('s6d.extract.mode.link')}
         </label>
-        <label className="flex items-center gap-2">
+        <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="radio"
             name="extract-mode"

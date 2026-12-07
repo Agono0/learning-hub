@@ -50,7 +50,6 @@ export const en: Record<string, string> = {
   'planShare.panel.loadFailed': 'Your shares could not be read.',
 
   // ── Plan shares: the reader's page ────────────────────────────────────────────────────────────
-  'planShare.view.title': 'A shared study plan',
   'planShare.view.publishedAt': 'Shared {date}',
   'planShare.view.mode.plan': 'The plan',
   'planShare.view.mode.countdown': 'Countdown only',

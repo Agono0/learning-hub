@@ -35,7 +35,7 @@ const multimodalIngestSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const body = await readJson(req, multimodalIngestSchema, { maxBytes: MAX_MULTIMODAL_BODY_BYTES })
   const title = body.title || 'Ingested Source'
 

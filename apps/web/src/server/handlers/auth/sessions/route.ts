@@ -3,12 +3,13 @@
  * (PRM-353). Newest use first, stale sessions last, the current one marked by id, capped at 50
  * with a note when there are more.
  *
- * There is no sign-in yet, so `actorId` is whatever the client sends: this route reads and writes
- * the rows for that id and enforces nothing. It is not proof of who is asking, and it is not a
- * hosted-isolation boundary. When a sign-in lands, the actor comes from the session, not the query.
+ * The caller is resolved before anything is read: `requirePrincipal` answers for a session cookie or
+ * a key, a key is refused because a session is what this route acts on and a key has none, and the
+ * `actorId` the client sends is a claim checked against the principal (`assertClaim`) rather than the
+ * source of the identity. The rows read and written are that actor's own.
  *
- * POST /api/auth/sessions — start a session row (PRM-350). The app has no sign-in yet, so this is the
- * write a sign-in will make; the absolute expiry is fixed here and never moves.
+ * POST /api/auth/sessions — start a session row (PRM-350). The absolute expiry is fixed here and
+ * never moves.
  */
 import { z } from 'zod'
 import { listSessions } from '@learning-hub/core/auth/index'

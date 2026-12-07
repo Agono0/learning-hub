@@ -4,6 +4,10 @@
  * core rule refusal reaches the client as a field-level error, never a 500.
  */
 import { safeMessage } from '../errors'
+import { ApiError } from '@/lib/api'
+import { getForm } from '@learning-hub/db/repos/forms'
+import type { Principal } from '@learning-hub/core/auth/index'
+import { requireWorkspaceMember } from '@/lib/auth'
 import { clientAddress } from '../../public-limits'
 import { createRateTracker, FormError, hashClient } from '@learning-hub/core/forms'
 
@@ -37,6 +41,19 @@ export function tokenParam(req: Request): string {
   const url = new URL(req.url)
   const segments = url.pathname.split('/').filter(Boolean)
   return decodeURIComponent(segments[segments.length - 1] ?? '')
+}
+
+/** Resolve a private form id only within the caller's workspace. */
+export function getOwnedForm(principal: Principal, id: string) {
+  const form = getForm(id)
+  if (!form) return null
+  try {
+    requireWorkspaceMember(principal, form.workspaceId)
+    return form
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'wrong_workspace') return null
+    throw error
+  }
 }
 
 export function notFound(): Response {

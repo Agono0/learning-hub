@@ -44,7 +44,7 @@ export function GrayscalePanel({
 }) {
   return (
     <Panel title={t('design.grayscale.title')}>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
         <input type="checkbox" checked={on} onChange={(e) => onToggle(e.currentTarget.checked)} />
         <span>{t('design.grayscale.toggle')}</span>
       </label>

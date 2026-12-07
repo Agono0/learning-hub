@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { countSubmissions, getForm, listSubmissions } from '@learning-hub/db/repos/forms'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { formParams, notFound } from '../../guard'
+import { formParams, getOwnedForm, notFound } from '../../guard'
 
 const querySchema = z.object({
   status: z.enum(['new', 'read', 'archived']).optional(),
@@ -17,9 +17,9 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
   const { id } = formParams(req)
-  if (!getForm(id)) return notFound()
+  if (!getOwnedForm(principal, id)) return notFound()
   const { status, cursor, limit } = readQuery(req, querySchema)
   const page = listSubmissions(id, { status, cursor, limit })
   // EMB-004 rule 9: single-question answers are counted apart from whole-form

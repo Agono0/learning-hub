@@ -34,7 +34,12 @@ export interface CustomRoleRow {
 
 export const ROLE_CHOICES = BUILTIN_ROLES
 
-const LABELS = new Map<string, string>(CAPABILITIES.map((c) => [c.id, c.label]))
+// Only the labelled capabilities: an unlabelled one is one no person is asked to grant (see
+// `CapabilityDef.label`), so `capabilityLabel` falls back to the id for it rather than inventing
+// words nobody wrote.
+const LABELS = new Map<string, string>(
+  CAPABILITIES.flatMap((c) => ('label' in c ? [[c.id, c.label] as [string, string]] : [])),
+)
 
 export function capabilityLabel(id: string): string {
   return LABELS.get(id) ?? id

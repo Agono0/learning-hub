@@ -23,7 +23,7 @@ function skippableKind(kind: string): string {
 }
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.edit' })
   const { kind } = await readJson(req, body)
   const day = dayKey(new Date())
   skipAgendaKind(day, skippableKind(kind))
@@ -31,7 +31,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { capability: 'content.delete' })
   const { kind } = await readJson(req, body)
   const day = dayKey(new Date())
   const removed = unskipAgendaKind(day, skippableKind(kind))

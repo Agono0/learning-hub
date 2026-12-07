@@ -10,7 +10,7 @@ import { formatDatePref, formatTimePref } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import './shared-lane-catalogs'
+import '@/ui/lane-catalogs/subsets/src-components--l3-designer-settings'
 
 /**
  * Row shape of GET /api/focus/max/history (subset the UI renders).

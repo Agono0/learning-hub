@@ -42,6 +42,8 @@ import {
   TextArea,
   TextField,
 } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import './blueprints-lane-catalogs'
 
 /** First storage format (library only). Read once to migrate, never deleted. */
 export const BLUEPRINT_STORAGE_KEY = 'learning-hub.blueprints.v1'
@@ -118,7 +120,7 @@ function ParamForm({
             </SelectField>
           )
         return (
-          <label key={key} className="flex items-center gap-2 text-sm">
+          <label key={key} className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={Boolean(value)}
@@ -397,6 +399,7 @@ export function HistoryPanel({
 
 /** Install, configure and run study blueprints. Everything runs in the browser. */
 export function BlueprintStudio() {
+  const { t } = useAppTranslator()
   const [studio, setStudio] = useState<StudioState>(emptyState())
   const library = studio.library
   const [loaded, setLoaded] = useState(false)
@@ -587,7 +590,7 @@ export function BlueprintStudio() {
         </EmptyState>
       ) : (
         <Panel title="Installed methods">
-          <div className="flex flex-wrap gap-2" role="tablist" lang="en" aria-label="Installed study methods">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label={t('fbStudio.methods.installed')}>
             {library.installed.map((b) => (
               <Button
                 key={b.id}

@@ -1678,7 +1678,8 @@ describe('max focus mode (milestone 6)', () => {
     )
     expect(outsider.status).toBe(403)
 
-    // 2. 1v1 Duels: record duel outcome & recalculate Elo
+    // 2. 1v1 Duels: nothing is recorded, because a duel row names two players this build cannot
+    // prove, and no rating is stored for one to change (#2835).
     const duelPostRes = await M.socialDuels.POST(
       post('/api/social/duels', {
         player1Alias: 'LearnerAlice',
@@ -1686,25 +1687,18 @@ describe('max focus mode (milestone 6)', () => {
         winnerAlias: 'LearnerAlice',
         player1Score: 650,
         player2Score: 500,
+        // An older client's ratings: stripped, never read, never echoed.
         player1CurrentElo: 1200,
         player2CurrentElo: 1200,
       }),
     )
-    expect(duelPostRes.status).toBe(200)
-    const duelPostBody = (await duelPostRes.json()) as {
-      ok: boolean
-      duel: { id: number }
-      eloUpdates: { player1: { next: number }; player2: { next: number } }
-    }
-    expect(duelPostBody.ok).toBe(true)
-    expect(duelPostBody.eloUpdates.player1.next).toBe(1216)
-    expect(duelPostBody.eloUpdates.player2.next).toBe(1184)
+    expect(duelPostRes.status).toBe(409)
+    expect(await duelPostRes.json()).toMatchObject({ code: 'duel_not_recorded' })
 
     const duelsGetRes = await M.socialDuels.GET(req('GET', '/api/social/duels'))
     expect(duelsGetRes.status).toBe(200)
-    const duelsGetBody = (await duelsGetRes.json()) as { ok: boolean; duels: { id: number }[] }
+    const duelsGetBody = (await duelsGetRes.json()) as { ok: boolean; duels: unknown[] }
     expect(duelsGetBody.ok).toBe(true)
-    expect(duelsGetBody.duels.some((d) => d.id === duelPostBody.duel.id)).toBe(true)
 
     // 3. Seasonal Study Pass: status, progress, reward claim
     const seasonsGetRes = await M.socialSeasons.GET(req('GET', '/api/social/seasons'))
