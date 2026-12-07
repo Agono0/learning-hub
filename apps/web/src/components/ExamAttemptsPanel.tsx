@@ -80,7 +80,6 @@ export function AttemptList({
   attempts,
   passMark,
   t,
-  locale,
   onReview,
   onDelete,
 }: {
@@ -138,7 +137,6 @@ export function AttemptList({
 export function ReviewList({
   lines,
   t,
-  locale,
 }: {
   lines: ReviewLineRow[]
   t: Translator
