@@ -679,7 +679,16 @@ if (ratchet) {
       console.log(
         'this gate fails if that number rises or the baseline is not pruned; it does not pass when it reaches zero',
       )
-    } else if (strict) process.exit(1)
+    } else {
+      // A gate that prints FAIL and exits 0 is worse than no gate: a sweep, a hook or a person
+      // reads the exit code and moves on, and the word FAIL becomes decoration (issue #5883).
+      // The verdict decides the exit code, not `--strict`. `--prune-baseline` runs below and
+      // clears the stale lines it exists to clear, so a run that clears them does not fail on
+      // them; offenders and unexplained baseline growth are not something pruning touches.
+      const clearedByPrune =
+        pruneBaseline && v.offenders.length === 0 && v.unexplained.length === 0
+      if (!clearedByPrune) process.exitCode = 1
+    }
     if (pruneBaseline) {
       const keep = baseline.modules.filter((m) => unreachable.includes(m))
       writeFileSync(
