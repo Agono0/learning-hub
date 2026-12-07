@@ -1746,6 +1746,19 @@ function ReviewPageInner() {
             </div>
           </details>
         ) : null}
+        {/* #5887: a calibration read that failed is not a reader with no calibration history. The card
+            inside the disclosure renders nothing when there are no samples, so a failed read looked
+            exactly like an empty one; the failure names what did not load and offers the retry. It sits
+            outside the disclosure because a failure is not a measurement to opt into. */}
+        {calibration.isError && (
+          <MotionSurface id="review.panel" delayS={staggerDelay(4)}>
+            <LoadFailure
+              error={calibration.error}
+              what="failure.what.calibrationHistory"
+              onRetry={() => void calibration.refetch()}
+            />
+          </MotionSurface>
+        )}
         <WorkloadBalancerModal
           isOpen={showWorkloadModal}
           onClose={() => setShowWorkloadModal(false)}
