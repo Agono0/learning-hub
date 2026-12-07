@@ -63,6 +63,18 @@ describe('parseDeepLink', () => {
     expect(link).toMatchObject({ ok: true, confirmRequired: true, needsAccount: true })
   })
 
+  it('rejects a parameter named after a prototype member instead of reading it', () => {
+    // A plain read of `def.params['constructor']` finds a function, so an `if (!rule)` guard passes
+    // and the length/pattern check then reads properties off it. Every other unknown name is rejected.
+    for (const name of ['constructor', 'toString', 'hasOwnProperty', '__proto__']) {
+      expect(() => parseDeepLink(`learninghub://today?${name}=x`)).not.toThrow()
+      expect(parseDeepLink(`learninghub://today?${name}=x`)).toEqual({
+        ok: false,
+        reason: 'invalid_parameter',
+      })
+    }
+  })
+
   it('rejects garbage without throwing', () => {
     const corpus: unknown[] = [
       null,
