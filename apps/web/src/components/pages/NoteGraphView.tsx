@@ -236,7 +236,7 @@ export function NoteGraphView() {
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
-        <label className="flex min-h-11 items-center gap-2 text-sm">
+        <label className="flex min-h-11 items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input type="checkbox" checked={orphans} onChange={(e) => setOrphans(e.target.checked)} />
           {t('graph.orphans')}
         </label>

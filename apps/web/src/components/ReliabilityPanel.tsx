@@ -245,7 +245,7 @@ export function ReliabilityPanel() {
               onChange={(e) => setAffected(e.target.value)}
             />
           </label>
-          <label className="flex items-center gap-2 self-end">
+          <label className="flex items-center gap-2 self-end py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={coreFailed}

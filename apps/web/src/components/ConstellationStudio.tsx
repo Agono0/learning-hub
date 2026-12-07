@@ -36,6 +36,9 @@ import { cx } from '../ui/cx'
 import { MotionSurface } from '@/motion'
 import { motionOK } from '@/lib/motion'
 
+/** The coarse-pointer floor for a control whose fine-pointer box is already 24px. */
+const coarseTarget = '[@media(pointer:coarse)]:min-h-11'
+
 export interface ConstellationStudioProps {
   initialNodes?: ConstellationNode[]
   initialEdges?: ConstellationEdge[]
@@ -660,7 +663,7 @@ export function ConstellationStudio({
                   hapticLight()
                 }}
                 className={cx(
-                  'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+                  `flex items-center gap-1.5 rounded-lg px-2.5 py-1 h-6 font-medium ${coarseTarget} transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]`,
                   viewMode === '2d'
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-faint hover:text-white',
@@ -676,7 +679,7 @@ export function ConstellationStudio({
                   hapticLight()
                 }}
                 className={cx(
-                  'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+                  `flex items-center gap-1.5 rounded-lg px-2.5 py-1 h-6 font-medium ${coarseTarget} transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]`,
                   viewMode === '3d'
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'text-faint hover:text-white',

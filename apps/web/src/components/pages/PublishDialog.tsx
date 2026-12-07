@@ -337,7 +337,7 @@ export function PublishDialog({
             {live ? (
               <>
                 {page?.hasChildren ? (
-                  <label className="flex items-start gap-2 text-sm">
+                  <label className="flex items-start gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                     <input
                       type="checkbox"
                       checked={state.includeChildren}
@@ -353,7 +353,7 @@ export function PublishDialog({
                   </label>
                 ) : null}
 
-                <label className="flex items-start gap-2 text-sm">
+                <label className="flex items-start gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                   <input
                     type="checkbox"
                     checked={state.searchIndex}
@@ -373,7 +373,7 @@ export function PublishDialog({
                     <ul className="mt-1 space-y-1">
                       {page.properties.map((key) => (
                         <li key={key}>
-                          <label className="flex items-center gap-2">
+                          <label className="flex items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
                             <input
                               type="checkbox"
                               checked={state.visibleProperties.includes(key)}

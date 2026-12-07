@@ -168,7 +168,7 @@ export function SafeguardingPanel({ locale: requestedLocale }: { locale?: string
                   autoComplete="off"
                 />
               </label>
-              <label className="flex items-center gap-2 text-xs text-faint">
+              <label className="flex items-center gap-2 text-xs text-faint py-0.5 [@media(pointer:coarse)]:min-h-11">
                 <input
                   type="checkbox"
                   checked={includeText}

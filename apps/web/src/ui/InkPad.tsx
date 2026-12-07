@@ -318,7 +318,7 @@ export function InkPad({
                 shapeMode
                   ? 'bg-indigo-600 text-white'
                   : 'text-tertiary hover:bg-neutral-800 hover:text-neutral-200'
-              }`}
+              } h-6 [@media(pointer:coarse)]:min-h-11`}
               title="Tidy a rough line, box, circle or triangle: draw it and hold still"
             >
               <Shapes className="h-3 w-3" />
@@ -328,7 +328,7 @@ export function InkPad({
               type="button"
               onClick={handleUndo}
               disabled={history.length <= 1}
-              className="flex items-center gap-1 rounded px-2 py-1 text-11 text-tertiary hover:bg-neutral-800 hover:text-neutral-200 disabled:opacity-40"
+              className="flex items-center gap-1 rounded px-2 py-1 text-11 text-tertiary hover:bg-neutral-800 hover:text-neutral-200 disabled:opacity-40 h-6 [@media(pointer:coarse)]:min-h-11"
               title="Undo stroke"
             >
               <RotateCcw className="h-3 w-3" />
@@ -338,7 +338,7 @@ export function InkPad({
               type="button"
               onClick={handleClear}
               disabled={!hasContent}
-              className="flex items-center gap-1 rounded px-2 py-1 text-11 text-tertiary hover:bg-neutral-800 hover:text-danger-text disabled:opacity-40"
+              className="flex items-center gap-1 rounded px-2 py-1 text-11 text-tertiary hover:bg-neutral-800 hover:text-danger-text disabled:opacity-40 h-6 [@media(pointer:coarse)]:min-h-11"
               title="Clear canvas"
             >
               <Eraser className="h-3 w-3" />

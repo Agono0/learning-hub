@@ -340,7 +340,7 @@ export function VaultArchivePanel({
                       {t('vaultArchive.import.conflict.question')}
                     </legend>
                     {plan.question.choices.map((c) => (
-                      <label key={c} className="flex items-center gap-2 text-sm">
+                      <label key={c} className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
                         <input
                           type="radio"
                           name="pv-archive-conflict"

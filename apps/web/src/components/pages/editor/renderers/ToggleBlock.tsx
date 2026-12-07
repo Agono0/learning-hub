@@ -69,7 +69,7 @@ export function ToggleBlock({ dir, meta, source, readOnly, setSource }: BlockRen
           aria-expanded={open}
           aria-controls={bodyId}
           aria-label={t(open ? 'editor.render.toggle.collapse' : 'editor.render.toggle.expand')}
-          className="mt-0.5 rounded p-0.5 text-secondary hover:bg-neutral-100 dark:hover:bg-(--hub-panel)"
+          className="mt-0.5 rounded p-0.5 text-secondary hover:bg-neutral-100 dark:hover:bg-(--hub-panel) h-6 [@media(pointer:coarse)]:min-h-11 w-6 [@media(pointer:coarse)]:min-w-11"
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation()

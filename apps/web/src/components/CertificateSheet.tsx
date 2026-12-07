@@ -105,7 +105,7 @@ export function SheetControls({
   return (
     <div className="space-y-2 text-sm print:hidden" dir={t.dir}>
       {hasScore ? (
-        <label className="flex min-h-11 items-center gap-2">
+        <label className="flex min-h-11 items-center gap-2 py-0.5 [@media(pointer:coarse)]:min-h-11">
           <input
             type="checkbox"
             className="h-5 w-5"

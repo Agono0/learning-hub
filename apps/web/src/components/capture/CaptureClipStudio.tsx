@@ -378,7 +378,7 @@ export function CaptureClipStudio() {
             >
               {k('addTag')}
             </Button>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
               <input
                 type="checkbox"
                 checked={nested}
@@ -435,7 +435,7 @@ export function CaptureClipStudio() {
               {removalNotice(sanitized) !== null ? k('fifth') : ''}
             </p>
           )}
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={noarchive}
@@ -443,7 +443,7 @@ export function CaptureClipStudio() {
             />
             {k('noarchive')}
           </label>
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-sm py-0.5 [@media(pointer:coarse)]:min-h-11">
             <input
               type="checkbox"
               checked={noindex}

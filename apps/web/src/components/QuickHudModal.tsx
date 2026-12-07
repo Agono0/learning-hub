@@ -332,7 +332,7 @@ export function QuickHudModal() {
                 )
               }
               title={`Switch presentation style (Current: ${hudStyle})`}
-              className="flex items-center gap-1 rounded px-2 py-0.5 hover:bg-neutral-100 hover:text-strong dark:hover:bg-(--hub-panel-2)"
+              className="flex items-center gap-1 rounded px-2 py-0.5 hover:bg-neutral-100 hover:text-strong dark:hover:bg-(--hub-panel-2) h-6 [@media(pointer:coarse)]:min-h-11"
             >
               <Layout className="h-3 w-3" />
               <span className="capitalize text-11">{hudStyle}</span>
@@ -498,7 +498,7 @@ export function QuickHudModal() {
                       dictating
                         ? 'border-neutral-300 bg-neutral-100 text-strong dark:border-(--hub-border) dark:bg-(--hub-panel-2)'
                         : 'border-neutral-300 text-secondary hover:text-strong dark:border-(--hub-border)'
-                    }`}
+                    } h-6 [@media(pointer:coarse)]:min-h-11`}
                   >
                     {dictating ? (
                       <span
