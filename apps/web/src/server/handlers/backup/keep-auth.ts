@@ -50,6 +50,6 @@ export function restoreKeepingAuth(payload: unknown): ReturnType<typeof restoreA
       )
       for (const row of kept.get(t)!) insert.run(...cols.map((c) => row[c] ?? null))
     }
-  })()
+  }).immediate()
   return result
 }
