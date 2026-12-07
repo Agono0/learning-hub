@@ -4,6 +4,23 @@
  * counted under the reason the single re-issue would have given.
  */
 
+/**
+ * The reasons a failed re-issue is counted under, one per `l9.recert.why.*` sentence. A named set,
+ * so the preview's catalog keys can be compared to it and a new reason cannot ship without its
+ * sentence in both locales (#6386).
+ */
+export const RECERT_FAILURE_CODES = [
+  'audit_incomplete',
+  'audit_missing',
+  'audit_stale',
+  'error',
+  'no_certificate',
+  'revoked',
+  'unknown_course',
+] as const
+
+export type RecertFailureCode = (typeof RECERT_FAILURE_CODES)[number]
+
 /** The most certificates handled in one call. */
 export const RECERT_BATCH = 500
 
@@ -18,15 +35,15 @@ export interface RecertCounts {
   /** Revoked or expired: a re-issue does not apply. Expired ones need a re-certification. */
   skipped: number
   failed: number
-  /** Failures by reason code. */
-  failures: Record<string, number>
+  /** Failures by reason code, one per `RECERT_FAILURE_CODES` member. */
+  failures: Partial<Record<RecertFailureCode, number>>
 }
 
 export type RecertOutcome =
   | { kind: 'reissued' }
   | { kind: 'current' }
   | { kind: 'skipped' }
-  | { kind: 'failed'; code: string }
+  | { kind: 'failed'; code: RecertFailureCode }
 
 export const emptyCounts = (total: number): RecertCounts => ({
   total,
@@ -56,8 +73,8 @@ export interface RecertPreview {
   alreadyCurrent: number
   skipped: number
   total: number
-  /** Failures the run would count, by reason code. */
-  failures: Record<string, number>
+  /** Failures the run would count, by reason code, one per `RECERT_FAILURE_CODES` member. */
+  failures: Partial<Record<RecertFailureCode, number>>
   /** How many calls the run will take at the batch size. */
   batches: number
 }
