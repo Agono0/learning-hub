@@ -19,6 +19,8 @@ export const START_LINES: Readonly<Record<string, string>> = {
     'A page counts while it is published; publishing it again does not count it twice.',
   automation_runs_monthly:
     'A run counts when its first action starts; a run refused before it starts never counts.',
+  saved_search_runs_monthly:
+    'A run counts once it is served; the attempt the cap refuses never counts against it.',
   workspace_seats:
     'A seat counts while a member is billable, and stops counting when they are not.',
 }
