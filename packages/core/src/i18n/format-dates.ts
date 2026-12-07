@@ -58,12 +58,20 @@ export function formatTrackedDuration(
   return new Intl.ListFormat(locale, { type: 'unit', style }).format(parts)
 }
 
+/** Calendar fields a caller can name; naming one means the caller is choosing the shape. */
+const DATE_FIELDS = ['year', 'month', 'day', 'weekday', 'era'] as const
+
 /**
  * Formats a date for headers, Gregorian, locale month names.
  *
  * `dateStyle` is a whole-date preset and Intl refuses it next to year/month/day, so a caller
  * that passes a style replaces the defaults instead of being merged with them. Call sites use
  * `dateStyle` for short dates; without this the constructor throws and takes the screen down.
+ *
+ * The same holds for a caller that names a calendar field: `{ day: 'numeric' }` used to merge over
+ * the whole-date default and render "December 5, 2026" in a month cell that has room for "5", and
+ * `{ weekday: 'short' }` rendered the weekday beside the whole date. Naming a field replaces the
+ * default, which is what the caller asked for; passing no field keeps the whole-date default.
  */
 export function formatDate(
   date: Date,
@@ -71,9 +79,9 @@ export function formatDate(
   options?: Intl.DateTimeFormatOptions,
   numerals?: NumeralPreference | string | null,
 ): string {
-  const base: Intl.DateTimeFormatOptions = options?.dateStyle
-    ? {}
-    : { year: 'numeric', month: 'long', day: 'numeric' }
+  const namesField = options !== undefined && DATE_FIELDS.some((field) => field in options)
+  const base: Intl.DateTimeFormatOptions =
+    options?.dateStyle || namesField ? {} : { year: 'numeric', month: 'long', day: 'numeric' }
   return new Intl.DateTimeFormat(withNumberingSystem(locale, numerals), {
     ...base,
     ...options,
