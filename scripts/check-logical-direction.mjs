@@ -25,7 +25,9 @@ import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { sourceFileFilter } from './lib/source-files.mjs'
 
-const root = dirname(dirname(fileURLToPath(import.meta.url)))
+// LH_GATE_ROOT lets the harness in scripts/gates-fail-on-findings.test.mjs point the gate at a
+// scratch tree, the way the other gates that already take it do. Unset, this is the checkout.
+const root = process.env.LH_GATE_ROOT ?? dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'logical-direction-baseline.json')
 const EXTS = /\.(tsx|ts|css)$/
 const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist'])

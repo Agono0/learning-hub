@@ -21,7 +21,9 @@
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs'
 import { join, resolve, relative, dirname } from 'node:path'
 
-const ROOT = resolve(import.meta.dirname, '..')
+// LH_GATE_ROOT lets the harness in scripts/gates-fail-on-findings.test.mjs point the gate at a
+// scratch tree, the way the other gates that already take it do. Unset, this is the checkout.
+const ROOT = resolve(process.env.LH_GATE_ROOT ?? join(import.meta.dirname, '..'))
 const WEB = join(ROOT, 'apps/web')
 const BASELINE = join(ROOT, 'scripts/mount-count-baseline.json')
 const SKIP = new Set([
