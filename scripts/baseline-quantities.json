@@ -253,6 +253,15 @@
       "measuredBy": "scripts/check-upsert-scope.mjs",
       "command": "node scripts/check-upsert-scope.mjs",
       "measured": "2026-12-06"
+    },
+    "scripts/i18n-key-families-baseline.json": {
+      "quantity": "key families a template names that the subset generator cannot see, so the surface paints the fallback",
+      "unit": "families",
+      "shape": "entries",
+      "count": 70,
+      "measuredBy": "scripts/check-i18n-key-families.mjs",
+      "command": "npx tsx scripts/check-i18n-key-families.mjs --write-baseline",
+      "measured": "2026-12-07"
     }
   }
 }
