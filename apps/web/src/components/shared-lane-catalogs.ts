@@ -118,6 +118,7 @@ import { en as en_audio_packs_s6_ac } from '@learning-hub/core/i18n/catalogs/lan
 import { en as en_pln_page } from '@learning-hub/core/i18n/catalogs/lanes/pln-page'
 import { en as en_a11_weakness_radar } from '@learning-hub/core/i18n/catalogs/lanes/a11-weakness-radar'
 import { en as en_failure_what } from '@learning-hub/core/i18n/catalogs/lanes/failure-what'
+import { en as en_a6_ambient_blocklist } from '@learning-hub/core/i18n/catalogs/lanes/a6-ambient-blocklist'
 
 // The billing documents lane, as the generated subset: BillingScreen paints its words from this
 // surface, and the whole lane belongs to the billing surface's own catalogs file.
@@ -217,4 +218,5 @@ registerLaneCatalogs({
   'wgt-home-widgets': en_wgt_home_widgets,
   'a11-weakness-radar': en_a11_weakness_radar,
   't2-plan-sharing': en_t2_plan_sharing,
+  'a6-ambient-blocklist': en_a6_ambient_blocklist,
 })

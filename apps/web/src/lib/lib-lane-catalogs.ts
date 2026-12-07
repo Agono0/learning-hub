@@ -58,6 +58,7 @@ import { en as en_l9b_tutor_attendance } from '@learning-hub/core/i18n/catalogs/
 import { en as en_s4_english_leftovers } from '@learning-hub/core/i18n/catalogs/lanes/s4-english-leftovers'
 import { en as en_wgt_home_widgets } from '@learning-hub/core/i18n/catalogs/lanes/wgt-home-widgets'
 import { en as en_u1_duration_units } from '@learning-hub/core/i18n/catalogs/lanes/u1-duration-units'
+import { en as en_vault_items } from '@learning-hub/core/i18n/catalogs/lanes/vault-items'
 
 registerLaneCatalogs({
   'u1-duration-units': en_u1_duration_units,
@@ -100,4 +101,5 @@ registerLaneCatalogs({
   'transport-panel': en_transport_panel,
   'vlt-epoch': en_vlt_epoch,
   'wgt-home-widgets': en_wgt_home_widgets,
+  'vault-items': en_vault_items,
 })
