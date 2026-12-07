@@ -101,6 +101,8 @@
     "check:baseline-quantity": "node scripts/check-baseline-quantity.mjs",
     "gate:project": "bash scripts/project-partition-tsc.sh",
     "check:plural": "tsx scripts/check-plural-forms.mjs",
+    "check:glossary": "tsx scripts/check-glossary-vocabulary.mjs",
+    "check:glossary:test": "node --test scripts/check-glossary-vocabulary.test.mjs",
     "check:plural-args": "tsx scripts/check-plural-args.mjs",
     "check:plural-calls": "tsx scripts/check-plural-calls.mjs",
     "check:plural:test": "node --test scripts/check-plural-forms.test.mjs",
