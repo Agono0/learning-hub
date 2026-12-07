@@ -1543,6 +1543,7 @@ export const en: Record<string, string> = {
   'l9.recert.count.current': 'Already current',
   'l9.recert.skipped': '{n} revoked or expired certificates are left out.',
   'l9.recert.batches': '{total} certificates, {batches} batches at most.',
+  'l9.recert.batches.unknown': 'This run does not record how many certificates or batches it produced.',
   'l9.recert.why.audit_missing': 'No completion audit yet',
   'l9.recert.why.audit_stale': 'Audit is out of date',
   'l9.recert.why.audit_incomplete': 'Audit says not complete',

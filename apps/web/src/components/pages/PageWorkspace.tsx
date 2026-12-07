@@ -1,5 +1,6 @@
 'use client'
 import { useConfirm } from '@/components/ui/use-confirm'
+import { writeClipboardText } from '@/lib/clipboard'
 import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import type { InsightCard } from '@learning-hub/core/knowledge-graph/insights'
@@ -109,7 +110,7 @@ import { savePageFile } from './designer/savePageFile'
 import { pageExportFile } from '@learning-hub/core/pages/export'
 import { fetchPageBlocks } from '@/lib/blocks-api'
 import { useStoredSettingHydrated } from '@/lib/settings-store'
-import { writeDeviceStorage } from '@/lib/device-storage'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { VersionList } from '@/components/history/VersionList'
 import {
   pageLink,
@@ -290,9 +291,16 @@ export function PageWorkspace() {
     [markdown, setMarkdown] = useState(''),
     [parentId, setParentId] = useState('')
   const [error, setError] = useState(''),
-    [notice, setNotice] = useState<{ text: string; alert: boolean } | null>(null),
+    // A notice is either a message or a message with a tone. Most call sites pass the message
+    // alone; the state used to require the object, so a string notice rendered an empty box with
+    // the words dropped (#5710). Both shapes are accepted and read through one pair of values.
+    [notice, setNotice] = useState<string | { text: string; alert: boolean } | null>(null),
     [busy, setBusy] = useState(false),
     [dirty, setDirty] = useState(false)
+  // Both notice shapes read through one pair, so the words are never dropped and the tone is only
+  // an alert when a call site asked for one.
+  const noticeText = typeof notice === 'string' ? notice : (notice?.text ?? '')
+  const noticeAlert = typeof notice === 'string' || notice === null ? false : notice.alert
   // With the block surface mounted, the body lives in blocks and markdown is only written when a
   // markdown-only tool (template insert, embed insert, wiki-link insert) changed it.
   const [markdownTouched, setMarkdownTouched] = useState(false),
@@ -483,7 +491,7 @@ export function PageWorkspace() {
     const timer = setTimeout(() => {
       const key = `pages-recents:${workspaceId}`
       const next = recordRecentPage(
-        readRecentPages(localStorage.getItem(key)),
+        readRecentPages(readDeviceStorage(key)),
         loadedId,
         Date.now(),
       )
@@ -524,7 +532,7 @@ export function PageWorkspace() {
           ])
           const remembered = resolveRememberedWorkspace(
             r.workspaces,
-            localStorage.getItem('pages-active-workspace'),
+            readDeviceStorage('pages-active-workspace'),
           )
           if (remembered.kind === 'deleted' || remembered.kind === 'unavailable') {
             setWorkspaceGone(remembered.kind)
@@ -545,9 +553,9 @@ export function PageWorkspace() {
     if (!workspaceId) return
     writeDeviceStorage('pages-active-workspace', workspaceId)
     setPagesReady(false)
-    setTabsState(parseTabs(localStorage.getItem(tabsStorageKey(workspaceId))))
+    setTabsState(parseTabs(readDeviceStorage(tabsStorageKey(workspaceId))))
     setTabsFor(workspaceId)
-    setRecents(readRecentPages(localStorage.getItem(`pages-recents:${workspaceId}`)))
+    setRecents(readRecentPages(readDeviceStorage(`pages-recents:${workspaceId}`)))
     setSearch('')
     let current = true
     setDirty(false)
@@ -652,7 +660,7 @@ export function PageWorkspace() {
   async function action(fn: () => Promise<void>) {
     setBusy(true)
     setError('')
-    setNotice('')
+    setNotice(null)
     try {
       await fn()
     } catch (e) {
@@ -780,13 +788,13 @@ export function PageWorkspace() {
             : tr('pagesWs.workspaceUnavailable')}
         </p>
       )}
-      {notice && (
+      {noticeText !== '' && (
         <p
-          role={notice.alert ? 'alert' : 'status'}
+          role={noticeAlert ? 'alert' : 'status'}
           data-testid="page-notice"
           className="mb-4 rounded-xl border p-3 text-sm"
         >
-          {notice.text}
+          {noticeText}
         </p>
       )}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-[260px_minmax(0,1fr)] md:rtl:grid-cols-[20rem_minmax(0,1fr)]">
@@ -995,6 +1003,7 @@ export function PageWorkspace() {
                 setDirty(false)
               },
               setNotice,
+              setError,
               tr,
             })}
           />
@@ -1194,10 +1203,11 @@ export function PageWorkspace() {
                       disabled={busy}
                       onClick={() =>
                         void action(async () => {
-                          await navigator.clipboard.writeText(
+                          const ok = await writeClipboardText(
                             new URL(pageLink(detail.page.id), window.location.origin).href,
                           )
-                          setNotice(tr('pagesWs.copied'))
+                          if (ok) setNotice(tr('pagesWs.copied'))
+                          else setError(tr('clipboard.copyFailed'))
                         })
                       }
                     >

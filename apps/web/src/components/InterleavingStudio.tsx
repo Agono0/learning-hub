@@ -319,7 +319,7 @@ export function InterleavingStudio({
               type="button"
               onClick={() => handleModeChange('interleaved')}
               aria-pressed={mode === 'interleaved'}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
                 mode === 'interleaved'
                   ? 'border-emerald-500/50 bg-emerald-500/15 text-status-success-text'
                   : 'border-neutral-200/60 dark:border-(--hub-border)/60 text-tertiary hover:text-strong'
@@ -332,7 +332,7 @@ export function InterleavingStudio({
               type="button"
               onClick={() => handleModeChange('blocked')}
               aria-pressed={mode === 'blocked'}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors [@media(pointer:coarse)]:min-h-11 ${
                 mode === 'blocked'
                   ? 'border-amber-500/50 bg-amber-500/15 text-status-warning-text'
                   : 'border-neutral-200/60 dark:border-(--hub-border)/60 text-tertiary hover:text-strong'

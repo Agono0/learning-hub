@@ -11,6 +11,7 @@
  */
 import React, { useState, type ReactNode } from 'react'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
+import { writeClipboardText } from '@/lib/clipboard'
 import { useQuery } from '@tanstack/react-query'
 import { Copy, Download } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
@@ -119,6 +120,7 @@ const STATE_TEXT: Record<SyncDiagnosticsView['status']['state'], string> = {
 export function SyncDiagnosticsPanel() {
   const { t } = useAppTranslator()
   const [copied, setCopied] = useState(false)
+  const [copyFailed, setCopyFailed] = useState(false)
   const query = useQuery({
     queryKey: ['sync-diagnostics'],
     queryFn: () =>
@@ -127,11 +129,15 @@ export function SyncDiagnosticsPanel() {
   })
   const d = query.data?.diagnostics
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!d) return
-    void navigator.clipboard.writeText(JSON.stringify(d, null, 2))
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
+    const ok = await writeClipboardText(JSON.stringify(d, null, 2))
+    setCopied(ok)
+    setCopyFailed(!ok)
+    setTimeout(() => {
+      setCopied(false)
+      setCopyFailed(false)
+    }, 2000)
   }
 
   const handleSave = () => {
@@ -331,9 +337,9 @@ export function SyncDiagnosticsPanel() {
               )}
 
               <div className="flex flex-wrap gap-2 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
-                <button className="btn" onClick={handleCopy}>
+                <button className="btn" onClick={() => void handleCopy()}>
                   <Copy className="h-4 w-4" aria-hidden="true" />{' '}
-                  {copied ? 'Copied' : 'Copy as JSON'}
+                  {copied ? 'Copied' : copyFailed ? 'Copy failed' : 'Copy as JSON'}
                 </button>
                 <button className="btn" onClick={handleSave}>
                   <Download className="h-4 w-4" aria-hidden="true" /> Save to file

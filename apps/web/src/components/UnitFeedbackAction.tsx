@@ -30,6 +30,7 @@ import {
   type FeedbackQueuedNote,
 } from '@learning-hub/core/courses/feedback-queue'
 import { Button, Callout, Panel, SelectField, TextArea, TextField } from '@/ui'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { EDITION_EXAMPLE } from '@/lib/feedback-edition'
 import { sendQueuedNote } from '@/lib/feedback-send'
@@ -92,7 +93,7 @@ export function UnitFeedbackAction({
       setError(t('lmsfb.unit.needEdition', { example: EDITION_EXAMPLE }))
       return
     }
-    const stored = restoreQueue(window.localStorage.getItem(QUEUE_KEY))
+    const stored = restoreQueue(readDeviceStorage(QUEUE_KEY))
     const clientId = newClientId()
     const made = enqueueNote(stored.queue, {
       clientId,
@@ -108,12 +109,17 @@ export function UnitFeedbackAction({
       setError(refusalText(made.refused))
       return
     }
-    window.localStorage.setItem(FORM_KEY, JSON.stringify({ courseId, unitId, edition: editionValue }))
+    writeDeviceStorage(FORM_KEY, JSON.stringify({ courseId, unitId, edition: editionValue }))
+    // Saved first, then sent: a note written offline is still here when the page is closed. The
+    // text is cleared and "saved" is said only once the device took the queue; on a full or blocked
+    // device the note stays in the field and the person is told nothing was saved.
+    if (!writeDeviceStorage(QUEUE_KEY, serializeQueue(made.queue))) {
+      setError(t('storage.writeFailed'))
+      return
+    }
     setBody('')
     setNotice(t('lmsfb.saved'))
-    // Saved first, then sent: a note written offline is still here when the page is closed.
-    window.localStorage.setItem(QUEUE_KEY, serializeQueue(made.queue))
-    const workspaceId = window.localStorage.getItem(WORKSPACE_KEY)
+    const workspaceId = readDeviceStorage(WORKSPACE_KEY)
     if (!workspaceId) return
     const entry = made.queue.find((q: FeedbackQueuedNote) => q.clientId === clientId)
     if (!entry) return
@@ -127,7 +133,9 @@ export function UnitFeedbackAction({
           ? { kind: 'offline' }
           : { kind: 'refused', reason: outcome.reason },
     )
-    window.localStorage.setItem(QUEUE_KEY, serializeQueue(settled))
+    // The note was already sent or refused. If this write fails the queue still shows it unsent and
+    // it is offered again; the server stores a client id once, so that cannot create a second copy.
+    writeDeviceStorage(QUEUE_KEY, serializeQueue(settled))
     if (outcome.kind === 'stored') setNotice(t('lmsfb.sentNow'))
     else if (outcome.kind === 'refused') setError(refusalText(outcome.reason))
   }

@@ -610,6 +610,8 @@ registerLaneCatalogs({
     "s4m.reflectiveequilibrium.21": "Epistemic Reconciliation Spaced Retrieval Deck",
     "s4m.reflectiveequilibrium.22": "These cards prompt you to identify the underlying theoretical theorem that resolves clashes between abstract design principles and concrete scenario demands.",
     "s4m.reflectiveequilibrium.23": "Reset Session",
+    "s4m.selfexplanation.copied": "Copied Self-Explanation JSON to clipboard!",
+    "s4m.selfexplanation.copyFailed": "Could not copy. Select the text and copy it by hand.",
     "s4m.workload.01": "Filter forecast by deck",
     "s4m.workload.02": "No workload data available",
     "s4m.workload.03": "Total Active Cards",

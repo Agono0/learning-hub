@@ -311,7 +311,7 @@ export function AdminAgreementsPanel({ locale }: { locale?: string }) {
         <div className="space-y-1">
           <p className="text-sm font-medium text-start">{t('admin.agreements.history')}</p>
           <ul className="list-disc space-y-1 ps-5 text-sm">
-            {row.history.map((v) => (
+            {(Array.isArray(row.history) ? row.history : []).map((v) => (
               <li key={v.version}>
                 {v.version} — {v.date}
                 {v.isCurrent ? ` (${t('admin.agreements.current')})` : ''}

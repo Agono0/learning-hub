@@ -15,7 +15,9 @@ import React from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 
-const LIST_AREA = '[class*="min-h-[20rem]"]'
+// The list area is a fixed height that scrolls, not a minimum that grows: a shelf past 20rem used
+// to grow the page as its rows arrived (#5871), which moved everything below it by the difference.
+const LIST_AREA = '[class*="h-[20rem]"]'
 
 let shelfAnswer: () => Promise<unknown> = () => new Promise(() => {})
 
@@ -51,7 +53,9 @@ describe('Bookmarks loading state', () => {
 
   it('reserves the list area the shelf will fill, in both states', async () => {
     const loading = render(<Bookmarks />)
-    expect(document.querySelector(LIST_AREA)).toBeTruthy()
+    const region = document.querySelector(LIST_AREA)
+    expect(region).toBeTruthy()
+    expect(region!.className).toContain('overflow-y-auto')
     loading.unmount()
 
     shelfAnswer = async () => ({

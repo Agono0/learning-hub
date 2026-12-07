@@ -1,9 +1,10 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06",
-  "unreachable": 471,
+  "generatedAt": "2026-12-07",
+  "unreachable": 478,
   "modules": [
     "packages/core/src/a11y/error-prevention.ts",
+    "packages/core/src/a11y/settings.ts",
     "packages/core/src/access/expiry-notice.ts",
     "packages/core/src/access/grant-sync.ts",
     "packages/core/src/access/move.ts",
@@ -15,6 +16,7 @@
     "packages/core/src/ambient/scene-meta.ts",
     "packages/core/src/ambient/storage-budget.ts",
     "packages/core/src/analytics-retention.ts",
+    "packages/core/src/annotations/index.ts",
     "packages/core/src/announce/index.ts",
     "packages/core/src/assignments/states.ts",
     "packages/core/src/audio/catalogue.ts",
@@ -133,11 +135,15 @@
     "packages/core/src/focus/session-integrity.ts",
     "packages/core/src/focus/stats-breakdown.ts",
     "packages/core/src/focus/streak.ts",
+    "packages/core/src/footnotes/endnotes.ts",
     "packages/core/src/footnotes/export.ts",
     "packages/core/src/footnotes/index.ts",
+    "packages/core/src/footnotes/notes.ts",
+    "packages/core/src/footnotes/parse.ts",
     "packages/core/src/footnotes/popover.ts",
     "packages/core/src/footnotes/refs.ts",
     "packages/core/src/footnotes/search.ts",
+    "packages/core/src/footnotes/types.ts",
     "packages/core/src/footnotes/xref.ts",
     "packages/core/src/forms/hidden-fields.ts",
     "packages/core/src/forms/report.ts",
@@ -145,7 +151,10 @@
     "packages/core/src/fragments/formula.ts",
     "packages/core/src/fragments/index.ts",
     "packages/core/src/fragments/insert.ts",
+    "packages/core/src/fragments/library.ts",
+    "packages/core/src/fragments/save.ts",
     "packages/core/src/fragments/sync.ts",
+    "packages/core/src/fragments/types.ts",
     "packages/core/src/fragments/usage.ts",
     "packages/core/src/habits/reminder-schedule.ts",
     "packages/core/src/history-rules/activity-log.ts",
@@ -317,7 +326,6 @@
     "packages/core/src/platform-tauri-edge.ts",
     "packages/core/src/platform-tauri-edge/index.ts",
     "packages/core/src/platform-tauri-shims/index.ts",
-    "packages/core/src/platform-telemetry/index.ts",
     "packages/core/src/platform-three/index.ts",
     "packages/core/src/platform-tracked-title/index.ts",
     "packages/core/src/platform-upgrade-permissions.ts",
@@ -409,7 +417,6 @@
     "packages/core/src/private-vault/vault-accessibility.ts",
     "packages/core/src/private-vault/vault-export.ts",
     "packages/core/src/private-vault/vault-windows.ts",
-    "packages/core/src/private-vault/versions.ts",
     "packages/core/src/private-vault/waiting-actions.ts",
     "packages/core/src/private-vault/weak-device.ts",
     "packages/core/src/private-vault/workspace-vault-state.ts",
@@ -579,6 +586,16 @@
         "packages/core/src/private-vault/shared-device.ts"
       ],
       "why": "check:callers was red on plain origin/main before this: measured at cb6cb8339 with six of these and at 427dbf14d with all seven, against a baseline last written at 7ae4602cc with 467 lines. Six are modules other files import but that no name-level path reaches a route or a page from. For two of them the root barrel deliberately does not carry the names - packages/core/src/index.ts says at line 175 and again at 240 that the private-vault lane's colliding names stay reachable only as '@learning-hub/core/private-vault', and the same note at line 186 keeps collaborative's seven colliding names on '@learning-hub/core/collaborative' - so a reader has to import the subpath and none does. The other four are re-exported through the barrel, and the caller list the report prints for them is identical to each other's, which is the shared-name limitation this script's header describes rather than six modules with the same seventy readers. The seventh is a different shape and not dead code: blocks/text-schema.schema.ts is the zod half of blocks/text-schema.ts, split out in #4254 (b35f5dac6) so a route reaching the logic does not pull zod in, and its only importer is packages/core/tests/obsidian-link-syntax.test.ts, which this gate does not count as a production caller. Wiring it means a route validating with it; nothing here is superseded. Each of the seven still needs its own decision - wire it to a reader or delete it - which is a pass of its own, not this one."
+    },
+    {
+      "at": "5b390830",
+      "prefixes": [
+        "packages/core/src/a11y/settings.ts",
+        "packages/core/src/footnotes/",
+        "packages/core/src/fragments/",
+        "packages/core/src/annotations/index.ts"
+      ],
+      "why": "Unmounted in production, not invisible readers. a11y/settings.ts resolves toggle defaults (spec 16.01 A11-002/A11-004) with no settings surface; footnotes/ (spec 47 FTR-001..FTR-008) and fragments/ (spec 65 FRG-001..FRG-008) have nothing in apps or packages that mounts them in production. Checked three ways: no dynamic import of either subtree, no consumer of the @learning-hub/core/footnotes or /fragments subpath, and neither subtree is re-exported from packages/core/src/index.ts. The one importer of fragments/ and of annotations/index.ts is a test that imports the subtree's own index directly (packages/core/tests/fragments.test.ts from '../src/fragments', tests/annotations.test.ts from '../src/annotations'), which this gate does not count by design. Recorded rather than deleted because the alternatives are removing spec-covered code or building product surfaces, and that choice is the owner's."
     }
   ]
 }

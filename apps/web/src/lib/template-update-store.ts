@@ -80,10 +80,6 @@ export function saveSnapshots(installId: string, snapshots: InstallSnapshot[]): 
   return write(SNAPSHOTS_KEY, all)
 }
 
-export function addSnapshot(snapshot: InstallSnapshot, keep: InstallSnapshot[]): boolean {
-  return saveSnapshots(snapshot.installId, keep)
-}
-
 export function readPins(): Record<string, InstallPin> {
   return read<Record<string, InstallPin>>(PINS_KEY, {})
 }
@@ -95,12 +91,6 @@ export function readPin(installId: string): InstallPin | null {
 export function savePin(installId: string, pin: InstallPin): boolean {
   const all = readPins()
   all[installId] = pin
-  return write(PINS_KEY, all)
-}
-
-export function clearPin(installId: string): boolean {
-  const all = readPins()
-  delete all[installId]
   return write(PINS_KEY, all)
 }
 
@@ -117,27 +107,6 @@ export function saveAutoApply(templateId: string, on: boolean): boolean {
 export interface StoredResolution extends ConflictResolution {
   /** When the learner took the new value; the 30 day undo window counts from here (VTB-511). */
   at: number
-}
-
-export function readResolutions(installId: string): StoredResolution[] {
-  const all = read<Record<string, StoredResolution[]>>(RESOLUTIONS_KEY, {})
-  const list = all[installId]
-  return Array.isArray(list) ? list : []
-}
-
-export function saveResolution(installId: string, resolution: StoredResolution): boolean {
-  const all = read<Record<string, StoredResolution[]>>(RESOLUTIONS_KEY, {})
-  const kept = (all[installId] ?? []).filter(
-    (r) => !(r.nodeId === resolution.nodeId && r.field === resolution.field),
-  )
-  all[installId] = [resolution, ...kept].slice(0, 200)
-  return write(RESOLUTIONS_KEY, all)
-}
-
-export function dropResolution(installId: string, nodeId: string, field: string): boolean {
-  const all = read<Record<string, StoredResolution[]>>(RESOLUTIONS_KEY, {})
-  all[installId] = (all[installId] ?? []).filter((r) => !(r.nodeId === nodeId && r.field === field))
-  return write(RESOLUTIONS_KEY, all)
 }
 
 export function readReleaseStates(templateId: string): Record<string, ReleaseState> {

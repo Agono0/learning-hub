@@ -97,3 +97,52 @@ export async function shareOrCopy(
   const outcome = await copyText(text, 'ordinary', deps)
   return outcome.wrote === 'none' ? 'unavailable' : 'copied'
 }
+
+/** What `writeClipboardText` talks to. Injectable so the outcomes are testable without a DOM. */
+export interface ClipboardScope {
+  navigator?: { clipboard?: { writeText?: (text: string) => Promise<void> } }
+  /** Legacy copy used when the async API is absent (plain-http origins) or refuses. */
+  legacyCopy?: (text: string) => boolean
+}
+
+function legacyCopyViaSelection(text: string): boolean {
+  if (typeof document === 'undefined' || typeof document.execCommand !== 'function') return false
+  const area = document.createElement('textarea')
+  area.value = text
+  area.setAttribute('readonly', '')
+  area.style.position = 'fixed'
+  area.style.opacity = '0'
+  document.body.appendChild(area)
+  try {
+    area.select()
+    return document.execCommand('copy')
+  } catch {
+    return false
+  } finally {
+    area.remove()
+  }
+}
+
+/**
+ * Copies plain text and says whether it landed. Resolves `true` only after the write settled, and
+ * `false` when there is no clipboard (`navigator.clipboard` is undefined on an insecure origin such
+ * as a LAN http address) or the browser refused it. It never throws, so a caller shows "Copied"
+ * only on `true` and a failure notice on `false`.
+ */
+export async function writeClipboardText(text: string, scope?: ClipboardScope): Promise<boolean> {
+  const nav = scope?.navigator ?? (typeof navigator === 'undefined' ? undefined : navigator)
+  const write = nav?.clipboard?.writeText
+  if (typeof write === 'function') {
+    try {
+      await write.call(nav?.clipboard, text)
+      return true
+    } catch {
+      // Denied or no permission in this webview: try the selection copy before giving up.
+    }
+  }
+  try {
+    return (scope?.legacyCopy ?? legacyCopyViaSelection)(text)
+  } catch {
+    return false
+  }
+}

@@ -23,9 +23,10 @@ export const ar: Record<string, string> = {
   'editor.prefs.width.wide': 'عريض',
   'editor.prefs.width.full': 'كامل',
   'editor.prefs.textSize': 'حجم النص',
-  'editor.prefs.textSize.hint': 'حجم النص في المحرر.',
+  'editor.prefs.textSize.hint':
+    'حجم النص المرسوم في المحرر. يغيّر طريقة العرض فقط، ولا يغيّر النص المحفوظ في الصفحة.',
   'editor.prefs.textSize.small': 'صغير',
-  'editor.prefs.textSize.default': 'افتراضي',
+  'editor.prefs.textSize.default': 'الافتراضي',
   'editor.prefs.textSize.large': 'كبير',
   'editor.prefs.font': 'الخط',
   'editor.prefs.font.hint': 'نوع خط نص المحرر.',
@@ -33,10 +34,11 @@ export const ar: Record<string, string> = {
   'editor.prefs.font.serif': 'سيريف',
   'editor.prefs.font.mono': 'أحادي المسافة',
   'editor.prefs.lineSpacing': 'تباعد الأسطر',
-  'editor.prefs.lineSpacing.hint': 'مقدار الفراغ بين الأسطر.',
+  'editor.prefs.lineSpacing.hint':
+    'المسافة بين أسطر الفقرة الواحدة. أما التباعد بين الفقرات فيحدده تخطيط الصفحة.',
   'editor.prefs.lineSpacing.compact': 'مضغوط',
-  'editor.prefs.lineSpacing.default': 'افتراضي',
-  'editor.prefs.lineSpacing.relaxed': 'مريح',
+  'editor.prefs.lineSpacing.default': 'الافتراضي',
+  'editor.prefs.lineSpacing.relaxed': 'متباعد',
   'editor.prefs.digits.hint': 'كيف تُرسم الأرقام على الصفحة. النص المخزَّن لا يتغير.',
   'editor.prefs.digits.typed': 'كما كتبتها',
   'editor.prefs.digits.latin': 'لاتينية',
@@ -52,14 +54,19 @@ export const ar: Record<string, string> = {
   'editor.prefs.autoformat.inline-marks': 'العلامات المضمنة',
   'editor.prefs.autoformat.equation': 'المعادلات',
   'editor.prefs.autoformat.smart-punctuation': 'علامات الترقيم الذكية',
-  'editor.prefs.autoformat.heading.hint': '# ومسافة يبدآن عنوانًا.',
-  'editor.prefs.autoformat.list.hint': 'شرطة ومسافة تبدآن عنصر قائمة.',
-  'editor.prefs.autoformat.quote.hint': '> ومسافة يبدآن اقتباسًا.',
-  'editor.prefs.autoformat.callout.hint': '> [!NOTE] ومسافة يبدآن تنبيهًا.',
-  'editor.prefs.autoformat.code-fence.hint': 'ثلاث علامات اقتباس مائلة ثم Enter يبدآن كتلة شيفرة.',
-  'editor.prefs.autoformat.divider.hint': 'ثلاث شرطات وحدها تصنع فاصلًا.',
-  'editor.prefs.autoformat.inline-marks.hint': '**عريض** و*مائل* و`شيفرة` تُغلق أثناء الكتابة.',
-  'editor.prefs.autoformat.equation.hint': '$$ ومسافة يبدآن كتلة معادلة.',
+  'editor.prefs.autoformat.heading.hint': 'يحوّل "## " في بداية السطر إلى عنوان أثناء الكتابة.',
+  'editor.prefs.autoformat.list.hint':
+    'يحوّل "- " أو "1. " في بداية السطر إلى عنصر قائمة أثناء الكتابة.',
+  'editor.prefs.autoformat.quote.hint': 'يحوّل "> " في بداية السطر إلى اقتباس أثناء الكتابة.',
+  'editor.prefs.autoformat.callout.hint': 'يحوّل "> [!note]" إلى مربع تنبيه أثناء الكتابة.',
+  'editor.prefs.autoformat.code-fence.hint':
+    'يحوّل ثلاث علامات اقتباس مائلة إلى كتلة شيفرة أثناء الكتابة.',
+  'editor.prefs.autoformat.divider.hint':
+    'يحوّل ثلاثة شرطات في سطر مستقل إلى فاصل أثناء الكتابة.',
+  'editor.prefs.autoformat.inline-marks.hint':
+    'يحوّل **الغامق** و*المائل* إلى نص منسّق أثناء الكتابة.',
+  'editor.prefs.autoformat.equation.hint':
+    'يحوّل $$ حول صيغة رياضية إلى معادلة معروضة أثناء الكتابة.',
   'editor.prefs.autoformat.smart-punctuation.hint':
-    'علامات الاقتباس المستقيمة تصير معقوفة، والشرطتان تصيران شرطة.',
+    'يحوّل علامات الاقتباس المستقيمة و-- إلى علامات مطبعية وشرطة أثناء الكتابة.',
 }

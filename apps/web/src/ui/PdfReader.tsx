@@ -459,7 +459,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
       >
         <button
           type="button"
-          className="rounded border px-2 py-1"
+          className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           onClick={() => go(page - 1)}
           disabled={page <= 1}
           aria-label={t('l6.reader.previousPage')}
@@ -481,7 +481,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
         </label>
         <button
           type="button"
-          className="rounded border px-2 py-1"
+          className="rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
           onClick={() => go(page + 1)}
           disabled={pageCount === 0 || page >= pageCount}
           aria-label={t('l6.reader.nextPage')}
@@ -558,7 +558,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
 
         <button
           type="button"
-          className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+          className="flex items-center gap-1 rounded border px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
           onClick={() => setFindOpen((v) => !v)}
           aria-pressed={findOpen}
           aria-expanded={findOpen}
@@ -580,7 +580,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
         </button>
         <button
           type="button"
-          className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+          className="flex items-center gap-1 rounded border px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
           onClick={() => setInkOpen((v) => !v)}
           aria-pressed={inkOpen}
           data-testid="reader-ink-toggle"
@@ -590,7 +590,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
         </button>
         <button
           type="button"
-          className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+          className="flex items-center gap-1 rounded border px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
           onClick={() => setHide((state) => toggleHidden(state, 'highlights'))}
           aria-pressed={showAnnotations}
           data-testid="reader-annotations-toggle"
@@ -767,7 +767,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                   <button
                     type="button"
                     onClick={() => void addHighlight()}
-                    className="flex items-center gap-1 rounded border px-2 py-1 text-sm"
+                    className="flex items-center gap-1 rounded border px-2 py-1 text-sm [@media(pointer:coarse)]:min-h-11"
                     data-testid="reader-highlight"
                   >
                     <Highlighter className="h-4 w-4" aria-hidden />
@@ -927,7 +927,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
             <button
               type="button"
               onClick={() => void addBookmark()}
-              className="mb-2 flex items-center gap-1 rounded border px-2 py-1"
+              className="mb-2 flex items-center gap-1 rounded border px-2 py-1 [@media(pointer:coarse)]:min-h-11"
               data-testid="reader-add-bookmark"
             >
               <BookmarkPlus className="h-4 w-4" aria-hidden />

@@ -18,6 +18,7 @@ import {
 } from '@learning-hub/core/cognitive-load'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { canonicalOr404 } from '../_canonical'
 
 const TelemetrySchema = z.object({
   responseLatencyMs: z.number().min(0).max(3_600_000).default(3500),
@@ -90,9 +91,11 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'study.state' })
   const body = await readJson(req, CognitiveLoadRequestSchema)
-  const scenario =
-    CALIBRATED_COGNITIVE_LOAD_SCENARIOS[body.scenarioId] ??
-    CALIBRATED_COGNITIVE_LOAD_SCENARIOS['distributed_paxos_consensus']!
+  const scenario = canonicalOr404(
+    Object.values(CALIBRATED_COGNITIVE_LOAD_SCENARIOS),
+    body.scenarioId,
+    'cognitive load scenario',
+  )
 
   // Whatever this handler stands in for is named in `defaultsApplied` on the response, so a
   // consumer can tell a measurement from a stand-in (the shape `causal/route.ts` uses).

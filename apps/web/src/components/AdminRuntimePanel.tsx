@@ -100,7 +100,7 @@ export function AdminRuntimePanel({ locale }: { locale: string }) {
                     {migration.id} {migration.name}
                   </span>
                   <span className="text-tertiary" dir="ltr">
-                    {migration.appliedAt.slice(0, 10)}
+                    {typeof migration.appliedAt === 'string' ? migration.appliedAt.slice(0, 10) : ''}
                   </span>
                 </li>
               ))}

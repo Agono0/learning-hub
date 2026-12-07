@@ -444,7 +444,7 @@ export default function GraphPage() {
                 disabled={
                   !sourceConcept.trim() || !targetConcept.trim() || addEdgeMutation.isPending
                 }
-                className="btn text-xs py-2 px-3"
+                className="btn text-xs py-2 px-3 [@media(pointer:coarse)]:min-h-11"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Prerequisite
               </button>

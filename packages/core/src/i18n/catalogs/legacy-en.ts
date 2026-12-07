@@ -1169,6 +1169,8 @@ export const LEGACY_EN: Record<string, string> = {
   'palette.recentCommands': 'Recent commands',
   'hotkeys.copyMarkdown': 'Copy as Markdown',
   'hotkeys.copied': 'Copied.',
+  'clipboard.copyFailed': 'Could not copy. Select the text and copy it by hand.',
+  'storage.writeFailed': 'This device could not store that, so nothing was saved. Free some space or allow storage, then try again.',
   'hotkeys.sheetTitle': 'Learning Hub hotkeys',
   'editor.core.placeholder': 'Start writing. Type / for blocks, [[ to link a page.',
   'editor.core.task.toggle': 'Toggle task',
@@ -1284,6 +1286,8 @@ export const LEGACY_EN: Record<string, string> = {
   'vault.print.pick': 'Choose a page',
   'vault.print.subpages': 'Include the sub-pages',
   'vault.print.title': 'Print a page',
+  'vault.print.exportUnavailable':
+    "This page's blocks could not be read, so there is nothing to export. The page itself is unchanged.",
   'vault.print.blocksFailed':
     '{count, plural, one {One page could not be read, so its sheet prints without its content.} other {# pages could not be read, so their sheets print without their content.}}',
   'notes.tags.rename': 'Rename or merge this tag',

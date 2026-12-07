@@ -15,4 +15,5 @@ export const ar: Record<string, string> = {
   'm1.share.noWebAddress': 'ليس لهذه النافذة عنوان ويب لجلب القناة منه.',
   'm1.share.channelNotFound': 'لم يُعثر على تلك القناة لدى مضيفها.',
   'm1.study.listNotChecked': 'تعذّر فحص القائمة. اعرضها مرة أخرى وأعد المحاولة.',
+  'common.copy.failed': 'تعذّر النسخ. حدّد النص وانسخه بنفسك.',
 }

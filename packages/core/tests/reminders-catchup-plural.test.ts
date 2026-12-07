@@ -75,13 +75,14 @@ describe('catch-up badge, Arabic', () => {
   })
 
   it('a preformatted count alone is the trap this avoids', () => {
-    // Passing the string as the count is not tolerated: main's plural renderer refuses a
-    // non-finite count rather than letting a placeholder reach the screen, which is the stronger
-    // version of what this test was written to record. The card never does this; it passes
-    // countText alongside a numeric count.
-    expect(() => ar.t('l13b.catchup.count', { count: '٤' as unknown as number })).toThrow(
-      /needs a finite number/,
-    )
+    // Passing the string as the count does not select a category: the renderer falls back to the
+    // `other` form and leaves the figure out rather than throwing (#5891). The card never does
+    // this; it passes countText alongside a numeric count.
+    // A preformatted count still cannot select a category, but it no longer throws: the reader
+    // gets the sentence without the figure (#5891).
+    const out = ar.t('l13b.catchup.count', { count: '٤' as unknown as number })
+    expect(out.trim().length).toBeGreaterThan(0)
+    expect(out).not.toMatch(/NaN|\{count\}|#/)
   })
 })
 

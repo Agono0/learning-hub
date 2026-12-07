@@ -84,6 +84,21 @@ describe('PageApprovals', () => {
     expect(await screen.findByText('approvals.ui.changed')).toBeTruthy()
   })
 
+  it('offers the rule control when the route says the reader may set the rule', async () => {
+    request.mockResolvedValueOnce({ me: ME, rule: null, status: status(), canSetRule: true })
+    mount()
+    expect(await screen.findByText('approvals.ui.addRule')).toBeTruthy()
+  })
+
+  it('hides the rule control from a reader who may not set it (5722)', async () => {
+    // Setting the rule stays with the owner: a member sees the rule and the approvals, not a
+    // button whose POST would answer 403.
+    request.mockResolvedValueOnce({ me: ME, rule: null, status: status(), canSetRule: false })
+    mount()
+    await screen.findByText('approvals.ui.noRule')
+    expect(screen.queryByText('approvals.ui.addRule')).toBeNull()
+  })
+
   it('shows no controls on a read-only page', async () => {
     request.mockResolvedValueOnce({ me: ME, rule, status: status() })
     mount(true)

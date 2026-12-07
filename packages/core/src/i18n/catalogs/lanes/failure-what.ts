@@ -13,6 +13,7 @@ export const en: Record<string, string> = {
   'failure.what.questionQueue': 'the question queue',
   'failure.what.tutorContextLists': 'the tutor context lists',
   'failure.what.reviewSession': 'this review session',
+  'failure.what.calibrationHistory': 'your calibration history',
   'failure.what.examPacks': 'your exam packs',
   'failure.what.focusTime': 'your focus time',
   'failure.what.memoryPalaces': 'your memory palaces',
@@ -112,4 +113,5 @@ export const en: Record<string, string> = {
   'failure.what.planTomorrow': 'your plan for tomorrow',
   'failure.what.plannedBlock': 'that planned block',  'failure.what.freeRecallScore': 'the score for this round',
   'failure.what.freeRecallHandoff': 'sending the gaps to the bank',
+  'failure.what.relatedContent': 'related content',
 }

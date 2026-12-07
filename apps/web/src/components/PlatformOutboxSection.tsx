@@ -10,8 +10,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Badge } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
-import { apiSend } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import { usePendingWrites } from '@/lib/offline-writes'
+import { useStoredSetting } from '@/lib/settings-store'
 import { LoadFailure } from '@/ui/LoadFailure'
 
 interface OutboxRow {
@@ -52,6 +53,10 @@ function useOnline(): boolean {
 
 export function PlatformOutboxSection() {
   const online = useOnline()
+  // The reader's own numerals, sent on both reads: the server writes the drain lines with a
+  // translator, and without this the mount read answered in Latin digits whatever the reader chose
+  // (#5186 follow-up).
+  const numerals = useStoredSetting<string>('language.numerals') ?? ''
   const { entries, flush } = usePendingWrites()
   const [view, setView] = useState<OutboxView | null>(null)
   const [viewError, setViewError] = useState<{ cause: unknown } | null>(null)
@@ -59,16 +64,21 @@ export function PlatformOutboxSection() {
 
   const loadView = useCallback(async () => {
     try {
-      const result = await apiSend<{ ok: boolean; view: OutboxView }>(
-        '/api/platform/runtime',
-        'POST',
-        {
-          action: 'outbox',
-          queue: entries,
-          connection: online ? 'online' : 'offline',
-          nowMs: Date.now(),
-        },
-      )
+      // Nothing queued is the usual state of this screen and it needs no rows from the browser, so
+      // it is a GET. A queue with rows still posts them, because the server cannot see them (#5186).
+      const connection = online ? 'online' : 'offline'
+      const result =
+        entries.length === 0
+          ? await apiGet<{ ok: boolean; view: OutboxView }>(
+              `/api/platform/runtime?action=outbox&connection=${connection}&numerals=${encodeURIComponent(numerals)}`,
+            )
+          : await apiSend<{ ok: boolean; view: OutboxView }>('/api/platform/runtime', 'POST', {
+              action: 'outbox',
+              queue: entries,
+              connection,
+              nowMs: Date.now(),
+              numerals,
+            })
       setView(result.view)
       setViewError(null)
     } catch (error) {

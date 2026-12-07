@@ -131,6 +131,33 @@ const CATEGORY_LABEL_KEY: Record<MarketItem['category'], string> = {
   timer_theme: 's4.el.world.category.timerTheme',
 }
 
+/**
+ * The category's word from the catalog, one literal call per category.
+ *
+ * The subset generator only sees a literal, so `t(CATEGORY_LABEL_KEY[category])` left every one of
+ * these keys out of the surface it builds, and the badge painted a raw dotted key.
+ */
+function categoryLabel(t: (key: string) => string, category: string): string {
+  switch (category) {
+    case 'all':
+      return t('s4.el.world.category.all')
+    case 'character':
+      return t('s4.el.world.category.character')
+    case 'companion':
+      return t('s4.el.world.category.companion')
+    case 'accessory':
+      return t('s4.el.world.category.accessory')
+    case 'tree':
+      return t('s4.el.world.category.tree')
+    case 'decor':
+      return t('s4.el.world.category.decor')
+    case 'timer_theme':
+      return t('s4.el.world.category.timerTheme')
+    default:
+      return category
+  }
+}
+
 const CATEGORY_FILTERS = [
   { key: 'all', labelKey: 's4.el.world.category.all' },
   { key: 'character', labelKey: CATEGORY_LABEL_KEY.character },
@@ -721,14 +748,14 @@ export default function WorldPage() {
                   {!timerRunning ? (
                     <button
                       onClick={handleStartTimer}
-                      className="btn bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs px-3 py-2 flex items-center gap-1 rounded-lg"
+                      className="btn bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs px-3 py-2 flex items-center gap-1 rounded-lg [@media(pointer:coarse)]:min-h-11"
                     >
                       <Play className="w-4 h-4 me-1.5" /> {t('s4.el.world.start')}
                     </button>
                   ) : (
                     <button
                       onClick={handlePauseTimer}
-                      className="btn-ghost border border-amber-500/50 text-status-warning-text text-xs px-3 py-2 flex items-center gap-1 rounded-lg"
+                      className="btn-ghost border border-amber-500/50 text-status-warning-text text-xs px-3 py-2 flex items-center gap-1 rounded-lg [@media(pointer:coarse)]:min-h-11"
                     >
                       <Pause className="w-4 h-4 me-1.5" /> {t('s4.el.world.pause')}
                     </button>
@@ -891,7 +918,7 @@ export default function WorldPage() {
                 f.key === 'all'
                   ? catalog.length
                   : catalog.filter((i) => i.category === f.key).length
-              return { value: f.key, label: `${t(f.labelKey)} (${formatAppNumber(count)})` }
+              return { value: f.key, label: `${categoryLabel(t, f.key)} (${formatAppNumber(count)})` }
             })}
             value={categoryFilter}
             onChange={setCategoryFilter}
@@ -928,7 +955,7 @@ export default function WorldPage() {
                         {item.rarity}
                       </span>
                       <span className="absolute bottom-2 start-2 rounded bg-slate-950/60 px-1.5 py-0.5 text-xs uppercase tracking-wider font-bold opacity-80">
-                        {t(CATEGORY_LABEL_KEY[item.category])}
+                        {categoryLabel(t, item.category)}
                       </span>
                     </button>
 

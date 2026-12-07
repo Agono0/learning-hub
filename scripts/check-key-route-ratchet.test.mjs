@@ -34,15 +34,6 @@ function scratch(name, { shim, handler } = {}) {
     mkdirSync(join(root, 'apps/web/src/server/handlers', name), { recursive: true })
     writeFileSync(join(root, 'apps/web/src/server/handlers', name, 'route.ts'), handler ?? '')
   }
-  // `buildKeyRoutePolicy` reads the page handler unconditionally, for the capability a page write
-  // asks and the needs that still read `content.read` (`pageBoundFloor` in gen-key-route-policy).
-  // A scratch tree without it made every case here exit 2 with "the table could not be built", so
-  // the whole file was red on main: ten cases, none of them about the ratchet.
-  mkdirSync(join(root, 'apps/web/src/server/handlers/pages'), { recursive: true })
-  writeFileSync(
-    join(root, 'apps/web/src/server/handlers/pages/route.ts'),
-    "const KEY_WRITE_CAPABILITY = 'content.edit'\nconst LEGACY_KEY_NEED_FLOOR = new Set<string>([])\n",
-  )
   return root
 }
 
@@ -123,13 +114,7 @@ test('the same route with a capability passes, because the key scopes are read',
 })
 
 test('a read on identity alone is not this ratchet question', () => {
-  // The shim has to export the method the handler defines: the default shim exports POST, and a
-  // handler with only GET under it left the table with no method at all, which the gate reports as
-  // an empty scan (exit 2) rather than as the read this case is about.
-  const root = scratch('probe', {
-    shim: "export { GET } from '@/server/handlers/probe/route'\n\nexport const runtime = 'nodejs'\n",
-    handler: GET_ONLY,
-  })
+  const root = scratch('probe', { handler: GET_ONLY })
   try {
     const { status, out } = run(
       root,

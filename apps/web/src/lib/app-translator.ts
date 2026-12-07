@@ -41,7 +41,13 @@ export function numeralsPreference(value: unknown): 'latn' | 'arab' | undefined 
 /** A translator for a locale and numeral preference. Translators are pure, so one is shared per pair. */
 export function createAppTranslator(
   locale: string,
-  numerals: string,
+  /**
+   * The reader's numerals, or nothing when the caller has none: `numeralsPreference` sanitizes both,
+   * and a call site that passes `undefined` gets the same "auto" as one that passes a value nobody
+   * chose. Typed to say so - the two server call sites that read a preference from a request hold
+   * `string | undefined`, and narrowing here is what made them untypeable (#5186 follow-up).
+   */
+  numerals: string | undefined,
   options: {
     /**
      * A surface's own keys over the shared catalogs, usually a `layerCatalogs` view. Not cached:

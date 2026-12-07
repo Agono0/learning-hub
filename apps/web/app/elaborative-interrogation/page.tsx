@@ -54,6 +54,10 @@ export default function ElaborativeInterrogationPage() {
   const [result, setResult] = useState<{ grade: EiGrade; nextPrompt: EiPrompt } | null>(null)
   const [predicted, setPredicted] = useState(60)
   const [calibration, setCalibration] = useState<CalibrationReport | null>(null)
+  // A failed calibration read is not "not enough points yet": the report is drawn from the same
+  // fact bank as the checks below, and a broken request used to look like a page with nothing to
+  // show. Keep the error so the panel says what did not load (#2854).
+  const [calibrationError, setCalibrationError] = useState<unknown>(null)
   const [issues, setIssues] = useState<FactIssue[]>([])
   const [issuesError, setIssuesError] = useState<unknown>(null)
   const [markdown, setMarkdown] = useState('')
@@ -81,6 +85,7 @@ export default function ElaborativeInterrogationPage() {
       setSummary(null)
       setIssues([])
       setIssuesError(null)
+      setCalibrationError(null)
       setLoadError(null)
       return
     }
@@ -98,8 +103,14 @@ export default function ElaborativeInterrogationPage() {
         action: 'calibration',
         points: saved.points,
       })
-        .then((r) => setCalibration(r.report))
-        .catch(() => setCalibration(null))
+        .then((r) => {
+          setCalibration(r.report)
+          setCalibrationError(null)
+        })
+        .catch((e: unknown) => {
+          setCalibration(null)
+          setCalibrationError(e)
+        })
     }
     apiSend<{ queue: EiQueueItem[]; summary: EiSummary }>(API, 'POST', {
       action: 'queue',
@@ -234,6 +245,14 @@ export default function ElaborativeInterrogationPage() {
           </p>
           <p className="text-sm text-neutral-500">{calibration.advice}</p>
         </Panel>
+      ) : null}
+
+      {calibrationError ? (
+        <LoadFailure
+          error={calibrationError}
+          what="failure.what.metrics"
+          onRetry={() => setQueueAttempt((n) => n + 1)}
+        />
       ) : null}
 
       {issuesError ? (

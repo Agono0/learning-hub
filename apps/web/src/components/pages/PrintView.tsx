@@ -136,6 +136,13 @@ export function PrintView() {
           onClick={() => {
             const root = loaded[0]
             if (!root) return
+            // A failed blocks read is not an empty page (#3128). The file would carry the title and no
+            // body, and nothing in it or in the app could tell it from a page that really has no
+            // blocks, so it is not written at all.
+            if (blocksFailed.includes(root.id)) {
+              setError(t('vault.print.exportUnavailable'))
+              return
+            }
             const file = pageExportFile(
               { id: root.id, title: root.title },
               blockBodies[root.id] ?? [],

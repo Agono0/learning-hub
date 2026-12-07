@@ -203,3 +203,52 @@ describe('every file that registers a lane catalog parses', () => {
     expect(failure, `${file} does not parse: ${failure}`).toBeNull()
   })
 })
+
+/**
+ * Surfaces whose lane module registers itself (#5084).
+ *
+ * A generated subset under `ui/lane-catalogs/subsets` calls `registerLaneCatalogs` at import time
+ * and exports nothing, so the file that paints the keys imports it for the side effect alone. The
+ * subset for `/schedule` existed and nothing imported it, which neither gate could see:
+ * `check:surface-lanes` checks that a surface's manifest names the lane, not that the module which
+ * registers it is imported, and a rendered-tree test passes because `useAppTranslator` loads lanes
+ * after mount, so the browser shows words while the served HTML carried the sentence core sent.
+ */
+interface SubsetSurface {
+  route: string
+  /** The file that paints the keys and must import the subset. */
+  file: string
+  /** The subset's specifier, relative to that file. */
+  subset: string
+  /** The lane tag the subset registers. */
+  tag: string
+}
+
+const SUBSET_SURFACES: SubsetSurface[] = [
+  {
+    route: '/schedule',
+    file: 'src/components/schedule/NextSessionCard.tsx',
+    subset: '../../ui/lane-catalogs/subsets/src-components--t1-schedule-sitting',
+    tag: 't1-schedule-sitting',
+  },
+]
+
+describe.each(SUBSET_SURFACES)('$route imports the subset that registers its lane', (surface) => {
+  it('imports the subset for its side effect', () => {
+    expect(
+      new RegExp(`^import\\s+['"]${escape(surface.subset)}['"]`, 'm').test(read(surface.file)),
+      `${surface.file} does not import ${surface.subset}`,
+    ).toBe(true)
+  })
+
+  it('the subset exists and registers the lane under its tag', () => {
+    const base = resolveSpecifier(surface.subset, surface.file)
+    expect(base, `${surface.subset} does not resolve from ${surface.file}`).not.toBeNull()
+    expect(resolvesToAFile(base as string), `${surface.subset} names no file`).toBe(true)
+    const source = readFileSync(`${base}.ts`, 'utf8')
+    expect(
+      new RegExp(`['"]${escape(surface.tag)}['"]\\s*:`).test(source),
+      `${surface.subset} does not register ${surface.tag}`,
+    ).toBe(true)
+  })
+})

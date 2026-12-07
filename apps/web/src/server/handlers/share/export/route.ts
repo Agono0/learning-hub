@@ -9,7 +9,7 @@ import { db } from '@learning-hub/db/client'
 import { exportCurriculum } from '@learning-hub/db/repos/curriculum'
 import { cards, decks } from '@learning-hub/db/schema/01-content'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requireKeyHolds, requirePrincipal } from '@/lib/auth'
 
 const exportSchema = z.object({
   type: z.enum(['deck', 'course']),
@@ -18,7 +18,13 @@ const exportSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { capability: 'content.read' })
+  const principal = requirePrincipal(req, { capability: 'content.read' })
+  // PRK-002 gives printing and exporting one permission, and the scope catalog sells no export
+  // scope at all: `export` is one of the resources no key may hold (`ADMIN_ONLY_RESOURCES` in
+  // `core/publicapi/scopes.ts`). `content.read` is what five scopes grant, so without this line a
+  // `form:read` key could take out every deck and every course by id. A key must hold the ability
+  // itself, and no scope here carries it.
+  requireKeyHolds(principal, 'content.export')
   const body = await readJson(req, exportSchema)
 
   if (body.type === 'deck') {

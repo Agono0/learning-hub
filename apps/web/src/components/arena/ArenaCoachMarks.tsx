@@ -14,7 +14,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Heart, Shield, Swords, Trophy, Zap } from 'lucide-react'
 import { Panel, Button } from '@/ui'
-import { writeDeviceStorage } from '@/lib/device-storage'
+import { readDeviceStorage, writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { ARENA_TIP_DISMISSED_KEY, useTipPrefs } from '@/lib/tip-prefs'
@@ -63,7 +63,7 @@ function StepIcon({ icon }: { icon: StepIconId }) {
 function useCoachDismissed(): [boolean | null, () => void] {
   const [dismissed, setDismissed] = useState<boolean | null>(null)
   useEffect(() => {
-    const read = () => setDismissed(window.localStorage.getItem(ARENA_TIP_DISMISSED_KEY) === '1')
+    const read = () => setDismissed(readDeviceStorage(ARENA_TIP_DISMISSED_KEY) === '1')
     read()
     window.addEventListener('lh-tips-reset', read)
     return () => window.removeEventListener('lh-tips-reset', read)

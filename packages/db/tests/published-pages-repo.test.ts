@@ -260,6 +260,20 @@ describe('the expiry reminder', () => {
     expect(due).not.toContain(open.pageId)
   })
 
+  /**
+   * Install-wide by design (#5173): the notice run walks every workspace's published pages, and the
+   * window is a time window rather than a caller's. This pins that shape, so a caller that adds a
+   * workspace filter has to change this test on purpose instead of narrowing the sweep silently.
+   */
+  it('reads every workspace in one call, which is why a route cannot use it as it stands', () => {
+    const mine = record({ workspaceId: 'ws-mine', expiresAt: NOW + 1000 })
+    const theirs = record({ workspaceId: 'ws-theirs', expiresAt: NOW + 1000 })
+    savePublishedPage(mine, db)
+    savePublishedPage(theirs, db)
+    const due = pagesDueExpiryReminder(NOW, 5000, db).map((r) => r.pageId)
+    expect(due).toEqual(expect.arrayContaining([mine.pageId, theirs.pageId]))
+  })
+
   it('stops listing a row once the reminder is marked sent', () => {
     const rec = record({ expiresAt: NOW + 1000 })
     savePublishedPage(rec, db)

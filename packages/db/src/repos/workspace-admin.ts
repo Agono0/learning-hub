@@ -47,6 +47,8 @@ import {
   decideWorkspaceDeleteSchedule,
   isWorkspaceEmpty,
   planWorkspaceCreation,
+  normalizeHandle,
+  validateHandle,
   resolveRoleCapabilities,
   roleCan,
   workspaceCreatedResponse,
@@ -73,6 +75,7 @@ import {
   inviteHourWindow,
 } from './invites'
 import { ValidationError, refusalCodeFor } from '../review-service'
+import { HandleTakenError } from './principal-errors'
 import { appendAuditEvent, loadMemberCapabilities } from './workspace-audit-trail'
 import {
   inviteMailEvents,
@@ -1172,6 +1175,53 @@ export function setWorkspaceSetting(
 
 // ─── Workspace delete (ADX-006, WCR-004) ────────────────────────────────────
 
+/**
+ * SUS-001 rule 7 and SUS-002, asked by every path that starts or completes a delete.
+ *
+ * "May start" has one definition, `canStartDeletion` in `core/workspace/suspension`: no suspension
+ * and no hold. The three delete paths - the one-step empty delete, the schedule, and the
+ * confirmation of a schedule made earlier - read the two rows here and ask it before writing
+ * anything, so a suspended workspace or one on a legal hold cannot be deleted by any entry point.
+ *
+ * The rows are read in this file rather than through `workspace-rules.ts`, which imports this file.
+ * SUS-002 rule 5 keeps the authority reference out of the message: the operator's view carries it,
+ * the owner's does not.
+ */
+function assertDeletionMayStart(tx: LearningHubDB, workspaceId: string): void {
+  const suspensionRow = tx
+    .select()
+    .from(workspaceSuspensions)
+    .where(eq(workspaceSuspensions.workspaceId, workspaceId))
+    .get()
+  const holdRow = tx
+    .select()
+    .from(workspaceLegalHolds)
+    .where(eq(workspaceLegalHolds.workspaceId, workspaceId))
+    .get()
+  const suspension: Suspension | null = suspensionRow
+    ? {
+        reason: suspensionRow.reason as SuspensionReason,
+        sinceMs: suspensionRow.sinceMs,
+        endsAtMs: suspensionRow.endsAtMs,
+      }
+    : null
+  const hold: LegalHold | null = holdRow
+    ? {
+        authorityRef: holdRow.authorityRef,
+        endsAtMs: holdRow.endsAtMs,
+        openEnded: holdRow.openEnded,
+        sinceMs: holdRow.sinceMs,
+      }
+    : null
+  if (!canStartDeletion(suspension, hold)) {
+    throw new ValidationError(
+      hold
+        ? 'a legal hold is in force, so this workspace cannot be deleted until the hold is lifted'
+        : 'this workspace is suspended, so it cannot be deleted until the suspension is lifted',
+    )
+  }
+}
+
 export function scheduleWorkspaceDelete(
   input: { workspaceId: string; actorId: string; typedName: string },
   opts: { db?: LearningHubDB; now?: string } = {},
@@ -1182,6 +1232,8 @@ export function scheduleWorkspaceDelete(
     const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
+    // A suspended or held workspace is not scheduled in the first place (SUS-001 rule 7, SUS-002).
+    assertDeletionMayStart(tx as unknown as LearningHubDB, input.workspaceId)
     const existing = tx
       .select()
       .from(workspaceDeletions)
@@ -1280,6 +1332,9 @@ export function confirmWorkspaceDelete(
   const now = opts.now ?? new Date().toISOString()
   return withTransaction((tx) => {
     const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
+    // A state that arrived during the grace period stops the completion too, not only the schedule
+    // (SUS-001 rule 7, SUS-002): the suspension is read again here, in this transaction.
+    assertDeletionMayStart(tx as unknown as LearningHubDB, input.workspaceId)
     const row = tx
       .select()
       .from(workspaceDeletions)
@@ -1368,7 +1423,8 @@ export function workspaceEmptinessCounts(workspaceId: string, opts: { db?: Learn
  * `workspace_suspensions` (SUS-001 rule 7: the delete path waits for reactivation) and
  * `workspace_legal_holds` (SUS-002: a hold freezes deletion). Each is the state that froze the
  * delete, so clearing it to let the delete through would erase the reason it existed. The decision
- * is `canStartDeletion` in `core/workspace/suspension`; this function reads the two rows and asks it.
+ * is `canStartDeletion` in `core/workspace/suspension`, asked through `assertDeletionMayStart`,
+ * which the schedule and confirm steps ask too.
  */
 export function deleteEmptyWorkspace(
   input: { workspaceId: string; actorId: string; typedName: string },
@@ -1380,40 +1436,8 @@ export function deleteEmptyWorkspace(
     const actor = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.actorId)
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
-    const suspensionRow = tx
-      .select()
-      .from(workspaceSuspensions)
-      .where(eq(workspaceSuspensions.workspaceId, input.workspaceId))
-      .get()
-    const holdRow = tx
-      .select()
-      .from(workspaceLegalHolds)
-      .where(eq(workspaceLegalHolds.workspaceId, input.workspaceId))
-      .get()
-    const suspension: Suspension | null = suspensionRow
-      ? {
-          reason: suspensionRow.reason as SuspensionReason,
-          sinceMs: suspensionRow.sinceMs,
-          endsAtMs: suspensionRow.endsAtMs,
-        }
-      : null
-    const hold: LegalHold | null = holdRow
-      ? {
-          authorityRef: holdRow.authorityRef,
-          endsAtMs: holdRow.endsAtMs,
-          openEnded: holdRow.openEnded,
-          sinceMs: holdRow.sinceMs,
-        }
-      : null
-    // SUS-001 rule 7 and SUS-002. SUS-002 rule 5 keeps the authority reference out of this message:
-    // the operator's view carries it, the owner's does not.
-    if (!canStartDeletion(suspension, hold)) {
-      throw new ValidationError(
-        hold
-          ? 'a legal hold is in force, so this workspace cannot be deleted until the hold is lifted'
-          : 'this workspace is suspended, so it cannot be deleted until the suspension is lifted',
-      )
-    }
+    // SUS-001 rule 7 and SUS-002, the same guard the schedule and confirm steps ask.
+    assertDeletionMayStart(tx as unknown as LearningHubDB, input.workspaceId)
     const counts = workspaceEmptinessCounts(input.workspaceId, {
       db: tx as unknown as LearningHubDB,
     })
@@ -1966,6 +1990,108 @@ export function acceptInvite(
   }, db)
 }
 
+/**
+ * Give an account a seat in a workspace under a handle, or answer with the seat it already holds
+ * there (PRM-101 rule 2, PRM-002 rule 5).
+ *
+ * Accepting an invite addressed by handle is the moment a person becomes a member: before it the
+ * invite names a handle nobody holds, after it the handle names this account. A member who already
+ * holds a seat keeps the handle they chose - acceptance never rewrites it, because a handle is what
+ * other people address and moving it silently would break every invite that already carries it.
+ *
+ * A taken handle is refused with `HandleTakenError` rather than worked around: picking a different
+ * handle would create a member the invite does not name.
+ */
+export function ensureMemberWithHandle(
+  input: {
+    workspaceId: string
+    actorId: string
+    email: string
+    displayName?: string
+    handle: string
+    /** The role the invite grants. A person joining by invite is a member unless it says otherwise. */
+    role?: string
+  },
+  opts: { db?: LearningHubDB; now?: string } = {},
+): { memberId: string; handle: string; created: boolean; keptHandle: boolean } {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  const handle = normalizeHandle(input.handle)
+  const invalid = validateHandle(handle)
+  if (invalid) throw new ValidationError(invalid)
+  return withTransaction((tx) => {
+    const t = tx as unknown as LearningHubDB
+    const existing = tx
+      .select()
+      .from(workspaceMembers)
+      .where(
+        and(
+          eq(workspaceMembers.workspaceId, input.workspaceId),
+          eq(workspaceMembers.actorId, input.actorId),
+          isNull(workspaceMembers.removedAt),
+        ),
+      )
+      .get()
+    const taken = tx
+      .select({ id: workspaceMembers.id })
+      .from(workspaceMembers)
+      .where(
+        and(eq(workspaceMembers.workspaceId, input.workspaceId), eq(workspaceMembers.handle, handle)),
+      )
+      .all()
+    if (taken.some((row) => row.id !== existing?.id)) throw new HandleTakenError(handle)
+    if (existing) {
+      if (existing.handle)
+        return {
+          memberId: existing.id,
+          handle: existing.handle,
+          created: false,
+          keptHandle: true,
+        }
+      tx.update(workspaceMembers)
+        .set({ handle, updatedAt: Date.now() })
+        .where(eq(workspaceMembers.id, existing.id))
+        .run()
+      writeAudit(t, {
+        workspaceId: input.workspaceId,
+        actor: input.actorId,
+        action: 'principal.handle.changed',
+        target: existing.id,
+        oldValue: null,
+        newValue: { handle },
+        at: now,
+      })
+      return { memberId: existing.id, handle, created: false, keptHandle: false }
+    }
+    const memberId = newId()
+    const role = input.role ?? 'member'
+    tx.insert(workspaceMembers)
+      .values({
+        id: memberId,
+        workspaceId: input.workspaceId,
+        email: input.email,
+        displayName: input.displayName ?? input.email,
+        role,
+        state: 'active',
+        handle,
+        actorId: input.actorId,
+        joinedAt: now,
+        updatedAt: Date.now(),
+      })
+      .run()
+    bumpAccess(tx, input.workspaceId)
+    writeAudit(t, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'member.joined',
+      target: memberId,
+      newValue: { role, via: 'invite-handle', handle },
+      at: now,
+    })
+    return { memberId, handle, created: true, keptHandle: false }
+  }, db)
+}
+
 // ─── Domains (INV-004) ──────────────────────────────────────────────────────
 
 export function registerDomain(
@@ -2251,6 +2377,80 @@ export function actorAddresses(actorId: string, opts: { db?: LearningHubDB } = {
     .where(eq(workspaceMembers.actorId, actorId))
     .all()
   return [...new Set(rows.map((r) => r.email.trim().toLowerCase()).filter((e) => e !== ''))]
+}
+
+/**
+ * The role a plan-share guest holds: a real role row that grants nothing (PRM-101 rule 2, #2832).
+ *
+ * Accepting a plan-share invite makes the person a member, and a member row carries a role. Every
+ * built-in role grants something: even `viewer` holds `content.read`, `reading.read` and
+ * `vault.read`, which on this schema is the whole corpus and the workspace's secrets. So a plan
+ * share cannot use a built-in role without turning "here is my study plan" into read access to
+ * everything the owner has.
+ *
+ * A custom role is stored as a base role plus a capability list that is a subset of it, so a role
+ * with the base `viewer` and an empty list is legal, explicit, and resolves to nothing. That is what
+ * this creates: one named row per workspace, visible in the role list, that the owner can widen
+ * deliberately if they ever want to. The invite stays the only grant.
+ */
+export const PLAN_SHARE_GUEST_ROLE = 'Plan-share guest'
+
+export function ensurePlanShareGuestRole(
+  workspaceId: string,
+  createdBy: string,
+  opts: { db?: LearningHubDB } = {},
+): string {
+  const db = opts.db ?? getDb()
+  const existing = db
+    .select({ id: workspaceRoles.id })
+    .from(workspaceRoles)
+    .where(
+      and(eq(workspaceRoles.workspaceId, workspaceId), eq(workspaceRoles.name, PLAN_SHARE_GUEST_ROLE)),
+    )
+    .get()
+  if (existing) return existing.id
+  const id = newId()
+  db.insert(workspaceRoles)
+    .values({
+      id,
+      workspaceId,
+      name: PLAN_SHARE_GUEST_ROLE,
+      baseRole: 'viewer',
+      capabilities: [],
+      createdBy,
+    })
+    .run()
+  return id
+}
+
+/**
+ * The handle a member answers to in one workspace, or null when they hold no seat there or hold one
+ * without a handle yet.
+ *
+ * A share is addressed by handle, so this is the read that says which handle "this account" means in
+ * the workspace that owns the share. It never falls back to another workspace's handle or to the
+ * install owner's: a handle is per-seat, and a handle from the wrong seat would open a share that
+ * was not addressed to this person.
+ */
+export function memberHandleIn(
+  workspaceId: string,
+  actorId: string,
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ handle: workspaceMembers.handle })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.actorId, actorId),
+        isNull(workspaceMembers.removedAt),
+      ),
+    )
+    .get()
+  const handle = row?.handle?.trim()
+  return handle && handle !== '' ? handle : null
 }
 
 export function memberIdForActor(

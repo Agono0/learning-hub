@@ -15,7 +15,6 @@ import Link from 'next/link'
  */
 import { DeckExportToggle } from '@/components/decks/DeckExportToggle'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
-import { systemDeckNameKey } from '@learning-hub/core/cards/deck-system-names'
 import { useStoredSetting } from '@/lib/settings-store'
 import { dayPlaceholder, displayDay, readTypedDay } from '@/lib/day-field'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
@@ -420,8 +419,18 @@ export default function DecksPage() {
    * the learner named has no key and is shown exactly as they typed it.
    */
   const deckLabel = (name: string) => {
-    const key = systemDeckNameKey(name)
-    return key ? t(key) : name
+    // Literal calls, because the subset generator cannot see a key that arrives through a lookup and
+    // these two names were dropped from the surface it built.
+    switch (name) {
+      case 'self-explanation':
+      case 'Self Explanation':
+        return t('l7.decks.system.selfExplanation')
+      case 'dual-coding':
+      case 'Dual Coding':
+        return t('l7.decks.system.dualCoding')
+      default:
+        return name
+    }
   }
   const deckName = (id: number) =>
     deckLabel(decks.data?.decks?.find((d) => d.id === id)?.name ?? `deck ${id}`)
@@ -574,7 +583,7 @@ export default function DecksPage() {
             disabled={!newDeckName.trim() || createDeck.isPending}
             onClick={() => createDeck.mutate()}
           >
-            Create
+            {t('l7.decks.create')}
           </Button>
         </div>
         {/* Deck chips cascade in (40ms steps, capped <300ms); StaggerItem is
@@ -592,7 +601,7 @@ export default function DecksPage() {
                 : 'border-(--glass-border) bg-white/70 dark:bg-(--glass-bg) text-secondary'
             }`}
           >
-            <Layers className="h-3.5 w-3.5" aria-hidden /> All decks
+            <Layers className="h-3.5 w-3.5" aria-hidden /> {t('l7.decks.allDecks')}
           </button>
           {(decks.data?.decks ?? []).map((d, deckIdx) => (
             <MotionItem
@@ -618,12 +627,16 @@ export default function DecksPage() {
                   />
                 ) : null}
                 {d.emoji} {deckLabel(d.name)}
-                <span className="ms-2 text-xs text-tertiary">
-                  <bdi dir="ltr">
-                    {d.due}/{d.total}
-                  </bdi>{' '}
-                  due
-                </span>
+                {/* A deck whose counts have not arrived has nothing to say here; the row showed
+                    "/ due" until the numbers landed. */}
+                {typeof d.due === 'number' && typeof d.total === 'number' ? (
+                  <span className="ms-2 text-xs text-tertiary">
+                    <bdi dir="ltr">
+                      {d.due}/{d.total}
+                    </bdi>{' '}
+                    {t('l7.decks.due')}
+                  </span>
+                ) : null}
                 {d.desiredRetention !== null && (
                   <span className="ms-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-ac-text dark:text-indigo-400">
                     {formatAppPercent(d.desiredRetention)}

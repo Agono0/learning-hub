@@ -28,6 +28,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { codeWithoutComments } from '../../../scripts/lib/surface-lane-keys.mjs'
+import { resolveSurfaceRegistrations } from '../../../scripts/lib/surface-lane-registrations.mjs'
 import { LEGACY_EN } from '@learning-hub/core/i18n/catalogs/en'
 import { LANE_FILES } from '@learning-hub/core/i18n/catalogs/lanes/files'
 import {
@@ -161,8 +163,11 @@ for (const file of scanned) {
   if (!surface) continue
   const where = relative(WEB, file)
   const text = readFileSync(file, 'utf8')
+  // A docstring that shows the shape of a key is not a call (#6037); a lane named in a comment is
+  // still a lane the surface mentions, so only the call scan reads the stripped text.
+  const code = codeWithoutComments(text)
   for (const pattern of CALLS) {
-    for (const match of text.matchAll(pattern)) {
+    for (const match of code.matchAll(pattern)) {
       surface.called.set(match[1], [...(surface.called.get(match[1]) ?? []), where])
     }
   }
@@ -177,6 +182,39 @@ for (const file of scanned) {
 }
 
 describe('the surface lane manifests', () => {
+  it('credits only registrations reachable from the surface import graph', () => {
+    const files = new Map<string, string>([
+      ['/fixture/apps/web/app/reading/page.tsx', "import './reader'\nt('capture.scan.settings.title')\n"],
+      ['/fixture/apps/web/app/reading/reader.tsx', "import '@/lane-catalogs/reading'\n"],
+      ['/fixture/apps/web/src/lane-catalogs/reading.ts', "registerLaneCatalogs({ 'a16-capture-scan': en })\n"],
+      ['/fixture/apps/web/app/settings/page.tsx', "import './panel'\n"],
+      ['/fixture/apps/web/app/settings/panel.tsx', "export const key = 'missing'\n"],
+      ['/fixture/apps/web/src/lane-catalogs/unreachable.ts', "registerLaneCatalogs({ 'fixture-unreachable': en })\n"],
+    ])
+    const result = resolveSurfaceRegistrations({
+      surfaces: new Map([
+        ['/fixture/apps/web/app/reading', ['/fixture/apps/web/app/reading/page.tsx']],
+        ['/fixture/apps/web/app/settings', ['/fixture/apps/web/app/settings/page.tsx']],
+      ]),
+      readFile: (path) => files.get(path) ?? '',
+      isFile: (path) => files.has(path),
+      aliases: ['/fixture/apps/web/src'],
+    })
+    const reading = result.get('/fixture/apps/web/app/reading')!
+    const settings = result.get('/fixture/apps/web/app/settings')!
+    const laneForKey = new Map([['capture.scan.settings.title', 'a16-capture-scan']])
+    const covers = (manifest: Set<string>, reachable: Set<string>) =>
+      manifest.has(laneForKey.get('capture.scan.settings.title')!) ||
+      reachable.has(laneForKey.get('capture.scan.settings.title')!)
+    const beforeCovered = covers(new Set(), new Set())
+    const afterCovered = covers(new Set(), reading.lanes)
+    expect(beforeCovered).toBe(false)
+    expect(afterCovered).toBe(true)
+    expect([...reading.lanes]).toEqual(['a16-capture-scan'])
+    expect([...settings.lanes]).toEqual([])
+    expect([...reading.lanes]).not.toContain('fixture-unreachable')
+  })
+
   it('finds a manifest for every directory that calls a lane key', () => {
     const orphans: string[] = []
     for (const file of scanned) {
@@ -184,7 +222,7 @@ describe('the surface lane manifests', () => {
       if (owner(file)) continue
       const text = readFileSync(file, 'utf8')
       for (const pattern of CALLS) {
-        for (const match of text.matchAll(pattern)) {
+        for (const match of codeWithoutComments(text).matchAll(pattern)) {
           if (!KEY.test(match[1]) || !lanesOfKey.has(match[1])) continue
           if (baselineEntries.has(baselineKey('orphan', relative(WEB, file), match[1]))) continue
           orphans.push(`${relative(WEB, file)}: t('${match[1]}')`)
@@ -194,6 +232,21 @@ describe('the surface lane manifests', () => {
     expect(orphans, 'a surface that renders lane keys without a *-lanes.ts').toEqual([])
   })
 })
+
+const registrationRoots = new Map(
+  [...surfaces].map(([dir]) => [dir, scanned.filter((file) => owner(file) === dir)]),
+)
+const registrationCoverage = resolveSurfaceRegistrations({
+  surfaces: registrationRoots,
+  readFile: (file) => readFileSync(file, 'utf8'),
+  isFile: existsSync,
+  aliases: [join(WEB, 'src')],
+})
+for (const [dir, result] of registrationCoverage) {
+  for (const fallback of result.fallbacks) {
+    console.info(`FALLBACK ${relative(WEB, dir)}: ${fallback}`)
+  }
+}
 
 for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(b.dir))) {
   const label = relative(WEB, surface.dir) || '.'
@@ -239,11 +292,12 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
 
     it('covers every key its files call', () => {
       const uncovered: string[] = []
+      const reachable = registrationCoverage.get(surface.dir)?.lanes ?? new Set()
       for (const [key, where] of surface.called) {
         if (!KEY.test(key) || legacy.has(key)) continue
         const lanes = lanesOfKey.get(key) ?? []
         if (lanes.length === 0) continue // no lane defines it: check-i18n-keys-used.mjs's business
-        if (lanes.some((lane) => manifest.has(lane) || EAGER_LANE_TAGS.includes(lane))) continue
+        if (lanes.some((lane) => manifest.has(lane) || reachable.has(lane) || EAGER_LANE_TAGS.includes(lane))) continue
         if (baselineEntries.has(baselineKey('uncovered', where[0], key))) continue
         uncovered.push(`${where[0]}: t('${key}') is in ${lanes.join(', ')}, not in ${label}`)
       }
@@ -290,7 +344,8 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
  */
 const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   'src/components/tasks': {
-    'u1-duration-units': 'TaskSummaryTable and humanMs call formatDurationMs from lib/interval-label; the key calls belong to lib-lanes but task rendering needs these units before first paint.',
+    'u1-duration-units':
+      'TaskSummaryTable and humanMs call formatDurationMs from lib/interval-label; the key calls belong to lib-lanes but task rendering needs these units before first paint.',
   },
   'src/components/billing': {
     'l5-security-vault':
@@ -323,14 +378,16 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
       'l6x.* keys are camelCase (l6x.page.addSource and friends) and invisible to the derivation; the reading library calls them through its idle translator',
   },
   'app/settings': {
+    'l15-security-settings':
+      'settings renders SecurityPolicyPanel (src/components/SecurityPolicyPanel.tsx), which paints the l15 security.policy.* keys; no l15 key is visible to the derivation under this surface',
+    'a15-settings-a11y':
+      'painted by a panel settings renders from another directory, the same shape as l15 above: the registration is real and no key of the lane is derivable under app/settings',
     'a16-capture-scan':
-      'painted by the capture panels under src/components/capture that this route renders',
+      'painted by a panel settings renders from another directory, the same shape as l15 above: the registration is real and no key of the lane is derivable under app/settings',
     'c4-focus-scene':
-      'painted by the focus panels under src/components/focus that this route renders',
+      'painted by a panel settings renders from another directory, the same shape as l15 above: the registration is real and no key of the lane is derivable under app/settings',
     's6am-surgery-prefs':
       'painted by PageSurgeryPanel and BlockEditor under src/components/pages, which this route renders',
-    'a15-settings-a11y':
-      'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in src/ui/Toggle.tsx, documented in the catalogs file',
   },
   'app/workspace-admin': {
     'l7-forms-export':
@@ -367,33 +424,16 @@ const CATALOGS_EXTRAS: Record<string, Record<string, string>> = {
   'src/ui': {
     'a15-settings-a11y':
       'ui.toggle.on/off are built at runtime as t(toggleStateKey(checked)) in Toggle.tsx, documented in the catalogs file',
-  },  'app/settings': {
-    'l15-security-settings':
-      'settings renders SecurityPolicyPanel (src/components/SecurityPolicyPanel.tsx), which paints the l15 security.policy.* keys; no l15 key is visible to the derivation under this surface',
-    'a15-settings-a11y':
-      'painted by a panel settings renders from another directory, the same shape as l15 above: the registration is real and no key of the lane is derivable under app/settings',
-    'a16-capture-scan':
-      'painted by a panel settings renders from another directory, the same shape as l15 above: the registration is real and no key of the lane is derivable under app/settings',
-    'c4-focus-scene':
-      'painted by a panel settings renders from another directory, the same shape as l15 above: the registration is real and no key of the lane is derivable under app/settings',
-    's6am-surgery-prefs':
-      'painted by a panel settings renders from another directory, the same shape as l15 above: the registration is real and no key of the lane is derivable under app/settings',
   },
   'src/lib': {
-    '*':
-      'the manifest cannot name this directory: lib modules hold no route of their own, they are imported by the surfaces that paint them, so a lane they register has no key literal the derivation can see here. One reason for the whole directory rather than seventeen variations of it.',
+    '*': 'the manifest cannot name this directory: lib modules hold no route of their own, they are imported by the surfaces that paint them, so a lane they register has no key literal the derivation can see here. One reason for the whole directory rather than seventeen variations of it.',
   },
 }
 
-/**
- * The opposite direction of {@link CATALOGS_EXTRAS}: a lane the manifest names and this surface
- * does not need to import, because nothing it owns paints that lane. Named one by one with the
- * reason, because the alternative - importing a lane to satisfy a scan - ships words nobody reads.
- */
 const CATALOGS_NOT_NEEDED: Record<string, Record<string, string>> = {
   'src/components': {
     'l2-pages-collab':
-      'CourseSubmissionPanel compares API error codes (submission.opened, submission.consent, ...) that collide with this lane\'s key names; they are string comparisons against a response, not t() calls, so no key of the lane reaches a screen from this surface',
+      "CourseSubmissionPanel compares API error codes (submission.opened, submission.consent, ...) that collide with this lane's key names; they are string comparisons against a response, not t() calls, so no key of the lane reaches a screen from this surface",
   },
 }
 
@@ -420,10 +460,36 @@ for (const file of catalogsFiles) {
   for (const imp of text.matchAll(/^import '@\/ui\/lane-catalogs\/subsets\/([^']+)'/gm)) {
     const subset = join(WEB, 'src', 'ui', 'lane-catalogs', 'subsets', `${imp[1]}.ts`)
     if (!existsSync(subset)) continue
-    for (const m of readFileSync(subset, 'utf8').matchAll(/^ {2}"([^"]+)": \{$/gm)) registered.push(m[1])
+    for (const m of readFileSync(subset, 'utf8').matchAll(/^ {2}"([^"]+)": \{$/gm))
+      registered.push(m[1])
   }
   for (const block of text.matchAll(/registerLaneCatalogs\(\{([^}]*)\}\)/gs)) {
     for (const match of block[1].matchAll(/['"]([^'"]+)['"]\s*:/g)) registered.push(match[1])
+  }
+  registrations.set(surface, registered)
+}
+
+/**
+ * A generated subset a component imports is that surface's registration too (#5365).
+ *
+ * The per-component shape #2260 split out - one module per lane under `lane-catalogs/` - was
+ * superseded by the generated subsets: the component that paints a lane imports
+ * `./lane-catalogs/subsets/<surface>--<lane>`, and the whole-lane module beside it was imported by
+ * nothing. Counting only `*-lane-catalogs.ts` files read those lanes as unregistered, and ten dead
+ * modules were kept alive to satisfy this suite. The subset is the narrower, current registration,
+ * so it counts wherever it is imported from.
+ */
+for (const file of scanned) {
+  const surface = owner(file)
+  if (!surface) continue
+  const text = readFileSync(file, 'utf8')
+  const registered = registrations.get(surface) ?? []
+  for (const imp of text.matchAll(/^import '[^']*lane-catalogs\/subsets\/([^']+)'/gm)) {
+    const subset = join(WEB, 'src', 'ui', 'lane-catalogs', 'subsets', `${imp[1]}.ts`)
+    if (!existsSync(subset)) continue
+    for (const lane of readFileSync(subset, 'utf8').matchAll(/^ {2}"([^"]+)": \{$/gm)) {
+      registered.push(lane[1])
+    }
   }
   registrations.set(surface, registered)
 }
@@ -442,9 +508,7 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
 
   describe(`the ${label} lane catalogs`, () => {
     it('registers every lane the manifest names', () => {
-      const missing = surface.lanes.filter(
-        (lane) => !registered.has(lane) && !(lane in notNeeded),
-      )
+      const missing = surface.lanes.filter((lane) => !registered.has(lane) && !(lane in notNeeded))
       expect(
         missing,
         'a manifest lane the catalogs file never imports renders as raw keys at first paint',
@@ -538,7 +602,9 @@ for (const surface of [...surfaces.values()].sort((a, b) => a.dir.localeCompare(
     })
 
     it('subsets only lanes the manifest names', () => {
-      const unknown = [...declared.keys()].filter((lane) => !manifest.has(lane) && !(lane in (CATALOGS_EXTRAS[label] ?? {})))
+      const unknown = [...declared.keys()].filter(
+        (lane) => !manifest.has(lane) && !(lane in (CATALOGS_EXTRAS[label] ?? {})),
+      )
       expect(unknown, 'a subset lane the manifest cannot name').toEqual([])
     })
   })

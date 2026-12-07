@@ -1190,4 +1190,6 @@ export const ar: Record<string, string> = {
   's4m.categorization.kind.artificial_dimensional': 'أبعاد اصطناعية',
   's4m.categorization.kind.binary_structure': 'بنية ثنائية',
   's4m.categorization.kind.rule_boundary': 'حدّ القاعدة',
+  's4m.selfexplanation.copied': 'تم نسخ JSON الشرح الذاتي إلى الحافظة!',
+  's4m.selfexplanation.copyFailed': 'تعذّر النسخ. حدّد النص وانسخه بنفسك.',
 }

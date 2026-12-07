@@ -45,10 +45,7 @@ import { L3_SETTING_DEFS } from './l3-definitions'
 import { LOCAL_SYNC_SETTING_DEFS } from './local-sync-defaults'
 import { STUDY_DEFAULT_DEFS } from './study-defaults'
 import { DASHBOARD_SETTING_DEFS } from './dashboard-defaults'
-import {
-  MAX_VERSIONS_PER_ITEM,
-  MIN_VERSIONS_PER_ITEM,
-} from '../private-vault/versions'
+import { MAX_VERSIONS_PER_ITEM, MIN_VERSIONS_PER_ITEM } from '../private-vault/version-limits'
 
 export const SETTINGS_SECTIONS = [
   'account',
