@@ -1,4 +1,3 @@
-import type { Metadata } from 'next'
 /**
  * Document titles per route (spec 16.82 PGT-001, WCAG 2.4.2). Most pages are client components and
  * cannot export Next.js `metadata`, so one client leaf (`RouteTitle`) reads this table. Titles are
@@ -319,7 +318,9 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
  *
  * Empty: every route takes its document title from {@link ROUTE_TITLE_KEYS} now, and the seven that
  * used to keep their own - the four studios, review ahead, course dependencies and the account
- * screen - keep only their `description`, through {@link pageMetadata}. A static `title` in a page's
+ * screen - keep only their `description`, through `pageMetadata` in `./page-metadata`, which lives
+ * apart from this table so a page that wants one description does not import all of it (#4873).
+ * A static `title` in a page's
  * metadata is set before hydration, and `shouldWriteTitle` then refuses the translated one, so the
  * tab kept an English literal for a reader in any language.
  */
@@ -362,6 +363,3 @@ export function shouldWriteTitle(current: string, lastWritten: string | null): b
  * The description is the part that belongs to the page - the studios' read as their own copy - so
  * it stays and the title moves to {@link ROUTE_TITLE_KEYS}.
  */
-export function pageMetadata(description?: string): Metadata {
-  return description === undefined ? {} : { description }
-}

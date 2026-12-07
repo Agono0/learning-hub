@@ -1,4 +1,4 @@
-import { pageMetadata } from '@/lib/route-titles'
+import { pageMetadata } from '@/lib/page-metadata'
 /**
  * @file apps/web/app/argumentation/page.tsx
  * @description Next.js page route entrypoint for Claim-Evidence-Reasoning (CER) & Epistemic Argumentation Studio.

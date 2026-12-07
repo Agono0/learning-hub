@@ -1,4 +1,4 @@
-import { pageMetadata } from '@/lib/route-titles'
+import { pageMetadata } from '@/lib/page-metadata'
 /**
  * @file apps/web/app/reciprocal-teaching/page.tsx
  * @description Next.js page route entrypoint for Reciprocal Teaching & Dialogic Questioning Studio.
